@@ -112,6 +112,7 @@
     "./StyleSheet": "./src/entries/StyleSheet.ts",
     "./Global": "./src/entries/Global.ts",
     "./useStyle": "./src/entries/useStyle.ts",
+    "./withStyle": "./src/entries/withStyle.ts",
     "./withStyles": "./src/entries/withStyles.ts"
   },
   "types": "./src/index.ts",
@@ -919,6 +920,16 @@
           "default": "./dist/useStyle.cjs"
         }
       },
+      "./withStyle": {
+        "import": {
+          "types": "./dist/withStyle.d.mts",
+          "default": "./dist/withStyle.mjs"
+        },
+        "require": {
+          "types": "./dist/withStyle.d.cts",
+          "default": "./dist/withStyle.cjs"
+        }
+      },
       "./withStyles": {
         "import": {
           "types": "./dist/withStyles.d.mts",
@@ -962,10 +973,10 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "^6.0.3",
-    "@umber-style/cache": "^0.8.0",
-    "@umber-style/react": "^0.8.0",
-    "@umber-style/server": "^0.8.0",
-    "@umber-style/styled": "^0.8.0"
+    "@umber-style/cache": "^0.9.0",
+    "@umber-style/react": "^0.9.0",
+    "@umber-style/server": "^0.9.0",
+    "@umber-style/styled": "^0.9.0"
   },
   "peerDependencies": {
     "next": "^16.3.0",

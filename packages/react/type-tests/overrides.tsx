@@ -17,6 +17,8 @@ export const Accepted = ({ isActive }: { isActive: boolean }) => {
       <Paper style={object.danger}>an entry</Paper>
       <View style={[object.danger, isActive && object.wide, null, undefined]}>a list</View>
       <Button style={styles.tint}>an entry of a sheet of the theme</Button>
+      <Button style={themed.tint}>a handle of a sheet of the theme, with no hook</Button>
+      <Button style={[themed.tint, false, object.wide]}>handles in a list</Button>
       <Button slotProps={{ root: { style: object.wide, className: 'a', 'data-mark': 'b' } }}>
         slots
       </Button>

@@ -20,6 +20,7 @@ export {
   subtract,
   useStyle,
   useStyleValue,
+  withStyle,
 } from '@umber-style/react'
 export type { AlphaColor, LiveValue } from '@umber-style/react'
 

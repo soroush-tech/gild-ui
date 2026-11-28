@@ -57,6 +57,7 @@ describe('the root entry', () => {
         'useStyle',
         'useStyleValue',
         'useTheme',
+        'withStyle',
         'withStyles',
         'withTheme',
       ].sort()

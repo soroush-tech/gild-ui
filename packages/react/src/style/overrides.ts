@@ -1,12 +1,13 @@
 import type { ComponentProps, ElementType, FunctionComponent } from 'react'
-import type { SheetEntry, StyledStatics } from '@umber-style/react'
+import type { SheetStyleProp, StyledStatics } from '@umber-style/react'
 
 /**
- * What the `style` prop of a component takes: an entry of `StyleSheet.create`, or a list of them with
- * `false`, `null` and `undefined` for a condition that is off. A plain style object is not one: it is a
- * type error. An entry of a sheet that reads the theme comes from `useStyle(sheet)`.
+ * What the `style` prop of a component takes: the engine's `SheetStyleProp`, so an entry of
+ * `StyleSheet.create` (of an object, or a handle `sheet.card` of a sheet of the theme) or a list of
+ * them, with `false`, `null` and `undefined` for a condition that is off. A plain style object is not
+ * one: it is a type error.
  */
-export type StyleOverride = SheetEntry | false | null | undefined | readonly StyleOverride[]
+export type StyleOverride = SheetStyleProp
 
 /**
  * What one slot of a component takes in `slotProps`: a `style` (as above), a `className`, and `data-*`

@@ -1,27 +1,28 @@
 'use client'
 
 import type { ComponentType } from 'react'
+import type { SheetEntry } from '@umber-style/react'
 import type { Theme } from '../../theme/themes'
 import type { StyleFactory, StyleInput } from '../StyleFactory'
 import type { StyleOverride } from '../overrides'
-import { StyleSheet, useStyle } from '../styled'
+import { StyleSheet, withStyle } from '../styled'
 
-// `styles` is typed as `StyleOverride`, the public type of what `style` takes.
-// UmberStyle is asked for its own `withStyles` and `withTheme`: this will re-export them then,
-// converting the 2.2.0 forms (a `{ getStyles }` or an object) as it does now.
+type Entries = { styles: { root: SheetEntry } }
+
+// The 2.2.0 call, on the engine's `withStyle`: the form (a `{ getStyles }` factory or an object) becomes a
+// sheet of one entry, once, and the wrapper hands the component that one entry as `styles`.
 export function withStyles<P extends object>(style: StyleInput) {
-  let useRoot: () => StyleOverride
-  if (typeof (style as StyleFactory).getStyles === 'function') {
-    const sheet = StyleSheet.create((theme) => ({
-      root: (style as StyleFactory).getStyles(theme as Theme),
-    }))
-    useRoot = () => useStyle(sheet).root
-  } else {
-    const sheet = StyleSheet.create({ root: style as Exclude<StyleInput, StyleFactory> })
-    useRoot = () => useStyle(sheet).root
+  const sheet = StyleSheet.create((theme) => ({
+    root:
+      typeof (style as StyleFactory).getStyles === 'function'
+        ? (style as StyleFactory).getStyles(theme as Theme)
+        : (style as Exclude<StyleInput, StyleFactory>),
+  }))
+  const withEntries = withStyle(sheet)
+  return (WrappedComponent: ComponentType<P & { styles: StyleOverride }>) => {
+    const WithStyles = ({ styles, ...props }: Entries) => (
+      <WrappedComponent {...(props as unknown as P)} styles={styles.root} />
+    )
+    return withEntries(WithStyles) as unknown as ComponentType<P>
   }
-  return (WrappedComponent: ComponentType<P & { styles: StyleOverride }>) =>
-    function WithStyles(props: P) {
-      return <WrappedComponent {...props} styles={useRoot()} />
-    }
 }

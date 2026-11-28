@@ -1,3 +1,3 @@
 'use client'
 
-export { withTheme } from '../theme/hoc/withTheme'
+export { withTheme } from '../theme/withTheme'

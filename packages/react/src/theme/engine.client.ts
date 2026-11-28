@@ -7,4 +7,4 @@ import { configureEngine } from '../style/engine'
 // An app may reach the cache or the theme context without a styled component.
 configureEngine()
 
-export { CacheProvider, ThemeContext as EngineThemeContext } from '@umber-style/react'
+export { CacheProvider, withTheme } from '@umber-style/react'

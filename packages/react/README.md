@@ -64,7 +64,7 @@ import { Typography } from '@gild-ui/react/Typography'
 import { Flex } from '@gild-ui/react/Flex'
 ```
 
-The styling system comes from the root `@gild-ui/react` - `ThemeProvider`, `LayoutProvider`, `useTheme`, `useDefaultProps`, `useMediaQuery`, `withTheme`, `styled`, `css`, `keyframes`, `Global`, `StyleSheet`, `useStyle` and `withStyles` - and each name is also an entry point of its own (`@gild-ui/react/useTheme`). The style-prop functions (`space`, `system`, ...) are `@soroush.tech/styled-system`'s, and the theme (`baseTheme`, `createTheme`, the `Theme` type) is `@gild-ui/core/theme`'s: this package re-exports neither.
+The styling system comes from the root `@gild-ui/react` - `ThemeProvider`, `LayoutProvider`, `useTheme`, `useDefaultProps`, `useMediaQuery`, `withTheme`, `styled`, `css`, `keyframes`, `Global`, `StyleSheet`, `useStyle`, `withStyle` and `withStyles` - and each name is also an entry point of its own (`@gild-ui/react/useTheme`). The style-prop functions (`space`, `system`, ...) are `@soroush.tech/styled-system`'s, and the theme (`baseTheme`, `createTheme`, the `Theme` type) is `@gild-ui/core/theme`'s: this package re-exports neither.
 
 ```ts
 import { styled, css } from '@gild-ui/react'
@@ -77,13 +77,13 @@ import { type Theme } from '@gild-ui/core/theme'
 import { ThemeProvider, useTheme } from '@gild-ui/react'
 ```
 
-Overriding a component: its `style` prop takes entries of `StyleSheet.create` only, and `slotProps` takes a `style`, a `className` and `data-*` and `aria-*` attributes for each slot a theme can style. A sheet that reads the theme is resolved with `useStyle`:
+Overriding a component: its `style` prop takes entries of `StyleSheet.create` only, and `slotProps` takes a `style`, a `className` and `data-*` and `aria-*` attributes for each slot a theme can style. A sheet that reads the theme (`StyleSheet.create((theme) => ...)`) gives a handle for each name, which `style` takes as it is (`style={sheet.card}`); `useStyle` reads the entries where a handle cannot go:
 
 ```ts
 import { StyleSheet, useStyle } from '@gild-ui/react'
 ```
 
-`withStyles` and `withTheme` are the class-component twins of `useStyle` and `useTheme`: `withStyles` hands a class a `styles` entry to pass on as `style`. See [Styling and overriding](./docs/style.md).
+`withStyle`, `withStyles` and `withTheme` are the class-component twins of `useStyle` and `useTheme`: `withStyle(sheet)` hands a class the entries of a sheet as `styles`, and `withStyles` one `styles` entry to pass on as `style`. See [Styling and overriding](./docs/style.md).
 
 `Global` is on the root. The raw engine primitives for building your own global styles - `globalStyles`, and the SSR-only `CacheProvider`/`styleCache` pairing - live at `/engine`:
 

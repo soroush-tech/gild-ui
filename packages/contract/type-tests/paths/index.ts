@@ -11,6 +11,7 @@ import {
   useMediaQuery,
   useStyle,
   useTheme,
+  withStyle,
   withStyles,
   withTheme,
   type CSSObject,
@@ -98,6 +99,7 @@ import * as useDefaultPropsEntry from '@gild-ui/react/useDefaultProps'
 import * as useMediaQueryEntry from '@gild-ui/react/useMediaQuery'
 import * as useStyleEntry from '@gild-ui/react/useStyle'
 import * as useThemeEntry from '@gild-ui/react/useTheme'
+import * as withStyleEntry from '@gild-ui/react/withStyle'
 import * as withStylesEntry from '@gild-ui/react/withStyles'
 import * as withThemeEntry from '@gild-ui/react/withTheme'
 
@@ -180,6 +182,7 @@ export const entries = [
   useMediaQueryEntry,
   useStyleEntry,
   useThemeEntry,
+  withStyleEntry,
   withStylesEntry,
   withThemeEntry,
 ]
@@ -195,6 +198,7 @@ export const rootNames = [
   useMediaQuery,
   useStyle,
   useTheme,
+  withStyle,
   withStyles,
   withTheme,
 ]
