@@ -1,5 +1,4 @@
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
-import { registerBaseTheme } from '@gild-ui/react/ThemeProvider'
 import type { ThemeComponents } from '@gild-ui/react'
 import { alpha, generateBoxShadow } from '@gild-ui/core/utils'
 import {
@@ -244,13 +243,11 @@ const darkTheme = createTheme(baseTheme, {
   shadows: darkShadows,
 })
 
-const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)
+// `default` is what a server component reads with no provider above it: the theme the provider
+// starts in (dark, see ThemeModeProvider).
+const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components, { default: 'dark' })
 
 export const { light, dark } = themes
-
-// What a server component reads with no provider above it: the theme the provider starts in
-// (dark, see ThemeModeProvider), the same object, so its components and defaults match.
-registerBaseTheme(dark)
 
 declare module '@gild-ui/core/theme' {
   interface Register {

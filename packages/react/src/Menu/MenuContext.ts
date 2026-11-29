@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext } from 'react'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { type Theme } from '../theme/themes'
 import type { PaperElevation } from '../Paper'
 import type { MenuAlign } from './utils/getMenuOrigins'

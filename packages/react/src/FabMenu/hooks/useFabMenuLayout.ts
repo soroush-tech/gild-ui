@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useState, type RefObject } from 'react'
-import { useTheme } from '../../theme/hooks/useTheme'
+import { useTheme } from '../../styleEngine'
 import { isRtl } from '../../utils/isRtl'
 import type { FabMenuAlign, FabMenuDirection } from '../FabMenu/FabMenu'
 

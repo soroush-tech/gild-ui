@@ -1,6 +1,5 @@
 import { styled as engineStyled } from '@umber-style/styled'
 import type {
-  CreateStyled as EngineCreateStyled,
   CreateStyledComponent,
   FilteringStyledOptions,
   Interpolation,
@@ -9,8 +8,8 @@ import type {
 import type { PropsOf } from '@umber-style/react'
 import type { AppTheme as Theme } from '../theme/themes'
 import type { ComponentClass, ComponentProps, ComponentType, JSX, Ref } from 'react'
-import { configureEngine } from './engine'
 
+// The engine is set up by `styleEngine`, which this re-export loads before the first `styled` call.
 export {
   alpha,
   css,
@@ -21,11 +20,8 @@ export {
   useStyle,
   useStyleValue,
   withStyle,
-} from '@umber-style/react'
-export type { AlphaColor, LiveValue } from '@umber-style/react'
-
-// Before the first `styled` call below and in every component file that imports this one.
-configureEngine()
+} from '../styleEngine'
+export type { AlphaColor, LiveValue } from '../styleEngine'
 
 /**
  * Design-system additions to the engine's styled options. A styled root that passes
@@ -68,9 +64,7 @@ const matchesProps = (props: Record<string, unknown>, matcher: Record<string, un
 
 /**
  * The `styled.div`, `styled.span`, ... tag shorthands - mirrors the engine's own
- * `StyledTags`, retyped against this package's `Theme` instead of the engine's
- * (otherwise-empty) one, so `${({ theme }) => theme.space[2]}` template
- * interpolations resolve to the real theme shape.
+ * `StyledTags`, with the `theme` and `as` props a styled component takes.
  */
 type StyledTags = {
   [Tag in keyof JSX.IntrinsicElements]: CreateStyledComponent<
@@ -170,7 +164,4 @@ const createThemedStyled = (
  * The design system's `styled` - the engine's styled plus theme-level component
  * customization (`theme.components[name].styleOverrides` / `.variants`).
  */
-export const styled = Object.assign(
-  createThemedStyled as unknown as EngineCreateStyled,
-  engineStyled
-) as unknown as CreateThemedStyled
+export const styled = Object.assign(createThemedStyled, engineStyled) as CreateThemedStyled

@@ -5,8 +5,8 @@ import { ThemeProvider } from './theme/ThemeProvider'
 import { Flex } from './Flex'
 import { Grid } from './Grid'
 import { View } from './View'
-import { defineThemes } from '@gild-ui/core/theme'
-import { baseTheme, type ThemeComponents } from './theme/themes'
+import { type ThemeComponents } from './theme/themes'
+import { themeWith } from './utils/test/themeWith'
 import { AppBar } from './AppBar'
 import { Avatar } from './Avatar'
 import { Backdrop } from './Backdrop'
@@ -867,10 +867,7 @@ const cases: Case[] = [
 
 describe('theme.components styleOverrides', () => {
   it.each(cases)('$name applies styleOverrides.$slot', ({ name, slot, label, ui, open }) => {
-    const theme = defineThemes(
-      { theme: baseTheme },
-      { [name]: { styleOverrides: { [slot]: MARKER } } }
-    ).theme
+    const theme = themeWith({ [name]: { styleOverrides: { [slot]: MARKER } } })
     render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
     open?.()
     expect(byLabel(label)).toHaveStyle(MARKER)

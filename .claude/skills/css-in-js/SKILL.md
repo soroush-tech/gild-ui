@@ -28,12 +28,12 @@ import shouldForwardProp from '@styled-system/should-forward-prop'
 
 // ✓ (a component's file: relative paths into the package)
 import { styled, css, keyframes } from '../style/styled'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { system, variant, compose, layout, color } from '@soroush.tech/styled-system'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 ```
 
-An app or another package imports the same names from `@gild-ui/react` (`styled`, `css`, `keyframes`, `Global`, `useTheme`) and `@soroush.tech/styled-system`. `packages/react/src/style/` (`engine.ts`, `styled.ts`), `src/theme/engine.ts` and `src/engine/` are the seam to the styling engine: nothing else imports it.
+An app or another package imports the same names from `@gild-ui/react` (`styled`, `css`, `keyframes`, `Global`, `useTheme`) and `@soroush.tech/styled-system`. `packages/react/src/styleEngine.ts` (the one module that configures the engine and re-exports its names), `src/style/styled.ts` and `src/engine/` are the seam to the styling engine: nothing else imports it.
 
 ---
 

@@ -86,9 +86,6 @@ const REACT_ENTRY_OF_NAME: Record<string, string> = {
   Global: 'Global',
   StyleSheet: 'StyleSheet',
   useStyle: 'useStyle',
-  withStyles: 'withStyles',
-  StyleFactory: 'withStyles',
-  StyleInput: 'withStyles',
 }
 
 /** Where a name goes: the inventory's target, with the root of `@gild-ui/react` split by name. */

@@ -7,7 +7,7 @@ import type { AvatarSlot } from './Avatar.types'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { system, variant as styledVariant } from '@soroush.tech/styled-system'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { Flex, type FlexProps } from '../Flex'
 import { themeDefault } from '@gild-ui/core/theme'
 

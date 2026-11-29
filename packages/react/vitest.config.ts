@@ -25,7 +25,28 @@ export default defineConfig({
           setupFiles: ['./vitest.setup.ts'],
           globalSetup: ['./vitest.global.ts'],
           include: ['src/**/*.{test,spec}.{ts,tsx}'],
-          exclude: ['**/*.browser.test.*', '**/node_modules/**', '**/dist/**'],
+          exclude: [
+            '**/*.browser.test.*',
+            '**/*.react-server.test.*',
+            '**/node_modules/**',
+            '**/dist/**',
+          ],
+        },
+      },
+      {
+        // What a server component sees: the engine's `react-server` build, where `react` is its
+        // server build too. It is inlined, or Node resolves it without the condition.
+        resolve: { conditions: ['react-server'] },
+        ssr: { resolve: { conditions: ['react-server'], externalConditions: ['react-server'] } },
+        test: {
+          name: 'server',
+          globals: true,
+          environment: 'node',
+          include: ['src/**/*.react-server.test.{ts,tsx}'],
+          server: { deps: { inline: [/react/, /umber-style/] } },
+          // Each test imports React and the engine afresh, inlined: fast alone, slow under the
+          // load of the whole suite, like the other import tests (30 s there too).
+          testTimeout: 30_000,
         },
       },
       {

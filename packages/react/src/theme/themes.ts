@@ -71,6 +71,9 @@ export interface Theme extends CoreTheme {
   components?: OpenScale<ThemeComponents>
 }
 
+/** This package's `Theme` under a name no other interface of the engine's modules has: the bridge extends the engine's `Theme` from it. */
+export type GildTheme = Theme
+
 /** The theme the app registered (see `Register` in the core), or this package's `Theme` when it registered none. */
 export type AppTheme = RegisteredTheme<Theme>
 

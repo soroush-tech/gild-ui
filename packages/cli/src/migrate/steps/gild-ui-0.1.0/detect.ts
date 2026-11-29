@@ -37,7 +37,13 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
   const css = local('css')
   const keyframes = local('keyframes')
   const withTheme = local('withTheme')
-  const withStyles = local('withStyles')
+  // `withStyles` is not exported any more, so its import is not one of `locals`: read it where it is written.
+  const withStyles = ast.program.body
+    .flatMap((statement) => (statement.type === 'ImportDeclaration' ? statement.specifiers : []))
+    .find(
+      (spec) =>
+        spec.type === 'ImportSpecifier' && (spec.imported as { name: string }).name === 'withStyles'
+    )?.local.name
   const styled = local('styled')
 
   walk(ast.program, (node) => {

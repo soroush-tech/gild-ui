@@ -63,8 +63,7 @@ ${
     ? `import type { ThemeComponents } from '${APP_PACKAGE}'
 `
     : ''
-}import { registerBaseTheme } from '${APP_PACKAGE}/ThemeProvider'
-${isTypeScript ? AUGMENTATION_STUB : ''}
+}${isTypeScript ? AUGMENTATION_STUB : ''}
 const themes = defineThemes(
   {
     light: createTheme(baseTheme, {
@@ -123,12 +122,10 @@ const themes = defineThemes(
       colorScheme: 'dark',
     }),
   },
-  {}${isTypeScript ? ' satisfies ThemeComponents' : ''}
+  {}${isTypeScript ? ' satisfies ThemeComponents' : ''},
+  // What a server component reads, with no provider above it: the theme the app starts in.
+  { default: '${scheme}' }
 )
-
-// What a server component reads, with no provider above it: the theme the app starts in. It is the
-// same object the provider gets, so the components and defaults match.
-registerBaseTheme(themes.${scheme})
 ${isTypeScript ? REGISTRATION : ''}
 export default themes
 `

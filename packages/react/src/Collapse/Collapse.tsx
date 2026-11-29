@@ -7,7 +7,7 @@ import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forw
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
 import type { CollapseSlot } from './Collapse.types'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import {
   useTransition,
   type TransitionCallbacks,

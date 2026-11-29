@@ -1,9 +1,14 @@
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { derivedBy } from './derivedTheme'
-import { EngineThemeProvider as DefaultThemeProvider } from './engine'
+import { ThemeProvider as DefaultThemeProvider } from '../styleEngine'
 import { baseTheme, type AppTheme, type Theme } from './themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
-import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
+import {
+  createTheme,
+  getDefaultTheme,
+  type Register,
+  type ThemeDefaults,
+} from '@gild-ui/core/theme'
 
 /**
  * Once themes are registered, `T` may have no key the registered themes lack, at any depth: each
@@ -28,7 +33,7 @@ type Same<T, Shape> = T extends
           : never
     }
 
-interface ThemeProviderProps<T> {
+interface ThemeProviderOwnProps<T> {
   children?: ReactNode
   /**
    * The active theme. Bring one theme, or as many as you like - switching
@@ -43,6 +48,23 @@ interface ThemeProviderProps<T> {
    */
   defaults?: ThemeDefaults
 }
+
+/** The props once the app registers its themes: it has no built-in theme to fall back to, so `theme` is required. */
+interface RegisteredThemeProviderProps<T> {
+  children?: ReactNode
+  /** The active theme: one of the registered themes. Switching between them is your state, not the provider's. */
+  theme: T & Exact<T, AppTheme>
+  /**
+   * Optional component default token/variant keys, merged into the theme
+   * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
+   * Two objects with the same contents give the same theme, so an inline literal is fine.
+   */
+  defaults?: ThemeDefaults
+}
+
+export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
+  ? RegisteredThemeProviderProps<T>
+  : ThemeProviderOwnProps<T>
 
 const noDefaults: ThemeDefaults = {}
 
@@ -60,8 +82,8 @@ const sameDefaults = (defaults: ThemeDefaults) => {
 // One derived theme for each theme and `defaults`: the engine sees the same object on every
 // render, on a server too, where `useMemo` keeps nothing between renders. A theme that needs
 // nothing added is its own derived theme, so the theme the app registered with
-// `registerBaseTheme` is the very object its provider gives the engine (a copy of it makes the
-// engine merge the two again on every render).
+// default theme `defineThemes` recorded is the very object its provider gives the engine (a copy of
+// it makes the engine merge the two again on every render).
 const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
   if (defaults !== noDefaults) return createTheme(theme, { defaults })
   return 'up' in theme.breakpoints ? theme : createTheme(theme, {})
@@ -86,12 +108,30 @@ const warnAboutComponents = (components: object | undefined) => {
   }
 }
 
+// Development only, once: a provider given a theme of the app's own while `defineThemes` never
+// recorded a default theme, so a server component (it has no provider above it) renders with the
+// built-in theme and not the app's.
+let warnedUndefined = false
+const warnAboutUndefined = (theme: Theme | undefined) => {
+  if (warnedUndefined || theme === undefined || theme === baseTheme || getDefaultTheme()) return
+  warnedUndefined = true
+  console.warn(
+    '[soroush] ThemeProvider was given a theme, but defineThemes was never called: server components render with the built-in theme. Define your themes with defineThemes(...) in your theme module.'
+  )
+}
+
+export function ThemeProvider<T extends Theme = Theme>(
+  props: Readonly<ThemeProviderProps<T>>
+): ReactElement
 export function ThemeProvider<T extends Theme = Theme>({
   children,
   theme,
   defaults,
-}: Readonly<ThemeProviderProps<T>>) {
-  if (process.env.NODE_ENV !== 'production') warnAboutComponents(theme?.components)
+}: Readonly<ThemeProviderOwnProps<T>>) {
+  if (process.env.NODE_ENV !== 'production') {
+    warnAboutComponents(theme?.components)
+    warnAboutUndefined(theme)
+  }
   return (
     <DefaultThemeProvider
       theme={withDefaults(theme ?? baseTheme, defaults ? sameDefaults(defaults) : noDefaults)}

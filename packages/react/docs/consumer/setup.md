@@ -30,22 +30,24 @@ It exports `light` and `dark`. The color ramps at the top (`carbonBlack`,
 app that copies them shares one color set. Change which ramp fills a palette slot if
 the app needs to, never the ramp values.
 
-Its last line, `registerBaseTheme(light)`, is what makes server components themed. A server
-component has no provider above it to read, so `useTheme()` and every component's styles read the
-theme registered once, at module level: its `components` (the looks of the components) and its
-`defaults` are real values there, and its tokens are CSS variables, so which theme the page is in
-(light or dark) decides their colors. Register the theme the app starts in. An app that registers
-nothing renders server components with the library's built-in theme, so nothing fails, but the
-app's own tokens and component styles reach server components only through the registration.
+no cookiIts `defineThemes` call, with `{ default: 'light' }`, is what makes server components themed. A
+server component has no provider above it to read, so `useTheme()` and every component's styles
+read one theme, the default theme `defineThemes` records at module level (the first theme, or the
+one `options.default` names): its `components` (the looks of the components) and its `defaults` are
+real values there, and its tokens are CSS variables, so which theme the page is in (light or dark)
+decides their colors. Name the theme the app starts in. An app that never calls `defineThemes`
+renders server components with the library's built-in theme, which lacks the app's own keys, so
+nothing fails, but the app's own tokens and component styles reach server components only through
+the default theme.
 
 The module is evaluated on both sides, which is the point: the server (the root layout imports
-it) and the browser (`providers.tsx` imports it) each hold their own copy of the registration.
+it) and the browser (`providers.tsx` imports it) each record their own default theme.
 
 ## 3. Layout and provider
 
 Copy `providers.tsx` to `app/providers.tsx`. It is a client component that does nothing but
-import the theme, so the browser's bundle (and the server render of client components) registers
-the base theme before any client component below it renders. `components` can hold functions, and a
+import the theme, so the browser's bundle (and the server render of client components) records
+the default theme before any client component below it renders. `components` can hold functions, and a
 function cannot cross from a server component to a client one.
 
 Then in `app/layout.tsx`, a server component. It reads the page's theme from a cookie, so the

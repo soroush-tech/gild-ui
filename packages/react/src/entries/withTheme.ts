@@ -1,3 +1,1 @@
-'use client'
-
-export { withTheme } from '../theme/withTheme'
+export { withTheme } from '../styleEngine'

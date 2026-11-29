@@ -23,7 +23,26 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+
+    /* The Gild UI packages as an installed app sees them: their built declarations, where the
+       themes this app registers reach every type. Vite still reads their source. Build them first
+       (`pnpm build`); `pnpm typecheck` at the root does, in dependency order. */
+    "paths": {
+      "src/*": ["./src/*"],
+      "content/*": ["./content/*"],
+      "packages/*": ["../../packages/*"],
+      "@gild-ui/react/utils/test/*": ["./@types/demoHelpers.d.ts"],
+      "packages/react/src/utils/test/storiesTransition": ["./@types/demoHelpers.d.ts"],
+      "@gild-ui/react": ["../../packages/react/dist/index.d.mts"],
+      "@gild-ui/react/*": ["../../packages/react/dist/*.d.mts"],
+      "@gild-ui/core/catalog": ["../../packages/core/dist/catalog.d.mts"],
+      "@gild-ui/core/*": ["../../packages/core/dist/*.d.mts"],
+      "@gild-ui/hooks": ["../../packages/hooks/dist/index.d.mts"],
+      "@gild-ui/hooks/*": ["../../packages/hooks/dist/*.d.mts"],
+      "@gild-ui/react-markdown": ["../../packages/react-markdown/dist/index.d.mts"],
+      "@gild-ui/react-markdown/*": ["../../packages/react-markdown/dist/*.d.mts"]
+    }
   },
   "include": ["@types", "src"],
   "exclude": ["src/**/*.e2e.*", "src/**/*.test.*"]

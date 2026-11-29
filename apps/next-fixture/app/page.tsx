@@ -12,7 +12,7 @@ import { switchScheme } from './actions'
 import { Counter } from './Counter'
 import { Later } from './Later'
 
-// A server component page: the static components render here with the theme the app registered,
+// A server component page: the static components render here with the default theme of defineThemes,
 // and the interactive ones (`Button`, `Tabs`, `Counter`) are client components it renders.
 export default function Page() {
   return (

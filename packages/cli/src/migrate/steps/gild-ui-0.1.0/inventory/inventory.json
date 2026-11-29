@@ -231,10 +231,10 @@
   {
     "id": "IMP-STYLE",
     "area": "imports",
-    "from": "@soroush.tech/design-system/style: `useStyle`, `withStyles`, `StyleFactory`, `StyleInput`",
-    "to": "@gild-ui/react (root; each also at /useStyle, /withStyles)",
+    "from": "@soroush.tech/design-system/style: `useStyle`",
+    "to": "@gild-ui/react (root; also at /useStyle)",
     "kind": "mechanical",
-    "how": "Import rewrite. Same names and call forms; `StyleFactory.getStyles` now returns the engine's `WebStyleObject` (STY-013). `useStyleValue` and `LiveValue` are new.",
+    "how": "Import rewrite. `useStyleValue` and `LiveValue` are new. `withStyles`, `StyleFactory` and `StyleInput` have no successor: the import is reported (EXP-005) and the call has its own item (CMP-007).",
     "evidence": [
       "npm @soroush.tech/design-system@2.2.0:package.json:654",
       "HEAD:packages/react/src/entries/useStyle.ts:1"
@@ -575,7 +575,7 @@
     "from": "`StylesConsumer` (component, /style)",
     "to": "removed",
     "kind": "manual",
-    "how": "Report each import and each `<StylesConsumer>` with file:line. In a function component call `useStyle` with a sheet (`StyleSheet.create((theme) => ({ ... }))`) and pass its entries as `style`; for a class component wrap it with `withStyles` (`@gild-ui/react/withStyles`), which gives it a `styles` entry.",
+    "how": "Report each import and each `<StylesConsumer>` with file:line. In a function component call `useStyle` with a sheet (`StyleSheet.create((theme) => ({ ... }))`) and pass its entries as `style`; for a class component wrap it with `withStyle(sheet)` (`@gild-ui/react/withStyle`), which gives it the entries of the sheet as `styles`.",
     "evidence": [
       "2.2.0:packages/design-system/src/style/StylesConsumer.tsx:1"
     ],
@@ -679,12 +679,12 @@
     "id": "CMP-007",
     "area": "components",
     "from": "`withStyles(style)(Component)`: the component gets `styles` as a `CSSObject`",
-    "to": "same call forms (`{ getStyles(theme) }` or a style object); `styles` is now one entry of a style sheet, typed `StyleOverride`",
+    "to": "`withStyle(sheet)(Component)`: the component gets the entries of a sheet as `styles`; `withStyles` is not exported",
     "kind": "manual",
-    "how": "The entry is opaque: pass it on as `style={styles}` to a Gild UI component. Reading inside it (`styles.color`, `{ ...styles }`) or handing it to anything but `style` no longer works: move that style into a `StyleSheet.create` entry. The step reports each `withStyles(...)(...)` call.",
+    "how": "Report each `withStyles(...)(...)` call with file:line. Make the style a sheet entry and wrap the component with the engine's `withStyle`: `withStyle(StyleSheet.create((theme) => ({ root: <the body of getStyles, or the style object> })))(Component)`, and write `style={styles.root}` where the component used `styles`. A function component calls `useStyle(sheet)` instead. The entry is opaque: pass it on as `style` to a Gild UI component; reading inside it (`styles.root.color`, `{ ...styles.root }`) no longer works, so move that style into a `StyleSheet.create` entry of its own.",
     "evidence": [
       "2.2.0:packages/design-system/src/style/hoc/withStyles.tsx:8",
-      "HEAD:packages/react/src/style/hoc/withStyles.tsx:10"
+      "HEAD:packages/react/src/entries/withStyle.ts:3"
     ],
     "fixtures": {
       "total": 0,
@@ -838,11 +838,11 @@
     "id": "THM-007",
     "area": "theme",
     "from": "(none) - `ThemeProvider` was the only place a theme was read, on server and client alike",
-    "to": "`registerBaseTheme(theme)` (`@gild-ui/react/ThemeProvider`), called once in the module that defines the themes, so server components read the app's `components`, `defaults` and tokens",
+    "to": "`defineThemes(themes, components, { default })` (`@gild-ui/core/theme`), called once in the module that defines the themes, with the theme the app starts in as `default` (the first theme if left out), so server components read the app's `components`, `defaults` and tokens",
     "kind": "manual",
-    "how": "Only for server-rendered apps with server components (Next App Router): report and print the recipe from the setup guide (`registerBaseTheme(light)` as the last line of the theme module, `providers.tsx` that imports it, `ThemeProvider` in the root layout). Client-only apps need nothing.",
+    "how": "Only for server-rendered apps with server components (Next App Router): report and print the recipe from the setup guide (`defineThemes(..., { default: 'light' })` in the theme module, `providers.tsx` that imports it, `ThemeProvider` in the root layout). Client-only apps need nothing.",
     "evidence": [
-      "HEAD:packages/react/src/theme/registerBaseTheme.ts:16",
+      "packages/core/src/theme/defaultTheme.ts:36",
       "HEAD:packages/react/docs/consumer/setup.md:32"
     ],
     "fixtures": null
@@ -995,10 +995,10 @@
   {
     "id": "STY-006",
     "area": "styling",
-    "from": "`useStyle`, `withStyles` and `Global` + `globalStyles`",
+    "from": "`useStyle` and `Global` + `globalStyles`",
     "to": "same API (`Global`'s `styles` is an object or `(theme) => object`; `<Global styles={globalStyles} />` unchanged); `Global` must be inside `ThemeProvider` as before",
     "kind": "mechanical",
-    "how": "Only the import changes (IMP-STYLE, IMP-ENGINE-GLOBAL, IMP-ENGINE), except what `withStyles` hands its component (CMP-007). Nothing else to edit.",
+    "how": "Only the import changes (IMP-STYLE, IMP-ENGINE-GLOBAL, IMP-ENGINE). Nothing else to edit.",
     "evidence": [
       "2.2.0:packages/design-system/src/theme/emotion.ts:20",
       "HEAD:packages/react/docs/engine.md:3"
@@ -1020,7 +1020,7 @@
     "id": "STY-007",
     "area": "ssr",
     "from": "Next.js App Router setup of 2.2.0: `Providers` client component with an Emotion registry (`createCache({ key }) ; cache.compat = true ; useServerInsertedHTML`) wrapping `<CacheProvider value={cache}><ThemeProvider theme>`",
-    "to": "no registry (\"no style registry is needed\"): root layout is a server component, `ThemeProvider` from `@gild-ui/react/ThemeProvider`, `providers.tsx` only imports the theme module, which ends with `registerBaseTheme(light)`",
+    "to": "no registry (\"no style registry is needed\"): root layout is a server component, `ThemeProvider` from `@gild-ui/react/ThemeProvider`, `providers.tsx` only imports the theme module, whose `defineThemes` call names the default theme",
     "kind": "manual",
     "how": "The step reports the registry hook (file:line of `useServerInsertedHTML`/`createCache`) and the `Providers` file, and prints the new setup guide (`packages/react/docs/consumer/setup.md`). Deleting the registry is not safe to automate: the file also holds the app's Global styles and layout wiring.",
     "evidence": [

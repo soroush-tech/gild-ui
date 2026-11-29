@@ -64,7 +64,7 @@ import { Typography } from '@gild-ui/react/Typography'
 import { Flex } from '@gild-ui/react/Flex'
 ```
 
-The styling system comes from the root `@gild-ui/react` - `ThemeProvider`, `LayoutProvider`, `useTheme`, `useDefaultProps`, `useMediaQuery`, `withTheme`, `styled`, `css`, `keyframes`, `Global`, `StyleSheet`, `useStyle`, `withStyle` and `withStyles` - and each name is also an entry point of its own (`@gild-ui/react/useTheme`). The style-prop functions (`space`, `system`, ...) are `@soroush.tech/styled-system`'s, and the theme (`baseTheme`, `createTheme`, the `Theme` type) is `@gild-ui/core/theme`'s: this package re-exports neither.
+The styling system comes from the root `@gild-ui/react` - `ThemeProvider`, `LayoutProvider`, `useTheme`, `useDefaultProps`, `useMediaQuery`, `withTheme`, `styled`, `css`, `keyframes`, `Global`, `StyleSheet`, `useStyle` and `withStyle` - and each name is also an entry point of its own (`@gild-ui/react/useTheme`). The style-prop functions (`space`, `system`, ...) are `@soroush.tech/styled-system`'s, and the theme (`baseTheme`, `createTheme`, the `Theme` type) is `@gild-ui/core/theme`'s: this package re-exports neither.
 
 ```ts
 import { styled, css } from '@gild-ui/react'
@@ -83,7 +83,7 @@ Overriding a component: its `style` prop takes entries of `StyleSheet.create` on
 import { StyleSheet, useStyle } from '@gild-ui/react'
 ```
 
-`withStyle`, `withStyles` and `withTheme` are the class-component twins of `useStyle` and `useTheme`: `withStyle(sheet)` hands a class the entries of a sheet as `styles`, and `withStyles` one `styles` entry to pass on as `style`. See [Styling and overriding](./docs/style.md).
+`withStyle` and `withTheme` are the class-component twins of `useStyle` and `useTheme`: `withStyle(sheet)` hands a class the entries of a sheet as `styles`. See [Styling and overriding](./docs/style.md).
 
 `Global` is on the root. The raw engine primitives for building your own global styles - `globalStyles`, and the SSR-only `CacheProvider`/`styleCache` pairing - live at `/engine`:
 
@@ -226,7 +226,6 @@ The theme belongs to you - the package only ships defaults. This section is the 
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
-import { registerBaseTheme } from '@gild-ui/react/ThemeProvider'
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 
 // Your themes - written from scratch or extended from the base, gathered by `defineThemes`.
@@ -235,11 +234,10 @@ export const themes = defineThemes(
     light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
     dark: createTheme(baseTheme, { palette: { primary: { main: '#00ff88' } } }),
   },
-  {}
+  {},
+  // The theme server components read, which have no provider above them (the first if left out).
+  { default: 'dark' }
 )
-
-// The theme the app starts in, for server components, which have no provider above them.
-registerBaseTheme(themes.dark)
 
 // Mode switching is app policy - own the state and pass the active theme:
 const [isDark, setIsDark] = useState(true)

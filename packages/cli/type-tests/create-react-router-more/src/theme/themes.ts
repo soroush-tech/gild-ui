@@ -2,7 +2,6 @@
 // Every token is listed at https://gild-ui.soroush.design/react/theme/
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
-import { registerBaseTheme } from '@gild-ui/react/ThemeProvider'
 
 // To add tokens of your own, declare them here, then give them values in each theme:
 //
@@ -72,12 +71,10 @@ const themes = defineThemes(
       colorScheme: 'dark',
     }),
   },
-  {} satisfies ThemeComponents
+  {} satisfies ThemeComponents,
+  // What a server component reads, with no provider above it: the theme the app starts in.
+  { default: 'light' }
 )
-
-// What a server component reads, with no provider above it: the theme the app starts in. It is the
-// same object the provider gets, so the components and defaults match.
-registerBaseTheme(themes.light)
 
 declare module '@gild-ui/core/theme' {
   interface Register {

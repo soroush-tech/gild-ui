@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
 import { derivedBy } from './derivedTheme'
-import { EngineThemeProvider } from './engine'
+import { getEngine, ThemeProvider } from '../styleEngine'
 import { baseTheme, type Theme } from './themes'
 import { createTheme, type ThemeLayout } from '@gild-ui/core/theme'
 import { deepMerge } from '@gild-ui/core/utils'
@@ -47,12 +47,12 @@ const withLayout = derivedBy((theme: Theme, layout: ThemeLayout) =>
 export function LayoutProvider({ layout, children }: Readonly<LayoutProviderProps>) {
   const derive = useCallback(
     (outer: Theme) => {
-      // Without a ThemeProvider, the engine's theme is `{}` - build on the base theme, as
-      // ThemeProvider does by default.
-      const theme = 'breakpoints' in outer ? outer : baseTheme
+      // Without a ThemeProvider, the engine's theme is `{}` - build on the base theme the app
+      // gave the engine (the default theme of `defineThemes`), which is the built-in one when it has none.
+      const theme = 'breakpoints' in outer ? outer : (getEngine().givenTheme ?? baseTheme)
       return withLayout(theme, layout)
     },
     [layout]
   )
-  return <EngineThemeProvider theme={derive}>{children}</EngineThemeProvider>
+  return <ThemeProvider theme={derive}>{children}</ThemeProvider>
 }

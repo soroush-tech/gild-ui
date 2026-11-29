@@ -36,16 +36,26 @@ const keepUseClient = {
       (chunk.name !== 'index' &&
         index?.endsWith('/index.ts') === true &&
         hasClientModule(index.slice(0, index.lastIndexOf('/') + 1)))
-    return isClient && !code.startsWith('"use client"') ? `"use client";\n${code}` : null
+    // An entry that is itself a client module keeps its own directive.
+    const isOwn = index ? clientModules.has(index) : false
+    return isClient && !isOwn && !code.startsWith('"use client"') ? `"use client";\n${code}` : null
   },
 }
 
 export default defineConfig({
-  entry: Object.fromEntries(
-    Object.entries(exports)
-      .filter(([subpath]) => subpath in publishConfig.exports)
-      .map(([subpath, file]) => [subpath === '.' ? 'index' : subpath.slice(2), file])
-  ),
+  // `styleEngine` is the one module with a side effect (it configures the engine), so it is an entry
+  // of its own, and the file name that `sideEffects` of package.json lists stays the same.
+  // `CacheProvider` is the one client module a server-capable entry (`engine`) re-exports: as an
+  // entry of its own it stays a chunk with the directive, and the `engine` entry file has none.
+  entry: {
+    ...Object.fromEntries(
+      Object.entries(exports)
+        .filter(([subpath]) => subpath in publishConfig.exports)
+        .map(([subpath, file]) => [subpath === '.' ? 'index' : subpath.slice(2), file])
+    ),
+    styleEngine: 'src/styleEngine.ts',
+    CacheProvider: 'src/theme/CacheProvider.ts',
+  },
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,

@@ -1,7 +1,7 @@
 import { type AnchorHTMLAttributes, type ComponentType, type ElementType } from 'react'
 import { styled } from '../style/styled'
 import { type CSSObject, type Theme } from '../theme/themes'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { Typography, type TypographyProps } from '../Typography'
 import { themeDefault } from '@gild-ui/core/theme'
 import { getAnchorRel } from '@gild-ui/core/utils'

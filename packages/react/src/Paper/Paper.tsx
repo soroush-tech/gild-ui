@@ -5,7 +5,7 @@ import type { PaperSlot } from './Paper.types'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { system } from '@soroush.tech/styled-system'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { Flex, type FlexProps } from '../Flex'
 import { themeDefault } from '@gild-ui/core/theme'
 

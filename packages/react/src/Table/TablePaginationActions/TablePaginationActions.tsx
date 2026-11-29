@@ -5,7 +5,7 @@ import { PaginationItem, type PaginationItemSize } from '../../Pagination'
 import { styled } from '../../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
 import type { TablePaginationActionsSlot } from './TablePaginationActions.types'
-import { useTheme } from '../../theme/hooks/useTheme'
+import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 
 export type TablePaginationActionType = 'first' | 'previous' | 'next' | 'last'

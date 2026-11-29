@@ -6,6 +6,10 @@
     {
       "files": ["*.config.ts", "vitest.setup.ts", "scripts/**", ".storybook/**"],
       "env": { "node": true }
+    },
+    {
+      "files": ["type-tests/**"],
+      "rules": { "react-refresh/only-export-components": "off" }
     }
   ]
 }

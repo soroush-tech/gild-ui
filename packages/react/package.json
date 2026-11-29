@@ -23,7 +23,11 @@
     "url": "https://github.com/soroush-tech/gild-ui/issues"
   },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "./src/styleEngine.ts",
+    "./dist/styleEngine.mjs",
+    "./dist/styleEngine.cjs"
+  ],
   "files": [
     "dist"
   ],
@@ -112,8 +116,7 @@
     "./StyleSheet": "./src/entries/StyleSheet.ts",
     "./Global": "./src/entries/Global.ts",
     "./useStyle": "./src/entries/useStyle.ts",
-    "./withStyle": "./src/entries/withStyle.ts",
-    "./withStyles": "./src/entries/withStyles.ts"
+    "./withStyle": "./src/entries/withStyle.ts"
   },
   "types": "./src/index.ts",
   "publishConfig": {
@@ -929,16 +932,6 @@
           "types": "./dist/withStyle.d.cts",
           "default": "./dist/withStyle.cjs"
         }
-      },
-      "./withStyles": {
-        "import": {
-          "types": "./dist/withStyles.d.mts",
-          "default": "./dist/withStyles.mjs"
-        },
-        "require": {
-          "types": "./dist/withStyles.d.cts",
-          "default": "./dist/withStyles.cjs"
-        }
       }
     },
     "main": "./dist/index.cjs",
@@ -961,7 +954,7 @@
     "test": "vitest run",
     "test:storybook": "vitest run --project=storybook",
     "test:coverage": "vitest run --coverage",
-    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && node scripts/check-dts.mjs && node scripts/check-catalog-dist.mjs && tsc -p type-tests/tsconfig.json && node scripts/check-single-copy.mjs",
+    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && node scripts/check-dts.mjs && node scripts/check-catalog-dist.mjs && tsc -p type-tests/tsconfig.json && tsc -p type-tests/register/tsconfig.json && node scripts/check-single-copy.mjs",
     "check:dts": "node scripts/check-dts.mjs",
     "check:catalog-dist": "node scripts/check-catalog-dist.mjs",
     "check:single-copy": "node scripts/check-single-copy.mjs",
@@ -973,10 +966,10 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "^6.0.3",
-    "@umber-style/cache": "^0.9.0",
-    "@umber-style/react": "^0.9.0",
-    "@umber-style/server": "^0.9.0",
-    "@umber-style/styled": "^0.9.0"
+    "@umber-style/cache": "0.9.1",
+    "@umber-style/react": "0.9.1",
+    "@umber-style/server": "0.9.1",
+    "@umber-style/styled": "0.9.1"
   },
   "peerDependencies": {
     "next": "^16.3.0",

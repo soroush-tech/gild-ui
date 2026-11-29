@@ -1,6 +1,5 @@
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
-import { registerBaseTheme } from '@gild-ui/react/ThemeProvider'
 import { alpha, generateBoxShadow } from '@gild-ui/core/utils'
 
 // Brand color ramps. Every app that copies them shares one color set, so change which
@@ -302,14 +301,14 @@ const darkTheme = createTheme(baseTheme, {
   shadows: darkShadows,
 })
 
-export const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)
+// `default` names the theme a server component reads, with no provider above it (the first theme
+// when left out). The module is imported by the root layout and by `providers.tsx`, so the server
+// and the browser each record it.
+export const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components, {
+  default: 'light',
+})
 
 export const { light, dark } = themes
-
-// What a server component reads, with no provider above it: its `components` and `defaults`.
-// The module is imported by the root layout and by `providers.tsx`, so the server and the browser
-// each register it.
-registerBaseTheme(light)
 
 // Tells every library the themes' colors, sizes and looks.
 declare module '@gild-ui/core/theme' {

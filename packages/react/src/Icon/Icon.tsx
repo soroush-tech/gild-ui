@@ -5,7 +5,7 @@ import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/ove
 import type { IconSlot } from './Icon.types'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { system, layout, space } from '@soroush.tech/styled-system'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { type TextColorToken } from '../Typography'
 import { icons, type IconName } from './icons'
 import { themeDefault, type ThemeIconSizes } from '@gild-ui/core/theme'

@@ -13,7 +13,7 @@ import {
 import { styled } from '../style/styled'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { Modal, type ModalCloseReason } from '../Modal'
 import { Paper, type PaperElevation } from '../Paper'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'

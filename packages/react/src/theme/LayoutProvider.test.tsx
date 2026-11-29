@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+import { getEngine } from '@umber-style/react'
 import type { ReactNode } from 'react'
 import { render, renderHook, screen } from '@testing-library/react'
-import { useTheme } from './hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { LayoutProvider } from './LayoutProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { baseTheme, type Theme } from './themes'
@@ -85,6 +86,25 @@ describe('LayoutProvider', () => {
     })
     expect(result.current.palette).toStrictEqual(baseTheme.palette)
     expect(result.current.layout.lg?.content?.maxWidth).toBe('1376px')
+  })
+
+  it('builds on the theme the app gave the engine, not the built-in one', () => {
+    const given = createTheme(baseTheme, { palette: { primary: { main: '#abcdef' } } })
+    const spy = vi.spyOn(getEngine(), 'givenTheme', 'get').mockReturnValue(given)
+    const { result } = renderHook(() => useTheme(), {
+      wrapper: ({ children }) => <LayoutProvider layout={page}>{children}</LayoutProvider>,
+    })
+    spy.mockRestore()
+    expect(result.current.palette.primary.main).toBe('#abcdef')
+  })
+
+  it('falls back to the built-in theme when the engine was given none', () => {
+    const spy = vi.spyOn(getEngine(), 'givenTheme', 'get').mockReturnValue(undefined)
+    const { result } = renderHook(() => useTheme(), {
+      wrapper: ({ children }) => <LayoutProvider layout={page}>{children}</LayoutProvider>,
+    })
+    spy.mockRestore()
+    expect(result.current.palette).toStrictEqual(baseTheme.palette)
   })
 
   it("puts the styled elements inside on the page's frame", () => {

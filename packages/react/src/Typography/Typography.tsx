@@ -1,5 +1,5 @@
 import { type CSSProperties, type ElementType, type HTMLAttributes } from 'react'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import type {
   SpaceProps,
   LayoutProps,

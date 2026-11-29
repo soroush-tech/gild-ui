@@ -10,7 +10,7 @@ describe('createThemesSource', () => {
       /\nconst themes = defineThemes\(\n {2}\{\n {4}light: createTheme\(baseTheme, \{\n/
     )
     expect(source).toMatch(/\n {4}dark: createTheme\(baseTheme, \{\n/)
-    expect(source).toMatch(/\n {2}\},\n {2}\{\} satisfies ThemeComponents\n\)\n/)
+    expect(source).toMatch(/\n {2}\},\n {2}\{\} satisfies ThemeComponents,\n/)
     expect(source).toMatch(/\nexport default themes\n$/)
     // Every theme ends with a literal object: no theme is built by a function or from a variable.
     const themeCalls = [...source.matchAll(/createTheme\((\w+), (.)/g)]
@@ -31,13 +31,13 @@ describe('createThemesSource', () => {
     )
   })
 
-  it('registers the theme the app starts in as the base theme, and types the components in TypeScript only', () => {
+  it('names the theme the app starts in as the default theme, and types the components in TypeScript only', () => {
     const dark = createThemesSource({ isTypeScript: true, scheme: 'dark' })
-    expect(dark).toContain("import { registerBaseTheme } from '@gild-ui/react/ThemeProvider'")
+    expect(dark).not.toContain('registerBaseTheme')
     expect(dark).toContain("import type { ThemeComponents } from '@gild-ui/react'")
-    expect(dark).toContain('\nregisterBaseTheme(themes.dark)\n')
+    expect(dark).toContain("{ default: 'dark' }")
     const js = createThemesSource({ isTypeScript: false, scheme: 'light' })
-    expect(js).toContain('\nregisterBaseTheme(themes.light)\n')
+    expect(js).toContain("{ default: 'light' }")
     expect(js).not.toContain('ThemeComponents')
   })
 })

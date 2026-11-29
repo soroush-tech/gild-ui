@@ -4,8 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 // An app that imports only `styled` - no theme provider module, no component of a library - must
-// still get the engine configured: the package is free of side effects, so what configures it is a
-// function its own styled module calls.
+// still get the engine configured: its own styled module reaches the one module that configures it.
 const configure = vi.hoisted(() => vi.fn())
 vi.mock('@umber-style/react', async (importOriginal) => {
   const engine = await importOriginal<typeof import('@umber-style/react')>()
@@ -18,14 +17,15 @@ describe('importing only styled', () => {
     configure.mockClear()
   })
 
-  it('configures the engine with the library cache and raw keys, once', async () => {
+  it('configures the engine with the library cache, theme and token modes, once', async () => {
     const { styled, css, keyframes } = await import('./styled')
     await import('./styled')
     expect(configure).toHaveBeenCalledTimes(1)
     expect(configure).toHaveBeenCalledWith(
       expect.objectContaining({
         cache: expect.objectContaining({ key: 'soroush' }),
-        rawKeys: expect.arrayContaining(['components', 'defaults', 'breakpoints']),
+        modes: expect.objectContaining({ breakpoints: 'raw', 'text.inherit': 'raw' }),
+        rawKeys: ['components', 'defaults'],
       })
     )
     // `css` and `keyframes` come through the same module, so they are configured with `styled`.

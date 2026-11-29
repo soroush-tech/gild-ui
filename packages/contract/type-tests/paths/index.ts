@@ -12,13 +12,10 @@ import {
   useStyle,
   useTheme,
   withStyle,
-  withStyles,
   withTheme,
   type CSSObject,
   type ComponentConfig,
   type LayoutProviderProps,
-  type StyleFactory,
-  type StyleInput,
   type ThemeComponents,
 } from '@gild-ui/react'
 import * as AccordionEntry from '@gild-ui/react/Accordion'
@@ -100,7 +97,6 @@ import * as useMediaQueryEntry from '@gild-ui/react/useMediaQuery'
 import * as useStyleEntry from '@gild-ui/react/useStyle'
 import * as useThemeEntry from '@gild-ui/react/useTheme'
 import * as withStyleEntry from '@gild-ui/react/withStyle'
-import * as withStylesEntry from '@gild-ui/react/withStyles'
 import * as withThemeEntry from '@gild-ui/react/withTheme'
 
 export const entries = [
@@ -183,7 +179,6 @@ export const entries = [
   useStyleEntry,
   useThemeEntry,
   withStyleEntry,
-  withStylesEntry,
   withThemeEntry,
 ]
 export const rootNames = [
@@ -199,14 +194,6 @@ export const rootNames = [
   useStyle,
   useTheme,
   withStyle,
-  withStyles,
   withTheme,
 ]
-export type RootTypes = [
-  CSSObject,
-  ComponentConfig,
-  LayoutProviderProps,
-  StyleFactory,
-  StyleInput,
-  ThemeComponents,
-]
+export type RootTypes = [CSSObject, ComponentConfig, LayoutProviderProps, ThemeComponents]

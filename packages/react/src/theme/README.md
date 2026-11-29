@@ -37,23 +37,23 @@ const [isDark, setIsDark] = useState(true)
 
 The web app's reference implementation is `apps/web/src/theme/ThemeModeProvider.tsx` (context + `useThemeMode()` + the brand theme pair).
 
-## registerBaseTheme - the theme of server components
+## The default theme - the theme of server components
 
-A server component has no provider above it to read. `registerBaseTheme(theme)` (from
-`@gild-ui/react/ThemeProvider`) gives the engine the app's base theme once, at module level, and
-`useTheme()`, `useDefaultProps` and every component's styles read it there: `components` and `defaults`
-as real values, the tokens as CSS variables, so the page's theme (light or dark) decides their
-colors. Call it in the module that defines the app's themes, which the root layout and a client
-`Providers` component both import (the server and the browser each register it). A client component
+A server component has no provider above it to read. `defineThemes` (from `@gild-ui/core/theme`)
+records the app's default theme (the first theme, or `options.default`) once, at module level, and
+the engine takes it as its base theme, whichever of the two modules runs first. `useTheme()`,
+`useDefaultProps` and every component's styles read it there: `components` and `defaults` as real
+values, the tokens as CSS variables, so the page's theme (light or dark) decides their colors. Put
+`defineThemes` in the module that defines the app's themes, which the root layout and a client
+`Providers` component both import (the server and the browser each record it). A client component
 with no provider above it reads it too. See [`docs/consumer/setup.md`](../../docs/consumer/setup.md).
 
-The engine's base theme is the library's built-in `baseTheme` until an app registers its own, so an
-app that never calls `registerBaseTheme` still renders server components, with the built-in theme.
-Registration is still how the app's own tokens and component styles reach them.
+The engine's base theme is the library's built-in `baseTheme` until an app defines its themes, so
+an app that never calls `defineThemes` still renders server components, with the built-in theme,
+which lacks the app's own keys.
 
 ```tsx
-export const themes = defineThemes({ light, dark }, components)
-registerBaseTheme(themes.light)
+export const themes = defineThemes({ light, dark }, components, { default: 'light' })
 ```
 
 ## LayoutProvider - a page's own layout

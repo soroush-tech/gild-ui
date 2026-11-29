@@ -29,6 +29,14 @@ describe('defineThemes', () => {
     expect(defineThemes({ had }, components).had.components).toBe(components)
   })
 
+  it('takes no components: every theme gets an empty one, and the types still check the themes', () => {
+    const defined = defineThemes({ light, dark })
+    expect(defined.light.components).toEqual({})
+    expect(defined.dark.components).toEqual({})
+    // @ts-expect-error -- dark lacks the palette.brand that light has
+    expect(defineThemes({ light, dark: createTheme(baseTheme, {}) })).toHaveProperty('light')
+  })
+
   it('types: the themes must share every key, and the message names the theme and the key', () => {
     // @ts-expect-error -- dark lacks the palette.brand that light has
     expect(defineThemes({ light, dark: createTheme(baseTheme, {}) }, {})).toHaveProperty('light')

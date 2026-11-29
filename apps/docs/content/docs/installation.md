@@ -27,8 +27,8 @@ npx @soroush.design/cli init
 It shows every change before it makes one, and writes nothing until you say yes:
 
 - `src/theme/themes` - a `light` and a `dark` theme, each a `createTheme(baseTheme, {...})` call
-  you make your own, gathered by `defineThemes`, with the registration of the themes' types and
-  `registerBaseTheme`;
+  you make your own, gathered by `defineThemes`, with the registration of the themes' types and the
+  theme the app starts in as the default;
 - `src/theme/Providers` - the `ThemeProvider` with the base page styles;
 - your root - what it renders is wrapped in `<Providers>`;
 - the install of `@gild-ui/react` and `@gild-ui/core`, with your own package manager.
@@ -57,7 +57,6 @@ Every component reads its colors, spacing, and typography from the theme. Wrap y
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
-import { registerBaseTheme } from '@gild-ui/react/ThemeProvider'
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 
 export const themes = defineThemes(
@@ -65,11 +64,10 @@ export const themes = defineThemes(
     light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
     dark: createTheme(baseTheme, { name: 'dark', colorScheme: 'dark' }),
   },
-  {}
+  {},
+  // The theme server components read, which have no provider above them (the first theme if left out).
+  { default: 'dark' }
 )
-
-// The theme the app starts in, for server components, which have no provider above them.
-registerBaseTheme(themes.dark)
 
 declare module '@gild-ui/core/theme' {
   interface Register {

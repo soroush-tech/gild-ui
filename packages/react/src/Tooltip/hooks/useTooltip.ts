@@ -9,7 +9,7 @@ import {
   type SyntheticEvent,
 } from 'react'
 import { useControlled } from '@gild-ui/hooks/useControlled'
-import { useTheme } from '../../theme/hooks/useTheme'
+import { useTheme } from '../../styleEngine'
 import { TooltipGroupContext, getThemeTooltipGroup } from '../TooltipGroupContext'
 
 export interface UseTooltipParams {

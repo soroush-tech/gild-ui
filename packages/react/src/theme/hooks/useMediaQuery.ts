@@ -1,9 +1,7 @@
 'use client'
 
-import { configureEngine } from '../../style/engine'
-
 // An app may reach the hook without a styled component.
-configureEngine()
+import '../../styleEngine'
 
 /**
  * Whether a media query (`(min-width: 600px)`) matches, for what a style cannot do: render one

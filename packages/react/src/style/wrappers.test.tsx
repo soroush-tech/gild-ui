@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { baseTheme, type Theme } from '../theme/themes'
-import { withTheme } from '../theme/withTheme'
+import { withTheme } from '../styleEngine'
 import { StyleSheet, useStyle, withStyle } from './styled'
 
 const wrapper = ({ children }: { children: ReactNode }) => (

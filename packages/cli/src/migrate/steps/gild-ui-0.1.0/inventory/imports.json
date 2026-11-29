@@ -5730,38 +5730,41 @@
           "rule": "IMP-STYLE"
         },
         {
-          "name": "withStyles",
-          "kind": "value",
-          "status": "moved",
-          "to": "@gild-ui/react",
-          "rule": "IMP-STYLE"
-        },
-        {
           "name": "StylesConsumer",
           "kind": "value",
           "status": "removed",
           "to": null,
           "rule": "EXP-005",
-          "note": "Not exported; use `useStyle` in a function component, or `withStyles` for a class."
+          "note": "Not exported; use `useStyle` in a function component, or `withStyle(sheet)` for a class."
+        },
+        {
+          "name": "withStyles",
+          "kind": "value",
+          "status": "removed",
+          "to": null,
+          "rule": "EXP-005",
+          "note": "Not exported; make the style a sheet entry and wrap the class with `withStyle(sheet)` (CMP-007)."
         },
         {
           "name": "StyleFactory",
           "kind": "type",
-          "status": "moved",
-          "to": "@gild-ui/react",
-          "rule": "IMP-STYLE"
+          "status": "removed",
+          "to": null,
+          "rule": "EXP-005",
+          "note": "Not exported; write the style as a `StyleSheet.create` entry."
         },
         {
           "name": "StyleInput",
           "kind": "type",
-          "status": "moved",
-          "to": "@gild-ui/react",
-          "rule": "IMP-STYLE"
+          "status": "removed",
+          "to": null,
+          "rule": "EXP-005",
+          "note": "Not exported; write the style as a `StyleSheet.create` entry."
         }
       ],
       "to": "split",
       "splitTargets": {
-        "@gild-ui/react": 5
+        "@gild-ui/react": 1
       }
     },
     {
@@ -6734,7 +6737,7 @@
       "types": ["Shape"]
     },
     "@gild-ui/react": {
-      "values": ["registerBaseTheme", "useMediaQuery", "alpha", "negate", "useStyleValue"],
+      "values": ["useMediaQuery", "alpha", "negate", "useStyleValue"],
       "types": ["LiveValue"]
     },
     "@gild-ui/react/Accordion": {
@@ -7223,7 +7226,7 @@
       "types": ["ControlledArgs"]
     },
     "@gild-ui/react/ThemeProvider": {
-      "values": ["ThemeProvider", "registerBaseTheme"],
+      "values": ["ThemeProvider"],
       "types": []
     },
     "@gild-ui/react/LayoutProvider": {
@@ -7264,11 +7267,7 @@
     },
     "@gild-ui/react/useStyle": {
       "values": ["useStyle", "useStyleValue"],
-      "types": ["StyleFactory", "StyleInput", "LiveValue"]
-    },
-    "@gild-ui/react/withStyles": {
-      "values": ["withStyles"],
-      "types": []
+      "types": ["LiveValue"]
     },
     "@gild-ui/hooks": {
       "values": [
@@ -7522,7 +7521,6 @@
     "@gild-ui/react/keyframes",
     "@gild-ui/react/Global",
     "@gild-ui/react/useStyle",
-    "@gild-ui/react/withStyles",
     "@gild-ui/hooks",
     "@gild-ui/hooks/useControlled",
     "@gild-ui/hooks/useDebounce",

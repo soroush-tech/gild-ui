@@ -6,14 +6,14 @@ How the theme is built, how components are structured, and the conventions every
 
 ## Stack
 
-| Concern                   | Library                                                                                                                       |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| CSS-in-JS                 | UmberStyle: `@umber-style/styled` + `@umber-style/react` (internal only - configured in `packages/react/src/style/engine.ts`) |
-| Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                        |
-| Custom prop→scale mapping | `styled-system` `system()`                                                                                                    |
-| Prop filtering            | `@styled-system/should-forward-prop`                                                                                          |
-| Component stories         | Storybook v10 (`@storybook/react-vite`)                                                                                       |
-| Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                      |
+| Concern                   | Library                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| CSS-in-JS                 | UmberStyle: `@umber-style/styled` + `@umber-style/react` (internal only - configured in `packages/react/src/styleEngine.ts`) |
+| Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                       |
+| Custom prop→scale mapping | `styled-system` `system()`                                                                                                   |
+| Prop filtering            | `@styled-system/should-forward-prop`                                                                                         |
+| Component stories         | Storybook v10 (`@storybook/react-vite`)                                                                                      |
+| Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                     |
 
 ---
 
@@ -51,7 +51,7 @@ Each scale is a named, consumer-extensible interface (declared in `src/theme/the
 
 ### Theme augmentation
 
-The entire type layer is declared natively - as plain exported interfaces owned by this package - in `src/theme/themes.ts`. `Theme` is this package's own type, not the engine's: the styling engine is an internal implementation detail (see `src/theme/engine.ts`) and is never part of the public type surface. `declare module '@gild-ui/core/theme'` is the augmentation surface consumers use to extend scales by declaration merging; it survives tsdown's chunked d.ts output the same way augmenting an external module used to (verified by `type-tests/augmentation.ts`).
+The entire type layer is declared natively - as plain exported interfaces owned by this package - in `src/theme/themes.ts`. `Theme` is this package's own type, not the engine's: the styling engine is an internal implementation detail (see `src/styleEngine.ts`) and is never part of the public type surface. `declare module '@gild-ui/core/theme'` is the augmentation surface consumers use to extend scales by declaration merging; it survives tsdown's chunked d.ts output the same way augmenting an external module used to (verified by `type-tests/augmentation.ts`).
 
 ```ts
 import { type Theme } from '@gild-ui/core/theme'

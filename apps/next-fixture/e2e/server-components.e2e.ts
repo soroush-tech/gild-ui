@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// The page is a server component. Its static components are styled by the theme the app registered:
+// The page is a server component. Its static components are styled by the default theme of defineThemes (the first theme):
 // the tokens, the `defaults` and a look from `components`, in the first HTML, so a browser with no
 // JavaScript shows them. The interactive components are client components the page renders.
 //
@@ -25,7 +25,7 @@ const expectStaticLook = async (page: Page, colors: typeof light) => {
   // A look from the theme: `components.Card.variants` for the `interactive` variant.
   expect(await style(page, 'card', 'border-left-color')).toBe(primary)
   expect(await style(page, 'card', 'border-left-width')).toBe('4px')
-  // The brand color on a static component.
+  // The brand color on a static component: `palette.brand` is a key only the app's theme has.
   expect(
     await page
       .getByTestId('progress')

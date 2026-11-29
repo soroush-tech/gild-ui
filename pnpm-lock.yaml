@@ -523,17 +523,17 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3(prop-types@15.8.1)
       '@umber-style/cache':
-        specifier: ^0.9.0
-        version: 0.9.0
+        specifier: 0.9.1
+        version: 0.9.1
       '@umber-style/react':
-        specifier: ^0.9.0
-        version: 0.9.0(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.9.1
+        version: 0.9.1(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@umber-style/server':
-        specifier: ^0.9.0
-        version: 0.9.0
+        specifier: 0.9.1
+        version: 0.9.1
       '@umber-style/styled':
-        specifier: ^0.9.0
-        version: 0.9.0(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.9.1
+        version: 0.9.1(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@soroush.tech/eslint-config':
         specifier: workspace:*
@@ -3372,20 +3372,20 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@umber-style/cache@0.9.0':
-    resolution: {integrity: sha512-nfcqIbrMf6DXP1V+5RmleRf3JZiAgYu0P06V+WJn9T7TIMUTRcPAiGxMMdDECqO2iYi/hcdPGd1qszG9F9JfBA==}
+  '@umber-style/cache@0.9.1':
+    resolution: {integrity: sha512-NsRNVcIHUDFMOjDJD7YN8VHFBLJpaquxcMLiJsz3r/UZv3iazv840j6xDDxO1A1tsf5GGpPv4wZQb4gOq1suDw==}
 
-  '@umber-style/core@0.9.0':
-    resolution: {integrity: sha512-zebSeNdkMJyjkJ+3P6wTGLaH1cxuQtzI6QXvJBa4qVwpSoJEgOM7WqOo7/ihX4cSXShJQFimx519bMKa0r8nEA==}
-
-  '@umber-style/is-prop-valid@0.7.0':
-    resolution: {integrity: sha512-GiaqPzWBroBPc2CxQpjE2FM/Aey+gvIbBSLDUUSF5LGQkCZQfrnLo+nvJWcD1YhSv0NFefvG5XiQB0fl5M9iFg==}
+  '@umber-style/core@0.9.1':
+    resolution: {integrity: sha512-WJqgDTBlXLxxq+wOOWbexx1BJP/T59Dj7OImYUbl5qFai+dzDlcIK0qhJ6yh+0wl/ORpeEalAZ8OThtk9h3gkA==}
 
   '@umber-style/is-prop-valid@0.9.0':
     resolution: {integrity: sha512-1p4VTnyEBKRyQaOn7Jf6QcQajZAcwvSc6vAAtK/Ej/6x5mHt3Yu+lr+9U/8X6E5vMXcdSJocn0KGF8vqbf1C5Q==}
 
-  '@umber-style/react@0.9.0':
-    resolution: {integrity: sha512-q3AYGc1tNjxi1Ho5x739Heb3AEDqUm5Ly1TG4LmZe37QMd6ueKFYmOqzVKezwhUjl9okzA507mICxNtM3+8kEQ==}
+  '@umber-style/is-prop-valid@0.9.1':
+    resolution: {integrity: sha512-6dTpiDDiqus7UTDbc3L5R++Re6Lw/b50OyUS1oKL9FYQYpvnri81h0JSh9smnAj4wCFq6DhHbESSbQk4B1Yduw==}
+
+  '@umber-style/react@0.9.1':
+    resolution: {integrity: sha512-+Z5CUpJBNl6lyCVy2ZxVlaUeX4KUqS8HSvqr8fJICRGygIUcU1B+xTf671zIoYHz47VtGzYUdOvB1M1rti4A+w==}
     peerDependencies:
       next: ^16.3.0
       react: ^19.0.0
@@ -3393,11 +3393,11 @@ packages:
       next:
         optional: true
 
-  '@umber-style/server@0.9.0':
-    resolution: {integrity: sha512-NU445GhSSx4ClNopeKE1TI6bQT+ffByQzJq+qqjoPmered5htqgZ7pYxLGxZ2rF6IjA0NdPe9PjtsTr+wYf+oQ==}
+  '@umber-style/server@0.9.1':
+    resolution: {integrity: sha512-kHs6eJx2n2Yy9hEU3/TVU8S4GL1oc5cnDSdZkyTZGNE8ZiBJJOb4zRf78Si3FWfEHbsYhBicXH2tr9tzLKoL+A==}
 
-  '@umber-style/styled@0.9.0':
-    resolution: {integrity: sha512-pc/7ybiDyPNOZN8suOhr/X4yrTKzm6ThrFAPXPIssfNIOyhWILAsLKUBVyx8fL5RaEofFHI7DTHTZRQUjESyrA==}
+  '@umber-style/styled@0.9.1':
+    resolution: {integrity: sha512-l+aR+2/5NtMMAN1VYHpsvs81b0FdYToPf8Bf09fXmOnzzz0SNQ6cCMdAn43Fn4UIVZboDePxIuI3Jk2HhTEoNA==}
     peerDependencies:
       react: ^19.0.0
 
@@ -8570,7 +8570,7 @@ snapshots:
 
   '@soroush.tech/styled-system@6.0.3(prop-types@15.8.1)':
     dependencies:
-      '@umber-style/is-prop-valid': 0.7.0
+      '@umber-style/is-prop-valid': 0.9.0
       csstype: 3.2.3
     optionalDependencies:
       prop-types: 15.8.1
@@ -9060,33 +9060,33 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@umber-style/cache@0.9.0':
+  '@umber-style/cache@0.9.1':
     dependencies:
-      '@umber-style/core': 0.9.0
+      '@umber-style/core': 0.9.1
 
-  '@umber-style/core@0.9.0':
+  '@umber-style/core@0.9.1':
     dependencies:
       csstype: 3.2.3
 
-  '@umber-style/is-prop-valid@0.7.0': {}
-
   '@umber-style/is-prop-valid@0.9.0': {}
 
-  '@umber-style/react@0.9.0(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@umber-style/is-prop-valid@0.9.1': {}
+
+  '@umber-style/react@0.9.1(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@umber-style/core': 0.9.0
-      '@umber-style/is-prop-valid': 0.9.0
+      '@umber-style/core': 0.9.1
+      '@umber-style/is-prop-valid': 0.9.1
       react: 19.3.1
     optionalDependencies:
       next: 16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@umber-style/server@0.9.0':
+  '@umber-style/server@0.9.1':
     dependencies:
-      '@umber-style/core': 0.9.0
+      '@umber-style/core': 0.9.1
 
-  '@umber-style/styled@0.9.0(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@umber-style/styled@0.9.1(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@umber-style/react': 0.9.0(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@umber-style/react': 0.9.1(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - next

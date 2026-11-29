@@ -595,13 +595,14 @@ Target: `@gild-ui/react/testing`
 
 ## `@soroush.tech/design-system/style`
 
-Target: split - `@gild-ui/react` (4), `removed` (1)
+Target: split - `@gild-ui/react` (1), `removed` (4)
 
 | Kind  | Status  | New path         | Rule      | Names                                                                              |
 | ----- | ------- | ---------------- | --------- | ---------------------------------------------------------------------------------- |
-| value | moved   | `@gild-ui/react` | IMP-STYLE | `useStyle` `withStyles`                                                            |
-| value | removed | -                | EXP-005   | `StylesConsumer` - Not exported; use `useStyle` in a function component, or `withStyles` for a class. |
-| type  | moved   | `@gild-ui/react` | IMP-STYLE | `StyleFactory` `StyleInput`                                                        |
+| value | moved   | `@gild-ui/react` | IMP-STYLE | `useStyle`                                                                         |
+| value | removed | -                | EXP-005   | `StylesConsumer` - Not exported; use `useStyle` in a function component, or `withStyle(sheet)` for a class. |
+| value | removed | -                | EXP-005   | `withStyles` - Not exported; make the style a sheet entry and wrap the class with `withStyle(sheet)` (CMP-007). |
+| type  | removed | -                | EXP-005   | `StyleFactory` `StyleInput` - Not exported; write the style as a `StyleSheet.create` entry. |
 
 ## `@soroush.tech/design-system/ToggleButton`
 

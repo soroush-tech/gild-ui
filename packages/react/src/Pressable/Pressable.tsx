@@ -21,7 +21,7 @@ import { border, space, layout, typography } from '@soroush.tech/styled-system'
 import { getAnchorRel } from '@gild-ui/core/utils'
 import { themeDefault, type PaletteColor } from '@gild-ui/core/theme'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
 import type { PressableSlot } from './Pressable.types'
 

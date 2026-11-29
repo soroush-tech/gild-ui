@@ -77,6 +77,16 @@ for (const [file, source] of sources) {
   }
 }
 
+// The engine's types reach an app through its React binding, which exports every one the
+// declarations name: a built declaration that names the engine's core module path would break
+// where an app installs the binding alone.
+const coreReferences = files.filter((file) => /@umber-style\/core/.test(sources.get(file)))
+if (coreReferences.length > 0) {
+  console.error('Declaration files name the engine core module; import from the React binding:')
+  for (const file of coreReferences) console.error(`  - ${file}`)
+  process.exit(1)
+}
+
 if (dangling.size > 0) {
   console.error('Declaration files reference names the build never declares:')
   for (const reference of [...dangling].sort((a, b) => a.localeCompare(b))) {

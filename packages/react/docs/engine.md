@@ -7,7 +7,7 @@ import { Global } from '@gild-ui/react'
 import { globalStyles, CacheProvider, styleCache, setNonceSource } from '@gild-ui/react/engine'
 ```
 
-An app never imports the engine itself: what it needs from it is exported here and from the other entries of this package, and there is one cache.
+An app never imports the engine itself, and never configures it: the package does it once, in one module (`styleEngine`) that every entry reaches. It gives the engine the library's one cache, the app's default theme from `defineThemes` (the built-in theme until the app defines its themes) and the token modes, so an app that imports only `@gild-ui/react/withTheme`, or only `@gild-ui/react/useStyle`, gets it configured. That module's call is a side effect, which `package.json` declares in `sideEffects`: it names the module's built files, so a bundler keeps the call and drops everything else the app does not use. What the app needs from the engine is exported here and from the other entries of this package, and there is one cache.
 
 ## `Global` and `globalStyles`
 

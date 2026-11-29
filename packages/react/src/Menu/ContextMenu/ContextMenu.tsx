@@ -19,7 +19,7 @@ import {
 import { styled } from '../../style/styled'
 import { type Theme } from '../../theme/themes'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { useTheme } from '../../theme/hooks/useTheme'
+import { useTheme } from '../../styleEngine'
 import type { PaperElevation } from '../../Paper'
 import type { PopoverPosition } from '../../Popover/utils/computePopoverPosition'
 import { MenuList } from '../MenuList'

@@ -3,16 +3,15 @@ import { Button, type ButtonVariant } from '../Button'
 import { ButtonGroup } from '../ButtonGroup'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
-import { defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents as Components } from './components'
-import { baseTheme } from './themes'
 import { ThemeProvider } from './ThemeProvider'
+import { themeWith } from '../utils/test/themeWith'
 
 // Living documentation for theme-level component customization
 // (`theme.components`): defaultProps, styleOverrides, and theme-contributed
 // variants - locked by Chromatic so the customization contract can't silently break.
 
-const customized = defineThemes({ customized: baseTheme }, {
+const customized = themeWith({
   Button: {
     defaultProps: { size: 'sm', shape: 'rounded' },
     styleOverrides: {
@@ -32,7 +31,7 @@ const customized = defineThemes({ customized: baseTheme }, {
       },
     ],
   },
-} satisfies Components).customized
+} satisfies Components)
 
 const meta: Meta<typeof ThemeProvider> = {
   title: 'Theme/Customization',

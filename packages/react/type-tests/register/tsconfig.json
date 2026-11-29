@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@gild-ui/react": ["../../dist/index.d.mts"],
+      "@gild-ui/react/*": ["../../dist/*.d.mts"],
+      "@gild-ui/core/*": ["../../../core/dist/*.d.mts"]
+    }
+  },
+  "include": ["."],
+  "exclude": []
+}

@@ -18,7 +18,10 @@ const directive = '"use client";'
 
 // The entries that need no client code: they render with props, the styling engine and the theme
 // the app registered. The root and `engine` are barrels: they also re-export client names, which
-// reach a server component as references.
+// reach a server component as references. The entries of the engine itself (`withTheme`,
+// `withStyle`, `useTheme`, `useStyle`, `StyleSheet`, `Global`, `css`, `keyframes`) carry no
+// directive of ours: the engine marks its own client modules, and its server build serves a server
+// component.
 const barrels = ['index', 'engine']
 const serverEntries = [
   ...barrels,
@@ -52,6 +55,8 @@ const serverEntries = [
     'useDefaultProps',
     'useStyle',
     'useTheme',
+    'withStyle',
+    'withTheme',
   ],
 ]
 const entries = Object.keys(manifest.publishConfig.exports).map((subpath) =>

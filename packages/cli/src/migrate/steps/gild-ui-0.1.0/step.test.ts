@@ -415,6 +415,22 @@ describe('the theme', () => {
     )
   })
 
+  it('takes the annotation off a themes object it hands to defineThemes', () => {
+    const out = migrate(
+      `${HEAD}import type { Theme } from '@soroush.tech/design-system'
+const components = {}
+
+export const themes: Record<string, Theme> = {
+  light: createTheme(baseTheme, { components }),
+}
+`,
+      'src/a.ts'
+    )
+    expect(out).toContain('export const themes = defineThemes({')
+    expect(out).not.toContain('Record<string, Theme>')
+    expect(out).not.toContain('import type { Theme }')
+  })
+
   it('moves it into defineThemes when the themes are consts a collection gathers, keeping the names', () => {
     expect(
       migrate(
@@ -594,12 +610,13 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
     })
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '1:EXP-005',
+      '1:EXP-005',
       '3:CMP-007',
       '4:EXP-005',
     ])
-    expect(JSON.stringify(out.changes)).toContain(
-      "import { withStyles } from '@gild-ui/react/withStyles'"
-    )
+    // The import is left alone: there is no entry for the name to move to.
+    expect(JSON.stringify(out.changes)).not.toContain('@gild-ui/react/withStyles')
+    expect(JSON.stringify(out.changes)).toContain('withStyle(StyleSheet.create(')
   })
 
   it('reports tokens glued to text, and arithmetic on them', () => {
@@ -893,7 +910,7 @@ describe('the helpers', () => {
       to: '@gild-ui/react',
     })
     expect(resolveName('@soroush.tech/design-system/style', 'StyleInput')).toEqual({
-      to: '@gild-ui/react/withStyles',
+      removed: 'EXP-005',
     })
     expect(ruleOfPath('react')).toBeUndefined()
     expect(ruleOfPath('@soroush.tech/design-systemx')).toBeUndefined()

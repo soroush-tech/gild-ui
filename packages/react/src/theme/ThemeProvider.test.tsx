@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react'
-import { useTheme } from './hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { createTheme } from '@gild-ui/core/theme'
@@ -9,16 +9,19 @@ import { ThemeProvider } from './ThemeProvider'
 // A second theme with a distinct name - proves the theme prop replaces the default.
 const light = createTheme(baseTheme, { name: 'light' })
 
+// The warning about themes never defined has its own file.
+vi.spyOn(console, 'warn').mockImplementation(() => {})
+
 // What the engine's provider is given, which the engine merges over its base theme: the provider's
 // own contract is the object it passes, not what `useTheme` reads back.
 const given = vi.hoisted(() => [] as unknown[])
-vi.mock('./engine', async (importOriginal) => {
-  const engine = await importOriginal<typeof import('./engine')>()
+vi.mock('../styleEngine', async (importOriginal) => {
+  const engine = await importOriginal<typeof import('../styleEngine')>()
   return {
     ...engine,
-    EngineThemeProvider: (props: { theme: unknown; children: ReactNode }) => {
+    ThemeProvider: (props: { theme: unknown; children: ReactNode }) => {
       given.push(props.theme)
-      return <engine.EngineThemeProvider {...(props as object)} />
+      return <engine.ThemeProvider {...(props as object)} />
     },
   }
 })

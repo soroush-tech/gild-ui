@@ -122,39 +122,31 @@ const Tint = styled('div')(({ theme }) => ({
 
 ## Class components
 
-`useStyle` and `useTheme` are hooks, so a class component cannot call them. `withStyle`, `withStyles` and `withTheme` are their twins for a class (`@gild-ui/react/withStyle`, `/withStyles`, `/withTheme`). `withTheme(Component)` gives the component the active theme as its `theme` prop, typed as the theme the app registered. `withStyle(sheet)(Component)` gives it the entries of a sheet as its `styles` prop, as `useStyle(sheet)` does: `styles.card` goes to `style`, and a component whose `styles` names an entry the sheet does not have is a type error. `withStyles(style)(Component)` is the one-entry form, kept from 2.2.0: the component gets one `styles` prop, an entry, to pass on as `style` to any component of the library. `style` is a `{ getStyles(theme) }` factory, which reads the theme of the nearest `ThemeProvider`, or a plain style object. The sheet is made once, when `withStyles` is called.
-
-```tsx
-import { Component } from 'react'
-import { withStyles, type StyleOverride } from '@gild-ui/react'
-import type { Theme } from '@gild-ui/core/theme'
-import { Paper } from '@gild-ui/react/Paper'
-
-const card = { getStyles: (theme: Theme) => ({ padding: theme.space[2] }) }
-
-class Panel extends Component<{ styles: StyleOverride }> {
-  render() {
-    return <Paper style={this.props.styles}>...</Paper>
-  }
-}
-
-export default withStyles<object>(card)(Panel)
-```
-
-An entry is opaque, as `useStyle`'s: pass it on, do not read or spread it. `withStyle` is `withStyles` with a sheet of your own:
+`useStyle` and `useTheme` are hooks, so a class component cannot call them. `withStyle` and `withTheme` are their twins for a class (`@gild-ui/react/withStyle`, `/withTheme`). `withTheme(Component)` gives the component the active theme as its `theme` prop, typed as the theme the app registered. `withStyle(sheet)(Component)` gives it the entries of a sheet as its `styles` prop, as `useStyle(sheet)` does: `styles.card` goes to `style`, and a component whose `styles` names an entry the sheet does not have is a type error. The sheet is made once, where you write it.
 
 ```tsx
 import { Component } from 'react'
 import { StyleSheet, withStyle, type StyleOverride } from '@gild-ui/react'
 import { Paper } from '@gild-ui/react/Paper'
+import { Typography } from '@gild-ui/react/Typography'
 
-const sheet = StyleSheet.create((theme) => ({ card: { padding: theme.space[2] } }))
+const sheet = StyleSheet.create((theme) => ({
+  card: { padding: theme.space[2] },
+  title: { color: theme.text.secondary },
+}))
 
-class Panel extends Component<{ styles: { card: StyleOverride } }> {
+class Panel extends Component<{ styles: { card: StyleOverride; title: StyleOverride } }> {
   render() {
-    return <Paper style={this.props.styles.card}>...</Paper>
+    const { styles } = this.props
+    return (
+      <Paper style={styles.card}>
+        <Typography style={styles.title}>...</Typography>
+      </Paper>
+    )
   }
 }
 
 export default withStyle(sheet)(Panel)
 ```
+
+An entry is opaque, as `useStyle`'s: pass it on, do not read or spread it. A function component calls `useStyle(sheet)` instead.

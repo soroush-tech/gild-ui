@@ -5,7 +5,7 @@ import { ToggleButtonGroupContext, type ToggleButtonValue } from '../ToggleButto
 import { ButtonGroup, type ButtonGroupProps } from '../../ButtonGroup'
 import { styled } from '../../style/styled'
 import { type Theme } from '../../theme/themes'
-import { useTheme } from '../../theme/hooks/useTheme'
+import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
 import type { ToggleButtonGroupSlot } from './ToggleButtonGroup.types'

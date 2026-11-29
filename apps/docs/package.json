@@ -6,12 +6,13 @@
   "description": "Documentation and demo site for the @soroush.tech design-system packages, served at gild-ui.soroush.design.",
   "scripts": {
     "dev": "vite",
-    "prebuild": "tsc -b",
+    "build:deps": "pnpm --filter \"@soroush.design/docs^...\" build",
+    "prebuild": "pnpm build:deps && tsc -b",
     "build": "vite build && tsx scripts/emitLlms.ts && tsx scripts/emitRedirects.ts && tsx scripts/checkRoutes.ts",
     "preview": "vite preview",
     "preview:e2e": "serve build/client -l 9998",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "tsc -b",
+    "typecheck": "pnpm build:deps && tsc -b",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test"

@@ -6,7 +6,7 @@ import { ThemeProvider } from './theme/ThemeProvider'
 import { baseTheme } from './theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { styled } from './style/styled'
-import { useTheme } from './theme/hooks/useTheme'
+import { useTheme } from './styleEngine'
 
 // An app with this package and no components: a styled element on the app's own tokens.
 const Badge = styled('span')(({ theme }) => ({
@@ -50,7 +50,6 @@ describe('the root entry', () => {
         'css',
         'keyframes',
         'negate',
-        'registerBaseTheme',
         'styled',
         'useDefaultProps',
         'useMediaQuery',
@@ -58,7 +57,6 @@ describe('the root entry', () => {
         'useStyleValue',
         'useTheme',
         'withStyle',
-        'withStyles',
         'withTheme',
       ].sort()
     )

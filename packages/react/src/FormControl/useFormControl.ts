@@ -2,7 +2,7 @@
 
 import { useContext } from 'react'
 import { type Theme } from '../theme/themes'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import { FormContext } from '../Form/FormContext'
 import { FormControlContext } from './FormControlContext'
 import { themeDefault } from '@gild-ui/core/theme'

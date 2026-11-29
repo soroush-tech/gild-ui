@@ -53,7 +53,7 @@ things this step has to do.
 - **`components` in `createTheme`**, when every `createTheme` call of a file has the same
   `components` and the file collects its themes in one place (an object of the calls, or consts
   gathered by `const themes = { light, dark }`): moved into `defineThemes(themes, components)`; the
-  exported names stay (`export const { light, dark } = themes`).
+  exported names stay (`export const { light, dark } = themes`). A `: Theme` on those themes (or a type on the object that holds them) is removed: the registered type is the result of `defineThemes`, and an annotation makes a type cycle.
 - **`Theme['components']`** is `ThemeComponents`; the `declare module` of the old theme is the
   core one.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and

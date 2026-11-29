@@ -365,7 +365,7 @@ test.describe('react section', () => {
   }) => {
     await page.goto('/react/installation/')
     await expect(page.getByText('npm i @gild-ui/react @gild-ui/core react react-dom')).toBeVisible()
-    await expect(page.getByText('registerBaseTheme(themes.dark)')).toBeVisible()
+    await expect(page.getByText("{ default: 'dark' }")).toBeVisible()
   })
 
   // Each example runs live once its page has loaded: a name its code uses and the demo scope

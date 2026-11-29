@@ -52,7 +52,7 @@ Added (new names with no old counterpart), by group - not a migration concern, l
 
 - Per component entry: `<Name>OwnerState`, `<Name>Slot`, `<Name>ThemeConfig` (227 names over 61 entries), plus `useHoldRepeat`/`UseHoldRepeatOptions` (NumberInput), `useAutoHide`/`UseAutoHideParams` (Snackbar).
 - `@gild-ui/core/theme` (15): `defineThemes`, `Register`, `RegisteredTheme`, `ThemeColor`, `ThemeSize`, `ThemeSpaceKey`, `ThemeBreakpoint`, `ThemeTypography`, `VariantOf`, `ThemeFor`, `LooksOf`, `SpaceUnits`, `spacing`, `InputVariantKey`, `TextTransform`.
-- `@gild-ui/react` root: `registerBaseTheme`, `useMediaQuery`, `alpha`, `negate`, `useStyleValue`, `LiveValue`; and each name of the styling system as its own entry (`/ThemeProvider`, `/useTheme`, `/styled`, `/css`, `/keyframes`, `/Global`, ...).
+- `@gild-ui/react` root: `useMediaQuery`, `alpha`, `negate`, `useStyleValue`, `LiveValue`; and each name of the styling system as its own entry (`/ThemeProvider`, `/useTheme`, `/styled`, `/css`, `/keyframes`, `/Global`, ...).
 - `@gild-ui/core/utils`: `deepMerge`, `getAnchorRel`, `getShapeRadius`, `getSurfaceRadius`, `getDecimalPrecision`, `roundToPrecision`, `addExact`, `snapToStep`, `Shape`; `@gild-ui/core/breakpoints` (the pure query helpers); `@gild-ui/core/catalog` (+ `/entries`).
 - `@gild-ui/hooks`: `useControlled`, `useDebounce`, `useDebouncedCallback`, `useEventCallback`, `useMergedRefs`.
 
@@ -94,7 +94,7 @@ Added (new names with no old counterpart), by group - not a migration concern, l
 | `ThemeProvider` props                                        | `children`, `theme?` (default `baseTheme`), `defaults?`                                                                                                | same three props; generic `T`, `theme` checked against the registered shape; same default                                                                                                                                                                   | THM-009                                    |
 | `components` customization                                   | `ComponentConfig<OwnerState, Slot>`: `defaultProps`, `styleOverrides` (per slot, object or `({ theme, ownerState })`), `variants` (`{ props, style }`) | same shape and semantics; `$owner` (type only); `<Name>ThemeConfig`, `ThemeComponents` generated; set via `defineThemes`                                                                                                                                    | THM-001, THM-005, THM-010, EXP-002         |
 | `defaults` (`ThemeDefaults`)                                 | 24 keys                                                                                                                                                | same 24 keys, same `themeDefault(theme, key, fallback)`                                                                                                                                                                                                     | -                                          |
-| Server components                                            | not applicable                                                                                                                                         | `registerBaseTheme(theme)`                                                                                                                                                                                                                                  | THM-007                                    |
+| Server components                                            | not applicable                                                                                                                                         | `defineThemes(..., { default })`                                                                                                                                                                                                                            | THM-007                                    |
 | `useTheme`, `useDefaultProps`, `withTheme`, `LayoutProvider` | `./theme`                                                                                                                                              | `@gild-ui/react`; registered-theme typing; `useMediaQuery` is new                                                                                                                                                                                           | IMP-THEME-REACT, CMP-001, CMP-002, CMP-004 |
 
 ## 5. Styling system, server rendering, output
@@ -106,11 +106,11 @@ Added (new names with no old counterpart), by group - not a migration concern, l
 | `keyframes`                                | root, `@emotion/react`                                                                                                                                 | `@gild-ui/react` (and `/keyframes`); template or steps object                                                                                                        |
 | `Global`                                   | `/engine` (Emotion `Global`)                                                                                                                           | `@gild-ui/react` (and `/Global`); `globalStyles` stays in `/engine`                                                                                                  |
 | `useTheme`, `withTheme`, `ThemeProvider`   | `/theme`                                                                                                                                               | `@gild-ui/react` (and each name's own entry)                                                                                                                         |
-| `useStyle`, `withStyles` | `/style`                                                                                                                                               | `@gild-ui/react`; new `useStyleValue`, `alpha`, `negate`; `StylesConsumer` removed (EXP-005)                                                                                                            |
+| `useStyle` | `/style`                                                                                                                                               | `@gild-ui/react`; new `useStyleValue`, `alpha`, `negate`; `StylesConsumer` removed (EXP-005)                                                                                                            |
 | `shouldForwardProp`                        | `createShouldForwardProp`, `props` re-exported from the root                                                                                           | `@soroush.tech/styled-system/should-forward-prop` (import it there)                                                                                                  |
 | `css` prop                                 | not part of the API; works only if the app set Emotion's `jsxImportSource` (a Paper README example shows it)                                           | none (STY-004)                                                                                                                                                       |
 | cache                                      | `styleCache` (Emotion cache, key `soroush`) used only by SSR providers; `styled` used Emotion's default cache (class `css-<hash>`)                     | `styleCache` (UmberStyle cache, key `soroush`) is the one cache the engine writes to; classes `soroush-<hash>`                                                       |
-| SSR (Next)                                 | client `Providers` with an Emotion registry (`createCache`, `cache.compat`, `useServerInsertedHTML`) over `CacheProvider` + `ThemeProvider` + `Global` | server layout + `ThemeProvider`; `providers.tsx` imports the theme module that calls `registerBaseTheme`; no registry                                                |
+| SSR (Next)                                 | client `Providers` with an Emotion registry (`createCache`, `cache.compat`, `useServerInsertedHTML`) over `CacheProvider` + `ThemeProvider` + `Global` | server layout + `ThemeProvider`; `providers.tsx` imports the theme module that calls `defineThemes` with a `default`; no registry                                                |
 | SSR (others)                               | `@emotion/server` extraction                                                                                                                           | `@umber-style/server` `createInstance(styleCache)` under `<CacheProvider value={styleCache}>`                                                                        |
 | style element                              | `<style data-emotion="css <ids>">` (or `<key> ...`)                                                                                                    | `<style data-style="soroush">`; server: `data-precedence="soroush" data-href`, registry: `data-umber ... data-umber-registry`; nonce from the page's `script[nonce]` |
 | class prefix                               | `css-` (default) / the app's cache key                                                                                                                 | `soroush-`                                                                                                                                                           |
@@ -207,9 +207,9 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 #### IMP-STYLE - mechanical
 
-- **From:** @soroush.tech/design-system/style: `useStyle`, `withStyles`, `StyleFactory`, `StyleInput`
-- **To:** @gild-ui/react (root; each also at /useStyle, /withStyles)
-- **How:** Import rewrite. Same names and call forms; `StyleFactory.getStyles` now returns the engine's `WebStyleObject` (STY-013). `useStyleValue` and `LiveValue` are new.
+- **From:** @soroush.tech/design-system/style: `useStyle`
+- **To:** @gild-ui/react (root; also at /useStyle)
+- **How:** Import rewrite. `useStyleValue` and `LiveValue` are new. `withStyles`, `StyleFactory` and `StyleInput` have no successor: the import is reported (EXP-005) and the call has its own item (CMP-007).
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
 - **Evidence:** `npm @soroush.tech/design-system@2.2.0:package.json:654`, `HEAD:packages/react/src/entries/useStyle.ts:1`
 
@@ -339,7 +339,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** `StylesConsumer` (component, /style)
 - **To:** removed
-- **How:** Report each import and each `<StylesConsumer>` with file:line. In a function component call `useStyle` with a sheet (`StyleSheet.create((theme) => ({ ... }))`) and pass its entries as `style`; for a class component wrap it with `withStyles` (`@gild-ui/react/withStyles`), which gives it a `styles` entry.
+- **How:** Report each import and each `<StylesConsumer>` with file:line. In a function component call `useStyle` with a sheet (`StyleSheet.create((theme) => ({ ... }))`) and pass its entries as `style`; for a class component wrap it with `withStyle(sheet)` (`@gild-ui/react/withStyle`), which gives it the entries of the sheet as `styles`.
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
 - **Evidence:** `2.2.0:packages/design-system/src/style/StylesConsumer.tsx:1`
 
@@ -392,10 +392,10 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### CMP-007 - manual
 
 - **From:** `withStyles(style)(Component)`: the component gets `styles` as a `CSSObject`
-- **To:** same call forms (`{ getStyles(theme) }` or a style object); `styles` is now one entry of a style sheet, typed `StyleOverride`
-- **How:** The entry is opaque: pass it on as `style={styles}` to a Gild UI component. Reading inside it (`styles.color`, `{ ...styles }`) or handing it to anything but `style` no longer works: move that style into a `StyleSheet.create` entry. The step reports each `withStyles(...)(...)` call.
+- **To:** `withStyle(sheet)(Component)`: the component gets the entries of a sheet as `styles`; `withStyles` is not exported
+- **How:** Report each `withStyles(...)(...)` call with file:line. Make the style a sheet entry and wrap the component with the engine's `withStyle`: `withStyle(StyleSheet.create((theme) => ({ root: <the body of getStyles, or the style object> })))(Component)`, and write `style={styles.root}` where the component used `styles`. A function component calls `useStyle(sheet)` instead. The entry is opaque: pass it on as `style` to a Gild UI component; reading inside it (`styles.root.color`, `{ ...styles.root }`) no longer works, so move that style into a `StyleSheet.create` entry of its own.
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
-- **Evidence:** `2.2.0:packages/design-system/src/style/hoc/withStyles.tsx:8`, `HEAD:packages/react/src/style/hoc/withStyles.tsx:10`
+- **Evidence:** `2.2.0:packages/design-system/src/style/hoc/withStyles.tsx:8`, `HEAD:packages/react/src/entries/withStyle.ts:3`
 
 ### theme
 
@@ -449,9 +449,9 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### THM-007 - manual
 
 - **From:** (none) - `ThemeProvider` was the only place a theme was read, on server and client alike
-- **To:** `registerBaseTheme(theme)` (`@gild-ui/react/ThemeProvider`), called once in the module that defines the themes, so server components read the app's `components`, `defaults` and tokens
-- **How:** Only for server-rendered apps with server components (Next App Router): report and print the recipe from the setup guide (`registerBaseTheme(light)` as the last line of the theme module, `providers.tsx` that imports it, `ThemeProvider` in the root layout). Client-only apps need nothing.
-- **Evidence:** `HEAD:packages/react/src/theme/registerBaseTheme.ts:16`, `HEAD:packages/react/docs/consumer/setup.md:32`
+- **To:** `defineThemes(themes, components, { default })` (`@gild-ui/core/theme`), called once in the module that defines the themes, with the theme the app starts in as `default` (the first theme if left out), so server components read the app's `components`, `defaults` and tokens
+- **How:** Only for server-rendered apps with server components (Next App Router): report and print the recipe from the setup guide (`defineThemes(..., { default: 'light' })` in the theme module, `providers.tsx` that imports it, `ThemeProvider` in the root layout). Client-only apps need nothing.
+- **Evidence:** `packages/core/src/theme/defaultTheme.ts:36`, `HEAD:packages/react/docs/consumer/setup.md:32`
 
 #### THM-008 - manual
 
@@ -525,7 +525,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 #### STY-006 - mechanical
 
-- **From:** `useStyle`, `withStyles` and `Global` + `globalStyles`
+- **From:** `useStyle` and `Global` + `globalStyles`
 - **To:** same API (`Global`'s `styles` is an object or `(theme) => object`; `<Global styles={globalStyles} />` unchanged); `Global` must be inside `ThemeProvider` as before
 - **How:** Only the import changes (IMP-STYLE, IMP-ENGINE-GLOBAL, IMP-ENGINE). Nothing else to edit.
 - **2.2.0 fixtures:** 2 occurrence(s) in 2 file(s) - docs-app 1, mcp + plugin 1; e.g. 2.2.0:apps/docs/src/theme/GlobalStyles.tsx:36, 2.2.0:plugins/soroush-design-system/skills/soroush-design-system/references/providers.tsx:52
@@ -575,7 +575,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### STY-007 - manual
 
 - **From:** Next.js App Router setup of 2.2.0: `Providers` client component with an Emotion registry (`createCache({ key }) ; cache.compat = true ; useServerInsertedHTML`) wrapping `<CacheProvider value={cache}><ThemeProvider theme>`
-- **To:** no registry ("no style registry is needed"): root layout is a server component, `ThemeProvider` from `@gild-ui/react/ThemeProvider`, `providers.tsx` only imports the theme module, which ends with `registerBaseTheme(light)`
+- **To:** no registry ("no style registry is needed"): root layout is a server component, `ThemeProvider` from `@gild-ui/react/ThemeProvider`, `providers.tsx` only imports the theme module, whose `defineThemes` call names the default theme
 - **How:** The step reports the registry hook (file:line of `useServerInsertedHTML`/`createCache`) and the `Providers` file, and prints the new setup guide (`packages/react/docs/consumer/setup.md`). Deleting the registry is not safe to automate: the file also holds the app's Global styles and layout wiring.
 - **2.2.0 fixtures:** 21 occurrence(s) in 7 file(s) - docs-app 9, mcp + plugin 12; e.g. 2.2.0:apps/docs/src/common/Bootstrap.test.tsx:13, 2.2.0:apps/docs/src/common/Bootstrap.tsx:2, 2.2.0:apps/docs/src/common/Bootstrap.tsx:9
 - **Evidence:** `2.2.0:packages/design-system/docs/consumer/providers.tsx:3`, `2.2.0:packages/design-system/docs/consumer/setup.md:34`, `HEAD:packages/react/docs/consumer/providers.tsx:3`, `HEAD:packages/react/docs/consumer/setup.md:32`

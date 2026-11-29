@@ -3,7 +3,7 @@
 import { cloneElement, useRef, type CSSProperties, type ReactElement, type Ref } from 'react'
 import { useMergedRefs } from '@gild-ui/hooks/useMergedRefs'
 import { getElementRef } from './getElementRef'
-import { useTheme } from '../theme/hooks/useTheme'
+import { useTheme } from '../styleEngine'
 import {
   useTransition,
   type TransitionCallbacks,

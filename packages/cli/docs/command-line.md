@@ -392,7 +392,7 @@ differences:
   (`defineThemes` and `declare module '@gild-ui/core/theme' { interface Register ... }`).
 - Server rendering: the registry hook and the critical-style extraction of the old engine, `createCache`
   and its `nonce`. There is no registry now; the setup guide has the new files. Next.js apps with
-  server components also call `registerBaseTheme`.
+  server components also name their default theme in `defineThemes`.
 - Calls whose meaning changed: `css` and `keyframes` (no function inside them now), `withTheme`,
   `.withComponent`, a `styled` tag with props of its own and no `shouldForwardProp`, token
   arithmetic in a style function (`alpha`, `negate` and `subtract` take its place), the Tooltip

@@ -1,3 +1,4 @@
+import { setDefaultTheme } from './defaultTheme'
 import type { Theme } from './types'
 
 type Opaque =
@@ -66,6 +67,12 @@ type ThemeWith<T, C> = Flat<
 /** What `defineThemes` returns: each theme with the shared `components`. */
 type DefinedThemes<T, C> = { readonly [Name in keyof T]: ThemeWith<T[Name], C> }
 
+/** What `defineThemes` takes besides the themes. */
+export interface DefineThemesOptions<T> {
+  /** The theme server components render with; the first theme when left out. */
+  readonly default?: keyof T
+}
+
 /**
  * Defines an app's themes: every theme in `themes` gets the one `components` object - the
  * customization of the components, the same in every theme - and the types check that all themes
@@ -76,13 +83,25 @@ type DefinedThemes<T, C> = { readonly [Name in keyof T]: ThemeWith<T[Name], C> }
  * (this package cannot know a framework's slots); it is kept as written, so a look such as
  * `variant: 'pill'` is known to the types once the themes are registered (see `Register`).
  *
+ * The default theme is the first one in `themes`, or the one `options.default` names. It is
+ * recorded (see `getDefaultTheme` and `onDefaultTheme`) as the base theme of server components,
+ * which have no provider above them to read a theme from.
+ *
  * Returns new objects: neither the themes nor `components` is changed, as the styling engine
  * requires a theme object not to change once it is in use.
  */
-export const defineThemes = <T extends Record<string, Theme>, C extends object>(
+export const defineThemes = <
+  T extends Record<string, Theme>,
+  C extends object = Record<never, never>,
+>(
   themes: T & Mismatches<T>,
-  components: C
-): DefinedThemes<T, C> =>
-  Object.fromEntries(
+  components: C = {} as C,
+  options: DefineThemesOptions<T> = {}
+): DefinedThemes<T, C> => {
+  const defined = Object.fromEntries(
     Object.entries(themes).map(([name, theme]) => [name, { ...theme, components }])
   ) as DefinedThemes<T, C>
+  const name = (options.default ?? Object.keys(themes)[0]) as keyof T | undefined
+  if (name !== undefined) setDefaultTheme(themes[name], defined[name] as Theme)
+  return defined
+}

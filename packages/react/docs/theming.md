@@ -20,15 +20,12 @@ The theme belongs to you - the package ships defaults, every part is replaceable
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
-import { registerBaseTheme } from '@gild-ui/react/ThemeProvider'
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 
 const dark = createTheme(baseTheme, { name: 'dark' /* your palettes */ })
 const light = createTheme(baseTheme, { name: 'light', colorScheme: 'light' /* your palettes */ })
-export const themes = defineThemes({ dark, light }, {})
-
-// The theme the app starts in: what a server component reads, with no provider above it.
-registerBaseTheme(themes.dark)
+// The first theme is what a server component reads, with no provider above it; `default` names another.
+export const themes = defineThemes({ dark, light }, {}, { default: 'dark' })
 
 const [isDark, setIsDark] = useState(true)
 <ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
@@ -92,15 +89,15 @@ declare module '@gild-ui/core/theme' {
 
 Now `<Button color="brand">` and `<Tabs variant="pill">` typecheck, `<Button color="brnad">` does not, and `useTheme()` carries your custom tokens. The colors, sizes, spacing keys, breakpoints, typography variants and component looks are read from the themes, so adding one is an edit of a theme, not of a declaration. `<ThemeProvider theme={themes.dark}>` takes any registered theme, and a theme object with a key the registered themes do not have is an error.
 
-**Server components.** A server component has no provider above it to read, so register the theme the app starts in, in the same module, once:
+**Server components.** A server component has no provider above it to read, so `defineThemes` records one theme for it: the default theme, the first of your themes, or the one `options.default` names (`defineThemes({ light, dark }, components, { default: 'dark' })`; the name is checked against your themes). Nothing else is called: the library reads it, whichever of its own module and your theme module runs first.
 
 ```ts
-import { registerBaseTheme } from '@gild-ui/react/ThemeProvider'
-
-registerBaseTheme(themes.light)
+export const themes = defineThemes({ light, dark }, components, { default: 'light' })
 ```
 
-Pass the same object to `ThemeProvider`: the tokens are CSS variables, so the page's theme decides their values, and `components` and `defaults` are read from the registered one. The engine then holds one theme for every render.
+Pass the themes to `ThemeProvider` as usual: the tokens are CSS variables, so the page's theme decides their values, and `components` and `defaults` are read from the default theme. The engine then holds one theme for every render. It is always your default theme, never the built-in one, so a server component reads the keys only your themes have (`useTheme().chart.grid`). `getDefaultTheme()` and `onDefaultTheme(listener)` from `@gild-ui/core/theme` read it, and tell you when it changes.
+
+In development, a `ThemeProvider` given a theme of your own while `defineThemes` was never called warns once: `[soroush] ThemeProvider was given a theme, but defineThemes was never called: server components render with the built-in theme. Define your themes with defineThemes(...) in your theme module.` The page still renders with your theme; only a server component, which has no provider above it, reads the built-in one. Calling `defineThemes` again with another default theme warns too (`[soroush] defineThemes was called again with another default theme; the last one is the base theme of server components.`), and the last call wins. There is no warning in production.
 
 **Every theme has the same keys.** The types check it at the `defineThemes` call, at every depth, and the error names the theme and the key: `Theme "dark" is missing palette.brand, which "light" has`. The values may differ. Without a registration the components accept only the built-in values.
 

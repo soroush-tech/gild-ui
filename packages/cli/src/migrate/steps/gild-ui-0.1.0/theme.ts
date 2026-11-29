@@ -10,6 +10,7 @@ import type {
   Node,
   ObjectExpression,
   ObjectProperty,
+  VariableDeclarator,
 } from '@babel/types'
 import { CORE, inventoryFinding, REACT, type Finding } from './data'
 import type { FileReport, ImportEditor } from './imports'
@@ -158,10 +159,21 @@ export class ThemeMigrator {
         holder.properties.length === calls.length &&
         this.isTopLevelConst(calls[0].ancestors.at(-3)!)
       ) {
-        return (components) => [
-          { start: holder.start!, end: holder.start!, text: 'defineThemes(' },
-          { start: holder.end!, end: holder.end!, text: `, ${components})` },
-        ]
+        const declarator = calls[0].ancestors.at(-3)!
+        return (components) => {
+          const edits = [
+            { start: holder.start!, end: holder.start!, text: 'defineThemes(' },
+            { start: holder.end!, end: holder.end!, text: `, ${components})` },
+          ]
+          // `const themes: Record<string, Theme> = ...` is the same cycle as a theme annotated
+          // with `Theme`: the registered type is the result of `defineThemes`, with no annotation.
+          const { id } = declarator as VariableDeclarator
+          if (id.type === 'Identifier' && id.typeAnnotation) {
+            edits.push({ start: id.typeAnnotation.start!, end: id.typeAnnotation.end!, text: '' })
+            this.removed.push([id.typeAnnotation.start!, id.typeAnnotation.end!])
+          }
+          return edits
+        }
       }
       return undefined
     }
