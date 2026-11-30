@@ -1,1 +1,0 @@
-import{tt as e}from"./chunk-B3o0ik77.js";var t=(t,n)=>{let r=e.find(e=>e.id===n).github;return t.replace(/\]\(\.\/([^)\s]+)\)/g,(e,t)=>`](${r}/${t})`)};export{t};
