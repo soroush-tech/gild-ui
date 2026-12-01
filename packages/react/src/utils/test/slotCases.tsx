@@ -22,7 +22,7 @@ interface OverrideProps<S extends string> {
 
 interface SlotCasesOptions<S extends string> {
   render: (props: OverrideProps<S>) => ReactElement
-  slots: Record<S, () => Element | null>
+  slots: Record<S, () => HTMLElement | SVGElement | null>
   root: () => Element | null
 }
 
@@ -55,7 +55,7 @@ export function slotCases<S extends string>({
       const element = slots[slot]()!
       return {
         slot: element.classList.contains(`slot-${slot}`),
-        dataSlot: element.getAttribute('data-slot'),
+        dataSlot: element.dataset.slot,
         details: element.getAttribute('aria-details'),
         color: overrideColor(element),
       }

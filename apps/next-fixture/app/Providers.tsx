@@ -12,7 +12,7 @@ import { useScheme } from './scheme'
 // `useScheme` is the default theme on the server and while the browser hydrates, then the stored
 // one: the provider renders the default theme first and the stored one after, so the browser
 // corrects the page once, with no hydration warning.
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <ThemeProvider theme={themes[useScheme()]}>
       <Global styles={(theme) => ({ body: { margin: 0, background: theme.background.primary } })} />

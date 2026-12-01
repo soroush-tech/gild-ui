@@ -164,7 +164,7 @@ export class ThemeMigrator {
     const parents = calls.map(({ ancestors }) => ancestors.at(-1)!)
     if (parents.every((parent) => parent.type === 'ObjectProperty')) {
       const holder = calls[0].ancestors.at(-2)!
-      const isOneObject = calls.every(({ ancestors }) => ancestors.at(-2)! === holder)
+      const isOneObject = calls.every(({ ancestors }) => ancestors.at(-2) === holder)
       if (
         isOneObject &&
         holder.type === 'ObjectExpression' &&

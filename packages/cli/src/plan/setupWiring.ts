@@ -192,7 +192,10 @@ const CLIENT_INSTRUMENTATION = '15.3.0'
 
 function wireNext(writer: Writer, files: string[], packageJson: PackageJson): void {
   const base = files.some((path) => /^src\/(?:app|pages)\//.test(path)) ? 'src/' : ''
-  const [instrumentation] = matching(files, new RegExp(`^${base}instrumentation\\.[cm]?[jt]s$`))
+  const [instrumentation] = matching(
+    files,
+    new RegExp(String.raw`^${base}instrumentation\.[cm]?[jt]s$`)
+  )
   if (instrumentation) {
     writer.edit(
       instrumentation,
@@ -212,15 +215,19 @@ export function register()${writer.types} {
 `
     )
   }
-  const [client] = matching(files, new RegExp(`^${base}instrumentation-client\\.[cm]?[jt]s$`))
+  const [client] = matching(
+    files,
+    new RegExp(String.raw`^${base}instrumentation-client\.[cm]?[jt]s$`)
+  )
   if (client) {
     writer.edit(client, addSetupCall, `Call setup() in ${client}:\n\n${linesFor('<specifier>')}`)
   } else if (!hasClientInstrumentation(packageJson)) {
+    const providers = linesFor(writer.specifier(`${base}app/Providers.tsx`))
     writer.manual(
       'package.json',
       `This Next.js version does not run instrumentation-client (15.3 or later does), so call setup() in the root client component of the app (the one with 'use client' that renders ThemeProvider), before anything renders:
 
-${linesFor(writer.specifier(`${base}app/Providers.tsx`))}`
+${providers}`
     )
   } else {
     const path = `${base}instrumentation-client.${writer.extension}`
@@ -233,7 +240,7 @@ setup()
 `
     )
   }
-  const [layout] = matching(files, new RegExp(`^${base}app/layout\\.[jt]sx?$`))
+  const [layout] = matching(files, new RegExp(String.raw`^${base}app/layout\.[jt]sx?$`))
   if (layout) {
     writer.edit(
       layout,
@@ -241,9 +248,10 @@ setup()
       `Call setup() at the top of the root layout, ${layout}:\n\n${linesFor('<specifier>')}`
     )
   } else {
+    const rootLayout = linesFor(writer.specifier(`${base}app/layout.tsx`))
     writer.manual(
       'package.json',
-      `next build prerenders without calling register(), so the module every page loads calls setup() too: the root layout, or with the pages router pages/_app:\n\n${linesFor(writer.specifier(`${base}app/layout.tsx`))}`
+      `next build prerenders without calling register(), so the module every page loads calls setup() too: the root layout, or with the pages router pages/_app:\n\n${rootLayout}`
     )
   }
 }

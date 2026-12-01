@@ -149,6 +149,18 @@ function getExitCode({ status, error, steps }: MigrationReport): number {
   return steps.some((step) => step.items.length > 0) ? 2 : 0
 }
 
+/** What migrate tells the person before it asks: the move, and each step's plan. */
+function describePlan(
+  appName: string,
+  detected: AppVersion,
+  last: MigrationStep['to'],
+  plans: readonly StepPlan[]
+): string {
+  const count = plans.length === 1 ? '1 step' : `${plans.length} steps`
+  const note = detected.note ? `${detected.note}\n` : ''
+  return `${note}migrate will move ${appName} from ${detected.package} ${detected.version} to ${last.package} ${last.version} in ${count}:\n\n${formatStepPlans(plans)}\n`
+}
+
 /**
  * Moves the app in `io.cwd` forward: finds the version it is on, builds the chain of `steps` to the
  * target, plans every step on the app as the steps before it leave it, shows the plan, and applies
@@ -216,17 +228,40 @@ async function migrate(
     return refuse(`migrate stopped, and changed nothing: ${plans.message}`, plans.stepId)
   }
   const last = result.chain.at(-1)!.to
-  const count = plans.length === 1 ? '1 step' : `${plans.length} steps`
-  const note = detected.note ? `${detected.note}\n` : ''
-  io.write(
-    `${note}migrate will move ${packageJson.name ?? 'this app'} from ${detected.package} ${detected.version} to ${last.package} ${last.version} in ${count}:\n\n${formatStepPlans(plans)}\n`
-  )
+  io.write(describePlan(packageJson.name ?? 'this app', detected, last, plans))
   const planned: MigrationReport = { ...report, status: 'planned', steps: plans.map(reportStep) }
   planned.changedFiles = [
     ...new Set(planned.steps.flatMap((step) => step.files.map(({ path }) => path))),
   ].sort(compareText)
   if (!(await isApproved(options, isPreviewOnly, io))) return planned
 
+  return applyAndInstall(
+    { options, io, fileSystem, root, packageManager },
+    { report, planned, plans, appName: packageJson.name ?? 'the app', last }
+  )
+}
+
+interface ApplyContext {
+  options: MigrateOptions
+  io: Io
+  fileSystem: FileSystem
+  root: string
+  packageManager: PackageManager
+}
+
+interface ApplyState {
+  report: MigrationReport
+  planned: MigrationReport
+  plans: readonly StepPlan[]
+  appName: string
+  last: MigrationStep['to']
+}
+
+/** Writes the plans, taking them back when one fails, then installs once. */
+function applyAndInstall(
+  { options, io, fileSystem, root, packageManager }: ApplyContext,
+  { report, planned, plans, appName, last }: ApplyState
+): MigrationReport {
   const lockfileBefore = readLockfiles(root)
   const failure = applyOnDisk(plans, root, fileSystem)
   if (failure) {
@@ -254,7 +289,7 @@ async function migrate(
     io.write(`\nThe install failed. The files are written; install yourself:\n  ${commandLine}\n`)
     return { ...applied, error: { step: 'install', message: `The install failed: ${commandLine}` } }
   }
-  io.write(`\nDone: ${packageJson.name ?? 'the app'} is on ${last.package} ${last.version}.\n`)
+  io.write(`\nDone: ${appName} is on ${last.package} ${last.version}.\n`)
   const checklist = formatChecklist(plans)
   if (checklist) io.write(`\n${checklist}`)
   return applied

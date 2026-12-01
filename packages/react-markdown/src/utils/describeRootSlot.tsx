@@ -57,7 +57,7 @@ export const rootSlotCases = (
       )
       return {
         slot: root().classList.contains('slot'),
-        mark: root().getAttribute('data-mark'),
+        mark: root().dataset.mark,
         description: root().getAttribute('aria-description'),
         hasColor: colorsOf(root()).includes('rgb(1, 2, 3)'),
       }

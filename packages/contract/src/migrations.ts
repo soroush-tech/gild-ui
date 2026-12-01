@@ -142,7 +142,7 @@ export const latestPublished = async (
     if (!response.ok) return undefined
     const { version } = (await response.json()) as { version: string }
     // Only a version number is passed on: the callers print it.
-    if (!/^\d+\.\d+\.\d+[\w.+-]*$/.test(version)) return undefined
+    if (!/^\d+\.\d+\.\d+/.test(version) || !/^[\w.+-]+$/.test(version)) return undefined
     return version === '0.0.0' ? null : version
   } catch {
     return undefined

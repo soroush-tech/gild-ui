@@ -1,9 +1,22 @@
 // What only a person can decide, found in the text of a source file: each place is reported with
 // its line and the inventory's words for it. Nothing here edits.
-import type { File, Node } from '@babel/types'
+import type { File, JSXOpeningElement, Node, ObjectExpression } from '@babel/types'
 import { inventoryFinding, PREVIOUS_ENGINE, type Finding } from './data'
 import type { FileReport, ImportEditor } from './imports'
 import { lineAt, walk } from './source'
+
+/** The property of an object written with a plain name. */
+function findProperty(
+  properties: ObjectExpression['properties'],
+  name: string
+): ObjectExpression['properties'][number] | undefined {
+  return properties.find(
+    (property) =>
+      property.type === 'ObjectProperty' &&
+      property.key.type === 'Identifier' &&
+      property.key.name === name
+  )
+}
 
 const EXTRACTORS = new Set([
   'extractCritical',
@@ -166,28 +179,21 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
       }
       if (node.name.name === 'StylesConsumer') add(node, inventoryFinding('EXP-005'))
     }
-    for (const attribute of node.attributes) {
-      if (attribute.type !== 'JSXAttribute' || attribute.name.name !== 'slotProps') continue
-      if (
-        attribute.value?.type !== 'JSXExpressionContainer' ||
-        attribute.value.expression.type !== 'ObjectExpression'
-      )
-        continue
-      const arrow = attribute.value.expression.properties.find(
-        (property) =>
-          property.type === 'ObjectProperty' &&
-          property.key.type === 'Identifier' &&
-          property.key.name === 'arrow'
-      )
-      if (arrow?.type !== 'ObjectProperty' || arrow.value.type !== 'ObjectExpression') continue
-      const style = arrow.value.properties.find(
-        (property) =>
-          property.type === 'ObjectProperty' &&
-          property.key.type === 'Identifier' &&
-          property.key.name === 'style'
-      )
-      if (style) add(style, inventoryFinding('CMP-005'))
-    }
+    for (const attribute of node.attributes) readSlotProps(attribute)
+  }
+
+  /** `slotProps={{ arrow: { style } }}`: the arrow's `style` is not a slot prop any more. */
+  function readSlotProps(attribute: JSXOpeningElement['attributes'][number]): void {
+    if (attribute.type !== 'JSXAttribute' || attribute.name.name !== 'slotProps') return
+    if (
+      attribute.value?.type !== 'JSXExpressionContainer' ||
+      attribute.value.expression.type !== 'ObjectExpression'
+    )
+      return
+    const arrow = findProperty(attribute.value.expression.properties, 'arrow')
+    if (arrow?.type !== 'ObjectProperty' || arrow.value.type !== 'ObjectExpression') return
+    const style = findProperty(arrow.value.properties, 'style')
+    if (style) add(style, inventoryFinding('CMP-005'))
   }
 
   /** `${theme.palette.primary.main}33`, `-${theme.space[2]}` and `${theme.fontSizes[2]}px`. */

@@ -7,15 +7,18 @@ export class Names {
 
   constructor(ast: File) {
     walk(ast.program, (node) => {
-      if (node.type === 'Identifier') this.used.add(node.name)
-      else if (node.type === 'JSXIdentifier') this.used.add(node.name)
+      if (node.type === 'Identifier' || node.type === 'JSXIdentifier') this.used.add(node.name)
     })
   }
 
   /** `base`, or `base2`, `base3`, ... the first the file does not use; it is used from now on. */
   claim(base: string): string {
     let name = base
-    for (let count = 2; this.used.has(name); count += 1) name = `${base}${count}`
+    let count = 1
+    while (this.used.has(name)) {
+      count += 1
+      name = `${base}${count}`
+    }
     this.used.add(name)
     return name
   }
