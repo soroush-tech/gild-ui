@@ -22,6 +22,8 @@ import {
   ruleOfPath,
   targetsOfPath,
 } from './data'
+import { OLD_UTILS, readAlphaUses, STYLE_ALPHA_MODULE, type AlphaUse } from './alpha'
+import { Names } from './names'
 import { lineAt, walk, type Edit } from './source'
 
 /** A place in a file that needs a person. */
@@ -120,14 +122,19 @@ export class ImportEditor {
   private readonly owned = new Map<Statement, Group[]>()
   private readonly extras: Group[] = []
   private readonly statements: Statement[] = []
+  /** How the file uses the hex helper `alpha` it imports from the old utils, by local name. */
+  private readonly alphaUses: Map<string, AlphaUse>
   private insertAt = 0
   private quote = "'"
   private semi = ''
 
   constructor(
     private readonly text: string,
-    private readonly ast: File
+    private readonly ast: File,
+    names = new Names(ast)
   ) {
+    this.alphaUses = readAlphaUses(ast)
+    this.splitMixedAlpha(names)
     for (const statement of ast.program.body) {
       if (statement.type === 'ImportDeclaration') this.readStatement(statement, 'import')
       else if (statement.type === 'ExportNamedDeclaration' && statement.source) {
@@ -165,7 +172,7 @@ export class ImportEditor {
           `${source.value} is not a path of the inventory: look for its name in Gild UI by hand (every component has its own entry, @gild-ui/react/<Component>).`
         )
       )
-    } else if (rule.kind === 'uniform') {
+    } else if (rule.kind === 'uniform' && !this.movesAlpha(statement)) {
       this.replaceLiteral(source, rule.to)
       if (statement.type === 'ImportDeclaration') this.readLocals(statement, keyword, rule.to)
     } else {
@@ -211,7 +218,7 @@ export class ImportEditor {
     const owned: Group[] = []
     nodes.forEach((node, index) => {
       const spec = specs[index]
-      const result = resolveName(source.value, spec.imported)
+      const result = this.resolveSpecifier(source.value, spec)
       if (result && 'removed' in result) {
         this.report(
           node,
@@ -242,6 +249,44 @@ export class ImportEditor {
       }
     })
     this.owned.set(statement, owned)
+  }
+
+  /** Whether a statement imports an `alpha` that only style functions call: it goes to the styling system. */
+  private movesAlpha(statement: Statement): boolean {
+    return (
+      statement.type === 'ImportDeclaration' &&
+      statement.specifiers.some((node) =>
+        this.isStyleOnlyAlpha(statement.source.value, node.local.name)
+      )
+    )
+  }
+
+  private isStyleOnlyAlpha(path: string, local: string): boolean {
+    const use = this.alphaUses.get(local)
+    return path === OLD_UTILS && use !== undefined && use.style.length > 0 && use.others === 0
+  }
+
+  private resolveSpecifier(path: string, spec: Specifier) {
+    if (spec.imported === 'alpha' && this.isStyleOnlyAlpha(path, spec.local)) {
+      return { to: STYLE_ALPHA_MODULE }
+    }
+    return resolveName(path, spec.imported)
+  }
+
+  /**
+   * An `alpha` called in style functions and elsewhere: the hex helper stays for the calls on
+   * plain colours, and the style calls take the styling system's, under a name of its own.
+   */
+  private splitMixedAlpha(names: Names): void {
+    for (const use of this.alphaUses.values()) {
+      if (use.style.length === 0 || use.others === 0) continue
+      const alias = names.claim('styleAlpha')
+      this.addImport(STYLE_ALPHA_MODULE, `alpha as ${alias}`)
+      for (const call of use.style) {
+        const { start, end } = call.callee as { start: number; end: number }
+        this.edits.push({ start, end, text: alias })
+      }
+    }
   }
 
   private groupFor(keyword: Keyword, module: string, isType: boolean, owned: Group[]): Group {

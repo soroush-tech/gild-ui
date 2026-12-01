@@ -34,8 +34,8 @@ function planSource(path: string, text: string): FileResult {
     )
     return { after: text, reports: [{ line: 1, code, message }], modules: [] }
   }
-  const imports = new ImportEditor(text, ast)
   const names = new Names(ast)
+  const imports = new ImportEditor(text, ast, names)
   const styles = new StyleLifter(text, ast, imports, names)
   const theme = new ThemeMigrator(text, ast, imports, names)
   theme.dropUnused()

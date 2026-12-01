@@ -65,6 +65,66 @@ describe('imports', () => {
     )
   })
 
+  it('sends an alpha that style functions call to the styling system, where the theme is variables', () => {
+    const out = migrate(
+      [
+        "import { styled } from '@soroush.tech/design-system'",
+        "import { alpha, clamp } from '@soroush.tech/design-system/utils'",
+        'export const A = styled.div`',
+        '  color: ${({ theme }) => alpha(theme.border.primary, 0.1)};',
+        '  border: 1px solid ${(theme) => alpha(theme.text.primary, clamp(1, 0, 1))};',
+        '`',
+        'export const B = styled.div(({ theme: t = base }) => ({ color: alpha(t.text, 0.2) }))',
+        '',
+      ].join('\n'),
+      'src/a.ts'
+    )
+    expect(out).toContain("import { alpha } from '@gild-ui/react/css'")
+    expect(out).toContain("import { clamp } from '@gild-ui/core/utils'")
+    expect(out).not.toContain('styleAlpha')
+  })
+
+  it('keeps the hex helper for a colour that is a value, and renames the style calls beside it', () => {
+    const out = migrate(
+      [
+        "import { useTheme } from '@soroush.tech/design-system/theme'",
+        "import { styled } from '@soroush.tech/design-system'",
+        "import { alpha } from '@soroush.tech/design-system/utils'",
+        'const styleAlpha = 1',
+        'export function A() {',
+        '  const theme = useTheme()',
+        '  return `1px solid ${alpha(theme.border.primary, 0.2)}`',
+        '}',
+        'export const B = styled.div`color: ${({ theme }) => alpha(theme.border.primary, 0.1)};`',
+        '',
+      ].join('\n'),
+      'src/a.ts'
+    )
+    expect(out).toContain("import { alpha } from '@gild-ui/core/utils'")
+    expect(out).toContain("import { alpha as styleAlpha2 } from '@gild-ui/react/css'")
+    expect(out).toContain('${alpha(theme.border.primary, 0.2)}')
+    expect(out).toContain('${({ theme }) => styleAlpha2(theme.border.primary, 0.1)}')
+  })
+
+  it('leaves alpha alone where no style function calls it', () => {
+    const out = migrate(
+      [
+        "import * as utils from '@soroush.tech/design-system/utils'",
+        "import { alpha as hex, 'luminance' as lum } from '@soroush.tech/design-system/utils'",
+        'class K { m(count) { return hex(count, 1) } }',
+        'const o = { hex: 1, n() { return hex() } }',
+        'const t = { theme: 1 }',
+        'const p = [o[hex], hex.name, { [hex]: 1, k: hex }]',
+        'export const f = ({ theme: { x }, ...rest }, [y], { [key]: z }, { other }, { theme: [w] }) => [hex(x, 1), hex(rest.a, 1), o.hex, hex(t.theme, 1), hex(y), hex(z), hex(other), hex(w), hex(1), utils.alpha(1, 1), lum]',
+        'export function g(theme, count) { return hex(count, 1) }',
+        '',
+      ].join('\n'),
+      'src/a.ts'
+    )
+    expect(out).not.toContain('@gild-ui/react/css')
+    expect(out).toContain("from '@gild-ui/core/utils'")
+  })
+
   it('writes a long import over lines, as the formatter would', () => {
     const names = [
       'space',
@@ -720,7 +780,7 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
   it('reports tokens glued to text, and arithmetic on them', () => {
     const out = run({
       'src/a.ts':
-        "import { styled } from '@soroush.tech/design-system'\nexport const a = (theme) => [\n  `${theme.palette.primary.main}1F`,\n  `-${theme.space[2]}`,\n  `${theme.fontSizes[2]}px`,\n  `${theme.space[1]} ${theme.space[2]}`,\n  `${other.palette}1F`,\n  `${theme.palette.primary.main}`,\n  theme.space[2] * 2,\n  theme.palette.x * 2,\n  other.space[2] * 2,\n  theme.space,\n  1 + 2,\n  theme * 2,\n  `${theme}1F`,\n  `${call()}1F`,\n]\n",
+        "import { styled } from '@soroush.tech/design-system'\nexport const a = (theme) => [\n  `${theme.palette.primary.main}1F`,\n  `-${theme.space[2]}`,\n  `${theme.fontSizes[2]}px`,\n  `${theme.space[1]} ${theme.space[2]}`,\n  `${other.palette}1F`,\n  `${theme.palette.primary.main}`,\n  theme.space[2] * 2,\n  theme.palette.x * 2,\n  other.space[2] * 2,\n  theme.space,\n  1 + 2,\n  theme * 2,\n  `${theme}1F`,\n  `${call()}1F`,\n  `${({ theme }) => theme.palette.primary.main}1F`,\n  `${({ theme }) => { return theme.space[1] }}px`,\n]\n",
     })
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '3:STY-012',
@@ -728,6 +788,7 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
       '5:STY-012',
       '9:STY-012',
       '15:STY-012',
+      '17:STY-012',
     ])
   })
 

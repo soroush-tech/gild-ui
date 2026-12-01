@@ -367,6 +367,11 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `^6.0.3` are added where an import reaches them; `@soroush.tech/markdown`, `@soroush.tech/hooks`
   and the previous engine's packages (while no file imports them) are removed; `react` and
   `react-dom` are raised to `^19.2.8` where lower.
+- **`alpha` in a style function.** The theme of a style function holds CSS variables, so a hex pair
+  cannot be glued to it: the `alpha` the old utils exported becomes the styling system's, from
+  `@gild-ui/react/css`, where a call reads the `theme` of a style function (`({ theme }) =>`, `(theme) =>`).
+  A call on a colour of `useTheme()` or of a palette keeps the hex helper of `@gild-ui/core/utils`; a file with
+  both imports the styling system's under `styleAlpha`.
 - **`css` and `style` on a component.** `style` takes only entries of `StyleSheet.create`: a static
   `css={{ ... }}` or `style={{ ... }}` becomes an entry of one `const styles = StyleSheet.create({
   ... })` at the top of the file, and `css={(theme) => ({ ... })}` that reads only its theme becomes

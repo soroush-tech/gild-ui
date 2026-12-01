@@ -199,7 +199,12 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
   /** `${theme.palette.primary.main}33`, `-${theme.space[2]}` and `${theme.fontSizes[2]}px`. */
   function readTemplate(node: Extract<Node, { type: 'TemplateLiteral' }>): void {
     node.expressions.forEach((expression, index) => {
-      if (rootName(expression) !== 'theme') return
+      // `${({ theme }) => theme.palette.primary.main}33`: the value of a style function.
+      const value =
+        expression.type === 'ArrowFunctionExpression' && expression.body.type !== 'BlockStatement'
+          ? expression.body
+          : expression
+      if (rootName(value) !== 'theme') return
       const before = node.quasis[index].value.raw
       const after = node.quasis[index + 1].value.raw
       if (before.endsWith('-') || /^(?:[0-9a-fA-F]{2}\b|px|rem|em|%)/.test(after))

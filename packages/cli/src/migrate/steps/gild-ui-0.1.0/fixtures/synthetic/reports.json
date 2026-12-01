@@ -1,5 +1,10 @@
 [
   {
+    "path": "src/alpha.tsx",
+    "line": 6,
+    "id": "STY-012"
+  },
+  {
     "path": "src/augment.d.ts",
     "line": 7,
     "id": "EXP-004"
