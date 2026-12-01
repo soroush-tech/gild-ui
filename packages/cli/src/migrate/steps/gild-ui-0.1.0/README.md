@@ -62,7 +62,8 @@ things this step has to do.
   `setup.ts` is written next to the module that collects the themes, importing them by the exported
   name and configuring the engine with the first of them (`configure({ serverTheme: themes.<first> })`,
   from `@gild-ui/react/engine`: what server components, and a component with no provider above it,
-  read). The framework is detected as `init` detects it (`findFramework`), and `setup()` is called
+  read). An app of one theme (a top-level `const` that is the only `createTheme` call) gets it too,
+  and its file exports the theme. The framework is detected as `init` detects it (`findFramework`), and `setup()` is called
   where it runs first: Vike's `+onCreateGlobalContext` (created next to the shallowest `+config`,
   `+onRenderHtml` or `+onRenderClient`, or the call goes first in the function the app has); the top of
   the one file that starts a Vite or React Router app, and of `entry-server`; Next.js's

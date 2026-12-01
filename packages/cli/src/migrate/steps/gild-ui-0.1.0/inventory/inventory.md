@@ -481,7 +481,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** (none) - nothing configured the engine: `ThemeProvider` rendered the theme it was given, and server components had no theme to read
 - **To:** `src/theme/setup.ts` (next to the themes): `export function setup() { configure({ serverTheme: themes.<first> }) }`, with `configure` from `@gild-ui/react/engine`
-- **How:** The step writes the setup module next to the module that collects the themes, importing them by the name that module exports (it exports it now). It writes nothing over a file: when the module exists, or no module collects the themes in one place, it reports the lines to write.
+- **How:** The step writes the setup module next to the module that collects the themes, importing them by the name that module exports (it exports it now). An app of one theme (a top-level `const` that is the only `createTheme` call) gets the module too, configured with that theme, which the file now exports. It writes nothing over a file: when the module exists, or no module collects the themes in one place, it reports the lines to write.
 - **Evidence:** `HEAD:packages/react/src/engine/configure.ts`, `HEAD:packages/react/docs/engine.md`
 
 #### SET-002 - manual

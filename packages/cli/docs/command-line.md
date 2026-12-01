@@ -387,7 +387,9 @@ their own, read the plan, and take what it leaves to you from the checklist at t
 - **The setup module.** It writes `setup.ts` next to the module that collects the themes, importing
   them by that name: `export function setup() { configure({ serverTheme: themes.<first> }) }`, with
   `configure` from `@gild-ui/react/engine`. The first of your themes is the one the app starts in:
-  what server components, and a component with no provider above it, read. It then calls `setup()` in
+  what server components, and a component with no provider above it, read. An app of one theme (the
+  only `createTheme` call, a top-level `const`) gets the module too, and its file exports the theme. It
+  then calls `setup()` in
   the entry of the framework it detects, the way `init` detects it, and never overwrites a file:
   - Vike: `+onCreateGlobalContext` next to the global files (`+config`, `+onRenderHtml`), or the call
     first in the `onCreateGlobalContext` the app has;

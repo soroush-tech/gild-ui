@@ -30,8 +30,14 @@ const isBlank = (text: string) => /^[ \t]*$/.test(text)
 
 /** The themes a file collects in `defineThemes`: the name it exports them as, and the one the app starts in. */
 export interface CollectedThemes {
+  /** The name the file exports: the object of themes, or the one theme. */
   binding: string
+  /** The key of the first theme (the binding itself for one theme). */
   first: string
+  /** The key of every theme. */
+  keys: string[]
+  /** An app of one theme: the binding is the theme, not an object of themes. */
+  isSingle: boolean
 }
 
 export class ThemeMigrator {
@@ -85,6 +91,7 @@ export class ThemeMigrator {
     if (calls.length === 0) return
     this.report(calls[0].call, inventoryFinding('THM-006'))
     const moved = this.moveComponents(calls)
+    if (!moved) this.collectSingleTheme(calls)
     for (const { object, components, ancestors } of calls) {
       if (components && !moved) this.report(components, inventoryFinding('THM-001'))
       const declarator = ancestors.at(-1)!
@@ -188,6 +195,8 @@ export class ThemeMigrator {
           this.collected = {
             binding: (declarator.id as Identifier).name,
             first: nameOfKey(first.key)!,
+            keys: (holder.properties as ObjectProperty[]).map((item) => nameOfKey(item.key)!),
+            isSingle: false,
           }
           // `const themes: Record<string, Theme> = ...` is the same cycle as a theme annotated
           // with `Theme`: the registered type is the result of `defineThemes`, with no annotation.
@@ -202,6 +211,38 @@ export class ThemeMigrator {
       return undefined
     }
     return this.readCollectedThemes(calls)
+  }
+
+  /**
+   * An app of one theme: the only `createTheme` call is the value of a top-level `const`. The file
+   * exports it (the app's `setup` module imports it by its name); nothing else about it changes.
+   */
+  private collectSingleTheme(calls: ThemeCall[]): void {
+    if (calls.length !== 1) return
+    const [{ call, ancestors }] = calls
+    const declarator = ancestors.at(-1)!
+    if (
+      declarator.type !== 'VariableDeclarator' ||
+      declarator.init !== call ||
+      declarator.id.type !== 'Identifier' ||
+      !this.isTopLevelConst(declarator)
+    )
+      return
+    const statement = this.ast.program.body.find(
+      (item) => item.start! <= declarator.start! && declarator.end! <= item.end!
+    )!
+    const { name } = declarator.id
+    // `export { name }` somewhere in the file exports it already.
+    const isListed = this.ast.program.body.some(
+      (item) =>
+        item.type === 'ExportNamedDeclaration' &&
+        !item.source &&
+        item.specifiers.some((spec) => spec.type === 'ExportSpecifier' && spec.local.name === name)
+    )
+    if (statement.type !== 'ExportNamedDeclaration' && !isListed) {
+      this.edits.push({ start: statement.start!, end: statement.start!, text: 'export ' })
+    }
+    this.collected = { binding: name, first: name, keys: [name], isSingle: true }
   }
 
   private isTopLevelConst(node: Node): boolean {
@@ -274,7 +315,12 @@ export class ThemeMigrator {
         end: collection.end!,
         text: [call, ...destructures].join('\n\n'),
       })
-      this.collected = { binding: collector.name, first: properties[0].key }
+      this.collected = {
+        binding: collector.name,
+        first: properties[0].key,
+        keys: properties.map(({ key }) => key),
+        isSingle: false,
+      }
       return edits
     }
   }

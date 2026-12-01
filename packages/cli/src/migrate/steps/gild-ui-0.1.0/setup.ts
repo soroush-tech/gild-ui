@@ -24,8 +24,10 @@ const isTypeScript = (path: string) => /\.[cm]?tsx?$/.test(path)
 const MARKER = '// Set up by @soroush.design/cli migrate.'
 
 /** The theme the app starts in, as an expression over the name its themes are exported as. */
-const themeOf = ({ binding, first }: CollectedThemes) =>
-  /^[A-Za-z_$][\w$]*$/.test(first) ? `${binding}.${first}` : `${binding}['${first}']`
+const themeOf = ({ binding, first, isSingle }: CollectedThemes) => {
+  if (isSingle) return binding
+  return /^[A-Za-z_$][\w$]*$/.test(first) ? `${binding}.${first}` : `${binding}['${first}']`
+}
 
 function report(path: string, found: Finding): Change {
   return { kind: 'report', path, line: 1, code: found.code, message: found.message }

@@ -1195,4 +1195,46 @@ describe('the setup module', () => {
     expect(reportsOf(out.changes, 'SET-001')).toEqual([])
     expect(created(out.changes)).toEqual({})
   })
+
+  // --- an app of one theme -----------------------------------------------------------------
+
+  const single = (text: string) => run({ 'src/theme.ts': `${HEAD}${text}` })
+
+  it('writes the setup module for an app of one theme, and exports the theme', () => {
+    const out = single("const editorTheme = createTheme(baseTheme, { name: 'editor' })\n")
+    expect(out.after['src/theme.ts']).toContain('export const editorTheme = createTheme(')
+    const content = created(out.changes)['src/setup.ts']
+    expect(content).toContain("import { editorTheme } from './theme'")
+    expect(content).toContain('configure({ serverTheme: editorTheme })')
+    expect(reportsOf(out.changes, 'SET-003')).toEqual([])
+  })
+
+  it('leaves a theme the file exports already, by its declaration or in a list', () => {
+    const declared = single('export const editorTheme = createTheme(baseTheme, {})\n')
+    expect(declared.after['src/theme.ts']).toContain('export const editorTheme')
+    expect(declared.after['src/theme.ts']).not.toContain('export export')
+    const listed = single(
+      "const editorTheme = createTheme(baseTheme, {})\nconst other = 1\nexport { other, editorTheme }\nexport * from './x'\nexport { y } from './y'\n"
+    )
+    expect(listed.after['src/theme.ts']).not.toContain('export const')
+    expect(created(listed.changes)['src/setup.ts']).toContain('serverTheme: editorTheme')
+  })
+
+  it.each([
+    [
+      'two themes that no object collects',
+      'const a = createTheme(baseTheme, {})\nconst b = createTheme(baseTheme, {})\n',
+    ],
+    ['a theme that is not the value of a constant', 'export default createTheme(baseTheme, {})\n'],
+    [
+      'a theme inside a function',
+      'export function make() {\n  const t = createTheme(baseTheme, {})\n  return t\n}\n',
+    ],
+    ['a theme that is destructured', 'const { palette } = createTheme(baseTheme, {})\n'],
+    ['a theme that is only part of the value', 'const t = wrap(createTheme(baseTheme, {}))\n'],
+  ])('writes no setup module for %s, and reports SET-001', (_name, text) => {
+    const out = single(text)
+    expect(created(out.changes)).toEqual({})
+    expect(reportsOf(out.changes, 'SET-001')).toHaveLength(1)
+  })
 })
