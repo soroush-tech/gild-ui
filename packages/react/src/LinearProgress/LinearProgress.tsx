@@ -17,8 +17,8 @@ export type LinearProgressEasing = 'linear' | 'ease' | 'ease-in' | 'ease-out' | 
 export interface LinearProgressProps
   extends
     Omit<HTMLAttributes<HTMLSpanElement>, 'style'>,
-    Omit<SpaceProps<Theme>, keyof PaddingProps>,
-    LayoutProps<Theme> {
+    Omit<SpaceProps, keyof PaddingProps>,
+    LayoutProps {
   /** Visual variant - looping animation, value-driven bar, or reversed loop. Default: `'indeterminate'`. */
   variant?: LinearProgressVariant
   /** Bar color - resolves to `theme.palette[color].main`; `'inherit'` uses `currentColor`. Default: 'primary', overridable via `theme.defaults.color`. */

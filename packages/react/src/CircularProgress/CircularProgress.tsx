@@ -19,8 +19,8 @@ export type CircularProgressEasing = 'linear' | 'ease' | 'ease-in' | 'ease-out' 
 export interface CircularProgressProps
   extends
     Omit<HTMLAttributes<HTMLSpanElement>, 'style'>,
-    Omit<SpaceProps<Theme>, keyof PaddingProps>,
-    LayoutProps<Theme> {
+    Omit<SpaceProps, keyof PaddingProps>,
+    LayoutProps {
   /** Visual variant - looping animation or value-driven arc. Default: `'indeterminate'`. */
   variant?: CircularProgressVariant
   /** Stroke color - resolves to `theme.palette[color].main`; `'inherit'` uses `currentColor`. Default: 'primary', overridable via `theme.defaults.color`. */

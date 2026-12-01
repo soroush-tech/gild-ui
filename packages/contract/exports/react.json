@@ -854,8 +854,20 @@
       "types": []
     },
     "./engine": {
-      "values": ["CacheProvider", "globalStyles", "setNonceSource", "styleCache"],
-      "types": []
+      "values": [
+        "CacheProvider",
+        "asIs",
+        "configure",
+        "createCache",
+        "defineTheme",
+        "fallback",
+        "globalStyles",
+        "setNonceSource",
+        "styleCache",
+        "val",
+        "variable"
+      ],
+      "types": ["ConfigureOptions"]
     },
     "./keyframes": {
       "values": ["keyframes"],

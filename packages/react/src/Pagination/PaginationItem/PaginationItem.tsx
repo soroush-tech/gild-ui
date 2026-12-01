@@ -19,9 +19,7 @@ export type PaginationItemShape = 'circular' | 'rounded'
 export type PaginationItemSize = keyof Theme['sizes']
 
 export interface PaginationItemProps
-  extends
-    Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color' | 'type' | 'style'>,
-    SpaceProps<Theme> {
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color' | 'type' | 'style'>, SpaceProps {
   /** What the item renders - a page number, a nav control, or a non-interactive ellipsis. */
   type?: PaginationItemType
   /** The page number/content for `type="page"`. */
@@ -149,7 +147,7 @@ const ItemRoot = styled('button', {
   label: 'PaginationItem',
   shouldForwardProp,
   systemProps: [space],
-})<ItemStyleProps & SpaceProps<Theme>>(
+})<ItemStyleProps & SpaceProps>(
   baseStyles,
   sizeStyles,
   shapeStyles,
@@ -163,7 +161,7 @@ const Ellipsis = styled('span', {
   label: 'PaginationEllipsis',
   shouldForwardProp,
   systemProps: [space],
-})<ItemStyleProps & SpaceProps<Theme>>(
+})<ItemStyleProps & SpaceProps>(
   {
     display: 'inline-flex',
     alignItems: 'center',

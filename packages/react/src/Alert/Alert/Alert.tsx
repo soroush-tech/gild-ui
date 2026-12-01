@@ -15,7 +15,7 @@ import { Icon, type IconName } from '../../Icon'
 export type AlertSeverity = 'success' | 'info' | 'warning' | 'error'
 export type AlertVariant = 'standard' | 'contained' | 'outlined'
 
-export interface AlertProps extends SpaceProps<Theme> {
+export interface AlertProps extends SpaceProps {
   /** The message. An `AlertTitle` may come first. */
   children?: ReactNode
   /** Picks the icon and the palette color. Default: `'info'`. */
@@ -49,7 +49,7 @@ const SEVERITY_ICONS = {
   error: 'error',
 } satisfies Record<AlertSeverity, IconName>
 
-interface RootStyle extends SpaceProps<Theme> {
+interface RootStyle extends SpaceProps {
   severity: AlertSeverity
   variant: AlertVariant
   borderRadius?: keyof Theme['radii']

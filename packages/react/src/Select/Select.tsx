@@ -43,7 +43,7 @@ export type SelectVariant = 'default' | 'outlined' | 'text' | 'underline'
 export type SelectSize = keyof Theme['sizes']
 
 export interface SelectProps
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+  extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   /** `MenuItem` children - one per option. */
   children: ReactNode
   /** Render a native `<select>` (delegates to `NativeSelect`, single-select) instead of the custom listbox. */
@@ -102,8 +102,7 @@ export interface SelectProps
 
 // ─── Trigger ────────────────────────────────────────────────────────────────
 
-interface TriggerProps
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+interface TriggerProps extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   variant: SelectVariant
   sizeToken: SelectSize
   color: SelectColor
@@ -477,7 +476,7 @@ interface NonNativeSelectProps {
   style?: StyleOverride
   slotProps?: SlotProps<SelectSlot>
   dataTestid?: string
-  spaceProps: SpaceProps<Theme>
+  spaceProps: SpaceProps
 }
 
 function NonNativeSelect({

@@ -38,10 +38,10 @@ export type GapToken = keyof Theme['space']
 export interface ButtonProps
   extends
     Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color' | 'style'>,
-    SpaceProps<Theme>,
-    LayoutProps<Theme>,
-    BorderProps<Theme>,
-    TypographyProps<Theme> {
+    SpaceProps,
+    LayoutProps,
+    BorderProps,
+    TypographyProps {
   /** Visual style - filled, stroked, or ghost. Default: `'contained'`, overridable via `theme.defaults.buttonVariant`. */
   variant?: ButtonVariant
   /** Color palette - maps to `theme.palette[color]`. Default: `'primary'`, overridable via `theme.defaults.color`. */

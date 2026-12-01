@@ -39,21 +39,22 @@ The web app's reference implementation is `apps/web/src/theme/ThemeModeProvider.
 
 ## The default theme - the theme of server components
 
-A server component has no provider above it to read. `defineThemes` (from `@gild-ui/core/theme`)
-records the app's default theme (the first theme, or `options.default`) once, at module level, and
-the engine takes it as its base theme, whichever of the two modules runs first. `useTheme()`,
+A server component has no provider above it to read. The app calls `configure` (from
+`@gild-ui/react/engine`) once, in its setup module, with its `serverTheme`, and the engine takes it as
+its base theme. `useTheme()`,
 `useDefaultProps` and every component's styles read it there: `components` and `defaults` as real
 values, the tokens as CSS variables, so the page's theme (light or dark) decides their colors. Put
-`defineThemes` in the module that defines the app's themes, which the root layout and a client
-`Providers` component both import (the server and the browser each record it). A client component
+`configure` in a `setup()` that each entry of the app calls first (the server, the build and the browser
+share one configuration). A client component
 with no provider above it reads it too. See [`docs/consumer/setup.md`](../../docs/consumer/setup.md).
 
 The engine's base theme is the library's built-in `baseTheme` until an app defines its themes, so
-an app that never calls `defineThemes` still renders server components, with the built-in theme,
-which lacks the app's own keys.
+an app that never calls `configure` renders with the engine's own defaults and warns once in
+development.
 
 ```tsx
-export const themes = defineThemes({ light, dark }, components, { default: 'light' })
+export const themes = defineThemes({ light, dark }, components)
+configure({ serverTheme: themes.light })
 ```
 
 ## LayoutProvider - a page's own layout

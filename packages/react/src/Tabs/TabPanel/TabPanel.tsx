@@ -14,7 +14,7 @@ import type { TabValue } from '../TabsContext'
 import { useTabsValue } from '../TabsValueContext'
 import { getPanelId, getTabId } from '../utils/tabIds'
 
-export interface TabPanelProps extends SpaceProps<Theme> {
+export interface TabPanelProps extends SpaceProps {
   /** The value of the tab this panel belongs to. */
   value: TabValue
   /** The panel's content. */
@@ -38,7 +38,7 @@ const TabPanelRoot = styled('div', {
   label: 'TabPanel',
   shouldForwardProp: createShouldForwardProp([...props]),
   systemProps: [space, surfaceSystem],
-})<SpaceProps<Theme> & { bg?: keyof Theme['background']; borderRadius?: keyof Theme['radii'] }>({
+})<SpaceProps & { bg?: keyof Theme['background']; borderRadius?: keyof Theme['radii'] }>({
   outline: 'none',
 })
 

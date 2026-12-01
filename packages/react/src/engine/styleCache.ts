@@ -1,4 +1,5 @@
 import { createCache } from '@umber-style/cache'
+import type { UmberCache } from '@umber-style/react'
 
 /**
  * The library's own cache, and the one the engine writes to: `configureEngine` gives it to the
@@ -16,8 +17,10 @@ import { createCache } from '@umber-style/cache'
  * `nonce` is the page's own, read from its scripts so the style element passes a style policy that
  * allows style elements by nonce. It is the `nonce` property, never the attribute, which the
  * browser hides once the page has loaded. An empty string means no nonce.
+ *
+ * Typed through the engine's binding, whose module the built declarations then name: an app has it.
  */
-export default createCache({
+const styleCache: UmberCache = createCache({
   key: 'soroush',
   hasStyleMemo: true,
   hasColorFallbacks: false,
@@ -26,3 +29,5 @@ export default createCache({
       ? undefined
       : document.querySelector<HTMLScriptElement>('script[nonce]')?.nonce || undefined,
 })
+
+export default styleCache

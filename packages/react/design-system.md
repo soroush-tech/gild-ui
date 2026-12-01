@@ -6,14 +6,14 @@ How the theme is built, how components are structured, and the conventions every
 
 ## Stack
 
-| Concern                   | Library                                                                                                                      |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| CSS-in-JS                 | UmberStyle: `@umber-style/styled` + `@umber-style/react` (internal only - configured in `packages/react/src/styleEngine.ts`) |
-| Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                       |
-| Custom prop→scale mapping | `styled-system` `system()`                                                                                                   |
-| Prop filtering            | `@styled-system/should-forward-prop`                                                                                         |
-| Component stories         | Storybook v10 (`@storybook/react-vite`)                                                                                      |
-| Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                     |
+| Concern                   | Library                                                                                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CSS-in-JS                 | UmberStyle: `@umber-style/styled` + `@umber-style/react` (internal only - re-exported by `packages/react/src/styleEngine.ts`, configured by the app with `configure` from `/engine`, in its `setup()`) |
+| Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                                                                                                 |
+| Custom prop→scale mapping | `styled-system` `system()`                                                                                                                                                                             |
+| Prop filtering            | `@styled-system/should-forward-prop`                                                                                                                                                                   |
+| Component stories         | Storybook v10 (`@storybook/react-vite`)                                                                                                                                                                |
+| Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                                                                                               |
 
 ---
 
@@ -134,8 +134,8 @@ export type BackgroundToken = keyof Theme['background']
 
 export interface MyComponentProps
   extends Omit<HTMLAttributes<HTMLElement>, 'color'>,
-    SpaceProps<Theme>,
-    LayoutProps<Theme>,
+    SpaceProps,
+    LayoutProps,
     // ... other styled-system groups
   {
     color?: TextColorToken       // resolves → theme.text

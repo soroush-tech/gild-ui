@@ -6,6 +6,7 @@ import { Component } from 'react'
 import { Global, StyleSheet, styled, withStyle } from '@gild-ui/react'
 import { useTheme } from '@gild-ui/react/useTheme'
 import { withTheme } from '@gild-ui/react/withTheme'
+import { configure } from '@gild-ui/react/engine'
 import { themes } from './themes'
 
 export const Reader = () => useTheme().chart.grid
@@ -40,3 +41,10 @@ class Panel extends Component<{ styles: { box: object } }> {
   }
 }
 export const StyledPanel = withStyle(sheet)(Panel)
+
+// `configure` takes the registered server theme, and requires it.
+configure({ serverTheme: themes.dark })
+// @ts-expect-error -- the server theme is required once themes are registered
+configure({})
+// @ts-expect-error -- a theme with a key the registered themes lack
+configure({ serverTheme: { ...themes.light, nope: 1 } })

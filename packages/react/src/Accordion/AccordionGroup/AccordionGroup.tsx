@@ -5,7 +5,6 @@ import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
 import type { AccordionGroupSlot } from './AccordionGroup.types'
-import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
@@ -13,7 +12,7 @@ import { AccordionGroupContext } from '../AccordionContext'
 
 export type AccordionGroupVariant = 'separated' | 'attached'
 
-export interface AccordionGroupProps extends SpaceProps<Theme> {
+export interface AccordionGroupProps extends SpaceProps {
   /** The accordions. */
   children?: ReactNode
   /** Opening one closes the others. Default: `false`. */

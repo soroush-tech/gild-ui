@@ -44,13 +44,13 @@ export type ViewBorderRadiusToken = OrPixels<keyof Theme['radii']>
 export interface ViewProps
   extends
     Omit<HTMLAttributes<HTMLElement>, 'color' | 'style'>,
-    SpaceProps<Theme>,
-    LayoutProps<Theme>,
-    SystemTypographyProps<Theme>,
-    Omit<BorderProps<Theme>, 'borderColor' | 'borderWidth' | 'borderRadius'>,
-    PositionProps<Theme>,
-    SpanProps<Theme>,
-    LayoutFrameProps<Theme> {
+    SpaceProps,
+    LayoutProps,
+    SystemTypographyProps,
+    Omit<BorderProps, 'borderColor' | 'borderWidth' | 'borderRadius'>,
+    PositionProps,
+    SpanProps,
+    LayoutFrameProps {
   /** Overrides the CSS of the element: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
   /** Overrides for the slot a theme can style: `style`, `className`, `data-*` and `aria-*`. */
@@ -65,7 +65,7 @@ export interface ViewProps
   opacity?: number
   cursor?: CSSProperties['cursor']
   /** CSS order for flex/grid item placement. Accepts responsive arrays. */
-  order?: FlexboxProps<Theme>['order']
+  order?: FlexboxProps['order']
 }
 
 // aspectRatio needs no manual wiring since @soroush.tech/styled-system 5.8.0 - it

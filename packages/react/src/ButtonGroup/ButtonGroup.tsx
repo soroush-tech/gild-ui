@@ -17,7 +17,7 @@ export type ButtonGroupOrientation = 'horizontal' | 'vertical'
 export type ButtonGroupRadius = keyof Theme['radii']
 
 export interface ButtonGroupProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, 'color' | 'style'>, SpaceProps<Theme> {
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'color' | 'style'>, SpaceProps {
   /** Visual style for all child buttons. Default: `'outlined'`. */
   variant?: ButtonVariant
   /** Color palette for all child buttons - resolves against `theme.palette`. Default: 'primary', overridable via `theme.defaults.color`. */
@@ -133,7 +133,7 @@ const GroupRoot = styled('div', {
   label: 'ButtonGroup',
   shouldForwardProp,
   systemProps: [space],
-})<GroupRootProps & SpaceProps<Theme>>(
+})<GroupRootProps & SpaceProps>(
   { display: 'inline-flex' },
   orientationStyles,
   dividerStyles,

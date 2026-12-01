@@ -14,7 +14,7 @@ import type { RadioSlot } from './Radio.types'
 export type RadioColor = PaletteColor
 export type RadioSize = keyof Theme['sizes']
 
-export interface RadioProps extends SpaceProps<Theme> {
+export interface RadioProps extends SpaceProps {
   /** Controlled checked state. Must be paired with `onChange`. */
   checked?: boolean
   /** Disables the radio. */
@@ -99,7 +99,7 @@ const RadioIconWrapper = styled('span', {
 
 // ─── Root styling functions ───────────────────────────────────────────────────
 
-interface RadioRootProps extends SpaceProps<Theme> {
+interface RadioRootProps extends SpaceProps {
   color?: RadioColor
   size?: RadioSize
   disabled?: boolean

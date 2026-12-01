@@ -9,8 +9,8 @@ import { ThemeProvider } from './ThemeProvider'
 // A second theme with a distinct name - proves the theme prop replaces the default.
 const light = createTheme(baseTheme, { name: 'light' })
 
-// The warning about themes never defined has its own file.
-vi.spyOn(console, 'warn').mockImplementation(() => {})
+// The warning about an engine that was never configured has its own file.
+const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
 // What the engine's provider is given, which the engine merges over its base theme: the provider's
 // own contract is the object it passes, not what `useTheme` reads back.
@@ -29,6 +29,11 @@ vi.mock('../styleEngine', async (importOriginal) => {
 const wrapper = ({ children }: { children: ReactNode }) => <ThemeProvider>{children}</ThemeProvider>
 
 describe('ThemeProvider', () => {
+  it('says nothing about configure when the engine was configured', () => {
+    renderHook(() => useTheme(), { wrapper })
+    expect(warn).not.toHaveBeenCalled()
+  })
+
   it('provides the built-in base theme by default', () => {
     const { result } = renderHook(() => useTheme(), { wrapper })
     expect(result.current).toMatchObject({ name: baseTheme.name })
@@ -73,7 +78,7 @@ describe('ThemeProvider', () => {
 
     it('leaves the theme untouched when omitted', () => {
       const { result } = renderHook(() => useTheme(), { wrapper })
-      expect(result.current.defaults).toBeUndefined()
+      expect(result.current.defaults).toEqual({})
       expect(result.current).toEqual(baseTheme)
     })
   })
@@ -103,7 +108,7 @@ describe('ThemeProvider, the theme the engine gets', () => {
 
   it('is another object for another theme, and the given theme is never changed', () => {
     expect(themeOf({ theme: light })).not.toBe(themeOf({ theme: baseTheme }))
-    expect(light.defaults).toBeUndefined()
+    expect(light.defaults).toEqual({})
   })
 
   it('is the same object for the same theme and the same defaults contents, an inline literal too', () => {

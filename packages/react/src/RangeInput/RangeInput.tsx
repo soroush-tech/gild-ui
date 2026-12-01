@@ -20,11 +20,8 @@ export type RangeInputValueLabel = 'auto' | 'on' | 'off'
 
 export interface RangeInputProps
   extends
-    SpaceProps<Theme>,
-    Pick<
-      LayoutProps<Theme>,
-      'width' | 'height' | 'minWidth' | 'maxWidth' | 'minHeight' | 'maxHeight'
-    > {
+    SpaceProps,
+    Pick<LayoutProps, 'width' | 'height' | 'minWidth' | 'maxWidth' | 'minHeight' | 'maxHeight'> {
   /** The value - a number for one thumb, an array for one per entry. Controlled with `onChange`. */
   value?: number | readonly number[]
   /** The value at first, when uncontrolled. Default: `min`. */
@@ -94,11 +91,8 @@ const railThickness = (theme: Theme, size: string) => theme.space[RAIL[size] ?? 
 
 interface RootStyle
   extends
-    SpaceProps<Theme>,
-    Pick<
-      LayoutProps<Theme>,
-      'width' | 'height' | 'minWidth' | 'maxWidth' | 'minHeight' | 'maxHeight'
-    >,
+    SpaceProps,
+    Pick<LayoutProps, 'width' | 'height' | 'minWidth' | 'maxWidth' | 'minHeight' | 'maxHeight'>,
     AxisStyle {
   isDisabled: boolean
 }

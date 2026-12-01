@@ -34,7 +34,7 @@ import type { FabMenuSlot } from './FabMenu.types'
 export type FabMenuDirection = 'up' | 'down' | 'left' | 'right'
 export type FabMenuAlign = 'start' | 'end'
 
-export interface FabMenuProps extends SpaceProps<Theme> {
+export interface FabMenuProps extends SpaceProps {
   /** The `FabMenuItem`s. */
   children?: ReactNode
   /** The trigger's icon while closed. Default: an add icon. */

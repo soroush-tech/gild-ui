@@ -301,12 +301,7 @@ const darkTheme = createTheme(baseTheme, {
   shadows: darkShadows,
 })
 
-// `default` names the theme a server component reads, with no provider above it (the first theme
-// when left out). The module is imported by the root layout and by `providers.tsx`, so the server
-// and the browser each record it.
-export const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components, {
-  default: 'light',
-})
+export const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)
 
 export const { light, dark } = themes
 
@@ -316,3 +311,7 @@ declare module '@gild-ui/core/theme' {
     themes: typeof themes
   }
 }
+
+// This module only defines the themes. The one `configure` call of the app is in setup.ts, next to
+// it: `configure({ serverTheme: themes.light })`, the theme a server component reads with no provider
+// above it. `instrumentation.ts`, `instrumentation-client.ts` and the root layout call `setup()`.

@@ -2,20 +2,28 @@
 // of its own (`chart`), which the cases read where the engine hands out the theme.
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
+import { asIs, defineTheme } from '@gild-ui/react/engine'
 
-const light = createTheme(baseTheme, {
-  palette: {
-    brand: { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#ffffff' },
-  },
-  chart: { grid: '#e5e7eb' },
-})
+// `chart.grid` is a raw part of the app's own, marked where it is written; `defineTheme` writes it into `$modes`.
+const light = defineTheme(
+  createTheme(baseTheme, {
+    palette: {
+      brand: { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#ffffff' },
+    },
+    chart: asIs({ grid: '#e5e7eb' }),
+    space: { huge: '6rem' },
+  })
+)
 
-const dark = createTheme(baseTheme, {
-  palette: {
-    brand: { main: '#3ddc97', light: '#7ae8b9', dark: '#1fa86f', contrastText: '#06231a' },
-  },
-  chart: { grid: '#2a2f2e' },
-})
+const dark = defineTheme(
+  createTheme(baseTheme, {
+    palette: {
+      brand: { main: '#3ddc97', light: '#7ae8b9', dark: '#1fa86f', contrastText: '#06231a' },
+    },
+    chart: asIs({ grid: '#2a2f2e' }),
+    space: { huge: '6rem' },
+  })
+)
 
 export const themes = defineThemes({ light, dark }, {
   Button: {

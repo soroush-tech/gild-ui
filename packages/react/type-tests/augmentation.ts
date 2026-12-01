@@ -94,13 +94,10 @@ export const looks = {
   },
 } satisfies ThemeComponents
 
-// Responsive values take the theme's breakpoint names and their cq keys - not helper names,
-// not removed breakpoints.
+// Responsive values take the theme's breakpoint names and their cq keys. Without registered themes
+// the style props keep their loose types, so only an app that registers its themes has them checked
+// (see register/styleProps.tsx).
 export const responsivePadding: ViewProps['p'] = { xs: 1, ultra: 3, cqUltra: 2 }
-// @ts-expect-error -- `up` is a helper on the scale, not a breakpoint
-export const helperAsBreakpoint: ViewProps['p'] = { up: 2 }
-// @ts-expect-error -- `xl` was removed by BreakpointOverrides
-export const removedBreakpoint: ViewProps['p'] = { xl: 2 }
 // The helpers follow the theme's names.
 export const ultraQuery: string = baseTheme.breakpoints.up('ultra')
 
@@ -114,8 +111,6 @@ export const removedLayout: ThemeOverride = { layout: { xl: { content: { columns
 
 // The `layout` prop mixes fields for every breakpoint with entries for declared breakpoints.
 export const mixedLayout: GridProps['layout'] = { margin: 4, ultra: { columns: 24 } }
-// @ts-expect-error -- `xl` was removed, so the layout prop has no entry for it
-export const removedGridLayout: GridProps['layout'] = { margin: 4, xl: { columns: 16 } }
 // @ts-expect-error -- the gutter is the grid's own `gap`, not a `layout` field
 export const layoutGutter: GridProps['layout'] = { gutter: 4 }
 // ...and `gap` takes the augmented breakpoints like any responsive prop.

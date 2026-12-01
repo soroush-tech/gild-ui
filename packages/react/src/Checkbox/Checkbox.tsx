@@ -14,7 +14,7 @@ import type { CheckboxSlot } from './Checkbox.types'
 export type CheckboxColor = PaletteColor
 export type CheckboxSize = keyof Theme['sizes']
 
-export interface CheckboxProps extends SpaceProps<Theme> {
+export interface CheckboxProps extends SpaceProps {
   /** Controlled checked state. */
   checked?: boolean
   /** Initial checked state for uncontrolled usage. */
@@ -122,7 +122,7 @@ const CheckboxIconWrapper = styled('span', {
 
 // ─── Root styling functions ───────────────────────────────────────────────────
 
-interface CheckboxRootProps extends SpaceProps<Theme> {
+interface CheckboxRootProps extends SpaceProps {
   color?: CheckboxColor
   size?: CheckboxSize
   disabled?: boolean

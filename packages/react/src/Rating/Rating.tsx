@@ -22,7 +22,7 @@ import { roundToPrecision } from '@gild-ui/core/utils'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
 import type { RatingSlot } from './Rating.types'
 
-export interface RatingProps extends SpaceProps<Theme> {
+export interface RatingProps extends SpaceProps {
   /** The rating - `null` for none. Controlled with `onChange`. */
   value?: number | null
   /** The rating at first, when uncontrolled. */
@@ -82,7 +82,7 @@ const visuallyHidden = {
   whiteSpace: 'nowrap' as const,
 }
 
-interface RatingRootStyle extends SpaceProps<Theme> {
+interface RatingRootStyle extends SpaceProps {
   size: keyof Theme['sizes']
   color: keyof Theme['palette']
   isDisabled: boolean

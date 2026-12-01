@@ -4,10 +4,93 @@
 
 ```ts
 import { Global } from '@gild-ui/react'
-import { globalStyles, CacheProvider, styleCache, setNonceSource } from '@gild-ui/react/engine'
+import {
+  asIs,
+  configure,
+  createCache,
+  defineTheme,
+  globalStyles,
+  CacheProvider,
+  styleCache,
+  setNonceSource,
+} from '@gild-ui/react/engine'
 ```
 
-An app never imports the engine itself, and never configures it: the package does it once, in one module (`styleEngine`) that every entry reaches. It gives the engine the library's one cache, the app's default theme from `defineThemes` (the built-in theme until the app defines its themes) and the token modes, so an app that imports only `@gild-ui/react/withTheme`, or only `@gild-ui/react/useStyle`, gets it configured. That module's call is a side effect, which `package.json` declares in `sideEffects`: it names the module's built files, so a bundler keeps the call and drops everything else the app does not use. What the app needs from the engine is exported here and from the other entries of this package, and there is one cache.
+An app never imports the engine itself. It configures it, once, with `configure` (below), in its setup module, and what it needs from the engine is exported here and from the other entries of this package. The package configures nothing on its own: importing an entry has no side effect, so `package.json` says `"sideEffects": false`.
+
+## `configure`
+
+`configure({ serverTheme, cache?, prefix? })` sets the engine up. **The app calls it once for the whole program**, in a `setup` module of its own: one file next to its themes (`src/theme/setup.ts`) that imports them and exports a `setup()` function. Every entry of the app that runs first calls `setup()` before anything renders (the table below). `init`, `create` and `migrate` write that module and the calls.
+
+```ts
+// src/theme/setup.ts
+import { configure } from '@gild-ui/react/engine'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light })
+}
+```
+
+The options are kept in a registry on `globalThis`, shared by the client build, the server components build and every copy of the packages in the process, so **one call configures them all** (one process on a server, one page in the browser). A component defines its styles when its module is imported and binds nothing: the engine binds at the first render, the first read of the theme or the first `getEngine()`, so the order of the modules does not matter. The call comes before the first of those.
+
+- **The same call again does nothing**, so every entry may call `setup()`: the same options by value (the same cache, a theme of the same contents) are a no-op.
+- **Other options** throw `configure was already called.` in production and in tests, and replace the first ones with a warning in development (a hot reload of the setup module applies). The first call after the engine was used with other options throws `configure must be called before the default style is used.`.
+- **In tests**, the setup file of the test runner calls `setup()` once, before any test renders; every test file that calls it again changes nothing.
+
+| Option        | Is                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serverTheme` | The theme of anything with no provider above it, on the server and in the browser: what a server component reads, what a client component with no provider reads, what `LayoutProvider` builds on, and what the outermost `ThemeProvider` renders on the server and while the browser hydrates. Required once the app registers its themes; the built-in theme when left out. Pass the same one on both sides. |
+| `cache`       | The cache every rule is written to. `styleCache`, the library's own, when left out. `createCache`, exported here, makes one of your own.                                                                                                                                                                                                                                                                       |
+| `prefix`      | The class prefix. It is the prefix of the cache (`soroush` for `styleCache`), so leave it out unless the cache is your own.                                                                                                                                                                                                                                                                                    |
+
+There is no `modes` or `rawKeys` option: what stays a real value instead of a CSS variable is written in the theme, under `$modes` (breakpoints, transitions, sizes, typography, layout, `components` and `defaults` are the library's own; an app marks its own parts with `asIs()`, `val()`, `fallback()` and `variable()` and `defineTheme`, all exported here). See [Theming](./theming.md#building-themes-with-createtheme).
+
+**Where `setup()` is called.** Each entry of the app that runs first calls it, before anything renders:
+
+| App                   | Where `setup()` is called                                                                                                                                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js, App Router   | `instrumentation.ts` (`register()`, the server when it starts), `instrumentation-client.ts` (the browser, before hydration) **and the root layout** (`next build` never calls `register()` while it prerenders) |
+| Vike                  | `+onCreateGlobalContext.ts`, with no `.server` or `.client` in its name: it runs once on the server (the development server, the prerender) and once in the browser                                             |
+| Vite and React Router | The first lines of `src/main.tsx`, and of the server entry (`entry-server.tsx`) when the app renders on a server                                                                                                |
+| Astro                 | An integration in `astro.config`: `injectScript('before-hydration', ...)` for the browser, before an island hydrates, and `injectScript('page-ssr', ...)` for the server render                                 |
+| Tests                 | `setup()` in the setup file of the test runner (`beforeAll(setup)` in a test file)                                                                                                                              |
+
+```ts
+// instrumentation.ts, at the root of a Next.js app (next to `app`)
+import { setup } from './app/setup'
+
+export function register(): void {
+  setup()
+}
+```
+
+```ts
+// +onCreateGlobalContext.ts, in src/pages (Vike)
+import { setup } from '../theme/setup'
+
+export function onCreateGlobalContext(): void {
+  setup()
+}
+```
+
+```js
+// astro.config.mjs: an integration that runs setup() in the browser and on the server
+function setupEngine() {
+  const run = "import { setup } from '/src/theme/setup.ts'; setup()"
+  return {
+    name: 'setup-engine',
+    hooks: {
+      'astro:config:setup': ({ injectScript }) => {
+        injectScript('before-hydration', run)
+        injectScript('page-ssr', run)
+      },
+    },
+  }
+}
+```
+
+In development, the first `ThemeProvider` that renders on an engine that `configure` never set up warns once: `[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` The app then renders as an unconfigured engine does, with the engine's own defaults.
 
 ## `Global` and `globalStyles`
 
@@ -28,9 +111,9 @@ import { globalStyles } from '@gild-ui/react/engine'
 
 ## `CacheProvider` and `styleCache`
 
-For server rendering and critical-CSS extraction. `styleCache` is the library's one cache, and the one its own engine writes to; `CacheProvider` makes a cache the one the components write to. Render the page under `<CacheProvider value={styleCache}>` and extract the styles it used with `styleServer` from [`@gild-ui/react/server`](./server.md). The provider, the extraction and the engine's styles share one cache, so a page holds each rule once and a development message is logged once. Without the provider, extraction finds nothing and every styled element sends its own `<style>` element instead.
+For server rendering and critical-CSS extraction. `styleCache` is the library's own cache, the default of `configure`'s `cache`; `CacheProvider` makes a cache the one the components write to, and without a `value` it gives the cache of the configured engine. Render the page under `<CacheProvider value={styleCache}>` (or `<CacheProvider>`) and extract the styles it used with `styleServer` from [`@gild-ui/react/server`](./server.md), which reads the same cache. The provider, the extraction and the engine's styles share one cache, so a page holds each rule once. Without the provider, extraction finds nothing and every styled element sends its own `<style>` element instead.
 
-There is no way to make a second cache: a second cache would write each rule twice. An app that does not render on the server does not use these.
+An app that passes its own `cache` to `configure` renders under `<CacheProvider>` with no `value`, or with that cache. An app that does not render on the server does not use these.
 
 ## `setNonceSource`
 

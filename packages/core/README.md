@@ -14,8 +14,10 @@ utilities, and the component catalog.
 npm i @gild-ui/core
 ```
 
-It has no dependencies. It imports no React, React Native, Vue, DOM API or styling engine, and a
-test fails when it does.
+Its one dependency is `@umber-style/core`, the styling engine's core, which knows no framework: the
+base theme marks the parts that are not CSS values with its `asIs()` and `defineTheme`, so the theme
+carries `$modes` as plain data. It imports no React, React Native, Vue, DOM API or framework binding
+of the engine, and a test fails when it does.
 
 ## The theme
 

@@ -19,7 +19,7 @@ export type SwitchSize = keyof Theme['sizes']
 export type SwitchEdge = 'start' | 'end' | false
 export type SwitchVariant = 'outside' | 'inside'
 
-export interface SwitchProps extends SpaceProps<Theme> {
+export interface SwitchProps extends SpaceProps {
   checked?: boolean
   defaultChecked?: boolean
   disabled?: boolean
@@ -207,7 +207,7 @@ const SwitchThumb = styled('span', {
 
 // ─── SwitchRoot ───────────────────────────────────────────────────────────────
 
-interface SwitchRootProps extends SpaceProps<Theme> {
+interface SwitchRootProps extends SpaceProps {
   color?: SwitchColor
   size: SwitchSize
   variant?: SwitchVariant

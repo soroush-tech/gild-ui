@@ -27,7 +27,7 @@ export interface NativeSelectOption {
 }
 
 export interface NativeSelectProps
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+  extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   /** The options to populate the select with. */
   options: NativeSelectOption[]
   /** Controlled value - matches an option's `value`. */
@@ -81,7 +81,7 @@ export interface NativeSelectProps
 // ─── Root ─────────────────────────────────────────────────────────────────────
 
 interface NativeSelectRootProps
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+  extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   color?: NativeSelectColor
   textColor?: NativeSelectTextColor
   bg?: NativeSelectBackgroundToken

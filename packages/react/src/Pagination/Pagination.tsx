@@ -17,7 +17,6 @@ import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
 import type { PaginationSlot } from './Pagination.types'
-import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space } from '@soroush.tech/styled-system'
 
@@ -30,7 +29,7 @@ export interface PaginationProps
   extends
     Omit<HTMLAttributes<HTMLElement>, 'color' | 'onChange' | 'style'>,
     UsePaginationProps,
-    SpaceProps<Theme> {
+    SpaceProps {
   /** Selected-item color - resolves against `theme.palette`. Default: 'primary', overridable via `theme.defaults.color`. */
   color?: PaginationColor
   /** Item style - `text` or `outlined`. Default: `'text'`. */
@@ -63,7 +62,7 @@ const PaginationNav = styled('nav', {
   label: 'PaginationNav',
   shouldForwardProp,
   systemProps: [space],
-})<SpaceProps<Theme>>()
+})<SpaceProps>()
 
 const PaginationList = styled('ul', {
   name: 'Pagination',

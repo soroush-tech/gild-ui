@@ -19,7 +19,7 @@ export type ChipSize = keyof Theme['sizes']
 
 export type ChipShape = Shape
 
-export interface ChipProps extends SpaceProps<Theme> {
+export interface ChipProps extends SpaceProps {
   /** What the chip says. */
   label?: ReactNode
   /** Filled, outlined, or only its text - as `Button`'s. Default: `'contained'`. */
@@ -55,7 +55,7 @@ export interface ChipProps extends SpaceProps<Theme> {
   'data-testid'?: string
 }
 
-interface RootStyle extends SpaceProps<Theme> {
+interface RootStyle extends SpaceProps {
   variant: ChipVariant
   color: ChipColor
   size: ChipSize

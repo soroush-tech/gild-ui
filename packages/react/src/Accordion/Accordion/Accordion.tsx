@@ -40,7 +40,7 @@ export type AccordionTransitionProps = Pick<
   | 'easing'
 >
 
-export interface AccordionProps extends SpaceProps<Theme> {
+export interface AccordionProps extends SpaceProps {
   /** An `AccordionSummary`, then what it opens - `AccordionDetails`, `AccordionActions`. */
   children: ReactNode
   /** Whether it is open. Controlled with `onChange`. */

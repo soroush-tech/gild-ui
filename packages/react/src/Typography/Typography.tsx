@@ -37,12 +37,12 @@ export type BackgroundToken = keyof Theme['background']
 export interface TypographyProps
   extends
     Omit<HTMLAttributes<HTMLElement>, 'color' | 'style'>,
-    SpaceProps<Theme>,
-    LayoutProps<Theme>,
-    SystemTypographyProps<Theme>,
-    FlexboxProps<Theme>,
-    BorderProps<Theme>,
-    PositionProps<Theme> {
+    SpaceProps,
+    LayoutProps,
+    SystemTypographyProps,
+    FlexboxProps,
+    BorderProps,
+    PositionProps {
   /** Resolves against theme.text - inherit · initial · primary · secondary · error · success */
   color?: TextColorToken
   /** Resolves against theme.background */

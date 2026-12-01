@@ -65,7 +65,7 @@ export interface TabsActions {
   updateOverflow: () => void
 }
 
-export interface TabsProps extends SpaceProps<Theme> {
+export interface TabsProps extends SpaceProps {
   /** `Tab`s. */
   children?: ReactNode
   /** The selected tab's value - `null` for none. Controlled with `onChange`. */
@@ -169,7 +169,7 @@ const TabsRoot = styled('div', {
   label: 'Tabs',
   shouldForwardProp,
   systemProps: [space, surfaceSystem],
-})<TabsStyleProps & SpaceProps<Theme> & { bg?: keyof Theme['background'] }>(({
+})<TabsStyleProps & SpaceProps & { bg?: keyof Theme['background'] }>(({
   theme,
   orientation,
   variant,

@@ -16,8 +16,7 @@ import manifest from '../package.json'
 const dist = join(process.cwd(), 'dist')
 const directive = '"use client";'
 
-// The entries that need no client code: they render with props, the styling engine and the theme
-// the app registered. The root and `engine` are barrels: they also re-export client names, which
+// The entries that need no client code: they render with props and the styling engine. The root and `engine` are barrels: they also re-export client names, which
 // reach a server component as references. The entries of the engine itself (`withTheme`,
 // `withStyle`, `useTheme`, `useStyle`, `StyleSheet`, `Global`, `css`, `keyframes`) carry no
 // directive of ours: the engine marks its own client modules, and its server build serves a server
@@ -48,7 +47,6 @@ const serverEntries = [
     'next',
     'server',
     'LayoutProvider',
-    'ThemeProvider',
     'css',
     'keyframes',
     'styled',
@@ -94,8 +92,8 @@ describe.each(['.mjs', '.cjs'] as const)('the %s build', (extension) => {
       expect(isClient(entry + extension)).toBe(false)
     }
   )
-
-  // A barrel names client exports (`useMediaQuery`, `CacheProvider`) only to re-export them.
+  // A barrel names client exports (`useMediaQuery`, `CacheProvider`, `ThemeProvider`) only to re-export
+  // them.
   it('has the directive on every file that uses a client-only API', () => {
     const lacking = files.filter(
       (file) =>

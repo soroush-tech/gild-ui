@@ -35,9 +35,9 @@ export type TableCellBorderColorToken = keyof Theme['border']
 export interface TableCellProps
   extends
     Omit<ThHTMLAttributes<HTMLTableCellElement>, 'color' | 'align' | 'style'>,
-    SpaceProps<Theme>,
-    SystemTypographyProps<Theme>,
-    Omit<BorderProps<Theme>, 'borderColor' | 'borderRadius'> {
+    SpaceProps,
+    SystemTypographyProps,
+    Omit<BorderProps, 'borderColor' | 'borderRadius'> {
   /** Resolves against theme.text */
   color?: TableCellColorToken
   /** Resolves against theme.background */

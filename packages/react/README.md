@@ -85,11 +85,11 @@ import { StyleSheet, useStyle } from '@gild-ui/react'
 
 `withStyle` and `withTheme` are the class-component twins of `useStyle` and `useTheme`: `withStyle(sheet)` hands a class the entries of a sheet as `styles`. See [Styling and overriding](./docs/style.md).
 
-`Global` is on the root. The raw engine primitives for building your own global styles - `globalStyles`, and the SSR-only `CacheProvider`/`styleCache` pairing - live at `/engine`:
+`Global` is on the root. The raw engine primitives for building your own global styles - `globalStyles`, and the SSR-only `CacheProvider`/`styleCache` pairing - live at `/engine`, with `configure`, which the app calls once, in its setup module (`configure({ serverTheme: themes.light })`, [docs](./docs/engine.md)):
 
 ```ts
 import { Global } from '@gild-ui/react'
-import { globalStyles, CacheProvider, styleCache } from '@gild-ui/react/engine'
+import { configure, globalStyles, CacheProvider, styleCache } from '@gild-ui/react/engine'
 ```
 
 `Global` (retyped against this package's `Theme`) applies app-wide CSS and should render inside `ThemeProvider` so it resolves against the active theme. `globalStyles(theme)` is the base reset this package owns - box-sizing, margin/table resets, and theme-driven body colors - compose it into your own `Global` styles array alongside your app's own concerns (font-family, webfont loading, and anything else app-specific stay entirely app policy).
@@ -234,10 +234,11 @@ export const themes = defineThemes(
     light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
     dark: createTheme(baseTheme, { palette: { primary: { main: '#00ff88' } } }),
   },
-  {},
-  // The theme server components read, which have no provider above them (the first if left out).
-  { default: 'dark' }
+  {}
 )
+
+// Once, in your setup module (`setup()`, which each entry of the app calls first): the theme server
+// components read, which have no provider above them: `configure({ serverTheme: themes.dark })`.
 
 // Mode switching is app policy - own the state and pass the active theme:
 const [isDark, setIsDark] = useState(true)

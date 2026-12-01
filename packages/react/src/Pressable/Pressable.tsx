@@ -35,10 +35,10 @@ export type PressableColor = PaletteColor
 export interface PressableProps
   extends
     Omit<ButtonHTMLAttributes<HTMLElement>, 'color' | 'style'>,
-    SpaceProps<Theme>,
-    LayoutProps<Theme>,
-    BorderProps<Theme>,
-    TypographyProps<Theme> {
+    SpaceProps,
+    LayoutProps,
+    BorderProps,
+    TypographyProps {
   /**
    * Element to render. Default: `'div'` - which still behaves as a button
    * (`role`, tab stop, Enter/Space) because a `<button>` may not legally contain

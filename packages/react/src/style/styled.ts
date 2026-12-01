@@ -9,7 +9,7 @@ import type { PropsOf } from '@umber-style/react'
 import type { AppTheme as Theme } from '../theme/themes'
 import type { ComponentClass, ComponentProps, ComponentType, JSX, Ref } from 'react'
 
-// The engine is set up by `styleEngine`, which this re-export loads before the first `styled` call.
+// The engine is the app's to configure (`configure` of `@gild-ui/react/engine`), before the first `styled` call.
 export {
   alpha,
   css,

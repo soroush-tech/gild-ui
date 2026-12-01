@@ -24,8 +24,8 @@ export type TableRowBorderColorToken = keyof Theme['border']
 export interface TableRowProps
   extends
     Omit<HTMLAttributes<HTMLTableRowElement>, 'color' | 'style'>,
-    SpaceProps<Theme>,
-    Omit<BorderProps<Theme>, 'borderColor' | 'borderRadius'> {
+    SpaceProps,
+    Omit<BorderProps, 'borderColor' | 'borderRadius'> {
   /**
    * Palette color for the hover/selected shading - maps to `theme.palette[color]`
    * (hover → `.light`, selected → `.dark`, both with `contrastText`). Falls back

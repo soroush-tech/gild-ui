@@ -23,7 +23,7 @@ import type { MenuListSlot } from './MenuList.types'
 
 export type { MenuItemValue } from '../MenuListContext'
 
-export interface MenuListProps extends SpaceProps<Theme>, LayoutProps<Theme> {
+export interface MenuListProps extends SpaceProps, LayoutProps {
   /** `MenuItem` rows and `MenuDivider`s. */
   children?: ReactNode
   /** Fired with a row's `value` when a row that has one is chosen. */

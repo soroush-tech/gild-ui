@@ -24,8 +24,7 @@ import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 
 const dark = createTheme(baseTheme, { name: 'dark' /* your palettes */ })
 const light = createTheme(baseTheme, { name: 'light', colorScheme: 'light' /* your palettes */ })
-// The first theme is what a server component reads, with no provider above it; `default` names another.
-export const themes = defineThemes({ dark, light }, {}, { default: 'dark' })
+export const themes = defineThemes({ dark, light }, {})
 
 const [isDark, setIsDark] = useState(true)
 <ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
@@ -89,15 +88,31 @@ declare module '@gild-ui/core/theme' {
 
 Now `<Button color="brand">` and `<Tabs variant="pill">` typecheck, `<Button color="brnad">` does not, and `useTheme()` carries your custom tokens. The colors, sizes, spacing keys, breakpoints, typography variants and component looks are read from the themes, so adding one is an edit of a theme, not of a declaration. `<ThemeProvider theme={themes.dark}>` takes any registered theme, and a theme object with a key the registered themes do not have is an error.
 
-**Server components.** A server component has no provider above it to read, so `defineThemes` records one theme for it: the default theme, the first of your themes, or the one `options.default` names (`defineThemes({ light, dark }, components, { default: 'dark' })`; the name is checked against your themes). Nothing else is called: the library reads it, whichever of its own module and your theme module runs first.
+**The server theme.** A server component has no provider above it to read, so the app gives the engine one theme for it, once, in its setup module: `configure({ serverTheme: themes.light })` from `@gild-ui/react/engine` (see [the engine entry](./engine.md)). `serverTheme` is the theme of anything with no provider above it, on the server and in the browser: server components, a client component with no provider, and the first render of the page. The setup module is its own file next to the themes (`src/theme/setup.ts`), and each entry of the app that runs first calls its `setup()`; `defineThemes` only defines the themes: it records nothing.
+
+Pass the themes to `ThemeProvider` as usual: the tokens are CSS variables, so the page's theme decides their values, and `components` and `defaults` are read from the server theme. The engine then holds one theme for every render outside a provider. It is always your server theme, never the built-in one, so a server component reads the keys only your themes have (`useTheme().chart.grid`). `ThemeProvider` is a client component: a server component does not render it, and needs no provider.
+
+**Nested providers.** A `ThemeProvider` gives its theme to what is below it, and a provider inside another one renders its own theme at all times; only the outermost one stands in for the server theme until the browser has hydrated (below).
+
+In development, the first `ThemeProvider` on an engine that `configure` never set up warns once: `[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` There is no warning in production.
+
+**The server renders the default theme; the browser corrects it.** The server never knows which theme the browser chose (no cookie, no request header carries it), so it always renders your default theme. The outermost `ThemeProvider` does the same while the browser hydrates, whatever its `theme` prop is, so the HTML matches and React warns of nothing; right after hydration it renders its `theme` prop, once. A provider inside another one renders its own theme at all times. When the prop is the default theme, nothing changes. Nested providers are not affected: they render their own theme at all times.
+
+Two things follow. A visitor whose theme is not the default can see the default for a moment before the page is corrected (a flash); keep the choice in state your client code reads after hydration (`useSyncExternalStore` with the default as the server snapshot), never during the first render. And a server component is not corrected: only its HTML reaches the browser. Its colours, spacing and font sizes are CSS variables, so they follow the provider's theme; its raw tokens (breakpoints, sizes, typography, layout, transitions and `defaults`) are written into its classes with the default theme's values. Keep raw tokens the same in every theme: in development `defineThemes` compares every theme with the first (the one you pass to `configure` as `serverTheme`) and warns once when one differs (`[soroush] Theme "dark" and "light" differ at typography.h1.fontSize: ...`), and there is no warning in production.
+
+**Raw parts: `$modes`.** A token is a CSS variable, except what is not a CSS value: breakpoints, transitions, sizes, typography, layout, `components` and `defaults` stay real values (`asIs`). That is data in the theme, under the reserved key `$modes`, which `baseTheme` carries (the library marks those parts with `asIs()` through `defineTheme`). `$modes` is plain data, so it survives `createTheme`, `defineThemes`, a spread, `JSON.stringify` and a server sending its theme to the browser, and it is never a token: it is no variable, no scale, no entry of the token pages. An app adds its own raw parts with the same helpers in its own theme: mark the part where you write it (`asIs`, `val`, `fallback`, `variable`) and call `defineTheme` on the theme once:
 
 ```ts
-export const themes = defineThemes({ light, dark }, components, { default: 'light' })
+import { asIs, defineTheme } from '@gild-ui/react/engine'
+import { baseTheme, createTheme } from '@gild-ui/core/theme'
+
+// `chart.grid` is a real value in JavaScript, not a CSS variable.
+const light = defineTheme(createTheme(baseTheme, { chart: asIs({ grid: '#222222' }) }))
 ```
 
-Pass the themes to `ThemeProvider` as usual: the tokens are CSS variables, so the page's theme decides their values, and `components` and `defaults` are read from the default theme. The engine then holds one theme for every render. It is always your default theme, never the built-in one, so a server component reads the keys only your themes have (`useTheme().chart.grid`). `getDefaultTheme()` and `onDefaultTheme(listener)` from `@gild-ui/core/theme` read it, and tell you when it changes.
+`defineTheme` keeps the `$modes` the theme already has (the library's) and adds yours; it returns plain data, so the result goes to `defineThemes` as any theme does. A CSS-wide keyword (`inherit`, `initial`, `unset`, `revert`) is written as itself with no mark, so `text.inherit` needs nothing.
 
-In development, a `ThemeProvider` given a theme of your own while `defineThemes` was never called warns once: `[soroush] ThemeProvider was given a theme, but defineThemes was never called: server components render with the built-in theme. Define your themes with defineThemes(...) in your theme module.` The page still renders with your theme; only a server component, which has no provider above it, reads the built-in one. Calling `defineThemes` again with another default theme warns too (`[soroush] defineThemes was called again with another default theme; the last one is the base theme of server components.`), and the last call wins. There is no warning in production.
+The outermost provider declares its theme on `:root`, so the page (`<body>`) follows the switch; a provider inside another one scopes its theme to its own subtree.
 
 **Every theme has the same keys.** The types check it at the `defineThemes` call, at every depth, and the error names the theme and the key: `Theme "dark" is missing palette.brand, which "light" has`. The values may differ. Without a registration the components accept only the built-in values.
 
@@ -108,6 +123,18 @@ In development, a `ThemeProvider` given a theme of your own while `defineThemes`
 - In the registered theme's own style callbacks, reading a derived `ownerState` prop (`variant`, `color`, `size`) makes TypeScript read the theme it is building. Write the callback's return type (`({ ownerState }): CSSObject => ...`) to break the loop. The other `ownerState` fields (`fullWidth`) read fine.
 - `theme` in a `components` callback is the built-in `Theme`, not the registered one.
 - Do not annotate a theme with `Theme` (`const light: Theme = ...`): the annotation erases the keys the theme adds.
+
+**Style props follow the registered themes.** Once you register, `p`, `m`, `gap`, `bg`, `color`, `fontSize`, `borderRadius` and the other style props of every component take the keys of your themes' scales, in strict mode: `<View p="huge" />` compiles when a theme has `space.huge`; `p="nope"` and a raw value (`p="13px"`) are errors, and a responsive value takes your breakpoint names (`p={{ xs: 'huge', md: 2 }}`). The size props (`width`, `height`, `minWidth`, ...) still take lengths (`width="320px"`) beside the `sizes` keys. Write nothing beyond the registration above. A value that is not a token goes in a `styled` component or a `StyleSheet` entry. To take raw values back, opt out in the `Register` of the style props, for every scale or for some:
+
+```ts
+declare module '@soroush.tech/styled-system' {
+  interface Register {
+    values: 'wide' // or { space: 'wide' }
+  }
+}
+```
+
+An app that registers no themes keeps the loose types.
 
 ## Extending the type system
 

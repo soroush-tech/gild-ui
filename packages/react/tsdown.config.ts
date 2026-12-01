@@ -43,8 +43,6 @@ const keepUseClient = {
 }
 
 export default defineConfig({
-  // `styleEngine` is the one module with a side effect (it configures the engine), so it is an entry
-  // of its own, and the file name that `sideEffects` of package.json lists stays the same.
   // `CacheProvider` is the one client module a server-capable entry (`engine`) re-exports: as an
   // entry of its own it stays a chunk with the directive, and the `engine` entry file has none.
   entry: {
@@ -53,7 +51,6 @@ export default defineConfig({
         .filter(([subpath]) => subpath in publishConfig.exports)
         .map(([subpath, file]) => [subpath === '.' ? 'index' : subpath.slice(2), file])
     ),
-    styleEngine: 'src/styleEngine.ts',
     CacheProvider: 'src/theme/CacheProvider.ts',
   },
   format: ['esm', 'cjs'],

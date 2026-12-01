@@ -16,3 +16,36 @@ declare module '@umber-style/react' {
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- merges into the engine's open interface
   interface Theme extends GildFallback {}
 }
+
+// The style props of `@soroush.tech/styled-system` read the same registered themes: its `Register`
+// extends this, so an app writes the one registration in Gild UI and nothing else. Without
+// registered themes the props keep their loose types. The default mode is strict for every scale
+// but `sizes`, which keeps taking lengths (`width="320px"`); an app overrides any of it with its
+// own `values` in the engine's `Register`.
+type GildStyleThemes = GildCore.Register extends { themes: infer Themes }
+  ? { themes: Themes }
+  : Record<never, never>
+
+interface GildStyleRegister extends GildStyleThemes {
+  defaultValues: {
+    space: 'strict'
+    sizes: 'wide'
+    colors: 'strict'
+    fontSizes: 'strict'
+    fontWeights: 'strict'
+    lineHeights: 'strict'
+    letterSpacings: 'strict'
+    fonts: 'strict'
+    borders: 'strict'
+    borderStyles: 'strict'
+    borderWidths: 'strict'
+    radii: 'strict'
+    shadows: 'strict'
+    zIndices: 'strict'
+  }
+}
+
+declare module '@soroush.tech/styled-system' {
+  // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- merges into the engine's open interface
+  interface Register extends GildStyleRegister {}
+}

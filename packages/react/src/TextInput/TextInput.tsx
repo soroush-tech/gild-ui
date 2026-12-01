@@ -32,7 +32,7 @@ export interface TextInputClasses {
 }
 
 export interface TextInputProps
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+  extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   /** Corner radius - applies only to `default` and `outlined` variants. Resolves against `theme.radii`. */
   borderRadius?: keyof Theme['radii']
   autoComplete?: string
@@ -103,7 +103,7 @@ export interface TextInputProps
 // ─── Root ─────────────────────────────────────────────────────────────────────
 
 interface TextInputRootProps
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+  extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   color?: TextInputColor
   textColor?: TextInputTextColor
   variant?: TextInputVariant

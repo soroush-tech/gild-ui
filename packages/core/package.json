@@ -119,6 +119,9 @@
     "test:coverage": "vitest run --coverage",
     "prepublishOnly": "pnpm build"
   },
+  "dependencies": {
+    "@umber-style/core": "0.9.2"
+  },
   "devDependencies": {
     "@gild-ui/docs-content": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",

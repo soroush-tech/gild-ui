@@ -1,3 +1,4 @@
+import { asIs, defineTheme } from '@umber-style/core'
 import { withBreakpointHelpers } from '../breakpoints'
 import { alpha } from '../utils/alpha'
 import { generateBoxShadow } from '../utils/generateBoxShadow'
@@ -203,8 +204,12 @@ export const typography: ThemeTypographyVariants = {
 /**
  * The package's complete default theme (dark-schemed). Raw hex only - palettes
  * belong to the consumer, who builds brand themes with `createTheme(baseTheme, ...)`.
+ *
+ * What is not a CSS value stays what it is (`asIs`, which `defineTheme` writes into the theme's
+ * `$modes`): breakpoints, transitions, sizes, typography, layout, and `components` and
+ * `defaults`, which an app's themes fill. Every other token is a CSS variable.
  */
-export const baseTheme: Theme = {
+export const baseTheme: Theme = defineTheme({
   name: 'base',
   // The thumb stays light on any track color.
   switch: { thumb: '#FFFFFF' },
@@ -212,18 +217,18 @@ export const baseTheme: Theme = {
   borderWidths,
   fontSizes,
   lineHeights,
-  typography,
+  typography: asIs(typography),
   letterSpacings,
   fontWeights,
   fonts,
   avatar,
   icon,
-  sizes,
+  sizes: asIs(sizes),
   space,
-  breakpoints,
-  layout,
+  breakpoints: asIs(breakpoints),
+  layout: asIs(layout),
   zOrder,
-  transitions,
+  transitions: asIs(transitions),
   blur: '12px',
   colorScheme: 'dark',
   palette: {
@@ -310,7 +315,9 @@ export const baseTheme: Theme = {
   portraitOpacity: 0.8,
   shadow,
   shadows,
-}
+  components: asIs({}),
+  defaults: asIs({}),
+})
 
 /**
  * The query helpers for `baseTheme`'s breakpoints, as plain functions. A theme with its own

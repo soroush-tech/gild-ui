@@ -8,7 +8,7 @@ import { styleServer } from '@gild-ui/react/server'
 
 ## `styleServer`
 
-The extraction of the library's own cache ([`styleCache`](./engine.md)). It reads the cache and changes nothing, so one instance serves every request, also at the same time.
+The extraction of the cache of the configured engine ([`configure`](./engine.md), `styleCache` by default). It reads the cache and changes nothing, so one instance serves every request, also at the same time. Importing the entry uses nothing: the instance is made on the first call, so the app's `setup()` has run by then.
 
 | Function                               | Gives                                                                                         |
 | -------------------------------------- | --------------------------------------------------------------------------------------------- |

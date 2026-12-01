@@ -1,37 +1,13 @@
+'use client'
+
+import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { derivedBy } from './derivedTheme'
-import { ThemeProvider as DefaultThemeProvider } from '../styleEngine'
+import type { Exact } from './exact'
+import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
 import { baseTheme, type AppTheme, type Theme } from './themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
-import {
-  createTheme,
-  getDefaultTheme,
-  type Register,
-  type ThemeDefaults,
-} from '@gild-ui/core/theme'
-
-/**
- * Once themes are registered, `T` may have no key the registered themes lack, at any depth: each
- * extra key is typed `never`, so the error names it. `components` is the one shared value, which
- * `defineThemes` already checked.
- */
-type Exact<T, Shape> = keyof Register extends never ? unknown : Same<T, Shape>
-type Same<T, Shape> = T extends
-  | readonly unknown[]
-  | ((...args: never[]) => unknown)
-  | string
-  | number
-  | boolean
-  | null
-  | undefined
-  ? T
-  : {
-      [K in keyof T]: K extends 'components'
-        ? T[K]
-        : K extends keyof Shape
-          ? Same<T[K], NonNullable<Shape[K]>>
-          : never
-    }
+import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 
 interface ThemeProviderOwnProps<T> {
   children?: ReactNode
@@ -81,9 +57,9 @@ const sameDefaults = (defaults: ThemeDefaults) => {
 
 // One derived theme for each theme and `defaults`: the engine sees the same object on every
 // render, on a server too, where `useMemo` keeps nothing between renders. A theme that needs
-// nothing added is its own derived theme, so the theme the app registered with
-// default theme `defineThemes` recorded is the very object its provider gives the engine (a copy of
-// it makes the engine merge the two again on every render).
+// nothing added is its own derived theme, so the theme the app gave
+// `configure` is the very object its provider gives the engine (a copy of it makes the engine merge
+// the two again on every render).
 const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
   if (defaults !== noDefaults) return createTheme(theme, { defaults })
   return 'up' in theme.breakpoints ? theme : createTheme(theme, {})
@@ -108,16 +84,32 @@ const warnAboutComponents = (components: object | undefined) => {
   }
 }
 
-// Development only, once: a provider given a theme of the app's own while `defineThemes` never
-// recorded a default theme, so a server component (it has no provider above it) renders with the
-// built-in theme and not the app's.
-let warnedUndefined = false
-const warnAboutUndefined = (theme: Theme | undefined) => {
-  if (warnedUndefined || theme === undefined || theme === baseTheme || getDefaultTheme()) return
-  warnedUndefined = true
+// Development only, once: `configure` never gave the engine a theme, so the page renders with the
+// engine's own defaults.
+let checkedConfigured = false
+const warnAboutUnconfigured = () => {
+  if (checkedConfigured) return
+  checkedConfigured = true
+  if (getEngine().givenTheme) return
   console.warn(
-    '[soroush] ThemeProvider was given a theme, but defineThemes was never called: server components render with the built-in theme. Define your themes with defineThemes(...) in your theme module.'
+    '[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).'
   )
+}
+
+// The server never knows which theme the browser chose, so the outermost provider renders the
+// app's default theme (the `serverTheme` given to `configure`) on the server and while the browser hydrates
+// (the same HTML, no mismatch), and the theme it was given right after: the browser corrects the
+// page once. A provider inside another one renders its own theme at all times.
+const Nesting = createContext(false)
+const subscribeNever = () => () => {}
+const useServedTheme = () => {
+  const nested = useContext(Nesting)
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  )
+  return nested || hydrated ? undefined : getEngine().givenTheme
 }
 
 export function ThemeProvider<T extends Theme = Theme>(
@@ -130,13 +122,18 @@ export function ThemeProvider<T extends Theme = Theme>({
 }: Readonly<ThemeProviderOwnProps<T>>) {
   if (process.env.NODE_ENV !== 'production') {
     warnAboutComponents(theme?.components)
-    warnAboutUndefined(theme)
+    warnAboutUnconfigured()
   }
-  return (
+  const served = useServedTheme()
+  const provider = (
     <DefaultThemeProvider
-      theme={withDefaults(theme ?? baseTheme, defaults ? sameDefaults(defaults) : noDefaults)}
+      theme={withDefaults(
+        served ?? theme ?? baseTheme,
+        defaults ? sameDefaults(defaults) : noDefaults
+      )}
     >
       {children}
     </DefaultThemeProvider>
   )
+  return <Nesting.Provider value>{provider}</Nesting.Provider>
 }

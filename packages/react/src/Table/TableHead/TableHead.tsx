@@ -22,8 +22,8 @@ export type TableHeadBorderColorToken = keyof Theme['border']
 export interface TableHeadProps
   extends
     Omit<HTMLAttributes<HTMLTableSectionElement>, 'color' | 'style'>,
-    SpaceProps<Theme>,
-    Omit<BorderProps<Theme>, 'borderColor' | 'borderRadius'> {
+    SpaceProps,
+    Omit<BorderProps, 'borderColor' | 'borderRadius'> {
   /** Resolves against theme.text */
   color?: TableHeadColorToken
   /** Resolves against theme.background */

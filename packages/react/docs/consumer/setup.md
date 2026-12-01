@@ -30,62 +30,84 @@ It exports `light` and `dark`. The color ramps at the top (`carbonBlack`,
 app that copies them shares one color set. Change which ramp fills a palette slot if
 the app needs to, never the ramp values.
 
-no cookiIts `defineThemes` call, with `{ default: 'light' }`, is what makes server components themed. A
-server component has no provider above it to read, so `useTheme()` and every component's styles
-read one theme, the default theme `defineThemes` records at module level (the first theme, or the
-one `options.default` names): its `components` (the looks of the components) and its `defaults` are
-real values there, and its tokens are CSS variables, so which theme the page is in (light or dark)
-decides their colors. Name the theme the app starts in. An app that never calls `defineThemes`
-renders server components with the library's built-in theme, which lacks the app's own keys, so
-nothing fails, but the app's own tokens and component styles reach server components only through
-the default theme.
+The theme module only defines the themes. A `configure({ serverTheme: themes.light })` call, once for
+the whole program, is what makes server components themed. A server component has no provider above
+it to read, so `useTheme()` and every component's styles read one theme, the `serverTheme` you give
+`configure`: its `components` (the looks of the components) and its `defaults` are real values there,
+and its tokens are CSS variables, so which theme the page is in (light or dark) decides their colors.
+Name the theme the app starts in. An app that never calls `configure` renders with the library's
+built-in theme, which lacks the app's own keys, and warns once in development.
 
-The module is evaluated on both sides, which is the point: the server (the root layout imports
-it) and the browser (`providers.tsx` imports it) each record their own default theme.
+Write the call in a module of its own, next to the themes, and have every entry call it first:
+
+```ts
+// app/setup.ts
+import { configure } from '@gild-ui/react/engine'
+import { themes } from './theme'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light })
+}
+```
+
+One call configures the server components build, the server render of client components and the
+browser: the options are kept once for the process, and the same call again does nothing. A Next.js
+app calls `setup()` in three places. `instrumentation.ts` (next to `app`) runs it when the server
+starts, `instrumentation-client.ts` runs it in the browser before the app hydrates, and the root
+layout runs it too, because `next build` never calls `register()` while it prerenders:
+
+```ts
+// instrumentation.ts
+import { setup } from './app/setup'
+
+export function register(): void {
+  setup()
+}
+```
+
+```ts
+// instrumentation-client.ts
+import { setup } from './app/setup'
+
+setup()
+```
+
+A component defines its styles when its module is imported and binds the engine at its first render,
+so the order of the imports does not matter: the call only comes before the first render. See
+[the engine entry](../engine.md) for every framework.
 
 ## 3. Layout and provider
 
-Copy `providers.tsx` to `app/providers.tsx`. It is a client component that does nothing but
-import the theme, so the browser's bundle (and the server render of client components) records
-the default theme before any client component below it renders. `components` can hold functions, and a
-function cannot cross from a server component to a client one.
+Copy `providers.tsx` and `scheme.ts` to `app/`. `Providers` is a client component that imports the
+themes (`components` can hold functions, and a function cannot cross from a server component to a
+client one, so the browser's bundle takes the themes from the module). It configures nothing: `setup()`
+does. It renders one `ThemeProvider` with the theme the visitor chose, kept in `localStorage`, and the
+page's `Global` styles.
 
-Then in `app/layout.tsx`, a server component. It reads the page's theme from a cookie, so the
-first HTML already has it, and gives it to `ThemeProvider`, which declares the theme's variables
-on the page:
+Then in `app/layout.tsx`, a server component. It calls `setup()` too (the build prerenders without
+`register()`) and renders `Providers`. The server never knows the visitor's theme: it renders your
+`serverTheme`, and `Providers` corrects it in the browser, once, right after hydration. Server
+components need no provider: they read the `serverTheme`. A provider inside another one renders its
+own theme at all times.
 
 ```tsx
-import { Global } from '@gild-ui/react/Global'
 import { StyleRegistry } from '@gild-ui/react/next'
-import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
-import { cookies } from 'next/headers'
 import './nonce'
 import Providers from './providers'
-import { themes } from '@/theme'
+import { setup } from './setup'
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const scheme = (await cookies()).get('scheme')?.value === 'dark' ? 'dark' : 'light'
+// Every page of the build loads the layout, and the build never calls register().
+setup()
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
         <StyleRegistry>
-          <ThemeProvider theme={themes[scheme]}>
-            <Global
-              styles={(theme) => ({
-                '*, *::before, *::after': { boxSizing: 'border-box' },
-                body: {
-                  margin: 0,
-                  backgroundColor: theme.background.primary,
-                  color: theme.text.initial,
-                  fontFamily: theme.fonts.body,
-                },
-              })}
-            />
-            <Providers>
-              <TopBar />
-              {children}
-            </Providers>
-          </ThemeProvider>
+          <Providers>
+            <TopBar />
+            {children}
+          </Providers>
         </StyleRegistry>
       </body>
     </html>
@@ -93,30 +115,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 }
 ```
 
-`StyleRegistry` wraps everything, once (see the next section), `<ThemeProvider>` wraps the chrome too, and `Global` is the reset: `border-box`
-everywhere, zero body margin, `background.primary` / `text.initial` / `fonts.body` on `<body>`.
-Route groups then supply their own inner layout (rail + `Main`).
+`StyleRegistry` wraps everything, once (see the next section), and `Global` in `Providers` is the reset:
+`border-box` everywhere, zero body margin, `fonts.body` and the page's `background.primary` and
+`text.initial` on `<body>`. Route groups then supply their own inner layout (rail + `Main`).
 
-**Light and dark, with no client code.** A server action writes the cookie, and Next renders the
-page again with the other theme. The switch is a form around a button:
-
-```ts
-// app/actions.ts
-'use server'
-
-import { cookies } from 'next/headers'
-
-export async function switchScheme() {
-  const jar = await cookies()
-  jar.set('scheme', jar.get('scheme')?.value === 'dark' ? 'light' : 'dark')
-}
-```
-
-```tsx
-<form action={switchScheme}>
-  <Button type="submit">Switch theme</Button>
-</form>
-```
+**Light and dark.** The choice is client state: `app/scheme.ts` keeps it in `localStorage` and `useScheme()` reads it with `useSyncExternalStore`, with the default theme as the server snapshot, so the first render of the browser is the server's and the stored theme follows. A button calls `setScheme('dark')`. The first load of a visitor whose theme is not the default shows the default for a moment. The outermost `ThemeProvider` renders the `serverTheme` on the server and while it hydrates, then the theme it was given, and declares that theme on `:root`, so the page follows the switch. Keep raw tokens (breakpoints, sizes, typography, layout, transitions, `defaults`) the same in every theme: a server component is not corrected, and `defineThemes` warns in development when one differs. See [Theming](../theming.md).
 
 **Server and client components.** Import every component from its subpath, in a server component
 too. Each component's README says which it is. The static ones - `Typography`, `View`, `Flex`,
@@ -177,16 +180,9 @@ build does not), and partial prerendering does not support a nonce policy, becau
 shell cannot know the nonce of a later request.
 
 This set-up is tested by `apps/next-fixture` on Next.js 16.4 with React 19.3, in a production
-build, with JavaScript off (computed styles of the static and the client components, and the theme
-from the cookie) and on (no console error, no hydration warning, a click, the switch), and under the
+build, with JavaScript off (computed styles of the static and the client components, and the default
+theme whatever cookie the request carries) and on (no console error, no hydration warning, a click, the switch, a stored dark theme after reload), and under the
 strict policy above (no console error, no blocked style, a new nonce on every request).
-
-**Limits.**
-
-- A `components` look written as a function is not plain data: a server `ThemeProvider` leaves it
-  out of what it sends to client components, warns once in development with the path, and the
-  client components take the function from the theme module of the browser's bundle - which is why
-  `providers.tsx` imports it.
 
 ## 4. Fonts
 

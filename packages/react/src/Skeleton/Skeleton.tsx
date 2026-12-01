@@ -12,9 +12,7 @@ export type SkeletonAnimation = 'pulse' | 'wave' | false
 export type SkeletonRadius = keyof Theme['radii']
 
 export interface SkeletonProps
-  extends
-    Omit<HTMLAttributes<HTMLSpanElement>, 'style'>,
-    Omit<SpaceProps<Theme>, keyof PaddingProps> {
+  extends Omit<HTMLAttributes<HTMLSpanElement>, 'style'>, Omit<SpaceProps, keyof PaddingProps> {
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */

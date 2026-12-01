@@ -10,6 +10,15 @@ describe('createTheme', () => {
     expect(theme.palette.error).toEqual(baseTheme.palette.error)
   })
 
+  it('keeps the $modes of the base, and the modes of what the overrides add', () => {
+    const theme = createTheme(baseTheme, { palette: { primary: { main: '#123456' } } })
+    expect(Reflect.get(theme, '$modes')).toBe(Reflect.get(baseTheme, '$modes'))
+    expect(Reflect.get(theme, '$modes')).toMatchObject({ breakpoints: 'asIs', layout: 'asIs' })
+    const wide = createTheme(baseTheme, { breakpoints: { sm: '700px' } })
+    expect(Reflect.get(wide, '$modes')).toMatchObject({ breakpoints: 'asIs' })
+    expect(wide.breakpoints.up('sm')).toContain('700px')
+  })
+
   it('replaces scalar values', () => {
     const theme = createTheme(baseTheme, { blur: '4px', name: 'custom' })
     expect(theme.blur).toBe('4px')

@@ -18,5 +18,5 @@
     }
   },
   "include": ["."],
-  "exclude": ["init", "register"]
+  "exclude": ["init", "register", "register-wide"]
 }

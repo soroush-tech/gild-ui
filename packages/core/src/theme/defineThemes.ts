@@ -1,4 +1,3 @@
-import { setDefaultTheme } from './defaultTheme'
 import type { Theme } from './types'
 
 type Opaque =
@@ -21,10 +20,10 @@ type Paths<T, Prefix extends string = ''> = T extends Opaque
         : `${Prefix}${K}` | Paths<NonNullable<T[K]>, `${Prefix}${K}.`>
     }[keyof T & string]
 
-/** The key paths of a theme's tokens: `components` is shared, so it is left out. */
+/** The key paths of a theme's tokens: `components` is shared and `$modes` is not a token, so both are left out. */
 type TokenPaths<T> = {
-  [K in Exclude<keyof T & string, 'components'>]-?: K | Paths<NonNullable<T[K]>, `${K}.`>
-}[Exclude<keyof T & string, 'components'>]
+  [K in Exclude<keyof T & string, 'components' | '$modes'>]-?: K | Paths<NonNullable<T[K]>, `${K}.`>
+}[Exclude<keyof T & string, 'components' | '$modes'>]
 
 type Parent<S extends string> = S extends `${infer Head}.${infer Tail}`
   ? Tail extends `${string}.${string}`
@@ -67,10 +66,56 @@ type ThemeWith<T, C> = Flat<
 /** What `defineThemes` returns: each theme with the shared `components`. */
 type DefinedThemes<T, C> = { readonly [Name in keyof T]: ThemeWith<T[Name], C> }
 
-/** What `defineThemes` takes besides the themes. */
-export interface DefineThemesOptions<T> {
-  /** The theme server components render with; the first theme when left out. */
-  readonly default?: keyof T
+// The build tool of the app replaces this, so a production build drops the check below; a program
+// that compiles this source without Node's types still knows the name.
+declare const process: { env: { NODE_ENV?: string } }
+
+// The tokens a server component reads from the default theme, whatever theme the page shows: the
+// ones the theme's `$modes` keeps as they are (`asIs`), but `components`, which every theme shares.
+const rawPaths = (theme: object): string[] =>
+  '$modes' in theme && typeof theme.$modes === 'object' && theme.$modes
+    ? Object.entries(theme.$modes)
+        .filter(([path, mode]) => (mode === 'asIs' || mode === 'raw') && path !== 'components')
+        .map(([path]) => path)
+    : []
+
+const at = (value: unknown, path: string) =>
+  path
+    .split('.')
+    .reduce<unknown>((from, key) => (from as Record<string, unknown> | undefined)?.[key], value)
+
+/** The path of the first difference between two values, or `undefined` when there is none. */
+const firstDifference = (a: unknown, b: unknown, path: string): string | undefined => {
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) {
+    return Object.is(a, b) ? undefined : path
+  }
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const found = firstDifference(
+      (a as Record<string, unknown>)[key],
+      (b as Record<string, unknown>)[key],
+      `${path}.${key}`
+    )
+    if (found) return found
+  }
+  return undefined
+}
+
+// Development only: server components render with the default theme's raw tokens and the browser
+// cannot correct them, so a theme that differs in one is a page that shows two values. Every theme
+// is compared with the first, which is the one an app gives `configure` as its default.
+const warnAboutRawTokens = (themes: Record<string, Theme>) => {
+  const [[firstName, base] = []] = Object.entries(themes)
+  if (!base) return
+  for (const [name, theme] of Object.entries(themes)) {
+    for (const path of rawPaths(base)) {
+      const found = firstDifference(at(base, path), at(theme, path), path)
+      if (!found) continue
+      console.warn(
+        `[soroush] Theme "${name}" and "${firstName}" differ at ${found}: server components always render with the serverTheme you pass to configure. Keep raw tokens (breakpoints, sizes, typography, layout, transitions, defaults) the same in every theme; colours, spacing and font sizes may differ.`
+      )
+      return
+    }
+  }
 }
 
 /**
@@ -83,10 +128,6 @@ export interface DefineThemesOptions<T> {
  * (this package cannot know a framework's slots); it is kept as written, so a look such as
  * `variant: 'pill'` is known to the types once the themes are registered (see `Register`).
  *
- * The default theme is the first one in `themes`, or the one `options.default` names. It is
- * recorded (see `getDefaultTheme` and `onDefaultTheme`) as the base theme of server components,
- * which have no provider above them to read a theme from.
- *
  * Returns new objects: neither the themes nor `components` is changed, as the styling engine
  * requires a theme object not to change once it is in use.
  */
@@ -95,13 +136,10 @@ export const defineThemes = <
   C extends object = Record<never, never>,
 >(
   themes: T & Mismatches<T>,
-  components: C = {} as C,
-  options: DefineThemesOptions<T> = {}
+  components: C = {} as C
 ): DefinedThemes<T, C> => {
-  const defined = Object.fromEntries(
+  if (process.env.NODE_ENV !== 'production') warnAboutRawTokens(themes)
+  return Object.fromEntries(
     Object.entries(themes).map(([name, theme]) => [name, { ...theme, components }])
   ) as DefinedThemes<T, C>
-  const name = (options.default ?? Object.keys(themes)[0]) as keyof T | undefined
-  if (name !== undefined) setDefaultTheme(themes[name], defined[name] as Theme)
-  return defined
 }

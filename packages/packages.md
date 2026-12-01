@@ -104,10 +104,12 @@ one place the guard, the publish workflow and this page agree on. `@soroush.desi
 `workspace:^`, never bundled - and import it by its subpaths (`@gild-ui/core/catalog`), one
 per area.
 
-- **The rule: no framework import; a test enforces it.** The core has no `dependencies` and no
-  `peerDependencies`, its `tsconfig` has no DOM library, and a test loads it in plain Node with
-  `react`, `react-native`, `vue` and `@umber-style/*` mocked to throw, then reads the built files and
-  fails on any import that is not one of its own chunks.
+- **The rule: no framework import; a test enforces it.** The core has one dependency, `@umber-style/core`
+  (exact: `0.9.2`), the styling engine's own core, which knows no framework: the base theme
+  marks its raw parts with `asIs()` and `defineTheme`, so the theme carries `$modes` as plain data. It
+  has no `peerDependencies`, its `tsconfig` has no DOM library, and a test reads the manifest and the
+  built files and fails on any other dependency, any framework or binding of the engine, and any import
+  that is not one of its own chunks or `@umber-style/core`.
 - **The core describes; a platform names.** Data is platform-neutral: a catalog entry holds the
   `subpath` a component is served from, not the package. The React package's `/catalog` adds `module`
   (`@gild-ui/react/<subpath>`) to each entry and keeps every other field as the core wrote it.
@@ -136,14 +138,15 @@ for every component. The public paths and the exact names of each are the contra
   namespace object for a barrel that `export *`s a package, and the object lacks the starred names
   (`theme_exports.themeDefault` threw at run time once): source imports a core name from
   `@gild-ui/core/...`, never through a barrel of the package.
-- **The engine is configured by one module** (`src/styleEngine.ts`), which calls the engine's
-  `configure` once, at its top level, with the library's cache, the base theme and the core's
-  `tokenModes`, and re-exports the engine's names: every file takes them from it, so every entry
-  point reaches it before its first use. The call is a side effect, so `sideEffects` of
-  `package.json` lists that module's built files (`./dist/styleEngine.mjs` and `.cjs`, and the
-  source for the package's own build) and nothing else; `tsdown.config.ts` makes it an entry of
-  its own so the file name stays the same. `src/entries/entries.test.ts` holds each entry to it, and
-  `src/sideEffects.test.ts` bundles an app that imports one entry and shows the engine configured.
+- **The engine is re-exported by one module** (`src/styleEngine.ts`), and every file takes the
+  engine's names from it. It configures nothing, and the package has no side effect
+  (`"sideEffects": false`): the app calls `configure` of `@gild-ui/react/engine` once for the whole
+  program, in the `setup()` of its setup module, which each entry of the app calls before the first
+  render (`src/engine/configure.ts`; a definition binds nothing, so the order of the modules does not
+  matter). A test file that needs an engine of its own calls `resetForTests()` from
+  `@umber-style/react/testing` first, then `configure`; the others run after `vitest.setup.ts`
+  configured one. `src/entries/entries.test.ts` holds each
+  entry to it: importing one configures nothing.
 - **A component's theme types are plain types next to it.** `<Name>/<Name>.types.ts` holds
   `<Name>OwnerState` (the resolved props its styled elements receive), `<Name>Slot` (the slot names
   it uses with `styled(..., { name, slot })`) and `<Name>ThemeConfig`
@@ -173,7 +176,7 @@ for every component. The public paths and the exact names of each are the contra
   client component. A new component is classified by that list, and its README says
   "Server component" or "Client component" on its second paragraph. `apps/next-fixture` renders
   both kinds in a Next.js App Router page and is end-to-end tested with and without JavaScript.
-  The default theme of `defineThemes` gives server components the app's theme.
+  The default theme the app gives `configure` gives server components the app's theme.
 - **No command line.** The package has no `bin` and does not depend on `@soroush.design/cli`: an app
   runs `npx @soroush.design/cli init`, and never installs the command line.
 

@@ -5,7 +5,6 @@ import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { styled, type LiveValue } from '../style/styled'
 import { useLiveValue } from '../style/hooks/useLiveValue'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
-import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, system, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
@@ -18,11 +17,8 @@ export type ScrollAxes = ScrollAxis | 'both'
 
 export interface ScrollAreaProps
   extends
-    SpaceProps<Theme>,
-    Pick<
-      LayoutProps<Theme>,
-      'width' | 'minWidth' | 'maxWidth' | 'height' | 'minHeight' | 'maxHeight'
-    > {
+    SpaceProps,
+    Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth' | 'height' | 'minHeight' | 'maxHeight'> {
   /** What scrolls. */
   children: ReactNode
   /** Which ways it scrolls. Default: `'y'`. */

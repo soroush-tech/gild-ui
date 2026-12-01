@@ -50,7 +50,7 @@ type LabelKey = 'clearLabel' | 'openLabel' | 'closeLabel' | 'loadingText' | 'noO
 export type AutocompleteVariant = 'default' | 'outlined' | 'text' | 'underline'
 
 export interface AutocompleteProps<T = string, Multiple extends boolean | undefined = false>
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+  extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   /** What can be chosen - strings, or anything `getOptionLabel` can say. */
   options: readonly T[]
   /** The chosen option - `null` for none - or, with `multiple`, the chosen list. Controlled with `onChange`. */
@@ -133,8 +133,7 @@ export interface AutocompleteProps<T = string, Multiple extends boolean | undefi
 
 // ─── Frame ────────────────────────────────────────────────────────────────────
 
-interface RootStyle
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+interface RootStyle extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   color: keyof Theme['palette']
   textColor?: keyof Theme['text']
   borderRadius?: keyof Theme['radii']

@@ -28,9 +28,9 @@ export interface TableProps
       TableHTMLAttributes<HTMLTableElement>,
       'color' | 'cellPadding' | 'align' | 'width' | 'border' | 'style'
     >,
-    SpaceProps<Theme>,
-    LayoutProps<Theme>,
-    Omit<BorderProps<Theme>, 'borderColor'> {
+    SpaceProps,
+    LayoutProps,
+    Omit<BorderProps, 'borderColor'> {
   /**
    * Palette color for descendant rows' hover/selected shading - broadcast to
    * `TableRow`s via `TableContext`; a row's own `color` wins.

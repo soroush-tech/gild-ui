@@ -23,11 +23,7 @@
     "url": "https://github.com/soroush-tech/gild-ui/issues"
   },
   "type": "module",
-  "sideEffects": [
-    "./src/styleEngine.ts",
-    "./dist/styleEngine.mjs",
-    "./dist/styleEngine.cjs"
-  ],
+  "sideEffects": false,
   "files": [
     "dist"
   ],
@@ -954,7 +950,7 @@
     "test": "vitest run",
     "test:storybook": "vitest run --project=storybook",
     "test:coverage": "vitest run --coverage",
-    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && node scripts/check-dts.mjs && node scripts/check-catalog-dist.mjs && tsc -p type-tests/tsconfig.json && tsc -p type-tests/register/tsconfig.json && node scripts/check-single-copy.mjs",
+    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && node scripts/check-dts.mjs && node scripts/check-catalog-dist.mjs && tsc -p type-tests/tsconfig.json && tsc -p type-tests/register/tsconfig.json && tsc -p type-tests/register-wide/tsconfig.json && node scripts/check-single-copy.mjs",
     "check:dts": "node scripts/check-dts.mjs",
     "check:catalog-dist": "node scripts/check-catalog-dist.mjs",
     "check:single-copy": "node scripts/check-single-copy.mjs",
@@ -965,11 +961,11 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
-    "@soroush.tech/styled-system": "^6.0.3",
-    "@umber-style/cache": "0.9.1",
-    "@umber-style/react": "0.9.1",
-    "@umber-style/server": "0.9.1",
-    "@umber-style/styled": "0.9.1"
+    "@soroush.tech/styled-system": "6.1.0",
+    "@umber-style/cache": "0.9.2",
+    "@umber-style/react": "0.9.2",
+    "@umber-style/server": "0.9.2",
+    "@umber-style/styled": "0.9.2"
   },
   "peerDependencies": {
     "next": "^16.3.0",

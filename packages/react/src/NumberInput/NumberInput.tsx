@@ -36,7 +36,7 @@ export type NumberInputVariant = 'default' | 'outlined' | 'text' | 'underline'
 export type NumberInputSpinButtons = 'stacked' | 'sides' | 'none'
 
 export interface NumberInputProps
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+  extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   /** The number - `null` for none. Controlled with `onChange`. */
   value?: number | null
   /** The number at first, when uncontrolled. */
@@ -105,8 +105,7 @@ export interface NumberInputProps
 
 // ─── Frame ────────────────────────────────────────────────────────────────────
 
-interface RootStyle
-  extends SpaceProps<Theme>, Pick<LayoutProps<Theme>, 'width' | 'minWidth' | 'maxWidth'> {
+interface RootStyle extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
   color: keyof Theme['palette']
   textColor?: keyof Theme['text']
   variant: NumberInputVariant

@@ -25,10 +25,14 @@ const run = (command, args, cwd) =>
 // The same checks, written for a loader: `require` in a CommonJS file, `await import` in a module.
 const check = (load) => `
 const assert = ${load === 'require' ? "require('node:assert')" : "(await import('node:assert')).default"}
+const { baseTheme, createTheme } = ${load === 'require' ? "require('@gild-ui/core/theme')" : "await import('@gild-ui/core/theme')"}
+const { configure } = ${load === 'require' ? "require('@gild-ui/react/engine')" : "await import('@gild-ui/react/engine')"}
+// The app configures the engine first, in its setup module: the components below are defined after.
+const brand = createTheme(baseTheme, { palette: { primary: { main: '#0a7a5a' } } })
+configure({ serverTheme: brand })
 const root = ${load === 'require' ? "require('@gild-ui/react')" : "await import('@gild-ui/react')"}
 const provider = ${load === 'require' ? "require('@gild-ui/react/ThemeProvider')" : "await import('@gild-ui/react/ThemeProvider')"}
 const styledEntry = ${load === 'require' ? "require('@gild-ui/react/styled')" : "await import('@gild-ui/react/styled')"}
-const { baseTheme, createTheme } = ${load === 'require' ? "require('@gild-ui/core/theme')" : "await import('@gild-ui/core/theme')"}
 const { Button } = ${load === 'require' ? "require('@gild-ui/react/Button')" : "await import('@gild-ui/react/Button')"}
 const { createElement: h } = ${load === 'require' ? "require('react')" : "await import('react')"}
 const { renderToString } = ${load === 'require' ? "require('react-dom/server')" : "await import('react-dom/server')"}
@@ -37,7 +41,6 @@ assert.strictEqual(provider.ThemeProvider, root.ThemeProvider)
 assert.strictEqual(styledEntry.styled, root.styled)
 
 const mine = root.styled('i')(({ theme }) => ({ color: theme.palette.primary.main }))
-const brand = createTheme(baseTheme, { palette: { primary: { main: '#0a7a5a' } } })
 const html = renderToString(
   h(provider.ThemeProvider, { theme: brand }, h(Button, null, 'Save'), h(mine, null, 'mine'))
 )

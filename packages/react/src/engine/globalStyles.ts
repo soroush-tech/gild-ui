@@ -1,4 +1,4 @@
-import { css } from '@umber-style/react'
+import { css, type SerializedStyles } from '@umber-style/react'
 import type { Theme } from '../theme/themes'
 
 /**
@@ -6,7 +6,7 @@ import type { Theme } from '../theme/themes'
  * theme-driven body colors. Font-family, webfont loading, and anything else
  * app-specific are app policy - compose this into your own `Global` styles array.
  */
-export const globalStyles = (theme: Theme) => css`
+export const globalStyles = (theme: Theme): SerializedStyles => css`
   *,
   *::before,
   *::after {

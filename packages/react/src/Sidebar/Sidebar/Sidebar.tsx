@@ -13,7 +13,7 @@ import {
   type SidebarLayout,
 } from '../SidebarContext'
 
-export interface SidebarProps extends FlexProps {
+export interface SidebarProps extends Omit<FlexProps, 'layout'> {
   /**
    * Rail contents - `SidebarItem`s, but any node composes (a sponsor logo,
    * a footer, dividers, ...). Items read the open state from `SidebarContext`.

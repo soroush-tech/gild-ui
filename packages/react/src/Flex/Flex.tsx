@@ -16,7 +16,7 @@ export type GapToken = keyof Theme['space']
  * max width per breakpoint. The flexbox stays as set - a column by default, a row with
  * `flexDirection="row"`. Columns are Grid's: content on the page columns uses `<Grid layout>`.
  */
-export interface FlexProps extends ViewProps, FlexboxProps<Theme> {}
+export interface FlexProps extends ViewProps, FlexboxProps {}
 
 const shouldForwardProp = createShouldForwardProp([...props, 'layout'])
 

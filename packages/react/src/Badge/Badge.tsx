@@ -18,7 +18,7 @@ export interface BadgeAnchorOrigin {
   horizontal: 'start' | 'end'
 }
 
-export interface BadgeProps extends SpaceProps<Theme> {
+export interface BadgeProps extends SpaceProps {
   /** What the badge sits over. */
   children?: ReactNode
   /** The count or the text. */

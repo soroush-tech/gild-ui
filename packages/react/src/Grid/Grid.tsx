@@ -24,11 +24,7 @@ export type GapToken = keyof Theme['space']
  * one - single or responsive - and the theme's elsewhere; rows take `gap` or `rowGap`.
  */
 export interface GridProps
-  extends
-    Omit<ViewProps, 'layout'>,
-    SystemGridProps<Theme>,
-    FlexboxProps<Theme>,
-    LayoutGridProps<Theme> {}
+  extends Omit<ViewProps, 'layout'>, SystemGridProps, FlexboxProps, LayoutGridProps {}
 
 const shouldForwardProp = createShouldForwardProp([...props, 'layout'])
 

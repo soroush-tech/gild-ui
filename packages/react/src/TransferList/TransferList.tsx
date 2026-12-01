@@ -24,7 +24,7 @@ import {
 
 export type { TransferListItem, TransferListValue } from './hooks/useTransferList'
 
-export interface TransferListProps extends SpaceProps<Theme> {
+export interface TransferListProps extends SpaceProps {
   /** Every item, on either side. */
   items: readonly TransferListItem[]
   /** The values on the right. Controlled with `onChange`. */
@@ -73,7 +73,7 @@ export interface TransferListProps extends SpaceProps<Theme> {
   'data-testid'?: string
 }
 
-interface RootStyle extends SpaceProps<Theme> {
+interface RootStyle extends SpaceProps {
   isDisabled: boolean
 }
 
