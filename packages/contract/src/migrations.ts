@@ -125,7 +125,11 @@ export const checkMigrations = (
   return problems
 }
 
-/** `latest` of `name` on npm; `null` when never published, `undefined` when the registry failed. */
+/**
+ * `latest` of `name` on npm; `null` when never released, `undefined` when the registry failed. A
+ * `0.0.0` only reserves the name (it lets npm's trusted publisher be set before the first release),
+ * so it counts as never released.
+ */
 export const latestPublished = async (
   name: string,
   fetcher: typeof fetch = fetch
@@ -138,7 +142,8 @@ export const latestPublished = async (
     if (!response.ok) return undefined
     const { version } = (await response.json()) as { version: string }
     // Only a version number is passed on: the callers print it.
-    return /^\d+\.\d+\.\d+[\w.+-]*$/.test(version) ? version : undefined
+    if (!/^\d+\.\d+\.\d+[\w.+-]*$/.test(version)) return undefined
+    return version === '0.0.0' ? null : version
   } catch {
     return undefined
   }

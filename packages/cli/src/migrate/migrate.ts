@@ -132,7 +132,7 @@ const LOCKFILES = ['pnpm-lock.yaml', 'package-lock.json', 'yarn.lock', 'bun.lock
 function readLockfiles(root: string): string {
   return LOCKFILES.map((name) => {
     try {
-      return createHash('sha1')
+      return createHash('sha256')
         .update(readFileSync(join(root, name)))
         .digest('hex')
     } catch {

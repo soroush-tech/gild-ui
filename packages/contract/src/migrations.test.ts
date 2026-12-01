@@ -136,6 +136,7 @@ describe('latestPublished', () => {
   it('reads the version, null for a 404, undefined for any other failure or when offline', async () => {
     expect(await latestPublished('p', answer({ status: 200 }, { version: '1.2.3' }))).toBe('1.2.3')
     expect(await latestPublished('p', answer({ status: 404 }))).toBeNull()
+    expect(await latestPublished('p', answer({ status: 200 }, { version: '0.0.0' }))).toBeNull()
     expect(await latestPublished('p', answer({ status: 500 }))).toBeUndefined()
     expect(
       await latestPublished('p', answer({ status: 200 }, { version: '1.2.3\nforged line' }))

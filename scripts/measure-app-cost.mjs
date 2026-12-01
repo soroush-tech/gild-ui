@@ -20,7 +20,7 @@
 //     [--only typecheck,dev,build,render] [--bench] [--out result.json]
 //
 // A standalone app is made, and kept, by `node scripts/smoke-create.mjs --keep`. The JSON goes to
-// --out (or stdout), and a table to stderr.
+// --out, a file name in the temp folder (or stdout), and a table to stderr.
 import { spawn, spawnSync } from 'node:child_process'
 import {
   existsSync,
@@ -34,7 +34,7 @@ import {
 import { createRequire } from 'node:module'
 import net from 'node:net'
 import os from 'node:os'
-import { dirname, isAbsolute, join, relative, resolve as resolvePath } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -61,7 +61,6 @@ const confined = (path) => {
     process.exit(1)
   }
 }
-if (values.out) confined(values.out) // fail before the measures, not after
 const runs = Number(values.runs)
 const only = new Set(values.only.split(','))
 const apps = []
@@ -488,14 +487,10 @@ try {
 
 const json = `${JSON.stringify(report, null, 2)}\n`
 if (values.out) {
-  // The report goes only to a file in the repository or in the temp folder.
-  const target = resolvePath(values.out)
-  const inside = [repoRoot, os.tmpdir()].some((base) => {
-    const from = relative(base, target)
-    return !from.startsWith('..') && !isAbsolute(from)
-  })
-  if (!inside) throw new Error(`${values.out} is outside ${repoRoot} and ${os.tmpdir()}`)
+  // The report goes to the temp folder, under the file name --out gives: no path from the arguments.
+  const target = join(os.tmpdir(), basename(values.out))
   writeFileSync(target, json)
+  console.error(`report: ${target}`)
 } else process.stdout.write(json)
 
 // The table: a row per measure, a column per app, each cell the median (min-max).
