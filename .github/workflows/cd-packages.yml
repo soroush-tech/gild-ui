@@ -3,8 +3,9 @@
 name: CD · Packages (npm)
 
 # Publishes non-private packages to npm via Trusted Publishing (OIDC): a single named
-# package, or `all` - every non-private package whose current version isn't on the
-# registry yet. Manual dispatch only - never from a push, PR merge, or CI completion. A
+# package, or `all` - every non-private package. In every channel a package whose version
+# is already on the registry is skipped, never failed, so only what is new publishes. Manual
+# dispatch only - never from a push, PR merge, or CI completion. A
 # release is a deliberate act with required, human-written notes; auth is a short-lived
 # id-token minted per run and verified against the npm trusted publisher (no long-lived
 # token).
@@ -19,7 +20,8 @@ name: CD · Packages (npm)
 #
 # The packages in the root package.json's `lockstep` list share one version and go out together:
 # naming any one of them publishes the whole set, dependencies first, and a run that would
-# publish only some of them fails.
+# publish only some of them fails - unless the rest is already on npm at that version.
+# When every package is already on npm the run publishes nothing and ends green.
 
 on:
   workflow_dispatch:
@@ -162,24 +164,20 @@ jobs:
         run: node scripts/check-lockstep.mjs
 
       # Turn the package.json targets into this channel's versions (in this checkout only) and
-      # order the run dependencies-first. With `all`, a target already on npm is skipped; a
-      # named one fails. The release notes were checked for the target version above.
+      # order the run dependencies-first. A target already on npm is skipped, whatever was
+      # dispatched; with nothing left PKGS is empty and the steps below have nothing to do.
+      # The release notes were checked for the target version above.
       - name: Set channel versions
         id: versions
         env:
           CHANNEL: ${{ inputs.channel }}
-          PKG: ${{ inputs.package }}
-        run: |
-          SKIP=""
-          [ "$PKG" = "all" ] && SKIP="--skip-released"
-          node scripts/prerelease-versions.mjs "$CHANNEL" $SKIP $PKGS >> "$GITHUB_ENV"
+        run: node scripts/prerelease-versions.mjs "$CHANNEL" $PKGS >> "$GITHUB_ENV"
 
       # Publish each resolved package via npm Trusted Publishing (OIDC). Auth comes from
       # the id-token minted above - there is no NPM_TOKEN, and NODE_AUTH_TOKEN must stay
       # unset (even an empty value makes pnpm use token auth instead of falling back to
-      # OIDC). Skip a version already on the registry rather than fail trying to republish
-      # it - with `all`, that skip is the filter: only packages whose version isn't on npm
-      # yet actually publish. Bump a package version on main to release it. Each package
+      # OIDC). A version already on the registry is dropped by the step above; this skip is a
+      # second guard against a race. Bump a package version on main to release it. Each package
       # runs in a subshell so a skip exits only that iteration and cd resets; a real
       # publish failure is recorded but doesn't abort the loop, so the remaining packages
       # still publish and the step fails at the end.

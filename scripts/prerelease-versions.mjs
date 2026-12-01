@@ -1,27 +1,28 @@
 // Turns the packages of one cd-packages run into the versions it publishes, in the CI checkout only
 // (nothing is committed). Prints `PKGS=<dirs>` for $GITHUB_ENV, dependencies first.
 //
-//   node scripts/prerelease-versions.mjs <alpha|rc|stable> [--skip-released] <dir>...
+//   node scripts/prerelease-versions.mjs <alpha|rc|stable> <dir>...
 //
 // A package.json holds the target version (`2.0.0`); this script never asks anyone to edit it.
+// - In every channel, a package whose version (the target) is already on npm is dropped from the
+//   run with a notice - never a failure, whatever the dispatch. With nothing left, `PKGS=` is empty.
 // - stable: versions stay as they are; only the order changes, and every workspace dependency
 //   outside the run must already have its version on npm.
 // - alpha / rc: each package becomes `<target>-<channel>.N`, N one above the highest already on
-//   npm for that target and channel (0 when there is none). A target that is already released
-//   fails the run, or is dropped with --skip-released (the `all` dispatch).
+//   npm for that target and channel (0 when there is none).
 // - The packages of the root package.json's `lockstep` list publish together: a run holding some
-//   of them but not all fails (cd-packages.yml names the whole set for any one of them).
+//   of them but not all fails (cd-packages.yml names the whole set for any one of them), unless
+//   each missing one was dropped because it is already on npm.
 // - A workspace dependency outside the run is pointed at its newest `<target>-<channel>.N` on npm,
 //   so `workspace:^` publishes a range that resolves; with none there, the run stops: publish the
 //   dependency first. A dependency whose target is already released keeps it.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { lockstepRunProblem } from '../packages/contract/src/lockstep.ts'
+import { lockstepRunProblem, splitReleased } from '../packages/contract/src/lockstep.ts'
 
 const CHANNELS = ['alpha', 'rc', 'stable']
 const REGISTRY = 'https://registry.npmjs.org'
 const args = process.argv.slice(2)
 const channel = args.shift()
-const skipReleased = args[0] === '--skip-released' && Boolean(args.shift())
 
 const fail = (message) => {
   console.error(`::error::${message}`)
@@ -79,26 +80,26 @@ const setVersion = (entry, version) => {
   writeFileSync(packageFile(entry.dir), `${JSON.stringify(entry.pkg, null, 2)}\n`)
 }
 
-let run = args.map((dir) => byDir.get(dir) ?? fail(`Unknown package: ${dir}`))
+const requested = args.map((dir) => byDir.get(dir) ?? fail(`Unknown package: ${dir}`))
 
 if (channel !== 'stable') {
-  const unreleased = []
-  for (const entry of run) {
-    const { pkg } = entry
+  for (const { pkg } of requested) {
     if (pkg.version.includes('-')) {
       fail(`${pkg.name}: package.json must hold the target version, not ${pkg.version}`)
     }
-    if (!publishedVersions(pkg.name).includes(pkg.version)) unreleased.push(entry)
-    else if (skipReleased)
-      console.error(`${pkg.name}@${pkg.version} is already released - skipped.`)
-    else fail(`${pkg.name}@${pkg.version} is already released - bump the version first.`)
   }
-  run = unreleased
 }
+
+const { pending: run, released } = splitReleased(requested, publishedVersions)
+for (const { pkg } of released)
+  console.error(`::notice::${pkg.name}@${pkg.version} is already on npm - skipped.`)
+if (run.length === 0)
+  console.error('::notice::Every package is already on npm - nothing to publish.')
 
 const lockstepProblem = lockstepRunProblem(
   run.map(({ pkg }) => pkg.name),
-  JSON.parse(readFileSync('package.json', 'utf8')).lockstep
+  JSON.parse(readFileSync('package.json', 'utf8')).lockstep,
+  released.map(({ pkg }) => pkg.name)
 )
 if (lockstepProblem) fail(lockstepProblem)
 

@@ -95,7 +95,7 @@ one place the guard, the publish workflow and this page agree on. `@soroush.desi
   differ, or when a dependency or peer range on a sibling does not cover the shared version
   (`workspace:^` and `workspace:*` do; `^0.1.0` must).
 - **Publishing.** Dispatching any one of them publishes the whole set, dependencies first, in one
-  run; `scripts/prerelease-versions.mjs` fails a run that would publish only some of them. Alpha, rc
+  run; `scripts/prerelease-versions.mjs` fails a run that would publish only some of them, unless the rest is already on npm at that version (a package whose version is on npm is skipped in every channel). Alpha, rc
   and stable behave as for any package.
 
 ### The core

@@ -50,13 +50,16 @@ nobody edits it.
 - The `lockstep` packages (root `package.json`: core, hooks, react, react-markdown, react-native, react-native-markdown,
   vue, vue-markdown) share one
   version and publish together: dispatching one of them publishes the set, and a run with only
-  some of them fails. Bump all of them and add each one's notes file.
+  some of them fails unless the rest is already on npm. Bump all of them and add each one's notes file.
 - Publish dependencies first (a package before the ones that depend on it): `workspace:^` publishes
   as `^<sibling's version>`, so a prerelease run points each workspace dependency at its newest
   prerelease on the same channel, and stops with "publish X first" when there is none; a
   stable run stops the same way when the dependency's version isn't on npm. `all`
   and `gild-ui` (the family, the root `lockstep` list) order the run themselves.
-- A target already released can't get a prerelease: a named package fails, `all` skips it.
+- A package whose target is already on npm is skipped in every channel (alpha, rc and stable), whatever
+  was dispatched, with a notice - never a failure. If every package is skipped the run ends green and
+  publishes nothing. A lockstep run may hold only part of the set when each missing member is already
+  on npm at the shared version (react-native alone, when core, hooks and react are released).
 - Consumers never get a prerelease by accident: `^1.3.4`, `^2.0.0` and `@latest` skip
   prereleases. An app opts in by tag or exact version.
 

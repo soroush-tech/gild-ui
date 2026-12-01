@@ -8,6 +8,7 @@ import {
   checkLockstepAt,
   covers,
   lockstepRunProblem,
+  splitReleased,
   type Manifest,
 } from './lockstep'
 
@@ -88,6 +89,30 @@ describe('lockstepRunProblem', () => {
     expect(lockstepRunProblem(['a'], names)).toBe(
       'a publish with the whole lockstep set - missing: b'
     )
+  })
+})
+
+describe('lockstepRunProblem with released members', () => {
+  it('accepts a partial run when each missing member is already released', () => {
+    expect(lockstepRunProblem(['a'], names, ['b'])).toBeUndefined()
+    expect(lockstepRunProblem([], names, ['a', 'b'])).toBeUndefined()
+  })
+
+  it('still names a member that is neither in the run nor released', () => {
+    expect(lockstepRunProblem(['a'], ['a', 'b', 'c'], ['b'])).toBe(
+      'a publish with the whole lockstep set - missing: c'
+    )
+  })
+})
+
+describe('splitReleased', () => {
+  const entry = (name: string, version: string) => ({ pkg: { name, version } })
+  const versions: Record<string, string[]> = { a: ['1.0.0'], b: ['0.9.0'] }
+  const versionsOf = (name: string) => versions[name] ?? []
+
+  it('separates the packages whose version is on npm from the rest', () => {
+    const [a, b, c] = [entry('a', '1.0.0'), entry('b', '1.0.0'), entry('c', '1.0.0')]
+    expect(splitReleased([a, b, c], versionsOf)).toEqual({ pending: [b, c], released: [a] })
   })
 })
 

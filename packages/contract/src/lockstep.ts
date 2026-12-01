@@ -70,13 +70,30 @@ export const checkLockstep = (manifests: Manifest[], names: string[]): string[] 
 
 /**
  * The problem with publishing `run` (package names) when only some of the lockstep set is in it:
- * the set publishes together or not at all. `undefined` when `run` holds none or all of it.
+ * the set publishes together or not at all. A member of `released` (skipped because its version
+ * is already on npm) counts as published. `undefined` when nothing is missing, or `run` holds none.
  */
-export const lockstepRunProblem = (run: string[], names: string[]): string | undefined => {
+export const lockstepRunProblem = (
+  run: string[],
+  names: string[],
+  released: string[] = []
+): string | undefined => {
   const inRun = names.filter((name) => run.includes(name))
-  if (inRun.length === 0 || inRun.length === names.length) return undefined
-  const missing = names.filter((name) => !run.includes(name))
+  const missing = names.filter((name) => !run.includes(name) && !released.includes(name))
+  if (inRun.length === 0 || missing.length === 0) return undefined
   return `${inRun.join(', ')} publish with the whole lockstep set - missing: ${missing.join(', ')}`
+}
+
+/**
+ * Splits a run by npm: `pending` are the packages whose version is not published yet, `released`
+ * those already on npm - those are skipped, in every channel.
+ */
+export const splitReleased = <T extends { pkg: { name: string; version: string } }>(
+  run: T[],
+  versionsOf: (name: string) => string[]
+) => {
+  const isReleased = ({ pkg }: T) => versionsOf(pkg.name).includes(pkg.version)
+  return { pending: run.filter((entry) => !isReleased(entry)), released: run.filter(isReleased) }
 }
 
 /** `checkLockstep` for the repository at `root`: its workspace packages and its root `lockstep` list. */
