@@ -33,7 +33,7 @@ export const Struck = styled(Typography)({ textDecorationLine: 'line-through' })
 /** The look of a token of code (see `syntax.ts`): a colour of the theme's `syntax`, and an emphasis. */
 export const TokenText = styled(Typography, {
   shouldForwardProp: (prop: string) => !['tone', 'italic', 'bold'].includes(prop),
-})<{ tone?: Token['color']; italic?: boolean; bold?: boolean }>(
+})<{ tone?: NonNullable<Token['color']>; italic?: boolean; bold?: boolean }>(
   ({ theme, tone, italic, bold }) => ({
     ...(tone && { color: theme.syntax?.[tone] }),
     ...(italic && { fontStyle: 'italic' }),

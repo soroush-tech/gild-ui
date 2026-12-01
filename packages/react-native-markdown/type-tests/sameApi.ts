@@ -60,7 +60,7 @@ type OptionalStyle<Props extends { style?: unknown }> = undefined extends Props[
 
 /** The value of an element's key in `slotProps`, with its style left out. */
 type Element<Slots, Key extends keyof Slots> = Kept<NonNullable<Slots[Key]>>
-type SameElement<Key extends keyof WebPreviewSlots & keyof NativePreviewSlots> = Equal<
+type SameElement<Key extends Extract<keyof WebPreviewSlots, keyof NativePreviewSlots>> = Equal<
   Element<WebPreviewSlots, Key>,
   Element<NativePreviewSlots, Key>
 >

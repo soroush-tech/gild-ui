@@ -16,6 +16,7 @@ import {
   elementsOf,
   isTask,
   safeUrl,
+  textOf,
 } from '../../../react-markdown/src/tree/elements'
 import { CodeBlock } from '../CodeBlock'
 import { MONO } from '../mono'
@@ -173,11 +174,23 @@ function renderInline(node: ElementContent, key: number, context: Context): Reac
 
 /** The tokens highlight.js found in a block of code, each a text of its own colour. */
 function renderTokens(nodes: ElementContent[]): ReactNode[] {
-  return nodes.map((node, index) => {
+  // A token is known by its classes and its text, and by how many of the same came before it.
+  const seen = new Map<string, number>()
+  return nodes.map((node) => {
     if (node.type !== 'element') return node.type === 'text' ? node.value : null
-    const { color, italic, bold } = tokenOf(classesOf(node))
+    const classes = classesOf(node)
+    const { color, italic, bold } = tokenOf(classes)
+    const identity = `${classes.join(' ')}|${textOf(node)}`
+    const before = seen.get(identity) ?? 0
+    seen.set(identity, before + 1)
     return (
-      <TokenText key={index} variant="inherit" tone={color} italic={italic} bold={bold}>
+      <TokenText
+        key={`${identity}|${before}`}
+        variant="inherit"
+        tone={color}
+        italic={italic}
+        bold={bold}
+      >
         {renderTokens(node.children)}
       </TokenText>
     )

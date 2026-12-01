@@ -2,7 +2,7 @@ import { StyleSheet } from '@gild-ui/react-native'
 import { baseTheme } from '@gild-ui/core/theme'
 import { Linking } from 'react-native'
 import { vi } from 'vitest'
-import { call, hostsOf, imageSizes, painted } from '../../vitest.react-native'
+import { call, giveImageSize, hostsOf, painted } from '../../vitest.react-native'
 import { renderThemed, theme, withComponents } from '../testing/render'
 import { syntaxLight } from '../CodeBlock'
 import { Preview } from './Preview'
@@ -215,7 +215,7 @@ describe('Preview', () => {
     })
 
     it('take the ratio of the picture once the platform has read its size', () => {
-      imageSizes.set('https://example.com/b.png', { width: 200, height: 100 })
+      giveImageSize('https://example.com/b.png', 200, 100)
       draw('![](https://example.com/b.png)')
       expect(painted(hostsOf('Image').at(-1) ?? {}).aspectRatio).toBe(2)
     })

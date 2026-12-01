@@ -9,6 +9,12 @@ type Props = Record<string, unknown>
 
 const records = new Map<string, Props>()
 const byName = new Map<string, Props[]>()
+const imageSizes = new Map<string, { width: number; height: number }>()
+
+/** The size the platform Image reads for this `uri`, from now until the hosts are forgotten. */
+export function giveImageSize(uri: string, width: number, height: number) {
+  imageSizes.set(uri, { width, height })
+}
 
 /** The props the host component with this `testID` rendered with last. */
 export function hostProps(testID: string): Props {
@@ -45,8 +51,7 @@ function createHost(name: string) {
 
 export const View = createHost('View')
 export const Text = createHost('Text')
-/** The platform Image: `getSize` answers with the size a test gives it (`imageSizes`). */
-export const imageSizes = new Map<string, { width: number; height: number }>()
+/** The platform Image: `getSize` answers with the size a test gives it (`giveImageSize`). */
 export const Image = Object.assign(createHost('Image'), {
   getSize: vi.fn(
     (uri: string, success: (width: number, height: number) => void, failure: () => void) => {

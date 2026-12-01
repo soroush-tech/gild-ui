@@ -10,17 +10,25 @@ import type { FlexProps as WebFlex } from '@gild-ui/react/Flex'
 import type { ModalProps as WebModal } from '@gild-ui/react/Modal'
 import type { TextInputProps as WebTextInput } from '@gild-ui/react/TextInput'
 import type { TypographyProps as WebTypography } from '@gild-ui/react/Typography'
-import type { ViewProps as WebView } from '@gild-ui/react/View'
+import type {
+  ViewColorToken as WebViewColorToken,
+  ViewOwnerState as WebViewOwnerState,
+  ViewProps as WebView,
+  ViewSlot as WebViewSlot,
+} from '@gild-ui/react/View'
 import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/engine'
 import type { ButtonProps as PhoneButton } from '@gild-ui/react-native/Button'
 import type { FlexProps as PhoneFlex } from '@gild-ui/react-native/Flex'
 import type { ModalProps as PhoneModal } from '@gild-ui/react-native/Modal'
 import type { TextInputProps as PhoneTextInput } from '@gild-ui/react-native/TextInput'
 import type { TypographyProps as PhoneTypography } from '@gild-ui/react-native/Typography'
-import type { ViewProps as PhoneView } from '@gild-ui/react-native/View'
+import type {
+  ViewColorToken as PhoneViewColorToken,
+  ViewOwnerState as PhoneViewOwnerState,
+  ViewProps as PhoneView,
+  ViewSlot as PhoneViewSlot,
+} from '@gild-ui/react-native/View'
 import type { ConfigureOptions as PhoneConfigureOptions } from '@gild-ui/react-native/engine'
-import type * as WebTypes from '@gild-ui/react/View'
-import type * as PhoneTypes from '@gild-ui/react-native/View'
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
@@ -81,8 +89,8 @@ export const optionalStyle: [
 
 // The types that name a component's parts for the theme are the same declarations.
 export const sameThemeTypes: [
-  Equal<WebTypes.ViewOwnerState, PhoneTypes.ViewOwnerState>,
-  Equal<WebTypes.ViewSlot, PhoneTypes.ViewSlot>,
-  Equal<WebTypes.ViewColorToken, PhoneTypes.ViewColorToken>,
+  Equal<WebViewOwnerState, PhoneViewOwnerState>,
+  Equal<WebViewSlot, PhoneViewSlot>,
+  Equal<WebViewColorToken, PhoneViewColorToken>,
   Equal<WebConfigureOptions, PhoneConfigureOptions>,
 ] = [true, true, true, true]

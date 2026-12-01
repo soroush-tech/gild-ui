@@ -16,7 +16,7 @@ export type StyleOverride = SheetStyleProp
 export type SlotOverride = {
   style?: StyleOverride
   className?: string
-} & { [K in `data-${string}` | `aria-${string}`]?: string | number | boolean | undefined }
+} & { [K in `data-${string}` | `aria-${string}`]?: string | number | boolean }
 
 /** The `slotProps` of a component: one `SlotOverride` for each slot it declares for the theme (`<Name>Slot`). */
 export type SlotProps<Slot extends string> = { [S in Slot]?: SlotOverride }

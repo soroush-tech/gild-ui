@@ -6,7 +6,7 @@ import { ImageView } from './parts'
 const WIDESCREEN = 16 / 9
 
 /** An image as wide as its column, with the ratio of the picture once the platform has read it. */
-export function MarkdownImage({ src, alt }: { src: string; alt: string }) {
+export function MarkdownImage({ src, alt }: Readonly<{ src: string; alt: string }>) {
   const [ratio, setRatio] = useState(WIDESCREEN)
   useEffect(() => {
     Image.getSize(

@@ -167,7 +167,7 @@ describe('Modal', () => {
       const onClose = vi.fn()
       open({ onClose })
       key(must(document.getElementById('first')), { key: 'a' })
-      key(must(document.getElementById('first')), { key: 'Escape', keyCode: 229 })
+      key(must(document.getElementById('first')), { key: 'Escape', isComposing: true })
       expect(onClose).not.toHaveBeenCalled()
     })
 

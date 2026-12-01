@@ -4,7 +4,7 @@ import type { Theme } from '../../react/src/theme/themes'
 // points, so an em is taken as `EM_POINTS`, the default size of text.
 const EM_POINTS = 16
 const inPoints = (spacing: string) =>
-  /\dem$/.test(spacing) ? `${parseFloat(spacing) * EM_POINTS}px` : spacing
+  /\dem$/.test(spacing) ? `${Number.parseFloat(spacing) * EM_POINTS}px` : spacing
 
 /** The theme as a phone reads it: the same, with its letter spacings in points instead of em. */
 export const phoneTheme = (theme: Theme) => ({

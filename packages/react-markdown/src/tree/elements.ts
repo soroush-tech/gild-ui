@@ -44,8 +44,10 @@ export const classesOf = (node: Element): string[] =>
   Array.isArray(node.properties.className) ? node.properties.className.map(String) : []
 
 /** The text of a node, markup left out. */
-export const textOf = (node: RootContent): string =>
-  node.type === 'text' ? node.value : isElement(node) ? node.children.map(textOf).join('') : ''
+export const textOf = (node: RootContent): string => {
+  if (node.type === 'text') return node.value
+  return isElement(node) ? node.children.map(textOf).join('') : ''
+}
 
 /** What a document holds: its elements and texts. */
 export const contentOf = (root: Root): ElementContent[] =>

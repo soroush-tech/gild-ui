@@ -14,7 +14,7 @@ interface ScreenProps {
 }
 
 /** One screen of every component of the first round, and the switch between the themes. */
-export function Screen({ scheme, onSwitch }: ScreenProps) {
+export function Screen({ scheme, onSwitch }: Readonly<ScreenProps>) {
   const [name, setName] = useState('')
   const [isOpen, setOpen] = useState(false)
 

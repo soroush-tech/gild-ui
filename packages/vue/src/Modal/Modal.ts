@@ -165,8 +165,8 @@ export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<M
     }
 
     const handleKeydown = (event: KeyboardEvent) => {
-      // `keyCode 229` means an IME is still composing - wait for it to settle.
-      if (event.key !== 'Escape' || event.keyCode === 229 || !isTopModal()) {
+      // An IME still composing reports `isComposing` - wait for it to settle.
+      if (event.key !== 'Escape' || event.isComposing || !isTopModal()) {
         return
       }
       // Swallow it so a body-level Escape listener doesn't also fire.

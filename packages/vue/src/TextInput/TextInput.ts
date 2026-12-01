@@ -51,7 +51,7 @@ export type TextInputProps = SharedProps<
   components?: { Input?: Tag; Root?: Tag }
   inputComponent?: Tag
   inputProps?: InputAttributes
-  modelValue?: SharedTextInputProps['value']
+  modelValue?: NonNullable<SharedTextInputProps['value']>
 }
 
 /** What a `TextInput` emits: `change` on every edit, as the `onChange` of React fires, and `update:modelValue` for `v-model`. */
@@ -186,7 +186,11 @@ const InputBase = defineComponent(
   (props: { inputSize?: number; inputComponent?: Tag }, { attrs }) =>
     () =>
       h(props.inputComponent ?? 'input', { ...attrs, size: props.inputSize }),
-  { name: 'InputBase', inheritAttrs: false, props: ['inputSize', 'inputComponent'] }
+  {
+    name: 'InputBase',
+    inheritAttrs: false,
+    props: { inputSize: Number, inputComponent: { type: null } },
+  }
 )
 
 const widthStyles = system({ width: true, minWidth: true, maxWidth: true })

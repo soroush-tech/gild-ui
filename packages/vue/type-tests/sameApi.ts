@@ -16,7 +16,12 @@ import type { FlexProps as WebFlex } from '@gild-ui/react/Flex'
 import type { ModalProps as WebModal } from '@gild-ui/react/Modal'
 import type { TextInputProps as WebTextInput } from '@gild-ui/react/TextInput'
 import type { TypographyProps as WebTypography } from '@gild-ui/react/Typography'
-import type { ViewProps as WebView } from '@gild-ui/react/View'
+import type {
+  ViewColorToken as WebViewColorToken,
+  ViewOwnerState as WebViewOwnerState,
+  ViewProps as WebView,
+  ViewSlot as WebViewSlot,
+} from '@gild-ui/react/View'
 import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/engine'
 import type { ThemeProvider as WebThemeProvider } from '@gild-ui/react/ThemeProvider'
 import type { ButtonProps as VueButton, ButtonSlots } from '@gild-ui/vue/Button'
@@ -24,11 +29,15 @@ import type { FlexProps as VueFlex, FlexSlots } from '@gild-ui/vue/Flex'
 import type { ModalEmits, ModalProps as VueModal, ModalSlots } from '@gild-ui/vue/Modal'
 import type { TextInputEmits, TextInputProps as VueTextInput } from '@gild-ui/vue/TextInput'
 import type { TypographyProps as VueTypography, TypographySlots } from '@gild-ui/vue/Typography'
-import type { ViewProps as VueView, ViewSlots } from '@gild-ui/vue/View'
+import type {
+  ViewColorToken as VueViewColorToken,
+  ViewOwnerState as VueViewOwnerState,
+  ViewProps as VueView,
+  ViewSlot as VueViewSlot,
+  ViewSlots,
+} from '@gild-ui/vue/View'
 import type { ConfigureOptions as VueConfigureOptions } from '@gild-ui/vue/engine'
 import type { ThemeProviderProps as VueThemeProviderProps } from '@gild-ui/vue/ThemeProvider'
-import type * as WebTypes from '@gild-ui/react/View'
-import type * as VueTypes from '@gild-ui/vue/View'
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
@@ -161,9 +170,9 @@ export const emits: [
 // The types that name a component's parts for the theme, the options of `configure` and the props of
 // the provider are the same declarations.
 export const sameThemeTypes: [
-  Equal<WebTypes.ViewOwnerState, VueTypes.ViewOwnerState>,
-  Equal<WebTypes.ViewSlot, VueTypes.ViewSlot>,
-  Equal<WebTypes.ViewColorToken, VueTypes.ViewColorToken>,
+  Equal<WebViewOwnerState, VueViewOwnerState>,
+  Equal<WebViewSlot, VueViewSlot>,
+  Equal<WebViewColorToken, VueViewColorToken>,
   Equal<WebConfigureOptions, VueConfigureOptions>,
   Equal<Parameters<typeof WebThemeProvider>[0]['theme'], VueThemeProviderProps['theme']>,
   Equal<Parameters<typeof WebThemeProvider>[0]['defaults'], VueThemeProviderProps['defaults']>,

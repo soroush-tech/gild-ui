@@ -382,7 +382,7 @@ export function wireTestEntries(app: WiringApp, setupPath: string): Wiring {
   const writer = new Writer(app, setupPath)
   for (const path of findTestEntries(app, app.listFiles())) {
     const source = app.readFile(path)!
-    if (!/^\s*import\s/m.test(source) && /require\(|module\.exports/.test(source)) {
+    if (!/^[ \t]*import\s/m.test(source) && /require\(|module\.exports/.test(source)) {
       const specifier = writer.specifier(path, source)
       if (!isWired(source, specifier)) {
         writer.manual(path, `Call setup() first in ${path}:\n\nrequire('${specifier}').setup()`)

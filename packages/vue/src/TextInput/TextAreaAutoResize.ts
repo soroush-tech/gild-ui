@@ -47,5 +47,9 @@ export const TextAreaAutoResize = defineComponent(
         },
       })
   },
-  { name: 'TextAreaAutoResize', inheritAttrs: false, props: ['value', 'minRows', 'maxRows'] }
+  {
+    name: 'TextAreaAutoResize',
+    inheritAttrs: false,
+    props: { value: [String, Number, Array], minRows: [Number, String], maxRows: [Number, String] },
+  }
 )

@@ -19,6 +19,13 @@ import '../themeTypes'
 export * from '../../../react-markdown/src/CodeBlock/CodeBlock.data'
 export type { CodeBlockSlot } from '../themeTypes'
 
+/** The text without the newlines that end it (a scan from the end: no pattern to backtrack). */
+function withoutTrailingNewlines(text: string) {
+  let end = text.length
+  while (end > 0 && text[end - 1] === '\n') end--
+  return text.slice(0, end)
+}
+
 // The horizontally scrollable surface: terminal background + token theming.
 const CodeSurface = styled(View, { name: 'CodeBlock', slot: 'surface', label: 'CodeSurface' })(
   syntaxStyles
@@ -68,7 +75,8 @@ export const CodeBlock = defineComponent<
     const copy = () => {
       // The button lives outside the surface, which follows it, so the surface text is the code alone.
       // Drop the fence trailing newline(s) so the clipboard gets clean text.
-      const text = control.value?.$el.nextElementSibling?.textContent?.replace(/\n+$/, '')
+      const content: string | null | undefined = control.value?.$el.nextElementSibling?.textContent
+      const text = content && withoutTrailingNewlines(content)
       // The clipboard is unavailable in an insecure context, and a write can be refused: either way the
       // button stays as it was.
       if (!text || !navigator.clipboard?.writeText) return
