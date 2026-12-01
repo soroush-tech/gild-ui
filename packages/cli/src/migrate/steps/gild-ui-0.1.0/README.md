@@ -60,13 +60,13 @@ things this step has to do.
   annotation makes a type cycle.
 - **The setup module and its calls** (`setup.ts`, with `plan/setupWiring.ts`, the code `init` uses):
   `setup.ts` is written next to the module that collects the themes, importing them by the exported
-  name and configuring the engine with the first of them (`configure({ serverTheme: themes.<first> })`,
-  from `@gild-ui/react/engine`: what server components, and a component with no provider above it,
-  read). An app of one theme (a top-level `const` that is the only `createTheme` call) gets it too,
-  and its file exports the theme. The start theme is read by `start.ts`: the first value of the
-  `useState` a `ThemeProvider`'s `theme` follows (a conditional on a boolean or a string state, or
-  `themes[mode]`); when it cannot be read the first theme is configured and `SET-003` asks the person
-  to confirm it. The framework is detected as `init` detects it (`findFramework`), and `setup()` is called
+  name and configuring the engine with the theme the app starts in (`configure({ serverTheme:
+  themes.<start> })`, from `@gild-ui/react/engine`: what server components, and a component with no
+  provider above it, read). An app of one theme (a top-level `const` that is the only `createTheme`
+  call) gets it too, and its file exports the theme. The start theme is read by `start.ts`: the first
+  value of the `useState` a `ThemeProvider`'s `theme` follows (a conditional on a boolean or a string
+  state, or `themes[mode]`); when it cannot be read the first theme is configured and `SET-003` asks the
+  person to confirm it. The framework is detected as `init` detects it (`findFramework`), and `setup()` is called
   where it runs first: Vike's `+onCreateGlobalContext` (created next to the shallowest `+config`,
   `+onRenderHtml` or `+onRenderClient`, or the call goes first in the function the app has); the top of
   the one file that starts a Vite or React Router app, and of `entry-server`; Next.js's
@@ -75,6 +75,10 @@ things this step has to do.
   the step leaves them, so a root whose imports were rewritten gets the call in the same edit. A file
   is never overwritten: a `setup.ts` that exists, no module that collects the themes (`SET-001`), and an
   entry that is not the standard shape or is missing (`SET-002`) are reported with the exact lines.
+  The tests and the stories start the code on their own: `setup()` is also called first in the setup
+  files of the Vitest or Jest config (`setupFiles`, `setupFilesAfterEnv`), the files named
+  `setupTests`, `vitest.setup` or `jest.setup`, and `.storybook/preview` (`plan/setupWiring.ts`,
+  `wireTestEntries`); one written with `require` is reported with the line to add (`SET-004`).
 - **`slotProps`** (`slots.ts`): a Popover's `paper` slot is `root` (CMP-009). Every other slot of 2.2.0
   keeps its name and stays as it is - `slotProps.list` of a Menu and a ContextMenu, the Tooltip's
   `root` and `arrow`, a Breadcrumbs' `collapsedIcon` - but the `onKeyDown` of a `list` moves to the

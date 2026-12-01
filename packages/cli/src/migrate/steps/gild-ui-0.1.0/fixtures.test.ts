@@ -19,7 +19,6 @@ const NAMES = [
   'next-instrumentation',
   'next-14',
   'astro',
-  'old-engine',
   'single-theme',
   'start-theme',
 ]

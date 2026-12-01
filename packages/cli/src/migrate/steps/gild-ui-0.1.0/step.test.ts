@@ -871,34 +871,6 @@ describe('package.json', () => {
     ])
   })
 
-  it('removes every @emotion package no file names after the step, and keeps one a file still names', () => {
-    const out = run(
-      {
-        'src/a.ts':
-          "import createEmotionServer from '@emotion/server/create-instance'\nimport { Card } from '@soroush.tech/design-system/Card'\n",
-        'babel.config.js': "module.exports = { plugins: ['@emotion/babel-plugin'] }\n",
-        'src/b.ts': "import { css } from '@emotion/react'\n",
-      },
-      {
-        name: 'app',
-        dependencies: { '@soroush.tech/design-system': '^2.2.0', '@emotion/react': '^11.0.0' },
-        devDependencies: {
-          '@emotion/server': '^11.0.0',
-          '@emotion/babel-plugin': '^11.0.0',
-          '@emotion/jest': '^11.0.0',
-          '@emotion/cache': '^11.0.0',
-          '@emotion/react': '^11.0.0',
-        },
-      }
-    )
-    const removed = out.dependencies.filter((c) => c.action === 'remove').map((c) => c.name)
-    expect(removed).toContain('@emotion/jest')
-    expect(removed).toContain('@emotion/cache')
-    expect(removed).not.toContain('@emotion/server')
-    expect(removed).not.toContain('@emotion/react')
-    expect(removed).not.toContain('@emotion/babel-plugin')
-  })
-
   it('adds a package the imports reach even when the old one was not listed, in the section of the design system', () => {
     const out = plan(
       { name: 'app', devDependencies: { '@soroush.tech/design-system': '^2.2.0' } },
@@ -1195,49 +1167,6 @@ describe('the setup module', () => {
     expect(reportsOf(out.changes, 'SET-001')).toEqual([])
     expect(created(out.changes)).toEqual({})
   })
-
-  // --- an app of one theme -----------------------------------------------------------------
-
-  const single = (text: string) => run({ 'src/theme.ts': `${HEAD}${text}` })
-
-  it('writes the setup module for an app of one theme, and exports the theme', () => {
-    const out = single("const editorTheme = createTheme(baseTheme, { name: 'editor' })\n")
-    expect(out.after['src/theme.ts']).toContain('export const editorTheme = createTheme(')
-    const content = created(out.changes)['src/setup.ts']
-    expect(content).toContain("import { editorTheme } from './theme'")
-    expect(content).toContain('configure({ serverTheme: editorTheme })')
-    expect(reportsOf(out.changes, 'SET-003')).toEqual([])
-  })
-
-  it('leaves a theme the file exports already, by its declaration or in a list', () => {
-    const declared = single('export const editorTheme = createTheme(baseTheme, {})\n')
-    expect(declared.after['src/theme.ts']).toContain('export const editorTheme')
-    expect(declared.after['src/theme.ts']).not.toContain('export export')
-    const listed = single(
-      "const editorTheme = createTheme(baseTheme, {})\nconst other = 1\nexport { other, editorTheme }\nexport * from './x'\nexport { y } from './y'\n"
-    )
-    expect(listed.after['src/theme.ts']).not.toContain('export const')
-    expect(created(listed.changes)['src/setup.ts']).toContain('serverTheme: editorTheme')
-  })
-
-  it.each([
-    [
-      'two themes that no object collects',
-      'const a = createTheme(baseTheme, {})\nconst b = createTheme(baseTheme, {})\n',
-    ],
-    ['a theme that is not the value of a constant', 'export default createTheme(baseTheme, {})\n'],
-    [
-      'a theme inside a function',
-      'export function make() {\n  const t = createTheme(baseTheme, {})\n  return t\n}\n',
-    ],
-    ['a theme that is destructured', 'const { palette } = createTheme(baseTheme, {})\n'],
-    ['a theme that is only part of the value', 'const t = wrap(createTheme(baseTheme, {}))\n'],
-  ])('writes no setup module for %s, and reports SET-001', (_name, text) => {
-    const out = single(text)
-    expect(created(out.changes)).toEqual({})
-    expect(reportsOf(out.changes, 'SET-001')).toHaveLength(1)
-  })
-
   // --- the theme the app starts in ---------------------------------------------------------
 
   const provider = (
@@ -1388,5 +1317,157 @@ export function Mode({ children, ...rest }) {
     })
     expect(reportsOf(out.changes, 'SET-003')).toEqual([])
     expect(created(out.changes)['src/setup.ts']).toContain('themes.light')
+  })
+
+  // --- an app of one theme -----------------------------------------------------------------
+
+  const single = (text: string) => run({ 'src/theme.ts': `${HEAD}${text}` })
+
+  it('writes the setup module for an app of one theme, and exports the theme', () => {
+    const out = single("const editorTheme = createTheme(baseTheme, { name: 'editor' })\n")
+    expect(out.after['src/theme.ts']).toContain('export const editorTheme = createTheme(')
+    const content = created(out.changes)['src/setup.ts']
+    expect(content).toContain("import { editorTheme } from './theme'")
+    expect(content).toContain('configure({ serverTheme: editorTheme })')
+    expect(reportsOf(out.changes, 'SET-003')).toEqual([])
+  })
+
+  it('leaves a theme the file exports already, by its declaration or in a list', () => {
+    const declared = single('export const editorTheme = createTheme(baseTheme, {})\n')
+    expect(declared.after['src/theme.ts']).toContain('export const editorTheme')
+    expect(declared.after['src/theme.ts']).not.toContain('export export')
+    const listed = single(
+      "const editorTheme = createTheme(baseTheme, {})\nconst other = 1\nexport { other, editorTheme }\nexport * from './x'\nexport { y } from './y'\n"
+    )
+    expect(listed.after['src/theme.ts']).not.toContain('export const')
+    expect(created(listed.changes)['src/setup.ts']).toContain('serverTheme: editorTheme')
+  })
+
+  it.each([
+    [
+      'two themes that no object collects',
+      'const a = createTheme(baseTheme, {})\nconst b = createTheme(baseTheme, {})\n',
+    ],
+    ['a theme that is not the value of a constant', 'export default createTheme(baseTheme, {})\n'],
+    [
+      'a theme inside a function',
+      'export function make() {\n  const t = createTheme(baseTheme, {})\n  return t\n}\n',
+    ],
+    ['a theme that is destructured', 'const { palette } = createTheme(baseTheme, {})\n'],
+    ['a theme that is only part of the value', 'const t = wrap(createTheme(baseTheme, {}))\n'],
+  ])('writes no setup module for %s, and reports SET-001', (_name, text) => {
+    const out = single(text)
+    expect(created(out.changes)).toEqual({})
+    expect(reportsOf(out.changes, 'SET-001')).toHaveLength(1)
+  })
+
+  // --- the tests and the stories -----------------------------------------------------------
+
+  const wired = (files: Record<string, string>) => {
+    const out = run({ 'src/theme.ts': MULTI, 'src/main.tsx': ROOT, ...files })
+    return { out, after: out.after, sets: reportsOf(out.changes, 'SET-004') }
+  }
+  const CALL = "import { setup } from './setup'\n\nsetup()"
+
+  it('calls setup() first in the setup files of the Vitest config, and in the Storybook preview', () => {
+    const { after, sets } = wired({
+      'vitest.config.ts': `export default { test: { setupFiles: ['./src/setupTests.ts', "./src/missing.ts", './src/data.json', '/outside.ts'], setupFilesAfterEach: './src/after.ts' } }\n`,
+      'src/setupTests.ts': "import '@testing-library/jest-dom/vitest'\n",
+      'src/after.ts': 'export {}\n',
+      'src/data.json': '{}',
+      '.storybook/preview.tsx': 'export const parameters = {}\n',
+      '.storybook/preview.css': 'a {}',
+    })
+    expect(after['src/setupTests.ts']).toContain(CALL)
+    expect(after['src/after.ts']).toContain(CALL)
+    expect(after['.storybook/preview.tsx']).toContain(
+      "import { setup } from '../src/setup'\n\nsetup()"
+    )
+    expect(after['src/data.json']).toBe('{}')
+    expect(sets).toEqual([])
+  })
+
+  it('finds the setup files of a Jest config, and the ones named as such', () => {
+    const { after } = wired({
+      'jest.config.js':
+        "module.exports = { setupFilesAfterEnv: ['<rootDir>/src/jest.setup.ts'], setupFiles: ['./src/setupTest.js'] }\n",
+      'src/jest.setup.ts': "import 'jest-extended'\n",
+      'src/setupTest.js': "import 'x'\n",
+      'src/setupTests.browser.ts': "import 'y'\n",
+      'src/vitest.setup.ts': "import 'z'\n",
+    })
+    for (const path of [
+      'src/jest.setup.ts',
+      'src/setupTest.js',
+      'src/setupTests.browser.ts',
+      'src/vitest.setup.ts',
+    ]) {
+      expect(after[path]).toContain(CALL)
+    }
+  })
+
+  it('edits a file once when the entry and the tests are the same, and leaves one that calls setup()', () => {
+    const { after, out } = wired({
+      'src/setupTests.ts': "import './setup'\n",
+      'src/main.tsx': ROOT,
+    })
+    expect(after['src/setupTests.ts']).toBe("import './setup'\n")
+    expect(out.changes.filter((c) => c.kind === 'edit' && c.path === 'src/main.tsx')).toHaveLength(
+      1
+    )
+    const same = run({
+      'src/theme.ts': MULTI,
+      'vitest.config.ts': "export default { test: { setupFiles: ['./src/main.tsx'] } }\n",
+      'src/main.tsx': ROOT,
+    })
+    expect(same.changes.filter((c) => c.kind === 'edit' && c.path === 'src/main.tsx')).toHaveLength(
+      1
+    )
+    expect(same.after['src/main.tsx'].match(/setup\(\)/g)).toHaveLength(1)
+  })
+
+  it('reports SET-004, with the line to add, for a setup file written with require', () => {
+    const { after, sets } = wired({
+      'jest.config.js': "module.exports = { setupFiles: ['./jest.setup.js', './done.js'] }\n",
+      'jest.setup.js': "require('jest-extended')\n",
+      'done.js': "require('./src/setup').setup()\n",
+    })
+    expect(after['jest.setup.js']).toBe("require('jest-extended')\n")
+    expect(sets).toEqual([
+      expect.objectContaining({
+        path: 'jest.setup.js',
+        message: expect.stringContaining("require('./src/setup').setup()"),
+      }),
+    ])
+  })
+
+  // --- what the old engine leaves in package.json ------------------------------------------
+
+  it('removes every @emotion package no file names after the step, and keeps one a file still names', () => {
+    const out = run(
+      {
+        'src/a.ts':
+          "import createEmotionServer from '@emotion/server/create-instance'\nimport { Card } from '@soroush.tech/design-system/Card'\n",
+        'babel.config.js': "module.exports = { plugins: ['@emotion/babel-plugin'] }\n",
+        'src/b.ts': "import { css } from '@emotion/react'\n",
+      },
+      {
+        name: 'app',
+        dependencies: { '@soroush.tech/design-system': '^2.2.0', '@emotion/react': '^11.0.0' },
+        devDependencies: {
+          '@emotion/server': '^11.0.0',
+          '@emotion/babel-plugin': '^11.0.0',
+          '@emotion/jest': '^11.0.0',
+          '@emotion/cache': '^11.0.0',
+          '@emotion/react': '^11.0.0',
+        },
+      }
+    )
+    const removed = out.dependencies.filter((c) => c.action === 'remove').map((c) => c.name)
+    expect(removed).toContain('@emotion/jest')
+    expect(removed).toContain('@emotion/cache')
+    expect(removed).not.toContain('@emotion/server')
+    expect(removed).not.toContain('@emotion/react')
+    expect(removed).not.toContain('@emotion/babel-plugin')
   })
 })

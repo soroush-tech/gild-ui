@@ -346,3 +346,54 @@ export function wireSetup(app: WiringApp, setupPath: string): Wiring {
   } else wireClient(writer, files, app)
   return writer.wiring
 }
+
+// The setup files a test runner config names: Vitest's `setupFiles`, Jest's `setupFiles` and
+// `setupFilesAfterEnv` (also written `setupFilesAfterEach`).
+const SETUP_FILES = /setupFiles(?:AfterEnv|AfterEach)?\s*:\s*(\[[^\]]*\]|'[^']*'|"[^"]*")/g
+const RUNNER_CONFIG = /(?:^|\/)(?:vitest|vite|jest)\.(?:config|workspace)\.[cm]?[jt]s$/
+// A setup file by its name, for an app whose config does not say.
+const SETUP_FILE_NAME =
+  /(?:^|\/)(?:setupTests?|setup-tests|vitest\.setup|jest\.setup)(?:\.[a-z]+)?\.[cm]?[jt]sx?$/
+const STORYBOOK_PREVIEW = /(?:^|\/)\.storybook\/preview\.[cm]?[jt]sx?$/
+
+/** The files of the app that every test and every story runs first. */
+function findTestEntries(app: WiringApp, files: string[]): string[] {
+  const entries = new Set(matching(files, SETUP_FILE_NAME))
+  for (const config of matching(files, RUNNER_CONFIG)) {
+    for (const [list] of app.readFile(config)!.matchAll(SETUP_FILES)) {
+      for (const [, name] of list.matchAll(/['"]([^'"]+)['"]/g)) {
+        const path = posix.normalize(
+          posix.join(posix.dirname(config), name.replace('<rootDir>/', ''))
+        )
+        if (files.includes(path) && /\.[cm]?[jt]sx?$/.test(path)) entries.add(path)
+      }
+    }
+  }
+  for (const path of matching(files, STORYBOOK_PREVIEW)) entries.add(path)
+  return [...entries].sort(compareText)
+}
+
+/**
+ * Wires `setup` into what runs before the tests and the stories: the setup files the runner config
+ * names (or that are named so) and the Storybook preview. A file written with `require` is not
+ * edited: the line to add is returned.
+ */
+export function wireTestEntries(app: WiringApp, setupPath: string): Wiring {
+  const writer = new Writer(app, setupPath)
+  for (const path of findTestEntries(app, app.listFiles())) {
+    const source = app.readFile(path)!
+    if (!/^\s*import\s/m.test(source) && /require\(|module\.exports/.test(source)) {
+      const specifier = writer.specifier(path, source)
+      if (!isWired(source, specifier)) {
+        writer.manual(path, `Call setup() first in ${path}:\n\nrequire('${specifier}').setup()`)
+      }
+    } else {
+      writer.edit(
+        path,
+        addSetupCall,
+        `Call setup() first in ${path}:\n\n${linesFor('<specifier>')}`
+      )
+    }
+  }
+  return writer.wiring
+}

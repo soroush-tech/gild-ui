@@ -418,7 +418,10 @@ differences:
 - The theme: `components` that is not shared by every theme, a theme annotated with `Theme`, an
   augmentation of `Theme` with `components`, and the registration that types `color="brand"`
   (`defineThemes` and `declare module '@gild-ui/core/theme' { interface Register ... }`).
-- Which theme the app starts in (`SET-003`), when the step could not read it.
+- Which theme the app starts in (`SET-003`), when the step could not read it, and a setup file of the
+  tests written with `require` (`SET-004`: the line to add). The step also calls `setup()` first in the
+  setup files of your Vitest or Jest config, in files named `setupTests`, `vitest.setup` or
+  `jest.setup`, and in `.storybook/preview`.
 - The setup module and its calls (`SET-001` and `SET-002`): when no module collects your themes in
   one place, or `setup.ts` already exists, the step writes nothing and prints the module to write; when
   an entry of your framework is not the standard shape (`+onCreateGlobalContext` that is not a function

@@ -930,6 +930,16 @@
     "fixtures": null
   },
   {
+    "id": "SET-004",
+    "area": "theme",
+    "from": "(none) - tests and stories run the app's code on their own, without the entry that called the setup module",
+    "to": "`setup()` called first in the setup file of the tests (`setupFiles` of the Vitest or Jest config, or a `setupTests` file) and in `.storybook/preview`",
+    "kind": "manual",
+    "how": "The step adds the import and the call to each of those files. One written with `require` is not edited: the report holds the line to add.",
+    "evidence": ["HEAD:packages/react/docs/testing.md"],
+    "fixtures": null
+  },
+  {
     "id": "THM-008",
     "area": "theme",
     "from": "`createTheme(base, overrides)` accepts any DeepPartial<Theme>",

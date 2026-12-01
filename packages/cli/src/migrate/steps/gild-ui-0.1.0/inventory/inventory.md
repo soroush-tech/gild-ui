@@ -498,6 +498,13 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 - **How:** The step reads the first value of the state a `ThemeProvider`'s `theme` follows (a conditional on a boolean or a string state, or `themes[mode]`) and configures that theme. When it cannot read it, it configures the first theme and reports this: confirm `serverTheme` in the setup module.
 - **Evidence:** `HEAD:packages/react/docs/engine.md`
 
+#### SET-004 - manual
+
+- **From:** (none) - tests and stories run the app's code on their own, without the entry that called the setup module
+- **To:** `setup()` called first in the setup file of the tests (`setupFiles` of the Vitest or Jest config, or a `setupTests` file) and in `.storybook/preview`
+- **How:** The step adds the import and the call to each of those files. One written with `require` is not edited: the report holds the line to add.
+- **Evidence:** `HEAD:packages/react/docs/testing.md`
+
 #### THM-008 - manual
 
 - **From:** `createTheme(base, overrides)` accepts any DeepPartial<Theme>
@@ -834,7 +841,7 @@ Occurrences per item (scope columns: docs-app / docs content / cli / lab / story
 | OUT-001            |     3 |     2 | docs-app 2, mcp 1                                                    |
 | OUT-002            |     3 |     2 | docs-app 2, mcp 1                                                    |
 
-Items detectable by the scan with **no occurrence** in any fixture (so the step's tests need a synthetic fixture for them): IMP-THEME-OWNERSTATE, IMP-THEME-BREAKPOINTS, IMP-STYLE, IMP-TESTING, IMP-CATALOG, IMP-MD-CONTEXT, EXP-001, EXP-002, EXP-003, EXP-004, CMP-001, CMP-005, STY-001, STY-003, STY-004, STY-013, DEP-008, DEP-009. Items with no scan rule (type-level or not detectable in source): CMP-002, CMP-003, CMP-004, CMP-006, THM-006, THM-007, SET-001, SET-002, SET-003, THM-008, THM-009, THM-010, STY-005, STY-010, STY-015, DEP-005, DEP-006, DEP-007, OUT-003, OUT-004, OUT-005, OUT-006, OUT-007, OUT-008.
+Items detectable by the scan with **no occurrence** in any fixture (so the step's tests need a synthetic fixture for them): IMP-THEME-OWNERSTATE, IMP-THEME-BREAKPOINTS, IMP-STYLE, IMP-TESTING, IMP-CATALOG, IMP-MD-CONTEXT, EXP-001, EXP-002, EXP-003, EXP-004, CMP-001, CMP-005, STY-001, STY-003, STY-004, STY-013, DEP-008, DEP-009. Items with no scan rule (type-level or not detectable in source): CMP-002, CMP-003, CMP-004, CMP-006, THM-006, THM-007, SET-001, SET-002, SET-003, SET-004, THM-008, THM-009, THM-010, STY-005, STY-010, STY-015, DEP-005, DEP-006, DEP-007, OUT-003, OUT-004, OUT-005, OUT-006, OUT-007, OUT-008.
 
 Notable fixtures: `apps/docs/src/theme/themes.ts` (two `createTheme` calls with `components`, annotated `: Theme`), `apps/docs/src/renderer/+onRenderHtml.tsx` (+ test: `@emotion/server/create-instance`, `data-emotion`, `styleCache`), `apps/docs/src/theme/GlobalStyles.tsx` (`Global`, `css`), `apps/docs/src/common/Bootstrap.tsx` (`CacheProvider`), `packages/design-system/docs/consumer/providers.tsx` and `theme.ts` (the Next registry and the brand themes: also copied under `plugins/soroush-design-system/skills/.../references/`), `packages/markdown` (a library augmenting `ThemeComponents` and `Theme` with `declare module`), `packages/cli/src/templates/templates.ts` (the init output).
 
