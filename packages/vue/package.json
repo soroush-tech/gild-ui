@@ -1,0 +1,188 @@
+{
+  "name": "@gild-ui/vue",
+  "version": "0.1.0",
+  "description": "Gild UI for Vue: the same components, props and themes as @gild-ui/react, as Vue components - ThemeProvider, useTheme, View, Flex, Typography, Button, TextInput and Modal.",
+  "keywords": [
+    "design-system",
+    "vue",
+    "vue3",
+    "umberstyle",
+    "styled-system",
+    "components",
+    "theme",
+    "typescript"
+  ],
+  "author": "Masoud Soroush <masoud@soroush.tech>",
+  "license": "MIT",
+  "homepage": "https://gild-ui.soroush.design/vue/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soroush-tech/gild-ui.git",
+    "directory": "packages/vue"
+  },
+  "bugs": {
+    "url": "https://github.com/soroush-tech/gild-ui/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./Button": "./src/Button/index.ts",
+    "./Flex": "./src/Flex/index.ts",
+    "./Modal": "./src/Modal/index.ts",
+    "./TextInput": "./src/TextInput/index.ts",
+    "./ThemeProvider": "./src/ThemeProvider/index.ts",
+    "./Typography": "./src/Typography/index.ts",
+    "./View": "./src/View/index.ts",
+    "./engine": "./src/engine/index.ts",
+    "./useTheme": "./src/useTheme/index.ts"
+  },
+  "types": "./src/index.ts",
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "import": {
+          "types": "./dist/index.d.mts",
+          "default": "./dist/index.mjs"
+        },
+        "require": {
+          "types": "./dist/index.d.cts",
+          "default": "./dist/index.cjs"
+        }
+      },
+      "./Button": {
+        "import": {
+          "types": "./dist/Button.d.mts",
+          "default": "./dist/Button.mjs"
+        },
+        "require": {
+          "types": "./dist/Button.d.cts",
+          "default": "./dist/Button.cjs"
+        }
+      },
+      "./Flex": {
+        "import": {
+          "types": "./dist/Flex.d.mts",
+          "default": "./dist/Flex.mjs"
+        },
+        "require": {
+          "types": "./dist/Flex.d.cts",
+          "default": "./dist/Flex.cjs"
+        }
+      },
+      "./Modal": {
+        "import": {
+          "types": "./dist/Modal.d.mts",
+          "default": "./dist/Modal.mjs"
+        },
+        "require": {
+          "types": "./dist/Modal.d.cts",
+          "default": "./dist/Modal.cjs"
+        }
+      },
+      "./TextInput": {
+        "import": {
+          "types": "./dist/TextInput.d.mts",
+          "default": "./dist/TextInput.mjs"
+        },
+        "require": {
+          "types": "./dist/TextInput.d.cts",
+          "default": "./dist/TextInput.cjs"
+        }
+      },
+      "./ThemeProvider": {
+        "import": {
+          "types": "./dist/ThemeProvider.d.mts",
+          "default": "./dist/ThemeProvider.mjs"
+        },
+        "require": {
+          "types": "./dist/ThemeProvider.d.cts",
+          "default": "./dist/ThemeProvider.cjs"
+        }
+      },
+      "./Typography": {
+        "import": {
+          "types": "./dist/Typography.d.mts",
+          "default": "./dist/Typography.mjs"
+        },
+        "require": {
+          "types": "./dist/Typography.d.cts",
+          "default": "./dist/Typography.cjs"
+        }
+      },
+      "./View": {
+        "import": {
+          "types": "./dist/View.d.mts",
+          "default": "./dist/View.mjs"
+        },
+        "require": {
+          "types": "./dist/View.d.cts",
+          "default": "./dist/View.cjs"
+        }
+      },
+      "./engine": {
+        "import": {
+          "types": "./dist/engine.d.mts",
+          "default": "./dist/engine.mjs"
+        },
+        "require": {
+          "types": "./dist/engine.d.cts",
+          "default": "./dist/engine.cjs"
+        }
+      },
+      "./useTheme": {
+        "import": {
+          "types": "./dist/useTheme.d.mts",
+          "default": "./dist/useTheme.mjs"
+        },
+        "require": {
+          "types": "./dist/useTheme.d.cts",
+          "default": "./dist/useTheme.cjs"
+        }
+      }
+    },
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.mts"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm --filter @gild-ui/react build && pnpm build && tsc -p type-tests/tsconfig.json",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@gild-ui/core": "workspace:^",
+    "@soroush.tech/styled-system": "6.1.0",
+    "@types/react": "^19.3.0",
+    "@umber-style/cache": "0.9.2",
+    "@umber-style/core": "0.9.2",
+    "@umber-style/vue": "0.9.2"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@gild-ui/react": "workspace:*",
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@types/node": "^26.6.6",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "^5.1.0",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.0.0",
+    "oxlint": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.23.7",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.0",
+    "vue": "^3.5.46"
+  }
+}

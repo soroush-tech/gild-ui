@@ -27,6 +27,7 @@ coverage:
           - react-native
           - story-demo
           - ui-spec
+          - vue
           # gen:codecov-patch-flags end
           # App flags are hand-managed; the docs app is not a package.
           - docs
@@ -78,6 +79,9 @@ flag_management:
     - name: ui-spec
       paths:
         - packages/ui-spec/
+    - name: vue
+      paths:
+        - packages/vue/
     # gen:codecov-flags end
     # The docs app flag (hand-managed - apps are not package-generated).
     - name: docs
@@ -145,6 +149,10 @@ component_management:
       name: ui-spec
       paths:
         - packages/ui-spec/**
+    - component_id: vue
+      name: vue
+      paths:
+        - packages/vue/**
     # gen:codecov-components end
     - component_id: docs
       name: docs

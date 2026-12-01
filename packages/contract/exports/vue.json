@@ -1,0 +1,136 @@
+{
+  "package": "@gild-ui/vue",
+  "entries": {
+    ".": {
+      "values": [
+        "Global",
+        "StyleSheet",
+        "ThemeProvider",
+        "alpha",
+        "css",
+        "keyframes",
+        "negate",
+        "styled",
+        "useDefaultProps",
+        "useStyle",
+        "useTheme"
+      ],
+      "types": [
+        "ComponentConfig",
+        "SlotOverride",
+        "SlotProps",
+        "StyleOverride",
+        "ThemeComponents",
+        "ThemeProviderProps"
+      ]
+    },
+    "./Button": {
+      "values": ["Button"],
+      "types": [
+        "ButtonColor",
+        "ButtonLoadingPosition",
+        "ButtonOwnerState",
+        "ButtonProps",
+        "ButtonShape",
+        "ButtonSize",
+        "ButtonSlot",
+        "ButtonSlots",
+        "ButtonThemeConfig",
+        "ButtonVariant",
+        "GapToken"
+      ]
+    },
+    "./Flex": {
+      "values": ["Flex"],
+      "types": [
+        "FlexOwnerState",
+        "FlexProps",
+        "FlexSlot",
+        "FlexSlots",
+        "FlexThemeConfig",
+        "GapToken"
+      ]
+    },
+    "./Modal": {
+      "values": ["Modal"],
+      "types": [
+        "ModalCloseReason",
+        "ModalEmits",
+        "ModalOwnerState",
+        "ModalProps",
+        "ModalScroll",
+        "ModalSlot",
+        "ModalSlots",
+        "ModalThemeConfig"
+      ]
+    },
+    "./TextInput": {
+      "values": ["TextInput"],
+      "types": [
+        "TextInputClasses",
+        "TextInputColor",
+        "TextInputEmits",
+        "TextInputOwnerState",
+        "TextInputProps",
+        "TextInputSize",
+        "TextInputSlot",
+        "TextInputTextColor",
+        "TextInputThemeConfig",
+        "TextInputVariant"
+      ]
+    },
+    "./ThemeProvider": {
+      "values": ["ThemeProvider"],
+      "types": ["ThemeProviderProps"]
+    },
+    "./Typography": {
+      "values": ["Typography"],
+      "types": [
+        "BackgroundToken",
+        "TextColorToken",
+        "TypographyAlign",
+        "TypographyOwnerState",
+        "TypographyProps",
+        "TypographySlot",
+        "TypographySlots",
+        "TypographyThemeConfig",
+        "TypographyVariant"
+      ]
+    },
+    "./View": {
+      "values": ["View"],
+      "types": [
+        "ViewBackgroundToken",
+        "ViewBorderColorToken",
+        "ViewBorderRadiusToken",
+        "ViewBorderWidthToken",
+        "ViewColorToken",
+        "ViewOwnerState",
+        "ViewProps",
+        "ViewSlot",
+        "ViewSlots",
+        "ViewThemeConfig"
+      ]
+    },
+    "./engine": {
+      "values": [
+        "asIs",
+        "configure",
+        "createCache",
+        "defineTheme",
+        "extractPageStyles",
+        "fallback",
+        "globalStyles",
+        "setNonceSource",
+        "styleCache",
+        "val",
+        "variable"
+      ],
+      "types": ["ConfigureOptions"]
+    },
+    "./useTheme": {
+      "values": ["useTheme"],
+      "types": []
+    }
+  }
+}

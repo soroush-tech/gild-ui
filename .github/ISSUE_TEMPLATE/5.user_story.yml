@@ -24,6 +24,7 @@ body:
         - react-native
         - story-demo
         - ui-spec
+        - vue
         # gen:issue-areas end
     validations:
       required: false

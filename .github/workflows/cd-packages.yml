@@ -40,6 +40,7 @@ on:
           - react-markdown
           - react-native
           - ui-spec
+          - vue
         # gen:publish-options end
       channel:
         description: Release channel (`alpha` from a CI-passed branch; `rc` and `stable` from main)

@@ -66,9 +66,10 @@ so every name has one path.
 | `@gild-ui/react`          | The components (one subpath each) and the styling system: `ThemeProvider`, `useTheme`, `styled`, `Global`, ...             | `@gild-ui/react/Button`, `.../useTheme` |
 | `@gild-ui/react-markdown` | The markdown editor and renderer, with its third-party libraries; a peer of `@gild-ui/react`                               | `@gild-ui/react-markdown/Editor`        |
 | `@gild-ui/react-native`   | The same components, props and themes as `@gild-ui/react`, drawn with the views of iOS and Android                         | `@gild-ui/react-native/Button`          |
+| `@gild-ui/vue`            | The same components, props and themes as `@gild-ui/react`, as Vue components                                               | `@gild-ui/vue/Button`                   |
 
 A scope on npm has one level, so a package of a platform is named `@gild-ui/<platform>-<name>`,
-never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`, `vue`). `@soroush.design/mcp` and `@soroush.design/cli` are outside it, with the `@soroush.design` scope.
+never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`). `@soroush.design/mcp` and `@soroush.design/cli` are outside it, with the `@soroush.design` scope.
 `@soroush.tech/styled-system` is not a package of this repository: it lives in
 [`soroush-tech/styled-system`](https://github.com/soroush-tech/styled-system), and the packages here
 depend on it from npm.
@@ -199,6 +200,23 @@ React package, are in [`react-native/react-native.md`](./react-native/react-nati
 - **The same API is tested.** `type-tests/sameApi.ts` checks that the props of each shipped component equal the
   React package's, and `packages/contract/exports/react-native.json` lists the names of each entry.
 
+### The Vue package
+
+`@gild-ui/vue` has the names, props, slots, owner states and themes of `@gild-ui/react`, as Vue components over
+UmberStyle's Vue binding. It is a package of its own because it depends on Vue, which an app of another
+framework must not install. Its conventions, and how it shares source with the React package, are in
+[`vue/vue.md`](./vue/vue.md); in short:
+
+- **The props are declared once, in the React package.** A component's `*.types.ts` is one declaration, used
+  by both packages; the Vue props type is derived from it (`SharedProps`, `Listeners`) by leaving out what is
+  React's (`children`, nodes, handlers, `className`) and adding Vue's forms of them (slots, listeners and
+  `emits`, `class`, `v-model`).
+- **The Vue package compiles the shared types in; it does not depend on, or re-export, the React package.**
+  `#overrides`, a subpath import of `@gild-ui/react`, is resolved to the module of this package.
+- **The same API is tested.** `type-tests/sameApi.ts` checks that the props of each shipped component equal the
+  React package's but for a written list of exceptions, `src/parity.test.ts` that the markup and classes are
+  the same, and `packages/contract/exports/vue.json` lists the names of each entry.
+
 ### Subpath names
 
 - A component of the React package sits directly under it and keeps its own name, capitalised:
@@ -238,7 +256,7 @@ Ask what the hook is about:
 - **An app imports from the packages by their real names.** The docs, the starters, `init`, the
   READMEs and the MCP content all write `@gild-ui/react/...`, and `@gild-ui/core/theme`
   for the theme.
-- **`core`, `hooks`, `react`, `react-markdown` and `react-native` share one version**, published together in
+- **`core`, `hooks`, `react`, `react-markdown`, `react-native` and `vue` share one version**, published together in
   dependency order.
 - **New packages start at `0.1.0`**, with release notes written for that version: what the package is
   and how to use it, not a list of changes against a package it replaces.

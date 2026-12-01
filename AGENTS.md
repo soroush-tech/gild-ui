@@ -84,6 +84,7 @@ Read the relevant doc before working in that area:
 | Design system         | `packages/react/design-system.md`       | Styled components, `system()`, `shouldForwardProp`, Storybook argTypes, token rules                                      |
 | Markdown package      | `packages/react-markdown/markdown.md`   | Companion component library - **follows design-system.md verbatim** + packages.md; theme-slot augmentation, lazy mermaid |
 | React Native package  | `packages/react-native/react-native.md` | Same API as the React package: shared `*.types.ts` and sources, base elements, `.native.tsx` components, `#overrides`    |
+| Vue package           | `packages/vue/vue.md`                   | Same API as the React package: shared `*.types.ts`, props derived for Vue, slots, listeners and `v-model`, `#overrides`  |
 | Theming/customization | `packages/react/docs/`                  | `theming.md` (createTheme, defaults, augmentation) · `customization.md` (`theme.components`)                             |
 | Packages              | `packages/packages.md`                  | Workspace packages: structure, default-export, tsdown + `publishConfig` publishing, 100% coverage, licensing             |
 | Docs app              | `apps/docs/docs-app.md`                 | The gild-ui.soroush.design Vike SSG app: content pipeline, demos, versioned sections, e2e-only pages                     |
