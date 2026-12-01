@@ -21,7 +21,7 @@ import { type Theme } from '../../theme/themes'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { useTheme } from '../../styleEngine'
 import type { PaperElevation } from '../../Paper'
-import { MenuList } from '../MenuList'
+import { MenuListSlot } from '../MenuListSlot'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
 import type { MenuSlot } from './Menu.types'
 import { MenuItem } from '../../MenuItem'
@@ -70,6 +70,8 @@ export interface MenuProps {
   onStep?: (step: MenuStep) => void
   /** Fired with a row's `value` when a row that has one is chosen. */
   onSelect?: (value: MenuItemValue) => void
+  /** Fired with the key events of the menu's lists - the list and every submenu's - after the menu has handled them (the arrow keys, Home, End, type-ahead, Escape): `preventDefault()` here does not undo what the menu did. */
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
   /** Which edge of the trigger the list lines up with. Mirrored in right-to-left pages. Default: `'start'`. */
   align?: MenuAlign
   /** The least room between the list and the window's edge - a `theme.space` key. Default: `2`. */
@@ -92,7 +94,7 @@ export interface MenuProps {
   dense?: boolean
   /** Names the list. Default: the trigger names it (`aria-labelledby`). */
   'aria-label'?: string
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is the box around the trigger, `paper` the surface of the list. */
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is the box around the trigger, `paper` the surface of the list, `list` the `role="menu"` list - every submenu's too. The menu's own `role`, `id` and name win over `list`. */
   slotProps?: SlotProps<MenuSlot>
   className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
@@ -153,6 +155,7 @@ export function Menu({
   onClose,
   onStep,
   onSelect,
+  onKeyDown,
   align: alignProp,
   marginThreshold: marginThresholdProp,
   elevation: elevationProp,
@@ -193,8 +196,8 @@ export function Menu({
 
   const margin = Number.parseFloat(String(theme.space[marginThreshold]))
   const menuContext = useMemo<MenuContextValue>(
-    () => ({ align, margin, elevation, layer }),
-    [align, margin, elevation, layer]
+    () => ({ align, margin, elevation, layer, listProps: slotProps?.list }),
+    [align, margin, elevation, layer, slotProps?.list]
   )
   useMenuPlacement({
     isOpen,
@@ -258,6 +261,7 @@ export function Menu({
       const step: MenuStep = event.key === 'ArrowRight' ? 1 : -1
       onStep(isRtl(event.currentTarget) ? (-step as MenuStep) : step)
     }
+    onKeyDown?.(event)
   }
 
   // Focus moving to anywhere outside the menu - a click elsewhere, Tab - closes it.
@@ -297,10 +301,10 @@ export function Menu({
         >
           <MenuContext.Provider value={menuContext}>
             <MenuActivationContext.Provider value={handleActivate}>
-              <MenuList
+              <MenuListSlot
+                slotProps={{ root: slotProps?.list }}
                 id={listId}
-                aria-label={ariaLabel}
-                aria-labelledby={ariaLabel ? undefined : triggerId}
+                {...(ariaLabel ? { 'aria-label': ariaLabel } : { 'aria-labelledby': triggerId })}
                 shouldAutoFocus
                 onSelect={onSelect}
                 color={color}
@@ -310,7 +314,7 @@ export function Menu({
                 width="100%"
               >
                 {hasRows ? rows : emptyLabel != null && <MenuItem disabled>{emptyLabel}</MenuItem>}
-              </MenuList>
+              </MenuListSlot>
             </MenuActivationContext.Provider>
           </MenuContext.Provider>
         </MenuPaper>

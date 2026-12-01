@@ -43,9 +43,17 @@ const CardSurface = styled(Paper, { name: 'Card', label: 'CardSurface' })<{
 
 // Named slots so `theme.components.Card.styleOverrides.title/caption/icon` can
 // restyle them; prop-level customization flows through `defaultProps.*Props`.
-const CardTitle = styled(Typography, { name: 'Card', slot: 'title' })<TypographyProps>()
-const CardCaption = styled(Typography, { name: 'Card', slot: 'caption' })<TypographyProps>()
-const CardIcon = styled(Icon, { name: 'Card', slot: 'icon' })<IconProps>()
+const CardTitle = styled(Typography, {
+  name: 'Card',
+  slot: 'title',
+  label: 'CardTitle',
+})<TypographyProps>()
+const CardCaption = styled(Typography, {
+  name: 'Card',
+  slot: 'caption',
+  label: 'CardCaption',
+})<TypographyProps>()
+const CardIcon = styled(Icon, { name: 'Card', slot: 'icon', label: 'CardIcon' })<IconProps>()
 
 export interface CardProps extends Omit<PaperProps, 'title'> {
   variant?: CardVariant

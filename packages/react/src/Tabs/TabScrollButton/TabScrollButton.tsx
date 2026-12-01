@@ -49,7 +49,7 @@ interface TabScrollButtonStyleProps {
   divider: object
 }
 
-const TabScrollButtonRoot = styled('button', {
+const TabsScrollButtonRoot = styled('button', {
   name: 'Tabs',
   slot: 'scrollButton',
   label: 'TabsScrollButton',
@@ -84,6 +84,14 @@ const TabScrollButtonRoot = styled('button', {
     ...(!shouldShowOnMobile && { [theme.breakpoints.down('sm')]: { display: 'none' } }),
   })
 )
+
+// The button, under its own name as well: `theme.components.Tabs.styleOverrides.scrollButton` styles
+// every scroll button of a row, `TabScrollButton`'s `root` after it, so the one that names the button
+// wins.
+const TabScrollButtonRoot = styled(TabsScrollButtonRoot, {
+  name: 'TabScrollButton',
+  label: 'TabScrollButton',
+})()
 
 const CHEVRONS = {
   horizontal: { start: 'chevron_left', end: 'chevron_right' },

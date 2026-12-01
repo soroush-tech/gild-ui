@@ -13,6 +13,33 @@ import { themeWith } from '../../utils/test/themeWith'
 // It is aria-hidden - out of the accessibility tree - so it is found by its test id.
 const button = () => screen.getByTestId('scroll')
 
+describe('TabScrollButton theme', () => {
+  const renderButton = (components: Parameters<typeof themeWith>[0]) =>
+    render(
+      <ThemeProvider theme={themeWith(components)}>
+        <TabScrollButton direction="end" data-testid="scroll" />
+      </ThemeProvider>
+    )
+
+  it('takes the look of Tabs.styleOverrides.scrollButton and of its own root', () => {
+    const { unmount } = renderButton({
+      Tabs: { styleOverrides: { scrollButton: { textIndent: '7px' } } },
+    })
+    expect(button()).toHaveStyle({ textIndent: '7px' })
+    unmount()
+    renderButton({ TabScrollButton: { styleOverrides: { root: { textIndent: '9px' } } } })
+    expect(button()).toHaveStyle({ textIndent: '9px' })
+  })
+
+  it('lets its own root win over the scrollButton slot of Tabs', () => {
+    renderButton({
+      Tabs: { styleOverrides: { scrollButton: { textIndent: '7px' } } },
+      TabScrollButton: { styleOverrides: { root: { textIndent: '9px' } } },
+    })
+    expect(button()).toHaveStyle({ textIndent: '9px' })
+  })
+})
+
 describe('TabScrollButton', () => {
   it('is a plain button on its own, out of the tab order, pointing the way it scrolls', () => {
     const onClick = vi.fn()

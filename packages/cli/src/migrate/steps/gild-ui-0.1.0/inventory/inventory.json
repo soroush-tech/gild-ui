@@ -692,6 +692,60 @@
     }
   },
   {
+    "id": "CMP-008",
+    "area": "components",
+    "from": "`slotProps.<slot>` with a key that is not `style`, `className`, `data-*` or `aria-*`: a handler (`onClick`), an `id`, a `role`, or style props such as `p` and `bg` (a Popover's `paper` took the props of a Paper)",
+    "to": "a slot takes `style` (an entry of `StyleSheet.create`), `className`, `data-*` and `aria-*` only; behaviour stays out of slots",
+    "kind": "manual",
+    "how": "Report each such key of a `slotProps` object with file:line. Move a handler to the component's own prop (`onClick` of the element the slot names). Move style props and an inline style into an entry of `StyleSheet.create` and give it as the slot's `style`. `id` and `role` belong to the component. `slotProps.list` of a Menu and a ContextMenu is a slot again, with `data-*`, `aria-*`, `className` and `style`, and stays as it is; its `onKeyDown` is CMP-010.",
+    "evidence": [
+      "2.2.0:packages/design-system/src/Menu/MenuList/MenuList.tsx:57",
+      "HEAD:packages/react/src/style/overrides.ts:16"
+    ],
+    "fixtures": {
+      "total": 0,
+      "files": 0,
+      "byScope": {},
+      "samples": []
+    }
+  },
+  {
+    "id": "CMP-009",
+    "area": "components",
+    "from": "`<Popover slotProps={{ paper: { ... } }}>`",
+    "to": "`<Popover slotProps={{ root: { ... } }}>`: the surface is the slot the theme has always called `root`",
+    "kind": "mechanical",
+    "how": "Rename the key `paper` to `root` in the `slotProps` of a Popover. When the object has a `root` already, or `paper` is written as shorthand, the step reports it instead: merge the two by hand. Keys of the slot that are not `style`, `className`, `data-*` or `aria-*` are reported as CMP-008.",
+    "evidence": [
+      "2.2.0:packages/design-system/src/Popover/Popover.tsx:56",
+      "HEAD:packages/react/src/Popover/Popover.tsx:62"
+    ],
+    "fixtures": {
+      "total": 0,
+      "files": 0,
+      "byScope": {},
+      "samples": []
+    }
+  },
+  {
+    "id": "CMP-010",
+    "area": "components",
+    "from": "`<Menu slotProps={{ list: { onKeyDown } }}>` and `<ContextMenu slotProps={{ list: { onKeyDown } }}>`: the handler ran before the list's own keys and could keep a key from the list",
+    "to": "`<Menu onKeyDown={onKeyDown}>`: the key events of the menu's lists (a submenu's too), fired after the menu has handled them - `preventDefault()` there does not undo what the menu did",
+    "kind": "mechanical",
+    "how": "Move the `onKeyDown` of `slotProps.list` to the component's own `onKeyDown` prop when the value is a name or a path of names and the component has no `onKeyDown` yet; the step reports it instead when it cannot. The order changed: the handler now runs after the menu's own handling (arrows, Home, End, type-ahead, Escape), so a handler that stopped a key by preventing it no longer does; do that in a `MenuList` of your own where it has to.",
+    "evidence": [
+      "2.2.0:packages/design-system/src/Menu/MenuList/MenuList.tsx:57",
+      "HEAD:packages/react/src/Menu/Menu/Menu.tsx:68"
+    ],
+    "fixtures": {
+      "total": 0,
+      "files": 0,
+      "byScope": {},
+      "samples": []
+    }
+  },
+  {
     "id": "THM-001",
     "area": "theme",
     "from": "`createTheme(baseTheme, { ..., components: { Button: { styleOverrides, variants, defaultProps } } })`",

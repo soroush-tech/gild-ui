@@ -29,5 +29,5 @@ export const contextMenuCatalog = defineCatalogEntry({
     marginThreshold: { scale: 'space' },
   },
   content: { children: 'children', target: 'child', emptyLabel: 'text', items: 'none' },
-  domEvents: ['onSelect', 'onClose'],
+  domEvents: ['onSelect', 'onClose', 'onKeyDown'],
 })

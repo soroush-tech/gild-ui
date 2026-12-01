@@ -269,6 +269,88 @@ describe('Menu', () => {
     expect(lastColor(paper)).toBe('rgb(1, 2, 3)')
   })
 
+  it('puts slotProps.list on the list and on every submenu, and keeps the role, id and name of the menu', () => {
+    // What a hand-written object may carry beyond its type: the menu's own wins.
+    const list = {
+      className: 'rows',
+      style: overrides.first,
+      'data-mark': 'list',
+      'aria-description': 'Branch rows',
+      'aria-label': 'Other',
+      'aria-labelledby': 'other',
+      id: 'other',
+      role: 'group',
+    }
+    renderWithTheme(
+      <Menu trigger={<Button>main</Button>} isOpen slotProps={{ list }}>
+        <MenuItem submenu={[<MenuItem key="leaf">Leaf</MenuItem>]}>Parent</MenuItem>
+      </Menu>
+    )
+    fireEvent.keyDown(row('Parent'), { key: 'ArrowRight' })
+    const menus = screen.getAllByRole('menu')
+    expect(menus).toHaveLength(2)
+    for (const menu of menus) {
+      expect(menu).toHaveClass('rows')
+      expect(menu).toHaveAttribute('data-mark', 'list')
+      expect(menu).toHaveAttribute('aria-description', 'Branch rows')
+      expect(lastColor(menu)).toBe('rgb(1, 2, 3)')
+      expect(menu).not.toHaveAttribute('id', 'other')
+      expect(menu).not.toHaveAttribute('aria-labelledby', 'other')
+    }
+    expect(menus[0]).toHaveAccessibleName('main')
+    expect(menus[1]).toHaveAccessibleName('Parent')
+  })
+
+  it('lets the aria-label of the menu win over slotProps.list, and the list name it when it has none', () => {
+    const { unmount } = renderMenu({
+      isOpen: true,
+      'aria-label': 'Branch',
+      slotProps: { list: { 'aria-label': 'Other' } },
+    })
+    expect(screen.getByRole('menu')).toHaveAccessibleName('Branch')
+    unmount()
+    renderMenu({ isOpen: true, slotProps: { list: { 'aria-label': 'Other' } } })
+    // The trigger names it, whatever slotProps.list says.
+    expect(screen.getByRole('menu')).toHaveAccessibleName('main')
+  })
+
+  it('hands the key events of its lists to onKeyDown after its own handling, and what it did stays done', () => {
+    const calls: string[] = []
+    const onClose = vi.fn(() => calls.push('close'))
+    const onKeyDown = vi.fn((event: { key: string; defaultPrevented: boolean }) =>
+      calls.push(`${event.key}:${event.defaultPrevented}`)
+    )
+    renderWithTheme(
+      <Menu
+        trigger={<Button>main</Button>}
+        isOpen
+        onClose={onClose}
+        onKeyDown={(event) => {
+          onKeyDown(event)
+          event.preventDefault()
+        }}
+      >
+        <MenuItem>One</MenuItem>
+        <MenuItem>Two</MenuItem>
+        <MenuItem submenu={[<MenuItem key="leaf">Leaf</MenuItem>]}>Parent</MenuItem>
+      </Menu>
+    )
+    row('One').focus()
+    // The menu moved focus first; the handler's preventDefault does not take it back.
+    fireEvent.keyDown(row('One'), { key: 'ArrowDown' })
+    expect(row('Two')).toHaveFocus()
+    expect(calls).toEqual(['ArrowDown:true'])
+    // Escape closes first (the menu asked), then the handler sees the key.
+    calls.length = 0
+    fireEvent.keyDown(row('Two'), { key: 'Escape' })
+    expect(calls).toEqual(['close', 'Escape:true'])
+    // A key in a submenu's list reaches it too.
+    calls.length = 0
+    fireEvent.keyDown(row('Parent'), { key: 'ArrowRight' })
+    fireEvent.keyDown(row('Leaf'), { key: 'x' })
+    expect(calls).toContain('x:false')
+  })
+
   it('keeps one style as it is, and takes a null or undefined entry in a list', () => {
     renderMenu({ style: [null, undefined, overrides.first] })
     expect(lastColor(trigger().parentElement as HTMLElement)).toBe('rgb(1, 2, 3)')

@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react'
 import { useTheme } from '../styleEngine'
 import { type Theme } from '../theme/themes'
 import type { PaperElevation } from '../Paper'
+import type { SlotOverride } from '../style/overrides'
 import type { MenuAlign } from './utils/getMenuOrigins'
 
 /** How a menu's lists are placed and drawn - a submenu opens the way its menu does. */
@@ -13,6 +14,8 @@ export interface MenuContextValue {
   margin: number
   elevation: PaperElevation
   layer: keyof Theme['zOrder']
+  /** The menu's `slotProps.list`: what every list of the menu, a submenu's too, is given. */
+  listProps?: SlotOverride
 }
 
 /** Set by a `Menu`. */

@@ -56,7 +56,10 @@ const defaultDisplayedRowsLabel = ({ from, to, count }: TablePaginationDisplayed
 
 const defaultGetItemAriaLabel = (type: TablePaginationActionType) => `Go to ${type} page`
 
-const Toolbar = styled('div', { name: 'TablePagination', label: 'TablePaginationToolbar' })({
+// The root: the cell, so the theme's `root`, `slotProps.root`, `style` and `className` are one element.
+const PaginationCell = styled(TableCell, { name: 'TablePagination', label: 'TablePagination' })()
+
+const Toolbar = styled('div', { label: 'TablePaginationToolbar' })({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'flex-end',
@@ -100,7 +103,7 @@ export function TablePagination({
   const to = rowsPerPage === -1 ? count : boundedTo
 
   return (
-    <TableCell
+    <PaginationCell
       variant="footer"
       as={as}
       colSpan={colSpan}
@@ -139,6 +142,6 @@ export function TablePagination({
           shouldShowLastButton={shouldShowLastButton}
         />
       </Toolbar>
-    </TableCell>
+    </PaginationCell>
   )
 }

@@ -12,13 +12,13 @@ Input of the first `migrate` step (issue #171). Everything below was produced by
 | -------------------- | ---------: | -----: | -------------------: |
 | imports              |         19 |      2 |                    0 |
 | exports              |          0 |      5 |                    0 |
-| components           |          0 |      7 |                    1 |
+| components           |          2 |      8 |                    1 |
 | theme                |          2 |     11 |                    0 |
 | styling              |          1 |     10 |                    1 |
 | ssr                  |          0 |      4 |                    0 |
 | dependencies         |          5 |      4 |                    0 |
 | output               |          0 |      8 |                    8 |
-| **total (78 items)** |     **27** | **51** |               **10** |
+| **total (81 items)** |     **29** | **52** |               **10** |
 
 What the numbers say, in short:
 
@@ -396,6 +396,30 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 - **How:** Report each `withStyles(...)(...)` call with file:line. Make the style a sheet entry and wrap the component with the engine's `withStyle`: `withStyle(StyleSheet.create((theme) => ({ root: <the body of getStyles, or the style object> })))(Component)`, and write `style={styles.root}` where the component used `styles`. A function component calls `useStyle(sheet)` instead. The entry is opaque: pass it on as `style` to a Gild UI component; reading inside it (`styles.root.color`, `{ ...styles.root }`) no longer works, so move that style into a `StyleSheet.create` entry of its own.
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
 - **Evidence:** `2.2.0:packages/design-system/src/style/hoc/withStyles.tsx:8`, `HEAD:packages/react/src/entries/withStyle.ts:3`
+
+#### CMP-008 - manual
+
+- **From:** `slotProps.<slot>` with a key that is not `style`, `className`, `data-*` or `aria-*`: a handler (`onClick`), an `id`, a `role`, or style props such as `p` and `bg` (a Popover's `paper` took the props of a Paper)
+- **To:** a slot takes `style` (an entry of `StyleSheet.create`), `className`, `data-*` and `aria-*` only; behaviour stays out of slots
+- **How:** Report each such key of a `slotProps` object with file:line. Move a handler to the component's own prop (`onClick` of the element the slot names). Move style props and an inline style into an entry of `StyleSheet.create` and give it as the slot's `style`. `id` and `role` belong to the component. `slotProps.list` of a Menu and a ContextMenu is a slot again, with `data-*`, `aria-*`, `className` and `style`, and stays as it is; its `onKeyDown` is CMP-010.
+- **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
+- **Evidence:** `2.2.0:packages/design-system/src/Menu/MenuList/MenuList.tsx:57`, `HEAD:packages/react/src/style/overrides.ts:16`
+
+#### CMP-009 - mechanical
+
+- **From:** `<Popover slotProps={{ paper: { ... } }}>`
+- **To:** `<Popover slotProps={{ root: { ... } }}>`: the surface is the slot the theme has always called `root`
+- **How:** Rename the key `paper` to `root` in the `slotProps` of a Popover. When the object has a `root` already, or `paper` is written as shorthand, the step reports it instead: merge the two by hand. Keys of the slot that are not `style`, `className`, `data-*` or `aria-*` are reported as CMP-008.
+- **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
+- **Evidence:** `2.2.0:packages/design-system/src/Popover/Popover.tsx:56`, `HEAD:packages/react/src/Popover/Popover.tsx:62`
+
+#### CMP-010 - mechanical
+
+- **From:** `<Menu slotProps={{ list: { onKeyDown } }}>` and `<ContextMenu slotProps={{ list: { onKeyDown } }}>`: the handler ran before the list's own keys and could keep a key from the list
+- **To:** `<Menu onKeyDown={onKeyDown}>`: the key events of the menu's lists (a submenu's too), fired after the menu has handled them - `preventDefault()` there does not undo what the menu did
+- **How:** Move the `onKeyDown` of `slotProps.list` to the component's own `onKeyDown` prop when the value is a name or a path of names and the component has no `onKeyDown` yet; the step reports it instead when it cannot. The order changed: the handler now runs after the menu's own handling (arrows, Home, End, type-ahead, Escape), so a handler that stopped a key by preventing it no longer does; do that in a `MenuList` of your own where it has to.
+- **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
+- **Evidence:** `2.2.0:packages/design-system/src/Menu/MenuList/MenuList.tsx:57`, `HEAD:packages/react/src/Menu/Menu/Menu.tsx:68`
 
 ### theme
 

@@ -41,6 +41,7 @@ export interface DrawerProps {
   shouldTrapFocus?: boolean
   /** With JavaScript: return focus to where it was when the drawer closes. Default: true. */
   shouldRestoreFocus?: boolean
+  className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
@@ -124,6 +125,7 @@ export function Drawer({
   shouldAutoFocus = true,
   shouldTrapFocus = true,
   shouldRestoreFocus = true,
+  className,
   style,
   slotProps,
 }: Readonly<DrawerProps>) {
@@ -197,7 +199,7 @@ export function Drawer({
       anchor={anchor}
       duration={transitionDuration}
       hasBackdrop={hasBackdrop}
-      {...mergeOverrides(slotProps?.root, { style })}
+      {...mergeOverrides(slotProps?.root, { style, className })}
     >
       <Paper elevation={elevation} width="100%" height="100%" overflow="auto">
         <FocusTrap

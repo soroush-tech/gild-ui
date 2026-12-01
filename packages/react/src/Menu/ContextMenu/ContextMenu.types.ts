@@ -5,7 +5,7 @@ import type { MenuOwnerState } from '../Menu/Menu.types'
 export type ContextMenuOwnerState = Omit<MenuOwnerState, 'align'>
 
 /** The slots of ContextMenu a theme can style with `styleOverrides`. */
-export type ContextMenuSlot = 'root' | 'paper'
+export type ContextMenuSlot = 'root' | 'paper' | 'list'
 
 /** What `theme.components.ContextMenu` takes. */
 export type ContextMenuThemeConfig = ComponentConfig<ContextMenuOwnerState, ContextMenuSlot>

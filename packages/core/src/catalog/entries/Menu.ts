@@ -33,5 +33,5 @@ export const menuCatalog = defineCatalogEntry({
     defaultOpen: { values: [true, false], default: false },
   },
   content: { children: 'children', trigger: 'child', emptyLabel: 'text', items: 'none' },
-  domEvents: ['onSelect', 'onClose'],
+  domEvents: ['onSelect', 'onClose', 'onKeyDown'],
 })

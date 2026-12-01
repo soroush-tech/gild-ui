@@ -61,6 +61,67 @@ describe('ContextMenu corners', () => {
     expect(lastColor(surface())).toBe('rgb(1, 2, 3)')
   })
 
+  it('puts slotProps.list on the list and on every submenu, and keeps the role, id and name of the menu', () => {
+    const list = {
+      className: 'rows',
+      style: overrides.first,
+      'data-mark': 'list',
+      'aria-description': 'Canvas rows',
+      'aria-label': 'Other',
+      id: 'other',
+      role: 'group',
+    }
+    renderWithTheme(
+      <ContextMenu
+        target={<div data-testid="canvas">Canvas</div>}
+        aria-label="Canvas"
+        slotProps={{ list }}
+      >
+        <MenuItem submenu={[<MenuItem key="leaf">Leaf</MenuItem>]}>Parent</MenuItem>
+      </ContextMenu>
+    )
+    openAt()
+    fireEvent.keyDown(row('Parent'), { key: 'ArrowRight' })
+    const menus = screen.getAllByRole('menu')
+    expect(menus).toHaveLength(2)
+    for (const menu of menus) {
+      expect(menu).toHaveClass('rows')
+      expect(menu).toHaveAttribute('data-mark', 'list')
+      expect(menu).toHaveAttribute('aria-description', 'Canvas rows')
+      expect(lastColor(menu)).toBe('rgb(1, 2, 3)')
+      expect(menu).not.toHaveAttribute('id', 'other')
+    }
+    expect(menus[0]).toHaveAccessibleName('Canvas')
+  })
+
+  it('takes the name of slotProps.list when the menu has none', () => {
+    renderMenu({
+      'aria-label': undefined,
+      slotProps: { list: { 'aria-label': 'Named by the app' } },
+    })
+    openAt()
+    expect(screen.getByRole('menu')).toHaveAccessibleName('Named by the app')
+  })
+
+  it('hands the key events of its lists to onKeyDown after its own handling, and what it did stays done', () => {
+    const calls: string[] = []
+    const onClose = vi.fn(() => calls.push('close'))
+    renderMenu({
+      onClose,
+      onKeyDown: (event) => {
+        calls.push(`${event.key}:${event.defaultPrevented}`)
+        event.preventDefault()
+      },
+    })
+    openAt()
+    fireEvent.keyDown(row('Paste'), { key: 'ArrowDown' })
+    expect(row('Select all')).toHaveFocus()
+    expect(calls).toEqual(['ArrowDown:true'])
+    calls.length = 0
+    fireEvent.keyDown(row('Select all'), { key: 'Escape' })
+    expect(calls).toEqual(['close', 'Escape:true'])
+  })
+
   it('is square by default, and takes a radius of its own', () => {
     const { unmount } = renderMenu()
     openAt()

@@ -22,7 +22,7 @@ import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { useTheme } from '../../styleEngine'
 import type { PaperElevation } from '../../Paper'
 import type { PopoverPosition } from '../../Popover/utils/computePopoverPosition'
-import { MenuList } from '../MenuList'
+import { MenuListSlot } from '../MenuListSlot'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
 import type { ContextMenuSlot } from './ContextMenu.types'
 import { MenuItem } from '../../MenuItem'
@@ -54,6 +54,8 @@ export interface ContextMenuProps {
   onClose?: (event: SyntheticEvent, reason: MenuCloseReason) => void
   /** Fired with a row's `value` when a row that has one is chosen. */
   onSelect?: (value: MenuItemValue) => void
+  /** Fired with the key events of the menu's lists - the list and every submenu's - after the menu has handled them (the arrow keys, Home, End, type-ahead, Escape): `preventDefault()` here does not undo what the menu did. */
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
   /** The least room between the list and the window's edge - a `theme.space` key. Default: `2`. */
   marginThreshold?: keyof Theme['space']
   /** Shadow depth of the surface. Default: `8`. */
@@ -77,7 +79,7 @@ export interface ContextMenuProps {
   className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is the box around the target, `paper` the surface of the list. */
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is the box around the target, `paper` the surface of the list, `list` the `role="menu"` list - every submenu's too. The menu's own `role`, `id` and name win over `list`. */
   slotProps?: SlotProps<ContextMenuSlot>
   'data-testid'?: string
 }
@@ -90,6 +92,14 @@ const ContextMenuPaper = styled(MenuPaper, {
   slot: 'paper',
   label: 'ContextMenuPaper',
 })<MenuPaperProps>()
+
+// The list, under a slot of its own as the surface is: `theme.components.Menu.styleOverrides.list`
+// styles every menu's lists, `ContextMenu`'s this one's alone.
+const ContextMenuList = styled(MenuListSlot, {
+  name: 'ContextMenu',
+  slot: 'list',
+  label: 'ContextMenuList',
+})()
 
 const ContextMenuRoot = styled('div', { name: 'ContextMenu', label: 'ContextMenu' })({
   display: 'contents',
@@ -123,6 +133,7 @@ export function ContextMenu({
   items,
   onClose,
   onSelect,
+  onKeyDown,
   marginThreshold: marginThresholdProp,
   elevation: elevationProp,
   layer: layerProp,
@@ -162,8 +173,8 @@ export function ContextMenu({
 
   const margin = Number.parseFloat(String(theme.space[marginThreshold]))
   const menuContext = useMemo<MenuContextValue>(
-    () => ({ align: 'start', margin, elevation, layer }),
-    [margin, elevation, layer]
+    () => ({ align: 'start', margin, elevation, layer, listProps: slotProps?.list }),
+    [margin, elevation, layer, slotProps?.list]
   )
   useMenuPlacement({
     isOpen,
@@ -222,6 +233,7 @@ export function ContextMenu({
       event.preventDefault()
       close(event, 'escapeKey')
     }
+    onKeyDown?.(event)
   }
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
@@ -258,9 +270,10 @@ export function ContextMenu({
         >
           <MenuContext.Provider value={menuContext}>
             <MenuActivationContext.Provider value={handleActivate}>
-              <MenuList
+              <ContextMenuList
+                slotProps={{ root: slotProps?.list }}
                 id={listId}
-                aria-label={ariaLabel}
+                {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
                 shouldAutoFocus
                 onSelect={onSelect}
                 color={color}
@@ -270,7 +283,7 @@ export function ContextMenu({
                 width="100%"
               >
                 {hasRows ? rows : emptyLabel != null && <MenuItem disabled>{emptyLabel}</MenuItem>}
-              </MenuList>
+              </ContextMenuList>
             </MenuActivationContext.Provider>
           </MenuContext.Provider>
         </ContextMenuPaper>

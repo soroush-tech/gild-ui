@@ -8,6 +8,7 @@ import { planManifest, type AppFacts } from './dependencies'
 import { detectInSource, detectInText } from './detect'
 import { ImportEditor, type FileReport } from './imports'
 import { Names } from './names'
+import { planSlotProps } from './slots'
 import { applyEdits, isSourceFile, parseSource } from './source'
 import { StyleLifter } from './styles'
 import { planSetup, type ThemesFile } from './setup'
@@ -38,15 +39,18 @@ function planSource(path: string, text: string): FileResult {
   const styles = new StyleLifter(text, ast, imports, names)
   const theme = new ThemeMigrator(text, ast, imports, names)
   theme.dropUnused()
+  const slots = planSlotProps(text, ast, imports)
   const edits = [
     ...imports.collectEdits(),
     ...styles.collectEdits(imports.importsEnd),
     ...theme.edits,
+    ...slots.edits,
   ]
   const reports = [
     ...imports.reports,
     ...styles.reports,
     ...theme.reports,
+    ...slots.reports,
     ...detectInSource(text, ast, imports),
     ...detectInText(text),
   ]

@@ -17,6 +17,7 @@ inventory of [#171](https://github.com/soroush-tech/design-system/issues/171).
 | `styles.ts`                       | `css` and `style` on components, and `useStyle` with a factory                        |
 | `theme.ts`                        | `components` into `defineThemes`, `Theme['components']`, theme augmentations          |
 | `detect.ts`                       | What is only reported: calls whose meaning changed, token math, old output            |
+| `slots.ts`                        | `slotProps` of a component: a Popover's `paper` renamed, what a slot does not take    |
 | `dependencies.ts`                 | package.json: packages added and removed, React, and its reports                      |
 | `fixtures/<name>/before`, `after` | An app on 2.2.0 and what the step must make of it; `reports.json` is what is left     |
 
@@ -70,6 +71,10 @@ things this step has to do.
   the step leaves them, so a root whose imports were rewritten gets the call in the same edit. A file
   is never overwritten: a `setup.ts` that exists, no module that collects the themes (`SET-001`), and an
   entry that is not the standard shape or is missing (`SET-002`) are reported with the exact lines.
+- **`slotProps`** (`slots.ts`): a Popover's `paper` slot is `root` (CMP-009). Every other slot of 2.2.0
+  keeps its name and stays as it is - `slotProps.list` of a Menu and a ContextMenu, the Tooltip's
+  `root` and `arrow`, a Breadcrumbs' `collapsedIcon` - but the `onKeyDown` of a `list` moves to the
+  component's own `onKeyDown` prop (CMP-010).
 - **`Theme['components']`** is `ThemeComponents`; the `declare module` of the old theme is the
   core one.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and
@@ -86,7 +91,8 @@ path built at run time), what has no successor (`TabsVariants`, `ComponentStyle`
 theme), `components` it cannot move, `createTheme` annotated with `Theme`, a theme module (the
 registration recipe), server rendering (`useServerInsertedHTML`, the server's critical-style
 extraction, `createCache`), `withTheme`, `css` and `keyframes` calls, token math in style functions,
-the Tooltip arrow's style, providers and portals, selectors of the old output, the old engine's
+the Tooltip arrow's style, a key of a slot that is not `style`, `className`, `data-*` or `aria-*` (a
+`slotProps.list.onKeyDown`: behaviour stays out of slots), providers and portals, selectors of the old output, the old engine's
 settings in tsconfig and Babel, `design-system init` in a script, peer ranges, React 18 pins, and two
 lists of what no source line shows: output and type differences, to check once the app runs.
 

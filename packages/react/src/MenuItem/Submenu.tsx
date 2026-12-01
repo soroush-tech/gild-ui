@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, type ReactNode, type RefObject } from 'react'
-import { MenuList } from '../Menu/MenuList'
+import { MenuListSlot } from '../Menu/MenuListSlot'
 import { MenuPaper } from '../Menu/MenuPaper'
 import { MenuContext, useMenuContext } from '../Menu/MenuContext'
 import { useMenuPlacement } from '../Menu/hooks/useMenuPlacement'
@@ -21,7 +21,7 @@ export interface SubmenuProps {
  */
 export function Submenu({ anchorRef, listId, labelledBy, children }: Readonly<SubmenuProps>) {
   const menu = useMenuContext()
-  const { align, margin, elevation, layer } = menu
+  const { align, margin, elevation, layer, listProps } = menu
   const surfaceRef = useRef<HTMLDivElement>(null)
   const isFlipped = useMenuPlacement({
     isOpen: true,
@@ -41,9 +41,14 @@ export function Submenu({ anchorRef, listId, labelledBy, children }: Readonly<Su
   return (
     <MenuPaper ref={surfaceRef} elevation={elevation} layer={layer} margin={margin}>
       <MenuContext.Provider value={context}>
-        <MenuList id={listId} aria-labelledby={labelledBy} width="100%">
+        <MenuListSlot
+          slotProps={{ root: listProps }}
+          id={listId}
+          aria-labelledby={labelledBy}
+          width="100%"
+        >
           {children}
-        </MenuList>
+        </MenuListSlot>
       </MenuContext.Provider>
     </MenuPaper>
   )

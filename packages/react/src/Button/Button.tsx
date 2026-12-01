@@ -98,6 +98,7 @@ const shouldForwardProp = createShouldForwardProp([
 const ButtonLabel = styled('span', {
   name: 'Button',
   slot: 'label',
+  label: 'ButtonLabel',
   shouldForwardProp: (prop) => prop !== 'invisible',
 })<{ invisible?: boolean }>(({ invisible }) => ({
   display: 'inherit',
@@ -117,7 +118,7 @@ const LoadingCenter = styled('span', { name: 'Button', slot: 'loader', label: 'B
   alignItems: 'center',
 })
 
-const ButtonIcon = styled('span', { name: 'Button', slot: 'icon' })({
+const ButtonIcon = styled('span', { name: 'Button', slot: 'icon', label: 'ButtonIcon' })({
   display: 'inline-flex',
   alignItems: 'center',
   fontSize: 'inherit',
@@ -222,6 +223,7 @@ type ButtonRootProps = Omit<ButtonProps, 'size'> & { size: ButtonSize }
 
 const ButtonRoot = styled('button', {
   name: 'Button',
+  label: 'Button',
   shouldForwardProp,
   // Styled-system parsers run after theme styleOverrides/variants, so
   // per-instance props (m, width, fontWeight, ...) always beat the theme.

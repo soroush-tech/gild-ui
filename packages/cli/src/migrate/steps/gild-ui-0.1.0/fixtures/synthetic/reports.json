@@ -275,6 +275,31 @@
     "id": "STY-002"
   },
   {
+    "path": "src/slots.tsx",
+    "line": 13,
+    "id": "CMP-008"
+  },
+  {
+    "path": "src/slots.tsx",
+    "line": 19,
+    "id": "CMP-008"
+  },
+  {
+    "path": "src/slots.tsx",
+    "line": 22,
+    "id": "CMP-009"
+  },
+  {
+    "path": "src/slots.tsx",
+    "line": 28,
+    "id": "CMP-010"
+  },
+  {
+    "path": "src/slots.tsx",
+    "line": 30,
+    "id": "CMP-010"
+  },
+  {
     "path": "src/theme.ts",
     "line": 9,
     "id": "THM-006"

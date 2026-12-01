@@ -622,6 +622,82 @@ describe('what is found in the text', () => {
     ])
   })
 
+  it('leaves slotProps.list of a Menu and a ContextMenu as it is, and reports a key a slot does not take', () => {
+    const source = [
+      "import { ContextMenu, Menu } from '@soroush.tech/design-system/Menu'",
+      "import { Other } from 'other-package'",
+      '',
+      'export const A = () => (',
+      '  <>',
+      "    <Menu slotProps={{ list: { 'data-id': 'a', 'aria-label': 'b', className: 'c', style: d } }} />",
+      `    <ContextMenu slotProps={{ list: { onKeyDown: keys, id: 'x' } }} />`,
+      "    <ContextMenu slotProps={{ list: { [key]: 1, ...rest, 'role': 'none' } }} />",
+      '    <Menu slotProps={{ ...slots, list, root: { onClick() {} } }} />',
+      '    <Menu {...props} slotProps />',
+      '    <Menu slotProps={slots} />',
+      '    <Other slotProps={{ list: { onKeyDown: keys } }} />',
+      '    <this.Menu slotProps={{ list: { onKeyDown: keys } }} />',
+      '  </>',
+      ')',
+      '',
+    ].join('\n')
+    const out = run({ 'src/a.tsx': source })
+    expect(out.after['src/a.tsx']).toContain("slotProps={{ list: { 'data-id'")
+    expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
+      '7:CMP-008',
+      '8:CMP-008',
+      '9:CMP-008',
+    ])
+    expect(
+      out.changes.filter((change) => change.kind === 'report').map((change) => change.message)[0]
+    ).toContain('`slotProps.list.id` is not a slot prop.')
+  })
+
+  it('moves the onKeyDown of slotProps.list of a Menu to its own prop, and reports it when it cannot', () => {
+    const menu = (slotProps: string, props = '') =>
+      `import { Menu } from '@soroush.tech/design-system/Menu'
+export const A = () => <Menu${props} slotProps={{ list: { ${slotProps} } }} />
+`
+    const moved = (text: string) =>
+      text.replace('@soroush.tech/design-system/Menu', '@gild-ui/react/Menu')
+    expect(migrate(menu('onKeyDown: keys'))).toBe(
+      moved(menu('')).replace(
+        '<Menu slotProps={{ list: {  } }} />',
+        '<Menu slotProps={{ list: {  } }} onKeyDown={keys} />'
+      )
+    )
+    expect(migrate(menu("onKeyDown: ui.keys, 'data-a': 1"))).toContain(
+      "{ list: { 'data-a': 1 } }} onKeyDown={ui.keys}"
+    )
+    expect(migrate(menu("'data-a': 1, onKeyDown: keys"))).toContain(
+      "{ list: { 'data-a': 1 } }} onKeyDown={keys}"
+    )
+    expect(ids(menu('onKeyDown: keys', ' onKeyDown={own}'))).toEqual(['2:CMP-010'])
+    expect(ids(menu('onKeyDown: (event) => keys(event)'))).toEqual(['2:CMP-010'])
+    expect(ids(menu('onKeyDown(event) {}'))).toEqual(['2:CMP-010'])
+    expect(ids(menu('onKeyDown: obj[key]'))).toEqual(['2:CMP-010'])
+  })
+
+  it('renames the paper slot of a Popover to root, and reports it when it cannot', () => {
+    const popover = (slotProps: string) =>
+      `import { Popover } from '@soroush.tech/design-system/Popover'\nexport const A = () => <Popover slotProps={{ ${slotProps} }} />\n`
+    expect(migrate(popover("paper: { className: 'a' }"))).toContain(
+      "slotProps={{ root: { className: 'a' } }}"
+    )
+    expect(migrate(popover("'paper': { 'data-a': 1 }, positioner: {}"))).toContain(
+      "{ 'root': { 'data-a': 1 }, positioner: {} }"
+    )
+    expect(ids(popover('paper: { p: 2 }'))).toEqual(['2:CMP-008'])
+    expect(ids(popover('paper, root: {}'))).toEqual(['2:CMP-009'])
+    expect(ids(popover('paper: {}, root: {}'))).toEqual(['2:CMP-009'])
+    expect(migrate(popover('paper: {}, root: {}'))).toBe(
+      popover('paper: {}, root: {}').replace(
+        '@soroush.tech/design-system/Popover',
+        '@gild-ui/react/Popover'
+      )
+    )
+  })
+
   it('maps withStyles, and reports what changed for it and the removed StylesConsumer', () => {
     const out = run({
       'src/a.tsx': `import { withStyles, StylesConsumer } from '@soroush.tech/design-system/style'

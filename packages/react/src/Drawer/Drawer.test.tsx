@@ -196,12 +196,13 @@ describe('Drawer overrides', () => {
     expectMarked(getPanel(), 'root')
   })
 
-  it('lets the style prop win over slotProps.root.style', () => {
+  it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
     renderDrawer({
+      className: 'own',
       style: [false, null, undefined, overrides.second],
       slotProps: { root: { className: 'slot', style: overrides.first } },
     })
-    expect(getPanel()).toHaveClass('slot')
+    expect(getPanel()).toHaveClass('slot', 'own')
     expect(lastColor(getPanel())).toBe('rgb(4, 5, 6)')
   })
 })

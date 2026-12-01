@@ -1,4 +1,6 @@
-import { createRef, type ReactNode } from 'react'
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { Children, cloneElement, createRef, isValidElement, type ReactNode } from 'react'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, render, cleanup, fireEvent, screen } from '@testing-library/react'
 import { ThemeProvider } from './theme/ThemeProvider'
@@ -6,7 +8,11 @@ import { Flex } from './Flex'
 import { Grid } from './Grid'
 import { View } from './View'
 import { type ThemeComponents } from './theme/themes'
+import { catalog } from '@gild-ui/core/catalog'
 import { themeWith } from './utils/test/themeWith'
+import { mark } from './utils/test/slotMark'
+import { overrides } from './utils/test/overrides'
+import { markProblems } from './utils/test/markProblems'
 import { AppBar } from './AppBar'
 import { Avatar } from './Avatar'
 import { Backdrop } from './Backdrop'
@@ -29,7 +35,7 @@ import { MenuItem } from './MenuItem'
 import { MenuList } from './Menu/MenuList'
 import { Modal } from './Modal'
 import { NativeSelect } from './NativeSelect'
-import { Pagination } from './Pagination'
+import { Pagination, PaginationItem } from './Pagination'
 import { RangeInput } from './RangeInput'
 import { NumberInput } from './NumberInput'
 import { Rating } from './Rating'
@@ -50,10 +56,14 @@ import { TableContainer } from './Table/TableContainer'
 import { TableFooter } from './Table/TableFooter'
 import { TableHead } from './Table/TableHead'
 import { TablePagination } from './Table/TablePagination'
+import { TablePaginationActions } from './Table/TablePaginationActions'
 import { TableRow } from './Table/TableRow'
 import { TableSortLabel } from './Table/TableSortLabel'
 import { TabPanel } from './Tabs/TabPanel'
-import { Tab, Tabs, TabContext, type TabsActions } from './Tabs'
+import { Tab, Tabs, TabContext, TabScrollButton, type TabsActions } from './Tabs'
+import { Card } from './Card'
+import { FocusTrap } from './FocusTrap'
+import { Form } from './Form'
 import { TextInput } from './TextInput'
 import { ToggleButton } from './ToggleButton/ToggleButton'
 import { ToggleButtonGroup } from './ToggleButton/ToggleButtonGroup'
@@ -81,6 +91,7 @@ import { Typography } from './Typography'
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 // A declaration no component sets on its own, so a match proves the override applied.
@@ -118,6 +129,8 @@ interface Case {
   ui: ReactNode
   /** Post-render interaction that mounts the slot's element (e.g. opening a menu). */
   open?: () => void
+  /** Run before the render, for a component that needs what jsdom does not measure. */
+  prepare?: () => void
 }
 
 const table = (
@@ -206,6 +219,30 @@ const autocomplete = (
 )
 // Every part drawn, so each styled element is.
 const scrollArea = <ScrollArea>Content</ScrollArea>
+// jsdom measures nothing: boxes of 400 in a view of 100 give the area a track and a thumb.
+const overflowingBoxes = () => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  )
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(400)
+  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(400)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(100)
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100)
+}
+// Grouped and open, so the popup and every row of it is drawn.
+const groupedAutocomplete = (
+  <Autocomplete
+    options={['Berlin', 'Lisbon', 'Oslo']}
+    aria-label="City"
+    openLabel="Open"
+    groupBy={(option) => option[0]}
+  />
+)
+const openAutocomplete = () => fireEvent.click(screen.getByRole('button', { name: 'Open' }))
 // Every part drawn, so each styled element is.
 const fabMenu = (
   <FabMenu aria-label="Create" defaultOpen>
@@ -412,13 +449,13 @@ const cases: Case[] = [
     name: 'PaginationItem',
     slot: 'root',
     label: 'PaginationItem',
-    ui: <Pagination count={3} />,
+    ui: <PaginationItem type="page" page={1} />,
   },
   {
     name: 'PaginationItem',
     slot: 'ellipsis',
     label: 'PaginationEllipsis',
-    ui: <Pagination count={20} />,
+    ui: <PaginationItem type="start-ellipsis" />,
   },
   { name: 'Paper', slot: 'root', label: 'paper', ui: <Paper>x</Paper> },
   {
@@ -493,14 +530,22 @@ const cases: Case[] = [
   {
     name: 'TablePagination',
     slot: 'root',
-    label: 'TablePaginationToolbar',
+    label: 'TablePagination',
     ui: tablePagination,
   },
   {
     name: 'TablePaginationActions',
     slot: 'root',
     label: 'TablePaginationActions',
-    ui: tablePagination,
+    ui: (
+      <TablePaginationActions
+        count={30}
+        page={0}
+        rowsPerPage={10}
+        onPageChange={() => {}}
+        getItemAriaLabel={(type) => type}
+      />
+    ),
   },
   { name: 'TableRow', slot: 'root', label: 'TableRow', ui: table },
   {
@@ -589,6 +634,83 @@ const cases: Case[] = [
   },
   { name: 'ScrollArea', slot: 'root', label: 'ScrollArea', ui: scrollArea },
   { name: 'ScrollArea', slot: 'viewport', label: 'ScrollAreaViewport', ui: scrollArea },
+  {
+    name: 'ScrollArea',
+    slot: 'track',
+    label: 'ScrollAreaTrack',
+    ui: scrollArea,
+    prepare: overflowingBoxes,
+  },
+  {
+    name: 'ScrollArea',
+    slot: 'thumb',
+    label: 'ScrollAreaThumb',
+    ui: scrollArea,
+    prepare: overflowingBoxes,
+  },
+  {
+    name: 'Fab',
+    slot: 'labelText',
+    label: 'FabLabelText',
+    ui: <Fab variant="extended">Create</Fab>,
+  },
+  ...['popup', 'listbox', 'group', 'groupLabel', 'groupItems', 'option'].map((slot): Case => ({
+    name: 'Autocomplete',
+    slot,
+    label: `Autocomplete${slot[0].toUpperCase()}${slot.slice(1)}`,
+    ui: groupedAutocomplete,
+    open: openAutocomplete,
+  })),
+  {
+    name: 'Autocomplete',
+    slot: 'status',
+    label: 'AutocompleteStatus',
+    ui: <Autocomplete options={[]} aria-label="City" noOptionsText="Nothing" />,
+    open: () => {
+      fireEvent.focus(screen.getByRole('combobox'))
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'x' } })
+    },
+  },
+  { name: 'Button', slot: 'root', label: 'Button', ui: <Button>x</Button> },
+  { name: 'Button', slot: 'label', label: 'ButtonLabel', ui: <Button>x</Button> },
+  {
+    name: 'Button',
+    slot: 'icon',
+    label: 'ButtonIcon',
+    ui: <Button startIcon={<span />}>x</Button>,
+  },
+  { name: 'Card', slot: 'root', label: 'CardSurface', ui: <Card>x</Card> },
+  { name: 'Card', slot: 'title', label: 'CardTitle', ui: <Card title="T">x</Card> },
+  { name: 'Card', slot: 'caption', label: 'CardCaption', ui: <Card caption="C">x</Card> },
+  { name: 'Card', slot: 'icon', label: 'CardIcon', ui: <Card icon="folder">x</Card> },
+  { name: 'FocusTrap', slot: 'root', label: 'FocusTrap', ui: <FocusTrap>x</FocusTrap> },
+  { name: 'Form', slot: 'root', label: 'Form', ui: <Form>x</Form> },
+  {
+    name: 'Sidebar',
+    slot: 'rail',
+    label: 'SidebarRail',
+    ui: (
+      <Sidebar aria-label="Panels" isOpen>
+        <SidebarItem icon="folder" label="Directory" />
+      </Sidebar>
+    ),
+  },
+  {
+    name: 'Sidebar',
+    slot: 'panel',
+    label: 'SidebarPanel',
+    ui: (
+      <Sidebar aria-label="Panels" isOpen panel={<p>x</p>}>
+        <SidebarItem icon="folder" label="Directory" />
+      </Sidebar>
+    ),
+  },
+  {
+    name: 'TabScrollButton',
+    slot: 'root',
+    label: 'TabScrollButton',
+    ui: <TabScrollButton direction="start" />,
+  },
   { name: 'FabMenu', slot: 'root', label: 'FabMenu', ui: fabMenu },
   { name: 'FabMenu', slot: 'list', label: 'FabMenuList', ui: fabMenu },
   { name: 'NavTree', slot: 'root', label: 'NavTree', ui: navTree },
@@ -751,6 +873,19 @@ const cases: Case[] = [
     open: () => fireEvent.contextMenu(screen.getByText('t')),
   },
   {
+    name: 'Menu',
+    slot: 'list',
+    label: 'MenuListSlot',
+    ui: <Menu trigger={<button type="button">m</button>} defaultOpen />,
+  },
+  {
+    name: 'ContextMenu',
+    slot: 'list',
+    label: 'ContextMenuList',
+    ui: <ContextMenu target={<div>t</div>} />,
+    open: () => fireEvent.contextMenu(screen.getByText('t')),
+  },
+  {
     name: 'NativeSelect',
     slot: 'select',
     label: 'NativeSelectSelect',
@@ -835,7 +970,7 @@ const cases: Case[] = [
   {
     name: 'Tabs',
     slot: 'scrollButton',
-    label: 'TabsScrollButton',
+    label: 'TabScrollButton',
     ui: (
       <Tabs overflowBehavior="scroll" scrollButtons="always">
         <Tab label="t" />
@@ -866,10 +1001,111 @@ const cases: Case[] = [
 ]
 
 describe('theme.components styleOverrides', () => {
-  it.each(cases)('$name applies styleOverrides.$slot', ({ name, slot, label, ui, open }) => {
-    const theme = themeWith({ [name]: { styleOverrides: { [slot]: MARKER } } })
-    render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
-    open?.()
-    expect(byLabel(label)).toHaveStyle(MARKER)
+  it.each(cases)(
+    '$name applies styleOverrides.$slot',
+    ({ name, slot, label, ui, open, prepare }) => {
+      const theme = themeWith({ [name]: { styleOverrides: { [slot]: MARKER } } })
+      prepare?.()
+      render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
+      open?.()
+      expect(byLabel(label)).toHaveStyle(MARKER)
+    }
+  )
+})
+
+// Every component of the package by its name, from its folder's entry. `next` and `server` are the
+// entries of an app's server, which load Next.js and the extraction.
+const folders = readdirSync(import.meta.dirname, { withFileTypes: true })
+  .filter(
+    (entry) =>
+      entry.isDirectory() &&
+      !['next', 'server'].includes(entry.name) &&
+      existsSync(join(import.meta.dirname, entry.name, 'index.ts'))
+  )
+  .map((entry) => entry.name)
+const components = new Map(
+  (await Promise.all(folders.map((folder) => import(`./${folder}/index.ts`)))).flatMap((entry) =>
+    Object.entries(entry)
+  )
+)
+
+/** `node` with `props` given to every element of `component` in it. */
+function withProps(node: ReactNode, component: unknown, props: object): ReactNode {
+  if (Array.isArray(node)) return Children.map(node, (item) => withProps(item, component, props))
+  if (!isValidElement<{ children?: ReactNode }>(node)) return node
+  const children = withProps(node.props.children, component, props)
+  return cloneElement(node, node.type === component ? { ...props, children } : { children })
+}
+
+/**
+ * What 2.2.0 took through `slotProps`: the component, the name of the part, and the slot that part is
+ * now - the same name, but for Popover's surface, which the theme has always called `root`.
+ */
+const FORMER_SLOTS = [
+  { component: 'Menu', former: 'list', slot: 'list' },
+  { component: 'ContextMenu', former: 'list', slot: 'list' },
+  { component: 'Popover', former: 'paper', slot: 'root' },
+  { component: 'Tooltip', former: 'root', slot: 'root' },
+  { component: 'Tooltip', former: 'arrow', slot: 'arrow' },
+  { component: 'Breadcrumbs', former: 'collapsedIcon', slot: 'collapsedIcon' },
+]
+
+describe('every slot of the catalog', () => {
+  it('has a case above', () => {
+    const slots = Object.values(catalog.components).flatMap(({ name, slots }) =>
+      (slots ?? []).map((slot) => `${name}.${slot}`)
+    )
+    const covered = new Set(cases.map(({ name, slot }) => `${name}.${slot}`))
+    expect(slots.filter((slot) => !covered.has(slot))).toEqual([])
   })
+})
+
+describe('slotProps on every slot', () => {
+  it.each(cases)(
+    '$name puts the class, style, data-* and aria-* of slotProps.$slot on its element',
+    ({ name, slot, label, ui, open, prepare }) => {
+      prepare?.()
+      render(
+        <ThemeProvider theme={themeWith({ [name]: { styleOverrides: { [slot]: MARKER } } })}>
+          {withProps(ui, components.get(name), { slotProps: { [slot]: mark(slot) } })}
+        </ThemeProvider>
+      )
+      open?.()
+      expect(byLabel(label)).toHaveAttribute('data-mark', slot)
+      expect(byLabel(label)).toHaveStyle(MARKER)
+      expect(markProblems(slot)).toEqual([])
+    }
+  )
+})
+
+describe('the root of every component', () => {
+  it.each(cases.filter(({ slot }) => slot === 'root'))(
+    '$name joins the class name of its props to the one of slotProps.root',
+    ({ name, label, ui, open, prepare }) => {
+      prepare?.()
+      render(
+        <ThemeProvider theme={themeWith({ [name]: { styleOverrides: { root: MARKER } } })}>
+          {withProps(ui, components.get(name), {
+            className: 'own',
+            style: overrides.second,
+            slotProps: { root: mark('root') },
+          })}
+        </ThemeProvider>
+      )
+      open?.()
+      expect(byLabel(label)).toHaveClass('own', 'c-root')
+    }
+  )
+})
+
+describe('the slots of 2.2.0', () => {
+  it.each(FORMER_SLOTS)(
+    '$component.$former is the slot $slot, which a case above draws',
+    ({ component, former, slot }) => {
+      const declared = catalog.components[component].slots ?? []
+      expect(declared).toContain(slot)
+      expect(declared.includes(former)).toBe(former === slot)
+      expect(cases.some((one) => one.name === component && one.slot === slot)).toBe(true)
+    }
+  )
 })

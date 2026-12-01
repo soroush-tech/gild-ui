@@ -180,8 +180,8 @@ export function MenuList({
   return (
     <MenuListContext.Provider value={context}>
       <MenuListRoot
-        {...rest}
         {...mergeOverrides(slotProps?.root, { style, className })}
+        {...rest}
         ref={listRef}
         role="menu"
         tabIndex={-1}

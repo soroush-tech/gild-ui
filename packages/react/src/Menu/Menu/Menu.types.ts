@@ -23,7 +23,7 @@ export interface MenuOwnerState {
 }
 
 /** The slots of Menu a theme can style with `styleOverrides`. */
-export type MenuSlot = 'root' | 'paper'
+export type MenuSlot = 'root' | 'paper' | 'list'
 
 /** What `theme.components.Menu` takes. */
 export type MenuThemeConfig = ComponentConfig<MenuOwnerState, MenuSlot>
