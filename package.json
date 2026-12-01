@@ -7,7 +7,11 @@
     "@gild-ui/core",
     "@gild-ui/hooks",
     "@gild-ui/react",
-    "@gild-ui/react-markdown"
+    "@gild-ui/react-markdown",
+    "@gild-ui/react-native",
+    "@gild-ui/react-native-markdown",
+    "@gild-ui/vue",
+    "@gild-ui/vue-markdown"
   ],
   "packageManager": "pnpm@10.13.1",
   "scripts": {

@@ -3,7 +3,7 @@
 `@gild-ui/vue-markdown` is the markdown viewer of Gild UI for Vue, the Vue counterpart of
 [`@gild-ui/react-markdown`](../react-markdown): **the same component names, props, theme slots and theme
 configuration**, drawn with [`@gild-ui/vue`](../vue). It follows [`../packages.md`](../packages.md) (layout,
-`publishConfig` dist-swap, 100% coverage; a version of its own until its platform has every component, then the family's), [`../react-markdown/markdown.md`](../react-markdown/markdown.md)
+`publishConfig` dist-swap, 100% coverage, the lockstep version), [`../react-markdown/markdown.md`](../react-markdown/markdown.md)
 for what the markdown components are, and [`../vue/vue.md`](../vue/vue.md) for how a component is written in Vue.
 
 ## What is in this release

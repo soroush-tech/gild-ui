@@ -47,7 +47,8 @@ nobody edits it.
 - A prerelease never lands on `latest` - the workflow publishes with `--tag <channel>` and fails
   the run if `latest` ever points at a prerelease. That is also why the
   `check:release-notes` gate keeps passing: it compares `package.json` with `latest` only.
-- The `lockstep` packages (root `package.json`: core, hooks, react, react-markdown) share one
+- The `lockstep` packages (root `package.json`: core, hooks, react, react-markdown, react-native, react-native-markdown,
+  vue, vue-markdown) share one
   version and publish together: dispatching one of them publishes the set, and a run with only
   some of them fails. Bump all of them and add each one's notes file.
 - Publish dependencies first (a package before the ones that depend on it): `workspace:^` publishes

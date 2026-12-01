@@ -3,7 +3,7 @@
 `@gild-ui/react-native-markdown` is the markdown viewer of Gild UI for React Native, the phone counterpart of
 [`@gild-ui/react-markdown`](../react-markdown): **the same component names, props, theme slots and theme
 configuration**, drawn as native views and texts with [`@gild-ui/react-native`](../react-native). It follows
-[`../packages.md`](../packages.md) (layout, `publishConfig` dist-swap, 100% coverage; a version of its own until its platform has every component, then the family's),
+[`../packages.md`](../packages.md) (layout, `publishConfig` dist-swap, 100% coverage, the lockstep version),
 [`../react-markdown/markdown.md`](../react-markdown/markdown.md) for what the markdown components are, and
 [`../react-native/react-native.md`](../react-native/react-native.md) for what a phone does differently.
 
