@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "license": "MIT",
-  "description": "A Vite + Vue app with one page made of @gild-ui/vue: View, Flex, Typography, Button, TextInput and Modal, with the theme switch.",
+  "description": "A Vite + Vue app with one page made of @gild-ui/vue: View, Flex, Typography, Button, TextInput and Modal, and a markdown document of @gild-ui/vue-markdown, with the theme switch.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -15,6 +15,7 @@
   "dependencies": {
     "@gild-ui/core": "workspace:*",
     "@gild-ui/vue": "workspace:*",
+    "@gild-ui/vue-markdown": "workspace:*",
     "vue": "^3.5.46"
   },
   "devDependencies": {

@@ -4,23 +4,25 @@ Monorepo for the `@soroush.tech` UI libraries, extracted from [`soroush-tech/cor
 
 ## Packages
 
-| Package                                                                        | Description                                                                                          |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| [`@soroush.tech/styled-system`](https://github.com/soroush-tech/styled-system) | Style-prop system, in its own repository: responsive style functions, `system()`, theme-aware scales |
-| [`@gild-ui/react`](packages/react)                                             | Gild UI for React: the components, the theme provider and hooks, `styled`                            |
-| [`@gild-ui/core`](packages/core)                                               | What the platforms share and that needs no framework: the theme and the catalog                      |
-| [`@gild-ui/react-markdown`](packages/react-markdown)                           | Markdown editor and renderer for Gild UI for React, with its own libraries                           |
-| [`@gild-ui/react-native`](packages/react-native)                               | Gild UI for React Native: the same components, props and themes on iOS and Android                   |
-| [`@gild-ui/vue`](packages/vue)                                                 | Gild UI for Vue: the same components, props and themes as Vue components                             |
-| [`@soroush.design/cli`](packages/cli)                                          | The command line: `init` sets Gild UI up in an existing React app                                    |
-| [`@soroush.design/mcp`](packages/mcp)                                          | MCP server exposing the components, READMEs, and tokens to AI coding tools                           |
-| [`@soroush.tech/ui-spec`](packages/ui-spec)                                    | Generative-UI spec on A2UI v1.0: catalogs, a behavior schema, and validators                         |
-| [`@gild-ui/hooks`](packages/hooks)                                             | React hooks that belong to no component and no theme                                                 |
-| [`@gild-ui/lab`](packages/lab)                                                 | Incubator for components heading into Gild UI (private, internal)                                    |
-| [`@gild-ui/story-demo`](packages/story-demo)                                   | Renders CSF3 stories as interactive docs demos (private, internal)                                   |
-| [`@gild-ui/docs-content`](packages/docs-content)                               | Component registry and README parsing shared by the docs app and MCP server                          |
-| [`@gild-ui/contract`](packages/contract)                                       | The final public shape as export lists and type tests (private, internal)                            |
-| [`@soroush.tech/eslint-config`](packages/eslint-config)                        | Shared oxlint config and custom lint plugins (private, internal)                                     |
+| Package                                                                        | Description                                                                                             |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| [`@soroush.tech/styled-system`](https://github.com/soroush-tech/styled-system) | Style-prop system, in its own repository: responsive style functions, `system()`, theme-aware scales    |
+| [`@gild-ui/react`](packages/react)                                             | Gild UI for React: the components, the theme provider and hooks, `styled`                               |
+| [`@gild-ui/core`](packages/core)                                               | What the platforms share and that needs no framework: the theme and the catalog                         |
+| [`@gild-ui/react-markdown`](packages/react-markdown)                           | Markdown editor and renderer for Gild UI for React, with its own libraries                              |
+| [`@gild-ui/react-native`](packages/react-native)                               | Gild UI for React Native: the same components, props and themes on iOS and Android                      |
+| [`@gild-ui/react-native-markdown`](packages/react-native-markdown)             | The markdown viewer of Gild UI for React Native: `Preview` and `CodeBlock` as native views and texts    |
+| [`@gild-ui/vue-markdown`](packages/vue-markdown)                               | The markdown viewer of Gild UI for Vue: `Preview` and `CodeBlock`, with the markup of the React package |
+| [`@gild-ui/vue`](packages/vue)                                                 | Gild UI for Vue: the same components, props and themes as Vue components                                |
+| [`@soroush.design/cli`](packages/cli)                                          | The command line: `init` sets Gild UI up in an existing React app                                       |
+| [`@soroush.design/mcp`](packages/mcp)                                          | MCP server exposing the components, READMEs, and tokens to AI coding tools                              |
+| [`@soroush.tech/ui-spec`](packages/ui-spec)                                    | Generative-UI spec on A2UI v1.0: catalogs, a behavior schema, and validators                            |
+| [`@gild-ui/hooks`](packages/hooks)                                             | React hooks that belong to no component and no theme                                                    |
+| [`@gild-ui/lab`](packages/lab)                                                 | Incubator for components heading into Gild UI (private, internal)                                       |
+| [`@gild-ui/story-demo`](packages/story-demo)                                   | Renders CSF3 stories as interactive docs demos (private, internal)                                      |
+| [`@gild-ui/docs-content`](packages/docs-content)                               | Component registry and README parsing shared by the docs app and MCP server                             |
+| [`@gild-ui/contract`](packages/contract)                                       | The final public shape as export lists and type tests (private, internal)                               |
+| [`@soroush.tech/eslint-config`](packages/eslint-config)                        | Shared oxlint config and custom lint plugins (private, internal)                                        |
 
 See [`packages/packages.md`](packages/packages.md) for workspace-package conventions.
 

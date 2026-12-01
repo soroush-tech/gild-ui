@@ -17,7 +17,11 @@ export function useDefaultProps<N extends keyof ThemeComponents>(
   name: N
 ): ComputedRef<DefaultPropsOf<N>> {
   const theme = useTheme()
-  // `N` is `never` until a library or the app adds components, which no indexing accepts: the theme's
-  // `components` is read by a name here.
-  return computed(() => Reflect.get(theme.value, 'components')?.[name]?.defaultProps ?? {})
+  // `N` is `never` until a library or the app adds components, which no indexing accepts, and the names
+  // a library adds are not the ones this file was written with: the theme's `components` is read as an
+  // object, by a name.
+  return computed(() => {
+    const target: object = theme.value
+    return Reflect.get(target, 'components')?.[name]?.defaultProps ?? {}
+  })
 }

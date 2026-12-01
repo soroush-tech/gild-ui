@@ -8,6 +8,8 @@ import { Modal } from '@gild-ui/vue/Modal'
 import { TextInput } from '@gild-ui/vue/TextInput'
 import { Typography } from '@gild-ui/vue/Typography'
 import { View } from '@gild-ui/vue/View'
+import { Preview } from '@gild-ui/vue-markdown/Preview'
+import { source } from './sample'
 import { themes } from './theme/themes'
 
 // The page's font, text colour and background come from the theme, as in the React apps: text
@@ -80,6 +82,10 @@ const save = () => {
               >Hello {{ name || 'there' }}</Typography
             >
           </Flex>
+        </View>
+
+        <View bg="paper" :p="3" borderRadius="md" borderWidth="thin" borderColor="default">
+          <Preview data-testid="markdown">{{ source }}</Preview>
         </View>
 
         <View bg="paper" :p="3" borderRadius="md" borderWidth="thin" borderColor="default">

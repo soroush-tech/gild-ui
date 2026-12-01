@@ -59,14 +59,16 @@ is **shared by platforms**, **brings third-party dependencies** an app should no
 install, or is **meant to be used without Gild UI**. Packages never re-export each other,
 so every name has one path.
 
-| Package                   | Holds                                                                                                                      | An app writes                           |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `@gild-ui/core`           | What every platform shares and needs no framework: the theme, tokens, `createTheme`, `baseTheme`, breakpoints, the catalog | `@gild-ui/core/theme`                   |
-| `@gild-ui/hooks`          | General hooks, one subpath each, usable without Gild UI                                                                    | `@gild-ui/hooks/useDebounce`            |
-| `@gild-ui/react`          | The components (one subpath each) and the styling system: `ThemeProvider`, `useTheme`, `styled`, `Global`, ...             | `@gild-ui/react/Button`, `.../useTheme` |
-| `@gild-ui/react-markdown` | The markdown editor and renderer, with its third-party libraries; a peer of `@gild-ui/react`                               | `@gild-ui/react-markdown/Editor`        |
-| `@gild-ui/react-native`   | The same components, props and themes as `@gild-ui/react`, drawn with the views of iOS and Android                         | `@gild-ui/react-native/Button`          |
-| `@gild-ui/vue`            | The same components, props and themes as `@gild-ui/react`, as Vue components                                               | `@gild-ui/vue/Button`                   |
+| Package                          | Holds                                                                                                                                    | An app writes                            |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `@gild-ui/core`                  | What every platform shares and needs no framework: the theme, tokens, `createTheme`, `baseTheme`, breakpoints, the catalog               | `@gild-ui/core/theme`                    |
+| `@gild-ui/hooks`                 | General hooks, one subpath each, usable without Gild UI                                                                                  | `@gild-ui/hooks/useDebounce`             |
+| `@gild-ui/react`                 | The components (one subpath each) and the styling system: `ThemeProvider`, `useTheme`, `styled`, `Global`, ...                           | `@gild-ui/react/Button`, `.../useTheme`  |
+| `@gild-ui/react-markdown`        | The markdown editor and renderer, with its third-party libraries; a peer of `@gild-ui/react`                                             | `@gild-ui/react-markdown/Editor`         |
+| `@gild-ui/react-native`          | The same components, props and themes as `@gild-ui/react`, drawn with the views of iOS and Android                                       | `@gild-ui/react-native/Button`           |
+| `@gild-ui/vue`                   | The same components, props and themes as `@gild-ui/react`, as Vue components                                                             | `@gild-ui/vue/Button`                    |
+| `@gild-ui/react-native-markdown` | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, as native views and texts; a peer of `@gild-ui/react-native` | `@gild-ui/react-native-markdown/Preview` |
+| `@gild-ui/vue-markdown`          | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, in Vue; a peer of `@gild-ui/vue`                             | `@gild-ui/vue-markdown/Preview`          |
 
 A scope on npm has one level, so a package of a platform is named `@gild-ui/<platform>-<name>`,
 never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`). `@soroush.design/mcp` and `@soroush.design/cli` are outside it, with the `@soroush.design` scope.
@@ -84,7 +86,7 @@ and a diagram library, and an app that wants buttons should not install either. 
 `@gild-ui/react-markdown` are one product: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/design-system/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
-one place the guard, the publish workflow and this page agree on. `@soroush.design/mcp`, `@soroush.design/cli` and `@soroush.tech/ui-spec` keep a version of their own. So do the packages of the other platforms, `@gild-ui/react-native` and `@gild-ui/vue`: each keeps its own version until it has every component of `@gild-ui/react`, and then joins the set.
+one place the guard, the publish workflow and this page agree on. `@soroush.design/mcp`, `@soroush.design/cli` and `@soroush.tech/ui-spec` keep a version of their own. So do the packages of the other platforms, `@gild-ui/react-native`, `@gild-ui/vue` and their markdown packages: each keeps its own version until it has every component of `@gild-ui/react`, and then joins the set.
 
 - **A change to any of them bumps all of them**, with one release-notes file each (an unchanged
   package says so in a line).
@@ -217,6 +219,23 @@ framework must not install. Its conventions, and how it shares source with the R
   React package's but for a written list of exceptions, `src/parity.test.ts` that the markup and classes are
   the same, and `packages/contract/exports/vue.json` lists the names of each entry.
 
+### The markdown packages of the platforms
+
+`@gild-ui/react-native-markdown` and `@gild-ui/vue-markdown` are the viewers (`Preview`, `CodeBlock`) of
+`@gild-ui/react-markdown` with the same names, props, theme slots and theme configuration, for the
+platform packages. They are packages of their own because they bring the markdown parser, which an app
+that does not show markdown must not install, and each is a peer of its platform package. Their
+conventions are in [`react-native-markdown/react-native-markdown.md`](./react-native-markdown/react-native-markdown.md)
+and [`vue-markdown/vue-markdown.md`](./vue-markdown/vue-markdown.md); in short:
+
+- **The parsing is shared, the rendering is not.** The markdown string to the tree is one module of the
+  web package (`react-markdown/src/tree`), which both compile in and the web package does not import; each
+  platform walks the tree with its own primitives. The editor, live editing and diagrams are not in them yet.
+- **The same API is tested.** `type-tests/sameApi.ts` checks the props of each viewer against the web
+  package's but for a written list, `type-tests/augmentation.ts` the theme slots through the built
+  declarations, and `packages/contract/exports/<name>.json` lists the names of each entry. The Vue package also
+  has `src/parity.test.ts`, which compares the markup of `Preview` with the web package's.
+
 ### Subpath names
 
 - A component of the React package sits directly under it and keeps its own name, capitalised:
@@ -256,7 +275,7 @@ Ask what the hook is about:
 - **An app imports from the packages by their real names.** The docs, the starters, `init`, the
   READMEs and the MCP content all write `@gild-ui/react/...`, and `@gild-ui/core/theme`
   for the theme.
-- **`core`, `hooks`, `react`, `react-markdown`, `react-native` and `vue` share one version**, published together in
+- **`core`, `hooks`, `react`, `react-markdown`, `react-native`, `react-native-markdown`, `vue` and `vue-markdown` share one version**, published together in
   dependency order.
 - **New packages start at `0.1.0`**, with release notes written for that version: what the package is
   and how to use it, not a list of changes against a package it replaces.

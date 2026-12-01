@@ -13,6 +13,8 @@
     "paths": {
       "@gild-ui/vue": ["../../packages/vue/dist/index.d.mts"],
       "@gild-ui/vue/*": ["../../packages/vue/dist/*.d.mts"],
+      "@gild-ui/vue-markdown": ["../../packages/vue-markdown/dist/index.d.mts"],
+      "@gild-ui/vue-markdown/*": ["../../packages/vue-markdown/dist/*.d.mts"],
       "@gild-ui/core/*": ["../../packages/core/dist/*.d.mts"]
     }
   },

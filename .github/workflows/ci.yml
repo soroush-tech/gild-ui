@@ -312,6 +312,8 @@ jobs:
           pnpm --filter @gild-ui/react-markdown test
           pnpm --filter @gild-ui/react-native test
           pnpm --filter @gild-ui/vue test
+          pnpm --filter @gild-ui/react-native-markdown test
+          pnpm --filter @gild-ui/vue-markdown test
 
   # The apps `create` starts (packages/cli): Gild UI and the cli are packed from this
   # checkout, an app is created on them, then typechecked, built and served, and its server HTML

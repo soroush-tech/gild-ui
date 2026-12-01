@@ -5,6 +5,8 @@ import { Modal } from '@gild-ui/react-native/Modal'
 import { TextInput } from '@gild-ui/react-native/TextInput'
 import { Typography } from '@gild-ui/react-native/Typography'
 import { View } from '@gild-ui/react-native/View'
+import { Preview } from '@gild-ui/react-native-markdown/Preview'
+import { source } from './sample'
 
 interface ScreenProps {
   scheme: string
@@ -54,6 +56,10 @@ export function Screen({ scheme, onSwitch }: ScreenProps) {
         <Button variant="outlined" onClick={() => setOpen(true)}>
           Open the modal
         </Button>
+
+        <View bg="paper" p={3} borderRadius="md">
+          <Preview>{source}</Preview>
+        </View>
       </Flex>
 
       <Modal isOpen={isOpen} onClose={() => setOpen(false)}>

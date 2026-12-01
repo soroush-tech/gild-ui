@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "license": "MIT",
-  "description": "An Expo app with one screen made of @gild-ui/react-native: View, Flex, Typography, Button, TextInput and Modal, with the theme switch. It runs on iOS, Android and the web from the same source.",
+  "description": "An Expo app with one screen made of @gild-ui/react-native: View, Flex, Typography, Button, TextInput and Modal, and a markdown document of @gild-ui/react-native-markdown, with the theme switch. It runs on iOS, Android and the web from the same source.",
   "main": "index.ts",
   "scripts": {
     "start": "expo start",
@@ -18,6 +18,7 @@
     "@expo/metro-runtime": "~58.0.17",
     "@gild-ui/core": "workspace:*",
     "@gild-ui/react-native": "workspace:*",
+    "@gild-ui/react-native-markdown": "workspace:*",
     "expo": "~58.1.0",
     "expo-status-bar": "~58.0.5",
     "react": "^19.3.1",

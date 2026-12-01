@@ -25,9 +25,11 @@ coverage:
           - react
           - react-markdown
           - react-native
+          - react-native-markdown
           - story-demo
           - ui-spec
           - vue
+          - vue-markdown
           # gen:codecov-patch-flags end
           # App flags are hand-managed; the docs app is not a package.
           - docs
@@ -73,6 +75,9 @@ flag_management:
     - name: react-native
       paths:
         - packages/react-native/
+    - name: react-native-markdown
+      paths:
+        - packages/react-native-markdown/
     - name: story-demo
       paths:
         - packages/story-demo/
@@ -82,6 +87,9 @@ flag_management:
     - name: vue
       paths:
         - packages/vue/
+    - name: vue-markdown
+      paths:
+        - packages/vue-markdown/
     # gen:codecov-flags end
     # The docs app flag (hand-managed - apps are not package-generated).
     - name: docs
@@ -141,6 +149,10 @@ component_management:
       name: react-native
       paths:
         - packages/react-native/**
+    - component_id: react-native-markdown
+      name: react-native-markdown
+      paths:
+        - packages/react-native-markdown/**
     - component_id: story-demo
       name: story-demo
       paths:
@@ -153,6 +165,10 @@ component_management:
       name: vue
       paths:
         - packages/vue/**
+    - component_id: vue-markdown
+      name: vue-markdown
+      paths:
+        - packages/vue-markdown/**
     # gen:codecov-components end
     - component_id: docs
       name: docs

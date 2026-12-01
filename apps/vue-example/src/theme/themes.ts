@@ -1,6 +1,7 @@
 // The themes of the app, written the way the Gild UI command line writes them: change any value, or
 // add a theme. Every token is listed in the theming guide of the docs.
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { syntaxDark, syntaxLight } from '@gild-ui/vue-markdown/CodeBlock'
 
 // To add tokens of your own, declare them here, then give them values in each theme:
 //
@@ -17,6 +18,7 @@ export const themes = defineThemes(
     light: createTheme(baseTheme, {
       name: 'light',
       colorScheme: 'light',
+      syntax: syntaxLight,
       logoFilter: 'brightness(0)',
       portraitBlend: 'multiply',
       portraitOpacity: 1,
@@ -68,6 +70,7 @@ export const themes = defineThemes(
     dark: createTheme(baseTheme, {
       name: 'dark',
       colorScheme: 'dark',
+      syntax: syntaxDark,
     }),
   },
   {}

@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "rootDir": "..",
+    "strict": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "@umber-style/react-native": ["../react-native/node_modules/@umber-style/react-native"],
+      "#overrides": ["../react-native/src/platform/overrides.ts"]
+    }
+  },
+  "include": ["src", "vitest.setup.ts", "vitest.react-native.ts"]
+}

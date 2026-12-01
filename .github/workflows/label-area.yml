@@ -33,9 +33,11 @@ jobs:
             react
             react-markdown
             react-native
+            react-native-markdown
             story-demo
             ui-spec
             vue
+            vue-markdown
             # gen:issue-areas end
         with:
           script: |

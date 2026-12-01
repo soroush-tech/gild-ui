@@ -6,7 +6,9 @@
     "skipLibCheck": true,
     "paths": {
       "@gild-ui/react-native": ["../../packages/react-native/dist/index.d.mts"],
-      "@gild-ui/react-native/*": ["../../packages/react-native/dist/*.d.mts"]
+      "@gild-ui/react-native/*": ["../../packages/react-native/dist/*.d.mts"],
+      "@gild-ui/react-native-markdown": ["../../packages/react-native-markdown/dist/index.d.mts"],
+      "@gild-ui/react-native-markdown/*": ["../../packages/react-native-markdown/dist/*.d.mts"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
