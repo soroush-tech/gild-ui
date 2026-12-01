@@ -283,6 +283,8 @@ app as the steps before it will leave it, and nothing is written until you say y
 
 - It runs no git, so it works in a folder with no repository, and committing its changes is
   yours.
+- It reads the files of the app's folder, and of `.storybook`; no other hidden folder, none that holds
+  output or dependencies, and no symbolic link.
 - It applies the steps in order, each step's edits and then its dependencies, and takes back every
   change if a write fails. It installs once, at the end, with your package manager and no scripts.
 - It prints what is left to you again as a checklist, with the file and line of each item.

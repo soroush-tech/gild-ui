@@ -180,7 +180,7 @@ describe('findRootFiles', () => {
 })
 
 describe('listAppFiles', () => {
-  it('lists every file, sorted, and none in a hidden, output or dependency folder', () => {
+  it('lists every file, sorted, and none in a hidden (but .storybook), output or dependency folder', () => {
     const root = createTestApp({
       'src/b.ts': '',
       'src/a/c.json': '',
@@ -189,9 +189,16 @@ describe('listAppFiles', () => {
       'node_modules/x/index.js': '',
       '.cache/y.js': '',
       '.env': '',
+      '.storybook/preview.tsx': '',
       'a/b/c/d/e/f/deep.ts': '',
     })
-    expect(listAppFiles(root)).toEqual(['package.json', 'readme.md', 'src/a/c.json', 'src/b.ts'])
+    expect(listAppFiles(root)).toEqual([
+      '.storybook/preview.tsx',
+      'package.json',
+      'readme.md',
+      'src/a/c.json',
+      'src/b.ts',
+    ])
   })
 
   it('does not follow a symbolic link', () => {

@@ -107,6 +107,8 @@ export function satisfiesRange(version: string, range: string): boolean {
 
 const SKIPPED_FOLDERS = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', 'public'])
 const MAX_DEPTH = 5
+/** The hidden folders that hold the app's own source: its Storybook configuration imports the design system too. */
+const SOURCE_HIDDEN_FOLDERS = new Set(['.storybook'])
 
 /**
  * Every file under the app's folder that starts a client-rendered app, by its path from the root.
@@ -133,14 +135,15 @@ export function findRootFiles(root: string, folder = '', depth = 0): string[] {
 }
 
 /**
- * Every file under the app's folder, by its path from the root, sorted. Hidden folders, the ones
- * that hold output or dependencies, and symbolic links are not listed.
+ * Every file under the app's folder, by its path from the root, sorted. Hidden folders (but
+ * `.storybook`, which holds source), the ones that hold output or dependencies, and symbolic
+ * links are not listed.
  */
 export function listAppFiles(root: string, folder = '', depth = 0): string[] {
   const found: string[] = []
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     const path = posix.join(folder, entry.name)
-    if (entry.name.startsWith('.')) continue
+    if (entry.name.startsWith('.') && !SOURCE_HIDDEN_FOLDERS.has(entry.name)) continue
     if (entry.isDirectory() && !SKIPPED_FOLDERS.has(entry.name) && depth < MAX_DEPTH) {
       found.push(...listAppFiles(root, path, depth + 1))
     } else if (entry.isFile()) {
