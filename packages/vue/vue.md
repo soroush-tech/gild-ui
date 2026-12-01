@@ -3,7 +3,7 @@
 `@gild-ui/vue` is Gild UI for Vue, a platform package of the family ([`../packages.md`](../packages.md)):
 **the same component names, props, slots, owner states and themes as [`@gild-ui/react`](../react)**, as Vue
 components over UmberStyle's Vue binding. It follows [`../packages.md`](../packages.md) (layout,
-`publishConfig` dist-swap, 100% coverage, the lockstep version) and, for what a component is,
+`publishConfig` dist-swap, 100% coverage; a version of its own until it has every component, then the family's) and, for what a component is,
 [`../react/design-system.md`](../react/design-system.md).
 
 ## One declaration of the props

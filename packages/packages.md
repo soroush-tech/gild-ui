@@ -84,7 +84,7 @@ and a diagram library, and an app that wants buttons should not install either. 
 `@gild-ui/react-markdown` are one product: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/design-system/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
-one place the guard, the publish workflow and this page agree on. `@soroush.design/mcp`, `@soroush.design/cli` and `@soroush.tech/ui-spec` keep a version of their own. So do the packages of the other platforms, `@gild-ui/react-native` first: each keeps its own version until it has every component of `@gild-ui/react`, and then joins the set.
+one place the guard, the publish workflow and this page agree on. `@soroush.design/mcp`, `@soroush.design/cli` and `@soroush.tech/ui-spec` keep a version of their own. So do the packages of the other platforms, `@gild-ui/react-native` and `@gild-ui/vue`: each keeps its own version until it has every component of `@gild-ui/react`, and then joins the set.
 
 - **A change to any of them bumps all of them**, with one release-notes file each (an unchanged
   package says so in a line).
