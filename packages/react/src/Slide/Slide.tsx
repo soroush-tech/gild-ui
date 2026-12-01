@@ -63,7 +63,16 @@ export function Slide({ direction = 'down', ...props }: Readonly<SlideProps>) {
         node.getBoundingClientRect()
         node.style.transition = transition
       },
-      onExit: measure,
+      // A child that is a component of the library does not get the style as an attribute but as
+      // a class, which an inline value written above outranks: the move starts and ends here, on
+      // the node, and its way out is the class's again.
+      onEntering: (node) => {
+        node.style.transform = 'none'
+      },
+      onExit: (node) => {
+        measure(node)
+        node.style.transform = ''
+      },
     }
   )
 }

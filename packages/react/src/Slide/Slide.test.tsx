@@ -4,6 +4,7 @@ import type { ReactElement } from 'react'
 import { baseTheme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { describeTransition } from '../utils/test/describeTransition'
+import { View } from '../View'
 import { Slide, type SlideProps } from './Slide'
 
 describeTransition('Slide', Slide, {
@@ -78,10 +79,11 @@ describe('Slide', () => {
       view({
         isShown: true,
         direction: 'up',
+        onEnter: (node) => seen.push(node.style.transform),
         onEntering: (node) => seen.push(node.style.transform),
       })
     )
-    expect(seen).toEqual([offsets.up])
+    expect(seen).toEqual([offsets.up, 'none'])
     tick(baseTheme.transitions.duration.standard)
     expect(child().style.transform).toBe('none')
     expect(child().style.transition).toContain('transform')
@@ -97,6 +99,24 @@ describe('Slide', () => {
     tick(baseTheme.transitions.duration.standard)
     rerender(view({ direction: 'up', isShown: false }))
     expect(child().style.transform).toBe(offsets.up)
+  })
+
+  // A component of the library takes the style as a class, never as an attribute: what the slide
+  // wrote on the node to start from must not stay there, or the child stays out of its place.
+  it('moves a child that is a component of the library to its place, and out again', () => {
+    const { rerender } = mount(
+      <Slide isShown direction="up">
+        <View data-testid="child">Hello</View>
+      </Slide>
+    )
+    tick(baseTheme.transitions.duration.standard)
+    expect(child().style.transform).toBe('none')
+    rerender(
+      <Slide isShown={false} direction="up">
+        <View data-testid="child">Hello</View>
+      </Slide>
+    )
+    expect(child().style.transform).toBe('')
   })
 
   it('mirrors left and right in a right-to-left page', () => {
