@@ -279,7 +279,7 @@
     "from": "@soroush.tech/design-system/engine: `globalStyles`, `CacheProvider`, `styleCache`, `createCache`",
     "to": "@gild-ui/react/engine (same path)",
     "kind": "mechanical",
-    "how": "Import rewrite of the specifier only. The names are kept but are the new engine's: `createCache` takes UmberStyle's options, `CacheProvider`/`styleCache` are used with `@umber-style/server` (STY-007, STY-008, STY-009).",
+    "how": "Import rewrite of the specifier only. The names are kept but are the new engine's: `createCache` takes UmberStyle's options, `CacheProvider`/`styleCache` are used with `styleServer` of `@gild-ui/react/server` (STY-007, STY-008, STY-009).",
     "evidence": [
       "2.2.0:packages/design-system/src/engine/index.ts:3",
       "HEAD:packages/react/src/engine/index.ts:2"
@@ -479,7 +479,7 @@
     "id": "IMP-EMOTION",
     "area": "imports",
     "from": "imports of `@emotion/react`, `@emotion/styled`, `@emotion/cache`, `@emotion/css`, `@emotion/server` in the app's own code",
-    "to": "no equivalent import; use the styling system of `@gild-ui/react` (styled, css, keyframes, Global, useStyle) and, for server extraction, `@umber-style/server`",
+    "to": "no equivalent import; use the styling system of `@gild-ui/react` (styled, css, keyframes, Global, useStyle) and, for server extraction, `styleServer` of `@gild-ui/react/server`",
     "kind": "manual",
     "how": "The step reports each import with file and line and names the replacement from STY-014 (`css`/`keyframes`/`Global`/`useTheme`/`ThemeProvider` have equivalents; `jsx`, `ClassNames`, `Interpolation`, `SerializedStyles` do not). 2.2.0 pulled `@emotion/react` and `@emotion/styled` in as dependencies, so apps imported them without declaring them.",
     "evidence": ["npm @soroush.tech/design-system@2.2.0:package.json:731"],
@@ -1120,9 +1120,9 @@
     "id": "STY-008",
     "area": "ssr",
     "from": "critical-CSS extraction with `@emotion/server` (`createEmotionServer(cache).extractCritical`/`createInstance`) over `styleCache`/`CacheProvider` from `/engine` (Vike docs app, Astro, SSG)",
-    "to": "`@umber-style/server`: render under `<CacheProvider value={styleCache}>` and extract with `createInstance(styleCache)`",
+    "to": "`styleServer` of `@gild-ui/react/server`: render under `<CacheProvider value={styleCache}>` and extract with `styleServer.extractCriticalToChunks(html)`",
     "kind": "manual",
-    "how": "Report `@emotion/server` imports and `extractCritical*`/`renderStylesToString` calls; the new dependency `@umber-style/server` (^0.8.0) is added by the user (DEP-007).",
+    "how": "Report `@emotion/server` imports and `extractCritical*`/`renderStylesToString` calls; the replacement is `styleServer` of `@gild-ui/react/server`, which needs no dependency of its own (DEP-007).",
     "evidence": [
       "2.2.0:packages/design-system/src/engine/index.ts:3",
       "2.2.0:apps/docs/src/renderer/+onRenderHtml.tsx:3",
@@ -1415,9 +1415,9 @@
     "id": "DEP-007",
     "area": "dependencies",
     "from": "(none) server-side style extraction used `@emotion/server`",
-    "to": "add `@umber-style/server` `^0.8.0` for extraction (non-Next SSR/SSG); Next App Router needs nothing",
+    "to": "nothing to add: `@gild-ui/react/server` extracts the styles (non-Next SSR/SSG), and the Next App Router needs nothing",
     "kind": "manual",
-    "how": "Reported together with STY-008; the user adds it.",
+    "how": "Reported together with STY-008; the app adds no package, and takes `@emotion/server` out of its dependencies once nothing imports it.",
     "evidence": ["HEAD:packages/react/docs/engine.md:29"],
     "fixtures": null
   },

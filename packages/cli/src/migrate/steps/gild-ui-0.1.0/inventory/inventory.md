@@ -25,7 +25,7 @@ What the numbers say, in short:
 - **Components did not change their API.** 121 component functions compared (106 design-system + 15 markdown; the new side has 110 + 15, the 4 extra are new sub-components; every old component exists on the same subpath, except ThemeProvider and LayoutProvider, which moved with their entries, and StylesConsumer, which is removed (EXP-005)). Own props: 0 removed, 0 renamed, 0 added, 0 changed value sets, 0 changed optionality (only the `as` prop of Flex, Grid, Quote, TableContainer and View is now declared by the engine instead of by the package: same accepted values). Defaults: the catalog of 93 components is identical option by option (values, defaults, scales, content, two-way, events, variants, examples), and the 401 comparable source files differ in 0 default values of any component. Only type _names_ moved (`keyof ButtonVariants` -> `ButtonVariant`, `keyof ThemePalette` -> `ThemeColor`, `keyof ThemeSizes` -> `ThemeSize`): same literal sets on the built-in theme.
 - **Imports are the bulk of the work, and almost all mechanical:** 79 old import paths, 837 (path, name) pairs: 470 kept at the same relative path under the new package name, 360 moved to another path, 0 renamed, 6 removed (all types).
 - **The theme moved its component looks.** `createTheme` is tokens-only; `components` go to `defineThemes(themes, components)`, which is also what makes the typing of `color="brand"` / `variant="pill"` work through `Register`. `baseTheme` is value-identical (223 leaf keys, 0 diff).
-- **The styling engine change is where the manual work and the risk are:** SSR setup (registry / `@emotion/server` -> nothing / `@umber-style/server`), theme tokens becoming CSS variables (string math on tokens breaks), `css` and `keyframes` semantics, Emotion-specific selectors in tests, the `css` prop.
+- **The styling engine change is where the manual work and the risk are:** SSR setup (registry / `@emotion/server` -> nothing / `styleServer` of `@gild-ui/react/server`), theme tokens becoming CSS variables (string math on tokens breaks), `css` and `keyframes` semantics, Emotion-specific selectors in tests, the `css` prop.
 - **React 19.2.8 is now the minimum** (peers were `^18 || ^19`).
 
 ## 2. Import paths and exported names
@@ -111,7 +111,7 @@ Added (new names with no old counterpart), by group - not a migration concern, l
 | `css` prop                               | not part of the API; works only if the app set Emotion's `jsxImportSource` (a Paper README example shows it)                                           | none (STY-004)                                                                                                                                                                                               |
 | cache                                    | `styleCache` (Emotion cache, key `soroush`) used only by SSR providers; `styled` used Emotion's default cache (class `css-<hash>`)                     | `styleCache` (UmberStyle cache, key `soroush`) is the one cache the engine writes to; classes `soroush-<hash>`                                                                                               |
 | SSR (Next)                               | client `Providers` with an Emotion registry (`createCache`, `cache.compat`, `useServerInsertedHTML`) over `CacheProvider` + `ThemeProvider` + `Global` | server layout + `ThemeProvider`; `providers.tsx` imports the themes, and `setup()` (`configure({ serverTheme })`) is called by `instrumentation.ts`, `instrumentation-client.ts` and the layout; no registry |
-| SSR (others)                             | `@emotion/server` extraction                                                                                                                           | `@umber-style/server` `createInstance(styleCache)` under `<CacheProvider value={styleCache}>`                                                                                                                |
+| SSR (others)                             | `@emotion/server` extraction                                                                                                                           | `styleServer` of `@gild-ui/react/server` under `<CacheProvider value={styleCache}>`                                                                                                                |
 | style element                            | `<style data-emotion="css <ids>">` (or `<key> ...`)                                                                                                    | `<style data-style="soroush">`; server: `data-precedence="soroush" data-href`, registry: `data-umber ... data-umber-registry`; nonce from the page's `script[nonce]`                                         |
 | class prefix                             | `css-` (default) / the app's cache key                                                                                                                 | `soroush-`                                                                                                                                                                                                   |
 
@@ -125,7 +125,7 @@ Added (new names with no old counterpart), by group - not a migration concern, l
 | hooks                              | `@soroush.tech/hooks` private, peer `react ^19.2.8`                                                                                                                               | `@gild-ui/hooks`, peer `react ^19.2.8`                                                                                                                                            |
 | bin                                | `design-system` -> `dist/bin.mjs` (`init`)                                                                                                                                        | none; `npx @soroush.design/cli init` (bin `soroush-design`)                                                                                                                       |
 | remove from apps                   | `@emotion/*` (also `@emotion/server`, `@emotion/css`)                                                                                                                             | engine packages come with `@gild-ui/react`                                                                                                                                        |
-| add to apps                        | -                                                                                                                                                                                 | `@gild-ui/core` (themes), `@soroush.tech/styled-system` (style props), `@umber-style/server` (non-Next SSR extraction only)                                                       |
+| add to apps                        | -                                                                                                                                                                                 | `@gild-ui/core` (themes), `@soroush.tech/styled-system` (style props)                                                       |
 
 ## 7. Items
 
@@ -225,7 +225,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** @soroush.tech/design-system/engine: `globalStyles`, `CacheProvider`, `styleCache`, `createCache`
 - **To:** @gild-ui/react/engine (same path)
-- **How:** Import rewrite of the specifier only. The names are kept but are the new engine's: `createCache` takes UmberStyle's options, `CacheProvider`/`styleCache` are used with `@umber-style/server` (STY-007, STY-008, STY-009).
+- **How:** Import rewrite of the specifier only. The names are kept but are the new engine's: `createCache` takes UmberStyle's options, `CacheProvider`/`styleCache` are used with `styleServer` of `@gild-ui/react/server` (STY-007, STY-008, STY-009).
 - **2.2.0 fixtures:** 7 occurrence(s) in 6 file(s) - docs-app 4, cli init templates + type-test app 2, mcp + plugin 1; e.g. 2.2.0:apps/docs/src/common/Bootstrap.tsx:2, 2.2.0:apps/docs/src/renderer/+onRenderHtml.tsx:6, 2.2.0:apps/docs/src/theme/GlobalStyles.tsx:8
 - **Evidence:** `2.2.0:packages/design-system/src/engine/index.ts:3`, `HEAD:packages/react/src/engine/index.ts:2`
 
@@ -296,7 +296,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### IMP-EMOTION - manual
 
 - **From:** imports of `@emotion/react`, `@emotion/styled`, `@emotion/cache`, `@emotion/css`, `@emotion/server` in the app's own code
-- **To:** no equivalent import; use the styling system of `@gild-ui/react` (styled, css, keyframes, Global, useStyle) and, for server extraction, `@umber-style/server`
+- **To:** no equivalent import; use the styling system of `@gild-ui/react` (styled, css, keyframes, Global, useStyle) and, for server extraction, `styleServer` of `@gild-ui/react/server`
 - **How:** The step reports each import with file and line and names the replacement from STY-014 (`css`/`keyframes`/`Global`/`useTheme`/`ThemeProvider` have equivalents; `jsx`, `ClassNames`, `Interpolation`, `SerializedStyles` do not). 2.2.0 pulled `@emotion/react` and `@emotion/styled` in as dependencies, so apps imported them without declaring them.
 - **2.2.0 fixtures:** 9 occurrence(s) in 7 file(s) - docs-app 3, story-demo 5, mcp + plugin 1; e.g. 2.2.0:apps/docs/src/demos/scope.ts:2, 2.2.0:apps/docs/src/renderer/+onRenderHtml.test.tsx:20, 2.2.0:apps/docs/src/renderer/+onRenderHtml.tsx:3
 - **Evidence:** `npm @soroush.tech/design-system@2.2.0:package.json:731`
@@ -621,8 +621,8 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### STY-008 - manual
 
 - **From:** critical-CSS extraction with `@emotion/server` (`createEmotionServer(cache).extractCritical`/`createInstance`) over `styleCache`/`CacheProvider` from `/engine` (Vike docs app, Astro, SSG)
-- **To:** `@umber-style/server`: render under `<CacheProvider value={styleCache}>` and extract with `createInstance(styleCache)`
-- **How:** Report `@emotion/server` imports and `extractCritical*`/`renderStylesToString` calls; the new dependency `@umber-style/server` (^0.8.0) is added by the user (DEP-007).
+- **To:** `styleServer` of `@gild-ui/react/server`: render under `<CacheProvider value={styleCache}>` and extract with `styleServer.extractCriticalToChunks(html)`
+- **How:** Report `@emotion/server` imports and `extractCritical*`/`renderStylesToString` calls; the replacement is `styleServer` of `@gild-ui/react/server`, which needs no dependency of its own (DEP-007).
 - **2.2.0 fixtures:** 2 occurrence(s) in 2 file(s) - docs-app 2; e.g. 2.2.0:apps/docs/src/renderer/+onRenderHtml.test.tsx:20, 2.2.0:apps/docs/src/renderer/+onRenderHtml.tsx:3
 - **Evidence:** `2.2.0:packages/design-system/src/engine/index.ts:3`, `2.2.0:apps/docs/src/renderer/+onRenderHtml.tsx:3`, `HEAD:packages/react/docs/engine.md:29`
 
@@ -692,8 +692,8 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### DEP-007 - manual
 
 - **From:** (none) server-side style extraction used `@emotion/server`
-- **To:** add `@umber-style/server` `^0.8.0` for extraction (non-Next SSR/SSG); Next App Router needs nothing
-- **How:** Reported together with STY-008; the user adds it.
+- **To:** nothing to add: `@gild-ui/react/server` extracts the styles (non-Next SSR/SSG), and the Next App Router needs nothing
+- **How:** Reported together with STY-008; the app adds no package, and takes `@emotion/server` out of its dependencies once nothing imports it.
 - **Evidence:** `HEAD:packages/react/docs/engine.md:29`
 
 #### DEP-008 - manual
