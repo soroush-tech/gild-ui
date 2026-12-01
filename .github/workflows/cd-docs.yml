@@ -3,17 +3,17 @@
 name: CD · Docs
 
 # Deploys docs.soroush.tech from the composed docs-dist branch: the live site rebuilds
-# on every CI-passed legacy push; a package publish freezes that package's section under
+# on every CI-passed design-system-2x push; a package publish freezes that package's section under
 # /<pkg>/<version>/, built once from the release's git tag and stored forever. Manual
 # dispatch backfills or repairs a single snapshot. A tag from before the docs app (the
 # releases cut in soroush-tech/core) is built by scripts/legacy-docs-snapshot.sh.
 #
 # A reusable workflow, not a workflow_run one: workflow_run fires only from the default
 # branch's copy of a workflow, and the default branch is not the one that deploys. ci.yml
-# calls it (deploy: live) once its ci-ok passed on a legacy push, and cd-packages.yml calls
+# calls it (deploy: live) once its ci-ok passed on a design-system-2x push, and cd-packages.yml calls
 # it (deploy: snapshot, after_publish: true) after a stable publish. Both callers pass the
 # commit through github.sha, which a called workflow shares with its caller.
-# Every deploying job refuses to run from any ref but legacy: a copy of this file that
+# Every deploying job refuses to run from any ref but design-system-2x: a copy of this file that
 # reaches another branch can never push docs-dist.
 
 on:
@@ -61,7 +61,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Rebuild the live tree on every successful CI run on legacy.
+  # Rebuild the live tree on every successful CI run on design-system-2x.
   live:
     if: inputs.deploy == 'live'
     runs-on: ubuntu-latest
@@ -70,9 +70,9 @@ jobs:
     permissions:
       contents: write # commits to the docs-dist branch
     steps:
-      - name: Refuse to deploy from any ref but legacy
+      - name: Refuse to deploy from any ref but design-system-2x
         run: |
-          [ "$GITHUB_REF" = "refs/heads/legacy" ]             || { echo "::error::docs-dist is deployed from legacy only, not $GITHUB_REF"; exit 1; }
+          [ "$GITHUB_REF" = "refs/heads/design-system-2x" ]             || { echo "::error::docs-dist is deployed from design-system-2x only, not $GITHUB_REF"; exit 1; }
 
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -142,9 +142,9 @@ jobs:
       matrix:
         package: [design-system, markdown, styled-system, mcp, ui-spec, cli]
     steps:
-      - name: Refuse to deploy from any ref but legacy
+      - name: Refuse to deploy from any ref but design-system-2x
         run: |
-          [ "$GITHUB_REF" = "refs/heads/legacy" ]             || { echo "::error::docs-dist is deployed from legacy only, not $GITHUB_REF"; exit 1; }
+          [ "$GITHUB_REF" = "refs/heads/design-system-2x" ]             || { echo "::error::docs-dist is deployed from design-system-2x only, not $GITHUB_REF"; exit 1; }
 
       - name: Checkout Repository (full history for release tags)
         uses: actions/checkout@v7

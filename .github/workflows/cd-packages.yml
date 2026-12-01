@@ -13,8 +13,8 @@ name: CD · Packages (npm)
 # the target version; scripts/prerelease-versions.mjs turns it into the published one:
 #   alpha  - <target>-alpha.N under the `alpha` dist-tag, from any branch whose commit passed
 #            CI, so a PR can be tried in real apps before it merges. No GitHub Release.
-#   rc     - <target>-rc.N under `rc`, from legacy. A GitHub pre-release.
-#   stable - <target> under `latest`, from legacy. A GitHub Release. Its docs snapshot follows.
+#   rc     - <target>-rc.N under `rc`, from design-system-2x. A GitHub pre-release.
+#   stable - <target> under `latest`, from design-system-2x. A GitHub Release. Its docs snapshot follows.
 # N counts up from what npm already has; a prerelease never touches `latest`.
 
 on:
@@ -33,7 +33,7 @@ on:
           - ui-spec
         # gen:publish-options end
       channel:
-        description: Release channel (`alpha` from a CI-passed branch; `rc` and `stable` from legacy)
+        description: Release channel (`alpha` from a CI-passed branch; `rc` and `stable` from design-system-2x)
         required: true
         type: choice
         default: alpha
@@ -56,7 +56,7 @@ jobs:
       contents: write # create the GitHub Release + tag
       checks: read # read the commit's ci-ok result for an alpha
     steps:
-      # rc and stable come off legacy only. An alpha may come off any branch, but only a commit
+      # rc and stable come off design-system-2x only. An alpha may come off any branch, but only a commit
       # whose CI finished green: ci-ok is the single required check of ci.yml, and a branch
       # without a PR has no CI run, so it can't publish.
       - name: Check the branch and CI
@@ -65,8 +65,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$CHANNEL" != "alpha" ]; then
-            [ "$GITHUB_REF" = "refs/heads/legacy" ] \
-              || { echo "::error::$CHANNEL publishes from legacy only, not $GITHUB_REF"; exit 1; }
+            [ "$GITHUB_REF" = "refs/heads/design-system-2x" ] \
+              || { echo "::error::$CHANNEL publishes from design-system-2x only, not $GITHUB_REF"; exit 1; }
             exit 0
           fi
           conclusion=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=ci-ok" \
@@ -110,7 +110,7 @@ jobs:
             node -e 'process.exit(require(`./packages/${process.env.PKG}/package.json`).private === true ? 1 : 0)' \
               || { echo "::error::$PKG is private - not publishable"; exit 1; }
             node -e 'process.exit(require(`./packages/${process.env.PKG}/package.json`).name.startsWith("@soroush.design/") ? 1 : 0)' \
-              || { echo "::error::$PKG is an @soroush.design package - it is published from main, not legacy"; exit 1; }
+              || { echo "::error::$PKG is an @soroush.design package - it is published from main, not design-system-2x"; exit 1; }
             PKGS="$PKG"
           fi
           for pkg in $PKGS; do
@@ -156,7 +156,7 @@ jobs:
       # unset (even an empty value makes pnpm use token auth instead of falling back to
       # OIDC). Skip a version already on the registry rather than fail trying to republish
       # it - with `all`, that skip is the filter: only packages whose version isn't on npm
-      # yet actually publish. Bump a package version on legacy to release it. Each package
+      # yet actually publish. Bump a package version on design-system-2x to release it. Each package
       # runs in a subshell so a skip exits only that iteration and cd resets; a real
       # publish failure is recorded but doesn't abort the loop, so the remaining packages
       # still publish and the step fails at the end.
@@ -270,7 +270,7 @@ jobs:
   # workflow checks the ref itself and holds the cd-docs environment.
   docs-snapshot:
     needs: publish
-    if: inputs.channel == 'stable' && github.ref == 'refs/heads/legacy'
+    if: inputs.channel == 'stable' && github.ref == 'refs/heads/design-system-2x'
     permissions:
       contents: write # the called workflow commits to the docs-dist branch
     uses: ./.github/workflows/cd-docs.yml

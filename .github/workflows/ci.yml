@@ -5,7 +5,7 @@ name: CI
 on:
   push:
     branches:
-      - 'legacy'
+      - 'design-system-2x'
   pull_request:
 
 # A push run is never cancelled: it may end in the docs deploy, which must not stop halfway.
@@ -508,7 +508,7 @@ jobs:
   # called workflow builds apps/docs and pushes the docs-dist branch (see cd-docs.yml).
   docs-live:
     needs: [ci-ok]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/legacy'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/design-system-2x'
     permissions:
       contents: write # the called workflow commits to the docs-dist branch
     uses: ./.github/workflows/cd-docs.yml
