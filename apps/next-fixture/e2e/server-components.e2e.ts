@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// The page is a server component. Its static components are styled by the default theme of defineThemes (the first theme):
+// The page is a server component. Its static components are styled by the default theme the app gave configure:
 // the tokens, the `defaults` and a look from `components`, in the first HTML, so a browser with no
 // JavaScript shows them. The interactive components are client components the page renders.
 //
@@ -53,10 +53,15 @@ test.describe('with no JavaScript', () => {
     await expect(page.getByRole('tab', { name: 'One' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  test('the server chooses the theme from the cookie', async ({ page, context, baseURL }) => {
+  test('the server always sends the default theme, whatever the browser chose', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    // No cookie carries the choice: a request that says "dark" gets the default theme.
     await context.addCookies([{ name: 'scheme', value: 'dark', url: baseURL! }])
     await page.goto('/')
-    await expectStaticLook(page, dark)
+    await expectStaticLook(page, light)
   })
 })
 
@@ -83,18 +88,41 @@ test.describe('with JavaScript', () => {
     await expect(page.getByRole('tab', { name: 'One' })).toHaveAttribute('aria-selected', 'false')
   })
 
-  test('the switch moves the page between light and dark, and the choice is kept', async ({
+  test('the switch moves the client and the server components, with no reload', async ({
     page,
   }) => {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
     await expectStaticLook(page, light)
+    expect(await style(page, 'counter', 'background-color')).toBe(light.brand)
     await page.getByTestId('switch').click()
     await expect.poll(() => style(page, 'paper', 'background-color')).toBe(dark.paper)
     await expectStaticLook(page, dark)
-    await page.reload()
-    await expectStaticLook(page, dark)
+    // The page's own background follows too.
+    await expect
+      .poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+      .not.toBe('rgb(255, 255, 255)')
+    await expect.poll(() => style(page, 'counter', 'background-color')).toBe(dark.brand)
     await page.getByTestId('switch').click()
     await expect.poll(() => style(page, 'paper', 'background-color')).toBe(light.paper)
+  })
+
+  test('a stored dark theme is shown after hydration, with no hydration warning', async ({
+    page,
+  }) => {
+    const problems: string[] = []
+    page.on('console', (message) => {
+      if (message.type() === 'error' || /hydrat/i.test(message.text()))
+        problems.push(message.text())
+    })
+    page.on('pageerror', (error) => problems.push(error.message))
+    await page.addInitScript(() => localStorage.setItem('scheme', 'dark'))
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    await expect.poll(() => style(page, 'paper', 'background-color')).toBe(dark.paper)
+    await expectStaticLook(page, dark)
+    await page.reload()
+    await expect.poll(() => style(page, 'paper', 'background-color')).toBe(dark.paper)
+    expect(problems).toEqual([])
   })
 })

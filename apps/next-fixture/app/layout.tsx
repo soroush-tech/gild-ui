@@ -1,28 +1,24 @@
-import { Global } from '@gild-ui/react/Global'
 import { StyleRegistry } from '@gild-ui/react/next'
-import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
-import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
 import './nonce'
 import { Providers } from './Providers'
-import { cookieName, themes } from './theme'
+import { setup } from './setup'
+
+// `next build` prerenders without calling `register()` of instrumentation.ts, so the layout, which
+// every page of the build loads, configures the engine too. The same call again does nothing.
+setup()
 
 export const metadata = { title: 'Server components', icons: { icon: 'data:,' } }
 
-// A server component: the theme of the page is chosen from the cookie, so the first HTML has it.
-// `StyleRegistry` writes the styles of each request with the nonce proxy.ts gave it.
-export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const scheme = (await cookies()).get(cookieName)?.value === 'dark' ? 'dark' : 'light'
+// A server component: the server never knows the browser's theme, so it renders the app's default
+// theme (the `serverTheme` of `setup`), and `Providers` shows the stored theme after
+// hydration. `StyleRegistry` writes the styles of each request with the nonce proxy.ts gave it.
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
       <body>
         <StyleRegistry>
-          <ThemeProvider theme={themes[scheme]}>
-            <Global
-              styles={(theme) => ({ body: { margin: 0, background: theme.background.primary } })}
-            />
-            <Providers>{children}</Providers>
-          </ThemeProvider>
+          <Providers>{children}</Providers>
         </StyleRegistry>
       </body>
     </html>

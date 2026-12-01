@@ -64,9 +64,7 @@ export const themes = defineThemes(
     light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
     dark: createTheme(baseTheme, { name: 'dark', colorScheme: 'dark' }),
   },
-  {},
-  // The theme server components read, which have no provider above them (the first theme if left out).
-  { default: 'dark' }
+  {}
 )
 
 declare module '@gild-ui/core/theme' {
@@ -79,6 +77,24 @@ export function App() {
   return <ThemeProvider theme={themes.dark}>{/* your app */}</ThemeProvider>
 }
 ```
+
+Then configure the engine once, in a module of its own, with the theme the app starts in. It is what
+server components, and a component with no provider above it, read:
+
+```ts
+// setup.ts
+import { configure } from '@gild-ui/react/engine'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.dark })
+}
+```
+
+Call `setup()` first in each entry of the app that runs first: the top of `main.tsx` in a Vite app,
+`+onCreateGlobalContext` in Vike, an integration in Astro, `instrumentation.ts`,
+`instrumentation-client.ts` and the root layout in Next.js. [The engine](/react/engine/) lists them
+all. The same call again does nothing.
 
 `baseTheme` is a complete dark-schemed default, so empty overrides are a valid start. The second
 argument of `defineThemes` holds the looks of the components, the same in every theme.

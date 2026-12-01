@@ -1,8 +1,8 @@
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 
-// The app's one theme module. The root layout (a server component) and the client components import
-// it, so the server and the browser each hold the same `components` and `defaults`.
+// The app's themes: `setup.ts` configures the engine with one of them, and `Providers` (a client
+// component) renders them, so the server and the browser hold the same `components` and `defaults`.
 const brand = { defaults: { surfaceRadius: 'lg' } } as const
 
 const light = createTheme(baseTheme, {
@@ -40,5 +40,4 @@ declare module '@gild-ui/core/theme' {
   }
 }
 
-export const cookieName = 'scheme'
 export type Scheme = keyof typeof themes

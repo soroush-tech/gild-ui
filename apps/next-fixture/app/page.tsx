@@ -7,12 +7,11 @@ import { Skeleton } from '@gild-ui/react/Skeleton'
 import { Tab, Tabs } from '@gild-ui/react/Tabs'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { Button } from '@gild-ui/react/Button'
-import { switchScheme } from './actions'
 import { Counter } from './Counter'
 import { Later } from './Later'
+import { SchemeSwitch } from './SchemeSwitch'
 
-// A server component page: the static components render here with the default theme of defineThemes,
+// A server component page: the static components render here with the default theme of configure,
 // and the interactive ones (`Button`, `Tabs`, `Counter`) are client components it renders.
 export default function Page() {
   return (
@@ -43,11 +42,7 @@ export default function Page() {
       <Flex gap={2} mt={3}>
         <Counter />
         <Later />
-        <form action={switchScheme}>
-          <Button type="submit" variant="outlined" data-testid="switch">
-            Switch theme
-          </Button>
-        </form>
+        <SchemeSwitch />
       </Flex>
     </View>
   )

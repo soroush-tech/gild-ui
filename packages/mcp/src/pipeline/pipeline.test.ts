@@ -191,7 +191,7 @@ describe('token pipeline', () => {
     const serialized = new Set(scales.map((scale) => scale.name))
     const skipped = names.filter((name) => !serialized.has(name))
     // A new scale added to baseTheme must appear here with no other change.
-    expect(skipped.sort()).toEqual(['colorScheme', 'name'])
+    expect(skipped.sort()).toEqual(['$modes', 'colorScheme', 'components', 'defaults', 'name'])
   })
 
   it('carries real token values', async () => {

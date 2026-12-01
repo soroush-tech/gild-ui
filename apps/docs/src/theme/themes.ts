@@ -243,9 +243,7 @@ const darkTheme = createTheme(baseTheme, {
   shadows: darkShadows,
 })
 
-// `default` is what a server component reads with no provider above it: the theme the provider
-// starts in (dark, see ThemeModeProvider).
-const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components, { default: 'dark' })
+const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)
 
 export const { light, dark } = themes
 

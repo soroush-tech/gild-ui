@@ -6,8 +6,10 @@ import type { TokenScale } from '../types'
 type Leaf = string | number
 type ThemeNode = Leaf | ThemeNode[] | { [key: string]: ThemeNode }
 
-// Scales that describe the theme's identity rather than a token contract.
-const SKIP = new Set(['name', 'colorScheme'])
+// Scales that describe the theme's identity rather than a token contract, `$modes` (how the
+// engine writes the tokens: data about them, no token), and the parts an app's themes fill
+// (`components`, `defaults`), which the base theme holds empty.
+const SKIP = new Set(['name', 'colorScheme', '$modes', 'components', 'defaults'])
 
 const isLeaf = (node: ThemeNode): node is Leaf =>
   typeof node === 'string' || typeof node === 'number'

@@ -65,7 +65,7 @@ export const renderTokensReference = (bundle: ContentBundle): string =>
 
 // Consumer references the design-system package owns; the plugin ships copies so the
 // skill works without the repo checked out.
-const COPIED = ['setup.md', 'layout-kit.md', 'theme.ts', 'providers.tsx']
+const COPIED = ['setup.md', 'layout-kit.md', 'theme.ts', 'providers.tsx', 'scheme.ts']
 
 const pluginFiles = (bundle: ContentBundle): Array<{ name: string; body: string }> => [
   { name: 'components.md', body: renderComponentsReference(bundle) },

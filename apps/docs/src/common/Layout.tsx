@@ -41,6 +41,14 @@ const SidebarPanel = styled(View)({ borderRadius: PANEL_RADIUS })
 // The content column takes what the sidebar and the contents leave.
 const ContentColumn = styled(View)({ flex: '1 1 0' })
 
+// The contents stay in view below the header: a one-off offset, which is no step of the space scale.
+const StickyContents = styled(View)({
+  position: 'sticky',
+  top: '8.5rem',
+  maxHeight: 'calc(100dvh - 8.5rem)',
+  overflowY: 'auto',
+})
+
 // What the head needs to know to line its tabs up with the content: the room beside it.
 const Main = styled(Flex, {
   shouldForwardProp: createShouldForwardProp([...systemProps, 'layout', 'hasToc']),
@@ -126,14 +134,9 @@ function LayoutFrame({ children, sidebar, hasToc, head }: Readonly<LayoutProps>)
                     minWidth={TOC_WIDTH}
                     ml={4}
                   >
-                    <View
-                      position="sticky"
-                      top="8.5rem"
-                      maxHeight="calc(100dvh - 8.5rem)"
-                      overflowY="auto"
-                    >
+                    <StickyContents>
                       <OnThisPage />
-                    </View>
+                    </StickyContents>
                   </View>
                 )}
               </Flex>
