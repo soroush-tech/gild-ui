@@ -12,7 +12,14 @@ import inventory from './inventory/inventory.json'
 import { step } from './index'
 
 const ROOT = join(import.meta.dirname, 'fixtures')
-const NAMES = ['docs-app', 'init-templates', 'synthetic']
+const NAMES = [
+  'docs-app',
+  'init-templates',
+  'synthetic',
+  'next-instrumentation',
+  'next-14',
+  'astro',
+]
 const PM = { name: 'pnpm', isYarnBerry: false } as const
 const START = { package: '@soroush.tech/design-system', version: '2.2.0' }
 

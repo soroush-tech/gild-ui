@@ -7,6 +7,7 @@ prerendered at build time with its styles in the HTML, then moving between pages
 - `src/pages/` holds the pages: a folder per route, each with its `+Page`.
 - `src/pages/+Layout.tsx` is the frame every page renders in, inside the app's providers.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/pages/+onCreateGlobalContext.ts` runs it on the server and in the browser.
 - In `src/pages/`, `+onRenderHtml` and `+onRenderClient` render the pages, with the styles each page uses in its HTML.
 - [TanStack Query](https://tanstack.com/query): the query client lives in `+Layout`. The home page's `Greeting` reads `src/data/api.ts` with a query.
 - [Jotai](https://jotai.org): `src/state/scheme.ts` holds the color scheme and `src/state/counter.ts` the home page's count, in atoms.

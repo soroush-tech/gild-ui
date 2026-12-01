@@ -34,7 +34,13 @@ Publish this package first: Gild UI's release names its exact version. CD orders
   `init`, and `src/create/` runs `create`.
 - `src/detect/` reads the app: its package manager, React, its root, a workspace's apps.
 - `src/plan/` works out every change from what `detect` read, writing nothing: the files, the
-  root's edit, the install. It reads files only through `InitFacts.readFile`.
+  root's edit, the install. It reads files only through `InitFacts.readFile`. `setupWiring.ts`
+  holds where an app calls `setup()` (the module that configures the engine, once for the whole
+  program): the entry of each framework `detect.findFramework` names - Vike's
+  `+onCreateGlobalContext`, the root of a Vite or React Router app, an Astro integration, Next.js's
+  `instrumentation.ts`, `instrumentation-client.ts` and root layout. `init` uses it for the root of a
+  client-rendered app and `migrate` for every framework; both follow the safety rules: it edits a file
+  only in the standard shape and prints the lines to add for any other.
 - `src/apply/` writes the plan, taking every change back when a write fails.
 - `src/templates/` holds the files `init` writes. Each starts with `MARKER`
   (`// Set up by @gild-ui/react init.`), which is how a second run tells its own files from the
@@ -97,8 +103,9 @@ template is not a program until its markers are applied; the apps it writes are 
 typechecked as the `type-tests/create-*` fixtures, which the starters' tests keep in step.
 
 What stays in code: `package.json` (its packages come from the choices, at the versions in this
-package's own `devDependencies`), and the themes and `Providers`, which are `init`'s templates
-(`src/templates/templates.ts`).
+package's own `devDependencies`), and the themes, `Providers` and `setup`, which are `init`'s templates
+(`src/templates/templates.ts`); the starters wire `setup()` with their own files (Vike's
+`+onCreateGlobalContext`, `main.tsx`, an integration in `astro.config.mjs`).
 
 ### The Astro starter
 

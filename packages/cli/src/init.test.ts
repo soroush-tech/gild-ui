@@ -64,6 +64,7 @@ describe('runInit', () => {
     expect(listApp(root).filter((path) => !before.includes(path))).toEqual([
       'src/theme',
       'src/theme/Providers.ts',
+      'src/theme/setup.ts',
       'src/theme/themes.ts',
     ])
   })

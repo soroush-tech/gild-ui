@@ -1,16 +1,22 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { createProvidersSource, createThemesSource, isSetUpByInit, MARKER } from './templates'
+import {
+  createProvidersSource,
+  createSetupSource,
+  createThemesSource,
+  isSetUpByInit,
+  MARKER,
+} from './templates'
 
 describe('createThemesSource', () => {
   it('default-exports defineThemes of named themes, each createTheme(base, {...literal})', () => {
-    const source = createThemesSource({ isTypeScript: true, scheme: 'light' })
+    const source = createThemesSource({ isTypeScript: true })
     expect(source.startsWith(MARKER)).toBe(true)
     expect(source).toMatch(
       /\nconst themes = defineThemes\(\n {2}\{\n {4}light: createTheme\(baseTheme, \{\n/
     )
     expect(source).toMatch(/\n {4}dark: createTheme\(baseTheme, \{\n/)
-    expect(source).toMatch(/\n {2}\},\n {2}\{\} satisfies ThemeComponents,\n/)
+    expect(source).toMatch(/\n {2}\},\n {2}\{\} satisfies ThemeComponents\n\)\n/)
     expect(source).toMatch(/\nexport default themes\n$/)
     // Every theme ends with a literal object: no theme is built by a function or from a variable.
     const themeCalls = [...source.matchAll(/createTheme\((\w+), (.)/g)]
@@ -21,24 +27,61 @@ describe('createThemesSource', () => {
   })
 
   it('gives a TypeScript app the augmentation stub, as a comment, and the registration; a JavaScript app neither', () => {
-    const source = createThemesSource({ isTypeScript: true, scheme: 'light' })
+    const source = createThemesSource({ isTypeScript: true })
     expect(source).toContain("// declare module '@gild-ui/core/theme' {")
     expect(source).toContain(
       "\ndeclare module '@gild-ui/core/theme' {\n  interface Register {\n    themes: typeof themes\n  }\n}\n"
     )
-    expect(createThemesSource({ isTypeScript: false, scheme: 'light' })).not.toContain(
-      'declare module'
+    expect(createThemesSource({ isTypeScript: false })).not.toContain('declare module')
+  })
+
+  it('configures nothing: the setup module does, and the themes only name what the app starts in', () => {
+    const ts = createThemesSource({ isTypeScript: true })
+    expect(ts).not.toContain('configure')
+    expect(ts).not.toContain('{ default:')
+    expect(ts).toContain("import type { ThemeComponents } from '@gild-ui/react'")
+    const js = createThemesSource({ isTypeScript: false })
+    expect(js).not.toContain('configure')
+    expect(js).not.toContain('ThemeComponents')
+  })
+})
+
+describe('createSetupSource', () => {
+  it('exports setup(), which configures the engine with the theme the app starts in', () => {
+    const source = createSetupSource({
+      isTypeScript: true,
+      themesImport: './themes',
+      theme: 'themes.dark',
+    })
+    expect(source.startsWith(MARKER)).toBe(true)
+    expect(source).toContain("import { configure } from '@gild-ui/react/engine'")
+    expect(source).toContain("import themes from './themes'")
+    expect(source).toContain(
+      'export function setup(): void {\n  configure({ serverTheme: themes.dark })\n}'
     )
   })
 
-  it('names the theme the app starts in as the default theme, and types the components in TypeScript only', () => {
-    const dark = createThemesSource({ isTypeScript: true, scheme: 'dark' })
-    expect(dark).not.toContain('registerBaseTheme')
-    expect(dark).toContain("import type { ThemeComponents } from '@gild-ui/react'")
-    expect(dark).toContain("{ default: 'dark' }")
-    const js = createThemesSource({ isTypeScript: false, scheme: 'light' })
-    expect(js).toContain("{ default: 'light' }")
-    expect(js).not.toContain('ThemeComponents')
+  it('has no types in a JavaScript app', () => {
+    const source = createSetupSource({
+      isTypeScript: false,
+      themesImport: './themes.js',
+      theme: 'themes.light',
+    })
+    expect(source).toContain('export function setup() {')
+    expect(source).toContain("import themes from './themes.js'")
+  })
+
+  it('imports the themes by a name the module exports, under a first line of its own', () => {
+    const source = createSetupSource({
+      isTypeScript: true,
+      lead: '// Set up by someone.',
+      themesImport: '../theme',
+      themes: { name: 'appThemes', isDefault: false },
+      theme: "appThemes['dark-mode']",
+    })
+    expect(source.startsWith('// Set up by someone. Configures')).toBe(true)
+    expect(source).toContain("import { appThemes } from '../theme'")
+    expect(source).toContain("configure({ serverTheme: appThemes['dark-mode'] })")
   })
 })
 

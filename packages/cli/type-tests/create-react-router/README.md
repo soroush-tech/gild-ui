@@ -12,6 +12,7 @@ between them with no reload.
   inside the app's providers. `src/components/RouterLink.tsx` is Gild UI's `Link`, moving
   to a page with no reload.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` runs it first.
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, and `src/pages/item/` shows one: their loaders read the data before the router shows the page. Make them fetch your own.
 - `src/pages/index/Counter.tsx` counts the presses of its button, in its own state.
 - [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com): `npm run test` runs `src/pages/index/Page.test.tsx`, which checks the title and the counter.

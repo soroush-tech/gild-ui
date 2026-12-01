@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { Providers } from '../../theme/Providers'
+import { setup } from '../../theme/setup'
 import Page from './+Page'
 
 /** The home page, inside the providers the app gives it. */
@@ -16,6 +17,9 @@ function renderPage() {
 }
 
 describe('the home page', () => {
+  // The engine is configured once, as the app does it, before any page renders.
+  beforeAll(setup)
+
   // Vitest has no globals here, so Testing Library cannot clean up on its own.
   afterEach(cleanup)
 

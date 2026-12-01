@@ -11,6 +11,7 @@ React parts render at build time only.
   styles once a page.
 - Each React part of a page renders inside `Island`, at build time.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; the integration in `astro.config.mjs` runs it in the browser, before the islands hydrate, and on the server.
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, with a page for each,
   read at build time: make them fetch your own.
 - [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com): `npm run test`

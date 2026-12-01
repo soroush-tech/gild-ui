@@ -8,6 +8,7 @@ every page rendered on the server, on each request, with its styles in the HTML,
 - `src/pages/` holds the pages: a folder per route, each with its `+Page`.
 - `src/pages/+Layout.tsx` is the frame every page renders in, inside the app's providers.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/pages/+onCreateGlobalContext.ts` runs it on the server and in the browser.
 - In `src/pages/`, `+onRenderHtml` renders each page on the server and `+onRenderClient` takes it over in the browser, with the styles each page uses in its HTML.
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, with a page for each.
   Their `+data` hooks read the data on each request: make them fetch your own.

@@ -411,8 +411,30 @@ describe('the theme', () => {
         'src/a.ts'
       )
     ).toBe(
-      `import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'\n\nconst components = { Button: {} }\n\nconst themes = defineThemes({\n  light: createTheme(baseTheme, { name: 'light' }),\n  'dark': createTheme(baseTheme, {\n    name: 'dark',\n  }),\n}, components)\n\nexport default themes\n`
+      `import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'\n\nconst components = { Button: {} }\n\nexport const themes = defineThemes({\n  light: createTheme(baseTheme, { name: 'light' }),\n  'dark': createTheme(baseTheme, {\n    name: 'dark',\n  }),\n}, components)\n\nexport default themes\n`
     )
+  })
+
+  it('gives themes with no components an empty one, and exports them for the setup module', () => {
+    const out = migrate(
+      `${HEAD}
+const themes = { 'dark-mode': createTheme(baseTheme, { name: 'dark' }), light: createTheme(baseTheme, {}) }
+`,
+      'src/a.ts'
+    )
+    expect(out).toContain("export const themes = defineThemes({ 'dark-mode'")
+    expect(out).toContain('}, {})')
+    expect(out).not.toContain('configure')
+  })
+
+  it('does not wrap themes of which only some have components', () => {
+    const out = migrate(
+      `${HEAD}const components = {}
+const themes = { a: createTheme(baseTheme, { components }), b: createTheme(baseTheme, {}) }
+`,
+      'src/a.ts'
+    )
+    expect(out).not.toContain('configure')
   })
 
   it('takes the annotation off a themes object it hands to defineThemes', () => {
@@ -448,7 +470,7 @@ export const themes: Record<string, Theme> = {
       'src/a.ts'
     )
     expect(out).toContain(
-      'const themes = defineThemes(\n  { aVeryLongNameForALightTheme: aVeryLongNameForALightThemeTheme, aVeryLongNameForADarkTheme: aVeryLongNameForADarkThemeTheme },\n  components\n)'
+      'export const themes = defineThemes(\n  { aVeryLongNameForALightTheme: aVeryLongNameForALightThemeTheme, aVeryLongNameForADarkTheme: aVeryLongNameForADarkThemeTheme },\n  components\n)'
     )
   })
 
@@ -791,6 +813,7 @@ describe('package.json', () => {
       'DEP-003',
       undefined,
       undefined,
+      'SET-001',
     ])
   })
 
@@ -927,5 +950,87 @@ describe('the helpers', () => {
       '@gild-ui/react/engine',
     ])
     expect(targetsOfPath('@soroush.tech/design-system/nope')).toEqual([])
+  })
+})
+
+describe('the setup module', () => {
+  const HEAD = "import { baseTheme, createTheme } from '@soroush.tech/design-system/theme'\n"
+  const THEMES = `${HEAD}export const themes = {\n  light: createTheme(baseTheme, { name: 'light' }),\n  dark: createTheme(baseTheme, { name: 'dark' }),\n}\n`
+  const ROOT =
+    "import { ThemeProvider } from '@soroush.tech/design-system/theme'\nimport { themes } from './theme'\n\ncreateRoot(el).render(<ThemeProvider theme={themes.light}>x</ThemeProvider>)\n"
+  const created = (changes: Change[]) =>
+    Object.fromEntries(
+      changes.flatMap((change) => (change.kind === 'create' ? [[change.path, change.content]] : []))
+    )
+  const reportsOf = (changes: Change[], code: string) =>
+    changes.filter((change) => change.kind === 'report' && change.code === code)
+
+  it('writes setup.ts next to the themes, which configures the engine with the first of them', () => {
+    const out = run({ 'src/theme.ts': THEMES, 'src/main.tsx': ROOT })
+    const content = created(out.changes)['src/setup.ts']
+    expect(content).toContain("import { configure } from '@gild-ui/react/engine'")
+    expect(content).toContain("import { themes } from './theme'")
+    expect(content).toContain('configure({ serverTheme: themes.light })')
+    // The themes are exported by the name the module imports them by.
+    expect(out.after['src/theme.ts']).toContain('export const themes = defineThemes({')
+    expect(out.after['src/theme.ts']).not.toContain('configure')
+  })
+
+  it('calls setup() in the root in the same edit as the root rewrite of its imports', () => {
+    const out = run({ 'src/theme.ts': THEMES, 'src/main.tsx': ROOT })
+    const edits = out.changes.filter(
+      (change) => change.kind === 'edit' && change.path === 'src/main.tsx'
+    )
+    expect(edits).toHaveLength(1)
+    expect(out.after['src/main.tsx']).toContain(
+      "import { ThemeProvider } from '@gild-ui/react/ThemeProvider'"
+    )
+    expect(out.after['src/main.tsx']).toContain("import { setup } from './setup'\n\nsetup()")
+  })
+
+  it('names a theme that is no identifier by its key', () => {
+    const out = run({
+      'src/theme.js': `${HEAD}const themes = { 'dark-mode': createTheme(baseTheme, {}) }\n`,
+    })
+    expect(created(out.changes)['src/setup.js']).toContain(
+      "configure({ serverTheme: themes['dark-mode'] })"
+    )
+    expect(created(out.changes)['src/setup.js']).toContain('export function setup() {')
+  })
+
+  it('reports the lines to add, SET-002, for an entry it cannot edit', () => {
+    const out = run({ 'src/theme.ts': THEMES })
+    expect(reportsOf(out.changes, 'SET-002')).toEqual([
+      expect.objectContaining({ path: 'package.json', line: 1 }),
+    ])
+  })
+
+  it('reports SET-001, with the module to write, when no module collects the themes', () => {
+    const out = run({ 'src/a.ts': "import { Card } from '@soroush.tech/design-system/Card'\n" })
+    expect(reportsOf(out.changes, 'SET-001')).toEqual([
+      expect.objectContaining({
+        path: 'package.json',
+        line: 1,
+        message: expect.stringContaining('configure({ serverTheme: themes.light })'),
+      }),
+    ])
+    expect(created(out.changes)).toEqual({})
+  })
+
+  it('writes nothing over a setup module the app has, and reports what it must hold', () => {
+    const out = run({ 'src/theme.ts': THEMES, 'src/setup.ts': 'export {}\n' })
+    expect(created(out.changes)).toEqual({})
+    expect(reportsOf(out.changes, 'SET-001')).toEqual([
+      expect.objectContaining({
+        path: 'src/setup.ts',
+        message: expect.stringContaining('exists, so the step left it as it is'),
+      }),
+    ])
+  })
+
+  it('says nothing about an app that configures the engine already', () => {
+    const out = run({ 'src/setup.ts': 'configure({ serverTheme: themes.light })\n' })
+    expect(reportsOf(out.changes, 'SET-001')).toEqual([])
+    expect(created(out.changes)).toEqual({})
   })
 })

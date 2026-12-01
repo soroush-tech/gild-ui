@@ -12,6 +12,7 @@ between them with no reload.
   inside the app's providers. `src/components/RouterLink.tsx` is Gild UI's `Link`, moving
   to a page with no reload.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` runs it first.
 <!-- @if sample-data && (tanstack-query || swr) -->
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, and `src/pages/item/` shows one: both read them through `src/data/api.ts`.
 <!-- @elif sample-data -->

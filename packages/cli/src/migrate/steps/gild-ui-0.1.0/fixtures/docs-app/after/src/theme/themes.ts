@@ -240,7 +240,7 @@ const darkTheme = createTheme(baseTheme, {
   shadows: darkShadows,
 })
 
-const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)
+export const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)
 
 export const { light, dark } = themes
 

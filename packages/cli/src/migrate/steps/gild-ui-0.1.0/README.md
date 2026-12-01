@@ -53,7 +53,23 @@ things this step has to do.
 - **`components` in `createTheme`**, when every `createTheme` call of a file has the same
   `components` and the file collects its themes in one place (an object of the calls, or consts
   gathered by `const themes = { light, dark }`): moved into `defineThemes(themes, components)`; the
-  exported names stay (`export const { light, dark } = themes`). A `: Theme` on those themes (or a type on the object that holds them) is removed: the registered type is the result of `defineThemes`, and an annotation makes a type cycle.
+  exported names stay (`export const { light, dark } = themes`), and the themes object is exported by
+  its name. Themes with no `components` get an empty one. A `: Theme` on those themes (or a type on the
+  object that holds them) is removed: the registered type is the result of `defineThemes`, and an
+  annotation makes a type cycle.
+- **The setup module and its calls** (`setup.ts`, with `plan/setupWiring.ts`, the code `init` uses):
+  `setup.ts` is written next to the module that collects the themes, importing them by the exported
+  name and configuring the engine with the first of them (`configure({ serverTheme: themes.<first> })`,
+  from `@gild-ui/react/engine`: what server components, and a component with no provider above it,
+  read). The framework is detected as `init` detects it (`findFramework`), and `setup()` is called
+  where it runs first: Vike's `+onCreateGlobalContext` (created next to the shallowest `+config`,
+  `+onRenderHtml` or `+onRenderClient`, or the call goes first in the function the app has); the top of
+  the one file that starts a Vite or React Router app, and of `entry-server`; Next.js's
+  `instrumentation.ts` (first in `register()`, or a new file), `instrumentation-client.ts` and the root
+  layout; an Astro integration in `astro.config`. The wiring is planned over the files as the rest of
+  the step leaves them, so a root whose imports were rewritten gets the call in the same edit. A file
+  is never overwritten: a `setup.ts` that exists, no module that collects the themes (`SET-001`), and an
+  entry that is not the standard shape or is missing (`SET-002`) are reported with the exact lines.
 - **`Theme['components']`** is `ThemeComponents`; the `declare module` of the old theme is the
   core one.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and
@@ -77,8 +93,11 @@ lists of what no source line shows: output and type differences, to check once t
 ## Fixtures and tests
 
 `fixtures/docs-app` is the documentation app at the 2.2.0 tag, trimmed to the files the step
-touches; `fixtures/init-templates` is what `init` wrote at 2.2.0; `fixtures/synthetic` has every
-shape the first two do not (the `css` prop, the pragma, `TabsVariants`, owner states, `/testing`,
+touches; `fixtures/init-templates` is what `init` wrote at 2.2.0; `fixtures/next-instrumentation` is a
+Next.js app that has an `instrumentation.ts` already (the call goes into its `register()`),
+`fixtures/astro` an Astro app (the integration), `docs-app` is a Vike app and `init-templates` a
+Vite one; `fixtures/synthetic` has every
+shape the others do not (the `css` prop, the pragma, `TabsVariants`, owner states, `/testing`,
 `/catalog`, `withTheme`, keyframes, the Tooltip arrow, a file that does not parse, ...).
 `fixtures.test.ts` runs the step through the runner over each `before` and compares every file and
 the report list with `after` and `reports.json`, runs it again over the result (nothing left to

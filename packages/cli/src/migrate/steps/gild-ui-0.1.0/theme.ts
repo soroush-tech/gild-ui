@@ -28,9 +28,17 @@ interface ThemeCall {
 
 const isBlank = (text: string) => /^[ \t]*$/.test(text)
 
+/** The themes a file collects in `defineThemes`: the name it exports them as, and the one the app starts in. */
+export interface CollectedThemes {
+  binding: string
+  first: string
+}
+
 export class ThemeMigrator {
   readonly edits: Edit[] = []
   readonly reports: FileReport[] = []
+  /** Set once the file's themes are collected: what the app's `setup` module imports and configures with. */
+  collected: CollectedThemes | undefined
   /** What the step takes out of the text, so an import that only served it can go. */
   private readonly removed: Range[] = []
 
@@ -110,15 +118,19 @@ export class ThemeMigrator {
   /** The themes of the file become the first argument of `defineThemes`, when its shape is known. */
   private moveComponents(calls: ThemeCall[]): boolean {
     const withComponents = calls.filter((item) => item.components)
-    if (withComponents.length === 0) return false
-    if (withComponents.length !== calls.length) return false
-    const values = new Set(
-      withComponents.map(({ components }) =>
-        components!.value.type === 'Identifier' ? components!.value.name : undefined
+    if (withComponents.length > 0 && withComponents.length !== calls.length) return false
+    // Themes with no `components` get an empty one: `defineThemes` is what the app registers.
+    let shared = '{}'
+    if (withComponents.length > 0) {
+      const values = new Set(
+        withComponents.map(({ components }) =>
+          components!.value.type === 'Identifier' ? components!.value.name : undefined
+        )
       )
-    )
-    const [shared] = values
-    if (values.size !== 1 || !shared || !this.isDeclaredAtTopLevel(shared)) return false
+      const [name] = values
+      if (values.size !== 1 || !name || !this.isDeclaredAtTopLevel(name)) return false
+      shared = name
+    }
     const shape = this.readThemesObject(calls)
     if (!shape) return false
     for (const { components, object } of withComponents) this.removeProperty(components!, object)
@@ -159,12 +171,24 @@ export class ThemeMigrator {
         holder.properties.length === calls.length &&
         this.isTopLevelConst(calls[0].ancestors.at(-3)!)
       ) {
-        const declarator = calls[0].ancestors.at(-3)!
+        const declarator = calls[0].ancestors.at(-3)! as VariableDeclarator
+        const [first] = holder.properties as ObjectProperty[]
         return (components) => {
           const edits = [
             { start: holder.start!, end: holder.start!, text: 'defineThemes(' },
             { start: holder.end!, end: holder.end!, text: `, ${components})` },
           ]
+          const statement = this.ast.program.body.find(
+            (item) => item.start! <= declarator.start! && declarator.end! <= item.end!
+          )!
+          // The app's `setup` module imports the themes by this name, so the file exports it.
+          if (statement.type !== 'ExportNamedDeclaration') {
+            edits.push({ start: statement.start!, end: statement.start!, text: 'export ' })
+          }
+          this.collected = {
+            binding: (declarator.id as Identifier).name,
+            first: nameOfKey(first.key)!,
+          }
           // `const themes: Record<string, Theme> = ...` is the same cycle as a theme annotated
           // with `Theme`: the registered type is the result of `defineThemes`, with no annotation.
           const { id } = declarator as VariableDeclarator
@@ -230,7 +254,8 @@ export class ThemeMigrator {
         if (id.typeAnnotation) this.removed.push([id.typeAnnotation.start!, id.typeAnnotation.end!])
       }
       const pairs = properties.map(({ key, local }) => `${key}: ${tokens.get(local)}`).join(', ')
-      const head = `${collector.exported ? 'export ' : ''}const ${collector.name} = defineThemes(`
+      // The app's `setup` module imports the themes by this name, so the file exports it.
+      const head = `export const ${collector.name} = defineThemes(`
       const one = `${head}{ ${pairs} }, ${components})`
       const call = one.length <= 100 ? one : `${head}\n  { ${pairs} },\n  ${components}\n)`
       const names = (isExported: boolean) =>
@@ -249,6 +274,7 @@ export class ThemeMigrator {
         end: collection.end!,
         text: [call, ...destructures].join('\n\n'),
       })
+      this.collected = { binding: collector.name, first: properties[0].key }
       return edits
     }
   }
@@ -257,7 +283,7 @@ export class ThemeMigrator {
   private findCollection(declared: Map<string, unknown>):
     | {
         statement: Node
-        collector: { name: string; exported: boolean }
+        collector: { name: string }
         properties: { key: string; local: string }[]
       }
     | undefined {
@@ -284,7 +310,7 @@ export class ThemeMigrator {
         known.length === declared.size &&
         known.every(({ local }) => declared.has(local))
       ) {
-        return { statement, collector: { name: item.id.name, exported }, properties: known }
+        return { statement, collector: { name: item.id.name }, properties: known }
       }
     }
     return undefined

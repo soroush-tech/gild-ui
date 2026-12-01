@@ -12,6 +12,7 @@ between them with no reload.
   inside the app's providers. `src/components/RouterLink.tsx` is Gild UI's `Link`, moving
   to a page with no reload.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` runs it first.
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, and `src/pages/item/` shows one: both read them through `src/data/api.ts`.
 - [TanStack Query](https://tanstack.com/query): the query client lives in `Layout`. The home page's `Greeting` and the items pages read `src/data/api.ts` with queries, and the form sends its values with a mutation.
 - [msw](https://mswjs.io): `src/mocks/handlers.ts` is a mock API, which answers the greeting, the form, the sample items in the browser while `VITE_MSW` in `.env` is true.

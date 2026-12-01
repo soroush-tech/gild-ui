@@ -1,0 +1,21 @@
+import react from '@astrojs/react'
+import { defineConfig } from 'astro/config'
+
+// Configures the engine once for the whole program (src/theme/setup.ts): in the browser before the
+// islands hydrate, and on the server before a page is rendered.
+function setupEngine() {
+  const run = "import { setup } from '/src/theme/setup.ts'; setup()"
+  return {
+    name: 'setup-engine',
+    hooks: {
+      'astro:config:setup': ({ injectScript }) => {
+        injectScript('before-hydration', run)
+        injectScript('page-ssr', run)
+      },
+    },
+  }
+}
+
+export default defineConfig({
+  integrations: [setupEngine(), react()],
+})

@@ -177,9 +177,14 @@ const UNSUPPORTED_FRAMEWORKS: [string, string][] = [
   ['react-native', 'React Native'],
 ]
 
+/** The framework an app is built on that init does not set up yet, if any: its package and its name. */
+export function findFramework(packageJson: PackageJson): [string, string] | undefined {
+  return UNSUPPORTED_FRAMEWORKS.find(([name]) => getDependency(packageJson, name))
+}
+
 /** The framework an app is built on that init does not set up yet, if any. */
 export function findUnsupportedFramework(packageJson: PackageJson): string | undefined {
-  return UNSUPPORTED_FRAMEWORKS.find(([name]) => getDependency(packageJson, name))?.[1]
+  return findFramework(packageJson)?.[1]
 }
 
 /**

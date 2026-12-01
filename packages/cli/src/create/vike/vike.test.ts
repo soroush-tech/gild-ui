@@ -37,7 +37,9 @@ const SHARED_PATHS = [
   'README.md',
   'src/theme/themes',
   'src/theme/Providers',
+  'src/theme/setup',
   'src/pages/+config',
+  'src/pages/+onCreateGlobalContext',
   'src/pages/PageShell',
   'src/pages/usePageContext',
   'src/pages/+onRenderHtml',
@@ -79,7 +81,7 @@ describe('the Vike starter', () => {
     expect([...files.keys()].sort()).toEqual(
       [
         ...shared.map((path) =>
-          /\/(theme\/|\+config)/.test(path)
+          /\/(theme\/|\+config|\+onCreateGlobalContext)/.test(path)
             ? `${path}.ts`
             : path.startsWith('src/')
               ? `${path}.tsx`
@@ -478,6 +480,18 @@ describe('the Vike starter', () => {
     expect(files.get('src/pages/+Layout.tsx')).toContain("useState<'light' | 'dark'>('dark')")
     expect(files.get('src/theme/Providers.ts')).toContain("scheme = 'dark'")
     expect(files.get('src/theme/themes.ts')!.startsWith(MARKER)).toBe(true)
+  })
+
+  it('configures the engine once for the whole program: setup(), called by +onCreateGlobalContext', () => {
+    const files = createFiles({ scheme: 'dark' })
+    expect(files.get('src/theme/setup.ts')).toContain('configure({ serverTheme: themes.dark })')
+    expect(files.get('src/pages/+onCreateGlobalContext.ts')).toContain('setup()')
+    // The theme module and the shell configure nothing.
+    expect(files.get('src/theme/themes.ts')).not.toContain('configure')
+    expect(files.get('src/pages/PageShell.tsx')).not.toContain('theme/themes')
+    expect(createFiles({ isTypeScript: false }).get('src/theme/setup.js')).toContain(
+      'export function setup() {'
+    )
   })
 
   it('styles through tokens only: no raw color or size in a page', () => {

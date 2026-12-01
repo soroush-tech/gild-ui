@@ -48,13 +48,7 @@ declare module '${CORE_PACKAGE}/theme' {
  * `createTheme` call with a literal object last, the shape tools that edit a theme read and write.
  * `{}` is the components' customization, the same in every theme.
  */
-export function createThemesSource({
-  isTypeScript,
-  scheme,
-}: {
-  isTypeScript: boolean
-  scheme: Scheme
-}): string {
+export function createThemesSource({ isTypeScript }: { isTypeScript: boolean }): string {
   return `${MARKER} Your themes: change any value, or add a theme.
 // Every token is listed at ${THEMING_DOCS}
 import { baseTheme, createTheme, defineThemes } from '${CORE_PACKAGE}/theme'
@@ -122,9 +116,7 @@ const themes = defineThemes(
       colorScheme: 'dark',
     }),
   },
-  {}${isTypeScript ? ' satisfies ThemeComponents' : ''},
-  // What a server component reads, with no provider above it: the theme the app starts in.
-  { default: '${scheme}' }
+  {}${isTypeScript ? ' satisfies ThemeComponents' : ''}
 )
 ${isTypeScript ? REGISTRATION : ''}
 export default themes
@@ -173,6 +165,42 @@ export function Providers(${props}) {
     createElement(Global, { styles: globalStyles }),
     children
   )
+}
+`
+}
+
+/**
+ * The one module that configures the engine, for the whole program: `setup()` gives it the theme
+ * the app starts in, which is what a server component reads with no provider above it, and what the
+ * page shows until the browser hydrates. Each entry of the app that runs first calls it (the root of
+ * a Vite app, `+onCreateGlobalContext` of Vike, an Astro integration, `instrumentation.ts` of
+ * Next.js); the same call again does nothing. `lead` is its first line, `themes` the binding of
+ * the themes module (`themes` is the default export, or a name it exports) and `theme` the theme
+ * the app starts in, as an expression over it.
+ */
+export function createSetupSource({
+  isTypeScript,
+  lead = MARKER,
+  themesImport,
+  themes = { name: 'themes', isDefault: true },
+  theme,
+}: {
+  isTypeScript: boolean
+  lead?: string
+  themesImport: string
+  themes?: { name: string; isDefault: boolean }
+  theme: string
+}): string {
+  const binding = themes.isDefault ? themes.name : `{ ${themes.name} }`
+  return `${lead} Configures the engine once for the whole program.
+// What a server component reads with no provider above it, and what the page shows until the
+// browser hydrates, is the theme the app starts in. Every entry of the app calls setup() first; the
+// same call again does nothing.
+import { configure } from '${APP_PACKAGE}/engine'
+import ${binding} from '${themesImport}'
+
+export function setup()${isTypeScript ? ': void' : ''} {
+  configure({ serverTheme: ${theme} })
 }
 `
 }

@@ -576,9 +576,7 @@
     "to": "removed",
     "kind": "manual",
     "how": "Report each import and each `<StylesConsumer>` with file:line. In a function component call `useStyle` with a sheet (`StyleSheet.create((theme) => ({ ... }))`) and pass its entries as `style`; for a class component wrap it with `withStyle(sheet)` (`@gild-ui/react/withStyle`), which gives it the entries of the sheet as `styles`.",
-    "evidence": [
-      "2.2.0:packages/design-system/src/style/StylesConsumer.tsx:1"
-    ],
+    "evidence": ["2.2.0:packages/design-system/src/style/StylesConsumer.tsx:1"],
     "fixtures": {
       "total": 0,
       "files": 0,
@@ -827,7 +825,7 @@
     "from": "(2.2.0 types: augmentation only, e.g. `interface ThemePalette { brand: PaletteEntry }` plus a matching override)",
     "to": "`export const themes = defineThemes({ light, dark }, components)` + `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`",
     "kind": "manual",
-    "how": "New capability, optional but the way the typed props (`color=\"brand\"`, `variant=\"pill\"`) are produced now. The step cannot write it for the user (it needs the app's themes); it reports the app's `createTheme` modules and prints the 3-line recipe. Without it components accept the built-in values only, and augmentation blocks (THM-004) keep working.",
+    "how": "New capability, optional but the way the typed props (`color=\"brand\"`, `variant=\"pill\"`) are produced now. When a file collects its `createTheme` calls in one place, the step wraps them in `defineThemes(themes, components)` and exports the result by its name; the app's setup module (SET-001) imports it. The `Register` declaration is the user's (it needs the app's themes), so the step reports the modules and prints the 3-line recipe. Without it components accept the built-in values only, and augmentation blocks (THM-004) keep working.",
     "evidence": [
       "HEAD:packages/core/src/theme/register.ts:21",
       "HEAD:packages/react/docs/theming.md:65"
@@ -838,13 +836,33 @@
     "id": "THM-007",
     "area": "theme",
     "from": "(none) - `ThemeProvider` was the only place a theme was read, on server and client alike",
-    "to": "`defineThemes(themes, components, { default })` (`@gild-ui/core/theme`), called once in the module that defines the themes, with the theme the app starts in as `default` (the first theme if left out), so server components read the app's `components`, `defaults` and tokens",
+    "to": "`setup()` in a module next to the themes, which calls `configure({ serverTheme: themes.<first> })` from `@gild-ui/react/engine` once for the whole program, with the theme the app starts in as `serverTheme` (the first theme), so server components read the app's `components`, `defaults` and tokens",
     "kind": "manual",
-    "how": "Only for server-rendered apps with server components (Next App Router): report and print the recipe from the setup guide (`defineThemes(..., { default: 'light' })` in the theme module, `providers.tsx` that imports it, `ThemeProvider` in the root layout). Client-only apps need nothing.",
+    "how": "The step writes that setup module next to the module that collects the themes (SET-001) and calls it where the app's framework runs first (SET-002 lists what it could not edit). A server-rendered app with server components needs it; a client-only app is configured the same way, so the first render shows the theme the app starts in.",
+    "evidence": ["packages/react/src/engine/configure.ts", "HEAD:packages/react/docs/engine.md"],
+    "fixtures": null
+  },
+  {
+    "id": "SET-001",
+    "area": "theme",
+    "from": "(none) - nothing configured the engine: `ThemeProvider` rendered the theme it was given, and server components had no theme to read",
+    "to": "`src/theme/setup.ts` (next to the themes): `export function setup() { configure({ serverTheme: themes.<first> }) }`, with `configure` from `@gild-ui/react/engine`",
+    "kind": "manual",
+    "how": "The step writes the setup module next to the module that collects the themes, importing them by the name that module exports (it exports it now). It writes nothing over a file: when the module exists, or no module collects the themes in one place, it reports the lines to write.",
     "evidence": [
-      "packages/core/src/theme/defaultTheme.ts:36",
-      "HEAD:packages/react/docs/consumer/setup.md:32"
+      "HEAD:packages/react/src/engine/configure.ts",
+      "HEAD:packages/react/docs/engine.md"
     ],
+    "fixtures": null
+  },
+  {
+    "id": "SET-002",
+    "area": "theme",
+    "from": "(none) - nothing called a setup module",
+    "to": "`setup()` called once, first, in each entry of the framework: the file that starts a Vite or React Router app (and its server entry), `+onCreateGlobalContext` of Vike, an integration of Astro (`injectScript` before hydration and on the server), `instrumentation.ts`, `instrumentation-client.ts` and the root layout of Next.js",
+    "kind": "manual",
+    "how": "The step detects the framework the way `init` does, creates the entry that is missing and adds the import and the call to the one that exists. An entry that is not the standard shape is never edited: the report holds the exact lines to add.",
+    "evidence": ["HEAD:packages/react/docs/engine.md", "HEAD:packages/cli/src/plan/setupWiring.ts"],
     "fixtures": null
   },
   {
@@ -1020,7 +1038,7 @@
     "id": "STY-007",
     "area": "ssr",
     "from": "Next.js App Router setup of 2.2.0: `Providers` client component with an Emotion registry (`createCache({ key }) ; cache.compat = true ; useServerInsertedHTML`) wrapping `<CacheProvider value={cache}><ThemeProvider theme>`",
-    "to": "no registry (\"no style registry is needed\"): root layout is a server component, `ThemeProvider` from `@gild-ui/react/ThemeProvider`, `providers.tsx` only imports the theme module, whose `defineThemes` call names the default theme",
+    "to": "no registry (\"no style registry is needed\"): the root layout is a server component that calls `setup()` (with `instrumentation.ts` and `instrumentation-client.ts`), whose `configure({ serverTheme })` names the default theme; `providers.tsx` (a client component) renders `ThemeProvider` from `@gild-ui/react/ThemeProvider` with the themes",
     "kind": "manual",
     "how": "The step reports the registry hook (file:line of `useServerInsertedHTML`/`createCache`) and the `Providers` file, and prints the new setup guide (`packages/react/docs/consumer/setup.md`). Deleting the registry is not safe to automate: the file also holds the app's Global styles and layout wiring.",
     "evidence": [

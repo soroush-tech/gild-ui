@@ -398,5 +398,10 @@
     "path": "package.json",
     "line": 12,
     "id": "CHECK"
+  },
+  {
+    "path": "package.json",
+    "line": 1,
+    "id": "SET-002"
   }
 ]

@@ -35,13 +35,19 @@ describe('planInit', () => {
     expect(plan.creates.map((file) => file.path)).toEqual([
       'src/theme/themes.ts',
       'src/theme/Providers.ts',
+      'src/theme/setup.ts',
     ])
     // The app imports its own files with `.tsx`, so the new imports carry `.ts`.
     expect(plan.creates[1].content).toContain("import themes from './themes.ts'")
+    expect(plan.creates[2].content).toContain("import themes from './themes.ts'")
+    expect(plan.creates[2].content).toContain('configure({ serverTheme: themes.light })')
     expect(plan.edits).toEqual([
       expect.objectContaining({ path: 'src/main.tsx', before: VITE_ROOT }),
     ])
     expect(plan.edits[0].after).toContain("import { Providers } from './theme/Providers.ts'")
+    // The root calls setup() before anything renders.
+    expect(plan.edits[0].after).toContain("import { setup } from './theme/setup.ts'")
+    expect(plan.edits[0].after).toMatch(/\n\nsetup\(\)\n/)
     expect(plan.install).toEqual({
       command: 'pnpm',
       args: ['add', '@gild-ui/react@^0.1.0', '@gild-ui/core@^0.1.0', '--ignore-scripts'],
@@ -62,8 +68,10 @@ describe('planInit', () => {
     expect(plan.creates.map((file) => file.path)).toEqual([
       'src/theme/themes.js',
       'src/theme/Providers.js',
+      'src/theme/setup.js',
     ])
     expect(plan.edits[0].after).toContain("import { Providers } from './theme/Providers'")
+    expect(plan.edits[0].after).toContain("import { setup } from './theme/setup'")
   })
 
   it('puts the theme folder next to the root in an app with no src folder', () => {
@@ -73,7 +81,11 @@ describe('planInit', () => {
         root: { path: 'index.jsx', source: 'root.render(<App />)' },
       })
     )
-    expect(plan.creates.map((file) => file.path)).toEqual(['theme/themes.ts', 'theme/Providers.ts'])
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'theme/themes.ts',
+      'theme/Providers.ts',
+      'theme/setup.ts',
+    ])
   })
 
   it('changes nothing on a second run: it finds its own files by their marker', () => {
@@ -84,6 +96,7 @@ describe('planInit', () => {
         {
           'src/theme/themes.ts': `${MARKER} edited by the developer`,
           'src/theme/Providers.ts': `${MARKER}`,
+          'src/theme/setup.ts': `${MARKER}`,
         }
       )
     )
@@ -99,6 +112,7 @@ describe('planInit', () => {
         {
           'src/theme/themes.ts': '// Set up by @soroush.tech/design-system init. Your themes',
           'src/theme/Providers.ts': '// Set up by @soroush.tech/design-system init. The app',
+          'src/theme/setup.ts': '// Set up by @soroush.tech/design-system init. Configures',
         }
       )
     )
@@ -106,7 +120,7 @@ describe('planInit', () => {
   })
 
   it('finds its import in double quotes too', () => {
-    const source = `import { Providers } from "./theme/Providers.ts"\n${VITE_ROOT}`
+    const source = `import { Providers } from "./theme/Providers.ts"\nimport { setup } from "./theme/setup.ts"\n${VITE_ROOT}`
     const plan = planInit(createFacts({ root: { path: 'src/main.tsx', source } }))
     expect(plan.edits).toEqual([])
   })
@@ -121,6 +135,10 @@ describe('planInit', () => {
         path: 'src/theme/Providers.ts',
         reason: 'would read src/theme/themes.ts, which init did not write',
       },
+      {
+        path: 'src/theme/setup.ts',
+        reason: 'would read src/theme/themes.ts, which init did not write',
+      },
     ])
     expect(plan.manual).toEqual([
       'Set up the theme by hand: https://gild-ui.soroush.design/react/installation/',
@@ -131,11 +149,26 @@ describe('planInit', () => {
 
   it('never overwrites existing providers', () => {
     const plan = planInit(createFacts({}, { 'src/theme/Providers.ts': 'export {}' }))
-    expect(plan.creates.map((file) => file.path)).toEqual(['src/theme/themes.ts'])
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/setup.ts',
+    ])
     expect(plan.skips).toEqual([
       { path: 'src/theme/Providers.ts', reason: 'exists, and init did not write it' },
     ])
     expect(plan.edits).toEqual([])
+  })
+
+  it('never overwrites an existing setup module, and does not call it', () => {
+    const plan = planInit(createFacts({}, { 'src/theme/setup.ts': 'export {}' }))
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/Providers.ts',
+    ])
+    expect(plan.skips).toEqual([
+      { path: 'src/theme/setup.ts', reason: 'exists, and init did not write it' },
+    ])
+    expect(plan.edits[0].after).not.toContain('setup()')
   })
 
   it('wraps what the root renders, even when it is not JSX, in a file that can hold JSX', () => {
@@ -152,13 +185,25 @@ describe('planInit', () => {
     )
     expect(plan.edits).toEqual([])
     expect(plan.manual).toEqual([
+      "src/main.ts is not the standard shape, so init leaves it as it is. Add import { Providers } from './theme/Providers' to it, import { setup } from './theme/setup' and call setup() before anything renders, and wrap the tree it renders: render(<Providers><App /></Providers>).",
+    ])
+  })
+
+  it('does not ask for a call of a setup module that is not its own', () => {
+    const plan = planInit(
+      createFacts(
+        { root: { path: 'src/main.ts', source: 'root.render(createElement(App))' } },
+        { 'src/theme/setup.ts': 'export {}' }
+      )
+    )
+    expect(plan.manual).toEqual([
       "src/main.ts is not the standard shape, so init leaves it as it is. Add import { Providers } from './theme/Providers' to it, and wrap the tree it renders: render(<Providers><App /></Providers>).",
     ])
   })
 
   it('says what to add when it finds no root, or more than one', () => {
     const none = planInit(createFacts({ root: undefined, rootCandidates: [] }))
-    expect(none.creates).toHaveLength(2)
+    expect(none.creates).toHaveLength(3)
     expect(none.manual[0]).toMatch(/^init found no file that calls createRoot/)
     expect(none.manual[0]).toContain('import { Providers } from src/theme/Providers.ts')
     const several = planInit(

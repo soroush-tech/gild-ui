@@ -42,6 +42,7 @@ const PATHS = [
   'vitest.config.ts',
   'src/theme/themes.ts',
   'src/theme/Providers.ts',
+  'src/theme/setup.ts',
   'src/main.tsx',
   'src/routes.tsx',
   'src/components/RouterLink.tsx',
@@ -242,6 +243,15 @@ describe('the React Router starter', () => {
         }
       }
     }
+  })
+
+  it('configures the engine once, in main.tsx before anything renders', () => {
+    const files = createFiles({ scheme: 'dark' })
+    expect(files.get('src/theme/setup.ts')).toContain('configure({ serverTheme: themes.dark })')
+    const main = files.get('src/main.tsx')!
+    expect(main).toContain("import { setup } from './theme/setup'")
+    expect(main.indexOf('\nsetup()\n')).toBeGreaterThan(main.indexOf('import { setup }'))
+    expect(files.get('src/theme/themes.ts')).not.toContain('configure')
   })
 
   it("writes init's themes and Providers, which tools find by their marker", () => {

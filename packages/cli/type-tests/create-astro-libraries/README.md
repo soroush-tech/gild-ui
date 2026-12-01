@@ -20,6 +20,7 @@ reload: it fetches the next page's HTML from the server and swaps it in.
 - `src/layouts/Layout.astro` keeps Gild UI's styles as the client router moves
   between pages.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; the integration in `astro.config.mjs` runs it in the browser, before the islands hydrate, and on the server.
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, with a page for each,
   read on each request: make them fetch your own.
 - [TanStack Query](https://tanstack.com/query): every island's `Island` provides one query client,

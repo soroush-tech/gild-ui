@@ -234,8 +234,9 @@ In a client-rendered React app, whatever builds it (Vite, webpack, Rspack, Parce
 App), in TypeScript or JavaScript:
 
 - It writes `src/theme/themes` (a `light` and a `dark` theme, each a `createTheme(baseTheme,
-  {...})` call you edit) and `src/theme/Providers` (`ThemeProvider` with the base page styles).
-- It wraps what your root renders in `<Providers>`.
+  {...})` call you edit), `src/theme/Providers` (`ThemeProvider` with the base page styles) and
+  `src/theme/setup`, whose `setup()` configures the engine once with the theme the app starts in.
+- It wraps what your root renders in `<Providers>`, and calls `setup()` first in it.
 - It installs `@gild-ui/react` with your own package manager.
 
 It is careful with your app:
@@ -373,8 +374,23 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `useStyle({ getStyles: (theme) => ({ ... }) })` becomes a function sheet the same way.
 - **The theme.** When every `createTheme` call of a file has the same `components` and the file
   collects its themes in one place, `components` moves to `defineThemes(themes, components)` and the
-  names you export stay; `Theme['components']` is `ThemeComponents`; `declare module` blocks of the
-  old theme module are the core's.
+  names you export stay (the themes object is exported too, by its name); `Theme['components']` is
+  `ThemeComponents`; `declare module` blocks of the old theme module are the core's.
+- **The setup module.** It writes `setup.ts` next to the module that collects the themes, importing
+  them by that name: `export function setup() { configure({ serverTheme: themes.<first> }) }`, with
+  `configure` from `@gild-ui/react/engine`. The first of your themes is the one the app starts in:
+  what server components, and a component with no provider above it, read. It then calls `setup()` in
+  the entry of the framework it detects, the way `init` detects it, and never overwrites a file:
+  - Vike: `+onCreateGlobalContext` next to the global files (`+config`, `+onRenderHtml`), or the call
+    first in the `onCreateGlobalContext` the app has;
+  - Vite and React Router (and any client-rendered app): the top of the file that starts the app, and
+    of `entry-server` when there is one;
+  - Next.js: `instrumentation.ts` (the call goes first in an existing `register()`),
+    `instrumentation-client.ts` and the root layout, which `next build` needs as it never calls
+    `register()`. Below Next.js 15.3, which does not run `instrumentation-client`, the step writes no
+    such file and reports (`SET-002`) the lines to put in the root client component;
+  - Astro: an integration in `astro.config` that runs `setup()` before the islands hydrate and on the
+    server.
 
 **What is left to you**, each with its file and line, and the reason from the inventory of
 differences:
@@ -390,9 +406,14 @@ differences:
 - The theme: `components` that is not shared by every theme, a theme annotated with `Theme`, an
   augmentation of `Theme` with `components`, and the registration that types `color="brand"`
   (`defineThemes` and `declare module '@gild-ui/core/theme' { interface Register ... }`).
+- The setup module and its calls (`SET-001` and `SET-002`): when no module collects your themes in
+  one place, or `setup.ts` already exists, the step writes nothing and prints the module to write; when
+  an entry of your framework is not the standard shape (`+onCreateGlobalContext` that is not a function
+  of that name, an `instrumentation.ts` with no `register()`, an Astro config with no list of
+  integrations, an app with no file that starts it or several), it prints the exact lines to add.
 - Server rendering: the registry hook and the critical-style extraction of the old engine, `createCache`
   and its `nonce`. There is no registry now; the setup guide has the new files. Next.js apps with
-  server components also name their default theme in `defineThemes`.
+  server components also give the engine their server theme: the step writes `setup.ts` and its calls (above).
 - Calls whose meaning changed: `css` and `keyframes` (no function inside them now), `withTheme`,
   `.withComponent`, a `styled` tag with props of its own and no `shouldForwardProp`, token
   arithmetic in a style function (`alpha`, `negate` and `subtract` take its place), the Tooltip

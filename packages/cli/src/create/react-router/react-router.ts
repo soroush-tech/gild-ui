@@ -3,7 +3,11 @@
 // this module adds what is computed: package.json, from the libraries picked, and the themes and
 // Providers `init` writes too.
 import { APP_PACKAGE, CORE_PACKAGE } from '../../designSystemPackage'
-import { createProvidersSource, createThemesSource } from '../../templates/templates'
+import {
+  createProvidersSource,
+  createSetupSource,
+  createThemesSource,
+} from '../../templates/templates'
 import type { Starter, StarterFacts, StarterFile } from '../starters'
 import { createTemplateFiles } from '../template/starterFiles'
 import { getLibraryPackages, pickVersions, TEST_PACKAGES, toRange } from '../versions'
@@ -52,7 +56,15 @@ function createFiles(facts: StarterFacts): StarterFile[] {
   const x = isTypeScript ? 'ts' : 'js'
   return [
     { path: 'package.json', content: createPackageJson(facts) },
-    { path: `src/theme/themes.${x}`, content: createThemesSource({ isTypeScript, scheme }) },
+    { path: `src/theme/themes.${x}`, content: createThemesSource({ isTypeScript }) },
+    {
+      path: `src/theme/setup.${x}`,
+      content: createSetupSource({
+        isTypeScript,
+        themesImport: './themes',
+        theme: `themes.${scheme}`,
+      }),
+    },
     {
       path: `src/theme/Providers.${x}`,
       content: createProvidersSource({ isTypeScript, scheme, themesImport: './themes' }),

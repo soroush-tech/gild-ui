@@ -71,9 +71,7 @@ const themes = defineThemes(
       colorScheme: 'dark',
     }),
   },
-  {} satisfies ThemeComponents,
-  // What a server component reads, with no provider above it: the theme the app starts in.
-  { default: 'light' }
+  {} satisfies ThemeComponents
 )
 
 declare module '@gild-ui/core/theme' {

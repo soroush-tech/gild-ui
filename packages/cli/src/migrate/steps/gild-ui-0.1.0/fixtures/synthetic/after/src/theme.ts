@@ -5,7 +5,7 @@ export type Looks = ThemeComponents
 
 const components = { Button: { defaultProps: { size: 'sm' as const } } }
 
-const themes = defineThemes({
+export const themes = defineThemes({
   light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
   dark: createTheme(baseTheme, {
     name: 'dark',
