@@ -54,10 +54,11 @@ const edits = [
     regions: [
       {
         // `all` is a mode, not a package: the workflow expands it to every
-        // non-private package whose version isn't on npm yet.
+        // non-private package whose version isn't on npm yet. `gild-ui` is the family: the
+        // lockstep set of the root package.json, dependencies first.
         start: '# gen:publish-options start',
         end: '# gen:publish-options end',
-        lines: ['options:', '  - all', ...publishable.map((name) => `  - ${name}`)],
+        lines: ['options:', '  - all', '  - gild-ui', ...publishable.map((name) => `  - ${name}`)],
       },
     ],
   },

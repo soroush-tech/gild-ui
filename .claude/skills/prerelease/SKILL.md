@@ -54,7 +54,7 @@ nobody edits it.
   as `^<sibling's version>`, so a prerelease run points each workspace dependency at its newest
   prerelease on the same channel, and stops with "publish X first" when there is none; a
   stable run stops the same way when the dependency's version isn't on npm. `all`
-  orders the run itself.
+  and `gild-ui` (the family, the root `lockstep` list) order the run themselves.
 - A target already released can't get a prerelease: a named package fails, `all` skips it.
 - Consumers never get a prerelease by accident: `^1.3.4`, `^2.0.0` and `@latest` skip
   prereleases. An app opts in by tag or exact version.
