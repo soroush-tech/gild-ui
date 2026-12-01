@@ -12,7 +12,8 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "tsc --noEmit"
+    "build:deps": "pnpm --filter \"@soroush.design/native-example^...\" build",
+    "typecheck": "pnpm build:deps && tsc --noEmit"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",

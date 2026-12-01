@@ -10,7 +10,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "vue-tsc --noEmit"
+    "build:deps": "pnpm --filter \"@soroush.design/vue-example^...\" build",
+    "typecheck": "pnpm build:deps && vue-tsc --noEmit"
   },
   "dependencies": {
     "@gild-ui/core": "workspace:*",
