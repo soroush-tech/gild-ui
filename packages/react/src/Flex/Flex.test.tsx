@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Flex } from '../Flex'
+import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { lastColor, overrides } from '../utils/test/overrides'
 
 describe('Flex', () => {
@@ -107,6 +108,22 @@ describe('Flex', () => {
   describe('layout (theme.layout)', () => {
     // jsdom applies media queries against its 1024px window: the computed style is the md entry
     // (12 columns, a 24px margin and gutter).
+    // A later parser that names a breakpoint again would move its block after the wider ones, and
+    // at a wide window its reset of the frame's max width would win over the wide block.
+    it('keeps the blocks of the breakpoints from the narrowest up, whatever the props name', () => {
+      renderWithTheme(
+        <Flex layout flexDirection={['column', 'column', 'row']}>
+          ordered
+        </Flex>
+      )
+      const widths = getStyleRulesFor(screen.getByText('ordered')).flatMap((rule) => {
+        const query = rule.parentRule instanceof CSSMediaRule ? rule.parentRule.conditionText : ''
+        const match = /width >= (\d+)px/.exec(query)
+        return match ? [Number(match[1])] : []
+      })
+      expect(widths).toEqual([600, 840, 1200, 1600])
+    })
+
     it('puts the flex container on the page frame and keeps its own flexbox', () => {
       renderWithTheme(<Flex layout>stack</Flex>)
       const stack = screen.getByText('stack')

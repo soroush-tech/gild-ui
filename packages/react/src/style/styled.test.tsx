@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { baseTheme, type ComponentConfig } from '../theme/themes'
-import { styled } from './styled'
+import { mediaOrder, styled } from './styled'
 import { themeWith } from '../utils/test/themeWith'
 
 // A consumer-style component registered under a custom theme.components key -
@@ -116,6 +116,41 @@ describe('styled (theme customization wrapper)', () => {
       <TestBox tone="calm" data-testid="box" />
     )
     expect(screen.getByTestId('box')).toHaveStyle({ padding: '1px' })
+  })
+
+  it('gives every root with system props the same ordered list of blocks, and none to one without', () => {
+    const Spaced = styled('div', {
+      name: 'TestBox',
+      systemProps: [({ mt }: { mt?: number }) => ({ marginTop: mt })],
+    })<{
+      mt?: number
+    }>({ padding: '1px' })
+    render(
+      <ThemeProvider>
+        <Spaced data-testid="a" mt={1} />
+        <Spaced data-testid="b" mt={2} />
+        <TestBox data-testid="plain" />
+      </ThemeProvider>
+    )
+    expect(screen.getByTestId('b')).toHaveStyle({ marginTop: '2px' })
+  })
+
+  it('names every breakpoint of the theme once, from the narrowest up', () => {
+    expect(Object.keys(mediaOrder({ theme: baseTheme }))).toEqual([
+      '@media (width >= 600px)',
+      '@media (width >= 840px)',
+      '@media (width >= 1200px)',
+      '@media (width >= 1600px)',
+      '@container (width >= 0px)',
+      '@container (width >= 600px)',
+      '@container (width >= 840px)',
+      '@container (width >= 1200px)',
+      '@container (width >= 1600px)',
+    ])
+  })
+
+  it('names nothing for a theme that has no breakpoints', () => {
+    expect(mediaOrder({})).toEqual({})
   })
 
   it('keeps the tag shortcuts working', () => {

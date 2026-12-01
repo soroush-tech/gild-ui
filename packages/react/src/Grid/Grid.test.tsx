@@ -3,10 +3,19 @@ import { describe, it, expect } from 'vitest'
 import { StyleSheet } from '../style/styled'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { getStyleRules } from '../utils/test/getStyleRules'
+import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { Grid } from '../Grid'
 import { lastColor, overrides } from '../utils/test/overrides'
 
 const styles = StyleSheet.create({ half: { opacity: 0.5 } })
+
+// The minimum width of each media block that styles the element, in the order of the sheet.
+const blockWidths = (element: Element) =>
+  getStyleRulesFor(element).flatMap((rule) => {
+    const query = rule.parentRule instanceof CSSMediaRule ? rule.parentRule.conditionText : ''
+    const match = /width >= (\d+)px/.exec(query)
+    return match ? [Number(match[1])] : []
+  })
 
 describe('Grid', () => {
   // ─── children ────────────────────────────────────────────────────────────────
@@ -169,6 +178,17 @@ describe('Grid', () => {
         'gap: var(--soroush-space-1)',
         ...Array(4).fill('column-gap: var(--soroush-space-1)'),
       ])
+    })
+
+    // A later parser that names a breakpoint again would move its block after the wider ones, and
+    // at a wide window its reset of the frame's max width would win over the wide block.
+    it('keeps the blocks of the breakpoints from the narrowest up, whatever the props name', () => {
+      renderWithTheme(
+        <Grid layout gridTemplateRows={['auto', 'auto', 'repeat(2, 1fr)']} mt={[1, 2]}>
+          ordered
+        </Grid>
+      )
+      expect(blockWidths(screen.getByText('ordered'))).toEqual([600, 840, 1200, 1600])
     })
 
     it('writes the frame once: View draws it, Grid adds only the columns', () => {
