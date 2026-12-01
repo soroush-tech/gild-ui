@@ -920,6 +920,16 @@
     "fixtures": null
   },
   {
+    "id": "SET-003",
+    "area": "theme",
+    "from": "the theme the app starts in is its own state: `useState(true)` behind a switch, `useState('dark')` behind a mode",
+    "to": "`configure({ serverTheme })` names it: what server components, and a component with no provider above it, read",
+    "kind": "manual",
+    "how": "The step reads the first value of the state a `ThemeProvider`'s `theme` follows (a conditional on a boolean or a string state, or `themes[mode]`) and configures that theme. When it cannot read it, it configures the first theme and reports this: confirm `serverTheme` in the setup module.",
+    "evidence": ["HEAD:packages/react/docs/engine.md"],
+    "fixtures": null
+  },
+  {
     "id": "THM-008",
     "area": "theme",
     "from": "`createTheme(base, overrides)` accepts any DeepPartial<Theme>",

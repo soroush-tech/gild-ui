@@ -386,10 +386,12 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `ThemeComponents`; `declare module` blocks of the old theme module are the core's.
 - **The setup module.** It writes `setup.ts` next to the module that collects the themes, importing
   them by that name: `export function setup() { configure({ serverTheme: themes.<first> }) }`, with
-  `configure` from `@gild-ui/react/engine`. The first of your themes is the one the app starts in:
-  what server components, and a component with no provider above it, read. An app of one theme (the
-  only `createTheme` call, a top-level `const`) gets the module too, and its file exports the theme. It
-  then calls `setup()` in
+  `configure` from `@gild-ui/react/engine`. The theme the app starts in is what server components, and
+  a component with no provider above it, read: the step reads it from the first value of the `useState`
+  your `ThemeProvider`'s `theme` follows (`isDark ? dark : light` with `useState(true)`, `mode ===
+  'dark' ? dark : light`, `themes[mode]` with `useState('dark')`), and when it cannot, it configures the
+  first of your themes and reports `SET-003`: confirm it. An app of one theme (the only `createTheme`
+  call, a top-level `const`) gets the module too, and its file exports the theme. It then calls `setup()` in
   the entry of the framework it detects, the way `init` detects it, and never overwrites a file:
   - Vike: `+onCreateGlobalContext` next to the global files (`+config`, `+onRenderHtml`), or the call
     first in the `onCreateGlobalContext` the app has;
@@ -416,6 +418,7 @@ differences:
 - The theme: `components` that is not shared by every theme, a theme annotated with `Theme`, an
   augmentation of `Theme` with `components`, and the registration that types `color="brand"`
   (`defineThemes` and `declare module '@gild-ui/core/theme' { interface Register ... }`).
+- Which theme the app starts in (`SET-003`), when the step could not read it.
 - The setup module and its calls (`SET-001` and `SET-002`): when no module collects your themes in
   one place, or `setup.ts` already exists, the step writes nothing and prints the module to write; when
   an entry of your framework is not the standard shape (`+onCreateGlobalContext` that is not a function

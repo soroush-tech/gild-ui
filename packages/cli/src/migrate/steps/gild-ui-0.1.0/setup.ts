@@ -24,9 +24,9 @@ const isTypeScript = (path: string) => /\.[cm]?tsx?$/.test(path)
 const MARKER = '// Set up by @soroush.design/cli migrate.'
 
 /** The theme the app starts in, as an expression over the name its themes are exported as. */
-const themeOf = ({ binding, first, isSingle }: CollectedThemes) => {
+const themeOf = ({ binding, isSingle }: CollectedThemes, key: string) => {
   if (isSingle) return binding
-  return /^[A-Za-z_$][\w$]*$/.test(first) ? `${binding}.${first}` : `${binding}['${first}']`
+  return /^[A-Za-z_$][\w$]*$/.test(key) ? `${binding}.${key}` : `${binding}['${key}']`
 }
 
 function report(path: string, found: Finding): Change {
@@ -44,25 +44,32 @@ export function setup() {
 
 and call setup() before anything renders, in each entry of your app that runs first: the file that starts a Vite app, +onCreateGlobalContext of Vike, an integration of Astro, instrumentation.ts and instrumentation-client.ts and the root layout of Next.js.`
 
+const unsure = (setupPath: string, first: string) =>
+  `The step could not read from your source which of your themes the app starts in (a provider whose theme follows a useState that starts as a boolean or a string), so ${setupPath} configures the first, ${first}. Open it and give configure() the theme your app starts in: it is what server components, and a component with no provider above it, read.`
+
 /**
  * The changes that give the app its setup module and call it, as the files stand after the rest of
- * the step (`read`). Nothing is written over a file the app has.
+ * the step (`read`). Nothing is written over a file the app has. `start` is the theme the app's
+ * provider starts in, when its source says (`start.ts`): the first theme otherwise, and a report.
  */
 export function planSetup(
   app: MigrationApp,
   themes: ThemesFile | undefined,
-  read: (path: string) => string | undefined
+  read: (path: string) => string | undefined,
+  start?: string
 ): Change[] {
   if (!themes) return [report('package.json', inventoryFinding('SET-001', NO_THEMES))]
   const extension = isTypeScript(themes.path) ? 'ts' : 'js'
   const setupPath = posix.join(posix.dirname(themes.path), `setup.${extension}`)
   const themesImport = toImportSpecifier(setupPath, themes.path, readExtensionStyle(themes.source))
+  const { collected } = themes
+  const isRead = start !== undefined && collected.keys.includes(start)
   const content = createSetupSource({
     isTypeScript: extension === 'ts',
     lead: MARKER,
     themesImport,
     themes: { name: themes.collected.binding, isDefault: false },
-    theme: themeOf(themes.collected),
+    theme: themeOf(collected, isRead ? start : collected.first),
   })
   if (read(setupPath) !== undefined) {
     return [
@@ -76,8 +83,12 @@ export function planSetup(
     ]
   }
   const wiring = wireSetup({ ...app, readFile: read }, setupPath)
+  const isUnsure = !collected.isSingle && !isRead && collected.keys.length > 1
   return [
     { kind: 'create', path: setupPath, content },
+    ...(isUnsure
+      ? [report(setupPath, inventoryFinding('SET-003', unsure(setupPath, collected.first)))]
+      : []),
     ...wiring.creates.map(({ path, content: text }): Change => ({
       kind: 'create',
       path,

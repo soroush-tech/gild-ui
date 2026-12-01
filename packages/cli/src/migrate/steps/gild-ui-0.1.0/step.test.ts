@@ -1237,4 +1237,156 @@ describe('the setup module', () => {
     expect(created(out.changes)).toEqual({})
     expect(reportsOf(out.changes, 'SET-001')).toHaveLength(1)
   })
+
+  // --- the theme the app starts in ---------------------------------------------------------
+
+  const provider = (
+    state: string,
+    theme: string,
+    element = 'ThemeProvider'
+  ) => `import { useState } from 'react'
+import { ThemeProvider } from '@soroush.tech/design-system/theme'
+import { themes, dark, light } from './theme'
+
+export function Mode({ children }) {
+  ${state}
+  return <${element} theme={${theme}}>{children}</${element}>
+}
+`
+  const MULTI = `${HEAD}export const themes = {
+  light: createTheme(baseTheme, { name: 'light' }),
+  dark: createTheme(baseTheme, { name: 'dark' }),
+}
+`
+  const configured = (state: string, theme: string, element?: string) => {
+    const out = run({
+      'src/theme.ts': MULTI,
+      'src/Mode.tsx': provider(state, theme, element),
+    })
+    return {
+      content: created(out.changes)['src/setup.ts'],
+      unsure: reportsOf(out.changes, 'SET-003'),
+    }
+  }
+
+  it.each([
+    [
+      'a boolean state read as the condition',
+      'const [isDark] = useState(true)',
+      'isDark ? dark : light',
+      'dark',
+    ],
+    [
+      'a boolean state that starts false',
+      'const [isDark] = useState(false)',
+      'isDark ? dark : light',
+      'light',
+    ],
+    ['a negated state', 'const [isDark] = useState(true)', '!isDark ? light : dark', 'dark'],
+    [
+      'a string state compared with ===',
+      "const [mode] = useState('dark')",
+      "mode === 'dark' ? dark : light",
+      'dark',
+    ],
+    [
+      'a string state compared with ==',
+      "const [mode] = useState('dark')",
+      "mode == 'light' ? light : dark",
+      'dark',
+    ],
+    [
+      'a string state that names the theme',
+      "const [mode, setMode] = useState('dark')",
+      'themes[mode]',
+      'dark',
+    ],
+  ])('starts in the theme of %s', (_name, state, theme, expected) => {
+    const { content, unsure } = configured(state, theme)
+    expect(content).toContain(`configure({ serverTheme: themes.${expected} })`)
+    expect(unsure).toEqual([])
+  })
+
+  it.each([
+    ['a state it cannot read', 'const [isDark] = useState(read())', 'isDark ? dark : light'],
+    ['a number state', 'const [isDark] = useState(1)', 'isDark ? dark : light'],
+    ['a state with no value', 'const [isDark] = useState()', 'isDark ? dark : light'],
+    ['a state of another hook', 'const [isDark] = use(true)', 'isDark ? dark : light'],
+    ['a state of a member call', 'const [isDark] = React.useState(true)', 'isDark ? dark : light'],
+    ['a state that is not destructured', 'const isDark = useState(true)', 'isDark ? dark : light'],
+    ['a state with no name', 'const [, isDark] = useState(true)', 'isDark ? dark : light'],
+    ['a string state as a condition', "const [mode] = useState('dark')", 'mode ? dark : light'],
+    [
+      'a boolean state compared with a string',
+      'const [mode] = useState(true)',
+      "mode === 'dark' ? dark : light",
+    ],
+    [
+      'a negated unknown',
+      'const [x] = useState(read()); const [y] = useState(true)',
+      '!x ? dark : light',
+    ],
+    [
+      'a unary that is no negation',
+      'const [isDark] = useState(true)',
+      'void isDark ? dark : light',
+    ],
+    ['a condition that is a call', 'const [isDark] = useState(true)', 'check() ? dark : light'],
+    [
+      'a theme that is not a name',
+      'const [isDark] = useState(true)',
+      'isDark ? themes.dark : light',
+    ],
+    ['a boolean state as a key', 'const [isDark] = useState(true)', 'themes[isDark]'],
+    ['a key that is not a state', "const [mode] = useState('dark')", "themes['dark']"],
+    ['a theme that is a member', 'const [isDark] = useState(true)', 'themes.dark'],
+    ['a theme that is a name', 'const [isDark] = useState(true)', 'dark'],
+    [
+      'a theme that is no theme of the app',
+      'const [isDark] = useState(true)',
+      'isDark ? other : light',
+    ],
+  ])('keeps the first theme and reports SET-003 for %s', (_name, state, theme) => {
+    const { content, unsure } = configured(state, theme)
+    expect(content).toContain('configure({ serverTheme: themes.light })')
+    expect(unsure).toEqual([
+      expect.objectContaining({
+        path: 'src/setup.ts',
+        message: expect.stringContaining('configures the first, light'),
+      }),
+    ])
+  })
+
+  it('reads the provider whatever else it has, and no other element', () => {
+    const state = 'const [isDark] = useState(true)'
+    const source = (element: string) => `import { useState } from 'react'
+import { ThemeProvider } from '@soroush.tech/design-system/theme'
+import { themes, dark, light } from './theme'
+
+export function Mode({ children, ...rest }) {
+  ${state}
+  return (
+    <>
+      <${element} {...rest} theme="dark" />
+      <${element} defaults={{}} theme={isDark ? dark : light}>{children}</${element}>
+    </>
+  )
+}
+`
+    const read = (element: string) =>
+      created(run({ 'src/theme.ts': MULTI, 'src/Mode.tsx': source(element) }).changes)[
+        'src/setup.ts'
+      ]
+    expect(read('ThemeProvider')).toContain('themes.dark')
+    expect(read('Other')).toContain('themes.light')
+    expect(read('A.ThemeProvider')).toContain('themes.light')
+  })
+
+  it('does not ask which theme starts the app that has one', () => {
+    const out = run({
+      'src/theme.ts': `${HEAD}export const themes = { light: createTheme(baseTheme, {}) }\n`,
+    })
+    expect(reportsOf(out.changes, 'SET-003')).toEqual([])
+    expect(created(out.changes)['src/setup.ts']).toContain('themes.light')
+  })
 })

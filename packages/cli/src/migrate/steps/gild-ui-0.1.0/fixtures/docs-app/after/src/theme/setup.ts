@@ -6,5 +6,5 @@ import { configure } from '@gild-ui/react/engine'
 import { themes } from './themes'
 
 export function setup(): void {
-  configure({ serverTheme: themes.light })
+  configure({ serverTheme: themes.dark })
 }

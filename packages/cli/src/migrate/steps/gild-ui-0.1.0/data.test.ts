@@ -77,6 +77,7 @@ describe('the inventory', () => {
       'THM-007',
       'SET-001',
       'SET-002',
+      'SET-003',
       'CMP-001',
       'CMP-003',
       'CMP-005',

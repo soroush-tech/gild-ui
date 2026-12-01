@@ -20,6 +20,11 @@
     "id": "CHECK"
   },
   {
+    "path": "app/setup.ts",
+    "line": 1,
+    "id": "SET-003"
+  },
+  {
     "path": "package.json",
     "line": 1,
     "id": "SET-002"

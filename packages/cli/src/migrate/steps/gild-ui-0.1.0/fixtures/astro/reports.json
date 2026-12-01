@@ -13,5 +13,10 @@
     "path": "package.json",
     "line": 10,
     "id": "CHECK"
+  },
+  {
+    "path": "src/theme/setup.ts",
+    "line": 1,
+    "id": "SET-003"
   }
 ]

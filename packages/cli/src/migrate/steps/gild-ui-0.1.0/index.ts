@@ -10,6 +10,7 @@ import { ImportEditor, type FileReport } from './imports'
 import { Names } from './names'
 import { planSlotProps } from './slots'
 import { applyEdits, isSourceFile, parseSource } from './source'
+import { readStartTheme } from './start'
 import { StyleLifter } from './styles'
 import { planSetup, type ThemesFile } from './setup'
 import { ThemeMigrator, type CollectedThemes } from './theme'
@@ -22,6 +23,8 @@ interface FileResult {
   reports: FileReport[]
   modules: string[]
   collected?: CollectedThemes
+  /** The theme the file's provider starts in, by the name of its key. */
+  start?: string
 }
 
 /** The changes to one source file: its text after the step, what it reports, and the modules it imports. */
@@ -57,7 +60,13 @@ function planSource(path: string, text: string): FileResult {
   // What the step writes has `\n`; a file with `\r\n` stays so.
   const after = applyEdits(text, edits)
   const body = text.includes('\r\n') ? after.replace(/\r?\n/g, '\r\n') : after
-  return { after: body, reports, modules: [...imports.modules], collected: theme.collected }
+  return {
+    after: body,
+    reports,
+    modules: [...imports.modules],
+    collected: theme.collected,
+    start: readStartTheme(ast),
+  }
 }
 
 /** What the step does to one file of the app, what it learns of the app from it, and the text it leaves. */
@@ -65,7 +74,12 @@ function planFile(
   path: string,
   text: string,
   facts: AppFacts
-): { changes: Change[]; collected: CollectedThemes | undefined; after: string } {
+): {
+  changes: Change[]
+  collected: CollectedThemes | undefined
+  after: string
+  start: string | undefined
+} {
   const isSource = isSourceFile(path)
   const result: FileResult = isSource
     ? planSource(path, text)
@@ -78,7 +92,7 @@ function planFile(
   const reports = [...result.reports].sort((a, b) => a.line - b.line)
   for (const { line, code, message } of reports)
     changes.push({ kind: 'report', path, line, code, message })
-  return { changes, collected: result.collected, after: result.after }
+  return { changes, collected: result.collected, after: result.after, start: result.start }
 }
 
 /** Whether a file of the app already configures the engine, as a setup module does. */
@@ -94,7 +108,8 @@ const hasSetup = (app: MigrationApp) =>
 function planSetupChanges(
   app: MigrationApp,
   themes: ThemesFile | undefined,
-  changes: Change[]
+  changes: Change[],
+  start: string | undefined
 ): Change[] {
   if (!themes && hasSetup(app)) return []
   const edited = new Map(
@@ -102,7 +117,7 @@ function planSetupChanges(
   )
   const read = (path: string) => edited.get(path) ?? app.readFile(path)
   const planned: Change[] = []
-  for (const change of planSetup(app, themes, read)) {
+  for (const change of planSetup(app, themes, read, start)) {
     const earlier =
       change.kind === 'edit'
         ? changes.find((item) => item.kind === 'edit' && item.path === change.path)
@@ -117,12 +132,14 @@ function plan(app: MigrationApp): Change[] {
   const changes: Change[] = []
   const facts: AppFacts = { modules: new Set(), sources: [] }
   let themes: ThemesFile | undefined
+  let start: string | undefined
   for (const path of app.listFiles()) {
     if (!isSourceFile(path) && !CONFIG_FILE.test(path)) continue
     const text = app.readFile(path)
     if (text === undefined || !RELEVANT.test(text)) continue
     const planned = planFile(path, text, facts)
     changes.push(...planned.changes)
+    start ??= planned.start
     if (planned.collected && !themes) {
       themes = { path, source: planned.after, collected: planned.collected }
     }
@@ -131,7 +148,7 @@ function plan(app: MigrationApp): Change[] {
   changes.push(...manifest.changes)
   for (const { line, code, message } of manifest.reports)
     changes.push({ kind: 'report', path: 'package.json', line, code, message })
-  changes.push(...planSetupChanges(app, themes, changes))
+  changes.push(...planSetupChanges(app, themes, changes, start))
   return changes
 }
 
