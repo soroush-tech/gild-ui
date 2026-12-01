@@ -13,14 +13,11 @@ export function withRootOverrides<C extends ElementType & StyledStatics>(Root: C
     const Element = Root as ElementType
     return <Element {...rest} {...mergeOverrides(slotProps?.root, { style, className })} />
   }
-  // The statics are read when they are asked for, not when the component is defined: reading them
-  // binds the engine, and a definition must leave it to the app's `configure`.
-  const statics = (read: (root: C) => unknown) => ({ get: () => read(Root), enumerable: true })
-  return Object.defineProperties(Component, {
-    _styles: statics((root) => root._styles),
-    _tag: statics((root) => root._tag),
-    _shouldForwardProp: statics((root) => root._shouldForwardProp),
-    _target: statics((root) => root._target),
-    toString: { value: () => Root.toString(), enumerable: true },
+  return Object.assign(Component, {
+    _styles: Root._styles,
+    _tag: Root._tag,
+    _shouldForwardProp: Root._shouldForwardProp,
+    _target: Root._target,
+    toString: () => Root.toString(),
   }) as unknown as StrictStyled<C>
 }

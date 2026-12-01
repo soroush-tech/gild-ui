@@ -237,7 +237,12 @@ export class ThemeMigrator {
       (item) =>
         item.type === 'ExportNamedDeclaration' &&
         !item.source &&
-        item.specifiers.some((spec) => spec.type === 'ExportSpecifier' && spec.local.name === name)
+        item.specifiers.some(
+          (spec) =>
+            spec.type === 'ExportSpecifier' &&
+            spec.local.type === 'Identifier' &&
+            spec.local.name === name
+        )
     )
     if (statement.type !== 'ExportNamedDeclaration' && !isListed) {
       this.edits.push({ start: statement.start!, end: statement.start!, text: 'export ' })

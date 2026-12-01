@@ -29,8 +29,8 @@
   },
   "devDependencies": {
     "@soroush.tech/eslint-config": "workspace:*",
-    "@types/react": "^19.3.0",
-    "oxlint": "^1.93.0",
+    "@types/react": "^19.3.3",
+    "oxlint": "^1.96.0",
     "typescript": "~7.0.2"
   }
 }

@@ -9,6 +9,7 @@ import type {
   File,
   Identifier,
   ImportDeclaration,
+  ImportExpression,
   Node,
   StringLiteral,
 } from '@babel/types'
@@ -304,7 +305,8 @@ export class ImportEditor {
   private readSites(): void {
     walk(this.ast.program, (node) => {
       if (node.type === 'CallExpression') this.readCall(node)
-      else if (node.type === 'TSImportType') this.readSite(node.argument, false)
+      else if (node.type === 'ImportExpression') this.readLoad(node, node.source)
+      else if (node.type === 'TSImportType') this.readSite(node.source, false)
       else if (node.type === 'TSModuleDeclaration' && node.id.type === 'StringLiteral') {
         this.readSite(node.id, true)
       }
@@ -330,7 +332,6 @@ export class ImportEditor {
   private readCall(call: CallExpression): void {
     const { callee } = call
     const isLoad =
-      callee.type === 'Import' ||
       (callee.type === 'Identifier' && callee.name === 'require') ||
       (callee.type === 'MemberExpression' &&
         !callee.computed &&
@@ -338,9 +339,13 @@ export class ImportEditor {
         ['vi', 'jest'].includes(callee.object.name) &&
         MODULE_CALLS.has((callee.property as Identifier).name))
     const [argument] = call.arguments
-    if (!isLoad || !argument) return
+    if (isLoad && argument) this.readLoad(call, argument)
+  }
+
+  /** The module a call or `import()` loads: a specifier built at run time is reported. */
+  private readLoad(load: CallExpression | ImportExpression, argument: Node): void {
     if (argument.type === 'StringLiteral') this.readSite(argument, false)
-    else if (this.startsWithOldPackage(argument)) this.report(call, inventoryFinding('IMP-DYNAMIC'))
+    else if (this.startsWithOldPackage(argument)) this.report(load, inventoryFinding('IMP-DYNAMIC'))
   }
 
   /** Whether a specifier built at run time starts with the text of an old package. */

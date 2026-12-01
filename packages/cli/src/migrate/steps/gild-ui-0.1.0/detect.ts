@@ -144,7 +144,7 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
   ): void {
     const [tag, options] = root.arguments
     const isDom = tag?.type === 'StringLiteral'
-    const hasProps = (node.typeParameters?.params.length ?? 0) > 0
+    const hasProps = (node.typeArguments?.params.length ?? 0) > 0
     const hasFilter =
       options?.type === 'ObjectExpression' &&
       options.properties.some(

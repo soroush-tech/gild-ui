@@ -21,5 +21,5 @@ export function configure<T extends Theme = Theme>(
     : [options?: Readonly<ConfigureOptions<T>>]
 ): void
 export function configure({ serverTheme }: { serverTheme?: Theme } = {}) {
-  configureNative({ theme: phoneTheme(serverTheme ?? baseTheme), lengthKeys })
+  configureNative({ serverTheme: phoneTheme(serverTheme ?? baseTheme), lengthKeys })
 }

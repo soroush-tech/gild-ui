@@ -7,3 +7,7 @@ onlyBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+
+# One copy of the engine's prop filter: @soroush.tech/styled-system pins the previous release of it.
+overrides:
+  '@umber-style/is-prop-valid': 0.9.3

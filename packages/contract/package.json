@@ -13,14 +13,14 @@
   },
   "devDependencies": {
     "@soroush.tech/eslint-config": "workspace:*",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
-    "@vitest/coverage-v8": "^5.1.0",
-    "oxlint": "^1.93.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.96.0",
     "react": "^19.3.1",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "typescript6": "npm:typescript@6.0.3",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }

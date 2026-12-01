@@ -234,16 +234,15 @@ type Problems<Name extends string, E, P> = E extends {
   example: { props: infer X }
   variants: (infer V)[]
 }
-  ?
-      | NotProps<Name, 'option', keyof O, P>
-      | NotProps<Name, 'content', keyof C, P>
-      | (E extends { twoWay: { prop: infer T; event: infer Ev } }
-          ? NotProps<Name, 'two-way prop', T, P> | NotProps<Name, 'two-way event', Ev, P>
-          : never)
-      | (E extends { domEvents: readonly (infer D)[] } ? NotProps<Name, 'DOM event', D, P> : never)
-      | BadValues<Name, O, P>
-      | BadExampleProps<Name, X, P>
-      | (V extends { example: { props: infer VX } } ? BadExampleProps<Name, VX, P> : never)
+  ? | NotProps<Name, 'option', keyof O, P>
+    | NotProps<Name, 'content', keyof C, P>
+    | (E extends { twoWay: { prop: infer T; event: infer Ev } }
+        ? NotProps<Name, 'two-way prop', T, P> | NotProps<Name, 'two-way event', Ev, P>
+        : never)
+    | (E extends { domEvents: readonly (infer D)[] } ? NotProps<Name, 'DOM event', D, P> : never)
+    | BadValues<Name, O, P>
+    | BadExampleProps<Name, X, P>
+    | (V extends { example: { props: infer VX } } ? BadExampleProps<Name, VX, P> : never)
   : never
 
 /** The problems of one entry: its own, or that it has no row in `PropsOf`. */
