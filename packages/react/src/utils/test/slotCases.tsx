@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import type { SlotOverride, StyleOverride } from '../../style/overrides'
+import type { SlotOverride, StyleOverride } from '#overrides'
 import { getStyleRulesFor } from './getStyleRulesFor'
 import { overrides, type OverrideCase } from './overrides'
 import { renderWithTheme } from './renderWithTheme'

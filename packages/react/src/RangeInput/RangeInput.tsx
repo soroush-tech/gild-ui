@@ -11,7 +11,7 @@ import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useFormControl } from '../FormControl'
 import { useRangeInput, type RangeInputValue } from './hooks/useRangeInput'
 import { getMarks, valueToPercent, type Mark, type Orientation } from './utils/range'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { RangeInputSlot } from './RangeInput.types'
 
 export type { Mark as RangeInputMark } from './utils/range'

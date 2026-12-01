@@ -3,7 +3,7 @@ import { styled } from '../style/styled'
 import { get, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { Button, type ButtonProps } from '../Button'
-import { mergeOverrides, type SlotProps } from '../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { FabSlot } from './Fab.types'
 
 export type FabVariant = 'circular' | 'extended'

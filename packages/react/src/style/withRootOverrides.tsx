@@ -1,6 +1,6 @@
 import type { ComponentProps, ElementType } from 'react'
 import type { StyledStatics } from '@umber-style/react'
-import { mergeOverrides, type StrictStyled } from './overrides'
+import { mergeOverrides, type StrictStyled } from '#overrides'
 
 /**
  * A component made by `styled` that takes `slotProps.root` as well as `style` and `className`, for the

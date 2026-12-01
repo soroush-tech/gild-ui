@@ -19,7 +19,7 @@ import { FormControlContext } from '../FormControl/FormControlContext'
 import { Icon } from '../Icon'
 import { useRating } from './hooks/useRating'
 import { roundToPrecision } from '@gild-ui/core/utils'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { RatingSlot } from './Rating.types'
 
 export interface RatingProps extends SpaceProps {

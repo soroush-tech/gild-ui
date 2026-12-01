@@ -4,7 +4,7 @@ import { Children, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { alpha, styled } from '../../style/styled'
 import { get } from '@soroush.tech/styled-system'
 import { Typography } from '../../Typography'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { NavGroupSlot } from './NavGroup.types'
 
 export interface NavGroupProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'style'> {

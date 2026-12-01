@@ -9,7 +9,7 @@ import { type Theme } from '../../theme/themes'
 import { get } from '@soroush.tech/styled-system'
 import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { ToggleButtonSlot } from './ToggleButton.types'
 
 export interface ToggleButtonProps extends Omit<

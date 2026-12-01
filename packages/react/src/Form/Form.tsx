@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode, type SyntheticEvent } from 'react'
 import { type Theme } from '../theme/themes'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { FormSlot } from './Form.types'
 import { FormContext } from './FormContext'
 

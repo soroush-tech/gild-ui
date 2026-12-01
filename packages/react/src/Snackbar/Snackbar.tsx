@@ -20,7 +20,7 @@ import { Portal, type PortalProps } from '../Portal'
 import { useControlled } from '@gild-ui/hooks/useControlled'
 import type { TransitionProps } from '../utils/useTransition'
 import { useAutoHide } from './hooks/useAutoHide'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { SnackbarSlot } from './Snackbar.types'
 
 /** Why a snackbar asks to close. */

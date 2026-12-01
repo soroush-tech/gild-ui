@@ -13,7 +13,7 @@ import { Checkbox } from '../Checkbox'
 import { Icon } from '../Icon'
 import { Paper } from '../Paper'
 import { Typography } from '../Typography'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TransferListSlot } from './TransferList.types'
 import {
   useTransferList,

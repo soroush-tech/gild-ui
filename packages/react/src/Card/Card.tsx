@@ -6,7 +6,7 @@ import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useTheme } from '../styleEngine'
 import { Paper, type PaperProps } from '../Paper'
 import { Typography, type TypographyProps } from '../Typography'
-import { mergeOverrides, type SlotProps } from '../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { CardSlot } from './Card.types'
 import { Icon, type IconName, type IconProps } from '../Icon'
 

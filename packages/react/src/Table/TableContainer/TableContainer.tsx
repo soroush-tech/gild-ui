@@ -2,7 +2,7 @@
 
 import type { ElementType } from 'react'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps } from '../../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import { View, type ViewProps } from '../../View'
 import type { TableContainerSlot } from './TableContainer.types'
 

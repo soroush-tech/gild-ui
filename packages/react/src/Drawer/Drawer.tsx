@@ -5,7 +5,7 @@ import { styled, keyframes } from '../style/styled'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { Paper, type PaperElevation } from '../Paper'
 import { FocusTrap } from '../FocusTrap'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { DrawerSlot } from './Drawer.types'
 
 export type DrawerAnchor = 'left' | 'right' | 'top' | 'bottom'

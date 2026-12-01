@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps } from '../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { AvatarSlot } from './Avatar.types'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'

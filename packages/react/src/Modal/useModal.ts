@@ -10,11 +10,12 @@ import {
   type SyntheticEvent,
 } from 'react'
 import { ModalManager, type ManagedModal } from './ModalManager'
+import type { ModalCloseReason } from './Modal.types'
 import { ownerDocument } from '../utils/ownerDocument'
 import { useEventCallback } from '@gild-ui/hooks/useEventCallback'
 import { useMergedRefs } from '@gild-ui/hooks/useMergedRefs'
 
-export type ModalCloseReason = 'escapeKey' | 'backdropClick'
+export type { ModalCloseReason }
 
 type EventHandlers = Record<string, ((event: SyntheticEvent) => void) | undefined>
 

@@ -1,0 +1,25 @@
+# TextInput
+
+A text field with the variants of the theme, as in `@gild-ui/react`: `variant`, `color`, `textColor`, `size`, `error`, `disabled`, `fullWidth`, `multiline`, `rows`, `type`, and inside a `FormControl` it takes the field state. Slots `root` and `input`. **Client component.**
+
+```tsx
+import { TextInput } from '@gild-ui/react-native/TextInput'
+
+;<TextInput
+  variant="outlined"
+  placeholder="Name"
+  value={name}
+  onChange={(e) => setName(e.target.value)}
+/>
+```
+
+This is its own implementation of the same props: a `View` (the border, the background, the focus color) around the platform `TextInput`.
+
+## React Native
+
+- `onChange` gets an event with `target.value`.
+- `type` sets the keyboard (`email`, `number`, `tel`, `url`) and hides a `password`.
+- `disabled` and `readOnly` make it not editable; `rows` over one, or `multiline`, make it multiline.
+- The border takes the focus color while the field has the focus.
+- Accepted and not used: `className`, `classes`, `components`, `inputComponent`, `inputSize`, `resize`, `minRows`, `maxRows`, `name`, `required`.
+- `aria-describedby` is not a native attribute.

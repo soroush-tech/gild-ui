@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { styled } from '../../style/styled'
 import { type Theme } from '../../theme/themes'
 import { Flex, type FlexProps } from '../../Flex'
-import { mergeOverrides, type SlotProps } from '../../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { NavTreeSlot } from './NavTree.types'
 import { NavTreeContext } from '../NavTreeContext'
 

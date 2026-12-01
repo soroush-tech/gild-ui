@@ -18,12 +18,7 @@ import { useTheme } from '../styleEngine'
 import { useFormControl } from '../FormControl'
 import { FormControlContext } from '../FormControl/FormControlContext'
 import { Icon, type IconName } from '../Icon'
-import {
-  mergeOverrides,
-  type SlotOverride,
-  type SlotProps,
-  type StyleOverride,
-} from '../style/overrides'
+import { mergeOverrides, type SlotOverride, type SlotProps, type StyleOverride } from '#overrides'
 import type { NumberInputSlot } from './NumberInput.types'
 import { themeDefault } from '@gild-ui/core/theme'
 import { getFocusRing, getInputMinWidth } from '../utils/inputStyles'

@@ -26,7 +26,7 @@ import {
   type MenuItemValue,
   type MenuListContextValue,
 } from '../Menu/MenuListContext'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { MenuItemSlot } from './MenuItem.types'
 import { Submenu } from './Submenu'
 import { useSubmenu } from './useSubmenu'

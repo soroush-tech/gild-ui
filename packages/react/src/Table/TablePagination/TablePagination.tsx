@@ -6,7 +6,7 @@ import { Typography } from '../../Typography'
 import { TableCell, type TableCellProps } from '../TableCell'
 import { TablePaginationActions, type TablePaginationActionType } from '../TablePaginationActions'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps } from '../../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { TablePaginationSlot } from './TablePagination.types'
 
 export interface TablePaginationDisplayedRowsInfo {

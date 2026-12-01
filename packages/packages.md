@@ -65,10 +65,10 @@ so every name has one path.
 | `@gild-ui/hooks`          | General hooks, one subpath each, usable without Gild UI                                                                    | `@gild-ui/hooks/useDebounce`            |
 | `@gild-ui/react`          | The components (one subpath each) and the styling system: `ThemeProvider`, `useTheme`, `styled`, `Global`, ...             | `@gild-ui/react/Button`, `.../useTheme` |
 | `@gild-ui/react-markdown` | The markdown editor and renderer, with its third-party libraries; a peer of `@gild-ui/react`                               | `@gild-ui/react-markdown/Editor`        |
+| `@gild-ui/react-native`   | The same components, props and themes as `@gild-ui/react`, drawn with the views of iOS and Android                         | `@gild-ui/react-native/Button`          |
 
 A scope on npm has one level, so a package of a platform is named `@gild-ui/<platform>-<name>`,
-never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`,
-`react-native`, `vue`). `@soroush.design/mcp` and `@soroush.design/cli` are outside it, with the `@soroush.design` scope.
+never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`, `vue`). `@soroush.design/mcp` and `@soroush.design/cli` are outside it, with the `@soroush.design` scope.
 `@soroush.tech/styled-system` is not a package of this repository: it lives in
 [`soroush-tech/styled-system`](https://github.com/soroush-tech/styled-system), and the packages here
 depend on it from npm.
@@ -79,8 +79,8 @@ and a diagram library, and an app that wants buttons should not install either. 
 
 ### One version: the lockstep set
 
-`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react` and
-`@gild-ui/react-markdown` are one product: they share **one version** and are published
+`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react`,
+`@gild-ui/react-markdown` and `@gild-ui/react-native` are one product: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/design-system/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
 one place the guard, the publish workflow and this page agree on. `@soroush.design/mcp`, `@soroush.design/cli` and `@soroush.tech/ui-spec` keep a version of their own.
@@ -180,6 +180,25 @@ for every component. The public paths and the exact names of each are the contra
 - **No command line.** The package has no `bin` and does not depend on `@soroush.design/cli`: an app
   runs `npx @soroush.design/cli init`, and never installs the command line.
 
+### The React Native package
+
+`@gild-ui/react-native` has the names, props, slots, owner states and themes of `@gild-ui/react`, drawn
+with the platform views. It is a package of its own because it depends on React Native and the binding
+for phones, which an app of the web must not install. Its conventions, and how it shares source with the
+React package, are in [`react-native/react-native.md`](./react-native/react-native.md); in short:
+
+- **Types are always shared, implementations only when they can be.** A component's `*.types.ts`
+  (props, slots, owner state, theme config) is one declaration in `packages/react/src`, used by both
+  packages. A component with nothing platform-specific has one implementation, over base elements that
+  differ by platform (`div`, `span`, `button` on the web; `View`, `Text`, `Pressable` on a phone); one that is
+  deeply different has its own `<Name>.native.tsx` over the same props.
+- **The native package compiles the shared source in; it does not depend on, or re-export, the React
+  package.** Its `tsdown.config.ts` resolves the three names a shared file imports that mean something
+  else on a phone (`@umber-style/styled`, `@umber-style/react` and `#overrides`, a subpath import of
+  `@gild-ui/react`) to modules of `src/platform`. `@gild-ui/react` is unchanged for an app of the web.
+- **The same API is tested.** `type-tests/sameApi.ts` checks that the props of each shipped component equal the
+  React package's, and `packages/contract/exports/react-native.json` lists the names of each entry.
+
 ### Subpath names
 
 - A component of the React package sits directly under it and keeps its own name, capitalised:
@@ -219,7 +238,7 @@ Ask what the hook is about:
 - **An app imports from the packages by their real names.** The docs, the starters, `init`, the
   READMEs and the MCP content all write `@gild-ui/react/...`, and `@gild-ui/core/theme`
   for the theme.
-- **`core`, `hooks`, `react` and `react-markdown` share one version**, published together in
+- **`core`, `hooks`, `react`, `react-markdown` and `react-native` share one version**, published together in
   dependency order.
 - **New packages start at `0.1.0`**, with release notes written for that version: what the package is
   and how to use it, not a list of changes against a package it replaces.

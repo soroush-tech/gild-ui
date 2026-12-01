@@ -1,5 +1,5 @@
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps } from '../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { BackdropSlot } from './Backdrop.types'
 import { View, type ViewProps } from '../View'
 

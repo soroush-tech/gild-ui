@@ -9,7 +9,7 @@ import { Icon, type IconName } from '../../Icon'
 import { Portal } from '../../Portal'
 import { Pressable, type PressableProps } from '../../Pressable'
 import { Typography } from '../../Typography'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { SidebarItemSlot } from './SidebarItem.types'
 import {
   SidebarContext,

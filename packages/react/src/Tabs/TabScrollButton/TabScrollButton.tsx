@@ -2,7 +2,7 @@
 
 import { useContext, type MouseEvent, type ReactNode } from 'react'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TabScrollButtonSlot } from './TabScrollButton.types'
 import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'

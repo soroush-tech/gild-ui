@@ -1,6 +1,6 @@
 import { type CSSProperties, type ElementType } from 'react'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps } from '../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { PaperSlot } from './Paper.types'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'

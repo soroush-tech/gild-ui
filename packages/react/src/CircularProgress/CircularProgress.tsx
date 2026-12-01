@@ -1,7 +1,7 @@
 import { type HTMLAttributes } from 'react'
 import type { SpaceProps, LayoutProps, PaddingProps } from '@soroush.tech/styled-system'
 import { styled, keyframes } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { CircularProgressSlot } from './CircularProgress.types'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'

@@ -6,7 +6,7 @@ import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { get } from '@soroush.tech/styled-system'
 import { Icon } from '../../Icon'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { NavLinkSlot } from './NavLink.types'
 import { NavTreeContext } from '../NavTreeContext'
 

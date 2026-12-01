@@ -1,0 +1,80 @@
+# React Native package conventions
+
+`@gild-ui/react-native` is Gild UI for React Native, a platform package of the family
+([`../packages.md`](../packages.md)): **the same component names, props, slots, owner states and themes as
+[`@gild-ui/react`](../react)**, drawn with the platform views. It follows
+[`../packages.md`](../packages.md) (layout, `publishConfig` dist-swap, 100% coverage, the lockstep
+version) and, for what a component is, [`../react/design-system.md`](../react/design-system.md).
+
+## One source, split where the platform needs it
+
+Three kinds of file, and nothing is written twice that need not be:
+
+| Kind                                                              | Lives in                                        | Example                                                    |
+| ----------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| **Shared**: types, and a component with nothing platform-specific | `packages/react/src`, compiled into both builds | `View.types.ts`, `View.tsx`, `Flex.tsx`, `Typography.tsx`  |
+| **Base elements**: a web tag and what it is on a phone            | `src/platform/styled.ts`                        | `div` is `View`, `span` is `Text`, `button` is `Pressable` |
+| **Native**: a component deeply different on a phone               | `src/<Name>/<Name>.native.tsx`                  | `Button`, `TextInput`, `Modal`                             |
+
+- **`*.types.ts` is always shared.** The props, slot names, owner state and theme config of a component
+  are one declaration, imported by both implementations. A new component's props go in its `.types.ts`,
+  not in its component file; `src/<Name>/index.ts` of this package exports the same names the web entry does.
+- **No package re-exports another.** `@gild-ui/react-native` does not depend on `@gild-ui/react`: its
+  build _compiles_ the shared files of `../react/src` in (relative imports, `../../../react/src/...`),
+  and depends on `@gild-ui/core`, `@soroush.tech/styled-system` and `@umber-style/react-native` by name.
+  `@gild-ui/react` is a dev dependency for the type test only.
+- **A shared source is written for the web and answered for a phone.** It imports three names that
+  mean something else on a phone, and the build (`tsdown.config.ts`), the tests (`vitest.config.ts`) and
+  the compiler (`tsconfig.json`, `paths`) resolve each to a module of `src/platform`:
+
+  | Imported by the shared source                | Answered by             | What it is                                                                                       |
+  | -------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
+  | `@umber-style/styled`                        | `platform/styled.ts`    | `styled` over the base elements, with `as`, `data-testid`, `onClick` and text input props mapped |
+  | `@umber-style/react`                         | `platform/engine.ts`    | the binding for phones (`useTheme`, `alpha`, ...); `getEngine` and `useStyleValue` throw         |
+  | `#overrides` (`imports` of `@gild-ui/react`) | `platform/overrides.ts` | `style` and `slotProps`: the same shapes, with the binding's own style entries                   |
+
+  `#overrides` is the one module whose _types_ differ between platforms, so a shared file takes it by a
+  subpath import. A new shared file imports `mergeOverrides` and the override types from `#overrides`,
+  never from `../style/overrides`.
+
+- **A prop's meaning on a phone is the base element's job.** Mapping a web prop to a native one
+  (`onClick` to `onPress`, `type="password"` to `secureTextEntry`) goes in `platform/styled.ts`, once, so
+  every component gets it. A component's own `.native.tsx` only holds what is specific to it.
+- **Nothing in `@gild-ui/react` knows this package.** Its public types and behaviour are the same
+  with and without it; the shared files only changed to keep their types in `.types.ts` and their
+  override imports at `#overrides`.
+
+## What a phone does differently
+
+- **Real values.** The binding gives the styles the theme as numbers and hex: no CSS variables, classes,
+  pseudo-classes (`:hover`, `:focus-visible`), `transition` or `calc()`. A look that needs one is written
+  with `at(state('pressed'), ...)` in a `.native.tsx`; a shared source has none.
+- **`undefined` is a value.** A later style whose key is `undefined` replaces an earlier one on a phone
+  (the web drops it): never write `{ width: undefined }` to mean nothing.
+- **`em` is not a length.** The provider reads a letter spacing in `em` as 16 points; no other `em` is converted.
+- **`style` entries are the binding's** (`StyleSheet` of this package), the one member of the props
+  whose type differs from the web's (`type-tests/sameApi.ts` checks the rest, `Equal`).
+- **`className` and `data-*` are accepted and ignored**, so one screen compiles for both platforms;
+  `data-testid` is `testID`.
+- **Every prop a phone cannot use is accepted and documented** in the "React Native" section of its
+  component README. A prop is never removed from the type.
+
+## Tests
+
+- `vitest.config.ts` runs jsdom with `react-native` answered by `vitest.react-native.ts`: host
+  components that render a `div` and record their props under `testID` (`hostProps`, `hostsOf`,
+  `painted`, `call`, `finger`), as the binding's own tests do. A test reads what reached the native
+  element - accessibility props, the style as real values, `slotProps` - and calls its handlers.
+- 100% coverage of `src`. The shared files are covered by `@gild-ui/react`'s own tests.
+- `type-tests/sameApi.ts` (`pnpm test:types`) proves the props of every shipped component equal
+  `@gild-ui/react`'s; `src/exports.test.ts` holds each entry's names to the contract lists
+  (`packages/contract/exports/react-native.json` against `react.json`).
+
+## Adding a component
+
+1. Its props, slots and owner state are in `packages/react/src/<Name>/<Name>.types.ts`, with
+   `slotProps` and `style` from `#overrides`.
+2. If `<Name>.tsx` has nothing platform-specific, add `src/<Name>/index.ts` that re-exports the
+   shared folder. Otherwise write `src/<Name>/<Name>.native.tsx` over the same props.
+3. Add the entry to `exports` and `publishConfig.exports`, a README with a "React Native" section,
+   tests, a line in `type-tests/sameApi.ts`, and the names to `contract/exports/react-native.json`.

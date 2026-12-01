@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react'
 import { useTheme } from '../styleEngine'
 import { type Theme } from '../theme/themes'
 import type { PaperElevation } from '../Paper'
-import type { SlotOverride } from '../style/overrides'
+import type { SlotOverride } from '#overrides'
 import type { MenuAlign } from './utils/getMenuOrigins'
 
 /** How a menu's lists are placed and drawn - a submenu opens the way its menu does. */

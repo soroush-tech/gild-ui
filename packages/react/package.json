@@ -114,6 +114,9 @@
     "./useStyle": "./src/entries/useStyle.ts",
     "./withStyle": "./src/entries/withStyle.ts"
   },
+  "imports": {
+    "#overrides": "./src/style/overrides.ts"
+  },
   "types": "./src/index.ts",
   "publishConfig": {
     "access": "public",

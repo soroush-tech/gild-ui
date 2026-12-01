@@ -16,7 +16,7 @@ import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forw
 import { useTheme } from '../styleEngine'
 import { Modal, type ModalCloseReason } from '../Modal'
 import { Paper, type PaperElevation } from '../Paper'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { PopoverSlot } from './Popover.types'
 import { resolveAnchorEl, type PopoverAnchorEl } from './utils/resolveAnchorEl'
 import {

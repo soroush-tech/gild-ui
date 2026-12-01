@@ -15,7 +15,7 @@ import {
 } from './PaginationItem'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { PaginationSlot } from './Pagination.types'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space } from '@soroush.tech/styled-system'

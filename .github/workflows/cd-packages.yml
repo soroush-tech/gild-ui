@@ -38,6 +38,7 @@ on:
           - mcp
           - react
           - react-markdown
+          - react-native
           - ui-spec
         # gen:publish-options end
       channel:

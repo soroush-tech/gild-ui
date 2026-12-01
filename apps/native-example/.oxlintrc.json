@@ -1,0 +1,18 @@
+{
+  "extends": ["../../packages/eslint-config/.oxlintrc.react.json"],
+  "env": {
+    "browser": true
+  },
+  "ignorePatterns": ["dist", ".expo"],
+  "overrides": [
+    {
+      "files": ["metro.config.js"],
+      "env": {
+        "node": true
+      },
+      "rules": {
+        "typescript/no-require-imports": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+import { act, render } from '@testing-library/react'
+import { baseTheme } from '@gild-ui/core/theme'
+import { StyleSheet } from '..'
+import { ThemeProvider } from '../ThemeProvider'
+import { FormControl } from '../../../react/src/FormControl'
+import { call, hostProps, painted } from '../../vitest.react-native'
+import { TextInput } from '.'
+
+const renderThemed = (ui: React.ReactNode) =>
+  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+// The platform field is the root's child: the host with the `testID` of the input slot.
+const field = { input: { 'data-testid': 'input' } }
+
+describe('TextInput', () => {
+  it('is a platform text input in a view, with the look of its variant as real values', () => {
+    renderThemed(<TextInput data-testid="root" variant="outlined" slotProps={field} />)
+    expect(document.querySelector('[data-host="View"] [data-host="TextInput"]')).not.toBeNull()
+    expect(painted('root')).toMatchObject({
+      flexDirection: 'row',
+      minWidth: 192,
+      backgroundColor: baseTheme.background.terminal,
+      borderWidth: 1,
+      borderStyle: 'solid',
+      borderColor: baseTheme.palette.primary.light,
+    })
+    expect(painted('input')).toMatchObject({
+      flex: 1,
+      paddingTop: 8,
+      paddingLeft: 16,
+      fontSize: 14,
+      color: baseTheme.palette.primary.main,
+    })
+  })
+
+  it('draws only the bottom border in the underline variant, and none in the others', () => {
+    renderThemed(
+      <>
+        <TextInput data-testid="underline" variant="underline" />
+        <TextInput data-testid="default" />
+        <TextInput data-testid="text" variant="text" />
+      </>
+    )
+    expect(painted('underline')).toMatchObject({ borderBottomWidth: 1 })
+    expect(painted('underline')).not.toHaveProperty('borderWidth')
+    expect(painted('default')).not.toHaveProperty('borderBottomWidth')
+    expect(painted('text').backgroundColor).toBe('transparent')
+  })
+
+  it('rounds the corners of the default and outlined variants only', () => {
+    renderThemed(
+      <>
+        <TextInput data-testid="outlined" variant="outlined" borderRadius="md" />
+        <TextInput data-testid="underline" variant="underline" borderRadius="md" />
+      </>
+    )
+    expect(painted('outlined').borderRadius).toBe(8)
+    expect(painted('underline')).not.toHaveProperty('borderRadius')
+  })
+
+  it('gives the typed text to onChange, as `event.target.value`', () => {
+    const onChange = vi.fn()
+    renderThemed(<TextInput onChange={onChange} slotProps={field} />)
+    act(() => call('input', 'onChange', { nativeEvent: { text: 'hi' } }))
+    expect(onChange).toHaveBeenCalledOnce()
+    expect(onChange.mock.calls[0][0].target.value).toBe('hi')
+  })
+
+  it('shows the value as text, and the placeholder in a faded color', () => {
+    renderThemed(<TextInput value={42} placeholder="Age" slotProps={field} />)
+    expect(hostProps('input')).toMatchObject({
+      value: '42',
+      placeholder: 'Age',
+      placeholderTextColor: 'rgba(0, 252, 64, 0.5)',
+    })
+  })
+
+  it('takes the color of the typed value from `textColor`', () => {
+    renderThemed(<TextInput textColor="secondary" slotProps={field} />)
+    expect(painted('input').color).toBe(baseTheme.text.secondary)
+  })
+
+  it('takes the focus color on focus, and gives it back on blur', () => {
+    const onFocus = vi.fn()
+    const onBlur = vi.fn()
+    renderThemed(
+      <TextInput
+        data-testid="root"
+        variant="outlined"
+        inputProps={{ onFocus, onBlur }}
+        slotProps={field}
+      />
+    )
+    act(() => call('input', 'onFocus', {}))
+    expect(painted('root').borderColor).toBe(baseTheme.palette.primary.main)
+    expect(onFocus).toHaveBeenCalledOnce()
+    act(() => call('input', 'onBlur', {}))
+    expect(painted('root').borderColor).toBe(baseTheme.palette.primary.light)
+    expect(onBlur).toHaveBeenCalledOnce()
+  })
+
+  it('takes the error color, in error', () => {
+    renderThemed(<TextInput data-testid="root" variant="outlined" error />)
+    expect(painted('root').borderColor).toBe(baseTheme.palette.error.main)
+  })
+
+  it('is not editable when disabled or read only, and faded when disabled', () => {
+    renderThemed(
+      <>
+        <TextInput
+          data-testid="off"
+          disabled
+          slotProps={{ input: { 'data-testid': 'offInput' } }}
+        />
+        <TextInput readOnly slotProps={field} />
+      </>
+    )
+    expect(hostProps('offInput').editable).toBe(false)
+    expect(painted('off').opacity).toBe(0.5)
+    expect(hostProps('input').editable).toBe(false)
+  })
+
+  it('is editable otherwise, and names its keyboard from the type', () => {
+    renderThemed(
+      <>
+        <TextInput type="password" slotProps={{ input: { 'data-testid': 'password' } }} />
+        <TextInput type="email" slotProps={{ input: { 'data-testid': 'email' } }} />
+        <TextInput slotProps={field} />
+      </>
+    )
+    expect(hostProps('password')).toMatchObject({ secureTextEntry: true, editable: true })
+    expect(hostProps('email').keyboardType).toBe('email-address')
+    expect(hostProps('input').secureTextEntry).toBeUndefined()
+  })
+
+  it('is multiline from `multiline` and from more than one row', () => {
+    renderThemed(
+      <>
+        <TextInput multiline slotProps={{ input: { 'data-testid': 'multiline' } }} />
+        <TextInput rows={3} slotProps={{ input: { 'data-testid': 'rows' } }} />
+        <TextInput rows={1} slotProps={field} />
+      </>
+    )
+    expect(hostProps('multiline').multiline).toBe(true)
+    expect(hostProps('rows')).toMatchObject({ multiline: true, numberOfLines: 3 })
+    expect(hostProps('input').multiline).toBeUndefined()
+  })
+
+  it('fills its row with `fullWidth`', () => {
+    renderThemed(<TextInput data-testid="root" fullWidth />)
+    expect(painted('root').width).toBe('100%')
+  })
+
+  it('takes the field state of a form control, and its own props before it', () => {
+    renderThemed(
+      <FormControl disabled error size="lg">
+        <TextInput data-testid="inherited" variant="outlined" slotProps={field} />
+        <TextInput data-testid="own" disabled={false} error={false} variant="outlined" />
+      </FormControl>
+    )
+    expect(painted('inherited')).toMatchObject({
+      opacity: 0.5,
+      borderColor: baseTheme.palette.error.main,
+    })
+    expect(painted('input').paddingTop).toBe(12)
+    expect(painted('own')).not.toHaveProperty('opacity')
+  })
+
+  it('takes the style props of its root, `aria-*`, `id` and `style`, and accepts the web-only ones', () => {
+    const { wide } = StyleSheet.create({ wide: { maxWidth: 300 } })
+    renderThemed(
+      <TextInput
+        data-testid="root"
+        m={1}
+        id="name"
+        style={wide}
+        className="x"
+        classes={{ root: 'r' }}
+        name="n"
+        resize
+        minRows={2}
+        maxRows={4}
+        inputSize={5}
+        required
+        autoComplete="name"
+        autoFocus
+        slotProps={{
+          root: { 'aria-label': 'Name field' },
+          input: { 'data-testid': 'input', 'aria-label': 'Name' },
+        }}
+      />
+    )
+    expect(painted('root')).toMatchObject({ margin: 8, maxWidth: 300 })
+    expect(hostProps('root')).toMatchObject({ 'aria-label': 'Name field' })
+    expect(hostProps('root')).not.toHaveProperty('className')
+    expect(hostProps('input')).toMatchObject({
+      id: 'name',
+      'aria-label': 'Name',
+      autoComplete: 'name',
+      autoFocus: true,
+    })
+  })
+})

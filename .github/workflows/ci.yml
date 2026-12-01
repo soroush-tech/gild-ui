@@ -310,6 +310,7 @@ jobs:
         run: |
           pnpm --filter @gild-ui/react exec vitest run --project=unit
           pnpm --filter @gild-ui/react-markdown test
+          pnpm --filter @gild-ui/react-native test
 
   # The apps `create` starts (packages/cli): Gild UI and the cli are packed from this
   # checkout, an app is created on them, then typechecked, built and served, and its server HTML

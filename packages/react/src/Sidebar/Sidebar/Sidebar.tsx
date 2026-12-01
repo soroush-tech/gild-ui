@@ -4,7 +4,7 @@ import { useId, useMemo, useState, type ElementType, type ReactNode } from 'reac
 import { styled } from '../../style/styled'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { Flex, type FlexProps } from '../../Flex'
-import { mergeOverrides, type SlotProps } from '../../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { SidebarSlot } from './Sidebar.types'
 import {
   SidebarContext,

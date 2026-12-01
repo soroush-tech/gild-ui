@@ -10,7 +10,7 @@ import {
 import { Icon } from '../../Icon'
 import { Tooltip } from '../../Tooltip'
 import { alpha, negate, styled, type AlphaColor } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TabSlot } from './Tab.types'
 import { type AppTheme as Theme } from '../../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'

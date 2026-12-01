@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext } from 'react'
-import type { ButtonVariant, ButtonColor, ButtonSize } from '../Button'
+import type { ButtonVariant, ButtonColor, ButtonSize } from '../Button/Button.types'
 
 /** Group-wide defaults provided by `ButtonGroup` and consumed by `Button` (explicit props win). */
 export interface ButtonGroupContextValue {

@@ -8,7 +8,7 @@ import type {
   PositionProps,
 } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { ImageSlot } from './Image.types'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'

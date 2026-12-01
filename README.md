@@ -10,6 +10,7 @@ Monorepo for the `@soroush.tech` UI libraries, extracted from [`soroush-tech/cor
 | [`@gild-ui/react`](packages/react)                                             | Gild UI for React: the components, the theme provider and hooks, `styled`                            |
 | [`@gild-ui/core`](packages/core)                                               | What the platforms share and that needs no framework: the theme and the catalog                      |
 | [`@gild-ui/react-markdown`](packages/react-markdown)                           | Markdown editor and renderer for Gild UI for React, with its own libraries                           |
+| [`@gild-ui/react-native`](packages/react-native)                               | Gild UI for React Native: the same components, props and themes on iOS and Android                   |
 | [`@soroush.design/cli`](packages/cli)                                          | The command line: `init` sets Gild UI up in an existing React app                                    |
 | [`@soroush.design/mcp`](packages/mcp)                                          | MCP server exposing the components, READMEs, and tokens to AI coding tools                           |
 | [`@soroush.tech/ui-spec`](packages/ui-spec)                                    | Generative-UI spec on A2UI v1.0: catalogs, a behavior schema, and validators                         |

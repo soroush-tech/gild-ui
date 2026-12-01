@@ -1,7 +1,7 @@
 'use client'
 
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { MenuDividerSlot } from './MenuDivider.types'
 import { get } from '@soroush.tech/styled-system'
 

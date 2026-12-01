@@ -1,0 +1,70 @@
+import { useState } from 'react'
+import { Button } from '@gild-ui/react-native/Button'
+import { Flex } from '@gild-ui/react-native/Flex'
+import { Modal } from '@gild-ui/react-native/Modal'
+import { TextInput } from '@gild-ui/react-native/TextInput'
+import { Typography } from '@gild-ui/react-native/Typography'
+import { View } from '@gild-ui/react-native/View'
+
+interface ScreenProps {
+  scheme: string
+  onSwitch: () => void
+}
+
+/** One screen of every component of the first round, and the switch between the themes. */
+export function Screen({ scheme, onSwitch }: ScreenProps) {
+  const [name, setName] = useState('')
+  const [isOpen, setOpen] = useState(false)
+
+  return (
+    <View bg="default" width="100%" height="100%" pt={6} px={3}>
+      <Flex gap={3}>
+        <Flex gap={1}>
+          <Typography variant="h1">Gild UI</Typography>
+          <Typography color="secondary">
+            The same components on iOS, Android and the web. This is the {scheme} theme.
+          </Typography>
+        </Flex>
+
+        <Flex gap={1}>
+          <Button onClick={onSwitch}>Use the {scheme === 'light' ? 'dark' : 'light'} theme</Button>
+          <Flex flexDirection="row" gap={1}>
+            <Button variant="outlined" color="secondary">
+              Outlined
+            </Button>
+            <Button variant="text" shape="pill">
+              Text
+            </Button>
+            <Button disabled>Disabled</Button>
+          </Flex>
+          <Button loading>Saving</Button>
+        </Flex>
+
+        <Flex gap={1}>
+          <TextInput
+            variant="outlined"
+            placeholder="Your name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            fullWidth
+          />
+          <Typography>{name === '' ? 'Type a name above.' : `Hello, ${name}.`}</Typography>
+        </Flex>
+
+        <Button variant="outlined" onClick={() => setOpen(true)}>
+          Open the modal
+        </Button>
+      </Flex>
+
+      <Modal isOpen={isOpen} onClose={() => setOpen(false)}>
+        <View bg="modal" p={3} borderRadius="md" width="80%">
+          <Flex gap={2}>
+            <Typography variant="h3">A modal</Typography>
+            <Typography>The back button of the phone, or a tap outside, closes it.</Typography>
+            <Button onClick={() => setOpen(false)}>Close</Button>
+          </Flex>
+        </View>
+      </Modal>
+    </View>
+  )
+}

@@ -3,7 +3,7 @@
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { type Theme } from '../theme/themes'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps } from '../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { FormControlSlot } from './FormControl.types'
 import type { ViewProps } from '../View'
 import { Flex, type FlexProps } from '../Flex'

@@ -1,0 +1,105 @@
+{
+  "package": "@gild-ui/react-native",
+  "entries": {
+    ".": {
+      "values": [
+        "StyleSheet",
+        "ThemeProvider",
+        "alpha",
+        "css",
+        "keyframes",
+        "negate",
+        "useDefaultProps",
+        "useMediaQuery",
+        "useStyle",
+        "useTheme",
+        "withStyle",
+        "withTheme"
+      ],
+      "types": ["ComponentConfig", "SlotOverride", "SlotProps", "StyleOverride", "ThemeComponents"]
+    },
+    "./Button": {
+      "values": ["Button"],
+      "types": [
+        "ButtonColor",
+        "ButtonLoadingPosition",
+        "ButtonOwnerState",
+        "ButtonProps",
+        "ButtonShape",
+        "ButtonSize",
+        "ButtonSlot",
+        "ButtonThemeConfig",
+        "ButtonVariant",
+        "GapToken"
+      ]
+    },
+    "./Flex": {
+      "values": ["Flex"],
+      "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]
+    },
+    "./Modal": {
+      "values": ["Modal"],
+      "types": [
+        "ModalCloseReason",
+        "ModalOwnerState",
+        "ModalProps",
+        "ModalScroll",
+        "ModalSlot",
+        "ModalThemeConfig"
+      ]
+    },
+    "./TextInput": {
+      "values": ["TextInput"],
+      "types": [
+        "TextInputClasses",
+        "TextInputColor",
+        "TextInputOwnerState",
+        "TextInputProps",
+        "TextInputSize",
+        "TextInputSlot",
+        "TextInputTextColor",
+        "TextInputThemeConfig",
+        "TextInputVariant"
+      ]
+    },
+    "./ThemeProvider": {
+      "values": ["ThemeProvider"],
+      "types": []
+    },
+    "./Typography": {
+      "values": ["Typography"],
+      "types": [
+        "BackgroundToken",
+        "TextColorToken",
+        "TypographyAlign",
+        "TypographyOwnerState",
+        "TypographyProps",
+        "TypographySlot",
+        "TypographyThemeConfig",
+        "TypographyVariant"
+      ]
+    },
+    "./View": {
+      "values": ["View"],
+      "types": [
+        "ViewBackgroundToken",
+        "ViewBorderColorToken",
+        "ViewBorderRadiusToken",
+        "ViewBorderWidthToken",
+        "ViewColorToken",
+        "ViewOwnerState",
+        "ViewProps",
+        "ViewSlot",
+        "ViewThemeConfig"
+      ]
+    },
+    "./engine": {
+      "values": ["asIs", "configure", "defineTheme", "fallback", "val", "variable"],
+      "types": ["ConfigureOptions"]
+    },
+    "./useTheme": {
+      "values": ["useTheme"],
+      "types": []
+    }
+  }
+}

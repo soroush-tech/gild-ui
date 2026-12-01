@@ -1,0 +1,32 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'tsdown'
+
+// One build entry per published export of package.json, so the list of entry points is kept once:
+// `./Button` is `src/Button/index.ts`, built to `dist/Button.*`, and `.` is `index`.
+const { exports } = JSON.parse(
+  readFileSync(fileURLToPath(new URL('package.json', import.meta.url)), 'utf8')
+) as { exports: Record<string, string> }
+
+// The shared sources of  () are compiled into this build, over the
+// binding for phones: the two engine packages they import are answered by , and so is
+// , the one module of the shared sources that has a form for each platform (see
+// ).
+const platform = (file: string) => fileURLToPath(new URL(`src/platform/${file}`, import.meta.url))
+
+export default defineConfig({
+  entry: Object.fromEntries(
+    Object.entries(exports).map(([subpath, file]) => [
+      subpath === '.' ? 'index' : subpath.slice(2),
+      file,
+    ])
+  ),
+  format: ['esm', 'cjs'],
+  dts: true,
+  clean: true,
+  alias: {
+    '@umber-style/react': platform('engine.ts'),
+    '@umber-style/styled': platform('styled.ts'),
+    '#overrides': platform('overrides.ts'),
+  },
+})

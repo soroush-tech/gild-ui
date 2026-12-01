@@ -20,6 +20,7 @@ body:
         - mcp
         - react
         - react-markdown
+        - react-native
         - story-demo
         - ui-spec
         # gen:issue-areas end

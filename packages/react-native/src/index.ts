@@ -1,0 +1,18 @@
+// The root: the theme's provider and hooks, and the styling system's names that a phone has. Each
+// name is also an entry point of its own where `@gild-ui/react` has one (`@gild-ui/react-native/useTheme`).
+export * from './ThemeProvider'
+export * from './useTheme'
+export { useDefaultProps } from '../../react/src/theme/hooks/useDefaultProps'
+export {
+  alpha,
+  css,
+  keyframes,
+  negate,
+  StyleSheet,
+  useMediaQuery,
+  useStyle,
+  withStyle,
+  withTheme,
+} from '@umber-style/react-native'
+export type { SlotOverride, SlotProps, StyleOverride } from './platform/overrides'
+export type { ComponentConfig, ThemeComponents } from '../../react/src/theme/themes'

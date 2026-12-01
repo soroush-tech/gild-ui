@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { AccordionDetailsSlot } from './AccordionDetails.types'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { useAccordion } from '../AccordionContext'

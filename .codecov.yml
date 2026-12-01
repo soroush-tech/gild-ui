@@ -24,6 +24,7 @@ coverage:
           - mcp
           - react
           - react-markdown
+          - react-native
           - story-demo
           - ui-spec
           # gen:codecov-patch-flags end
@@ -68,6 +69,9 @@ flag_management:
     - name: react-markdown
       paths:
         - packages/react-markdown/
+    - name: react-native
+      paths:
+        - packages/react-native/
     - name: story-demo
       paths:
         - packages/story-demo/
@@ -129,6 +133,10 @@ component_management:
       name: react-markdown
       paths:
         - packages/react-markdown/**
+    - component_id: react-native
+      name: react-native
+      paths:
+        - packages/react-native/**
     - component_id: story-demo
       name: story-demo
       paths:

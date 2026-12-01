@@ -9,7 +9,7 @@ import { createShouldForwardProp, props } from '@soroush.tech/styled-system/shou
 import { useTheme } from '../styleEngine'
 import { useFormControl } from '../FormControl'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { SwitchSlot } from './Switch.types'
 
 // ─── Types ────────────────────────────────────────────────────────────────────

@@ -1,15 +1,7 @@
-import { type CSSProperties, type ElementType, type HTMLAttributes } from 'react'
+import { type ElementType } from 'react'
 import { useTheme } from '../styleEngine'
-import type {
-  SpaceProps,
-  LayoutProps,
-  TypographyProps as SystemTypographyProps,
-  FlexboxProps,
-  BorderProps,
-  PositionProps,
-} from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides } from '#overrides'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import {
@@ -21,46 +13,7 @@ import {
   layout,
   typography,
 } from '@soroush.tech/styled-system'
-import type { TypographyVariant } from '@gild-ui/core/theme'
-import type { TypographySlot } from './Typography.types'
-
-export type { TypographyVariant }
-
-export type TypographyAlign = 'left' | 'right' | 'center' | 'justify' | 'inherit'
-
-/** Valid values for the color prop - derived from theme.text keys. */
-export type TextColorToken = keyof Theme['text']
-
-/** Valid values for the bg prop - derived from theme.background keys. */
-export type BackgroundToken = keyof Theme['background']
-
-export interface TypographyProps
-  extends
-    Omit<HTMLAttributes<HTMLElement>, 'color' | 'style'>,
-    SpaceProps,
-    LayoutProps,
-    SystemTypographyProps,
-    FlexboxProps,
-    BorderProps,
-    PositionProps {
-  /** Resolves against theme.text - inherit · initial · primary · secondary · error · success */
-  color?: TextColorToken
-  /** Resolves against theme.background */
-  bg?: BackgroundToken
-  /** Overrides the CSS of the element: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TypographySlot>
-  opacity?: number
-  textTransform?: CSSProperties['textTransform']
-  variant?: TypographyVariant
-  align?: TypographyAlign
-  gutterBottom?: boolean
-  noWrap?: boolean
-  /** Machine-readable timestamp - forwarded when rendering as `<time>` (`as="time"`). */
-  dateTime?: string
-  as?: ElementType
-}
+import type { TypographyProps } from './Typography.types'
 
 const shouldForwardProp = createShouldForwardProp([
   ...props,

@@ -8,7 +8,7 @@ import { type Theme } from '../theme/themes'
 import { get, space } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { themeDefault, type PaletteColor } from '@gild-ui/core/theme'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { CheckboxSlot } from './Checkbox.types'
 
 export type CheckboxColor = PaletteColor

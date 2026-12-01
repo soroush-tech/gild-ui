@@ -1,0 +1,34 @@
+{
+  "name": "@soroush.design/native-example",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "An Expo app with one screen made of @gild-ui/react-native: View, Flex, Typography, Button, TextInput and Modal, with the theme switch. It runs on iOS, Android and the web from the same source.",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "web": "expo start --web",
+    "export:web": "expo export --platform web",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~58.0.17",
+    "@gild-ui/core": "workspace:*",
+    "@gild-ui/react-native": "workspace:*",
+    "expo": "~58.1.0",
+    "expo-status-bar": "~58.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-native": "0.88.1",
+    "react-native-web": "~0.21.4"
+  },
+  "devDependencies": {
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@types/react": "^19.3.0",
+    "oxlint": "^1.93.0",
+    "typescript": "~7.0.2"
+  }
+}

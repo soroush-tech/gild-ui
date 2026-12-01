@@ -28,7 +28,7 @@ import { isRtl } from '../../utils/isRtl'
 import { useControlled } from '@gild-ui/hooks/useControlled'
 import { FabMenuContext } from '../FabMenuContext'
 import { useFabMenuLayout } from '../hooks/useFabMenuLayout'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { FabMenuSlot } from './FabMenu.types'
 
 export type FabMenuDirection = 'up' | 'down' | 'left' | 'right'

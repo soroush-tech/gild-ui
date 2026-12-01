@@ -15,7 +15,7 @@ import { get } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { themeDefault } from '@gild-ui/core/theme'
 import { Icon } from '../Icon'
-import { mergeOverrides, type SlotProps } from '../style/overrides'
+import { mergeOverrides, type SlotProps } from '#overrides'
 import type { BreadcrumbsSlot } from './Breadcrumbs.types'
 import { Typography, type TypographyProps, type TypographyVariant } from '../Typography'
 

@@ -8,7 +8,7 @@ import { createShouldForwardProp, props } from '@soroush.tech/styled-system/shou
 import { space, layout } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '../../style/overrides'
+import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import { MenuActivationContext } from '../MenuActivationContext'
 import {
   MenuListContext,
