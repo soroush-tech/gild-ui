@@ -168,14 +168,6 @@ export function targetsOfPath(path: string): string[] {
 export const PREVIOUS_ENGINE = {
   scope: '@emotion/',
   server: '@emotion/server',
-  /** The packages the old ones brought in, taken out of package.json when no file imports them. */
-  packages: [
-    '@emotion/react',
-    '@emotion/styled',
-    '@emotion/cache',
-    '@emotion/css',
-    '@emotion/server',
-  ],
   /** What an import of it is replaced by, per name (STY-014). */
   replacements: {
     css: 'css from @gild-ui/react/css',
@@ -197,9 +189,9 @@ export const PREVIOUS_ENGINE = {
       .map((pattern) => pattern.source)
       .join('|')
   ),
-  /** A line that sets it up: the JSX import source and the Babel plugins (DEP-009). */
+  /** A line that sets it up: the JSX import source, the Babel plugins and the Jest serializer (DEP-009). */
   settings:
-    /@jsxImportSource\s+@emotion|jsxImportSource['"]?\s*[:=]\s*['"]@emotion|@emotion\/babel/,
+    /@jsxImportSource\s+@emotion|jsxImportSource['"]?\s*[:=]\s*['"]@emotion|@emotion\/(?:babel|jest)/,
 }
 
 /** A file is read only when it can hold something of the inventory: this is what it looks for. */

@@ -19,6 +19,7 @@ const NAMES = [
   'next-instrumentation',
   'next-14',
   'astro',
+  'old-engine',
 ]
 const PM = { name: 'pnpm', isYarnBerry: false } as const
 const START = { package: '@soroush.tech/design-system', version: '2.2.0' }

@@ -67,10 +67,11 @@ function planFile(
   facts: AppFacts
 ): { changes: Change[]; collected: CollectedThemes | undefined; after: string } {
   const isSource = isSourceFile(path)
-  if (isSource) facts.sources.push(text)
   const result: FileResult = isSource
     ? planSource(path, text)
     : { after: text, reports: detectInText(text), modules: [] }
+  // What a file names once the step is done with it: a package it still names is still needed.
+  facts.sources.push(result.after)
   for (const module of result.modules) facts.modules.add(module)
   const changes: Change[] = []
   if (result.after !== text) changes.push({ kind: 'edit', path, after: result.after })

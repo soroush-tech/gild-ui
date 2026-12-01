@@ -868,10 +868,35 @@ describe('package.json', () => {
       },
       { kind: 'dependency', action: 'remove', name: '@soroush.tech/hooks' },
       { kind: 'dependency', action: 'remove', name: '@emotion/styled' },
-      { kind: 'dependency', action: 'remove', name: '@emotion/cache' },
-      { kind: 'dependency', action: 'remove', name: '@emotion/css' },
-      { kind: 'dependency', action: 'remove', name: '@emotion/server' },
     ])
+  })
+
+  it('removes every @emotion package no file names after the step, and keeps one a file still names', () => {
+    const out = run(
+      {
+        'src/a.ts':
+          "import createEmotionServer from '@emotion/server/create-instance'\nimport { Card } from '@soroush.tech/design-system/Card'\n",
+        'babel.config.js': "module.exports = { plugins: ['@emotion/babel-plugin'] }\n",
+        'src/b.ts': "import { css } from '@emotion/react'\n",
+      },
+      {
+        name: 'app',
+        dependencies: { '@soroush.tech/design-system': '^2.2.0', '@emotion/react': '^11.0.0' },
+        devDependencies: {
+          '@emotion/server': '^11.0.0',
+          '@emotion/babel-plugin': '^11.0.0',
+          '@emotion/jest': '^11.0.0',
+          '@emotion/cache': '^11.0.0',
+          '@emotion/react': '^11.0.0',
+        },
+      }
+    )
+    const removed = out.dependencies.filter((c) => c.action === 'remove').map((c) => c.name)
+    expect(removed).toContain('@emotion/jest')
+    expect(removed).toContain('@emotion/cache')
+    expect(removed).not.toContain('@emotion/server')
+    expect(removed).not.toContain('@emotion/react')
+    expect(removed).not.toContain('@emotion/babel-plugin')
   })
 
   it('adds a package the imports reach even when the old one was not listed, in the section of the design system', () => {

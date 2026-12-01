@@ -367,7 +367,8 @@ their own, read the plan, and take what it leaves to you from the checklist at t
 - **Dependencies.** `@gild-ui/react` takes the place of the design system, in the same section;
   `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and `@soroush.tech/styled-system`
   `^6.0.3` are added where an import reaches them; `@soroush.tech/markdown`, `@soroush.tech/hooks`
-  and the previous engine's packages (while no file imports them) are removed; `react` and
+  and every `@emotion/*` package no file names after the step (the engine, its server, its Babel plugin, its
+  Jest serializer) are removed; `react` and
   `react-dom` are raised to `^19.2.8` where lower.
 - **`alpha` in a style function.** The theme of a style function holds CSS variables, so a hex pair
   cannot be glued to it: the `alpha` the old utils exported becomes the styling system's, from

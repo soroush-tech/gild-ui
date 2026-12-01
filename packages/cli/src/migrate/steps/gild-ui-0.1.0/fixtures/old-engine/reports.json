@@ -1,0 +1,27 @@
+[
+  {
+    "path": "jest.config.js",
+    "line": 1,
+    "id": "DEP-009"
+  },
+  {
+    "path": "src/server.ts",
+    "line": 1,
+    "id": "STY-008"
+  },
+  {
+    "path": "package.json",
+    "line": 7,
+    "id": "CHECK"
+  },
+  {
+    "path": "package.json",
+    "line": 7,
+    "id": "CHECK"
+  },
+  {
+    "path": "package.json",
+    "line": 1,
+    "id": "SET-001"
+  }
+]

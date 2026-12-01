@@ -79,7 +79,8 @@ things this step has to do.
   core one.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and
   `@soroush.tech/styled-system` `^6.0.3` where an import reaches them; the old markdown and hooks
-  packages and the previous engine's packages (while no file imports them) removed; `react` and
+  packages and every `@emotion/*` package no file names any more after the step (the engine, its server, its Babel
+  plugin, its Jest serializer) removed; `react` and
   `react-dom` to `^19.2.8` where lower. The runner puts `@gild-ui/react` where the design system was.
 
 ## What it reports

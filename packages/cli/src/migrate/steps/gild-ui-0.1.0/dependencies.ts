@@ -82,9 +82,18 @@ function planSiblings(
   return changes
 }
 
-/** The packages of the previous engine no file imports any more. */
-function planEngineRemovals(facts: AppFacts): Change[] {
-  return PREVIOUS_ENGINE.packages
+/**
+ * The packages of the previous engine the app lists (every `@emotion/*`: the engine, its server,
+ * its Babel plugin and its Jest serializer) that no file names any more, as the files stand after
+ * the step. One a file still names stays.
+ */
+function planEngineRemovals(packageJson: PackageJson, facts: AppFacts): Change[] {
+  const listed = [
+    ...Object.keys(packageJson.dependencies ?? {}),
+    ...Object.keys(packageJson.devDependencies ?? {}),
+  ]
+  return [...new Set(listed)]
+    .filter((name) => name.startsWith(PREVIOUS_ENGINE.scope))
     .filter(
       (name) =>
         !facts.sources.some((source) => source.includes(`'${name}`) || source.includes(`"${name}`))
@@ -116,7 +125,7 @@ function planPackages(packageJson: PackageJson, facts: AppFacts): Change[] {
   return [
     ...changes,
     ...planSiblings(packageJson, isUsed, designSystem),
-    ...planEngineRemovals(facts),
+    ...planEngineRemovals(packageJson, facts),
     ...planReactRanges(packageJson),
   ]
 }
