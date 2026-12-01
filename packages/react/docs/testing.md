@@ -22,6 +22,6 @@ The top layer, clicks outside a popover and focus stay with a real browser: test
 
 ## Configure the engine, and use a current jsdom
 
-Call the `setup()` of your app (the module that calls `configure`) first in the setup file of your tests, or the engine warns that `configure` was never called, and renders its own defaults.
+Call the `setup()` of your app (the module that calls `configure`) first in the setup file of your tests, and in the `preview` of Storybook if you use it, or the engine warns that `configure` was never called, and renders its own defaults.
 
 The styles are in cascade layers (`@layer`) and the theme is CSS variables. `getComputedStyle` and `toHaveStyle` read them in jsdom 31 or later; an older jsdom does not apply a rule inside a layer, so a test that asserts on a style fails there. jsdom also keeps its own viewport of 1024px for media queries, whatever `window.innerWidth` says: `@media (max-width: 1024px)` always matches, and a component hidden by it is hidden for a query by role (`{ hidden: true }`).
