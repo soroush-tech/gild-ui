@@ -46,6 +46,11 @@ const badge = (
 const nav = <PaginationItem type="next" />
 
 describe('what a component writes of its own for a right-to-left page', () => {
+  afterAll(() => {
+    resetForTests()
+    configure({ serverTheme: baseTheme })
+  })
+
   it('is what it always wrote when the app does not mirror itself', () => {
     resetForTests()
     configure({ serverTheme: baseTheme })
@@ -70,11 +75,6 @@ describe('what a component writes of its own for a right-to-left page', () => {
     expect(written.group).toContain(':dir(rtl)::after{margin-right:')
     expect(written.nav).toContain('[dir="rtl"] .soroush-PaginationItem')
     expect(written.nav).toContain('scaleX(-1)')
-  })
-
-  afterAll(() => {
-    resetForTests()
-    configure({ serverTheme: baseTheme })
   })
 
   it('knows the app mirrors itself only by the plugin named rtl', () => {
