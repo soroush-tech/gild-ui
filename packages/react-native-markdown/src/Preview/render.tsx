@@ -90,14 +90,17 @@ const RULE = { my: BOX.hr.my, bg: BOX.hr.bg, width: BOX.hr.width, height: 1 } as
 const NEWLINE_START = /^\n/
 const isBreak = (node?: ElementContent) => node?.type === 'element' && node.tagName === 'br'
 
+/** A text node's text: a space for each line of the source, none at the start of a line after a break. */
+function textAfter(value: string, previous?: ElementContent): string {
+  const text = isBreak(previous) ? value.replace(NEWLINE_START, '') : value
+  return text.replaceAll('\n', ' ')
+}
+
 /** The inline nodes of a block as the children of a text. */
 function renderInlines(nodes: ElementContent[], context: Context): ReactNode[] {
   return nodes.map((node, index) =>
     node.type === 'text'
-      ? (isBreak(nodes[index - 1]) ? node.value.replace(NEWLINE_START, '') : node.value).replaceAll(
-          '\n',
-          ' '
-        )
+      ? textAfter(node.value, nodes[index - 1])
       : renderInline(node, index, context)
   )
 }

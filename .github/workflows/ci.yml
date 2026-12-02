@@ -295,13 +295,16 @@ jobs:
       - name: Install React ${{ matrix.react }}
         env:
           REACT: ${{ matrix.react }}
+        # The React version goes into the workspace's `overrides` block - inside the one already
+        # there, since YAML takes one block of each name, or a new one when there is none.
         run: |
-          {
-            echo
-            echo 'overrides:'
-            echo "  react: $REACT"
-            echo "  react-dom: $REACT"
-          } >> pnpm-workspace.yaml
+          node -e "
+            const fs = require('node:fs')
+            const file = 'pnpm-workspace.yaml'
+            const entries = ['react', 'react-dom'].map((name) => '  ' + name + ': ' + process.env.REACT + '\n').join('')
+            const text = fs.readFileSync(file, 'utf8')
+            fs.writeFileSync(file, /^overrides:\n/m.test(text) ? text.replace(/^overrides:\n/m, (head) => head + entries) : text + '\noverrides:\n' + entries)
+          "
           pnpm install --lockfile-only --ignore-scripts
           pnpm install --frozen-lockfile --ignore-scripts
           node -e "const v=require('./packages/react/node_modules/react/package.json').version; if (v !== process.env.REACT) { console.error('react is ' + v); process.exit(1) }"
