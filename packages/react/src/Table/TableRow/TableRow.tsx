@@ -6,7 +6,7 @@ import type { SpaceProps, BorderProps } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TableRowSlot } from './TableRow.types'
-import { type Theme } from '../../theme/themes'
+import { type StyleTheme, type Theme } from '../../theme/themes'
 import { type PaletteColor } from '@gild-ui/core/theme'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, border, system } from '@soroush.tech/styled-system'
@@ -56,7 +56,7 @@ const colorSystem = system({
 
 // Hover/selected fill the row from the palette (like Button): the light shade on
 // hover, the dark shade when selected, both paired with the palette's contrastText.
-const hoverStyle = ({ isHoverable, color, theme }: TableRowProps & { theme: Theme }) => {
+const hoverStyle = ({ isHoverable, color, theme }: TableRowProps & { theme: StyleTheme }) => {
   const c = theme.palette[color ?? themeDefault(theme, 'color', 'primary')]
   return isHoverable
     ? {
@@ -68,7 +68,7 @@ const hoverStyle = ({ isHoverable, color, theme }: TableRowProps & { theme: Them
     : {}
 }
 
-const selectedStyle = ({ isSelected, color, theme }: TableRowProps & { theme: Theme }) => {
+const selectedStyle = ({ isSelected, color, theme }: TableRowProps & { theme: StyleTheme }) => {
   const c = theme.palette[color ?? themeDefault(theme, 'color', 'primary')]
   return isSelected ? { backgroundColor: c.dark, color: c.contrastText } : {}
 }

@@ -10,7 +10,7 @@ import { mergeOverrides } from '../platform/overrides'
 import { alpha, styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
 import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import type { AppTheme as Theme } from '../../../react/src/theme/themes'
+import type { StyleTheme, AppTheme as Theme } from '../../../react/src/theme/themes'
 import type { ButtonProps, ButtonSize } from '../../../react/src/Button/Button.types'
 
 // The phone's Button, over the same props as the web's: a `Pressable` for the root, a `Text` for the
@@ -83,7 +83,7 @@ const baseStyles = {
   ...at(state('disabled'), { opacity: 0.5 }),
 } as const
 
-const sizeVariants = ({ theme, size }: ButtonRootProps & { theme: Theme }) => {
+const sizeVariants = ({ theme, size }: ButtonRootProps & { theme: StyleTheme }) => {
   const s = theme.sizes[size]
   return {
     paddingTop: theme.space[s.paddingTop],
@@ -97,7 +97,7 @@ const variantStyles = ({
   variant = 'contained',
   theme,
   color = themeDefault(theme, 'color', 'primary'),
-}: ButtonProps & { theme: Theme }) => {
+}: ButtonProps & { theme: StyleTheme }) => {
   const { main, dark } = theme.palette[color]
   const outline = { borderWidth: theme.borderWidths.thin, borderStyle: 'solid' } as const
   if (variant === 'contained') {
@@ -118,7 +118,7 @@ const variantStyles = ({
 }
 
 // square → 0  /  rounded → themeDefault(theme, 'borderRadius', 'md')  /  pill → a radius no button reaches
-const shapeVariants = ({ shape = 'square', theme }: ButtonProps & { theme: Theme }) => {
+const shapeVariants = ({ shape = 'square', theme }: ButtonProps & { theme: StyleTheme }) => {
   if (shape === 'pill') return { borderRadius: 9999 }
   if (shape === 'rounded') {
     return { borderRadius: theme.radii[themeDefault(theme, 'borderRadius', 'md')] }
@@ -131,7 +131,8 @@ const fullWidthStyles = ({ fullWidth }: ButtonProps) => (fullWidth ? { width: '1
 // layout's built-in `size` shorthand maps to width+height - strip it so Button's own `size` prop
 // (sm/md/lg) doesn't bleed into layout. The key is removed, not set to undefined: on a phone an
 // undefined value of a later style replaces the earlier one (the web drops it).
-const safeLayout = ({ size: _size, ...props }: ButtonProps & { theme?: Theme }) => layout(props)
+const safeLayout = ({ size: _size, ...props }: ButtonProps & { theme?: StyleTheme }) =>
+  layout(props)
 
 const ButtonRoot = styled('button', {
   name: 'Button',

@@ -1,4 +1,4 @@
-import type { Theme } from '@gild-ui/core/theme'
+import type { StyleTheme } from '@gild-ui/react'
 
 // Maps highlight.js token classes to the theme's `syntax` tokens. Descendant
 // selectors are required because `rehype-highlight` emits `<span class="hljs-*">`
@@ -7,7 +7,7 @@ import type { Theme } from '@gild-ui/core/theme'
 // `theme.syntax` is optional only so design-system's own `baseTheme` literal still
 // satisfies `Theme` - CodeBlock requires it in practice, with no fallback, so any
 // theme rendering this component must merge `syntaxDark`/`syntaxLight` (or its own).
-export const syntaxStyles = ({ theme }: { theme: Theme }) => ({
+export const syntaxStyles = ({ theme }: { theme: StyleTheme }) => ({
   color: theme.syntax!.base,
   fontFamily: theme.syntax!.font,
   // `.hljs-meta.prompt_` is the shell `$`/`#` CLI prompt - dim it like a comment.

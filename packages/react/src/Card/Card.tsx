@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { styled } from '../style/styled'
-import { type Theme, type CSSObject } from '../theme/themes'
+import { type StyleTheme, type CSSObject } from '../theme/themes'
 import { themeDefault } from '@gild-ui/core/theme'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useTheme } from '../styleEngine'
@@ -14,7 +14,13 @@ export type CardVariant = 'paper' | 'bracketBox' | 'interactive'
 
 // Per-variant CSS that styled-system props can't express. Raw theme function so
 // theme tokens resolve directly and the styling is gated on `variant`.
-const variantStyle = ({ theme, variant }: { theme?: Theme; variant?: CardVariant }): CSSObject => {
+const variantStyle = ({
+  theme,
+  variant,
+}: {
+  theme?: StyleTheme
+  variant?: CardVariant
+}): CSSObject => {
   // bracketBox: square top-left / bottom-right corners with bracket pseudo-elements.
   if (variant === 'bracketBox') {
     const corner = `2px solid ${theme?.border.primary}`

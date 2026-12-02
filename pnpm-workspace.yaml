@@ -8,6 +8,6 @@ onlyBuiltDependencies:
   - sharp
   - unrs-resolver
 
-# One copy of the engine's prop filter: @soroush.tech/styled-system pins the previous release of it.
+# One copy of the engine's prop filter: @soroush.tech/styled-system's range (>=0.7.0 <2.0.0) excludes a prerelease of it.
 overrides:
-  '@umber-style/is-prop-valid': 0.9.3
+  '@umber-style/is-prop-valid': 0.10.0-alpha.0

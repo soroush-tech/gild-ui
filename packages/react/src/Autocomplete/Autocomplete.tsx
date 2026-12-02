@@ -15,7 +15,7 @@ import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { AutocompleteSlot } from './Autocomplete.types'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, system, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
@@ -156,7 +156,7 @@ const frameStyle = ({
   isDisabled,
   isFullWidth,
   isInField,
-}: RootStyle & { theme: Theme }) => {
+}: RootStyle & { theme: StyleTheme }) => {
   const hasCorners = variant === 'default' || variant === 'outlined'
   const main = get(theme, `palette.${color}.main`)
   const border = isError ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.light`)
@@ -237,7 +237,7 @@ const AutocompleteInput = styled('input', {
   }
 })
 
-const indicatorStyle = (theme: Theme) => ({
+const indicatorStyle = (theme: StyleTheme) => ({
   appearance: 'none' as const,
   display: 'inline-grid',
   placeItems: 'center',

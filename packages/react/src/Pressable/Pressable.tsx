@@ -15,7 +15,7 @@ import type {
   TypographyProps,
 } from '@soroush.tech/styled-system'
 import { alpha, styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { border, space, layout, typography } from '@soroush.tech/styled-system'
 import { getAnchorRel } from '@gild-ui/core/utils'
@@ -123,7 +123,7 @@ const feedbackStyles = ({
   color,
   activeOpacity,
   isDisabled,
-}: PressableRootProps & { theme: Theme }) => {
+}: PressableRootProps & { theme: StyleTheme }) => {
   if (isDisabled || feedback === 'none') {
     return {}
   }
@@ -135,7 +135,7 @@ const feedbackStyles = ({
 
 // Keyboard-only focus ring in the brand primary color. `outline: none` stays the
 // resting base (above), so pointer clicks show no ring.
-const focusVisibleStyles = ({ theme }: { theme: Theme }) => ({
+const focusVisibleStyles = ({ theme }: { theme: StyleTheme }) => ({
   '&:focus-visible': {
     outline: `2px solid ${theme.palette[themeDefault(theme, 'color', 'primary')].main}`,
     outlineOffset: '2px',

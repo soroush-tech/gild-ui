@@ -1,7 +1,7 @@
 import { type HTMLAttributes } from 'react'
 import type { SpaceProps, PaddingProps } from '@soroush.tech/styled-system'
 import { styled, keyframes } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { system, variant as styledVariant, space } from '@soroush.tech/styled-system'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
@@ -69,7 +69,7 @@ const radiusSystem = system({
 const circularStyle = ({ variant }: SkeletonProps) =>
   variant === 'circular' ? { borderRadius: '50%' } : {}
 
-const baseStyle = ({ theme }: SkeletonProps & { theme: Theme }) => ({
+const baseStyle = ({ theme }: SkeletonProps & { theme: StyleTheme }) => ({
   display: 'block',
   backgroundColor: theme.background.default,
 })
@@ -83,7 +83,7 @@ const dimensionStyle = ({ width, height, variant }: SkeletonProps) => ({
     : {}),
 })
 
-const animationStyle = ({ animation, theme }: SkeletonProps & { theme: Theme }) => {
+const animationStyle = ({ animation, theme }: SkeletonProps & { theme: StyleTheme }) => {
   if (animation === 'pulse') {
     return { animation: `${pulse} 2s ease-in-out infinite` }
   }

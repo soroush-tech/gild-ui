@@ -19,7 +19,7 @@ import type { SpaceProps, LayoutProps } from '@soroush.tech/styled-system'
 import { styled, type LiveValue } from '../style/styled'
 import { useLiveValue } from '../style/hooks/useLiveValue'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, system, space } from '@soroush.tech/styled-system'
 import { useTheme } from '../styleEngine'
@@ -129,7 +129,7 @@ const shouldForwardProp = createShouldForwardProp([
   'open',
 ])
 
-const baseStyle = ({ theme }: TriggerProps & { theme: Theme }) => ({
+const baseStyle = ({ theme }: TriggerProps & { theme: StyleTheme }) => ({
   position: 'relative' as const,
   boxSizing: 'border-box' as const,
   display: 'inline-flex',
@@ -146,17 +146,17 @@ const borderRadiusStyle = ({
   variant: v,
   borderRadius,
   theme,
-}: TriggerProps & { theme: Theme }) => {
+}: TriggerProps & { theme: StyleTheme }) => {
   if (v === 'underline' || v === 'text' || !borderRadius) return {}
   return { borderRadius: get(theme, `radii.${borderRadius}`) }
 }
 
-const colorBorder = ({ color, error, theme }: TriggerProps & { theme: Theme }) => ({
+const colorBorder = ({ color, error, theme }: TriggerProps & { theme: StyleTheme }) => ({
   borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.light`),
 })
 
 // The trigger is itself focusable, so drive the active border from its own focus/open state.
-const activeBorder = ({ color, error, open, theme }: TriggerProps & { theme: Theme }) => {
+const activeBorder = ({ color, error, open, theme }: TriggerProps & { theme: StyleTheme }) => {
   const activeColor = error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.main`)
   return {
     ...(open ? { borderColor: activeColor } : {}),
@@ -173,7 +173,7 @@ const backgroundStyle = ({
   bg,
   variant: v,
   theme,
-}: TriggerProps & { theme: Theme }) => ({
+}: TriggerProps & { theme: StyleTheme }) => ({
   backgroundColor: v === 'text' ? 'transparent' : get(theme, `background.${bg}`),
   color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
   fontFamily: get(theme, 'fonts.body'),
@@ -181,7 +181,7 @@ const backgroundStyle = ({
   lineHeight: get(theme, 'lineHeights.base'),
 })
 
-const sizeVariants = ({ theme, sizeToken }: TriggerProps & { theme: Theme }) => {
+const sizeVariants = ({ theme, sizeToken }: TriggerProps & { theme: StyleTheme }) => {
   const s = theme.sizes[sizeToken]
   return {
     paddingTop: theme.space[s.paddingTop],
@@ -192,7 +192,7 @@ const sizeVariants = ({ theme, sizeToken }: TriggerProps & { theme: Theme }) => 
   }
 }
 
-const layoutStyles = ({ theme, fullWidth, disabled }: TriggerProps & { theme: Theme }) => ({
+const layoutStyles = ({ theme, fullWidth, disabled }: TriggerProps & { theme: StyleTheme }) => ({
   minWidth: getInputMinWidth(theme),
   // Without `fullWidth`, align to the start so a flex/grid parent (e.g. a `Flex` column,
   // which stretches by default) doesn't stretch the trigger to full width.

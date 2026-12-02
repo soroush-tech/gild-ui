@@ -4,7 +4,7 @@ import { Fragment, useId, useRef, type ComponentProps, type ReactNode } from 're
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, styled, type LiveValue } from '../style/styled'
 import { useLiveValue } from '../style/hooks/useLiveValue'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, system, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
@@ -87,7 +87,7 @@ interface AxisStyle {
   orientation: Orientation
 }
 
-const railThickness = (theme: Theme, size: string) => theme.space[RAIL[size] ?? 0.5]
+const railThickness = (theme: StyleTheme, size: string) => theme.space[RAIL[size] ?? 0.5]
 
 interface RootStyle
   extends

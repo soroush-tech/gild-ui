@@ -1,4 +1,5 @@
 import type { Component } from 'vue'
+import type { StyleTheme } from '../../react/src/theme/themes'
 import { styled as engineStyled } from '@umber-style/vue'
 import type {
   Interpolation,
@@ -80,13 +81,15 @@ export function styled(
   tag: string | Component,
   options: StyledOptions & ThemeCustomizationOptions = {}
 ): <Props extends object = Record<string, unknown>>(
-  ...styles: readonly Interpolation<Props>[]
+  ...styles: readonly Interpolation<Props, StyleTheme>[]
 ) => StyledComponent {
   const { name, slot = 'root', systemProps = [], ...engineOptions } = options
   const create = engineStyled(tag, engineOptions)
   // The engine hands a style the attributes of the element as `unknown` values; a component says what
   // it reads of them in the type of its style functions, as `styled(...)<Props>()` does in React.
-  function make<Props extends object>(...styles: readonly Interpolation<Props>[]): StyledComponent
+  function make<Props extends object>(
+    ...styles: readonly Interpolation<Props, StyleTheme>[]
+  ): StyledComponent
   function make(...styles: readonly Interpolation[]): StyledComponent {
     // Appended after the component's own styles (theme wins) and before `systemProps` (per-instance
     // props win over the theme).

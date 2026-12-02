@@ -1,6 +1,5 @@
 import { useState, type MouseEvent } from 'react'
-import { styled, type SlotProps } from '@gild-ui/react'
-import type { Theme } from '@gild-ui/core/theme'
+import { styled, type SlotProps, type StyleTheme } from '@gild-ui/react'
 import { themeDefault } from '@gild-ui/core/theme'
 import { Button } from '@gild-ui/react/Button'
 import { Flex } from '@gild-ui/react/Flex'
@@ -32,7 +31,7 @@ const Cell = styled('button', {
   slot: 'tablePickerCell',
   label: 'MarkdownEditorTableCell',
   shouldForwardProp: (prop) => prop !== 'isActive',
-})<{ isActive: boolean }>(({ theme, isActive }: { theme: Theme; isActive: boolean }) => ({
+})<{ isActive: boolean }>(({ theme, isActive }: { theme: StyleTheme; isActive: boolean }) => ({
   width: 16,
   height: 16,
   padding: 0,

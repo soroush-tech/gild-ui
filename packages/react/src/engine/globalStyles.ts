@@ -1,12 +1,12 @@
 import { css, type SerializedStyles } from '@umber-style/react'
-import type { Theme } from '../theme/themes'
+import type { EngineStyleTheme } from '../theme/themes'
 
 /**
  * The base reset this package owns - box-sizing, margin/table resets, and
  * theme-driven body colors. Font-family, webfont loading, and anything else
  * app-specific are app policy - compose this into your own `Global` styles array.
  */
-export const globalStyles = (theme: Theme): SerializedStyles => css`
+export const globalStyles = (theme: EngineStyleTheme): SerializedStyles => css`
   *,
   *::before,
   *::after {

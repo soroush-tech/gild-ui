@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, type MouseEvent, type ReactNode } from 'react'
 import { alpha, styled, type AlphaColor } from '../../style/styled'
-import { type Theme } from '../../theme/themes'
+import { type StyleTheme, type Theme } from '../../theme/themes'
 import { get } from '@soroush.tech/styled-system'
 import { Flex } from '../../Flex'
 import { Icon, type IconName } from '../../Icon'
@@ -68,7 +68,7 @@ interface SidebarItemRootProps {
 // The same density scale the rest of the library uses, so a rail lines up with
 // the app's other controls - but without a button's uppercase / bold / tracking,
 // which a navigation label has no business carrying.
-const densityStyles = ({ theme, size, layout }: SidebarItemRootProps & { theme: Theme }) => {
+const densityStyles = ({ theme, size, layout }: SidebarItemRootProps & { theme: StyleTheme }) => {
   const s = theme.sizes[size]
   // Stacked, the label is a caption under its icon and the item only needs room to breathe.
   if (layout === 'stacked') {
@@ -120,7 +120,7 @@ const stackedStateStyles = ({
   isSelected,
   itemVariant,
   disabled,
-}: SidebarItemRootProps & { theme: Theme }) => {
+}: SidebarItemRootProps & { theme: StyleTheme }) => {
   const { main } = theme.palette[color]
   return {
     border: `${theme.borderWidths.thin} solid transparent`,
@@ -142,7 +142,7 @@ const stackedStateStyles = ({
 // The resting look. Press feedback is Pressable's job - these add only the hover
 // fade and the selected state on top of it. A transparent border on the
 // non-outlined variants keeps every item the same size.
-const stateStyles = (props: SidebarItemRootProps & { theme: Theme }) => {
+const stateStyles = (props: SidebarItemRootProps & { theme: StyleTheme }) => {
   const { theme, color, isSelected, itemVariant, layout, disabled } = props
   const { main } = theme.palette[color]
   if (layout === 'stacked') return stackedStateStyles(props)

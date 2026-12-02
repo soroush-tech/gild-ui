@@ -1,4 +1,8 @@
-import type { CSSObject as EngineCSSObject } from '@umber-style/react'
+import type {
+  CSSObject as EngineCSSObject,
+  Theme as EngineTheme,
+  ThemeRefs,
+} from '@umber-style/react'
 import { baseTheme as coreBaseTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from './components'
 
@@ -76,6 +80,29 @@ export type GildTheme = Theme
 
 /** The theme the app registered (see `Register` in the core), or this package's `Theme` when it registered none. */
 export type AppTheme = RegisteredTheme<Theme>
+
+/** The parts of the theme that a style function reads as they are: the same ones `baseTheme` marks with `asIs`. */
+interface StyleThemeModes {
+  readonly $modes: {
+    readonly defaults: 'asIs'
+    readonly typography: 'asIs'
+    readonly sizes: 'asIs'
+    readonly layout: 'asIs'
+    readonly transitions: 'asIs'
+  }
+}
+
+/**
+ * The theme a style function is given (`styled`, `StyleSheet.create`, `keyframes`, `Global`): each token
+ * is the CSS variable that holds it, and the parts that are not CSS values (`sizes`, `typography`,
+ * `layout`, `transitions`, `breakpoints`, `components`, `defaults`) are what they are. A function given to
+ * `Global`, `StyleSheet.create` or `keyframes` (the engine's own, with no modes of the theme) is given
+ * `EngineStyleTheme`.
+ */
+export type StyleTheme = ThemeRefs<AppTheme & StyleThemeModes>
+
+/** The theme the engine hands a style function it was not told the modes for: `Global`, `StyleSheet.create`, `keyframes`. */
+export type EngineStyleTheme = ThemeRefs<EngineTheme>
 
 /** Sparse theme patch accepted by `createTheme` and `ThemeProvider`'s `themes` prop. */
 export type ThemeOverride = DeepPartial<Theme>

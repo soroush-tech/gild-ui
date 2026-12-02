@@ -162,9 +162,9 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/core": "0.9.3",
-    "@umber-style/is-prop-valid": "0.9.3",
-    "@umber-style/react-native": "0.9.3"
+    "@umber-style/core": "0.10.0-alpha.0",
+    "@umber-style/is-prop-valid": "0.10.0-alpha.0",
+    "@umber-style/react-native": "0.10.0-alpha.0"
   },
   "peerDependencies": {
     "react": "^19.2.8",

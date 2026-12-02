@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
-import { alpha, styled } from '@gild-ui/react'
+import { alpha, styled, type StyleTheme } from '@gild-ui/react'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { get } from '@soroush.tech/styled-system'
-import { type Theme } from '@gild-ui/core/theme'
 import { Flex } from '@gild-ui/react/Flex'
 import { Tab, Tabs } from '@gild-ui/react/Tabs'
 import { Typography } from '@gild-ui/react/Typography'
@@ -24,7 +23,8 @@ import { sectionPath } from 'src/common/sectionPath'
 /** The pages of a component: what it is and does, its props, how it serves everyone. */
 export type ComponentTab = 'overview' | 'specs' | 'accessibility'
 
-const tone = (theme: Theme, strength: number) => alpha(get(theme, 'palette.primary.main'), strength)
+const tone = (theme: StyleTheme, strength: number) =>
+  alpha(get(theme, 'palette.primary.main'), strength)
 
 const Hero = styled('div')(({ theme }) => ({
   display: 'flex',

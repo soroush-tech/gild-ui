@@ -15,4 +15,4 @@ export {
   withTheme,
 } from '@umber-style/react-native'
 export type { SlotOverride, SlotProps, StyleOverride } from './platform/overrides'
-export type { ComponentConfig, ThemeComponents } from '../../react/src/theme/themes'
+export type { ComponentConfig, StyleTheme, ThemeComponents } from '../../react/src/theme/themes'

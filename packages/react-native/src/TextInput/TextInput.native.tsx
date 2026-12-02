@@ -8,7 +8,7 @@ import { useFormControl } from '../../../react/src/FormControl/useFormControl'
 import { mergeOverrides } from '../platform/overrides'
 import { alpha, styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
-import type { Theme } from '../../../react/src/theme/themes'
+import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
 import type {
   TextInputColor,
   TextInputProps,
@@ -45,11 +45,11 @@ const shouldForwardProp = createShouldForwardProp([
 ])
 
 const borderColor = (
-  { theme, color, error }: RootProps & { theme: Theme },
+  { theme, color, error }: RootProps & { theme: StyleTheme },
   key: 'light' | 'main'
 ) => (error ? theme.palette.error.main : theme.palette[color][key])
 
-const rootStyles = (root: RootProps & { theme: Theme }) => {
+const rootStyles = (root: RootProps & { theme: StyleTheme }) => {
   const { theme, variant = 'default', borderRadius, fullWidth, disabled } = root
   const outline = { borderStyle: 'solid', borderColor: borderColor(root, 'light') } as const
   const borders = {

@@ -2,7 +2,7 @@ import { type ElementType } from 'react'
 import { useTheme } from '../styleEngine'
 import { styled } from '../style/styled'
 import { mergeOverrides } from '#overrides'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import {
   flexbox,
@@ -31,7 +31,10 @@ const colorSystem = system({
   textTransform: { property: 'textTransform' },
 })
 
-const typographyVariants = ({ variant = 'body1', theme }: TypographyProps & { theme: Theme }) => {
+const typographyVariants = ({
+  variant = 'body1',
+  theme,
+}: TypographyProps & { theme: StyleTheme }) => {
   const { fontSize, fontWeight, letterSpacing, textTransform } = theme.typography[variant]
   return {
     ...(fontSize !== undefined && { fontSize: theme.fontSizes[fontSize] }),

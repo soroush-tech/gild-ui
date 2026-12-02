@@ -1,6 +1,6 @@
 import { type AnchorHTMLAttributes, type ComponentType, type ElementType } from 'react'
 import { styled } from '../style/styled'
-import { type CSSObject, type Theme } from '../theme/themes'
+import { type StyleTheme, type CSSObject } from '../theme/themes'
 import { useTheme } from '../styleEngine'
 import { Typography, type TypographyProps } from '../Typography'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -46,7 +46,7 @@ const LinkBase = styled(Typography as ComponentType<LinkProps & { as?: ElementTy
   shouldForwardProp: (prop) => prop !== 'underline',
 })<LinkProps>(
   ({ underline = 'always' }) => underlineStyles[underline],
-  ({ theme }: { theme: Theme }) => ({
+  ({ theme }: { theme: StyleTheme }) => ({
     '&:hover': { color: theme.palette[themeDefault(theme, 'color', 'primary')].main },
     '&:focus-visible': {
       outline: `2px solid ${theme.palette[themeDefault(theme, 'color', 'primary')].main}`,

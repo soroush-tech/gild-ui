@@ -4,7 +4,7 @@ import { type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'reac
 import { useFormControl } from '../FormControl'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { get, space } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { themeDefault, type PaletteColor } from '@gild-ui/core/theme'
@@ -107,12 +107,12 @@ interface RadioRootProps extends SpaceProps {
 
 const shouldForwardProp = createShouldForwardProp([...props, 'color', 'size', 'disabled'])
 
-const baseStyle = ({ disabled, theme }: RadioRootProps & { theme: Theme }) => ({
+const baseStyle = ({ disabled, theme }: RadioRootProps & { theme: StyleTheme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   position: 'relative' as const,
   cursor: disabled ? 'not-allowed' : 'pointer',
-  gap: (theme?.space as Record<number, number>)?.[1],
+  gap: theme.space[1],
   userSelect: 'none' as const,
   ...(disabled && { opacity: 0.5 }),
   // Both icon spans are always in the DOM. CSS toggles visibility via the
@@ -129,7 +129,7 @@ const baseStyle = ({ disabled, theme }: RadioRootProps & { theme: Theme }) => ({
 const colorStyle = ({
   theme,
   color = themeDefault(theme, 'neutralColor', 'default'),
-}: RadioRootProps & { theme: Theme }) => {
+}: RadioRootProps & { theme: StyleTheme }) => {
   return {
     color: color === 'default' ? theme.text.secondary : theme.palette[color].main,
   }

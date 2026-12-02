@@ -4,7 +4,7 @@ import { useEffect, useRef, type ChangeEvent, type ReactNode } from 'react'
 import { useFormControl } from '../FormControl'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { get, space } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { themeDefault, type PaletteColor } from '@gild-ui/core/theme'
@@ -137,12 +137,12 @@ const shouldForwardProp = createShouldForwardProp([
   'fullWidth',
 ])
 
-const baseStyle = ({ disabled, theme }: CheckboxRootProps & { theme: Theme }) => ({
+const baseStyle = ({ disabled, theme }: CheckboxRootProps & { theme: StyleTheme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   position: 'relative' as const,
   cursor: disabled ? 'not-allowed' : 'pointer',
-  gap: (theme?.space as Record<number, number>)?.[1],
+  gap: theme.space[1],
   userSelect: 'none' as const,
   ...(disabled && { opacity: 0.5 }),
   // All three icon spans are always in the DOM. CSS toggles visibility via
@@ -164,7 +164,7 @@ const baseStyle = ({ disabled, theme }: CheckboxRootProps & { theme: Theme }) =>
 const colorStyle = ({
   theme,
   color = themeDefault(theme, 'neutralColor', 'default'),
-}: CheckboxRootProps & { theme: Theme }) => {
+}: CheckboxRootProps & { theme: StyleTheme }) => {
   return {
     color: color === 'default' ? theme.text.secondary : theme.palette[color].main,
   }

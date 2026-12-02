@@ -3,7 +3,7 @@
 import { useContext, useEffect, useMemo, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { negate, styled } from '../../style/styled'
-import { type Theme } from '../../theme/themes'
+import { type StyleTheme, type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, layout } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
@@ -65,7 +65,7 @@ const TYPEAHEAD_TIMEOUT = 500
 const shouldForwardProp = createShouldForwardProp([...props])
 
 // `size` names the rows' density here, not layout's width-and-height shorthand.
-const layoutWithoutSize = (styleProps: MenuListProps & { theme?: Theme }) =>
+const layoutWithoutSize = (styleProps: MenuListProps & { theme?: StyleTheme }) =>
   layout({ ...styleProps, size: undefined })
 
 // The space and layout props come after the list's own styles, so an instance's `p` or

@@ -16,7 +16,7 @@ import { ViewRoot } from '../View/ViewRoot'
 import { trapFocus } from './FocusTrap'
 import { ModalManager, type ManagedModal } from '../../../react/src/Modal/ModalManager'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
-import type { Theme } from '../../../react/src/theme/themes'
+import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
 import type {
   ModalCloseReason,
   ModalProps as SharedModalProps,
@@ -53,7 +53,7 @@ const ModalRoot = styled(ViewRoot, { name: 'Modal', label: 'Modal', shouldForwar
     scroll,
     layer,
   }: {
-    theme: Theme
+    theme: StyleTheme
     scroll: ModalScroll
     layer: keyof Theme['zOrder']
   }) => ({

@@ -5,11 +5,10 @@
 import '@fontsource-variable/space-grotesk/wght.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
 import { css } from '@gild-ui/react/css'
-import { type Theme } from '@gild-ui/core/theme'
 import { Global } from '@gild-ui/react/Global'
 import { globalStyles } from '@gild-ui/react/engine'
 
-const globalLocalStyles = (theme: Theme) => css`
+const globalLocalStyles = (theme: Parameters<typeof globalStyles>[0]) => css`
   html {
     font-family: ${theme.fonts.body};
   }

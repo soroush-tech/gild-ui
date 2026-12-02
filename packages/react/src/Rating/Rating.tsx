@@ -10,7 +10,7 @@ import {
 } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
@@ -115,7 +115,7 @@ const RatingRoot = styled('span', {
   ...((isDisabled || isReadOnly) && { pointerEvents: 'none' as const }),
 }))
 
-const focusRing = (theme: Theme, color: keyof Theme['palette']) => {
+const focusRing = (theme: StyleTheme, color: keyof Theme['palette']) => {
   const main = get(theme, `palette.${color}.main`)
   return {
     outline: `${theme.borderWidths.base} solid ${main}`,
@@ -170,7 +170,7 @@ interface RatingIconStyle {
 }
 
 // A filled item is in the rating's color; an empty one is quiet, or in the error color.
-const getIconColor = (theme: Theme, { color, isFilled, isError }: RatingIconStyle) => {
+const getIconColor = (theme: StyleTheme, { color, isFilled, isError }: RatingIconStyle) => {
   if (isFilled) return get(theme, `palette.${color}.main`)
   if (isError) return get(theme, 'palette.error.main')
   return get(theme, 'text.disabled')

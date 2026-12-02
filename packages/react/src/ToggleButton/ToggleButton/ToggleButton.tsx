@@ -5,7 +5,7 @@ import { ToggleButtonGroupContext, type ToggleButtonValue } from '../ToggleButto
 import { Button, type ButtonProps } from '../../Button'
 import { ButtonGroupContext } from '../../ButtonGroup'
 import { alpha, styled } from '../../style/styled'
-import { type Theme } from '../../theme/themes'
+import { type StyleTheme } from '../../theme/themes'
 import { get } from '@soroush.tech/styled-system'
 import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -40,7 +40,7 @@ const stateStyles = ({
   theme,
   color = themeDefault(theme, 'neutralColor', 'default'),
   isSelected,
-}: ToggleButtonRootProps & { theme: Theme }) => {
+}: ToggleButtonRootProps & { theme: StyleTheme }) => {
   const c = theme.palette[color]
   if (isSelected) {
     return {

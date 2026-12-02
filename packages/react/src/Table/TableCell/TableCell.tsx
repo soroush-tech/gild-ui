@@ -11,7 +11,7 @@ import type {
 import { styled } from '../../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TableCellSlot } from './TableCell.types'
-import { type Theme } from '../../theme/themes'
+import { type StyleTheme, type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, typography, border, system, get } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -95,7 +95,7 @@ const sizeStyle = ({
   theme,
   size,
   cellPadding = 'normal',
-}: TableCellBaseProps & { theme: Theme }) => {
+}: TableCellBaseProps & { theme: StyleTheme }) => {
   const s = theme.sizes[size ?? themeDefault(theme, 'size', 'md')]
   const fontSize = theme.fontSizes[s.fontSize]
   if (cellPadding === 'none') return { padding: 0, fontSize }
@@ -120,14 +120,14 @@ const ellipsisStyle = ({ hasEllipsis }: TableCellBaseProps) =>
 // don't render in the separate border model (used when the Table is rounded).
 // Width/style only: the color cascades from the enclosing Table's borderColor,
 // and a cell's own borderColor prop overrides it.
-const dividerStyle = ({ theme }: { theme?: Theme }) => ({
+const dividerStyle = ({ theme }: { theme?: StyleTheme }) => ({
   borderBottomWidth: get(theme, 'borderWidths.thin'),
   borderBottomStyle: 'solid' as const,
 })
 
 // Sticky headers need an opaque default background so scrolled rows don't bleed
 // through. Declared before colorSystem so an explicit `bg` prop overrides it.
-const stickyStyle = ({ isSticky, theme }: TableCellBaseProps & { theme?: Theme }) =>
+const stickyStyle = ({ isSticky, theme }: TableCellBaseProps & { theme?: StyleTheme }) =>
   isSticky
     ? ({ position: 'sticky', top: 0, backgroundColor: get(theme, 'background.paper') } as const)
     : {}

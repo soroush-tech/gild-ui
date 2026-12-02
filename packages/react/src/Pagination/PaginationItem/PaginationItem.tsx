@@ -7,7 +7,7 @@ import type { SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, styled } from '../../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { PaginationItemSlot } from './PaginationItem.types'
-import { type Theme } from '../../theme/themes'
+import { type StyleTheme, type Theme } from '../../theme/themes'
 import { type PaletteColor } from '@gild-ui/core/theme'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, get } from '@soroush.tech/styled-system'
@@ -94,7 +94,7 @@ const baseStyles = {
 const sizeStyles = ({
   theme,
   size = themeDefault(theme, 'size', 'md'),
-}: ItemStyleProps & { theme: Theme }) => {
+}: ItemStyleProps & { theme: StyleTheme }) => {
   return {
     minWidth: ITEM_DIMENSIONS[size] ?? ITEM_DIMENSIONS.md,
     height: ITEM_DIMENSIONS[size] ?? ITEM_DIMENSIONS.md,
@@ -106,7 +106,7 @@ const sizeStyles = ({
 const shapeStyles = ({
   theme,
   shape = themeDefault(theme, 'paginationShape', 'circular'),
-}: ItemStyleProps & { theme: Theme }) =>
+}: ItemStyleProps & { theme: StyleTheme }) =>
   shape === 'rounded'
     ? { borderRadius: theme.radii[themeDefault(theme, 'borderRadius', 'md')] }
     : { borderRadius: '9999px' }
@@ -116,7 +116,7 @@ const colorStyles = ({
   variant: v = themeDefault(theme, 'paginationVariant', 'text'),
   color = themeDefault(theme, 'color', 'primary'),
   isSelected,
-}: ItemStyleProps & { theme: Theme }) => {
+}: ItemStyleProps & { theme: StyleTheme }) => {
   const c = theme.palette[color]
   if (isSelected) {
     return {
@@ -135,7 +135,7 @@ const colorStyles = ({
   }
 }
 
-const focusVisibleStyles = ({ theme }: { theme: Theme }) => ({
+const focusVisibleStyles = ({ theme }: { theme: StyleTheme }) => ({
   '&:focus-visible': {
     outline: `2px solid ${theme.palette.primary.main}`,
     outlineOffset: '2px',
@@ -168,7 +168,7 @@ const Ellipsis = styled('span', {
     justifyContent: 'center',
   },
   sizeStyles,
-  ({ theme }: { theme: Theme }) => ({ color: get(theme, 'text.secondary') })
+  ({ theme }: { theme: StyleTheme }) => ({ color: get(theme, 'text.secondary') })
 )
 
 export function PaginationItem({

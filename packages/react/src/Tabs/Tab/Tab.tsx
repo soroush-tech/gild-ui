@@ -12,7 +12,7 @@ import { Tooltip } from '../../Tooltip'
 import { alpha, negate, styled, type AlphaColor } from '../../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TabSlot } from './Tab.types'
-import { type AppTheme as Theme } from '../../theme/themes'
+import { type StyleTheme, type AppTheme as Theme } from '../../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { get } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
@@ -132,7 +132,7 @@ const shouldForwardProp = createShouldForwardProp([
 // line and no outline: the selected tab stands out by its ground alone (`selectedBg`), the same
 // as its panel's.
 const getEnclosedEdgeStyle = (
-  theme: Theme,
+  theme: StyleTheme,
   main: string,
   lineMain: string,
   isSelected: boolean,
@@ -170,7 +170,7 @@ interface TabLookProps {
 // The tab's ground: while selected the Tabs' selectedBg, otherwise its own bg; the tonal look
 // tints the selected tab with its color unless a ground is given.
 const groundOf = (
-  theme: Theme,
+  theme: StyleTheme,
   { variant, isSelected, main }: TabLookProps,
   selectedBg: TabStyleProps['selectedBg'],
   bg: TabStyleProps['bg']
@@ -182,7 +182,7 @@ const groundOf = (
 
 // The tab's corners: its own, else a pill when tonal, else a little when boxed or enclosed.
 const radiusOf = (
-  theme: Theme,
+  theme: StyleTheme,
   variant: TabsVariant,
   borderRadius: TabStyleProps['borderRadius']
 ): string | number => {

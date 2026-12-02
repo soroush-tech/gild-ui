@@ -3,7 +3,7 @@
 import { type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { get, space } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { useTheme } from '../styleEngine'
@@ -230,7 +230,7 @@ const baseStyle = ({
   variant = 'outside',
   theme,
   color = themeDefault(theme, 'neutralColor', 'default'),
-}: SwitchRootProps & { theme: Theme }) => {
+}: SwitchRootProps & { theme: StyleTheme }) => {
   const focusRing = theme.palette[themeDefault(theme, 'color', 'primary')].main
   const thumbTranslate =
     variant === 'outside' ? OUTSIDE_TRANSLATE[knownSize(size)] : INSIDE_TRANSLATE[knownSize(size)]
@@ -299,7 +299,7 @@ const baseStyle = ({
 const colorStyle = ({
   theme,
   color = themeDefault(theme, 'neutralColor', 'default'),
-}: SwitchRootProps & { theme: Theme }) => {
+}: SwitchRootProps & { theme: StyleTheme }) => {
   // The neutral color is the label's text color; the others are the palette's accent.
   return {
     color: color === 'default' ? theme.text.secondary : theme.palette[color].main,

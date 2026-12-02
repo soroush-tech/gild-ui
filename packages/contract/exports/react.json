@@ -28,6 +28,7 @@
         "SlotOverride",
         "SlotProps",
         "StyleOverride",
+        "StyleTheme",
         "ThemeComponents"
       ]
     },

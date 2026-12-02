@@ -9,7 +9,11 @@ import type { TabsVariant } from '../Tabs/Tabs.types'
  * The divider - the line along a row of tabs' foot, a column's end side - as an inset shadow,
  * so it adds no size and runs unbroken across the pieces that each draw a stretch of it.
  */
-export const getDividerShadow = (theme: Theme, isVertical: boolean, color: string): string => {
+export const getDividerShadow = (
+  theme: Pick<Theme, 'borderWidths'>,
+  isVertical: boolean,
+  color: string
+): string => {
   const thin = theme.borderWidths.thin
   const offset = isVertical ? `${negate(thin)} 0` : `0 ${negate(thin)}`
   return `inset ${offset} 0 ${color}`
@@ -17,7 +21,7 @@ export const getDividerShadow = (theme: Theme, isVertical: boolean, color: strin
 
 /** The divider's color: the accent in the enclosed look, which outlines the tab in it too. */
 export const getDividerColor = (
-  theme: Theme,
+  theme: Pick<Theme, 'borderWidths'>,
   variant: TabsVariant,
   color: keyof Theme['palette']
 ): string =>
@@ -37,7 +41,7 @@ export interface DividerPieceProps {
  * leave its own piece out.
  */
 export const getEnclosedPieceStyle = (
-  theme: Theme,
+  theme: Pick<Theme, 'borderWidths'>,
   { variant, color, orientation, hasDivider }: DividerPieceProps
 ) =>
   hasDivider && variant === 'enclosed'

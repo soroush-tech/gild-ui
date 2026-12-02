@@ -3,7 +3,7 @@ import type { SpaceProps, LayoutProps, PaddingProps } from '@soroush.tech/styled
 import { styled, keyframes } from '../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { LinearProgressSlot } from './LinearProgress.types'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, layout } from '@soroush.tech/styled-system'
 import type { ButtonColor } from '../Button'
@@ -194,7 +194,7 @@ const LinearProgressBarSecondary = styled('span', {
 
 // ─── Styling functions ────────────────────────────────────────────────────────
 
-const colorStyle = ({ color: colorProp, theme }: LinearProgressProps & { theme: Theme }) => {
+const colorStyle = ({ color: colorProp, theme }: LinearProgressProps & { theme: StyleTheme }) => {
   const color = colorProp ?? themeDefault(theme, 'color', 'primary')
   if (color === 'inherit') return {}
   return { color: theme.palette[color].main }

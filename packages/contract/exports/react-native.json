@@ -16,7 +16,14 @@
         "withStyle",
         "withTheme"
       ],
-      "types": ["ComponentConfig", "SlotOverride", "SlotProps", "StyleOverride", "ThemeComponents"]
+      "types": [
+        "ComponentConfig",
+        "SlotOverride",
+        "SlotProps",
+        "StyleOverride",
+        "StyleTheme",
+        "ThemeComponents"
+      ]
     },
     "./Button": {
       "values": ["Button"],

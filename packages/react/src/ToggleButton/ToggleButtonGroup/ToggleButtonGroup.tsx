@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { ToggleButtonGroupContext, type ToggleButtonValue } from '../ToggleButtonGroupContext'
 import { ButtonGroup, type ButtonGroupProps } from '../../ButtonGroup'
 import { styled } from '../../style/styled'
-import { type Theme } from '../../theme/themes'
+import { type StyleTheme } from '../../theme/themes'
 import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
@@ -40,7 +40,7 @@ const selectedEdgeStyles = ({
   theme,
   orientation = 'horizontal',
   color = themeDefault(theme, 'neutralColor', 'default'),
-}: GroupRootProps & { theme: Theme }) => {
+}: GroupRootProps & { theme: StyleTheme }) => {
   const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderLeftColor'
   return {
     '& > [aria-pressed="true"]:not(:first-of-type)': {

@@ -10,7 +10,7 @@ import {
 } from 'react'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, system, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
@@ -121,7 +121,7 @@ const frameStyle = ({
   isDisabled,
   isFullWidth,
   isInField,
-}: RootStyle & { theme: Theme }) => {
+}: RootStyle & { theme: StyleTheme }) => {
   const main = get(theme, `palette.${color}.main`)
   const border = isError ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.light`)
   const focusBorder = isError ? get(theme, 'palette.error.main') : main
@@ -231,7 +231,7 @@ interface SpinStyle {
   isSide: boolean
 }
 
-const spinStyle = ({ theme, color, isSide }: SpinStyle & { theme: Theme }) => {
+const spinStyle = ({ theme, color, isSide }: SpinStyle & { theme: StyleTheme }) => {
   const main = get(theme, `palette.${color}.main`)
   return {
     appearance: 'none' as const,
@@ -257,7 +257,7 @@ const spinProps = createShouldForwardProp(['color', 'isSide'])
 
 // A side button is divided from the field by a line on its inner edge.
 const sideDivider = (edge: 'borderInlineStart' | 'borderInlineEnd') => {
-  return ({ theme, isSide }: SpinStyle & { theme: Theme }) =>
+  return ({ theme, isSide }: SpinStyle & { theme: StyleTheme }) =>
     isSide ? { [edge]: `${theme.borderWidths.thin} solid`, borderColor: 'inherit' } : {}
 }
 

@@ -5,7 +5,7 @@ import type { ButtonVariant, ButtonColor, ButtonSize } from '../Button'
 import { ButtonGroupContext } from './ButtonGroupContext'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, negate, styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -57,7 +57,7 @@ const orientationStyles = ({
   theme,
   orientation = 'horizontal',
   borderRadius,
-}: GroupRootProps & { theme: Theme }) => {
+}: GroupRootProps & { theme: StyleTheme }) => {
   const overlap = negate(theme.borderWidths.thin)
   const r = get(theme, `radii.${borderRadius ?? themeDefault(theme, 'borderRadius', 'md')}`)
   if (orientation === 'vertical') {
@@ -112,7 +112,7 @@ const dividerStyles = ({
   orientation = 'horizontal',
   variant = 'outlined',
   color: colorProp,
-}: GroupRootProps & { theme: Theme }) => {
+}: GroupRootProps & { theme: StyleTheme }) => {
   const color = colorProp ?? themeDefault(theme, 'color', 'primary')
   const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderLeftColor'
   if (variant === 'outlined') {

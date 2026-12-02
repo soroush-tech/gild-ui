@@ -92,12 +92,14 @@ export const CodeBlock = defineComponent<
 
     return () => {
       const { slotProps, style } = props
+      // `style` is a declared prop, so it is never among the attributes; the type of `attrs` has it as Vue's `StyleValue`.
+      const { style: _style, ...otherAttributes } = attrs
       return h(
         Wrapper,
         {
           my: 2,
           position: 'relative',
-          ...attrs,
+          ...otherAttributes,
           ...mergeOverrides(slotProps?.root, { style, class: attrs.class }),
         },
         () => [

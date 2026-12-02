@@ -4,7 +4,7 @@ import { Typography } from '@gild-ui/vue/Typography'
 import { View } from '@gild-ui/vue/View'
 import { background, border, layout, position, space, system } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { themeDefault, type Theme } from '@gild-ui/core/theme'
+import { themeDefault } from '@gild-ui/core/theme'
 
 // The elements of a document that `@gild-ui/vue` has no component for yet: a link, a quote, an image,
 // the checkbox of a task and the parts of a table. Each draws the markup of its component in
@@ -37,7 +37,6 @@ const underlineStyles = {
 
 export const Link = styled(Typography, { name: 'Link', label: 'Link' })<{
   underline?: LinkUnderline
-  theme: Theme
 }>(
   ({ underline = 'always' }) => underlineStyles[underline],
   ({ theme }) => ({
@@ -50,9 +49,9 @@ export const Link = styled(Typography, { name: 'Link', label: 'Link' })<{
   })
 )
 
-export const Quote = styled(View, { name: 'Quote', label: 'Quote' })<{ theme: Theme }>(
-  ({ theme }) => ({ borderLeft: `2px solid ${theme.border.primary}` })
-)
+export const Quote = styled(View, { name: 'Quote', label: 'Quote' })(({ theme }) => ({
+  borderLeft: `2px solid ${theme.border.primary}`,
+}))
 
 const imageSystem = system({
   objectFit: { property: 'objectFit' },
@@ -103,7 +102,7 @@ export const TableRow = styled('tr', {
   label: 'TableRow',
   shouldForwardProp: createShouldForwardProp([...props]),
   systemProps: [space, border, colorSystem],
-})<{ theme: Theme }>(({ theme }) => ({
+})(({ theme }) => ({
   '&:hover': {
     backgroundColor: theme.palette[themeDefault(theme, 'color', 'primary')].light,
     color: theme.palette[themeDefault(theme, 'color', 'primary')].contrastText,
@@ -115,7 +114,7 @@ export const TableCell = styled('td', {
   label: 'TableCell',
   shouldForwardProp: createShouldForwardProp([...props, 'align']),
   systemProps: [space, colorSystem, border],
-})<{ align?: string; theme: Theme }>(({ theme, align = 'inherit' }) => {
+})<{ align?: string }>(({ theme, align = 'inherit' }) => {
   const size = theme.sizes[themeDefault(theme, 'size', 'md')]
   return {
     padding: `${theme.space[size.paddingTop]} ${theme.space[size.paddingRight]} ${theme.space[size.paddingBottom]} ${theme.space[size.paddingLeft]}`,
@@ -130,7 +129,7 @@ const Checkbox = styled('label', {
   label: 'Checkbox',
   shouldForwardProp: createShouldForwardProp([...props]),
   systemProps: [space],
-})<{ theme: Theme }>(({ theme }) => ({
+})(({ theme }) => ({
   display: 'inline-flex',
   alignItems: 'center',
   verticalAlign: 'middle',

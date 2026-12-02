@@ -5,7 +5,7 @@ import { TextAreaAutoResize } from './TextAreaAutoResize'
 import { useFormControl } from '../FormControl'
 import type { SpaceProps, LayoutProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { system, get, space } from '@soroush.tech/styled-system'
 import { useTheme } from '../styleEngine'
@@ -61,7 +61,7 @@ const backgroundStyle = ({
   theme,
   textColor,
   color = themeDefault(theme, 'color', 'primary'),
-}: TextInputRootProps & { theme: Theme }) => {
+}: TextInputRootProps & { theme: StyleTheme }) => {
   return {
     backgroundColor: get(theme, `background.${themeDefault(theme, 'inputBg', 'terminal')}`),
     color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
@@ -77,7 +77,7 @@ const colorBorder = ({
   theme,
   color = themeDefault(theme, 'color', 'primary'),
   error,
-}: TextInputRootProps & { theme: Theme }) => {
+}: TextInputRootProps & { theme: StyleTheme }) => {
   return {
     borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.light`),
   }
@@ -90,7 +90,7 @@ const focusVisibleRing = ({
   theme,
   color = themeDefault(theme, 'color', 'primary'),
   error,
-}: TextInputRootProps & { theme: Theme }) => ({
+}: TextInputRootProps & { theme: StyleTheme }) => ({
   '&:has(:focus-visible)': getFocusRing(theme, color, error),
 })
 
@@ -98,7 +98,7 @@ const focusWithinColor = ({
   theme,
   color = themeDefault(theme, 'color', 'primary'),
   error,
-}: TextInputRootProps & { theme: Theme }) => ({
+}: TextInputRootProps & { theme: StyleTheme }) => ({
   '&:focus-within': {
     borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.main`),
   },
@@ -108,12 +108,16 @@ const borderRadiusStyle = ({
   variant: v = 'default',
   borderRadius,
   theme,
-}: TextInputRootProps & { theme?: Theme }) => {
+}: TextInputRootProps & { theme?: StyleTheme }) => {
   if (v === 'underline' || v === 'text' || !borderRadius) return {}
   return { borderRadius: get(theme, `radii.${borderRadius}`) }
 }
 
-const layoutStyles = ({ theme, fullWidth, disabled }: TextInputRootProps & { theme: Theme }) => ({
+const layoutStyles = ({
+  theme,
+  fullWidth,
+  disabled,
+}: TextInputRootProps & { theme: StyleTheme }) => ({
   minWidth: getInputMinWidth(theme),
   ...(fullWidth ? ({ display: 'flex', width: '100%' } as const) : {}),
   ...(disabled ? ({ opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'none' } as const) : {}),
@@ -165,7 +169,7 @@ const widthStyles = system({ width: true, minWidth: true, maxWidth: true })
 
 type StyledInputProps = { size: TextInputSize }
 
-const sizeVariants = ({ theme, size }: StyledInputProps & { theme: Theme }) => {
+const sizeVariants = ({ theme, size }: StyledInputProps & { theme: StyleTheme }) => {
   const s = theme.sizes[size]
   return {
     paddingTop: theme.space[s.paddingTop],

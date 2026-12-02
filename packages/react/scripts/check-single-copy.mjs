@@ -8,7 +8,7 @@
 // the component and of an element made with the package's `styled` must be one stream with one
 // prefix, in both formats. The app installs the package and React alone: no CLI, no markdown.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -66,6 +66,11 @@ try {
     const name = parts.slice(0, versionAt).join('-')
     overrides[`@gild-ui/${name}`] = `file:${join(tarballs, file).replaceAll('\\', '/')}`
   }
+  // The engine's own prop filter is one copy of the same version. The range of styled-system's
+  // dependency on it leaves out a prerelease of the engine, so an app on one pins it, as the workspace does.
+  const engine = JSON.parse(readFileSync(join(packages, 'react', 'package.json'), 'utf8'))
+    .dependencies['@umber-style/react']
+  if (engine.includes('-')) overrides['@umber-style/is-prop-valid'] = engine
   writeFileSync(
     join(app, 'package.json'),
     JSON.stringify({

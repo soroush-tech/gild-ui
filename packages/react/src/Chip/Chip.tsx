@@ -3,7 +3,7 @@
 import type { KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
@@ -65,16 +65,16 @@ interface RootStyle extends SpaceProps {
 }
 
 // The line of an outlined chip. A text chip keeps the box with a line it does not draw, so the two are one size.
-const getLine = (theme: Theme, variant: ChipVariant, color: ChipColor) => {
+const getLine = (theme: StyleTheme, variant: ChipVariant, color: ChipColor) => {
   if (variant === 'text') return 'transparent'
   return color === 'default' ? get(theme, 'border.default') : get(theme, `palette.${color}.main`)
 }
 
-const accent = (theme: Theme, color: ChipColor) =>
+const accent = (theme: StyleTheme, color: ChipColor) =>
   color === 'default' ? get(theme, 'text.initial') : get(theme, `palette.${color}.main`)
 
 // A pill takes the height as its ends' radius, whatever the label.
-const getRadius = (theme: Theme, shape: ChipShape, borderRadius?: keyof Theme['radii']) =>
+const getRadius = (theme: StyleTheme, shape: ChipShape, borderRadius?: keyof Theme['radii']) =>
   getShapeRadius(shape, theme.radii[borderRadius ?? themeDefault(theme, 'borderRadius', 'md')])
 
 const ChipRoot = styled('div', {

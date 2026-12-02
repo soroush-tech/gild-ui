@@ -15,7 +15,7 @@ import {
 import { Icon } from '../Icon'
 import { Tooltip } from '../Tooltip'
 import { alpha, negate, styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { get } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
@@ -125,7 +125,7 @@ const shouldForwardProp = createShouldForwardProp([
   'isMenu',
 ])
 
-const baseStyle = ({ theme }: MenuItemRootProps & { theme: Theme }) => ({
+const baseStyle = ({ theme }: MenuItemRootProps & { theme: StyleTheme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: theme.space[1],
@@ -144,7 +144,7 @@ const sizeVariants = ({
   sizeToken,
   dense,
   disableGutters,
-}: MenuItemRootProps & { theme: Theme }) => {
+}: MenuItemRootProps & { theme: StyleTheme }) => {
   const s = theme.sizes[sizeToken]
   const verticalPadding = dense ? theme.space[0.5] : undefined
   return {
@@ -156,7 +156,7 @@ const sizeVariants = ({
   }
 }
 
-const dividerStyle = ({ theme, divider }: MenuItemRootProps & { theme: Theme }) =>
+const dividerStyle = ({ theme, divider }: MenuItemRootProps & { theme: StyleTheme }) =>
   divider
     ? {
         borderBottomWidth: theme.borderWidths.thin,
@@ -173,7 +173,7 @@ const menuStyles = ({
   color,
   textColor,
   disabled,
-}: MenuItemRootProps & { theme: Theme }) => {
+}: MenuItemRootProps & { theme: StyleTheme }) => {
   if (disabled) {
     return { color: get(theme, 'text.disabled'), cursor: 'default' }
   }
@@ -195,7 +195,7 @@ const menuStyles = ({
 
 // Hover/selected shading is derived from the accent palette so menus stay on-theme
 // in both color schemes. Opacity goes through `alpha()`, never `rgba()`.
-const interactionStyles = (props: MenuItemRootProps & { theme: Theme }) => {
+const interactionStyles = (props: MenuItemRootProps & { theme: StyleTheme }) => {
   const { theme, color, textColor, selected, highlighted, disabled, isMenu } = props
   if (isMenu) return menuStyles(props)
 

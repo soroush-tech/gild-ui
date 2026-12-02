@@ -1,7 +1,7 @@
 import { styled } from '../style/styled'
 import { mergeOverrides, type SlotProps } from '#overrides'
 import type { AppBarSlot } from './AppBar.types'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import {
   border,
@@ -61,18 +61,18 @@ const elevationVariant = system({
   elevation: { property: 'boxShadow', scale: 'shadows' },
 })
 
-const blurSystem = ({ blur, theme }: AppBarBaseProps & { theme: Theme }) =>
+const blurSystem = ({ blur, theme }: AppBarBaseProps & { theme: StyleTheme }) =>
   blur
     ? { backdropFilter: `blur(${theme.blur})`, WebkitBackdropFilter: `blur(${theme.blur})` }
     : undefined
 
 // Default stacking order so the bar layers above page content. Applied before the
 // `position` group below, so an explicit `zIndex` prop still wins.
-const zOrderDefault = ({ theme }: AppBarBaseProps & { theme: Theme }) => ({
+const zOrderDefault = ({ theme }: AppBarBaseProps & { theme: StyleTheme }) => ({
   zIndex: theme.zOrder.appBar,
 })
 
-const sizeVariants = ({ theme, size }: AppBarBaseProps & { theme: Theme }) => {
+const sizeVariants = ({ theme, size }: AppBarBaseProps & { theme: StyleTheme }) => {
   const s = theme.sizes[size ?? themeDefault(theme, 'size', 'md')]
   return {
     paddingTop: theme.space[s.paddingTop],

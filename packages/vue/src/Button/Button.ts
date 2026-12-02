@@ -9,7 +9,7 @@ import { createShouldForwardProp, props } from '@soroush.tech/styled-system/shou
 import { border, space, layout, typography } from '@soroush.tech/styled-system'
 import { getAnchorRel } from '@gild-ui/core/utils'
 import { themeDefault } from '@gild-ui/core/theme'
-import type { AppTheme as Theme } from '../../../react/src/theme/themes'
+import type { StyleTheme } from '../../../react/src/theme/themes'
 import type {
   ButtonProps as SharedButtonProps,
   ButtonSize,
@@ -114,7 +114,7 @@ const baseStyles = {
 
 type ButtonRootProps = Omit<ButtonProps, 'size'> & { size: ButtonSize }
 
-const sizeVariants = ({ theme, size }: ButtonRootProps & { theme: Theme }) => {
+const sizeVariants = ({ theme, size }: ButtonRootProps & { theme: StyleTheme }) => {
   const s = theme.sizes[size]
   return {
     paddingTop: theme.space[s.paddingTop],
@@ -129,7 +129,7 @@ const variantStyles = ({
   variant = 'contained',
   theme,
   color = themeDefault(theme, 'color', 'primary'),
-}: ButtonProps & { theme: Theme }) => {
+}: ButtonProps & { theme: StyleTheme }) => {
   const { main, dark, contrastText } = theme.palette[color]
 
   if (variant === 'contained') {
@@ -156,7 +156,7 @@ const variantStyles = ({
 }
 
 // square -> 0  /  rounded -> themeDefault(theme, 'borderRadius', 'md')  /  pill -> 9999px
-const shapeVariants = ({ shape = 'square', theme }: ButtonProps & { theme: Theme }) => {
+const shapeVariants = ({ shape = 'square', theme }: ButtonProps & { theme: StyleTheme }) => {
   if (shape === 'pill') {
     return { borderRadius: '9999px' }
   }
@@ -170,7 +170,7 @@ const fullWidthStyles = ({ fullWidth }: ButtonProps) => (fullWidth ? { width: '1
 
 // Keyboard-only focus ring in the brand primary color. `outline: none` stays the
 // resting base (above), so pointer clicks show no ring.
-const focusVisibleStyles = ({ theme }: { theme: Theme }) => ({
+const focusVisibleStyles = ({ theme }: { theme: StyleTheme }) => ({
   '&:focus-visible': {
     outline: `2px solid ${theme.palette[themeDefault(theme, 'color', 'primary')].main}`,
     outlineOffset: '2px',
@@ -179,7 +179,7 @@ const focusVisibleStyles = ({ theme }: { theme: Theme }) => ({
 
 // layout's built-in `size` shorthand maps to width+height - strip it so Button's
 // own `size` prop (sm/md/lg) doesn't bleed into layout CSS.
-const safeLayout = (props: ButtonProps & { theme?: Theme }) => layout({ ...props, size: undefined })
+const safeLayout = (props: Record<string, unknown>) => layout({ ...props, size: undefined })
 
 // --- Styled root -------------------------------------------------------------
 

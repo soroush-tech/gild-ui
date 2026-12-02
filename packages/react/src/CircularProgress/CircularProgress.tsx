@@ -3,7 +3,7 @@ import type { SpaceProps, LayoutProps, PaddingProps } from '@soroush.tech/styled
 import { styled, keyframes } from '../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { CircularProgressSlot } from './CircularProgress.types'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, layout } from '@soroush.tech/styled-system'
 import type { ButtonColor } from '../Button'
@@ -121,7 +121,7 @@ const CircularProgressCircle = styled('circle', {
 
 // ─── Styling functions ────────────────────────────────────────────────────────
 
-const colorStyle = ({ color: colorProp, theme }: CircularProgressProps & { theme: Theme }) => {
+const colorStyle = ({ color: colorProp, theme }: CircularProgressProps & { theme: StyleTheme }) => {
   const color = colorProp ?? themeDefault(theme, 'color', 'primary')
   if (color === 'inherit') return {}
   return { color: theme.palette[color].main }
@@ -143,7 +143,7 @@ const rotationStyle = ({
 }: CircularProgressProps) =>
   variant === 'indeterminate' || spinning ? { animation: `${rotate} 1.4s ${easing} infinite` } : {}
 
-const safeLayout = (props: CircularProgressProps & { theme?: Theme }) =>
+const safeLayout = (props: CircularProgressProps & { theme?: StyleTheme }) =>
   layout({ ...props, size: undefined })
 
 // ─── Styled root ──────────────────────────────────────────────────────────────

@@ -12,7 +12,7 @@ import {
   layout,
   typography,
 } from '@soroush.tech/styled-system'
-import type { Theme } from '../../../react/src/theme/themes'
+import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
 import type { TypographyProps as SharedTypographyProps } from '../../../react/src/Typography/Typography.types'
 
 export type {
@@ -53,7 +53,7 @@ const colorSystem = system({
 const typographyVariants = ({
   variant = 'body1',
   theme,
-}: Pick<TypographyProps, 'variant'> & { theme: Theme }) => {
+}: Pick<TypographyProps, 'variant'> & { theme: StyleTheme }) => {
   const { fontSize, fontWeight, letterSpacing, textTransform } = theme.typography[variant]
   return {
     ...(fontSize !== undefined && { fontSize: theme.fontSizes[fontSize] }),

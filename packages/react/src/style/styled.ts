@@ -6,7 +6,7 @@ import type {
   StyledOptions,
 } from '@umber-style/styled'
 import type { PropsOf } from '@umber-style/react'
-import type { AppTheme as Theme } from '../theme/themes'
+import type { AppTheme as Theme, StyleTheme } from '../theme/themes'
 import type { ComponentClass, ComponentProps, ComponentType, JSX, Ref } from 'react'
 import { responsiveQueries } from '@soroush.tech/styled-system/core'
 
@@ -69,8 +69,10 @@ const matchesProps = (props: Record<string, unknown>, matcher: Record<string, un
  */
 type StyledTags = {
   [Tag in keyof JSX.IntrinsicElements]: CreateStyledComponent<
-    { theme?: Theme; as?: React.ElementType },
-    JSX.IntrinsicElements[Tag]
+    { as?: React.ElementType },
+    JSX.IntrinsicElements[Tag],
+    object,
+    StyleTheme
   >
 }
 
@@ -83,10 +85,11 @@ interface CreateThemedStyled extends StyledTags {
     component: C,
     options: FilteringStyledOptions<ComponentProps<C>, ForwardedProps> & ThemeCustomizationOptions
   ): CreateStyledComponent<
-    Pick<PropsOf<C>, ForwardedProps> & { theme?: Theme },
+    Pick<PropsOf<C>, ForwardedProps>,
     // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- mirrors the engine's own overload shape
     {},
-    { ref?: Ref<InstanceType<C>> }
+    { ref?: Ref<InstanceType<C>> },
+    StyleTheme
   >
   <
     C extends ComponentType<ComponentProps<C>>,
@@ -94,13 +97,13 @@ interface CreateThemedStyled extends StyledTags {
   >(
     component: C,
     options: FilteringStyledOptions<ComponentProps<C>, ForwardedProps> & ThemeCustomizationOptions
-  ): CreateStyledComponent<Pick<PropsOf<C>, ForwardedProps> & { theme?: Theme }>
+  ): CreateStyledComponent<Pick<PropsOf<C>, ForwardedProps>, object, object, StyleTheme>
   // Component + plain options - `shouldForwardProp` may be a boolean predicate
   // (no type-predicate narrowing), mirroring the engine's non-filtering overload.
   <C extends ComponentType<ComponentProps<C>>>(
     component: C,
     options?: StyledOptions<ComponentProps<C>> & ThemeCustomizationOptions
-  ): CreateStyledComponent<PropsOf<C> & { theme?: Theme }>
+  ): CreateStyledComponent<PropsOf<C> & object, object, object, StyleTheme>
   <
     Tag extends keyof JSX.IntrinsicElements,
     ForwardedProps extends keyof JSX.IntrinsicElements[Tag] & string =
@@ -110,13 +113,20 @@ interface CreateThemedStyled extends StyledTags {
     options: FilteringStyledOptions<JSX.IntrinsicElements[Tag], ForwardedProps> &
       ThemeCustomizationOptions
   ): CreateStyledComponent<
-    { theme?: Theme; as?: React.ElementType },
-    Pick<JSX.IntrinsicElements[Tag], ForwardedProps>
+    { as?: React.ElementType },
+    Pick<JSX.IntrinsicElements[Tag], ForwardedProps>,
+    object,
+    StyleTheme
   >
   <Tag extends keyof JSX.IntrinsicElements>(
     tag: Tag,
     options?: StyledOptions<JSX.IntrinsicElements[Tag]> & ThemeCustomizationOptions
-  ): CreateStyledComponent<{ theme?: Theme; as?: React.ElementType }, JSX.IntrinsicElements[Tag]>
+  ): CreateStyledComponent<
+    { as?: React.ElementType },
+    JSX.IntrinsicElements[Tag],
+    object,
+    StyleTheme
+  >
 }
 
 // The engine moves a key to the end of the style each time a later parser names it again, and a

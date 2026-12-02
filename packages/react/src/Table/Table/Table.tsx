@@ -6,7 +6,7 @@ import type { SpaceProps, LayoutProps, BorderProps } from '@soroush.tech/styled-
 import { styled } from '../../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TableSlot } from './Table.types'
-import { type Theme } from '../../theme/themes'
+import { type StyleTheme, type Theme } from '../../theme/themes'
 import { type PaletteColor } from '@gild-ui/core/theme'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, layout, border, system, get } from '@soroush.tech/styled-system'
@@ -100,7 +100,7 @@ const collapseStyle = ({ borderRadius }: TableProps) =>
 // the cascade at class specificity, so a borderColor set on a child - whose
 // class is inserted later - always wins. Children without a border width are
 // unaffected (color alone paints nothing).
-const defaultBorder = ({ theme, borderColor = 'light' }: TableProps & { theme?: Theme }) => {
+const defaultBorder = ({ theme, borderColor = 'light' }: TableProps & { theme?: StyleTheme }) => {
   const color = get(theme, `border.${borderColor}`)
   return {
     border: `${get(theme, 'borderWidths.thin')} solid ${color}`,

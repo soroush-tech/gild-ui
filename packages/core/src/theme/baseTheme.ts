@@ -6,6 +6,7 @@ import { spacing } from './spacing'
 import type {
   Theme,
   ThemeBreakpoints,
+  ThemeDefaults,
   ThemeIconSizes,
   ThemeLayout,
   ThemeSizes,
@@ -316,7 +317,7 @@ export const baseTheme: Theme = defineTheme({
   shadow,
   shadows,
   components: asIs({}),
-  defaults: asIs({}),
+  defaults: asIs<ThemeDefaults>({}),
 })
 
 /**

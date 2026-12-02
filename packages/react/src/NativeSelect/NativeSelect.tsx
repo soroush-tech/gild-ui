@@ -7,7 +7,7 @@ import type { SpaceProps, LayoutProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { NativeSelectSlot } from './NativeSelect.types'
-import { type Theme } from '../theme/themes'
+import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, system, space } from '@soroush.tech/styled-system'
 import { useTheme } from '../styleEngine'
@@ -115,7 +115,7 @@ const backgroundStyle = ({
   textColor,
   color = themeDefault(theme, 'color', 'primary'),
   bg = themeDefault(theme, 'inputBg', 'terminal'),
-}: NativeSelectRootProps & { theme: Theme }) => {
+}: NativeSelectRootProps & { theme: StyleTheme }) => {
   return {
     backgroundColor: get(theme, `background.${bg}`),
     color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
@@ -129,7 +129,7 @@ const colorBorder = ({
   theme,
   color = themeDefault(theme, 'color', 'primary'),
   error,
-}: NativeSelectRootProps & { theme: Theme }) => {
+}: NativeSelectRootProps & { theme: StyleTheme }) => {
   return {
     borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.light`),
   }
@@ -139,7 +139,7 @@ const focusWithinColor = ({
   theme,
   color = themeDefault(theme, 'color', 'primary'),
   error,
-}: NativeSelectRootProps & { theme: Theme }) => {
+}: NativeSelectRootProps & { theme: StyleTheme }) => {
   return {
     '&:focus-within': {
       borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.main`),
@@ -152,7 +152,7 @@ const focusVisibleRing = ({
   theme,
   color = themeDefault(theme, 'color', 'primary'),
   error,
-}: NativeSelectRootProps & { theme: Theme }) => ({
+}: NativeSelectRootProps & { theme: StyleTheme }) => ({
   '&:has(:focus-visible)': getFocusRing(theme, color, error),
 })
 
@@ -160,7 +160,7 @@ const borderRadiusStyle = ({
   variant: v = 'default',
   borderRadius,
   theme,
-}: NativeSelectRootProps & { theme?: Theme }) => {
+}: NativeSelectRootProps & { theme?: StyleTheme }) => {
   if (v === 'underline' || v === 'text' || !borderRadius) return {}
   return { borderRadius: get(theme, `radii.${borderRadius}`) }
 }
@@ -169,7 +169,7 @@ const layoutStyles = ({
   theme,
   fullWidth,
   disabled,
-}: NativeSelectRootProps & { theme: Theme }) => ({
+}: NativeSelectRootProps & { theme: StyleTheme }) => ({
   minWidth: getInputMinWidth(theme),
   ...(fullWidth ? ({ display: 'flex', width: '100%' } as const) : {}),
   ...(disabled ? ({ opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'none' } as const) : {}),
@@ -208,7 +208,7 @@ const shouldForwardNativeSelectProps = (prop: string) =>
   prop !== 'sizeToken' && prop !== 'bg' && prop !== 'textColor' && prop !== 'accent'
 
 // Trailing padding leaves room for the absolutely-positioned dropdown icon.
-const sizeVariants = ({ theme, sizeToken }: StyledNativeSelectProps & { theme: Theme }) => {
+const sizeVariants = ({ theme, sizeToken }: StyledNativeSelectProps & { theme: StyleTheme }) => {
   const s = theme.sizes[sizeToken]
   return {
     paddingTop: theme.space[s.paddingTop],
@@ -228,7 +228,7 @@ const selectSurface = ({
   bg = themeDefault(theme, 'inputBg', 'terminal'),
   textColor,
   accent,
-}: StyledNativeSelectProps & { theme: Theme }) => {
+}: StyledNativeSelectProps & { theme: StyleTheme }) => {
   const backgroundColor = get(theme, `background.${bg}`)
   const color = textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${accent}.main`)
   return {
