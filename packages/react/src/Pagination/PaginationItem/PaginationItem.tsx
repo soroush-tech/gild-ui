@@ -5,6 +5,7 @@ import { Icon, type IconName } from '../../Icon'
 import { type PaginationItemType } from '../hooks/usePagination'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, styled } from '../../style/styled'
+import { isMirrored } from '../../style/mirrored'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { PaginationItemSlot } from './PaginationItem.types'
 import { type StyleTheme, type Theme } from '../../theme/themes'
@@ -142,6 +143,11 @@ const focusVisibleStyles = ({ theme }: { theme: StyleTheme }) => ({
   },
 })
 
+// The first, previous, next and last glyphs point along the row: a mirrored app turns them around, as
+// the other glyphs of the library that point the way something goes.
+const mirroredGlyphs = () =>
+  isMirrored() ? { '[dir="rtl"] & svg': { transform: 'scaleX(-1)' } } : null
+
 const ItemRoot = styled('button', {
   name: 'PaginationItem',
   label: 'PaginationItem',
@@ -152,7 +158,8 @@ const ItemRoot = styled('button', {
   sizeStyles,
   shapeStyles,
   colorStyles,
-  focusVisibleStyles
+  focusVisibleStyles,
+  mirroredGlyphs
 )
 
 const Ellipsis = styled('span', {

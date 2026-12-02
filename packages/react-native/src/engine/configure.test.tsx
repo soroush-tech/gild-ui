@@ -1,8 +1,15 @@
 import { render } from '@testing-library/react'
 import { resetForTests } from '@umber-style/react-native/testing'
+import { dir, rtl } from '@umber-style/rtl'
 import { baseTheme, createTheme } from '@gild-ui/core/theme'
 import { useTheme } from '../useTheme'
-import { configure } from '.'
+import { ThemeProvider } from '../ThemeProvider'
+import { Typography } from '../Typography'
+import { Direction } from '../Direction'
+import { hostsOf, painted } from '../../vitest.react-native'
+import * as engine from '.'
+
+const { configure } = engine
 
 const seen: ReturnType<typeof useTheme>[] = []
 function Probe() {
@@ -38,5 +45,44 @@ describe('configure', () => {
 
   it('accepts the options of the web and ignores them', () => {
     expect(() => configure({ serverTheme: baseTheme, prefix: 'app' })).not.toThrow()
+  })
+})
+
+describe('right to left', () => {
+  const inDirection = (dir: 'ltr' | 'rtl') =>
+    render(
+      <ThemeProvider theme={baseTheme}>
+        <Direction dir={dir}>
+          <Typography data-testid="text" textAlign="left">
+            text
+          </Typography>
+        </Direction>
+      </ThemeProvider>
+    )
+
+  it('re-exports the plugin that mirrors the app, and the value of each direction', () => {
+    expect([engine.rtl, engine.dir]).toEqual([rtl, dir])
+  })
+
+  it('takes the plugins of the app: rtl() flips what the platform does not mirror', () => {
+    configure({ plugins: [rtl()] })
+    inDirection('rtl')
+    expect(painted('text')).toMatchObject({ textAlign: 'right' })
+  })
+
+  it('leaves the style as it is under the other direction, and with no plugin', () => {
+    configure({ plugins: [rtl()] })
+    inDirection('ltr')
+    expect(painted('text')).toMatchObject({ textAlign: 'left' })
+    resetForTests()
+    configure()
+    inDirection('rtl')
+    expect(painted('text')).toMatchObject({ textAlign: 'left' })
+  })
+
+  it('sets the direction of the platform view under Direction', () => {
+    configure()
+    inDirection('rtl')
+    expect(painted(hostsOf('View')[0])).toMatchObject({ direction: 'rtl' })
   })
 })

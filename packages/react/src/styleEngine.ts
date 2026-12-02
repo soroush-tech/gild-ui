@@ -13,6 +13,7 @@ export {
   configure as configureEngine,
   css,
   defineTheme,
+  Direction,
   fallback,
   getEngine,
   Global,
@@ -30,4 +31,4 @@ export {
   withStyle,
   withTheme,
 } from '@umber-style/react'
-export type { AlphaColor, LiveValue } from '@umber-style/react'
+export type { AlphaColor, DirectionProps, LiveValue } from '@umber-style/react'

@@ -5,6 +5,7 @@ import * as engine from './engine'
 import * as useTheme from './useTheme'
 import * as ThemeProvider from './ThemeProvider'
 import * as View from './View'
+import * as Direction from './Direction'
 import * as Flex from './Flex'
 import * as Typography from './Typography'
 import * as Button from './Button'
@@ -26,6 +27,7 @@ const entries = {
   './useTheme': useTheme,
   './ThemeProvider': ThemeProvider,
   './View': View,
+  './Direction': Direction,
   './Flex': Flex,
   './Typography': Typography,
   './Button': Button,
@@ -43,7 +45,7 @@ const left: Record<string, Names> = {
   },
   './engine': {
     values: ['CacheProvider', 'createCache', 'globalStyles', 'setNonceSource', 'styleCache'],
-    types: [],
+    types: ['CachePlugin', 'ThemeRefs'],
   },
   './Modal': {
     values: ['ModalManager', 'exposeToAria', 'hideFromAria', 'useModal'],
@@ -55,6 +57,10 @@ const left: Record<string, Names> = {
       'UseModalReturnValue',
     ],
   },
+}
+// What an entry of this package has and the web does not: the plugin types of a phone.
+const added: Record<string, Names> = {
+  './engine': { values: [], types: ['NativeDirection', 'NativePlugin', 'NativePluginContext'] },
 }
 const without = (names: string[], removed: string[] = []) =>
   names.filter((name) => !removed.includes(name))
@@ -76,8 +82,11 @@ describe('the exports of the first round', () => {
   it.each(Object.keys(entries))(
     '%s has the types of the web entry, but the ones left out',
     (entry) => {
-      expect(phone.entries[entry].types).toEqual(
-        without(web.entries[entry].types, left[entry]?.types)
+      expect(phone.entries[entry].types.toSorted()).toEqual(
+        [
+          ...without(web.entries[entry].types, left[entry]?.types),
+          ...(added[entry]?.types ?? []),
+        ].toSorted()
       )
     }
   )

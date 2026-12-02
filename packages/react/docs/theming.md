@@ -110,6 +110,8 @@ import { baseTheme, createTheme } from '@gild-ui/core/theme'
 const light = defineTheme(createTheme(baseTheme, { chart: asIs({ grid: '#222222' }) }))
 ```
 
+The marks are what a style function's `theme` is typed by: a part that is not marked is a `var(--...)` reference in the type, so it cannot be used as a number (`theme.chart.size * 2` is a type error), and a part marked `asIs()` or `val()` keeps its real type (see [the theme a style function is given](./style.md#the-theme-a-style-function-is-given)).
+
 `defineTheme` keeps the `$modes` the theme already has (the library's) and adds yours; it returns plain data, so the result goes to `defineThemes` as any theme does. A CSS-wide keyword (`inherit`, `initial`, `unset`, `revert`) is written as itself with no mark, so `text.inherit` needs nothing.
 
 The outermost provider declares its theme on `:root`, so the page (`<body>`) follows the switch; a provider inside another one scopes its theme to its own subtree.

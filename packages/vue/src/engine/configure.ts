@@ -1,6 +1,6 @@
 import '../bridge'
 import { configure as configureEngine } from '@umber-style/vue'
-import type { Cache } from '@umber-style/vue'
+import type { Cache, CachePlugin } from '@umber-style/vue'
 import type { Register } from '@gild-ui/core/theme'
 import type { Exact } from '../../../react/src/theme/exact'
 import { baseTheme, type AppTheme, type Theme } from '../../../react/src/theme/themes'
@@ -13,6 +13,8 @@ interface ConfigureOwnProps<T> {
   cache?: Cache
   /** The class prefix. It is the prefix of the cache, which is `soroush` for `styleCache`, so leave it out unless the cache is your own. */
   prefix?: string
+  /** What each declaration goes through before it is written, in order: `[rtl()]` writes both directions of a style in one class. None by default. */
+  plugins?: readonly CachePlugin[]
 }
 
 /** The options once the app registers its themes: it has no built-in theme to fall back to, so `serverTheme` is required. */
@@ -40,6 +42,12 @@ export function configure<T extends Theme = Theme>({
   serverTheme,
   cache,
   prefix,
+  plugins,
 }: Readonly<ConfigureOwnProps<T>> = {}) {
-  configureEngine({ cache: cache ?? styleCache, prefix, serverTheme: serverTheme ?? baseTheme })
+  configureEngine({
+    cache: cache ?? styleCache,
+    prefix,
+    plugins,
+    serverTheme: serverTheme ?? baseTheme,
+  })
 }

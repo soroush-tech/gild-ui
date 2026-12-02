@@ -43,6 +43,7 @@ const serverEntries = [
     'View',
     'catalog',
     'Global',
+    'Direction',
     'StyleSheet',
     'next',
     'server',

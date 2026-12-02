@@ -184,6 +184,14 @@ build, with JavaScript off (computed styles of the static and the client compone
 theme whatever cookie the request carries) and on (no console error, no hydration warning, a click, the switch, a stored dark theme after reload), and under the
 strict policy above (no console error, no blocked style, a new nonce on every request).
 
+### Right to left
+
+An app with pages in a right-to-left language adds one option to the same call, `plugins: [rtl()]`
+(`rtl` is exported by `@gild-ui/react/engine`), and writes `dir` on `<html>` for each page
+(`<html lang="ar" dir="rtl">`). Every class then holds both directions, so the one server sends the same CSS for a
+page in either direction. `Direction` (`@gild-ui/react/Direction`) keeps an area in its own direction. See
+[the engine entry](../engine.md#right-to-left).
+
 ## 4. Fonts
 
 `theme.fonts` names _Space Grotesk_ and _JetBrains Mono_, but the package does not

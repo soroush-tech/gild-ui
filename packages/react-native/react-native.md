@@ -59,6 +59,8 @@ Three kinds of file, and nothing is written twice that need not be:
 - **Every prop a phone cannot use is accepted and documented** in the "React Native" section of its
   component README. A prop is never removed from the type.
 
+- **Right to left is `Direction` and the plugin.** `Direction` sets the platform's `direction` of a subtree, which mirrors layout; `configure({ plugins: [rtl()] })` (from `@gild-ui/react-native/engine`) also flips a `translateX`, the width of a shadow offset and `textAlign`, and resolves `dir()`. The components of this package add nothing of their own. `plugins` is typed `NativePlugin[]`: the web's `CachePlugin` has no `native`.
+
 ## Tests
 
 - `vitest.config.ts` runs jsdom with `react-native` answered by `vitest.react-native.ts`: host

@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { baseTheme } from '@gild-ui/core/theme'
 import { configure } from './engine/configure'
+import { Direction } from './entries/Direction'
 import { StyleSheet } from './entries/StyleSheet'
 import { withStyle } from './entries/withStyle'
 import { withTheme } from './entries/withTheme'
@@ -31,5 +32,12 @@ describe('withTheme and withStyle in a server component', () => {
     })
     expect(element.type).toBe(Probe)
     expect(element.props).toMatchObject({ id: 'b', styles: { card: expect.anything() } })
+  })
+})
+
+describe('Direction in a server component', () => {
+  it('is a function of its props, with no hook or context: an element of the direction', () => {
+    const element = Direction({ dir: 'rtl' })
+    expect(element.props).toMatchObject({ dir: 'rtl' })
   })
 })

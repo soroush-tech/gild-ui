@@ -1,5 +1,6 @@
 import { createCache } from '@umber-style/cache'
 import { asIs, defineTheme, fallback, setNonceSource, val, variable } from '@umber-style/react'
+import { dir, rtl } from '@umber-style/rtl'
 import { describe, expect, it } from 'vitest'
 import * as engine from './index'
 import { configure } from './configure'
@@ -15,6 +16,10 @@ describe('engine', () => {
     expect([engine.asIs, engine.val, engine.fallback, engine.variable, engine.defineTheme]).toEqual(
       [asIs, val, fallback, variable, defineTheme]
     )
+  })
+
+  it('re-exports the plugin that mirrors the app and the value of each direction', () => {
+    expect([engine.rtl, engine.dir]).toEqual([rtl, dir])
   })
 
   it('has configure, and the default cache it uses', () => {

@@ -1,5 +1,6 @@
 // Every root name and every subpath of the final `@gild-ui/react`; a test holds this list to exports/react.json.
 import {
+  Direction,
   Global,
   LayoutProvider,
   StyleSheet,
@@ -15,7 +16,9 @@ import {
   withTheme,
   type CSSObject,
   type ComponentConfig,
+  type DirectionProps,
   type LayoutProviderProps,
+  type StyleTheme,
   type ThemeComponents,
 } from '@gild-ui/react'
 import * as AccordionEntry from '@gild-ui/react/Accordion'
@@ -33,6 +36,7 @@ import * as CheckboxEntry from '@gild-ui/react/Checkbox'
 import * as ChipEntry from '@gild-ui/react/Chip'
 import * as CircularProgressEntry from '@gild-ui/react/CircularProgress'
 import * as CollapseEntry from '@gild-ui/react/Collapse'
+import * as DirectionEntry from '@gild-ui/react/Direction'
 import * as DrawerEntry from '@gild-ui/react/Drawer'
 import * as FabEntry from '@gild-ui/react/Fab'
 import * as FabMenuEntry from '@gild-ui/react/FabMenu'
@@ -115,6 +119,7 @@ export const entries = [
   ChipEntry,
   CircularProgressEntry,
   CollapseEntry,
+  DirectionEntry,
   DrawerEntry,
   FabEntry,
   FabMenuEntry,
@@ -182,6 +187,7 @@ export const entries = [
   withThemeEntry,
 ]
 export const rootNames = [
+  Direction,
   Global,
   LayoutProvider,
   StyleSheet,
@@ -196,4 +202,11 @@ export const rootNames = [
   withStyle,
   withTheme,
 ]
-export type RootTypes = [CSSObject, ComponentConfig, LayoutProviderProps, ThemeComponents]
+export type RootTypes = [
+  CSSObject,
+  ComponentConfig,
+  DirectionProps,
+  LayoutProviderProps,
+  StyleTheme,
+  ThemeComponents,
+]

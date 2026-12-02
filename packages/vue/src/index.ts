@@ -3,6 +3,7 @@
 export * from './ThemeProvider'
 export * from './useTheme'
 export * from './useDefaultProps'
+export * from './Direction'
 export { styled } from './styled'
 export { alpha, css, Global, keyframes, negate, StyleSheet, useStyle } from '@umber-style/vue'
 export type { SlotOverride, SlotProps, StyleOverride } from './overrides'

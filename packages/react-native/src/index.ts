@@ -2,6 +2,7 @@
 // name is also an entry point of its own where `@gild-ui/react` has one (`@gild-ui/react-native/useTheme`).
 export * from './ThemeProvider'
 export * from './useTheme'
+export * from './Direction'
 export { useDefaultProps } from '../../react/src/theme/hooks/useDefaultProps'
 export {
   alpha,

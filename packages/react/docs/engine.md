@@ -9,7 +9,9 @@ import {
   configure,
   createCache,
   defineTheme,
+  dir,
   globalStyles,
+  rtl,
   CacheProvider,
   styleCache,
   setNonceSource,
@@ -20,7 +22,7 @@ An app never imports the engine itself. It configures it, once, with `configure`
 
 ## `configure`
 
-`configure({ serverTheme, cache?, prefix? })` sets the engine up. **The app calls it once for the whole program**, in a `setup` module of its own: one file next to its themes (`src/theme/setup.ts`) that imports them and exports a `setup()` function. Every entry of the app that runs first calls `setup()` before anything renders (the table below). `init`, `create` and `migrate` write that module and the calls.
+`configure({ serverTheme, cache?, prefix?, plugins? })` sets the engine up. **The app calls it once for the whole program**, in a `setup` module of its own: one file next to its themes (`src/theme/setup.ts`) that imports them and exports a `setup()` function. Every entry of the app that runs first calls `setup()` before anything renders (the table below). `init`, `create` and `migrate` write that module and the calls.
 
 ```ts
 // src/theme/setup.ts
@@ -43,6 +45,7 @@ The options are kept in a registry on `globalThis`, shared by the client build, 
 | `serverTheme` | The theme of anything with no provider above it, on the server and in the browser: what a server component reads, what a client component with no provider reads, what `LayoutProvider` builds on, and what the outermost `ThemeProvider` renders on the server and while the browser hydrates. Required once the app registers its themes; the built-in theme when left out. Pass the same one on both sides. |
 | `cache`       | The cache every rule is written to. `styleCache`, the library's own, when left out. `createCache`, exported here, makes one of your own.                                                                                                                                                                                                                                                                       |
 | `prefix`      | The class prefix. It is the prefix of the cache (`soroush` for `styleCache`), so leave it out unless the cache is your own.                                                                                                                                                                                                                                                                                    |
+| `plugins`     | What each declaration goes through before it is written, in order: `[rtl()]` writes both directions of every class (see [Right to left](#right-to-left)). None by default, and then the output is what it is without the option.                                                                                                                                                                               |
 
 There is no `modes` or `rawKeys` option: what stays a real value instead of a CSS variable is written in the theme, under `$modes` (breakpoints, transitions, sizes, typography, layout, `components` and `defaults` are the library's own; an app marks its own parts with `asIs()`, `val()`, `fallback()` and `variable()` and `defineTheme`, all exported here). See [Theming](./theming.md#building-themes-with-createtheme).
 
@@ -91,6 +94,31 @@ function setupEngine() {
 ```
 
 In development, the first `ThemeProvider` that renders on an engine that `configure` never set up warns once: `[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` The app then renders as an unconfigured engine does, with the engine's own defaults.
+
+## Right to left
+
+An app that has pages in a right-to-left language opts in once, in `setup()`, and the same components, with the same CSS, serve both directions:
+
+```ts
+// src/theme/setup.ts
+import { configure, rtl } from '@gild-ui/react/engine'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light, plugins: [rtl()] })
+}
+```
+
+- **Every class holds both directions.** A declaration that has a side (`margin-left`, `padding-right`, `left`, `border-right`, a corner radius, `float`, `text-align: left`, the `x` of a shadow, `translateX()`, `background-position`) is written as it is under `:dir(ltr)` and for the other side under `:dir(rtl)`, in the one class. A declaration without a side stays in the class. Logical properties (`margin-inline-start`, `inset-inline-end`) and vertical values are left as they are. The style props of `@soroush.tech/styled-system` (`ml`, `pr`, `textAlign`) are flipped the same way.
+- **The direction is the `dir` attribute.** The app writes `dir` (and `lang`) on `<html>`, and the browser picks by the nearest element that has one: in the root layout of Next.js (`<html lang="ar" dir="rtl">`, per request, from the request's path, header or a search parameter), in the template of Vike, or `document.documentElement.dir = 'rtl'` when the user changes language. That is an attribute change: no render, no new class, and the server render and the hydration are the same for both directions.
+- **An area of the other direction** (a canvas, a map, a code sample) sits in `Direction`, from `@gild-ui/react/Direction`: a `div` with the `dir` attribute whose class has `display: contents`, so it takes no space. It has no context, so it works in server components, and an app may wrap itself in one instead of writing `dir` on `<html>`.
+- **`dir({ ltr, rtl })`** gives a property a value of its own for each direction, written as it is given and never flipped; a side left out writes nothing for that direction. It is for a value that the plugin cannot know, and it is a feature of the plugin: with none, the declaration is left out. Pass the same value twice to keep a declaration where it is.
+- **A browser without `:dir()`** drops the rules of the directions, and `@supports not selector(:dir(ltr))` gives it the left-to-right declarations: an app that is not mirrored there, never a broken one.
+- **What a component of the library does.** Layout mirrors on its own: the padding of a button, the side of a drawer or a snackbar, a slider, a switch, the corners of a button group. The glyphs that point along a row (the chevrons of pagination, a breadcrumb, a submenu, the buttons of a tab list and of a transfer list) turn around. What is placed from a measurement (a menu, a popover, a tooltip, the indicator of a tab) is placed in pixels and keeps the page's coordinates. A few components write a right-to-left rule of their own for an app that does not mirror itself; they write none when the plugin is on, so the plugin never flips it twice.
+- **Options.** `rtl(options)` turns each kind off (`margin`, `padding`, `inset`, `border`, `borderRadius`, `float`, `textAlign`, `direction`, `boxShadow`, `textShadow`, `translateX`, `backgroundPosition`, `cursor`) or `urls` on (`chevron-left.svg` is `chevron-right.svg`).
+- **Limits.** A value held in a theme token is not seen (the plugin is given `var(--shadow)`): use `dir()`. A declaration with a side has the specificity of two classes under `:dir()`. The `background` shorthand, `rotate()`, `skewX()` and `scroll-margin-*` are not flipped. The `name`s of the plugins are part of the stamp of the cache, so a browser with other plugins than the server throws an error that names them.
+
+On React Native the same `rtl()` is given to `configure` of `@gild-ui/react-native/engine`, and `Direction` of `@gild-ui/react-native/Direction` sets the `direction` of a subtree (see its README). The types `CachePlugin` and `ThemeRefs` are exported here too.
 
 ## `Global` and `globalStyles`
 

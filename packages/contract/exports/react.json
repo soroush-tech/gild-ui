@@ -3,6 +3,7 @@
   "entries": {
     ".": {
       "values": [
+        "Direction",
         "Global",
         "LayoutProvider",
         "StyleSheet",
@@ -23,6 +24,7 @@
       "types": [
         "CSSObject",
         "ComponentConfig",
+        "DirectionProps",
         "LayoutProviderProps",
         "LiveValue",
         "SlotOverride",
@@ -221,6 +223,10 @@
         "CollapseSlot",
         "CollapseThemeConfig"
       ]
+    },
+    "./Direction": {
+      "values": ["Direction"],
+      "types": ["DirectionProps"]
     },
     "./Drawer": {
       "values": ["Drawer", "DrawerToggle"],
@@ -861,14 +867,16 @@
         "configure",
         "createCache",
         "defineTheme",
+        "dir",
         "fallback",
         "globalStyles",
+        "rtl",
         "setNonceSource",
         "styleCache",
         "val",
         "variable"
       ],
-      "types": ["ConfigureOptions"]
+      "types": ["CachePlugin", "ConfigureOptions", "DirValues", "RtlOptions", "ThemeRefs"]
     },
     "./keyframes": {
       "values": ["keyframes"],

@@ -2,6 +2,7 @@
 
 import { Children, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { alpha, styled } from '../../style/styled'
+import { keep } from '../../style/mirrored'
 import { get } from '@soroush.tech/styled-system'
 import { Typography } from '../../Typography'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
@@ -64,12 +65,13 @@ const NavGroupSummary = styled('summary', {
       content: '""',
       width: '0.5rem',
       height: '0.5rem',
-      marginRight: theme.space[0.5],
-      borderRight: '2px solid currentColor',
+      // A chevron drawn with the borders it has: its sides stay where they are in a mirrored app.
+      marginRight: keep(theme.space[0.5]),
+      borderRight: keep('2px solid currentColor'),
       borderBottom: '2px solid currentColor',
-      transform: 'rotate(45deg) translate(-2px, -2px)',
+      transform: keep('rotate(45deg) translate(-2px, -2px)'),
     },
-    'details[open] > &::after': { transform: 'rotate(-135deg) translate(-2px, -2px)' },
+    'details[open] > &::after': { transform: keep('rotate(-135deg) translate(-2px, -2px)') },
   }
 })
 

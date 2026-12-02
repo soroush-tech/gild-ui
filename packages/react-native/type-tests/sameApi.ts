@@ -92,5 +92,5 @@ export const sameThemeTypes: [
   Equal<WebViewOwnerState, PhoneViewOwnerState>,
   Equal<WebViewSlot, PhoneViewSlot>,
   Equal<WebViewColorToken, PhoneViewColorToken>,
-  Equal<WebConfigureOptions, PhoneConfigureOptions>,
+  Equal<Omit<WebConfigureOptions, 'plugins'>, Omit<PhoneConfigureOptions, 'plugins'>>,
 ] = [true, true, true, true]

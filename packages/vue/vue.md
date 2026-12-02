@@ -91,10 +91,12 @@ Decided once; every component follows it.
 - **`ThemeProvider`** takes `theme` and `defaults` as the web's, and the content as the default slot. The
   outermost provider renders no element and declares its theme on `:root`; a nested one renders a wrapper
   (`as`, `class`, `id`). `Modal` repeats the wrapper around its teleported content (`ThemeScope`).
-- **`configure`** (`@gild-ui/vue/engine`) takes `serverTheme`, `cache` and `prefix`, as the web's, once, before
+- **`configure`** (`@gild-ui/vue/engine`) takes `serverTheme`, `cache`, `prefix` and `plugins`, as the web's, once, before
   the first render. A theme the app registers (`Register` of `@gild-ui/core/theme`) types `useTheme`,
   `ThemeProvider` and `configure` through `src/bridge.ts`, which is the one place this package fills the
   engine's registries.
+- **Right to left is the plugin's.** `plugins: [rtl()]` (`rtl` and `dir` come from `@gild-ui/vue/engine`) has every class hold both directions; `Direction` (`@gild-ui/vue/Direction`) is the engine's own, a wrapper that takes no space, and has no `DirectionProps` type (the engine gives its Vue form none). The components write nothing for it beyond what `@gild-ui/react` does.
+- **A style function's theme is `StyleTheme`** (`@gild-ui/vue`), the web's type: tokens are variable references, the parts that are not CSS values keep their types. `styled` forwards the attributes of an element, whose `style` is typed `StyleValue`; a wrapper declares `style` as a prop and passes it on, and takes it out of the attributes it spreads.
 - **The theme is CSS variables.** `useTheme().value` is the real theme (the object); a style function gets the
   engine's view of it, whose tokens are variable references. `theme.components` is read from the real theme.
 - **No inline styles, no `style` attribute.** `style` takes entries of `StyleSheet.create` (or a list of

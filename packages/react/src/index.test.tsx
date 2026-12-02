@@ -42,6 +42,7 @@ describe('the root entry', () => {
   it('holds the provider, the hooks and the styling functions, and nothing of the core', () => {
     expect(Object.keys(root).sort()).toEqual(
       [
+        'Direction',
         'Global',
         'LayoutProvider',
         'StyleSheet',

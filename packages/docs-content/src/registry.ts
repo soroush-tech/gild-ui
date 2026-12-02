@@ -287,6 +287,7 @@ export const stylingEntries: Record<string, 'theme' | 'style'> = {
   keyframes: 'style',
   StyleSheet: 'style',
   Global: 'style',
+  Direction: 'style',
   useStyle: 'style',
   withStyle: 'style',
 }

@@ -111,6 +111,7 @@
     "./keyframes": "./src/entries/keyframes.ts",
     "./StyleSheet": "./src/entries/StyleSheet.ts",
     "./Global": "./src/entries/Global.ts",
+    "./Direction": "./src/entries/Direction.ts",
     "./useStyle": "./src/entries/useStyle.ts",
     "./withStyle": "./src/entries/withStyle.ts"
   },
@@ -912,6 +913,16 @@
           "default": "./dist/Global.cjs"
         }
       },
+      "./Direction": {
+        "import": {
+          "types": "./dist/Direction.d.mts",
+          "default": "./dist/Direction.mjs"
+        },
+        "require": {
+          "types": "./dist/Direction.d.cts",
+          "default": "./dist/Direction.cjs"
+        }
+      },
       "./useStyle": {
         "import": {
           "types": "./dist/useStyle.d.mts",
@@ -965,10 +976,11 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.10.0-alpha.0",
-    "@umber-style/react": "0.10.0-alpha.0",
-    "@umber-style/server": "0.10.0-alpha.0",
-    "@umber-style/styled": "0.10.0-alpha.0"
+    "@umber-style/cache": "0.10.0",
+    "@umber-style/react": "0.10.0",
+    "@umber-style/rtl": "0.10.0",
+    "@umber-style/server": "0.10.0",
+    "@umber-style/styled": "0.10.0"
   },
   "peerDependencies": {
     "next": "^16.3.3",

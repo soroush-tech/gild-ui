@@ -31,6 +31,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./Button": "./src/Button/index.ts",
+    "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
@@ -62,6 +63,16 @@
         "require": {
           "types": "./dist/Button.d.cts",
           "default": "./dist/Button.cjs"
+        }
+      },
+      "./Direction": {
+        "import": {
+          "types": "./dist/Direction.d.mts",
+          "default": "./dist/Direction.mjs"
+        },
+        "require": {
+          "types": "./dist/Direction.d.cts",
+          "default": "./dist/Direction.cjs"
         }
       },
       "./Flex": {
@@ -162,9 +173,10 @@
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
     "@types/react": "^19.3.3",
-    "@umber-style/cache": "0.10.0-alpha.0",
-    "@umber-style/core": "0.10.0-alpha.0",
-    "@umber-style/vue": "0.10.0-alpha.0"
+    "@umber-style/cache": "0.10.0",
+    "@umber-style/core": "0.10.0",
+    "@umber-style/rtl": "0.10.0",
+    "@umber-style/vue": "0.10.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

@@ -4,8 +4,13 @@
 // library's own by default), and the one the extraction of `@gild-ui/react/server` reads.
 // `createCache` makes a cache of your own to give `configure`. `setNonceSource` gives a strict style
 // policy its per-request nonce. `defineTheme` and the marks `asIs`, `val`, `fallback` and `variable`
-// say how a part of a theme of your own is written (see `$modes` in theming.md).
+// say how a part of a theme of your own is written (see `$modes` in theming.md). `rtl` is the plugin
+// that mirrors the app (`configure({ plugins: [rtl()] })`), `dir` gives a property a value for each
+// direction, and `ThemeRefs<AppTheme>` types the theme a style function is given (see right-to-left in engine.md).
 export { createCache } from '@umber-style/cache'
+export { dir, rtl } from '@umber-style/rtl'
+export type { DirValues, RtlOptions } from '@umber-style/rtl'
+export type { CachePlugin, ThemeRefs } from '@umber-style/react'
 export { asIs, defineTheme, fallback, setNonceSource, val, variable } from '../styleEngine'
 export { CacheProvider } from '../theme/CacheProvider'
 export { configure, type ConfigureOptions } from './configure'

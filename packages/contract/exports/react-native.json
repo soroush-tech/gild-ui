@@ -3,6 +3,7 @@
   "entries": {
     ".": {
       "values": [
+        "Direction",
         "StyleSheet",
         "ThemeProvider",
         "alpha",
@@ -18,6 +19,7 @@
       ],
       "types": [
         "ComponentConfig",
+        "DirectionProps",
         "SlotOverride",
         "SlotProps",
         "StyleOverride",
@@ -39,6 +41,10 @@
         "ButtonVariant",
         "GapToken"
       ]
+    },
+    "./Direction": {
+      "values": ["Direction"],
+      "types": ["DirectionProps"]
     },
     "./Flex": {
       "values": ["Flex"],
@@ -101,8 +107,15 @@
       ]
     },
     "./engine": {
-      "values": ["asIs", "configure", "defineTheme", "fallback", "val", "variable"],
-      "types": ["ConfigureOptions"]
+      "values": ["asIs", "configure", "defineTheme", "dir", "fallback", "rtl", "val", "variable"],
+      "types": [
+        "ConfigureOptions",
+        "DirValues",
+        "NativeDirection",
+        "NativePlugin",
+        "NativePluginContext",
+        "RtlOptions"
+      ]
     },
     "./useTheme": {
       "values": ["useTheme"],

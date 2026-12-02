@@ -8,6 +8,8 @@ export function proxy(request: NextRequest) {
   const policy = `style-src 'nonce-${nonce}'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-nonce', nonce)
+  // The direction of the page: `?dir=rtl` is a right-to-left page, anything else a left-to-right one.
+  requestHeaders.set('x-dir', request.nextUrl.searchParams.get('dir') === 'rtl' ? 'rtl' : 'ltr')
   requestHeaders.set('content-security-policy', policy)
   const response = NextResponse.next({ request: { headers: requestHeaders } })
   response.headers.set('content-security-policy', policy)

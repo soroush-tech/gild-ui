@@ -36,6 +36,15 @@ describe('configure', () => {
     expect(given().prefix).toBe('own')
   })
 
+  it('gives the engine the plugins the app passes, and none when it passes none', async () => {
+    const { rtl } = await import('@umber-style/rtl')
+    const plugins = [rtl()]
+    lib.configure({ plugins })
+    expect(given().plugins).toBe(plugins)
+    lib.configure()
+    expect(given().plugins).toBeUndefined()
+  })
+
   it('passes the raw parts of the theme as they are: its $modes decides, not an option', () => {
     lib.configure({ serverTheme: lib.baseTheme })
     expect(given()).not.toHaveProperty('modes')

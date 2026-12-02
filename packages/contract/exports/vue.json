@@ -3,6 +3,7 @@
   "entries": {
     ".": {
       "values": [
+        "Direction",
         "Global",
         "StyleSheet",
         "ThemeProvider",
@@ -40,6 +41,10 @@
         "ButtonVariant",
         "GapToken"
       ]
+    },
+    "./Direction": {
+      "values": ["Direction"],
+      "types": []
     },
     "./Flex": {
       "values": ["Flex"],
@@ -119,15 +124,17 @@
         "configure",
         "createCache",
         "defineTheme",
+        "dir",
         "extractPageStyles",
         "fallback",
         "globalStyles",
+        "rtl",
         "setNonceSource",
         "styleCache",
         "val",
         "variable"
       ],
-      "types": ["ConfigureOptions"]
+      "types": ["CachePlugin", "ConfigureOptions", "DirValues", "RtlOptions", "ThemeRefs"]
     },
     "./useTheme": {
       "values": ["useTheme"],

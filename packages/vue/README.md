@@ -76,6 +76,10 @@ later. Each component's README says how its props map to Vue; [`vue.md`](./vue.m
 - **`style`** takes entries of `StyleSheet.create`, as on the web; there is no inline style.
 - **`useTheme()`** is a computed ref: `const theme = useTheme()`, then `theme.value`.
 
+## Right to left
+
+Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/vue/engine`. Every class then holds both directions and the browser picks by the `dir` attribute of `<html>`; `Direction` (`@gild-ui/vue/Direction`) keeps an area in its own direction, and `dir({ ltr, rtl })` gives a property a value for each. The rules are those of the web's, in [the engine docs](../react/docs/engine.md#right-to-left).
+
 ## Server rendering
 
 ```ts

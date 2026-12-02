@@ -5,6 +5,7 @@ import * as engine from './engine'
 import * as useTheme from './useTheme'
 import * as ThemeProvider from './ThemeProvider'
 import * as View from './View'
+import * as Direction from './Direction'
 import * as Flex from './Flex'
 import * as Typography from './Typography'
 import * as Button from './Button'
@@ -26,6 +27,7 @@ const entries = {
   './useTheme': useTheme,
   './ThemeProvider': ThemeProvider,
   './View': View,
+  './Direction': Direction,
   './Flex': Flex,
   './Typography': Typography,
   './Button': Button,
@@ -50,7 +52,7 @@ const added: Record<string, Names> = {
 // What an entry of `@gild-ui/react` has and this one leaves out. The web's own: the engine's server
 // style sheet, its cache provider, and the focus, scroll and aria bookkeeping of its modal. The rest
 // comes in a later round: `LayoutProvider`, `withStyle`, `withTheme`, the media query hook and
-// `useStyleValue`.
+// `useStyleValue`. `DirectionProps` is the engine's, and its Vue form has no type of the props.
 const left: Record<string, Names> = {
   '.': {
     values: [
@@ -61,8 +63,9 @@ const left: Record<string, Names> = {
       'withStyle',
       'withTheme',
     ],
-    types: ['CSSObject', 'LayoutProviderProps', 'LiveValue'],
+    types: ['CSSObject', 'DirectionProps', 'LayoutProviderProps', 'LiveValue'],
   },
+  './Direction': { values: [], types: ['DirectionProps'] },
   './engine': { values: ['CacheProvider'], types: [] },
   './Modal': {
     values: ['ModalManager', 'exposeToAria', 'hideFromAria', 'useModal'],

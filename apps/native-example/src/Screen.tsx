@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@gild-ui/react-native/Button'
+import { Direction } from '@gild-ui/react-native/Direction'
 import { Flex } from '@gild-ui/react-native/Flex'
 import { Modal } from '@gild-ui/react-native/Modal'
 import { TextInput } from '@gild-ui/react-native/TextInput'
@@ -10,11 +11,13 @@ import { source } from './sample'
 
 interface ScreenProps {
   scheme: string
+  dir: 'ltr' | 'rtl'
   onSwitch: () => void
+  onDirection: () => void
 }
 
 /** One screen of every component of the first round, and the switch between the themes. */
-export function Screen({ scheme, onSwitch }: Readonly<ScreenProps>) {
+export function Screen({ scheme, dir, onSwitch, onDirection }: Readonly<ScreenProps>) {
   const [name, setName] = useState('')
   const [isOpen, setOpen] = useState(false)
 
@@ -30,6 +33,9 @@ export function Screen({ scheme, onSwitch }: Readonly<ScreenProps>) {
 
         <Flex gap={1}>
           <Button onClick={onSwitch}>Use the {scheme === 'light' ? 'dark' : 'light'} theme</Button>
+          <Button variant="outlined" onClick={onDirection}>
+            {dir === 'ltr' ? 'Right to left' : 'Left to right'}
+          </Button>
           <Flex flexDirection="row" gap={1}>
             <Button variant="outlined" color="secondary">
               Outlined
@@ -52,6 +58,13 @@ export function Screen({ scheme, onSwitch }: Readonly<ScreenProps>) {
           />
           <Typography>{name === '' ? 'Type a name above.' : `Hello, ${name}.`}</Typography>
         </Flex>
+
+        <View bg="paper" p={3} borderRadius="md">
+          <Typography align="left">مرحبا بالعالم، هذا نص عربي</Typography>
+          <Direction dir="ltr">
+            <Typography align="left">Kept left to right</Typography>
+          </Direction>
+        </View>
 
         <Button variant="outlined" onClick={() => setOpen(true)}>
           Open the modal

@@ -99,6 +99,18 @@ const DangerButton = styled(Button)(({ theme }) => ({
 }))
 ```
 
+## `Direction`
+
+`Direction` (`@gild-ui/react/Direction`, also on the root) renders its children in a `div` with the `dir` attribute, for an area of the other direction than the page: a canvas, a map, a code sample. Its class has `display: contents`, so it takes no space, and it has no context, so it works in server components. Alone it sets the attribute; with `rtl()` in `configure`, the classes that hold both directions follow it ([right to left](./engine.md#right-to-left)).
+
+```tsx
+import { Direction } from '@gild-ui/react/Direction'
+
+;<Direction dir="ltr">
+  <Code />
+</Direction>
+```
+
 ## The theme's `components`
 
 One change for every instance, set once for the app: see [customization](./customization.md).
@@ -119,6 +131,10 @@ const Tint = styled('div')(({ theme }) => ({
 ```
 
 `alpha()` is written as `color-mix()`.
+
+## The theme a style function is given
+
+In a function of `styled`, `StyleSheet.create`, `keyframes` or `Global`, `theme` is the CSS variable that holds each token (`var(--soroush-space-2)`), typed so: `theme.space[2] * 2` is a type error, where it used to compile and give `NaN`. Compute with `multiply`, `add`, `subtract`, `divide` and `negate`, or read the number from `useTheme()`. The parts of a theme that are not CSS values (`sizes`, `typography`, `layout`, `transitions`, `breakpoints`, `components`, `defaults`) keep their real types. A function you write outside of `styled` types its parameter `StyleTheme` (from `@gild-ui/react`) when it is passed to `styled`, and `ThemeRefs<AppTheme>` (from `@gild-ui/react/engine`) when it is passed to `Global`, `StyleSheet.create` or `keyframes`; or it leaves the parameter without a type.
 
 ## Class components
 
