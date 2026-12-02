@@ -1,0 +1,132 @@
+import { resetForTests } from '@umber-style/react/testing'
+import { screen } from '@testing-library/react'
+import { userEvent } from 'vitest/browser'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
+import { baseTheme } from '@gild-ui/core/theme'
+import { Autocomplete } from '../Autocomplete'
+import { configure, rtl } from '../engine'
+import { Menu } from '../Menu'
+import { MenuItem } from '../MenuItem'
+import { Tooltip, type TooltipPlacement } from '../Tooltip'
+import { View } from '../View'
+import { renderWithTheme } from './test/renderWithTheme'
+
+// A surface placed from a measurement is placed by its inline `top` and `left`, in the page's
+// pixels, in both directions. `:dir()` is a real browser's, so it is checked here, not in jsdom.
+
+const surfaceOf = (element: HTMLElement) => {
+  let node: HTMLElement | null = element
+  while (node && getComputedStyle(node).position !== 'fixed') node = node.parentElement
+  return node as HTMLElement
+}
+
+// The `right` that the rules of the page give the element: a fixed box's computed `right` is a
+// used length even when none is set, so the rules themselves are read.
+const declaredRight = (element: HTMLElement, rules: CSSRuleList): string[] =>
+  Array.from(rules).flatMap((rule) => {
+    if (rule instanceof CSSStyleRule) {
+      return element.matches(rule.selectorText) && rule.style.right ? [rule.style.right] : []
+    }
+    return 'cssRules' in rule ? declaredRight(element, rule.cssRules as CSSRuleList) : []
+  })
+
+const expectPlaced = async (find: () => HTMLElement) => {
+  await vi.waitFor(() => expect(surfaceOf(find())).toBeVisible())
+  const surface = surfaceOf(find())
+  const { left, width } = surface.getBoundingClientRect()
+  expect(
+    Array.from(document.styleSheets).flatMap((sheet) => declaredRight(surface, sheet.cssRules))
+  ).toEqual([])
+  expect(left).toBeCloseTo(parseFloat(surface.style.left), 0)
+  expect(width).toBeLessThan(window.innerWidth / 2)
+  expect(width).toBeCloseTo(surface.scrollWidth, -1)
+}
+
+const surfaces: Record<string, () => React.ReactElement> = {
+  tooltip: () => (
+    <Tooltip title="Short" isOpen>
+      <button type="button">Anchor</button>
+    </Tooltip>
+  ),
+  menu: () => (
+    <Menu isOpen trigger={<button type="button">Anchor</button>}>
+      <MenuItem>One</MenuItem>
+    </Menu>
+  ),
+  autocomplete: () => <Autocomplete options={['Berlin']} aria-label="City" />,
+}
+const finders: Record<string, () => HTMLElement> = {
+  tooltip: () => screen.getByRole('tooltip'),
+  menu: () => screen.getByRole('menu'),
+  autocomplete: () => screen.getByRole('listbox'),
+}
+
+describe.each(['ltr', 'rtl'])('a placed surface in a %s page, with rtl() configured', (dir) => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir')
+  })
+  afterAll(() => {
+    resetForTests()
+    configure({ serverTheme: baseTheme })
+  })
+
+  it.each(Object.keys(surfaces))('keeps %s where its placement puts it', async (name) => {
+    resetForTests()
+    configure({ serverTheme: baseTheme, plugins: [rtl()] })
+    document.documentElement.dir = dir
+    renderWithTheme(surfaces[name]!())
+    if (name === 'autocomplete') {
+      await userEvent.click(screen.getByRole('combobox'))
+      await userEvent.keyboard('{ArrowDown}')
+    }
+    await expectPlaced(finders[name]!)
+  })
+})
+
+// The arrow is measured from the tooltip's left edge in the page's pixels: it stays on the edge that
+// faces the anchor, and under the anchor's middle, in both directions.
+describe.each(['ltr', 'rtl'])(
+  'the arrow of a tooltip in a %s page, with rtl() configured',
+  (dir) => {
+    afterEach(() => {
+      document.documentElement.removeAttribute('dir')
+    })
+    afterAll(() => {
+      resetForTests()
+      configure({ serverTheme: baseTheme })
+    })
+
+    it.each<TooltipPlacement>(['top', 'top-start', 'bottom-end', 'left', 'right'])(
+      'points at the anchor from a %s placement',
+      async (placement) => {
+        resetForTests()
+        configure({ serverTheme: baseTheme, plugins: [rtl()] })
+        document.documentElement.dir = dir
+        renderWithTheme(
+          <View position="absolute" top="200px" left="150px">
+            <Tooltip title="A tooltip with some words" placement={placement} hasArrow isOpen>
+              <button type="button">Anchor</button>
+            </Tooltip>
+          </View>
+        )
+        await vi.waitFor(() => expect(surfaceOf(screen.getByRole('tooltip'))).toBeVisible())
+        const surface = surfaceOf(screen.getByRole('tooltip'))
+        await vi.waitFor(() => {
+          const arrow = surface.querySelector('[aria-hidden="true"]') as HTMLElement
+          const anchor = screen.getByRole('button').getBoundingClientRect()
+          const box = surface.getBoundingClientRect()
+          const point = arrow.getBoundingClientRect()
+          const centreX = point.left + point.width / 2
+          const centreY = point.top + point.height / 2
+          if (placement.startsWith('top') || placement.startsWith('bottom')) {
+            expect(Math.abs(centreX - (anchor.left + anchor.width / 2))).toBeLessThanOrEqual(1)
+          } else {
+            const facing = box.right <= anchor.left + 1 ? box.right : box.left
+            expect(Math.abs(centreX - facing)).toBeLessThanOrEqual(1)
+            expect(Math.abs(centreY - (anchor.top + anchor.height / 2))).toBeLessThanOrEqual(1)
+          }
+        })
+      }
+    )
+  }
+)

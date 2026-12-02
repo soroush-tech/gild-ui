@@ -13,6 +13,7 @@ import {
 } from 'react'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
+import { keep } from '../style/mirrored'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { AutocompleteSlot } from './Autocomplete.types'
 import { type StyleTheme, type Theme } from '../theme/themes'
@@ -281,7 +282,8 @@ const AutocompletePopup = styled('div', {
 }>(({ theme, layer, borderRadius, bg }) => ({
   position: 'fixed',
   top: 0,
-  left: 0,
+  // Placed by `left` in the window's pixels: the plugin must not add a `right` beside it.
+  left: keep(0),
   // Shown by the placement, as it is placed.
   visibility: 'hidden',
   zIndex: theme.zOrder[layer],

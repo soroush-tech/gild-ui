@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from 'react'
+import { isRtl } from '../../utils/isRtl'
 import { getScrollForDrag, getThumb, type ScrollMetrics, type Thumb } from '../utils/scrollThumb'
 
 /** Which way a thumb runs: down the right edge, or along the bottom. */
@@ -22,14 +23,18 @@ export interface ScrollThumb {
   isDragging: boolean
 }
 
+// Along a row in a right-to-left page `scrollLeft` is 0 at the start, on the right, and runs
+// negative: the thumb counts from the start in both directions, and `sign` turns it back.
+const getSign = (box: HTMLElement, axis: ScrollAxis) => (axis === 'x' && isRtl(box) ? -1 : 1)
+
 const getMetrics = (box: HTMLElement, axis: ScrollAxis): ScrollMetrics =>
   axis === 'y'
     ? { offset: box.scrollTop, content: box.scrollHeight, view: box.clientHeight }
-    : { offset: box.scrollLeft, content: box.scrollWidth, view: box.clientWidth }
+    : { offset: Math.abs(box.scrollLeft), content: box.scrollWidth, view: box.clientWidth }
 
 const scrollTo = (box: HTMLElement, axis: ScrollAxis, offset: number) => {
   if (axis === 'y') box.scrollTop = offset
-  else box.scrollLeft = offset
+  else box.scrollLeft = getSign(box, axis) * offset
 }
 
 /**
@@ -65,7 +70,7 @@ export function useScrollThumb(ref: RefObject<HTMLElement | null>, axis: ScrollA
     const origin = axis === 'y' ? event.clientY : event.clientX
     const from = getMetrics(box, axis).offset
     const handleMove = (moved: PointerEvent) => {
-      const by = (axis === 'y' ? moved.clientY : moved.clientX) - origin
+      const by = ((axis === 'y' ? moved.clientY : moved.clientX) - origin) * getSign(box, axis)
       scrollTo(box, axis, getScrollForDrag(from, by, getMetrics(box, axis)))
     }
     const end = () => {
@@ -92,14 +97,16 @@ export function useScrollThumb(ref: RefObject<HTMLElement | null>, axis: ScrollA
     const at =
       axis === 'y'
         ? ((event.clientY - track.top) / track.height) * 100
-        : ((event.clientX - track.left) / track.width) * 100
+        : ((getSign(box, axis) === 1 ? event.clientX - track.left : track.right - event.clientX) /
+            track.width) *
+          100
     if (at >= thumb.start && at <= thumb.start + thumb.size) {
       startDrag(event, box)
       return
     }
     // Off the thumb: one view toward the pointer, as a native track does.
     const page = getMetrics(box, axis).view * (at < thumb.start ? -1 : 1)
-    box.scrollBy(axis === 'y' ? { top: page } : { left: page })
+    box.scrollBy(axis === 'y' ? { top: page } : { left: page * getSign(box, axis) })
   }
 
   return { thumb, onTrackPointerDown, isDragging }

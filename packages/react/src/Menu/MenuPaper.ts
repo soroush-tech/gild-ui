@@ -2,6 +2,7 @@
 
 import type { PaperElevation } from '../Paper'
 import { styled } from '../style/styled'
+import { keep } from '../style/mirrored'
 import { type Theme } from '../theme/themes'
 import { get, system } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -29,7 +30,8 @@ export const MenuPaper = styled('div', {
   ({ theme, layer, margin, borderRadius }) => ({
     position: 'fixed',
     top: 0,
-    left: 0,
+    // Placed by `left` in the window's pixels: the plugin must not add a `right` beside it.
+    left: keep(0),
     zIndex: theme.zOrder[layer],
     minWidth: '10rem',
     maxHeight: `calc(100vh - ${2 * margin}px)`,

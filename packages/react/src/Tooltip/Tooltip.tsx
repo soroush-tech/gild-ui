@@ -16,6 +16,7 @@ import {
   type SyntheticEvent,
 } from 'react'
 import { styled, subtract, type LiveValue } from '../style/styled'
+import { keep } from '../style/mirrored'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import { useLiveValue } from '../style/hooks/useLiveValue'
 import { type Theme } from '../theme/themes'
@@ -169,7 +170,8 @@ const TooltipSurface = styled('div', {
   // A tooltip that cannot be used is not a click target: the click goes on to what is under it.
   ...(!isInteractive && { pointerEvents: 'none' }),
   top: 0,
-  left: 0,
+  // Placed by `left` in the window's pixels: the plugin must not add a `right` beside it.
+  left: keep(0),
   // Shown by the placement, as it is placed.
   visibility: 'hidden',
   zIndex: theme.zOrder[layer],
@@ -207,7 +209,8 @@ const TooltipTarget = styled('span', { label: 'TooltipTarget' })({
 })
 
 // The arrow sticks out of the edge of the tooltip that faces the child, `offset` along it: a live
-// value, so an arrow that moves with the tooltip is no new class.
+// value, so an arrow that moves with the tooltip is no new class. Its sides are the page's, measured
+// from the tooltip's left edge, so the plugin leaves them (`keep`).
 const TooltipArrow = styled('span', {
   name: 'Tooltip',
   slot: 'arrow',
@@ -217,10 +220,10 @@ const TooltipArrow = styled('span', {
   const half = ARROW / 2
   const along = subtract(offset, half)
   const edge = {
-    top: { bottom: -half, left: along },
-    bottom: { top: -half, left: along },
-    left: { right: -half, top: along },
-    right: { left: -half, top: along },
+    top: { bottom: -half, left: keep(along) },
+    bottom: { top: -half, left: keep(along) },
+    left: { right: keep(-half), top: along },
+    right: { left: keep(-half), top: along },
   }[side]
   return {
     position: 'absolute',

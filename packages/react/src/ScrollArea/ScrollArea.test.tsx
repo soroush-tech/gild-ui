@@ -177,6 +177,44 @@ describe('ScrollArea', () => {
     }
   )
 
+  describe('in a right-to-left page', () => {
+    const rtlTrack = () => {
+      sized(400, 100)
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        top: 0,
+        left: 0,
+        right: 100,
+        height: 100,
+        width: 100,
+      } as DOMRect)
+      renderWithTheme(<div dir="rtl">{view({ axes: 'x' })}</div>)
+      return (thumbOn('x') as HTMLElement).parentElement as HTMLElement
+    }
+
+    it('counts the thumb from the start on the right, and pages toward the pointer', () => {
+      const track = rtlTrack()
+      const box = viewport()
+      box.scrollBy = vi.fn()
+      // The thumb covers the first quarter, from the right: a press at the left is past it.
+      fireEvent.pointerDown(track, { button: 0, pointerId: 1, clientX: 20 })
+      expect(box.scrollBy).toHaveBeenLastCalledWith({ left: -100 })
+
+      box.scrollLeft = -300
+      fireEvent.scroll(box)
+      expect(thumbOn('x')).toHaveStyle({ insetInlineStart: '75%' })
+      fireEvent.pointerDown(track, { button: 0, pointerId: 1, clientX: 90 })
+      expect(box.scrollBy).toHaveBeenLastCalledWith({ left: 100 })
+    })
+
+    it('scrolls toward the negative as the thumb is dragged toward the left', () => {
+      const track = rtlTrack()
+      track.setPointerCapture = vi.fn()
+      fireEvent.pointerDown(track, { button: 0, pointerId: 1, clientX: 90 })
+      fireEvent.pointerMove(track, { pointerId: 1, clientX: 65 })
+      expect(viewport().scrollLeft).toBe(-100)
+    })
+  })
+
   it('lets go of a drag that is still going when it unmounts', () => {
     sized(400, 100)
     const { unmount } = renderWithTheme(view())
