@@ -17,7 +17,7 @@ export const fabMenuCatalog = defineCatalogEntry({
   variants: [],
   options: {
     direction: { values: fabMenuDirectionValues, default: 'up' },
-    align: { values: fabMenuAlignValues, default: 'end' },
+    align: { values: fabMenuAlignValues },
     color: { scale: 'palette', default: 'primary' },
     size: { scale: 'sizes', default: 'md' },
     isOpen: { values: [true, false], default: false },

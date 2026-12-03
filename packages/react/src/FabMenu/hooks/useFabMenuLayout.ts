@@ -9,6 +9,11 @@ import type { FabMenuAlign, FabMenuDirection } from '../FabMenu/FabMenu'
 export interface FabMenuLayout {
   /** The direction they go - the one asked for, unless a row would not fit. */
   direction: FabMenuDirection
+  /**
+   * The edge of the trigger a column lines up with - the one asked for, or, when none is, the one
+   * that has the column go toward the side of the window with more room.
+   */
+  align: FabMenuAlign
   /** The widest a column may be, in pixels, so a long label is cut and not the screen. */
   maxWidth?: number
   /** The tallest a column may be, in pixels, so a long column scrolls and is not cut. */
@@ -19,6 +24,7 @@ const px = (length: string | number) => Number.parseFloat(String(length))
 
 const isSame = (first: FabMenuLayout, second: FabMenuLayout) =>
   first.direction === second.direction &&
+  first.align === second.align &&
   first.maxWidth === second.maxWidth &&
   first.maxHeight === second.maxHeight
 
@@ -26,9 +32,11 @@ const isSame = (first: FabMenuLayout, second: FabMenuLayout) =>
  * Measures the actions against the window as the menu opens, and as the window or the page
  * moves under it: a row that is wider than the room beside the trigger becomes a column - above it
  * where there is more room above, else below - and a column is no wider or taller than the room it
- * has, so a long label is cut with an ellipsis and a long column scrolls. Nothing is measured while
- * the menu is closed, and the layout is the one asked for until it opens. The room kept from the
- * window's edge is `theme.space[2]`, the step between the actions `theme.space[1]`.
+ * has, so a long label is cut with an ellipsis and a long column scrolls. A column with no `align`
+ * asked for goes toward the side of the window with more room, from the trigger's end edge when
+ * the rooms are equal. Nothing is measured while the menu is closed, and the layout is the one
+ * asked for until it opens, its end edge when no `align` is. The room kept from the window's edge
+ * is `theme.space[2]`, the step between the actions `theme.space[1]`.
  */
 export function useFabMenuLayout({
   isOpen,
@@ -40,7 +48,8 @@ export function useFabMenuLayout({
 }: {
   isOpen: boolean
   direction: FabMenuDirection
-  align: FabMenuAlign
+  /** The edge a column lines up with; with none, the one with more room beyond it. */
+  align?: FabMenuAlign
   listRef: RefObject<HTMLElement | null>
   triggerRef: RefObject<HTMLElement | null>
   /** Measured again when the actions change in number. */
@@ -49,11 +58,11 @@ export function useFabMenuLayout({
   const theme = useTheme()
   const margin = px(theme.space[2])
   const gap = px(theme.space[1])
-  const [layout, setLayout] = useState<FabMenuLayout>({ direction })
+  const [layout, setLayout] = useState<FabMenuLayout>({ direction, align: align ?? 'end' })
 
   useLayoutEffect(() => {
     if (!isOpen) return undefined
-    const asked: FabMenuLayout = { direction }
+    const asked: FabMenuLayout = { direction, align: align ?? 'end' }
     const settle = (next: FabMenuLayout) =>
       setLayout((current) => (isSame(current, next) ? current : next))
     const measure = () => {
@@ -82,12 +91,17 @@ export function useFabMenuLayout({
         if (width <= side) return settle(asked)
         column = room.top >= room.bottom ? 'up' : 'down'
       }
-      // A column goes up or down from the trigger, along its start or end edge.
+      // A column goes up or down from the trigger, along its start or end edge. From its end edge
+      // it goes toward the page's start: the window's left, or its right right to left.
       const height = (column === 'up' ? room.top : room.bottom) - gap
+      const startward = rtl ? room.right : room.left
+      const endward = rtl ? room.left : room.right
+      const edge = align ?? (endward > startward ? 'start' : 'end')
       const width =
-        (align === 'end') !== rtl ? rect.right - margin : window.innerWidth - rect.left - margin
+        (edge === 'end') !== rtl ? rect.right - margin : window.innerWidth - rect.left - margin
       return settle({
         direction: column,
+        align: edge,
         maxWidth: Math.max(0, width),
         // The whole height the actions want, kept while they scroll.
         maxHeight: list.scrollHeight > height ? Math.max(0, height) : undefined,
@@ -104,5 +118,5 @@ export function useFabMenuLayout({
   }, [isOpen, direction, align, itemCount, margin, gap, listRef, triggerRef])
 
   // Closed, it is as it is asked to be; opening measures again, before it is painted.
-  return isOpen ? layout : { direction }
+  return isOpen ? layout : { direction, align: align ?? 'end' }
 }

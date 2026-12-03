@@ -376,6 +376,20 @@ describe('FabMenu', () => {
       })
     })
 
+    it('goes toward the side of the window with more room when no align is given', () => {
+      lay({ left: 300, top: 400, right: 340, bottom: 440, width: 40, height: 40 })
+      renderWithTheme(view({ defaultOpen: true }))
+      expect(list()).toHaveStyle({ insetInlineStart: '0', alignItems: 'flex-start' })
+    })
+
+    it('keeps the align of the theme wherever the trigger is', () => {
+      lay({ left: 300, top: 400, right: 340, bottom: 440, width: 40, height: 40 })
+      render(view({ defaultOpen: true }), {
+        wrapper: withTheme(themeWith({ FabMenu: { defaultProps: { align: 'end' } } })),
+      })
+      expect(list()).toHaveStyle({ insetInlineEnd: '0', alignItems: 'flex-end' })
+    })
+
     it('goes down, along its start, when it is told', () => {
       renderWithTheme(view({ defaultOpen: true, direction: 'down', align: 'start' }))
       expect(list()).toHaveStyle({
@@ -531,7 +545,7 @@ describe('FabMenu', () => {
 
     it('limits a column to the room it has, along the edge it lines up with', () => {
       lay({ left: 300, top: 400, right: 340, bottom: 440, width: 40, height: 40 })
-      renderWithTheme(view({ defaultOpen: true }))
+      renderWithTheme(view({ defaultOpen: true, align: 'end' }))
       // Along the end edge, toward the page's start: from the trigger's right edge to the window's left.
       expect(list()).toHaveStyle({ maxWidth: '324px' })
     })
@@ -545,7 +559,7 @@ describe('FabMenu', () => {
 
     it('mirrors those limits right to left', () => {
       lay({ left: 300, top: 400, right: 340, bottom: 440, width: 40, height: 40 })
-      renderWithTheme(<div dir="rtl">{view({ defaultOpen: true })}</div>)
+      renderWithTheme(<div dir="rtl">{view({ defaultOpen: true, align: 'end' })}</div>)
       // The end edge is the left: toward the page's start, the window's right.
       expect(list()).toHaveStyle({ maxWidth: '1284px' })
     })
@@ -571,7 +585,7 @@ describe('FabMenu', () => {
     it('takes no negative room', () => {
       lay({ left: -30, top: -30, right: 10, bottom: 10, width: 40, height: 40 })
       vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100)
-      renderWithTheme(view({ defaultOpen: true }))
+      renderWithTheme(view({ defaultOpen: true, align: 'end' }))
       expect(list()).toHaveStyle({ maxHeight: '0px', maxWidth: '0px' })
     })
 

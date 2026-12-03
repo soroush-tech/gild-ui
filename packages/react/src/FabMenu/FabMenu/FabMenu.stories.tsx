@@ -33,7 +33,7 @@ const meta: Meta<typeof FabMenu> = {
       control: { type: 'inline-radio' },
       options: fabMenuAlignValues,
       description: 'The edge of the trigger the actions line up with.',
-      table: { category: 'Layout', defaultValue: { summary: 'end' } },
+      table: { category: 'Layout', defaultValue: { summary: 'the side with more room' } },
     },
     color: {
       control: { type: 'select' },

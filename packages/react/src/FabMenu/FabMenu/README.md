@@ -29,7 +29,7 @@ import { FabMenu, FabMenuItem } from '@gild-ui/react/FabMenu'
 | `isOpen` / `defaultOpen`                   | `boolean`                | `false`                    | Controlled with `onOpen` and `onClose`, or at first.                                        |
 | `onOpen` / `onClose`                       | `(event) => void`        | -                          | Fired when it asks to open or close - on a press, Escape, a press away or an action chosen. |
 | `direction`                                | `'up'                    | 'down'                     | 'left'                                                                                      | 'right'`                                                                                                                       | `'up'` | A column above or below the trigger, or a row beside it. `left` and `right` are the page's start and end side, so they swap right to left. |
-| `align`                                    | `'start'                 | 'end'`                     | `'end'`                                                                                     | The edge of the trigger a column lines up with; mirrored right to left. A row is level with the trigger, so it does not apply. |
+| `align`                                    | `'start'                 | 'end'`                     | the side with more room                                                                     | The edge of the trigger a column lines up with; mirrored right to left. A row is level with the trigger, so it does not apply. |
 | `color`                                    | `keyof Theme['palette']` | `'primary'`                | The trigger's color.                                                                        |
 | `size`                                     | `keyof Theme['sizes']`   | `'md'`                     | The trigger's size, and the items'.                                                         |
 | `m`, `p`, ... , `className`, `data-testid` |                          |                            | Spacing as `theme.space` keys; on the root.                                                 |
@@ -43,6 +43,9 @@ scrolls - so a menu near the edge of a small screen never opens off it. The room
 - **A row that does not fit becomes a column.** If a row is wider than the room beside the trigger, it opens as a
   column instead - above the trigger where there is more room above it, else below - and goes back to the
   row once the window has room for it. Each action counts as wide as its whole label.
+- **A column with no `align` goes toward the room.** With no `align`, as a prop or in `defaultProps`, it lines up
+  with the edge of the trigger that has more room beyond it - the end edge when the two are equal - so a trigger
+  in the end corner of a page opens along its end edge, and one in the start half of the window opens inward.
 - **A column is no wider than the room it has,** along the edge it lines up with, so a long label is cut with an
   ellipsis and the action stays on the screen.
 - **A column is no taller than the room it has,** and scrolls when it would be: the focus keys still reach every

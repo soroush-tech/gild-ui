@@ -83,6 +83,43 @@ describe.each(['ltr', 'rtl'])('a placed surface in a %s page, with rtl() configu
   })
 })
 
+// The list of an Autocomplete is made as wide as the field before it is placed: in a right-to-left
+// page it ends at the field's right edge, so the width it is placed with decides where it starts.
+// It is opened from the keys with nothing typed, so its first placement is the one measured.
+describe.each(['ltr', 'rtl'])(
+  'the list of an Autocomplete in a %s page, with rtl() configured',
+  (dir) => {
+    afterEach(() => {
+      document.documentElement.removeAttribute('dir')
+    })
+    afterAll(() => {
+      resetForTests()
+      configure({ serverTheme: baseTheme })
+    })
+
+    it('lines up with the field on its first placement', async () => {
+      resetForTests()
+      configure({ serverTheme: baseTheme, plugins: [rtl()] })
+      document.documentElement.dir = dir
+      renderWithTheme(
+        <View position="absolute" top="100px" left="150px">
+          <Autocomplete options={['Berlin']} aria-label="City" />
+        </View>
+      )
+      screen.getByRole('combobox').focus()
+      await userEvent.keyboard('{ArrowDown}')
+      await vi.waitFor(() => expect(surfaceOf(screen.getByRole('listbox'))).toBeVisible())
+      const field = (
+        screen.getByRole('combobox').parentElement as HTMLElement
+      ).getBoundingClientRect()
+      const list = surfaceOf(screen.getByRole('listbox')).getBoundingClientRect()
+      const start = dir === 'rtl' ? 'right' : 'left'
+      expect(Math.abs(list[start] - field[start])).toBeLessThanOrEqual(1)
+      expect(list.width).toBeGreaterThanOrEqual(field.width)
+    })
+  }
+)
+
 // The arrow is measured from the tooltip's left edge in the page's pixels: it stays on the edge that
 // faces the anchor, and under the anchor's middle, in both directions.
 describe.each(['ltr', 'rtl'])(

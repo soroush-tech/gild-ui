@@ -60,7 +60,10 @@ export interface FabMenuProps extends SpaceProps {
   direction?: FabMenuDirection
   /**
    * Which edge of the trigger a column of actions lines up with; mirrored right to left. A row of
-   * actions is as tall as the trigger and sits level with it, so this does not apply. Default: `'end'`.
+   * actions is as tall as the trigger and sits level with it, so this does not apply. Default: the
+   * side with more room - not given, here or in the theme's `defaultProps`, the column goes toward
+   * the side of the window with more room, measured as it opens: a trigger in the page's end corner
+   * lines up with its end edge, one in the start half of the window with its start edge.
    */
   align?: FabMenuAlign
   /** Color of the trigger - resolves to `theme.palette`. Default: `'primary'`. */
@@ -181,7 +184,7 @@ export function FabMenu({
 }: Readonly<FabMenuProps>) {
   const dp = useDefaultProps('FabMenu')
   const asked = directionProp ?? dp.direction ?? 'up'
-  const align = alignProp ?? dp.align ?? 'end'
+  const align = alignProp ?? dp.align
   const size = sizeProp ?? dp.size ?? 'md'
   const [isOpen, setIsOpen] = useControlled({ controlled: isOpenProp, default: defaultOpen })
   const listId = useId()
@@ -284,7 +287,7 @@ export function FabMenu({
           ref={listRef}
           id={listId}
           direction={direction}
-          align={align}
+          align={layout.align}
           maxWidth={layout.maxWidth}
           maxHeight={layout.maxHeight}
           {...slotProps?.list}

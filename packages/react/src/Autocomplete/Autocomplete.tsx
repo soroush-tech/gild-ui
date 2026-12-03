@@ -2,10 +2,10 @@
 
 import {
   Fragment,
-  useCallback,
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type MouseEvent,
   type ReactNode,
@@ -599,17 +599,20 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
   const frameRef = useRef<HTMLDivElement>(null)
   const popupRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const onPlaced = useCallback(({ anchorRect }: { anchorRect: DOMRect }) => {
-    // As wide as the field, at the least.
-    ;(popupRef.current as HTMLDivElement).style.minWidth = `${anchorRect.width}px`
-  }, [])
+  // As wide as the field, at the least - before it is placed, declared above the placement so it
+  // runs first: in a right-to-left page the list ends at the field's right edge, so its left edge
+  // is counted from its width.
+  useLayoutEffect(() => {
+    if (!isShown) return
+    const { width } = (frameRef.current as HTMLDivElement).getBoundingClientRect()
+    ;(popupRef.current as HTMLDivElement).style.minWidth = `${width}px`
+  })
   useAnchoredPlacement({
     isOpen: isShown,
     anchorRef: frameRef,
     surfaceRef: popupRef,
     getOrigins,
     margin: 8,
-    onPlaced,
   })
 
   useScrollHighlightIntoView(isShown, highlight, optionId)
