@@ -9,10 +9,7 @@ export const fabMenuCatalog = defineCatalogEntry({
   example: {
     component: 'FabMenu',
     props: { 'aria-label': 'Create' },
-    children: [
-      node('FabMenuItem', {}, [node('Icon', { name: 'add' }), 'Document']),
-      node('FabMenuItem', {}, ['Folder']),
-    ],
+    children: [node('FabMenuItem', {}, ['Document']), node('FabMenuItem', {}, ['Folder'])],
   },
   variants: [],
   options: {
