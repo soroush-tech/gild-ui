@@ -60,6 +60,7 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           workingDir: packages/react
+          storybookBaseDir: packages/react # from the repo root: how a changed file is traced to its stories
           buildScriptName: build:storybook
           onlyChanged: true # only the stories a change can reach are captured again
           exitZeroOnChanges: true # changes are for review, not a failure
