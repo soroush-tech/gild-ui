@@ -40,6 +40,12 @@ export interface ComputePopoverPositionParams {
   viewport: { width: number; height: number }
   /** Minimum gap from the viewport edge; `null` disables edge clamping and flipping. */
   marginThreshold: number | null
+  /**
+   * Whether the anchor sits in a right-to-left page. The horizontal origins are then read from
+   * the right: `'left'` is the start side, which is the right edge there, `'right'` the end, and a
+   * number is measured from the right edge - the placement is the mirror of left to right.
+   */
+  isRtl?: boolean
 }
 
 export interface PositioningStyle {
@@ -135,7 +141,8 @@ function resolveAxis({
 /**
  * Places the paper so its `transformOrigin` meets the anchor's `anchorOrigin`, flipping
  * to the opposite side at a viewport edge and clamping as a fallback. Returns `null`
- * coordinates for `anchorReference === 'none'`.
+ * coordinates for `anchorReference === 'none'`. With `isRtl`, the horizontal origins are
+ * the start and end sides, read from the right, and the result is the mirror of left to right.
  */
 export function computePopoverPosition(params: ComputePopoverPositionParams): PositioningStyle {
   const {
@@ -147,7 +154,13 @@ export function computePopoverPosition(params: ComputePopoverPositionParams): Po
     transformOrigin,
     viewport,
     marginThreshold,
+    isRtl = false,
   } = params
+
+  // Right to left, the horizontal axis is placed as it is left to right, in a window turned round
+  // (`x` is `viewport.width - x` there), and turned back at the end.
+  const fromStart = (offsetFromLeft: number, width: number) =>
+    isRtl ? width - offsetFromLeft : offsetFromLeft
 
   if (anchorReference === 'none') {
     return {
@@ -155,7 +168,10 @@ export function computePopoverPosition(params: ComputePopoverPositionParams): Po
       left: null,
       transformOrigin: getTransformOriginValue({
         vertical: getOffsetTop(paperRect, transformOrigin.vertical),
-        horizontal: getOffsetLeft(paperRect, transformOrigin.horizontal),
+        horizontal: fromStart(
+          getOffsetLeft(paperRect, transformOrigin.horizontal),
+          paperRect.width
+        ),
       }),
     }
   }
@@ -179,7 +195,7 @@ export function computePopoverPosition(params: ComputePopoverPositionParams): Po
   })
 
   const horizontal = resolveAxis({
-    anchorStart: rect.left,
+    anchorStart: isRtl ? viewport.width - rect.left - rect.width : rect.left,
     anchorSize: rect.width,
     anchorOrigin: anchorOrigin.horizontal,
     transformOrigin: transformOrigin.horizontal,
@@ -191,13 +207,16 @@ export function computePopoverPosition(params: ComputePopoverPositionParams): Po
   })
 
   // Floor (not round) so the surface abuts the anchor: rounding a fractional anchor edge
-  // up would leave a hairline gap below the trigger (visible on borderless surfaces).
+  // up would leave a hairline gap below the trigger (visible on borderless surfaces). Right to
+  // left, the start is rounded the same way, toward the start: the left edge up.
   return {
     top: Math.floor(vertical.position),
-    left: Math.floor(horizontal.position),
+    left: isRtl
+      ? Math.ceil(viewport.width - horizontal.position - paperRect.width)
+      : Math.floor(horizontal.position),
     transformOrigin: getTransformOriginValue({
       vertical: vertical.transformOffset,
-      horizontal: horizontal.transformOffset,
+      horizontal: fromStart(horizontal.transformOffset, paperRect.width),
     }),
   }
 }

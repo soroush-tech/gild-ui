@@ -138,7 +138,8 @@ const baseStyle = ({ theme }: TriggerProps & { theme: StyleTheme }) => ({
   gap: theme.space[1],
   cursor: 'pointer',
   outline: 'none',
-  textAlign: 'left' as const,
+  // The value follows the text: from the right in a right-to-left page, with the plugin or not.
+  textAlign: 'start' as const,
   transition: 'border-color 0.15s ease',
 })
 
@@ -186,8 +187,9 @@ const sizeVariants = ({ theme, sizeToken }: TriggerProps & { theme: StyleTheme }
   return {
     paddingTop: theme.space[s.paddingTop],
     paddingBottom: theme.space[s.paddingBottom],
-    paddingLeft: theme.space[s.paddingLeft],
-    paddingRight: theme.space[s.paddingRight],
+    // A size's left and right are its start and end, which a right-to-left page turns round.
+    paddingInlineStart: theme.space[s.paddingLeft],
+    paddingInlineEnd: theme.space[s.paddingRight],
     fontSize: theme.fontSizes[s.fontSize],
   }
 }

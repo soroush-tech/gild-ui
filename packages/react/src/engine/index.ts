@@ -6,9 +6,9 @@
 // policy its per-request nonce. `defineTheme` and the marks `asIs`, `val`, `fallback` and `variable`
 // say how a part of a theme of your own is written (see `$modes` in theming.md). `rtl` is the plugin
 // that mirrors the app (`configure({ plugins: [rtl()] })`), `dir` gives a property a value for each
-// direction, and `ThemeRefs<AppTheme>` types the theme a style function is given (see right-to-left in engine.md).
+// direction, `keep` a value that is never flipped, and `ThemeRefs<AppTheme>` types the theme a style function is given (see right-to-left in engine.md).
 export { createCache } from '@umber-style/cache'
-export { dir, rtl } from '@umber-style/rtl'
+export { dir, keep, rtl } from '@umber-style/rtl'
 export type { DirValues, RtlOptions } from '@umber-style/rtl'
 export type { CachePlugin, ThemeRefs } from '@umber-style/react'
 export { asIs, defineTheme, fallback, setNonceSource, val, variable } from '../styleEngine'

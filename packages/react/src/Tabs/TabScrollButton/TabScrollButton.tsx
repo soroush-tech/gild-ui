@@ -2,6 +2,7 @@
 
 import { useContext, type MouseEvent, type ReactNode } from 'react'
 import { styled } from '../../style/styled'
+import { dir } from '@umber-style/rtl'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TabScrollButtonSlot } from './TabScrollButton.types'
 import { type Theme } from '../../theme/themes'
@@ -79,7 +80,7 @@ const TabsScrollButtonRoot = styled('button', {
     visibility: isHidden ? ('hidden' as const) : ('visible' as const),
     '&:disabled': { color: get(theme, 'text.disabled'), cursor: 'default' },
     // The chevron points the way the row scrolls.
-    ...(!isVertical && { '[dir="rtl"] & svg': { transform: 'scaleX(-1)' } }),
+    ...(!isVertical && { '& svg': { transform: dir({ rtl: 'scaleX(-1)' }) } }),
     // Where swiping does the job, the buttons give their room to the tabs.
     ...(!shouldShowOnMobile && { [theme.breakpoints.down('sm')]: { display: 'none' } }),
   })

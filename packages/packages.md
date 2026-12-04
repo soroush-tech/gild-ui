@@ -108,7 +108,7 @@ one place the guard, the publish workflow and this page agree on. `@soroush.desi
 per area.
 
 - **The rule: no framework import; a test enforces it.** The core has one dependency, `@umber-style/core`
-  (exact: `0.10.0`), the styling engine's own core, which knows no framework: the base theme
+  (exact: `0.11.1`), the styling engine's own core, which knows no framework: the base theme
   marks its raw parts with `asIs()` and `defineTheme`, so the theme carries `$modes` as plain data. It
   has no `peerDependencies`, its `tsconfig` has no DOM library, and a test reads the manifest and the
   built files and fails on any other dependency, any framework or binding of the engine, and any import
@@ -151,14 +151,13 @@ for every component. The public paths and the exact names of each are the contra
   configured one. `src/entries/entries.test.ts` holds each
   entry to it: importing one configures nothing.
 - **Right to left is the engine's plugin, off by default.** Each of `@gild-ui/react`, `@gild-ui/vue` and
-  `@gild-ui/react-native` depends on `@umber-style/rtl` (exact, the version of the engine) to re-export `rtl`
-  and `dir` from its `/engine`, and `configure` passes `plugins` through, typed with the binding's plugin
+  `@gild-ui/react-native` depends on `@umber-style/rtl` (exact, the version of the engine) to re-export `rtl`,
+  `dir` and `keep` from its `/engine`, and `configure` passes `plugins` through, typed with the binding's plugin
   type (`CachePlugin`; `NativePlugin` on a phone). `Direction` is the engine's own, re-exported as an entry
-  of its own that is server-capable (no `'use client'` of ours). A component that writes a right-to-left
-  rule of its own for an app that does not mirror itself (`'[dir="rtl"] &'`) writes it only while
-  `isMirrored()` (`src/style/mirrored.ts`, set by `configure` when `rtl` is a plugin) is false, so the plugin
-  never flips it twice, and `keep()` pins a declaration that must keep its side. With no plugin a
-  component writes exactly what it wrote before. `check:dts` allows `@umber-style/rtl` in a built
+  of its own that is server-capable (no `'use client'` of ours). A component writes what has a side the
+  plugin cannot know with the engine's `dir()` (a value for each direction, under `:dir()` with the plugin
+  and without it) and pins a declaration that must keep its side with its `keep()`; none writes a rule
+  under `[dir]` of its own, which the plugin would flip a second time. `check:dts` allows `@umber-style/rtl` in a built
   declaration, as it does the binding: both are dependencies.
 - **A component's theme types are plain types next to it.** `<Name>/<Name>.types.ts` holds
   `<Name>OwnerState` (the resolved props its styled elements receive), `<Name>Slot` (the slot names

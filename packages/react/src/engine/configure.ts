@@ -1,6 +1,5 @@
 import type { CachePlugin } from '@umber-style/react'
 import { configureEngine } from '../styleEngine'
-import { setMirrored } from '../style/mirrored'
 import type { Exact } from '../theme/exact'
 import { baseTheme, type AppTheme, type Theme } from '../theme/themes'
 import type { Register } from '@gild-ui/core/theme'
@@ -48,7 +47,6 @@ export function configure<T extends Theme = Theme>({
   prefix,
   plugins,
 }: Readonly<ConfigureOwnProps<T>> = {}) {
-  setMirrored(plugins)
   configureEngine({
     cache: cache ?? styleCache,
     prefix,

@@ -3,7 +3,7 @@
 import { Fragment, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, styled, type LiveValue } from '../style/styled'
-import { isMirrored } from '../style/mirrored'
+import { dir } from '@umber-style/rtl'
 import { useLiveValue } from '../style/hooks/useLiveValue'
 import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
@@ -289,10 +289,8 @@ const RangeInputMarkLabel = styled('span', {
       ? { insetInlineStart: `calc(50% + ${thumb})`, transform: 'translateY(50%)' }
       : {
           top: `calc(50% + ${thumb})`,
-          transform: 'translateX(-50%)',
-          // Its edge is the start edge: right to left, the centering goes the other way (an app that
-          // mirrors itself flips the transform above on its own).
-          ...(!isMirrored() && { '[dir="rtl"] &': { transform: 'translateX(50%)' } }),
+          // Its edge is the start edge: right to left, the centering goes the other way.
+          transform: dir({ ltr: 'translateX(-50%)', rtl: 'translateX(50%)' }),
         }),
   }
 })
@@ -413,8 +411,7 @@ const RangeInputValueLabel = styled('span', {
           bottom: '100%',
           insetInlineStart: '50%',
           marginBottom: theme.space[1],
-          transform: 'translateX(-50%)',
-          ...(!isMirrored() && { '[dir="rtl"] &': { transform: 'translateX(50%)' } }),
+          transform: dir({ ltr: 'translateX(-50%)', rtl: 'translateX(50%)' }),
         }),
   })
 )

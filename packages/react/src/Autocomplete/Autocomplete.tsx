@@ -13,7 +13,7 @@ import {
 } from 'react'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { keep } from '../style/mirrored'
+import { keep } from '@umber-style/rtl'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { AutocompleteSlot } from './Autocomplete.types'
 import { type StyleTheme, type Theme } from '../theme/themes'

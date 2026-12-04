@@ -263,59 +263,66 @@ describe('FabMenu in a browser', () => {
 })
 
 // With no align given, a column goes toward the side of the window with more room. `left` and
-// `right` of a style prop are mirrored by rtl(), so `left` is the page's start corner in either
-// direction and `right` its end corner.
-describe.each(['ltr', 'rtl'])(
-  'a column with no align in a %s page, with rtl() configured',
-  (dir) => {
-    afterEach(() => {
-      document.documentElement.removeAttribute('dir')
-    })
-    afterAll(() => {
-      resetForTests()
-      configure({ serverTheme: baseTheme })
-    })
+// `right` of a style prop are mirrored by rtl(), so with the plugin `left` is the page's start corner
+// in either direction and `right` its end corner; without it they are the sides they name.
+describe.each([
+  ['ltr', false],
+  ['rtl', false],
+  ['ltr', true],
+  ['rtl', true],
+] as const)('a column with no align in a %s page, with the plugin: %s', (dir, hasPlugin) => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir')
+  })
+  afterAll(() => {
+    resetForTests()
+    configure({ serverTheme: baseTheme })
+  })
 
-    const open = async (corner: 'left' | 'right') => {
-      resetForTests()
-      configure({ serverTheme: baseTheme, plugins: [rtl()] })
-      document.documentElement.dir = dir
-      renderWithTheme(
-        <View position="fixed" bottom={2} {...{ [corner]: 2 }}>
-          <FabMenu aria-label="Create">
-            <FabMenuItem>Document</FabMenuItem>
-            <FabMenuItem>Folder with a long name</FabMenuItem>
-          </FabMenu>
-        </View>
-      )
-      await userEvent.click(trigger())
-      await vi.waitFor(() => expect(item('Folder with a long name')).toBeVisible())
-    }
-    // The trigger's edge on the page's start side, and on its end side.
-    const start = dir === 'rtl' ? 'right' : 'left'
-    const end = dir === 'rtl' ? 'left' : 'right'
-
-    it('opens its pills inward from a trigger in the start corner', async () => {
-      await open('left')
-      await vi.waitFor(() => {
-        const base = trigger().getBoundingClientRect()
-        const pill = item('Folder with a long name').getBoundingClientRect()
-        expect(pill[start]).toBeCloseTo(base[start], 0)
-        // The whole label, on the screen: it goes toward the page's end, where the room is.
-        expect(pill.width).toBeGreaterThan(base.width)
-        expect(pill.left).toBeGreaterThanOrEqual(0)
-        expect(pill.right).toBeLessThanOrEqual(window.innerWidth)
-      })
-    })
-
-    it('opens its pills along the end edge of a trigger in the end corner, as before', async () => {
-      await open('right')
-      await vi.waitFor(() => {
-        const base = trigger().getBoundingClientRect()
-        const pill = item('Folder with a long name').getBoundingClientRect()
-        expect(pill[end]).toBeCloseTo(base[end], 0)
-        expect(pill.width).toBeGreaterThan(base.width)
-      })
-    })
+  const mirror = { left: 'right', right: 'left' } as const
+  const open = async (corner: 'left' | 'right') => {
+    resetForTests()
+    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    document.documentElement.dir = dir
+    renderWithTheme(
+      <View
+        position="fixed"
+        bottom={2}
+        {...{ [hasPlugin || dir === 'ltr' ? corner : mirror[corner]]: 2 }}
+      >
+        <FabMenu aria-label="Create">
+          <FabMenuItem>Document</FabMenuItem>
+          <FabMenuItem>Folder with a long name</FabMenuItem>
+        </FabMenu>
+      </View>
+    )
+    await userEvent.click(trigger())
+    await vi.waitFor(() => expect(item('Folder with a long name')).toBeVisible())
   }
-)
+  // The trigger's edge on the page's start side, and on its end side.
+  const start = dir === 'rtl' ? 'right' : 'left'
+  const end = dir === 'rtl' ? 'left' : 'right'
+
+  it('opens its pills inward from a trigger in the start corner', async () => {
+    await open('left')
+    await vi.waitFor(() => {
+      const base = trigger().getBoundingClientRect()
+      const pill = item('Folder with a long name').getBoundingClientRect()
+      expect(pill[start]).toBeCloseTo(base[start], 0)
+      // The whole label, on the screen: it goes toward the page's end, where the room is.
+      expect(pill.width).toBeGreaterThan(base.width)
+      expect(pill.left).toBeGreaterThanOrEqual(0)
+      expect(pill.right).toBeLessThanOrEqual(window.innerWidth)
+    })
+  })
+
+  it('opens its pills along the end edge of a trigger in the end corner, as before', async () => {
+    await open('right')
+    await vi.waitFor(() => {
+      const base = trigger().getBoundingClientRect()
+      const pill = item('Folder with a long name').getBoundingClientRect()
+      expect(pill[end]).toBeCloseTo(base[end], 0)
+      expect(pill.width).toBeGreaterThan(base.width)
+    })
+  })
+})

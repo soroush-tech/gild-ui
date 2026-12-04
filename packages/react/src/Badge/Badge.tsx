@@ -1,7 +1,7 @@
 import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { isMirrored } from '../style/mirrored'
+import { dir } from '@umber-style/rtl'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { BadgeSlot } from './Badge.types'
 import { type Theme } from '../theme/themes'
@@ -100,11 +100,10 @@ const BadgeMark = styled('span', {
     [vertical]: offset,
     insetInlineEnd: horizontal === 'end' ? offset : 'auto',
     insetInlineStart: horizontal === 'start' ? offset : 'auto',
-    transform: `translate(${x}, ${y})`,
-    // A transform's x is not logical: right to left, the badge is pulled over the other way (an app
-    // that mirrors itself flips the transform above on its own).
-    ...(!isMirrored() && {
-      '[dir="rtl"] &': { transform: `translate(${horizontal === 'end' ? '-50%' : '50%'}, ${y})` },
+    // A transform's x is not logical: right to left, the badge is pulled over the other way.
+    transform: dir({
+      ltr: `translate(${x}, ${y})`,
+      rtl: `translate(${horizontal === 'end' ? '-50%' : '50%'}, ${y})`,
     }),
   }
 })

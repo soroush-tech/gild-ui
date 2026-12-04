@@ -80,27 +80,29 @@ const orientationStyles = ({
       '& > *:not(:first-of-type)': { marginTop: overlap },
     }
   }
+  // A row's corners, overlap and seam are on its start and end sides, so they follow the buttons
+  // right to left - with or without the plugin, which leaves logical properties as they are.
   return {
     flexDirection: 'row' as const,
     '& > *:first-of-type': {
-      borderTopLeftRadius: r,
-      borderBottomLeftRadius: r,
-      borderTopRightRadius: 0,
-      borderBottomRightRadius: 0,
+      borderStartStartRadius: r,
+      borderEndStartRadius: r,
+      borderStartEndRadius: 0,
+      borderEndEndRadius: 0,
     },
     '& > *:last-of-type': {
-      borderTopRightRadius: r,
-      borderBottomRightRadius: r,
-      borderTopLeftRadius: 0,
-      borderBottomLeftRadius: 0,
+      borderStartEndRadius: r,
+      borderEndEndRadius: r,
+      borderStartStartRadius: 0,
+      borderEndStartRadius: 0,
     },
     '& > *:not(:first-of-type):not(:last-of-type)': { borderRadius: 0 },
     '& > *:only-child': { borderRadius: r },
-    '& > *:not(:first-of-type)': { marginLeft: overlap },
+    '& > *:not(:first-of-type)': { marginInlineStart: overlap },
   }
 }
 
-// Each seam is painted on the leading edge of the trailing button (left edge when
+// Each seam is painted on the leading edge of the trailing button (its start edge when
 // horizontal, top edge when vertical) so exactly one border shows there:
 // - `outlined` buttons already carry a main-colored border, so the trailing edge is
 //   made `transparent` - otherwise the `-thin` overlap would stack two borders and
@@ -114,7 +116,7 @@ const dividerStyles = ({
   color: colorProp,
 }: GroupRootProps & { theme: StyleTheme }) => {
   const color = colorProp ?? themeDefault(theme, 'color', 'primary')
-  const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderLeftColor'
+  const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderInlineStartColor'
   if (variant === 'outlined') {
     return { '& > *:not(:first-of-type)': { [edge]: 'transparent' } }
   }

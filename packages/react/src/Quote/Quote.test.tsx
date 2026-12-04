@@ -3,13 +3,18 @@ import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Quote } from './Quote'
 import { lastColor, overrides } from '../utils/test/overrides'
+import { getStyleRules } from '../utils/test/getStyleRules'
 
 describe('Quote', () => {
-  it('renders children inside a 2px solid left border', () => {
+  // Which side the border lands on is the browser's to work out: see Quote.browser.test.tsx.
+  it('renders children inside a 2px solid border on the side the text starts', () => {
     renderWithTheme(<Quote>quoted text</Quote>)
     const el = screen.getByText('quoted text')
     expect(el).toBeInTheDocument()
-    expect(el).toHaveStyle({ borderLeftWidth: '2px', borderLeftStyle: 'solid' })
+    const rule = getStyleRules()
+      .map((r) => r.cssText)
+      .find((text) => text.includes('border-inline-start'))
+    expect(rule).toMatch(/border-inline-start: 2px solid/)
   })
 })
 

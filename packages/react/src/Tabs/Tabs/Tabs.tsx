@@ -277,7 +277,8 @@ const TabsIndicator = styled('span', {
     position: 'absolute' as const,
     backgroundColor: get(theme, `palette.${color}.main`),
     pointerEvents: 'none' as const,
-    transition: 'left 0.15s ease, width 0.15s ease, top 0.15s ease, height 0.15s ease',
+    transition:
+      'inset-inline-start 0.15s ease, width 0.15s ease, top 0.15s ease, height 0.15s ease',
     ...(isVertical
       ? { insetInlineEnd: 0, width: theme.borderWidths.base }
       : { bottom: 0, height: theme.borderWidths.base }),
@@ -583,14 +584,22 @@ export function Tabs({
     // Along one axis only: the other's measure, left from before the orientation changed,
     // goes, so the line takes its styled thickness and edge again.
     if (isVertical) {
-      indicator.style.left = ''
+      indicator.style.removeProperty('inset-inline-start')
       indicator.style.width = ''
       indicator.style.top = `${selected.offsetTop}px`
       indicator.style.height = `${selected.offsetHeight}px`
     } else {
+      // Placed from the list's start edge - the right, right to left - by the tabs before the
+      // selected one, which is the same length in both directions: a direction set after this
+      // with no render (an app's `dir`, a page that sets its own after its children) or a list
+      // that grows keeps the line under its tab.
+      const list = listRef.current as HTMLDivElement
+      const start = isRtl(list)
+        ? list.clientWidth - selected.offsetLeft - selected.offsetWidth
+        : selected.offsetLeft
       indicator.style.top = ''
       indicator.style.height = ''
-      indicator.style.left = `${selected.offsetLeft}px`
+      indicator.style.setProperty('inset-inline-start', `${start}px`)
       indicator.style.width = `${selected.offsetWidth}px`
     }
   }, [isVertical])

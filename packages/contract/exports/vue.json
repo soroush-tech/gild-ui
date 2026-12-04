@@ -128,6 +128,7 @@
         "extractPageStyles",
         "fallback",
         "globalStyles",
+        "keep",
         "rtl",
         "setNonceSource",
         "styleCache",

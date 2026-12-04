@@ -178,7 +178,8 @@ const meta: Meta<PopoverStoryArgs> = {
     anchorOriginHorizontal: {
       control: { type: 'select' },
       options: horizontalOptions,
-      description: 'Horizontal point on the anchor the popover attaches to.',
+      description:
+        'Horizontal point on the anchor the popover attaches to: `left` is its start side, `right` its end, mirrored right to left.',
       table: { category: 'Layout', defaultValue: { summary: 'left' } },
     },
     transformOriginVertical: {
@@ -190,7 +191,8 @@ const meta: Meta<PopoverStoryArgs> = {
     transformOriginHorizontal: {
       control: { type: 'select' },
       options: horizontalOptions,
-      description: 'Horizontal point on the popover that meets the anchor.',
+      description:
+        'Horizontal point on the popover that meets the anchor: `left` is its start side, `right` its end, mirrored right to left.',
       table: { category: 'Layout', defaultValue: { summary: 'left' } },
     },
     marginThreshold: {

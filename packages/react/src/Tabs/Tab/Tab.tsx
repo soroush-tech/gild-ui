@@ -19,6 +19,7 @@ import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import type { TabsVariant } from '../Tabs/Tabs.types'
 import { TabIndexContext, useTabsContext, type TabValue } from '../TabsContext'
 import { getDividerShadow } from '../utils/dividerLine'
+import { dir, keep } from '@umber-style/rtl'
 import { TONAL_RADIUS } from '../utils/tonalRadius'
 
 /** Where `icon` sits around a tab's label. */
@@ -141,15 +142,20 @@ const getEnclosedEdgeStyle = (
   radius: string
 ) => {
   const thin = theme.borderWidths.thin
-  // The inset shadow on each side but the divider's: top, end (right), foot, start (left).
+  // The inset shadow on each side but the divider's: top, right, foot, left.
   const top = `inset 0 ${thin} 0 ${main}`
   const right = `inset ${negate(thin)} 0 0 ${main}`
   const foot = `inset 0 ${negate(thin)} 0 ${main}`
   const left = `inset ${thin} 0 0 ${main}`
-  const outline = isVertical ? [top, foot, left] : [top, right, left]
+  // A column's divider is on its end side - the left, right to left - so the outline leaves the
+  // end side open, with the plugin or without it.
+  // A row's outline has both sides, the same in either direction: kept as it is, so the plugin
+  // doesn't flip it.
+  const outline = isVertical
+    ? dir({ ltr: [top, foot, left].join(', '), rtl: [top, foot, right].join(', ') })
+    : keep([top, right, left].join(', '))
   let edges = 'none'
-  if (hasDivider)
-    edges = isSelected ? outline.join(', ') : getDividerShadow(theme, isVertical, lineMain)
+  if (hasDivider) edges = isSelected ? outline : getDividerShadow(theme, isVertical, lineMain)
   return {
     border: 'none',
     padding: thin,

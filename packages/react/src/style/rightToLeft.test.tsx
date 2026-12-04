@@ -35,8 +35,9 @@ describe('configure with rtl()', () => {
   it('writes both directions of a styled component in its one class', () => {
     const { html, css } = page(<Item>One</Item>)
     const name = /class="(soroush-[^" ]+)"/.exec(html)![1]
-    expect(css).toContain(`.${name}:dir(ltr){margin-left:8px;margin-top:2px;}`)
-    expect(css).toContain(`.${name}:dir(rtl){margin-right:8px;margin-top:4px;}`)
+    // `:where()` keeps each rule as strong as the class alone.
+    expect(css).toContain(`.${name}:where(:dir(ltr)){margin-left:8px;margin-top:2px;}`)
+    expect(css).toContain(`.${name}:where(:dir(rtl)){margin-right:8px;margin-top:4px;}`)
     expect(css).toContain('@supports not selector(:dir(ltr))')
   })
 

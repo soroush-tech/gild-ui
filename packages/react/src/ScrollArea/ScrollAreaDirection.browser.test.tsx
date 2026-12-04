@@ -54,5 +54,28 @@ describe.each([
       await vi.waitFor(() => expect(edges()[isRtl ? 'left' : 'right']).toBeLessThan(THUMB_INSET))
       expect(edges()[isRtl ? 'right' : 'left']).toBeGreaterThan(100)
     })
+
+    // A browser draws its own scrollbar at the end edge: the left of a right-to-left page.
+    it('runs its downward track along the end edge, the thumb inside it', async () => {
+      resetForTests()
+      configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+      document.documentElement.dir = dir
+      renderWithTheme(
+        <ScrollArea axes="y" maxHeight="100px" width="200px" aria-label="Column" tabIndex={0}>
+          <View height="1000px">Tall</View>
+        </ScrollArea>
+      )
+      const box = screen.getByRole('region', { name: 'Column' })
+      const thumb = () => document.querySelector('[data-scroll-thumb]') as HTMLElement
+      await vi.waitFor(() => expect(thumb()).toBeTruthy())
+      const area = box.getBoundingClientRect()
+      const track = (thumb().parentElement as HTMLElement).getBoundingClientRect()
+      const bar = thumb().getBoundingClientRect()
+      const isRtl = dir === 'rtl'
+      expect(isRtl ? track.left - area.left : area.right - track.right).toBeLessThan(1)
+      expect(isRtl ? area.right - track.right : track.left - area.left).toBeGreaterThan(100)
+      expect(bar.left).toBeGreaterThanOrEqual(track.left)
+      expect(bar.right).toBeLessThanOrEqual(track.right)
+    })
   }
 )
