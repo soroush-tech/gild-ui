@@ -9,7 +9,7 @@ import { detectInSource, detectInText } from './detect'
 import { ImportEditor, type FileReport } from './imports'
 import { Names } from './names'
 import { planSlotProps } from './slots'
-import { applyEdits, isSourceFile, parseSource } from './source'
+import { applyEdits, isSourceFile, parseSource, shiftLine } from './source'
 import { readStartTheme } from './start'
 import { StyleLifter } from './styles'
 import { planSetup, type ThemesFile } from './setup'
@@ -49,6 +49,7 @@ function planSource(path: string, text: string): FileResult {
     ...theme.edits,
     ...slots.edits,
   ]
+  // Each report on the line it is on in the file the step leaves, which is what a person opens.
   const reports = [
     ...imports.reports,
     ...styles.reports,
@@ -56,7 +57,7 @@ function planSource(path: string, text: string): FileResult {
     ...slots.reports,
     ...detectInSource(text, ast, imports),
     ...detectInText(text),
-  ]
+  ].map((report) => ({ ...report, line: shiftLine(text, edits, report.line) }))
   // What the step writes has `\n`; a file with `\r\n` stays so.
   const after = applyEdits(text, edits)
   const body = text.includes('\r\n') ? after.replace(/\r?\n/g, '\r\n') : after

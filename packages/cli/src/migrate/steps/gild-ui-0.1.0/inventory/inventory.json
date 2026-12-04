@@ -1477,6 +1477,16 @@
     }
   },
   {
+    "id": "DEP-010",
+    "area": "dependencies",
+    "from": "`jsdom` of the app's unit tests, any version (2.2.0 injected plain rules)",
+    "to": "`jsdom` `^31.0.1`: the styles are in cascade layers (`@layer`) and the theme is CSS variables, which `getComputedStyle` and `toHaveStyle` read from jsdom 31 on; an older jsdom applies no rule inside a layer",
+    "kind": "mechanical",
+    "how": "package.json edit: `jsdom` set to `^31.0.1` where the app lists it below 31.0.0. jsdom 31 keeps a viewport of 1024px for media queries, so a test may need `{ hidden: true }` for an element a query hides (POST-OUTPUT).",
+    "evidence": ["HEAD:packages/react/docs/testing.md:27", "HEAD:packages/react/package.json:1009"],
+    "fixtures": null
+  },
+  {
     "id": "OUT-001",
     "area": "output",
     "from": "class names `css-<hash>` (Emotion's default cache) or `<key>-<hash>` under a custom cache (`dc-` in the init starter)",

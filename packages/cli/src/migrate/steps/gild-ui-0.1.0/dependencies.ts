@@ -21,6 +21,9 @@ import {
 const GILD_RANGE = '^0.1.0'
 const REACT_RANGE = '^19.2.8'
 const REACT_MINIMUM = '19.2.8'
+/** The jsdom whose `getComputedStyle` applies a rule inside a cascade layer (DEP-010). */
+const JSDOM_RANGE = '^31.0.1'
+const JSDOM_MINIMUM = '31.0.0'
 
 type Manifest = PackageJson & {
   scripts?: Record<string, string>
@@ -112,6 +115,14 @@ function planReactRanges(packageJson: PackageJson): Change[] {
   })
 }
 
+/** jsdom raised to the version that reads styles in cascade layers, when the app lists one below it (DEP-010). */
+function planJsdomRange(packageJson: PackageJson): Change[] {
+  const range = packageJson.devDependencies?.jsdom ?? packageJson.dependencies?.jsdom
+  return isLow(range, JSDOM_MINIMUM)
+    ? [{ kind: 'dependency', action: 'update', name: 'jsdom', range: JSDOM_RANGE }]
+    : []
+}
+
 function planPackages(packageJson: PackageJson, facts: AppFacts): Change[] {
   const changes: Change[] = []
   const designSystem = dependencyIn(packageJson, '@soroush.tech/design-system') ?? 'dependencies'
@@ -127,6 +138,7 @@ function planPackages(packageJson: PackageJson, facts: AppFacts): Change[] {
     ...planSiblings(packageJson, isUsed, designSystem),
     ...planEngineRemovals(packageJson, facts),
     ...planReactRanges(packageJson),
+    ...planJsdomRange(packageJson),
   ]
 }
 

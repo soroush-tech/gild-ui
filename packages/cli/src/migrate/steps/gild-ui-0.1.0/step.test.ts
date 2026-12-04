@@ -167,12 +167,14 @@ describe('imports', () => {
       '',
     ].join('\n')
     const out = run({ 'src/a.ts': source })
+    // Lines of the file the step leaves: the first statement goes, and the fourth is merged into the
+    // second, so its report stays where the statement was taken out.
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '1:EXP-004',
       '1:EXP-002',
+      '1:IMP-UNKNOWN',
       '2:IMP-UNKNOWN',
       '3:IMP-UNKNOWN',
-      '4:IMP-UNKNOWN',
     ])
     expect(out.after['src/a.ts']).toBe(
       "import { Unknown, 'string-name' as named } from '@soroush.tech/design-system/theme'\nimport { Mystery } from '@soroush.tech/design-system/Mystery'\n"
@@ -652,21 +654,22 @@ describe('what is found in the text', () => {
     })
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual(
       [
-        '5:STY-002',
-        '6:STY-002',
-        '7:STY-003',
-        '8:STY-003',
-        '9:CMP-001',
-        '10:STY-007',
-        '11:STY-009',
-        '11:STY-010',
-        '12:STY-009',
+        // The first import is three after the step: every line below it is two further down.
+        '7:STY-002',
+        '8:STY-002',
+        '9:STY-003',
+        '10:STY-003',
+        '11:CMP-001',
+        '12:STY-007',
         '13:STY-009',
-        '14:STY-008',
-        '15:STY-008',
-        '17:STY-005',
+        '13:STY-010',
+        '14:STY-009',
+        '15:STY-009',
+        '16:STY-008',
+        '17:STY-008',
         '19:STY-005',
-        '23:STY-001',
+        '21:STY-005',
+        '25:STY-001',
       ].filter((entry) => !entry.endsWith('STY-005') || true)
     )
   })
@@ -676,9 +679,9 @@ describe('what is found in the text', () => {
       'src/a.tsx': `import { Tooltip } from '@soroush.tech/design-system/Tooltip'\nimport { Portal } from '@soroush.tech/design-system/Portal'\nimport { LayoutProvider, ThemeProvider } from '@soroush.tech/design-system/theme'\n\nexport const A = () => (\n  <>\n    <Tooltip slotProps={{ arrow: { style: { top: 1 } } }} />\n    <Tooltip slotProps={{ arrow: { className: 'x' } }} />\n    <Tooltip slotProps={{ arrow: other }} />\n    <Tooltip slotProps={{ root: {} }} />\n    <Tooltip slotProps={props} />\n    <Tooltip slotProps="x" />\n    <Tooltip slotProps />\n    <Tooltip {...props} other={1} />\n    <Portal />\n    <LayoutProvider />\n    <ThemeProvider />\n    <this.Foo />\n  </>\n)\n`,
     })
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
-      '7:CMP-005',
-      '15:OUT-005',
-      '16:OUT-004',
+      '8:CMP-005',
+      '16:OUT-005',
+      '17:OUT-004',
     ])
   })
 
@@ -769,8 +772,8 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '1:EXP-005',
       '1:EXP-005',
-      '3:CMP-007',
-      '4:EXP-005',
+      '2:CMP-007',
+      '3:EXP-005',
     ])
     // The import is left alone: there is no entry for the name to move to.
     expect(JSON.stringify(out.changes)).not.toContain('@gild-ui/react/withStyles')
@@ -790,6 +793,24 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
       '15:STY-012',
       '17:STY-012',
     ])
+  })
+
+  it('gives a report the line it is on in the file the step leaves, the line of the glued token', () => {
+    const source = [
+      "import { keyframes, styled } from '@soroush.tech/design-system'",
+      "const A = styled('div')`",
+      '  color: red;',
+      '  font-size: ${({ theme }) => theme.fontSizes[0]}px;',
+      '`',
+      'export const spin = keyframes`from { opacity: 0 }`',
+      '',
+    ].join('\n')
+    const { after, reports } = run({ 'src/a.tsx': source })
+    const lines = after['src/a.tsx'].split('\n')
+    // The import became two lines, so what follows it moved down by one.
+    expect(reports.map(({ line, id }) => `${line}:${id}`)).toEqual(['5:STY-012', '7:STY-003'])
+    expect(lines[4]).toContain('fontSizes[0]}px')
+    expect(lines[6]).toContain('keyframes`')
   })
 
   it('reports what reads the old output or the old tools in a file, line by line', () => {

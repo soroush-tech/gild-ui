@@ -9,7 +9,7 @@ import { isApproved } from '../init'
 import type { Io } from '../io'
 import { createInstallAllCommand, type PackageManager } from '../plan/planInit'
 import { detectAppVersion } from './detectVersion'
-import { buildChain, orderSteps } from './chain'
+import { buildChain, orderSteps, targetSteps } from './chain'
 import { formatChecklist, formatStepPlans } from './formatMigration'
 import { planChain, StepError, type StepPlan } from './simulate'
 import type { AppVersion, MigrationStep } from './step'
@@ -211,9 +211,10 @@ async function migrate(
   const detected = detectAppVersion(root, packageJson, listPackages(steps))
   if (typeof detected === 'string') return refuse(detected)
   report.from = { package: detected.package, version: detected.version }
-  const goal = options.to ?? orderSteps(steps).at(-1)!.to.version
-  report.to = steps.find((step) => step.to.version === goal)?.to ?? null
-  const result = buildChain(steps, detected, options.to)
+  const targeted = targetSteps(steps, options.to)
+  const goal = options.to ?? orderSteps(targeted).at(-1)!.to.version
+  report.to = targeted.find((step) => step.to.version === goal)?.to ?? null
+  const result = buildChain(targeted, detected, options.to)
   if ('message' in result) {
     if (result.code !== 0) return refuse(result.message)
     io.write(`${result.message}\n`)

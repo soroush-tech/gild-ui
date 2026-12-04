@@ -189,7 +189,11 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
 2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from the app's package and version,
    the step whose `from` matches, then from where it ends, until the target. No step for the
    version is a message: already there (status `nothing`), a version no step starts from, or a
-   `--to` no step ends at (status `refused`).
+   `--to` no step ends at (status `refused`). A `--to` that is a prerelease of a step's version
+   (`0.1.0-alpha.4` of `0.1.0`, `targetSteps`) makes that step end on it: the app's package and the
+   packages of its scope the step adds at its own version (`^0.1.0`) take the prerelease exactly,
+   since `^0.1.0` admits none. An app already on a prerelease of the target (`0.1.0-alpha.4`, target
+   `0.1.0`) has no step to take: the message (status `nothing`) says to set the range by hand.
 3. **Plan** (`simulate.ts`): every step's `plan(app)` runs in memory on the app as the steps before
    it leave it, so step 2 reads step 1's edits; nothing is written between steps. After a step's
    own changes the runner moves the app to the step's `to`: its package takes `^to.version` in the
@@ -244,7 +248,7 @@ be taken back in full. `lockfileChanged` compares the app folder's lockfile (pnp
 bun) before and after the install by content. A dependency's `action` is `add`, `remove` or
 `change` (`from`, `to` are the ranges); `items[].code` is the `code` of the step's `report`
 change, an inventory id (`STY-007`) or the id of a check (`IMP-SPLIT`, `POST-TYPES`), stable per
-kind; `line` is 1-based. The exit code follows the report: `0` applied with nothing left for a
+kind; `line` is 1-based, in the file as migrate leaves it. The exit code follows the report: `0` applied with nothing left for a
 person, `2` applied with items left, `3` nothing to migrate, `1` refused, rolled back, or applied
 with an `error`; `--dry-run` and previews exit `0` when a plan was printed and `3` when there is
 nothing to do. A wrong command line is `1`.

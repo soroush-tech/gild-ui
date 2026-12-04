@@ -726,6 +726,13 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
 - **Evidence:** `2.2.0:packages/design-system/src/Paper/README.md:39`
 
+#### DEP-010 - mechanical
+
+- **From:** `jsdom` of the app's unit tests, any version (2.2.0 injected plain rules)
+- **To:** `jsdom` `^31.0.1`: the styles are in cascade layers (`@layer`) and the theme is CSS variables, which `getComputedStyle` and `toHaveStyle` read from jsdom 31 on; an older jsdom applies no rule inside a layer
+- **How:** package.json edit: `jsdom` set to `^31.0.1` where the app lists it below 31.0.0. jsdom 31 keeps a viewport of 1024px for media queries, so a test may need `{ hidden: true }` for an element a query hides (POST-OUTPUT).
+- **Evidence:** `HEAD:packages/react/docs/testing.md:27`, `HEAD:packages/react/package.json:1009`
+
 ### output
 
 #### OUT-001 - manual (report-only)

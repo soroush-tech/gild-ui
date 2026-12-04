@@ -208,7 +208,7 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
       const before = node.quasis[index].value.raw
       const after = node.quasis[index + 1].value.raw
       if (before.endsWith('-') || /^(?:[0-9a-fA-F]{2}\b|px|rem|em|%)/.test(after))
-        add(node, inventoryFinding('STY-012'))
+        add(expression, inventoryFinding('STY-012'))
     })
   }
 

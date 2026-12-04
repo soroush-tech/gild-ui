@@ -89,13 +89,14 @@ things this step has to do.
   `@soroush.tech/styled-system` `^6.0.3` where an import reaches them; the old markdown and hooks
   packages and every `@emotion/*` package no file names any more after the step (the engine, its server, its Babel
   plugin, its Jest serializer) removed; `react` and
-  `react-dom` to `^19.2.8` where lower. The runner puts `@gild-ui/react` where the design system was.
+  `react-dom` to `^19.2.8` where lower; `jsdom` to `^31.0.1` where lower, as a style in a cascade
+  layer is read from jsdom 31 on (DEP-010). The runner puts `@gild-ui/react` where the design system was.
 
 ## What it reports
 
-Every report is a file and a line and the inventory's words. Imports it cannot decide (a default or
+Every report is a file and a line - the line of the file as the step leaves it, which is what a person opens - and the inventory's words. Imports it cannot decide (a default or
 namespace import of a path whose names are split, a path or a name the inventory does not know, a
-path built at run time), what has no successor (`TabsVariants`, `ComponentStyle`, ...), the `css` and
+path built at run time, a file of an old package read by another path: an alias of `node_modules`), what has no successor (`TabsVariants`, `ComponentStyle`, ...), the `css` and
 `style` it cannot lift (props, state, a conditional, a theme function that reads more than its
 theme), `components` it cannot move, `createTheme` annotated with `Theme`, a theme module (the
 registration recipe), server rendering (`useServerInsertedHTML`, the server's critical-style

@@ -77,6 +77,8 @@ function startOfText(node: Node): string {
   return node.type === 'StringLiteral' ? node.value : ''
 }
 const QUOTED_OLD_SPECIFIER = /(['"])(@soroush\.tech\/(?:design-system|markdown|hooks)[^'"\s]*)\1/g
+/** An old package reached by another path: an alias of node_modules (`npm/@soroush.tech/markdown/package.json`). */
+const OLD_PACKAGE_INSIDE = /\/(@soroush\.tech\/(?:design-system|markdown|hooks))(?:[/?]|$)/
 const MODULE_CALLS = new Set(['mock', 'doMock', 'unmock', 'importActual', 'requireActual'])
 
 const nameOf = (node: Node): string =>
@@ -163,7 +165,16 @@ export class ImportEditor {
       this.quote = this.text[source.start!]
     }
     const rule = ruleOfPath(source.value)
-    if (!rule) {
+    const inside = OLD_PACKAGE_INSIDE.exec(source.value)?.[1]
+    if (!rule && inside) {
+      this.report(
+        source,
+        finding(
+          'IMP-INSIDE',
+          `${source.value} reads a file of ${inside} by another path, and migrate takes ${inside} out of package.json: keep it, as a devDependency, while the app reads its files, or change the import.`
+        )
+      )
+    } else if (!rule) {
       if (isNewPackage(source.value)) this.modules.add(source.value)
     } else if (rule.kind === 'unknown') {
       this.report(
