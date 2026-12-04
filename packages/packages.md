@@ -108,7 +108,7 @@ one place the guard, the publish workflow and this page agree on. `@soroush.desi
 per area.
 
 - **The rule: no framework import; a test enforces it.** The core has one dependency, `@umber-style/core`
-  (exact: `0.11.1`), the styling engine's own core, which knows no framework: the base theme
+  (exact: `0.11.2-alpha.1`), the styling engine's own core, which knows no framework: the base theme
   marks its raw parts with `asIs()` and `defineTheme`, so the theme carries `$modes` as plain data. It
   has no `peerDependencies`, its `tsconfig` has no DOM library, and a test reads the manifest and the
   built files and fails on any other dependency, any framework or binding of the engine, and any import
