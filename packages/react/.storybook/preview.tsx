@@ -1,8 +1,9 @@
 import type { Preview } from '@storybook/react-vite'
 import isChromatic from 'chromatic/isChromatic'
 import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
-import { baseTheme, type Theme } from '@gild-ui/core/theme'
+import { baseTheme } from '@gild-ui/core/theme'
 import { Global } from '@gild-ui/react/Global'
+import type { StyleTheme } from '@gild-ui/react'
 import { configure, globalStyles, rtl } from '@gild-ui/react/engine'
 import { css } from '@gild-ui/react/css'
 import { PageDirection } from './PageDirection'
@@ -61,7 +62,7 @@ configure({ serverTheme: baseTheme, ...(isPluginOn && { plugins: [rtl()] }) })
 // Font-family is consumer policy, not part of the package's reset - the site loads the
 // webfonts itself. Here only the family is applied, so text falls back to the generic
 // stack in `theme.fonts`, which is exactly what an unstyled consumer gets.
-const fontFamily = (theme: Theme) => css`
+const fontFamily = (theme: StyleTheme) => css`
   html {
     font-family: ${theme.fonts.body};
   }

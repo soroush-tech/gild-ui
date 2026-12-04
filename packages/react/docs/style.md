@@ -134,7 +134,7 @@ const Tint = styled('div')(({ theme }) => ({
 
 ## The theme a style function is given
 
-In a function of `styled`, `StyleSheet.create`, `keyframes` or `Global`, `theme` is the CSS variable that holds each token (`var(--soroush-space-2)`), typed so: `theme.space[2] * 2` is a type error, where it used to compile and give `NaN`. Compute with `multiply`, `add`, `subtract`, `divide` and `negate`, or read the number from `useTheme()`. The parts of a theme that are not CSS values (`sizes`, `typography`, `layout`, `transitions`, `breakpoints`, `components`, `defaults`) keep their real types. A function you write outside of `styled` types its parameter `StyleTheme` (from `@gild-ui/react`) when it is passed to `styled`, and `ThemeRefs<AppTheme>` (from `@gild-ui/react/engine`) when it is passed to `Global`, `StyleSheet.create` or `keyframes`; or it leaves the parameter without a type.
+In a function of `styled`, `StyleSheet.create`, `keyframes` or `Global`, `theme` is the CSS variable that holds each token (`var(--soroush-space-2)`), typed so: `theme.space[2] * 2` is a type error, where it used to compile and give `NaN`. Compute with `multiply`, `add`, `subtract`, `divide` and `negate`, or read the number from `useTheme()`. The parts of a theme that are not CSS values (`sizes`, `typography`, `layout`, `transitions`, `breakpoints`, `components`, `defaults`) keep their real types. A function you write on its own types its parameter `StyleTheme` (from `@gild-ui/react`), whichever of `styled`, `Global`, `StyleSheet.create` and `keyframes` it is passed to, with registered themes or without; or it leaves the parameter without a type.
 
 ## Class components
 

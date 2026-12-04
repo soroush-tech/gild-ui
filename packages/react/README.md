@@ -92,7 +92,7 @@ import { Global } from '@gild-ui/react'
 import { configure, globalStyles, CacheProvider, styleCache } from '@gild-ui/react/engine'
 ```
 
-`Global` (retyped against this package's `Theme`) applies app-wide CSS and should render inside `ThemeProvider` so it resolves against the active theme. `globalStyles(theme)` is the base reset this package owns - box-sizing, margin/table resets, and theme-driven body colors - compose it into your own `Global` styles array alongside your app's own concerns (font-family, webfont loading, and anything else app-specific stay entirely app policy).
+`Global` (a function in its `styles` is given `StyleTheme`, as every style function is) applies app-wide CSS and should render inside `ThemeProvider` so it resolves against the active theme. `globalStyles(theme)` is the base reset this package owns - box-sizing, margin/table resets, and theme-driven body colors - compose it into your own `Global` styles array alongside your app's own concerns (font-family, webfont loading, and anything else app-specific stay entirely app policy).
 
 The component catalog - every component as data, for tools that place and write components (a
 design tool's palette, a source writer) - lives at its own subpath and loads in plain Node
