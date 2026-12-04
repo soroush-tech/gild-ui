@@ -1,0 +1,26 @@
+{
+  "package": "@gild-ui/react-native-markdown",
+  "entries": {
+    ".": {
+      "values": ["CodeBlock", "Preview", "syntaxDark", "syntaxLight"],
+      "types": [
+        "CodeBlockProps",
+        "CodeBlockSlot",
+        "ImageProps",
+        "LinkProps",
+        "PreviewProps",
+        "PreviewSlotProps",
+        "TableCellProps",
+        "ThemeSyntax"
+      ]
+    },
+    "./CodeBlock": {
+      "values": ["CodeBlock", "syntaxDark", "syntaxLight"],
+      "types": ["CodeBlockProps", "CodeBlockSlot", "ThemeSyntax"]
+    },
+    "./Preview": {
+      "values": ["Preview"],
+      "types": ["ImageProps", "LinkProps", "PreviewProps", "PreviewSlotProps", "TableCellProps"]
+    }
+  }
+}

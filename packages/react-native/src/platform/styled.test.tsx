@@ -1,0 +1,199 @@
+import { render } from '@testing-library/react'
+import { Image, Pressable, Text, TextInput, View } from 'react-native'
+import { baseTheme } from '@gild-ui/core/theme'
+import { ThemeProvider } from '../ThemeProvider'
+import { call, hostProps, painted } from '../../vitest.react-native'
+import { hostOf, styled } from './styled'
+
+const renderThemed = (ui: React.ReactNode) =>
+  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+
+describe('the base elements', () => {
+  it.each([
+    ['div', View],
+    ['section', View],
+    ['ul', View],
+    ['span', Text],
+    ['p', Text],
+    ['h3', Text],
+    ['button', Pressable],
+    ['input', TextInput],
+    ['textarea', TextInput],
+    ['img', Image],
+  ])('is what a `%s` is on a phone', (tag, host) => {
+    expect(hostOf(tag)).toBe(host)
+  })
+
+  it('is the component itself for a component', () => {
+    expect(hostOf(Pressable)).toBe(Pressable)
+  })
+})
+
+describe('styled', () => {
+  const Box = styled('div', { label: 'Box' })({ padding: 4 })
+
+  it('renders the base element, with the styles as real values', () => {
+    renderThemed(<Box data-testid="box" />)
+    expect(painted('box')).toEqual({ padding: 4 })
+  })
+
+  it('works without options', () => {
+    const Bare = styled('div')()
+    renderThemed(<Bare data-testid="bare" />)
+    expect(hostProps('bare').testID).toBe('bare')
+  })
+
+  it('names the view by `data-testid`, or by `testID`, which wins', () => {
+    renderThemed(
+      <>
+        <Box data-testid="web" />
+        <Box testID="native" data-testid="web-too" />
+      </>
+    )
+    expect(hostProps('web').testID).toBe('web')
+    expect(hostProps('native').testID).toBe('native')
+  })
+
+  it('passes `aria-*`, `role` and the props the platform knows, and not `className` or `data-*`', () => {
+    renderThemed(
+      <Box
+        data-testid="box"
+        aria-label="x"
+        role="group"
+        accessibilityHint="hint"
+        className="c"
+        data-other="d"
+      />
+    )
+    expect(hostProps('box')).toMatchObject({
+      'aria-label': 'x',
+      role: 'group',
+      accessibilityHint: 'hint',
+    })
+    expect(hostProps('box')).not.toHaveProperty('className')
+    expect(hostProps('box')).not.toHaveProperty('data-other')
+  })
+
+  it('applies the filter of a component to the props the web knows, and not to the others', () => {
+    const Filtered = styled('div', { shouldForwardProp: (prop) => prop !== 'title' })()
+    renderThemed(<Filtered data-testid="filtered" title="t" id="i" accessibilityHint="h" />)
+    expect(hostProps('filtered')).not.toHaveProperty('title')
+    expect(hostProps('filtered')).toMatchObject({ id: 'i', accessibilityHint: 'h' })
+  })
+
+  it('takes a tag in `as`, and says a heading to the screen reader', () => {
+    renderThemed(
+      <>
+        <Box data-testid="heading" as="h2" />
+        <Box data-testid="plain" as="span" />
+        <Box data-testid="given" as="h2" role="note" />
+        <Box data-testid="component" as={Pressable} />
+        <Box data-testid="self" />
+      </>
+    )
+    expect(hostProps('heading').role).toBe('heading')
+    expect(hostProps('plain').role).toBeUndefined()
+    expect(hostProps('given').role).toBe('note')
+    expect(document.querySelectorAll('[data-host="Text"]')).toHaveLength(3)
+    expect(document.querySelector('[data-testid="component"]')?.getAttribute('data-host')).toBe(
+      'Pressable'
+    )
+    expect(hostProps('self').role).toBeUndefined()
+  })
+
+  it('takes a heading tag of its own as a heading', () => {
+    const Title = styled('h1')()
+    renderThemed(<Title data-testid="title" />)
+    expect(hostProps('title').role).toBe('heading')
+  })
+
+  it('turns `onClick` into `onPress`, unless there is an `onPress`', () => {
+    const onClick = vi.fn()
+    const onPress = vi.fn()
+    renderThemed(
+      <>
+        <Box data-testid="click" onClick={onClick} />
+        <Box data-testid="press" onClick={onClick} onPress={onPress} />
+      </>
+    )
+    call('click', 'onPress')
+    call('press', 'onPress')
+    expect(onClick).toHaveBeenCalledOnce()
+    expect(onPress).toHaveBeenCalledOnce()
+  })
+
+  it('follows a list of styles a function returns, the later one winning', () => {
+    const Listed = styled('div')(() => [{ opacity: 1, padding: 1 }, null, [{ opacity: 0.5 }]])
+    renderThemed(<Listed data-testid="listed" />)
+    expect(painted('listed')).toEqual({ opacity: 0.5, padding: 1 })
+  })
+})
+
+describe('a text input', () => {
+  const Field = styled('input')()
+  const Area = styled('textarea')()
+  const keyboards = { email: 'email-address', number: 'numeric', tel: 'phone-pad', url: 'url' }
+
+  it('is editable, and not a password or a multiline, unless it says so', () => {
+    renderThemed(<Field data-testid="field" />)
+    expect(hostProps('field')).toMatchObject({ editable: true })
+    expect(hostProps('field').secureTextEntry).toBeUndefined()
+    expect(hostProps('field').multiline).toBeUndefined()
+    expect(hostProps('field').keyboardType).toBeUndefined()
+    expect(hostProps('field').numberOfLines).toBeUndefined()
+  })
+
+  it.each(Object.entries(keyboards))('has the keyboard of the type `%s`', (type, keyboard) => {
+    renderThemed(<Field data-testid="field" type={type} />)
+    expect(hostProps('field').keyboardType).toBe(keyboard)
+  })
+
+  it('hides a password, and takes no keyboard for a type it does not know', () => {
+    renderThemed(
+      <>
+        <Field data-testid="password" type="password" />
+        <Field data-testid="text" type="text" />
+      </>
+    )
+    expect(hostProps('password').secureTextEntry).toBe(true)
+    expect(hostProps('text').keyboardType).toBeUndefined()
+  })
+
+  it('is not editable when disabled or read only', () => {
+    renderThemed(
+      <>
+        <Field data-testid="off" disabled />
+        <Field data-testid="readonly" readOnly />
+      </>
+    )
+    expect(hostProps('off').editable).toBe(false)
+    expect(hostProps('readonly').editable).toBe(false)
+  })
+
+  it('is multiline as a textarea, with the number of lines of `rows`', () => {
+    renderThemed(<Area data-testid="area" rows={4} />)
+    expect(hostProps('area')).toMatchObject({ multiline: true, numberOfLines: 4 })
+  })
+
+  it('is multiline as an input given the tag of a textarea in `as`', () => {
+    renderThemed(<Field data-testid="area" as="textarea" />)
+    expect(hostProps('area').multiline).toBe(true)
+  })
+
+  it('gives `onChange` an event with `target.value`, and nothing without a handler', () => {
+    const onChange = vi.fn()
+    renderThemed(
+      <>
+        <Field data-testid="field" onChange={onChange} />
+        <Field data-testid="bare" />
+      </>
+    )
+    call('field', 'onChange', { nativeEvent: { text: 'abc' } })
+    expect(onChange.mock.calls[0][0]).toMatchObject({
+      target: { value: 'abc' },
+      currentTarget: { value: 'abc' },
+      nativeEvent: { text: 'abc' },
+    })
+    expect(hostProps('bare').onChange).toBeUndefined()
+  })
+})

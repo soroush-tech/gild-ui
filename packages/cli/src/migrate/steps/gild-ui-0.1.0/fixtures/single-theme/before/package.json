@@ -1,0 +1,20 @@
+{
+  "name": "single-theme-app",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "@soroush.tech/design-system": "^2.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@emotion/babel-plugin": "^11.13.5",
+    "@emotion/jest": "^11.14.2",
+    "vite": "^7.0.0",
+    "vitest": "^4.0.0"
+  }
+}

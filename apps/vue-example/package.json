@@ -1,0 +1,30 @@
+{
+  "name": "@soroush.design/vue-example",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "A Vite + Vue app with one page made of @gild-ui/vue: View, Flex, Typography, Button, TextInput and Modal, and a markdown document of @gild-ui/vue-markdown, with the theme switch.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "oxlint --deny-warnings",
+    "build:deps": "pnpm --filter \"@soroush.design/vue-example^...\" build",
+    "typecheck": "pnpm build:deps && vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@gild-ui/core": "workspace:*",
+    "@gild-ui/vue": "workspace:*",
+    "@gild-ui/vue-markdown": "workspace:*",
+    "vue": "^3.5.46"
+  },
+  "devDependencies": {
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "oxlint": "^1.96.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vue-tsc": "^3.3.14"
+  }
+}

@@ -1,9 +1,14 @@
-// The Astro starter: HTML pages whose parts are React islands drawn with the design system. Astro
-// renders each island as a React root of its own, with plain react-dom/server, so the design system
+// The Astro starter: HTML pages whose parts are React islands drawn with Gild UI. Astro
+// renders each island as a React root of its own, with plain react-dom/server, so Gild UI
 // needs no 'use client' here, and an island's styles are in its HTML. Its files are the templates in
 // templates/astro/ (see templates/templates.md); this module adds what is computed: package.json,
 // and the themes and Providers `init` writes too.
-import { createProvidersSource, createThemesSource } from '../../templates/templates'
+import { APP_PACKAGE, CORE_PACKAGE } from '../../designSystemPackage'
+import {
+  createProvidersSource,
+  createSetupSource,
+  createThemesSource,
+} from '../../templates/templates'
 import type { Starter, StarterFacts, StarterFile } from '../starters'
 import { createTemplateFiles } from '../template/starterFiles'
 import { getLibraryPackages, pickVersions, TEST_PACKAGES, toRange, VERSIONS } from '../versions'
@@ -37,7 +42,8 @@ function createPackageJson({
       test: 'vitest run',
     },
     dependencies: {
-      '@soroush.tech/design-system': toRange(version),
+      [APP_PACKAGE]: toRange(version),
+      [CORE_PACKAGE]: toRange(version),
       ...pickVersions([
         ...(isServer ? (['@astrojs/node'] as const) : ([] as const)),
         '@astrojs/react',
@@ -66,6 +72,14 @@ function createFiles(facts: StarterFacts): StarterFile[] {
   return [
     { path: 'package.json', content: createPackageJson(facts) },
     { path: `src/theme/themes.${x}`, content: createThemesSource({ isTypeScript }) },
+    {
+      path: `src/theme/setup.${x}`,
+      content: createSetupSource({
+        isTypeScript,
+        themesImport: './themes',
+        theme: `themes.${scheme}`,
+      }),
+    },
     {
       path: `src/theme/Providers.${x}`,
       content: createProvidersSource({ isTypeScript, scheme, themesImport: './themes' }),

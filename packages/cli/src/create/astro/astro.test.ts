@@ -14,7 +14,7 @@ const FACTS: StarterFacts = {
   libraries: [],
   scheme: 'light',
   hasSampleData: true,
-  version: '2.3.0',
+  version: '0.1.0',
 }
 const FIXTURE = '../../../type-tests/create-astro'
 
@@ -38,6 +38,7 @@ const PATHS = [
   'README.md',
   'src/theme/themes.ts',
   'src/theme/Providers.ts',
+  'src/theme/setup.ts',
   'src/theme/Island.tsx',
   'src/layouts/Layout.astro',
   'src/components/Header.tsx',
@@ -91,7 +92,8 @@ describe('the Astro starter', () => {
     expect(packageJson.dependencies).toEqual({
       '@astrojs/node': devDependencies['@astrojs/node'],
       '@astrojs/react': devDependencies['@astrojs/react'],
-      '@soroush.tech/design-system': '^2.3.0',
+      '@gild-ui/core': '^0.1.0',
+      '@gild-ui/react': '^0.1.0',
       astro: devDependencies.astro,
       react: devDependencies.react,
       'react-dom': devDependencies['react-dom'],
@@ -191,6 +193,18 @@ describe('the Astro starter', () => {
     for (const path of SAMPLE_DATA_PATHS) expect(files.has(path), path).toBe(false)
     expect(files.get('src/components/Header.tsx')).not.toContain('/items')
     expect(files.get('README.md')).not.toContain('src/pages/items/')
+  })
+
+  it('configures the engine once: an integration runs setup() in the browser before hydration, and on the server', () => {
+    const files = createFiles({ scheme: 'dark' })
+    expect(files.get('src/theme/setup.ts')).toContain('configure({ serverTheme: themes.dark })')
+    const config = files.get('astro.config.mjs')!
+    expect(config).toContain("injectScript('before-hydration', run)")
+    expect(config).toContain("injectScript('page-ssr', run)")
+    expect(config).toContain("import { setup } from '/src/theme/setup.ts'; setup()")
+    expect(config).toContain('integrations: [setupEngine(), react()]')
+    expect(files.get('src/theme/themes.ts')).not.toContain('configure')
+    expect(files.get('src/components/Counter.tsx')).not.toContain("import '../theme/themes'")
   })
 
   it("writes init's themes and Providers, which tools find by their marker", () => {

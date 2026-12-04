@@ -1,12 +1,15 @@
+import { APP_PACKAGE, CORE_PACKAGE } from '../designSystemPackage'
 import { posix } from 'node:path'
 import {
   createProvidersSource,
+  createSetupSource,
   createThemesSource,
-  MARKER,
+  isSetUpByInit,
   type Scheme,
 } from '../templates/templates'
 import { readExtensionStyle, toImportSpecifier, type ExtensionStyle } from './importPath'
 import { wrapRoot } from './rootEdit'
+import { addSetupCall } from './setupWiring'
 
 export type PackageManagerName = 'npm' | 'pnpm' | 'yarn' | 'bun'
 
@@ -43,27 +46,35 @@ export interface InitFacts {
   /** A Parcel app that does not read package exports yet. */
   needsParcelPackageExports: boolean
   packageManager: PackageManager
-  /** The version of the design system the app gets. */
+  /** The version of Gild UI the app gets. */
   version: string
   scheme: Scheme
   /** A file's content, by its path from the app's root, or `undefined` when there is none. */
   readFile: (path: string) => string | undefined
 }
 
-const SETUP_DOCS = 'https://docs.soroush.tech/design-system/getting-started/installation/'
+const SETUP_DOCS = 'https://gild-ui.soroush.design/react/installation/'
 
-/** The command that adds the design system with the app's own package manager, running no scripts. */
+/** The command that adds Gild UI with the app's own package manager, running no scripts. */
 export function createInstallCommand(
   { name, isYarnBerry }: PackageManager,
   version: string
 ): InstallCommand {
   const range = version.includes('-') ? version : `^${version}`
-  const spec = `@soroush.tech/design-system@${range}`
+  const specs = [`${APP_PACKAGE}@${range}`, `${CORE_PACKAGE}@${range}`]
   if (name === 'yarn' && isYarnBerry) {
-    return { command: 'yarn', args: ['add', spec], env: { YARN_ENABLE_SCRIPTS: 'false' } }
+    return { command: 'yarn', args: ['add', ...specs], env: { YARN_ENABLE_SCRIPTS: 'false' } }
   }
   const verb = name === 'npm' ? 'install' : 'add'
-  return { command: name, args: [verb, spec, '--ignore-scripts'], env: {} }
+  return { command: name, args: [verb, ...specs, '--ignore-scripts'], env: {} }
+}
+
+/** The command that installs what package.json lists, with the app's package manager, running no scripts. */
+export function createInstallAllCommand({ name, isYarnBerry }: PackageManager): InstallCommand {
+  if (name === 'yarn' && isYarnBerry) {
+    return { command: 'yarn', args: ['install'], env: { YARN_ENABLE_SCRIPTS: 'false' } }
+  }
+  return { command: name, args: ['install', '--ignore-scripts'], env: {} }
 }
 
 function describeRootProblem(facts: InitFacts): string {
@@ -83,16 +94,20 @@ export function planInit(facts: InitFacts): Plan {
       : posix.join(posix.dirname(facts.root.path), 'theme')
   const themesPath = `${themeDir}/themes.${extension}`
   const providersPath = `${themeDir}/Providers.${extension}`
+  const setupPath = `${themeDir}/setup.${extension}`
   const style = facts.root ? readExtensionStyle(facts.root.source) : ''
 
-  if (planThemeFiles(plan, facts, { themesPath, providersPath, style })) {
-    planRootEdit(plan, facts, providersPath, style)
+  if (planThemeFiles(plan, facts, { themesPath, providersPath, setupPath, style })) {
+    const hasSetup =
+      getOwnership(facts, setupPath) === 'ours' ||
+      plan.creates.some((file) => file.path === setupPath)
+    planRootEdit(plan, facts, { providersPath, setupPath: hasSetup ? setupPath : undefined }, style)
   } else {
     plan.manual.push(`Set up the theme by hand: ${SETUP_DOCS}`)
   }
   if (facts.needsParcelPackageExports) {
     plan.manual.push(
-      'Parcel finds @soroush.tech/design-system/theme and the other subpaths only once it reads package exports. Add to package.json: "@parcel/resolver-default": { "packageExports": true }'
+      `Parcel finds ${CORE_PACKAGE}/theme and the subpaths of ${APP_PACKAGE} only once it reads package exports. Add to package.json: "@parcel/resolver-default": { "packageExports": true }`
     )
   }
   if (!facts.hasDesignSystem)
@@ -103,6 +118,7 @@ export function planInit(facts: InitFacts): Plan {
 interface ThemePaths {
   themesPath: string
   providersPath: string
+  setupPath: string
   style: ExtensionStyle
 }
 
@@ -110,7 +126,7 @@ interface ThemePaths {
 function getOwnership(facts: InitFacts, path: string): 'missing' | 'ours' | 'theirs' {
   const content = facts.readFile(path)
   if (content === undefined) return 'missing'
-  return content.startsWith(MARKER) ? 'ours' : 'theirs'
+  return isSetUpByInit(content) ? 'ours' : 'theirs'
 }
 
 /**
@@ -120,10 +136,11 @@ function getOwnership(facts: InitFacts, path: string): 'missing' | 'ours' | 'the
 function planThemeFiles(
   plan: Plan,
   facts: InitFacts,
-  { themesPath, providersPath, style }: ThemePaths
+  { themesPath, providersPath, setupPath, style }: ThemePaths
 ): boolean {
   const themes = getOwnership(facts, themesPath)
   const providers = getOwnership(facts, providersPath)
+  const setup = getOwnership(facts, setupPath)
 
   if (themes === 'missing') {
     plan.creates.push({ path: themesPath, content: createThemesSource(facts) })
@@ -146,6 +163,24 @@ function planThemeFiles(
     })
   }
 
+  if (setup === 'theirs') {
+    plan.skips.push({ path: setupPath, reason: 'exists, and init did not write it' })
+  } else if (setup === 'missing' && themes === 'theirs') {
+    plan.skips.push({
+      path: setupPath,
+      reason: `would read ${themesPath}, which init did not write`,
+    })
+  } else if (setup === 'missing') {
+    plan.creates.push({
+      path: setupPath,
+      content: createSetupSource({
+        ...facts,
+        themesImport: toImportSpecifier(setupPath, themesPath, style),
+        theme: `themes.${facts.scheme}`,
+      }),
+    })
+  }
+
   return providers === 'ours' || plan.creates.some((file) => file.path === providersPath)
 }
 
@@ -153,7 +188,7 @@ function planThemeFiles(
 function planRootEdit(
   plan: Plan,
   facts: InitFacts,
-  providersPath: string,
+  { providersPath, setupPath }: { providersPath: string; setupPath: string | undefined },
   style: ExtensionStyle
 ): void {
   if (!facts.root) {
@@ -166,10 +201,17 @@ function planRootEdit(
   const statement = `import { Providers } from '${specifier}'`
   const { path, source } = facts.root
   const isWrapped = source.includes(`'${specifier}'`) || source.includes(`"${specifier}"`)
-  const after = isWrapped ? source : wrapRoot(source, statement, /\.[jt]sx$/.test(path))
+  const wrapped = isWrapped ? source : wrapRoot(source, statement, /\.[jt]sx$/.test(path))
+  const after =
+    wrapped !== null && setupPath
+      ? addSetupCall(wrapped, toImportSpecifier(path, setupPath, style))
+      : wrapped
   if (after === null) {
+    const call = setupPath
+      ? `, import { setup } from '${toImportSpecifier(path, setupPath, style)}' and call setup() before anything renders`
+      : ''
     plan.manual.push(
-      `${path} is not the standard shape, so init leaves it as it is. Add ${statement} to it, and wrap the tree it renders: render(<Providers><App /></Providers>).`
+      `${path} is not the standard shape, so init leaves it as it is. Add ${statement} to it${call}, and wrap the tree it renders: render(<Providers><App /></Providers>).`
     )
   } else if (after !== source) {
     plan.edits.push({ path, before: source, after })

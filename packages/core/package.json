@@ -1,0 +1,135 @@
+{
+  "name": "@gild-ui/core",
+  "version": "0.1.0",
+  "description": "What every platform of the Gild UI family shares and that needs no framework - the theme (tokens, base theme, createTheme), breakpoint and container-query helpers, pure utilities, and the catalog: every component as data.",
+  "keywords": [
+    "design-system",
+    "theme",
+    "tokens",
+    "catalog",
+    "components",
+    "tooling",
+    "typescript"
+  ],
+  "author": "Masoud Soroush <masoud@soroush.tech>",
+  "license": "MIT",
+  "homepage": "https://gild-ui.soroush.design/react/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soroush-tech/gild-ui.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/soroush-tech/gild-ui/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./catalog": "./src/catalog/index.ts",
+    "./catalog/entries": "./src/catalog/entries/index.ts",
+    "./theme": "./src/theme/index.ts",
+    "./breakpoints": "./src/breakpoints/index.ts",
+    "./utils": "./src/utils/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./catalog": {
+        "import": {
+          "types": "./dist/catalog.d.mts",
+          "default": "./dist/catalog.mjs"
+        },
+        "require": {
+          "types": "./dist/catalog.d.cts",
+          "default": "./dist/catalog.cjs"
+        }
+      },
+      "./catalog/entries": {
+        "import": {
+          "types": "./dist/catalog/entries.d.mts",
+          "default": "./dist/catalog/entries.mjs"
+        },
+        "require": {
+          "types": "./dist/catalog/entries.d.cts",
+          "default": "./dist/catalog/entries.cjs"
+        }
+      },
+      "./theme": {
+        "import": {
+          "types": "./dist/theme.d.mts",
+          "default": "./dist/theme.mjs"
+        },
+        "require": {
+          "types": "./dist/theme.d.cts",
+          "default": "./dist/theme.cjs"
+        }
+      },
+      "./breakpoints": {
+        "import": {
+          "types": "./dist/breakpoints.d.mts",
+          "default": "./dist/breakpoints.mjs"
+        },
+        "require": {
+          "types": "./dist/breakpoints.d.cts",
+          "default": "./dist/breakpoints.cjs"
+        }
+      },
+      "./utils": {
+        "import": {
+          "types": "./dist/utils.d.mts",
+          "default": "./dist/utils.mjs"
+        },
+        "require": {
+          "types": "./dist/utils.d.cts",
+          "default": "./dist/utils.cjs"
+        }
+      }
+    },
+    "main": "./dist/catalog.cjs",
+    "module": "./dist/catalog.mjs",
+    "types": "./dist/catalog.d.mts",
+    "typesVersions": {
+      "*": {
+        "catalog": [
+          "./dist/catalog.d.cts"
+        ],
+        "catalog/entries": [
+          "./dist/catalog/entries.d.cts"
+        ],
+        "theme": [
+          "./dist/theme.d.cts"
+        ],
+        "breakpoints": [
+          "./dist/breakpoints.d.cts"
+        ],
+        "utils": [
+          "./dist/utils.d.cts"
+        ]
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@umber-style/core": "0.10.0"
+  },
+  "devDependencies": {
+    "@gild-ui/docs-content": "workspace:*",
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.96.0",
+    "tsdown": "^0.23.7",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

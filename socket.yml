@@ -8,3 +8,9 @@ version: 2
 # is a repo-wide rule toggle (use the Socket dashboard for per-package triage).
 issueRules:
   obfuscatedFile: false
+
+# The migrate steps' fixtures are sample apps, never installed: their package.json files name the
+# old framework versions a 2.x app may still be on (Next.js 14, Astro 5), which is what the steps are
+# tested against.
+projectIgnorePaths:
+  - 'packages/cli/src/migrate/steps/*/fixtures/**'

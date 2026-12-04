@@ -1,0 +1,32 @@
+{
+  "name": "@soroush.design/next-fixture",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "A Next.js App Router app that renders Gild UI's static components as server components, with the app's theme: the fixture its end-to-end tests run against.",
+  "scripts": {
+    "dev": "next dev --port 4211",
+    "build": "next build",
+    "start": "next start --port 4311",
+    "lint": "oxlint --deny-warnings",
+    "test:types": "tsc -p tsconfig.types.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@gild-ui/core": "workspace:*",
+    "@gild-ui/react": "workspace:*",
+    "next": "16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "oxlint": "^1.96.0",
+    "typescript": "~7.0.2"
+  }
+}

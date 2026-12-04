@@ -1,0 +1,139 @@
+'use client'
+
+import { createContext, useContext, useSyncExternalStore } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+import { derivedBy } from './derivedTheme'
+import type { Exact } from './exact'
+import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
+import { baseTheme, type AppTheme, type Theme } from './themes'
+import { validateThemeComponents } from '@gild-ui/core/catalog'
+import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
+
+interface ThemeProviderOwnProps<T> {
+  children?: ReactNode
+  /**
+   * The active theme. Bring one theme, or as many as you like - switching
+   * between them is your state, not the provider's. Defaults to the built-in
+   * `baseTheme`.
+   */
+  theme?: T & Exact<T, AppTheme>
+  /**
+   * Optional component default token/variant keys, merged into the theme
+   * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
+   * Two objects with the same contents give the same theme, so an inline literal is fine.
+   */
+  defaults?: ThemeDefaults
+}
+
+/** The props once the app registers its themes: it has no built-in theme to fall back to, so `theme` is required. */
+interface RegisteredThemeProviderProps<T> {
+  children?: ReactNode
+  /** The active theme: one of the registered themes. Switching between them is your state, not the provider's. */
+  theme: T & Exact<T, AppTheme>
+  /**
+   * Optional component default token/variant keys, merged into the theme
+   * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
+   * Two objects with the same contents give the same theme, so an inline literal is fine.
+   */
+  defaults?: ThemeDefaults
+}
+
+export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
+  ? RegisteredThemeProviderProps<T>
+  : ThemeProviderOwnProps<T>
+
+const noDefaults: ThemeDefaults = {}
+
+// The first `defaults` object of each content stands for every object of that content: a literal
+// in a component is a new object each render, and the derived theme is kept by the object.
+const known = new Map<string, ThemeDefaults>()
+const sameDefaults = (defaults: ThemeDefaults) => {
+  const key = JSON.stringify(defaults)
+  const first = known.get(key)
+  if (first) return first
+  known.set(key, defaults)
+  return defaults
+}
+
+// One derived theme for each theme and `defaults`: the engine sees the same object on every
+// render, on a server too, where `useMemo` keeps nothing between renders. A theme that needs
+// nothing added is its own derived theme, so the theme the app gave
+// `configure` is the very object its provider gives the engine (a copy of it makes the engine merge
+// the two again on every render).
+const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
+  if (defaults !== noDefaults) return createTheme(theme, { defaults })
+  return 'up' in theme.breakpoints ? theme : createTheme(theme, {})
+})
+
+// The build tool of the app replaces this, so a production build drops the check below; a program
+// that compiles this source without Node's types still knows the name.
+declare const process: { env: { NODE_ENV?: string } }
+
+// Development only: the active theme's `components` are checked against the catalog, each
+// distinct problem is warned about once, and a `components` object is checked once however many
+// themes share it.
+const checked = new WeakSet<object>()
+const warned = new Set<string>()
+const warnAboutComponents = (components: object | undefined) => {
+  if (!components || checked.has(components)) return
+  checked.add(components)
+  for (const { message } of validateThemeComponents(components)) {
+    if (warned.has(message)) continue
+    warned.add(message)
+    console.warn(message)
+  }
+}
+
+// Development only, once: `configure` never gave the engine a theme, so the page renders with the
+// engine's own defaults.
+let checkedConfigured = false
+const warnAboutUnconfigured = () => {
+  if (checkedConfigured) return
+  checkedConfigured = true
+  if (getEngine().givenTheme) return
+  console.warn(
+    '[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).'
+  )
+}
+
+// The server never knows which theme the browser chose, so the outermost provider renders the
+// app's default theme (the `serverTheme` given to `configure`) on the server and while the browser hydrates
+// (the same HTML, no mismatch), and the theme it was given right after: the browser corrects the
+// page once. A provider inside another one renders its own theme at all times.
+const Nesting = createContext(false)
+const subscribeNever = () => () => {}
+const useServedTheme = () => {
+  const nested = useContext(Nesting)
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  )
+  return nested || hydrated ? undefined : getEngine().givenTheme
+}
+
+export function ThemeProvider<T extends Theme = Theme>(
+  props: Readonly<ThemeProviderProps<T>>
+): ReactElement
+export function ThemeProvider<T extends Theme = Theme>({
+  children,
+  theme,
+  defaults,
+}: Readonly<ThemeProviderOwnProps<T>>) {
+  if (process.env.NODE_ENV !== 'production') {
+    warnAboutComponents(theme?.components)
+    warnAboutUnconfigured()
+  }
+  const served = useServedTheme()
+  const provider = (
+    <DefaultThemeProvider
+      theme={withDefaults(
+        served ?? theme ?? baseTheme,
+        defaults ? sameDefaults(defaults) : noDefaults
+      )}
+    >
+      {children}
+    </DefaultThemeProvider>
+  )
+  return <Nesting.Provider value>{provider}</Nesting.Provider>
+}

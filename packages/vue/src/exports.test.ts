@@ -1,0 +1,105 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import * as root from '.'
+import * as engine from './engine'
+import * as useTheme from './useTheme'
+import * as ThemeProvider from './ThemeProvider'
+import * as View from './View'
+import * as Direction from './Direction'
+import * as Flex from './Flex'
+import * as Typography from './Typography'
+import * as Button from './Button'
+import * as TextInput from './TextInput'
+import * as Modal from './Modal'
+
+interface Names {
+  values: string[]
+  types: string[]
+}
+const read = (file: string): { entries: Record<string, Names> } =>
+  JSON.parse(readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8'))
+const web = read('../../contract/exports/react.json').entries
+const vue = read('../../contract/exports/vue.json').entries
+
+const entries = {
+  '.': root,
+  './engine': engine,
+  './useTheme': useTheme,
+  './ThemeProvider': ThemeProvider,
+  './View': View,
+  './Direction': Direction,
+  './Flex': Flex,
+  './Typography': Typography,
+  './Button': Button,
+  './TextInput': TextInput,
+  './Modal': Modal,
+}
+
+// What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
+// (slots, emits, the props of the provider) and the one engine call that Vue's server render needs.
+const added: Record<string, Names> = {
+  '.': { values: [], types: ['ThemeProviderProps'] },
+  './engine': { values: ['extractPageStyles'], types: [] },
+  './Button': { values: [], types: ['ButtonSlots'] },
+  './Flex': { values: [], types: ['FlexSlots'] },
+  './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
+  './TextInput': { values: [], types: ['TextInputEmits'] },
+  './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
+  './Typography': { values: [], types: ['TypographySlots'] },
+  './View': { values: [], types: ['ViewSlots'] },
+}
+
+// What an entry of `@gild-ui/react` has and this one leaves out. The web's own: the engine's server
+// style sheet, its cache provider, and the focus, scroll and aria bookkeeping of its modal. The rest
+// comes in a later round: `LayoutProvider`, `withStyle`, `withTheme`, the media query hook and
+// `useStyleValue`. `DirectionProps` is the engine's, and its Vue form has no type of the props.
+const left: Record<string, Names> = {
+  '.': {
+    values: [
+      'LayoutProvider',
+      'subtract',
+      'useMediaQuery',
+      'useStyleValue',
+      'withStyle',
+      'withTheme',
+    ],
+    types: ['CSSObject', 'DirectionProps', 'LayoutProviderProps', 'LiveValue'],
+  },
+  './Direction': { values: [], types: ['DirectionProps'] },
+  './engine': { values: ['CacheProvider'], types: [] },
+  './Modal': {
+    values: ['ModalManager', 'exposeToAria', 'hideFromAria', 'useModal'],
+    types: [
+      'ManagedModal',
+      'ManagedModalProps',
+      'ModalManager',
+      'UseModalParameters',
+      'UseModalReturnValue',
+    ],
+  },
+}
+
+const none: Names = { values: [], types: [] }
+const without = (names: string[], removed: string[]) =>
+  names.filter((name) => !removed.includes(name))
+
+describe.each(Object.entries(entries))('%s', (entry, module) => {
+  const own = vue[entry]
+  const wanted = web[entry]
+  const extra = added[entry] ?? none
+  const absent = left[entry] ?? none
+
+  it('exports the values of the contract, and no other', () => {
+    expect(Object.keys(module).sort()).toEqual(own.values.toSorted())
+  })
+
+  it('has no name that the web entry lacks, but its own forms', () => {
+    expect(without(own.values, [...extra.values, ...wanted.values])).toEqual([])
+    expect(without(own.types, [...extra.types, ...wanted.types])).toEqual([])
+  })
+
+  it('has every name of the web entry, but those left for a later round', () => {
+    expect(without(wanted.values, [...absent.values, ...own.values])).toEqual([])
+    expect(without(wanted.types, [...absent.types, ...own.types])).toEqual([])
+  })
+})

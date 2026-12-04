@@ -29,16 +29,18 @@ describe('the strict fixture app', () => {
       hasDesignSystem: true,
       needsParcelPackageExports: false,
       packageManager: { name: 'npm', isYarnBerry: false },
-      version: '2.2.0',
+      version: '0.1.0',
       scheme: 'light',
       readFile: () => undefined,
     })
     expect(plan.creates.map((file) => file.path)).toEqual([
       'src/theme/themes.ts',
       'src/theme/Providers.ts',
+      'src/theme/setup.ts',
     ])
     await expect(plan.creates[0].content).toMatchFileSnapshot(`${FIXTURE}/theme/themes.ts`)
     await expect(plan.creates[1].content).toMatchFileSnapshot(`${FIXTURE}/theme/Providers.ts`)
+    await expect(plan.creates[2].content).toMatchFileSnapshot(`${FIXTURE}/theme/setup.ts`)
     await expect(plan.edits[0].after).toMatchFileSnapshot(`${FIXTURE}/main.tsx`)
   })
 })

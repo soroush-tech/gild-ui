@@ -1,0 +1,14 @@
+{
+  "name": "old-engine-app",
+  "private": true,
+  "dependencies": {
+    "@emotion/server": "^11.11.0",
+    "@gild-ui/react": "^0.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@emotion/jest": "^11.14.2",
+    "vite": "^7.0.0"
+  }
+}

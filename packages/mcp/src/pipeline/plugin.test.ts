@@ -42,6 +42,7 @@ describe('syncPluginReferences', () => {
       'layout-kit.md',
       'theme.ts',
       'providers.tsx',
+      'scheme.ts',
     ])
     expect(readFileSync(join(dir, 'tokens.md'), 'utf8')).toContain('# Token contract')
   })

@@ -1,0 +1,15 @@
+{
+  "extends": ["../../packages/eslint-config/.oxlintrc.json"],
+  "env": {
+    "browser": true
+  },
+  "ignorePatterns": ["dist"],
+  "overrides": [
+    {
+      "files": ["vite.config.ts"],
+      "env": {
+        "node": true
+      }
+    }
+  ]
+}

@@ -1,38 +1,39 @@
 ---
 name: css-in-js
-description: CSS-in-JS and styled-system conventions for this design system. Use when writing or reviewing code in @soroush.tech/design-system/, when building design system components, or when the user asks about styling patterns.
+description: CSS-in-JS and styled-system conventions for this design system. Use when writing or reviewing code in packages/react/, when building design system components, or when the user asks about styling patterns.
 argument-hint: [component-name or filename]
-paths: '@soroush.tech/design-system/**'
+paths: 'packages/react/**'
 metadata:
   internal: true
 ---
 
 ## Canonical reference
 
-Read `@soroush.tech/design-system/Avatar/Avatar.tsx` before writing any new component - it is the correct styled-system pattern.
+Read `packages/react/src/Avatar/Avatar.tsx` before writing any new component - it is the correct styled-system pattern.
 
 ---
 
 ## Rules
 
-### 0. All engine imports come from `@soroush.tech/design-system` - never from the underlying packages
+### 0. All engine imports come from the package's own styling system - never from the underlying packages
 
-Inside `@soroush.tech/design-system/`, every styling primitive must be imported from the barrel, not from its original package:
+Inside `packages/react/`, every styling primitive is imported from the package's own modules or from `@soroush.tech/styled-system`, never from the engine's packages:
 
 ```ts
 // ✗
-import styled from '@emotion/styled'
-import { css, Global, keyframes, ThemeContext } from '@emotion/react'
+import { styled } from '@umber-style/styled'
+import { css, keyframes } from '@umber-style/react'
 import { system, variant, compose, layout, color } from 'styled-system'
 import shouldForwardProp from '@styled-system/should-forward-prop'
 
-// ✓
-import { styled, css, Global, keyframes, ThemeContext } from '@soroush.tech/design-system'
-import { system, variant, compose, layout, color } from '@soroush.tech/design-system'
-import { createShouldForwardProp } from '@soroush.tech/design-system'
+// ✓ (a component's file: relative paths into the package)
+import { styled, css, keyframes } from '../style/styled'
+import { useTheme } from '../styleEngine'
+import { system, variant, compose, layout, color } from '@soroush.tech/styled-system'
+import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 ```
 
-This applies to every file in `@soroush.tech/design-system/` and `src/common/`. The barrel (`@soroush.tech/design-system/index.ts`) is the single choke-point for the styling engine; swapping engines means editing one file.
+An app or another package imports the same names from `@gild-ui/react` (`styled`, `css`, `keyframes`, `Global`, `useTheme`) and `@soroush.tech/styled-system`. `packages/react/src/styleEngine.ts` (the one module that configures the engine and re-exports its names), `src/style/styled.ts` and `src/engine/` are the seam to the styling engine: nothing else imports it.
 
 ---
 

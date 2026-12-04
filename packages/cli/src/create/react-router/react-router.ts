@@ -1,8 +1,13 @@
-// The React Router starter: a single-page React app on the design system, in React Router's data
+// The React Router starter: a single-page React app on Gild UI, in React Router's data
 // mode on Vite. Its files are the templates in templates/react-router/ (see templates/templates.md);
 // this module adds what is computed: package.json, from the libraries picked, and the themes and
 // Providers `init` writes too.
-import { createProvidersSource, createThemesSource } from '../../templates/templates'
+import { APP_PACKAGE, CORE_PACKAGE } from '../../designSystemPackage'
+import {
+  createProvidersSource,
+  createSetupSource,
+  createThemesSource,
+} from '../../templates/templates'
 import type { Starter, StarterFacts, StarterFile } from '../starters'
 import { createTemplateFiles } from '../template/starterFiles'
 import { getLibraryPackages, pickVersions, TEST_PACKAGES, toRange } from '../versions'
@@ -28,7 +33,8 @@ function createPackageJson({
       test: 'vitest run',
     },
     dependencies: {
-      '@soroush.tech/design-system': toRange(version),
+      [APP_PACKAGE]: toRange(version),
+      [CORE_PACKAGE]: toRange(version),
       ...pickVersions([...libraryPackages, 'react', 'react-dom', 'react-router']),
     },
     devDependencies: pickVersions([
@@ -51,6 +57,14 @@ function createFiles(facts: StarterFacts): StarterFile[] {
   return [
     { path: 'package.json', content: createPackageJson(facts) },
     { path: `src/theme/themes.${x}`, content: createThemesSource({ isTypeScript }) },
+    {
+      path: `src/theme/setup.${x}`,
+      content: createSetupSource({
+        isTypeScript,
+        themesImport: './themes',
+        theme: `themes.${scheme}`,
+      }),
+    },
     {
       path: `src/theme/Providers.${x}`,
       content: createProvidersSource({ isTypeScript, scheme, themesImport: './themes' }),

@@ -1,7 +1,7 @@
 {
   "name": "@soroush.design/mcp",
-  "version": "0.1.3",
-  "description": "MCP server for the @soroush.tech design system - serves the component inventory, every component README, and the theme token contract to AI coding tools.",
+  "version": "0.1.4",
+  "description": "MCP server for Gild UI - serves the component inventory, every component README, and the theme token contract to AI coding tools.",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -14,14 +14,14 @@
   ],
   "author": "Masoud Soroush <masoud@soroush.tech>",
   "license": "MIT",
-  "homepage": "https://docs.soroush.tech",
+  "homepage": "https://gild-ui.soroush.design/mcp/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/soroush-tech/design-system.git",
+    "url": "git+https://github.com/soroush-tech/gild-ui.git",
     "directory": "packages/mcp"
   },
   "bugs": {
-    "url": "https://github.com/soroush-tech/design-system/issues"
+    "url": "https://github.com/soroush-tech/gild-ui/issues"
   },
   "type": "module",
   "sideEffects": false,
@@ -69,20 +69,20 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@cfworker/json-schema": "^4.1.6",
+    "@cfworker/json-schema": "^4.1.7",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@soroush.tech/docs-content": "workspace:*",
+    "@gild-ui/docs-content": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.0",
-    "oxlint": "^1.93.0",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.96.0",
     "tsdown": "^0.23.7",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
-    "vitest": "^5.1.0",
-    "wrangler": "^4.160.1"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
   }
 }

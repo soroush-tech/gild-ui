@@ -1,0 +1,21 @@
+/** The markdown the page shows: every element the viewer draws. */
+export const source = [
+  '## Markdown',
+  '',
+  'A document with **strong** and *emphasised* text, `inline code` and [a link](https://soroush.design).',
+  '',
+  '- A bulleted list',
+  '- [x] A task that is done',
+  '- [ ] A task to do',
+  '',
+  '> A quote, with a rule on its side.',
+  '',
+  '| Package | Platform |',
+  '| :--- | ---: |',
+  '| `@gild-ui/vue-markdown` | Vue |',
+  '| `@gild-ui/react-native-markdown` | iOS and Android |',
+  '',
+  '```ts',
+  "const greeting: string = 'Hello' // highlighted by the theme",
+  '```',
+].join('\n')

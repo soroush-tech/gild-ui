@@ -1,0 +1,102 @@
+[![npm version](https://img.shields.io/npm/v/@gild-ui/vue.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/vue)
+[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=vue)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=vue)
+[![license](https://img.shields.io/npm/l/@gild-ui/vue.svg?cacheSeconds=86400)](./LICENSE)
+
+## Gild UI for **Vue**
+
+The components of [`@gild-ui/react`](../react) with the same names, props, slots and themes, as Vue 3
+components. The markup and the classes are the web package's for the same props.
+
+```sh
+npm install @gild-ui/vue @gild-ui/core
+```
+
+It needs `vue` `^3.5.0`.
+
+```ts
+// src/theme/themes.ts - the same file as for @gild-ui/react
+import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+
+export const themes = defineThemes({
+  light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
+  dark: createTheme(baseTheme, { name: 'dark', colorScheme: 'dark' }),
+})
+```
+
+```ts
+// src/theme/setup.ts - called first, before anything renders
+import { configure } from '@gild-ui/vue/engine'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light })
+}
+```
+
+```vue
+<!-- src/App.vue -->
+<script setup lang="ts">
+import { ref } from 'vue'
+import { ThemeProvider } from '@gild-ui/vue/ThemeProvider'
+import { Button } from '@gild-ui/vue/Button'
+import { Flex } from '@gild-ui/vue/Flex'
+import { TextInput } from '@gild-ui/vue/TextInput'
+import { Typography } from '@gild-ui/vue/Typography'
+import { themes } from './theme/themes'
+
+const name = ref('')
+</script>
+
+<template>
+  <ThemeProvider :theme="themes.light">
+    <Flex :p="3" :gap="2">
+      <Typography variant="h1">Hello {{ name }}</Typography>
+      <TextInput v-model="name" placeholder="Name" />
+      <Button @click="console.log('clicked')">Go</Button>
+    </Flex>
+  </ThemeProvider>
+</template>
+```
+
+## What is in the first round
+
+`ThemeProvider`, `useTheme`, `useDefaultProps`, `styled` and `configure` (`@gild-ui/vue/engine`), `View`,
+`Flex`, `Typography`, `Button`, `TextInput` and `Modal`. Every other component of `@gild-ui/react` comes
+later. Each component's README says how its props map to Vue; [`vue.md`](./vue.md) has the rules.
+
+## How it maps the web's props
+
+- **`children` and the props that are nodes** are slots: the default slot, `#startIcon`, `#endIcon`,
+  `#loadingIndicator`.
+- **`onClick` and the other handlers** are listeners (`@click`). `TextInput` has `v-model` (and `change`, on
+  every edit); `Modal` has `v-model:isOpen` and `close`, `(event, reason)`.
+- **`className`** is `class`. `slotProps.<slot>.className` is unchanged.
+- **The style props** (`m`, `p`, `bg`, `flexDirection`, ...) are attributes in camelCase. Components' own props
+  also take kebab-case (`full-width`) and a bare boolean (`<Button loading>`).
+- **`style`** takes entries of `StyleSheet.create`, as on the web; there is no inline style.
+- **`useTheme()`** is a computed ref: `const theme = useTheme()`, then `theme.value`.
+
+## Right to left
+
+Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/vue/engine`. Every class then holds both directions and the browser picks by the `dir` attribute of `<html>`; `Direction` (`@gild-ui/vue/Direction`) keeps an area in its own direction, and `dir({ ltr, rtl })` gives a property a value for each. The rules are those of the web's, in [the engine docs](../react/docs/engine.md#right-to-left).
+
+## Server rendering
+
+```ts
+import { createSSRApp } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
+
+const html = await renderToString(createSSRApp(App))
+const style = extractPageStyles(styleCache, html).tag // a <style> for the head
+```
+
+## Run the example
+
+`apps/vue-example` is a Vite app with one page that uses all six components and the switch between two
+themes. From the repository root:
+
+```sh
+pnpm --filter @gild-ui/vue build
+pnpm --filter @soroush.design/vue-example dev
+```

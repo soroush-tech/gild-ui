@@ -1,0 +1,119 @@
+{
+  "name": "@gild-ui/react-native-markdown",
+  "version": "0.1.0",
+  "description": "The markdown viewer of Gild UI for React Native, with the names, props and theme of @gild-ui/react-markdown - Preview and CodeBlock drawn with the views of iOS and Android.",
+  "keywords": [
+    "markdown",
+    "renderer",
+    "react-native",
+    "ios",
+    "android",
+    "design-system",
+    "remark",
+    "rehype",
+    "typescript"
+  ],
+  "author": "Masoud Soroush <masoud@soroush.tech>",
+  "license": "MIT",
+  "homepage": "https://gild-ui.soroush.design/react-native/markdown/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soroush-tech/gild-ui.git",
+    "directory": "packages/react-native-markdown"
+  },
+  "bugs": {
+    "url": "https://github.com/soroush-tech/gild-ui/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./CodeBlock": "./src/CodeBlock/index.ts",
+    "./Preview": "./src/Preview/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "import": {
+          "types": "./dist/index.d.mts",
+          "default": "./dist/index.mjs"
+        },
+        "require": {
+          "types": "./dist/index.d.cts",
+          "default": "./dist/index.cjs"
+        }
+      },
+      "./CodeBlock": {
+        "import": {
+          "types": "./dist/CodeBlock.d.mts",
+          "default": "./dist/CodeBlock.mjs"
+        },
+        "require": {
+          "types": "./dist/CodeBlock.d.cts",
+          "default": "./dist/CodeBlock.cjs"
+        }
+      },
+      "./Preview": {
+        "import": {
+          "types": "./dist/Preview.d.mts",
+          "default": "./dist/Preview.mjs"
+        },
+        "require": {
+          "types": "./dist/Preview.d.cts",
+          "default": "./dist/Preview.cjs"
+        }
+      }
+    },
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.mjs",
+    "types": "./dist/index.d.mts"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm --filter @gild-ui/react build && pnpm --filter @gild-ui/react-markdown build && pnpm --filter @gild-ui/react-native build && pnpm build && tsc -p type-tests/tsconfig.json",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@gild-ui/core": "workspace:^",
+    "@soroush.tech/styled-system": "6.1.0",
+    "@umber-style/react-native": "0.10.0",
+    "unified": "^11.0.5",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "rehype-highlight": "^7.0.2",
+    "rehype-slug": "^6.0.0",
+    "@types/hast": "^3.0.4"
+  },
+  "peerDependencies": {
+    "@gild-ui/react-native": "^0.1.0",
+    "react": "^19.2.8",
+    "react-native": ">=0.76.0"
+  },
+  "devDependencies": {
+    "@gild-ui/react": "workspace:*",
+    "@gild-ui/react-markdown": "workspace:*",
+    "@gild-ui/react-native": "workspace:*",
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-native": "0.88.1",
+    "tsdown": "^0.23.7",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

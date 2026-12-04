@@ -1,0 +1,27 @@
+[
+  {
+    "path": "app/theme.ts",
+    "line": 4,
+    "id": "THM-006"
+  },
+  {
+    "path": "package.json",
+    "line": 10,
+    "id": "THM-007"
+  },
+  {
+    "path": "package.json",
+    "line": 9,
+    "id": "CHECK"
+  },
+  {
+    "path": "package.json",
+    "line": 9,
+    "id": "CHECK"
+  },
+  {
+    "path": "app/setup.ts",
+    "line": 1,
+    "id": "SET-003"
+  }
+]

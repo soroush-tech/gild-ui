@@ -1,0 +1,54 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+// The setup of the tests already loaded `configure` with the real engine: each case loads it, and
+// what it is compared with, afresh, over a mock of the engine.
+const configureEngine = vi.hoisted(() => vi.fn())
+vi.mock('../styleEngine', () => ({ configureEngine }))
+
+const given = () => configureEngine.mock.calls.at(-1)![0]
+let lib: Awaited<ReturnType<typeof load>>
+const load = async () => ({
+  ...(await import('./configure')),
+  ...(await import('@gild-ui/core/theme')),
+  styleCache: (await import('./styleCache')).default,
+  createCache: (await import('@umber-style/cache')).createCache,
+})
+
+describe('configure', () => {
+  beforeEach(async () => {
+    vi.resetModules()
+    configureEngine.mockClear()
+    lib = await load()
+  })
+
+  it('configures the engine with the library cache and the built-in theme', () => {
+    lib.configure()
+    expect(configureEngine).toHaveBeenCalledTimes(1)
+    expect(given()).toEqual({ cache: lib.styleCache, serverTheme: lib.baseTheme })
+  })
+
+  it('gives the engine the server theme and the cache the app passes', () => {
+    const serverTheme = lib.createTheme(lib.baseTheme, { name: 'own' })
+    const cache = lib.createCache({ key: 'own' })
+    lib.configure({ serverTheme, cache, prefix: 'own' })
+    expect(given().serverTheme).toBe(serverTheme)
+    expect(given().cache).toBe(cache)
+    expect(given().prefix).toBe('own')
+  })
+
+  it('gives the engine the plugins the app passes, and none when it passes none', async () => {
+    const { rtl } = await import('@umber-style/rtl')
+    const plugins = [rtl()]
+    lib.configure({ plugins })
+    expect(given().plugins).toBe(plugins)
+    lib.configure()
+    expect(given().plugins).toBeUndefined()
+  })
+
+  it('passes the raw parts of the theme as they are: its $modes decides, not an option', () => {
+    lib.configure({ serverTheme: lib.baseTheme })
+    expect(given()).not.toHaveProperty('modes')
+    expect(given()).not.toHaveProperty('rawKeys')
+    expect(given().serverTheme.$modes).toMatchObject({ breakpoints: 'asIs' })
+  })
+})

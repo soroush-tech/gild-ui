@@ -1,0 +1,157 @@
+# The engine entry
+
+`@gild-ui/react/engine` holds the primitives of the styling engine that an app uses to style the page itself. Most apps need only `Global` and `globalStyles`; the cache provider and the nonce source are for server rendering.
+
+```ts
+import { Global } from '@gild-ui/react'
+import {
+  asIs,
+  configure,
+  createCache,
+  defineTheme,
+  dir,
+  globalStyles,
+  rtl,
+  CacheProvider,
+  styleCache,
+  setNonceSource,
+} from '@gild-ui/react/engine'
+```
+
+An app never imports the engine itself. It configures it, once, with `configure` (below), in its setup module, and what it needs from the engine is exported here and from the other entries of this package. The package configures nothing on its own: importing an entry has no side effect, so `package.json` says `"sideEffects": false`.
+
+## `configure`
+
+`configure({ serverTheme, cache?, prefix?, plugins? })` sets the engine up. **The app calls it once for the whole program**, in a `setup` module of its own: one file next to its themes (`src/theme/setup.ts`) that imports them and exports a `setup()` function. Every entry of the app that runs first calls `setup()` before anything renders (the table below). `init`, `create` and `migrate` write that module and the calls.
+
+```ts
+// src/theme/setup.ts
+import { configure } from '@gild-ui/react/engine'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light })
+}
+```
+
+The options are kept in a registry on `globalThis`, shared by the client build, the server components build and every copy of the packages in the process, so **one call configures them all** (one process on a server, one page in the browser). A component defines its styles when its module is imported and binds nothing: the engine binds at the first render, the first read of the theme or the first `getEngine()`, so the order of the modules does not matter. The call comes before the first of those.
+
+- **The same call again does nothing**, so every entry may call `setup()`: the same options by value (the same cache, a theme of the same contents) are a no-op.
+- **Other options** throw `configure was already called.` in production and in tests, and replace the first ones with a warning in development (a hot reload of the setup module applies). The first call after the engine was used with other options throws `configure must be called before the default style is used.`.
+- **In tests**, the setup file of the test runner calls `setup()` once, before any test renders; every test file that calls it again changes nothing.
+
+| Option        | Is                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `serverTheme` | The theme of anything with no provider above it, on the server and in the browser: what a server component reads, what a client component with no provider reads, what `LayoutProvider` builds on, and what the outermost `ThemeProvider` renders on the server and while the browser hydrates. Required once the app registers its themes; the built-in theme when left out. Pass the same one on both sides. |
+| `cache`       | The cache every rule is written to. `styleCache`, the library's own, when left out. `createCache`, exported here, makes one of your own.                                                                                                                                                                                                                                                                       |
+| `prefix`      | The class prefix. It is the prefix of the cache (`soroush` for `styleCache`), so leave it out unless the cache is your own.                                                                                                                                                                                                                                                                                    |
+| `plugins`     | What each declaration goes through before it is written, in order: `[rtl()]` writes both directions of every class (see [Right to left](#right-to-left)). None by default, and then the output is what it is without the option.                                                                                                                                                                               |
+
+There is no `modes` or `rawKeys` option: what stays a real value instead of a CSS variable is written in the theme, under `$modes` (breakpoints, transitions, sizes, typography, layout, `components` and `defaults` are the library's own; an app marks its own parts with `asIs()`, `val()`, `fallback()` and `variable()` and `defineTheme`, all exported here). See [Theming](./theming.md#building-themes-with-createtheme).
+
+**Where `setup()` is called.** Each entry of the app that runs first calls it, before anything renders:
+
+| App                   | Where `setup()` is called                                                                                                                                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next.js, App Router   | `instrumentation.ts` (`register()`, the server when it starts), `instrumentation-client.ts` (the browser, before hydration) **and the root layout** (`next build` never calls `register()` while it prerenders) |
+| Vike                  | `+onCreateGlobalContext.ts`, with no `.server` or `.client` in its name: it runs once on the server (the development server, the prerender) and once in the browser                                             |
+| Vite and React Router | The first lines of `src/main.tsx`, and of the server entry (`entry-server.tsx`) when the app renders on a server                                                                                                |
+| Astro                 | An integration in `astro.config`: `injectScript('before-hydration', ...)` for the browser, before an island hydrates, and `injectScript('page-ssr', ...)` for the server render                                 |
+| Tests                 | `setup()` in the setup file of the test runner (`beforeAll(setup)` in a test file)                                                                                                                              |
+
+```ts
+// instrumentation.ts, at the root of a Next.js app (next to `app`)
+import { setup } from './app/setup'
+
+export function register(): void {
+  setup()
+}
+```
+
+```ts
+// +onCreateGlobalContext.ts, in src/pages (Vike)
+import { setup } from '../theme/setup'
+
+export function onCreateGlobalContext(): void {
+  setup()
+}
+```
+
+```js
+// astro.config.mjs: an integration that runs setup() in the browser and on the server
+function setupEngine() {
+  const run = "import { setup } from '/src/theme/setup.ts'; setup()"
+  return {
+    name: 'setup-engine',
+    hooks: {
+      'astro:config:setup': ({ injectScript }) => {
+        injectScript('before-hydration', run)
+        injectScript('page-ssr', run)
+      },
+    },
+  }
+}
+```
+
+In development, the first `ThemeProvider` that renders on an engine that `configure` never set up warns once: `[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` The app then renders as an unconfigured engine does, with the engine's own defaults.
+
+## Right to left
+
+An app that has pages in a right-to-left language opts in once, in `setup()`, and the same components, with the same CSS, serve both directions:
+
+```ts
+// src/theme/setup.ts
+import { configure, rtl } from '@gild-ui/react/engine'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light, plugins: [rtl()] })
+}
+```
+
+- **Every class holds both directions.** A declaration that has a side (`margin-left`, `padding-right`, `left`, `border-right`, a corner radius, `float`, `text-align: left`, the `x` of a shadow, `translateX()`, `background-position`) is written as it is under `:dir(ltr)` and for the other side under `:dir(rtl)`, in the one class. A declaration without a side stays in the class. Logical properties (`margin-inline-start`, `inset-inline-end`) and vertical values are left as they are. The style props of `@soroush.tech/styled-system` (`ml`, `pr`, `textAlign`) are flipped the same way.
+- **The direction is the `dir` attribute.** The app writes `dir` (and `lang`) on `<html>`, and the browser picks by the nearest element that has one: in the root layout of Next.js (`<html lang="ar" dir="rtl">`, per request, from the request's path, header or a search parameter), in the template of Vike, or `document.documentElement.dir = 'rtl'` when the user changes language. That is an attribute change: no render, no new class, and the server render and the hydration are the same for both directions.
+- **An area of the other direction** (a canvas, a map, a code sample) sits in `Direction`, from `@gild-ui/react/Direction`: a `div` with the `dir` attribute whose class has `display: contents`, so it takes no space. It has no context, so it works in server components, and an app may wrap itself in one instead of writing `dir` on `<html>`.
+- **`dir({ ltr, rtl })`** gives a property a value of its own for each direction, written as it is given and never flipped; a side left out writes nothing for that direction. It is for a value that the plugin cannot know, and it is a feature of the plugin: with none, the declaration is left out. Pass the same value twice to keep a declaration where it is.
+- **A browser without `:dir()`** drops the rules of the directions, and `@supports not selector(:dir(ltr))` gives it the left-to-right declarations: an app that is not mirrored there, never a broken one.
+- **What a component of the library does.** Layout mirrors on its own: the padding of a button, the side of a drawer or a snackbar, a slider, a switch, the corners of a button group. The glyphs that point along a row (the chevrons of pagination, a breadcrumb, a submenu, the buttons of a tab list and of a transfer list) turn around. What is placed from a measurement (a menu, a popover, a tooltip, the indicator of a tab) is placed in pixels and keeps the page's coordinates: its base insets (`left: 0` on the fixed surface) are written with `keep()`, so the plugin never adds a `right` beside the `left` the placement writes, and a tooltip's arrow keeps its `left` and `right` too. The sideways thumb of a `ScrollArea` counts from the inline start with `inset-inline-start`, so it starts on the right in a right-to-left page, with or without the plugin. A few components write a right-to-left rule of their own for an app that does not mirror itself; they write none when the plugin is on, so the plugin never flips it twice.
+- **Options.** `rtl(options)` turns each kind off (`margin`, `padding`, `inset`, `border`, `borderRadius`, `float`, `textAlign`, `direction`, `boxShadow`, `textShadow`, `translateX`, `backgroundPosition`, `cursor`) or `urls` on (`chevron-left.svg` is `chevron-right.svg`).
+- **Limits.** A value held in a theme token is not seen (the plugin is given `var(--shadow)`): use `dir()`. A declaration with a side has the specificity of two classes under `:dir()`. The `background` shorthand, `rotate()`, `skewX()` and `scroll-margin-*` are not flipped. The `name`s of the plugins are part of the stamp of the cache, so a browser with other plugins than the server throws an error that names them.
+
+On React Native the same `rtl()` is given to `configure` of `@gild-ui/react-native/engine`, and `Direction` of `@gild-ui/react-native/Direction` sets the `direction` of a subtree (see its README). The types `CachePlugin` and `ThemeRefs` are exported here too.
+
+## `Global` and `globalStyles`
+
+`Global` applies app-wide CSS and is typed against this package's `Theme`. Render it inside `ThemeProvider`, so what it reads resolves against the active theme.
+
+`globalStyles(theme)` is the base reset the library owns: box-sizing, margin and table resets, and theme-driven body colors. Compose it into your own styles; the font family, webfont loading and everything else app-specific stay yours.
+
+```tsx
+import { ThemeProvider } from '@gild-ui/react'
+import { Global } from '@gild-ui/react'
+import { globalStyles } from '@gild-ui/react/engine'
+
+;<ThemeProvider theme={theme}>
+  <Global styles={globalStyles} />
+  <App />
+</ThemeProvider>
+```
+
+## `CacheProvider` and `styleCache`
+
+For server rendering and critical-CSS extraction. `styleCache` is the library's own cache, the default of `configure`'s `cache`; `CacheProvider` makes a cache the one the components write to, and without a `value` it gives the cache of the configured engine. Render the page under `<CacheProvider value={styleCache}>` (or `<CacheProvider>`) and extract the styles it used with `styleServer` from [`@gild-ui/react/server`](./server.md), which reads the same cache. The provider, the extraction and the engine's styles share one cache, so a page holds each rule once. Without the provider, extraction finds nothing and every styled element sends its own `<style>` element instead.
+
+An app that passes its own `cache` to `configure` renders under `<CacheProvider>` with no `value`, or with that cache. An app that does not render on the server does not use these.
+
+## `setNonceSource`
+
+For a strict style policy (`style-src 'nonce-...'` with no `'unsafe-inline'`) on a server that makes a nonce for each request. `setNonceSource(read)` tells the engine where the nonce of the current request is: `read` returns the nonce, or a promise of it, or `undefined`. Call it once, at module level, before the first render.
+
+```ts
+import { setNonceSource } from '@gild-ui/react/engine'
+import { headers } from 'next/headers'
+
+setNonceSource(async () => (await headers()).get('x-nonce') ?? undefined)
+```
+
+The App Router recipe, with the middleware that makes the nonce, is in the setup guide of the package (`docs/consumer/setup.md`): it pairs this with `StyleRegistry` from [`@gild-ui/react/next`](./next.md).

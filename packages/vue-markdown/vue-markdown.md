@@ -1,0 +1,57 @@
+# Vue markdown package conventions
+
+`@gild-ui/vue-markdown` is the markdown viewer of Gild UI for Vue, the Vue counterpart of
+[`@gild-ui/react-markdown`](../react-markdown): **the same component names, props, theme slots and theme
+configuration**, drawn with [`@gild-ui/vue`](../vue). It follows [`../packages.md`](../packages.md) (layout,
+`publishConfig` dist-swap, 100% coverage, the lockstep version), [`../react-markdown/markdown.md`](../react-markdown/markdown.md)
+for what the markdown components are, and [`../vue/vue.md`](../vue/vue.md) for how a component is written in Vue.
+
+## What is in this release
+
+`Preview` and `CodeBlock`, the viewers. The editor (`Control`, `Toolbar`, `Editor`), live editing (`LiveEdit`) and
+Mermaid diagrams are **not in this release**: they follow under
+[#123](https://github.com/soroush-tech/gild-ui/issues/123) once the viewer is proven, and
+`src/exports.test.ts` lists each name left out. A ` ```mermaid ` fence is drawn as an ordinary code block, and
+`slotProps.mermaid` does not exist.
+
+## Parsing is shared, rendering is Vue
+
+The markdown string to the tree is **one module**, in the web package:
+`../react-markdown/src/tree/parseMarkdown.ts` (the pipeline of `Preview`: `remark-parse`, `remark-gfm`,
+`remark-rehype`, `rehype-slug`, `rehype-highlight`, markup in the source kept as text) with the table of
+what each element takes (`../react-markdown/src/tree/elements.ts`: the props of `Typography` and `View` for each
+tag, the reading of a node, the check of an address). `@gild-ui/react-markdown` renders its tree through
+`react-markdown` and does not import them; this package walks the same tree itself.
+
+- **No package re-exports another.** As `@gild-ui/vue` does with the React package's types, this package
+  _compiles_ those two modules in (relative imports, `../../../react-markdown/src/tree/...`) and depends on
+  the parser libraries by name. `@gild-ui/react-markdown` is a dev dependency, for the type test and the
+  markup test. `CodeBlock.syntax.ts` (the CSS of the highlight tokens) and `CodeBlock.data.ts` (`ThemeSyntax`,
+  `syntaxDark`, `syntaxLight`) are shared the same way.
+- **The tree walker is `src/Preview/render.ts`**: one function for each kind of node, `h` of Vue, and
+  the `slotProps` of the element merged over its defaults. A new element is a case of `renderElement`.
+- **Parts for what `@gild-ui/vue` lacks** (`src/Preview/parts.ts`): a link, a quote, an image, the checkbox of a
+  task and the parts of a table are drawn with the markup of the web components and their own CSS. When
+  `@gild-ui/vue` ships one, `render.ts` takes it from there and the part goes.
+- **`src/props.ts`, `src/icons.ts`** hold what `@gild-ui/vue` does not export and this package needs: the
+  merge of overrides and the declaration of props, and the two icons of the copy control.
+
+## The same markup, tested
+
+`src/parity.test.ts` renders each document with `@gild-ui/react-markdown` (`react-dom/server`) and with this package
+(`vue/server-renderer`) and compares the trees: every element, attribute and text, the classes that are
+not made by the engine, and the engine's classes on the elements `Typography` and `View` draw. What is not
+compared, and why, is written at the top of the file. A new element adds a document there.
+
+## The theme
+
+`MarkdownPreview` and `CodeBlock` are registered on `ThemeComponents` of `@gild-ui/vue`, and `theme.syntax`
+on the core's `Theme`, by one pair of `declare module` blocks in `src/themeTypes.ts`, which every entry imports. A
+theme that renders `CodeBlock` must merge `syntaxDark` or `syntaxLight`. `type-tests/augmentation.ts` holds
+the wiring through the built declarations; `type-tests/sameApi.ts` holds the props to the React package's.
+
+## Tests
+
+`vitest` with `@vue/test-utils` in jsdom; the setup file configures the engine with a theme that has the syntax
+colours. 100% coverage of `src` (the shared modules are covered by `@gild-ui/react-markdown`'s tests).
+`pnpm test:types` builds what the type tests read.

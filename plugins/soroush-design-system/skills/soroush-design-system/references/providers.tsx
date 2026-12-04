@@ -1,67 +1,32 @@
 'use client'
 
-import { useServerInsertedHTML } from 'next/navigation'
-import { useState } from 'react'
-import createCache from '@emotion/cache'
-import { CacheProvider, Global } from '@soroush.tech/design-system/engine'
-import { ThemeProvider } from '@soroush.tech/design-system/theme'
-import { light } from '@/theme'
+// `components` holds functions, which cannot cross from the server to the browser, so the client
+// side takes the themes from this module. It configures nothing: `setup()` does, in
+// `instrumentation-client.ts` for the browser.
+import { themes } from '@/theme'
+import { Global } from '@gild-ui/react/Global'
+import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
+import type { ReactNode } from 'react'
+import { useScheme } from './scheme'
 
-/** Collects emotion styles rendered on the server and re-injects them into the
- *  HTML stream, so server-rendered markup arrives already styled. */
-function useEmotionRegistry() {
-  const [{ cache, flush }] = useState(() => {
-    const cache = createCache({ key: 'dc' })
-    cache.compat = true
-    const prevInsert = cache.insert
-    let inserted: string[] = []
-    cache.insert = (...args) => {
-      const serialized = args[1]
-      if (cache.inserted[serialized.name] === undefined) inserted.push(serialized.name)
-      return prevInsert(...args)
-    }
-    const flush = () => {
-      const prev = inserted
-      inserted = []
-      return prev
-    }
-    return { cache, flush }
-  })
-
-  useServerInsertedHTML(() => {
-    const names = flush()
-    if (names.length === 0) return null
-    let styles = ''
-    for (const name of names) styles += cache.inserted[name]
-    return (
-      <style
-        data-emotion={`${cache.key} ${names.join(' ')}`}
-        dangerouslySetInnerHTML={{ __html: styles }}
-      />
-    )
-  })
-
-  return cache
-}
-
-export default function Providers({ children }: Readonly<{ children: React.ReactNode }>) {
-  const cache = useEmotionRegistry()
+// `useScheme` is the `serverTheme` on the server and while the browser hydrates, then the chosen
+// one: the provider renders the default first and the chosen one after, so the browser corrects the
+// page once, with no hydration warning.
+export default function Providers({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <CacheProvider value={cache}>
-      <ThemeProvider theme={light}>
-        <Global
-          styles={(theme) => ({
-            '*, *::before, *::after': { boxSizing: 'border-box' },
-            body: {
-              margin: 0,
-              backgroundColor: theme.background.primary,
-              color: theme.text.initial,
-              fontFamily: theme.fonts.body,
-            },
-          })}
-        />
-        {children}
-      </ThemeProvider>
-    </CacheProvider>
+    <ThemeProvider theme={themes[useScheme()]}>
+      <Global
+        styles={(theme) => ({
+          '*, *::before, *::after': { boxSizing: 'border-box' },
+          body: {
+            margin: 0,
+            fontFamily: theme.fonts.body,
+            background: theme.background.primary,
+            color: theme.text.initial,
+          },
+        })}
+      />
+      {children}
+    </ThemeProvider>
   )
 }

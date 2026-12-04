@@ -2,7 +2,13 @@
 import { describe, expect, it } from 'vitest'
 import { MARKER } from '../templates/templates'
 import { VITE_ROOT } from '../testApp'
-import { createInstallCommand, isPlanEmpty, planInit, type InitFacts } from './planInit'
+import {
+  createInstallAllCommand,
+  createInstallCommand,
+  isPlanEmpty,
+  planInit,
+  type InitFacts,
+} from './planInit'
 
 function createFacts(
   overrides: Partial<InitFacts> = {},
@@ -16,7 +22,7 @@ function createFacts(
     hasDesignSystem: false,
     needsParcelPackageExports: false,
     packageManager: { name: 'pnpm', isYarnBerry: false },
-    version: '2.2.0',
+    version: '0.1.0',
     scheme: 'light',
     readFile: (path) => files[path],
     ...overrides,
@@ -29,16 +35,22 @@ describe('planInit', () => {
     expect(plan.creates.map((file) => file.path)).toEqual([
       'src/theme/themes.ts',
       'src/theme/Providers.ts',
+      'src/theme/setup.ts',
     ])
     // The app imports its own files with `.tsx`, so the new imports carry `.ts`.
     expect(plan.creates[1].content).toContain("import themes from './themes.ts'")
+    expect(plan.creates[2].content).toContain("import themes from './themes.ts'")
+    expect(plan.creates[2].content).toContain('configure({ serverTheme: themes.light })')
     expect(plan.edits).toEqual([
       expect.objectContaining({ path: 'src/main.tsx', before: VITE_ROOT }),
     ])
     expect(plan.edits[0].after).toContain("import { Providers } from './theme/Providers.ts'")
+    // The root calls setup() before anything renders.
+    expect(plan.edits[0].after).toContain("import { setup } from './theme/setup.ts'")
+    expect(plan.edits[0].after).toMatch(/\n\nsetup\(\)\n/)
     expect(plan.install).toEqual({
       command: 'pnpm',
-      args: ['add', '@soroush.tech/design-system@^2.2.0', '--ignore-scripts'],
+      args: ['add', '@gild-ui/react@^0.1.0', '@gild-ui/core@^0.1.0', '--ignore-scripts'],
       env: {},
     })
     expect(plan.skips).toEqual([])
@@ -56,8 +68,10 @@ describe('planInit', () => {
     expect(plan.creates.map((file) => file.path)).toEqual([
       'src/theme/themes.js',
       'src/theme/Providers.js',
+      'src/theme/setup.js',
     ])
     expect(plan.edits[0].after).toContain("import { Providers } from './theme/Providers'")
+    expect(plan.edits[0].after).toContain("import { setup } from './theme/setup'")
   })
 
   it('puts the theme folder next to the root in an app with no src folder', () => {
@@ -67,7 +81,11 @@ describe('planInit', () => {
         root: { path: 'index.jsx', source: 'root.render(<App />)' },
       })
     )
-    expect(plan.creates.map((file) => file.path)).toEqual(['theme/themes.ts', 'theme/Providers.ts'])
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'theme/themes.ts',
+      'theme/Providers.ts',
+      'theme/setup.ts',
+    ])
   })
 
   it('changes nothing on a second run: it finds its own files by their marker', () => {
@@ -78,6 +96,7 @@ describe('planInit', () => {
         {
           'src/theme/themes.ts': `${MARKER} edited by the developer`,
           'src/theme/Providers.ts': `${MARKER}`,
+          'src/theme/setup.ts': `${MARKER}`,
         }
       )
     )
@@ -85,8 +104,23 @@ describe('planInit', () => {
     expect(isPlanEmpty(plan)).toBe(true)
   })
 
+  it('still finds the files an earlier release wrote, under the former package name', () => {
+    const wrapped = planInit(createFacts()).edits[0].after
+    const plan = planInit(
+      createFacts(
+        { root: { path: 'src/main.tsx', source: wrapped }, hasDesignSystem: true },
+        {
+          'src/theme/themes.ts': '// Set up by @soroush.tech/design-system init. Your themes',
+          'src/theme/Providers.ts': '// Set up by @soroush.tech/design-system init. The app',
+          'src/theme/setup.ts': '// Set up by @soroush.tech/design-system init. Configures',
+        }
+      )
+    )
+    expect(isPlanEmpty(plan)).toBe(true)
+  })
+
   it('finds its import in double quotes too', () => {
-    const source = `import { Providers } from "./theme/Providers.ts"\n${VITE_ROOT}`
+    const source = `import { Providers } from "./theme/Providers.ts"\nimport { setup } from "./theme/setup.ts"\n${VITE_ROOT}`
     const plan = planInit(createFacts({ root: { path: 'src/main.tsx', source } }))
     expect(plan.edits).toEqual([])
   })
@@ -101,9 +135,13 @@ describe('planInit', () => {
         path: 'src/theme/Providers.ts',
         reason: 'would read src/theme/themes.ts, which init did not write',
       },
+      {
+        path: 'src/theme/setup.ts',
+        reason: 'would read src/theme/themes.ts, which init did not write',
+      },
     ])
     expect(plan.manual).toEqual([
-      'Set up the theme by hand: https://docs.soroush.tech/design-system/getting-started/installation/',
+      'Set up the theme by hand: https://gild-ui.soroush.design/react/installation/',
     ])
     // The package is still installed.
     expect(plan.install).toBeDefined()
@@ -111,11 +149,26 @@ describe('planInit', () => {
 
   it('never overwrites existing providers', () => {
     const plan = planInit(createFacts({}, { 'src/theme/Providers.ts': 'export {}' }))
-    expect(plan.creates.map((file) => file.path)).toEqual(['src/theme/themes.ts'])
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/setup.ts',
+    ])
     expect(plan.skips).toEqual([
       { path: 'src/theme/Providers.ts', reason: 'exists, and init did not write it' },
     ])
     expect(plan.edits).toEqual([])
+  })
+
+  it('never overwrites an existing setup module, and does not call it', () => {
+    const plan = planInit(createFacts({}, { 'src/theme/setup.ts': 'export {}' }))
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/Providers.ts',
+    ])
+    expect(plan.skips).toEqual([
+      { path: 'src/theme/setup.ts', reason: 'exists, and init did not write it' },
+    ])
+    expect(plan.edits[0].after).not.toContain('setup()')
   })
 
   it('wraps what the root renders, even when it is not JSX, in a file that can hold JSX', () => {
@@ -132,13 +185,25 @@ describe('planInit', () => {
     )
     expect(plan.edits).toEqual([])
     expect(plan.manual).toEqual([
+      "src/main.ts is not the standard shape, so init leaves it as it is. Add import { Providers } from './theme/Providers' to it, import { setup } from './theme/setup' and call setup() before anything renders, and wrap the tree it renders: render(<Providers><App /></Providers>).",
+    ])
+  })
+
+  it('does not ask for a call of a setup module that is not its own', () => {
+    const plan = planInit(
+      createFacts(
+        { root: { path: 'src/main.ts', source: 'root.render(createElement(App))' } },
+        { 'src/theme/setup.ts': 'export {}' }
+      )
+    )
+    expect(plan.manual).toEqual([
       "src/main.ts is not the standard shape, so init leaves it as it is. Add import { Providers } from './theme/Providers' to it, and wrap the tree it renders: render(<Providers><App /></Providers>).",
     ])
   })
 
   it('says what to add when it finds no root, or more than one', () => {
     const none = planInit(createFacts({ root: undefined, rootCandidates: [] }))
-    expect(none.creates).toHaveLength(2)
+    expect(none.creates).toHaveLength(3)
     expect(none.manual[0]).toMatch(/^init found no file that calls createRoot/)
     expect(none.manual[0]).toContain('import { Providers } from src/theme/Providers.ts')
     const several = planInit(
@@ -153,37 +218,57 @@ describe('planInit', () => {
 it('asks a Parcel app to read package exports, and edits no bundler config', () => {
   const plan = planInit(createFacts({ needsParcelPackageExports: true }))
   expect(plan.manual).toEqual([
-    'Parcel finds @soroush.tech/design-system/theme and the other subpaths only once it reads package exports. Add to package.json: "@parcel/resolver-default": { "packageExports": true }',
+    'Parcel finds @gild-ui/core/theme and the subpaths of @gild-ui/react only once it reads package exports. Add to package.json: "@parcel/resolver-default": { "packageExports": true }',
   ])
   expect(plan.edits.map((edit) => edit.path)).toEqual(['src/main.tsx'])
 })
 
 describe('createInstallCommand', () => {
   it("uses the app's package manager and runs no scripts", () => {
-    expect(createInstallCommand({ name: 'npm', isYarnBerry: false }, '2.2.0')).toEqual({
+    expect(createInstallCommand({ name: 'npm', isYarnBerry: false }, '0.1.0')).toEqual({
       command: 'npm',
-      args: ['install', '@soroush.tech/design-system@^2.2.0', '--ignore-scripts'],
+      args: ['install', '@gild-ui/react@^0.1.0', '@gild-ui/core@^0.1.0', '--ignore-scripts'],
       env: {},
     })
-    expect(createInstallCommand({ name: 'yarn', isYarnBerry: false }, '2.2.0').args).toEqual([
+    expect(createInstallCommand({ name: 'yarn', isYarnBerry: false }, '0.1.0').args).toEqual([
       'add',
-      '@soroush.tech/design-system@^2.2.0',
+      '@gild-ui/react@^0.1.0',
+      '@gild-ui/core@^0.1.0',
       '--ignore-scripts',
     ])
-    expect(createInstallCommand({ name: 'bun', isYarnBerry: false }, '2.2.0').command).toBe('bun')
+    expect(createInstallCommand({ name: 'bun', isYarnBerry: false }, '0.1.0').command).toBe('bun')
   })
 
   it('turns scripts off for Yarn 2 and later through its setting, which takes no flag', () => {
-    expect(createInstallCommand({ name: 'yarn', isYarnBerry: true }, '2.2.0')).toEqual({
+    expect(createInstallCommand({ name: 'yarn', isYarnBerry: true }, '0.1.0')).toEqual({
       command: 'yarn',
-      args: ['add', '@soroush.tech/design-system@^2.2.0'],
+      args: ['add', '@gild-ui/react@^0.1.0', '@gild-ui/core@^0.1.0'],
       env: { YARN_ENABLE_SCRIPTS: 'false' },
     })
   })
 
   it('pins a prerelease exactly', () => {
-    expect(createInstallCommand({ name: 'npm', isYarnBerry: false }, '2.3.0-alpha.1').args[1]).toBe(
-      '@soroush.tech/design-system@2.3.0-alpha.1'
+    expect(createInstallCommand({ name: 'npm', isYarnBerry: false }, '0.1.0-alpha.1').args[1]).toBe(
+      '@gild-ui/react@0.1.0-alpha.1'
     )
+  })
+})
+
+describe('createInstallAllCommand', () => {
+  it("installs what package.json lists with the app's package manager, running no scripts", () => {
+    expect(createInstallAllCommand({ name: 'npm', isYarnBerry: false })).toEqual({
+      command: 'npm',
+      args: ['install', '--ignore-scripts'],
+      env: {},
+    })
+    expect(createInstallAllCommand({ name: 'pnpm', isYarnBerry: false }).args).toEqual([
+      'install',
+      '--ignore-scripts',
+    ])
+    expect(createInstallAllCommand({ name: 'yarn', isYarnBerry: true })).toEqual({
+      command: 'yarn',
+      args: ['install'],
+      env: { YARN_ENABLE_SCRIPTS: 'false' },
+    })
   })
 })

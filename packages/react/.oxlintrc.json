@@ -1,0 +1,15 @@
+{
+  "extends": ["../eslint-config/.oxlintrc.storybook.json"],
+  "env": { "browser": true },
+  "ignorePatterns": ["dist", "coverage", "storybook-static", ".design-sync"],
+  "overrides": [
+    {
+      "files": ["*.config.ts", "vitest.setup.ts", "scripts/**", ".storybook/**"],
+      "env": { "node": true }
+    },
+    {
+      "files": ["type-tests/**"],
+      "rules": { "react-refresh/only-export-components": "off" }
+    }
+  ]
+}

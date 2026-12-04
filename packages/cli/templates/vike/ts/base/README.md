@@ -1,6 +1,6 @@
 # __TITLE__
 
-A [Vike](https://vike.dev) app on the [@soroush.tech design system](https://docs.soroush.tech):
+A [Vike](https://vike.dev) app on [Gild UI](https://gild-ui.soroush.design):
 <!-- @if isomorphic -->
 prerendered at build time with its styles in the HTML, then moving between pages with no reload.
 <!-- @elif ssr -->
@@ -16,6 +16,7 @@ every page prerendered to HTML at build time, with its styles, and no JavaScript
 - `src/pages/` holds the pages: a folder per route, each with its `+Page`.
 - `src/pages/+Layout.tsx` is the frame every page renders in, inside the app's providers.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/pages/+onCreateGlobalContext.ts` runs it on the server and in the browser.
 <!-- @if isomorphic -->
 - In `src/pages/`, `+onRenderHtml` and `+onRenderClient` render the pages, with the styles each page uses in its HTML.
 <!-- @elif ssr -->
@@ -80,4 +81,4 @@ every page prerendered to HTML at build time, with its styles, and no JavaScript
 <!-- @endif -->
 
 Fonts: the theme names Space Grotesk and JetBrains Mono, and does not load them. See
-https://docs.soroush.tech/design-system/getting-started/installation/#fonts
+https://gild-ui.soroush.design/react/installation/#fonts

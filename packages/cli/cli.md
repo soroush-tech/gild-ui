@@ -1,24 +1,30 @@
 # Command line
 
-`@soroush.design/cli` holds the design system's command line: `init` sets the design system up in
-an existing app, and `create` starts a new one (RFC #84). This is the contributor's view. The
+`@soroush.design/cli` holds Gild UI's command line: `init` sets Gild UI up in
+an existing app, `create` starts a new one (RFC #84), and `migrate` moves an app to the latest
+Gild UI (#137). This is the contributor's view. The
 user's is [`docs/command-line.md`](./docs/command-line.md), which the docs site's `/cli/` page
 renders; [`README.md`](./README.md) is npm's short page, which points there.
 
-## Two ways in, one command line
+## One command line, one way in
 
-| Run as                                 | Bin                                 | The design system it installs                                                       |
-| -------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `npx @soroush.tech/design-system init` | `packages/design-system/src/bin.ts` | That package itself, found by its `package.json`                                    |
-| `npx @soroush.design/cli init`         | `packages/cli/src/bin.ts`           | The workspace's version, read at build time: a released one, even from an alpha cli |
+| Run as                         | Bin                       | The React range it checks                         |
+| ------------------------------ | ------------------------- | ------------------------------------------------- |
+| `npx @soroush.design/cli init` | `packages/cli/src/bin.ts` | The workspace's React package, read at build time |
 
-`@soroush.tech/design-system` depends on this package at an exact version, and its bin is a
-shim: it calls this package's default export, `main(argv, io, designSystem)`, with its own
-`package.json`. So the version `init` installs and the React range it checks always come from
-the design system that ran it. This package never depends on the design system, so there is no
-cycle; its `type-tests/init` fixture reads the design system's built types by path.
+An app imports from `@gild-ui/react`, so that is what the command installs, at the version it
+was released next to: `src/designSystemPackage.ts` reads it from `packages/react/package.json` when
+this package is built, and the bundler keeps only that field. It is a released version, even from
+an alpha cli. `src/bin.ts` reads the package's name and its React peer range the same way.
 
-Publish this package first: the design system's release names its exact version. CD orders an
+`@gild-ui/react` has no bin and does not depend on this package: an app installs the React
+package and never the command line at run time. This package never depends on the package it
+installs, so there is no cycle; its `type-tests` read that package's built types by path. Build
+and publish the React package before this one, so the version it bundles exists on npm.
+
+An app counts as set up when it has `@gild-ui/react` as a dependency.
+
+Publish this package first: Gild UI's release names its exact version. CD orders an
 `all` run dependencies-first.
 
 ## Layout
@@ -26,19 +32,28 @@ Publish this package first: the design system's release names its exact version.
 - `src/main.ts` reads the command line, and holds the help: `USAGE` with no command, and `HELP`,
   each command's own, which `<command> --help` and a wrong option print. `src/init.ts` runs
   `init`, and `src/create/` runs `create`.
-- `src/detect/` reads the app: its package manager, React, its root, a workspace's apps, git.
+- `src/detect/` reads the app: its package manager, React, its root, a workspace's apps.
 - `src/plan/` works out every change from what `detect` read, writing nothing: the files, the
-  root's edit, the install. It reads files only through `InitFacts.readFile`.
+  root's edit, the install. It reads files only through `InitFacts.readFile`. `setupWiring.ts`
+  holds where an app calls `setup()` (the module that configures the engine, once for the whole
+  program): the entry of each framework `detect.findFramework` names - Vike's
+  `+onCreateGlobalContext`, the root of a Vite or React Router app, an Astro integration, Next.js's
+  `instrumentation.ts`, `instrumentation-client.ts` and root layout. `init` uses it for the root of a
+  client-rendered app and `migrate` for every framework; both follow the safety rules: it edits a file
+  only in the standard shape and prints the lines to add for any other.
 - `src/apply/` writes the plan, taking every change back when a write fails.
-- `src/templates/` holds the files `init` writes. Each starts with `MARKER`, which is how a second
-  run tells its own files from the app's.
+- `src/templates/` holds the files `init` writes. Each starts with `MARKER`
+  (`// Set up by @gild-ui/react init.`), which is how a second run tells its own files from the
+  app's. A file that starts with an earlier marker, the former library name or `@soroush.tech/design-system`,
+  is still init's own.
+- `src/migrate/` runs `migrate`: `migrate.ts` is the runner, `steps/` holds the steps.
 - `src/closing.ts` holds the lines both commands end on: the fonts, and the agent suggestions.
 
 ## How `create` works, and where a starter plugs in
 
 `create` is the same for every framework. A starter, in `src/create/starters.ts`, only supplies
 the files: `createFiles(facts)` gets the name, the language, the scheme, whether to add the
-sample data pages, and the design system's version, and returns each file by its path from the app's folder, its `package.json` among them.
+sample data pages, and the React package's version, and returns each file by its path from the app's folder, its `package.json` among them.
 `create` does the rest:
 
 1. It reads the options, and asks for what it was not told, in a terminal only.
@@ -47,7 +62,7 @@ sample data pages, and the design system's version, and returns each file by its
 3. It plans: the starter's files, and `<package manager> install` with no scripts. The package
    manager is the one that ran it, read from `npm_config_user_agent`; a new app has no lockfile.
 4. It shows the plan with `formatPlan`, and writes with `applyPlan` after a yes.
-5. It installs, then runs `git init` with no commit, unless the folder is in a repository.
+5. It installs. It runs no git: committing the new app is the person's.
 
 When a write or the install fails, it takes the app away: the folder it made, or what it wrote in
 the empty folder it was given. To add a starter, add it to `STARTERS`; the first one is the
@@ -88,22 +103,23 @@ template is not a program until its markers are applied; the apps it writes are 
 typechecked as the `type-tests/create-*` fixtures, which the starters' tests keep in step.
 
 What stays in code: `package.json` (its packages come from the choices, at the versions in this
-package's own `devDependencies`), and the themes and `Providers`, which are `init`'s templates
-(`src/templates/templates.ts`).
+package's own `devDependencies`), and the themes, `Providers` and `setup`, which are `init`'s templates
+(`src/templates/templates.ts`); the starters wire `setup()` with their own files (Vike's
+`+onCreateGlobalContext`, `main.tsx`, an integration in `astro.config.mjs`).
 
 ### The Astro starter
 
 `templates/astro/` writes an Astro app whose React parts are islands. Astro renders an island
-with plain `react-dom/server`, not as a server component, so the design system needs no
-`'use client'`, and Emotion writes each island's styles into its HTML with no extraction. Each
-island is its own React root: each is exported inside `withIsland` (`src/theme/Island`), which
+with plain `react-dom/server`, not as a server component, so Gild UI needs no
+`'use client'`, and the styling engine writes each island's styles into its HTML with no
+extraction. Each island is its own React root: each is exported inside `withIsland` (`src/theme/Island`), which
 renders it inside the theme - and the query client and the Redux store, one of each in the
 browser for every island - so its hooks find them; the header's
 `<Providers>` draws the base styles once a page, and the scheme is a small shared store
 (`useSyncExternalStore`, with the default as the server snapshot, so an island hydrates on the
 HTML it got). With islands (SSR), the layout has Astro's `<ClientRouter />` and a
-script on `astro:before-swap` that keeps Emotion's style tags in the head, which the router would
-otherwise replace, and moves the next page's inline styles there, except its base styles, which
+script on `astro:before-swap` that keeps the engine's style elements and markers (the very ones its
+cache writes into) in the head, which the router would otherwise replace, and moves the next page's inline styles there, except its base styles, which
 the header draws. SSR adds `output: 'server'` with `@astrojs/node` standalone, and an item route
 that reads its id on each request (`Astro.rewrite('/404')` for an unknown one).
 The home page's counter and greeting are islands of their own with `client:only`, children of
@@ -129,7 +145,8 @@ TypeScript 6 at most, so the starter's TypeScript is this package's `typescript-
 - `ssg/`: `Page` and `Layout` load at build time only, and there is no `+onRenderClient`, so a
   page ships no script; the layout has no scheme switch.
 
-`+onRenderHtml` renders the page with `@emotion/server` on the design system's `styleCache`, and
+`+onRenderHtml` renders the page with `styleServer` from `@gild-ui/react/server` (Gild UI's
+`styleCache`; no `@umber-style/*` dependency in the app), and
 puts the styles it used in the head; `+onRenderClient` hydrates it with the same cache. Both
 render `PageShell`, the page inside `+Layout`, which renders `<Providers>`: the providers live in
 the app, so the scheme it holds can switch the theme.
@@ -150,7 +167,7 @@ from `src/routes` with `createBrowserRouter`. Every page is a child of a pathles
 `errorElement`, inside `src/pages/Layout`, so a path with no page (`*`), a loader's 404 and a
 render error all show `ErrorPage` in the layout. The layout renders `<Providers>` and the query
 client, as Vike's `+Layout` does; the Redux store is provided in `src/main`, above the router.
-The design system's `Link` always renders an `<a>`, so `src/components/RouterLink` gives it
+Gild UI's `Link` always renders an `<a>`, so `src/components/RouterLink` gives it
 `useHref` and `useLinkClickHandler` to move with no reload. With the sample data and no data
 library, `items/loader` and `item/loader` read `src/data/items` (`data(..., { status: 404 })` for
 an unknown id); with TanStack Query or SWR there is no loader, the pages query `src/data/api`,
@@ -158,9 +175,105 @@ and msw answers `/api/items`. msw starts with a top-level `await` in `src/main`,
 router. Its fixtures are `type-tests/create-react-router`, `-libraries` (TanStack Query, msw,
 zustand, React Hook Form), `-more` (SWR, Redux Toolkit, React Hook Form) and `-jotai`.
 
+## How `migrate` works, and how to add a step
+
+`migrate` moves an app forward, from `@soroush.tech/design-system` 2.x or any released Gild UI
+version, to the latest version the command line carries (or `--to <version>`). It reuses init's
+safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`,
+`applyPlans` (`applyPlan` for several plans, with one undo list) and the install command.
+
+1. **Detect** (`detectVersion.ts`): the package the app is on, of those the steps start from or
+   end on, newest first, and its version: from `node_modules/<package>/package.json`, or the lowest
+   version of the range in `package.json`, whichever is higher (an install behind `package.json`
+   means the app was moved and not installed yet, which keeps a second run a no-op).
+2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from the app's package and version,
+   the step whose `from` matches, then from where it ends, until the target. No step for the
+   version is a message: already there (status `nothing`), a version no step starts from, or a
+   `--to` no step ends at (status `refused`).
+3. **Plan** (`simulate.ts`): every step's `plan(app)` runs in memory on the app as the steps before
+   it leave it, so step 2 reads step 1's edits; nothing is written between steps. After a step's
+   own changes the runner moves the app to the step's `to`: its package takes `^to.version` in the
+   section the former one was in, and the former one goes. The output (`formatMigration.ts`) is
+   grouped by step: dependencies, creations and edits as diffs, and the report items to decide.
+4. **Apply** (`migrate.ts`): no write without a yes, or `--yes`; no terminal and no `--yes` is a
+   preview; `--dry-run` writes nothing. Then the steps' plans in order with `applyPlans`, one
+   install at the end, and the report items again as a checklist. **It runs no git, and no
+   command but the install**: a studio runs the bin in a container with no git directory, and
+   commits the result itself. The detection reads `node_modules` from disk, and nothing fetches.
+
+**From a script (`--json`).** `runMigrate` builds one `MigrationReport` (`migrate.ts`) for every
+run, and `--json` prints it as the only thing on stdout (the text a person reads is dropped, the
+install's output is captured, and nothing is asked: without `--yes` it is a preview):
+
+```json
+{
+  "from": { "package": "@soroush.tech/design-system", "version": "2.9.0" },
+  "to": { "package": "@gild-ui/react", "version": "0.1.0" },
+  "status": "planned",
+  "steps": [
+    {
+      "id": "gild-ui-0.1.0",
+      "summary": "imports move to @gild-ui/*, ...",
+      "dependencies": [
+        { "name": "@gild-ui/react", "to": "^0.1.0", "action": "add" },
+        { "name": "@soroush.tech/design-system", "from": "^2.9.0", "action": "remove" }
+      ],
+      "files": [
+        { "path": "src/App.tsx", "action": "edit" },
+        { "path": "src/theme/sheet.ts", "action": "create" }
+      ],
+      "items": [
+        { "file": "src/App.tsx", "line": 12, "message": "[STY-007] ...", "code": "STY-007" }
+      ]
+    }
+  ],
+  "changedFiles": ["package.json", "src/App.tsx", "src/theme/sheet.ts"],
+  "installed": false,
+  "lockfileChanged": false
+}
+```
+
+`status` is `planned` (`--dry-run`, or no terminal and no `--yes`, or `--json` and no `--yes`),
+`nothing` (already on the target), `refused` (no `package.json`, no version found, no chain: the
+reason is `error.message`, `error.step` is the step's id when a step asked for what it may not and
+`null` otherwise; `from` and `to` are `null` when not known), `rolledBack` (a write failed and
+every change was taken back: `error.step` is the step whose write failed) or `applied`. An
+`applied` run with an `error` did not finish cleanly: the files are written, and either the
+install failed (`error.step` is `install`, `installed` is `false`) or a failed write could not
+be taken back in full. `lockfileChanged` compares the app folder's lockfile (pnpm, npm, yarn,
+bun) before and after the install by content. A dependency's `action` is `add`, `remove` or
+`change` (`from`, `to` are the ranges); `items[].code` is the `code` of the step's `report`
+change, an inventory id (`STY-007`) or the id of a check (`IMP-SPLIT`, `POST-TYPES`), stable per
+kind; `line` is 1-based. The exit code follows the report: `0` applied with nothing left for a
+person, `2` applied with items left, `3` nothing to migrate, `1` refused, rolled back, or applied
+with an `error`; `--dry-run` and previews exit `0` when a plan was printed and `3` when there is
+nothing to do. A wrong command line is `1`.
+
+A step is `src/migrate/steps/<id>/index.ts` exporting a `MigrationStep` (`step.ts`):
+`{ id, from: { package, range }, to: { package, version }, summary, plan(app) => Change[] }`.
+`range` is a version with `x` (`2.x`, `0.1.x`). `plan` only reads `app` (`packageJson`,
+`readFile`, `listFiles`) and answers with `Change`s: `create`, `edit` (the whole new text),
+`dependency` (`add`, `update`, `remove`; package.json is changed only this way) and `report` (a
+file and line that need a person, with a `code`: the stable id of its kind, which `--json` prints). To add one: write the folder (with `fixtures/before` and
+`fixtures/after`), import it in `steps/index.ts`, and test it on the fixtures' app. The runner's
+own tests use two steps of a fake package, `src/migrate/testSteps.ts`, never in the registry.
+
+**The first step, `gild-ui-0.1.0` (#176),** is the model of a large one: `steps/gild-ui-0.1.0/README.md`
+says what it edits and reports. It reads each file with `@babel/parser` (a development dependency
+that `tsdown` bundles, so the command line has none to install) and edits ranges of the original
+text; its report messages and its import map are `inventory/inventory.json` and `imports.json`, so
+they cannot drift; its fixtures (`fixtures/<name>/before`, `after`, `reports.json`) are apps of the
+earlier version, excluded from lint, format, the type check and the coverage of this package, and
+`pnpm test:types` type-checks the `after` of two of them against the built packages. The names of the
+previous engine's packages live in that step's `data.ts` and its fixtures, nowhere else.
+
+**The rule (#177):** a breaking release of the Gild UI family ships a `migrate` step that
+targets it, so an app on any earlier version reaches the latest by running the steps in order.
+
 ## The rules each change keeps
 
-Each has a test: nothing is written before a yes; a clean git tree unless `--force` (`init`); a
+Each has a test: nothing is written before a yes; the command line runs no git (`--force` of
+`init` and `--no-git` of `create` are accepted and do nothing, for scripts of 0.2.0); a
 new or empty folder only, taken away on a failure (`create`); no file is overwritten; an edit is made only to the standard shape and read back; a failed write is undone;
 the install runs last, with the app's own package manager and no scripts; no network but the
 install; no path outside the app, and no symbolic link.
@@ -168,12 +281,12 @@ install; no path outside the app, and no symbolic link.
 ## Tests
 
 - `pnpm test:coverage`: unit tests in Node, 100% coverage.
-- `pnpm test:types`: builds the design system, then typechecks `type-tests/init`, the strictest app
+- `pnpm test:types`: builds Gild UI, then typechecks `type-tests/init`, the strictest app
   `init` writes into, and `type-tests/create-vike`, the TypeScript app the Vike starter writes,
   sample data pages included, under its own `tsconfig.json`. `src/fixture.test.ts` and `src/create/vike/vike.test.ts` keep
   them equal to what the commands write; after a template change, update them with `vitest run -u`.
 - `pnpm smoke:create [--lang ts|js] [--pm npm|pnpm] [--sample-data]`, from the repo's root: packs
-  the design system and the packages it depends on, creates an app on them with the built cli,
+  Gild UI and the packages it depends on, creates an app on them with the built cli,
   typechecks, builds and serves it, and checks its prerendered pages and their HTML for the
   styles. CI's `create-smoke` job runs it in TypeScript with npm and the sample data pages, and in
   JavaScript with pnpm without them.

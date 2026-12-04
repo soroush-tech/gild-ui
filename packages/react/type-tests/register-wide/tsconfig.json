@@ -1,0 +1,4 @@
+{
+  "extends": "../register/tsconfig.json",
+  "include": ["."]
+}

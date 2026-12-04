@@ -1,6 +1,6 @@
 # My App
 
-An [Astro](https://astro.build) app on the [@soroush.tech design system](https://docs.soroush.tech):
+An [Astro](https://astro.build) app on [Gild UI](https://gild-ui.soroush.design):
 every page is rendered on the server, on each request, with its styles, and its parts are
 React islands that hydrate in the browser. Astro's client router moves between pages with no
 reload: it fetches the next page's HTML from the server and swaps it in.
@@ -17,9 +17,10 @@ reload: it fetches the next page's HTML from the server and swaps it in.
   `src/theme/scheme.ts`, not context.
 - The home page's counter is an island of its own, which renders in the browser only
   (`client:only`), so the count it shows is the one in memory, not the build's.
-- `src/layouts/Layout.astro` keeps the design system's styles as the client router moves
+- `src/layouts/Layout.astro` keeps Gild UI's styles as the client router moves
   between pages.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; the integration in `astro.config.mjs` runs it in the browser, before the islands hydrate, and on the server.
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, with a page for each,
   read on each request: make them fetch your own.
 - [SWR](https://swr.vercel.app): the home page's `Greeting` reads `src/data/api.ts` with SWR.
@@ -31,4 +32,4 @@ reload: it fetches the next page's HTML from the server and swaps it in.
   runs `src/components/Home.test.tsx`, which checks the title and the counter.
 
 Fonts: the theme names Space Grotesk and JetBrains Mono, and does not load them. See
-https://docs.soroush.tech/design-system/getting-started/installation/#fonts
+https://gild-ui.soroush.design/react/installation/#fonts

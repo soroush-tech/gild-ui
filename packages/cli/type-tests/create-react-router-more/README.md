@@ -1,7 +1,7 @@
 # My App
 
 A single-page app on [React Router](https://reactrouter.com) and the
-[@soroush.tech design system](https://docs.soroush.tech): the browser renders each page, and moves
+[Gild UI](https://gild-ui.soroush.design): the browser renders each page, and moves
 between them with no reload.
 
 - `npm run dev` starts it, `npm run build` builds it, and `npm run preview` serves the build.
@@ -9,9 +9,10 @@ between them with no reload.
   router shows the page a URL names.
 - `src/routes.tsx` lists the pages by path, and `src/main.tsx` renders the router in `index.html`.
 - `src/pages/` holds the pages, and `src/pages/Layout.tsx` is the frame every page renders in,
-  inside the app's providers. `src/components/RouterLink.tsx` is the design system's `Link`, moving
+  inside the app's providers. `src/components/RouterLink.tsx` is Gild UI's `Link`, moving
   to a page with no reload.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` runs it first.
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, and `src/pages/item/` shows one: both read them through `src/data/api.ts`.
 - [SWR](https://swr.vercel.app): the home page's `Greeting` and the items pages read `src/data/api.ts` with SWR, and the form sends its values with a mutation.
 - [Redux Toolkit](https://redux-toolkit.js.org): `src/state/store.ts` holds the color scheme and the home page's count, in slices of the store `src/main.tsx` provides.
@@ -19,4 +20,4 @@ between them with no reload.
 - [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com): `npm run test` runs `src/pages/index/Page.test.tsx`, which checks the title and the counter.
 
 Fonts: the theme names Space Grotesk and JetBrains Mono, and does not load them. See
-https://docs.soroush.tech/design-system/getting-started/installation/#fonts
+https://gild-ui.soroush.design/react/installation/#fonts
