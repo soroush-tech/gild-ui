@@ -11,7 +11,7 @@ export const mark = (slot: string) => ({
 /** What of `mark(slot)` an element carries: whether it has the class, the attributes, the entry's color. */
 export const marksOf = (element: HTMLElement, slot: string) => ({
   hasClass: element.classList.contains(`c-${slot}`),
-  dataMark: element.getAttribute('data-mark'),
+  dataMark: element.dataset.mark,
   description: element.getAttribute('aria-description'),
   color: lastColor(element),
 })
