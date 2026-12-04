@@ -299,3 +299,25 @@ export const tabsAs = {
   description: 'A tablist, or with `nav` a navigation of buttons or links marked `aria-current`.',
   table: { category: 'Behavior', defaultValue: { summary: 'div' } },
 } as const
+
+// ─── Focus: a surface that takes the focus while open (Popover, Modal, Drawer) ──
+export const shouldAutoFocus = {
+  control: 'boolean',
+  description: 'Move focus inside when it opens.',
+  table: { category: 'Focus', defaultValue: { summary: 'true' } },
+} as const
+export const shouldTrapFocus = {
+  control: 'boolean',
+  description: 'Keep Tab and Shift+Tab inside while open.',
+  table: { category: 'Focus', defaultValue: { summary: 'true' } },
+} as const
+export const shouldEnforceFocus = {
+  control: 'boolean',
+  description: 'Pull focus back inside whenever it escapes.',
+  table: { category: 'Focus', defaultValue: { summary: 'true' } },
+} as const
+export const shouldRestoreFocus = {
+  control: 'boolean',
+  description: 'Give focus back to the element that had it, on close.',
+  table: { category: 'Focus', defaultValue: { summary: 'true' } },
+} as const

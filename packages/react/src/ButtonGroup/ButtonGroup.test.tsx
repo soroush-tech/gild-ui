@@ -4,6 +4,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { baseTheme } from '../theme/themes'
 import { getStyleRules } from '../utils/test/getStyleRules'
 import { lastColor, overrides } from '../utils/test/overrides'
+import { expectMarked, mark } from '../utils/test/slotMark'
 import { Button } from '../Button'
 import { ButtonGroup } from './ButtonGroup'
 
@@ -271,19 +272,6 @@ describe('ButtonGroup', () => {
 })
 
 describe('ButtonGroup overrides', () => {
-  const mark = (name: string) => ({
-    className: name,
-    style: overrides.first,
-    'data-mark': name,
-    'aria-details': name,
-  })
-  const expectMarked = (element: HTMLElement, name: string) => {
-    expect(element).toHaveClass(name)
-    expect(element).toHaveAttribute('data-mark', name)
-    expect(element).toHaveAttribute('aria-details', name)
-    expect(lastColor(element)).toBe('rgb(1, 2, 3)')
-  }
-
   it('puts the style, class name and attributes of the root slot on its root', () => {
     renderWithTheme(
       <ButtonGroup slotProps={{ root: mark('root') }}>

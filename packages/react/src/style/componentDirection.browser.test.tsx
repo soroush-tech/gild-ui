@@ -2,17 +2,9 @@ import { resetForTests } from '@umber-style/react/testing'
 import { page as browser } from 'vitest/browser'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { baseTheme } from '@gild-ui/core/theme'
-import { Badge } from '../Badge'
-import { Breadcrumbs } from '../Breadcrumbs'
 import { configure, rtl } from '../engine'
-import { Icon } from '../Icon'
-import { MenuList } from '../Menu/MenuList'
-import { MenuItem } from '../MenuItem'
-import { PaginationItem } from '../Pagination'
-import { RangeInput } from '../RangeInput'
-import { TabScrollButton } from '../Tabs'
-import { TransferList } from '../TransferList'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
+import { SidedComponents } from '../utils/test/SidedComponents'
 
 // What a component of the library turns or pulls the other way in a right-to-left page, measured
 // where the browser draws it: the same in both directions with the plugin and without it.
@@ -22,30 +14,7 @@ const transformOf = (selector: string) => getComputedStyle(find(selector)).trans
 // The horizontal translation of a computed `matrix(a, b, c, d, x, y)`.
 const shiftOf = (selector: string) => Number(transformOf(selector).split(',')[4])
 
-const page = (
-  <>
-    <Badge badgeContent={3}>x</Badge>
-    <RangeInput aria-label="Volume" marks={[{ value: 10, label: 'ten' }]} />
-    <Breadcrumbs separator={<Icon name="chevron_right" />}>
-      <a href="#one">One</a>
-      <a href="#two">Two</a>
-    </Breadcrumbs>
-    <MenuList aria-label="Branch">
-      <MenuItem submenu={[<MenuItem key="main">main</MenuItem>]}>Switch</MenuItem>
-    </MenuList>
-    <TransferList
-      items={[{ value: 'a', label: 'Apple' }]}
-      leftLabel="Choices"
-      rightLabel="Chosen"
-      moveAllRightLabel="Move all right"
-      moveRightLabel="Move right"
-      moveLeftLabel="Move left"
-      moveAllLeftLabel="Move all left"
-    />
-    <TabScrollButton direction="end" orientation="horizontal" />
-    <PaginationItem type="next" />
-  </>
-)
+const page = <SidedComponents />
 
 const glyphs = [
   '[class*="soroush-BreadcrumbsSeparator"] svg',

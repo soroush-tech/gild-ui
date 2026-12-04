@@ -4,6 +4,12 @@ import { Button } from '../Button'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { StyleSheet } from '../style/styled'
+import {
+  shouldAutoFocus,
+  shouldEnforceFocus,
+  shouldRestoreFocus,
+  shouldTrapFocus,
+} from '../utils/test/storiesArgs'
 import { spaceTokens } from '../utils/test/storiesOptions'
 import { Popover, type PopoverProps, type PopoverOrigin } from './Popover'
 
@@ -237,26 +243,10 @@ const meta: Meta<PopoverStoryArgs> = {
       table: { category: 'Behavior', defaultValue: { summary: 'modal' } },
     },
     // ── Focus ──
-    shouldAutoFocus: {
-      control: 'boolean',
-      description: 'Move focus into the popover on open.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldTrapFocus: {
-      control: 'boolean',
-      description: 'Trap Tab focus within the popover.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldEnforceFocus: {
-      control: 'boolean',
-      description: 'Pull focus back whenever it escapes.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldRestoreFocus: {
-      control: 'boolean',
-      description: 'Restore focus to the trigger on close.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
+    shouldAutoFocus,
+    shouldTrapFocus,
+    shouldEnforceFocus,
+    shouldRestoreFocus,
   },
   render: renderDemo,
 }

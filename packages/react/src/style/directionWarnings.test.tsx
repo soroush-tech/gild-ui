@@ -3,20 +3,13 @@ import { render } from '@testing-library/react'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { baseTheme } from '@gild-ui/core/theme'
 import { Autocomplete } from '../Autocomplete'
-import { Badge } from '../Badge'
-import { Breadcrumbs } from '../Breadcrumbs'
 import { configure, createCache, rtl } from '../engine'
-import { Icon } from '../Icon'
 import { Menu } from '../Menu'
-import { MenuList } from '../Menu/MenuList'
 import { MenuItem } from '../MenuItem'
 import { NavGroup } from '../NavTree'
-import { PaginationItem } from '../Pagination'
-import { RangeInput } from '../RangeInput'
-import { TabScrollButton } from '../Tabs'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { Tooltip } from '../Tooltip'
-import { TransferList } from '../TransferList'
+import { SidedComponents } from '../utils/test/SidedComponents'
 import { styled } from './styled'
 
 // In development the engine reports a rule that names a direction under rtl() (it would flip its
@@ -25,26 +18,7 @@ import { styled } from './styled'
 
 const page = (
   <div dir="rtl">
-    <Badge badgeContent={3}>x</Badge>
-    <RangeInput aria-label="Volume" marks={[{ value: 10, label: 'ten' }]} valueLabel="on" />
-    <Breadcrumbs separator={<Icon name="chevron_right" />}>
-      <a href="#one">One</a>
-      <a href="#two">Two</a>
-    </Breadcrumbs>
-    <MenuList aria-label="Branch">
-      <MenuItem submenu={[<MenuItem key="main">main</MenuItem>]}>Switch</MenuItem>
-    </MenuList>
-    <TransferList
-      items={[{ value: 'a', label: 'Apple' }]}
-      leftLabel="Choices"
-      rightLabel="Chosen"
-      moveAllRightLabel="Move all right"
-      moveRightLabel="Move right"
-      moveLeftLabel="Move left"
-      moveAllLeftLabel="Move all left"
-    />
-    <TabScrollButton direction="end" orientation="horizontal" />
-    <PaginationItem type="next" />
+    <SidedComponents />
     <NavGroup label="Parts" isCollapsible>
       one
     </NavGroup>
