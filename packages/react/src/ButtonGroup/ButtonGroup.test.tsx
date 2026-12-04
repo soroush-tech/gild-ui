@@ -4,7 +4,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { baseTheme } from '../theme/themes'
 import { getStyleRules } from '../utils/test/getStyleRules'
 import { lastColor, overrides } from '../utils/test/overrides'
-import { expectMarked, mark } from '../utils/test/slotMark'
+import { mark, marked, marksOf } from '../utils/test/slotMark'
 import { Button } from '../Button'
 import { ButtonGroup } from './ButtonGroup'
 
@@ -278,7 +278,7 @@ describe('ButtonGroup overrides', () => {
         <Button>One</Button>
       </ButtonGroup>
     )
-    expectMarked(screen.getByRole('group'), 'root')
+    expect(marksOf(screen.getByRole('group'), 'root')).toEqual(marked('root'))
   })
 
   it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
