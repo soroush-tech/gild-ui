@@ -1,0 +1,105 @@
+# ci:validates nothing
+# CI never runs this workflow, so no job here could prove anything about it.
+name: CD · Docs (Cloudflare Pages)
+
+# Deploys the docs to gild-ui.soroush.design. The site documents the stable release, so it deploys
+# after one: CD · Packages calls it once a stable run from main has published (decided
+# 2026-12-05: an alpha or an rc is tried in our own apps, and the docs describe what `latest`
+# installs). It can also be started by hand from main, to deploy the docs again.
+#
+# Cloudflare has no OIDC federation for Pages deploys, so the job holds a long-lived token: keep
+# it to Account > Cloudflare Pages > Edit on the soroush.design account. Both secrets live in the
+# `cd-docs` environment, which allows main alone. The custom domain gild-ui.soroush.design is
+# attached to the Pages project once, in the Cloudflare dashboard (Custom domains), after the
+# first deploy has created the project.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+concurrency:
+  group: cd-docs
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: cd-docs
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check the Cloudflare secrets are set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            [ -n "${!name}" ] || { echo "::error::$name is not set in the cd-docs environment"; exit 1; }
+          done
+
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read Node.js version from .nvmrc
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+
+      - name: Setup pnpm, Node and dependencies
+        uses: ./.github/actions/setup
+        with:
+          node_version: ${{ env.NODE_VERSION }}
+          manager: pnpm
+          command: pnpm install --frozen-lockfile --ignore-scripts
+
+      # The same build as CI's docs job: the prerendered pages, llms.txt, the redirects of the
+      # lowercase paths and the check of every route, in build/client.
+      - name: Build the docs
+        run: pnpm --filter @soroush.design/docs build
+
+      # The first deploy needs the project. Creating one that exists fails, and that failure is
+      # the expected case from the second deploy on, so this step may fail; the deploy below
+      # fails on its own if the project is really missing.
+      - name: Create the Pages project
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create gild-ui-docs --production-branch=main
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/docs/build/client --project-name=gild-ui-docs --branch=main
+
+      # A deploy that answers is not a deploy that works: the deployment's own address must serve
+      # the home page and a page the command line links to. The custom domain is checked too, but
+      # only warned about: it answers once it is attached in the dashboard.
+      - name: Check the deployed site
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          check() {
+            for attempt in 1 2 3 4 5 6; do
+              "$@" && return 0
+              echo "attempt $attempt failed, retrying in 10s"
+              sleep 10
+            done
+            return 1
+          }
+          serves() {
+            body=$(curl --connect-timeout 5 --max-time 15 -fsSL "$1") && grep -q "Gild UI" <<<"$body"
+          }
+          [ -n "$DEPLOYMENT_URL" ] || { echo "::error::the deploy gave no deployment address"; exit 1; }
+          check serves "$DEPLOYMENT_URL/" \
+            || { echo "::error::$DEPLOYMENT_URL does not serve the docs"; exit 1; }
+          check serves "$DEPLOYMENT_URL/cli/" \
+            || { echo "::error::$DEPLOYMENT_URL/cli/ does not serve the command line's page"; exit 1; }
+          serves https://gild-ui.soroush.design/ \
+            || echo "::warning::gild-ui.soroush.design does not serve this deploy yet: attach the custom domain to the gild-ui-docs project"

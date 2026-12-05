@@ -10,12 +10,13 @@ metadata:
 
 ## Workflow files
 
-| File              | Name                  | Trigger                              |
-| ----------------- | --------------------- | ------------------------------------ |
-| `ci.yml`          | `CI`                  | `push` to `main`, all `pull_request` |
-| `cd-packages.yml` | `CD · Packages (npm)` | manual `workflow_dispatch` only      |
-| `label-area.yml`  | `Label Affected Area` | `issues: opened`                     |
-| `chromatic.yml`   | `CI · Chromatic`      | `pull_request` and `push` to `main`  |
+| File              | Name                           | Trigger                                                                                |
+| ----------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| `ci.yml`          | `CI`                           | `push` to `main`, all `pull_request`                                                   |
+| `cd-packages.yml` | `CD · Packages (npm)`          | manual `workflow_dispatch` only                                                        |
+| `cd-docs.yml`     | `CD · Docs (Cloudflare Pages)` | called by `cd-packages.yml` after a stable publish from `main`; or manual, from `main` |
+| `label-area.yml`  | `Label Affected Area`          | `issues: opened`                                                                       |
+| `chromatic.yml`   | `CI · Chromatic`               | `pull_request` and `push` to `main`                                                    |
 
 One CI entry workflow holding every job; CD is separate and **manual only** - a release is a
 deliberate act with required, human-written notes, never triggered by a push or merge.

@@ -99,10 +99,11 @@ frozen from the first publish of the site, so no route is renamed after it.
 
 ## Versioning
 
-The site is gild-ui.soroush.design, the documentation of Gild UI on Cloudflare Pages
-(the deploy is [#147](https://github.com/soroush-tech/design-system/issues/147); until it lands CI
-only builds this app, in the `docs` job of `ci.yml`). The former site, docs.soroush.tech, documents
-the former package and is frozen: nothing here refers to it.
+The site is gild-ui.soroush.design, the documentation of Gild UI on Cloudflare Pages (project
+`gild-ui-docs`). It deploys after a stable release: `cd-packages.yml` calls `cd-docs.yml` once a
+stable run from `main` has published, never after an alpha or an rc, and `cd-docs.yml` can be run
+by hand from `main` to deploy again. CI only builds it, in the `docs` job of `ci.yml`. The former
+site, docs.soroush.tech, documents the former package and is frozen: nothing here refers to it.
 
 `DOCS_BASE` (vite base) + `DOCS_SECTION` are the build hooks of a section snapshot
 (`DOCS_SECTION=<id> DOCS_BASE=/<route>/<version>/` prerenders that section alone, noindex). The
