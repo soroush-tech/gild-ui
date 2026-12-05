@@ -86,6 +86,23 @@ feat(schema): extract contact validation into shared @gild-ui/schema - close #15
 - `close` / `closes` / `closed` all work - keep `#<number>` immediately after.
 - Several tasks in one commit: `... - close #155, close #156`.
 
+## No attribution
+
+No AI attribution anywhere: no `Co-Authored-By` trailer for an assistant, no "Generated with ..."
+footer, no assistant named in a commit, pull request, issue or release note.
+
+No person named as the one who decided, either: never "decided by the owner", "the owner chose",
+"moved by the owner", in a commit, a pull request, an issue, a comment or a release note. Write the
+decision, its date and its reason:
+
+```text
+x  Decided by the owner (2026-12-05, "being safe is better than being sorry").
+ok Decided 2026-12-05: exact pins, so one copy of the core is always installed.
+```
+
+Naming a person as the decider reads as putting the decision - or the blame - on them, and it is
+uneven: proposals and mistakes are never attributed either.
+
 ## Don't close issues by hand
 
 The keyword auto-closes the task when the branch merges to `main`. Leave the
