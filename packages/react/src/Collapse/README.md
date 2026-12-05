@@ -31,7 +31,7 @@ import { Collapse } from '@gild-ui/react/Collapse'
 | `orientation`                        | `'vertical' \| 'horizontal'`           | `'vertical'`                          | Which way it opens.                                               |
 | `onEnter`, `onEntering`, `onEntered` | `(node: HTMLElement) => void`          | -                                     | Fired before it opens, as it starts to, and when it is open.      |
 | `onExit`, `onExiting`, `onExited`    | `(node: HTMLElement) => void`          | -                                     | Fired before it closes, as it starts to, and when it is closed.   |
-| `className`, `data-testid`           |                                        |                                       | On the root.                                                      |
+| `className`, `data-*`, `aria-*`      |                                        |                                       | On the root.                                                      |
 
 ## Time and easing
 

@@ -9,6 +9,7 @@ import { Tabs } from '../Tabs'
 import { TabScrollButton, type TabScrollButtonProps } from './TabScrollButton'
 import { toRgb } from '../../utils/test/toRgb'
 import { themeWith } from '../../utils/test/themeWith'
+import { describeRoot } from '../../utils/test/describeRoot'
 
 // It is aria-hidden - out of the accessibility tree - so it is found by its test id.
 const button = () => screen.getByTestId('scroll')
@@ -206,5 +207,18 @@ describe("a scroll button's own look", () => {
     row({})
     expect(start()).toHaveStyle({ color: baseTheme.text.disabled })
     expect(getComputedStyle(start()).boxShadow).toContain(toRgb(baseTheme.palette.success.main))
+  })
+})
+
+describeRoot(
+  'TabScrollButton',
+  (props) => <TabScrollButton direction="start" data-testid="scroll" {...props} />,
+  button
+)
+
+describe('TabScrollButton attributes', () => {
+  it('keeps it hidden from assistive technology whatever it is given', () => {
+    renderWithTheme(<TabScrollButton direction="start" data-testid="scroll" aria-hidden={false} />)
+    expect(button()).toHaveAttribute('aria-hidden', 'true')
   })
 })

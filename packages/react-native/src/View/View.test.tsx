@@ -43,16 +43,10 @@ describe('View', () => {
     expect(props).not.toHaveProperty('data-testid')
   })
 
-  it('takes `style` and `slotProps.root` after its own styles, the `style` last', () => {
-    const { slot, own } = StyleSheet.create({ slot: { opacity: 0.5 }, own: { opacity: 0.25 } })
-    renderThemed(
-      <View
-        data-testid="view"
-        slotProps={{ root: { style: slot, 'aria-label': 'slot' } }}
-        style={own}
-      />
-    )
-    expect(hostProps('view')).toMatchObject({ 'aria-label': 'slot' })
+  it('takes `style` after its own styles, and `aria-*`', () => {
+    const { own } = StyleSheet.create({ own: { opacity: 0.25 } })
+    renderThemed(<View data-testid="view" aria-label="own" style={own} />)
+    expect(hostProps('view')).toMatchObject({ 'aria-label': 'own' })
     expect(painted('view').opacity).toBe(0.25)
   })
 

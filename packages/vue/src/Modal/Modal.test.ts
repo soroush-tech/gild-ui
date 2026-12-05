@@ -125,11 +125,8 @@ describe('Modal', () => {
       expect(rules).toContain('z-index:var(--soroush-z-order-tooltip)')
     })
 
-    it('merges style and slotProps.root', () => {
-      open({
-        style: sheet.own,
-        slotProps: { root: { className: 'mine', 'aria-label': 'dialog', 'data-slot': 'root' } },
-      })
+    it('puts style, class, data-* and aria-* on the root', () => {
+      open({ style: sheet.own, class: 'mine', 'aria-label': 'dialog', 'data-slot': 'root' })
       const element = must(root())
       expect(element.classList).toContain('mine')
       expect(element.getAttribute('aria-label')).toBe('dialog')

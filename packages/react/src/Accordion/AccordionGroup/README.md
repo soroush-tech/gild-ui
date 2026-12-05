@@ -13,12 +13,12 @@ Client component: its entry carries `'use client'`, so a server component can im
 
 ## Props
 
-| Prop                       | Type                        | Default       | Description                                                                                             |
-| -------------------------- | --------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
-| `children`                 | `ReactNode`                 | -             | The accordions.                                                                                         |
-| `isExclusive`              | `boolean`                   | `false`       | Opening one closes the others. An accordion that was open at first stays until another is opened.       |
-| `variant`                  | `'separated' \| 'attached'` | `'separated'` | `'attached'` joins them into one block: no gap, one border at each joint, only the outer corners round. |
-| `className`, `data-testid` |                             |               | On the root.                                                                                            |
+| Prop                            | Type                        | Default       | Description                                                                                             |
+| ------------------------------- | --------------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `children`                      | `ReactNode`                 | -             | The accordions.                                                                                         |
+| `isExclusive`                   | `boolean`                   | `false`       | Opening one closes the others. An accordion that was open at first stays until another is opened.       |
+| `variant`                       | `'separated' \| 'attached'` | `'separated'` | `'attached'` joins them into one block: no gap, one border at each joint, only the outer corners round. |
+| `className`, `data-*`, `aria-*` |                             |               | On the root.                                                                                            |
 
 An accordion given `isExpanded` is its owner's, and the group leaves it alone. A key on any control in a region but a summary is that control's own. It takes the styled-system space props too.
 
@@ -28,4 +28,4 @@ An accordion given `isExpanded` is its owner's, and the group leaves it alone. A
 
 ## Overrides
 
-`style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and puts it on the root after the component's own styles. `slotProps` takes, for each slot (`root`), a `style` of the same kind, a `className`, and `data-*` and `aria-*` attributes. On the root, `style` and `className` come after `slotProps.root`, so they win.
+`style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and puts it on the root after the component's own styles. Its only slot is the root, so it takes no `slotProps`: `className`, `data-*` and `aria-*` attributes go on the root too.

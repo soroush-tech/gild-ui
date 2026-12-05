@@ -15,6 +15,7 @@ import { createShouldForwardProp, props } from '@soroush.tech/styled-system/shou
 import { system, get, space } from '@soroush.tech/styled-system'
 import { inputVariantStyles } from '../../../react/src/utils/inputVariantStyles'
 import { getFocusRing, getInputMinWidth } from '../../../react/src/utils/inputStyles'
+import { splitAttributes } from '../../../react/src/utils/splitAttributes'
 import { themeDefault } from '@gild-ui/core/theme'
 import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
 import type {
@@ -267,7 +268,10 @@ export const TextInput = defineComponent<
   (props, { attrs, emit }) => {
     const theme = useTheme()
     return () => {
-      const { class: className, style: _style, ...otherAttributes } = attrs
+      const { class: className, style: _style, ...others } = attrs
+      // The `data-*` and `aria-*` attributes go to the native element, the one the user types in; the
+      // style props, `style` and `class` go to the frame, the visible box around it.
+      const [attributes, otherAttributes] = splitAttributes(others)
       const { classes, components, inputProps, slotProps, multiline, rows, resize, minRows } = props
       const { value } = theme
       const size = props.size ?? themeDefault(value, 'size', 'md')
@@ -294,11 +298,16 @@ export const TextInput = defineComponent<
           emit('update:modelValue', valueOf(event))
           emit('change', event)
         },
-        ...mergeOverrides({ className: classes?.input }, slotProps?.input),
+        ...mergeOverrides(
+          { class: inputProps?.class },
+          { className: classes?.input },
+          slotProps?.input
+        ),
+        ...attributes,
         type: isTextarea ? undefined : type,
         rows: isMultiline && rows !== undefined ? Number(rows) : undefined,
         size,
-        'aria-describedby': inputProps?.['aria-describedby'],
+        'aria-describedby': attributes['aria-describedby'] ?? inputProps?.['aria-describedby'],
       }
 
       let inputElement = h(StyledInput, {

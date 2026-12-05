@@ -45,4 +45,4 @@ Also supports `space` props on the root.
 
 ## Overrides
 
-`style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and overrides the CSS of the root. `slotProps` takes, for each slot (`root`), a `style` of the same kind, a `className`, and `data-*` and `aria-*` attributes. `slotProps.root` and `style` are one channel: `style` is merged after `slotProps.root.style`, so it wins.
+`style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and overrides the CSS of the root. Its only slot is the root, so it takes no `slotProps`: `className`, `data-*` and `aria-*` attributes go on the root too.

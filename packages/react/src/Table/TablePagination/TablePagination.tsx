@@ -6,8 +6,6 @@ import { Typography } from '../../Typography'
 import { TableCell, type TableCellProps } from '../TableCell'
 import { TablePaginationActions, type TablePaginationActionType } from '../TablePaginationActions'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps } from '#overrides'
-import type { TablePaginationSlot } from './TablePagination.types'
 
 export interface TablePaginationDisplayedRowsInfo {
   from: number
@@ -42,8 +40,6 @@ export interface TablePaginationProps extends Omit<
   displayedRowsLabel?: (info: TablePaginationDisplayedRowsInfo) => ReactNode
   /** Accessible name per nav button. A sensible default is provided. */
   getItemAriaLabel?: (type: TablePaginationActionType) => string
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. The root is the cell that holds the controls. */
-  slotProps?: SlotProps<TablePaginationSlot>
   as?: ElementType
 }
 
@@ -56,7 +52,7 @@ const defaultDisplayedRowsLabel = ({ from, to, count }: TablePaginationDisplayed
 
 const defaultGetItemAriaLabel = (type: TablePaginationActionType) => `Go to ${type} page`
 
-// The root: the cell, so the theme's `root`, `slotProps.root`, `style` and `className` are one element.
+// The root: the cell, so the theme's `root`, `style` and `className` are one element.
 const PaginationCell = styled(TableCell, { name: 'TablePagination', label: 'TablePagination' })()
 
 const Toolbar = styled('div', { label: 'TablePaginationToolbar' })({
@@ -88,7 +84,6 @@ export function TablePagination({
   as,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<TablePaginationProps>) {
   const selectOptions: NativeSelectOption[] = rowsPerPageOptions.map((option) =>
@@ -107,7 +102,8 @@ export function TablePagination({
       variant="footer"
       as={as}
       colSpan={colSpan}
-      {...mergeOverrides(slotProps?.root, { style, className })}
+      style={style}
+      className={className}
       {...rest}
     >
       <Toolbar>

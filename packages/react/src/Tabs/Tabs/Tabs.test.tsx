@@ -417,10 +417,12 @@ describe('Tabs', () => {
     })
   })
 
-  it('forwards id, className, data-testid and space props', () => {
+  it('puts id and data-testid on the tablist, className and space props on the root', () => {
     renderViews({ id: 'views', className: 'c', 'data-testid': 'tabs', p: 1 })
-    const root = screen.getByTestId('tabs')
-    expect(root).toHaveAttribute('id', 'views')
+    const list = screen.getByTestId('tabs')
+    expect(list).toHaveAttribute('role', 'tablist')
+    expect(list).toHaveAttribute('id', 'views')
+    const root = list.parentElement!
     expect(root).toHaveClass('c')
     expect(root).toHaveStyle({ padding: baseTheme.space[1] })
   })
@@ -467,7 +469,7 @@ describe('theme.components.Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(screen.getByTestId('tabs')).toHaveStyle({
+    expect(screen.getByTestId('tabs').parentElement).toHaveStyle({
       borderStyle: 'dashed',
       borderColor: baseTheme.border.primary,
     })
@@ -509,6 +511,6 @@ describe('theme.components.Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(screen.getByTestId('tabs')).toHaveStyle({ margin: baseTheme.space[2] })
+    expect(screen.getByTestId('tabs').parentElement).toHaveStyle({ margin: baseTheme.space[2] })
   })
 })

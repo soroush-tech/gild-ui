@@ -11,6 +11,9 @@ of `@gild-ui/react-native` and the tokens of the theme.
 | `children`  | `string`           | The markdown source to render.                                                                         |
 | `slotProps` | `PreviewSlotProps` | Per-element prop overrides, merged over the defaults (caller wins).                                    |
 | `style`     | `StyleOverride`    | An entry of `StyleSheet.create`, or a list of them, for the root. It wins over `slotProps.root.style`. |
+| `className` | `string`           | Accepted and not used: a phone has no class names.                                                     |
+
+The root takes the component's `aria-*` and `data-*` too (`data-testid` is its `testID`).
 
 ```tsx
 <Preview>{'# Title\n\nSome **bold** text.'}</Preview>

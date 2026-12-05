@@ -117,6 +117,10 @@ export interface LiveEditProps {
    * style: `root` and `block` (each block), taking a `style`, a `className` and `data-*` and `aria-*`.
    */
   slotProps?: PreviewSlotProps & SlotProps<MarkdownLiveEditSlot>
+  /** The accessible name of the document, the group of blocks. Default: `'Markdown document'`. */
+  'aria-label'?: string
+  /** The class name of the root. */
+  className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
 }
@@ -130,13 +134,19 @@ export interface LiveEditProps {
  * Blur (or Escape) re-splits the document. Mermaid blocks are read-only -
  * a diagram has no text to edit in place. Inside a `Control` it is driven by
  * context; standalone it is a plain controlled component.
+ *
+ * The root is the editor as a whole, a `role="group"` named by `aria-label`: its `style`,
+ * `className`, `data-*` and `aria-*` go there. Each block keeps its own name, "Edit block".
  */
 export function LiveEdit({
   value: valueProp,
   onChange: onChangeProp,
   placeholder = 'Click to start writing...',
   slotProps,
+  'aria-label': ariaLabel = 'Markdown document',
+  className,
   style,
+  ...attributes
 }: Readonly<LiveEditProps>) {
   // The blocks' previews take the element props only: `root` and `block` are the editor's own.
   const { root, block: blockSlot, ...elementProps } = slotProps ?? {}
@@ -202,7 +212,12 @@ export function LiveEdit({
   const handleDone = () => resplit(syncedValueRef.current)
 
   return (
-    <LiveEditRoot {...mergeOverrides(root, { style })}>
+    <LiveEditRoot
+      {...mergeOverrides(root, { style, className })}
+      role="group"
+      aria-label={ariaLabel}
+      {...attributes}
+    >
       {blocks.map((block, index) => (
         <EditableBlock
           key={`${generation}:${index}`}

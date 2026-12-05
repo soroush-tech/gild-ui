@@ -6,6 +6,16 @@ import { Switch, type SwitchSize } from '../Switch'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
+import { describeMain } from '../utils/test/describeMain'
+
+// The label around the input: the root, which takes `style`, `className` and the style props.
+const root = () => screen.getByRole('switch').parentElement!
+
+describeMain('Switch', (props) => <Switch {...props} />, {
+  root,
+  main: () => screen.getByRole('switch'),
+  hasId: true,
+})
 
 describe('Switch', () => {
   // ─── element ─────────────────────────────────────────────────────────────────
@@ -17,8 +27,8 @@ describe('Switch', () => {
     })
 
     it('renders a label as root element', () => {
-      renderWithTheme(<Switch data-testid="sw" />)
-      expect(screen.getByTestId('sw').tagName.toLowerCase()).toBe('label')
+      renderWithTheme(<Switch />)
+      expect(root().tagName.toLowerCase()).toBe('label')
     })
 
     it('renders a track with sw-track class', () => {
@@ -148,8 +158,8 @@ describe('Switch', () => {
         'warning',
       ] as const
       colors.forEach((color) => {
-        const { unmount } = renderWithTheme(<Switch color={color} data-testid="sw" />)
-        expect(screen.getByTestId('sw')).toHaveStyle({
+        const { unmount } = renderWithTheme(<Switch color={color} />)
+        expect(root()).toHaveStyle({
           color: color === 'default' ? baseTheme.text.secondary : baseTheme.palette[color].main,
         })
         unmount()
@@ -157,8 +167,8 @@ describe('Switch', () => {
     })
 
     it('does not forward color to DOM', () => {
-      renderWithTheme(<Switch color="primary" data-testid="sw" />)
-      expect(screen.getByTestId('sw')).not.toHaveAttribute('color')
+      renderWithTheme(<Switch color="primary" />)
+      expect(root()).not.toHaveAttribute('color')
     })
   })
 
@@ -204,8 +214,8 @@ describe('Switch', () => {
     })
 
     it('does not forward size to DOM', () => {
-      renderWithTheme(<Switch size="md" data-testid="sw" />)
-      expect(screen.getByTestId('sw')).not.toHaveAttribute('size')
+      renderWithTheme(<Switch size="md" />)
+      expect(root()).not.toHaveAttribute('size')
     })
   })
 
@@ -213,18 +223,18 @@ describe('Switch', () => {
 
   describe('edge', () => {
     it('edge="start" applies marginLeft: -8px', () => {
-      renderWithTheme(<Switch edge="start" data-testid="sw" />)
-      expect(screen.getByTestId('sw')).toHaveStyle({ marginLeft: '-8px' })
+      renderWithTheme(<Switch edge="start" />)
+      expect(root()).toHaveStyle({ marginLeft: '-8px' })
     })
 
     it('edge="end" applies marginRight: -8px', () => {
-      renderWithTheme(<Switch edge="end" data-testid="sw" />)
-      expect(screen.getByTestId('sw')).toHaveStyle({ marginRight: '-8px' })
+      renderWithTheme(<Switch edge="end" />)
+      expect(root()).toHaveStyle({ marginRight: '-8px' })
     })
 
     it('does not forward edge to DOM', () => {
-      renderWithTheme(<Switch edge="start" data-testid="sw" />)
-      expect(screen.getByTestId('sw')).not.toHaveAttribute('edge')
+      renderWithTheme(<Switch edge="start" />)
+      expect(root()).not.toHaveAttribute('edge')
     })
   })
 
@@ -356,8 +366,8 @@ describe('Switch', () => {
     })
 
     it('does not forward variant to DOM', () => {
-      renderWithTheme(<Switch variant="inside" data-testid="sw" />)
-      expect(screen.getByTestId('sw')).not.toHaveAttribute('variant')
+      renderWithTheme(<Switch variant="inside" />)
+      expect(root()).not.toHaveAttribute('variant')
     })
   })
 
@@ -375,8 +385,8 @@ describe('Switch', () => {
     })
 
     it('forwards className to the root', () => {
-      renderWithTheme(<Switch className="custom" data-testid="sw" />)
-      expect(screen.getByTestId('sw')).toHaveClass('custom')
+      renderWithTheme(<Switch className="custom" />)
+      expect(root()).toHaveClass('custom')
     })
   })
 
@@ -386,12 +396,16 @@ describe('Switch', () => {
     it('takes its color from the Form, an own color winning', () => {
       renderWithTheme(
         <Form color="error">
-          <Switch data-testid="inherits" />
-          <Switch color="info" data-testid="own" />
+          <Switch />
+          <Switch color="info" />
         </Form>
       )
-      expect(screen.getByTestId('inherits')).toHaveStyle({ color: baseTheme.palette.error.main })
-      expect(screen.getByTestId('own')).toHaveStyle({ color: baseTheme.palette.info.main })
+      expect(screen.getAllByRole('switch')[0].parentElement).toHaveStyle({
+        color: baseTheme.palette.error.main,
+      })
+      expect(screen.getAllByRole('switch')[1].parentElement).toHaveStyle({
+        color: baseTheme.palette.info.main,
+      })
     })
 
     it('takes its size and disabled state from the Form', () => {

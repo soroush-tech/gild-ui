@@ -16,7 +16,13 @@ export type { ImageProps, LinkProps, PreviewProps, PreviewSlotProps, TableCellPr
 const PreviewRoot = styled(View)({ minWidth: 0, maxWidth: '100%' }, themeStyles('MarkdownPreview'))
 
 /** Renders a markdown string with every element mapped to a design-system primitive, as native views and texts. */
-export function Preview({ children, slotProps, style }: Readonly<PreviewProps>) {
+export function Preview({
+  children,
+  slotProps,
+  className,
+  style,
+  ...attributes
+}: Readonly<PreviewProps>) {
   const tree = useMemo(() => parseMarkdown(children), [children])
   const theme = useTheme()
   const context = {
@@ -25,7 +31,7 @@ export function Preview({ children, slotProps, style }: Readonly<PreviewProps>) 
     theme,
   }
   return (
-    <PreviewRoot {...mergeOverrides(slotProps?.root, { style })}>
+    <PreviewRoot {...mergeOverrides(slotProps?.root, { style, className })} {...attributes}>
       {renderContent(contentOf(tree), context, TEXT.p)}
     </PreviewRoot>
   )

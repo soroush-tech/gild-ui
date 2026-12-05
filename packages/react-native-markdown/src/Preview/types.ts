@@ -56,6 +56,8 @@ export interface PreviewProps {
   children: string
   /** Per-element prop overrides, merged over the defaults. */
   slotProps?: PreviewSlotProps
+  /** Accepted so one screen compiles for both platforms: a phone has no class names. */
+  className?: string
   /** Overrides the style of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
 }

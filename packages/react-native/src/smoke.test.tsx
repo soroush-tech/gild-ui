@@ -32,7 +32,7 @@ it('renders', () => {
         variant="outlined"
         type="password"
       />
-      <Modal isOpen onClose={onClose} slotProps={{ root: { 'aria-label': 'm' } }}>
+      <Modal isOpen onClose={onClose} aria-label="m">
         <span>content</span>
       </Modal>
     </ThemeProvider>

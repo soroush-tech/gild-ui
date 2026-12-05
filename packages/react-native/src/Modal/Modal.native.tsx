@@ -1,6 +1,7 @@
 import { Modal as NativeModal, Platform } from 'react-native'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
+import { splitAttributes } from '../../../react/src/utils/splitAttributes'
 import type { ModalCloseReason, ModalProps } from '../../../react/src/Modal/Modal.types'
 
 // The phone's Modal, over the same props as the web's: the platform's own `Modal`, which sits above
@@ -49,9 +50,12 @@ export function Modal({
   hasBackdrop = true,
   style,
   className,
-  slotProps,
+  ...rest
 }: Readonly<ModalProps>) {
   const isWeb = Platform.OS === 'web'
+  // Its only slot is the root, so it takes no `slotProps`: its `data-*` and `aria-*` are the root's. The
+  // rest are the web-only props, which it accepts and does not use.
+  const [attributes] = splitAttributes(rest)
   return (
     <NativeModal
       visible={isOpen}
@@ -61,9 +65,10 @@ export function Modal({
       onRequestClose={() => onClose?.(closeEvent('escapeKey'), 'escapeKey')}
     >
       <ModalRoot
+        {...attributes}
         ref={isWeb ? takeFocus : undefined}
         tabIndex={isWeb ? -1 : undefined}
-        {...mergeOverrides(slotProps?.root, { style, className })}
+        {...mergeOverrides({ style, className })}
       >
         {hasBackdrop ? (
           <ModalBackdrop

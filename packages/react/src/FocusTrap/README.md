@@ -19,6 +19,8 @@ Renders a focus-scope wrapper `<div tabIndex={-1}>` around its children; when th
 | `shouldEnforceFocus` | `boolean`   | `true`  | Pull focus back inside whenever it escapes the trap (e.g. a click outside). |
 | `shouldRestoreFocus` | `boolean`   | `true`  | Restore focus to the previously focused element when the trap deactivates.  |
 
+`style` takes an entry of `StyleSheet.create`, or a list of them, and overrides the CSS of the wrapper. Its only slot is the root, so it takes no `slotProps`: `className`, `data-*` and `aria-*` attributes go on the wrapper too.
+
 ---
 
 ## Example

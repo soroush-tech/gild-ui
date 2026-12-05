@@ -86,6 +86,7 @@ describe('the inventory', () => {
       'CMP-008',
       'CMP-009',
       'CMP-010',
+      'CMP-011',
       'STY-001',
       'STY-002',
       'STY-003',

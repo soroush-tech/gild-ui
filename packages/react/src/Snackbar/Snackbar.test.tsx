@@ -7,6 +7,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import type { TransitionProps } from '../utils/useTransition'
 import { Snackbar, type SnackbarProps } from './Snackbar'
 import { themeWith } from '../utils/test/themeWith'
+import { describeMain } from '../utils/test/describeMain'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -16,6 +17,8 @@ const withTheme = (theme: Theme) =>
 const standard = baseTheme.transitions.duration.standard
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const status = () => screen.getByRole('status')
+// `data-testid` names the status, the element that is announced; the root is the box it sits in.
+const snackbarRoot = () => status().parentElement as HTMLElement
 const none = () => expect(screen.queryByRole('status')).not.toBeInTheDocument()
 
 // A move starts a tick after the render that asks for it: the render lets it begin.
@@ -218,7 +221,7 @@ describe('Snackbar', () => {
   })
 
   describe('where it sits', () => {
-    const root = () => screen.getByTestId('snackbar')
+    const root = () => snackbarRoot()
 
     it('is fixed in the bottom start corner, above the page, by default', () => {
       mount(view({ defaultOpen: true }))
@@ -346,7 +349,7 @@ describe('Snackbar', () => {
       const onClose = vi.fn()
       const { unmount } = render(view({ isOpen: true, onClose }), { wrapper: withTheme(theme) })
       tick(0)
-      const root = screen.getByTestId('snackbar')
+      const root = snackbarRoot()
       expect(root).toHaveStyle({ top: baseTheme.space[3], zIndex: String(baseTheme.zOrder.modal) })
       tick(500)
       expect(onClose).toHaveBeenCalledTimes(1)
@@ -362,7 +365,7 @@ describe('Snackbar', () => {
         { wrapper: withTheme(theme) }
       )
       tick(0)
-      expect(screen.getByTestId('snackbar')).toHaveStyle({
+      expect(snackbarRoot()).toHaveStyle({
         bottom: baseTheme.space[3],
         zIndex: String(baseTheme.zOrder.tooltip),
       })
@@ -386,7 +389,7 @@ describe('Snackbar', () => {
         wrapper: withTheme(theme),
       })
       tick(0)
-      expect(screen.getByTestId('snackbar')).toHaveStyle({ opacity: '0.9' })
+      expect(snackbarRoot()).toHaveStyle({ opacity: '0.9' })
       expect(status()).toHaveStyle({ textTransform: 'uppercase' })
       expect(screen.getByText('Saved')).toHaveStyle({ opacity: '0.7' })
       expect(screen.getByRole('button', { name: 'Undo' }).parentElement).toHaveStyle({
@@ -394,4 +397,11 @@ describe('Snackbar', () => {
       })
     })
   })
+})
+
+// Still growing in, it is hidden from the accessibility tree: found with `hidden`.
+const growing = () => screen.getByRole('status', { hidden: true })
+describeMain('Snackbar', (props) => <Snackbar defaultOpen message="Saved" {...props} />, {
+  root: () => growing().parentElement!,
+  main: growing,
 })

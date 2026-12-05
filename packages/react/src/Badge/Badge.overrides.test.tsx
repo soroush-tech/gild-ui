@@ -3,6 +3,8 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { overrides } from '../utils/test/overrides'
 import { Badge, type BadgeProps } from './Badge'
+import { screen } from '@testing-library/react'
+import { describeRoot } from '../utils/test/describeRoot'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,
@@ -53,3 +55,13 @@ describe('Badge overrides', () => {
     expect(hasColor(at('root'), 'rgb(1, 2, 3)')).toBe(false)
   })
 })
+
+describeRoot(
+  'Badge',
+  (props) => (
+    <Badge badgeContent={4} data-testid="badge" {...props}>
+      <span>Inbox</span>
+    </Badge>
+  ),
+  () => screen.getByTestId('badge')
+)

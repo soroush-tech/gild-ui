@@ -387,7 +387,9 @@ export function Select({
         name={name}
         className={className}
         style={style}
-        slotProps={{ root: slotProps?.root }}
+        // The slots that have an element here: the frame, and the `<select>`, which shows the value as
+        // the trigger's `value` does. The platform draws the list, so `listbox` and the value area have none.
+        slotProps={{ root: slotProps?.root, select: slotProps?.value }}
         data-testid={dataTestid}
         // The accessible name, as on the custom listbox's trigger.
         selectProps={{ 'aria-label': ariaLabel, 'aria-labelledby': labelId }}

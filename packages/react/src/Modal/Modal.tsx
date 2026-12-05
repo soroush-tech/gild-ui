@@ -1,7 +1,6 @@
 'use client'
 
 import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
 import type { ModalProps, ModalScroll } from './Modal.types'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
@@ -58,7 +57,7 @@ export function Modal({
   layer = 'modal',
   style,
   className,
-  slotProps,
+  ...rest
 }: Readonly<ModalProps>) {
   const { getRootProps, getBackdropProps } = useModal({
     isOpen,
@@ -77,10 +76,12 @@ export function Modal({
 
   const content = (
     <ModalRoot
+      {...rest}
       scroll={scroll}
       layer={layer}
       {...getRootProps()}
-      {...mergeOverrides(slotProps?.root, { style, className })}
+      style={style}
+      className={className}
     >
       {hasBackdrop ? <Backdrop {...backdropProps} /> : null}
       <FocusTrap

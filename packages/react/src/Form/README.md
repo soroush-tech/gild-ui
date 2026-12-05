@@ -40,10 +40,11 @@ and delegate to your form library.
 
 `boolean` - stretches every field to fill its container.
 
-### `id` / `className` / `noValidate` / `data-testid`
+### `id` / `className` / `style` / `noValidate` / `data-*` / `aria-*`
 
 Forwarded to the `<form>` element. Set `noValidate` so field-level validation owns the UX instead of
-the browser's native popups.
+the browser's native popups. `style` takes an entry of `StyleSheet.create`, or a list of them. Its only
+slot is the root, so it takes no `slotProps`.
 
 ---
 

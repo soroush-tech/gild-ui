@@ -11,6 +11,7 @@ import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useMergedRefs } from '@gild-ui/hooks/useMergedRefs'
 import { useScrollThumb, type ScrollAxis } from './hooks/useScrollThumb'
 import type { ScrollAreaSlot } from './ScrollArea.types'
+import { splitAttributes } from '../utils/splitAttributes'
 
 /** Which ways it scrolls. */
 export type ScrollAxes = ScrollAxis | 'both'
@@ -30,7 +31,7 @@ export interface ScrollAreaProps
    * focusable in it. Default: none.
    */
   tabIndex?: 0
-  /** Names the scrolling box, as a `region`. */
+  /** Names the scrolling box, as a `region`. Every `aria-*` and `data-*` goes to the scrolling box too. */
   'aria-label'?: string
   'aria-labelledby'?: string
   className?: string
@@ -191,21 +192,20 @@ export function ScrollArea({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
   ...rest
 }: Readonly<ScrollAreaProps>) {
+  // `data-*` and `aria-*` go to the viewport, the scrolling box the user works; the space and
+  // layout props, `style` and `className` to the root, the frame it and its bars sit in.
+  const [attributes, layoutProps] = splitAttributes(rest)
   const dp = useDefaultProps('ScrollArea')
   const axes = axesProp ?? dp.axes ?? 'y'
   const box = useRef<HTMLDivElement>(null)
   const mergedRef = useMergedRefs(box, viewportRef)
   return (
-    <ScrollAreaRoot
-      {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
-      {...rest}
-    >
+    <ScrollAreaRoot {...mergeOverrides(slotProps?.root, { style, className })} {...layoutProps}>
       <ScrollAreaViewport
         {...slotProps?.viewport}
+        {...attributes}
         ref={mergedRef}
         axes={axes}
         data-scroll-viewport

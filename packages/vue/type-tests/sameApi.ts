@@ -90,12 +90,10 @@ type OnlyAdds<Web, Vue, Listed extends PropertyKey> = [
 type SlotNames<Web> = Exclude<NodeProps<Web>, 'children'> | 'default'
 type SameSlots<Web, Slots extends object> = Equal<SlotNames<Web>, keyof Slots>
 
-type SlotKeys<Props extends { slotProps?: object }> = keyof NonNullable<Props['slotProps']>
+/** The slots of `slotProps`: none for a component whose only slot is its root (it takes no `slotProps`). */
+type SlotKeys<Props> = Props extends { slotProps?: infer Slot } ? keyof NonNullable<Slot> : never
 /** The slots a theme styles are the same. */
-type SameThemeSlots<Web extends { slotProps?: object }, Vue extends { slotProps?: object }> = Equal<
-  SlotKeys<Web>,
-  SlotKeys<Vue>
->
+type SameThemeSlots<Web, Vue> = Equal<SlotKeys<Web>, SlotKeys<Vue>>
 /** The attributes of a slot other than its style are the same: `className`, `data-*` and `aria-*`. */
 type SlotAttributes<Props extends { slotProps?: Record<string, object | undefined> }> = {
   [S in keyof NonNullable<Props['slotProps']>]: Omit<
@@ -150,7 +148,6 @@ export const sameThemeSlots: [
   SameThemeSlots<WebButton, VueButton>,
   SameThemeSlots<WebTextInput, VueTextInput>,
   SameThemeSlots<WebModal, VueModal>,
-  SameSlotAttributes<WebView, VueView>,
   SameSlotAttributes<WebButton, VueButton>,
   SameSlotAttributes<WebTextInput, VueTextInput>,
   OptionalStyle<VueView>,
@@ -159,7 +156,7 @@ export const sameThemeSlots: [
   OptionalStyle<VueButton>,
   OptionalStyle<VueTextInput>,
   OptionalStyle<VueModal>,
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
 
 // The events: `onChange` and `onClose` of React are the emits of Vue, with the same names.
 export const emits: [

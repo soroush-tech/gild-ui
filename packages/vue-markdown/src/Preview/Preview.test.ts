@@ -207,6 +207,14 @@ describe('Preview', () => {
       const rules = rulesOf(root)
       expect(rules.lastIndexOf('color:blue')).toBeGreaterThan(rules.lastIndexOf('color:red'))
     })
+
+    it('puts its own data-* and aria-* on the root, the one element it draws around the document', () => {
+      const root = draw('text', { class: 'own', 'data-smoke': 'yes', 'aria-label': 'Notes' }).find(
+        '.own'
+      ).element
+      expect(root.getAttribute('data-smoke')).toBe('yes')
+      expect(root.getAttribute('aria-label')).toBe('Notes')
+    })
   })
 
   describe('the theme', () => {

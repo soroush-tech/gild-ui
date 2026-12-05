@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { baseTheme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Paper } from '../Paper'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { describeRoot } from '../utils/test/describeRoot'
 
 describe('Paper', () => {
   describe('children', () => {
@@ -130,7 +130,7 @@ describe('Paper', () => {
   })
 })
 
-describeRootSlot(
+describeRoot(
   'Paper',
   (props) => (
     <Paper data-testid="root" {...props}>

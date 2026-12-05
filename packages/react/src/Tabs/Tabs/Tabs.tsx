@@ -49,6 +49,7 @@ import { getPanelId, getTabId } from '../utils/tabIds'
 import { getDividerColor, getDividerShadow, getEnclosedPieceStyle } from '../utils/dividerLine'
 import { surfaceSystem } from '../utils/surfaceSystem'
 import { TONAL_RADIUS } from '../utils/tonalRadius'
+import { splitAttributes } from '../../utils/splitAttributes'
 
 export type { TabValue } from '../TabsContext'
 export type TabsOrientation = 'horizontal' | 'vertical'
@@ -133,8 +134,10 @@ export interface TabsProps extends SpaceProps {
   endContent?: ReactNode
   /** Imperative handle - see `TabsActions`. */
   action?: Ref<TabsActions>
+  /** Names the `tablist` - or the `nav`, in a navigation. Every `aria-*` and `data-*` goes there too. */
   'aria-label'?: string
   'aria-labelledby'?: string
+  /** The id of the `tablist` - or of the `nav`, in a navigation. */
   id?: string
   className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
@@ -454,15 +457,15 @@ export function Tabs({
   startContent,
   endContent,
   action,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledBy,
   id,
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<TabsProps>) {
+  // `id`, `data-*` and `aria-*` go to the main element: the `tablist`, or the `nav` itself in a
+  // navigation. The look - `style`, `className` and the space props - stays on the root.
+  const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
   const dp = useDefaultProps('Tabs')
   const variant = variantProp ?? dp.variant ?? 'underline'
@@ -664,7 +667,7 @@ export function Tabs({
         disabled={scrollButtons === 'always' && !canScroll}
         isHidden={scrollButtons === 'auto' && !canScroll}
         onClick={() => scroll.scrollByView(direction)}
-        slotProps={{ root: slotProps?.scrollButton }}
+        {...slotProps?.scrollButton}
       />
     )
   }
@@ -698,11 +701,8 @@ export function Tabs({
         {...styleProps}
         bg={bg}
         as={as}
-        id={id}
         {...mergeOverrides(slotProps?.root, { style, className })}
-        data-testid={dataTestid}
-        aria-label={isNavigation ? ariaLabel : undefined}
-        aria-labelledby={isNavigation ? ariaLabelledBy : undefined}
+        {...(isNavigation && { ...attributes, id })}
       >
         {startContent != null && (
           <StartContent {...slotProps?.startContent} {...styleProps}>
@@ -718,10 +718,9 @@ export function Tabs({
           isScrolling={isScrolling}
           isFitting={isFitting}
           hasVisibleScrollbar={hasVisibleScrollbar}
+          {...(!isNavigation && { ...attributes, id })}
           role={isNavigation ? undefined : 'tablist'}
           aria-orientation={isNavigation ? undefined : orientation}
-          aria-label={isNavigation ? undefined : ariaLabel}
-          aria-labelledby={isNavigation ? undefined : ariaLabelledBy}
           onKeyDown={handleKeyDown}
         >
           {Children.toArray(children).map((child, index) => {

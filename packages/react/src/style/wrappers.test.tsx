@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from 'react'
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { Button } from '../Button'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { baseTheme, type Theme } from '../theme/themes'
@@ -61,7 +62,7 @@ describe('a handle of a sheet of the theme', () => {
     render(
       <>
         <Paper data-testid="list" style={[sheet.card, false, sheet.wide]} />
-        <Paper data-testid="slot" slotProps={{ root: { style: sheet.card } }} />
+        <Button data-testid="slot" slotProps={{ root: { style: sheet.card } }} />
       </>,
       { wrapper }
     )

@@ -8,6 +8,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Collapse, type CollapseProps } from './Collapse'
 import { toPx } from '../utils/test/toPx'
 import { themeWith } from '../utils/test/themeWith'
+import { describeRoot } from '../utils/test/describeRoot'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -243,3 +244,13 @@ describe('Collapse overrides', () => {
     expect(lastColor(screen.getByTestId('root'))).toBe('rgb(4, 5, 6)')
   })
 })
+
+describeRoot(
+  'Collapse',
+  (props) => (
+    <Collapse isShown data-testid="collapse" {...props}>
+      Content
+    </Collapse>
+  ),
+  () => screen.getByTestId('collapse')
+)

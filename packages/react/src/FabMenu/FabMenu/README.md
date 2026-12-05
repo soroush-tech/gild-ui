@@ -20,19 +20,20 @@ import { FabMenu, FabMenuItem } from '@gild-ui/react/FabMenu'
 
 ## Props
 
-| Prop                                       | Type                     | Default                    | Description                                                                                 |
-| ------------------------------------------ | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------- |
-| `children`                                 | `FabMenuItem`s           | -                          | The actions, in the order they are drawn: top to bottom.                                    |
-| `icon` / `closeIcon`                       | `ReactNode`              | an add icon / a close icon | The trigger's icon while closed and while open.                                             |
-| `label`                                    | `ReactNode`              | -                          | A label makes the trigger an extended fab; without it, it is a circle.                      |
-| `aria-label`                               | `string`                 | -                          | Names a trigger with no label - the same open or closed.                                    |
-| `isOpen` / `defaultOpen`                   | `boolean`                | `false`                    | Controlled with `onOpen` and `onClose`, or at first.                                        |
-| `onOpen` / `onClose`                       | `(event) => void`        | -                          | Fired when it asks to open or close - on a press, Escape, a press away or an action chosen. |
-| `direction`                                | `'up'                    | 'down'                     | 'left'                                                                                      | 'right'`                                                                                                                       | `'up'` | A column above or below the trigger, or a row beside it. `left` and `right` are the page's start and end side, so they swap right to left. |
-| `align`                                    | `'start'                 | 'end'`                     | the side with more room                                                                     | The edge of the trigger a column lines up with; mirrored right to left. A row is level with the trigger, so it does not apply. |
-| `color`                                    | `keyof Theme['palette']` | `'primary'`                | The trigger's color.                                                                        |
-| `size`                                     | `keyof Theme['sizes']`   | `'md'`                     | The trigger's size, and the items'.                                                         |
-| `m`, `p`, ... , `className`, `data-testid` |                          |                            | Spacing as `theme.space` keys; on the root.                                                 |
+| Prop                        | Type                     | Default                    | Description                                                                                 |
+| --------------------------- | ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------- |
+| `children`                  | `FabMenuItem`s           | -                          | The actions, in the order they are drawn: top to bottom.                                    |
+| `icon` / `closeIcon`        | `ReactNode`              | an add icon / a close icon | The trigger's icon while closed and while open.                                             |
+| `label`                     | `ReactNode`              | -                          | A label makes the trigger an extended fab; without it, it is a circle.                      |
+| `aria-label`                | `string`                 | -                          | Names a trigger with no label - the same open or closed.                                    |
+| `isOpen` / `defaultOpen`    | `boolean`                | `false`                    | Controlled with `onOpen` and `onClose`, or at first.                                        |
+| `onOpen` / `onClose`        | `(event) => void`        | -                          | Fired when it asks to open or close - on a press, Escape, a press away or an action chosen. |
+| `direction`                 | `'up'                    | 'down'                     | 'left'                                                                                      | 'right'`                                                                                                                       | `'up'` | A column above or below the trigger, or a row beside it. `left` and `right` are the page's start and end side, so they swap right to left. |
+| `align`                     | `'start'                 | 'end'`                     | the side with more room                                                                     | The edge of the trigger a column lines up with; mirrored right to left. A row is level with the trigger, so it does not apply. |
+| `color`                     | `keyof Theme['palette']` | `'primary'`                | The trigger's color.                                                                        |
+| `size`                      | `keyof Theme['sizes']`   | `'md'`                     | The trigger's size, and the items'.                                                         |
+| `m`, `p`, ... , `className` |                          |                            | Spacing as `theme.space` keys; on the root.                                                 |
+| `data-*`, `aria-*`          |                          |                            | On the trigger, which keeps its own `aria-expanded` and `aria-controls`.                    |
 
 ## Against the window
 
@@ -78,3 +79,5 @@ look is `theme.components.Fab`'s.
 ## Overrides
 
 `style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and overrides the CSS of the root. `slotProps` takes, for each slot (`root`, `list`), a `style` of the same kind, a `className`, and `data-*` and `aria-*` attributes. `slotProps.root` and `style` are one channel: `style` is merged after `slotProps.root.style`, so it wins.
+
+The look goes to the root and the attributes to the main element: `style`, `className` and the space props to the root, the box around the trigger and its actions; `data-*` (`data-testid` too) and `aria-*` to the trigger, the button the user works. `slotProps.root` reaches the root's attributes.

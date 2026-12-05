@@ -9,7 +9,7 @@ import type {
   SpanProps,
   LayoutFrameProps,
 } from '@soroush.tech/styled-system'
-import type { SlotProps, StyleOverride } from '#overrides'
+import type { StyleOverride } from '#overrides'
 import type { ComponentConfig, Theme } from '../theme/themes'
 
 /** Valid values for the color prop - derived from theme.text keys. */
@@ -40,8 +40,6 @@ export interface ViewProps
     LayoutFrameProps {
   /** Overrides the CSS of the element: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slot a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<'root'>
   bg?: ViewBackgroundToken
   /** Resolves against theme.border - light · primary · dark */
   borderColor?: ViewBorderColorToken

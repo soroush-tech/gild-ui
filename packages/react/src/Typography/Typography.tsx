@@ -64,7 +64,6 @@ export function Typography({
   as,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<TypographyProps>) {
   const theme = useTheme()
@@ -74,7 +73,9 @@ export function Typography({
     <TypographyBase
       as={element}
       variant={variant}
-      {...mergeOverrides(slotProps?.root, { style, className })}
+      // Merged, not passed as they are: `@gild-ui/react-native` shares this source, and its `#overrides`
+      // types the record as an open one, which an element typed over the web engine takes.
+      {...mergeOverrides({ style, className })}
       {...rest}
     />
   )

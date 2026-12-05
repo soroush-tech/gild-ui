@@ -48,3 +48,23 @@ describe('Toolbar slots', () => {
     }
   })
 })
+
+describe('Toolbar props', () => {
+  it('puts its data-* and aria-* on the toolbar, and is named "Markdown formatting" unless given a label', () => {
+    const { unmount } = renderWithTheme(
+      <MarkdownContext.Provider value={context}>
+        <Toolbar data-testid="bar" aria-description="formats the source" />
+      </MarkdownContext.Provider>
+    )
+    const toolbar = screen.getByRole('toolbar', { name: 'Markdown formatting' })
+    expect(toolbar).toBe(screen.getByTestId('bar'))
+    expect(toolbar).toHaveAttribute('aria-description', 'formats the source')
+    unmount()
+    renderWithTheme(
+      <MarkdownContext.Provider value={context}>
+        <Toolbar aria-label="Format" />
+      </MarkdownContext.Provider>
+    )
+    expect(screen.getByRole('toolbar', { name: 'Format' })).toBeInTheDocument()
+  })
+})

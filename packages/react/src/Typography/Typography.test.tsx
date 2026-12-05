@@ -6,7 +6,7 @@ import { baseTheme } from '../theme/themes'
 import { typography, fonts } from '@gild-ui/core/theme'
 import { Typography, type TypographyVariant, type TextColorToken } from '../Typography'
 import { toPx } from '../utils/test/toPx'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { describeRoot } from '../utils/test/describeRoot'
 
 const styles = StyleSheet.create({ half: { opacity: 0.5 } })
 
@@ -298,7 +298,7 @@ describe('Typography', () => {
   })
 })
 
-describeRootSlot(
+describeRoot(
   'Typography',
   (props) => (
     <Typography data-testid="root" {...props}>

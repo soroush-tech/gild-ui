@@ -39,3 +39,21 @@ describe('LiveEdit block slot', () => {
     expect(document.querySelectorAll('[data-mark="root"]')).toHaveLength(1)
   })
 })
+
+describe('LiveEdit props', () => {
+  it('is a group named "Markdown document", which takes its className, data-* and aria-*', () => {
+    renderWithTheme(
+      <LiveEdit value="text" className="own" data-testid="live" aria-description="the article" />
+    )
+    const root = screen.getByRole('group', { name: 'Markdown document' })
+    expect(root).toBe(screen.getByTestId('live'))
+    expect(root).toHaveClass('own')
+    expect(root).toHaveAttribute('aria-description', 'the article')
+    expect(screen.getByLabelText('Edit block')).not.toHaveAttribute('data-testid')
+  })
+
+  it('takes its name from aria-label', () => {
+    renderWithTheme(<LiveEdit value="text" aria-label="Article" />)
+    expect(screen.getByRole('group', { name: 'Article' })).toBeInTheDocument()
+  })
+})

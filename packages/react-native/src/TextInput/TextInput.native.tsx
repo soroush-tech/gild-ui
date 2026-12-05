@@ -6,6 +6,7 @@ import { createShouldForwardProp, props } from '@soroush.tech/styled-system/shou
 import { themeDefault } from '@gild-ui/core/theme'
 import { useFormControl } from '../../../react/src/FormControl/useFormControl'
 import { mergeOverrides } from '../platform/overrides'
+import { splitAttributes } from '../../../react/src/utils/splitAttributes'
 import { alpha, styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
 import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
@@ -139,7 +140,6 @@ export function TextInput({
   variant: variantProp,
   style,
   slotProps,
-  'data-testid': dataTestid,
   // Web-only: there is no class, element to replace or width in characters on a phone.
   className: _className,
   classes: _classes,
@@ -150,8 +150,11 @@ export function TextInput({
   minRows: _minRows,
   resize: _resize,
   name: _name,
-  ...spaceProps
+  ...rest
 }: Readonly<TextInputProps>) {
+  // The `data-*` and `aria-*` attributes go to the field, the one the user types in (`data-testid` is its
+  // `testID`); the style props and `style` go to the frame, the visible box around it.
+  const [attributes, spaceProps] = splitAttributes(rest)
   // Resolve form-field props through context (Form → FormControl → explicit). Explicit
   // props win; `color` keeps TextInput's own default since its domain is palette-only.
   const fc = useFormControl({
@@ -182,7 +185,6 @@ export function TextInput({
       borderRadius={borderRadius}
       focused={focused}
       {...mergeOverrides(slotProps?.root, { style })}
-      data-testid={dataTestid}
       {...spaceProps}
     >
       <StyledInput
@@ -206,6 +208,7 @@ export function TextInput({
           0.5
         )}
         {...mergeOverrides(slotProps?.input)}
+        {...attributes}
         onFocus={(event: FocusEvent<HTMLInputElement>) => {
           setFocused(true)
           onFocus?.(event)

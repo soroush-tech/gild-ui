@@ -261,14 +261,22 @@ export interface PreviewProps {
   children: string
   /** Per-element prop overrides, merged over the defaults. */
   slotProps?: PreviewSlotProps
+  /** The class name of the root. */
+  className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
 }
 
 /** Renders a markdown string with every element mapped to a design-system primitive. */
-export function Preview({ children, slotProps, style }: Readonly<PreviewProps>) {
+export function Preview({
+  children,
+  slotProps,
+  className,
+  style,
+  ...attributes
+}: Readonly<PreviewProps>) {
   return (
-    <PreviewRoot {...mergeOverrides(slotProps?.root, { style })}>
+    <PreviewRoot {...mergeOverrides(slotProps?.root, { style, className })} {...attributes}>
       <SlotPropsContext.Provider value={slotProps ?? EMPTY_SLOT_PROPS}>
         <ReactMarkdown
           components={components}

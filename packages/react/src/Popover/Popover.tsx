@@ -139,6 +139,7 @@ export function Popover({
   shouldRestoreFocus = true,
   shouldKeepMounted = false,
   layer = 'modal',
+  ...rest
 }: Readonly<PopoverProps>) {
   const theme = useTheme()
   const positionerRef = useRef<HTMLDivElement>(null)
@@ -235,7 +236,12 @@ export function Popover({
       layer={layer}
     >
       <Positioner ref={positionerRef} isPositioned={isPositioned} {...slotProps?.positioner}>
-        <Surface elevation={elevation} {...mergeOverrides(slotProps?.root, { style, className })}>
+        {/* The surface is the popover: its own `data-*` and `aria-*` go there, as its `style` does. */}
+        <Surface
+          elevation={elevation}
+          {...mergeOverrides(slotProps?.root, { style, className })}
+          {...rest}
+        >
           {children}
         </Surface>
       </Positioner>

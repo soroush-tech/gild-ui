@@ -77,7 +77,7 @@ import { type Theme } from '@gild-ui/core/theme'
 import { ThemeProvider, useTheme } from '@gild-ui/react'
 ```
 
-Overriding a component: its `style` prop takes entries of `StyleSheet.create` only, and `slotProps` takes a `style`, a `className` and `data-*` and `aria-*` attributes for each slot a theme can style. A sheet that reads the theme (`StyleSheet.create((theme) => ...)`) gives a handle for each name, which `style` takes as it is (`style={sheet.card}`); `useStyle` reads the entries where a handle cannot go:
+Overriding a component: its `style` prop takes entries of `StyleSheet.create` only, and on a component with more than one slot a theme can style, `slotProps` takes a `style`, a `className` and `data-*` and `aria-*` attributes for each of them (one whose only slot is its root takes `style` and `className` directly). A sheet that reads the theme (`StyleSheet.create((theme) => ...)`) gives a handle for each name, which `style` takes as it is (`style={sheet.card}`); `useStyle` reads the entries where a handle cannot go:
 
 ```ts
 import { StyleSheet, useStyle } from '@gild-ui/react'

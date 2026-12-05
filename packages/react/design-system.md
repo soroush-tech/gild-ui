@@ -146,7 +146,19 @@ export interface MyComponentProps
 
 Export prop types - Storybook's `storiesOptions.ts` will import and use them in `satisfies` constraints.
 
-Every component that renders an element takes `style?: StyleOverride` and, when it has slots, `slotProps?: SlotProps<NameSlot>` (both from `style/overrides.ts`; `NameSlot` is the union in `Name.types.ts`). Omit React's `style` from the HTML props it extends. `style` goes to the root styled element, and each slot's element takes `{...slotProps?.slot}`; the root merges `mergeOverrides(slotProps?.root, { style, className })`, so the `style` prop wins over `slotProps.root.style`. A component that renders no element of its own (a provider, a transition wrapper) takes neither. See [`docs/style.md`](./docs/style.md).
+Every component that renders an element takes `style?: StyleOverride` and, when it has slots besides `root`, `slotProps?: SlotProps<NameSlot>` (both from `style/overrides.ts`; `NameSlot` is the union in `Name.types.ts`). Omit React's `style` from the HTML props it extends. `style` goes to the root styled element, and each slot's element takes `{...slotProps?.slot}`; the root merges `mergeOverrides(slotProps?.root, { style, className })`, so the `style` prop wins over `slotProps.root.style`. A component whose only slot is `root` takes no `slotProps` - `slotProps.root` would repeat what its `style`, `className`, `data-*` and `aria-*` already do on that element - and gives its root `style` and `className` - as `{...mergeOverrides({ style, className })}` in a source `@gild-ui/react-native` shares, whose `#overrides` types that record as an open one - with its `theme.components.Name.styleOverrides.root` unchanged. A component that renders no element of its own (a provider, a transition wrapper) takes neither. See [`docs/style.md`](./docs/style.md).
+
+#### Where props go
+
+Decided 2026-12-05. A component may draw more than one element: its **root** is the outermost box, and its **main element** is the one with the role, that the user works - the `<button>` of an `AccordionSummary`, the `<input>` of a `Checkbox` or a `TextInput`, the `<select>` of a `NativeSelect`, the `role="tab"` of a `Tab`, the `role="menu"` list of a `Menu`, the `role="status"` box of a `Snackbar`. In most components the two are one element.
+
+| Prop                                                                                                               | Goes to             |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| `aria-*`, `data-*` (`data-testid` too), `id`, form attributes, event handlers, `ref` where the component takes one | the main element    |
+| `style`, `className`, the style props (`m`, `width`, ...)                                                          | the root            |
+| `slotProps.<slot>`                                                                                                 | that slot's element |
+
+`slotProps` reaches the other side: `slotProps.root` puts attributes on a wrapper, `slotProps.input` a look on an inner element. A component that draws one element - its root is its main element, and nothing else - takes no `slotProps`. Assistive technology reads a name and a state from the element with the role, a form and a test need the real control, layout works on the outermost box only, and a `style` on a visually hidden native input does nothing. Two kinds keep their look on a box that is not the root's element by name: a frame-style field (`TextInput`, `NumberInput`, `Autocomplete`, `NativeSelect`) has its border on the root frame and a borderless input inside, so `style` and `className` stay on the frame; a `MenuItem` takes `style` on its row (its `root` slot), as the outer `entry` exists only with a submenu or a note. `splitAttributes` (`utils/splitAttributes.ts`) takes the `data-*` and `aria-*` out of a component's rest props for its main element; `describeMain` (`utils/test/describeMain.tsx`) tests it, and `themeComponents.spec.tsx` holds every component of the catalog to the rule.
 
 ### 2. Prop forwarding
 
@@ -292,8 +304,8 @@ Minimum coverage:
 
 - Children render correctly
 - Each custom prop applies the expected CSS
-- HTML attribute passthrough (`className`, `data-*`, `aria-*`, `onClick`)
-- `style` (an entry, and a list with `false`) and `slotProps` for every slot: its entry, class name and attributes land on the slot's element, and on the root `style` wins over `slotProps.root.style`
+- HTML attribute passthrough (`className`, `data-*`, `aria-*`, `onClick`), each on the element the rule in "Where props go" names: a component whose main element is not its root uses `describeMain` (`utils/test/describeMain.tsx`)
+- `style` (an entry, and a list with `false`) and `slotProps` for every slot: its entry, class name and attributes land on the slot's element, and on the root `style` wins over `slotProps.root.style`. A component whose only slot is `root` takes no `slotProps`: `describeRoot` (`utils/test/describeRoot.tsx`) holds that its own `style`, `className`, `data-*` and `aria-*` land on the root
 - Variant → element mapping (if applicable)
 
 ---

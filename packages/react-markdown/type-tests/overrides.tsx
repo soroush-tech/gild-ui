@@ -1,6 +1,7 @@
 // Type-level test of the override channels, against the built declarations (`pnpm test:types`):
 // `style` takes entries of `StyleSheet.create` only, and `slotProps` is keyed by the slots the
-// component declares for the theme.
+// component declares for the theme. Each takes a `className` for its root, and its own `aria-*` and
+// `data-*` for its main element.
 import { StyleSheet } from '@gild-ui/react'
 import { CodeBlock } from '@gild-ui/react-markdown/CodeBlock'
 import { Editor } from '@gild-ui/react-markdown/Editor'
@@ -24,6 +25,12 @@ export const Accepted = ({ isActive }: { isActive: boolean }) => (
     <CodeBlock style={sheet.accent} slotProps={{ surface: { style: sheet.accent } }}>
       code
     </CodeBlock>
+    <Editor className="a" aria-label="Body" aria-describedby="note" data-testid="editor" />
+    <Preview className="a" data-testid="preview">
+      text
+    </Preview>
+    <LiveEdit className="a" aria-label="Article" />
+    <Toolbar className="a" aria-label="Format" />
   </>
 )
 

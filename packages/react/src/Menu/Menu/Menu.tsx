@@ -94,6 +94,8 @@ export interface MenuProps {
   dense?: boolean
   /** Names the list. Default: the trigger names it (`aria-labelledby`). */
   'aria-label'?: string
+  /** The id of the `role="menu"` list, which the trigger's `aria-controls` names. Default: a generated one. */
+  id?: string
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is the box around the trigger, `paper` the surface of the list, `list` the `role="menu"` list - every submenu's too. The menu's own `role`, `id` and name win over `list`. */
   slotProps?: SlotProps<MenuSlot>
   className?: string
@@ -167,10 +169,13 @@ export function Menu({
   size: sizeProp,
   dense: denseProp,
   'aria-label': ariaLabel,
+  id,
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
+  // Only `data-*` and `aria-*` are left: they go to the `role="menu"` list, the element the user
+  // works, while it is open. `style` and `className` stay on the root, the box around the trigger.
+  ...attributes
 }: Readonly<MenuProps>) {
   // Resolution: explicit prop → theme.components.Menu.defaultProps → literal fallback.
   const dp = useDefaultProps('Menu')
@@ -190,7 +195,8 @@ export function Menu({
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
   const surfaceRef = useRef<HTMLDivElement>(null)
-  const listId = useId()
+  const generatedListId = useId()
+  const listId = id ?? generatedListId
   const fallbackTriggerId = useId()
   const triggerId = trigger.props.id ?? fallbackTriggerId
 
@@ -277,7 +283,6 @@ export function Menu({
     <MenuRoot
       ref={rootRef}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       onBlur={handleBlur}
     >
       <MenuTrigger
@@ -302,9 +307,10 @@ export function Menu({
           <MenuContext.Provider value={menuContext}>
             <MenuActivationContext.Provider value={handleActivate}>
               <MenuListSlot
-                slotProps={{ root: slotProps?.list }}
+                {...slotProps?.list}
                 id={listId}
                 {...(ariaLabel ? { 'aria-label': ariaLabel } : { 'aria-labelledby': triggerId })}
+                {...attributes}
                 shouldAutoFocus
                 onSelect={onSelect}
                 color={color}

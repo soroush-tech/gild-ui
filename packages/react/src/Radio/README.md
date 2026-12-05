@@ -103,7 +103,7 @@ Default: `"medium"`.
 
 ### `inputProps`
 
-`InputHTMLAttributes<HTMLInputElement>` - extra props spread onto the underlying `<input>` before the explicit top-level props. Use for `aria-label`, `aria-describedby`, `tabIndex`, `data-*`, etc. Explicit top-level props (`checked`, `onChange`, `name`, etc.) always take priority.
+`InputHTMLAttributes<HTMLInputElement>` - extra props spread onto the underlying `<input>` before the explicit top-level props. Use for `aria-label`, `aria-describedby`, `tabIndex`, `data-*`, etc. Explicit top-level props (`checked`, `onChange`, `name`, `aria-*`, `data-*`, etc.) always take priority.
 
 ---
 
@@ -170,3 +170,7 @@ const overrides = StyleSheet.create({ tight: { padding: 0 } })
 
 ;<Radio style={overrides.tight} slotProps={{ label: { 'data-testid': 'radio-label' } }} />
 ```
+
+### Where props go
+
+`style`, `className` and the space props go to the root, the `<label>` around the control. `id`, `data-*` (`data-testid` too) and `aria-*` go to the hidden `<input type="radio">`, the element with the role: assistive technology reads its name and state there, and a form or a test reaches it. `slotProps.root` puts an attribute on the label. A top-level `aria-*` or `data-*` attribute wins over the same one in `inputProps`.

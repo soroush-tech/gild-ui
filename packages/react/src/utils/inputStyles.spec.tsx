@@ -19,15 +19,18 @@ const withTheme = (theme: Theme) =>
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
   }
 
+// The frame of each: a test id of the field itself is on its input, so the frames take theirs from
+// `slotProps.root`; Select's root is its trigger, the frame itself.
+const frame = (id: string) => ({ slotProps: { root: { 'data-testid': id } } })
 const inputs = (props: { minWidth?: string } = {}) => (
   <>
-    <TextInput data-testid="text" aria-label="t" {...props} />
-    <NativeSelect data-testid="native" options={[{ value: 'a', label: 'A' }]} {...props} />
+    <TextInput {...frame('text')} aria-label="t" {...props} />
+    <NativeSelect {...frame('native')} options={[{ value: 'a', label: 'A' }]} {...props} />
     <Select data-testid="select" aria-label="s" {...props}>
       <MenuItem value="a">A</MenuItem>
     </Select>
-    <NumberInput data-testid="number" aria-label="n" {...props} />
-    <Autocomplete data-testid="auto" options={['a']} aria-label="a" {...props} />
+    <NumberInput {...frame('number')} aria-label="n" {...props} />
+    <Autocomplete {...frame('auto')} options={['a']} aria-label="a" {...props} />
   </>
 )
 const ids = ['text', 'native', 'select', 'number', 'auto']

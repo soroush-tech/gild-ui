@@ -3,8 +3,7 @@
 import type { ReactNode } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { TabPanelSlot } from './TabPanel.types'
+import type { StyleOverride } from '#overrides'
 import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space } from '@soroush.tech/styled-system'
@@ -26,10 +25,8 @@ export interface TabPanelProps extends SpaceProps {
   /** The panel's corner radius - resolves against `theme.radii`. */
   borderRadius?: keyof Theme['radii']
   className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TabPanelSlot>
   'data-testid'?: string
 }
 
@@ -53,9 +50,7 @@ export function TabPanel({
   shouldKeepMounted: shouldKeepMountedProp,
   className,
   style,
-  slotProps,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<TabPanelProps>) {
   const dp = useDefaultProps('TabPanel')
   const shouldKeepMounted = shouldKeepMountedProp ?? dp.shouldKeepMounted ?? false
@@ -64,15 +59,16 @@ export function TabPanel({
   const { baseId } = tabs
   const isSelected = tabs.value === value
   return (
+    // Its own attributes first: the role, the id and the name that wire it to its tab win.
     <TabPanelRoot
-      {...spaceProps}
+      {...rest}
       role="tabpanel"
       id={getPanelId(baseId, value)}
       aria-labelledby={getTabId(baseId, value)}
       tabIndex={0}
       hidden={!isSelected}
-      {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
+      style={style}
+      className={className}
     >
       {isSelected || shouldKeepMounted ? children : null}
     </TabPanelRoot>

@@ -267,7 +267,7 @@ describe('NumberInput', () => {
     expect(container.querySelector('input[type="hidden"]')).toBeNull()
   })
 
-  it('forwards its text, aria props, class, test id and space and width props', () => {
+  it('forwards its text, aria props and test id to the field, class and space and width props to the frame', () => {
     renderWithTheme(
       <NumberInput
         placeholder="Qty"
@@ -288,15 +288,20 @@ describe('NumberInput', () => {
     expect(field()).toHaveAttribute('id', 'own-id')
     expect(field()).toBeRequired()
     expect(field()).toHaveFocus()
-    expect(screen.getByTestId('field')).toHaveClass('mine')
-    expect(screen.getByTestId('field')).toHaveStyle({ padding: baseTheme.space[1], width: '200px' })
+    expect(screen.getByTestId('field')).toBe(field())
+    expect(field().parentElement).toHaveClass('mine')
+    expect(field().parentElement).toHaveStyle({ padding: baseTheme.space[1], width: '200px' })
   })
 
   it('sets its value in its color, a textColor winning over it', () => {
     renderWithTheme(
       <>
-        <NumberInput color="error" data-testid="follows" />
-        <NumberInput color="error" textColor="info" data-testid="wins" />
+        <NumberInput color="error" slotProps={{ root: { 'data-testid': 'follows' } }} />
+        <NumberInput
+          color="error"
+          textColor="info"
+          slotProps={{ root: { 'data-testid': 'wins' } }}
+        />
       </>
     )
     expect(screen.getByTestId('follows')).toHaveStyle({ color: baseTheme.palette.error.main })
@@ -312,7 +317,7 @@ describe('NumberInput', () => {
         textColor="secondary"
         fullWidth
         error
-        data-testid="field"
+        slotProps={{ root: { 'data-testid': 'field' } }}
       />
     )
     const root = screen.getByTestId('field')
@@ -323,7 +328,7 @@ describe('NumberInput', () => {
   })
 
   it('is off when disabled: dimmed and taking no pointer', () => {
-    renderWithTheme(<NumberInput disabled data-testid="field" />)
+    renderWithTheme(<NumberInput disabled slotProps={{ root: { 'data-testid': 'field' } }} />)
     expect(screen.getByTestId('field')).toHaveStyle({ opacity: '0.5', pointerEvents: 'none' })
   })
 
@@ -627,19 +632,19 @@ describe('NumberInput', () => {
     it('is a block under its label in a field, and in a line out of one', () => {
       const { unmount } = renderWithTheme(
         <FormControl>
-          <NumberInput data-testid="field" />
+          <NumberInput slotProps={{ root: { 'data-testid': 'field' } }} />
         </FormControl>
       )
       expect(screen.getByTestId('field')).toHaveStyle({ display: 'flex', width: 'fit-content' })
       unmount()
-      renderWithTheme(<NumberInput data-testid="field" />)
+      renderWithTheme(<NumberInput slotProps={{ root: { 'data-testid': 'field' } }} />)
       expect(screen.getByTestId('field')).toHaveStyle({ display: 'inline-flex' })
     })
 
     it("takes the field's colors and full width", () => {
       renderWithTheme(
         <FormControl color="success" textColor="secondary" fullWidth>
-          <NumberInput data-testid="field" />
+          <NumberInput slotProps={{ root: { 'data-testid': 'field' } }} />
         </FormControl>
       )
       expect(screen.getByTestId('field')).toHaveStyle({
@@ -667,9 +672,12 @@ describe('NumberInput', () => {
         },
       },
     })
-    const { unmount } = render(<NumberInput defaultValue={0} data-testid="field" />, {
-      wrapper: withTheme(theme),
-    })
+    const { unmount } = render(
+      <NumberInput defaultValue={0} slotProps={{ root: { 'data-testid': 'field' } }} />,
+      {
+        wrapper: withTheme(theme),
+      }
+    )
     expect(screen.getByRole('button', { name: 'Augmenter' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Diminuer' })).toBeInTheDocument()
     press('ArrowUp')

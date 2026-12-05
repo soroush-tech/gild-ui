@@ -4,7 +4,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Icon } from './Icon'
 import { icons, type IconName } from './icons'
 import { toPx } from '../utils/test/toPx'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { describeRoot } from '../utils/test/describeRoot'
 
 describe('Icon', () => {
   it('renders the named icon as an svg', () => {
@@ -78,7 +78,7 @@ describe('Icon', () => {
   })
 })
 
-describeRootSlot(
+describeRoot(
   'Icon',
   (props) => <Icon name="close" data-testid="root" {...props} />,
   () => screen.getByTestId('root')

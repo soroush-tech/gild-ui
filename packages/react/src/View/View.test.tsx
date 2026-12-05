@@ -1,9 +1,10 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { StyleSheet } from '../style/styled'
+import { StyleSheet, styled } from '../style/styled'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { View } from '../View'
 import { lastColor, overrides } from '../utils/test/overrides'
+import { describeRoot } from '../utils/test/describeRoot'
 
 const styles = StyleSheet.create({ half: { opacity: 0.5 } })
 
@@ -171,5 +172,34 @@ describe('View style', () => {
       </View>
     )
     expect(lastColor(screen.getByTestId('root'))).toBe('rgb(4, 5, 6)')
+  })
+})
+
+describeRoot(
+  'View',
+  (props) => <View data-testid="root" {...props} />,
+  () => screen.getByTestId('root')
+)
+
+describe('View is the styled component itself', () => {
+  it('renders the same element, with no attribute of its own, when nothing is given', () => {
+    renderWithTheme(<View data-testid="root">x</View>)
+    expect(screen.getByTestId('root').outerHTML).toBe('<div data-testid="root">x</div>')
+  })
+
+  it('styled again, it flattens into one element', () => {
+    const Wide = styled(View)({ width: '100%' })
+    renderWithTheme(
+      <Wide data-testid="root">
+        <i />
+      </Wide>
+    )
+    expect(screen.getByTestId('root').tagName).toBe('DIV')
+    expect(screen.getByTestId('root')).toHaveStyle({ width: '100%' })
+  })
+
+  it('styled with a target, it is a selector', () => {
+    const Marked = styled(View, { target: 'marked' })({ color: 'red' })
+    expect(String(Marked)).toContain('.marked')
   })
 })

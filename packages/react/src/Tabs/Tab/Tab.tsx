@@ -396,7 +396,8 @@ export function Tab({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
+  // Only `data-*` and `aria-*` are left: they name the tab, so they go to it, not to its box.
+  ...attributes
 }: Readonly<TabProps>) {
   const dp = useDefaultProps('Tab')
   const iconPlacement = icon == null ? undefined : iconPosition
@@ -494,6 +495,7 @@ export function Tab({
     >
       <TabLabel
         {...slotProps?.label}
+        {...attributes}
         {...semantics}
         as={element}
         id={tabs.getTabId(value)}
@@ -503,7 +505,6 @@ export function Tab({
         aria-disabled={disabled || undefined}
         aria-keyshortcuts={isClosable ? 'Delete' : undefined}
         data-tab
-        data-testid={dataTestid}
         {...styleProps}
         onClick={handleClick}
         onFocus={handleFocus}

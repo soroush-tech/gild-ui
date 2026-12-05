@@ -5,6 +5,31 @@
     "id": "STY-012"
   },
   {
+    "path": "src/attributes.tsx",
+    "line": 9,
+    "id": "CMP-011"
+  },
+  {
+    "path": "src/attributes.tsx",
+    "line": 10,
+    "id": "CMP-011"
+  },
+  {
+    "path": "src/attributes.tsx",
+    "line": 10,
+    "id": "CMP-011"
+  },
+  {
+    "path": "src/attributes.tsx",
+    "line": 11,
+    "id": "CMP-011"
+  },
+  {
+    "path": "src/attributes.tsx",
+    "line": 13,
+    "id": "CMP-011"
+  },
+  {
     "path": "src/augment.d.ts",
     "line": 7,
     "id": "EXP-004"

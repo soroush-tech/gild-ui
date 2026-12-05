@@ -5,14 +5,21 @@ import { describeRootSlot } from '../utils/test/describeRootSlot'
 import { mark } from '../utils/test/slotMark'
 import { markProblems } from '../utils/test/markProblems'
 import { NativeSelect } from './NativeSelect'
+import { describeMain } from '../utils/test/describeMain'
 
 const options = [{ label: 'One', value: 1 }]
 
 describeRootSlot(
   'NativeSelect',
-  (props) => <NativeSelect options={options} data-testid="root" {...props} />,
-  () => screen.getByTestId('root')
+  (props) => <NativeSelect options={options} {...props} />,
+  () => screen.getByRole('combobox').parentElement!
 )
+
+describeMain('NativeSelect', (props) => <NativeSelect options={options} {...props} />, {
+  root: () => screen.getByRole('combobox').parentElement!,
+  main: () => screen.getByRole('combobox'),
+  hasId: true,
+})
 
 describe('NativeSelect slots', () => {
   it('puts each slot on its element', () => {

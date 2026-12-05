@@ -100,6 +100,8 @@ The trigger keeps focus while the listbox is open and points at the active row v
 
 `slotProps` takes one object for each slot of `Select` - `root`, `value`, `valueArea`, `valueGhost`, `listbox` - the slots `theme.components.Select` styles. A slot object holds `style` (an entry or a list, as above), `className` and `data-*` and `aria-*` attributes, and nothing else. A slot's `style` is merged after the slot's own styles and the theme's. For the root, `style` and `slotProps.root.style` are one channel: when both are given, `style` comes last and wins, and the class names are joined.
 
+On the `native` path the frame takes `slotProps.root` and the `<select>` takes `slotProps.value`, as it shows the value the trigger's `value` shows; `valueArea`, `valueGhost` and `listbox` have no element there - the platform draws the list. The `<select>` takes the `data-*` and `aria-*` attributes too, as the trigger does on the other path.
+
 ```tsx
 import { StyleSheet } from '@gild-ui/react'
 

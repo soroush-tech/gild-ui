@@ -1,4 +1,3 @@
-import { lastColor, overrides } from '../utils/test/overrides'
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
@@ -6,6 +5,7 @@ import { baseTheme } from '../theme/themes'
 import { installPopover } from '../testing'
 import { getCssVariable } from '../utils/test/getCssVariable'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
+import { describeRoot } from '../utils/test/describeRoot'
 import { Drawer, DrawerToggle } from './'
 
 // jsdom has no popover API: the published stand-in fires `toggle` the way a real popover does.
@@ -177,32 +177,12 @@ describe('Drawer', () => {
   })
 })
 
-describe('Drawer overrides', () => {
-  const mark = (name: string) => ({
-    className: name,
-    style: overrides.first,
-    'data-mark': name,
-    'aria-details': name,
-  })
-  const expectMarked = (element: Element | null, name: string) => {
-    expect(element).toHaveClass(name)
-    expect(element).toHaveAttribute('data-mark', name)
-    expect(element).toHaveAttribute('aria-details', name)
-    expect(lastColor(element!)).toBe('rgb(1, 2, 3)')
-  }
-
-  it('puts the style, class name and attributes of the root slot on its root', () => {
-    renderDrawer({ slotProps: { root: mark('root') } })
-    expectMarked(getPanel(), 'root')
-  })
-
-  it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
-    renderDrawer({
-      className: 'own',
-      style: [false, null, undefined, overrides.second],
-      slotProps: { root: { className: 'slot', style: overrides.first } },
-    })
-    expect(getPanel()).toHaveClass('slot', 'own')
-    expect(lastColor(getPanel())).toBe('rgb(4, 5, 6)')
-  })
-})
+describeRoot(
+  'Drawer',
+  (props) => (
+    <Drawer id="nav" {...props}>
+      <button type="button">inside</button>
+    </Drawer>
+  ),
+  getPanel
+)

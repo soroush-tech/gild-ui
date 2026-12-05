@@ -11,6 +11,7 @@ import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { ChipSlot } from './Chip.types'
 import { Icon } from '../Icon'
 import { themeDefault } from '@gild-ui/core/theme'
+import { splitAttributes } from '../utils/splitAttributes'
 import { getShapeRadius, type Shape } from '@gild-ui/core/utils'
 
 export type ChipVariant = 'contained' | 'outlined' | 'text'
@@ -206,9 +207,10 @@ export function Chip({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<ChipProps>) {
+  // `data-*` and `aria-*` name the chip: they go to its body, the element the user works.
+  const [attributes, spaceProps] = splitAttributes(rest)
   const dp = useDefaultProps('Chip')
   const variant = variantProp ?? dp.variant ?? 'contained'
   const color = colorProp ?? dp.color ?? 'default'
@@ -234,7 +236,6 @@ export function Chip({
       borderRadius={borderRadius}
       isDisabled={disabled}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       {...spaceProps}
     >
       <ChipBody
@@ -247,6 +248,7 @@ export function Chip({
         onClick={onClick}
         onKeyDown={handleKeyDown}
         {...slotProps?.body}
+        {...attributes}
       >
         {avatar ? <ChipAvatar {...slotProps?.avatar}>{avatar}</ChipAvatar> : null}
         {!avatar && icon ? <ChipIconBox {...slotProps?.icon}>{icon}</ChipIconBox> : null}

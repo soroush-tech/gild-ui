@@ -12,13 +12,13 @@ Input of the first `migrate` step (issue #171). Everything below was produced by
 | -------------------- | ---------: | -----: | -------------------: |
 | imports              |         19 |      2 |                    0 |
 | exports              |          0 |      5 |                    0 |
-| components           |          2 |      8 |                    1 |
+| components           |          2 |      9 |                    1 |
 | theme                |          2 |     11 |                    0 |
 | styling              |          1 |     10 |                    1 |
 | ssr                  |          0 |      4 |                    0 |
 | dependencies         |          5 |      4 |                    0 |
 | output               |          0 |      8 |                    8 |
-| **total (81 items)** |     **29** | **52** |               **10** |
+| **total (82 items)** |     **29** | **53** |               **10** |
 
 What the numbers say, in short:
 
@@ -420,6 +420,14 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 - **How:** Move the `onKeyDown` of `slotProps.list` to the component's own `onKeyDown` prop when the value is a name or a path of names and the component has no `onKeyDown` yet; the step reports it instead when it cannot. The order changed: the handler now runs after the menu's own handling (arrows, Home, End, type-ahead, Escape), so a handler that stopped a key by preventing it no longer does; do that in a `MenuList` of your own where it has to.
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
 - **Evidence:** `2.2.0:packages/design-system/src/Menu/MenuList/MenuList.tsx:57`, `HEAD:packages/react/src/Menu/Menu/Menu.tsx:68`
+
+#### CMP-011 - manual
+
+- **From:** `data-*` (`data-testid` too) on a component that draws a box around its control - `Checkbox`, `Switch`, `Radio`, `TextInput`, `NumberInput`, `RangeInput`, `NativeSelect`, `Select` with `native`, `Autocomplete`, `Chip`, `Snackbar`, `ScrollArea`, `FabMenu`, `Menu`, `ContextMenu`, `Tabs`, `AccordionSummary` - and the `id` of a `Tabs`: they landed on the outer box
+- **To:** they land on the component's main element, the one with the role that the user works: the `<input>` (of a `RangeInput`, the first thumb's), the `<select>`, the combobox of an `Autocomplete`, the body of a `Chip`, the `role="status"` box of a `Snackbar`, the viewport of a `ScrollArea`, the button of a `FabMenu`, the `role="menu"` list of a `Menu` or a `ContextMenu` (drawn only while it is open), the `role="tablist"` of a `Tabs` (its `nav` in navigation mode), the `<button>` of an `AccordionSummary`; `style`, `className` and the style props stay on the outer box
+- **How:** Report each `data-*` attribute written on one of these components, and the `id` of a `Tabs`, with file:line. The code needs no change; what reads the attribute might: a test that finds the component by its test id now gets the control itself - `toBeChecked()` and `fireEvent.change` work on it as it is, but a query for what sat inside the old box (its label, its icon) no longer finds it under the control, and a closed `Menu` has no element with the id until it opens. A CSS selector or a script that read the attribute on the box finds it on the inner element. To keep an attribute on the box, give it in `slotProps.root`.
+- **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
+- **Evidence:** `2.2.0:packages/design-system/src/Checkbox/Checkbox.tsx:244`, `HEAD:packages/react/src/utils/splitAttributes.ts:14`
 
 ### theme
 

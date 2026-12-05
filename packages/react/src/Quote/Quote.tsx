@@ -1,5 +1,5 @@
 import { styled } from '../style/styled'
-import { withRootOverrides } from '../style/withRootOverrides'
+import type { StrictStyled } from '#overrides'
 import { View, type ViewProps } from '../View'
 
 export type QuoteProps = ViewProps
@@ -13,4 +13,4 @@ const QuoteRoot = styled(View, { name: 'Quote', label: 'Quote' })(({ theme }) =>
   borderInlineStart: `2px solid ${theme.border.primary}`,
 }))
 
-export const Quote = withRootOverrides(QuoteRoot)
+export const Quote = QuoteRoot as StrictStyled<typeof QuoteRoot>

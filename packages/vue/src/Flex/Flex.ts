@@ -37,7 +37,7 @@ export const Flex = defineComponent<FlexProps, Record<never, never>, string, Slo
   {
     name: 'Flex',
     inheritAttrs: false,
-    props: declare('slotProps', 'style'),
+    props: declare('style'),
     slots: {},
   }
 )

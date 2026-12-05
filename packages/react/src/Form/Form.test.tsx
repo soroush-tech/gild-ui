@@ -5,7 +5,7 @@ import { ThemeProvider } from '../theme/ThemeProvider'
 import { useFormControl } from '../FormControl'
 import { Form } from './Form'
 import { themeWith } from '../utils/test/themeWith'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { describeRoot } from '../utils/test/describeRoot'
 
 const Probe = () => {
   const fc = useFormControl()
@@ -82,7 +82,7 @@ describe('Form', () => {
   })
 })
 
-describeRootSlot(
+describeRoot(
   'Form',
   (props) => (
     <Form data-testid="root" {...props}>

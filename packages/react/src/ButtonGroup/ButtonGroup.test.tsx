@@ -3,8 +3,7 @@ import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { baseTheme } from '../theme/themes'
 import { getStyleRules } from '../utils/test/getStyleRules'
-import { lastColor, overrides } from '../utils/test/overrides'
-import { mark, marked, marksOf } from '../utils/test/slotMark'
+import { describeRoot } from '../utils/test/describeRoot'
 import { Button } from '../Button'
 import { ButtonGroup } from './ButtonGroup'
 
@@ -271,28 +270,12 @@ describe('ButtonGroup', () => {
   })
 })
 
-describe('ButtonGroup overrides', () => {
-  it('puts the style, class name and attributes of the root slot on its root', () => {
-    renderWithTheme(
-      <ButtonGroup slotProps={{ root: mark('root') }}>
-        <Button>One</Button>
-      </ButtonGroup>
-    )
-    expect(marksOf(screen.getByRole('group'), 'root')).toEqual(marked('root'))
-  })
-
-  it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
-    renderWithTheme(
-      <ButtonGroup
-        className="own"
-        style={[false, null, undefined, overrides.second]}
-        slotProps={{ root: { className: 'slot', style: overrides.first } }}
-      >
-        <Button>One</Button>
-      </ButtonGroup>
-    )
-    const group = screen.getByRole('group')
-    expect(group).toHaveClass('slot', 'own')
-    expect(lastColor(group)).toBe('rgb(4, 5, 6)')
-  })
-})
+describeRoot(
+  'ButtonGroup',
+  (props) => (
+    <ButtonGroup {...props}>
+      <Button>One</Button>
+    </ButtonGroup>
+  ),
+  () => screen.getByRole('group')
+)

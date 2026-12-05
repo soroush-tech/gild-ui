@@ -9,8 +9,7 @@ import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { ButtonGroupSlot } from './ButtonGroup.types'
+import type { StyleOverride } from '#overrides'
 
 export type ButtonGroupOrientation = 'horizontal' | 'vertical'
 
@@ -33,10 +32,8 @@ export interface ButtonGroupProps
   /** Group fills its container; children share the width. Default: `false`. */
   fullWidth?: boolean
   as?: ElementType
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<ButtonGroupSlot>
 }
 
 const shouldForwardProp = createShouldForwardProp([...props, 'orientation', 'fullWidth', 'variant'])
@@ -160,7 +157,6 @@ export function ButtonGroup({
   children,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<ButtonGroupProps>) {
   const context = useMemo(
@@ -179,7 +175,8 @@ export function ButtonGroup({
         color={color}
         fullWidth={fullWidth}
         {...rest}
-        {...mergeOverrides(slotProps?.root, { style, className })}
+        style={style}
+        className={className}
       >
         {children}
       </GroupRoot>

@@ -102,7 +102,7 @@ theme), `components` it cannot move, `createTheme` annotated with `Theme`, a the
 registration recipe), server rendering (`useServerInsertedHTML`, the server's critical-style
 extraction, `createCache`), `withTheme`, `css` and `keyframes` calls, token math in style functions,
 the Tooltip arrow's style, a key of a slot that is not `style`, `className`, `data-*` or `aria-*` (a
-`slotProps.list.onKeyDown`: behaviour stays out of slots), providers and portals, selectors of the old output, the old engine's
+`slotProps.list.onKeyDown`: behaviour stays out of slots), a `data-*` on a control drawn in a box (`Checkbox`, `TextInput`, `Menu`, ...: it is on the control now), providers and portals, selectors of the old output, the old engine's
 settings in tsconfig and Babel, `design-system init` in a script, peer ranges, React 18 pins, and two
 lists of what no source line shows: output and type differences, to check once the app runs.
 

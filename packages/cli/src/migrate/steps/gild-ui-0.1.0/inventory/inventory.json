@@ -746,6 +746,24 @@
     }
   },
   {
+    "id": "CMP-011",
+    "area": "components",
+    "from": "`data-*` (`data-testid` too) on a component that draws a box around its control - `Checkbox`, `Switch`, `Radio`, `TextInput`, `NumberInput`, `RangeInput`, `NativeSelect`, `Select` with `native`, `Autocomplete`, `Chip`, `Snackbar`, `ScrollArea`, `FabMenu`, `Menu`, `ContextMenu`, `Tabs`, `AccordionSummary` - and the `id` of a `Tabs`: they landed on the outer box",
+    "to": "they land on the component's main element, the one with the role that the user works: the `<input>` (of a `RangeInput`, the first thumb's), the `<select>`, the combobox of an `Autocomplete`, the body of a `Chip`, the `role=\"status\"` box of a `Snackbar`, the viewport of a `ScrollArea`, the button of a `FabMenu`, the `role=\"menu\"` list of a `Menu` or a `ContextMenu` (drawn only while it is open), the `role=\"tablist\"` of a `Tabs` (its `nav` in navigation mode), the `<button>` of an `AccordionSummary`; `style`, `className` and the style props stay on the outer box",
+    "kind": "manual",
+    "how": "Report each `data-*` attribute written on one of these components, and the `id` of a `Tabs`, with file:line. The code needs no change; what reads the attribute might: a test that finds the component by its test id now gets the control itself - `toBeChecked()` and `fireEvent.change` work on it as it is, but a query for what sat inside the old box (its label, its icon) no longer finds it under the control, and a closed `Menu` has no element with the id until it opens. A CSS selector or a script that read the attribute on the box finds it on the inner element. To keep an attribute on the box, give it in `slotProps.root`.",
+    "evidence": [
+      "2.2.0:packages/design-system/src/Checkbox/Checkbox.tsx:244",
+      "HEAD:packages/react/src/utils/splitAttributes.ts:14"
+    ],
+    "fixtures": {
+      "total": 0,
+      "files": 0,
+      "byScope": {},
+      "samples": []
+    }
+  },
+  {
     "id": "THM-001",
     "area": "theme",
     "from": "`createTheme(baseTheme, { ..., components: { Button: { styleOverrides, variants, defaultProps } } })`",

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { SlotProps, StyleOverride } from '#overrides'
+import type { StyleOverride } from '#overrides'
 import type { ComponentConfig, Theme } from '../theme/themes'
 
 export type ModalCloseReason = 'escapeKey' | 'backdropClick'
@@ -37,11 +37,9 @@ export interface ModalProps {
   scroll?: ModalScroll
   /** Stacking layer from `theme.zOrder`. Default: 'modal'. */
   layer?: keyof Theme['zOrder']
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
   className?: string
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<ModalSlot>
 }
 
 /** The resolved props Modal's styled elements receive - what `ownerState` exposes. */

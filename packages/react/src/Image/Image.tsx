@@ -8,8 +8,7 @@ import type {
   PositionProps,
 } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { ImageSlot } from './Image.types'
+import type { StyleOverride } from '#overrides'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { background, position, system, layout, space } from '@soroush.tech/styled-system'
@@ -31,10 +30,8 @@ export interface ImageProps
   borderRadius?: keyof Theme['radii']
   /** Called once when all image sources are exhausted. */
   onError?: () => void
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<ImageSlot>
 }
 
 const baseShouldForwardProp = createShouldForwardProp([
@@ -69,7 +66,6 @@ export function Image({
   onError,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<ImageProps>) {
   const [prevSrc, setPrevSrc] = useState(src)
@@ -130,7 +126,8 @@ export function Image({
       srcSet={resolvedSrcSet}
       alt={alt}
       onError={handleError}
-      {...mergeOverrides(slotProps?.root, { style, className })}
+      style={style}
+      className={className}
       {...rest}
     />
   )

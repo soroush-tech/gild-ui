@@ -10,7 +10,8 @@ export interface SlotsTableProps {
 
 /**
  * The parts of a component that `slotProps` and `theme.components.<Name>.styleOverrides` name, from the
- * catalog. Left out for a component with none.
+ * catalog. Left out for a component with none. A component whose one slot is `root` takes no
+ * `slotProps`: its own `style` and `className` are the root's.
  */
 export function SlotsTable({ name }: Readonly<SlotsTableProps>) {
   const slots = catalog.components[name]?.slots
@@ -20,11 +21,19 @@ export function SlotsTable({ name }: Readonly<SlotsTableProps>) {
       <Typography variant="h4" as="h2" id="slots" gutterBottom>
         Slots
       </Typography>
-      <Typography variant="body1" gutterBottom>
-        Each slot takes a <code>style</code> (an entry of <code>StyleSheet.create</code>), a{' '}
-        <code>className</code> and <code>data-*</code> and <code>aria-*</code> attributes in{' '}
-        <code>slotProps</code>, and the same names in <code>styleOverrides</code> of the theme.
-      </Typography>
+      {slots.join() === 'root' ? (
+        <Typography variant="body1" gutterBottom>
+          The root is its one slot: the component's own <code>style</code> (an entry of{' '}
+          <code>StyleSheet.create</code>) and <code>className</code> go on it, and{' '}
+          <code>styleOverrides.root</code> of the theme styles it.
+        </Typography>
+      ) : (
+        <Typography variant="body1" gutterBottom>
+          Each slot takes a <code>style</code> (an entry of <code>StyleSheet.create</code>), a{' '}
+          <code>className</code> and <code>data-*</code> and <code>aria-*</code> attributes in{' '}
+          <code>slotProps</code>, and the same names in <code>styleOverrides</code> of the theme.
+        </Typography>
+      )}
       <Table aria-label={`${name} slots`}>
         <TableHead>
           <TableRow>

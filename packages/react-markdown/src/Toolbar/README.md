@@ -1,7 +1,12 @@
 # Toolbar
 
 The formatting toolbar of the `Markdown` compound. It dispatches actions through `Markdown`
-context, so it **must be rendered inside `<Control>`**. It takes no props.
+context, so it **must be rendered inside `<Control>`**.
+
+The root is the `role="toolbar"`, named `'Markdown formatting'` until `aria-label` gives another
+name: it takes the component's `style`, `className`, `data-*` and `aria-*`. `slotProps` styles the
+`root`, the `strike` label and every `tablePickerCell` (the `style` prop wins over
+`slotProps.root.style`).
 
 ## Controls
 

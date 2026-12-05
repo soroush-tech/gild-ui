@@ -5,7 +5,7 @@ import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
 import { FormControl } from './FormControl'
 import { useFormControl } from './useFormControl'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { describeRoot } from '../utils/test/describeRoot'
 
 const Probe = () => {
   const fc = useFormControl()
@@ -126,7 +126,7 @@ describe('FormControl', () => {
   })
 })
 
-describeRootSlot(
+describeRoot(
   'FormControl',
   (props) => (
     <FormControl data-testid="root" {...props}>

@@ -92,8 +92,17 @@ describe('NativeSelect', () => {
   it('sets its value in its color, a textColor winning over it', () => {
     const { container } = renderWithTheme(
       <>
-        <NativeSelect options={options} color="error" data-testid="follows" />
-        <NativeSelect options={options} color="error" textColor="info" data-testid="wins" />
+        <NativeSelect
+          options={options}
+          color="error"
+          slotProps={{ root: { 'data-testid': 'follows' } }}
+        />
+        <NativeSelect
+          options={options}
+          color="error"
+          textColor="info"
+          slotProps={{ root: { 'data-testid': 'wins' } }}
+        />
       </>
     )
     const root = (id: string) => container.querySelector(`[data-testid="${id}"]`)
@@ -112,7 +121,7 @@ describe('NativeSelect', () => {
         defaultValue={10}
         error
         variant="outlined"
-        data-testid="root"
+        slotProps={{ root: { 'data-testid': 'root' } }}
       />
     )
     const root = container.querySelector('[data-testid="root"]')
@@ -122,14 +131,23 @@ describe('NativeSelect', () => {
 
   it('defaults the background to the terminal token and lets bg override it', () => {
     const { container: byDefault } = renderWithTheme(
-      <NativeSelect options={options} defaultValue={10} data-testid="root" />
+      <NativeSelect
+        options={options}
+        defaultValue={10}
+        slotProps={{ root: { 'data-testid': 'root' } }}
+      />
     )
     expect(byDefault.querySelector('[data-testid="root"]')).toHaveStyle({
       backgroundColor: baseTheme.background.terminal,
     })
 
     const { container: overridden } = renderWithTheme(
-      <NativeSelect options={options} defaultValue={10} bg="paper" data-testid="root" />
+      <NativeSelect
+        options={options}
+        defaultValue={10}
+        bg="paper"
+        slotProps={{ root: { 'data-testid': 'root' } }}
+      />
     )
     expect(overridden.querySelector('[data-testid="root"]')).toHaveStyle({
       backgroundColor: baseTheme.background.paper,
@@ -156,14 +174,24 @@ describe('NativeSelect', () => {
 
   it('stretches to full width when fullWidth is set', () => {
     const { container } = renderWithTheme(
-      <NativeSelect options={options} defaultValue={10} fullWidth data-testid="root" />
+      <NativeSelect
+        options={options}
+        defaultValue={10}
+        fullWidth
+        slotProps={{ root: { 'data-testid': 'root' } }}
+      />
     )
     expect(container.querySelector('[data-testid="root"]')).toHaveStyle({ width: '100%' })
   })
 
   it('renders variant underline with a bottom border only', () => {
     const { container } = renderWithTheme(
-      <NativeSelect options={options} defaultValue={10} variant="underline" data-testid="root" />
+      <NativeSelect
+        options={options}
+        defaultValue={10}
+        variant="underline"
+        slotProps={{ root: { 'data-testid': 'root' } }}
+      />
     )
     expect(container.querySelector('[data-testid="root"]')).toHaveStyle({
       borderBottomStyle: 'solid',
@@ -177,7 +205,7 @@ describe('NativeSelect', () => {
         defaultValue={10}
         variant="outlined"
         borderRadius="md"
-        data-testid="root"
+        slotProps={{ root: { 'data-testid': 'root' } }}
       />
     )
     expect(outlined.querySelector('[data-testid="root"]')).toHaveStyle({ borderRadius: '8px' })
@@ -188,7 +216,7 @@ describe('NativeSelect', () => {
         defaultValue={10}
         variant="text"
         borderRadius="md"
-        data-testid="root"
+        slotProps={{ root: { 'data-testid': 'root' } }}
       />
     )
     expect(text.querySelector('[data-testid="root"]')).not.toHaveStyle({ borderRadius: '8px' })
@@ -216,5 +244,20 @@ describe('NativeSelect', () => {
     expect(select).toHaveAttribute('id', 'quantity')
     expect(select).toHaveAttribute('name', 'quantity')
     expect(select).toBeRequired()
+  })
+})
+
+describe('NativeSelect attributes', () => {
+  it('lets a top-level aria-* or data-* attribute win over selectProps', () => {
+    renderWithTheme(
+      <NativeSelect
+        options={options}
+        aria-describedby="own"
+        data-kind="own"
+        selectProps={{ 'aria-describedby': 'select', 'data-kind': 'select' } as object}
+      />
+    )
+    expect(screen.getByRole('combobox')).toHaveAttribute('aria-describedby', 'own')
+    expect(screen.getByRole('combobox')).toHaveAttribute('data-kind', 'own')
   })
 })

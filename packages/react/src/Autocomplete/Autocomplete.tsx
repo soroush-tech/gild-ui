@@ -31,6 +31,7 @@ import { Portal } from '../Portal'
 import { themeDefault } from '@gild-ui/core/theme'
 import { inputVariantStyles } from '../utils/inputVariantStyles'
 import { useAnchoredPlacement } from '../utils/useAnchoredPlacement'
+import { splitAttributes } from '../utils/splitAttributes'
 import {
   useAutocomplete,
   type AutocompleteChangeReason,
@@ -126,9 +127,11 @@ export interface AutocompleteProps<T = string, Multiple extends boolean | undefi
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<AutocompleteSlot>
+  /** On the field, as every `aria-*` attribute: the `role="combobox"` input. It names the list too. */
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-describedby'?: string
+  /** On the field, as every `data-*` attribute. `slotProps.root` puts one on the frame. */
   'data-testid'?: string
 }
 
@@ -539,9 +542,11 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<AutocompleteProps<T, Multiple>>) {
+  // The `data-*` and `aria-*` attributes go to the field, the element with the role; the style props
+  // and `style` and `className` go to the frame, the visible box around it.
+  const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
   const dp = useDefaultProps('Autocomplete')
   const isInField = useContext(FormControlContext) !== null
@@ -672,7 +677,6 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
         isDisabled={fc.disabled}
         isFullWidth={fc.fullWidth}
         isInField={isInField}
-        data-testid={dataTestid}
         onMouseDown={(event) => focusOnFramePress(event, inputRef)}
         {...spaceProps}
       >
@@ -688,6 +692,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
         ) : null}
         <AutocompleteInput
           {...slotProps?.input}
+          {...attributes}
           ref={inputRef}
           id={fc.id}
           name={name}

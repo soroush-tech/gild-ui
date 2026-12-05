@@ -15,6 +15,9 @@ Client component: it parses the source on every render, and has no state of its 
 | `slotProps`  | `PreviewSlotProps` | Per-element prop overrides, merged over the defaults (caller wins).                                    |
 | `style`      | `StyleOverride`    | An entry of `StyleSheet.create`, or a list of them, for the root. It wins over `slotProps.root.style`. |
 
+The root takes `class`, `data-*` and `aria-*` as well: it is the one element the preview draws around
+the document.
+
 ```vue
 <Preview>{{ source }}</Preview>
 ```

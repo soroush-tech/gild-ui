@@ -34,6 +34,31 @@ const THEME_SCALES = new Set([
 ])
 const lineOfOffset = (text: string, node: Node) => lineAt(text, node.start!)
 
+/**
+ * The components whose `data-*` moved from the box around the control to the control itself (CMP-011):
+ * the element each one's attributes reach now. A `Tabs` moved its `id` too; a `Select` moved them only
+ * with `native`.
+ */
+const MAIN_ELEMENTS: Record<string, string> = {
+  Checkbox: 'its `<input>`',
+  Switch: 'its `<input>`',
+  Radio: 'its `<input>`',
+  TextInput: 'its `<input>` or `<textarea>`',
+  NumberInput: 'its `<input>`',
+  RangeInput: "its first thumb's `<input>`",
+  NativeSelect: 'its `<select>`',
+  Select: 'its `<select>`',
+  Autocomplete: 'its combobox `<input>`',
+  Chip: 'its body',
+  Snackbar: 'its `role="status"` box',
+  ScrollArea: 'its viewport',
+  FabMenu: 'its button',
+  Menu: 'its `role="menu"` list',
+  ContextMenu: 'its `role="menu"` list',
+  Tabs: 'its `role="tablist"`',
+  AccordionSummary: 'its `<button>`',
+}
+
 /** Whether a node is a reference to the local name `name` or to a member chain from it. */
 function rootName(node: Node): string | undefined {
   let head = node
@@ -178,8 +203,30 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
         add(node, inventoryFinding(tag.imported === 'Portal' ? 'OUT-005' : 'OUT-004'))
       }
       if (node.name.name === 'StylesConsumer') add(node, inventoryFinding('EXP-005'))
+      if (tag && Object.hasOwn(MAIN_ELEMENTS, tag.imported)) readMovedAttributes(node, tag.imported)
     }
     for (const attribute of node.attributes) readSlotProps(attribute)
+  }
+
+  /** `<Checkbox data-testid="terms" />`: the attribute is on the control now, not on the box around it. */
+  function readMovedAttributes(node: JSXOpeningElement, component: string): void {
+    const names = node.attributes.flatMap((attribute) =>
+      attribute.type === 'JSXAttribute' && attribute.name.type === 'JSXIdentifier'
+        ? [{ attribute, name: attribute.name.name }]
+        : []
+    )
+    if (component === 'Select' && !names.some(({ name }) => name === 'native')) return
+    for (const { attribute, name } of names) {
+      if (name.startsWith('data-') || (component === 'Tabs' && name === 'id')) {
+        add(
+          attribute,
+          inventoryFinding(
+            'CMP-011',
+            `\`${name}\` of ${component} is on ${MAIN_ELEMENTS[component]} now.`
+          )
+        )
+      }
+    }
   }
 
   /** `slotProps={{ arrow: { style } }}`: the arrow's `style` is not a slot prop any more. */

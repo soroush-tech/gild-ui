@@ -35,11 +35,9 @@ type Equal<A, B> =
 
 type PlatformMembers = 'style' | 'slotProps'
 type SameProps<Web, Phone> = Equal<Omit<Web, PlatformMembers>, Omit<Phone, PlatformMembers>>
-type Slots<Props extends { slotProps?: object }> = keyof NonNullable<Props['slotProps']>
-type SameSlots<Web extends { slotProps?: object }, Phone extends { slotProps?: object }> = Equal<
-  Slots<Web>,
-  Slots<Phone>
->
+// The slots of `slotProps`: none for a component whose only slot is its root (it takes no `slotProps`).
+type Slots<Props> = Props extends { slotProps?: infer Slot } ? keyof NonNullable<Slot> : never
+type SameSlots<Web, Phone> = Equal<Slots<Web>, Slots<Phone>>
 // The attributes of a slot other than its style are the same: `className`, `data-*` and `aria-*`.
 type SlotAttributes<Props extends { slotProps?: Record<string, object | undefined> }> = {
   [S in keyof NonNullable<Props['slotProps']>]: Omit<
@@ -73,10 +71,9 @@ export const sameSlots: [
   SameSlots<WebButton, PhoneButton>,
   SameSlots<WebTextInput, PhoneTextInput>,
   SameSlots<WebModal, PhoneModal>,
-  SameSlotAttributes<WebView, PhoneView>,
   SameSlotAttributes<WebButton, PhoneButton>,
   SameSlotAttributes<WebTextInput, PhoneTextInput>,
-] = [true, true, true, true, true, true, true, true, true]
+] = [true, true, true, true, true, true, true, true]
 
 export const optionalStyle: [
   OptionalStyle<PhoneView>,

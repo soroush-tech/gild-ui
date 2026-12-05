@@ -1,8 +1,7 @@
 import { type ComponentType, type ElementType, type SVGProps } from 'react'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { IconSlot } from './Icon.types'
+import type { StyleOverride } from '#overrides'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { system, layout, space } from '@soroush.tech/styled-system'
 import { useTheme } from '../styleEngine'
@@ -27,10 +26,8 @@ export interface IconProps
    * `'lg'`), or any CSS length. Default: the theme's `iconSize`, else `'lg'`.
    */
   size?: keyof ThemeIconSizes | (string & {}) | number
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<IconSlot>
 }
 
 const shouldForwardProp = createShouldForwardProp([...props])
@@ -48,15 +45,7 @@ const StyledIcon = styled('svg', {
   systemProps: [layout, space, colorSystem],
 })({ fill: 'currentColor' }) as ComponentType<Omit<IconProps, 'name'> & { as?: ElementType }>
 
-export function Icon({
-  name,
-  color,
-  size,
-  style,
-  className,
-  slotProps,
-  ...rest
-}: Readonly<IconProps>) {
+export function Icon({ name, color, size, style, className, ...rest }: Readonly<IconProps>) {
   const theme = useTheme()
   // A name of the theme's icon sizes is that size; anything else is a length as it stands.
   const named =
@@ -71,7 +60,8 @@ export function Icon({
       width={resolvedSize}
       height={resolvedSize}
       aria-hidden
-      {...mergeOverrides(slotProps?.root, { style, className })}
+      style={style}
+      className={className}
       {...rest}
     />
   )

@@ -76,6 +76,8 @@ export interface ContextMenuProps {
   dense?: boolean
   /** Names the list. */
   'aria-label'?: string
+  /** The id of the `role="menu"` list. Default: a generated one. */
+  id?: string
   className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
@@ -144,10 +146,13 @@ export function ContextMenu({
   size: sizeProp,
   dense: denseProp,
   'aria-label': ariaLabel,
+  id,
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
+  // Only `data-*` and `aria-*` are left: they go to the `role="menu"` list, the element the user
+  // works, while it is open. `style` and `className` stay on the root, the box around the target.
+  ...attributes
 }: Readonly<ContextMenuProps>) {
   // Resolution: explicit prop → theme.components.ContextMenu.defaultProps → literal fallback.
   const dp = useDefaultProps('ContextMenu')
@@ -169,7 +174,8 @@ export function ContextMenu({
   const surfaceRef = useRef<HTMLDivElement>(null)
   // Where focus was when the menu opened - it goes back there.
   const returnFocusRef = useRef<HTMLElement | null>(null)
-  const listId = useId()
+  const generatedListId = useId()
+  const listId = id ?? generatedListId
 
   const margin = Number.parseFloat(String(theme.space[marginThreshold]))
   const menuContext = useMemo<MenuContextValue>(
@@ -248,7 +254,6 @@ export function ContextMenu({
     <ContextMenuRoot
       ref={rootRef}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       onBlur={handleBlur}
     >
       {target && (
@@ -271,9 +276,10 @@ export function ContextMenu({
           <MenuContext.Provider value={menuContext}>
             <MenuActivationContext.Provider value={handleActivate}>
               <ContextMenuList
-                slotProps={{ root: slotProps?.list }}
+                {...slotProps?.list}
                 id={listId}
                 {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
+                {...attributes}
                 shouldAutoFocus
                 onSelect={onSelect}
                 color={color}

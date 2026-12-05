@@ -2,7 +2,7 @@ import { screen, fireEvent, act } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Image } from '../Image'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { describeRoot } from '../utils/test/describeRoot'
 
 describe('Image', () => {
   describe('source priority', () => {
@@ -190,7 +190,7 @@ describe('Image', () => {
   })
 })
 
-describeRootSlot(
+describeRoot(
   'Image',
   (props) => <Image src="a.png" alt="" data-testid="root" {...props} />,
   () => screen.getByTestId('root')

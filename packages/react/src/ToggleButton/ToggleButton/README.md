@@ -38,15 +38,12 @@ defaults to `'button'`. Icon-only buttons need an `aria-label`.
 
 `style` takes an entry of `StyleSheet.create`, or a list of entries with `false`, `null` and `undefined` for a condition that is off, and overrides the CSS of the root. A plain style object is a type error.
 
-`slotProps` takes one object for each slot of `ToggleButton` - `root` - the slots `theme.components.ToggleButton` styles. A slot object holds `style` (an entry or a list, as above), `className` and `data-*` and `aria-*` attributes, and nothing else. A slot's `style` is merged after the slot's own styles and the theme's. For the root, `style` and `slotProps.root.style` are one channel: when both are given, `style` comes last and wins, and the class names are joined.
+Its only slot is the root, so it takes no `slotProps`: `className`, `data-*` and `aria-*` attributes go on the root, with `style`.
 
 ```tsx
 import { StyleSheet } from '@gild-ui/react'
 
 const overrides = StyleSheet.create({ tight: { padding: 0 } })
 
-;<ToggleButton
-  style={overrides.tight}
-  slotProps={{ root: { 'data-testid': 'togglebutton-root' } }}
-/>
+;<ToggleButton style={overrides.tight} data-testid="togglebutton-root" />
 ```

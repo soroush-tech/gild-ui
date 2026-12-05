@@ -8,7 +8,7 @@ import { createShouldForwardProp, props } from '@soroush.tech/styled-system/shou
 import { space, layout } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
+import type { StyleOverride } from '#overrides'
 import { MenuActivationContext } from '../MenuActivationContext'
 import {
   MenuListContext,
@@ -19,7 +19,6 @@ import {
 import { getNextRow, type RowStep } from './utils/getNextRow'
 import { getOwnRows, isRowEnabled } from './utils/getOwnRows'
 import { findRowByText } from './utils/findRowByText'
-import type { MenuListSlot } from './MenuList.types'
 
 export type { MenuItemValue } from '../MenuListContext'
 
@@ -43,10 +42,8 @@ export interface MenuListProps extends SpaceProps, LayoutProps {
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
   id?: string
   className?: string
-  /** Overrides the CSS of the list: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the list: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<MenuListSlot>
   'aria-label'?: string
   'aria-labelledby'?: string
   'data-testid'?: string
@@ -111,7 +108,6 @@ export function MenuList({
   onKeyDown,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<MenuListProps>) {
   const listRef = useRef<HTMLUListElement>(null)
@@ -180,7 +176,8 @@ export function MenuList({
   return (
     <MenuListContext.Provider value={context}>
       <MenuListRoot
-        {...mergeOverrides(slotProps?.root, { style, className })}
+        style={style}
+        className={className}
         {...rest}
         ref={listRef}
         role="menu"

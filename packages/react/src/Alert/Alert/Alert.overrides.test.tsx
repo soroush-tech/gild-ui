@@ -3,6 +3,8 @@ import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { getStyleRulesFor } from '../../utils/test/getStyleRulesFor'
 import { overrides } from '../../utils/test/overrides'
 import { Alert, type AlertProps } from './Alert'
+import { screen } from '@testing-library/react'
+import { describeRoot } from '../../utils/test/describeRoot'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,
@@ -55,3 +57,10 @@ describe('Alert overrides', () => {
     expect(hasColor(at('root'), 'rgb(1, 2, 3)')).toBe(false)
   })
 })
+
+// The root is the element with the role: its own data-* and aria-* go there.
+describeRoot(
+  'Alert',
+  (props) => <Alert {...props}>Saved</Alert>,
+  () => screen.getByRole('alert')
+)

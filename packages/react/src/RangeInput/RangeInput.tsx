@@ -14,6 +14,7 @@ import { useRangeInput, type RangeInputValue } from './hooks/useRangeInput'
 import { getMarks, valueToPercent, type Mark, type Orientation } from './utils/range'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { RangeInputSlot } from './RangeInput.types'
+import { splitAttributes } from '../utils/splitAttributes'
 
 export type { Mark as RangeInputMark } from './utils/range'
 export type RangeInputTrack = 'normal' | false | 'inverted'
@@ -72,9 +73,11 @@ export interface RangeInputProps
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<RangeInputSlot>
+  /** On every thumb's input, as every `aria-*` attribute: each is a `role="slider"`. `getAriaLabel` wins for its thumb. */
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-describedby'?: string
+  /** On the first thumb's input, as every `data-*` attribute (and `id`): a test finds one slider. */
   'data-testid'?: string
 }
 
@@ -454,9 +457,14 @@ export function RangeInput({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
-  'data-testid': dataTestid,
-  ...rest
+  ...others
 }: Readonly<RangeInputProps>) {
+  // The `aria-*` attributes go to every thumb's input, each a slider; the `data-*` ones, as `id`, to the
+  // first, so a test id names one element. The style props and `style` and `className` stay on the root.
+  const [attributes, rest] = splitAttributes(others)
+  const ariaAttributes = Object.fromEntries(
+    Object.entries(attributes).filter(([key]) => key.startsWith('aria-'))
+  )
   const dp = useDefaultProps('RangeInput')
   const fc = useFormControl({
     id: idProp,
@@ -515,7 +523,6 @@ export function RangeInput({
       ref={rootRef}
       isDisabled={fc.disabled}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       {...axis}
       {...range.rootProps}
       {...rest}
@@ -587,6 +594,7 @@ export function RangeInput({
             )}
             <RangeInputInput
               {...slotProps?.input}
+              {...(index === 0 ? attributes : ariaAttributes)}
               type="range"
               orientation={orientation}
               data-index={index}

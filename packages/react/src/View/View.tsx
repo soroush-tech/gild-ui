@@ -1,5 +1,5 @@
 import { styled } from '../style/styled'
-import { withRootOverrides } from '../style/withRootOverrides'
+import type { StrictStyled } from '#overrides'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import {
   border,
@@ -35,4 +35,4 @@ const ViewRoot = styled('div', {
   systemProps: [space, layout, typography, border, colorSystem, position, span, layoutFrame],
 })<ViewProps>()
 
-export const View = withRootOverrides(ViewRoot)
+export const View = ViewRoot as StrictStyled<typeof ViewRoot>

@@ -11,6 +11,7 @@ import { useFormControl } from '../FormControl'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { SwitchSlot } from './Switch.types'
+import { splitAttributes } from '../utils/splitAttributes'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -50,9 +51,11 @@ export interface SwitchProps extends SpaceProps {
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<SwitchSlot>
+  /** On the input, as every `aria-*` attribute: the element with the role. */
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-describedby'?: string
+  /** On the input, as every `data-*` attribute. */
   'data-testid'?: string
 }
 
@@ -355,12 +358,12 @@ export function Switch({
   className,
   style,
   slotProps,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<SwitchProps>) {
+  // The `data-*` and `aria-*` attributes go to the input, the element with the role; the style props
+  // place the label around it.
+  const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
   // Resolve form-field props through context (Form -> FormControl -> explicit); `color` is left
   // unresolved when unset, so the styled layer falls back to its own neutral default.
@@ -395,11 +398,11 @@ export function Switch({
       disabled={disabled}
       edge={edge}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       {...spaceProps}
     >
       <HiddenInput
         {...slotProps?.input}
+        {...attributes}
         type="checkbox"
         role="switch"
         checked={checked}
@@ -409,8 +412,6 @@ export function Switch({
         required={required}
         onChange={onChange}
         onKeyDown={handleKeyDown}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
         aria-describedby={describedBy}
       />
       <SwitchTrack

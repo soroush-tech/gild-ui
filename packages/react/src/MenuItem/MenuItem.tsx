@@ -399,6 +399,7 @@ export function MenuItem({
   style,
   slotProps,
   'data-testid': dataTestid,
+  ...attributes
 }: Readonly<MenuItemProps>) {
   const menu = useMenuListContext()
   const isMenu = menu !== null
@@ -479,6 +480,9 @@ export function MenuItem({
 
   const rootProps = {
     ...mergeOverrides(slotProps?.root, { style, className: rootClassName }),
+    // Its other `data-*` and `aria-*`: the row is the element with the role. What the row says of
+    // itself (`aria-disabled`, `aria-checked`, ...) is written after them and wins.
+    ...attributes,
     as,
     ref: rootRef,
     id,

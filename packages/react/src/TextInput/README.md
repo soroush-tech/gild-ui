@@ -113,7 +113,7 @@ Standard form attributes forwarded to the native element.
 
 ### `inputProps`
 
-`InputHTMLAttributes & TextareaHTMLAttributes` - extra props spread onto the native element before explicit top-level props. Use for `aria-label`, `aria-describedby`, `tabIndex`, `data-*`, etc. Explicit top-level props always take priority.
+`InputHTMLAttributes & TextareaHTMLAttributes` - extra props spread onto the native element before explicit top-level props. Use for `tabIndex` and the like; `aria-*` and `data-*` can be given on the component itself. Explicit top-level props, `aria-*` and `data-*` too, always take priority.
 
 ---
 
@@ -180,3 +180,7 @@ const overrides = StyleSheet.create({ tight: { padding: 0 } })
 
 ;<TextInput style={overrides.tight} slotProps={{ input: { 'data-testid': 'textinput-input' } }} />
 ```
+
+### Where props go
+
+`style`, `className` and the style props (`m`, `width`...) go to the root, the frame: the visible box with the border (the native `<input>` or `<textarea>` in it is borderless), where a layout takes hold. `id`, `data-*` (`data-testid` too) and `aria-*` go to the native `<input>` or `<textarea>`, the element the user works: assistive technology reads its name there, and a form or a test reaches it. `slotProps.root` puts an attribute on the frame. A top-level `aria-*` or `data-*` attribute wins over the same one in `inputProps`.

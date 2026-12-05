@@ -332,14 +332,31 @@ describe('TextInput', () => {
           input: { className: 'slot-input', 'aria-label': 'field' },
         },
         'data-testid': 't',
+        'aria-description': 'd',
       })
       const root = wrapper.find('div')
       expect(root.classes()).toEqual(expect.arrayContaining(['a', 'r', 'slot-root']))
-      expect(root.attributes()).toMatchObject({ 'data-slot': 'root', 'data-testid': 't' })
+      expect(root.attributes()).toMatchObject({ 'data-slot': 'root' })
+      expect(root.attributes('data-testid')).toBeUndefined()
       expect(rulesOf(root.element)).toContain('color:red')
       const input = wrapper.find('input')
       expect(input.classes()).toEqual(expect.arrayContaining(['i', 'slot-input']))
-      expect(input.attributes('aria-label')).toBe('field')
+      expect(input.attributes()).toMatchObject({
+        'aria-label': 'field',
+        'data-testid': 't',
+        'aria-description': 'd',
+      })
+    })
+
+    it('keeps the class of inputProps, and lets an own aria-* or data-* attribute win over it', () => {
+      const wrapper = mountComponent(TextInput, {
+        inputProps: { class: 'own-input', 'aria-describedby': 'input' },
+        classes: { input: 'i' },
+        'aria-describedby': 'own',
+      })
+      const input = wrapper.find('input')
+      expect(input.classes()).toEqual(expect.arrayContaining(['own-input', 'i']))
+      expect(input.attributes('aria-describedby')).toBe('own')
     })
 
     it('styles the slots from theme.components.TextInput', () => {
