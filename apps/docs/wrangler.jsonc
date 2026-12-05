@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gild-ui-docs",
+  "compatibility_date": "2026-12-01",
+  // The docs are static: the prerendered pages of `pnpm build`, served as the Worker's assets with
+  // no script of its own. `_redirects` (the lowercase paths) and `404.html` come with the build.
+  "assets": {
+    "directory": "./build/client",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  // Serves the docs at https://gild-ui.soroush.design. Wrangler creates the DNS record and the
+  // certificate on the first deploy; the zone is soroush.design.
+  "routes": [
+    {
+      "pattern": "gild-ui.soroush.design",
+      "custom_domain": true,
+    },
+  ],
+  "workers_dev": false,
+}

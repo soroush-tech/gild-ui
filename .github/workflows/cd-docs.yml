@@ -1,17 +1,20 @@
 # ci:validates nothing
 # CI never runs this workflow, so no job here could prove anything about it.
-name: CD · Docs (Cloudflare Pages)
+name: CD · Docs (Cloudflare)
 
 # Deploys the docs to gild-ui.soroush.design. The site documents the stable release, so it deploys
 # after one: CD · Packages calls it once a stable run from main has published (decided
 # 2026-12-05: an alpha or an rc is tried in our own apps, and the docs describe what `latest`
 # installs). It can also be started by hand from main, to deploy the docs again.
 #
-# Cloudflare has no OIDC federation for Pages deploys, so the job holds a long-lived token: keep
-# it to Account > Cloudflare Pages > Edit on the soroush.design account. Both secrets live in the
-# `cd-docs` environment, which allows main alone. The custom domain gild-ui.soroush.design is
-# attached to the Pages project once, in the Cloudflare dashboard (Custom domains), after the
-# first deploy has created the project.
+# The docs are a Worker of static assets (apps/docs/wrangler.jsonc), deployed with wrangler as the
+# MCP server is (decided 2026-12-06: one way to deploy, and wrangler creates the DNS record and the
+# certificate of the custom domain itself). Cloudflare has no OIDC federation for Workers deploys,
+# so the job holds a long-lived token: Workers Scripts > Edit on the account, and Workers Routes >
+# Edit, DNS > Edit and Zone > Read on the soroush.design zone alone. Both secrets are secrets of
+# the `cd-design` environment, which allows main alone (not `cd-docs`, which deploys the 2.x docs);
+# each repository whose docs deploy to a soroush.design subdomain has its own `cd-design` with the
+# same token.
 
 on:
   workflow_call:
@@ -25,7 +28,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: cd-docs
+    environment: cd-design
     timeout-minutes: 20
     permissions:
       contents: read
@@ -36,7 +39,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
-            [ -n "${!name}" ] || { echo "::error::$name is not set in the cd-docs environment"; exit 1; }
+            [ -n "${!name}" ] || { echo "::error::$name is not set in the cd-design environment"; exit 1; }
           done
 
       - name: Checkout Repository
@@ -59,47 +62,38 @@ jobs:
       - name: Build the docs
         run: pnpm --filter @soroush.design/docs build
 
-      # The first deploy needs the project. Creating one that exists fails, and that failure is
-      # the expected case from the second deploy on, so this step may fail; the deploy below
-      # fails on its own if the project is really missing.
-      - name: Create the Pages project
-        continue-on-error: true
+      # The wrangler of apps/docs's devDependencies, so the version is the lockfile's.
+      - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages project create gild-ui-docs --production-branch=main
+          workingDirectory: apps/docs
+          command: deploy
 
-      - name: Deploy to Cloudflare Pages
-        id: deploy
-        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/docs/build/client --project-name=gild-ui-docs --branch=main
-
-      # A deploy that answers is not a deploy that works: the deployment's own address must serve
-      # the home page and a page the command line links to. The custom domain is checked too, but
-      # only warned about: it answers once it is attached in the dashboard.
+      # A deploy that answers is not a deploy that works: the site must serve the home page, a page
+      # the command line links to, and a lowercase path's redirect. The custom domain can take a
+      # moment to answer after the first deploy, so each is retried.
       - name: Check the deployed site
-        env:
-          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment-url }}
         run: |
           check() {
-            for attempt in 1 2 3 4 5 6; do
+            for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
               "$@" && return 0
-              echo "attempt $attempt failed, retrying in 10s"
-              sleep 10
+              echo "attempt $attempt failed, retrying in 15s"
+              sleep 15
             done
             return 1
           }
           serves() {
-            body=$(curl --connect-timeout 5 --max-time 15 -fsSL "$1") && grep -q "Gild UI" <<<"$body"
+            local url="$1" body
+            body=$(curl --connect-timeout 5 --max-time 15 -fsSL "$url") && grep -q "Gild UI" <<<"$body"
           }
-          [ -n "$DEPLOYMENT_URL" ] || { echo "::error::the deploy gave no deployment address"; exit 1; }
-          check serves "$DEPLOYMENT_URL/" \
-            || { echo "::error::$DEPLOYMENT_URL does not serve the docs"; exit 1; }
-          check serves "$DEPLOYMENT_URL/cli/" \
-            || { echo "::error::$DEPLOYMENT_URL/cli/ does not serve the command line's page"; exit 1; }
-          serves https://gild-ui.soroush.design/ \
-            || echo "::warning::gild-ui.soroush.design does not serve this deploy yet: attach the custom domain to the gild-ui-docs project"
+          redirects() {
+            local url="$1"
+            [ "$(curl --connect-timeout 5 --max-time 15 -s -o /dev/null -w '%{http_code}' "$url")" = 301 ]
+          }
+          site=https://gild-ui.soroush.design
+          check serves "$site/" || { echo "::error::$site does not serve the docs"; exit 1; }
+          check serves "$site/cli/" || { echo "::error::$site/cli/ does not serve the command line's page"; exit 1; }
+          check redirects "$site/react/button/" \
+            || { echo "::error::$site/react/button/ does not redirect: the _redirects of the build were not applied"; exit 1; }
