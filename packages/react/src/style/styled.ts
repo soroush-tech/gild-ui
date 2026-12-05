@@ -8,7 +8,6 @@ import type {
 import type { PropsOf } from '@umber-style/react'
 import type { AppTheme as Theme, StyleTheme } from '../theme/themes'
 import type { ComponentClass, ComponentProps, ComponentType, JSX, Ref } from 'react'
-import { responsiveQueries } from '@soroush.tech/styled-system/core'
 
 // The engine is the app's to configure (`configure` of `@gild-ui/react/engine`), before the first `styled` call.
 export {
@@ -129,29 +128,6 @@ interface CreateThemedStyled extends StyledTags {
   >
 }
 
-// The engine moves a key to the end of the style each time a later parser names it again, and a
-// breakpoint's block is such a key: `layout` writes the blocks of every breakpoint, and a later
-// `flexDirection={['column', 'column', 'row']}` writes the first two again, after the wider ones, so
-// at a wide window its block (and the frame's reset in it) wins over the block of the wide one. Naming
-// every breakpoint of the theme once more, last and from the narrowest up, puts the blocks back in
-// order; a block that was never written stays empty and is not written either.
-const orderedBlocks = new WeakMap<object, Record<string, Record<string, never>>>()
-/** The interpolation that closes the system props of a root; exported for its test. */
-export const mediaOrder = ({ theme }: { theme?: Theme }) => {
-  const breakpoints = theme?.breakpoints
-  if (!breakpoints) return {}
-  let blocks = orderedBlocks.get(breakpoints)
-  if (!blocks) {
-    // The widths: the helpers of the scale (`up`, `down`) are not enumerable.
-    const widths = Object.fromEntries(
-      Object.entries(breakpoints).map(([name, value]) => [name, String(value)])
-    )
-    blocks = Object.fromEntries(responsiveQueries(widths).order.map((query) => [query, {}]))
-    orderedBlocks.set(breakpoints, blocks)
-  }
-  return blocks
-}
-
 const createThemedStyled = (
   tag: never,
   options: (StyledOptions & ThemeCustomizationOptions) | undefined = {}
@@ -191,12 +167,7 @@ const createThemedStyled = (
   }
 
   return (...styles: ReadonlyArray<Interpolation<never>>) =>
-    create(
-      ...styles,
-      themeStyles as Interpolation<never>,
-      ...systemProps,
-      ...(systemProps.length > 0 ? [mediaOrder as Interpolation<never>] : [])
-    )
+    create(...styles, themeStyles as Interpolation<never>, ...systemProps)
 }
 
 /**

@@ -206,15 +206,15 @@ const RangeInputTrack = styled('span', {
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     ...(orientation === 'vertical'
       ? {
-          bottom: `${from}`,
-          height: `${span}`,
+          bottom: from,
+          height: span,
           insetInlineStart: '50%',
           width: thickness,
           marginInlineStart: `calc(${thickness} / -2)`,
         }
       : {
-          insetInlineStart: `${from}`,
-          width: `${span}`,
+          insetInlineStart: from,
+          width: span,
           top: '50%',
           height: thickness,
           marginTop: `calc(${thickness} / -2)`,
@@ -346,13 +346,13 @@ const RangeInputThumb = styled('span', {
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     ...(orientation === 'vertical'
       ? {
-          bottom: `${place}`,
+          bottom: place,
           insetInlineStart: '50%',
           marginInlineStart: `calc(${thumb} / -2)`,
           marginBottom: `calc(${thumb} / -2)`,
         }
       : {
-          insetInlineStart: `${place}`,
+          insetInlineStart: place,
           top: '50%',
           marginTop: `calc(${thumb} / -2)`,
           marginInlineStart: `calc(${thumb} / -2)`,

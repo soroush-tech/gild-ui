@@ -63,7 +63,7 @@ import { useMemo } from 'react'
 
 function Thumb() {
   const [left, setLeft] = useStyleValue(10, '%')
-  const style = useMemo(() => css({ left: `${left}` }), [left])
+  const style = useMemo(() => css({ left }), [left])
   return <Paper style={style} onPointerMove={(event) => setLeft(event.clientX / 4)} />
 }
 ```

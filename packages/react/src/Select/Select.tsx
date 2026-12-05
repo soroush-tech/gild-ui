@@ -273,7 +273,7 @@ const SelectPopover = styled(Popover, {
   padding: 0,
   backgroundColor: get(theme, `background.${bg}`),
   borderRadius: getSurfaceRadius(theme, surfaceRadius),
-  minWidth: `${minWidth}`,
+  minWidth,
 }))
 
 const ListBox = styled('ul', { name: 'Select', slot: 'listbox', label: 'SelectListbox' })(

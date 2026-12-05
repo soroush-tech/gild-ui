@@ -174,7 +174,7 @@ const Ellipsis = styled('span', {
     justifyContent: 'center',
   },
   sizeStyles,
-  ({ theme }: { theme: StyleTheme }) => ({ color: get(theme, 'text.secondary') })
+  ({ theme }) => ({ color: get(theme, 'text.secondary') })
 )
 
 export function PaginationItem({

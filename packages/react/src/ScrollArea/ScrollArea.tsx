@@ -126,8 +126,8 @@ const ScrollAreaThumb = styled('div', {
   return {
     position: 'absolute',
     ...(axis === 'y'
-      ? { insetInlineStart: inset, width: theme.space[0.75], top: `${start}`, height: `${size}` }
-      : { top: inset, height: theme.space[0.75], insetInlineStart: `${start}`, width: `${size}` }),
+      ? { insetInlineStart: inset, width: theme.space[0.75], top: start, height: size }
+      : { top: inset, height: theme.space[0.75], insetInlineStart: start, width: size }),
     borderRadius: '9999px',
     backgroundColor: get(theme, 'background.scrollbar'),
     opacity: isShown ? 1 : 0,
