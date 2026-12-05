@@ -12,7 +12,8 @@ export type DependencySection = 'dependencies' | 'devDependencies'
  *   text; the runner reads the old one, so a step never repeats it.
  * - `dependency`: `add` sets a range (in `section` when the app lacks the package, `dependencies`
  *   by default), `update` sets it only where the app has the package, and `remove` takes it out of
- *   both sections. package.json itself is changed only this way, never by an `edit`.
+ *   both sections. package.json itself is changed only this way, never by an `edit`. The runner
+ *   removes the package the step starts from, unless the step `add`s it: then it stays.
  * - `report`: something only a person can decide, with the file and line it is at, and the stable
  *   `code` of its kind (an inventory id as STY-007, or IMP-SPLIT).
  */
@@ -52,6 +53,11 @@ export interface MigrationStep {
   to: { package: string; version: string }
   /** One line for the plan: what the step moves. */
   summary: string
+  /**
+   * One line printed after what is left to the person: what to check once the app runs, which no
+   * line of the app shows (output and types that changed), with a link to the list.
+   */
+  followUp?: string
   /** The changes the step asks for, working from `app`, writing nothing. */
   plan: (app: MigrationApp) => Change[]
 }

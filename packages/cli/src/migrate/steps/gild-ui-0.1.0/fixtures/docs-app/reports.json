@@ -32,7 +32,7 @@
   {
     "path": "src/demos/scope.ts",
     "line": 2,
-    "id": "IMP-EMOTION"
+    "id": "IMP-OLD-ENGINE"
   },
   {
     "path": "src/demos/scope.ts",
@@ -83,20 +83,5 @@
     "path": "src/theme/GlobalStyles.tsx",
     "line": 11,
     "id": "STY-002"
-  },
-  {
-    "path": "src/theme/themes.ts",
-    "line": 39,
-    "id": "THM-006"
-  },
-  {
-    "path": "package.json",
-    "line": 24,
-    "id": "CHECK"
-  },
-  {
-    "path": "package.json",
-    "line": 24,
-    "id": "CHECK"
   }
 ]

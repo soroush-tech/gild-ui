@@ -33,7 +33,7 @@ function report(path: string, found: Finding): Change {
   return { kind: 'report', path, line: 1, code: found.code, message: found.message }
 }
 
-const NO_THEMES = `The step found no module that collects your themes in one place (an object of createTheme calls, or consts gathered in one object), so it wrote no setup module, and wired none. Write one, next to your themes:
+const NO_THEMES = `migrate found no module that collects your themes in one place (an object of createTheme calls, or consts gathered in one object), so it wrote no setup module, and wired none. Write one, next to your themes:
 
 import { configure } from '@gild-ui/react/engine'
 import { themes } from './themes'
@@ -74,7 +74,7 @@ export function planSetup(
         setupPath,
         inventoryFinding(
           'SET-001',
-          `${setupPath} exists, so the step left it as it is and wired nothing. It must hold:\n\n${content}\nand setup() must be called before anything renders, in each entry of your app that runs first.`
+          `${setupPath} exists, so migrate left it as it is and wired nothing. It must hold:\n\n${content}\nand setup() must be called before anything renders, in each entry of your app that runs first.`
         )
       ),
     ]
@@ -109,4 +109,4 @@ export function planSetup(
 }
 
 const unsure = (setupPath: string, first: string) =>
-  `The step could not read from your source which of your themes the app starts in (a provider whose theme follows a useState that starts as a boolean or a string), so ${setupPath} configures the first, ${first}. Open it and give configure() the theme your app starts in: it is what server components, and a component with no provider above it, read.`
+  `migrate could not read from your source which of your themes the app starts in (a provider whose theme follows a useState that starts as a boolean or a string), so ${setupPath} configures the first, ${first}. Open it and give configure() the theme your app starts in.`

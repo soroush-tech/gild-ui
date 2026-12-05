@@ -37,6 +37,8 @@ packages/cli/templates/*/js/
 # Test
 *storybook.log
 storybook-static
+# The migrate fixtures carry a Storybook build, to show that the step leaves build output alone.
+!packages/cli/src/migrate/steps/*/fixtures/*/*/storybook-static/
 test-results
 .vitest-attachments
 .vitest/

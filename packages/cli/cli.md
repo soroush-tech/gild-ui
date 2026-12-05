@@ -201,11 +201,15 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
 3. **Plan** (`simulate.ts`): every step's `plan(app)` runs in memory on the app as the steps before
    it leave it, so step 2 reads step 1's edits; nothing is written between steps. After a step's
    own changes the runner moves the app to the step's `to`: its package takes `^to.version` in the
-   section the former one was in, and the former one goes. The output (`formatMigration.ts`) is
+   section the former one was in, and the former one goes (unless the step adds it itself, to keep
+   it). The files a step is given are the app's own (`listAppFiles`, `detect/ignore.ts`): none in a
+   folder of build output or dependencies, and none that a `.gitignore` ignores, read up to the root
+   of the app's repository with no git command. The output (`formatMigration.ts`) is
    grouped by step: dependencies, creations and edits as diffs, and the report items to decide.
 4. **Apply** (`migrate.ts`): no write without a yes, or `--yes`; no terminal and no `--yes` is a
    preview; `--dry-run` writes nothing. Then the steps' plans in order with `applyPlans`, one
-   install at the end, and the report items again as a checklist. **It runs no git, and no
+   install at the end, and the report items again as a checklist, then each step's `followUp` line
+   (what to check once the app runs, which no line shows). **It runs no git, and no
    command but the install**: a studio runs the bin in a container with no git directory, and
    commits the result itself. The detection reads `node_modules` from disk, and nothing fetches.
 
@@ -222,6 +226,7 @@ install's output is captured, and nothing is asked: without `--yes` it is a prev
     {
       "id": "gild-ui-0.1.0",
       "summary": "imports move to @gild-ui/*, ...",
+      "followUp": "Then run your type check and look at the screens: ...",
       "dependencies": [
         { "name": "@gild-ui/react", "to": "^0.1.0", "action": "add" },
         { "name": "@soroush.tech/design-system", "from": "^2.9.0", "action": "remove" }
@@ -251,14 +256,14 @@ install failed (`error.step` is `install`, `installed` is `false`) or a failed w
 be taken back in full. `lockfileChanged` compares the app folder's lockfile (pnpm, npm, yarn,
 bun) before and after the install by content. A dependency's `action` is `add`, `remove` or
 `change` (`from`, `to` are the ranges); `items[].code` is the `code` of the step's `report`
-change, an inventory id (`STY-007`) or the id of a check (`IMP-SPLIT`, `POST-TYPES`), stable per
+change, an inventory id (`STY-007`) or the id of a check (`IMP-SPLIT`), stable per
 kind; `line` is 1-based, in the file as migrate leaves it. The exit code follows the report: `0` applied with nothing left for a
 person, `2` applied with items left, `3` nothing to migrate, `1` refused, rolled back, or applied
 with an `error`; `--dry-run` and previews exit `0` when a plan was printed and `3` when there is
 nothing to do. A wrong command line is `1`.
 
 A step is `src/migrate/steps/<id>/index.ts` exporting a `MigrationStep` (`step.ts`):
-`{ id, from: { package, range }, to: { package, version }, summary, plan(app) => Change[] }`.
+`{ id, from: { package, range }, to: { package, version }, summary, followUp?, plan(app) => Change[] }`.
 `range` is a version with `x` (`2.x`, `0.1.x`). `plan` only reads `app` (`packageJson`,
 `readFile`, `listFiles`) and answers with `Change`s: `create`, `edit` (the whole new text),
 `dependency` (`add`, `update`, `remove`; package.json is changed only this way) and `report` (a
@@ -269,7 +274,7 @@ own tests use two steps of a fake package, `src/migrate/testSteps.ts`, never in 
 **The first step, `gild-ui-0.1.0` (#176),** is the model of a large one: `steps/gild-ui-0.1.0/README.md`
 says what it edits and reports. It reads each file with `@babel/parser` (a development dependency
 that `tsdown` bundles, so the command line has none to install) and edits ranges of the original
-text; its report messages and its import map are `inventory/inventory.json` and `imports.json`, so
+text; its report messages (each item's `message`, for a person) and its import map are `inventory/inventory.json` and `imports.json`, so
 they cannot drift; its fixtures (`fixtures/<name>/before`, `after`, `reports.json`) are apps of the
 earlier version, excluded from lint, format, the type check and the coverage of this package, and
 `pnpm test:types` type-checks the `after` of two of them against the built packages. The names of the

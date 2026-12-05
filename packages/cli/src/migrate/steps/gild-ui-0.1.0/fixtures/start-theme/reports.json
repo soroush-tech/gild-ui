@@ -3,20 +3,5 @@
     "path": "src/server.ts",
     "line": 1,
     "id": "STY-008"
-  },
-  {
-    "path": "src/theme/themes.ts",
-    "line": 3,
-    "id": "THM-006"
-  },
-  {
-    "path": "package.json",
-    "line": 10,
-    "id": "CHECK"
-  },
-  {
-    "path": "package.json",
-    "line": 10,
-    "id": "CHECK"
   }
 ]

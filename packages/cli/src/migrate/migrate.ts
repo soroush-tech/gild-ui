@@ -37,6 +37,8 @@ export interface MigrationReport {
   steps: {
     id: string
     summary: string
+    /** The step's line of what to check once the app runs, printed after the checklist. */
+    followUp?: string
     dependencies: {
       name: string
       from?: string
@@ -107,6 +109,7 @@ function reportStep({ step, plan, dependencies, reports }: StepPlan): MigrationR
   return {
     id: step.id,
     summary: step.summary,
+    followUp: step.followUp,
     dependencies: dependencies.map(({ action, name, range, previous }) => ({
       name,
       from: previous,

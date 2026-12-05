@@ -36,7 +36,7 @@
     "from": "@soroush.tech/design-system (root) - the style-prop functions and types it re-exported (`space`, `layout`, `color`, `typography`, `border`, `flexbox`, `grid`, `position`, `compose`, `system`, `variant`, `get`, `createParser`, `breakpointQueries`, `SpaceProps`, `LayoutProps`, ...; 233 names)",
     "to": "@soroush.tech/styled-system (root)",
     "kind": "mechanical",
-    "how": "Import rewrite per name: the old root did `export * from '@soroush.tech/styled-system'`; the new `@gild-ui/react` root re-exports nothing of it. Move the specifiers to `@soroush.tech/styled-system`, and add `@soroush.tech/styled-system@^6.0.3` to the app's own dependencies (it was only transitive before: DEP-005). Every name exists at the new package root (233/233 verified with the compiler API).",
+    "how": "Import rewrite per name: the old root did `export * from '@soroush.tech/styled-system'`; the new `@gild-ui/react` root re-exports nothing of it. Move the specifiers to `@soroush.tech/styled-system`, and add `@soroush.tech/styled-system`, at the version `@gild-ui/react` depends on (`^6.1.0`), to the app's own dependencies (it was only transitive before: DEP-005). Every name exists at the new package root (233/233 verified with the compiler API).",
     "evidence": [
       "2.2.0:packages/design-system/src/index.ts:11",
       "HEAD:packages/react/src/index.ts:3"
@@ -465,6 +465,7 @@
     "to": "the same string with the new package",
     "kind": "manual",
     "how": "The step reports each file and line: a rewrite cannot know the value. The user changes the prefix (and checks the name exists: every component folder name is unchanged).",
+    "message": "This import builds its path at run time, so migrate could not rewrite it: change the old package name in the path to its Gild UI package (a component is at `@gild-ui/react/<Component>`, under the same name).",
     "evidence": ["2.2.0:apps/docs/src/pages/design-system/api/@name/+Page.tsx:5"],
     "fixtures": {
       "total": 1,
@@ -476,12 +477,13 @@
     }
   },
   {
-    "id": "IMP-EMOTION",
+    "id": "IMP-OLD-ENGINE",
     "area": "imports",
     "from": "imports of `@emotion/react`, `@emotion/styled`, `@emotion/cache`, `@emotion/css`, `@emotion/server` in the app's own code",
     "to": "no equivalent import; use the styling system of `@gild-ui/react` (styled, css, keyframes, Global, useStyle) and, for server extraction, `styleServer` of `@gild-ui/react/server`",
     "kind": "manual",
     "how": "The step reports each import with file and line and names the replacement from STY-014 (`css`/`keyframes`/`Global`/`useTheme`/`ThemeProvider` have equivalents; `jsx`, `ClassNames`, `Interpolation`, `SerializedStyles` do not). 2.2.0 pulled `@emotion/react` and `@emotion/styled` in as dependencies, so apps imported them without declaring them.",
+    "message": "The import on this line is of the previous styling engine, which Gild UI does not use: import each name from its Gild UI module, as listed, and rewrite the code that uses a name with no Gild UI module with `styled`, `css` or `useStyle` of `@gild-ui/react`.",
     "evidence": ["npm @soroush.tech/design-system@2.2.0:package.json:731"],
     "fixtures": {
       "total": 9,
@@ -506,6 +508,7 @@
     "to": "removed (not exported)",
     "kind": "manual",
     "how": "Report file:line. The options object of `styled(tag, { name, slot, systemProps, overridesResolver })` has the same fields; type it with `Parameters<typeof styled>[1]` or drop the annotation.",
+    "message": "Type the options of `styled(tag, { name, slot, ... })` with `Parameters<typeof styled>[1]`, or drop the annotation.",
     "evidence": [
       "2.2.0:packages/design-system/src/style/styled.ts:20",
       "HEAD:packages/react/src/style/styled.ts:27"
@@ -524,6 +527,7 @@
     "to": "removed (declared in the package, not exported)",
     "kind": "manual",
     "how": "Report file:line. Replace with `ThemeComponents` (`@gild-ui/react`) and `satisfies ThemeComponents` for a whole `components` object, or the per-component `<Name>ThemeConfig` from the component's entry.",
+    "message": "Type a whole `components` object with `satisfies ThemeComponents` (from `@gild-ui/react`), or one component's looks with its `<Name>ThemeConfig`, from the component's entry.",
     "evidence": [
       "2.2.0:packages/design-system/src/theme/themes.ts:405",
       "HEAD:packages/react/src/theme/themes.ts:22"
@@ -542,6 +546,7 @@
     "to": "removed",
     "kind": "manual",
     "how": "Report file:line. Use `ComponentProps<typeof Icon>` / `TypographyProps` (`@gild-ui/react/Typography`).",
+    "message": "Use `ComponentProps<typeof Icon>` for the icon, and `TypographyProps` from `@gild-ui/react/Typography` for the text.",
     "evidence": ["2.2.0:packages/design-system/src/theme/themes.ts:742"],
     "fixtures": {
       "total": 0,
@@ -557,6 +562,7 @@
     "to": "removed: a Tabs look is now declared by the registered theme (`components.Tabs.variants`); `TabsVariant` (`@gild-ui/react/Tabs`) is the resulting union",
     "kind": "manual",
     "how": "Report every `declare module '@soroush.tech/design-system/theme' { interface TabsVariants { ... } }` block and import of `TabsVariants`. The user moves each custom look to a `components.Tabs.variants` entry in `defineThemes` and registers the themes (THM-006). `ButtonVariants` stays an augmentable interface at `@gild-ui/core/theme`.",
+    "message": "A look of Tabs is declared by the themes now: move each look of `TabsVariants` to an entry of `components.Tabs.variants` in `defineThemes`, and delete it here. `TabsVariant`, from `@gild-ui/react/Tabs`, is the union of the looks.",
     "evidence": [
       "2.2.0:packages/design-system/src/theme/themes.ts:660",
       "HEAD:packages/react/src/Tabs/Tabs/Tabs.types.ts:16",
@@ -576,6 +582,7 @@
     "to": "removed",
     "kind": "manual",
     "how": "Report each import and each `<StylesConsumer>` with file:line. In a function component call `useStyle` with a sheet (`StyleSheet.create((theme) => ({ ... }))`) and pass its entries as `style`; for a class component wrap it with `withStyle(sheet)` (`@gild-ui/react/withStyle`), which gives it the entries of the sheet as `styles`.",
+    "message": "In a function component, call `useStyle` with a sheet, `StyleSheet.create((theme) => ({ ... }))`, and pass its entries as `style`; wrap a class component with `withStyle(sheet)` from `@gild-ui/react/withStyle`, which gives it the entries as `styles`.",
     "evidence": ["2.2.0:packages/design-system/src/style/StylesConsumer.tsx:1"],
     "fixtures": {
       "total": 0,
@@ -591,6 +598,7 @@
     "to": "`withTheme<P extends { theme: Theme }>(C: ComponentType<P>)` returning a component that takes `Omit<P, 'theme'>`",
     "kind": "manual",
     "how": "Runtime unchanged (hands the theme as the `theme` prop). The step reports each `withTheme(` call: a class component whose props type did not declare `theme` must declare `theme: Theme` (`useTheme()`'s type) now. Type-level only.",
+    "message": "`withTheme` still hands the theme as the `theme` prop, but the wrapped component has to declare it now: add `theme: Theme` (from `@gild-ui/core/theme`) to its props.",
     "evidence": [
       "2.2.0:packages/design-system/src/theme/hoc/withTheme.tsx:5",
       "HEAD:packages/react/src/theme/hoc/withTheme.tsx:8"
@@ -622,6 +630,7 @@
     "to": "`element: string`",
     "kind": "manual",
     "how": "Type-level: a theme that sets `typography.<variant>.element` to a component (not a tag name) no longer type-checks. Report the `createTheme` call with an `element:` that is not a string literal.",
+    "message": "`element` of a typography variant takes a tag name now, a string such as `'h2'`: a component here no longer type-checks. Give the tag name.",
     "evidence": [
       "2.2.0:packages/design-system/src/theme/themes.ts:321",
       "HEAD:packages/core/src/theme/types.ts:328"
@@ -648,6 +657,7 @@
     "to": "those four keys of `slotProps.arrow.style` are dropped (the arrow's place is the tooltip's)",
     "kind": "manual",
     "how": "Behaviour change visible in the source: the arrow's own `style` no longer merges position keys. The step searches `slotProps` objects with `arrow` and `style` and reports them; the user moves the offset to `styleOverrides.arrow` or removes it.",
+    "message": "The Tooltip places its arrow itself now, so `top`, `right`, `bottom` and `left` in the arrow's `style` are ignored: move the offset to `styleOverrides.arrow` of the Tooltip in your themes' components, or remove it.",
     "evidence": [
       "2.2.0:packages/design-system/src/Tooltip/Tooltip.tsx:459",
       "HEAD:packages/react/src/Tooltip/Tooltip.tsx:259"
@@ -680,6 +690,7 @@
     "to": "`withStyle(sheet)(Component)`: the component gets the entries of a sheet as `styles`; `withStyles` is not exported",
     "kind": "manual",
     "how": "Report each `withStyles(...)(...)` call with file:line. Make the style a sheet entry and wrap the component with the engine's `withStyle`: `withStyle(StyleSheet.create((theme) => ({ root: <the body of getStyles, or the style object> })))(Component)`, and write `style={styles.root}` where the component used `styles`. A function component calls `useStyle(sheet)` instead. The entry is opaque: pass it on as `style` to a Gild UI component; reading inside it (`styles.root.color`, `{ ...styles.root }`) no longer works, so move that style into a `StyleSheet.create` entry of its own.",
+    "message": "`withStyles` is gone: make the style an entry of a sheet, wrap the component with `withStyle(StyleSheet.create((theme) => ({ root: ... })))` from `@gild-ui/react/withStyle`, and write `style={styles.root}` where it used `styles`; a function component calls `useStyle(sheet)` instead. An entry cannot be read (`styles.root.color`, `{ ...styles.root }`): move a style the code reads into an entry of its own.",
     "evidence": [
       "2.2.0:packages/design-system/src/style/hoc/withStyles.tsx:8",
       "HEAD:packages/react/src/entries/withStyle.ts:3"
@@ -698,6 +709,7 @@
     "to": "a slot takes `style` (an entry of `StyleSheet.create`), `className`, `data-*` and `aria-*` only; behaviour stays out of slots",
     "kind": "manual",
     "how": "Report each such key of a `slotProps` object with file:line. Move a handler to the component's own prop (`onClick` of the element the slot names). Move style props and an inline style into an entry of `StyleSheet.create` and give it as the slot's `style`. `id` and `role` belong to the component. `slotProps.list` of a Menu and a ContextMenu is a slot again, with `data-*`, `aria-*`, `className` and `style`, and stays as it is; its `onKeyDown` is CMP-010.",
+    "message": "A slot takes only `style` (an entry of `StyleSheet.create`), `className`, `data-*` and `aria-*` now: move a handler to the component's own prop, an `id` or a `role` to the component, and style props or an inline style into a `StyleSheet.create` entry given as the slot's `style`.",
     "evidence": [
       "2.2.0:packages/design-system/src/Menu/MenuList/MenuList.tsx:57",
       "HEAD:packages/react/src/style/overrides.ts:16"
@@ -716,6 +728,7 @@
     "to": "`<Popover slotProps={{ root: { ... } }}>`: the surface is the slot the theme has always called `root`",
     "kind": "mechanical",
     "how": "Rename the key `paper` to `root` in the `slotProps` of a Popover. When the object has a `root` already, or `paper` is written as shorthand, the step reports it instead: merge the two by hand. Keys of the slot that are not `style`, `className`, `data-*` or `aria-*` are reported as CMP-008.",
+    "message": "A Popover's `paper` slot is called `root` now: merge the two into `root`.",
     "evidence": [
       "2.2.0:packages/design-system/src/Popover/Popover.tsx:56",
       "HEAD:packages/react/src/Popover/Popover.tsx:62"
@@ -734,6 +747,7 @@
     "to": "`<Menu onKeyDown={onKeyDown}>`: the key events of the menu's lists (a submenu's too), fired after the menu has handled them - `preventDefault()` there does not undo what the menu did",
     "kind": "mechanical",
     "how": "Move the `onKeyDown` of `slotProps.list` to the component's own `onKeyDown` prop when the value is a name or a path of names and the component has no `onKeyDown` yet; the step reports it instead when it cannot. The order changed: the handler now runs after the menu's own handling (arrows, Home, End, type-ahead, Escape), so a handler that stopped a key by preventing it no longer does; do that in a `MenuList` of your own where it has to.",
+    "message": "Move it to the component's own `onKeyDown` prop by hand. It runs after the menu's own keys now (arrows, Home, End, type-ahead, Escape), so `preventDefault()` in it no longer stops them; to stop a key before the menu sees it, render a `MenuList` of your own.",
     "evidence": [
       "2.2.0:packages/design-system/src/Menu/MenuList/MenuList.tsx:57",
       "HEAD:packages/react/src/Menu/Menu/Menu.tsx:68"
@@ -752,6 +766,7 @@
     "to": "they land on the component's main element, the one with the role that the user works: the `<input>` (of a `RangeInput`, the first thumb's), the `<select>`, the combobox of an `Autocomplete`, the body of a `Chip`, the `role=\"status\"` box of a `Snackbar`, the viewport of a `ScrollArea`, the button of a `FabMenu`, the `role=\"menu\"` list of a `Menu` or a `ContextMenu` (drawn only while it is open), the `role=\"tablist\"` of a `Tabs` (its `nav` in navigation mode), the `<button>` of an `AccordionSummary`; `style`, `className` and the style props stay on the outer box",
     "kind": "manual",
     "how": "Report each `data-*` attribute written on one of these components, and the `id` of a `Tabs`, with file:line. The code needs no change; what reads the attribute might: a test that finds the component by its test id now gets the control itself - `toBeChecked()` and `fireEvent.change` work on it as it is, but a query for what sat inside the old box (its label, its icon) no longer finds it under the control, and a closed `Menu` has no element with the id until it opens. A CSS selector or a script that read the attribute on the box finds it on the inner element. To keep an attribute on the box, give it in `slotProps.root`.",
+    "message": "A test or a selector that found the box by it now finds the control: `toBeChecked()` and `fireEvent.change` work on it as before, but a query for what sat in the box (its label, its icon) no longer finds it under the control, and a closed Menu has no element with it until it opens. To keep the attribute on the box, give it in `slotProps.root`.",
     "evidence": [
       "2.2.0:packages/design-system/src/Checkbox/Checkbox.tsx:244",
       "HEAD:packages/react/src/utils/splitAttributes.ts:14"
@@ -770,6 +785,7 @@
     "to": "`createTheme` takes tokens only; the components are the second argument of `defineThemes({ light, dark }, components)` and are shared by every theme",
     "kind": "manual",
     "how": "The step reports each `createTheme` call with a `components` key (file:line) - a type error in the new package (`ThemeOverrides` types `components` as a message). The user pulls the `components` object out, passes it once to `defineThemes`, and imports the themes from its result. A single-theme app: `defineThemes({ light }, components)`. Checking: `components satisfies ThemeComponents`.",
+    "message": "`createTheme` takes tokens only now: take this `components` out and pass it once, as the second argument of `defineThemes({ light, dark }, components)` from `@gild-ui/core/theme`, then import the themes from its result. With one theme: `defineThemes({ light }, components)`.",
     "evidence": [
       "2.2.0:packages/design-system/docs/consumer/theme.ts:131",
       "HEAD:packages/core/src/theme/createTheme.ts:33",
@@ -873,6 +889,7 @@
     "to": "no module to augment: each component's `<Name>ThemeConfig` is generated into `ThemeComponents`; the app's own looks are typed by the registered themes",
     "kind": "manual",
     "how": "Report the block; the user deletes it and registers the themes (THM-006).",
+    "message": "A theme has no `components` to augment now: each component's looks are typed from its entry, and the ones your app adds by its registered themes. Delete this block.",
     "evidence": [
       "HEAD:packages/react/release-notes/0.1.0.md:72",
       "2.2.0:packages/markdown/src/index.ts:42"
@@ -896,8 +913,9 @@
     "area": "theme",
     "from": "(2.2.0 types: augmentation only, e.g. `interface ThemePalette { brand: PaletteEntry }` plus a matching override)",
     "to": "`export const themes = defineThemes({ light, dark }, components)` + `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`",
-    "kind": "manual",
-    "how": "New capability, optional but the way the typed props (`color=\"brand\"`, `variant=\"pill\"`) are produced now. When a file collects its `createTheme` calls in one place, the step wraps them in `defineThemes(themes, components)` and exports the result by its name; the app's setup module (SET-001) imports it. The `Register` declaration is the user's (it needs the app's themes), so the step reports the modules and prints the 3-line recipe. Without it components accept the built-in values only, and augmentation blocks (THM-004) keep working.",
+    "kind": "mechanical",
+    "how": "New capability, optional but the way the typed props (`color=\"brand\"`, `variant=\"pill\"`) are produced now. When a file collects its `createTheme` calls in one place, the step wraps them in `defineThemes(themes, components)` and exports the result by its name; the app's setup module (SET-001) imports it. In the same TypeScript file it then writes the registration, `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }` (the form `init` writes), unless a `Register` declaration exists in the app already, and beside it the opt-out of the style props, `declare module '@soroush.tech/styled-system' { interface Register { values: 'wide' } }`, under a comment that removing it makes the style props take only the themes' tokens, so they keep taking raw values as in 2.2.0 (the app gets `@soroush.tech/styled-system` when it lists none, so the declaration resolves); a JavaScript app gets none. The pieces of the themes typed with `Theme['<key>']` are THM-012. When no file collects the themes in one place, the step reports the first `createTheme` call of each file with the recipe. Without the registration components accept the built-in values only, and augmentation blocks (THM-004) keep working.",
+    "message": "migrate could not find your themes in one place (one object of `createTheme` calls, or consts gathered in one object), so it did not register them. Wrap them in `defineThemes` from `@gild-ui/core/theme`, export the result (`export const themes = defineThemes({ light, dark }, {})`), and add next to it `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`. Until then, `color`, `variant` and `size` take only the built-in values.",
     "evidence": [
       "HEAD:packages/core/src/theme/register.ts:21",
       "HEAD:packages/react/docs/theming.md:65"
@@ -921,6 +939,7 @@
     "to": "`src/theme/setup.ts` (next to the themes): `export function setup() { configure({ serverTheme: themes.<first> }) }`, with `configure` from `@gild-ui/react/engine`",
     "kind": "manual",
     "how": "The step writes the setup module next to the module that collects the themes, importing them by the name that module exports (it exports it now). An app of one theme (a top-level `const` that is the only `createTheme` call) gets the module too, configured with that theme, which the file now exports. It writes nothing over a file: when the module exists, or no module collects the themes in one place, it reports the lines to write.",
+    "message": "The setup module gives server components, and a component with no provider above it, the theme the app starts in.",
     "evidence": [
       "HEAD:packages/react/src/engine/configure.ts",
       "HEAD:packages/react/docs/engine.md"
@@ -934,6 +953,7 @@
     "to": "`setup()` called once, first, in each entry of the framework: the file that starts a Vite or React Router app (and its server entry), `+onCreateGlobalContext` of Vike, an integration of Astro (`injectScript` before hydration and on the server), `instrumentation.ts`, `instrumentation-client.ts` and the root layout of Next.js",
     "kind": "manual",
     "how": "The step detects the framework the way `init` does, creates the entry that is missing and adds the import and the call to the one that exists. An entry that is not the standard shape is never edited: the report holds the exact lines to add.",
+    "message": "Each entry that runs first calls `setup()` once, before anything renders.",
     "evidence": ["HEAD:packages/react/docs/engine.md", "HEAD:packages/cli/src/plan/setupWiring.ts"],
     "fixtures": null
   },
@@ -944,6 +964,7 @@
     "to": "`configure({ serverTheme })` names it: what server components, and a component with no provider above it, read",
     "kind": "manual",
     "how": "The step reads the first value of the state a `ThemeProvider`'s `theme` follows (a conditional on a boolean or a string state, or `themes[mode]`) and configures that theme. When it cannot read it, it configures the first theme and reports this: confirm `serverTheme` in the setup module.",
+    "message": "Server components, and a component with no provider above it, read that theme.",
     "evidence": ["HEAD:packages/react/docs/engine.md"],
     "fixtures": null
   },
@@ -954,6 +975,7 @@
     "to": "`setup()` called first in the setup file of the tests (`setupFiles` of the Vitest or Jest config, or a `setupTests` file) and in `.storybook/preview`",
     "kind": "manual",
     "how": "The step adds the import and the call to each of those files. One written with `require` is not edited: the report holds the line to add.",
+    "message": "Tests and stories run your code without the app's entry, so their setup file calls `setup()` too.",
     "evidence": ["HEAD:packages/react/docs/testing.md"],
     "fixtures": null
   },
@@ -1015,12 +1037,22 @@
     }
   },
   {
+    "id": "THM-012",
+    "area": "theme",
+    "from": "a piece of a theme typed with a key of the theme: `const layout: Theme['layout'] = { ... }`, then given to `createTheme`",
+    "to": "the type of that scale, from `@gild-ui/core/theme`: `const layout: ThemeLayout = { ... }`. `Theme` is the registered theme, so `Theme['layout']` on a value the themes are made of reads the themes' own type, a cycle (`'themes' is referenced directly or indirectly in its own type annotation`), after which TypeScript reads the theme as `any` everywhere",
+    "kind": "mechanical",
+    "how": "In the file the step registers the themes in, and in the files it imports by a relative path, the step rewrites `Theme['<key>']` where it types a value (`const x: Theme['k']`, `satisfies Theme['k']`, inside `Partial<...>` or `Record<...>` too) to the type of the key (`ThemeLayout`, `ThemePalette`, ..., `string` or `number[]` for a plain key), adds the types to the import of `@gild-ui/core/theme` and drops `Theme` where nothing else uses it. A parameter typed `Theme['k']`, and `Theme['k']` in any other file, stay: there it reads the app's theme, as it should. A key the theme's shape does not have (one a library or the app adds) is reported.",
+    "message": "The themes are registered in this file, so a value typed with a key of `Theme` reads the type of the themes it is part of, which TypeScript cannot work out: type it with the interface you add the key to, or drop the annotation."
+  },
+  {
     "id": "STY-001",
     "area": "styling",
     "from": "`styled(tag, { name, slot, systemProps, overridesResolver, shouldForwardProp, label, target })`, `styled.div<P>(...)`, template literals",
     "to": "same call forms from `@gild-ui/react`, on the new engine",
     "kind": "manual",
     "how": "Mostly source-compatible (the file diff of `style/styled.ts` is the engine swap only). The step reports uses of Emotion-only members: `.withComponent(`, `@emotion/babel-plugin`/macro, `label:` used to build selectors, and props functions that return `css` results. Component selectors (`${Other}`) are supported (the styled component is a selector as text).",
+    "message": "`.withComponent` is gone: make a second styled component from the same styles, or render this one with the `as` prop.",
     "evidence": [
       "2.2.0:packages/design-system/src/style/styled.ts:1",
       "HEAD:packages/react/src/style/styled.ts:1"
@@ -1039,6 +1071,7 @@
     "to": "`css` from `@gild-ui/react`: one style made once, from styles or a tagged template; \"a function is a TypeError: there are no props\"",
     "kind": "manual",
     "how": "Report each `css` call/tagged template (file:line). Static ones keep working; any with `${(props) => ...}` or `${theme => ...}` must move into `styled` callbacks or `useStyle`.",
+    "message": "`css` builds one static style now, and a function inside it (`${(props) => ...}`, `${(theme) => ...}`) throws a TypeError: move a style that reads props or the theme into a `styled` callback, or into a `StyleSheet.create((theme) => ...)` sheet read with `useStyle`. A `css` with no function in it works as before.",
     "evidence": [
       "2.2.0:packages/design-system/src/index.ts:6",
       "HEAD:packages/react/src/entries/css.ts:1"
@@ -1058,7 +1091,8 @@
     "from": "`keyframes`...`` (Emotion: a template returning an object with `.name`, usable in `animation:` strings and `css`)",
     "to": "`keyframes(steps | (theme) => steps | template)` returning the engine's `Keyframes`",
     "kind": "manual",
-    "how": "Template usage is supported; the step reports each call so the user checks that the value is used as `animation: ${spin} 1s`-style interpolation in `styled`/`css`, not read for `.name`.",
+    "how": "Template usage is supported, and interpolating the value (`animation: ${spin} 1s` in `styled`/`css`) works as before: the value is the animation's name, a string. What broke is reading a member of it: the step reports each `.name`, `.styles` or `.anim` read of a value a `keyframes` call made.",
+    "message": "`keyframes` returns the animation's name now, a string, so it has no `name`, `styles` or `anim`: use the value itself (`animation: ${spin} 1s`).",
     "evidence": [
       "2.2.0:packages/design-system/src/index.ts:6",
       "HEAD:packages/react/src/entries/keyframes.ts:1"
@@ -1077,6 +1111,7 @@
     "to": "no `css` prop in the engine: use `styled`, `useStyle` or `css()` + `className`",
     "kind": "manual",
     "how": "Report `css={...}` attributes, `/** @jsxImportSource @emotion/react */` pragmas and `jsxImportSource` in tsconfig/Babel/Vite config (remove it). Also: `packages/react/docs/style.md` still shows `<View css={styles}>` - see the question in the report.",
+    "message": "There is no `css` prop now: move the style into an entry of `StyleSheet.create` and pass it as `style` (a value that changes with props or state goes to a style prop of the component, or to `useStyleValue`). Make an HTML element a `styled` one.",
     "evidence": [
       "2.2.0:packages/design-system/src/Paper/README.md:39",
       "HEAD:packages/react/docs/style.md:26",
@@ -1096,6 +1131,7 @@
     "to": "the engine's own filter (`@umber-style/is-prop-valid`); `createShouldForwardProp([...props, ...])` from styled-system is unchanged",
     "kind": "manual",
     "how": "Report `styled(` roots with custom props and no `shouldForwardProp`; verify no unknown attribute reaches the DOM (React warns in development). styled-system 6.0.2+ also dropped its peer `@emotion/is-prop-valid`.",
+    "message": "The filter that keeps a styled element's own props off the DOM is a new one: check that none of these props reaches the element (React warns in development), or give `shouldForwardProp`, made with `createShouldForwardProp` of `@soroush.tech/styled-system/should-forward-prop`.",
     "evidence": [
       "npm @soroush.tech/design-system@2.2.0:package.json:732",
       "HEAD:packages/react/package.json:944"
@@ -1133,6 +1169,7 @@
     "to": "no registry (\"no style registry is needed\"): the root layout is a server component that calls `setup()` (with `instrumentation.ts` and `instrumentation-client.ts`), whose `configure({ serverTheme })` names the default theme; `providers.tsx` (a client component) renders `ThemeProvider` from `@gild-ui/react/ThemeProvider` with the themes",
     "kind": "manual",
     "how": "The step reports the registry hook (file:line of `useServerInsertedHTML`/`createCache`) and the `Providers` file, and prints the new setup guide (`packages/react/docs/consumer/setup.md`). Deleting the registry is not safe to automate: the file also holds the app's Global styles and layout wiring.",
+    "message": "There is no style registry now: remove this `useServerInsertedHTML` and the cache around it, and render `ThemeProvider` from `@gild-ui/react/ThemeProvider` in your providers. The root layout calls `setup()`. The setup guide: https://gild-ui.soroush.design/react/next/",
     "evidence": [
       "2.2.0:packages/design-system/docs/consumer/providers.tsx:3",
       "2.2.0:packages/design-system/docs/consumer/setup.md:34",
@@ -1161,6 +1198,7 @@
     "to": "`styleServer` of `@gild-ui/react/server`: render under `<CacheProvider value={styleCache}>` and extract with `styleServer.extractCriticalToChunks(html)`",
     "kind": "manual",
     "how": "Report `@emotion/server` imports and `extractCritical*`/`renderStylesToString` calls; the replacement is `styleServer` of `@gild-ui/react/server`, which needs no dependency of its own (DEP-007).",
+    "message": "The previous engine's server extraction is replaced by `styleServer` of `@gild-ui/react/server`: render under `<CacheProvider value={styleCache}>` (both from `@gild-ui/react/engine`) and extract with `styleServer.extractCriticalToChunks(html)`. It needs no package of its own. The guide: https://gild-ui.soroush.design/react/server/",
     "evidence": [
       "2.2.0:packages/design-system/src/engine/index.ts:3",
       "2.2.0:apps/docs/src/renderer/+onRenderHtml.tsx:3",
@@ -1185,6 +1223,7 @@
     "to": "`createCache` from `@umber-style/cache` (options `key`, `nonce`, `hasStyleMemo`, `hasColorFallbacks`, ...); the library's own `styleCache` has key `soroush`",
     "kind": "manual",
     "how": "Report each `createCache(` call and any use of `cache.insert/inserted/compat/registered`. Most apps need none of it any more (STY-007). The library's cache also reads the page's script nonce itself, so a custom `nonce` option is usually deletable (STY-010).",
+    "message": "`createCache` takes the new engine's options now, and `cache.insert`, `inserted`, `compat` and `registered` are gone. Most apps need no cache of their own: use `styleCache` of `@gild-ui/react/engine`, or remove this cache with the registry around it.",
     "evidence": [
       "2.2.0:packages/design-system/src/engine/styleCache.ts:1",
       "HEAD:packages/react/src/engine/styleCache.ts:22",
@@ -1212,6 +1251,7 @@
     "to": "the engine reads the page's `script[nonce]` property and puts it on its style element",
     "kind": "manual",
     "how": "Report `nonce` options on `createCache`; remove them once the page's scripts carry the nonce.",
+    "message": "The engine reads the nonce of the page's scripts (`script[nonce]`) and puts it on its style element: remove this `nonce` option once your scripts carry the nonce.",
     "evidence": [
       "2.2.0:packages/design-system/docs/consumer/setup.md:41",
       "HEAD:packages/react/src/engine/styleCache.ts:26"
@@ -1225,6 +1265,7 @@
     "to": "classes `soroush-<hash>` (prefix = cache key); style elements `<style data-style=\"soroush\">` (client), `<style data-precedence=\"soroush\" data-href=...>` or `data-umber-registry` (server); tokens as `--soroush-<scale>-<key>` on `:root`",
     "kind": "manual",
     "how": "Report matching selectors/strings (file:line). The user rewrites them to the new prefix or to roles/test ids.",
+    "message": "This line reads what the previous engine wrote: a `css-<hash>` class or one of its style elements. Gild UI writes `soroush-<hash>` classes and `<style data-style=\"soroush\">`: find the element by its role or a test id instead.",
     "evidence": [
       "2.2.0:packages/design-system/docs/consumer/providers.tsx:38",
       "HEAD:packages/react/src/index.server.test.tsx:23",
@@ -1251,6 +1292,7 @@
     "to": "the `theme` of a style function holds CSS variable references: use `alpha(color, 0.2)`, `negate(length)`, `subtract`, `useStyleValue` from `@gild-ui/react`; arithmetic on a reference is not valid CSS (`useTheme()` outside a style function still returns real values)",
     "kind": "manual",
     "how": "The step greps template literals that glue a token to a hex pair, a unit or a minus, and arithmetic on `theme.space`/`fontSizes` (heuristic, so it reports; it does not edit). In 2.2.0 the library itself wrote `${main}1F`; 0.1.0 writes `alpha(main, 0.12)` (hex `1F` = 12.2%).",
+    "message": "The theme of a style function holds CSS variables now (`var(--soroush-palette-primary-main)`), so a hex pair, a unit or a minus glued to a token, or arithmetic on it, makes invalid CSS: use `alpha(color, 0.2)` for `${color}33` and `negate(length)` for `-${length}`, both from `@gild-ui/react/css`, and `calc()` for arithmetic.",
     "evidence": [
       "2.2.0:packages/design-system/src/MenuItem/MenuItem.tsx:169",
       "HEAD:packages/react/src/MenuItem/MenuItem.tsx:175",
@@ -1293,7 +1335,7 @@
     "from": "direct use of Emotion APIs in the app: `jsx`, `ClassNames`, `Interpolation`, `SerializedStyles`, `useTheme`/`ThemeProvider`/`Global`/`css`/`keyframes` from `@emotion/react`, `styled` from `@emotion/styled`, `createCache`",
     "to": "replacements: `styled`, `css`, `keyframes`, `Global`, `useTheme`, `ThemeProvider` from `@gild-ui/react`; `createCache`/`CacheProvider` from `@gild-ui/react/engine`; no equivalent for `jsx`/`ClassNames`/`SerializedStyles`",
     "kind": "manual",
-    "how": "Same detection as IMP-EMOTION; the step prints the replacement table per imported name.",
+    "how": "Same detection as IMP-OLD-ENGINE; the step prints the replacement table per imported name.",
     "evidence": [
       "2.2.0:packages/design-system/src/theme/emotion.ts:15",
       "HEAD:packages/react/src/theme/engine.ts:21"
@@ -1364,7 +1406,7 @@
     "from": "`@emotion/react`, `@emotion/styled`, `@emotion/cache`, `@emotion/css`, `@emotion/server` (direct dependencies of the app, or transitive through 2.2.0: `@emotion/cache`, `@emotion/react`, `@emotion/styled`)",
     "to": "removed; the engine is `@umber-style/*` (a dependency of `@gild-ui/react`, not added by the app)",
     "kind": "mechanical",
-    "how": "package.json edit: remove each `@emotion/*` entry once no import of it remains (IMP-EMOTION/STY-014 must be empty, else the step reports and leaves it).",
+    "how": "package.json edit: remove each `@emotion/*` entry once no import of it remains (IMP-OLD-ENGINE/STY-014 must be empty, else the step reports and leaves it).",
     "evidence": [
       "npm @soroush.tech/design-system@2.2.0:package.json:730",
       "HEAD:packages/react/package.json:942"
@@ -1386,6 +1428,7 @@
     "to": "`@gild-ui/react-markdown` `^0.1.0` (peer: `@gild-ui/react`, `react ^19.2.8`, `react-dom ^19.2.8`)",
     "kind": "mechanical",
     "how": "package.json edit (dependency name + version; peers of a library that wraps it).",
+    "message": "migrate changes no peer range: it is a promise to the apps that install this package.",
     "evidence": [
       "npm @soroush.tech/markdown@1.3.0:package.json:68",
       "HEAD:packages/react-markdown/package.json:159"
@@ -1427,9 +1470,9 @@
     "id": "DEP-005",
     "area": "dependencies",
     "from": "`@soroush.tech/styled-system` as a transitive dependency (`^6.0.1`), reached through the design system's root re-export",
-    "to": "a direct dependency `^6.0.3` of any app that imports style-prop functions or `should-forward-prop` (the new root re-exports nothing); styled-system 6.0.2+ replaced its `@emotion/is-prop-valid` peer with a dependency on `@umber-style/is-prop-valid`",
+    "to": "a direct dependency, at the version `@gild-ui/react` depends on (`^6.1.0`), of any app that imports style-prop functions or `should-forward-prop` (the new root re-exports nothing); styled-system 6.0.2+ replaced its `@emotion/is-prop-valid` peer with a dependency on `@umber-style/is-prop-valid`",
     "kind": "mechanical",
-    "how": "package.json edit, added when IMP-ROOT-SS or IMP-ROOT-SP rewrote an import.",
+    "how": "package.json edit, added when IMP-ROOT-SS or IMP-ROOT-SP rewrote an import, or when the step writes the opt-out of the style props (THM-006). An app that lists the package already gets the version `@gild-ui/react` depends on where its own is lower, in its own range style (an exact version stays exact), so the app and Gild UI share one copy and its registration.",
     "evidence": [
       "npm @soroush.tech/design-system@2.2.0:package.json:4",
       "HEAD:packages/react/package.json:941"
@@ -1443,6 +1486,7 @@
     "to": "peers `react ^19.2.8`, `react-dom ^19.2.8` (also core: none; hooks: `react ^19.2.8`)",
     "kind": "manual",
     "how": "The step reads the app's `react` range and reports below 19.2.8; upgrading React is the user's change (then the version range in package.json is a mechanical edit).",
+    "message": "Gild UI needs React 19.2.8 or later. migrate raises `react` and `react-dom` in the dependencies, never a pin: change this one by hand.",
     "evidence": [
       "npm @soroush.tech/design-system@2.2.0:package.json:7",
       "HEAD:packages/react/package.json:947"
@@ -1466,6 +1510,7 @@
     "to": "the package has no command and installs none; `npx @soroush.design/cli init` / `create` (bin `soroush-design`)",
     "kind": "manual",
     "how": "Report package.json scripts and docs that call `design-system init`. Init-written files carry the marker `// Set up by @soroush.tech/design-system init.` (the step can find them by it) and use the old imports, so IMP-* and STY-007 apply to them.",
+    "message": "The design system has no command now: the command line is `npx @soroush.design/cli` (`init`, `create`, `migrate`).",
     "evidence": [
       "npm @soroush.tech/design-system@2.2.0:package.json:30",
       "2.2.0:packages/design-system/src/bin.ts:2",
@@ -1486,6 +1531,7 @@
     "to": "removed (a React 19 app with the standard `react-jsx` runtime)",
     "kind": "manual",
     "how": "Report each config file and line (same detection as STY-004).",
+    "message": "This line sets up the previous styling engine (its JSX import source, its Babel plugin or its Jest serializer): remove it. Gild UI needs the standard `react-jsx` runtime and no plugin.",
     "evidence": ["2.2.0:packages/design-system/src/Paper/README.md:39"],
     "fixtures": {
       "total": 0,
@@ -1500,7 +1546,7 @@
     "from": "`jsdom` of the app's unit tests, any version (2.2.0 injected plain rules)",
     "to": "`jsdom` `^31.0.1`: the styles are in cascade layers (`@layer`) and the theme is CSS variables, which `getComputedStyle` and `toHaveStyle` read from jsdom 31 on; an older jsdom applies no rule inside a layer",
     "kind": "mechanical",
-    "how": "package.json edit: `jsdom` set to `^31.0.1` where the app lists it below 31.0.0. jsdom 31 keeps a viewport of 1024px for media queries, so a test may need `{ hidden: true }` for an element a query hides (POST-OUTPUT).",
+    "how": "package.json edit: `jsdom` set to `^31.0.1` where the app lists it below 31.0.0. jsdom 31 keeps a viewport of 1024px for media queries, so a test may need `{ hidden: true }` for an element a query hides (the list of what to check once the app runs, which the step's follow-up line links).",
     "evidence": ["HEAD:packages/react/docs/testing.md:27", "HEAD:packages/react/package.json:1009"],
     "fixtures": null
   },
@@ -1577,6 +1623,7 @@
     "to": "a nested provider renders a wrapper (`div` by default) with the theme class and the scope class (`display: contents`); `LayoutProvider` is one of them",
     "kind": "manual",
     "how": "Report-only: the step cannot edit a rendered result; it lists the files that assert on it. Selectors like `parent > child` across a nested provider, and `:nth-child` counts, can change.",
+    "message": "This LayoutProvider renders a wrapper element now (`display: contents`, with the theme and scope classes): a selector across it (`parent > child`) or a count (`:nth-child`) in your CSS or tests may need to take it into account.",
     "evidence": [
       "2.2.0:packages/design-system/src/theme/LayoutProvider.tsx:3",
       "HEAD:packages/react/src/theme/LayoutProvider.tsx:4"
@@ -1591,6 +1638,7 @@
     "to": "`Portal` children are wrapped in `ThemeScope`, which re-renders the nested provider's wrapper around content moved to `document.body` (nothing under the outermost provider)",
     "kind": "manual",
     "how": "Report-only: the step cannot edit a rendered result; it lists the files that assert on it.",
+    "message": "What this Portal renders is wrapped in an element of the theme now (`display: contents`) in `document.body`: a test or a selector that reads its children directly may need to take the wrapper into account.",
     "evidence": [
       "2.2.0:packages/design-system/src/Portal/Portal.tsx:2",
       "HEAD:packages/react/src/Portal/Portal.tsx:3"

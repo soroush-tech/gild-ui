@@ -283,6 +283,14 @@ describe('runMigrate', () => {
     expect(dependencies(root)['@test/a']).toBe('^2.0.0')
   })
 
+  it("ends with the step's follow-up line, a checklist or none before it", async () => {
+    const root = createTestApp(TEST_APP_FILES)
+    const quiet: MigrationStep = { ...STEP_TWO, plan: () => [], followUp: 'Then look around.' }
+    const { io, getOutput } = createTestIo(root)
+    expect(await runMigrate(YES, io, [quiet])).toBe(0)
+    expect(getOutput()).toMatch(/Done: test-app is on @test\/a 2\.0\.0\.\n\nThen look around\.\n$/)
+  })
+
   it('names an app with no name', async () => {
     const root = createTestApp({
       'package.json': JSON.stringify({ dependencies: { '@test/a': '^2.0.0' } }),
@@ -408,6 +416,9 @@ describe('runMigrate --json', () => {
     const { code, report } = await runJson(root, {}, [quiet])
     expect(code).toBe(0)
     expect(report.status).toBe('applied')
+    const followed = createTestApp(TEST_APP_FILES)
+    const step = { ...quiet, followUp: 'Then look around.' }
+    expect((await runJson(followed, {}, [step])).report.steps[0].followUp).toBe('Then look around.')
   })
 
   it('says nothing is to migrate: exit 3, with --dry-run too', async () => {

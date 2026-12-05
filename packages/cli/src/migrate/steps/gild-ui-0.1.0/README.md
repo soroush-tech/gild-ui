@@ -16,14 +16,27 @@ inventory of [#171](https://github.com/soroush-tech/design-system/issues/171).
 | `imports.ts`                      | Rewrites imports, exports, `import()`, `require()`, mocks, `declare module`           |
 | `styles.ts`                       | `css` and `style` on components, and `useStyle` with a factory                        |
 | `theme.ts`                        | `components` into `defineThemes`, `Theme['components']`, theme augmentations          |
+| `register.ts`                     | The registration of the themes, the opt-out of the style props, the pieces retyped    |
 | `detect.ts`                       | What is only reported: calls whose meaning changed, token math, old output            |
 | `slots.ts`                        | `slotProps` of a component: a Popover's `paper` renamed, what a slot does not take    |
 | `dependencies.ts`                 | package.json: packages added and removed, React, and its reports                      |
 | `fixtures/<name>/before`, `after` | An app on 2.2.0 and what the step must make of it; `reports.json` is what is left     |
 
-`inventory.json` is the source of every report message (`[ID]` and then the item's `how`), so a
-message cannot drift from the inventory; `imports.json` is the import map. `data.test.ts` checks that
-every module the map names is an entry of the workspace's package.
+`inventory.json` is the source of every report message (`[ID]`, what is at the place found, and the
+item's `message`), so a message cannot drift from the inventory; `how` is the inventory's own note of
+what changed and what the step does, and no person reads it. Every item the step reports has a
+`message`, and only those: `data.test.ts` checks both, and `fixtures.test.ts` that no message holds a
+note of the inventory ("the step", "file:line", ...), the previous engine's name, or a sentence left
+open. `imports.json` is the import map; `data.test.ts` checks that every module the map names is an
+entry of the workspace's package.
+
+## The files it reads
+
+The runner lists the app's own files (`listAppFiles`, `detect/ignore.ts`): none in a folder of build
+output or dependencies (`node_modules`, `dist`, `build`, `out`, `coverage`, `public`,
+`storybook-static`, `.next`, `.nuxt`, `.output`, `.vercel`, `.turbo`, `.cache`, at any depth), and none
+that a `.gitignore` ignores - the app's, the ones in its folders, and those of the folders above it up
+to the root of its repository. A built bundle names the old packages too, and nobody edits it by hand.
 
 ## The parser
 
@@ -58,6 +71,24 @@ things this step has to do.
   its name. Themes with no `components` get an empty one. A `: Theme` on those themes (or a type on the
   object that holds them) is removed: the registered type is the result of `defineThemes`, and an
   annotation makes a type cycle.
+- **The registration** (THM-006): in the TypeScript file that exports the `defineThemes` result -
+  the one the step wrote, or one the app had - `declare module '@gild-ui/core/theme' { interface
+  Register { themes: typeof <name> } }`, as `init` writes it (`createRegistration` of
+  `templates/templates.ts`), in the file's quotes and line breaks. Not when a file of the app declares
+  `Register` already, and not in JavaScript. When no file collects the themes in one place, the first
+  `createTheme` call of each file is reported with the recipe. Beside it the step writes the opt-out
+  of the style props, `declare module '@soroush.tech/styled-system' { interface Register { values:
+  'wide' } }`, under a comment that removing it makes them take only the themes' tokens: 2.x took raw
+  values (`p="13px"`), and registered themes make the style props strict. Not when the app declares
+  that `Register` already; an app that lists no `@soroush.tech/styled-system` gets it, so the
+  declaration resolves.
+- **The pieces of the themes** (THM-012, `register.ts`): `Theme` is the registered themes then, so in
+  the file of the registration and the files it imports by a relative path, `Theme['<key>']` that
+  types a value (`const layout: Theme['layout']`, `satisfies Partial<Theme['palette']>`) becomes the
+  type of that scale (`ThemeLayout`, `ThemePalette`, `string` for a plain key), imported from
+  `@gild-ui/core/theme` in place of `Theme` once nothing else uses it. Otherwise the annotation reads
+  the themes it is part of, and TypeScript reads the whole theme as `any`. A parameter, and any other
+  file, keeps `Theme['<key>']`; a key the theme's shape does not have is reported.
 - **`: Theme` on a theme** (THM-003): `: Theme`, `: Record<K, Theme>` and `satisfies` either come off
   every value built as a theme - `createTheme(...)`, `defineThemes(...)`, an object literal - in any
   file, with `Theme` imported from an old theme path or from `@gild-ui/core/theme`, under any alias.
@@ -92,25 +123,35 @@ things this step has to do.
 - **`Theme['components']`** is `ThemeComponents`; the `declare module` of the old theme is the
   core one.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and
-  `@soroush.tech/styled-system` `^6.0.3` where an import reaches them; the old markdown and hooks
+  `@soroush.tech/styled-system` at the version `@gild-ui/react` depends on (`^6.1.0`, read from
+  `packages/react/package.json` when the command line is built) where an import reaches them, and an
+  app's own `@soroush.tech/styled-system` raised to that version in its range style (an exact version
+  stays exact), so the app and Gild UI share one copy and its registration; the old markdown and hooks
   packages and every `@emotion/*` package no file names any more after the step (the engine, its server, its Babel
   plugin, its Jest serializer) removed; `react` and
   `react-dom` to `^19.2.8` where lower; `jsdom` to `^31.0.1` where lower, as a style in a cascade
   layer is read from jsdom 31 on (DEP-010). The runner puts `@gild-ui/react` where the design system was.
+  An old package a file still reads a file of by another path (`npm/@soroush.tech/design-system/package.json`,
+  an alias of `node_modules`) stays, as a devDependency at the range the app had, so the import
+  resolves; each such import is reported (`IMP-INSIDE`): change it, then remove the package. The
+  step keeps the design system by adding it itself, which the runner then does not remove.
 
 ## What it reports
 
-Every report is a file and a line - the line of the file as the step leaves it, which is what a person opens - and the inventory's words. Imports it cannot decide (a default or
+Every report is a file and a line - the line of the file as the step leaves it, which is what a person opens - and what is wrong there and what to do, in the item's `message`. Imports it cannot decide (a default or
 namespace import of a path whose names are split, a path or a name the inventory does not know, a
 path built at run time, a file of an old package read by another path: an alias of `node_modules`), what has no successor (`TabsVariants`, `ComponentStyle`, ...), the `css` and
 `style` it cannot lift (props, state, a conditional, a theme function that reads more than its
-theme), `components` it cannot move, a theme module (the
-registration recipe), server rendering (`useServerInsertedHTML`, the server's critical-style
-extraction, `createCache`), `withTheme`, `css` and `keyframes` calls, token math in style functions,
+theme), `components` it cannot move, themes it cannot register (the
+recipe), server rendering (`useServerInsertedHTML`, the server's critical-style
+extraction, `createCache`), `withTheme`, `css` calls, a member read of what `keyframes` made
+(`spin.name`: the value is the animation's name now, a string; using it in a style is not reported), token math in style functions,
 the Tooltip arrow's style, a key of a slot that is not `style`, `className`, `data-*` or `aria-*` (a
 `slotProps.list.onKeyDown`: behaviour stays out of slots), a `data-*` on a control drawn in a box (`Checkbox`, `TextInput`, `Menu`, ...: it is on the control now), providers and portals, selectors of the old output, the old engine's
-settings in tsconfig and Babel, `design-system init` in a script, peer ranges, React 18 pins, and two
-lists of what no source line shows: output and type differences, to check once the app runs.
+settings in tsconfig and Babel, `design-system init` in a script, peer ranges and React 18 pins.
+What no source line shows - the output and the types that changed - is no item: the step's
+`followUp`, one line printed after the checklist, sends the person to the list in the command line
+docs.
 
 ## Fixtures and tests
 
@@ -121,10 +162,16 @@ Next.js app that has an `instrumentation.ts` already (the call goes into its `re
 Vite one; `fixtures/synthetic` has every
 shape the others do not (the `css` prop, the pragma, `TabsVariants`, owner states, `/testing`,
 `/catalog`, `withTheme`, keyframes, the Tooltip arrow, a file that does not parse, ...).
-`fixtures.test.ts` runs the step through the runner over each `before` and compares every file and
+`docs-app` and `synthetic` carry a `storybook-static/` bundle that names the old packages: it is in
+`after` as it is in `before`, and reported nowhere (the repo's `.gitignore` lets these two folders in).
+`fixtures.test.ts` runs the step through the runner over each `before`, its files listed as the runner
+lists them (`filterAppFiles`), and compares every file and
 the report list with `after` and `reports.json`, runs it again over the result (nothing left to
 edit), and moves a copy through `runMigrate` twice (the second run does nothing). After a change of
 the step, `UPDATE_FIXTURES=1 pnpm vitest run` writes the `after` and `reports.json`: read the diff.
 `pnpm test:types` type-checks the `after` of `init-templates`, the files of `docs-app` that
-need nothing the fixture does not carry, and the themes of `synthetic` the step took the annotations
-off, registered (`typecheck.d.ts`), against the workspace's built packages.
+need nothing the fixture does not carry (its themes with the registration the step wrote), and the
+themes of `synthetic` the step took the annotations off, registered (`typecheck.d.ts`), and the
+themes the step registered in `synthetic` with the opt-out beside them and the pieces it retyped, a
+component with raw style values (`p="13px"`) included (`tsconfig.registered.json`), against the
+workspace's built packages.

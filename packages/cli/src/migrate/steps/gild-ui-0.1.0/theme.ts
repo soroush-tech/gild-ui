@@ -55,6 +55,8 @@ export class ThemeMigrator {
   collected: CollectedThemes | undefined
   /** What the step takes out of the text, so an import that only served it can go. */
   private readonly removed: Range[] = []
+  /** The name of a `defineThemes` result the file exported before the step. */
+  private defined: string | undefined
 
   constructor(
     private readonly text: string,
@@ -63,9 +65,36 @@ export class ThemeMigrator {
     private readonly names: Names
   ) {
     this.readCreateTheme()
+    this.readDefinedThemes()
     this.readAnnotations()
     this.readThemeComponentsType()
     this.readAugmentations()
+  }
+
+  /**
+   * The name the file exports its `defineThemes` result as, the themes an app registers (THM-006):
+   * the one the step collects them in, or one the file exported already.
+   */
+  get registrable(): string | undefined {
+    return this.collected && !this.collected.isSingle ? this.collected.binding : this.defined
+  }
+
+  /** `export const themes = defineThemes(...)`, written before the step. */
+  private readDefinedThemes(): void {
+    const builders = this.localsOf('defineThemes')
+    for (const statement of this.ast.program.body) {
+      if (statement.type !== 'ExportNamedDeclaration') continue
+      if (statement.declaration?.type !== 'VariableDeclaration') continue
+      for (const { id, init } of statement.declaration.declarations) {
+        if (
+          id.type === 'Identifier' &&
+          init?.type === 'CallExpression' &&
+          init.callee.type === 'Identifier' &&
+          builders.has(init.callee.name)
+        )
+          this.defined ??= id.name
+      }
+    }
   }
 
   private report(node: Node, found: Finding): void {
@@ -125,8 +154,10 @@ export class ThemeMigrator {
       calls.push({ call: node, object, components, ancestors })
     })
     if (calls.length === 0) return
-    this.report(calls[0].call, inventoryFinding('THM-006'))
     const moved = this.moveComponents(calls)
+    // Themes the step does not collect in `defineThemes` are registered by hand (`index.ts` drops
+    // the item when another file's themes are registered).
+    if (!moved) this.report(calls[0].call, inventoryFinding('THM-006'))
     if (!moved) this.collectSingleTheme(calls)
     for (const { object, components } of calls) {
       if (components && !moved) this.report(components, inventoryFinding('THM-001'))

@@ -1,6 +1,13 @@
 // What only a person can decide, found in the text of a source file: each place is reported with
 // its line and the inventory's words for it. Nothing here edits.
-import type { File, JSXOpeningElement, Node, ObjectExpression } from '@babel/types'
+import type {
+  File,
+  Identifier,
+  JSXOpeningElement,
+  MemberExpression,
+  Node,
+  ObjectExpression,
+} from '@babel/types'
 import { inventoryFinding, PREVIOUS_ENGINE, type Finding } from './data'
 import type { FileReport, ImportEditor } from './imports'
 import { lineAt, walk } from './source'
@@ -33,6 +40,8 @@ const THEME_SCALES = new Set([
   'borderWidths',
 ])
 const lineOfOffset = (text: string, node: Node) => lineAt(text, node.start!)
+/** What the value of a 2.x `keyframes` call had, and the string it gives now has not. */
+const ANIMATION_MEMBERS = new Set(['name', 'styles', 'anim'])
 
 /**
  * The components whose `data-*` moved from the box around the control to the control itself (CMP-011):
@@ -83,9 +92,33 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
         spec.type === 'ImportSpecifier' && (spec.imported as { name: string }).name === 'withStyles'
     )?.local.name
   const styled = local('styled')
+  // The names a `keyframes` call is bound to, and the members read of a name: a member of one is
+  // undefined now, since `keyframes` gives the animation's name, a string.
+  const animations = new Set<string>()
+  const memberReads: MemberExpression[] = []
+  const isKeyframes = (node: Node | null | undefined) =>
+    keyframes !== undefined &&
+    ((node?.type === 'CallExpression' &&
+      node.callee.type === 'Identifier' &&
+      node.callee.name === keyframes) ||
+      (node?.type === 'TaggedTemplateExpression' &&
+        node.tag.type === 'Identifier' &&
+        node.tag.name === keyframes))
 
   walk(ast.program, (node) => {
     switch (node.type) {
+      case 'VariableDeclarator':
+        if (node.id.type === 'Identifier' && isKeyframes(node.init)) animations.add(node.id.name)
+        break
+      case 'MemberExpression':
+        if (
+          !node.computed &&
+          node.object.type === 'Identifier' &&
+          node.property.type === 'Identifier' &&
+          ANIMATION_MEMBERS.has(node.property.name)
+        )
+          memberReads.push(node)
+        break
       case 'ImportDeclaration':
         readPreviousEngineImport(
           node.source.value,
@@ -102,8 +135,6 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
       case 'TaggedTemplateExpression':
         if (node.tag.type === 'Identifier' && node.tag.name === css)
           add(node, inventoryFinding('STY-002'))
-        if (node.tag.type === 'Identifier' && node.tag.name === keyframes)
-          add(node, inventoryFinding('STY-003'))
         break
       case 'JSXOpeningElement':
         readElement(node)
@@ -122,6 +153,12 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
       default:
     }
   })
+  for (const read of memberReads) {
+    const { name } = read.object as Identifier
+    const member = `${name}.${(read.property as Identifier).name}`
+    if (animations.has(name))
+      add(read, inventoryFinding('STY-003', `\`${member}\` is undefined now.`))
+  }
 
   function readCall(node: Extract<Node, { type: 'CallExpression' }>): void {
     const { callee } = node
@@ -145,7 +182,6 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
   /** A call of a name: `css(...)`, `withTheme(...)`, `createCache(...)`, `require('...')`. */
   function readNamedCall(node: Extract<Node, { type: 'CallExpression' }>, name: string): void {
     if (name === css) add(node, inventoryFinding('STY-002'))
-    if (name === keyframes) add(node, inventoryFinding('STY-003'))
     if (name === withTheme) add(node, inventoryFinding('CMP-001'))
     if (name === withStyles) add(node, inventoryFinding('CMP-007'))
     if (name === 'useServerInsertedHTML') add(node, inventoryFinding('STY-007'))
@@ -286,17 +322,14 @@ function readPreviousEngineImport(
     add(node, inventoryFinding('STY-008'))
     return
   }
-  const replacements = names.map(
-    (name) =>
-      `${name === 'default' ? 'the default import' : name}: ${PREVIOUS_ENGINE.replacements[name] ?? 'no equivalent'}`
-  )
-  add(
-    node,
-    inventoryFinding(
-      'IMP-EMOTION',
-      replacements.length > 0 ? `Replacements: ${replacements.join('; ')}.` : undefined
-    )
-  )
+  const replacements = names.map((name) => {
+    const label = name === 'default' ? 'the default import' : name
+    const replacement = PREVIOUS_ENGINE.replacements[name]
+    return replacement ? `${label} is ${replacement}` : `${label} has none`
+  })
+  const { code, message } = inventoryFinding('IMP-OLD-ENGINE')
+  const list = replacements.length > 0 ? ` For this import: ${replacements.join('; ')}.` : ''
+  add(node, { code, message: `${message}${list}` })
 }
 
 /** The lines of a source file that read what the previous engine rendered, and the settings it needed. */
