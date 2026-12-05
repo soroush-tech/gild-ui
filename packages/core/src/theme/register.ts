@@ -1,5 +1,5 @@
 import type { BreakpointHelpers } from '../breakpoints'
-import type { ThemeShape } from './types'
+import type { ThemeShape } from './shape'
 
 /**
  * The app's themes, named once, for every platform. An app registers the type of its `defineThemes`

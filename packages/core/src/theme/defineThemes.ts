@@ -1,4 +1,4 @@
-import type { ThemeShape } from './types'
+import type { ThemeShape } from './shape'
 
 type Opaque =
   | string

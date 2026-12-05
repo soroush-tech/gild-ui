@@ -1,23 +1,16 @@
 // ---------------------------------------------------------------------------
-// The platform-neutral theme types. The core OWNS `ThemeShape` - every token Gild UI knows - and
-// every scale interface below: each is an open interface, and an app or a library extends it by
-// declaration merging against this module - or against the platform library that re-exports it,
-// which reaches the same interface:
+// The platform-neutral theme types. The core OWNS every scale interface below: each is an open
+// interface, and a library or an app extends it by declaration merging against this module:
 //
 //   declare module '@gild-ui/core/theme' {
 //     interface ThemePalette { brand: PaletteEntry }   // new palette color
-//     interface ThemeShape { elevations: Record<string, string> }  // whole new scale
 //   }
 //
 // An app that registers its themes needs none of it: `Theme` (`register.ts`) is then the registered
-// theme, with every key the themes add. What builds a theme (`createTheme`, `defineThemes`,
-// `baseTheme`) is typed by `ThemeShape`, since the registered theme is computed from it. A platform
-// composes its own shape on top of this one - `interface ThemeShape extends CoreThemeShape {
-// components?: ... }` - and holds what names its framework: the typing of `theme.components`, and
-// any field typed by a framework's own types.
+// theme, with every key the themes add. The shape the scales make up, `ThemeShape`, is in
+// `shape.ts`, and is no name of this entry: an app never names it (see `src/internal`).
 // ---------------------------------------------------------------------------
 
-import type { BreakpointHelpers } from '../breakpoints'
 import type { ThemeColor, ThemeTypography } from './register'
 
 /**
@@ -416,47 +409,6 @@ export interface ButtonVariants {
   contained: true
   outlined: true
   text: true
-}
-
-/**
- * Every token Gild UI knows: the shape a theme is built in. `Theme` is the app's registered theme,
- * or this shape when the app registers none.
- */
-export interface ThemeShape {
-  name: string
-  /** Optional overrides for component default token/variant keys - see `ThemeDefaults`. */
-  defaults?: OpenScale<ThemeDefaults>
-  space: OpenScale<ThemeSpace>
-  breakpoints: OpenScale<ThemeBreakpoints & BreakpointHelpers>
-  layout: ThemeLayout
-  border: OpenScale<ThemeBorder>
-  text: OpenScale<ThemeText>
-  background: OpenScale<ThemeBackground>
-  typography: OpenScale<ThemeTypographyVariants>
-  fonts: OpenScale<ThemeFonts>
-  lineHeights: OpenScale<ThemeLineHeights>
-  letterSpacings: OpenScale<ThemeLetterSpacings>
-  fontSizes: number[]
-  radii: OpenScale<ThemeRadii>
-  borderWidths: OpenScale<ThemeBorderWidths>
-  avatar: OpenScale<ThemeAvatarSizes>
-  icon: ThemeIconSizes
-  skeleton: OpenScale<ThemeSkeleton>
-  switch: OpenScale<ThemeSwitch>
-  shadow: OpenScale<ThemeShadow>
-  sizes: { [K in keyof ThemeSizes]: OpenScale<ThemeSizes[K]> }
-  colorScheme: 'light' | 'dark'
-  blur: string
-  logoFilter: string
-  /** mix-blend-mode for the AboutHero portrait - screen on dark, multiply on light. */
-  portraitBlend: string
-  /** opacity for the AboutHero portrait. */
-  portraitOpacity: number
-  shadows: string[]
-  fontWeights: OpenScale<ThemeFontWeights>
-  palette: OpenScale<ThemePalette>
-  zOrder: OpenScale<ThemeZOrder>
-  transitions: ThemeTransitions
 }
 
 /** The semantic color keys of `theme.palette`, those the registered theme adds among them. */

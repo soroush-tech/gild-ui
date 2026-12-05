@@ -1,6 +1,6 @@
 import { withBreakpointHelpers } from '../breakpoints'
 import { deepMerge } from '../utils/deepMerge'
-import type { ThemeShape } from './types'
+import type { ThemeShape } from './shape'
 
 /**
  * Recursive partial of a theme shape. Plain objects recurse; arrays and

@@ -3,13 +3,8 @@ import { baseTheme as coreBaseTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from './components'
 
 export type { ThemeComponents }
-import type {
-  BaseThemeModes,
-  DeepPartial,
-  OpenScale,
-  Register,
-  ThemeShape as CoreThemeShape,
-} from '@gild-ui/core/theme'
+import type { BaseThemeModes, DeepPartial, OpenScale, Register } from '@gild-ui/core/theme'
+import type { ThemeShape as CoreThemeShape } from '@gild-ui/core/internal'
 
 /** Design-system's own style-object shape - the engine stays an internal implementation detail. */
 export type CSSObject = EngineCSSObject

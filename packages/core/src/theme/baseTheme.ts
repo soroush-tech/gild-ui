@@ -3,8 +3,8 @@ import { withBreakpointHelpers } from '../breakpoints'
 import { alpha } from '../utils/alpha'
 import { generateBoxShadow } from '../utils/generateBoxShadow'
 import { spacing } from './spacing'
+import type { ThemeShape } from './shape'
 import type {
-  ThemeShape,
   ThemeBreakpoints,
   ThemeDefaults,
   ThemeIconSizes,

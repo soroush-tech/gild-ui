@@ -25,6 +25,7 @@ import {
 } from './data'
 import { OLD_UTILS, readAlphaUses, STYLE_ALPHA_MODULE, type AlphaUse } from './alpha'
 import { Names } from './names'
+import { opensWithTheme } from './theme'
 import { lineAt, walk, type Edit } from './source'
 
 /** A place in a file that needs a person. */
@@ -319,7 +320,7 @@ export class ImportEditor {
       else if (node.type === 'ImportExpression') this.readLoad(node, node.source)
       else if (node.type === 'TSImportType') this.readSite(node.source, false)
       else if (node.type === 'TSModuleDeclaration' && node.id.type === 'StringLiteral') {
-        this.readSite(node.id, true)
+        this.readSite(node.id, true, opensWithTheme(node))
       }
     })
     this.readComments()
@@ -366,13 +367,13 @@ export class ImportEditor {
     return OLD_PACKAGES.some((name) => startOfText(head).startsWith(name))
   }
 
-  private readSite(literal: StringLiteral, isModuleBlock: boolean): void {
+  private readSite(literal: StringLiteral, isModuleBlock: boolean, opensWithTheme = false): void {
     const rule = ruleOfPath(literal.value)
     if (!rule) {
       if (isNewPackage(literal.value)) this.modules.add(literal.value)
       return
     }
-    const augmented = isModuleBlock ? augmentedModule(literal.value) : undefined
+    const augmented = isModuleBlock ? augmentedModule(literal.value, opensWithTheme) : undefined
     if (augmented) this.replaceLiteral(literal, augmented)
     else if (rule.kind === 'uniform') this.replaceLiteral(literal, rule.to)
     else {

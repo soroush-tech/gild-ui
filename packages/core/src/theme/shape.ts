@@ -1,0 +1,80 @@
+// `ThemeShape`: every token Gild UI knows, the shape a theme is built in. What builds a theme
+// (`createTheme`, `defineThemes`, `baseTheme`) is typed by it, since the registered `Theme` is
+// computed from the built themes. It is no name of `@gild-ui/core/theme`: an app writes
+// `createTheme(baseTheme, ...)` and reads `Theme`. Our own packages reach it through
+// `@gild-ui/core/internal` - a platform composes its shape on top of it
+// (`interface ThemeShape extends CoreThemeShape { components?: ... }`), and a library adds a key of
+// its own by declaration merging against that entry:
+//
+//   declare module '@gild-ui/core/internal' {
+//     interface ThemeShape { syntax?: ThemeSyntax }
+//   }
+
+import type { BreakpointHelpers } from '../breakpoints'
+import type {
+  OpenScale,
+  ThemeAvatarSizes,
+  ThemeBackground,
+  ThemeBorder,
+  ThemeBorderWidths,
+  ThemeBreakpoints,
+  ThemeDefaults,
+  ThemeFontWeights,
+  ThemeFonts,
+  ThemeIconSizes,
+  ThemeLayout,
+  ThemeLetterSpacings,
+  ThemeLineHeights,
+  ThemePalette,
+  ThemeRadii,
+  ThemeShadow,
+  ThemeSizes,
+  ThemeSkeleton,
+  ThemeSpace,
+  ThemeSwitch,
+  ThemeText,
+  ThemeTransitions,
+  ThemeTypographyVariants,
+  ThemeZOrder,
+} from './types'
+
+/**
+ * Every token Gild UI knows: the shape a theme is built in. `Theme` is the app's registered theme,
+ * or this shape when the app registers none.
+ */
+export interface ThemeShape {
+  name: string
+  /** Optional overrides for component default token/variant keys - see `ThemeDefaults`. */
+  defaults?: OpenScale<ThemeDefaults>
+  space: OpenScale<ThemeSpace>
+  breakpoints: OpenScale<ThemeBreakpoints & BreakpointHelpers>
+  layout: ThemeLayout
+  border: OpenScale<ThemeBorder>
+  text: OpenScale<ThemeText>
+  background: OpenScale<ThemeBackground>
+  typography: OpenScale<ThemeTypographyVariants>
+  fonts: OpenScale<ThemeFonts>
+  lineHeights: OpenScale<ThemeLineHeights>
+  letterSpacings: OpenScale<ThemeLetterSpacings>
+  fontSizes: number[]
+  radii: OpenScale<ThemeRadii>
+  borderWidths: OpenScale<ThemeBorderWidths>
+  avatar: OpenScale<ThemeAvatarSizes>
+  icon: ThemeIconSizes
+  skeleton: OpenScale<ThemeSkeleton>
+  switch: OpenScale<ThemeSwitch>
+  shadow: OpenScale<ThemeShadow>
+  sizes: { [K in keyof ThemeSizes]: OpenScale<ThemeSizes[K]> }
+  colorScheme: 'light' | 'dark'
+  blur: string
+  logoFilter: string
+  /** mix-blend-mode for the AboutHero portrait - screen on dark, multiply on light. */
+  portraitBlend: string
+  /** opacity for the AboutHero portrait. */
+  portraitOpacity: number
+  shadows: string[]
+  fontWeights: OpenScale<ThemeFontWeights>
+  palette: OpenScale<ThemePalette>
+  zOrder: OpenScale<ThemeZOrder>
+  transitions: ThemeTransitions
+}

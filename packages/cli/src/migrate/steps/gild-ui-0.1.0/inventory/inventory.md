@@ -51,7 +51,7 @@ Removed names (the only 7 of 837): `ThemeCustomizationOptions`, `ComponentStyle`
 Added (new names with no old counterpart), by group - not a migration concern, listed so the diff is complete:
 
 - Per component entry: `<Name>OwnerState`, `<Name>Slot`, `<Name>ThemeConfig` (227 names over 61 entries), plus `useHoldRepeat`/`UseHoldRepeatOptions` (NumberInput), `useAutoHide`/`UseAutoHideParams` (Snackbar).
-- `@gild-ui/core/theme` (15): `defineThemes`, `Register`, `ThemeShape`, `ThemeColor`, `ThemeSize`, `ThemeSpaceKey`, `ThemeBreakpoint`, `ThemeTypography`, `VariantOf`, `ThemeFor`, `LooksOf`, `SpaceUnits`, `spacing`, `InputVariantKey`, `TextTransform`.
+- `@gild-ui/core/theme` (14): `defineThemes`, `Register`, `ThemeColor`, `ThemeSize`, `ThemeSpaceKey`, `ThemeBreakpoint`, `ThemeTypography`, `VariantOf`, `ThemeFor`, `LooksOf`, `SpaceUnits`, `spacing`, `InputVariantKey`, `TextTransform`.
 - `@gild-ui/react` root: `useMediaQuery`, `alpha`, `negate`, `useStyleValue`, `LiveValue`; and each name of the styling system as its own entry (`/ThemeProvider`, `/useTheme`, `/styled`, `/css`, `/keyframes`, `/Global`, ...).
 - `@gild-ui/core/utils`: `deepMerge`, `getAnchorRel`, `getShapeRadius`, `getSurfaceRadius`, `getDecimalPrecision`, `roundToPrecision`, `addExact`, `snapToStep`, `Shape`; `@gild-ui/core/breakpoints` (the pure query helpers); `@gild-ui/core/catalog` (+ `/entries`).
 - `@gild-ui/hooks`: `useControlled`, `useDebounce`, `useDebouncedCallback`, `useEventCallback`, `useMergedRefs`.
@@ -458,8 +458,8 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### THM-004 - mechanical
 
 - **From:** `declare module '@soroush.tech/design-system/theme' { interface ThemePalette | ThemeBackground | ThemeSizes | ThemeSpace | BreakpointOverrides | ButtonVariants | Theme ... }`
-- **To:** `declare module '@gild-ui/core/theme' { ... }` (same interfaces; `Theme` is `ThemeShape`)
-- **How:** Rewrite of the module specifier string of every `declare module` block, plus the matching `import type { PaletteEntry } from ...`. Every augmentable interface of the old module is exported by the new one except `TabsVariants` (EXP-004); `interface Theme` is renamed `interface ThemeShape`, since `Theme` is the registered theme, a type. `interface Theme { components?: ... }` blocks are reported (THM-005).
+- **To:** `declare module '@gild-ui/core/theme' { ... }` (same interfaces; `Theme` is `ThemeShape`, in `declare module '@gild-ui/core/internal' { ... }`)
+- **How:** Rewrite of the module specifier string of every `declare module` block, plus the matching `import type { PaletteEntry } from ...`. Every augmentable interface of the old module is exported by the new one except `TabsVariants` (EXP-004); `interface Theme` is renamed `interface ThemeShape`, since `Theme` is the registered theme, a type, and moves to a block of `@gild-ui/core/internal`, the entry of `ThemeShape` (the block is closed and opened again around it). `interface Theme { components?: ... }` blocks are reported (THM-005).
 - **2.2.0 fixtures:** 5 occurrence(s) in 5 file(s) - cli init templates + type-test app 3, markdown package 2; e.g. 2.2.0:packages/cli/src/templates/templates.test.ts:22, 2.2.0:packages/cli/src/templates/templates.ts:15, 2.2.0:packages/cli/type-tests/init/src/theme/themes.ts:9
 - **Evidence:** `2.2.0:packages/design-system/docs/theming.md:63`, `HEAD:packages/react/docs/theming.md:86`, `2.2.0:packages/cli/src/templates/templates.ts:15`
 

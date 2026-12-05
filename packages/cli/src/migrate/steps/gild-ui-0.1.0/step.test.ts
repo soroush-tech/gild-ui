@@ -608,15 +608,26 @@ export const themes: Record<string, Theme> = {
       'src/a.d.ts':
         "declare module '@soroush.tech/design-system/theme' {\n  interface Theme { name: string }\n  interface Theme { components?: {} }\n  interface Other { components: 1 }\n  interface ThemeComponents {}\n  interface TabsVariants {}\n  type X = 1\n}\ndeclare module 'other' { interface TabsVariants {} }\ndeclare namespace Foo {}\n",
     })
+    // The block is split where `Theme` ends, so the reports below it move down by the new lines.
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '3:THM-005',
-      '5:THM-005',
-      '6:EXP-004',
+      '8:THM-005',
+      '9:EXP-004',
     ])
-    expect(out.after['src/a.d.ts']).toContain("declare module '@gild-ui/core/theme' {")
-    // `Theme` is a type now: what added to it adds to `ThemeShape`.
-    expect(out.after['src/a.d.ts']).toContain('  interface ThemeShape { name: string }\n')
-    expect(out.after['src/a.d.ts']).not.toContain('interface Theme ')
+    // `Theme` is a type now: what added to it adds to `ThemeShape`, in the core's entry of it.
+    expect(out.after['src/a.d.ts']).toBe(
+      "declare module '@gild-ui/core/internal' {\n  interface ThemeShape { name: string }\n  interface ThemeShape { components?: {} }\n}\n\ndeclare module '@gild-ui/core/theme' {\n  interface Other { components: 1 }\n  interface ThemeComponents {}\n  interface TabsVariants {}\n  type X = 1\n}\ndeclare module 'other' { interface TabsVariants {} }\ndeclare namespace Foo {}\n"
+    )
+  })
+
+  it('moves an augmentation of `Theme` to the core entry of `ThemeShape`, wherever it is in its block', () => {
+    const out = run({
+      'src/a.d.ts':
+        "declare module '@soroush.tech/design-system/theme' {\n  interface ThemePalette { brand: PaletteEntry }\n  /** A whole new scale. */\n  export interface Theme { elevations: string }\n}\ndeclare module \"@soroush.tech/design-system/theme\" {\n  interface ThemeSizes { xl: SizeEntry }\n  interface Theme { blur: string }\n  interface ThemeSpace { huge: number }\n}\ndeclare module '*.svg'\n",
+    })
+    expect(out.after['src/a.d.ts']).toBe(
+      'declare module \'@gild-ui/core/theme\' {\n  interface ThemePalette { brand: PaletteEntry }\n}\n\ndeclare module \'@gild-ui/core/internal\' {\n  /** A whole new scale. */\n  export interface ThemeShape { elevations: string }\n}\ndeclare module "@gild-ui/core/theme" {\n  interface ThemeSizes { xl: SizeEntry }\n}\n\ndeclare module "@gild-ui/core/internal" {\n  interface ThemeShape { blur: string }\n}\n\ndeclare module "@gild-ui/core/theme" {\n  interface ThemeSpace { huge: number }\n}\ndeclare module \'*.svg\'\n'
+    )
   })
 })
 

@@ -38,6 +38,7 @@ import type {
 } from '@gild-ui/vue/View'
 import type { ConfigureOptions as VueConfigureOptions } from '@gild-ui/vue/engine'
 import type { ThemeProviderProps as VueThemeProviderProps } from '@gild-ui/vue/ThemeProvider'
+import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
@@ -171,6 +172,10 @@ export const sameThemeTypes: [
   Equal<WebViewSlot, VueViewSlot>,
   Equal<WebViewColorToken, VueViewColorToken>,
   Equal<WebConfigureOptions, VueConfigureOptions>,
-  Equal<Parameters<typeof WebThemeProvider>[0]['theme'], VueThemeProviderProps['theme']>,
+  // The provider is generic in its theme on both: the same theme, checked the same way.
+  Equal<
+    Parameters<typeof WebThemeProvider<Theme>>[0]['theme'],
+    VueThemeProviderProps<Theme>['theme']
+  >,
   Equal<Parameters<typeof WebThemeProvider>[0]['defaults'], VueThemeProviderProps['defaults']>,
 ] = [true, true, true, true, true, true]

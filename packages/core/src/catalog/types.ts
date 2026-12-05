@@ -1,4 +1,4 @@
-import type { ThemeShape } from '../theme/types'
+import type { ThemeShape } from '../theme/shape'
 
 /** A value that survives `JSON.stringify` - all a catalog holds. */
 export type JsonValue =

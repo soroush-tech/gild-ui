@@ -7,8 +7,8 @@ export type CodeBlockSlot = 'root' | 'surface'
 // This package draws through the styling of Gild UI for React Native, so its named roots
 // (`MarkdownPreview`, `CodeBlock`) resolve `theme.components` at run time, as in
 // `@gild-ui/react-markdown`. One block registers their slots on `ThemeComponents` and `theme.syntax` on
-// the core's `ThemeShape`; every entry of this package imports this file, so an app that imports any of them
-// has them typed.
+// the core's `ThemeShape` (its entry for our own packages, `@gild-ui/core/internal`); every entry of this
+// package imports this file, so an app that imports any of them has them typed.
 declare module '@gild-ui/react-native' {
   interface ThemeComponents {
     MarkdownPreview?: ComponentConfig
@@ -16,7 +16,7 @@ declare module '@gild-ui/react-native' {
   }
 }
 
-declare module '@gild-ui/core/theme' {
+declare module '@gild-ui/core/internal' {
   interface ThemeShape {
     /**
      * Syntax-highlighting tokens for `CodeBlock` - see `syntaxDark`/`syntaxLight`. Optional only so the

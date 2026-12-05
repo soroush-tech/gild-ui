@@ -843,9 +843,9 @@
     "id": "THM-004",
     "area": "theme",
     "from": "`declare module '@soroush.tech/design-system/theme' { interface ThemePalette | ThemeBackground | ThemeSizes | ThemeSpace | BreakpointOverrides | ButtonVariants | Theme ... }`",
-    "to": "`declare module '@gild-ui/core/theme' { ... }` (same interfaces; `Theme` is `ThemeShape`)",
+    "to": "`declare module '@gild-ui/core/theme' { ... }` (same interfaces; `Theme` is `ThemeShape`, in `declare module '@gild-ui/core/internal' { ... }`)",
     "kind": "mechanical",
-    "how": "Rewrite of the module specifier string of every `declare module` block, plus the matching `import type { PaletteEntry } from ...`. Every augmentable interface of the old module is exported by the new one except `TabsVariants` (EXP-004); `interface Theme` is renamed `interface ThemeShape`, since `Theme` is the registered theme, a type. `interface Theme { components?: ... }` blocks are reported (THM-005).",
+    "how": "Rewrite of the module specifier string of every `declare module` block, plus the matching `import type { PaletteEntry } from ...`. Every augmentable interface of the old module is exported by the new one except `TabsVariants` (EXP-004); `interface Theme` is renamed `interface ThemeShape`, since `Theme` is the registered theme, a type, and moves to a block of `@gild-ui/core/internal`, the entry of `ThemeShape` (the block is closed and opened again around it). `interface Theme { components?: ... }` blocks are reported (THM-005).",
     "evidence": [
       "2.2.0:packages/design-system/docs/theming.md:63",
       "HEAD:packages/react/docs/theming.md:86",

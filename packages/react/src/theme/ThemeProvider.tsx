@@ -3,7 +3,7 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { derivedBy } from './derivedTheme'
-import type { Exact } from './exact'
+import type { Exact, ProviderTheme } from './exact'
 import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
 import { baseTheme, type Theme } from './themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
@@ -112,10 +112,10 @@ const useServedTheme = () => {
   return nested || hydrated ? undefined : getEngine().givenTheme
 }
 
-export function ThemeProvider<T extends Theme = Theme>(
+export function ThemeProvider<T extends ProviderTheme = Theme>(
   props: Readonly<ThemeProviderProps<T>>
 ): ReactElement
-export function ThemeProvider<T extends Theme = Theme>({
+export function ThemeProvider<T extends ProviderTheme = Theme>({
   children,
   theme,
   defaults,

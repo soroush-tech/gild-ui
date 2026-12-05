@@ -150,9 +150,13 @@ export function ruleOfPath(specifier: string): PathRule {
   return { kind: 'unknown' }
 }
 
-/** The module a `declare module` block of an old specifier becomes, when it has a rule of its own. */
-export const augmentedModule = (specifier: string): string | undefined =>
-  AUGMENTED_MODULES[specifier]
+/**
+ * The module a `declare module` block of an old specifier becomes, when it has a rule of its own. A
+ * block of the old theme that opens with `interface Theme` opens as the core's entry of `ThemeShape`,
+ * which that interface becomes (see `splitShape` in `theme.ts`).
+ */
+export const augmentedModule = (specifier: string, opensWithTheme = false): string | undefined =>
+  opensWithTheme && AUGMENTED_MODULES[specifier] ? `${CORE}/internal` : AUGMENTED_MODULES[specifier]
 
 /** The modules the names of an old path go to, for a message about a path that has to be split. */
 export function targetsOfPath(path: string): string[] {

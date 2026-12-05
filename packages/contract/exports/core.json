@@ -224,6 +224,10 @@
       ],
       "types": []
     },
+    "./internal": {
+      "values": [],
+      "types": ["ThemeShape"]
+    },
     "./theme": {
       "values": [
         "avatar",
@@ -297,7 +301,6 @@
         "ThemePalette",
         "ThemeRadii",
         "ThemeShadow",
-        "ThemeShape",
         "ThemeSize",
         "ThemeSizes",
         "ThemeSkeleton",

@@ -123,6 +123,13 @@ per area.
   the typing of `theme.components` (owner states, slots, `styleOverrides`) - and its `Theme` by the
   same rule; it does not re-export the core. An app imports the theme from `@gild-ui/core/theme`
   and registers its themes there.
+- **`@gild-ui/core/internal` is for our own packages.** It holds what they share and an app never
+  names - `ThemeShape`, which a platform builds its shape on and a library adds a key to
+  (`declare module '@gild-ui/core/internal' { interface ThemeShape { ... } }`, as the markdown
+  packages add `syntax`). It is in `exports` and the contract like any entry, and in no docs page,
+  README, starter or MCP content. A module augmentation does not load the module it names, so a
+  package that augments the entry also reaches it through an import (the platform package's
+  declarations import it).
 - **Publish the core before the packages that use it.** `scripts/prerelease-versions.mjs` orders a
   run dependencies-first.
 

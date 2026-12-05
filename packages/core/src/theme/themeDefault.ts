@@ -1,4 +1,5 @@
-import type { ThemeShape, ThemeDefaults } from './types'
+import type { ThemeShape } from './shape'
+import type { ThemeDefaults } from './types'
 
 /**
  * Resolves a component's default token/variant key: the theme's optional

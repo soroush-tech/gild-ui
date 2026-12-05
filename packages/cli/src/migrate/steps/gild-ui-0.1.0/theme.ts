@@ -10,6 +10,9 @@ import type {
   Node,
   ObjectExpression,
   ObjectProperty,
+  Statement,
+  TSModuleBlock,
+  TSModuleDeclaration,
   VariableDeclarator,
 } from '@babel/types'
 import { CORE, inventoryFinding, REACT, type Finding } from './data'
@@ -460,7 +463,31 @@ export class ThemeMigrator {
         if (name === 'Theme')
           this.edits.push({ start: inner.id.start!, end: inner.id.end!, text: 'ThemeShape' })
       })
+      this.splitShape(node)
     })
+  }
+
+  /**
+   * `ThemeShape` is an interface of `@gild-ui/core/internal`, the scales stay in `@gild-ui/core/theme`:
+   * a block of the old theme module is closed and opened again, as the other module, wherever its
+   * statements change from one to the other. Its own specifier names the module its first statement
+   * is in (`augmentedModule`), so no block is left empty.
+   */
+  private splitShape(block: TSModuleDeclaration): void {
+    const quote = this.text[block.id.start!]
+    let isShape = opensWithTheme(block)
+    for (const statement of statementsOf(block).slice(1)) {
+      if (isThemeInterface(statement) === isShape) continue
+      isShape = !isShape
+      const module = `${CORE}/${isShape ? 'internal' : 'theme'}`
+      const first = statement.leadingComments?.[0]?.start ?? statement.start!
+      const lineStart = this.text.lastIndexOf('\n', first - 1) + 1
+      this.edits.push({
+        start: lineStart,
+        end: lineStart,
+        text: `}\n\ndeclare module ${quote}${module}${quote} {\n`,
+      })
+    }
   }
 
   /** Drops the imports of old names the edits left unused: the `Theme` of an annotation that went. */
@@ -487,3 +514,21 @@ export class ThemeMigrator {
     return isUsed
   }
 }
+
+/** The statements of a `declare module` block; a shorthand one (`declare module '*.svg'`) has none. */
+const statementsOf = (block: TSModuleDeclaration): Statement[] =>
+  // The parser leaves `body` out of a shorthand block, which its type does not say.
+  (block.body as TSModuleDeclaration['body'] | undefined)?.type === 'TSModuleBlock'
+    ? (block.body as TSModuleBlock).body
+    : []
+
+/** `interface Theme { ... }`, exported or not. */
+const isThemeInterface = (statement: Statement | undefined): boolean => {
+  const declaration =
+    statement?.type === 'ExportNamedDeclaration' ? statement.declaration : statement
+  return declaration?.type === 'TSInterfaceDeclaration' && declaration.id.name === 'Theme'
+}
+
+/** Whether a `declare module` block's first statement is `interface Theme`. */
+export const opensWithTheme = (block: TSModuleDeclaration): boolean =>
+  isThemeInterface(statementsOf(block)[0])

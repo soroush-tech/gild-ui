@@ -41,9 +41,9 @@ override, and `spacing(units)` steps the 8px unit.
 `Theme` is the app's theme: the themes it registers once,
 `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`, with every
 key they add, so a token a theme adds reaches each platform's components with no declaration of its
-own; `ThemeShape`, the tokens Gild UI knows, while the app registers none. What builds a theme
-(`createTheme`, `defineThemes`, `baseTheme`) is typed by `ThemeShape`. The scale interfaces stay open
-to declaration merging, for a library that adds a theme key of its own.
+own; the built-in shape, the tokens Gild UI knows, while the app registers none. What builds a theme
+(`createTheme`, `defineThemes`, `baseTheme`) is typed by that shape, which an app never names. The
+scale interfaces stay open to declaration merging, for a library that adds a theme key of its own.
 
 ## Breakpoints
 
