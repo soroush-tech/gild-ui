@@ -4,6 +4,7 @@ import type { ThemeComponents } from './components'
 
 export type { ThemeComponents }
 import type {
+  BaseThemeModes,
   DeepPartial,
   OpenScale,
   Register,
@@ -78,18 +79,13 @@ export type GildTheme = Theme
 export type AppTheme = RegisteredTheme<Theme>
 
 /**
- * The parts of the theme that a style function reads as they are: the same ones `baseTheme` marks with
- * `asIs`, which the theme's type does not carry. Optional, as a theme's own `$modes` is. The bridge adds
- * it to the engine's `Theme` too, so `Global`, `StyleSheet.create` and `keyframes` hand out this type.
+ * The parts of the theme that a style function reads as they are: those `baseTheme` marks with `asIs`,
+ * read from the base theme itself (`BaseThemeModes`), since the `Theme` type does not carry them - so
+ * the marks are said once, in the theme. Optional, as a theme's own `$modes` is. The bridge adds it to
+ * the engine's `Theme` too, so `Global`, `StyleSheet.create` and `keyframes` hand out this type.
  */
 export interface StyleThemeModes {
-  readonly $modes?: {
-    readonly defaults: 'asIs'
-    readonly typography: 'asIs'
-    readonly sizes: 'asIs'
-    readonly layout: 'asIs'
-    readonly transitions: 'asIs'
-  }
+  readonly $modes?: BaseThemeModes
 }
 
 /**

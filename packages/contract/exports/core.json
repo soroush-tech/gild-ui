@@ -255,6 +255,7 @@
         "zOrder"
       ],
       "types": [
+        "BaseThemeModes",
         "BreakpointKey",
         "BreakpointOverrides",
         "ButtonVariants",
