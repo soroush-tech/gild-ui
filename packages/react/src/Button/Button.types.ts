@@ -7,7 +7,7 @@ import type {
 } from '@soroush.tech/styled-system'
 import type { ThemeColor, ThemeSize, VariantOf, ButtonVariants } from '@gild-ui/core/theme'
 import type { SlotProps, StyleOverride } from '#overrides'
-import type { AppTheme as Theme, ComponentConfig } from '../theme/themes'
+import type { Theme, ComponentConfig } from '../theme/themes'
 
 /** The corner shapes of a control or a surface. */
 type ShapeKey = 'square' | 'rounded' | 'pill'

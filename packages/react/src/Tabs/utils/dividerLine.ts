@@ -1,6 +1,6 @@
 'use client'
 
-import { type AppTheme as Theme } from '../../theme/themes'
+import { type Theme } from '../../theme/themes'
 import { negate } from '../../style/styled'
 import { dir } from '@umber-style/rtl'
 import { get } from '@soroush.tech/styled-system'

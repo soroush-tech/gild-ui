@@ -4,7 +4,7 @@ import { alpha } from '../utils/alpha'
 import { generateBoxShadow } from '../utils/generateBoxShadow'
 import { spacing } from './spacing'
 import type {
-  Theme,
+  ThemeShape,
   ThemeBreakpoints,
   ThemeDefaults,
   ThemeIconSizes,
@@ -327,7 +327,7 @@ export type BaseThemeModes = (typeof definedBaseTheme)['$modes']
  * `$modes`): breakpoints, transitions, sizes, typography, layout, and `components` and
  * `defaults`, which an app's themes fill. Every other token is a CSS variable.
  */
-export const baseTheme: Theme = definedBaseTheme
+export const baseTheme: ThemeShape = definedBaseTheme
 
 /**
  * The query helpers for `baseTheme`'s breakpoints, as plain functions. A theme with its own

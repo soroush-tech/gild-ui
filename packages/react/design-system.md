@@ -51,7 +51,7 @@ Each scale is a named, consumer-extensible interface (declared in `src/theme/the
 
 ### Theme augmentation
 
-The entire type layer is declared natively - as plain exported interfaces owned by this package - in `src/theme/themes.ts`. `Theme` is this package's own type, not the engine's: the styling engine is an internal implementation detail (see `src/styleEngine.ts`) and is never part of the public type surface. `declare module '@gild-ui/core/theme'` is the augmentation surface consumers use to extend scales by declaration merging; it survives tsdown's chunked d.ts output the same way augmenting an external module used to (verified by `type-tests/augmentation.ts`).
+The entire type layer is declared natively - as plain exported interfaces owned by this package - in `src/theme/themes.ts`. `Theme` is this package's own type, not the engine's: the styling engine is an internal implementation detail (see `src/styleEngine.ts`) and is never part of the public type surface. `Theme` is the app's registered theme (`ThemeShape`, the built-in shape, when none is registered), so a key the app's themes add is typed with no declaration; what builds a theme (`createTheme`, `defineThemes`, `baseTheme`, a `components` callback's `theme`) is typed by `ThemeShape`, never `Theme`, which is computed from it. `declare module '@gild-ui/core/theme'` is the augmentation surface a library uses to add a theme key of its own (`ThemeShape`, or a scale interface) by declaration merging; it survives tsdown's chunked d.ts output the same way augmenting an external module used to (verified by `type-tests/augmentation.ts`).
 
 ```ts
 import { type Theme } from '@gild-ui/core/theme'
@@ -60,9 +60,9 @@ type MyColorProp = keyof Theme['text'] // 'inherit' | 'initial' | 'primary' | ..
 type MyBgProp = keyof Theme['background'] // 'backdrop' | 'modal' | 'primary' | ...
 ```
 
-**Consumers of the published package** extend scales by augmenting `@gild-ui/core/theme` (see the README's "Theming" section), build the values with `createTheme(base, overrides)`, and pass the finished theme to `ThemeProvider`'s `theme` prop. `type-tests/augmentation.ts` (run by `pnpm test:types`) verifies this recipe against the real dist d.ts.
+**Consumers of the published package** add keys in their themes, built with `createTheme(base, overrides)` and registered once (see the README's "Theming" section), and pass a finished theme to `ThemeProvider`'s `theme` prop; they declare nothing per key. `type-tests/augmentation.ts` (run by `pnpm test:types`) verifies this recipe against the real dist d.ts.
 
-**The in-repo app must NOT augment scale interfaces with new keys** - the monorepo consumes package _source_, so a merged required key would fail the `light: Theme` completeness check inside `src/theme/themes.ts`. The app only overrides values (`apps/web/src/theme/themes.ts` via `createTheme`).
+**The in-repo app must NOT augment scale interfaces with new keys** - the monorepo consumes package _source_, so a merged required key would fail the `ThemeShape` completeness check of `baseTheme` inside `src/theme/themes.ts`. The app only overrides values (`apps/web/src/theme/themes.ts` via `createTheme`).
 
 **New scale interfaces must be declared natively in `src/theme/themes.ts`** (not inside a `declare module` block - this package owns them outright), so member identity stays stable across d.ts chunks.
 

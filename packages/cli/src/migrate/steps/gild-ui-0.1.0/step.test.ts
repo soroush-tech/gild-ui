@@ -614,6 +614,9 @@ export const themes: Record<string, Theme> = {
       '6:EXP-004',
     ])
     expect(out.after['src/a.d.ts']).toContain("declare module '@gild-ui/core/theme' {")
+    // `Theme` is a type now: what added to it adds to `ThemeShape`.
+    expect(out.after['src/a.d.ts']).toContain('  interface ThemeShape { name: string }\n')
+    expect(out.after['src/a.d.ts']).not.toContain('interface Theme ')
   })
 })
 

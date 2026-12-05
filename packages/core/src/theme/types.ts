@@ -1,21 +1,24 @@
 // ---------------------------------------------------------------------------
-// The platform-neutral theme types. The core OWNS `Theme` and every scale interface below:
-// each is an open interface, and an app extends it by declaration merging against this
-// module - or against the platform library that re-exports it, which reaches the same
-// interface:
+// The platform-neutral theme types. The core OWNS `ThemeShape` - every token Gild UI knows - and
+// every scale interface below: each is an open interface, and an app or a library extends it by
+// declaration merging against this module - or against the platform library that re-exports it,
+// which reaches the same interface:
 //
 //   declare module '@gild-ui/core/theme' {
 //     interface ThemePalette { brand: PaletteEntry }   // new palette color
-//     interface ThemeBackground { tertiary: string }   // new background token
-//     interface Theme { elevations: Record<string, string> }  // whole new scale
+//     interface ThemeShape { elevations: Record<string, string> }  // whole new scale
 //   }
 //
-// A platform composes its own `Theme` on top of this one - `interface Theme extends
-// CoreTheme { components?: ... }` - and holds what names its framework: the typing of
-// `theme.components`, and any field typed by a framework's own types.
+// An app that registers its themes needs none of it: `Theme` (`register.ts`) is then the registered
+// theme, with every key the themes add. What builds a theme (`createTheme`, `defineThemes`,
+// `baseTheme`) is typed by `ThemeShape`, since the registered theme is computed from it. A platform
+// composes its own shape on top of this one - `interface ThemeShape extends CoreThemeShape {
+// components?: ... }` - and holds what names its framework: the typing of `theme.components`, and
+// any field typed by a framework's own types.
 // ---------------------------------------------------------------------------
 
 import type { BreakpointHelpers } from '../breakpoints'
+import type { ThemeColor, ThemeTypography } from './register'
 
 /**
  * Re-opens a named scale interface as an anonymous mapped type. Named
@@ -415,7 +418,11 @@ export interface ButtonVariants {
   text: true
 }
 
-export interface Theme {
+/**
+ * Every token Gild UI knows: the shape a theme is built in. `Theme` is the app's registered theme,
+ * or this shape when the app registers none.
+ */
+export interface ThemeShape {
   name: string
   /** Optional overrides for component default token/variant keys - see `ThemeDefaults`. */
   defaults?: OpenScale<ThemeDefaults>
@@ -452,8 +459,8 @@ export interface Theme {
   transitions: ThemeTransitions
 }
 
-/** The semantic color keys of `theme.palette`. */
-export type PaletteColor = keyof ThemePalette
+/** The semantic color keys of `theme.palette`, those the registered theme adds among them. */
+export type PaletteColor = ThemeColor
 
-/** The variant keys of `theme.typography`. */
-export type TypographyVariant = keyof ThemeTypographyVariants
+/** The variant keys of `theme.typography`, those the registered theme adds among them. */
+export type TypographyVariant = ThemeTypography

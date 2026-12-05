@@ -3,16 +3,6 @@
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import { syntaxDark, syntaxLight } from '@gild-ui/react-native-markdown/CodeBlock'
 
-// To add tokens of your own, declare them here, then give them values in each theme:
-//
-// import type { PaletteEntry } from '@gild-ui/core/theme'
-//
-// declare module '@gild-ui/core/theme' {
-//   interface ThemePalette {
-//     brand: PaletteEntry
-//   }
-// }
-
 export const themes = defineThemes(
   {
     light: createTheme(baseTheme, {

@@ -19,7 +19,7 @@ import {
 } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, negate, styled } from '../../style/styled'
-import { type AppTheme as Theme } from '../../theme/themes'
+import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'

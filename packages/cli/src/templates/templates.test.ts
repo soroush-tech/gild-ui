@@ -26,9 +26,9 @@ describe('createThemesSource', () => {
     ])
   })
 
-  it('gives a TypeScript app the augmentation stub, as a comment, and the registration; a JavaScript app neither', () => {
+  it('gives a TypeScript app the registration, and no declaration of tokens; a JavaScript app neither', () => {
     const source = createThemesSource({ isTypeScript: true })
-    expect(source).toContain("// declare module '@gild-ui/core/theme' {")
+    expect(source).not.toContain('interface ThemePalette')
     expect(source).toContain(
       "\ndeclare module '@gild-ui/core/theme' {\n  interface Register {\n    themes: typeof themes\n  }\n}\n"
     )

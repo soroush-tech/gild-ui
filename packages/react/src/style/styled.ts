@@ -6,7 +6,7 @@ import type {
   StyledOptions,
 } from '@umber-style/styled'
 import type { PropsOf } from '@umber-style/react'
-import type { AppTheme as Theme, StyleTheme } from '../theme/themes'
+import type { Theme, StyleTheme } from '../theme/themes'
 import type { ComponentClass, ComponentProps, ComponentType, JSX, Ref } from 'react'
 
 // The engine is the app's to configure (`configure` of `@gild-ui/react/engine`), before the first `styled` call.

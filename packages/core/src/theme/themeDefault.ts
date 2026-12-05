@@ -1,4 +1,4 @@
-import type { Theme, ThemeDefaults } from './types'
+import type { ThemeShape, ThemeDefaults } from './types'
 
 /**
  * Resolves a component's default token/variant key: the theme's optional
@@ -8,7 +8,7 @@ import type { Theme, ThemeDefaults } from './types'
  * yet overridable per theme or via `ThemeProvider`'s `defaults` prop.
  */
 export const themeDefault = <K extends keyof ThemeDefaults>(
-  theme: Pick<Theme, 'defaults'>,
+  theme: Pick<ThemeShape, 'defaults'>,
   key: K,
   fallback: NonNullable<ThemeDefaults[K]>
 ): NonNullable<ThemeDefaults[K]> =>

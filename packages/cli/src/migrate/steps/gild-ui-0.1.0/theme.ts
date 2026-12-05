@@ -455,6 +455,10 @@ export class ThemeMigrator {
           )
         if (isComponentsOfTheme || name === 'ThemeComponents')
           this.report(inner, inventoryFinding('THM-005'))
+        // `Theme` is the app's registered theme now, a type: the interface a scale is added to is
+        // `ThemeShape`.
+        if (name === 'Theme')
+          this.edits.push({ start: inner.id.start!, end: inner.id.end!, text: 'ThemeShape' })
       })
     })
   }

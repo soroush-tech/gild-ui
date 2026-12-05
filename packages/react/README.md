@@ -214,7 +214,7 @@ Components never hardcode colors or sizes - props resolve against scales on the 
 | Component scales   | `avatar` (size steps) · `skeleton` (wave highlight)                                                           |
 | Layering & effects | `zOrder` (appBar/drawer/modal/snackbar/tooltip) · `blur` · `logoFilter` · `portraitBlend` · `portraitOpacity` |
 
-Prop types are derived from the interface (`keyof Theme['text']`), so adding a token to `themes.ts` propagates everywhere automatically. See [`design-system.md`](./design-system.md) for the full scale table and the palette rules.
+Prop types are derived from your theme (`keyof Theme['text']`), so a token your registered themes add is accepted everywhere, with no declaration of its own. See [`design-system.md`](./design-system.md) for the full scale table and the palette rules.
 
 ---
 
@@ -247,7 +247,7 @@ const [isDark, setIsDark] = useState(true)
 <ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
 ```
 
-With no theme, `ThemeProvider` provides the built-in dark theme. Themes are not annotated with `Theme`: their own type is what the registration (below) hands to every component.
+With no theme, `ThemeProvider` provides the built-in dark theme. Themes are not annotated with `Theme`: their own type is what the registration (below) hands to every component, and `Theme` is that registered type, so the annotation would read the theme it annotates.
 
 `createTheme(base, overrides)` (exported from `@gild-ui/core/theme`) is the merge primitive: plain objects recurse, arrays (`shadows`, `fontSizes`) and functions replace wholesale, `undefined` values are ignored - keys are added or replaced, never removed.
 
@@ -342,27 +342,9 @@ Style callbacks receive `{ theme, ownerState }`, where `ownerState` is the style
 
 Your own components can join the same mechanism: create their roots with this package's `styled(tag, { name: 'MyWidget', slot: 'root' })` and register the name by augmenting `ThemeComponents`. Zero-config themes pay nothing - the resolver bails out on the first check when `theme.components` is absent.
 
-### Extending tokens (declaration merging)
+### Extending tokens
 
-Every scale is an open interface declared on `@gild-ui/core/theme`, so you can add palette colors, tokens, or whole scales - and every component prop union (`color`, `bg`, `size`, ...) widens automatically:
-
-```ts
-import type { PaletteEntry } from '@gild-ui/core/theme'
-
-declare module '@gild-ui/core/theme' {
-  interface ThemePalette {
-    brand: PaletteEntry // new palette color
-  }
-  interface ThemeBackground {
-    tertiary: string // new background token
-  }
-  interface Theme {
-    elevations: Record<'low' | 'mid' | 'high', string> // whole new scale
-  }
-}
-```
-
-Then supply the values with `createTheme` and use the new keys:
+`Theme` is the theme your app registers, so a key your themes add - a palette color, a background, a size, a radius, a whole new scale - is typed for every component prop and for `useTheme()`, with no declaration of its own:
 
 ```tsx
 const brandDark = createTheme(baseTheme, {
@@ -370,14 +352,16 @@ const brandDark = createTheme(baseTheme, {
   background: { tertiary: '#101418' },
   elevations: { low: '0 1px 2px', mid: '0 2px 6px', high: '0 6px 18px' },
 })
+export const themes = defineThemes({ brandDark }, {})
+// ...and the registration of `themes` (see Theming)
 
-<ThemeProvider theme={brandDark}>
+<ThemeProvider theme={themes.brandDark}>
   <Button color="brand" />
   <View bg="tertiary" />
 </ThemeProvider>
 ```
 
-Notes: new object-valued keys (like a `PaletteEntry`) must be supplied complete - components read `.main`/`.contrastText` at runtime; and TypeScript cannot verify at runtime that an augmented token was actually supplied, so always pair an augmentation with the matching override.
+A new object-valued key (a `PaletteEntry`) is supplied complete - components read `.main`/`.contrastText` at run time, and the types ask for every field. See [theming.md](./docs/theming.md#extending-the-type-system) for the scales `createTheme` opens and the one declaration still in use (breakpoint names).
 
 ---
 

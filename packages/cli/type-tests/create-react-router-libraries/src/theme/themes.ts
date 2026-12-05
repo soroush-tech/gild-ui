@@ -3,16 +3,6 @@
 import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 
-// To add tokens of your own, declare them here, then give them values in each theme:
-//
-// import type { PaletteEntry } from '@gild-ui/core/theme'
-//
-// declare module '@gild-ui/core/theme' {
-//   interface ThemePalette {
-//     brand: PaletteEntry
-//   }
-// }
-
 const themes = defineThemes(
   {
     light: createTheme(baseTheme, {

@@ -22,6 +22,7 @@ Private. The final public shape of the Gild UI React family, written as data and
 | `markdown-present`       | with a markdown entry imported, its slots and `theme.syntax` are typed                                                                                        |
 | `markdown-absent`        | without one, `theme.syntax` is an error                                                                                                                       |
 | `no-register`            | without the registration, the colors are the built-in ones                                                                                                    |
+| `theme-annotated`        | a theme annotated with `Theme` in the theme file fails: the annotation reads the theme it annotates                                                           |
 
 A program with an `expect-errors.txt` must fail, and its `tsc` output must hold each line of the file: it checks a message that `@ts-expect-error` cannot read.
 

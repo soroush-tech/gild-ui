@@ -38,18 +38,12 @@ never mutates its arguments, and returns the base's own type, so a platform's ex
 back as itself. `themeDefault(theme, key, fallback)` reads a component default the theme may
 override, and `spacing(units)` steps the 8px unit.
 
-Every scale is an open interface: declare it again to add a token, and the keys reach each
-platform's components.
-
-```ts
-import type { PaletteEntry } from '@gild-ui/core/theme'
-
-declare module '@gild-ui/core/theme' {
-  interface ThemePalette {
-    brand: PaletteEntry
-  }
-}
-```
+`Theme` is the app's theme: the themes it registers once,
+`declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`, with every
+key they add, so a token a theme adds reaches each platform's components with no declaration of its
+own; `ThemeShape`, the tokens Gild UI knows, while the app registers none. What builds a theme
+(`createTheme`, `defineThemes`, `baseTheme`) is typed by `ThemeShape`. The scale interfaces stay open
+to declaration merging, for a library that adds a theme key of its own.
 
 ## Breakpoints
 

@@ -116,12 +116,13 @@ per area.
 - **The core describes; a platform names.** Data is platform-neutral: a catalog entry holds the
   `subpath` a component is served from, not the package. The React package's `/catalog` adds `module`
   (`@gild-ui/react/<subpath>`) to each entry and keeps every other field as the core wrote it.
-- **A platform composes its `Theme` on top of the core's.** The core's `Theme` and every scale are
-  open interfaces with no framework type in them. The React package declares
-  `interface Theme extends CoreTheme { components?: ... }` for what names its framework - the typing
-  of `theme.components` (owner states, slots, `styleOverrides`) - and uses it inside; it does not
-  re-export the core. An app imports the theme from `@gild-ui/core/theme` and augments it
-  there.
+- **A platform composes its theme shape on top of the core's.** The core's `ThemeShape` and every
+  scale are open interfaces with no framework type in them; `Theme` is the app's registered theme,
+  or the shape when none is registered. The React package declares
+  `interface ThemeShape extends CoreThemeShape { components?: ... }` for what names its framework -
+  the typing of `theme.components` (owner states, slots, `styleOverrides`) - and its `Theme` by the
+  same rule; it does not re-export the core. An app imports the theme from `@gild-ui/core/theme`
+  and registers its themes there.
 - **Publish the core before the packages that use it.** `scripts/prerelease-versions.mjs` orders a
   run dependencies-first.
 

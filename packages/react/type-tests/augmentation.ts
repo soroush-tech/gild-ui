@@ -21,7 +21,7 @@ declare module '@gild-ui/core/theme' {
   interface ThemeSizes {
     xl: SizeEntry
   }
-  interface Theme {
+  interface ThemeShape {
     elevations: Record<'low' | 'mid' | 'high', string>
   }
   // New Button variant value + a consumer component registered for theme customization.

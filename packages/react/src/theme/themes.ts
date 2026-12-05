@@ -8,8 +8,7 @@ import type {
   DeepPartial,
   OpenScale,
   Register,
-  RegisteredTheme,
-  Theme as CoreTheme,
+  ThemeShape as CoreThemeShape,
 } from '@gild-ui/core/theme'
 
 /** Design-system's own style-object shape - the engine stays an internal implementation detail. */
@@ -18,11 +17,12 @@ export type CSSObject = EngineCSSObject
 /**
  * A style contributed from `theme.components` - a plain CSS object, or a
  * callback receiving the theme and the styled root's resolved props
- * (`ownerState`) for conditional styling.
+ * (`ownerState`) for conditional styling. The theme is the shape the themes are built in: the
+ * callbacks are part of the registered themes, so they cannot be typed by them.
  */
 export type ComponentStyle<OwnerState> =
   | CSSObject
-  | ((args: { theme: Theme; ownerState: OwnerState }) => CSSObject)
+  | ((args: { theme: ThemeShape; ownerState: OwnerState }) => CSSObject)
 
 /**
  * The owner-state fields whose types the registered themes widen: the colors, sizes, spacing keys
@@ -66,17 +66,17 @@ export interface ComponentConfig<
   readonly $owner?: OwnerState
 }
 
-/** The core's theme, with the typing of `theme.components` that the libraries and the app add. */
-export interface Theme extends CoreTheme {
+/** The core's shape, with the typing of `theme.components` that the libraries and the app add: what a theme is built in. */
+export interface ThemeShape extends CoreThemeShape {
   /** Optional per-component customization - see `ThemeComponents`. */
   components?: OpenScale<ThemeComponents>
 }
 
-/** This package's `Theme` under a name no other interface of the engine's modules has: the bridge extends the engine's `Theme` from it. */
-export type GildTheme = Theme
+/** The app's theme: the one it registered (see `Register` in the core), or this package's `ThemeShape` when it registered none. */
+export type Theme = Register extends { themes: infer T } ? T[keyof T] : ThemeShape
 
-/** The theme the app registered (see `Register` in the core), or this package's `Theme` when it registered none. */
-export type AppTheme = RegisteredTheme<Theme>
+/** This package's `ThemeShape` under a name no other interface of the engine's modules has: the bridge extends the engine's `Theme` from it. */
+export type GildTheme = ThemeShape
 
 /**
  * The parts of the theme that a style function reads as they are: those `baseTheme` marks with `asIs`,
@@ -139,13 +139,13 @@ export interface GildStyleRegister extends GildStyleThemes {
  * is the CSS variable that holds it, and the parts that are not CSS values (`sizes`, `typography`,
  * `layout`, `transitions`, `breakpoints`, `components`, `defaults`) are what they are.
  */
-export type StyleTheme = ThemeRefs<AppTheme & StyleThemeModes>
+export type StyleTheme = ThemeRefs<Theme & StyleThemeModes>
 
 /** Sparse theme patch accepted by `createTheme` and `ThemeProvider`'s `themes` prop. */
-export type ThemeOverride = DeepPartial<Theme>
+export type ThemeOverride = DeepPartial<ThemeShape>
 
 /**
- * The core's base theme, typed as this package's `Theme` - the same object. `createTheme(baseTheme, ...)`
+ * The core's base theme, typed as this package's `ThemeShape` - the same object. `createTheme(baseTheme, ...)`
  * then accepts and returns `theme.components` too.
  */
-export const baseTheme: Theme = coreBaseTheme
+export const baseTheme: ThemeShape = coreBaseTheme

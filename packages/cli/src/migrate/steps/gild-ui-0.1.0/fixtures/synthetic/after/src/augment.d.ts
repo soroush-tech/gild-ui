@@ -7,7 +7,7 @@ declare module '@gild-ui/core/theme' {
   interface TabsVariants {
     pill: true
   }
-  interface Theme {
+  interface ThemeShape {
     components?: { Foo: string }
   }
   interface ThemeComponents {

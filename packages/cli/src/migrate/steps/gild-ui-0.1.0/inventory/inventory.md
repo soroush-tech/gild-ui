@@ -51,7 +51,7 @@ Removed names (the only 7 of 837): `ThemeCustomizationOptions`, `ComponentStyle`
 Added (new names with no old counterpart), by group - not a migration concern, listed so the diff is complete:
 
 - Per component entry: `<Name>OwnerState`, `<Name>Slot`, `<Name>ThemeConfig` (227 names over 61 entries), plus `useHoldRepeat`/`UseHoldRepeatOptions` (NumberInput), `useAutoHide`/`UseAutoHideParams` (Snackbar).
-- `@gild-ui/core/theme` (15): `defineThemes`, `Register`, `RegisteredTheme`, `ThemeColor`, `ThemeSize`, `ThemeSpaceKey`, `ThemeBreakpoint`, `ThemeTypography`, `VariantOf`, `ThemeFor`, `LooksOf`, `SpaceUnits`, `spacing`, `InputVariantKey`, `TextTransform`.
+- `@gild-ui/core/theme` (15): `defineThemes`, `Register`, `ThemeShape`, `ThemeColor`, `ThemeSize`, `ThemeSpaceKey`, `ThemeBreakpoint`, `ThemeTypography`, `VariantOf`, `ThemeFor`, `LooksOf`, `SpaceUnits`, `spacing`, `InputVariantKey`, `TextTransform`.
 - `@gild-ui/react` root: `useMediaQuery`, `alpha`, `negate`, `useStyleValue`, `LiveValue`; and each name of the styling system as its own entry (`/ThemeProvider`, `/useTheme`, `/styled`, `/css`, `/keyframes`, `/Global`, ...).
 - `@gild-ui/core/utils`: `deepMerge`, `getAnchorRel`, `getShapeRadius`, `getSurfaceRadius`, `getDecimalPrecision`, `roundToPrecision`, `addExact`, `snapToStep`, `Shape`; `@gild-ui/core/breakpoints` (the pure query helpers); `@gild-ui/core/catalog` (+ `/entries`).
 - `@gild-ui/hooks`: `useControlled`, `useDebounce`, `useDebouncedCallback`, `useEventCallback`, `useMergedRefs`.
@@ -348,7 +348,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### CMP-001 - manual
 
 - **From:** withTheme(Component): `withTheme<P>(C: ComponentType<P & { theme: Theme }>)` returning a component that takes `P`
-- **To:** `withTheme<P extends { theme: AppTheme }>(C: ComponentType<P>)` returning a component that takes `Omit<P, 'theme'>`
+- **To:** `withTheme<P extends { theme: Theme }>(C: ComponentType<P>)` returning a component that takes `Omit<P, 'theme'>`
 - **How:** Runtime unchanged (hands the theme as the `theme` prop). The step reports each `withTheme(` call: a class component whose props type did not declare `theme` must declare `theme: Theme` (`useTheme()`'s type) now. Type-level only.
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
 - **Evidence:** `2.2.0:packages/design-system/src/theme/hoc/withTheme.tsx:5`, `HEAD:packages/react/src/theme/hoc/withTheme.tsx:8`
@@ -356,7 +356,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### CMP-002 - manual
 
 - **From:** `useTheme()` and `styled` callbacks typed with the package `Theme` (with `components?`)
-- **To:** typed `AppTheme`: the theme registered with `Register`, else the package `Theme` (core `Theme` + `components`)
+- **To:** typed `Theme`: the theme registered with `Register`, else the package `ThemeShape` (core `ThemeShape` + `components`)
 - **How:** Type-level. Code that reads only built-in keys compiles unchanged; code reading keys it added by `declare module` augmentation compiles unchanged too (augmentation of `@gild-ui/core/theme` is kept: THM-004). Report only on compile errors.
 - **Evidence:** `2.2.0:packages/design-system/src/theme/hooks/useTheme.ts:8`, `HEAD:packages/react/src/theme/hooks/useTheme.ts:8`
 
@@ -458,8 +458,8 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### THM-004 - mechanical
 
 - **From:** `declare module '@soroush.tech/design-system/theme' { interface ThemePalette | ThemeBackground | ThemeSizes | ThemeSpace | BreakpointOverrides | ButtonVariants | Theme ... }`
-- **To:** `declare module '@gild-ui/core/theme' { ... }` (same interfaces)
-- **How:** Rewrite of the module specifier string of every `declare module` block, plus the matching `import type { PaletteEntry } from ...`. Every augmentable interface of the old module is exported by the new one except `TabsVariants` (EXP-004). `interface Theme { components?: ... }` blocks are reported (THM-005).
+- **To:** `declare module '@gild-ui/core/theme' { ... }` (same interfaces; `Theme` is `ThemeShape`)
+- **How:** Rewrite of the module specifier string of every `declare module` block, plus the matching `import type { PaletteEntry } from ...`. Every augmentable interface of the old module is exported by the new one except `TabsVariants` (EXP-004); `interface Theme` is renamed `interface ThemeShape`, since `Theme` is the registered theme, a type. `interface Theme { components?: ... }` blocks are reported (THM-005).
 - **2.2.0 fixtures:** 5 occurrence(s) in 5 file(s) - cli init templates + type-test app 3, markdown package 2; e.g. 2.2.0:packages/cli/src/templates/templates.test.ts:22, 2.2.0:packages/cli/src/templates/templates.ts:15, 2.2.0:packages/cli/type-tests/init/src/theme/themes.ts:9
 - **Evidence:** `2.2.0:packages/design-system/docs/theming.md:63`, `HEAD:packages/react/docs/theming.md:86`, `2.2.0:packages/cli/src/templates/templates.ts:15`
 
@@ -523,14 +523,14 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### THM-009 - manual
 
 - **From:** `<ThemeProvider theme={x}>` accepts any `Theme`
-- **To:** once themes are registered, a `theme` object with a key the registered themes lack is a type error (`Exact<T, AppTheme>`)
+- **To:** once themes are registered, a `theme` object with a key the registered themes lack is a type error (`Exact<T, Theme>`)
 - **How:** Type-level, only after THM-006. Report compile errors.
 - **Evidence:** `HEAD:packages/react/src/theme/ThemeProvider.tsx:13`
 
 #### THM-010 - manual
 
 - **From:** `theme.components.X.styleOverrides.slot({ theme, ownerState })` where `theme` is the full registered theme
-- **To:** `theme` in a `components` callback is the built-in `Theme`, not the registered one
+- **To:** `theme` in a `components` callback is `ThemeShape`, the built-in shape, not the registered `Theme`
 - **How:** Type-level: a callback reading a custom token (`theme.palette.brand`) needs a cast or `useTheme()`. Report compile errors.
 - **Evidence:** `HEAD:packages/react/docs/theming.md:112`
 

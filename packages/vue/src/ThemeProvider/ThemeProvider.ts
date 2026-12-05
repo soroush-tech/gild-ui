@@ -3,11 +3,11 @@ import { defineComponent, h } from 'vue'
 import { ThemeProvider as EngineThemeProvider } from '@umber-style/vue'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 import { derivedBy } from '../../../react/src/theme/derivedTheme'
-import { baseTheme, type AppTheme, type Theme } from '../../../react/src/theme/themes'
+import { baseTheme, type Theme } from '../../../react/src/theme/themes'
 
 /** What the provider takes: `theme` is optional until the app registers its themes, which have no built-in theme to fall back to. */
 export type ThemeProviderProps = Register extends { themes: unknown }
-  ? { theme: AppTheme; defaults?: ThemeDefaults }
+  ? { theme: Theme; defaults?: ThemeDefaults }
   : { theme?: Theme; defaults?: ThemeDefaults }
 
 const noDefaults: ThemeDefaults = {}

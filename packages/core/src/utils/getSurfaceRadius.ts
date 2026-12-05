@@ -1,4 +1,4 @@
-import type { Theme } from '../theme/types'
+import type { Theme } from '../theme/register'
 import { themeDefault } from '../theme/themeDefault'
 
 /** The corner radius of a surface: the one asked for, else `theme.defaults.surfaceRadius`, else square. */
