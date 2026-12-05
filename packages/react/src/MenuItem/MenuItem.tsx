@@ -15,6 +15,7 @@ import {
 import { Icon } from '../Icon'
 import { Tooltip } from '../Tooltip'
 import { alpha, negate, styled } from '../style/styled'
+import { dir } from '@umber-style/rtl'
 import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { get } from '@soroush.tech/styled-system'
@@ -150,8 +151,9 @@ const sizeVariants = ({
   return {
     paddingTop: verticalPadding ?? theme.space[s.paddingTop],
     paddingBottom: verticalPadding ?? theme.space[s.paddingBottom],
-    paddingLeft: disableGutters ? 0 : theme.space[s.paddingLeft],
-    paddingRight: disableGutters ? 0 : theme.space[s.paddingRight],
+    // A size's left and right are the row's start and end, turned round right to left.
+    paddingInlineStart: disableGutters ? 0 : theme.space[s.paddingLeft],
+    paddingInlineEnd: disableGutters ? 0 : theme.space[s.paddingRight],
     fontSize: theme.fontSizes[s.fontSize],
   }
 }
@@ -261,7 +263,7 @@ const ShortcutSlot = styled('span', {
   slot: 'shortcut',
   label: 'MenuItemShortcut',
 })(({ theme }) => ({
-  marginLeft: theme.space[3],
+  marginInlineStart: theme.space[3],
   color: get(theme, 'text.secondary'),
   fontSize: '0.875em',
 }))
@@ -272,9 +274,9 @@ const SubmenuIconSlot = styled('span', {
   label: 'MenuItemSubmenuIcon',
 })(({ theme }) => ({
   display: 'inline-flex',
-  marginLeft: theme.space[2],
+  marginInlineStart: theme.space[2],
   // The chevron points the way the submenu opens.
-  '[dir="rtl"] &': { transform: 'scaleX(-1)' },
+  transform: dir({ rtl: 'scaleX(-1)' }),
 }))
 
 // A row and its submenu sit side by side in a `role="none"` entry - a row can't hold rows - and
@@ -397,6 +399,7 @@ export function MenuItem({
   style,
   slotProps,
   'data-testid': dataTestid,
+  ...attributes
 }: Readonly<MenuItemProps>) {
   const menu = useMenuListContext()
   const isMenu = menu !== null
@@ -477,6 +480,9 @@ export function MenuItem({
 
   const rootProps = {
     ...mergeOverrides(slotProps?.root, { style, className: rootClassName }),
+    // Its other `data-*` and `aria-*`: the row is the element with the role. What the row says of
+    // itself (`aria-disabled`, `aria-checked`, ...) is written after them and wins.
+    ...attributes,
     as,
     ref: rootRef,
     id,

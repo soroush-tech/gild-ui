@@ -74,14 +74,14 @@ describe('Typography', () => {
     expect(hostProps('text')).not.toHaveProperty('className')
   })
 
-  it('takes `slotProps.root` and `style`', () => {
+  it('takes `style` and `aria-*`', () => {
     const { own } = StyleSheet.create({ own: { opacity: 0.1 } })
     renderThemed(
-      <Typography data-testid="text" slotProps={{ root: { 'aria-label': 'slot' } }} style={own}>
+      <Typography data-testid="text" aria-label="own" style={own}>
         Hello
       </Typography>
     )
-    expect(hostProps('text')).toMatchObject({ 'aria-label': 'slot' })
+    expect(hostProps('text')).toMatchObject({ 'aria-label': 'own' })
     expect(painted('text').opacity).toBe(0.1)
   })
 

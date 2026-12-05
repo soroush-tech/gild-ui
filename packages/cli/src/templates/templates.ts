@@ -19,29 +19,20 @@ export type Scheme = 'light' | 'dark'
 
 const THEMING_DOCS = 'https://gild-ui.soroush.design/react/theme/'
 
-// The augmentation stub stays a comment: an empty interface is an error under some lint rules,
-// and the app's lint is the app's own.
-const AUGMENTATION_STUB = `
-// To add tokens of your own, declare them here, then give them values in each theme:
-//
-// import type { PaletteEntry } from '${CORE_PACKAGE}/theme'
-//
-// declare module '${CORE_PACKAGE}/theme' {
-//   interface ThemePalette {
-//     brand: PaletteEntry
-//   }
-// }
-`
-
-// Registers the themes with the types of every library: colors, sizes and looks the themes add are
-// then known to the components.
-const REGISTRATION = `
-declare module '${CORE_PACKAGE}/theme' {
+/**
+ * Registers the themes `binding` names with the types of every library: every token and look the
+ * themes add is then known to the components, with no declaration of its own. `migrate` writes it
+ * too, in the quotes of the file it adds it to.
+ */
+export const createRegistration = (binding: string, quote = "'") => `
+declare module ${quote}${CORE_PACKAGE}/theme${quote} {
   interface Register {
-    themes: typeof themes
+    themes: typeof ${binding}
   }
 }
 `
+
+const REGISTRATION = createRegistration('themes')
 
 /**
  * The app's themes. The default export is what `defineThemes` returns: named themes, each a
@@ -57,7 +48,7 @@ ${
     ? `import type { ThemeComponents } from '${APP_PACKAGE}'
 `
     : ''
-}${isTypeScript ? AUGMENTATION_STUB : ''}
+}
 const themes = defineThemes(
   {
     light: createTheme(baseTheme, {

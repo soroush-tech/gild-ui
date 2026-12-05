@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildChain, orderSteps } from './chain'
+import { buildChain, orderSteps, targetSteps } from './chain'
 import type { MigrationStep } from './step'
 import { STEP_THREE, STEP_TWO, TEST_STEPS } from './testSteps'
 
@@ -81,6 +81,29 @@ describe('buildChain', () => {
     expect(buildChain(TEST_STEPS, at('1.0.0'), '2.5.0')).toEqual({
       code: 1,
       message: 'migrate has no step that ends at 2.5.0. Versions it moves to: 2.0.0, 3.0.0.',
+    })
+  })
+
+  it('ends at a --to that is a prerelease of the version a step ends on', () => {
+    const steps = targetSteps(TEST_STEPS, '3.0.0-alpha.4')
+    const result = buildChain(steps, at('1.2.0'), '3.0.0-alpha.4')
+    expect(ids(result)).toEqual(['test-a-2.0.0', 'test-a-3.0.0'])
+    expect('chain' in result && result.chain.at(-1)!.to).toEqual(at('3.0.0-alpha.4'))
+    expect(buildChain(steps, at('3.0.0-alpha.4'), '3.0.0-alpha.4')).toMatchObject({ code: 0 })
+    expect(
+      buildChain(targetSteps(TEST_STEPS, '2.5.0-alpha.1'), at('1.0.0'), '2.5.0-alpha.1')
+    ).toEqual({
+      code: 1,
+      message:
+        'migrate has no step that ends at 2.5.0-alpha.1. Versions it moves to: 2.0.0, 3.0.0.',
+    })
+  })
+
+  it('has no step to take for an app on a prerelease of the target: only its range moves, by hand', () => {
+    expect(buildChain(TEST_STEPS, at('3.0.0-alpha.4'))).toEqual({
+      code: 0,
+      message:
+        'Already on @test/a 3.0.0-alpha.4, a prerelease of 3.0.0: migrate has nothing to do. Set @test/a, and the packages released with it, to ^3.0.0 and install.',
     })
   })
 

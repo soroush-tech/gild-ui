@@ -3,9 +3,9 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { derivedBy } from './derivedTheme'
-import type { Exact } from './exact'
+import type { Exact, ProviderTheme } from './exact'
 import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
-import { baseTheme, type AppTheme, type Theme } from './themes'
+import { baseTheme, type Theme } from './themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 
@@ -16,7 +16,7 @@ interface ThemeProviderOwnProps<T> {
    * between them is your state, not the provider's. Defaults to the built-in
    * `baseTheme`.
    */
-  theme?: T & Exact<T, AppTheme>
+  theme?: T & Exact<T, Theme>
   /**
    * Optional component default token/variant keys, merged into the theme
    * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
@@ -29,7 +29,7 @@ interface ThemeProviderOwnProps<T> {
 interface RegisteredThemeProviderProps<T> {
   children?: ReactNode
   /** The active theme: one of the registered themes. Switching between them is your state, not the provider's. */
-  theme: T & Exact<T, AppTheme>
+  theme: T & Exact<T, Theme>
   /**
    * Optional component default token/variant keys, merged into the theme
    * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
@@ -112,10 +112,10 @@ const useServedTheme = () => {
   return nested || hydrated ? undefined : getEngine().givenTheme
 }
 
-export function ThemeProvider<T extends Theme = Theme>(
+export function ThemeProvider<T extends ProviderTheme = Theme>(
   props: Readonly<ThemeProviderProps<T>>
 ): ReactElement
-export function ThemeProvider<T extends Theme = Theme>({
+export function ThemeProvider<T extends ProviderTheme = Theme>({
   children,
   theme,
   defaults,

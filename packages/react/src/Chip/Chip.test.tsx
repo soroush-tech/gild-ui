@@ -7,13 +7,16 @@ import { baseTheme, type Theme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Chip, type ChipProps } from './Chip'
 import { themeWith } from '../utils/test/themeWith'
+import { describeMain } from '../utils/test/describeMain'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
   }
 
-const root = () => screen.getByTestId('chip')
+// `data-testid` names the body, the element the user works; the root is the box around it.
+const body = () => screen.getByTestId('chip')
+const root = () => body().parentElement!
 const view = (props: Partial<ChipProps> = {}) => <Chip label="Tag" data-testid="chip" {...props} />
 
 describe('Chip', () => {
@@ -286,9 +289,8 @@ describe('Chip overrides', () => {
   }
 
   it('puts the style, class name and attributes of each slot on its element', () => {
-    renderWithTheme(
+    const { container } = renderWithTheme(
       <Chip
-        data-testid="root"
         label="Tag"
         icon={<i data-testid="icon" />}
         onClick={() => {}}
@@ -304,7 +306,7 @@ describe('Chip overrides', () => {
         }}
       />
     )
-    expectMarked(screen.getByTestId('root'), 'root')
+    expectMarked(container.firstElementChild, 'root')
     expectMarked(screen.getByText('Tag').parentElement, 'body')
     expectMarked(screen.getByText('Tag'), 'label')
     expectMarked(screen.getByTestId('icon').parentElement, 'icon')
@@ -323,15 +325,27 @@ describe('Chip overrides', () => {
   })
 
   it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
-    renderWithTheme(
+    const { container } = renderWithTheme(
       <Chip
-        data-testid="root"
         className="own"
         style={[false, null, undefined, overrides.second]}
         slotProps={{ root: { className: 'slot', style: overrides.first } }}
       />
     )
-    expect(screen.getByTestId('root')).toHaveClass('slot', 'own')
-    expect(lastColor(screen.getByTestId('root'))).toBe('rgb(4, 5, 6)')
+    const chip = container.firstElementChild!
+    expect(chip).toHaveClass('slot', 'own')
+    expect(lastColor(chip)).toBe('rgb(4, 5, 6)')
   })
+
+  it('lets its own attributes win over the ones of slotProps.body', () => {
+    renderWithTheme(
+      <Chip label="Tag" data-mark="own" slotProps={{ body: { 'data-mark': 'slot' } }} />
+    )
+    expect(screen.getByText('Tag').parentElement).toHaveAttribute('data-mark', 'own')
+  })
+})
+
+describeMain('Chip', (props) => <Chip label="Tag" onClick={() => {}} {...props} />, {
+  root: () => screen.getByRole('button').parentElement!,
+  main: () => screen.getByRole('button'),
 })

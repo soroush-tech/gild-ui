@@ -64,17 +64,16 @@ describe('the inventory', () => {
     const ids = new Set((inventory as { id: string }[]).map((item) => item.id))
     const used = [
       'IMP-DYNAMIC',
-      'IMP-EMOTION',
+      'IMP-OLD-ENGINE',
       'EXP-001',
       'EXP-002',
       'EXP-003',
       'EXP-004',
       'EXP-005',
       'THM-001',
-      'THM-003',
       'THM-005',
       'THM-006',
-      'THM-007',
+      'THM-012',
       'SET-001',
       'SET-002',
       'SET-003',
@@ -86,6 +85,7 @@ describe('the inventory', () => {
       'CMP-008',
       'CMP-009',
       'CMP-010',
+      'CMP-011',
       'STY-001',
       'STY-002',
       'STY-003',
@@ -105,5 +105,8 @@ describe('the inventory', () => {
       'OUT-005',
     ]
     expect(used.filter((id) => !ids.has(id))).toEqual([])
+    // Each has a message a person reads, and no item that is not reported has one.
+    const worded = (inventory as { id: string; message?: string }[]).filter((item) => item.message)
+    expect(worded.map((item) => item.id).sort()).toEqual([...used].sort())
   })
 })

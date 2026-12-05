@@ -84,15 +84,14 @@ describe('Typography', () => {
     expect(Object.keys(element.attributes()).sort()).toEqual(['class', 'datetime', 'id'])
   })
 
-  it('merges class, style and slotProps.root', () => {
+  it('puts its class, style and data-* on its element', () => {
     const sheet = StyleSheet.create({ own: { color: 'red' } })
     const { element } = mountComponent(Typography, {
       class: 'a',
       style: sheet.own,
-      slotProps: { root: { className: 'b', 'data-slot': 'on' } },
+      'data-slot': 'on',
     }).find('p')
     expect(element.classList).toContain('a')
-    expect(element.classList).toContain('b')
     expect(element.getAttribute('data-slot')).toBe('on')
     expect(rulesOf(element)).toContain('color:red')
   })

@@ -57,6 +57,10 @@ import { NumberInput } from '@gild-ui/react/NumberInput'
 It takes the styled-system space props, `width`, `minWidth`, `maxWidth`, `className` and
 `data-testid` too.
 
+### Where props go
+
+`style`, `className` and the style props (`m`, `width`...) go to the root, the frame: the visible box with the border (the `role="spinbutton"` input in it is borderless), where a layout takes hold. `id`, `data-*` (`data-testid` too) and `aria-*` go to the `role="spinbutton"` input, the element the user works: assistive technology reads its name there, and a form or a test reaches it. `slotProps.root` puts an attribute on the frame.
+
 ## Typing and settling
 
 What is typed is the user's: `12.` stays as typed while it is told as `12`, and text that is not

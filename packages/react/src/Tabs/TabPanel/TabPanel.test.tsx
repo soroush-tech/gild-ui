@@ -9,6 +9,7 @@ import { ThemeProvider } from '../../theme/ThemeProvider'
 import type { ReactNode } from 'react'
 import { TabPanel } from './TabPanel'
 import { themeWith } from '../../utils/test/themeWith'
+import { rootCases } from '../../utils/test/rootCases'
 
 const renderPanels = (shouldKeepMounted = false) =>
   renderWithTheme(
@@ -88,5 +89,39 @@ describe('TabPanel theme defaults', () => {
       { wrapper: withTheme(theme) }
     )
     expect(screen.getByText('Panel B')).not.toBeVisible()
+  })
+})
+
+describe('TabPanel overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <TabContext defaultValue="a">
+          <TabPanel value="a" data-testid="panel" {...props} />
+        </TabContext>
+      ),
+      () => screen.getByTestId('panel')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})
+
+describe('TabPanel attributes', () => {
+  it('keeps the role, id and name that wire it to its tab over its own', () => {
+    renderWithTheme(
+      <TabContext defaultValue="a">
+        <TabList>
+          <Tab value="a" label="A" />
+        </TabList>
+        <TabPanel value="a" data-testid="panel" aria-label="Other" {...{ role: 'region' }}>
+          A
+        </TabPanel>
+      </TabContext>
+    )
+    const panel = screen.getByTestId('panel')
+    expect(panel).toHaveAttribute('role', 'tabpanel')
+    expect(panel).toHaveAttribute('aria-label', 'Other')
+    expect(panel).toHaveAttribute('aria-labelledby', screen.getByRole('tab').id)
   })
 })

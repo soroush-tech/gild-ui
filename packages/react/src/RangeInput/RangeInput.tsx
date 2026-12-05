@@ -3,7 +3,7 @@
 import { Fragment, useId, useRef, type ComponentProps, type ReactNode } from 'react'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, styled, type LiveValue } from '../style/styled'
-import { isMirrored } from '../style/mirrored'
+import { dir } from '@umber-style/rtl'
 import { useLiveValue } from '../style/hooks/useLiveValue'
 import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
@@ -14,6 +14,7 @@ import { useRangeInput, type RangeInputValue } from './hooks/useRangeInput'
 import { getMarks, valueToPercent, type Mark, type Orientation } from './utils/range'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { RangeInputSlot } from './RangeInput.types'
+import { splitAttributes } from '../utils/splitAttributes'
 
 export type { Mark as RangeInputMark } from './utils/range'
 export type RangeInputTrack = 'normal' | false | 'inverted'
@@ -72,9 +73,11 @@ export interface RangeInputProps
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<RangeInputSlot>
+  /** On every thumb's input, as every `aria-*` attribute: each is a `role="slider"`. `getAriaLabel` wins for its thumb. */
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-describedby'?: string
+  /** On the first thumb's input, as every `data-*` attribute (and `id`): a test finds one slider. */
   'data-testid'?: string
 }
 
@@ -203,15 +206,15 @@ const RangeInputTrack = styled('span', {
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     ...(orientation === 'vertical'
       ? {
-          bottom: `${from}`,
-          height: `${span}`,
+          bottom: from,
+          height: span,
           insetInlineStart: '50%',
           width: thickness,
           marginInlineStart: `calc(${thickness} / -2)`,
         }
       : {
-          insetInlineStart: `${from}`,
-          width: `${span}`,
+          insetInlineStart: from,
+          width: span,
           top: '50%',
           height: thickness,
           marginTop: `calc(${thickness} / -2)`,
@@ -289,10 +292,8 @@ const RangeInputMarkLabel = styled('span', {
       ? { insetInlineStart: `calc(50% + ${thumb})`, transform: 'translateY(50%)' }
       : {
           top: `calc(50% + ${thumb})`,
-          transform: 'translateX(-50%)',
-          // Its edge is the start edge: right to left, the centering goes the other way (an app that
-          // mirrors itself flips the transform above on its own).
-          ...(!isMirrored() && { '[dir="rtl"] &': { transform: 'translateX(50%)' } }),
+          // Its edge is the start edge: right to left, the centering goes the other way.
+          transform: dir({ ltr: 'translateX(-50%)', rtl: 'translateX(50%)' }),
         }),
   }
 })
@@ -345,13 +346,13 @@ const RangeInputThumb = styled('span', {
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     ...(orientation === 'vertical'
       ? {
-          bottom: `${place}`,
+          bottom: place,
           insetInlineStart: '50%',
           marginInlineStart: `calc(${thumb} / -2)`,
           marginBottom: `calc(${thumb} / -2)`,
         }
       : {
-          insetInlineStart: `${place}`,
+          insetInlineStart: place,
           top: '50%',
           marginTop: `calc(${thumb} / -2)`,
           marginInlineStart: `calc(${thumb} / -2)`,
@@ -413,8 +414,7 @@ const RangeInputValueLabel = styled('span', {
           bottom: '100%',
           insetInlineStart: '50%',
           marginBottom: theme.space[1],
-          transform: 'translateX(-50%)',
-          ...(!isMirrored() && { '[dir="rtl"] &': { transform: 'translateX(50%)' } }),
+          transform: dir({ ltr: 'translateX(-50%)', rtl: 'translateX(50%)' }),
         }),
   })
 )
@@ -457,9 +457,14 @@ export function RangeInput({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
-  'data-testid': dataTestid,
-  ...rest
+  ...others
 }: Readonly<RangeInputProps>) {
+  // The `aria-*` attributes go to every thumb's input, each a slider; the `data-*` ones, as `id`, to the
+  // first, so a test id names one element. The style props and `style` and `className` stay on the root.
+  const [attributes, rest] = splitAttributes(others)
+  const ariaAttributes = Object.fromEntries(
+    Object.entries(attributes).filter(([key]) => key.startsWith('aria-'))
+  )
   const dp = useDefaultProps('RangeInput')
   const fc = useFormControl({
     id: idProp,
@@ -518,7 +523,6 @@ export function RangeInput({
       ref={rootRef}
       isDisabled={fc.disabled}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       {...axis}
       {...range.rootProps}
       {...rest}
@@ -590,6 +594,7 @@ export function RangeInput({
             )}
             <RangeInputInput
               {...slotProps?.input}
+              {...(index === 0 ? attributes : ariaAttributes)}
               type="range"
               orientation={orientation}
               data-index={index}

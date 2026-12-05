@@ -4,7 +4,7 @@ import { baseTheme, createTheme } from '@gild-ui/core/theme'
 import { useTheme } from '../useTheme'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Button } from '../Button'
-import { ThemeProvider } from './ThemeProvider'
+import { ThemeProvider, type ThemeProviderProps } from './ThemeProvider'
 
 const light = createTheme(baseTheme, { name: 'light' })
 
@@ -14,7 +14,7 @@ const Name = defineComponent(() => {
   return () => h('output', theme.value.name)
 })
 
-const nameUnder = (props: Record<string, unknown>) =>
+const nameUnder = (props: ThemeProviderProps) =>
   mount({ render: () => h(ThemeProvider, props, () => h(Name)) })
     .find('output')
     .text()

@@ -14,6 +14,7 @@ import { useTheme } from '../styleEngine'
 import { inputVariantStyles } from '../utils/inputVariantStyles'
 import { themeDefault } from '@gild-ui/core/theme'
 import { getFocusRing, getInputMinWidth } from '../utils/inputStyles'
+import { splitAttributes } from '../utils/splitAttributes'
 
 export type NativeSelectColor = keyof Theme['palette']
 export type NativeSelectTextColor = keyof Theme['text']
@@ -56,7 +57,7 @@ export interface NativeSelectProps
   iconName?: IconName
   /** Extra props for the dropdown icon. */
   iconProps?: Omit<IconProps, 'name'>
-  /** Extra attributes spread onto the native `<select>`. Explicit top-level props take priority. */
+  /** Extra attributes spread onto the native `<select>`. Explicit top-level props, `data-*` and `aria-*` too, take priority. */
   selectProps?: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'style'>
   id?: string
   name?: string
@@ -75,6 +76,11 @@ export interface NativeSelectProps
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<NativeSelectSlot>
+  /** On the `<select>`, as every `aria-*` attribute: the element the user works. */
+  'aria-label'?: string
+  'aria-labelledby'?: string
+  'aria-describedby'?: string
+  /** On the `<select>`, as every `data-*` attribute. `slotProps.root` puts one on the frame. */
   'data-testid'?: string
 }
 
@@ -301,9 +307,12 @@ export function NativeSelect({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
-  ...spaceProps
+  'aria-describedby': ariaDescribedby,
+  ...rest
 }: Readonly<NativeSelectProps>) {
+  // The `data-*` and `aria-*` attributes go to the `<select>`, the element the user works; the style
+  // props and `style` and `className` go to the frame, the visible box around it.
+  const [attributes, spaceProps] = splitAttributes(rest)
   // Resolve form-field props through context (Form → FormControl → explicit).
   const fc = useFormControl({
     id: idProp,
@@ -345,12 +354,12 @@ export function NativeSelect({
       fullWidth={fullWidth}
       borderRadius={borderRadius}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       {...spaceProps}
     >
       <StyledNativeSelect
         {...selectProps}
         {...mergeOverrides({ className: selectProps?.className }, slotProps?.select)}
+        {...attributes}
         id={id}
         name={name}
         disabled={disabled}
@@ -362,7 +371,9 @@ export function NativeSelect({
         value={value}
         defaultValue={uncontrolledDefault}
         onChange={handleChange}
-        aria-describedby={selectProps?.['aria-describedby'] ?? fc['aria-describedby']}
+        aria-describedby={
+          ariaDescribedby ?? selectProps?.['aria-describedby'] ?? fc['aria-describedby']
+        }
       >
         {placeholder !== undefined && (
           <option value="" disabled hidden>

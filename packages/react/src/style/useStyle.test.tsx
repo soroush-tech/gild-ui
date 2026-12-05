@@ -50,7 +50,7 @@ describe('a live value in the style prop', () => {
     function Thumb() {
       const [left, set] = useStyleValue(10, '%')
       setLeft = set
-      const style = useMemo(() => css({ left: `${left}` }), [left])
+      const style = useMemo(() => css({ left }), [left])
       return (
         <Paper data-testid="thumb" style={style}>
           x

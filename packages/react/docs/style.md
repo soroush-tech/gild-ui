@@ -63,7 +63,7 @@ import { useMemo } from 'react'
 
 function Thumb() {
   const [left, setLeft] = useStyleValue(10, '%')
-  const style = useMemo(() => css({ left: `${left}` }), [left])
+  const style = useMemo(() => css({ left }), [left])
   return <Paper style={style} onPointerMove={(event) => setLeft(event.clientX / 4)} />
 }
 ```
@@ -72,7 +72,7 @@ function Thumb() {
 
 ## Slots
 
-A component with parts a theme can style (`<Name>Slot` in its folder) takes `slotProps`, keyed by exactly those slot names. Each slot takes a `style` (as above), a `className`, and `data-*` and `aria-*` attributes, and nothing else: what a component controls (its handlers, its `ref`, its `id`) is not open to a slot. A slot's `style` is merged after the slot's own styles and the theme's, so it wins.
+A component with more than one part a theme can style (`<Name>Slot` in its folder) takes `slotProps`, keyed by exactly those slot names. One whose only slot is `root` (`View`, `Typography`, `Paper`, ...) takes none: its own `style`, `className`, `data-*` and `aria-*` are the root's. Each slot takes a `style` (as above), a `className`, and `data-*` and `aria-*` attributes, and nothing else: what a component controls (its handlers, its `ref`, its `id`) is not open to a slot. A slot's `style` is merged after the slot's own styles and the theme's, so it wins.
 
 ```tsx
 <Tooltip
@@ -85,6 +85,15 @@ A component with parts a theme can style (`<Name>Slot` in its folder) takes `slo
 ```
 
 The slots of every component are on its Specs page, from the catalog. The slot `root` is the component's root element, the one the `style` prop reaches: `slotProps.root.style` and `style` are the same channel, and when both are given `style` is merged after `slotProps.root.style`, so it wins. Class names of both are joined.
+
+### Where props go
+
+A component's own props reach two places. Its look - `style`, `className` and the style props (`m`, `width`, ...) - goes to the root, the outermost box, where layout works. Its attributes and behaviour - `aria-*`, `data-*` (`data-testid` too), `id`, form attributes and handlers - go to its main element: the one with the role, that the user works, where assistive technology reads a name and a state and where a form or a test finds the control. In most components the two are one element. Where they are not, the component's README says which is which: the `<input>` of a `Checkbox`, `Switch`, `Radio`, `TextInput`, `NumberInput`, `RangeInput` or `Autocomplete`, the `<select>` of a `NativeSelect`, the `role="menu"` list of a `Menu` and a `ContextMenu`, the `role="tab"` of a `Tab`, the `<button>` of an `AccordionSummary`, the `role="status"` box of a `Snackbar`, the body of a `Chip`. `slotProps` reaches the other side: `slotProps.root` for an attribute on the wrapper, `slotProps.input` for a look on the input.
+
+```tsx
+// The class and the margin go to the frame; the test id and the description to the <input>.
+<TextInput className="search" m={2} data-testid="search" aria-description="Searches the docs" />
+```
 
 ## `styled(Component)`
 
@@ -134,7 +143,7 @@ const Tint = styled('div')(({ theme }) => ({
 
 ## The theme a style function is given
 
-In a function of `styled`, `StyleSheet.create`, `keyframes` or `Global`, `theme` is the CSS variable that holds each token (`var(--soroush-space-2)`), typed so: `theme.space[2] * 2` is a type error, where it used to compile and give `NaN`. Compute with `multiply`, `add`, `subtract`, `divide` and `negate`, or read the number from `useTheme()`. The parts of a theme that are not CSS values (`sizes`, `typography`, `layout`, `transitions`, `breakpoints`, `components`, `defaults`) keep their real types. A function you write outside of `styled` types its parameter `StyleTheme` (from `@gild-ui/react`) when it is passed to `styled`, and `ThemeRefs<AppTheme>` (from `@gild-ui/react/engine`) when it is passed to `Global`, `StyleSheet.create` or `keyframes`; or it leaves the parameter without a type.
+In a function of `styled`, `StyleSheet.create`, `keyframes` or `Global`, `theme` is the CSS variable that holds each token (`var(--soroush-space-2)`), typed so: `theme.space[2] * 2` is a type error, where it used to compile and give `NaN`. Compute with `multiply`, `add`, `subtract`, `divide` and `negate`, or read the number from `useTheme()`. The parts of a theme that are not CSS values (`sizes`, `typography`, `layout`, `transitions`, `breakpoints`, `components`, `defaults`) keep their real types. A function you write on its own types its parameter `StyleTheme` (from `@gild-ui/react`), whichever of `styled`, `Global`, `StyleSheet.create` and `keyframes` it is passed to, with registered themes or without; or it leaves the parameter without a type.
 
 ## Class components
 

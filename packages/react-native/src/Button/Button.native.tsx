@@ -10,7 +10,7 @@ import { mergeOverrides } from '../platform/overrides'
 import { alpha, styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
 import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import type { StyleTheme, AppTheme as Theme } from '../../../react/src/theme/themes'
+import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
 import type { ButtonProps, ButtonSize } from '../../../react/src/Button/Button.types'
 
 // The phone's Button, over the same props as the web's: a `Pressable` for the root, a `Text` for the

@@ -13,6 +13,7 @@ import { inputVariantStyles } from '../utils/inputVariantStyles'
 import { themeDefault } from '@gild-ui/core/theme'
 import { getFocusRing, getInputMinWidth } from '../utils/inputStyles'
 import { mergeOverrides } from '#overrides'
+import { splitAttributes } from '../utils/splitAttributes'
 import type {
   TextInputColor,
   TextInputProps,
@@ -254,9 +255,12 @@ export function TextInput({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
-  ...spaceProps
+  'aria-describedby': ariaDescribedby,
+  ...rest
 }: Readonly<TextInputProps>) {
+  // The `data-*` and `aria-*` attributes go to the native element, the one the user types in; the
+  // style props and `style` and `className` go to the frame, the visible box around it.
+  const [attributes, spaceProps] = splitAttributes(rest)
   // Resolve form-field props through context (Form → FormControl → explicit). Explicit
   // props win; `color` keeps TextInput's own default since its domain is palette-only.
   const fc = useFormControl({
@@ -296,11 +300,17 @@ export function TextInput({
     readOnly,
     onChange,
     value,
-    ...mergeOverrides({ className: classes?.input }, slotProps?.input),
+    ...mergeOverrides(
+      { className: inputProps?.className },
+      { className: classes?.input },
+      slotProps?.input
+    ),
+    ...attributes,
     type: isTextarea ? undefined : type,
     rows: isMultiline && rows !== undefined ? Number(rows) : undefined,
     size,
-    'aria-describedby': inputProps?.['aria-describedby'] ?? fc['aria-describedby'],
+    'aria-describedby':
+      ariaDescribedby ?? inputProps?.['aria-describedby'] ?? fc['aria-describedby'],
   }
 
   let inputElement = (
@@ -336,7 +346,6 @@ export function TextInput({
       fullWidth={fullWidth}
       borderRadius={borderRadius}
       {...mergeOverrides(slotProps?.root, { style, className: rootClassName })}
-      data-testid={dataTestid}
       {...spaceProps}
     >
       {inputElement}

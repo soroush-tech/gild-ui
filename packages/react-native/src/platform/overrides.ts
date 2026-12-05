@@ -41,8 +41,5 @@ export function mergeOverrides(...parts: (SlotOverride | undefined)[]): Record<s
 
 /** A component made by `styled` with its `style` narrowed to `StyleOverride`. */
 export type StrictStyled<C extends ElementType> = FunctionComponent<
-  Omit<ComponentProps<C>, 'style' | 'slotProps'> & {
-    style?: StyleOverride
-    slotProps?: SlotProps<'root'>
-  }
+  Omit<ComponentProps<C>, 'style'> & { style?: StyleOverride }
 >

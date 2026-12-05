@@ -1,4 +1,4 @@
-import type { Theme } from '../theme/types'
+import type { ThemeShape } from '../theme/shape'
 
 /** A value that survives `JSON.stringify` - all a catalog holds. */
 export type JsonValue =
@@ -21,7 +21,7 @@ export interface ExampleNode {
 }
 
 /** A theme scale a prop's values come from - `palette` for `color`. The theme's own keys name it. */
-export type ThemeScale = keyof Theme
+export type ThemeScale = keyof ThemeShape
 
 /** A prop a picker offers, and where its values come from. */
 export interface CatalogOption {

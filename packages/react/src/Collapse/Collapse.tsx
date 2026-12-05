@@ -123,7 +123,7 @@ export function Collapse({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
+  ...rest
 }: Readonly<CollapseProps>) {
   const theme = useTheme()
   const dp = useDefaultProps('Collapse')
@@ -181,6 +181,7 @@ export function Collapse({
 
   return (
     <CollapseRoot
+      {...rest}
       ref={rootRef}
       status={status}
       duration={duration}
@@ -188,7 +189,6 @@ export function Collapse({
       orientation={orientation}
       collapsedSize={collapsed}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
     >
       <CollapseWrapper ref={wrapperRef} orientation={orientation} {...slotProps?.wrapper}>
         <CollapseInner orientation={orientation} {...slotProps?.inner}>

@@ -1,31 +1,22 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { describeRootSlot } from '../../utils/test/describeRootSlot'
-import { mark } from '../../utils/test/slotMark'
-import { markProblems } from '../../utils/test/markProblems'
+import { rootCases } from '../../utils/test/rootCases'
 import { MenuItem } from '../../MenuItem'
 import { MenuList } from '../MenuList'
 import { MenuDivider } from './MenuDivider'
 
-describeRootSlot(
-  'MenuDivider',
-  (props) => (
-    <MenuList aria-label="Edit">
-      <MenuItem>Cut</MenuItem>
-      <MenuDivider {...props} />
-    </MenuList>
-  ),
-  () => screen.getByRole('separator')
-)
-
-describe('MenuDivider slots', () => {
-  it('has a root slot only, the separator itself', () => {
-    renderWithTheme(
-      <MenuList aria-label="Edit">
-        <MenuDivider slotProps={{ root: mark('root') }} />
-      </MenuList>
+describe('MenuDivider overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <MenuList aria-label="Edit">
+          <MenuItem>Cut</MenuItem>
+          <MenuDivider {...props} />
+        </MenuList>
+      ),
+      () => screen.getByRole('separator')
     )
-    expect(markProblems('root')).toEqual([])
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
   })
 })

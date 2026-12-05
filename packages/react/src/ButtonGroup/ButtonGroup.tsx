@@ -9,8 +9,7 @@ import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { ButtonGroupSlot } from './ButtonGroup.types'
+import type { StyleOverride } from '#overrides'
 
 export type ButtonGroupOrientation = 'horizontal' | 'vertical'
 
@@ -33,10 +32,8 @@ export interface ButtonGroupProps
   /** Group fills its container; children share the width. Default: `false`. */
   fullWidth?: boolean
   as?: ElementType
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<ButtonGroupSlot>
 }
 
 const shouldForwardProp = createShouldForwardProp([...props, 'orientation', 'fullWidth', 'variant'])
@@ -80,27 +77,29 @@ const orientationStyles = ({
       '& > *:not(:first-of-type)': { marginTop: overlap },
     }
   }
+  // A row's corners, overlap and seam are on its start and end sides, so they follow the buttons
+  // right to left - with or without the plugin, which leaves logical properties as they are.
   return {
     flexDirection: 'row' as const,
     '& > *:first-of-type': {
-      borderTopLeftRadius: r,
-      borderBottomLeftRadius: r,
-      borderTopRightRadius: 0,
-      borderBottomRightRadius: 0,
+      borderStartStartRadius: r,
+      borderEndStartRadius: r,
+      borderStartEndRadius: 0,
+      borderEndEndRadius: 0,
     },
     '& > *:last-of-type': {
-      borderTopRightRadius: r,
-      borderBottomRightRadius: r,
-      borderTopLeftRadius: 0,
-      borderBottomLeftRadius: 0,
+      borderStartEndRadius: r,
+      borderEndEndRadius: r,
+      borderStartStartRadius: 0,
+      borderEndStartRadius: 0,
     },
     '& > *:not(:first-of-type):not(:last-of-type)': { borderRadius: 0 },
     '& > *:only-child': { borderRadius: r },
-    '& > *:not(:first-of-type)': { marginLeft: overlap },
+    '& > *:not(:first-of-type)': { marginInlineStart: overlap },
   }
 }
 
-// Each seam is painted on the leading edge of the trailing button (left edge when
+// Each seam is painted on the leading edge of the trailing button (its start edge when
 // horizontal, top edge when vertical) so exactly one border shows there:
 // - `outlined` buttons already carry a main-colored border, so the trailing edge is
 //   made `transparent` - otherwise the `-thin` overlap would stack two borders and
@@ -114,7 +113,7 @@ const dividerStyles = ({
   color: colorProp,
 }: GroupRootProps & { theme: StyleTheme }) => {
   const color = colorProp ?? themeDefault(theme, 'color', 'primary')
-  const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderLeftColor'
+  const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderInlineStartColor'
   if (variant === 'outlined') {
     return { '& > *:not(:first-of-type)': { [edge]: 'transparent' } }
   }
@@ -158,7 +157,6 @@ export function ButtonGroup({
   children,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<ButtonGroupProps>) {
   const context = useMemo(
@@ -177,7 +175,8 @@ export function ButtonGroup({
         color={color}
         fullWidth={fullWidth}
         {...rest}
-        {...mergeOverrides(slotProps?.root, { style, className })}
+        style={style}
+        className={className}
       >
         {children}
       </GroupRoot>

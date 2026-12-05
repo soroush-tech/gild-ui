@@ -6,6 +6,7 @@ import { derivedBy } from '../../../react/src/theme/derivedTheme'
 import { baseTheme, type Theme } from '../../../react/src/theme/themes'
 import { phoneTheme } from '../phoneTheme'
 import type { ThemeProviderProps } from '../../../react/src/theme/ThemeProvider'
+import type { ProviderTheme } from '../../../react/src/theme/exact'
 
 const noDefaults: ThemeDefaults = {}
 
@@ -31,10 +32,10 @@ const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
  * The theme of the subtree: the same props as `@gild-ui/react`'s provider, over the binding for
  * phones. It renders no element, so there is nothing to server-render and no class to hydrate.
  */
-export function ThemeProvider<T extends Theme = Theme>(
+export function ThemeProvider<T extends ProviderTheme = Theme>(
   props: Readonly<ThemeProviderProps<T>>
 ): ReactElement
-export function ThemeProvider<T extends Theme = Theme>({
+export function ThemeProvider<T extends ProviderTheme = Theme>({
   children,
   theme,
   defaults,

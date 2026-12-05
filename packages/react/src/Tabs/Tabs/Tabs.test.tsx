@@ -364,10 +364,22 @@ describe('Tabs', () => {
     it('sits under the selected tab, and hides with none selected', () => {
       measure({ offsetLeft: 40, offsetWidth: 90 })
       const { unmount } = renderViews({ defaultValue: 'system' })
-      expect(indicator()).toHaveStyle({ display: 'block', left: '40px', width: '90px' })
+      expect(indicator()).toHaveStyle({ display: 'block', insetInlineStart: '40px', width: '90px' })
       unmount()
       renderViews()
       expect(indicator()).toHaveStyle({ display: 'none' })
+    })
+
+    it('counts from the right edge of the list in a right-to-left page', () => {
+      measure({ offsetLeft: 40, offsetWidth: 90 })
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+      document.documentElement.dir = 'rtl'
+      try {
+        renderViews({ defaultValue: 'system' })
+        expect(indicator()).toHaveStyle({ insetInlineStart: '170px', width: '90px' })
+      } finally {
+        document.documentElement.removeAttribute('dir')
+      }
     })
 
     it('sits beside the selected tab when vertical', () => {
@@ -386,9 +398,11 @@ describe('Tabs', () => {
       )
       const { rerender } = renderWithTheme(views('horizontal'))
       rerender(views('vertical'))
-      expect(indicator().style).toMatchObject({ left: '', width: '', top: '30px', height: '24px' })
+      expect(indicator().style.getPropertyValue('inset-inline-start')).toBe('')
+      expect(indicator().style).toMatchObject({ width: '', top: '30px', height: '24px' })
       rerender(views('horizontal'))
-      expect(indicator().style).toMatchObject({ top: '', height: '', left: '40px', width: '90px' })
+      expect(indicator().style.getPropertyValue('inset-inline-start')).toBe('40px')
+      expect(indicator().style).toMatchObject({ top: '', height: '', width: '90px' })
     })
 
     it('re-measures through action.updateIndicator', () => {
@@ -399,14 +413,16 @@ describe('Tabs', () => {
       act(() => {
         action.current!.updateIndicator()
       })
-      expect(indicator()).toHaveStyle({ left: '12px', width: '60px' })
+      expect(indicator()).toHaveStyle({ insetInlineStart: '12px', width: '60px' })
     })
   })
 
-  it('forwards id, className, data-testid and space props', () => {
+  it('puts id and data-testid on the tablist, className and space props on the root', () => {
     renderViews({ id: 'views', className: 'c', 'data-testid': 'tabs', p: 1 })
-    const root = screen.getByTestId('tabs')
-    expect(root).toHaveAttribute('id', 'views')
+    const list = screen.getByTestId('tabs')
+    expect(list).toHaveAttribute('role', 'tablist')
+    expect(list).toHaveAttribute('id', 'views')
+    const root = list.parentElement!
     expect(root).toHaveClass('c')
     expect(root).toHaveStyle({ padding: baseTheme.space[1] })
   })
@@ -453,7 +469,7 @@ describe('theme.components.Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(screen.getByTestId('tabs')).toHaveStyle({
+    expect(screen.getByTestId('tabs').parentElement).toHaveStyle({
       borderStyle: 'dashed',
       borderColor: baseTheme.border.primary,
     })
@@ -495,6 +511,6 @@ describe('theme.components.Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(screen.getByTestId('tabs')).toHaveStyle({ margin: baseTheme.space[2] })
+    expect(screen.getByTestId('tabs').parentElement).toHaveStyle({ margin: baseTheme.space[2] })
   })
 })

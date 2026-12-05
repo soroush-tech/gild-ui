@@ -54,10 +54,14 @@ import { RangeInput } from '@gild-ui/react/RangeInput'
 | `error`                              | `boolean`                                     | its `FormControl`'s              | The track and thumbs take the error color, and the inputs are `aria-invalid`.                                      |
 | `name`                               | `string`                                      | -                                | What a form submits each thumb's value as - one entry for each thumb.                                              |
 | `id`                                 | `string`                                      | its `FormControl`'s              | On the first thumb's input, which a `FormLabel` targets.                                                           |
-| `aria-label`, `aria-labelledby`, ... |                                               |                                  | On each thumb's input.                                                                                             |
+| `aria-label`, `aria-labelledby`, ... |                                               |                                  | On each thumb's input. `data-*` go to the first's, as `id`.                                                        |
 
 It takes the styled-system space props, `width`, `height`, `minWidth`, `maxWidth`, `minHeight`,
 `maxHeight`, `className` and `data-testid` too.
+
+### Where props go
+
+`style`, `className` and the style props go to the root, the box of the rail and the thumbs. `aria-*` go to every thumb's input, each a `role="slider"` that assistive technology names on its own (`getAriaLabel` wins over `aria-label` for its thumb). `id` and `data-*` (`data-testid` too) go to the first thumb's input, the one a `<label for>` names: a slider with one thumb - the common case - has them on its one input, and one with two does not repeat a test id. `slotProps.root` puts an attribute on the root, `slotProps.input` one on every input.
 
 ## Keys
 

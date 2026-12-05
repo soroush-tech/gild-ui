@@ -51,7 +51,7 @@ Each scale is a named, consumer-extensible interface (declared in `src/theme/the
 
 ### Theme augmentation
 
-The entire type layer is declared natively - as plain exported interfaces owned by this package - in `src/theme/themes.ts`. `Theme` is this package's own type, not the engine's: the styling engine is an internal implementation detail (see `src/styleEngine.ts`) and is never part of the public type surface. `declare module '@gild-ui/core/theme'` is the augmentation surface consumers use to extend scales by declaration merging; it survives tsdown's chunked d.ts output the same way augmenting an external module used to (verified by `type-tests/augmentation.ts`).
+The entire type layer is declared natively - as plain exported interfaces owned by this package - in `src/theme/themes.ts`. `Theme` is this package's own type, not the engine's: the styling engine is an internal implementation detail (see `src/styleEngine.ts`) and is never part of the public type surface. `Theme` is the app's registered theme (`ThemeShape`, the built-in shape, when none is registered), so a key the app's themes add is typed with no declaration; what builds a theme (`createTheme`, `defineThemes`, `baseTheme`, a `components` callback's `theme`) is typed by `ThemeShape`, never `Theme`, which is computed from it. `declare module '@gild-ui/core/theme'` is the augmentation surface a library uses to add a theme key of its own (`ThemeShape`, or a scale interface) by declaration merging; it survives tsdown's chunked d.ts output the same way augmenting an external module used to (verified by `type-tests/augmentation.ts`).
 
 ```ts
 import { type Theme } from '@gild-ui/core/theme'
@@ -60,9 +60,9 @@ type MyColorProp = keyof Theme['text'] // 'inherit' | 'initial' | 'primary' | ..
 type MyBgProp = keyof Theme['background'] // 'backdrop' | 'modal' | 'primary' | ...
 ```
 
-**Consumers of the published package** extend scales by augmenting `@gild-ui/core/theme` (see the README's "Theming" section), build the values with `createTheme(base, overrides)`, and pass the finished theme to `ThemeProvider`'s `theme` prop. `type-tests/augmentation.ts` (run by `pnpm test:types`) verifies this recipe against the real dist d.ts.
+**Consumers of the published package** add keys in their themes, built with `createTheme(base, overrides)` and registered once (see the README's "Theming" section), and pass a finished theme to `ThemeProvider`'s `theme` prop; they declare nothing per key. `type-tests/augmentation.ts` (run by `pnpm test:types`) verifies this recipe against the real dist d.ts.
 
-**The in-repo app must NOT augment scale interfaces with new keys** - the monorepo consumes package _source_, so a merged required key would fail the `light: Theme` completeness check inside `src/theme/themes.ts`. The app only overrides values (`apps/web/src/theme/themes.ts` via `createTheme`).
+**The in-repo app must NOT augment scale interfaces with new keys** - the monorepo consumes package _source_, so a merged required key would fail the `ThemeShape` completeness check of `baseTheme` inside `src/theme/themes.ts`. The app only overrides values (`apps/web/src/theme/themes.ts` via `createTheme`).
 
 **New scale interfaces must be declared natively in `src/theme/themes.ts`** (not inside a `declare module` block - this package owns them outright), so member identity stays stable across d.ts chunks.
 
@@ -146,7 +146,19 @@ export interface MyComponentProps
 
 Export prop types - Storybook's `storiesOptions.ts` will import and use them in `satisfies` constraints.
 
-Every component that renders an element takes `style?: StyleOverride` and, when it has slots, `slotProps?: SlotProps<NameSlot>` (both from `style/overrides.ts`; `NameSlot` is the union in `Name.types.ts`). Omit React's `style` from the HTML props it extends. `style` goes to the root styled element, and each slot's element takes `{...slotProps?.slot}`; the root merges `mergeOverrides(slotProps?.root, { style, className })`, so the `style` prop wins over `slotProps.root.style`. A component that renders no element of its own (a provider, a transition wrapper) takes neither. See [`docs/style.md`](./docs/style.md).
+Every component that renders an element takes `style?: StyleOverride` and, when it has slots besides `root`, `slotProps?: SlotProps<NameSlot>` (both from `style/overrides.ts`; `NameSlot` is the union in `Name.types.ts`). Omit React's `style` from the HTML props it extends. `style` goes to the root styled element, and each slot's element takes `{...slotProps?.slot}`; the root merges `mergeOverrides(slotProps?.root, { style, className })`, so the `style` prop wins over `slotProps.root.style`. A component whose only slot is `root` takes no `slotProps` - `slotProps.root` would repeat what its `style`, `className`, `data-*` and `aria-*` already do on that element - and gives its root `style` and `className` - as `{...mergeOverrides({ style, className })}` in a source `@gild-ui/react-native` shares, whose `#overrides` types that record as an open one - with its `theme.components.Name.styleOverrides.root` unchanged. A component that renders no element of its own (a provider, a transition wrapper) takes neither. See [`docs/style.md`](./docs/style.md).
+
+#### Where props go
+
+Decided 2026-12-05. A component may draw more than one element: its **root** is the outermost box, and its **main element** is the one with the role, that the user works - the `<button>` of an `AccordionSummary`, the `<input>` of a `Checkbox` or a `TextInput`, the `<select>` of a `NativeSelect`, the `role="tab"` of a `Tab`, the `role="menu"` list of a `Menu`, the `role="status"` box of a `Snackbar`. In most components the two are one element.
+
+| Prop                                                                                                               | Goes to             |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| `aria-*`, `data-*` (`data-testid` too), `id`, form attributes, event handlers, `ref` where the component takes one | the main element    |
+| `style`, `className`, the style props (`m`, `width`, ...)                                                          | the root            |
+| `slotProps.<slot>`                                                                                                 | that slot's element |
+
+`slotProps` reaches the other side: `slotProps.root` puts attributes on a wrapper, `slotProps.input` a look on an inner element. A component that draws one element - its root is its main element, and nothing else - takes no `slotProps`. Assistive technology reads a name and a state from the element with the role, a form and a test need the real control, layout works on the outermost box only, and a `style` on a visually hidden native input does nothing. Two kinds keep their look on a box that is not the root's element by name: a frame-style field (`TextInput`, `NumberInput`, `Autocomplete`, `NativeSelect`) has its border on the root frame and a borderless input inside, so `style` and `className` stay on the frame; a `MenuItem` takes `style` on its row (its `root` slot), as the outer `entry` exists only with a submenu or a note. `splitAttributes` (`utils/splitAttributes.ts`) takes the `data-*` and `aria-*` out of a component's rest props for its main element; `describeMain` (`utils/test/describeMain.tsx`) tests it, and `themeComponents.spec.tsx` holds every component of the catalog to the rule.
 
 ### 2. Prop forwarding
 
@@ -292,8 +304,8 @@ Minimum coverage:
 
 - Children render correctly
 - Each custom prop applies the expected CSS
-- HTML attribute passthrough (`className`, `data-*`, `aria-*`, `onClick`)
-- `style` (an entry, and a list with `false`) and `slotProps` for every slot: its entry, class name and attributes land on the slot's element, and on the root `style` wins over `slotProps.root.style`
+- HTML attribute passthrough (`className`, `data-*`, `aria-*`, `onClick`), each on the element the rule in "Where props go" names: a component whose main element is not its root uses `describeMain` (`utils/test/describeMain.tsx`)
+- `style` (an entry, and a list with `false`) and `slotProps` for every slot: its entry, class name and attributes land on the slot's element, and on the root `style` wins over `slotProps.root.style`. A component whose only slot is `root` takes no `slotProps`: the cases of `rootCases` (`utils/test/rootCases.ts`), run with an `it.each` in the test file, hold that its own `style`, `className`, `data-*` and `aria-*` land on the root
 - Variant → element mapping (if applicable)
 
 ---

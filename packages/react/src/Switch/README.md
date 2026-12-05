@@ -250,3 +250,7 @@ const overrides = StyleSheet.create({ tight: { padding: 0 } })
 
 ;<Switch style={overrides.tight} slotProps={{ label: { 'data-testid': 'switch-label' } }} />
 ```
+
+### Where props go
+
+`style`, `className` and the space props go to the root, the `<label>` around the control. `id`, `data-*` (`data-testid` too) and `aria-*` go to the hidden `role="switch"` input, the element with the role: assistive technology reads its name and state there, and a form or a test reaches it. `slotProps.root` puts an attribute on the label.

@@ -2,7 +2,7 @@
 
 import type { PaperElevation } from '../Paper'
 import { styled } from '../style/styled'
-import { keep } from '../style/mirrored'
+import { keep } from '@umber-style/rtl'
 import { type Theme } from '../theme/themes'
 import { get, system } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'

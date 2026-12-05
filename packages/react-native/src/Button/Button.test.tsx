@@ -199,6 +199,16 @@ describe('Button', () => {
     expect(painted('label')).toMatchObject({ fontSize: 20, textAlign: 'center' })
   })
 
+  it('takes `style` and `slotProps.root` after its own styles, the `style` last', () => {
+    const { slot, own } = StyleSheet.create({ slot: { opacity: 0.5 }, own: { opacity: 0.25 } })
+    renderThemed(
+      <Button data-testid="button" slotProps={{ root: { style: slot } }} style={own}>
+        Save
+      </Button>
+    )
+    expect(painted('button').opacity).toBe(0.25)
+  })
+
   it('takes `aria-*`, `slotProps` and `style`, and accepts `className`', () => {
     const { wide } = StyleSheet.create({ wide: { minWidth: 100 } })
     renderThemed(

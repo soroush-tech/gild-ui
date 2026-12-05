@@ -180,7 +180,7 @@ describe('findRootFiles', () => {
 })
 
 describe('listAppFiles', () => {
-  it('lists every file, sorted, and none in a hidden (but .storybook), output or dependency folder', () => {
+  it('lists every file, sorted, and none in a hidden (but .storybook), output, dependency or ignored folder', () => {
     const root = createTestApp({
       'src/b.ts': '',
       'src/a/c.json': '',
@@ -191,6 +191,9 @@ describe('listAppFiles', () => {
       '.env': '',
       '.storybook/preview.tsx': '',
       'a/b/c/d/e/f/deep.ts': '',
+      'storybook-static/assets/bundle.js': '',
+      '.gitignore': 'generated/\n',
+      'src/generated/types.ts': '',
     })
     expect(listAppFiles(root)).toEqual([
       '.storybook/preview.tsx',

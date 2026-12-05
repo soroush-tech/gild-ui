@@ -6,7 +6,7 @@ import { nodeFileSystem, type FileSystem } from '../apply/fileSystem'
 import { createTestApp, createTestIo } from '../testApp'
 import { runMigrate, type MigrateOptions } from './migrate'
 import type { MigrationStep } from './step'
-import { STEP_TWO, TEST_APP_FILES, TEST_STEPS } from './testSteps'
+import { STEP_THREE, STEP_TWO, TEST_APP_FILES, TEST_STEPS } from './testSteps'
 
 const YES: MigrateOptions = { isConfirmed: true, isDryRun: false, isJson: false, to: undefined }
 const read = (root: string, path: string) => readFileSync(join(root, path), 'utf8')
@@ -84,6 +84,37 @@ describe('runMigrate', () => {
     expect(await runMigrate(YES, second.io, TEST_STEPS)).toBe(2)
     expect(second.getOutput()).toContain('from @test/a 2.0.0 to @test/a 3.0.0 in 1 step:')
     expect(read(root, 'src/main.ts')).toContain('latestName')
+  })
+
+  it('writes a --to prerelease exactly, for the package and for what the step adds at its version, and a second run does nothing', async () => {
+    // The step adds a package of its own family at its own version, as a lockstep family does.
+    const withCompanion: MigrationStep = {
+      ...STEP_THREE,
+      plan: (app) => [
+        ...STEP_THREE.plan(app),
+        { kind: 'dependency', action: 'add', name: '@test/companion', range: '^3.0.0' },
+        { kind: 'dependency', action: 'add', name: '@other/tool', range: '^3.0.0' },
+      ],
+    }
+    const root = createTestApp(TEST_APP_FILES)
+    const first = createTestIo(root)
+    const options = { ...YES, to: '3.0.0-alpha.4' }
+    expect(await runMigrate(options, first.io, [STEP_TWO, withCompanion])).toBe(2)
+    expect(first.getOutput()).toContain('from @test/a 1.2.0 to @test/a 3.0.0-alpha.4 in 2 steps:')
+    expect(first.getOutput()).toContain('Done: test-app is on @test/a 3.0.0-alpha.4.')
+    expect(dependencies(root)).toEqual({
+      '@other/tool': '^3.0.0',
+      '@test/a': '3.0.0-alpha.4',
+      '@test/companion': '3.0.0-alpha.4',
+      '@test/helper': '^1.0.0',
+      react: '^19.0.0',
+    })
+
+    const second = createTestIo(root)
+    expect(await runMigrate(options, second.io, [STEP_TWO, withCompanion])).toBe(3)
+    expect(second.getOutput()).toBe(
+      'Already on @test/a 3.0.0-alpha.4: migrate has nothing to do.\n'
+    )
   })
 
   it('shows the plan and writes nothing on --dry-run', async () => {
@@ -252,6 +283,14 @@ describe('runMigrate', () => {
     expect(dependencies(root)['@test/a']).toBe('^2.0.0')
   })
 
+  it("ends with the step's follow-up line, a checklist or none before it", async () => {
+    const root = createTestApp(TEST_APP_FILES)
+    const quiet: MigrationStep = { ...STEP_TWO, plan: () => [], followUp: 'Then look around.' }
+    const { io, getOutput } = createTestIo(root)
+    expect(await runMigrate(YES, io, [quiet])).toBe(0)
+    expect(getOutput()).toMatch(/Done: test-app is on @test\/a 2\.0\.0\.\n\nThen look around\.\n$/)
+  })
+
   it('names an app with no name', async () => {
     const root = createTestApp({
       'package.json': JSON.stringify({ dependencies: { '@test/a': '^2.0.0' } }),
@@ -377,6 +416,9 @@ describe('runMigrate --json', () => {
     const { code, report } = await runJson(root, {}, [quiet])
     expect(code).toBe(0)
     expect(report.status).toBe('applied')
+    const followed = createTestApp(TEST_APP_FILES)
+    const step = { ...quiet, followUp: 'Then look around.' }
+    expect((await runJson(followed, {}, [step])).report.steps[0].followUp).toBe('Then look around.')
   })
 
   it('says nothing is to migrate: exit 3, with --dry-run too', async () => {

@@ -7,6 +7,7 @@ export default defineConfig({
     theme: 'src/theme/index.ts',
     breakpoints: 'src/breakpoints/index.ts',
     utils: 'src/utils/index.ts',
+    internal: 'src/internal/index.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,

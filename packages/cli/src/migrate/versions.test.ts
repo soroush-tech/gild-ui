@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { compareVersions, matchesRange, readRangeMinimum, toDeclaredRange } from './versions'
+import {
+  compareVersions,
+  isVersion,
+  matchesRange,
+  readRangeMinimum,
+  toDeclaredRange,
+} from './versions'
 
 describe('compareVersions', () => {
   it('orders by major, minor and patch, and finds equal versions equal', () => {
@@ -63,5 +69,14 @@ describe('toDeclaredRange', () => {
   it('declares a release with a caret and a prerelease exactly', () => {
     expect(toDeclaredRange('0.1.0')).toBe('^0.1.0')
     expect(toDeclaredRange('0.1.0-alpha.1')).toBe('0.1.0-alpha.1')
+  })
+})
+
+describe('isVersion', () => {
+  it('takes one exact version, a prerelease too, and nothing else', () => {
+    for (const version of ['0.1.0', '0.1.0-alpha.4', '1.2.3+build']) {
+      expect(isVersion(version)).toBe(true)
+    }
+    for (const text of ['alpha', '^0.1.0', '0.1', 'v0.1.0']) expect(isVersion(text)).toBe(false)
   })
 })

@@ -245,3 +245,16 @@ export const themes = defineThemes({ light: lightTheme, dark: darkTheme }, compo
 export const { light, dark } = themes
 
 export default themes
+
+declare module '@gild-ui/core/theme' {
+  interface Register {
+    themes: typeof themes
+  }
+}
+
+// Style props take raw values (p="13px") as in 2.x; remove this block and they take only your themes' tokens: https://gild-ui.soroush.design/react/theme/#defining-and-registering-your-themes
+declare module '@soroush.tech/styled-system' {
+  interface Register {
+    values: 'wide'
+  }
+}

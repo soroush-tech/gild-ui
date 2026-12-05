@@ -105,8 +105,8 @@ describe('Badge', () => {
 
     it('turns the pull round right to left', () => {
       render(<div dir="rtl">{view()}</div>, { wrapper: ThemeProvider })
-      // The rule for right to left sits in the stylesheet under [dir="rtl"].
-      const rtl = getStyleRulesFor(mark(), '[dir="rtl"]')
+      // The rule for right to left sits in the stylesheet under :dir(rtl).
+      const rtl = getStyleRulesFor(mark(), ':dir(rtl)')
       expect(rtl.map((rule) => rule.style.getPropertyValue('transform'))).toContain(
         'translate(-50%, -50%)'
       )

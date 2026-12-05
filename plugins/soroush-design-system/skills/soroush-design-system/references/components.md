@@ -13,7 +13,7 @@ Import every component from its own subpath.
 - **Grid** - Extends [`View`](https://gild-ui.soroush.design/react/View/).
 - **Paper** - An elevated surface primitive that extends `View`.
 - **Card** - A surface component with an optional title, caption, and variant-based visual treatment.
-- **Quote** - A `View` with a fixed 2px primary left border - used for terminal readouts and markdown blockquotes.
+- **Quote** - A `View` with a fixed 2px primary border on the side its text starts - the left, and the right in a right-to-left page - used for terminal readouts and markdown blockquotes.
 - **AppBar** - Renders as `<header>`.
 - **Drawer** - A panel that slides in from a screen edge.
 - **Sidebar** - A collapsible vertical icon rail.

@@ -7,6 +7,7 @@ import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { Accordion } from '../Accordion'
 import { AccordionSummary, type AccordionSummaryProps } from './AccordionSummary'
 import { themeWith } from '../../utils/test/themeWith'
+import { describeMain } from '../../utils/test/describeMain'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -59,9 +60,16 @@ describe('AccordionSummary', () => {
     expect(icon).toHaveStyle({ transform: 'rotate(180deg)' })
   })
 
-  it('takes a class name and a test id on its heading', () => {
+  it('takes a class name on its heading, and a test id on its button', () => {
     renderWithTheme(view({ className: 'extra' }))
-    expect(screen.getByTestId('summary')).toHaveClass('extra')
+    expect(screen.getByTestId('summary')).toBe(screen.getByRole('button'))
+    expect(screen.getByRole('heading')).toHaveClass('extra')
+  })
+
+  it('keeps its own aria-expanded and aria-controls over the ones it is given', () => {
+    renderWithTheme(view({ 'aria-expanded': true, 'aria-controls': 'x' } as object))
+    expect(screen.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-controls', 'x')
   })
 
   it('styles each slot from styleOverrides', () => {
@@ -77,7 +85,7 @@ describe('AccordionSummary', () => {
     })
     render(view(), { wrapper: withTheme(theme) })
     const button = screen.getByRole('button')
-    expect(screen.getByTestId('summary')).toHaveStyle({ opacity: '0.9' })
+    expect(screen.getByRole('heading')).toHaveStyle({ opacity: '0.9' })
     expect(button).toHaveStyle({ opacity: '0.8' })
     expect(button.firstElementChild).toHaveStyle({ opacity: '0.7' })
     expect(button.lastElementChild).toHaveStyle({ opacity: '0.6' })
@@ -91,3 +99,13 @@ describe('AccordionSummary', () => {
     vi.restoreAllMocks()
   })
 })
+
+describeMain(
+  'AccordionSummary',
+  (props) => (
+    <Accordion>
+      <AccordionSummary {...props}>Title</AccordionSummary>
+    </Accordion>
+  ),
+  { root: () => screen.getByRole('heading'), main: () => screen.getByRole('button') }
+)

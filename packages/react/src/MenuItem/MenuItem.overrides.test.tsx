@@ -28,6 +28,22 @@ describeRootSlot(
   () => screen.getByRole('menuitem')
 )
 
+describe('MenuItem attributes', () => {
+  it('puts its data-* and aria-* on the row, under the aria the row writes itself', () => {
+    renderWithTheme(
+      <MenuList aria-label="Edit">
+        <MenuItem data-mark="a" aria-description="b" aria-disabled={false} disabled>
+          Cut
+        </MenuItem>
+      </MenuList>
+    )
+    const row = screen.getByRole('menuitem')
+    expect(row).toHaveAttribute('data-mark', 'a')
+    expect(row).toHaveAttribute('aria-description', 'b')
+    expect(row).toHaveAttribute('aria-disabled', 'true')
+  })
+})
+
 describe('MenuItem slots', () => {
   it('puts each slot of a menu row on its element', () => {
     renderWithTheme(

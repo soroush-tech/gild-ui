@@ -178,7 +178,8 @@ export function Snackbar({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
+  // Only `data-*` and `aria-*` are left: they go to the `status`, the element that is announced.
+  ...attributes
 }: Readonly<SnackbarProps>) {
   const dp = useDefaultProps('Snackbar')
   const autoHideDuration = autoHideDurationProp ?? dp.autoHideDuration
@@ -236,11 +237,11 @@ export function Snackbar({
         anchorOrigin={anchorOrigin}
         layer={layer}
         {...mergeOverrides(slotProps?.root, { style, className })}
-        data-testid={dataTestid}
       >
         <Transition isShown={isOpen} onExited={() => setIsMounted(false)}>
           <SnackbarContent
             {...slotProps?.content}
+            {...attributes}
             ref={contentRef}
             role="status"
             shape={shape}

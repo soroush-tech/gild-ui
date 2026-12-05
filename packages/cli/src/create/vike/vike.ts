@@ -3,6 +3,7 @@
 // computed: package.json, from the libraries picked, and the themes and Providers `init` writes
 // too. The Vike wiring here is the one `init` reuses for an existing Vike app (#80).
 import { APP_PACKAGE, CORE_PACKAGE } from '../../designSystemPackage'
+import { toDeclaredRange } from '../../migrate/versions'
 import {
   createProvidersSource,
   createSetupSource,
@@ -10,7 +11,7 @@ import {
 } from '../../templates/templates'
 import type { Starter, StarterFacts, StarterFile } from '../starters'
 import { createTemplateFiles } from '../template/starterFiles'
-import { getLibraryPackages, pickVersions, TEST_PACKAGES, toRange } from '../versions'
+import { getLibraryPackages, pickVersions, TEST_PACKAGES } from '../versions'
 
 function createPackageJson({
   packageName,
@@ -36,8 +37,8 @@ function createPackageJson({
       test: 'vitest run',
     },
     dependencies: {
-      [APP_PACKAGE]: toRange(version),
-      [CORE_PACKAGE]: toRange(version),
+      [APP_PACKAGE]: toDeclaredRange(version),
+      [CORE_PACKAGE]: toDeclaredRange(version),
       ...pickVersions([...libraryPackages, 'react', 'react-dom', 'vike']),
     },
     devDependencies: pickVersions([

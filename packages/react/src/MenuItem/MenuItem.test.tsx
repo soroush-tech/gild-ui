@@ -130,7 +130,9 @@ describe('MenuItem', () => {
         Alpha
       </MenuItem>
     )
-    expect(screen.getByRole('option')).toHaveStyle({ paddingLeft: '0px', paddingRight: '0px' })
+    // Logical, so read by name: jsdom resolves no side for them.
+    const style = getComputedStyle(screen.getByRole('option'))
+    expect([style.paddingInlineStart, style.paddingInlineEnd]).toEqual(['0px', '0px'])
   })
 
   it('adds a bottom border when divider', () => {

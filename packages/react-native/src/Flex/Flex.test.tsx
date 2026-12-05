@@ -34,14 +34,8 @@ describe('Flex', () => {
     })
   })
 
-  it('takes `slotProps.root` and `aria-*`', () => {
-    renderThemed(
-      <Flex
-        data-testid="flex"
-        aria-label="Toolbar"
-        slotProps={{ root: { 'aria-live': 'polite' } }}
-      />
-    )
+  it('takes `aria-*`', () => {
+    renderThemed(<Flex data-testid="flex" aria-label="Toolbar" aria-live="polite" />)
     expect(hostProps('flex')).toMatchObject({ 'aria-label': 'Toolbar', 'aria-live': 'polite' })
   })
 })

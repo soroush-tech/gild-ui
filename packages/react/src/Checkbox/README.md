@@ -173,3 +173,7 @@ When the hidden `<input>` receives keyboard focus, a `2px solid currentColor` ou
 ## Overrides
 
 `style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and overrides the CSS of the root. `slotProps` takes, for each slot (`root`, `input`, `icon`, `label`), a `style` of the same kind, a `className`, and `data-*` and `aria-*` attributes. `slotProps.root` and `style` are one channel: `style` is merged after `slotProps.root.style`, so it wins.
+
+### Where props go
+
+`style`, `className` and the space props go to the root, the `<label>` around the control. `id`, `data-*` (`data-testid` too) and `aria-*` go to the hidden `<input type="checkbox">`, the element with the role: assistive technology reads its name and state there, and a form or a test reaches it. `slotProps.root` puts an attribute on the label.

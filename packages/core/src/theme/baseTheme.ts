@@ -3,8 +3,8 @@ import { withBreakpointHelpers } from '../breakpoints'
 import { alpha } from '../utils/alpha'
 import { generateBoxShadow } from '../utils/generateBoxShadow'
 import { spacing } from './spacing'
+import type { ThemeShape } from './shape'
 import type {
-  Theme,
   ThemeBreakpoints,
   ThemeDefaults,
   ThemeIconSizes,
@@ -202,15 +202,8 @@ export const typography: ThemeTypographyVariants = {
   },
 }
 
-/**
- * The package's complete default theme (dark-schemed). Raw hex only - palettes
- * belong to the consumer, who builds brand themes with `createTheme(baseTheme, ...)`.
- *
- * What is not a CSS value stays what it is (`asIs`, which `defineTheme` writes into the theme's
- * `$modes`): breakpoints, transitions, sizes, typography, layout, and `components` and
- * `defaults`, which an app's themes fill. Every other token is a CSS variable.
- */
-export const baseTheme: Theme = defineTheme({
+// The theme as `defineTheme` returns it: its type still records the parts marked `asIs`.
+const definedBaseTheme = defineTheme({
   name: 'base',
   // The thumb stays light on any track color.
   switch: { thumb: '#FFFFFF' },
@@ -231,7 +224,7 @@ export const baseTheme: Theme = defineTheme({
   zOrder,
   transitions: asIs(transitions),
   blur: '12px',
-  colorScheme: 'dark',
+  colorScheme: 'dark' as const,
   palette: {
     default: {
       main: '#262626',
@@ -319,6 +312,22 @@ export const baseTheme: Theme = defineTheme({
   components: asIs({}),
   defaults: asIs<ThemeDefaults>({}),
 })
+
+/**
+ * The parts of `baseTheme` that are not CSS values, as `defineTheme` records them from its `asIs`
+ * marks: a style function is given them as they are. Read from the theme, so the marks are said once.
+ */
+export type BaseThemeModes = (typeof definedBaseTheme)['$modes']
+
+/**
+ * The package's complete default theme (dark-schemed). Raw hex only - palettes
+ * belong to the consumer, who builds brand themes with `createTheme(baseTheme, ...)`.
+ *
+ * What is not a CSS value stays what it is (`asIs`, which `defineTheme` writes into the theme's
+ * `$modes`): breakpoints, transitions, sizes, typography, layout, and `components` and
+ * `defaults`, which an app's themes fill. Every other token is a CSS variable.
+ */
+export const baseTheme: ThemeShape = definedBaseTheme
 
 /**
  * The query helpers for `baseTheme`'s breakpoints, as plain functions. A theme with its own

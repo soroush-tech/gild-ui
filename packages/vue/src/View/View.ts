@@ -29,7 +29,7 @@ export const View = defineComponent<ViewProps, Record<never, never>, string, Slo
   {
     name: 'View',
     inheritAttrs: false,
-    props: declare('slotProps', 'style'),
+    props: declare('style'),
     slots: {},
   }
 )

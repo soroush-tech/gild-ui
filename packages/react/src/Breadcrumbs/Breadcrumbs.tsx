@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import { alpha, styled } from '../style/styled'
+import { dir } from '@umber-style/rtl'
 import { get } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -77,7 +78,7 @@ const BreadcrumbsSeparator = styled('li', {
   display: 'flex',
   userSelect: 'none' as const,
   marginInline: theme.space[1],
-  '[dir="rtl"] & svg': { transform: 'scaleX(-1)' },
+  '& svg': { transform: dir({ rtl: 'scaleX(-1)' }) },
 }))
 
 // The button standing for the crumbs between: a small raised pill, apart from the links.

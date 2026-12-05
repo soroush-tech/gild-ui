@@ -27,7 +27,7 @@ describe('Flex', () => {
   it('takes the props of a View', () => {
     const { element } = mountComponent(Flex, {
       bg: 'paper',
-      slotProps: { root: { className: 'x' } },
+      class: 'x',
     }).find('div')
     expect(rulesOf(element)).toContain('background-color:var(--soroush-background-paper)')
     expect(element.classList).toContain('x')

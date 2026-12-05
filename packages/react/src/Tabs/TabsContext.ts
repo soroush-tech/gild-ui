@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext } from 'react'
-import type { AppTheme as Theme } from '../theme/themes'
+import type { Theme } from '../theme/themes'
 import type { TabsVariant } from './Tabs/Tabs.types'
 
 /** A tab's value: what it is chosen as. A `Tab` without one takes its position. */

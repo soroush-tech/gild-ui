@@ -1,14 +1,18 @@
 import '../bridge'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, type DefineSetupFnComponent, type PublicProps } from 'vue'
 import { ThemeProvider as EngineThemeProvider } from '@umber-style/vue'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 import { derivedBy } from '../../../react/src/theme/derivedTheme'
-import { baseTheme, type AppTheme, type Theme } from '../../../react/src/theme/themes'
+import type { Exact, ProviderTheme } from '../../../react/src/theme/exact'
+import { baseTheme, type Theme } from '../../../react/src/theme/themes'
 
-/** What the provider takes: `theme` is optional until the app registers its themes, which have no built-in theme to fall back to. */
-export type ThemeProviderProps = Register extends { themes: unknown }
-  ? { theme: AppTheme; defaults?: ThemeDefaults }
-  : { theme?: Theme; defaults?: ThemeDefaults }
+/**
+ * What the provider takes: `theme` is optional until the app registers its themes, which have no
+ * built-in theme to fall back to, and is checked as the web's is (`Exact`).
+ */
+export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
+  ? { theme: T & Exact<T, Theme>; defaults?: ThemeDefaults }
+  : { theme?: T & Exact<T, Theme>; defaults?: ThemeDefaults }
 
 const noDefaults: ThemeDefaults = {}
 
@@ -31,6 +35,16 @@ const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
 })
 
 /**
+ * The component, generic as the web's: `theme` is inferred and checked (`Exact`). It is written out with
+ * `ThemeProviderProps` by name - `defineComponent` keeps no type parameter, and the type it infers would
+ * hold the props as this package is built, with no themes registered, out of reach of an app's
+ * registration.
+ */
+type ThemeProviderComponent = new <T extends ProviderTheme = Theme>(
+  props: ThemeProviderProps<T> & PublicProps
+) => InstanceType<DefineSetupFnComponent<ThemeProviderProps<T>>>
+
+/**
  * The theme of the subtree, with the props of `ThemeProvider` of `@gild-ui/react`: `theme`, `defaults`
  * and the content as the default slot. A provider inside another one renders a wrapper element, which
  * takes `class` and `as`; the outermost one renders none and declares its theme on `:root`.
@@ -50,4 +64,4 @@ export const ThemeProvider = defineComponent(
         slots
       ),
   { name: 'ThemeProvider', inheritAttrs: false, props: { theme: null, defaults: null } }
-)
+) as unknown as ThemeProviderComponent

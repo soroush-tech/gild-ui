@@ -16,11 +16,15 @@ import {
   REACT,
   STYLED_SYSTEM,
   STYLED_SYSTEM_RANGE,
+  STYLED_SYSTEM_VERSION,
 } from './data'
 
 const GILD_RANGE = '^0.1.0'
 const REACT_RANGE = '^19.2.8'
 const REACT_MINIMUM = '19.2.8'
+/** The jsdom whose `getComputedStyle` applies a rule inside a cascade layer (DEP-010). */
+const JSDOM_RANGE = '^31.0.1'
+const JSDOM_MINIMUM = '31.0.0'
 
 type Manifest = PackageJson & {
   scripts?: Record<string, string>
@@ -35,9 +39,14 @@ export interface AppFacts {
   modules: Set<string>
   /** The text of every source file, to tell whether a package of the previous engine is still imported. */
   sources: string[]
+  /** The old packages the app lists in package.json. */
+  listed: ReadonlySet<string>
+  /** The old packages a file still reads a file of by another path (IMP-INSIDE): they stay. */
+  inside: Set<string>
 }
 
-const dependencyIn = (packageJson: PackageJson, name: string): DependencySection | undefined =>
+/** The section of package.json that lists `name`, `dependencies` first. */
+export const sectionOf = (packageJson: PackageJson, name: string): DependencySection | undefined =>
   (['dependencies', 'devDependencies'] as const).find(
     (section) => packageJson[section]?.[name] !== undefined
   )
@@ -55,6 +64,7 @@ const isLow = (range: unknown, minimum: string): boolean => {
 /** The markdown and hooks packages the app moves to their new names, in the section they were in. */
 function planSiblings(
   packageJson: PackageJson,
+  facts: AppFacts,
   isUsed: (name: string) => boolean,
   designSystem: DependencySection
 ): Change[] {
@@ -63,12 +73,12 @@ function planSiblings(
     ['@soroush.tech/markdown', MARKDOWN],
     ['@soroush.tech/hooks', HOOKS],
   ]) {
-    const section = dependencyIn(packageJson, oldName)
+    const section = sectionOf(packageJson, oldName)
     if (section) {
-      changes.push(
-        { kind: 'dependency', action: 'add', name: newName, range: GILD_RANGE, section },
-        { kind: 'dependency', action: 'remove', name: oldName }
-      )
+      changes.push({ kind: 'dependency', action: 'add', name: newName, range: GILD_RANGE, section })
+      if (!facts.inside.has(oldName)) {
+        changes.push({ kind: 'dependency', action: 'remove', name: oldName })
+      }
     } else if (isUsed(newName)) {
       changes.push({
         kind: 'dependency',
@@ -80,6 +90,28 @@ function planSiblings(
     }
   }
   return changes
+}
+
+/**
+ * The old packages a file still reads a file of (IMP-INSIDE), kept as devDependencies at the range
+ * the app had, so the import resolves until the person changes it: one in `dependencies` moves. The
+ * `add` keeps the design system too, which the runner removes otherwise.
+ */
+function planKept(packageJson: PackageJson, facts: AppFacts): Change[] {
+  return [...facts.inside].flatMap((name): Change[] => {
+    const section = sectionOf(packageJson, name)
+    if (!section) return []
+    const range = packageJson[section]![name]
+    const keep: Change = {
+      kind: 'dependency',
+      action: 'add',
+      name,
+      range,
+      section: 'devDependencies',
+    }
+    if (section === 'devDependencies') return [keep]
+    return [{ kind: 'dependency', action: 'remove', name }, keep]
+  })
 }
 
 /**
@@ -112,21 +144,45 @@ function planReactRanges(packageJson: PackageJson): Change[] {
   })
 }
 
+/** jsdom raised to the version that reads styles in cascade layers, when the app lists one below it (DEP-010). */
+function planJsdomRange(packageJson: PackageJson): Change[] {
+  const range = packageJson.devDependencies?.jsdom ?? packageJson.dependencies?.jsdom
+  return isLow(range, JSDOM_MINIMUM)
+    ? [{ kind: 'dependency', action: 'update', name: 'jsdom', range: JSDOM_RANGE }]
+    : []
+}
+
+/**
+ * The app's own style-prop package, raised to the version Gild UI depends on where it is lower, in
+ * the app's style (an exact version stays exact): one copy, which the registration of the style
+ * props reaches. A range that is no version (`workspace:*`, `>=6`) stays.
+ */
+function planStyledSystemRange(range: string | undefined): Change[] {
+  const style = range === undefined ? undefined : /^([~^]?)\d/.exec(range)
+  if (!style || !isLow(range, STYLED_SYSTEM_VERSION)) return []
+  const to = `${style[1]}${STYLED_SYSTEM_VERSION}`
+  return [{ kind: 'dependency', action: 'update', name: STYLED_SYSTEM, range: to }]
+}
+
 function planPackages(packageJson: PackageJson, facts: AppFacts): Change[] {
   const changes: Change[] = []
-  const designSystem = dependencyIn(packageJson, '@soroush.tech/design-system') ?? 'dependencies'
+  const designSystem = sectionOf(packageJson, '@soroush.tech/design-system') ?? 'dependencies'
   const isUsed = (name: string) =>
     [...facts.modules].some((module) => module === name || module.startsWith(`${name}/`))
   const add = (name: string, range: string, section: DependencySection) =>
     changes.push({ kind: 'dependency', action: 'add', name, range, section })
 
   if (isUsed(CORE)) add(CORE, GILD_RANGE, designSystem)
-  if (isUsed(STYLED_SYSTEM)) add(STYLED_SYSTEM, STYLED_SYSTEM_RANGE, designSystem)
+  const styledSystem = sectionOf(packageJson, STYLED_SYSTEM)
+  if (isUsed(STYLED_SYSTEM) && !styledSystem) add(STYLED_SYSTEM, STYLED_SYSTEM_RANGE, designSystem)
   return [
     ...changes,
-    ...planSiblings(packageJson, isUsed, designSystem),
+    ...planSiblings(packageJson, facts, isUsed, designSystem),
+    ...planKept(packageJson, facts),
     ...planEngineRemovals(packageJson, facts),
     ...planReactRanges(packageJson),
+    ...planJsdomRange(packageJson),
+    ...planStyledSystemRange(styledSystem && packageJson[styledSystem]![STYLED_SYSTEM]),
   ]
 }
 
@@ -137,7 +193,10 @@ function reportScripts(packageJson: Manifest, text: string): FileReport[] {
     .map(([name]) => ({
       line: lineOfKey(text, name),
       code: 'DEP-008',
-      message: `${inventoryMessage('DEP-008')} The script "${name}" runs "design-system init": run \`npx @soroush.design/cli init\` instead.`,
+      message: inventoryMessage(
+        'DEP-008',
+        `The script "${name}" runs \`design-system init\`: run \`npx @soroush.design/cli init\` instead.`
+      ),
     }))
 }
 
@@ -155,10 +214,7 @@ function reportReactPins(packageJson: Manifest, text: string): FileReport[] {
     ]
     for (const [where, range] of pins) {
       if (isLow(range, REACT_MINIMUM)) {
-        add(where, {
-          code: 'DEP-006',
-          message: `${inventoryMessage('DEP-006')} ${where} pins ${name} at ${String(range)}.`,
-        })
+        add(where, inventoryFinding('DEP-006', `\`${where}\` pins ${name} at ${String(range)}.`))
       }
     }
   }
@@ -170,7 +226,7 @@ function reportReactPins(packageJson: Manifest, text: string): FileReport[] {
   return reports
 }
 
-/** The old packages the app lists as peers, and Next.js. */
+/** The old packages the app lists as peers. */
 function reportPeers(packageJson: Manifest, text: string): FileReport[] {
   const reports: FileReport[] = []
   const add = (key: string, found: Finding) =>
@@ -187,12 +243,6 @@ function reportPeers(packageJson: Manifest, text: string): FileReport[] {
       )
     }
   }
-  if (
-    packageJson.dependencies?.next !== undefined ||
-    packageJson.devDependencies?.next !== undefined
-  ) {
-    add('next', inventoryFinding('THM-007'))
-  }
   return reports
 }
 
@@ -204,30 +254,10 @@ function reportManifest(packageJson: Manifest, text: string): FileReport[] {
   ]
 }
 
-/** The reports that name no place in the app: what the move changes in the output, and its types. */
-function reportAfterTheMove(text: string): FileReport[] {
-  const line = lineOfKey(text, '@soroush.tech/design-system')
-  return [
-    {
-      line,
-      code: 'POST-OUTPUT',
-      message: `Check the screens, and the tests that read the rendered page: ${['OUT-003', 'OUT-006', 'OUT-007', 'OUT-008', 'STY-015', 'CMP-006'].map((id) => inventoryMessage(id)).join(' ')}`,
-    },
-    {
-      line,
-      code: 'POST-TYPES',
-      message: `Run the type check: where it fails, these are the differences of type: ${['CMP-002', 'CMP-004', 'THM-008', 'THM-009', 'THM-010', 'STY-013'].map((id) => inventoryMessage(id)).join(' ')}`,
-    },
-  ]
-}
-
 export function planManifest(
   packageJson: Manifest,
   text: string,
   facts: AppFacts
 ): { changes: Change[]; reports: FileReport[] } {
-  return {
-    changes: planPackages(packageJson, facts),
-    reports: [...reportManifest(packageJson, text), ...reportAfterTheMove(text)],
-  }
+  return { changes: planPackages(packageJson, facts), reports: reportManifest(packageJson, text) }
 }

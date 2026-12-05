@@ -19,6 +19,7 @@ import { Paper, type PaperElevation } from '../Paper'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { PopoverSlot } from './Popover.types'
 import { resolveAnchorEl, type PopoverAnchorEl } from './utils/resolveAnchorEl'
+import { isRtl } from '../utils/isRtl'
 import {
   computePopoverPosition,
   type PopoverOrigin,
@@ -44,9 +45,9 @@ export interface PopoverProps {
   anchorReference?: PopoverReference
   /** Client coordinates used when `anchorReference` is `'anchorPosition'`. */
   anchorPosition?: PopoverPosition
-  /** The point on the anchor the popover attaches to. Default: `{ vertical: 'top', horizontal: 'left' }`. */
+  /** The point on the anchor the popover attaches to. `left` and `right` are its start and end sides, and a number is measured from the start: in a right-to-left page the placement is the mirror. Default: `{ vertical: 'top', horizontal: 'left' }`. */
   anchorOrigin?: PopoverOrigin
-  /** The point on the popover that meets the anchor. Default: `{ vertical: 'top', horizontal: 'left' }`. */
+  /** The point on the popover that meets the anchor, read as `anchorOrigin` is. Default: `{ vertical: 'top', horizontal: 'left' }`. */
   transformOrigin?: PopoverOrigin
   /** Fired on Escape (top layer) or a click outside the surface. */
   onClose?: (event: Event | React.SyntheticEvent, reason: ModalCloseReason) => void
@@ -138,6 +139,7 @@ export function Popover({
   shouldRestoreFocus = true,
   shouldKeepMounted = false,
   layer = 'modal',
+  ...rest
 }: Readonly<PopoverProps>) {
   const theme = useTheme()
   const positionerRef = useRef<HTMLDivElement>(null)
@@ -168,6 +170,8 @@ export function Popover({
       transformOrigin,
       viewport: { width: window.innerWidth, height: window.innerHeight },
       marginThreshold: marginThresholdPx,
+      // `left` and `right` are the start and end sides: in a right-to-left page, the mirror.
+      isRtl: isRtl(resolved ?? element),
     })
 
     if (positioning.top !== null) {
@@ -232,7 +236,12 @@ export function Popover({
       layer={layer}
     >
       <Positioner ref={positionerRef} isPositioned={isPositioned} {...slotProps?.positioner}>
-        <Surface elevation={elevation} {...mergeOverrides(slotProps?.root, { style, className })}>
+        {/* The surface is the popover: its own `data-*` and `aria-*` go there, as its `style` does. */}
+        <Surface
+          elevation={elevation}
+          {...mergeOverrides(slotProps?.root, { style, className })}
+          {...rest}
+        >
           {children}
         </Surface>
       </Positioner>

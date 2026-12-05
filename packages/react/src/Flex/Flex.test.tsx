@@ -4,6 +4,8 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Flex } from '../Flex'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { lastColor, overrides } from '../utils/test/overrides'
+import { rootCases } from '../utils/test/rootCases'
+import { styled } from '../style/styled'
 
 describe('Flex', () => {
   describe('children', () => {
@@ -157,5 +159,29 @@ describe('Flex style', () => {
       </Flex>
     )
     expect(lastColor(screen.getByTestId('root'))).toBe('rgb(4, 5, 6)')
+  })
+})
+
+describe('Flex overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <Flex data-testid="root" {...props} />,
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})
+
+describe('Flex is the styled component itself', () => {
+  it('styled again, it flattens into one element', () => {
+    const Wide = styled(Flex)({ width: '100%' })
+    renderWithTheme(
+      <Wide data-testid="root">
+        <i />
+      </Wide>
+    )
+    expect(screen.getByTestId('root').tagName).toBe('DIV')
+    expect(screen.getByTestId('root')).toHaveStyle({ display: 'flex', width: '100%' })
   })
 })

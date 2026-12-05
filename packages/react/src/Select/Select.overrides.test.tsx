@@ -38,7 +38,11 @@ describe('Select (native) overrides', () => {
         </Select>
       ),
       root: () => document.querySelector('select')!.parentElement,
-      slots: { root: () => document.querySelector('select')!.parentElement },
+      // The `<select>` shows the value, as the trigger's `value` does: it takes that slot.
+      slots: {
+        root: () => document.querySelector('select')!.parentElement,
+        value: () => document.querySelector('select'),
+      },
     })
   )('$name', ({ run, expected }) => {
     expect(run()).toEqual(expected)

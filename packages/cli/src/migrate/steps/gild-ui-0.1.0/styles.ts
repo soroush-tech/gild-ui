@@ -15,7 +15,7 @@ import type {
   Node,
   ObjectExpression,
 } from '@babel/types'
-import { finding, inventoryMessage, REACT, type Finding } from './data'
+import { finding, inventoryFinding, REACT, type Finding } from './data'
 import type { FileReport, ImportEditor } from './imports'
 import { Names, readNames } from './names'
 import { lineAt, nameOfKey, walk, type Edit } from './source'
@@ -24,13 +24,10 @@ type FunctionNode = ArrowFunctionExpression | FunctionDeclaration | FunctionExpr
 
 const STYLE_PROP_FINDING = finding(
   'STYLE-PROP',
-  '`style` takes only entries of StyleSheet.create, never an object: move the static part into a sheet at module level (style={styles.name}); a style that reads the theme is a function sheet, StyleSheet.create((theme) => ({ ... })), resolved in the component with useStyle; a value that changes with props or state is a style prop of the component (width={...}) or a live value (useStyleValue). See the styling guide, docs/style.md of @gild-ui/react.'
+  '`style` takes only entries of StyleSheet.create, never an object: move the static part into a sheet at module level (style={styles.name}); a style that reads the theme is a function sheet, StyleSheet.create((theme) => ({ ... })), resolved in the component with useStyle; a value that changes with props or state is a style prop of the component (width={...}) or a live value (useStyleValue). The styling guide: https://gild-ui.soroush.design/react/style/'
 )
 
-const CSS_PROP_FINDING = (detail: string): Finding => ({
-  code: 'STY-004',
-  message: `${inventoryMessage('STY-004')} Here: ${detail}. Move it to a StyleSheet entry and pass it as style, as above.`,
-})
+const CSS_PROP_FINDING = (detail: string): Finding => inventoryFinding('STY-004', detail)
 
 const lowerFirst = (name: string) => name[0].toLowerCase() + name.slice(1)
 
@@ -231,7 +228,15 @@ export class StyleLifter {
     const value =
       attribute.value?.type === 'JSXExpressionContainer' ? attribute.value.expression : undefined
     if (!isComponent) {
-      if (prop === 'css') this.report(attribute, CSS_PROP_FINDING(`<${tag || 'element'} css>`))
+      if (prop === 'css') {
+        const element = `<${tag || 'element'}>`
+        this.report(
+          attribute,
+          CSS_PROP_FINDING(
+            `\`${element}\` is not a Gild UI component, so its \`css\` stays as it is.`
+          )
+        )
+      }
       return
     }
     if (value?.type === 'Identifier' && prop === 'css' && this.styleResults.has(value.name)) {
@@ -247,7 +252,9 @@ export class StyleLifter {
     } else if (prop === 'css') {
       this.report(
         attribute,
-        CSS_PROP_FINDING(`<${tag} css={...}> reads something other than a static object`)
+        CSS_PROP_FINDING(
+          `This \`css\` of \`<${tag}>\` reads more than a static object, so it stays as it is.`
+        )
       )
     } else {
       this.report(attribute, STYLE_PROP_FINDING)
@@ -270,11 +277,12 @@ export class StyleLifter {
     const component = findComponent(site.ancestors)
     const hookAt = component ? this.hookPosition(component) : undefined
     if (!themed || hookAt === undefined) {
+      const reason = themed
+        ? 'is not in a function component whose body has lines of its own to call `useStyle` in'
+        : 'reads more than its theme, or is not an arrow with one parameter and an object'
       this.report(
         site.attribute,
-        CSS_PROP_FINDING(
-          `<${site.tag} css={...}> ${themed ? 'is not in a function component whose body has lines of its own to put a hook in' : 'reads more than its theme, or is not an arrow with one parameter and an object'}`
-        )
+        CSS_PROP_FINDING(`This \`css\` of \`<${site.tag}>\` ${reason}, so it stays as it is.`)
       )
       return
     }

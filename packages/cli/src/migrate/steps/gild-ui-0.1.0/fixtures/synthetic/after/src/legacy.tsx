@@ -13,6 +13,8 @@ const spin = keyframes`
   to { transform: rotate(360deg); }
 `
 const fade = keyframes({ from: { opacity: 0 }, to: { opacity: 1 } })
+// `keyframes` gives the name itself now: a member of it is undefined.
+const fadeName = fade.name
 const dynamic = css`
   color: ${(props) => props.color};
 `
@@ -36,4 +38,4 @@ export const App = () => (
   </ThemeProvider>
 )
 
-export { dynamic, fade, staticCss }
+export { dynamic, fade, fadeName, staticCss }

@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { FocusTrap } from './'
 import { themeWith } from '../utils/test/themeWith'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { rootCases } from '../utils/test/rootCases'
 
 afterEach(cleanup)
 
@@ -220,8 +220,13 @@ describe('FocusTrap - tab cycling', () => {
   })
 })
 
-describeRootSlot(
-  'FocusTrap',
-  (props) => <FocusTrap {...props}>text</FocusTrap>,
-  () => screen.getByText('text')
-)
+describe('FocusTrap overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <FocusTrap {...props}>text</FocusTrap>,
+      () => screen.getByText('text')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

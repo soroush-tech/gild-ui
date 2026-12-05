@@ -1,22 +1,19 @@
-import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { slotCases } from '../../utils/test/slotCases'
+import { screen } from '@testing-library/react'
+import { rootCases } from '../../utils/test/rootCases'
 import { ToggleButton } from '../ToggleButton'
-import { ToggleButtonGroup, type ToggleButtonGroupProps } from './ToggleButtonGroup'
-
-const root = () => screen.getByRole('group')
+import { ToggleButtonGroup } from './ToggleButtonGroup'
 
 describe('ToggleButtonGroup overrides', () => {
   it.each(
-    slotCases({
-      render: (props: ToggleButtonGroupProps) => (
+    rootCases(
+      (props) => (
         <ToggleButtonGroup {...props}>
           <ToggleButton value="a">A</ToggleButton>
         </ToggleButtonGroup>
       ),
-      root,
-      slots: { root },
-    })
+      () => screen.getByRole('group')
+    )
   )('$name', ({ run, expected }) => {
     expect(run()).toEqual(expected)
   })

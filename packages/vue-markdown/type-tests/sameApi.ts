@@ -78,11 +78,12 @@ type OptionalStyle<Props extends { style?: unknown }> = undefined extends Props[
 
 // --- Preview ------------------------------------------------------------------
 
-// The props are `children`, `slotProps` and `style`; the markdown source is the default slot.
+// The props are `children`, `className`, `slotProps` and `style`; the markdown source is the default slot,
+// and `className` is `class`.
 export const previewProps: [
   SameProps<WebPreview, VuePreview>,
   OnlyAdds<WebPreview, VuePreview>,
-  Equal<keyof WebPreview, 'children' | 'slotProps' | 'style'>,
+  Equal<keyof WebPreview, 'children' | 'className' | 'slotProps' | 'style'>,
   Equal<keyof PreviewSlots, 'default'>,
   OptionalStyle<VuePreview>,
 ] = [true, true, true, true, true]

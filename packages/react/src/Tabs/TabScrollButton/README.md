@@ -44,4 +44,4 @@ color; its `textColor`, then the row's, then the theme's `defaultProps`, then th
 
 ## Overrides
 
-`style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and puts it on the root after the component's own styles. `slotProps` takes, for each slot (`root`), a `style` of the same kind, a `className`, and `data-*` and `aria-*` attributes. On the root, `style` and `className` come after `slotProps.root`, so they win.
+`style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and puts it on the button after the component's own styles. The button is its only element, so it takes no `slotProps`: `className`, `data-*` and `aria-*` attributes go on the button too (it stays `aria-hidden`). A `Tabs` hands the `style`, `className` and attributes of its `slotProps.scrollButton` to each of its scroll buttons as these props, and to a `slots.scrollButton` of your own the same way.

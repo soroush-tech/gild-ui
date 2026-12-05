@@ -89,7 +89,8 @@ export function AccordionSummary({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
+  // Only `data-*` and `aria-*` are left: they go to the button, the element the user works.
+  ...attributes
 }: Readonly<AccordionSummaryProps>) {
   const dp = useDefaultProps('AccordionSummary')
   const headingLevel = headingLevelProp ?? dp.headingLevel ?? 3
@@ -98,10 +99,10 @@ export function AccordionSummary({
     <SummaryHeading
       as={`h${headingLevel}`}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
     >
       <SummaryButton
         {...slotProps?.button}
+        {...attributes}
         type="button"
         id={getSummaryId(baseId)}
         aria-expanded={isExpanded}

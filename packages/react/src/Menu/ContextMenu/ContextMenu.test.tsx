@@ -8,6 +8,7 @@ import type { ReactNode } from 'react'
 import { ContextMenu, type ContextMenuProps } from './ContextMenu'
 import { themeWith } from '../../utils/test/themeWith'
 import { lastColor, overrides } from '../../utils/test/overrides'
+import { describeMain } from '../../utils/test/describeMain'
 
 const renderMenu = (props: Partial<ContextMenuProps> = {}) =>
   renderWithTheme(
@@ -370,9 +371,20 @@ describe('ContextMenu', () => {
     expect(screen.getByRole('menu', { name: 'Align' })).toBeInTheDocument()
   })
 
-  it('forwards className and data-testid', () => {
-    renderMenu({ className: 'c', 'data-testid': 'context' })
-    expect(screen.getByTestId('context')).toHaveClass('c')
+  it('puts className on the box around the target, and id and data-testid on the open list', () => {
+    renderMenu({ className: 'c', id: 'canvas-menu', 'data-testid': 'context' })
+    expect(canvas().parentElement).toHaveClass('c')
+    expect(screen.queryByTestId('context')).toBeNull()
+    openAt()
+    expect(screen.getByTestId('context')).toBe(screen.getByRole('menu'))
+    expect(screen.getByRole('menu')).toHaveAttribute('id', 'canvas-menu')
+    expect(canvas().parentElement).not.toHaveAttribute('data-testid')
+  })
+
+  it('names its list with a generated id when it is given none', () => {
+    renderMenu()
+    openAt()
+    expect(screen.getByRole('menu').id).not.toBe('')
   })
 })
 
@@ -415,3 +427,18 @@ describe('ContextMenu theme defaults', () => {
     })
   })
 })
+
+describeMain(
+  'ContextMenu',
+  (props) => (
+    <ContextMenu
+      target={<div data-testid="canvas">Canvas</div>}
+      isOpen
+      anchorPosition={{ top: 10, left: 10 }}
+      {...props}
+    >
+      <MenuItem>Paste</MenuItem>
+    </ContextMenu>
+  ),
+  { root: () => canvas().parentElement!, main: () => screen.getByRole('menu'), hasId: true }
+)

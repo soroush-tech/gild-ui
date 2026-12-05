@@ -9,6 +9,7 @@
     "@astrojs/react": "^4.0.0",
     "@gild-ui/core": "^0.1.0",
     "@gild-ui/react": "^0.1.0",
+    "@soroush.tech/styled-system": "^6.1.0",
     "astro": "^5.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

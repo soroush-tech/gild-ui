@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { baseTheme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Paper } from '../Paper'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { rootCases } from '../utils/test/rootCases'
 
 describe('Paper', () => {
   describe('children', () => {
@@ -130,12 +130,17 @@ describe('Paper', () => {
   })
 })
 
-describeRootSlot(
-  'Paper',
-  (props) => (
-    <Paper data-testid="root" {...props}>
-      text
-    </Paper>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('Paper overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Paper data-testid="root" {...props}>
+          text
+        </Paper>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

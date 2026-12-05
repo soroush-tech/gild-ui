@@ -36,6 +36,15 @@ The source `<textarea>` of the `Markdown` compound.
 | `textColor`                       | `TextInputTextColor`      | `'initial'` | Text colour of the typed source - forwarded.                       |
 | `size`                            | `TextInputSize`           | `'md'`      | Padding/font-size density - forwarded.                             |
 
+### Where its props go
+
+The textarea is the element a user types in and assistive tech names, so it takes the editor's
+attributes: `id`, `data-*` (a `data-testid` selects the textarea) and `aria-*`. Its name is
+`'Markdown source'` until `aria-label` gives another, and a given `aria-describedby` is read before
+the shortcut hint. `style` and `className` go to the root, the box that holds the field and its
+hint, and `slotProps.root` puts a `style`, a `className` and `data-*` / `aria-*` attributes on that
+box (the `style` prop wins over `slotProps.root.style`).
+
 ```tsx
 <Control value={value} onChange={setValue}>
   <Editor placeholder="Write..." variant="outlined" />

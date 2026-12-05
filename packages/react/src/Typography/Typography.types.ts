@@ -8,7 +8,7 @@ import type {
   PositionProps,
 } from '@soroush.tech/styled-system'
 import type { TypographyVariant } from '@gild-ui/core/theme'
-import type { SlotProps, StyleOverride } from '#overrides'
+import type { StyleOverride } from '#overrides'
 import type { ComponentConfig, Theme } from '../theme/themes'
 
 export type { TypographyVariant }
@@ -36,8 +36,6 @@ export interface TypographyProps
   bg?: BackgroundToken
   /** Overrides the CSS of the element: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TypographySlot>
   opacity?: number
   textTransform?: CSSProperties['textTransform']
   variant?: TypographyVariant

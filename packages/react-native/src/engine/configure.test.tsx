@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { resetForTests } from '@umber-style/react-native/testing'
-import { dir, rtl } from '@umber-style/rtl'
+import { dir, keep, rtl } from '@umber-style/rtl'
 import { baseTheme, createTheme } from '@gild-ui/core/theme'
 import { useTheme } from '../useTheme'
 import { ThemeProvider } from '../ThemeProvider'
@@ -62,6 +62,7 @@ describe('right to left', () => {
 
   it('re-exports the plugin that mirrors the app, and the value of each direction', () => {
     expect([engine.rtl, engine.dir]).toEqual([rtl, dir])
+    expect(engine.keep).toBe(keep)
   })
 
   it('takes the plugins of the app: rtl() flips what the platform does not mirror', () => {

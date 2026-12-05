@@ -12,6 +12,7 @@ import { catalog } from '@gild-ui/core/catalog'
 import { themeWith } from './utils/test/themeWith'
 import { mark } from './utils/test/slotMark'
 import { overrides } from './utils/test/overrides'
+import { getStyleRulesFor } from './utils/test/getStyleRulesFor'
 import { markProblems } from './utils/test/markProblems'
 import { AppBar } from './AppBar'
 import { Avatar } from './Avatar'
@@ -1060,14 +1061,19 @@ describe('every slot of the catalog', () => {
   })
 })
 
+// A component whose only slot is its root draws one element: it takes no `slotProps`, its own
+// `style`, `className`, `data-*` and `aria-*` are that element's.
+const isSingleElement = (name: string) => catalog.components[name].slots?.join() === 'root'
+
 describe('slotProps on every slot', () => {
   it.each(cases)(
-    '$name puts the class, style, data-* and aria-* of slotProps.$slot on its element',
+    '$name puts the class, style, data-* and aria-* of the $slot slot on its element',
     ({ name, slot, label, ui, open, prepare }) => {
       prepare?.()
+      const props = isSingleElement(name) ? mark(slot) : { slotProps: { [slot]: mark(slot) } }
       render(
         <ThemeProvider theme={themeWith({ [name]: { styleOverrides: { [slot]: MARKER } } })}>
-          {withProps(ui, components.get(name), { slotProps: { [slot]: mark(slot) } })}
+          {withProps(ui, components.get(name), props)}
         </ThemeProvider>
       )
       open?.()
@@ -1079,7 +1085,7 @@ describe('slotProps on every slot', () => {
 })
 
 describe('the root of every component', () => {
-  it.each(cases.filter(({ slot }) => slot === 'root'))(
+  it.each(cases.filter(({ name, slot }) => slot === 'root' && !isSingleElement(name)))(
     '$name joins the class name of its props to the one of slotProps.root',
     ({ name, label, ui, open, prepare }) => {
       prepare?.()
@@ -1094,6 +1100,117 @@ describe('the root of every component', () => {
       )
       open?.()
       expect(byLabel(label)).toHaveClass('own', 'c-root')
+    }
+  )
+})
+
+/**
+ * Where a component's main element is not its root (design-system.md, "Where props go"): the
+ * element with the role, that the user works, which takes the component's `data-*`, `aria-*` and
+ * `id` while its root takes `style` and `className`. `main` is the label of that element's styled
+ * element, or a function that finds it; `ui` and `open` replace the root case's when the main
+ * element needs more to be drawn. `id` marks a component that takes one for its main element.
+ * A component left out has one element for both.
+ */
+interface Place {
+  main?: string | (() => Element)
+  ui?: ReactNode
+  open?: () => void
+  id?: boolean
+}
+
+const PLACES: Record<string, Place> = {
+  AccordionSummary: { main: () => screen.getByRole('button', { name: 'Title' }) },
+  Autocomplete: { main: () => screen.getByRole('combobox'), id: true },
+  Checkbox: { main: () => screen.getByRole('checkbox'), id: true },
+  Chip: { main: 'ChipBody' },
+  ContextMenu: {
+    main: () => screen.getByRole('menu'),
+    open: () => fireEvent.contextMenu(screen.getByText('t')),
+    id: true,
+  },
+  FabMenu: { main: () => screen.getByRole('button', { name: 'Create' }) },
+  Menu: {
+    main: () => screen.getByRole('menu'),
+    ui: <Menu trigger={<button type="button">m</button>} defaultOpen />,
+    id: true,
+  },
+  NativeSelect: { main: () => screen.getByRole('combobox'), id: true },
+  NumberInput: { main: () => screen.getByRole('spinbutton'), id: true },
+  Radio: { main: () => screen.getByRole('radio'), id: true },
+  // Two thumbs: the attributes that name one element go to the first.
+  RangeInput: { main: () => screen.getAllByRole('slider')[0], id: true },
+  ScrollArea: { main: 'ScrollAreaViewport' },
+  Snackbar: { main: 'SnackbarContent' },
+  Switch: { main: () => screen.getByRole('switch'), id: true },
+  Tab: { main: () => screen.getByRole('tab') },
+  Tabs: { main: () => screen.getByRole('tablist'), id: true },
+  TextInput: { main: () => screen.getByRole('textbox'), id: true },
+  // The child is what the user works, and a parent that clones it (a Menu's trigger) hands it its
+  // aria through the tooltip: what the tooltip does not take goes on to the child.
+  Tooltip: { main: () => screen.getByText('Target') },
+}
+
+describe('props reach the right element', () => {
+  const roots = cases.filter(({ slot }) => slot === 'root')
+
+  // The colour of the element's rules in the overrides layer, where a `style` entry is written: it
+  // wins over the component's own layer whatever the order of the sheet. A state (`:hover`) is not
+  // the element's colour at rest, so its rules are left out.
+  const overrideColor = (element: Element) =>
+    getStyleRulesFor(element)
+      .filter((rule) => !rule.selectorText.includes(':'))
+      .filter((rule) => (rule.parentRule as CSSLayerBlockRule | null)?.name?.endsWith('overrides'))
+      .map((rule) => rule.style.color)
+      .findLast(Boolean)
+
+  const find = (main: Place['main'], root: HTMLElement) =>
+    main === undefined ? root : typeof main === 'string' ? byLabel(main) : main()
+
+  it('draws every component of the catalog', () => {
+    const drawn = new Set<string>(roots.map(({ name }) => name))
+    expect(Object.keys(catalog.components).filter((name) => !drawn.has(name))).toEqual(
+      // They draw no element of their own: a transition, a portal, a context, a group of rows.
+      Object.keys(catalog.components).filter((name) => !catalog.components[name].slots?.length)
+    )
+    expect(Object.keys(PLACES).filter((name) => !drawn.has(name))).toEqual([])
+  })
+
+  it.each(roots)(
+    '$name puts style and className on its root, and data-*, aria-* and id on its main element',
+    ({ name, label, ui, open, prepare }) => {
+      const place = PLACES[name] ?? {}
+      prepare?.()
+      render(
+        <ThemeProvider theme={themeWith({ [name]: { styleOverrides: { root: MARKER } } })}>
+          {withProps(place.ui ?? ui, components.get(name), {
+            className: 'own',
+            style: overrides.first,
+            'data-smoke': 'yes',
+            'aria-description': 'smoke',
+            ...(place.id && { id: 'smoke-id' }),
+          })}
+        </ThemeProvider>
+      )
+      ;(place.open ?? open)?.()
+      const root = byLabel(label)
+      const main = find(place.main, root)
+      expect({
+        rootClass: root.classList.contains('own'),
+        rootColor: overrideColor(root),
+        mainSmoke: main.getAttribute('data-smoke'),
+        mainDescription: main.getAttribute('aria-description'),
+        mainId: place.id ? main.id : 'smoke-id',
+        // The root of a component with a main element of its own keeps none of them.
+        rootSmoke: main === root ? null : root.getAttribute('data-smoke'),
+      }).toEqual({
+        rootClass: true,
+        rootColor: 'rgb(1, 2, 3)',
+        mainSmoke: 'yes',
+        mainDescription: 'smoke',
+        mainId: 'smoke-id',
+        rootSmoke: null,
+      })
     }
   )
 })

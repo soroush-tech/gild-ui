@@ -78,6 +78,25 @@ describe('formatChecklist', () => {
     expect(formatChecklist([{ ...plans[0], reports: [] }])).toBe('')
   })
 
+  it("ends with each step's follow-up line, on its own when nothing is left to decide", () => {
+    const followed = plans.map((plan) => ({
+      ...plan,
+      step: { ...plan.step, followUp: `Then look at ${plan.step.id}.` },
+    }))
+    expect(formatChecklist(followed)).toBe(`Still left to you (2):
+  [ ] src/main.ts:3 legacy() has no successor: decide
+  [ ] src/main.ts check the build
+
+Then look at test-a-2.0.0.
+
+Then look at test-a-3.0.0.
+`)
+    expect(formatChecklist([{ ...followed[0], reports: [] }])).toBe('Then look at test-a-2.0.0.\n')
+    expect(formatStepPlans([followed[1]])).toMatch(
+      /- src\/main.ts check the build\n\n {2}Then look at test-a-3.0.0.\n$/
+    )
+  })
+
   it('formats a step with nothing to show but its move', () => {
     const bare = {
       ...plans[0],

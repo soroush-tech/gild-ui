@@ -3,6 +3,7 @@
 // `inventory.json`, and where an old import goes comes from `imports.json`, so neither can drift
 // from the other.
 import { compareText } from '../../../compareText'
+import { STYLED_SYSTEM_VERSION } from '../../../designSystemPackage'
 import importsJson from './inventory/imports.json'
 import inventoryJson from './inventory/inventory.json'
 
@@ -12,7 +13,10 @@ interface InventoryItem {
   kind: 'mechanical' | 'manual'
   from: string
   to: string
+  /** The inventory's own note: what changed, and what the step does about it. */
   how: string
+  /** What a person reads for a place the step reports: what is wrong there, and what to do. */
+  message?: string
 }
 
 interface ImportRow {
@@ -30,12 +34,15 @@ interface ImportPath {
 
 const ITEMS = new Map((inventoryJson as InventoryItem[]).map((item) => [item.id, item]))
 
-/** The inventory's text for an item: what it is and what to do, as a report message. */
+/**
+ * The report message of an item: its `message`, what a person reads, after `detail`, which says
+ * what is at the place found. Only an item with a `message` is reported.
+ */
 export function inventoryMessage(id: string, detail?: string): string {
-  const item = ITEMS.get(id)
-  if (!item) throw new Error(`The inventory has no item ${id}.`)
+  const message = ITEMS.get(id)?.message
+  if (!message) throw new Error(`The inventory has no message for ${id}.`)
   const lead = detail ? `${detail} ` : ''
-  return `[${id}] ${lead}${item.how}`
+  return `[${id}] ${lead}${message}`
 }
 
 /** Something a person has to decide, with the stable code of its kind. */
@@ -67,7 +74,9 @@ export const CORE = '@gild-ui/core'
 export const HOOKS = '@gild-ui/hooks'
 export const MARKDOWN = '@gild-ui/react-markdown'
 export const STYLED_SYSTEM = '@soroush.tech/styled-system'
-export const STYLED_SYSTEM_RANGE = '^6.0.3'
+/** The version of it Gild UI depends on, and the range an app that has none gets. */
+export { STYLED_SYSTEM_VERSION }
+export const STYLED_SYSTEM_RANGE = `^${STYLED_SYSTEM_VERSION}`
 
 /**
  * The entry of `@gild-ui/react` each styling-system name is imported from: one entry per name. A
@@ -150,9 +159,13 @@ export function ruleOfPath(specifier: string): PathRule {
   return { kind: 'unknown' }
 }
 
-/** The module a `declare module` block of an old specifier becomes, when it has a rule of its own. */
-export const augmentedModule = (specifier: string): string | undefined =>
-  AUGMENTED_MODULES[specifier]
+/**
+ * The module a `declare module` block of an old specifier becomes, when it has a rule of its own. A
+ * block of the old theme that opens with `interface Theme` opens as the core's entry of `ThemeShape`,
+ * which that interface becomes (see `splitShape` in `theme.ts`).
+ */
+export const augmentedModule = (specifier: string, opensWithTheme = false): string | undefined =>
+  opensWithTheme && AUGMENTED_MODULES[specifier] ? `${CORE}/internal` : AUGMENTED_MODULES[specifier]
 
 /** The modules the names of an old path go to, for a message about a path that has to be split. */
 export function targetsOfPath(path: string): string[] {

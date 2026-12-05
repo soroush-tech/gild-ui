@@ -8,7 +8,6 @@ import { Modal } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
   render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
-const backdrop = { root: { 'data-testid': 'root' } }
 
 // The platform modal and the scrim carry no `testID` of their own: they are found by what they are.
 const modalProps = () => hostsOf('Modal')[0]
@@ -18,7 +17,7 @@ const pressBackdrop = () => call(backdropProps(), 'onPress')
 describe('Modal', () => {
   it('renders its content in the platform modal while it is open', () => {
     const { container } = renderThemed(
-      <Modal isOpen slotProps={backdrop}>
+      <Modal isOpen data-testid="root">
         <span>content</span>
       </Modal>
     )
@@ -65,7 +64,7 @@ describe('Modal', () => {
   it('closes on a press of the backdrop, with the reason `backdropClick`', () => {
     const onClose = vi.fn()
     renderThemed(
-      <Modal isOpen onClose={onClose} slotProps={{ root: { 'data-testid': 'root' } }}>
+      <Modal isOpen onClose={onClose} data-testid="root">
         <span>content</span>
       </Modal>
     )
@@ -103,7 +102,7 @@ describe('Modal', () => {
     expect(() => act(() => pressBackdrop())).not.toThrow()
   })
 
-  it('takes `style`, `slotProps.root` and `aria-*` on its root, and accepts the web-only props', () => {
+  it('takes `style`, `data-*` and `aria-*` on its root, and accepts the web-only props', () => {
     const { dim } = StyleSheet.create({ dim: { opacity: 0.9 } })
     renderThemed(
       <Modal
@@ -115,7 +114,8 @@ describe('Modal', () => {
         shouldKeepMounted
         shouldUsePortal={false}
         shouldLockScroll={false}
-        slotProps={{ root: { 'data-testid': 'root', 'aria-label': 'Dialog' } }}
+        data-testid="root"
+        aria-label="Dialog"
       >
         <span>content</span>
       </Modal>
@@ -127,7 +127,7 @@ describe('Modal', () => {
   describe('on the web target', () => {
     const open = () =>
       renderThemed(
-        <Modal isOpen slotProps={backdrop}>
+        <Modal isOpen data-testid="root">
           <span>content</span>
         </Modal>
       )

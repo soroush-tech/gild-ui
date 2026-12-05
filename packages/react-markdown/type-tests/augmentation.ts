@@ -2,12 +2,12 @@
 // consumers through the PUBLISHED d.ts. Runs via `pnpm test:types` (builds dist
 // first, then typechecks this isolated program). Guards that importing the
 // package barrel pulls in the `declare module '@gild-ui/react'` and
-// `declare module '@gild-ui/core/theme'` augmentations - i.e. they survive tsdown's d.ts
+// `declare module '@gild-ui/core/internal'` augmentations - i.e. they survive tsdown's d.ts
 // chunking - so
 // `theme.components.MarkdownPreview` and friends type-check for npm consumers.
 import '@gild-ui/react-markdown'
 import type { ThemeComponents } from '@gild-ui/react'
-import type { Theme } from '@gild-ui/core/theme'
+import { baseTheme, createTheme, type Theme } from '@gild-ui/core/theme'
 
 // The three slots the package registers resolve to configurable component slots.
 export const editor: ThemeComponents['MarkdownEditor'] = {
@@ -36,3 +36,8 @@ export const mermaid: Theme['mermaid'] = {
   lineColor: '#F8B229',
   quadrant1Fill: '#101418',
 }
+
+// ...and reaches the base theme and what `createTheme` builds: the package adds it to the core's shape.
+export const baseMermaid: string | undefined = baseTheme.mermaid?.lineColor
+export const builtMermaid: string = createTheme(baseTheme, { mermaid: { lineColor: '#F8B229' } })
+  .mermaid.lineColor

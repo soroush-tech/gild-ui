@@ -26,7 +26,8 @@ import { ScrollArea } from '@gild-ui/react/ScrollArea'
 | `maxHeight`, `height`, `minHeight`, `width`, `minWidth`, `maxWidth` | styled-system layout   | -       | A ceiling for an area that otherwise grows with its content - a menu. Instance props win over theme. |
 | `tabIndex`                                                          | `0`                    | -       | Puts the scrolling box in the tab order, so the keys scroll it - for content with nothing focusable. |
 | `aria-label`, `aria-labelledby`                                     | `string`               | -       | Name the scrolling box, which then is a `region`.                                                    |
-| space props, `className`, `data-testid`                             |                        |         | On the root.                                                                                         |
+| space props, `className`                                            |                        |         | On the root.                                                                                         |
+| `data-*`, `aria-*`                                                  |                        |         | On the scrolling box (the viewport).                                                                 |
 
 Without `maxHeight` it is `flex: 1 1 auto` with `minHeight: 0`: as tall as its content and no taller than
 its container allows, which is what lets a dialog grow to the window and then scroll.
@@ -61,6 +62,8 @@ never swallows the vertical wheel over it.
 `style` takes an entry of `StyleSheet.create`, or a list of entries with `false`, `null` and `undefined` for a condition that is off, and overrides the CSS of the root. A plain style object is a type error.
 
 `slotProps` takes one object for each slot of `ScrollArea` - `root`, `viewport`, `track`, `thumb` - the slots `theme.components.ScrollArea` styles. A slot object holds `style` (an entry or a list, as above), `className` and `data-*` and `aria-*` attributes, and nothing else. A slot's `style` is merged after the slot's own styles and the theme's. For the root, `style` and `slotProps.root.style` are one channel: when both are given, `style` comes last and wins, and the class names are joined.
+
+The look goes to the root and the attributes to the main element: `style`, `className` and the space and layout props to the root, the frame of the box and its bars; `data-*` (`data-testid` too) and `aria-*` to the viewport, the scrolling box. `slotProps.root` reaches the root's attributes.
 
 ```tsx
 import { StyleSheet } from '@gild-ui/react'

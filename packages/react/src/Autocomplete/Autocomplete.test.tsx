@@ -9,6 +9,7 @@ import { baseTheme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Autocomplete, type AutocompleteProps } from './Autocomplete'
 import { themeWith } from '../utils/test/themeWith'
+import { describeMain } from '../utils/test/describeMain'
 
 const CITIES = ['Berlin', 'Lisbon', 'Oslo', 'Rome']
 
@@ -500,7 +501,8 @@ describe('Autocomplete', () => {
       expect(input()).toHaveAccessibleName('Where')
       expect(input()).toHaveAccessibleDescription('A city')
       expect(input()).toHaveAttribute('name', 'city')
-      expect(screen.getByTestId('auto')).toHaveClass('mine')
+      expect(screen.getByTestId('auto')).toBe(input())
+      expect(input().parentElement).toHaveClass('mine')
     })
   })
 
@@ -651,4 +653,10 @@ describe('Autocomplete', () => {
       expect(screen.getByText('None').closest('li')).toHaveStyle({ outlineColor: 'rgb(1, 2, 3)' })
     })
   })
+})
+
+describeMain('Autocomplete', (props) => <Autocomplete options={CITIES} {...props} />, {
+  root: () => input().parentElement!,
+  main: input,
+  hasId: true,
 })

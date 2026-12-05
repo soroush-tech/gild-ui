@@ -41,6 +41,12 @@ GitHub auto-renders the title for a bare `#123`, so don't hand-write it.
 Always show the drafted issue (or `issues/` file) to the user and wait for explicit
 verification before creating it on GitHub or writing the file.
 
+## No attribution
+
+An issue, a comment and a pull request name no one as the one who decided, and no assistant as an
+author: write the decision, its date and its reason - see "No attribution" in the
+[`commit`](../commit/SKILL.md) skill.
+
 ## Mandatory metadata on every created issue
 
 When creating an issue on GitHub, all three are required - never omit:

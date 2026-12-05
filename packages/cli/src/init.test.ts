@@ -127,6 +127,41 @@ describe('runInit', () => {
     expect(existsSync(join(root, 'src/theme'))).toBe(false)
   })
 
+  it('installs the version of --tag on npm exactly, and a stable one with a caret', async () => {
+    const readVersions = async () => ({
+      distTags: { alpha: '0.1.0-alpha.4' },
+      versions: ['0.1.0-alpha.4', '0.1.0'],
+    })
+    const cases = [
+      ['alpha', '0.1.0-alpha.4'],
+      ['0.1.0', '^0.1.0'],
+    ]
+    for (const [tag, range] of cases) {
+      const root = createViteApp()
+      const { io, commands, getOutput } = createTestIo(root)
+      const options = { ...YES, isDryRun: true, tag }
+      expect(await runInit(options, io, DESIGN_SYSTEM, nodeFileSystem, readVersions)).toBe(0)
+      const install = `pnpm add @gild-ui/react@${range} @gild-ui/core@${range} --ignore-scripts`
+      expect(getOutput()).toContain(`Install:\n  ${install}\n`)
+      expect(commands).toEqual([])
+    }
+  })
+
+  it('changes nothing when --tag names what npm does not have, or npm cannot be read', async () => {
+    const root = createViteApp()
+    const before = listApp(root)
+    const offline = async () => {
+      throw new Error('The operation was aborted due to timeout')
+    }
+    const { io, commands, getOutput } = createTestIo(root)
+    expect(await runInit({ ...YES, tag: 'rc' }, io, DESIGN_SYSTEM, nodeFileSystem, offline)).toBe(1)
+    expect(getOutput()).toBe(
+      'init could not read the versions of @gild-ui/react from the npm registry: The operation was aborted due to timeout. Nothing was written: check the connection, or run it without --tag.\n'
+    )
+    expect(commands).toEqual([])
+    expect(listApp(root)).toEqual(before)
+  })
+
   it('asks for the scheme and a yes in a terminal', async () => {
     const root = createViteApp()
     const { io, getOutput } = createTestIo(root, { isInteractive: true, answers: ['dark', 'y'] })

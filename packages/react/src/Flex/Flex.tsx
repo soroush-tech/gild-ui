@@ -1,7 +1,7 @@
 import { styled } from '../style/styled'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { flexbox, space } from '@soroush.tech/styled-system'
-import { withRootOverrides } from '../style/withRootOverrides'
+import type { StrictStyled } from '#overrides'
 import { View } from '../View'
 import type { FlexProps } from './Flex.types'
 
@@ -14,4 +14,4 @@ const FlexRoot = styled(View, {
   systemProps: [flexbox, space],
 })<FlexProps>({ display: 'flex', flexDirection: 'column' })
 
-export const Flex = withRootOverrides(FlexRoot)
+export const Flex = FlexRoot as StrictStyled<typeof FlexRoot>

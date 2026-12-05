@@ -11,6 +11,7 @@ import { ThemeProvider } from '../../theme/ThemeProvider'
 import { Menu, type MenuProps } from './Menu'
 import { themeWith } from '../../utils/test/themeWith'
 import { lastColor, overrides } from '../../utils/test/overrides'
+import { describeMain } from '../../utils/test/describeMain'
 
 const renderMenu = (props: Partial<MenuProps> = {}) =>
   renderWithTheme(
@@ -409,7 +410,17 @@ describe('Menu', () => {
       zIndex: String(baseTheme.zOrder.drawer),
       boxShadow: baseTheme.shadows[2],
     })
-    expect(screen.getByTestId('m')).toHaveClass('c')
+    expect(screen.getByTestId('m')).toBe(screen.getByRole('menu'))
+    expect(trigger().parentElement).toHaveClass('c')
+    expect(trigger().parentElement).not.toHaveAttribute('data-testid')
+  })
+
+  it('takes an id for its list, which the trigger controls, and lets its own aria-* name it', () => {
+    renderMenu({ defaultOpen: true, id: 'branch-menu', 'aria-labelledby': 'heading' } as object)
+    const list = screen.getByRole('menu', { hidden: true })
+    expect(list).toHaveAttribute('id', 'branch-menu')
+    expect(list).toHaveAttribute('aria-labelledby', 'heading')
+    expect(trigger()).toHaveAttribute('aria-controls', 'branch-menu')
   })
 
   describe('corners', () => {
@@ -561,3 +572,17 @@ describe('Menu theme defaults', () => {
     })
   })
 })
+
+describeMain(
+  'Menu',
+  (props) => (
+    <Menu trigger={<Button>main</Button>} defaultOpen {...props}>
+      <MenuItem>New</MenuItem>
+    </Menu>
+  ),
+  {
+    root: () => screen.getByRole('button', { name: 'main' }).parentElement!,
+    main: () => screen.getByRole('menu'),
+    hasId: true,
+  }
+)

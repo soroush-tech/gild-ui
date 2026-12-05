@@ -332,6 +332,11 @@ describe('Preview', () => {
       expect(root).toMatchObject({ 'aria-label': 'root' })
       expect(painted(root).opacity).toBe(0.2)
     })
+
+    it('give its own aria-* and data-testid to the root, and accept a className', () => {
+      draw('text', { className: 'web-only', 'aria-label': 'own', 'data-testid': 'preview' })
+      expect(hostsOf('View')[0]).toMatchObject({ 'aria-label': 'own', testID: 'preview' })
+    })
   })
 
   describe('the theme', () => {

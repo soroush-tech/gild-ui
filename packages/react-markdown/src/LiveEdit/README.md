@@ -46,6 +46,15 @@ import { LiveEdit } from '@gild-ui/react-markdown/LiveEdit'
 | `placeholder` | `string`                  | `'Click to start writing...'` | Shown inside the empty document's first block until something is typed. |
 | `slotProps`   | `PreviewSlotProps`        | -                             | Per-element prop overrides forwarded to every block's `Preview` render. |
 
+### Where its props go
+
+The root is the editor as a whole: a `role="group"` named `'Markdown document'` until `aria-label`
+gives another name. It takes the component's `style`, `className`, `data-*` and `aria-*`. Each
+block is its own editable element and keeps its own name, "Edit block": a block remounts whenever
+the document is split again, and there are as many of them as the document has blocks, so none of
+them is the one element an attribute could name. `slotProps.block` reaches every block, and
+`slotProps.root` the root (the `style` prop wins over `slotProps.root.style`).
+
 ## Theming
 
 Two named styled roots are customizable via `theme.components.MarkdownLiveEdit`:

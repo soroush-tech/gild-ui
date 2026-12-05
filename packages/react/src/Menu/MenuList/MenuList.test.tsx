@@ -193,9 +193,11 @@ describe('MenuList', () => {
     )
     expect(row('Inherits')).toHaveStyle({
       paddingTop: baseTheme.space[0.5],
-      paddingLeft: baseTheme.space[baseTheme.sizes.sm.paddingLeft],
       color: baseTheme.text.primary,
     })
+    expect(getComputedStyle(row('Inherits')).paddingInlineStart).toBe(
+      baseTheme.space[baseTheme.sizes.sm.paddingLeft]
+    )
     expect(row('Overrides')).toHaveStyle({
       paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop],
     })

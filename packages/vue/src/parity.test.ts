@@ -209,6 +209,30 @@ const cases: ReadonlyArray<{
         h('p', 'content')
       ),
   },
+  {
+    name: 'Modal with a class and attributes on its root',
+    web: () =>
+      createElement(ReactModal, {
+        isOpen: true,
+        shouldUsePortal: false,
+        className: 'mine',
+        'data-mark': 'm',
+        'aria-description': 'd',
+        children: createElement('p', null, 'content'),
+      } as Parameters<typeof ReactModal>[0]),
+    vue: () =>
+      h(
+        Modal,
+        {
+          isOpen: true,
+          shouldUsePortal: false,
+          class: 'mine',
+          'data-mark': 'm',
+          'aria-description': 'd',
+        },
+        () => h('p', 'content')
+      ),
+  },
 ]
 
 describe('the markup of @gild-ui/react', () => {

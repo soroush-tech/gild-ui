@@ -96,7 +96,7 @@ export const Typography = defineComponent<
   {
     name: 'Typography',
     inheritAttrs: false,
-    props: declare('variant', 'align', 'gutterBottom', 'noWrap', 'as', 'slotProps', 'style'),
+    props: declare('variant', 'align', 'gutterBottom', 'noWrap', 'as', 'style'),
     slots: {},
   }
 )

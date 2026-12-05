@@ -6,9 +6,10 @@ import { Button } from '@gild-ui/react/Button'
 import { View } from '@gild-ui/react/View'
 import { Global, StyleSheet, styled } from '@gild-ui/react'
 import { configure, createCache } from '@gild-ui/react/engine'
+import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
 import { useTheme } from '@gild-ui/react/useTheme'
 import { withTheme } from '@gild-ui/react/withTheme'
-import type { Theme } from '@gild-ui/core/theme'
+import { baseTheme, createTheme, defineThemes, type Theme } from '@gild-ui/core/theme'
 
 export const Radius = (): string => useTheme().radii.lg
 export const Looks = (): object | undefined => useTheme().components
@@ -42,3 +43,38 @@ export const styleProps = (
 // Without registered themes `configure` takes no options at all, or only the cache and the prefix.
 configure()
 configure({ cache: createCache({ key: 'soroush' }) })
+
+// Without registered themes the provider takes the built-in theme - with what this program declares
+// on it (`augmentation.ts`: `palette.brand`, `MyWidget`, ...) - and a theme that changes its values. A
+// theme that adds a key is an error that tells the app to register its themes.
+const light = createTheme(baseTheme, {
+  palette: { primary: { main: '#0a7a5a' }, brand: { main: '#0b8' } },
+})
+const ocean = createTheme(baseTheme, {
+  palette: {
+    ocean: { main: '#0a5a7a', light: '#3d80b9', dark: '#073f56', contrastText: '#ffffff' },
+  },
+})
+const charted = { ...baseTheme, chart: { grid: '#222222' } }
+const widgets = defineThemes({ light }, { MyWidget: { defaultProps: { mood: 'calm' } } } as const)
+const pill = defineThemes({ light }, {
+  Tabs: { variants: [{ props: { variant: 'pill' }, style: { borderRadius: 999 } }] },
+} as const)
+const other = defineThemes({ light }, { OtherWidget: { styleOverrides: { root: { padding: 8 } } } })
+
+export const providers = (
+  <>
+    <ThemeProvider>default</ThemeProvider>
+    <ThemeProvider theme={baseTheme}>built-in</ThemeProvider>
+    <ThemeProvider theme={light}>values</ThemeProvider>
+    <ThemeProvider theme={widgets.light}>a declared component</ThemeProvider>
+    {/* @ts-expect-error -- `palette.ocean` is a key the built-in theme lacks */}
+    <ThemeProvider theme={ocean}>ocean</ThemeProvider>
+    {/* @ts-expect-error -- `chart` is a key the built-in theme lacks */}
+    <ThemeProvider theme={charted}>charted</ThemeProvider>
+    {/* @ts-expect-error -- `pill` is no look of Tabs in the built-in theme */}
+    <ThemeProvider theme={pill.light}>pill</ThemeProvider>
+    {/* @ts-expect-error -- `OtherWidget` is no component of the built-in theme */}
+    <ThemeProvider theme={other.light}>other</ThemeProvider>
+  </>
+)

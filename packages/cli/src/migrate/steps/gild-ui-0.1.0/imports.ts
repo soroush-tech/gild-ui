@@ -16,15 +16,19 @@ import type {
 import {
   augmentedModule,
   finding,
+  HOOKS,
   inventoryFinding,
   type Finding,
+  MARKDOWN,
   OLD_PACKAGES,
+  REACT,
   resolveName,
   ruleOfPath,
   targetsOfPath,
 } from './data'
 import { OLD_UTILS, readAlphaUses, STYLE_ALPHA_MODULE, type AlphaUse } from './alpha'
 import { Names } from './names'
+import { opensWithTheme } from './theme'
 import { lineAt, walk, type Edit } from './source'
 
 /** A place in a file that needs a person. */
@@ -66,7 +70,7 @@ interface Specifier {
 const MAX_WIDTH = 100
 
 /** The length of the line break the text starts with: 2 for `\r\n`, 1 for `\n`, else 0. */
-function lineBreakLength(text: string): number {
+export function lineBreakLength(text: string): number {
   if (text.startsWith('\r\n')) return 2
   return text.startsWith('\n') ? 1 : 0
 }
@@ -77,6 +81,14 @@ function startOfText(node: Node): string {
   return node.type === 'StringLiteral' ? node.value : ''
 }
 const QUOTED_OLD_SPECIFIER = /(['"])(@soroush\.tech\/(?:design-system|markdown|hooks)[^'"\s]*)\1/g
+/** An old package reached by another path: an alias of node_modules (`npm/@soroush.tech/markdown/package.json`). */
+const OLD_PACKAGE_INSIDE = /\/(@soroush\.tech\/(?:design-system|markdown|hooks))(?:[/?]|$)/
+/** The Gild UI package each old one became, for the file of it to read instead. */
+const NEW_PACKAGE_OF: Record<string, string> = {
+  '@soroush.tech/design-system': REACT,
+  '@soroush.tech/markdown': MARKDOWN,
+  '@soroush.tech/hooks': HOOKS,
+}
 const MODULE_CALLS = new Set(['mock', 'doMock', 'unmock', 'importActual', 'requireActual'])
 
 const nameOf = (node: Node): string =>
@@ -117,6 +129,8 @@ export class ImportEditor {
   /** Every module of a Gild UI package, or of styled-system, the file imports after the step. */
   readonly modules = new Set<string>()
   readonly reports: FileReport[] = []
+  /** The old packages the file reads a file of by another path (IMP-INSIDE). */
+  readonly readsInside = new Set<string>()
   private readonly edits: Edit[] = []
   private readonly groups = new Map<string, Group>()
   /** Each statement that is rewritten, with the groups it writes in its place. */
@@ -132,7 +146,9 @@ export class ImportEditor {
   constructor(
     private readonly text: string,
     private readonly ast: File,
-    names = new Names(ast)
+    names = new Names(ast),
+    /** The old packages the app lists in package.json. */
+    private readonly listed: ReadonlySet<string> = new Set()
   ) {
     this.alphaUses = readAlphaUses(ast)
     this.splitMixedAlpha(names)
@@ -149,6 +165,25 @@ export class ImportEditor {
     this.reports.push({ line: lineAt(this.text, node.start!), ...found })
   }
 
+  /**
+   * `npm/@soroush.tech/design-system/package.json`: a file of an old package, read by another path.
+   * The package stays, as a devDependency, while a file reads it (`dependencies.ts`, `planKept`).
+   */
+  private reportInside(source: StringLiteral, match: RegExpExecArray): void {
+    const name = match[1]
+    this.readsInside.add(name)
+    const file = source.value
+      .slice(match.index + 1 + name.length)
+      .replace(/^\//, '')
+      .replace(/\?.*$/, '')
+    const what = file ? `\`${file}\` of ${name}` : name
+    const change = `change this import (to the same file of ${NEW_PACKAGE_OF[name]}, if that is what the page shows)`
+    const text = this.listed.has(name)
+      ? `${source.value} reads ${what}, so migrate keeps ${name} as a devDependency instead of removing it: ${change}, then remove ${name} from devDependencies.`
+      : `${source.value} reads ${what}, which package.json does not list: ${change}.`
+    this.report(source, finding('IMP-INSIDE', text))
+  }
+
   private replaceLiteral(literal: StringLiteral, module: string): void {
     const quote = this.text[literal.start!]
     this.edits.push({ start: literal.start!, end: literal.end!, text: `${quote}${module}${quote}` })
@@ -163,7 +198,10 @@ export class ImportEditor {
       this.quote = this.text[source.start!]
     }
     const rule = ruleOfPath(source.value)
-    if (!rule) {
+    const inside = OLD_PACKAGE_INSIDE.exec(source.value)
+    if (!rule && inside) {
+      this.reportInside(source, inside)
+    } else if (!rule) {
       if (isNewPackage(source.value)) this.modules.add(source.value)
     } else if (rule.kind === 'unknown') {
       this.report(
@@ -308,7 +346,7 @@ export class ImportEditor {
       else if (node.type === 'ImportExpression') this.readLoad(node, node.source)
       else if (node.type === 'TSImportType') this.readSite(node.source, false)
       else if (node.type === 'TSModuleDeclaration' && node.id.type === 'StringLiteral') {
-        this.readSite(node.id, true)
+        this.readSite(node.id, true, opensWithTheme(node))
       }
     })
     this.readComments()
@@ -355,13 +393,13 @@ export class ImportEditor {
     return OLD_PACKAGES.some((name) => startOfText(head).startsWith(name))
   }
 
-  private readSite(literal: StringLiteral, isModuleBlock: boolean): void {
+  private readSite(literal: StringLiteral, isModuleBlock: boolean, opensWithTheme = false): void {
     const rule = ruleOfPath(literal.value)
     if (!rule) {
       if (isNewPackage(literal.value)) this.modules.add(literal.value)
       return
     }
-    const augmented = isModuleBlock ? augmentedModule(literal.value) : undefined
+    const augmented = isModuleBlock ? augmentedModule(literal.value, opensWithTheme) : undefined
     if (augmented) this.replaceLiteral(literal, augmented)
     else if (rule.kind === 'uniform') this.replaceLiteral(literal, rule.to)
     else {

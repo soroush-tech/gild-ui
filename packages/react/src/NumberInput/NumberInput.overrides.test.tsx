@@ -5,12 +5,19 @@ import { describeRootSlot } from '../utils/test/describeRootSlot'
 import { mark } from '../utils/test/slotMark'
 import { markProblems } from '../utils/test/markProblems'
 import { NumberInput } from './NumberInput'
+import { describeMain } from '../utils/test/describeMain'
 
 describeRootSlot(
   'NumberInput',
-  (props) => <NumberInput data-testid="root" {...props} />,
-  () => screen.getByTestId('root')
+  (props) => <NumberInput {...props} />,
+  () => screen.getByRole('spinbutton').parentElement!
 )
+
+describeMain('NumberInput', (props) => <NumberInput {...props} />, {
+  root: () => screen.getByRole('spinbutton').parentElement!,
+  main: () => screen.getByRole('spinbutton'),
+  hasId: true,
+})
 
 describe('NumberInput slots', () => {
   it('puts each slot of a stacked field on its element', () => {

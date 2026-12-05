@@ -64,6 +64,11 @@ import { MenuItem } from '@gild-ui/react/MenuItem'
 | `style`                 | `StyleOverride`                                                                            | -              | Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`.                                         |
 | `slotProps`             | `{ root?, check?, startIcon?, label?, shortcut?, submenuIcon?, entry?, secondaryAction? }` | -              | Overrides per slot - `style`, `className`, `data-*` and `aria-*` - for the slots a theme can style.                                                             |
 
+The row is the element with the role, so it takes the row's `style` and `className` and its `data-*`
+and `aria-*`; what the row says of itself (`aria-disabled`, `aria-checked`, ...) wins. A row with a
+submenu, a note or a control of its own sits in an `entry` (`role="none"`), which `slotProps.entry`
+reaches.
+
 ### Menu row props
 
 Used inside a `MenuList`; ignored by `Select`. `color`, `textColor`, `size` and `dense` default to

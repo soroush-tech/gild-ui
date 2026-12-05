@@ -20,7 +20,9 @@ describe('ScrollArea in a browser', () => {
   it('grows no further than its ceiling, scrolls natively, and takes no room for the bar', async () => {
     renderWithTheme(view())
     await vi.waitFor(() => expect(thumb()).toBeTruthy())
-    expect(screen.getByTestId('area').getBoundingClientRect().height).toBeLessThanOrEqual(120)
+    expect(
+      screen.getByTestId('area').parentElement!.getBoundingClientRect().height
+    ).toBeLessThanOrEqual(120)
     // The native bar is off: the content is as wide as the box.
     expect(viewport().clientWidth).toBe(viewport().getBoundingClientRect().width)
     expect(viewport().scrollHeight).toBeGreaterThan(viewport().clientHeight)

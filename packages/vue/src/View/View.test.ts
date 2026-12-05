@@ -34,22 +34,15 @@ describe('View', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it('merges class, slotProps.root and style, the later winning', () => {
+  it('puts its class, a list of styles, aria-* and data-* on its element', () => {
     const { element } = mountComponent(View, {
       class: 'from-class',
-      style: sheet.own,
-      slotProps: {
-        root: {
-          className: 'from-slot',
-          style: sheet.other,
-          'aria-label': 'slot',
-          'data-slot': 'on',
-        },
-      },
+      style: [sheet.other, sheet.own],
+      'aria-label': 'own',
+      'data-slot': 'on',
     }).find('div')
     expect(element.classList).toContain('from-class')
-    expect(element.classList).toContain('from-slot')
-    expect(element.getAttribute('aria-label')).toBe('slot')
+    expect(element.getAttribute('aria-label')).toBe('own')
     expect(element.getAttribute('data-slot')).toBe('on')
     expect(rulesOf(element)).toContain('color:red')
     expect(rulesOf(element)).toContain('opacity:0.5')

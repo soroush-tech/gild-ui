@@ -8,6 +8,7 @@ import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { FabMenuItem } from '../FabMenuItem'
 import { FabMenu, type FabMenuProps } from './FabMenu'
 import { themeWith } from '../../utils/test/themeWith'
+import { describeMain } from '../../utils/test/describeMain'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -16,6 +17,8 @@ const withTheme = (theme: Theme) =>
 
 const settle = () => act(() => vi.advanceTimersByTime(baseTheme.transitions.duration.long + 500))
 const trigger = () => screen.getByRole('button', { name: 'Create' })
+// `data-testid` names the trigger, the button the user works; the root is the box around it.
+const root = () => trigger().parentElement!
 const item = (name: string) => screen.getByRole('button', { name })
 const noItem = (name: string) =>
   expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
@@ -346,7 +349,7 @@ describe('FabMenu', () => {
         bubbles: true,
         cancelable: true,
       })
-      screen.getByTestId('menu').dispatchEvent(event)
+      root().dispatchEvent(event)
       expect(event.defaultPrevented).toBe(false)
     })
 
@@ -643,8 +646,8 @@ describe('FabMenu', () => {
 
     it('takes spacing as theme space keys, and a class name and test id on its root', () => {
       renderWithTheme(view({ m: 3, className: 'mine' }))
-      expect(screen.getByTestId('menu')).toHaveClass('mine')
-      expect(screen.getByTestId('menu')).toHaveStyle({ margin: baseTheme.space[3] })
+      expect(root()).toHaveClass('mine')
+      expect(root()).toHaveStyle({ margin: baseTheme.space[3] })
     })
   })
 
@@ -672,7 +675,7 @@ describe('FabMenu', () => {
       const style = { outlineColor: 'rgb(1, 2, 3)' }
       const theme = themeWith({ FabMenu: { styleOverrides: { root: style, list: style } } })
       render(view({ defaultOpen: true }), { wrapper: withTheme(theme) })
-      expect(screen.getByTestId('menu')).toHaveStyle(style)
+      expect(root()).toHaveStyle(style)
       expect(
         document.getElementById(trigger().getAttribute('aria-controls') as string)
       ).toHaveStyle(style)
@@ -696,27 +699,35 @@ describe('FabMenu overrides', () => {
 
   it('puts the style, class name and attributes of each slot on its element', () => {
     renderWithTheme(
-      <FabMenu
-        aria-label="Create"
-        data-testid="root"
-        slotProps={{ root: mark('root'), list: mark('list') }}
-      />
+      <FabMenu aria-label="Create" slotProps={{ root: mark('root'), list: mark('list') }} />
     )
-    expectMarked(screen.getByTestId('root'), 'root')
-    expectMarked(screen.getByTestId('root').firstElementChild, 'list')
+    expectMarked(root(), 'root')
+    expectMarked(root().firstElementChild, 'list')
   })
 
   it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
     renderWithTheme(
       <FabMenu
         aria-label="Create"
-        data-testid="root"
         className="own"
         style={[false, null, undefined, overrides.second]}
         slotProps={{ root: { className: 'slot', style: overrides.first } }}
       />
     )
-    expect(screen.getByTestId('root')).toHaveClass('slot', 'own')
-    expect(lastColor(screen.getByTestId('root'))).toBe('rgb(4, 5, 6)')
+    expect(root()).toHaveClass('slot', 'own')
+    expect(lastColor(root())).toBe('rgb(4, 5, 6)')
   })
+})
+
+describe('FabMenu attributes', () => {
+  it('puts data-testid on the trigger, and keeps its own aria-expanded', () => {
+    renderWithTheme(view({ 'aria-expanded': true } as object))
+    expect(screen.getByTestId('menu')).toBe(trigger())
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+describeMain('FabMenu', (props) => <FabMenu aria-label="Create" {...props} />, {
+  root: () => screen.getByRole('button', { name: 'Create' }).parentElement!,
+  main: () => screen.getByRole('button', { name: 'Create' }),
 })

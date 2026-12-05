@@ -4,6 +4,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { lastColor, overrides } from '../utils/test/overrides'
 import { Popover, type PopoverActions } from './Popover'
+import { rootCases } from '../utils/test/rootCases'
 
 function makeAnchor() {
   const anchor = document.createElement('button')
@@ -155,5 +156,25 @@ describe('Popover', () => {
       </Popover>
     )
     expect(() => action.current?.updatePosition()).not.toThrow()
+  })
+})
+
+// The surface is the popover: its own data-* and aria-* go there, with its style and class name.
+describe('Popover overrides', () => {
+  it.each(
+    rootCases(
+      (props) => {
+        const anchor = document.createElement('button')
+        document.body.append(anchor)
+        return (
+          <Popover open anchorEl={anchor} data-testid="surface" {...props}>
+            <p>Content</p>
+          </Popover>
+        )
+      },
+      () => screen.getByTestId('surface')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
   })
 })

@@ -3,6 +3,7 @@
 import { useId } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
+import { dir } from '@umber-style/rtl'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, space } from '@soroush.tech/styled-system'
@@ -172,7 +173,7 @@ const TransferListIcon = styled('span', {
 })({
   display: 'inline-flex',
   alignItems: 'center',
-  '[dir="rtl"] &': { transform: 'scaleX(-1)' },
+  transform: dir({ rtl: 'scaleX(-1)' }),
   '& > :nth-of-type(2)': { marginInlineStart: '-0.5em' },
 })
 

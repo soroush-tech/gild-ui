@@ -1,17 +1,68 @@
 import type { Preview } from '@storybook/react-vite'
+import isChromatic from 'chromatic/isChromatic'
 import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
-import { baseTheme, type Theme } from '@gild-ui/core/theme'
+import { baseTheme } from '@gild-ui/core/theme'
 import { Global } from '@gild-ui/react/Global'
-import { configure, globalStyles } from '@gild-ui/react/engine'
+import type { StyleTheme } from '@gild-ui/react'
+import { configure, globalStyles, rtl } from '@gild-ui/react/engine'
 import { css } from '@gild-ui/react/css'
+import { PageDirection } from './PageDirection'
+
+// The toolbar's "rtl() plugin" choice, kept for this tab: the engine is configured once, so turning
+// the plugin on or off reloads the preview, which reads it back here.
+const PLUGIN_KEY = 'gild-ui:storybook:rtl-plugin'
+
+const readPlugin = (): boolean => {
+  try {
+    return sessionStorage.getItem(PLUGIN_KEY) === 'on'
+  } catch {
+    return false
+  }
+}
+
+/** Keeps the choice and reports whether it was kept - with no storage, there is nothing to reload into. */
+const writePlugin = (isOn: boolean): boolean => {
+  try {
+    sessionStorage.setItem(PLUGIN_KEY, isOn ? 'on' : 'off')
+    return readPlugin() === isOn
+  } catch {
+    return false
+  }
+}
+
+// The toolbar's values travel in the preview's URL (`globals=direction:rtl;rtlPlugin:on`), as
+// Chromatic loads each mode and as a shared link opens: the plugin is read from there first, so a
+// preview loaded in a mode is configured for it with no reload, else from the tab's last choice.
+const PLUGIN_GLOBAL = /(^|;)rtlPlugin:(on|off)(?=;|$)/
+
+const readUrlPlugin = (): boolean | undefined => {
+  const globals = new URLSearchParams(window.location.search).get('globals') ?? ''
+  const value = PLUGIN_GLOBAL.exec(globals)?.[2]
+  return value === undefined ? undefined : value === 'on'
+}
+
+/** The preview's URL with the plugin's value in its globals, so a reload keeps the new choice. */
+const withPlugin = (isOn: boolean): string => {
+  const url = new URL(window.location.href)
+  const globals = url.searchParams.get('globals') ?? ''
+  const value = `rtlPlugin:${isOn ? 'on' : 'off'}`
+  const next = PLUGIN_GLOBAL.test(globals)
+    ? globals.replace(PLUGIN_GLOBAL, `$1${value}`)
+    : [globals, value].filter(Boolean).join(';')
+  url.searchParams.set('globals', next)
+  return url.toString()
+}
+
+const urlPlugin = typeof window === 'undefined' ? undefined : readUrlPlugin()
+const isPluginOn = typeof window !== 'undefined' && (urlPlugin ?? readPlugin())
 
 // The engine is configured once, before a story defines a styled component.
-configure({ serverTheme: baseTheme })
+configure({ serverTheme: baseTheme, ...(isPluginOn && { plugins: [rtl()] }) })
 
 // Font-family is consumer policy, not part of the package's reset - the site loads the
 // webfonts itself. Here only the family is applied, so text falls back to the generic
 // stack in `theme.fonts`, which is exactly what an unstyled consumer gets.
-const fontFamily = (theme: Theme) => css`
+const fontFamily = (theme: StyleTheme) => css`
   html {
     font-family: ${theme.fonts.body};
   }
@@ -32,14 +83,63 @@ const preview: Preview = {
       // 'off' - skip a11y checks entirely
       test: 'error',
     },
+
+    // Chromatic captures every story in each mode: the plugin changes nothing left to right, so one
+    // mode covers it; right to left is captured without the plugin and with it.
+    chromatic: {
+      modes: {
+        'left to right': { direction: 'ltr', rtlPlugin: 'off' },
+        'right to left': { direction: 'rtl', rtlPlugin: 'off' },
+        'right to left, rtl() plugin': { direction: 'rtl', rtlPlugin: 'on' },
+      },
+    },
   },
+  globalTypes: {
+    direction: {
+      description: 'The page writing direction',
+      toolbar: {
+        title: 'Direction',
+        icon: 'transfer',
+        items: [
+          { value: 'ltr', title: 'Left to right' },
+          { value: 'rtl', title: 'Right to left' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    rtlPlugin: {
+      description: 'Whether the engine is configured with rtl(), which mirrors physical properties',
+      toolbar: {
+        title: 'rtl() plugin',
+        icon: 'switchalt',
+        items: [
+          { value: 'off', title: 'rtl() plugin off' },
+          { value: 'on', title: 'rtl() plugin on' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+  },
+  initialGlobals: { direction: 'ltr', rtlPlugin: 'off' },
   decorators: [
-    (Story) => (
-      <ThemeProvider theme={baseTheme}>
-        <Global styles={[fontFamily, globalStyles]} />
-        <Story />
-      </ThemeProvider>
-    ),
+    (Story, { globals }) => {
+      const isOn = globals.rtlPlugin === 'on'
+      // Configured the other way: keep the choice and load the preview again, configured with it -
+      // never inside Chromatic, which loads each mode with its values in the URL already.
+      if (isOn !== isPluginOn && !isChromatic()) {
+        writePlugin(isOn)
+        window.location.replace(withPlugin(isOn))
+        return <></>
+      }
+      return (
+        <PageDirection dir={globals.direction === 'rtl' ? 'rtl' : 'ltr'}>
+          <ThemeProvider theme={baseTheme}>
+            <Global styles={[fontFamily, globalStyles]} />
+            <Story />
+          </ThemeProvider>
+        </PageDirection>
+      )
+    },
   ],
 }
 

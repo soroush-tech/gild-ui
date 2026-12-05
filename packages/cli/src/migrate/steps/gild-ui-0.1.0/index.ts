@@ -3,15 +3,16 @@
 // reads each file of the app once, makes the edits the inventory marks mechanical, and reports
 // the rest with its file and line.
 import type { Change, MigrationApp, MigrationStep } from '../../step'
-import { finding, RELEVANT } from './data'
-import { planManifest, type AppFacts } from './dependencies'
+import { finding, OLD_PACKAGES, RELEVANT } from './data'
+import { planManifest, sectionOf, type AppFacts } from './dependencies'
 import { detectInSource, detectInText } from './detect'
 import { ImportEditor, type FileReport } from './imports'
 import { Names } from './names'
 import { planSlotProps } from './slots'
-import { applyEdits, isSourceFile, parseSource } from './source'
+import { applyEdits, isSourceFile, parseSource, shiftLine } from './source'
 import { readStartTheme } from './start'
 import { StyleLifter } from './styles'
+import { planRegistration, type Registrable } from './register'
 import { planSetup, type ThemesFile } from './setup'
 import { ThemeMigrator, type CollectedThemes } from './theme'
 
@@ -22,13 +23,17 @@ interface FileResult {
   after: string
   reports: FileReport[]
   modules: string[]
+  /** The old packages the file reads a file of by another path (IMP-INSIDE). */
+  readsInside?: Set<string>
   collected?: CollectedThemes
+  /** The name the file exports its `defineThemes` result as. */
+  registrable?: string
   /** The theme the file's provider starts in, by the name of its key. */
   start?: string
 }
 
 /** The changes to one source file: its text after the step, what it reports, and the modules it imports. */
-function planSource(path: string, text: string): FileResult {
+function planSource(path: string, text: string, listed: ReadonlySet<string>): FileResult {
   const ast = parseSource(path, text)
   if (!ast) {
     const { code, message } = finding(
@@ -38,7 +43,7 @@ function planSource(path: string, text: string): FileResult {
     return { after: text, reports: [{ line: 1, code, message }], modules: [] }
   }
   const names = new Names(ast)
-  const imports = new ImportEditor(text, ast, names)
+  const imports = new ImportEditor(text, ast, names, listed)
   const styles = new StyleLifter(text, ast, imports, names)
   const theme = new ThemeMigrator(text, ast, imports, names)
   theme.dropUnused()
@@ -49,6 +54,7 @@ function planSource(path: string, text: string): FileResult {
     ...theme.edits,
     ...slots.edits,
   ]
+  // Each report on the line it is on in the file the step leaves, which is what a person opens.
   const reports = [
     ...imports.reports,
     ...styles.reports,
@@ -56,7 +62,7 @@ function planSource(path: string, text: string): FileResult {
     ...slots.reports,
     ...detectInSource(text, ast, imports),
     ...detectInText(text),
-  ]
+  ].map((report) => ({ ...report, line: shiftLine(text, edits, report.line) }))
   // What the step writes has `\n`; a file with `\r\n` stays so.
   const after = applyEdits(text, edits)
   const body = text.includes('\r\n') ? after.replace(/\r?\n/g, '\r\n') : after
@@ -64,7 +70,9 @@ function planSource(path: string, text: string): FileResult {
     after: body,
     reports,
     modules: [...imports.modules],
+    readsInside: imports.readsInside,
     collected: theme.collected,
+    registrable: theme.registrable,
     start: readStartTheme(ast),
   }
 }
@@ -76,23 +84,22 @@ function planFile(
   facts: AppFacts
 ): {
   changes: Change[]
-  collected: CollectedThemes | undefined
-  after: string
-  start: string | undefined
+  result: FileResult
 } {
   const isSource = isSourceFile(path)
   const result: FileResult = isSource
-    ? planSource(path, text)
+    ? planSource(path, text, facts.listed)
     : { after: text, reports: detectInText(text), modules: [] }
   // What a file names once the step is done with it: a package it still names is still needed.
   facts.sources.push(result.after)
   for (const module of result.modules) facts.modules.add(module)
+  for (const name of result.readsInside ?? []) facts.inside.add(name)
   const changes: Change[] = []
   if (result.after !== text) changes.push({ kind: 'edit', path, after: result.after })
   const reports = [...result.reports].sort((a, b) => a.line - b.line)
   for (const { line, code, message } of reports)
     changes.push({ kind: 'report', path, line, code, message })
-  return { changes, collected: result.collected, after: result.after, start: result.start }
+  return { changes, result }
 }
 
 /** Whether a file of the app already configures the engine, as a setup module does. */
@@ -130,26 +137,33 @@ function planSetupChanges(
 
 function plan(app: MigrationApp): Change[] {
   const changes: Change[] = []
-  const facts: AppFacts = { modules: new Set(), sources: [] }
+  const { dependencies, devDependencies } = app.packageJson
+  const listed = new Set<string>(
+    OLD_PACKAGES.filter((name) => dependencies?.[name] ?? devDependencies?.[name])
+  )
+  const facts: AppFacts = { modules: new Set(), sources: [], listed, inside: new Set() }
   let themes: ThemesFile | undefined
   let start: string | undefined
+  let registrable: Registrable | undefined
   for (const path of app.listFiles()) {
     if (!isSourceFile(path) && !CONFIG_FILE.test(path)) continue
     const text = app.readFile(path)
     if (text === undefined || !RELEVANT.test(text)) continue
-    const planned = planFile(path, text, facts)
-    changes.push(...planned.changes)
-    start ??= planned.start
-    if (planned.collected && !themes) {
-      themes = { path, source: planned.after, collected: planned.collected }
+    const { changes: fileChanges, result } = planFile(path, text, facts)
+    changes.push(...fileChanges)
+    start ??= result.start
+    if (result.collected && !themes) {
+      themes = { path, source: result.after, collected: result.collected }
     }
+    if (result.registrable && !registrable) registrable = { path, binding: result.registrable }
   }
   const manifest = planManifest(app.packageJson, app.readFile('package.json')!, facts)
   changes.push(...manifest.changes)
   for (const { line, code, message } of manifest.reports)
     changes.push({ kind: 'report', path: 'package.json', line, code, message })
   changes.push(...planSetupChanges(app, themes, changes, start))
-  return changes
+  const section = sectionOf(app.packageJson, '@soroush.tech/design-system') ?? 'dependencies'
+  return planRegistration(app, changes, registrable, section)
 }
 
 export const step: MigrationStep = {
@@ -158,5 +172,7 @@ export const step: MigrationStep = {
   to: { package: '@gild-ui/react', version: '0.1.0' },
   summary:
     'imports move to @gild-ui/*, css and style become StyleSheet entries, the theme gets defineThemes, and the previous engine goes',
+  followUp:
+    'Then run your type check and look at the screens: some colours, layouts and types changed. What to check: https://gild-ui.soroush.design/cli/#what-to-check-once-the-app-runs',
   plan,
 }

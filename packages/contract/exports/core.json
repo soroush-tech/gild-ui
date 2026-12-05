@@ -224,6 +224,10 @@
       ],
       "types": []
     },
+    "./internal": {
+      "values": [],
+      "types": ["ThemeShape"]
+    },
     "./theme": {
       "values": [
         "avatar",
@@ -255,6 +259,7 @@
         "zOrder"
       ],
       "types": [
+        "BaseThemeModes",
         "BreakpointKey",
         "BreakpointOverrides",
         "ButtonVariants",
@@ -273,7 +278,6 @@
         "PaletteColor",
         "PaletteEntry",
         "Register",
-        "RegisteredTheme",
         "SizeEntry",
         "SpaceUnits",
         "TextTransform",

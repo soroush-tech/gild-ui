@@ -12,13 +12,14 @@ import { Tooltip } from '../../Tooltip'
 import { alpha, negate, styled, type AlphaColor } from '../../style/styled'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { TabSlot } from './Tab.types'
-import { type StyleTheme, type AppTheme as Theme } from '../../theme/themes'
+import { type StyleTheme, type Theme } from '../../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { get } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import type { TabsVariant } from '../Tabs/Tabs.types'
 import { TabIndexContext, useTabsContext, type TabValue } from '../TabsContext'
 import { getDividerShadow } from '../utils/dividerLine'
+import { dir, keep } from '@umber-style/rtl'
 import { TONAL_RADIUS } from '../utils/tonalRadius'
 
 /** Where `icon` sits around a tab's label. */
@@ -141,15 +142,20 @@ const getEnclosedEdgeStyle = (
   radius: string
 ) => {
   const thin = theme.borderWidths.thin
-  // The inset shadow on each side but the divider's: top, end (right), foot, start (left).
+  // The inset shadow on each side but the divider's: top, right, foot, left.
   const top = `inset 0 ${thin} 0 ${main}`
   const right = `inset ${negate(thin)} 0 0 ${main}`
   const foot = `inset 0 ${negate(thin)} 0 ${main}`
   const left = `inset ${thin} 0 0 ${main}`
-  const outline = isVertical ? [top, foot, left] : [top, right, left]
+  // A column's divider is on its end side - the left, right to left - so the outline leaves the
+  // end side open, with the plugin or without it.
+  // A row's outline has both sides, the same in either direction: kept as it is, so the plugin
+  // doesn't flip it.
+  const outline = isVertical
+    ? dir({ ltr: [top, foot, left].join(', '), rtl: [top, foot, right].join(', ') })
+    : keep([top, right, left].join(', '))
   let edges = 'none'
-  if (hasDivider)
-    edges = isSelected ? outline.join(', ') : getDividerShadow(theme, isVertical, lineMain)
+  if (hasDivider) edges = isSelected ? outline : getDividerShadow(theme, isVertical, lineMain)
   return {
     border: 'none',
     padding: thin,
@@ -390,7 +396,8 @@ export function Tab({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
+  // Only `data-*` and `aria-*` are left: they name the tab, so they go to it, not to its box.
+  ...attributes
 }: Readonly<TabProps>) {
   const dp = useDefaultProps('Tab')
   const iconPlacement = icon == null ? undefined : iconPosition
@@ -488,6 +495,7 @@ export function Tab({
     >
       <TabLabel
         {...slotProps?.label}
+        {...attributes}
         {...semantics}
         as={element}
         id={tabs.getTabId(value)}
@@ -497,7 +505,6 @@ export function Tab({
         aria-disabled={disabled || undefined}
         aria-keyshortcuts={isClosable ? 'Delete' : undefined}
         data-tab
-        data-testid={dataTestid}
         {...styleProps}
         onClick={handleClick}
         onFocus={handleFocus}

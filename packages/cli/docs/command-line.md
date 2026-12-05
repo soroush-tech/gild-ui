@@ -58,8 +58,19 @@ it takes the new app away. Ctrl+C at a question stops it with nothing written.
 | `--with <names>`     | The libraries, by comma: `--with tanstack-query,msw,zustand`      |
 | `--scheme <name>`    | The default color scheme: `light` or `dark`                       |
 | `--sample-data`      | Add the sample data pages                                         |
+| `--tag <tag>`        | The Gild UI version: `alpha`, `rc` or a version - see below       |
 | `--no-git`           | No effect: `create` runs no git (kept for older scripts)          |
 | `-h`, `--help`       | Show the options of `create`                                      |
+
+### A prerelease: `--tag`
+
+Without it, the app gets the Gild UI the command line was released next to, as `^0.1.0`. To try a
+prerelease, give `--tag` an npm tag, `alpha` or `rc`, and `create` reads the version that tag points
+at from the npm registry; or give it a version, `--tag 0.1.0-alpha.5`, which it checks is on npm.
+Every Gild UI package of the app gets that version, the choices show it, and a prerelease is written
+exactly (`"@gild-ui/react": "0.1.0-alpha.4"`), since `^0.1.0` admits none; a stable version keeps
+the caret. A tag npm does not have, a version that is not on npm, or a registry it cannot reach
+stops it before it asks anything, with nothing written. `init` takes `--tag` the same way.
 
 ### Repository
 
@@ -217,8 +228,8 @@ Run it in your app's folder, or in a workspace's root that holds one app:
 npx @soroush.design/cli init
 ```
 
-It installs `@gild-ui/react`, the version the command line was released next to, and checks
-your React against its range.
+It installs `@gild-ui/react`, the version the command line was released next to (or the one
+`--tag` names, as for `create`), and checks your React against its range.
 
 | Option            | What it does                                             |
 | ----------------- | -------------------------------------------------------- |
@@ -226,6 +237,7 @@ your React against its range.
 | `--dry-run`       | Show the changes and exit                                |
 | `--force`         | No effect: `init` checks no git (kept for older scripts) |
 | `--scheme <name>` | The default color scheme: `light` or `dark`              |
+| `--tag <tag>`     | The Gild UI version: `alpha`, `rc` or a version          |
 | `-h`, `--help`    | Show the options of `init`                               |
 
 ### What `init` does
@@ -250,7 +262,7 @@ It is careful with your app:
 - A second run finds its own files and changes nothing, and an app that already has
   `@gild-ui/react` gets no install.
 - It checks your React against Gild UI's peer range, and never upgrades React.
-- It reaches no network but the install.
+- It reaches no network but the install, and with `--tag` the npm registry, to read the version.
 
 Next.js, Vike and React Router apps are refused for now, with a pointer to the
 [setup guide](https://gild-ui.soroush.design/react/installation/).
@@ -283,11 +295,15 @@ app as the steps before it will leave it, and nothing is written until you say y
 
 - It runs no git, so it works in a folder with no repository, and committing its changes is
   yours.
-- It reads the files of the app's folder, and of `.storybook`; no other hidden folder, none that holds
-  output or dependencies, and no symbolic link.
+- It reads the files of the app's folder, and of `.storybook`; no other hidden folder, no symbolic link,
+  no folder of build output or dependencies (`node_modules`, `dist`, `build`, `out`, `coverage`,
+  `public`, `storybook-static`, `.next`, `.nuxt`, `.output`, `.vercel`, `.turbo`, `.cache`), and
+  nothing your `.gitignore` files ignore: the app's, those in its folders, and those of the folders
+  above it up to the root of its repository. It runs no git to read them.
 - It applies the steps in order, each step's edits and then its dependencies, and takes back every
   change if a write fails. It installs once, at the end, with your package manager and no scripts.
-- It prints what is left to you again as a checklist, with the file and line of each item.
+- It prints what is left to you again as a checklist, with the file and line of each item, and then
+  one line of what to check once the app runs, which no line of your code shows.
 - A second run finds the new version and changes nothing.
 - When no step starts from the version your app is on, it says so, and what to do.
 
@@ -306,6 +322,7 @@ not shown.
     {
       "id": "gild-ui-0.1.0",
       "summary": "imports move to @gild-ui/*, ...",
+      "followUp": "Then run your type check and look at the screens: ...",
       "dependencies": [
         { "name": "@gild-ui/react", "to": "^0.1.0", "action": "add" },
         { "name": "@soroush.tech/design-system", "from": "^2.9.0", "action": "remove" }
@@ -331,7 +348,9 @@ not shown.
 - `from` and `to` are the version the app was on and the one the steps end on; `null` when the
   command could not tell.
 - Paths are from the app's folder, with `/`. `line` and `code` of an item are stable: the code is
-  an id of the migration guide (`STY-007`) or of a check (`IMP-SPLIT`).
+  an id of the migration guide (`STY-007`) or of a check (`IMP-SPLIT`). An item is a place in your
+  code: what no line shows is a step's `followUp`, the line printed after the checklist (the items
+  `POST-OUTPUT` and `POST-TYPES` of earlier alphas are gone).
 - `installed` is whether the install ran and succeeded; `lockfileChanged` whether the app's
   lockfile differs after from before.
 
@@ -366,10 +385,15 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `declare module '...'` and the paths named in comments.
 - **Dependencies.** `@gild-ui/react` takes the place of the design system, in the same section;
   `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and `@soroush.tech/styled-system`
-  `^6.0.3` are added where an import reaches them; `@soroush.tech/markdown`, `@soroush.tech/hooks`
+  (the version `@gild-ui/react` depends on, `^6.1.0`) are added where an import reaches them, and
+  a `@soroush.tech/styled-system` you list is raised to that version, in your range style (`6.0.0`
+  becomes `6.1.0`), so your app and Gild UI share one copy; `@soroush.tech/markdown`, `@soroush.tech/hooks`
   and every `@emotion/*` package no file names after the step (the engine, its server, its Babel plugin, its
   Jest serializer) are removed; `react` and
-  `react-dom` are raised to `^19.2.8` where lower.
+  `react-dom` are raised to `^19.2.8` where lower. An old package a file still reads a file of by
+  another path (`npm/@soroush.tech/design-system/package.json`, an alias of `node_modules`) is kept, as a
+  devDependency at the version you had, so the import still resolves: change the import, then remove
+  the package.
 - **`alpha` in a style function.** The theme of a style function holds CSS variables, so a hex pair
   cannot be glued to it: the `alpha` the old utils exported becomes the styling system's, from
   `@gild-ui/react/css`, where a call reads the `theme` of a style function (`({ theme }) =>`, `(theme) =>`).
@@ -383,7 +407,21 @@ their own, read the plan, and take what it leaves to you from the checklist at t
 - **The theme.** When every `createTheme` call of a file has the same `components` and the file
   collects its themes in one place, `components` moves to `defineThemes(themes, components)` and the
   names you export stay (the themes object is exported too, by its name); `Theme['components']` is
-  `ThemeComponents`; `declare module` blocks of the old theme module are the core's.
+  `ThemeComponents`; `declare module` blocks of the old theme module are the core's. `Theme` is your
+  registered theme now, so a theme annotated with it would read its own type once you register your
+  themes: `: Theme`, `: Record<K, Theme>` and `satisfies` either come off every value built as a theme
+  (`createTheme(...)`, `defineThemes(...)`, an object literal), and its type is inferred. A parameter
+  typed `Theme` keeps it, and an import of `Theme` nothing uses then goes.
+- **The registration.** In the TypeScript file that exports the `defineThemes` result, it adds
+  `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`, as `init`
+  writes it, so `color="brand"` and the other values your themes add type-check. Beside it goes the
+  opt-out of the style props, `declare module '@soroush.tech/styled-system' { interface Register {
+  values: 'wide' } }`, so `p="13px"` and the other raw values keep working as in 2.x: remove it and the
+  style props take only your themes' tokens. A piece of the themes typed with a key of `Theme`
+  (`const layout: Theme['layout'] = ...`), in that file or one it imports, takes the type of its
+  scale (`ThemeLayout`): `Theme` is the registered themes now, and the annotation would read the
+  themes it is part of. It adds none of this when a file of your app declares `Register` already,
+  and none in JavaScript.
 - **The setup module.** It writes `setup.ts` next to the module that collects the themes, importing
   them by that name: `export function setup() { configure({ serverTheme: themes.<first> }) }`, with
   `configure` from `@gild-ui/react/engine`. The theme the app starts in is what server components, and
@@ -404,20 +442,20 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   - Astro: an integration in `astro.config` that runs `setup()` before the islands hydrate and on the
     server.
 
-**What is left to you**, each with its file and line, and the reason from the inventory of
-differences:
+**What is left to you**, each with its file and line, what is wrong there and what to do:
 
 - Imports the step cannot place: a namespace or default import of a path whose names are now in
   several modules, a path built at run time, a name that no longer exists (`TabsVariants`,
   `ComponentStyle`, `ComponentVariant`, `CardSlotIconProps`, `CardSlotTypographyProps`,
-  `ThemeCustomizationOptions`).
+  `ThemeCustomizationOptions`), and a file of an old package read by another path, which keeps that
+  package as a devDependency until you change the import.
 - Styling that depends on props or state: a `css` or `style` that is not a static object or a
   theme function, `css` on an element that is not a component, a component without a body to put a
   hook in. Put the part that does not change in a sheet, and give the part that does to a style prop
   of the component (`width={...}`) or a live value (`useStyleValue`).
-- The theme: `components` that is not shared by every theme, a theme annotated with `Theme`, an
-  augmentation of `Theme` with `components`, and the registration that types `color="brand"`
-  (`defineThemes` and `declare module '@gild-ui/core/theme' { interface Register ... }`).
+- The theme: `components` that is not shared by every theme, an augmentation of `Theme` with
+  `components`, and themes the step cannot find in one place, which you wrap in `defineThemes` and
+  register yourself (`declare module '@gild-ui/core/theme' { interface Register ... }`).
 - Which theme the app starts in (`SET-003`), when the step could not read it, and a setup file of the
   tests written with `require` (`SET-004`: the line to add). The step also calls `setup()` first in the
   setup files of your Vitest or Jest config, in files named `setupTests`, `vitest.setup` or
@@ -430,16 +468,54 @@ differences:
 - Server rendering: the registry hook and the critical-style extraction of the old engine, `createCache`
   and its `nonce`. There is no registry now; the setup guide has the new files. Next.js apps with
   server components also give the engine their server theme: the step writes `setup.ts` and its calls (above).
-- Calls whose meaning changed: `css` and `keyframes` (no function inside them now), `withTheme`,
+- Calls whose meaning changed: `css` (no function inside it now), `withTheme`,
   `.withComponent`, a `styled` tag with props of its own and no `shouldForwardProp`, token
-  arithmetic in a style function (`alpha`, `negate` and `subtract` take its place), the Tooltip
-  arrow's `style`, nested providers and portals.
+  arithmetic in a style function (`alpha`, `negate` and `calc()` take its place), the Tooltip
+  arrow's `style`, nested providers and portals. A `keyframes` value is the animation's name now, a
+  string: using it in a style works as before, and only a read of `.name`, `.styles` or `.anim` on it
+  is reported.
 - What reads the old output: selectors and tests on class names and style elements, and the old
   engine's JSX and Babel settings. The command is `npx @soroush.design/cli init` where a script
   ran `design-system init`.
 - Peer ranges, and React 18 pinned anywhere but the dependencies.
-- Two lists of what no source line shows, to check once the app runs: differences in the output
-  (colours with an opacity, theme tokens as CSS variables, the style elements) and in types.
+
+After the checklist, one line sends you to the list below: what no line of your code shows.
+
+#### What to check once the app runs
+
+Run your type check, and look at the screens and the tests that read the rendered page.
+
+The output:
+
+- Theme tokens are CSS variables, `--soroush-<scale>-<key>`, declared on `:root` by the outermost
+  `ThemeProvider`, so the rules hold `var(...)` where they held a colour or a size, and switching the
+  theme changes that one rule.
+- A colour with an opacity is `color-mix(in srgb, <color> N%, transparent)`: the hovers, outlines and
+  selected states of Tabs, Menu, MenuItem, NumberInput, Breadcrumbs and RangeInput match the earlier
+  ones to the nearest percent, and a browser without `color-mix()` shows no tint.
+- `theme.text.inherit` is the keyword `inherit` itself, so `background-color: inherit` and the like
+  take effect now.
+- The interactive components carry `'use client'` and the static ones none, so a server component
+  can import any of them.
+- The thumbs of a RangeInput, the bar of a LinearProgress and the arrow of a Tooltip are placed by a
+  class and a CSS variable, with no `style` attribute: a test that reads `style="left: 40%"` reads the
+  computed style instead.
+- On View, Table and its parts, when two style props write the same CSS property (`bg` and
+  `background`, `color` and a typography prop), the colour props now come after typography and
+  border, so they win where the other one won before.
+
+The types:
+
+- `useTheme()` and the `styled` callbacks are typed with your registered themes: the keys they add
+  type-check; with no registration, only the built-in ones.
+- `useDefaultProps(name)` returns the component's own props, each optional.
+- `createTheme` takes a new key of a scale (`palette`, `sizes`, `space`, ...) only as a whole entry,
+  and no `components`.
+- Once your themes are registered, `<ThemeProvider theme={x}>` rejects a theme with a key your
+  themes lack.
+- In a `components` callback (`styleOverrides`, `variants`), `theme` is the built-in shape: a token
+  you added needs a cast there, or `useTheme()`.
+- `CSSObject` is the new engine's style object: no `label` key, and selectors are typed.
 
 The step's folder, `src/migrate/steps/gild-ui-0.1.0/`, holds the inventory it works from, the
 fixtures it is tested on (the documentation app of 2.2.0 and the files `init` wrote) and a README.

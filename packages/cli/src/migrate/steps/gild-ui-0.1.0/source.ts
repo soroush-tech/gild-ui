@@ -71,6 +71,20 @@ export function lineAt(text: string, offset: number): number {
   return line
 }
 
+const countBreaks = (text: string) => text.split('\n').length - 1
+
+/** The line a line of `text` is on once `edits` are applied: moved by the lines the edits before it add or take away. */
+export function shiftLine(text: string, edits: readonly Edit[], line: number): number {
+  let start = 0
+  for (let count = 1; count < line; count += 1) start = text.indexOf('\n', start) + 1
+  let shift = 0
+  for (const edit of edits) {
+    if (edit.end <= start)
+      shift += countBreaks(edit.text) - countBreaks(text.slice(edit.start, edit.end))
+  }
+  return line + shift
+}
+
 /** `text` with the edits applied; they must not overlap. Edits at one offset keep their order. */
 export function applyEdits(text: string, edits: readonly Edit[]): string {
   const sorted = edits

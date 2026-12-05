@@ -16,7 +16,7 @@ import {
   type SyntheticEvent,
 } from 'react'
 import { styled, subtract, type LiveValue } from '../style/styled'
-import { keep } from '../style/mirrored'
+import { keep } from '@umber-style/rtl'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import { useLiveValue } from '../style/hooks/useLiveValue'
 import { type Theme } from '../theme/themes'

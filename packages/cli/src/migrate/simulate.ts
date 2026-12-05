@@ -153,8 +153,15 @@ function planFiles(touched: Map<string, string | undefined>, memory: Memory): Pl
   return plan
 }
 
-/** The dependency changes that move the app to the step's package and version. */
-function moveDependencies(step: MigrationStep, packageJson: PackageJson): DependencyChange[] {
+/**
+ * The dependency changes that move the app to the step's package and version. The former package
+ * goes, unless the step's own changes add it: a step keeps it so (a file still reads one of its files).
+ */
+function moveDependencies(
+  step: MigrationStep,
+  packageJson: PackageJson,
+  changes: readonly DependencyChange[]
+): DependencyChange[] {
   const moves: DependencyChange[] = [
     {
       kind: 'dependency',
@@ -164,7 +171,10 @@ function moveDependencies(step: MigrationStep, packageJson: PackageJson): Depend
       section: findSection(packageJson, step.from.package),
     },
   ]
-  if (step.from.package !== step.to.package) {
+  const isKept = changes.some(
+    (change) => change.action === 'add' && change.name === step.from.package
+  )
+  if (step.from.package !== step.to.package && !isKept) {
     moves.push({ kind: 'dependency', action: 'remove', name: step.from.package })
   }
   return moves
@@ -174,7 +184,7 @@ function moveDependencies(step: MigrationStep, packageJson: PackageJson): Depend
  * Plans each step of `chain` on the app as the steps before it leave it: the files and
  * package.json are kept in memory over `disk`, and nothing is written. After a step's own changes
  * the app is moved to the step's `to`: its package takes the step's version in the section the
- * former package was in, and the former package goes.
+ * former package was in, and the former package goes, unless the step adds it itself.
  */
 export function planChain(
   chain: readonly MigrationStep[],
@@ -220,7 +230,7 @@ export function planChain(
         applyFile(step, change, memory)
       }
     }
-    dependencyChanges.push(...moveDependencies(step, packageJson))
+    dependencyChanges.push(...moveDependencies(step, packageJson, dependencyChanges))
     memory.touch('package.json')
     const edited = editDependencies(read('package.json')!, dependencyChanges)
     overlay.set('package.json', edited.text)

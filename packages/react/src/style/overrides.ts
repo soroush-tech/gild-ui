@@ -42,12 +42,11 @@ export function mergeOverrides(...parts: (SlotOverride | undefined)[]): SlotOver
 
 /**
  * A component made by `styled` with its `style` narrowed to `StyleOverride`, for one the library
- * exports: `styled` itself takes any style on the element it makes.
+ * exports as it is (`View`, `Flex`, `Grid`, `Quote`): `styled` itself takes any style on the element
+ * it makes. A type only: the component is the styled one, so styling it again still flattens into one
+ * element, and it is still a selector.
  */
 export type StrictStyled<C extends ElementType & StyledStatics> = FunctionComponent<
-  Omit<ComponentProps<C>, 'style' | 'slotProps'> & {
-    style?: StyleOverride
-    slotProps?: SlotProps<'root'>
-  }
+  Omit<ComponentProps<C>, 'style'> & { style?: StyleOverride }
 > &
   StyledStatics

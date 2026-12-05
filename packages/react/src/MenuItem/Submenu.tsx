@@ -41,12 +41,7 @@ export function Submenu({ anchorRef, listId, labelledBy, children }: Readonly<Su
   return (
     <MenuPaper ref={surfaceRef} elevation={elevation} layer={layer} margin={margin}>
       <MenuContext.Provider value={context}>
-        <MenuListSlot
-          slotProps={{ root: listProps }}
-          id={listId}
-          aria-labelledby={labelledBy}
-          width="100%"
-        >
+        <MenuListSlot {...listProps} id={listId} aria-labelledby={labelledBy} width="100%">
           {children}
         </MenuListSlot>
       </MenuContext.Provider>
