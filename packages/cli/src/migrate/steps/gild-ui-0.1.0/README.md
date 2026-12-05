@@ -58,6 +58,12 @@ things this step has to do.
   its name. Themes with no `components` get an empty one. A `: Theme` on those themes (or a type on the
   object that holds them) is removed: the registered type is the result of `defineThemes`, and an
   annotation makes a type cycle.
+- **`: Theme` on a theme** (THM-003): `: Theme`, `: Record<K, Theme>` and `satisfies` either come off
+  every value built as a theme - `createTheme(...)`, `defineThemes(...)`, an object literal - in any
+  file, with `Theme` imported from an old theme path or from `@gild-ui/core/theme`, under any alias.
+  `Theme` is the app's registered theme now: an annotated theme reads its own type once the app
+  registers its themes. A parameter typed `Theme`, and a `Theme` of another module, stay; an import
+  of `Theme` that nothing uses then goes.
 - **The setup module and its calls** (`setup.ts`, with `plan/setupWiring.ts`, the code `init` uses):
   `setup.ts` is written next to the module that collects the themes, importing them by the exported
   name and configuring the engine with the theme the app starts in (`configure({ serverTheme:
@@ -98,7 +104,7 @@ Every report is a file and a line - the line of the file as the step leaves it, 
 namespace import of a path whose names are split, a path or a name the inventory does not know, a
 path built at run time, a file of an old package read by another path: an alias of `node_modules`), what has no successor (`TabsVariants`, `ComponentStyle`, ...), the `css` and
 `style` it cannot lift (props, state, a conditional, a theme function that reads more than its
-theme), `components` it cannot move, `createTheme` annotated with `Theme`, a theme module (the
+theme), `components` it cannot move, a theme module (the
 registration recipe), server rendering (`useServerInsertedHTML`, the server's critical-style
 extraction, `createCache`), `withTheme`, `css` and `keyframes` calls, token math in style functions,
 the Tooltip arrow's style, a key of a slot that is not `style`, `className`, `data-*` or `aria-*` (a
@@ -119,5 +125,6 @@ shape the others do not (the `css` prop, the pragma, `TabsVariants`, owner state
 the report list with `after` and `reports.json`, runs it again over the result (nothing left to
 edit), and moves a copy through `runMigrate` twice (the second run does nothing). After a change of
 the step, `UPDATE_FIXTURES=1 pnpm vitest run` writes the `after` and `reports.json`: read the diff.
-`pnpm test:types` type-checks the `after` of `init-templates`, and the files of `docs-app` that
-need nothing the fixture does not carry, against the workspace's built packages.
+`pnpm test:types` type-checks the `after` of `init-templates`, the files of `docs-app` that
+need nothing the fixture does not carry, and the themes of `synthetic` the step took the annotations
+off, registered (`typecheck.d.ts`), against the workspace's built packages.

@@ -545,17 +545,20 @@ export const themes: Record<string, Theme> = {
     expect(out).toContain('const lightTheme = createTheme(baseTheme, {})')
   })
 
-  it('reports each components of a file it cannot move, each annotation, and a non-string element', () => {
+  it('reports each components of a file it cannot move, and a non-string element', () => {
     const out = run({
       'src/a.ts': `${HEAD}import type { Theme } from '@soroush.tech/design-system'\nconst components = {}\nconst other = {}\nexport const a: Theme = createTheme(baseTheme, { components })\nexport const b = createTheme(baseTheme, { components: other, typography: { h1: { element: Tag, other: 1 } } })\nexport const c = createTheme(baseTheme, { 'components': { X: 1 } })\nexport const d = createTheme(baseTheme)\n`,
     })
+    // The annotation goes, and the import of `Theme` with it: a line less.
+    expect(out.after['src/a.ts']).toContain(
+      'export const a = createTheme(baseTheme, { components })'
+    )
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
-      '5:THM-006',
+      '4:THM-006',
+      '4:THM-001',
       '5:THM-001',
-      '5:THM-003',
+      '5:CMP-003',
       '6:THM-001',
-      '6:CMP-003',
-      '7:THM-001',
     ])
   })
 
@@ -627,6 +630,138 @@ export const themes: Record<string, Theme> = {
     })
     expect(out.after['src/a.d.ts']).toBe(
       'declare module \'@gild-ui/core/theme\' {\n  interface ThemePalette { brand: PaletteEntry }\n}\n\ndeclare module \'@gild-ui/core/internal\' {\n  /** A whole new scale. */\n  export interface ThemeShape { elevations: string }\n}\ndeclare module "@gild-ui/core/theme" {\n  interface ThemeSizes { xl: SizeEntry }\n}\n\ndeclare module "@gild-ui/core/internal" {\n  interface ThemeShape { blur: string }\n}\n\ndeclare module "@gild-ui/core/theme" {\n  interface ThemeSpace { huge: number }\n}\ndeclare module \'*.svg\'\n'
+    )
+  })
+})
+
+describe('`Theme` on a theme', () => {
+  const HEAD = "import { baseTheme, createTheme } from '@soroush.tech/design-system/theme'"
+  const lines = (...items: string[]) => `${items.join('\n')}\n`
+
+  it('takes `: Theme` off a theme it builds, and the import of `Theme` nothing uses then', () => {
+    const out = run({
+      'src/a.ts': lines(
+        HEAD,
+        "import type { Theme } from '@soroush.tech/design-system'",
+        'export const light: Theme = createTheme(baseTheme, {})',
+        "export const dark: Theme = { ...baseTheme, name: 'dark' }",
+        'export const all: Record<string, Theme> = { light, dark }'
+      ),
+    })
+    expect(out.after['src/a.ts']).toBe(
+      lines(
+        "import { baseTheme, createTheme } from '@gild-ui/core/theme'",
+        'export const light = createTheme(baseTheme, {})',
+        "export const dark = { ...baseTheme, name: 'dark' }",
+        'export const all = { light, dark }'
+      )
+    )
+    expect(out.reports.map(({ id }) => id)).toEqual(['THM-006'])
+  })
+
+  it('takes `satisfies Theme` off, under an alias, and keeps what closes the value', () => {
+    expect(
+      migrate(
+        lines(
+          HEAD,
+          "import type { Theme as T } from '@soroush.tech/design-system'",
+          'export const a = createTheme(baseTheme, {}) satisfies T',
+          'export const b = (createTheme(baseTheme, {})) satisfies T',
+          'export const c = {',
+          '  ...baseTheme,',
+          '}  satisfies T',
+          'export const all = { a, b, c } satisfies Record<string, T>'
+        ),
+        'src/a.ts'
+      )
+    ).toBe(
+      lines(
+        "import { baseTheme, createTheme } from '@gild-ui/core/theme'",
+        'export const a = createTheme(baseTheme, {})',
+        'export const b = (createTheme(baseTheme, {}))',
+        'export const c = {',
+        '  ...baseTheme,',
+        '}',
+        'export const all = { a, b, c }'
+      )
+    )
+  })
+
+  it('reads `Theme` and `defineThemes` of the core theme too, and takes `Theme` out of that import', () => {
+    const cases = [
+      [
+        "import { defineThemes, type Theme } from '@gild-ui/core/theme'",
+        "import { defineThemes } from '@gild-ui/core/theme'",
+      ],
+      [
+        "import { type Theme, defineThemes } from '@gild-ui/core/theme'",
+        "import { defineThemes } from '@gild-ui/core/theme'",
+      ],
+    ]
+    for (const [before, after] of cases) {
+      expect(
+        migrate(
+          lines(
+            HEAD,
+            before,
+            'export const themes: Record<string, Theme> = defineThemes({ light: createTheme(baseTheme, {}) })'
+          ),
+          'src/a.ts'
+        )
+      ).toBe(
+        lines(
+          "import { baseTheme, createTheme } from '@gild-ui/core/theme'",
+          after,
+          'export const themes = defineThemes({ light: createTheme(baseTheme, {}) })'
+        )
+      )
+    }
+    expect(
+      migrate(
+        lines(
+          HEAD,
+          "import type { Theme as AppTheme } from '@gild-ui/core/theme'",
+          'export const light: AppTheme = createTheme(baseTheme, {})'
+        ),
+        'src/a.ts'
+      )
+    ).toBe(
+      lines(
+        "import { baseTheme, createTheme } from '@gild-ui/core/theme'",
+        'export const light = createTheme(baseTheme, {})'
+      )
+    )
+  })
+
+  it('leaves `Theme` where it types no theme the file builds, and a `Theme` of another module', () => {
+    const body = [
+      "import type { Theme as Own } from './own'",
+      'export const f = (theme: Theme) => theme',
+      'export const g = (theme: Theme = createTheme(baseTheme, {})) => theme',
+      'export const base: Theme = baseTheme',
+      'export const made: Theme = make() satisfies Theme',
+      'export const tagged: Theme = themes.createTheme()',
+      'export const partial: Partial<Theme> = createTheme(baseTheme, {}) satisfies Partial<Theme>',
+      'export const one: Record<Theme> = {}',
+      'export const nested: Record<string, Record<string, Theme>> = {}',
+      'export const scoped: ns.Theme = {}',
+      'export const text: string = {}',
+      'export const cast = {} as Theme',
+      'export let later: Theme',
+      'export const own: Own = createTheme(baseTheme, {})',
+      'export const [first]: Theme[] = [createTheme(baseTheme, {})]',
+    ]
+    expect(
+      migrate(
+        lines(HEAD, "import type { Theme } from '@soroush.tech/design-system'", ...body),
+        'src/a.ts'
+      )
+    ).toBe(
+      lines(
+        "import { baseTheme, createTheme } from '@gild-ui/core/theme'",
+        "import type { Theme } from '@gild-ui/core/theme'",
+        ...body
+      )
     )
   })
 })

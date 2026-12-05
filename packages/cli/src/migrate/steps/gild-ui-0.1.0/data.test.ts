@@ -71,7 +71,6 @@ describe('the inventory', () => {
       'EXP-004',
       'EXP-005',
       'THM-001',
-      'THM-003',
       'THM-005',
       'THM-006',
       'THM-007',

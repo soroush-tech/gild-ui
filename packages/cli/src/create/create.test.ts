@@ -13,9 +13,10 @@ import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { nodeFileSystem, type FileSystem } from '../apply/fileSystem'
 import type { RunOptions, RunResult } from '../io'
+import type { PackageVersions } from '../registry'
 import { createTestIo } from '../testApp'
 import { runCreate, toPackageName, type CreateDependencies, type CreateOptions } from './create'
-import type { Starter, StarterFacts } from './starters'
+import { STARTERS, type Starter, type StarterFacts } from './starters'
 
 const YES: CreateOptions = {
   name: 'my-app',
@@ -556,6 +557,82 @@ Create:
     expect(astro.getOutput()).toContain('create will make my-app, an Astro app in TypeScript')
     expect(existsSync(join(cwd, 'spa'))).toBe(false)
     expect(existsSync(join(cwd, 'mocked'))).toBe(false)
+  })
+
+  describe('--tag', () => {
+    const NPM: PackageVersions = {
+      distTags: { latest: '0.0.0', alpha: '0.1.0-alpha.4' },
+      versions: ['0.0.0', '0.1.0-alpha.4', '0.1.0'],
+    }
+    const readVersions = vi.fn(async () => NPM)
+    const readApp = (cwd: string) => JSON.parse(read(join(cwd, 'my-app', 'package.json')))
+
+    it.each(Object.keys(STARTERS))(
+      'writes the version of the tag on npm exactly, for every Gild UI package of a %s app',
+      async (framework) => {
+        const { cwd, create, getOutput } = setUp({
+          dependencies: { starters: STARTERS, readVersions },
+        })
+        expect(await create({ ...YES, framework, tag: 'alpha' })).toBe(0)
+        const { dependencies } = readApp(cwd)
+        expect(dependencies['@gild-ui/react']).toBe('0.1.0-alpha.4')
+        expect(dependencies['@gild-ui/core']).toBe('0.1.0-alpha.4')
+        expect(getOutput()).toContain('  Gild UI            0.1.0-alpha.4, the alpha on npm\n')
+      }
+    )
+
+    it('writes a stable version with a caret, and a version given exactly as it is', async () => {
+      const stable = setUp({ dependencies: { starters: STARTERS, readVersions } })
+      expect(await stable.create({ ...YES, tag: '0.1.0' })).toBe(0)
+      expect(readApp(stable.cwd).dependencies['@gild-ui/react']).toBe('^0.1.0')
+      expect(stable.getOutput()).toContain('  Gild UI            ^0.1.0\n')
+      const { createFiles, create } = setUp({ dependencies: { readVersions } })
+      expect(await create({ ...YES, tag: '0.1.0-alpha.4', isDryRun: true })).toBe(0)
+      expect(createFiles).toHaveBeenCalledWith(
+        expect.objectContaining({ version: '0.1.0-alpha.4' })
+      )
+    })
+
+    it('shows no version row without --tag, and reads no registry', async () => {
+      const read = vi.fn(async () => NPM)
+      const { create, getOutput } = setUp({ dependencies: { readVersions: read } })
+      expect(await create(YES)).toBe(0)
+      expect(getOutput()).not.toContain('Gild UI  ')
+      expect(read).not.toHaveBeenCalled()
+    })
+
+    it('writes nothing, asks nothing and installs nothing when npm has no such version or cannot be read', async () => {
+      const offline = async () => {
+        throw new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND') })
+      }
+      const cases: [CreateOptions, CreateDependencies, string][] = [
+        [
+          { ...ASK, tag: 'rc' },
+          { readVersions },
+          '@gild-ui/react has no rc version on npm (its tags: latest, alpha). Nothing was written.\n',
+        ],
+        [
+          { ...YES, tag: '0.1.0-alpha.9' },
+          { readVersions },
+          '@gild-ui/react 0.1.0-alpha.9 is not on npm. Nothing was written.\n',
+        ],
+        [
+          { ...YES, tag: 'alpha' },
+          { readVersions: offline },
+          'create could not read the versions of @gild-ui/react from the npm registry: getaddrinfo ENOTFOUND. Nothing was written: check the connection, or run it without --tag.\n',
+        ],
+      ]
+      for (const [options, dependencies, message] of cases) {
+        const { cwd, create, getOutput, listCommands } = setUp({
+          isInteractive: true,
+          dependencies,
+        })
+        expect(await create(options)).toBe(1)
+        expect(getOutput()).toBe(message)
+        expect(listCommands()).toEqual([])
+        expect(readdirSync(cwd)).toEqual([])
+      }
+    })
   })
 
   it('says when it has no starter at all', async () => {

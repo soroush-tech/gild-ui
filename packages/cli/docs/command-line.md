@@ -58,8 +58,19 @@ it takes the new app away. Ctrl+C at a question stops it with nothing written.
 | `--with <names>`     | The libraries, by comma: `--with tanstack-query,msw,zustand`      |
 | `--scheme <name>`    | The default color scheme: `light` or `dark`                       |
 | `--sample-data`      | Add the sample data pages                                         |
+| `--tag <tag>`        | The Gild UI version: `alpha`, `rc` or a version - see below       |
 | `--no-git`           | No effect: `create` runs no git (kept for older scripts)          |
 | `-h`, `--help`       | Show the options of `create`                                      |
+
+### A prerelease: `--tag`
+
+Without it, the app gets the Gild UI the command line was released next to, as `^0.1.0`. To try a
+prerelease, give `--tag` an npm tag, `alpha` or `rc`, and `create` reads the version that tag points
+at from the npm registry; or give it a version, `--tag 0.1.0-alpha.5`, which it checks is on npm.
+Every Gild UI package of the app gets that version, the choices show it, and a prerelease is written
+exactly (`"@gild-ui/react": "0.1.0-alpha.4"`), since `^0.1.0` admits none; a stable version keeps
+the caret. A tag npm does not have, a version that is not on npm, or a registry it cannot reach
+stops it before it asks anything, with nothing written. `init` takes `--tag` the same way.
 
 ### Repository
 
@@ -217,8 +228,8 @@ Run it in your app's folder, or in a workspace's root that holds one app:
 npx @soroush.design/cli init
 ```
 
-It installs `@gild-ui/react`, the version the command line was released next to, and checks
-your React against its range.
+It installs `@gild-ui/react`, the version the command line was released next to (or the one
+`--tag` names, as for `create`), and checks your React against its range.
 
 | Option            | What it does                                             |
 | ----------------- | -------------------------------------------------------- |
@@ -226,6 +237,7 @@ your React against its range.
 | `--dry-run`       | Show the changes and exit                                |
 | `--force`         | No effect: `init` checks no git (kept for older scripts) |
 | `--scheme <name>` | The default color scheme: `light` or `dark`              |
+| `--tag <tag>`     | The Gild UI version: `alpha`, `rc` or a version          |
 | `-h`, `--help`    | Show the options of `init`                               |
 
 ### What `init` does
@@ -250,7 +262,7 @@ It is careful with your app:
 - A second run finds its own files and changes nothing, and an app that already has
   `@gild-ui/react` gets no install.
 - It checks your React against Gild UI's peer range, and never upgrades React.
-- It reaches no network but the install.
+- It reaches no network but the install, and with `--tag` the npm registry, to read the version.
 
 Next.js, Vike and React Router apps are refused for now, with a pointer to the
 [setup guide](https://gild-ui.soroush.design/react/installation/).
@@ -383,7 +395,11 @@ their own, read the plan, and take what it leaves to you from the checklist at t
 - **The theme.** When every `createTheme` call of a file has the same `components` and the file
   collects its themes in one place, `components` moves to `defineThemes(themes, components)` and the
   names you export stay (the themes object is exported too, by its name); `Theme['components']` is
-  `ThemeComponents`; `declare module` blocks of the old theme module are the core's.
+  `ThemeComponents`; `declare module` blocks of the old theme module are the core's. `Theme` is your
+  registered theme now, so a theme annotated with it would read its own type once you register your
+  themes: `: Theme`, `: Record<K, Theme>` and `satisfies` either come off every value built as a theme
+  (`createTheme(...)`, `defineThemes(...)`, an object literal), and its type is inferred. A parameter
+  typed `Theme` keeps it, and an import of `Theme` nothing uses then goes.
 - **The setup module.** It writes `setup.ts` next to the module that collects the themes, importing
   them by that name: `export function setup() { configure({ serverTheme: themes.<first> }) }`, with
   `configure` from `@gild-ui/react/engine`. The theme the app starts in is what server components, and
@@ -415,9 +431,9 @@ differences:
   theme function, `css` on an element that is not a component, a component without a body to put a
   hook in. Put the part that does not change in a sheet, and give the part that does to a style prop
   of the component (`width={...}`) or a live value (`useStyleValue`).
-- The theme: `components` that is not shared by every theme, a theme annotated with `Theme`, an
-  augmentation of `Theme` with `components`, and the registration that types `color="brand"`
-  (`defineThemes` and `declare module '@gild-ui/core/theme' { interface Register ... }`).
+- The theme: `components` that is not shared by every theme, an augmentation of `Theme` with
+  `components`, and the registration that types `color="brand"` (`defineThemes` and
+  `declare module '@gild-ui/core/theme' { interface Register ... }`).
 - Which theme the app starts in (`SET-003`), when the step could not read it, and a setup file of the
   tests written with `require` (`SET-004`: the line to add). The step also calls `setup()` first in the
   setup files of your Vitest or Jest config, in files named `setupTests`, `vitest.setup` or

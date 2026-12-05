@@ -9,6 +9,7 @@ import type { PackageJson } from './detect/detect'
 import { runInit } from './init'
 import type { Io } from './io'
 import type { PackageManagerName } from './plan/planInit'
+import { findTagRefusal } from './registry'
 import type { Scheme } from './templates/templates'
 import { CancelledError } from './prompt'
 
@@ -40,6 +41,8 @@ Options:
       --dry-run           show the changes and exit
       --force             no effect: init checks no git now (kept for older scripts)
       --scheme <name>     the default color scheme: light (the default) or dark
+      --tag <tag>         the Gild UI version to install: alpha or rc (that tag's version on
+                          npm), or a version (0.1.0-alpha.4); a prerelease is written exactly
   -h, --help              show this help
 
 Example:
@@ -93,6 +96,8 @@ Options:
       --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}
       --scheme <name>     the default color scheme: light (the default) or dark
       --sample-data       add a list of sample items, and a page for each
+      --tag <tag>         the Gild UI version the app gets: alpha or rc (that tag's version on
+                          npm), or a version (0.1.0-alpha.4); a prerelease is written exactly
       --no-git            no effect: create runs no git (kept for older scripts)
   -h, --help              show this help
 
@@ -124,6 +129,7 @@ const OPTIONS = {
   with: { type: 'string' },
   'sample-data': { type: 'boolean' },
   'no-git': { type: 'boolean' },
+  tag: { type: 'string' },
 } as const
 
 /** The options only one command takes. */
@@ -151,8 +157,9 @@ function findMisuse(command: string, extra: string[], used: string[]): string | 
     const option = used.find((name) => options.includes(name))
     if (option) return `--${option} is an option of ${other}, not of ${command}.`
   }
-  if (command === 'migrate' && used.includes('scheme')) {
-    return '--scheme is an option of init and create, not of migrate.'
+  const shared = ['scheme', 'tag'].find((name) => used.includes(name))
+  if (command === 'migrate' && shared) {
+    return `--${shared} is an option of init and create, not of migrate.`
   }
   const maxPositionals = command === 'create' ? 1 : 0
   return extra.length > maxPositionals
@@ -175,11 +182,12 @@ interface OptionValues {
   render?: string
   layout?: string
   pm?: string
+  tag?: string
 }
 
 /** Why an option's value is wrong, or `undefined` when every one is right. */
 function findValueRefusal(
-  { scheme, ts, js, render, layout, pm }: OptionValues,
+  { scheme, ts, js, render, layout, pm, tag }: OptionValues,
   libraries: readonly string[] | undefined
 ): string | undefined {
   if (scheme !== undefined && scheme !== 'light' && scheme !== 'dark') {
@@ -199,7 +207,7 @@ function findValueRefusal(
   if (pm !== undefined && !PACKAGE_MANAGERS.includes(pm as PackageManagerName)) {
     return `--pm is ${PACKAGE_MANAGERS.join(', ')}, not ${pm}.`
   }
-  return undefined
+  return tag === undefined ? undefined : findTagRefusal(tag)
 }
 
 /**
@@ -258,7 +266,7 @@ async function runCommandLine(
     io.write(`${refusal}\n`)
     return 1
   }
-  const { pm, layout, render } = values
+  const { pm, layout, render, tag } = values
   const scheme = values.scheme as Scheme | undefined
   const isConfirmed = Boolean(values.yes)
   const isDryRun = Boolean(values['dry-run'])
@@ -278,6 +286,7 @@ async function runCommandLine(
         libraries: libraries as Library[] | undefined,
         scheme,
         hasSampleData: values['sample-data'],
+        tag,
         isConfirmed,
         isDryRun,
       },
@@ -289,5 +298,5 @@ async function runCommandLine(
     const { runMigrate } = await import('./migrate/migrate')
     return runMigrate({ isConfirmed, isDryRun, isJson: Boolean(values.json), to: values.to }, io)
   }
-  return runInit({ isConfirmed, isDryRun, scheme }, io, designSystem)
+  return runInit({ isConfirmed, isDryRun, scheme, tag }, io, designSystem)
 }

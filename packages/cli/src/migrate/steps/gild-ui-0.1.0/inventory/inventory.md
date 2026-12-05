@@ -13,12 +13,12 @@ Input of the first `migrate` step (issue #171). Everything below was produced by
 | imports              |         19 |      2 |                    0 |
 | exports              |          0 |      5 |                    0 |
 | components           |          2 |      9 |                    1 |
-| theme                |          2 |     11 |                    0 |
+| theme                |          3 |     10 |                    0 |
 | styling              |          1 |     10 |                    1 |
 | ssr                  |          0 |      4 |                    0 |
 | dependencies         |          5 |      4 |                    0 |
 | output               |          0 |      8 |                    8 |
-| **total (82 items)** |     **29** | **53** |               **10** |
+| **total (82 items)** |     **30** | **52** |               **10** |
 
 What the numbers say, in short:
 
@@ -447,11 +447,11 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 - **2.2.0 fixtures:** 1 occurrence(s) in 1 file(s) - mcp + plugin 1; e.g. 2.2.0:plugins/soroush-design-system/skills/soroush-design-system/references/theme.ts:105
 - **Evidence:** `2.2.0:packages/design-system/docs/consumer/theme.ts:105`, `HEAD:packages/react/src/theme/themes.ts:69`
 
-#### THM-003 - manual
+#### THM-003 - mechanical
 
 - **From:** `const light: Theme = createTheme(baseTheme, {...})`
-- **To:** no annotation (it erases the keys the theme adds, and makes the registration below useless)
-- **How:** Only matters when THM-006 is adopted: the guide says not to annotate a theme with `Theme`. The step reports annotated `createTheme` results; removing the annotation is safe but changes inferred types, so the user confirms.
+- **To:** no annotation: `Theme` is the app's registered theme, so a theme annotated with it reads its own type once the themes are registered (THM-006), a type cycle (`'light' is referenced directly or indirectly in its own type annotation`)
+- **How:** The step removes `: Theme`, `: Record<K, Theme>` and `satisfies` either from every value built as a theme: `createTheme(...)`, `defineThemes(...)`, an object literal (`{ ...baseTheme, ... }`); its type is inferred. `Theme` is the one of the old theme paths or of `@gild-ui/core/theme`, under any alias. A parameter typed `Theme`, `Theme` anywhere else and a `Theme` of another module stay. An import of `Theme` that nothing uses after the edit is removed.
 - **2.2.0 fixtures:** 4 occurrence(s) in 2 file(s) - docs-app 2, mcp + plugin 2; e.g. 2.2.0:apps/docs/src/theme/themes.ts:40, 2.2.0:apps/docs/src/theme/themes.ts:143, 2.2.0:plugins/soroush-design-system/skills/soroush-design-system/references/theme.ts:124
 - **Evidence:** `2.2.0:packages/design-system/docs/consumer/theme.ts:124`, `HEAD:packages/react/docs/theming.md:113`
 

@@ -48,6 +48,10 @@ Publish this package first: Gild UI's release names its exact version. CD orders
   is still init's own.
 - `src/migrate/` runs `migrate`: `migrate.ts` is the runner, `steps/` holds the steps.
 - `src/closing.ts` holds the lines both commands end on: the fonts, and the agent suggestions.
+- `src/registry.ts` is `--tag` of `init` and `create`: the version of an npm tag (`alpha`, `rc`), or
+  a version checked to be on npm, read from the registry before anything is planned. A prerelease is
+  written exactly (`toDeclaredRange` of `src/migrate/versions.ts`, as `migrate --to` writes one), a
+  stable version with a caret; the tests answer through `readVersions`, with no network.
 
 ## How `create` works, and where a starter plugs in
 
@@ -280,7 +284,7 @@ Each has a test: nothing is written before a yes; the command line runs no git (
 `init` and `--no-git` of `create` are accepted and do nothing, for scripts of 0.2.0); a
 new or empty folder only, taken away on a failure (`create`); no file is overwritten; an edit is made only to the standard shape and read back; a failed write is undone;
 the install runs last, with the app's own package manager and no scripts; no network but the
-install; no path outside the app, and no symbolic link.
+install, and the registry read of `--tag`; no path outside the app, and no symbolic link.
 
 ## Tests
 

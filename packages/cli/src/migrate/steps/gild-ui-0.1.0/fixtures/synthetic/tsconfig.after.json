@@ -1,0 +1,21 @@
+{
+  // The themes of `themesAnnotated.ts` after the step, registered (`typecheck.d.ts`): with a `: Theme`
+  // left on any of them, the registration would read the theme it types, and the check would fail.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "types": [],
+    "paths": {
+      "@gild-ui/core/*": ["../../../../../../../core/dist/*.d.mts"]
+    }
+  },
+  "files": ["typecheck.d.ts", "after/src/themesAnnotated.ts"]
+}

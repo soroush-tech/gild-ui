@@ -467,7 +467,9 @@ describe('the Vike starter', () => {
     })
     expect(packageJson.devDependencies.vitest).toBe(devDependencies.vitest)
     const prerelease = JSON.parse(createFiles({ version: '0.1.0-alpha.1' }).get('package.json')!)
-    expect(prerelease.dependencies['@gild-ui/react']).toBe('^0.1.0-alpha.1')
+    // A prerelease exactly, as `^0.1.0` admits none: for the core too.
+    expect(prerelease.dependencies['@gild-ui/react']).toBe('0.1.0-alpha.1')
+    expect(prerelease.dependencies['@gild-ui/core']).toBe('0.1.0-alpha.1')
   })
 
   it('renders <Providers> in +Layout only, starting on the scheme it was given', () => {

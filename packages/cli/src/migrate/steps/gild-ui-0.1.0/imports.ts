@@ -67,7 +67,7 @@ interface Specifier {
 const MAX_WIDTH = 100
 
 /** The length of the line break the text starts with: 2 for `\r\n`, 1 for `\n`, else 0. */
-function lineBreakLength(text: string): number {
+export function lineBreakLength(text: string): number {
   if (text.startsWith('\r\n')) return 2
   return text.startsWith('\n') ? 1 : 0
 }

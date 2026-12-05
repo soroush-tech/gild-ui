@@ -7,6 +7,8 @@ import type {
   CallExpression,
   File,
   Identifier,
+  ImportDeclaration,
+  ImportSpecifier,
   Node,
   ObjectExpression,
   ObjectProperty,
@@ -16,11 +18,14 @@ import type {
   VariableDeclarator,
 } from '@babel/types'
 import { CORE, inventoryFinding, REACT, type Finding } from './data'
-import type { FileReport, ImportEditor } from './imports'
+import { lineBreakLength, type FileReport, type ImportEditor } from './imports'
 import type { Names } from './names'
 import { lineAt, nameOfKey, walk, type Edit } from './source'
 
 type Range = [number, number]
+
+/** The core's theme entry: where `Theme`, `createTheme` and `defineThemes` are imported from. */
+const THEME = `${CORE}/theme`
 
 interface ThemeCall {
   call: CallExpression
@@ -58,6 +63,7 @@ export class ThemeMigrator {
     private readonly names: Names
   ) {
     this.readCreateTheme()
+    this.readAnnotations()
     this.readThemeComponentsType()
     this.readAugmentations()
   }
@@ -68,6 +74,33 @@ export class ThemeMigrator {
 
   private localOf(imported: string): string | undefined {
     return [...this.imports.locals].find(([, name]) => name.imported === imported)?.[0]
+  }
+
+  /**
+   * Every local name of `imported` of the core theme: imported from an old path the step moves
+   * there, or from the core theme itself.
+   */
+  private localsOf(imported: string): Set<string> {
+    const locals = new Set<string>()
+    for (const [local, name] of this.imports.locals) {
+      if (name.imported === imported && name.to === THEME) locals.add(local)
+    }
+    for (const { spec } of this.ownImportsOf(imported)) locals.add(spec.local.name)
+    return locals
+  }
+
+  /** The specifiers of `imported` in the file's own imports of the core theme, with their statements. */
+  private ownImportsOf(imported: string) {
+    const found: { statement: ImportDeclaration; spec: ImportSpecifier }[] = []
+    for (const statement of this.ast.program.body) {
+      if (statement.type !== 'ImportDeclaration' || statement.source.value !== THEME) continue
+      for (const spec of statement.specifiers) {
+        if (spec.type === 'ImportSpecifier' && nameOfKey(spec.imported) === imported) {
+          found.push({ statement, spec })
+        }
+      }
+    }
+    return found
   }
 
   // --- createTheme ---------------------------------------------------------------------------
@@ -95,17 +128,8 @@ export class ThemeMigrator {
     this.report(calls[0].call, inventoryFinding('THM-006'))
     const moved = this.moveComponents(calls)
     if (!moved) this.collectSingleTheme(calls)
-    for (const { object, components, ancestors } of calls) {
+    for (const { object, components } of calls) {
       if (components && !moved) this.report(components, inventoryFinding('THM-001'))
-      const declarator = ancestors.at(-1)!
-      if (
-        !moved &&
-        declarator.type === 'VariableDeclarator' &&
-        declarator.id.type === 'Identifier' &&
-        declarator.id.typeAnnotation
-      ) {
-        this.report(declarator, inventoryFinding('THM-003'))
-      }
       this.readElements(object)
     }
   }
@@ -123,6 +147,55 @@ export class ThemeMigrator {
         this.report(node, inventoryFinding('CMP-003'))
       }
     })
+  }
+
+  // --- `: Theme` on a theme ------------------------------------------------------------------
+
+  /**
+   * `Theme` is the app's registered theme now, the type of the themes the app registers: a theme
+   * annotated with it reads the type it gives, a cycle once the themes are registered. The
+   * annotation goes from each value built as a theme (`createTheme(...)`, `defineThemes(...)`, an
+   * object literal), as `: Theme`, `: Record<K, Theme>` or `satisfies` either; a parameter typed
+   * `Theme`, and a `Theme` of another module, stay.
+   */
+  private readAnnotations(): void {
+    const themes = this.localsOf('Theme')
+    if (themes.size === 0) return
+    const builders = new Set([...this.localsOf('createTheme'), ...this.localsOf('defineThemes')])
+    const isBuiltAsTheme = (node: Node | null | undefined) =>
+      node?.type === 'ObjectExpression' ||
+      (node?.type === 'CallExpression' &&
+        node.callee.type === 'Identifier' &&
+        builders.has(node.callee.name))
+    walk(this.ast.program, (node) => {
+      if (node.type === 'VariableDeclarator') {
+        const { id, init } = node
+        const annotation = id.type === 'Identifier' ? id.typeAnnotation : undefined
+        if (
+          annotation?.type === 'TSTypeAnnotation' &&
+          isThemeType(annotation.typeAnnotation, themes) &&
+          isBuiltAsTheme(init)
+        ) {
+          this.removeType(annotation.start!, annotation.end!)
+        }
+      } else if (
+        node.type === 'TSSatisfiesExpression' &&
+        isThemeType(node.typeAnnotation, themes) &&
+        isBuiltAsTheme(node.expression)
+      ) {
+        // From the end of the value - a `)` that closes it stays - to the end of the type.
+        let start = this.text.lastIndexOf('satisfies', node.typeAnnotation.start!)
+        while (/\s/.test(this.text[start - 1])) start -= 1
+        this.removeType(start, node.end!)
+      }
+    })
+  }
+
+  private removeType(start: number, end: number): void {
+    // The move into `defineThemes` took it off already, with the text around it.
+    if (this.edits.some((edit) => edit.start < end && start < edit.end)) return
+    this.edits.push({ start, end, text: '' })
+    this.removed.push([start, end])
   }
 
   /** The themes of the file become the first argument of `defineThemes`, when its shape is known. */
@@ -144,7 +217,7 @@ export class ThemeMigrator {
     const shape = this.readThemesObject(calls)
     if (!shape) return false
     for (const { components, object } of withComponents) this.removeProperty(components!, object)
-    this.imports.addImport(`${CORE}/theme`, 'defineThemes')
+    this.imports.addImport(THEME, 'defineThemes')
     this.edits.push(...shape(shared))
     return true
   }
@@ -490,11 +563,30 @@ export class ThemeMigrator {
     }
   }
 
-  /** Drops the imports of old names the edits left unused: the `Theme` of an annotation that went. */
+  /** Drops the imports the edits left unused: the `Theme` of an annotation that went. */
   dropUnused(): void {
-    for (const local of ['Theme']) {
-      const name = this.localOf(local)
-      if (name && this.removed.length > 0 && !this.isStillUsed(name)) this.imports.dropLocal(name)
+    if (this.removed.length === 0) return
+    for (const name of this.localsOf('Theme')) {
+      if (this.isStillUsed(name)) continue
+      if (this.imports.locals.has(name)) this.imports.dropLocal(name)
+      else this.dropOwnImport(name)
+    }
+  }
+
+  /** Takes `name` out of the file's own import of the core theme: the statement too, when it was its only name. */
+  private dropOwnImport(name: string): void {
+    const { statement, spec } = this.ownImportsOf('Theme').find(
+      (item) => item.spec.local.name === name
+    )!
+    const { specifiers } = statement
+    const index = specifiers.indexOf(spec)
+    if (specifiers.length === 1) {
+      const end = statement.end! + lineBreakLength(this.text.slice(statement.end!))
+      this.edits.push({ start: statement.start!, end, text: '' })
+    } else if (index < specifiers.length - 1) {
+      this.edits.push({ start: spec.start!, end: specifiers[index + 1].start!, text: '' })
+    } else {
+      this.edits.push({ start: specifiers[index - 1].end!, end: spec.end!, text: '' })
     }
   }
 
@@ -513,6 +605,22 @@ export class ThemeMigrator {
     })
     return isUsed
   }
+}
+
+/** `Theme` under one of its local names. */
+const isThemeReference = (type: Node, themes: ReadonlySet<string>): boolean =>
+  type.type === 'TSTypeReference' &&
+  type.typeName.type === 'Identifier' &&
+  themes.has(type.typeName.name)
+
+/** The type of a theme, `Theme`, or of an object of themes, `Record<K, Theme>`. */
+const isThemeType = (type: Node, themes: ReadonlySet<string>): boolean => {
+  if (isThemeReference(type, themes)) return true
+  if (type.type !== 'TSTypeReference' || type.typeName.type !== 'Identifier') return false
+  const params = type.typeArguments?.params
+  return (
+    type.typeName.name === 'Record' && params?.length === 2 && isThemeReference(params[1], themes)
+  )
 }
 
 /** The statements of a `declare module` block; a shorthand one (`declare module '*.svg'`) has none. */
