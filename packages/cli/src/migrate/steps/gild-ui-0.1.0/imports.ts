@@ -175,7 +175,7 @@ export class ImportEditor {
     const file = source.value
       .slice(match.index + 1 + name.length)
       .replace(/^\//, '')
-      .replace(/\?.*$/, '')
+      .split('?')[0]
     const what = file ? `\`${file}\` of ${name}` : name
     const change = `change this import (to the same file of ${NEW_PACKAGE_OF[name]}, if that is what the page shows)`
     const text = this.listed.has(name)

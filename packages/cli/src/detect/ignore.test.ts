@@ -60,6 +60,11 @@ describe('readIgnoreRules and isIgnored', () => {
     expect(readIgnoreRules('/\n', '')).toEqual([])
   })
 
+  it('keeps a space a backslash escapes, and a backslash with no space after it', () => {
+    expect(ignores('kept\\   ', 'kept ')).toBe(true)
+    expect(ignores('odd\\', 'odd\\')).toBe(true)
+  })
+
   it('lets the last rule that matches decide, a negation included', () => {
     expect(ignores('*.json\n!keep.json', 'keep.json')).toBe(false)
     expect(ignores('*.json\n!keep.json', 'drop.json')).toBe(true)

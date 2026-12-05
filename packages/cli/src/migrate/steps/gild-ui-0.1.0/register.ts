@@ -178,7 +178,15 @@ export function retypeThemePieces(path: string, text: string) {
     })
     return isUsed
   })()
-  edits.push(...importEdits(text, found.statement, found.spec, [...names].sort(), isThemeUsed))
+  edits.push(
+    ...importEdits(
+      text,
+      found.statement,
+      found.spec,
+      [...names].sort((a, b) => a.localeCompare(b)),
+      isThemeUsed
+    )
+  )
   return { after: applyEdits(text, edits), reports }
 }
 
@@ -233,7 +241,7 @@ export function planRegistration(
   const isWide = !sources.some((item) => REGISTERS_VALUES.test(item))
   const added = createRegistration(registrable.binding, quote) + (isWide ? wideValues(quote) : '')
   const lineBreak = source.includes('\r\n') ? '\r\n' : '\n'
-  write(registrable.path, `${source.trimEnd()}${lineBreak}${added.replace(/\n/g, lineBreak)}`)
+  write(registrable.path, `${source.trimEnd()}${lineBreak}${added.replaceAll('\n', lineBreak)}`)
   // The opt-out augments the style props' package: the app names it, so it resolves.
   const { dependencies, devDependencies } = app.packageJson
   if (isWide && !dependencies?.[STYLED_SYSTEM] && !devDependencies?.[STYLED_SYSTEM]) {

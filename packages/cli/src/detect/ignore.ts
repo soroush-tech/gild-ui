@@ -40,24 +40,42 @@ export interface IgnoreRule {
 /** What a regular expression reads as more than itself. */
 const SPECIAL = /[.*+?^${}()|[\]\\]/
 
+/** A character read as itself, escaped where a regular expression would read it as more. */
+const literal = (char: string) => (SPECIAL.test(char) ? `\\${char}` : char)
+
+/** The bracket expression of `segment` from `[` at `start` to `]` at `close`, `[!ab]` -> `[^ab]`. */
+function bracketSource(segment: string, start: number, close: number): string {
+  const body = segment.slice(start + 1, close).replaceAll('\\', '\\\\')
+  return body.startsWith('!') ? `[^${body.slice(1)}]` : `[${body}]`
+}
+
 /** One segment of a pattern, `*.log`, `[ab]?`, as the source of a regular expression. */
 function segmentSource(segment: string): string {
   let source = ''
-  for (let index = 0; index < segment.length; index += 1) {
+  let index = 0
+  while (index < segment.length) {
     const char = segment[index]
-    const close = segment.indexOf(']', index + 2)
+    const close = char === '[' ? segment.indexOf(']', index + 2) : -1
     if (char === '*') source += '[^/]*'
     else if (char === '?') source += '[^/]'
     else if (char === '\\' && index + 1 < segment.length) {
       index += 1
-      source += SPECIAL.test(segment[index]) ? `\\${segment[index]}` : segment[index]
-    } else if (char === '[' && close !== -1) {
-      const body = segment.slice(index + 1, close).replace(/\\/g, '\\\\')
-      source += body.startsWith('!') ? `[^${body.slice(1)}]` : `[${body}]`
+      source += literal(segment[index])
+    } else if (close === -1) source += literal(char)
+    else {
+      source += bracketSource(segment, index, close)
       index = close
-    } else source += SPECIAL.test(char) ? `\\${char}` : char
+    }
+    index += 1
   }
   return source
+}
+
+/** A line of a `.gitignore` without its trailing spaces, but for one a backslash escapes (`a\ `). */
+function trimTrailingSpaces(line: string): string {
+  let end = line.length
+  while (end > 0 && /\s/.test(line[end - 1])) end -= 1
+  return line[end - 1] === '\\' && end < line.length ? line.slice(0, end + 1) : line.slice(0, end)
 }
 
 /** A pattern of `.gitignore`, its slashes and its `**` read, as the source of a regular expression. */
@@ -76,11 +94,12 @@ function patternSource(pattern: string): string {
 export function readIgnoreRules(text: string, base: string, prefix = ''): IgnoreRule[] {
   const rules: IgnoreRule[] = []
   for (const raw of text.split(/\r?\n/)) {
-    // Trailing spaces go, unless one is escaped.
-    let line = raw.replace(/(?<!\\)\s+$/, '')
+    let line = trimTrailingSpaces(raw)
     if (line === '' || line.startsWith('#')) continue
     const isNegated = line.startsWith('!')
-    if (isNegated || line.startsWith('\\!') || line.startsWith('\\#')) line = line.slice(1)
+    if (isNegated || line.startsWith(String.raw`\!`) || line.startsWith(String.raw`\#`)) {
+      line = line.slice(1)
+    }
     const isDirectoryOnly = line.endsWith('/')
     if (isDirectoryOnly) line = line.slice(0, -1)
     // A slash at the start or in the middle ties the pattern to the folder of its `.gitignore`.
