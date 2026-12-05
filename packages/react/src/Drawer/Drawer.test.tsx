@@ -5,7 +5,7 @@ import { baseTheme } from '../theme/themes'
 import { installPopover } from '../testing'
 import { getCssVariable } from '../utils/test/getCssVariable'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 import { Drawer, DrawerToggle } from './'
 
 // jsdom has no popover API: the published stand-in fires `toggle` the way a real popover does.
@@ -177,12 +177,17 @@ describe('Drawer', () => {
   })
 })
 
-describeRoot(
-  'Drawer',
-  (props) => (
-    <Drawer id="nav" {...props}>
-      <button type="button">inside</button>
-    </Drawer>
-  ),
-  getPanel
-)
+describe('Drawer overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Drawer id="nav" {...props}>
+          <button type="button">inside</button>
+        </Drawer>
+      ),
+      getPanel
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

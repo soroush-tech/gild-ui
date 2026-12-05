@@ -305,7 +305,7 @@ Minimum coverage:
 - Children render correctly
 - Each custom prop applies the expected CSS
 - HTML attribute passthrough (`className`, `data-*`, `aria-*`, `onClick`), each on the element the rule in "Where props go" names: a component whose main element is not its root uses `describeMain` (`utils/test/describeMain.tsx`)
-- `style` (an entry, and a list with `false`) and `slotProps` for every slot: its entry, class name and attributes land on the slot's element, and on the root `style` wins over `slotProps.root.style`. A component whose only slot is `root` takes no `slotProps`: `describeRoot` (`utils/test/describeRoot.tsx`) holds that its own `style`, `className`, `data-*` and `aria-*` land on the root
+- `style` (an entry, and a list with `false`) and `slotProps` for every slot: its entry, class name and attributes land on the slot's element, and on the root `style` wins over `slotProps.root.style`. A component whose only slot is `root` takes no `slotProps`: the cases of `rootCases` (`utils/test/rootCases.ts`), run with an `it.each` in the test file, hold that its own `style`, `className`, `data-*` and `aria-*` land on the root
 - Variant → element mapping (if applicable)
 
 ---

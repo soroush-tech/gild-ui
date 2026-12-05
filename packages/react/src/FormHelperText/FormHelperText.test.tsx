@@ -5,7 +5,7 @@ import { baseTheme } from '../theme/themes'
 import { FormControl } from '../FormControl'
 import { Form } from '../Form'
 import { FormHelperText } from './FormHelperText'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 describe('FormHelperText', () => {
   it('renders a paragraph with its text', () => {
@@ -125,12 +125,17 @@ describe('FormHelperText', () => {
   })
 })
 
-describeRoot(
-  'FormHelperText',
-  (props) => (
-    <FormHelperText data-testid="root" {...props}>
-      text
-    </FormHelperText>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('FormHelperText overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <FormHelperText data-testid="root" {...props}>
+          text
+        </FormHelperText>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

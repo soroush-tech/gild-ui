@@ -5,7 +5,7 @@ import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
 import { FormControl } from './FormControl'
 import { useFormControl } from './useFormControl'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 const Probe = () => {
   const fc = useFormControl()
@@ -126,12 +126,17 @@ describe('FormControl', () => {
   })
 })
 
-describeRoot(
-  'FormControl',
-  (props) => (
-    <FormControl data-testid="root" {...props}>
-      text
-    </FormControl>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('FormControl overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <FormControl data-testid="root" {...props}>
+          text
+        </FormControl>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

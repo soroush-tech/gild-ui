@@ -4,7 +4,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Quote } from './Quote'
 import { lastColor, overrides } from '../utils/test/overrides'
 import { getStyleRules } from '../utils/test/getStyleRules'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 describe('Quote', () => {
   // Which side the border lands on is the browser's to work out: see Quote.browser.test.tsx.
@@ -30,8 +30,13 @@ describe('Quote style', () => {
   })
 })
 
-describeRoot(
-  'Quote',
-  (props) => <Quote data-testid="root" {...props} />,
-  () => screen.getByTestId('root')
-)
+describe('Quote overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <Quote data-testid="root" {...props} />,
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

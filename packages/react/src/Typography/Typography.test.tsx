@@ -6,7 +6,7 @@ import { baseTheme } from '../theme/themes'
 import { typography, fonts } from '@gild-ui/core/theme'
 import { Typography, type TypographyVariant, type TextColorToken } from '../Typography'
 import { toPx } from '../utils/test/toPx'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 const styles = StyleSheet.create({ half: { opacity: 0.5 } })
 
@@ -298,12 +298,17 @@ describe('Typography', () => {
   })
 })
 
-describeRoot(
-  'Typography',
-  (props) => (
-    <Typography data-testid="root" {...props}>
-      text
-    </Typography>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('Typography overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Typography data-testid="root" {...props}>
+          text
+        </Typography>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

@@ -4,7 +4,7 @@ import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { overrides } from '../utils/test/overrides'
 import { Badge, type BadgeProps } from './Badge'
 import { screen } from '@testing-library/react'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,
@@ -23,6 +23,19 @@ const view = (props: Partial<BadgeProps> = {}) => (
 )
 
 describe('Badge overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Badge badgeContent={4} data-testid="badge" {...props}>
+          <span>Inbox</span>
+        </Badge>
+      ),
+      () => screen.getByTestId('badge')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+
   it.each(['root', 'badge', 'label'])(
     'puts the style, class name and attributes of slotProps.%s on that slot',
     (slot) => {
@@ -55,13 +68,3 @@ describe('Badge overrides', () => {
     expect(hasColor(at('root'), 'rgb(1, 2, 3)')).toBe(false)
   })
 })
-
-describeRoot(
-  'Badge',
-  (props) => (
-    <Badge badgeContent={4} data-testid="badge" {...props}>
-      <span>Inbox</span>
-    </Badge>
-  ),
-  () => screen.getByTestId('badge')
-)

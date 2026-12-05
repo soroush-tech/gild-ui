@@ -5,7 +5,7 @@ import { baseTheme } from '../theme/themes'
 import { FormControl } from '../FormControl'
 import { Form } from '../Form'
 import { FormLabel } from './FormLabel'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 describe('FormLabel', () => {
   it('renders a label element with its text', () => {
@@ -116,12 +116,17 @@ describe('FormLabel', () => {
   })
 })
 
-describeRoot(
-  'FormLabel',
-  (props) => (
-    <FormLabel data-testid="root" {...props}>
-      text
-    </FormLabel>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('FormLabel overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <FormLabel data-testid="root" {...props}>
+          text
+        </FormLabel>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

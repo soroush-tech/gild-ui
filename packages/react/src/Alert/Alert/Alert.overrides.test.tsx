@@ -4,7 +4,7 @@ import { getStyleRulesFor } from '../../utils/test/getStyleRulesFor'
 import { overrides } from '../../utils/test/overrides'
 import { Alert, type AlertProps } from './Alert'
 import { screen } from '@testing-library/react'
-import { describeRoot } from '../../utils/test/describeRoot'
+import { rootCases } from '../../utils/test/rootCases'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,
@@ -23,6 +23,16 @@ const view = (props: Partial<AlertProps> = {}) => (
 )
 
 describe('Alert overrides', () => {
+  // The root is the element with the role: its own data-* and aria-* go there.
+  it.each(
+    rootCases(
+      (props) => <Alert {...props}>Saved</Alert>,
+      () => screen.getByRole('alert')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+
   it.each(['root', 'icon', 'message', 'action', 'closeButton'])(
     'puts the style, class name and attributes of slotProps.%s on that slot',
     (slot) => {
@@ -57,10 +67,3 @@ describe('Alert overrides', () => {
     expect(hasColor(at('root'), 'rgb(1, 2, 3)')).toBe(false)
   })
 })
-
-// The root is the element with the role: its own data-* and aria-* go there.
-describeRoot(
-  'Alert',
-  (props) => <Alert {...props}>Saved</Alert>,
-  () => screen.getByRole('alert')
-)

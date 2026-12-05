@@ -9,7 +9,7 @@ import { Tabs } from '../Tabs'
 import { TabScrollButton, type TabScrollButtonProps } from './TabScrollButton'
 import { toRgb } from '../../utils/test/toRgb'
 import { themeWith } from '../../utils/test/themeWith'
-import { describeRoot } from '../../utils/test/describeRoot'
+import { rootCases } from '../../utils/test/rootCases'
 
 // It is aria-hidden - out of the accessibility tree - so it is found by its test id.
 const button = () => screen.getByTestId('scroll')
@@ -210,11 +210,16 @@ describe("a scroll button's own look", () => {
   })
 })
 
-describeRoot(
-  'TabScrollButton',
-  (props) => <TabScrollButton direction="start" data-testid="scroll" {...props} />,
-  button
-)
+describe('TabScrollButton overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <TabScrollButton direction="start" data-testid="scroll" {...props} />,
+      button
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})
 
 describe('TabScrollButton attributes', () => {
   it('keeps it hidden from assistive technology whatever it is given', () => {

@@ -1,4 +1,3 @@
-import { describe, it, expect } from 'vitest'
 import type { ReactElement } from 'react'
 import type { StyleOverride } from '#overrides'
 import { renderWithTheme } from './renderWithTheme'
@@ -50,16 +49,3 @@ export const rootCases = (
     expected: 'rgb(4, 5, 6)',
   },
 ]
-
-/** `rootCases` as the tests of a component. */
-export function describeRoot(
-  name: string,
-  render: (props: RootProps) => ReactElement,
-  root: () => HTMLElement
-) {
-  describe(`${name} overrides`, () => {
-    it.each(rootCases(render, root))('$name', ({ run, expected }) => {
-      expect(run()).toEqual(expected)
-    })
-  })
-}

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { baseTheme } from '../theme/themes'
 import { Link } from '../Link'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 describe('Link', () => {
   describe('element', () => {
@@ -222,12 +222,17 @@ describe('Link', () => {
   })
 })
 
-describeRoot(
-  'Link',
-  (props) => (
-    <Link href="#" data-testid="root" {...props}>
-      text
-    </Link>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('Link overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Link href="#" data-testid="root" {...props}>
+          text
+        </Link>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

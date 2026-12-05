@@ -6,7 +6,7 @@ import { getStyleRules } from '../utils/test/getStyleRules'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { Grid } from '../Grid'
 import { lastColor, overrides } from '../utils/test/overrides'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 const styles = StyleSheet.create({ half: { opacity: 0.5 } })
 
@@ -217,8 +217,13 @@ describe('Grid style', () => {
   })
 })
 
-describeRoot(
-  'Grid',
-  (props) => <Grid data-testid="root" {...props} />,
-  () => screen.getByTestId('root')
-)
+describe('Grid overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <Grid data-testid="root" {...props} />,
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

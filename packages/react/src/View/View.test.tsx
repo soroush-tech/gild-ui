@@ -4,7 +4,7 @@ import { StyleSheet, styled } from '../style/styled'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { View } from '../View'
 import { lastColor, overrides } from '../utils/test/overrides'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 const styles = StyleSheet.create({ half: { opacity: 0.5 } })
 
@@ -175,11 +175,16 @@ describe('View style', () => {
   })
 })
 
-describeRoot(
-  'View',
-  (props) => <View data-testid="root" {...props} />,
-  () => screen.getByTestId('root')
-)
+describe('View overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <View data-testid="root" {...props} />,
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})
 
 describe('View is the styled component itself', () => {
   it('renders the same element, with no attribute of its own, when nothing is given', () => {

@@ -4,7 +4,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Flex } from '../Flex'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { lastColor, overrides } from '../utils/test/overrides'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 import { styled } from '../style/styled'
 
 describe('Flex', () => {
@@ -162,11 +162,16 @@ describe('Flex style', () => {
   })
 })
 
-describeRoot(
-  'Flex',
-  (props) => <Flex data-testid="root" {...props} />,
-  () => screen.getByTestId('root')
-)
+describe('Flex overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <Flex data-testid="root" {...props} />,
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})
 
 describe('Flex is the styled component itself', () => {
   it('styled again, it flattens into one element', () => {

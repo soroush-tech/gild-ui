@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { baseTheme } from '../theme/themes'
 import { getStyleRules } from '../utils/test/getStyleRules'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 import { Button } from '../Button'
 import { ButtonGroup } from './ButtonGroup'
 
@@ -270,12 +270,17 @@ describe('ButtonGroup', () => {
   })
 })
 
-describeRoot(
-  'ButtonGroup',
-  (props) => (
-    <ButtonGroup {...props}>
-      <Button>One</Button>
-    </ButtonGroup>
-  ),
-  () => screen.getByRole('group')
-)
+describe('ButtonGroup overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <ButtonGroup {...props}>
+          <Button>One</Button>
+        </ButtonGroup>
+      ),
+      () => screen.getByRole('group')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

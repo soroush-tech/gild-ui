@@ -1,14 +1,20 @@
+import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { describeRoot } from '../../utils/test/describeRoot'
+import { rootCases } from '../../utils/test/rootCases'
 import { ToggleButton } from '../ToggleButton'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 
-describeRoot(
-  'ToggleButtonGroup',
-  (props) => (
-    <ToggleButtonGroup {...props}>
-      <ToggleButton value="a">A</ToggleButton>
-    </ToggleButtonGroup>
-  ),
-  () => screen.getByRole('group')
-)
+describe('ToggleButtonGroup overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <ToggleButtonGroup {...props}>
+          <ToggleButton value="a">A</ToggleButton>
+        </ToggleButtonGroup>
+      ),
+      () => screen.getByRole('group')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

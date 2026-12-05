@@ -89,6 +89,52 @@ export interface StyleThemeModes {
 }
 
 /**
+ * What the bridges (`theme/bridge.ts` here, `src/bridge.ts` of `@gild-ui/vue`) give the engine's
+ * `Theme`: the built-in theme while the app registers no themes - once it does, the registered shape is
+ * the one base of the engine's `Theme`. Either way the theme carries the modes of the library's raw
+ * parts (`StyleThemeModes`), so what `Global`, `StyleSheet.create` and `keyframes` hand a function is
+ * `StyleTheme`, as the theme is at run time.
+ */
+export type GildFallback = Register extends { themes: unknown }
+  ? Record<never, never>
+  : GildTheme & StyleThemeModes
+
+/** What the bridges give the engine's `Register`: the themes the app registers in Gild UI, each with the modes of the raw parts. */
+export type GildEngineRegister = Register extends { themes: infer Themes }
+  ? { themes: { [Name in keyof Themes]: Themes[Name] & StyleThemeModes } }
+  : Record<never, never>
+
+type GildStyleThemes = Register extends { themes: infer Themes }
+  ? { themes: Themes }
+  : Record<never, never>
+
+/**
+ * What the bridges give the `Register` of `@soroush.tech/styled-system`: the style props read the
+ * same registered themes, so an app writes the one registration in Gild UI and nothing else. Without
+ * registered themes the props keep their loose types. The default mode is strict for every scale but
+ * `sizes`, which keeps taking lengths (`width="320px"`); an app overrides any of it with its own
+ * `values` in the engine's `Register`.
+ */
+export interface GildStyleRegister extends GildStyleThemes {
+  defaultValues: {
+    space: 'strict'
+    sizes: 'wide'
+    colors: 'strict'
+    fontSizes: 'strict'
+    fontWeights: 'strict'
+    lineHeights: 'strict'
+    letterSpacings: 'strict'
+    fonts: 'strict'
+    borders: 'strict'
+    borderStyles: 'strict'
+    borderWidths: 'strict'
+    radii: 'strict'
+    shadows: 'strict'
+    zIndices: 'strict'
+  }
+}
+
+/**
  * The theme a style function is given (`styled`, `StyleSheet.create`, `keyframes`, `Global`): each token
  * is the CSS variable that holds it, and the parts that are not CSS values (`sizes`, `typography`,
  * `layout`, `transitions`, `breakpoints`, `components`, `defaults`) are what they are.

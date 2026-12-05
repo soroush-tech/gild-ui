@@ -1,18 +1,24 @@
+import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { describeRoot } from '../../utils/test/describeRoot'
+import { rootCases } from '../../utils/test/rootCases'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from '../AccordionSummary'
 import { AccordionDetails } from './AccordionDetails'
 
-describeRoot(
-  'AccordionDetails',
-  (props) => (
-    <Accordion>
-      <AccordionSummary>Title</AccordionSummary>
-      <AccordionDetails data-testid="details" {...props}>
-        Body
-      </AccordionDetails>
-    </Accordion>
-  ),
-  () => screen.getByTestId('details')
-)
+describe('AccordionDetails overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Accordion>
+          <AccordionSummary>Title</AccordionSummary>
+          <AccordionDetails data-testid="details" {...props}>
+            Body
+          </AccordionDetails>
+        </Accordion>
+      ),
+      () => screen.getByTestId('details')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

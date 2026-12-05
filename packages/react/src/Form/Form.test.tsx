@@ -5,7 +5,7 @@ import { ThemeProvider } from '../theme/ThemeProvider'
 import { useFormControl } from '../FormControl'
 import { Form } from './Form'
 import { themeWith } from '../utils/test/themeWith'
-import { describeRoot } from '../utils/test/describeRoot'
+import { rootCases } from '../utils/test/rootCases'
 
 const Probe = () => {
   const fc = useFormControl()
@@ -82,12 +82,17 @@ describe('Form', () => {
   })
 })
 
-describeRoot(
-  'Form',
-  (props) => (
-    <Form data-testid="root" {...props}>
-      text
-    </Form>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('Form overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Form data-testid="root" {...props}>
+          text
+        </Form>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

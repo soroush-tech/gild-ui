@@ -8,7 +8,7 @@ import { Accordion } from '../Accordion'
 import { AccordionSummary } from '../AccordionSummary'
 import { AccordionActions } from './AccordionActions'
 import { themeWith } from '../../utils/test/themeWith'
-import { describeRoot } from '../../utils/test/describeRoot'
+import { rootCases } from '../../utils/test/rootCases'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -56,15 +56,20 @@ describe('AccordionActions', () => {
   })
 })
 
-describeRoot(
-  'AccordionActions',
-  (props) => (
-    <Accordion>
-      <AccordionSummary>Title</AccordionSummary>
-      <AccordionActions data-testid="actions" {...props}>
-        Save
-      </AccordionActions>
-    </Accordion>
-  ),
-  () => screen.getByTestId('actions')
-)
+describe('AccordionActions overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Accordion>
+          <AccordionSummary>Title</AccordionSummary>
+          <AccordionActions data-testid="actions" {...props}>
+            Save
+          </AccordionActions>
+        </Accordion>
+      ),
+      () => screen.getByTestId('actions')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

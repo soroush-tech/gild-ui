@@ -781,34 +781,27 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
   })
 
   it('reports the data-* of a control drawn in a box, which is on the control now, and the id of a Tabs', () => {
-    const source = [
-      "import { Checkbox } from '@soroush.tech/design-system/Checkbox'",
-      "import { Select } from '@soroush.tech/design-system/Select'",
-      "import { Tabs } from '@soroush.tech/design-system/Tabs'",
-      "import { Button } from '@soroush.tech/design-system/Button'",
-      '',
-      'export const A = () => (',
-      '  <>',
-      '    <Checkbox data-testid="terms" aria-label="Terms" id="t" {...rest} />',
-      '    <Select native data-testid="size" />',
-      '    <Select data-testid="color" />',
-      '    <Tabs id="sections" data-a="1" />',
-      '    <Button data-testid="save" />',
-      '    <this.Checkbox data-testid="other" />',
-      '  </>',
-      ')',
-      '',
-    ].join('\n')
-    const out = run({ 'src/a.tsx': source })
-    expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
-      '8:CMP-011',
-      '9:CMP-011',
-      '11:CMP-011',
-      '11:CMP-011',
-    ])
-    expect(
-      out.changes.filter((change) => change.kind === 'report').map((change) => change.message)[0]
-    ).toContain('`data-testid` of Checkbox is on its `<input>` now.')
+    const source = `import { Checkbox } from '@soroush.tech/design-system/Checkbox'
+import { Select } from '@soroush.tech/design-system/Select'
+import { Tabs } from '@soroush.tech/design-system/Tabs'
+import { Button } from '@soroush.tech/design-system/Button'
+
+export const A = () => (
+  <>
+    <Checkbox data-testid="terms" aria-label="Terms" id="t" {...rest} />
+    <Select native data-testid="size" />
+    <Select data-testid="color" />
+    <Tabs id="sections" data-a="1" />
+    <Button data-testid="save" />
+    <this.Checkbox data-testid="other" />
+  </>
+)
+`
+    expect(ids(source)).toEqual(['8:CMP-011', '9:CMP-011', '11:CMP-011', '11:CMP-011'])
+    const [first] = run({ 'src/a.tsx': source }).changes.filter(
+      (change) => change.kind === 'report'
+    )
+    expect(first.message).toContain('`data-testid` of Checkbox is on its `<input>` now.')
   })
 
   it('reports tokens glued to text, and arithmetic on them', () => {

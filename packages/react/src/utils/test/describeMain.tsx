@@ -15,9 +15,9 @@ interface MainProps {
 
 interface MainOptions {
   /** The outermost box, which takes `style` and `className`. */
-  root: () => Element
+  root: () => HTMLElement
   /** The element with the role, that the user works, which takes `data-*`, `aria-*` and `id`. */
-  main: () => Element
+  main: () => HTMLElement
   /** Whether the component takes an `id` for its main element. */
   hasId?: boolean
 }
@@ -54,15 +54,15 @@ export function describeMain(
       expect({
         rootClass: root().classList.contains('own'),
         rootColor: overrideColor(root()),
-        rootMark: root().getAttribute('data-mark'),
+        rootMark: root().dataset.mark,
         rootDescription: root().getAttribute('aria-description'),
-        mainMark: main().getAttribute('data-mark'),
+        mainMark: main().dataset.mark,
         mainDescription: main().getAttribute('aria-description'),
         mainId: hasId ? main().id : 'main-id',
       }).toEqual({
         rootClass: true,
         rootColor: 'rgb(1, 2, 3)',
-        rootMark: null,
+        rootMark: undefined,
         rootDescription: null,
         mainMark: 'a',
         mainDescription: 'b',
