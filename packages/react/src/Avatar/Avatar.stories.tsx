@@ -1,3 +1,4 @@
+import { placeholderAvatar } from '@gild-ui/core/catalog'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { bg, m } from '../utils/test/storiesArgs'
 import {
@@ -12,7 +13,14 @@ import { exampleArgs } from '../utils/test/renderExample'
 import { Avatar } from './Avatar'
 import { avatarCatalog } from '@gild-ui/core/catalog/entries'
 
-const DEMO_IMG = '/soroush.svg'
+const DEMO_IMG = placeholderAvatar
+// The controls name the sources; the URLs behind them stay out of the table.
+const SOURCES = { placeholder: DEMO_IMG, broken: 'broken.jpg' }
+const sourceControl = {
+  control: 'select' as const,
+  options: Object.keys(SOURCES),
+  mapping: SOURCES,
+}
 
 const meta: Meta<typeof Avatar> = {
   title: 'Theme/Avatar',
@@ -43,7 +51,7 @@ const meta: Meta<typeof Avatar> = {
   },
   argTypes: {
     src: {
-      control: 'text',
+      ...sourceControl,
       description: 'Primary image URL.',
       table: { category: 'Content' },
     },
@@ -53,7 +61,7 @@ const meta: Meta<typeof Avatar> = {
       table: { category: 'Content' },
     },
     fallback: {
-      control: 'text',
+      ...sourceControl,
       description:
         'Fallback image URL shown when `src` is absent. Children are shown when both are absent.',
       table: { category: 'Content' },
@@ -108,7 +116,7 @@ type Story = StoryObj<typeof Avatar>
 
 export const WithImage: Story = {
   args: {
-    src: DEMO_IMG,
+    src: 'placeholder',
     alt: 'Soroush logo',
     variant: 'circular',
     size: 'md',
@@ -117,7 +125,7 @@ export const WithImage: Story = {
 
 export const FallbackImage: Story = {
   args: {
-    fallback: DEMO_IMG,
+    fallback: 'placeholder',
     alt: 'Fallback image',
     variant: 'circular',
     size: 'md',
@@ -169,7 +177,7 @@ export const AllSizes: Story = {
 
 export const WithRing: Story = {
   args: {
-    src: DEMO_IMG,
+    src: 'placeholder',
     alt: 'Soroush logo',
     variant: 'circular',
     size: 'lg',

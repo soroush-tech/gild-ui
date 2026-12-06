@@ -3,7 +3,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { buttonColorTokens, tableSizeTokens } from '../../utils/test/storiesOptions'
 import { Icon } from '../../Icon'
 import { exampleArgs } from '../../utils/test/renderExample'
-import { ToggleButton } from './ToggleButton'
+import { ToggleButton, type ToggleButtonProps } from './ToggleButton'
+import { ToggleButtonGroup } from '../ToggleButtonGroup'
+import type { ToggleButtonValue } from '../ToggleButtonGroupContext'
 import { toggleButtonCatalog } from '@gild-ui/core/catalog/entries'
 
 const meta: Meta<typeof ToggleButton> = {
@@ -64,7 +66,26 @@ const meta: Meta<typeof ToggleButton> = {
 export default meta
 type Story = StoryObj<typeof ToggleButton>
 
-export const Default: Story = {}
+const RANGES = ['Day', 'Week', 'Month'] as const
+
+// A toggle button is one of a set: three ranges, one selected at a time. The controls style each
+// button of the set.
+function RangeGroup(props: Readonly<Partial<ToggleButtonProps>>) {
+  const [range, setRange] = useState<ToggleButtonValue | ToggleButtonValue[] | null>('week')
+  return (
+    <ToggleButtonGroup isExclusive value={range} onChange={setRange} aria-label="Range">
+      {RANGES.map((label) => (
+        <ToggleButton {...props} key={label} value={label.toLowerCase()}>
+          {label}
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
+  )
+}
+
+export const Default: Story = {
+  render: ({ value: _value, children: _children, ...args }) => <RangeGroup {...args} />,
+}
 
 function StandaloneToggle() {
   const [isSelected, setIsSelected] = useState(false)
