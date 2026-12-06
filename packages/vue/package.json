@@ -173,10 +173,10 @@
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
     "@types/react": "^19.3.3",
-    "@umber-style/cache": "0.12.0",
-    "@umber-style/core": "0.12.0",
-    "@umber-style/rtl": "0.12.0",
-    "@umber-style/vue": "0.12.0"
+    "@umber-style/cache": "0.13.0",
+    "@umber-style/core": "0.13.0",
+    "@umber-style/rtl": "0.13.0",
+    "@umber-style/vue": "0.13.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"
