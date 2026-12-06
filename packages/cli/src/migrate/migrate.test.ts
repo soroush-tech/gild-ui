@@ -288,7 +288,45 @@ describe('runMigrate', () => {
     const quiet: MigrationStep = { ...STEP_TWO, plan: () => [], followUp: 'Then look around.' }
     const { io, getOutput } = createTestIo(root)
     expect(await runMigrate(YES, io, [quiet])).toBe(0)
-    expect(getOutput()).toMatch(/Done: test-app is on @test\/a 2\.0\.0\.\n\nThen look around\.\n$/)
+    // With no formatter in the app, the files it changed close the output, to format.
+    expect(getOutput()).toMatch(
+      /Done: test-app is on @test\/a 2\.0\.0\.\n\nThen look around\.\n\nmigrate found no formatter in the app \(oxfmt or prettier\): format the files it changed with yours:\n {2}package\.json\n$/
+    )
+  })
+
+  it("formats the files it changed with the app's formatter, before the install", async () => {
+    const root = createTestApp({ ...TEST_APP_FILES, '.oxfmtrc.json': '{}' })
+    const { io, commands, getOutput } = createTestIo(root)
+    expect(await runMigrate(YES, io, TEST_STEPS)).toBe(2)
+    expect(commands.map(({ command, args }) => [command, ...args].join(' '))).toEqual([
+      'npm exec --no -- oxfmt package.json src/generated.ts src/main.ts',
+      'npm install --ignore-scripts',
+    ])
+    expect(commands[0].options).toMatchObject({ cwd: root, showOutput: true })
+    expect(getOutput()).toContain('\nFormatting the files it changed with oxfmt:\n')
+    expect(getOutput()).not.toContain('format them')
+  })
+
+  it('leaves the files as written when the formatter fails or does not start, and says so', async () => {
+    const files = { ...TEST_APP_FILES, '.prettierrc': '{}' }
+    const failing = createTestApp(files)
+    const failed = createTestIo(failing, {
+      run: (command, args) => ({ status: args.includes('--write') ? 1 : 0, stdout: '' }),
+    })
+    expect(await runMigrate(YES, failed.io, TEST_STEPS)).toBe(2)
+    expect(failed.getOutput()).toMatch(
+      /\nThe formatter failed \(npm exec --no -- prettier --write --ignore-unknown package\.json src\/generated\.ts src\/main\.ts\): the files are written as migrate left them\. Format them yourself:\n {2}package\.json\n {2}src\/generated\.ts\n {2}src\/main\.ts\n$/
+    )
+    expect(read(failing, 'src/main.ts')).toContain('latestName')
+    const throwing = createTestApp(files)
+    const thrown = createTestIo(throwing, {
+      run: (command, args) => {
+        if (args.includes('--write')) throw new Error('init does not run the argument')
+        return { status: 0, stdout: '' }
+      },
+    })
+    expect(await runMigrate(YES, thrown.io, TEST_STEPS)).toBe(2)
+    expect(thrown.getOutput()).toContain('The formatter failed (npm exec --no -- prettier')
   })
 
   it('names an app with no name', async () => {
@@ -371,6 +409,7 @@ describe('runMigrate --json', () => {
       changedFiles: ['package.json', 'src/generated.ts', 'src/main.ts'],
       installed: false,
       lockfileChanged: false,
+      formatter: null,
     })
   })
 
@@ -401,6 +440,22 @@ describe('runMigrate --json', () => {
     // The install's own output stays off stdout.
     expect(commands[0].options.showOutput).toBe(false)
     expect(read(root, 'src/main.ts')).toContain('latestName')
+    expect(report.formatter).toBeNull()
+  })
+
+  it("names the app's formatter and whether it formatted, with its output off stdout", async () => {
+    const root = createTestApp({ ...TEST_APP_FILES, '.oxfmtrc.json': '{}' })
+    const formatted = await runJson(root)
+    expect(formatted.report.formatter).toEqual({ name: 'oxfmt', formatted: true })
+    expect(formatted.commands[0].options.showOutput).toBe(false)
+    const failing = createTestApp({ ...TEST_APP_FILES, '.oxfmtrc.json': '{}' })
+    const failed = await runJson(failing, {}, TEST_STEPS, {
+      run: (command, args) => ({ status: args.includes('oxfmt') ? 2 : 0, stdout: '' }),
+    })
+    // The migration stands: the exit code is the one without a formatter.
+    expect(failed.code).toBe(2)
+    expect(failed.report.formatter).toEqual({ name: 'oxfmt', formatted: false })
+    expect(failed.report.error).toBeUndefined()
   })
 
   it('says the lockfile is unchanged when the install leaves it, or there is none', async () => {

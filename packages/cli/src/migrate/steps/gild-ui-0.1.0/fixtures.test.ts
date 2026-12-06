@@ -31,7 +31,8 @@ function wordingProblems(message: string): string[] {
   const text = message.toLowerCase()
   const problems = NOTES.filter((note) => text.includes(note.toLowerCase()))
   if (text.includes(ENGINE)) problems.push('names the previous engine')
-  if (!/[.)]$|\/$/.test(message)) problems.push('ends before its sentence does')
+  // A sentence ends on a full stop, a bracket, or the link it gives.
+  if (!/[.)]$|\/$|https:\/\/\S+$/.test(message)) problems.push('ends before its sentence does')
   return problems
 }
 
@@ -165,10 +166,22 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
     const first = createTestIo(root)
     expect(
       await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io, [step])
-    ).toBe(2)
+    ).toBe(outcome.reports.length > 0 ? 2 : 0)
     expect(readTree(root, '')).toMatchObject(
       Object.fromEntries(Object.entries(outcome.tree).filter(([path]) => path !== 'package.json'))
     )
+    // An app with a formatter has exactly the files the step changed formatted, before the install.
+    const format = first.commands.find(({ args }) => args.includes('prettier'))
+    if (before['.prettierrc.json'] === undefined) expect(format).toBeUndefined()
+    else {
+      const changed = Object.keys(outcome.tree).filter(
+        (path) => outcome.tree[path] !== before[path]
+      )
+      expect(first.commands.indexOf(format!)).toBe(0)
+      expect(new Set(format!.args.slice(format!.args.indexOf('--ignore-unknown') + 1))).toEqual(
+        new Set(changed)
+      )
+    }
     const written = readTree(root)
     const mtimes = Object.keys(written).map((path) => statSync(join(root, path)).mtimeMs)
     const second = createTestIo(root)

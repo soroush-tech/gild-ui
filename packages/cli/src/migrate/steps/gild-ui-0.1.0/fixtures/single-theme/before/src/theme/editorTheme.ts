@@ -1,6 +1,5 @@
 import { baseTheme, createTheme } from '@soroush.tech/design-system/theme'
+import type { Theme } from '@soroush.tech/design-system'
 
 // The one theme of the app.
-const editorTheme = createTheme(baseTheme, { name: 'editor' })
-
-export { editorTheme }
+export const editorTheme: Theme = createTheme(baseTheme, { name: 'editor' })

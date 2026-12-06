@@ -15,6 +15,7 @@ import type {
   Statement,
   TSModuleBlock,
   TSModuleDeclaration,
+  TSTypeAnnotation,
   VariableDeclarator,
 } from '@babel/types'
 import { CORE, inventoryFinding, REACT, type Finding } from './data'
@@ -62,7 +63,9 @@ export class ThemeMigrator {
     private readonly text: string,
     private readonly ast: File,
     private readonly imports: ImportEditor,
-    private readonly names: Names
+    private readonly names: Names,
+    /** Whether this file holds every `createTheme` call of the app: its one theme is then the app's. */
+    private readonly isOnlyThemeFile: boolean
   ) {
     this.readCreateTheme()
     this.readDefinedThemes()
@@ -317,7 +320,56 @@ export class ThemeMigrator {
       }
       return undefined
     }
-    return this.readCollectedThemes(calls)
+    return this.readCollectedThemes(calls) ?? this.readSingleTheme(calls)
+  }
+
+  /**
+   * An app of one theme: the only `createTheme` call is the whole value of a top-level `const`. It
+   * goes into `defineThemes` under a key named after the const (`editorTheme` -> `editor`), and the
+   * const stays, read from the themes, so what imports it keeps working.
+   */
+  private readSingleTheme(calls: ThemeCall[]): ((components: string) => Edit[]) | undefined {
+    if (calls.length !== 1 || !this.isOnlyThemeFile) return undefined
+    const [{ call, ancestors }] = calls
+    const [declaration, declarator] = ancestors.slice(-2)
+    if (
+      declarator.type !== 'VariableDeclarator' ||
+      declarator.init !== call ||
+      declarator.id.type !== 'Identifier' ||
+      declaration.type !== 'VariableDeclaration' ||
+      declaration.kind !== 'const' ||
+      declaration.declarations.length !== 1 ||
+      !this.isTopLevelConst(declarator)
+    )
+      return undefined
+    const { id } = declarator
+    const statement = this.ast.program.body.find(
+      (item) => item.start! <= declarator.start! && declarator.end! <= item.end!
+    )!
+    return (components) => {
+      const binding = this.names.claim('themes')
+      const key = id.name.replace(/Theme$/, '') || id.name
+      const semi = this.text[statement.end! - 1] === ';' ? ';' : ''
+      const exported = statement.type === 'ExportNamedDeclaration' ? 'export ' : ''
+      // `: Theme` of the design system goes (THM-003); a type of the app's own stays on the const.
+      const annotation = id.typeAnnotation as TSTypeAnnotation | null | undefined
+      const isOurs = annotation && isThemeType(annotation.typeAnnotation, this.localsOf('Theme'))
+      if (isOurs) this.removed.push([annotation.start!, annotation.end!])
+      const type = annotation && !isOurs ? this.text.slice(annotation.start!, annotation.end!) : ''
+      this.collected = { binding, first: key, keys: [key], isSingle: false }
+      return [
+        {
+          start: statement.start!,
+          end: call.start!,
+          text: `export const ${binding} = defineThemes({ ${key}: `,
+        },
+        {
+          start: call.end!,
+          end: call.end!,
+          text: ` }, ${components})${semi}\n\n${exported}const ${id.name}${type} = ${binding}.${key}`,
+        },
+      ]
+    }
   }
 
   /**

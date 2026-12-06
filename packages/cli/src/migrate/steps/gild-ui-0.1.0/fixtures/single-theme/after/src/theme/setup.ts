@@ -3,8 +3,8 @@
 // browser hydrates, is the theme the app starts in. Every entry of the app calls setup() first; the
 // same call again does nothing.
 import { configure } from '@gild-ui/react/engine'
-import { editorTheme } from './editorTheme'
+import { themes } from './editorTheme'
 
 export function setup(): void {
-  configure({ serverTheme: editorTheme })
+  configure({ serverTheme: themes.editor })
 }

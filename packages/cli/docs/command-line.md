@@ -302,6 +302,12 @@ app as the steps before it will leave it, and nothing is written until you say y
   above it up to the root of its repository. It runs no git to read them.
 - It applies the steps in order, each step's edits and then its dependencies, and takes back every
   change if a write fails. It installs once, at the end, with your package manager and no scripts.
+- Before the install it runs your formatter on exactly the files it changed, so its edits take your
+  layout: oxfmt or prettier, found by a config file (`.oxfmtrc.json`, `.prettierrc`, ...), a
+  dependency or a script of your app's folder, or of a folder above it up to the root of your
+  repository, run through your package manager (`pnpm exec`, `npm exec --no`, `yarn run`, `bun run`),
+  which installs nothing. If it fails, the files stay as migrate wrote them and the closing lines list
+  them to format; with no formatter found, the closing lines list them too. It runs no other command.
 - It prints what is left to you again as a checklist, with the file and line of each item, and then
   one line of what to check once the app runs, which no line of your code shows.
 - A second run finds the new version and changes nothing.
@@ -338,7 +344,8 @@ not shown.
   ],
   "changedFiles": ["package.json", "src/App.tsx", "src/theme/sheet.ts"],
   "installed": false,
-  "lockfileChanged": false
+  "lockfileChanged": false,
+  "formatter": null
 }
 ```
 
@@ -353,6 +360,9 @@ not shown.
   `POST-OUTPUT` and `POST-TYPES` of earlier alphas are gone).
 - `installed` is whether the install ran and succeeded; `lockfileChanged` whether the app's
   lockfile differs after from before.
+- `formatter` is the formatter that ran on the changed files and whether it succeeded,
+  `{ "name": "oxfmt", "formatted": true }`, or `null` when none ran (a plan, or no formatter found).
+  A formatter that fails does not change the status or the exit code.
 
 | Exit code | When                                                                        |
 | --------- | --------------------------------------------------------------------------- |
@@ -421,15 +431,30 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   (`const layout: Theme['layout'] = ...`), in that file or one it imports, takes the type of its
   scale (`ThemeLayout`): `Theme` is the registered themes now, and the annotation would read the
   themes it is part of. It adds none of this when a file of your app declares `Register` already,
-  and none in JavaScript.
+  and none in JavaScript. An app of one theme (the only `createTheme` call of the app, a top-level
+  `const`) gets the same: `export const themes = defineThemes({ editor: createTheme(...) }, {})`, the
+  key named after the const (`editorTheme` -> `editor`), with the const kept
+  (`export const editorTheme = themes.editor`), so your imports of it keep working.
+- **The server extraction.** In the render file of a server-rendered app, the previous engine's
+  server, made from the 2.x `styleCache` and destructured into its functions (or read by member), is
+  `styleServer` of `@gild-ui/react/server`: `styleServer.extractCriticalToChunks(html)` and
+  `styleServer.constructStyleTagsFromChunks(chunks)`. The factory's import and call go, and the
+  `styleCache` import when nothing else reads it. The server package goes from `package.json` once no
+  file names it; a test that still mocks it keeps it, and its item says to remove the package once that
+  test is changed.
+- **The global styles.** A function of the theme that returns a `css` template of plain rules and is
+  given to `Global` (`<Global styles={[globalLocalStyles, globalStyles]} />`) returns the style object
+  instead, typed with `StyleTheme` of `@gild-ui/react`, the theme `Global` gives a function:
+  `(theme: StyleTheme) => ({ html: { fontFamily: theme.fonts.body }, '#root': { minHeight: '100dvh' } })`.
+  A template with an at-rule, a nested rule, a comment or a call in it is left to you.
 - **The setup module.** It writes `setup.ts` next to the module that collects the themes, importing
   them by that name: `export function setup() { configure({ serverTheme: themes.<first> }) }`, with
   `configure` from `@gild-ui/react/engine`. The theme the app starts in is what server components, and
   a component with no provider above it, read: the step reads it from the first value of the `useState`
   your `ThemeProvider`'s `theme` follows (`isDark ? dark : light` with `useState(true)`, `mode ===
   'dark' ? dark : light`, `themes[mode]` with `useState('dark')`), and when it cannot, it configures the
-  first of your themes and reports `SET-003`: confirm it. An app of one theme (the only `createTheme`
-  call, a top-level `const`) gets the module too, and its file exports the theme. It then calls `setup()` in
+  first of your themes and reports `SET-003`: confirm it. An app of one theme the step cannot collect
+  gets the module too, and its file exports the theme. It then calls `setup()` in
   the entry of the framework it detects, the way `init` detects it, and never overwrites a file:
   - Vike: `+onCreateGlobalContext` next to the global files (`+config`, `+onRenderHtml`), or the call
     first in the `onCreateGlobalContext` the app has;
@@ -465,17 +490,19 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   an entry of your framework is not the standard shape (`+onCreateGlobalContext` that is not a function
   of that name, an `instrumentation.ts` with no `register()`, an Astro config with no list of
   integrations, an app with no file that starts it or several), it prints the exact lines to add.
-- Server rendering: the registry hook and the critical-style extraction of the old engine, `createCache`
-  and its `nonce`. There is no registry now; the setup guide has the new files. Next.js apps with
+- Server rendering: the registry hook, the critical-style extraction of the old engine in any other
+  shape (the item names the package to remove once no file imports it), `createCache` and its
+  `nonce`. There is no registry now; the setup guide has the new files. Next.js apps with
   server components also give the engine their server theme: the step writes `setup.ts` and its calls (above).
 - Calls whose meaning changed: `css` (no function inside it now), `withTheme`,
   `.withComponent`, a `styled` tag with props of its own and no `shouldForwardProp`, token
-  arithmetic in a style function (`alpha`, `negate` and `calc()` take its place), the Tooltip
+  arithmetic in a style function, where `theme` holds CSS variables (`alpha`, `negate` and `calc()`
+  take its place; a `theme` of `useTheme()` holds the values, and is not reported), the Tooltip
   arrow's `style`, nested providers and portals. A `keyframes` value is the animation's name now, a
   string: using it in a style works as before, and only a read of `.name`, `.styles` or `.anim` on it
   is reported.
 - What reads the old output: selectors and tests on class names and style elements, and the old
-  engine's JSX and Babel settings. The command is `npx @soroush.design/cli init` where a script
+  engine's JSX and Babel settings (one in a `//` or `#` comment is off, and not reported). The command is `npx @soroush.design/cli init` where a script
   ran `design-system init`.
 - Peer ranges, and React 18 pinned anywhere but the dependencies.
 
@@ -483,7 +510,38 @@ After the checklist, one line sends you to the list below: what no line of your 
 
 #### What to check once the app runs
 
-Run your type check, and look at the screens and the tests that read the rendered page.
+Run your type check and your tests, and look at the screens and the tests that read the rendered page.
+
+The tests:
+
+- `jsdom` is raised to 31 (`^29` -> `^31`), which reads a style in a cascade layer, and also applies
+  `@media` rules at its fixed window of 1024px, which jsdom 29 did not. A test that queries an element
+  a media query shows or hides at that width (a menu that is a drawer below a breakpoint, a column
+  hidden on small screens) may find another element, or none: query with `{ hidden: true }`, or set the
+  window to the width the test means.
+- The files the step creates have no tests: the setup module, and the entry that calls it (Vike's
+  `+onCreateGlobalContext.ts`, an `instrumentation.ts`, an Astro integration). In an app that holds
+  every file to 100% coverage, give each one a test, as for `+onCreateGlobalContext.ts`:
+
+  ```ts
+  import { describe, expect, it, vi } from 'vitest'
+
+  vi.mock('../theme/setup', () => ({ setup: vi.fn() }))
+
+  import { setup } from '../theme/setup'
+  import { onCreateGlobalContext } from './+onCreateGlobalContext'
+
+  describe('+onCreateGlobalContext', () => {
+    it('configures the engine before any page renders', () => {
+      onCreateGlobalContext()
+      expect(setup).toHaveBeenCalledOnce()
+    })
+  })
+  ```
+
+- A test that mocked the previous engine's server (`vi.mock` of its `create-instance`) tests code
+  that is gone: test that the page's styles come from `styleServer` instead, then remove the server
+  package once no file names it.
 
 The output:
 

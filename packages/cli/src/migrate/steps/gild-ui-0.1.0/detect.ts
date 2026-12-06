@@ -4,13 +4,14 @@ import type {
   File,
   Identifier,
   JSXOpeningElement,
+  LVal,
   MemberExpression,
   Node,
   ObjectExpression,
 } from '@babel/types'
 import { inventoryFinding, PREVIOUS_ENGINE, type Finding } from './data'
 import type { FileReport, ImportEditor } from './imports'
-import { lineAt, walk } from './source'
+import { lineAt, nameOfKey, walk } from './source'
 
 /** The property of an object written with a plain name. */
 function findProperty(
@@ -75,12 +76,66 @@ function rootName(node: Node): string | undefined {
   return head.type === 'Identifier' ? head.name : undefined
 }
 
-export function detectInSource(text: string, ast: File, imports: ImportEditor): FileReport[] {
+/** The name a call, a member or a tag starts with: `styled` of `styled('div')<P>(...)`. */
+function headName(node: Node): string | undefined {
+  let head = node
+  while (
+    head.type === 'MemberExpression' ||
+    head.type === 'CallExpression' ||
+    head.type === 'TaggedTemplateExpression'
+  ) {
+    if (head.type === 'MemberExpression') head = head.object
+    else head = head.type === 'CallExpression' ? head.callee : head.tag
+  }
+  return head.type === 'Identifier' ? head.name : undefined
+}
+
+const isFunction = (node: Node) =>
+  node.type === 'ArrowFunctionExpression' ||
+  node.type === 'FunctionExpression' ||
+  node.type === 'FunctionDeclaration'
+
+/** Whether a parameter or a declared pattern binds `theme`: `theme`, `{ theme }`, `theme = x`. */
+function bindsTheme(pattern: LVal | Node): boolean {
+  if (pattern.type === 'Identifier') return pattern.name === 'theme'
+  if (pattern.type === 'AssignmentPattern') return bindsTheme(pattern.left)
+  return (
+    pattern.type === 'ObjectPattern' &&
+    pattern.properties.some(
+      (property) => property.type === 'ObjectProperty' && bindsTheme(property.value)
+    )
+  )
+}
+
+/** Whether a function's own statements declare `theme`, as `const theme = useTheme()` does. */
+const declaresTheme = (body: Node) =>
+  body.type === 'BlockStatement' &&
+  body.body.some(
+    (statement) =>
+      statement.type === 'VariableDeclaration' &&
+      statement.declarations.some((declarator) => bindsTheme(declarator.id))
+  )
+
+/** The props whose function is a style function: the 2.x `css` prop, and `styles` of `Global`. */
+const STYLE_PROPS = new Set(['css', 'styles'])
+
+export function detectInSource(
+  text: string,
+  ast: File,
+  imports: ImportEditor,
+  /** What the step edited, which is not reported. */
+  handled: ReadonlySet<Node> = new Set()
+): FileReport[] {
   const reports: FileReport[] = []
-  const add = (node: Node, found: Finding) =>
-    reports.push({ line: lineOfOffset(text, node), ...found })
+  const add = (node: Node, found: Finding) => {
+    if (!handled.has(node)) reports.push({ line: lineOfOffset(text, node), ...found })
+  }
   const local = (imported: string) =>
     [...imports.locals].find(([, name]) => name.imported === imported)?.[0]
+  // What a style function is made with: the names of the 2.x imports, and the names themselves.
+  const makers = new Set(
+    ['styled', 'css', 'keyframes', 'StyleSheet'].flatMap((name) => [name, local(name) ?? name])
+  )
   const css = local('css')
   const keyframes = local('keyframes')
   const withTheme = local('withTheme')
@@ -105,7 +160,7 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
         node.tag.type === 'Identifier' &&
         node.tag.name === keyframes))
 
-  walk(ast.program, (node) => {
+  walk(ast.program, (node, ancestors) => {
     switch (node.type) {
       case 'VariableDeclarator':
         if (node.id.type === 'Identifier' && isKeyframes(node.init)) animations.add(node.id.name)
@@ -140,12 +195,13 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
         readElement(node)
         break
       case 'TemplateLiteral':
-        readTemplate(node)
+        readTemplate(node, ancestors)
         break
       case 'BinaryExpression':
         if (
           ['*', '/', '+', '-'].includes(node.operator) &&
-          [node.left, node.right].some(isThemeScale)
+          [node.left, node.right].some(isThemeScale) &&
+          isStyleTheme([...ancestors, node])
         ) {
           add(node, inventoryFinding('STY-012'))
         }
@@ -280,19 +336,56 @@ export function detectInSource(text: string, ast: File, imports: ImportEditor): 
   }
 
   /** `${theme.palette.primary.main}33`, `-${theme.space[2]}` and `${theme.fontSizes[2]}px`. */
-  function readTemplate(node: Extract<Node, { type: 'TemplateLiteral' }>): void {
+  function readTemplate(
+    node: Extract<Node, { type: 'TemplateLiteral' }>,
+    ancestors: readonly Node[]
+  ): void {
     node.expressions.forEach((expression, index) => {
       // `${({ theme }) => theme.palette.primary.main}33`: the value of a style function.
-      const value =
+      const isArrow =
         expression.type === 'ArrowFunctionExpression' && expression.body.type !== 'BlockStatement'
-          ? expression.body
-          : expression
+      const value = isArrow ? expression.body : expression
       if (rootName(value) !== 'theme') return
+      if (!isStyleTheme(isArrow ? [...ancestors, node, expression] : [...ancestors, node])) return
       const before = node.quasis[index].value.raw
       const after = node.quasis[index + 1].value.raw
       if (before.endsWith('-') || /^(?:[0-9a-fA-F]{2}\b|px|rem|em|%)/.test(after))
         add(expression, inventoryFinding('STY-012'))
     })
+  }
+
+  /**
+   * Whether `theme` at the end of `chain` (the nodes from the program down) is the parameter of a
+   * style function, which holds CSS variables, and not a `theme` of `useTheme()`, which holds values.
+   */
+  function isStyleTheme(chain: readonly Node[]): boolean {
+    for (let index = chain.length - 1; index > 0; index -= 1) {
+      const node = chain[index]
+      if (!isFunction(node)) continue
+      const { params, body } = node as Extract<Node, { type: 'ArrowFunctionExpression' }>
+      if (params.some(bindsTheme)) return isStyleFunction(node, chain[index - 1], chain[index - 2])
+      if (declaresTheme(body)) return false
+    }
+    return false
+  }
+
+  /** A function the styling system calls with the theme: given to `styled`, `css`, a sheet, a style prop. */
+  function isStyleFunction(node: Node, parent: Node, grandparent: Node): boolean {
+    switch (parent.type) {
+      case 'TemplateLiteral':
+        return (
+          grandparent.type === 'TaggedTemplateExpression' &&
+          makers.has(headName(grandparent.tag) ?? '')
+        )
+      case 'CallExpression':
+        return parent.arguments.includes(node as never) && makers.has(headName(parent.callee) ?? '')
+      case 'ObjectProperty':
+        return nameOfKey(parent.key) === 'getStyles'
+      case 'JSXExpressionContainer':
+        return grandparent.type === 'JSXAttribute' && STYLE_PROPS.has(`${grandparent.name.name}`)
+      default:
+        return false
+    }
   }
 
   return reports
@@ -332,13 +425,24 @@ function readPreviousEngineImport(
   add(node, { code, message: `${message}${list}` })
 }
 
+/**
+ * Whether a setting found at `offset` of a line is in a `//` or `#` comment, so it is off (a `//`
+ * after `:` is a URL's). The `@jsxImportSource` pragma is read from a comment, so it is never off.
+ */
+function isCommentedOut(line: string, offset: number): boolean {
+  if (line.startsWith('@jsxImportSource', offset)) return false
+  const before = line.slice(0, offset)
+  return /^\s*#/.test(before) || /(?:^|[^:])\/\//.test(before)
+}
+
 /** The lines of a source file that read what the previous engine rendered, and the settings it needed. */
 export function detectInText(text: string): FileReport[] {
   const reports: FileReport[] = []
   text.split('\n').forEach((line, index) => {
     if (PREVIOUS_ENGINE.output.test(line))
       reports.push({ line: index + 1, ...inventoryFinding('STY-011') })
-    if (PREVIOUS_ENGINE.settings.test(line)) {
+    const setting = PREVIOUS_ENGINE.settings.exec(line)
+    if (setting && !isCommentedOut(line, setting.index)) {
       reports.push({ line: index + 1, ...inventoryFinding('DEP-009') })
     }
   })

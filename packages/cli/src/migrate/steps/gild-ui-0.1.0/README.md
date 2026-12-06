@@ -19,6 +19,8 @@ inventory of [#171](https://github.com/soroush-tech/design-system/issues/171).
 | `register.ts`                     | The registration of the themes, the opt-out of the style props, the pieces retyped    |
 | `detect.ts`                       | What is only reported: calls whose meaning changed, token math, old output            |
 | `slots.ts`                        | `slotProps` of a component: a Popover's `paper` renamed, what a slot does not take    |
+| `server.ts`                       | The server extraction of the previous engine, in its standard shape: `styleServer`    |
+| `globals.ts`                      | The global styles of an app, a `css` template of plain rules: the style object        |
 | `dependencies.ts`                 | package.json: packages added and removed, React, and its reports                      |
 | `fixtures/<name>/before`, `after` | An app on 2.2.0 and what the step must make of it; `reports.json` is what is left     |
 
@@ -29,6 +31,14 @@ what changed and what the step does, and no person reads it. Every item the step
 note of the inventory ("the step", "file:line", ...), the previous engine's name, or a sentence left
 open. `imports.json` is the import map; `data.test.ts` checks that every module the map names is an
 entry of the workspace's package.
+
+Every link the step prints or writes - an item's `guide`, the follow-up line, the comment over the
+opt-out of the style props - is built by `docsLink` of `data.ts`: the markdown file of the docs on
+GitHub (`https://github.com/soroush-tech/gild-ui/blob/main/<file>#<anchor>`). The docs site is deployed
+with a stable release only (2026-12-05), so a link to it is dead while Gild UI is a prerelease, and a
+link that changed with the version would change the fixtures when a release is cut; the file on GitHub
+is there for every version. `data.test.ts` checks that each file exists and has the heading of its
+anchor, and that nothing in the step names the site.
 
 ## The files it reads
 
@@ -75,8 +85,12 @@ things this step has to do.
   the one the step wrote, or one the app had - `declare module '@gild-ui/core/theme' { interface
   Register { themes: typeof <name> } }`, as `init` writes it (`createRegistration` of
   `templates/templates.ts`), in the file's quotes and line breaks. Not when a file of the app declares
-  `Register` already, and not in JavaScript. When no file collects the themes in one place, the first
-  `createTheme` call of each file is reported with the recipe. Beside it the step writes the opt-out
+  `Register` already, and not in JavaScript. An app of one theme - the only `createTheme` call of the
+  app, the whole value of a top-level `const` - is collected too:
+  `export const themes = defineThemes({ editor: createTheme(...) }, {})`, the key named after the const
+  (`editorTheme` -> `editor`), and the const kept as `export const editorTheme = themes.editor`, so what
+  imports it keeps working (a type of the app's own on it stays; `: Theme` goes). When no file collects
+  the themes in one place, the first `createTheme` call of each file is reported with the recipe. Beside it the step writes the opt-out
   of the style props, `declare module '@soroush.tech/styled-system' { interface Register { values:
   'wide' } }`, under a comment that removing it makes them take only the themes' tokens: 2.x took raw
   values (`p="13px"`), and registered themes make the style props strict. Not when the app declares
@@ -99,8 +113,8 @@ things this step has to do.
   `setup.ts` is written next to the module that collects the themes, importing them by the exported
   name and configuring the engine with the theme the app starts in (`configure({ serverTheme:
   themes.<start> })`, from `@gild-ui/react/engine`: what server components, and a component with no
-  provider above it, read). An app of one theme (a top-level `const` that is the only `createTheme`
-  call) gets it too, and its file exports the theme. The start theme is read by `start.ts`: the first
+  provider above it, read). An app of one theme that the step cannot collect (its `components` is not
+  a name, or it is a `let`) gets it too, and its file exports the theme. The start theme is read by `start.ts`: the first
   value of the `useState` a `ThemeProvider`'s `theme` follows (a conditional on a boolean or a string
   state, or `themes[mode]`); when it cannot be read the first theme is configured and `SET-003` asks the
   person to confirm it. The framework is detected as `init` detects it (`findFramework`), and `setup()` is called
@@ -120,6 +134,26 @@ things this step has to do.
   keeps its name and stays as it is - `slotProps.list` of a Menu and a ContextMenu, the Tooltip's
   `root` and `arrow`, a Breadcrumbs' `collapsedIcon` - but the `onKeyDown` of a `list` moves to the
   component's own `onKeyDown` prop (CMP-010).
+- **The server extraction** (STY-008, `server.ts`): the default import of the previous engine's
+  `create-instance`, called once with the 2.x `styleCache` as the value of a `const` of its own, and
+  that `const` destructured into the server's functions (`const { extractCriticalToChunks,
+  constructStyleTagsFromChunks } = createServer(styleCache)`) or read by member
+  (`server.extractCriticalToChunks(html)`): the declaration and the factory's import go, each call
+  reads `styleServer.<name>`, imported from `@gild-ui/react/server`, and the `styleCache` import goes
+  when nothing else reads it. `styleServer` reads the cache of the configured engine, which is
+  `styleCache` unless `setup()` gives another. The server package goes from package.json once no file
+  names it; a test that mocks or imports it keeps it, and its own STY-008 item says to remove the
+  package once that file is changed. Any other shape is reported.
+- **The global styles** (STY-002, `globals.ts`): a top-level `const` arrow of one parameter whose body
+  is a `css` template of plain rules - a selector, then declarations whose values are text and reads of
+  the parameter (`${theme.fonts.body}`) - and that is given only to the `styles` of `Global`, alone or
+  in its list (`<Global styles={[globalLocalStyles, globalStyles]} />`), returns the style object the
+  template describes: `(theme: StyleTheme) => ({ html: { fontFamily: theme.fonts.body }, '#root': {
+  minHeight: '100dvh' } })`. `StyleTheme`, a type of `@gild-ui/react`, is the theme `Global` gives a
+  function (each token a CSS variable), so the function type-checks where `Theme` did not; the
+  `css` and `Theme` imports go when nothing else reads them. A template with anything else - an
+  at-rule, a nested rule, a comment, `!important`, an escape, a call such as
+  `${theme.breakpoints.up('lg')}` - is reported.
 - **`Theme['components']`** is `ThemeComponents`; the `declare module` of the old theme is the
   core one.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and
@@ -144,11 +178,16 @@ path built at run time, a file of an old package read by another path: an alias 
 `style` it cannot lift (props, state, a conditional, a theme function that reads more than its
 theme), `components` it cannot move, themes it cannot register (the
 recipe), server rendering (`useServerInsertedHTML`, the server's critical-style
-extraction, `createCache`), `withTheme`, `css` calls, a member read of what `keyframes` made
-(`spin.name`: the value is the animation's name now, a string; using it in a style is not reported), token math in style functions,
+extraction in any shape but the standard one, with the package to remove once no file imports it,
+`createCache`), `withTheme`, `css` calls, a member read of what `keyframes` made
+(`spin.name`: the value is the animation's name now, a string; using it in a style is not reported), token math in a style function (where `theme` is the parameter of a
+function given to `styled`, `css`, `keyframes`, `StyleSheet.create`, a `getStyles`, or a `css` or
+`styles` prop: a `theme` of `useTheme()` holds values, and is not reported),
 the Tooltip arrow's style, a key of a slot that is not `style`, `className`, `data-*` or `aria-*` (a
 `slotProps.list.onKeyDown`: behaviour stays out of slots), a `data-*` on a control drawn in a box (`Checkbox`, `TextInput`, `Menu`, ...: it is on the control now), providers and portals, selectors of the old output, the old engine's
-settings in tsconfig and Babel, `design-system init` in a script, peer ranges and React 18 pins.
+settings in tsconfig and Babel (not one in a `//` or `#` comment, which is off; the
+`@jsxImportSource` pragma is read from any comment), `design-system init` in a script, peer ranges and
+React 18 pins.
 What no source line shows - the output and the types that changed - is no item: the step's
 `followUp`, one line printed after the checklist, sends the person to the list in the command line
 docs.
@@ -159,7 +198,9 @@ docs.
 touches; `fixtures/init-templates` is what `init` wrote at 2.2.0; `fixtures/next-instrumentation` is a
 Next.js app that has an `instrumentation.ts` already (the call goes into its `register()`),
 `fixtures/astro` an Astro app (the integration), `docs-app` is a Vike app and `init-templates` a
-Vite one; `fixtures/synthetic` has every
+Vite one; `fixtures/single-theme` is an app of one theme with its global styles and a
+`.prettierrc.json`, so the runner formats the files the step changed (the test checks the command,
+before the install), and nothing is left to a person; `fixtures/synthetic` has every
 shape the others do not (the `css` prop, the pragma, `TabsVariants`, owner states, `/testing`,
 `/catalog`, `withTheme`, keyframes, the Tooltip arrow, a file that does not parse, ...).
 `docs-app` and `synthetic` carry a `storybook-static/` bundle that names the old packages: it is in
@@ -173,5 +214,5 @@ the step, `UPDATE_FIXTURES=1 pnpm vitest run` writes the `after` and `reports.js
 need nothing the fixture does not carry (its themes with the registration the step wrote), and the
 themes of `synthetic` the step took the annotations off, registered (`typecheck.d.ts`), and the
 themes the step registered in `synthetic` with the opt-out beside them and the pieces it retyped, a
-component with raw style values (`p="13px"`) included (`tsconfig.registered.json`), against the
-workspace's built packages.
+component with raw style values (`p="13px"`) included (`tsconfig.registered.json`), and the theme,
+setup module and global styles of `single-theme`, against the workspace's built packages.

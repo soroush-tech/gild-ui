@@ -1,0 +1,32 @@
+{
+  // The app of one theme after the step, against the Gild UI of this repository: its theme
+  // collected in defineThemes and registered, its setup module, and its global styles as a style
+  // object typed with the theme of a style function.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "types": [],
+    "paths": {
+      "@gild-ui/react": ["../../../../../../../react/dist/index.d.mts"],
+      "@gild-ui/react/*": ["../../../../../../../react/dist/*.d.mts"],
+      "@gild-ui/core/*": ["../../../../../../../core/dist/*.d.mts"],
+      "@soroush.tech/styled-system": [
+        "../../../../../../../react/node_modules/@soroush.tech/styled-system/dist/index.d.mts"
+      ],
+      "@soroush.tech/styled-system/*": [
+        "../../../../../../../react/node_modules/@soroush.tech/styled-system/dist/*.d.mts"
+      ]
+    }
+  },
+  "include": ["after/src/theme"]
+}

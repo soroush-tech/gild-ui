@@ -8,12 +8,11 @@ import { posix } from 'node:path'
 import type { ImportDeclaration, ImportSpecifier, Node, TSIndexedAccessType } from '@babel/types'
 import { createRegistration } from '../../../templates/templates'
 import type { Change, DependencySection, MigrationApp } from '../../step'
-import { CORE, inventoryFinding, STYLED_SYSTEM, STYLED_SYSTEM_RANGE } from './data'
+import { CORE, docsLink, inventoryFinding, STYLED_SYSTEM, STYLED_SYSTEM_RANGE } from './data'
 import { applyEdits, type Edit, isSourceFile, lineAt, parseSource, walk } from './source'
 
 const THEME = `${CORE}/theme`
-const THEMES_DOCS =
-  'https://gild-ui.soroush.design/react/theme/#defining-and-registering-your-themes'
+const THEMES_DOCS = docsLink('packages/react/docs/theming.md#defining-and-registering-your-themes')
 
 /** The type of each key of the theme's shape, as `@gild-ui/core/theme` exports it. */
 const SCALE_TYPES: Record<string, string> = {

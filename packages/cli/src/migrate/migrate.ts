@@ -11,6 +11,7 @@ import { createInstallAllCommand, type PackageManager } from '../plan/planInit'
 import { detectAppVersion } from './detectVersion'
 import { buildChain, orderSteps, targetSteps } from './chain'
 import { formatChecklist, formatStepPlans } from './formatMigration'
+import { createFormatCommand, findFormatter, type FormatterName } from './formatter'
 import { planChain, StepError, type StepPlan } from './simulate'
 import type { AppVersion, MigrationStep } from './step'
 import { STEPS } from './steps'
@@ -54,6 +55,8 @@ export interface MigrationReport {
   installed: boolean
   /** Whether the app's lockfile differs after the run from before. */
   lockfileChanged: boolean
+  /** The app's formatter, run on the changed files once written, and whether it succeeded; `null` when none ran. */
+  formatter: { name: FormatterName; formatted: boolean } | null
   /** Why it was refused or stopped: the step's id, or `null` when it is no step's. */
   error?: { step: string | null; message: string }
 }
@@ -197,6 +200,7 @@ async function migrate(
     changedFiles: [],
     installed: false,
     lockfileChanged: false,
+    formatter: null,
   }
   const refuse = (message: string, step: string | null = null): MigrationReport => {
     io.write(`${message}\n`)
@@ -240,7 +244,7 @@ async function migrate(
   if (!(await isApproved(options, isPreviewOnly, io))) return planned
 
   return applyAndInstall(
-    { options, io, fileSystem, root, packageManager },
+    { options, io, fileSystem, root, packageManager, formatter: findFormatter(root, packageJson) },
     { report, planned, plans, appName: packageJson.name ?? 'the app', last }
   )
 }
@@ -251,6 +255,36 @@ interface ApplyContext {
   fileSystem: FileSystem
   root: string
   packageManager: PackageManager
+  /** The app's formatter, when it has one. */
+  formatter: FormatterName | undefined
+}
+
+/**
+ * Runs the app's formatter on the files the steps changed, through its package manager. A formatter
+ * that fails, or does not start, leaves the files as written: the migration stands, and the closing
+ * lines say to format them.
+ */
+function formatChangedFiles(
+  { options, io, root, packageManager, formatter }: ApplyContext,
+  files: readonly string[]
+): { result: MigrationReport['formatter']; note: string } {
+  const list = files.map((path) => `  ${path}\n`).join('')
+  if (!formatter) {
+    const note = `\nmigrate found no formatter in the app (oxfmt or prettier): format the files it changed with yours:\n${list}`
+    return { result: null, note }
+  }
+  const { command, args, env } = createFormatCommand(packageManager, formatter, files)
+  const commandLine = [command, ...args].join(' ')
+  io.write(`\nFormatting the files it changed with ${formatter}:\n`)
+  let status: number | null = null
+  try {
+    status = io.run(command, args, { cwd: root, env, showOutput: !options.isJson }).status
+  } catch {
+    // A path the command line cannot pass as it is: the formatter does not start.
+  }
+  if (status === 0) return { result: { name: formatter, formatted: true }, note: '' }
+  const note = `\nThe formatter failed (${commandLine}): the files are written as migrate left them. Format them yourself:\n${list}`
+  return { result: { name: formatter, formatted: false }, note }
 }
 
 interface ApplyState {
@@ -261,11 +295,12 @@ interface ApplyState {
   last: MigrationStep['to']
 }
 
-/** Writes the plans, taking them back when one fails, then installs once. */
+/** Writes the plans, taking them back when one fails, formats what they changed, then installs once. */
 function applyAndInstall(
-  { options, io, fileSystem, root, packageManager }: ApplyContext,
+  context: ApplyContext,
   { report, planned, plans, appName, last }: ApplyState
 ): MigrationReport {
+  const { options, io, fileSystem, root, packageManager } = context
   const lockfileBefore = readLockfiles(root)
   const failure = applyOnDisk(plans, root, fileSystem)
   if (failure) {
@@ -279,6 +314,8 @@ function applyAndInstall(
       ? { ...report, status: 'rolledBack', error }
       : { ...planned, status: 'applied', error }
   }
+  // The runner moves the app's version in package.json, so a run that applies changes a file at least.
+  const formatting = formatChangedFiles(context, planned.changedFiles)
   const { command, args, env } = createInstallAllCommand(packageManager)
   io.write(`\nInstalling with ${command}:\n`)
   const install = io.run(command, args, { cwd: root, env, showOutput: !options.isJson })
@@ -287,14 +324,17 @@ function applyAndInstall(
     status: 'applied',
     installed: install.status === 0,
     lockfileChanged: readLockfiles(root) !== lockfileBefore,
+    formatter: formatting.result,
   }
   if (!applied.installed) {
     const commandLine = [command, ...args].join(' ')
     io.write(`\nThe install failed. The files are written; install yourself:\n  ${commandLine}\n`)
+    io.write(formatting.note)
     return { ...applied, error: { step: 'install', message: `The install failed: ${commandLine}` } }
   }
   io.write(`\nDone: ${appName} is on ${last.package} ${last.version}.\n`)
   const checklist = formatChecklist(plans)
   if (checklist) io.write(`\n${checklist}`)
+  io.write(formatting.note)
   return applied
 }

@@ -440,6 +440,11 @@ export class ImportEditor {
     this.locals.delete(name)
   }
 
+  /** Takes a whole import statement of another module out of the file, with its line. */
+  dropStatement(statement: ImportDeclaration): void {
+    this.owned.set(statement, [])
+  }
+
   /** Where what the step adds to the module goes: after the last import that stays. */
   get importsEnd(): number {
     return this.insertAt

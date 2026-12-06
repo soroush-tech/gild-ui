@@ -15,7 +15,7 @@ import type {
   Node,
   ObjectExpression,
 } from '@babel/types'
-import { finding, inventoryFinding, REACT, type Finding } from './data'
+import { docsLink, finding, inventoryFinding, REACT, type Finding } from './data'
 import type { FileReport, ImportEditor } from './imports'
 import { Names, readNames } from './names'
 import { lineAt, nameOfKey, walk, type Edit } from './source'
@@ -24,7 +24,7 @@ type FunctionNode = ArrowFunctionExpression | FunctionDeclaration | FunctionExpr
 
 const STYLE_PROP_FINDING = finding(
   'STYLE-PROP',
-  '`style` takes only entries of StyleSheet.create, never an object: move the static part into a sheet at module level (style={styles.name}); a style that reads the theme is a function sheet, StyleSheet.create((theme) => ({ ... })), resolved in the component with useStyle; a value that changes with props or state is a style prop of the component (width={...}) or a live value (useStyleValue). The styling guide: https://gild-ui.soroush.design/react/style/'
+  `\`style\` takes only entries of StyleSheet.create, never an object: move the static part into a sheet at module level (style={styles.name}); a style that reads the theme is a function sheet, StyleSheet.create((theme) => ({ ... })), resolved in the component with useStyle; a value that changes with props or state is a style prop of the component (width={...}) or a live value (useStyleValue). The styling guide: ${docsLink('packages/react/docs/style.md')}`
 )
 
 const CSS_PROP_FINDING = (detail: string): Finding => inventoryFinding('STY-004', detail)

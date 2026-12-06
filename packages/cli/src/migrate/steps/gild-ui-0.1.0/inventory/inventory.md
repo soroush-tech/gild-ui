@@ -15,10 +15,10 @@ Input of the first `migrate` step (issue #171). Everything below was produced by
 | components           |          2 |      9 |                    1 |
 | theme                |          5 |     11 |                    0 |
 | styling              |          1 |     10 |                    1 |
-| ssr                  |          0 |      4 |                    0 |
+| ssr                  |          1 |      3 |                    0 |
 | dependencies         |          6 |      4 |                    0 |
 | output               |          0 |      8 |                    8 |
-| **total (86 items)** |     **33** | **53** |               **10** |
+| **total (86 items)** |     **34** | **52** |               **10** |
 
 What the numbers say, in short:
 
@@ -492,7 +492,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** (2.2.0 types: augmentation only, e.g. `interface ThemePalette { brand: PaletteEntry }` plus a matching override)
 - **To:** `export const themes = defineThemes({ light, dark }, components)` + `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`
-- **How:** New capability, optional but the way the typed props (`color="brand"`, `variant="pill"`) are produced now. When a file collects its `createTheme` calls in one place, the step wraps them in `defineThemes(themes, components)` and exports the result by its name; the app's setup module (SET-001) imports it. In the same TypeScript file it then writes the registration, `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }` (the form `init` writes), unless a `Register` declaration exists in the app already, and beside it the opt-out of the style props, `declare module '@soroush.tech/styled-system' { interface Register { values: 'wide' } }`, under a comment that removing it makes the style props take only the themes' tokens, so they keep taking raw values as in 2.2.0 (the app gets `@soroush.tech/styled-system` when it lists none, so the declaration resolves); a JavaScript app gets none. The pieces of the themes typed with `Theme['<key>']` are THM-012. When no file collects the themes in one place, the step reports the first `createTheme` call of each file with the recipe. Without the registration components accept the built-in values only, and augmentation blocks (THM-004) keep working.
+- **How:** New capability, optional but the way the typed props (`color="brand"`, `variant="pill"`) are produced now. When a file collects its `createTheme` calls in one place, the step wraps them in `defineThemes(themes, components)` and exports the result by its name; the app's setup module (SET-001) imports it. In the same TypeScript file it then writes the registration, `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }` (the form `init` writes), unless a `Register` declaration exists in the app already, and beside it the opt-out of the style props, `declare module '@soroush.tech/styled-system' { interface Register { values: 'wide' } }`, under a comment that removing it makes the style props take only the themes' tokens, so they keep taking raw values as in 2.2.0 (the app gets `@soroush.tech/styled-system` when it lists none, so the declaration resolves); a JavaScript app gets none. The pieces of the themes typed with `Theme['<key>']` are THM-012. An app of one theme, whose only `createTheme` call is the value of a top-level `const` (`export const editorTheme = createTheme(baseTheme, { syntax: syntaxDark })`), gets the same: `export const themes = defineThemes({ editor: createTheme(...) }, {})`, the key named after the const (`editorTheme` -> `editor`), and the const kept as `export const editorTheme = themes.editor`, so the app's imports of it keep working. When no file collects the themes in one place, the step reports the first `createTheme` call of each file with the recipe. Without the registration components accept the built-in values only, and augmentation blocks (THM-004) keep working.
 - **Message:** migrate could not find your themes in one place (one object of `createTheme` calls, or consts gathered in one object), so it did not register them. Wrap them in `defineThemes` from `@gild-ui/core/theme`, export the result (`export const themes = defineThemes({ light, dark }, {})`), and add next to it `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`. Until then, `color`, `variant` and `size` take only the built-in values.
 - **Evidence:** `HEAD:packages/core/src/theme/register.ts:21`, `HEAD:packages/react/docs/theming.md:65`
 
@@ -586,7 +586,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** `css` from the root (Emotion's: `css`...`` with function interpolations, SerializedStyles used in `styled`, the `css` prop)
 - **To:** `css` from `@gild-ui/react`: one style made once, from styles or a tagged template; "a function is a TypeError: there are no props"
-- **How:** Report each `css` call/tagged template (file:line). Static ones keep working; any with `${(props) => ...}` or `${theme => ...}` must move into `styled` callbacks or `useStyle`.
+- **How:** Report each `css` call/tagged template (file:line). Static ones keep working; any with `${(props) => ...}` or `${theme => ...}` must move into `styled` callbacks or `useStyle`. One shape is edited, the global styles of an app (`const globalLocalStyles = (theme: Theme) => css` over the template `html { font-family: ${theme.fonts.body}; } #root { min-height: 100dvh; }`, given to `<Global styles={[globalLocalStyles, globalStyles]} />`): a top-level `const` arrow of one parameter whose body is a `css` template of plain rules - a selector, then declarations whose values are text and `${theme.a.b}` reads of the parameter - used only in the `styles` of `Global`, becomes `(theme: StyleTheme) => ({ html: { fontFamily: theme.fonts.body }, '#root': { minHeight: '100dvh' } })`, `StyleTheme` imported as a type from `@gild-ui/react` (what `Global` gives a function), and the `css` and `Theme` imports go when nothing else uses them. A template with anything else (an at-rule, a nested rule, a comment, a call such as `${theme.breakpoints.up('lg')}`, `!important`) is reported.
 - **Message:** `css` builds one static style now, and a function inside it (`${(props) => ...}`, `${(theme) => ...}`) throws a TypeError: move a style that reads props or the theme into a `styled` callback, or into a `StyleSheet.create((theme) => ...)` sheet read with `useStyle`. A `css` with no function in it works as before.
 - **2.2.0 fixtures:** 1 occurrence(s) in 1 file(s) - docs-app 1; e.g. 2.2.0:apps/docs/src/theme/GlobalStyles.tsx:10
 - **Evidence:** `2.2.0:packages/design-system/src/index.ts:6`, `HEAD:packages/react/src/entries/css.ts:1`
@@ -638,7 +638,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** string/number math on theme values inside style functions: `${theme.palette.primary.main}33` (hex alpha), `-${theme.space[2]}`, `${theme.fontSizes[2]}px`, `theme.space[2] * 2`
 - **To:** the `theme` of a style function holds CSS variable references: use `alpha(color, 0.2)`, `negate(length)`, `subtract`, `useStyleValue` from `@gild-ui/react`; arithmetic on a reference is not valid CSS (`useTheme()` outside a style function still returns real values)
-- **How:** The step greps template literals that glue a token to a hex pair, a unit or a minus, and arithmetic on `theme.space`/`fontSizes` (heuristic, so it reports; it does not edit). In 2.2.0 the library itself wrote `${main}1F`; 0.1.0 writes `alpha(main, 0.12)` (hex `1F` = 12.2%).
+- **How:** The step greps template literals that glue a token to a hex pair, a unit or a minus, and arithmetic on `theme.space`/`fontSizes` (heuristic, so it reports; it does not edit), where `theme` is the parameter of a style function: an interpolation or argument of `styled`, `css` or `keyframes`, a sheet of `StyleSheet.create`, `getStyles` of a 2.2.0 `useStyle`, a `css` or `styles` prop. A `theme` of `useTheme()`, or of any other binding, holds real values and is not reported. In 2.2.0 the library itself wrote `${main}1F`; 0.1.0 writes `alpha(main, 0.12)` (hex `1F` = 12.2%).
 - **Message:** The theme of a style function holds CSS variables now (`var(--soroush-palette-primary-main)`), so a hex pair, a unit or a minus glued to a token, or arithmetic on it, makes invalid CSS: use `alpha(color, 0.2)` for `${color}33` and `negate(length)` for `-${length}`, both from `@gild-ui/react/css`, and `calc()` for arithmetic.
 - **2.2.0 fixtures:** 2 occurrence(s) in 2 file(s) - docs-app 2; e.g. 2.2.0:apps/docs/src/common/Footer/Footer.tsx:34, 2.2.0:apps/docs/src/common/Search/SearchDialog.tsx:44
 - **Evidence:** `2.2.0:packages/design-system/src/MenuItem/MenuItem.tsx:169`, `HEAD:packages/react/src/MenuItem/MenuItem.tsx:175`, `HEAD:packages/react/docs/style.md:40`, `HEAD:packages/react/src/style/engine.ts:19`
@@ -673,16 +673,16 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 - **From:** Next.js App Router setup of 2.2.0: `Providers` client component with an Emotion registry (`createCache({ key }) ; cache.compat = true ; useServerInsertedHTML`) wrapping `<CacheProvider value={cache}><ThemeProvider theme>`
 - **To:** no registry ("no style registry is needed"): the root layout is a server component that calls `setup()` (with `instrumentation.ts` and `instrumentation-client.ts`), whose `configure({ serverTheme })` names the default theme; `providers.tsx` (a client component) renders `ThemeProvider` from `@gild-ui/react/ThemeProvider` with the themes
 - **How:** The step reports the registry hook (file:line of `useServerInsertedHTML`/`createCache`) and the `Providers` file, and prints the new setup guide (`packages/react/docs/consumer/setup.md`). Deleting the registry is not safe to automate: the file also holds the app's Global styles and layout wiring.
-- **Message:** There is no style registry now: remove this `useServerInsertedHTML` and the cache around it, and render `ThemeProvider` from `@gild-ui/react/ThemeProvider` in your providers. The root layout calls `setup()`. The setup guide: https://gild-ui.soroush.design/react/next/
+- **Message:** There is no style registry now: remove this `useServerInsertedHTML` and the cache around it, and render `ThemeProvider` from `@gild-ui/react/ThemeProvider` in your providers. The root layout calls `setup()`. The guide: https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/next.md
 - **2.2.0 fixtures:** 21 occurrence(s) in 7 file(s) - docs-app 9, mcp + plugin 12; e.g. 2.2.0:apps/docs/src/common/Bootstrap.test.tsx:13, 2.2.0:apps/docs/src/common/Bootstrap.tsx:2, 2.2.0:apps/docs/src/common/Bootstrap.tsx:9
 - **Evidence:** `2.2.0:packages/design-system/docs/consumer/providers.tsx:3`, `2.2.0:packages/design-system/docs/consumer/setup.md:34`, `HEAD:packages/react/docs/consumer/providers.tsx:3`, `HEAD:packages/react/docs/consumer/setup.md:32`
 
-#### STY-008 - manual
+#### STY-008 - mechanical
 
 - **From:** critical-CSS extraction with `@emotion/server` (`createEmotionServer(cache).extractCritical`/`createInstance`) over `styleCache`/`CacheProvider` from `/engine` (Vike docs app, Astro, SSG)
 - **To:** `styleServer` of `@gild-ui/react/server`: render under `<CacheProvider value={styleCache}>` and extract with `styleServer.extractCriticalToChunks(html)`
-- **How:** Report `@emotion/server` imports and `extractCritical*`/`renderStylesToString` calls; the replacement is `styleServer` of `@gild-ui/react/server`, which needs no dependency of its own (DEP-007).
-- **Message:** The previous engine's server extraction is replaced by `styleServer` of `@gild-ui/react/server`: render under `<CacheProvider value={styleCache}>` (both from `@gild-ui/react/engine`) and extract with `styleServer.extractCriticalToChunks(html)`. It needs no package of its own. The guide: https://gild-ui.soroush.design/react/server/
+- **How:** The standard shape is edited: a default import of the server's `create-instance`, called once with the `styleCache` of `/engine` as the value of a `const` that is destructured into server functions (`const { extractCriticalToChunks, constructStyleTagsFromChunks } = createEmotionServer(styleCache)`) or read by member (`server.extractCriticalToChunks(html)`), and nothing else using the factory. The declaration and the factory's import go, each call reads `styleServer.<name>` imported from `@gild-ui/react/server`, and the `styleCache` import goes when nothing else reads it. The server package is removed from package.json when no file names it after the step (DEP-007); a test that still mocks or imports it keeps it. Every other `@emotion/server` import and `extractCritical*`/`renderStylesToString` call is reported, with the package to remove.
+- **Message:** The previous engine's server extraction is replaced by `styleServer` of `@gild-ui/react/server`: render under `<CacheProvider value={styleCache}>` (both from `@gild-ui/react/engine`) and extract with `styleServer.extractCriticalToChunks(html)` and `styleServer.constructStyleTagsFromChunks(chunks)`. It needs no package of its own: once no file imports the previous engine's server package (the one this file imports it from), remove that package from package.json. The guide: https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/server.md
 - **2.2.0 fixtures:** 2 occurrence(s) in 2 file(s) - docs-app 2; e.g. 2.2.0:apps/docs/src/renderer/+onRenderHtml.test.tsx:20, 2.2.0:apps/docs/src/renderer/+onRenderHtml.tsx:3
 - **Evidence:** `2.2.0:packages/design-system/src/engine/index.ts:3`, `2.2.0:apps/docs/src/renderer/+onRenderHtml.tsx:3`, `HEAD:packages/react/docs/engine.md:29`
 
@@ -757,7 +757,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** (none) server-side style extraction used `@emotion/server`
 - **To:** nothing to add: `@gild-ui/react/server` extracts the styles (non-Next SSR/SSG), and the Next App Router needs nothing
-- **How:** Reported together with STY-008; the app adds no package, and takes `@emotion/server` out of its dependencies once nothing imports it.
+- **How:** Together with STY-008; the app adds no package, and the step takes `@emotion/server` out of its dependencies once no file names it, which a reported STY-008 asks the person to do.
 - **Evidence:** `HEAD:packages/react/docs/engine.md:29`
 
 #### DEP-008 - manual
@@ -773,7 +773,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** tsconfig/Babel/Vite settings for Emotion (`jsxImportSource: "@emotion/react"`, `@emotion/babel-plugin`, `@emotion/babel-preset-css-prop`)
 - **To:** removed (a React 19 app with the standard `react-jsx` runtime)
-- **How:** Report each config file and line (same detection as STY-004).
+- **How:** Report each config file and line (same detection as STY-004). A setting in a `//` or `#` comment (`//"jsxImportSource": "@emotion/react"` in a tsconfig) is off and not reported; a `@jsxImportSource` pragma is reported in any comment, as Babel reads it from a line comment too.
 - **Message:** This line sets up the previous styling engine (its JSX import source, its Babel plugin or its Jest serializer): remove it. Gild UI needs the standard `react-jsx` runtime and no plugin.
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
 - **Evidence:** `2.2.0:packages/design-system/src/Paper/README.md:39`
@@ -782,7 +782,7 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 
 - **From:** `jsdom` of the app's unit tests, any version (2.2.0 injected plain rules)
 - **To:** `jsdom` `^31.0.1`: the styles are in cascade layers (`@layer`) and the theme is CSS variables, which `getComputedStyle` and `toHaveStyle` read from jsdom 31 on; an older jsdom applies no rule inside a layer
-- **How:** package.json edit: `jsdom` set to `^31.0.1` where the app lists it below 31.0.0. jsdom 31 keeps a viewport of 1024px for media queries, so a test may need `{ hidden: true }` for an element a query hides (the list of what to check once the app runs, which the step's follow-up line links).
+- **How:** package.json edit: `jsdom` set to `^31.0.1` where the app lists it below 31.0.0. jsdom 31 applies `@media` rules at its fixed window of 1024px, which jsdom 29 did not, so a test that queries an element a media query shows or hides may find a different one or none, and may need `{ hidden: true }` (the list of what to check once the app runs, which the step's follow-up line links).
 - **Evidence:** `HEAD:packages/react/docs/testing.md:27`, `HEAD:packages/react/package.json:1009`
 
 ### output

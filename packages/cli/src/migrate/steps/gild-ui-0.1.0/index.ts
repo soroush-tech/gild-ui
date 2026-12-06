@@ -3,9 +3,10 @@
 // reads each file of the app once, makes the edits the inventory marks mechanical, and reports
 // the rest with its file and line.
 import type { Change, MigrationApp, MigrationStep } from '../../step'
-import { finding, OLD_PACKAGES, RELEVANT } from './data'
+import { docsLink, finding, OLD_PACKAGES, RELEVANT } from './data'
 import { planManifest, sectionOf, type AppFacts } from './dependencies'
 import { detectInSource, detectInText } from './detect'
+import { planGlobalStyles } from './globals'
 import { ImportEditor, type FileReport } from './imports'
 import { Names } from './names'
 import { planSlotProps } from './slots'
@@ -13,11 +14,14 @@ import { applyEdits, isSourceFile, parseSource, shiftLine } from './source'
 import { readStartTheme } from './start'
 import { StyleLifter } from './styles'
 import { planRegistration, type Registrable } from './register'
+import { planServerExtraction } from './server'
 import { planSetup, type ThemesFile } from './setup'
 import { ThemeMigrator, type CollectedThemes } from './theme'
 
 const CONFIG_FILE =
   /(?:^|\/)(?:tsconfig[^/]*\.json|jsconfig\.json|babel\.config\.[cm]?js|\.babelrc)$/
+
+const CREATE_THEME = /\bcreateTheme\s*\(/
 
 interface FileResult {
   after: string
@@ -33,7 +37,12 @@ interface FileResult {
 }
 
 /** The changes to one source file: its text after the step, what it reports, and the modules it imports. */
-function planSource(path: string, text: string, listed: ReadonlySet<string>): FileResult {
+function planSource(
+  path: string,
+  text: string,
+  listed: ReadonlySet<string>,
+  isOnlyThemeFile: boolean
+): FileResult {
   const ast = parseSource(path, text)
   if (!ast) {
     const { code, message } = finding(
@@ -45,14 +54,18 @@ function planSource(path: string, text: string, listed: ReadonlySet<string>): Fi
   const names = new Names(ast)
   const imports = new ImportEditor(text, ast, names, listed)
   const styles = new StyleLifter(text, ast, imports, names)
-  const theme = new ThemeMigrator(text, ast, imports, names)
+  const theme = new ThemeMigrator(text, ast, imports, names, isOnlyThemeFile)
   theme.dropUnused()
   const slots = planSlotProps(text, ast, imports)
+  const server = planServerExtraction(text, ast, imports, names)
+  const globals = planGlobalStyles(text, ast, imports, names, /\.[cm]?tsx?$/.test(path))
   const edits = [
     ...imports.collectEdits(),
     ...styles.collectEdits(imports.importsEnd),
     ...theme.edits,
     ...slots.edits,
+    ...server.edits,
+    ...globals.edits,
   ]
   // Each report on the line it is on in the file the step leaves, which is what a person opens.
   const reports = [
@@ -60,7 +73,7 @@ function planSource(path: string, text: string, listed: ReadonlySet<string>): Fi
     ...styles.reports,
     ...theme.reports,
     ...slots.reports,
-    ...detectInSource(text, ast, imports),
+    ...detectInSource(text, ast, imports, new Set([...server.handled, ...globals.handled])),
     ...detectInText(text),
   ].map((report) => ({ ...report, line: shiftLine(text, edits, report.line) }))
   // What the step writes has `\n`; a file with `\r\n` stays so.
@@ -81,14 +94,15 @@ function planSource(path: string, text: string, listed: ReadonlySet<string>): Fi
 function planFile(
   path: string,
   text: string,
-  facts: AppFacts
+  facts: AppFacts,
+  isOnlyThemeFile: boolean
 ): {
   changes: Change[]
   result: FileResult
 } {
   const isSource = isSourceFile(path)
   const result: FileResult = isSource
-    ? planSource(path, text, facts.listed)
+    ? planSource(path, text, facts.listed, isOnlyThemeFile)
     : { after: text, reports: detectInText(text), modules: [] }
   // What a file names once the step is done with it: a package it still names is still needed.
   facts.sources.push(result.after)
@@ -145,11 +159,16 @@ function plan(app: MigrationApp): Change[] {
   let themes: ThemesFile | undefined
   let start: string | undefined
   let registrable: Registrable | undefined
+  // An app whose `createTheme` calls are all in one file: a single theme there is the app's theme.
+  const themeFiles = app
+    .listFiles()
+    .filter((path) => isSourceFile(path) && CREATE_THEME.test(app.readFile(path) ?? ''))
   for (const path of app.listFiles()) {
     if (!isSourceFile(path) && !CONFIG_FILE.test(path)) continue
     const text = app.readFile(path)
     if (text === undefined || !RELEVANT.test(text)) continue
-    const { changes: fileChanges, result } = planFile(path, text, facts)
+    const isOnlyThemeFile = themeFiles.length === 1 && themeFiles[0] === path
+    const { changes: fileChanges, result } = planFile(path, text, facts, isOnlyThemeFile)
     changes.push(...fileChanges)
     start ??= result.start
     if (result.collected && !themes) {
@@ -172,7 +191,6 @@ export const step: MigrationStep = {
   to: { package: '@gild-ui/react', version: '0.1.0' },
   summary:
     'imports move to @gild-ui/*, css and style become StyleSheet entries, the theme gets defineThemes, and the previous engine goes',
-  followUp:
-    'Then run your type check and look at the screens: some colours, layouts and types changed. What to check: https://gild-ui.soroush.design/cli/#what-to-check-once-the-app-runs',
+  followUp: `Then run your type check and your tests, and look at the screens: some colours, layouts, types and test results changed, and the files it created have no tests. What to check: ${docsLink('packages/cli/docs/command-line.md#what-to-check-once-the-app-runs')}`,
   plan,
 }

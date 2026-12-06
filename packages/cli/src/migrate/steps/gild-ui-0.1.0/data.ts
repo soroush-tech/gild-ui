@@ -17,6 +17,8 @@ interface InventoryItem {
   how: string
   /** What a person reads for a place the step reports: what is wrong there, and what to do. */
   message?: string
+  /** The page of the docs the message ends on, as `docsLink` takes it. */
+  guide?: string
 }
 
 interface ImportRow {
@@ -35,14 +37,26 @@ interface ImportPath {
 const ITEMS = new Map((inventoryJson as InventoryItem[]).map((item) => [item.id, item]))
 
 /**
+ * A page of the docs, by its markdown file in the repository and a heading's anchor
+ * (`packages/react/docs/theming.md#defining-and-registering-your-themes`), as the file on GitHub.
+ * The docs site is deployed with a stable release only (2026-12-05), so a link to it is dead while
+ * Gild UI is a prerelease; the file on GitHub is there for every version, and a link that does not
+ * depend on the version keeps the fixtures the same when a release is cut. Every link the step
+ * prints or writes is built here.
+ */
+export const docsLink = (file: string): string =>
+  `https://github.com/soroush-tech/gild-ui/blob/main/${file}`
+
+/**
  * The report message of an item: its `message`, what a person reads, after `detail`, which says
- * what is at the place found. Only an item with a `message` is reported.
+ * what is at the place found, and the link to its `guide`. Only an item with a `message` is reported.
  */
 export function inventoryMessage(id: string, detail?: string): string {
-  const message = ITEMS.get(id)?.message
-  if (!message) throw new Error(`The inventory has no message for ${id}.`)
+  const item = ITEMS.get(id)
+  if (!item?.message) throw new Error(`The inventory has no message for ${id}.`)
   const lead = detail ? `${detail} ` : ''
-  return `[${id}] ${lead}${message}`
+  const guide = item.guide ? ` The guide: ${docsLink(item.guide)}` : ''
+  return `[${id}] ${lead}${item.message}${guide}`
 }
 
 /** Something a person has to decide, with the stable code of its kind. */

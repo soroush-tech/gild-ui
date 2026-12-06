@@ -207,11 +207,21 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
    of the app's repository with no git command. The output (`formatMigration.ts`) is
    grouped by step: dependencies, creations and edits as diffs, and the report items to decide.
 4. **Apply** (`migrate.ts`): no write without a yes, or `--yes`; no terminal and no `--yes` is a
-   preview; `--dry-run` writes nothing. Then the steps' plans in order with `applyPlans`, one
-   install at the end, and the report items again as a checklist, then each step's `followUp` line
-   (what to check once the app runs, which no line shows). **It runs no git, and no
-   command but the install**: a studio runs the bin in a container with no git directory, and
-   commits the result itself. The detection reads `node_modules` from disk, and nothing fetches.
+   preview; `--dry-run` writes nothing. Then the steps' plans in order with `applyPlans`, the app's
+   formatter on the changed files, one install at the end, and the report items again as a
+   checklist, then each step's `followUp` line (what to check once the app runs, which no line
+   shows). **It runs no git, and no command but the formatter and the install**: a studio runs the
+   bin in a container with no git directory, and commits the result itself. The detection reads
+   `node_modules` from disk, and nothing fetches.
+5. **Format** (`formatter.ts`): a step edits ranges and adds lines in its own layout, so the app's
+   own formatter lays out exactly the files the run changed (`changedFiles`), before the install.
+   `findFormatter` reads the app's folder, then each folder above it up to the root of its repository
+   (a workspace keeps the formatter at its root): a config file of oxfmt or prettier, then a
+   dependency, then a script that runs one. `createFormatCommand` runs it through the app's package
+   manager, which installs nothing (`pnpm exec`, `npm exec --no`, `yarn run`, `bun run`). A formatter
+   that fails, or does not start (a path the Windows command line cannot pass), leaves the files as
+   written and does not change the status or the exit code: the closing lines list the files to
+   format, as they do when no formatter is found.
 
 **From a script (`--json`).** `runMigrate` builds one `MigrationReport` (`migrate.ts`) for every
 run, and `--json` prints it as the only thing on stdout (the text a person reads is dropped, the
@@ -242,7 +252,8 @@ install's output is captured, and nothing is asked: without `--yes` it is a prev
   ],
   "changedFiles": ["package.json", "src/App.tsx", "src/theme/sheet.ts"],
   "installed": false,
-  "lockfileChanged": false
+  "lockfileChanged": false,
+  "formatter": null
 }
 ```
 
@@ -254,7 +265,8 @@ every change was taken back: `error.step` is the step whose write failed) or `ap
 `applied` run with an `error` did not finish cleanly: the files are written, and either the
 install failed (`error.step` is `install`, `installed` is `false`) or a failed write could not
 be taken back in full. `lockfileChanged` compares the app folder's lockfile (pnpm, npm, yarn,
-bun) before and after the install by content. A dependency's `action` is `add`, `remove` or
+bun) before and after the install by content. `formatter` is `{ name, formatted }` of the formatter
+that ran on the changed files, or `null` when none ran. A dependency's `action` is `add`, `remove` or
 `change` (`from`, `to` are the ranges); `items[].code` is the `code` of the step's `report`
 change, an inventory id (`STY-007`) or the id of a check (`IMP-SPLIT`), stable per
 kind; `line` is 1-based, in the file as migrate leaves it. The exit code follows the report: `0` applied with nothing left for a
@@ -288,7 +300,8 @@ targets it, so an app on any earlier version reaches the latest by running the s
 Each has a test: nothing is written before a yes; the command line runs no git (`--force` of
 `init` and `--no-git` of `create` are accepted and do nothing, for scripts of 0.2.0); a
 new or empty folder only, taken away on a failure (`create`); no file is overwritten; an edit is made only to the standard shape and read back; a failed write is undone;
-the install runs last, with the app's own package manager and no scripts; no network but the
+the install runs last, with the app's own package manager and no scripts; `migrate` runs the app's
+own formatter, found and never installed, on the files it changed and on no other; no network but the
 install, and the registry read of `--tag`; no path outside the app, and no symbolic link.
 
 ## Tests
