@@ -8,6 +8,7 @@ import type {
 import type { PropsOf } from '@umber-style/react'
 import type { Theme, StyleTheme } from '../theme/themes'
 import type { ComponentClass, ComponentProps, ComponentType, JSX, Ref } from 'react'
+import { responsiveQueries } from '@soroush.tech/styled-system/core'
 
 // The engine is the app's to configure (`configure` of `@gild-ui/react/engine`), before the first `styled` call.
 export {
@@ -128,6 +129,57 @@ interface CreateThemedStyled extends StyledTags {
   >
 }
 
+// The engine writes a breakpoint's block where a style first names it, so the blocks follow the
+// order the props name breakpoints in: `columnGap={{ xs: 4, lg: 3 }}` reaches `space` before
+// `layout` writes the frame, so the block of `lg` comes first, and at a wide window the narrower
+// blocks, written later, win over the frame of `lg`. A wrapped root (`styled(View)`) is resolved
+// before its wrapper, so nothing the wrapper adds can move them back. So the system props of a root
+// are one style, merged here, its breakpoint blocks from the narrowest up. UmberStyle 0.13.0 orders
+// by first appearance (2026-12-06): this goes once the engine sorts the blocks itself and the Flex
+// and Grid order tests pass without it.
+const blockOrders = new WeakMap<object, readonly string[]>()
+/** The breakpoint blocks of a theme, from the narrowest up; exported for its test. */
+export const blockOrder = (theme: Theme | undefined): readonly string[] => {
+  const breakpoints = theme?.breakpoints
+  if (!breakpoints) return []
+  let order = blockOrders.get(breakpoints)
+  if (!order) {
+    // The widths: the helpers of the scale (`up`, `down`) are not enumerable.
+    const widths = Object.fromEntries(
+      Object.entries(breakpoints).map(([name, value]) => [name, String(value)])
+    )
+    order = responsiveQueries(widths).order
+    blockOrders.set(breakpoints, order)
+  }
+  return order
+}
+
+const isBlock = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/**
+ * The system props of a root as one style: each parser's output merged in turn (a later one wins,
+ * a block merges into the block of the same query), then the theme's breakpoint blocks moved last,
+ * from the narrowest up. Exported for its test.
+ */
+export const orderedSystemProps =
+  (parsers: ReadonlyArray<Interpolation<never>>) =>
+  (props: Record<string, unknown> & { theme?: Theme }) => {
+    const merged: Record<string, unknown> = {}
+    for (const parser of parsers) {
+      const style = (parser as (props: object) => unknown)(props)
+      if (!isBlock(style)) continue
+      for (const [key, value] of Object.entries(style)) {
+        const current = merged[key]
+        merged[key] = isBlock(current) && isBlock(value) ? { ...current, ...value } : value
+      }
+    }
+    const order = blockOrder(props.theme)
+    const blocks = order.filter((query) => query in merged).map((query) => [query, merged[query]])
+    const rest = Object.entries(merged).filter(([key]) => !order.includes(key))
+    return Object.fromEntries([...rest, ...blocks])
+  }
+
 const createThemedStyled = (
   tag: never,
   options: (StyledOptions & ThemeCustomizationOptions) | undefined = {}
@@ -167,7 +219,11 @@ const createThemedStyled = (
   }
 
   return (...styles: ReadonlyArray<Interpolation<never>>) =>
-    create(...styles, themeStyles as Interpolation<never>, ...systemProps)
+    create(
+      ...styles,
+      themeStyles as Interpolation<never>,
+      ...(systemProps.length > 0 ? [orderedSystemProps(systemProps) as Interpolation<never>] : [])
+    )
 }
 
 /**

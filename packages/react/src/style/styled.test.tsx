@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { baseTheme, type ComponentConfig } from '../theme/themes'
-import { styled } from './styled'
+import { blockOrder, orderedSystemProps, styled } from './styled'
 import { themeWith } from '../utils/test/themeWith'
 
 // A consumer-style component registered under a custom theme.components key -
@@ -133,6 +133,57 @@ describe('styled (theme customization wrapper)', () => {
       </ThemeProvider>
     )
     expect(screen.getByTestId('b')).toHaveStyle({ marginTop: '2px' })
+  })
+
+  it('names every breakpoint of the theme once, from the narrowest up', () => {
+    expect(blockOrder(baseTheme)).toEqual([
+      '@media (width >= 600px)',
+      '@media (width >= 840px)',
+      '@media (width >= 1200px)',
+      '@media (width >= 1600px)',
+      '@container (width >= 0px)',
+      '@container (width >= 600px)',
+      '@container (width >= 840px)',
+      '@container (width >= 1200px)',
+      '@container (width >= 1600px)',
+    ])
+    expect(blockOrder(baseTheme)).toBe(blockOrder(baseTheme))
+  })
+
+  it('names nothing for a theme that has no breakpoints', () => {
+    expect(blockOrder(undefined)).toEqual([])
+  })
+
+  it('merges the system props into one style, its breakpoint blocks from the narrowest up', () => {
+    const wide = { '@media (width >= 1200px)': { columnGap: '3px' } }
+    const style = orderedSystemProps([
+      () => ({ columnGap: '4px', ...wide }),
+      () => null,
+      () => ({
+        '@media (width >= 600px)': { margin: 0 },
+        '@media (width >= 1200px)': { maxWidth: '1344px' },
+        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+        columnGap: '5px',
+      }),
+    ] as never)({ theme: baseTheme })
+    expect(Object.keys(style)).toEqual([
+      'columnGap',
+      '@media (prefers-reduced-motion: reduce)',
+      '@media (width >= 600px)',
+      '@media (width >= 1200px)',
+    ])
+    expect(style).toMatchObject({
+      columnGap: '5px',
+      '@media (width >= 1200px)': { columnGap: '3px', maxWidth: '1344px' },
+    })
+  })
+
+  it('keeps the order of the system props as they come with no theme', () => {
+    const style = orderedSystemProps([
+      () => ({ '@media (width >= 1200px)': { gap: 1 } }),
+      () => ({ '@media (width >= 600px)': { gap: 2 } }),
+    ] as never)({})
+    expect(Object.keys(style)).toEqual(['@media (width >= 1200px)', '@media (width >= 600px)'])
   })
 
   it('keeps the tag shortcuts working', () => {

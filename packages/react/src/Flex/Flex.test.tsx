@@ -126,6 +126,22 @@ describe('Flex', () => {
       expect(widths).toEqual([600, 840, 1200, 1600])
     })
 
+    // An object that names a wide breakpoint first writes its block before `layout` writes the
+    // narrower ones: at 1440px the frame of `lg` was lost to the blocks of 600px and 840px.
+    it('keeps the blocks in order when a prop names a wide breakpoint first', () => {
+      renderWithTheme(
+        <Flex layout gap={{ xs: 4, lg: 3 }}>
+          wide first
+        </Flex>
+      )
+      const widths = getStyleRulesFor(screen.getByText('wide first')).flatMap((rule) => {
+        const query = rule.parentRule instanceof CSSMediaRule ? rule.parentRule.conditionText : ''
+        const match = /width >= (\d+)px/.exec(query)
+        return match ? [Number(match[1])] : []
+      })
+      expect(widths).toEqual([600, 840, 1200, 1600])
+    })
+
     it('puts the flex container on the page frame and keeps its own flexbox', () => {
       renderWithTheme(<Flex layout>stack</Flex>)
       const stack = screen.getByText('stack')

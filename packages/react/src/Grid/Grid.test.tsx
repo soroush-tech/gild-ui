@@ -192,6 +192,17 @@ describe('Grid', () => {
       expect(blockWidths(screen.getByText('ordered'))).toEqual([600, 840, 1200, 1600])
     })
 
+    // An object that names a wide breakpoint first writes its block before `layout` writes the
+    // narrower ones: at 1440px the frame of `lg` was lost to the blocks of 600px and 840px.
+    it('keeps the blocks in order when a prop names a wide breakpoint first', () => {
+      renderWithTheme(
+        <Grid layout rowGap={4} columnGap={{ xs: 4, lg: 3 }}>
+          wide first
+        </Grid>
+      )
+      expect(blockWidths(screen.getByText('wide first'))).toEqual([600, 840, 1200, 1600])
+    })
+
     it('writes the frame once: View draws it, Grid adds only the columns', () => {
       renderWithTheme(<Grid layout>framed</Grid>)
       const className = [...screen.getByText('framed').classList].at(-1)!
