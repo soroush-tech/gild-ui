@@ -1,7 +1,10 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { themeWith } from '../utils/test/themeWith'
+import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
+import { ThemeProvider } from '../theme/ThemeProvider'
+import { darkTheme } from '../theme/themes'
 import { Switch, type SwitchSize } from '../Switch'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
@@ -160,9 +163,31 @@ describe('Switch', () => {
       colors.forEach((color) => {
         const { unmount } = renderWithTheme(<Switch color={color} />)
         expect(root()).toHaveStyle({
-          color: color === 'default' ? baseTheme.text.secondary : baseTheme.palette[color].main,
+          color: color === 'default' ? darkTheme.text.secondary : darkTheme.palette[color].main,
         })
         unmount()
+      })
+    })
+
+    it('draws a checked neutral track in text.secondary and its mark in palette.default.main', () => {
+      const { container } = renderWithTheme(<Switch variant="inside" marked defaultChecked />)
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.text.secondary,
+      })
+      expect(container.querySelector('.sw-track-check')).toHaveStyle({
+        color: darkTheme.palette.default.main,
+      })
+    })
+
+    it('draws a checked colored track in palette[color].dark and its mark in contrastText', () => {
+      const { container } = renderWithTheme(
+        <Switch variant="inside" marked color="primary" defaultChecked />
+      )
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.palette.primary.dark,
+      })
+      expect(container.querySelector('.sw-track-check')).toHaveStyle({
+        color: darkTheme.palette.primary.contrastText,
       })
     })
 
@@ -268,14 +293,28 @@ describe('Switch', () => {
     it('inside variant: applies theme.background[bg] as unchecked track color', () => {
       const { container } = renderWithTheme(<Switch variant="inside" bg="paper" />)
       expect(container.querySelector('.sw-track')).toHaveStyle({
-        backgroundColor: baseTheme.background.paper,
+        backgroundColor: darkTheme.background.paper,
       })
     })
 
-    it('inside variant: defaults to theme.background.default when bg is not set', () => {
+    // A surface colour vanished on that same surface: with none chosen, the track is a veil of the
+    // text colour, which shows on any surface.
+    it('inside variant: is a veil of the text colour when no surface is chosen', () => {
       const { container } = renderWithTheme(<Switch variant="inside" />)
+      const fills = getStyleRulesFor(container.querySelector('.sw-track')!)
+        .filter((rule) => !rule.selectorText.includes('checked'))
+        .map((rule) => rule.style.backgroundColor)
+      expect(fills.find(Boolean)).toMatch(/text-primary.*50%/)
+    })
+
+    it("takes the theme's default surface when it sets one", () => {
+      const { container } = render(
+        <ThemeProvider theme={themeWith({}, { defaults: { bg: 'paper' } })}>
+          <Switch variant="inside" />
+        </ThemeProvider>
+      )
       expect(container.querySelector('.sw-track')).toHaveStyle({
-        backgroundColor: baseTheme.background.default,
+        backgroundColor: darkTheme.background.paper,
       })
     })
 
@@ -401,10 +440,10 @@ describe('Switch', () => {
         </Form>
       )
       expect(screen.getAllByRole('switch')[0].parentElement).toHaveStyle({
-        color: baseTheme.palette.error.main,
+        color: darkTheme.palette.error.main,
       })
       expect(screen.getAllByRole('switch')[1].parentElement).toHaveStyle({
-        color: baseTheme.palette.info.main,
+        color: darkTheme.palette.info.main,
       })
     })
 

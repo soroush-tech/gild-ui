@@ -1,9 +1,10 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { Skeleton } from '../Skeleton'
 import { toPx } from '../utils/test/toPx'
+import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 
 describe('Skeleton', () => {
   // ─── element ─────────────────────────────────────────────────────────────────
@@ -19,11 +20,12 @@ describe('Skeleton', () => {
       expect(screen.getByTestId('sk').tagName.toLowerCase()).toBe('div')
     })
 
-    it('applies the theme skeleton surface as background', () => {
+    it('is filled with a veil of the text colour, which shows on any surface', () => {
       renderWithTheme(<Skeleton data-testid="sk" />)
-      expect(screen.getByTestId('sk')).toHaveStyle({
-        backgroundColor: baseTheme.background.default,
-      })
+      const fills = getStyleRulesFor(screen.getByTestId('sk')).map(
+        (rule) => rule.style.backgroundColor
+      )
+      expect(fills.find(Boolean)).toMatch(/text-primary.*11%/)
     })
   })
 
@@ -181,7 +183,7 @@ describe('Skeleton', () => {
 
     it('applies margin from theme.space via the m prop', () => {
       renderWithTheme(<Skeleton m={2} data-testid="sk" />)
-      expect(screen.getByTestId('sk')).toHaveStyle({ margin: baseTheme.space[2] as string })
+      expect(screen.getByTestId('sk')).toHaveStyle({ margin: darkTheme.space[2] as string })
     })
   })
 })
