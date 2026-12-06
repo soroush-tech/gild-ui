@@ -31,7 +31,7 @@ import Header from '../components/Header'
       document.addEventListener('astro:before-swap', ({ newDocument }) => {
         const kept = new Set()
         document.head.querySelectorAll(engineElements).forEach((element, index) => {
-          const id = `soroush-styles-${index}`
+          const id = `gild-styles-${index}`
           element.setAttribute('data-astro-transition-persist', id)
           const placeholder = newDocument.createElement(element.localName)
           placeholder.setAttribute('data-astro-transition-persist', id)

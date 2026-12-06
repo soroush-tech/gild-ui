@@ -156,10 +156,10 @@ describe('Fab', () => {
         getStyleRulesFor(fab(), suffix)
           .map((rule) => rule.style.getPropertyValue('box-shadow'))
           .filter(Boolean)
-      expect(shadowOf(':hover:not(:disabled)')).toEqual(['var(--soroush-shadows-8)'])
-      expect(shadowOf(':active:not(:disabled)')).toEqual(['var(--soroush-shadows-6)'])
-      expect(getCssVariable('--soroush-shadows-8')).toBe(darkTheme.shadows[8])
-      expect(getCssVariable('--soroush-shadows-6')).toBe(darkTheme.shadows[6])
+      expect(shadowOf(':hover:not(:disabled)')).toEqual(['var(--gild-shadows-8)'])
+      expect(shadowOf(':active:not(:disabled)')).toEqual(['var(--gild-shadows-6)'])
+      expect(getCssVariable('--gild-shadows-8')).toBe(darkTheme.shadows[8])
+      expect(getCssVariable('--gild-shadows-6')).toBe(darkTheme.shadows[6])
     })
 
     it('takes its transition from a theme of its own', () => {

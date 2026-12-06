@@ -1016,7 +1016,7 @@
     "id": "THM-011",
     "area": "theme",
     "from": "theme values in style functions are the literal values (`theme.palette.primary.main` is `#006e17`, `theme.space[2]` a length)",
-    "to": "inside style FUNCTIONS (`styled` callbacks, `Global` styles functions, `components` `styleOverrides`/`variants` callbacks, `systemProps`) the `theme` is a view whose tokens are CSS variable references (`var(--soroush-palette-primary-main)`); `useTheme()` and `useStyle`'s `getStyles(theme)` still give the real values; `breakpoints`, `components`, `defaults`, `transitions`, `sizes`, `typography`, `layout` are real values in both",
+    "to": "inside style FUNCTIONS (`styled` callbacks, `Global` styles functions, `components` `styleOverrides`/`variants` callbacks, `systemProps`) the `theme` is a view whose tokens are CSS variable references (`var(--gild-palette-primary-main)`); `useTheme()` and `useStyle`'s `getStyles(theme)` still give the real values; `breakpoints`, `components`, `defaults`, `transitions`, `sizes`, `typography`, `layout` are real values in both",
     "kind": "manual",
     "how": "See STY-012 (the same item seen from the theme side): string concatenation and arithmetic on tokens inside style functions.",
     "evidence": [
@@ -1235,7 +1235,7 @@
     "id": "STY-009",
     "area": "ssr",
     "from": "`createCache({ key, nonce, speedy, container, prepend, stylisPlugins })` (Emotion) from `/engine`, with `cache.compat`, `cache.insert` patching",
-    "to": "`createCache` from `@umber-style/cache` (options `key`, `nonce`, `hasStyleMemo`, `hasColorFallbacks`, ...); the library's own `styleCache` has key `soroush`",
+    "to": "`createCache` from `@umber-style/cache` (options `key`, `nonce`, `hasStyleMemo`, `hasColorFallbacks`, ...); the library's own `styleCache` has key `gild`",
     "kind": "manual",
     "how": "Report each `createCache(` call and any use of `cache.insert/inserted/compat/registered`. Most apps need none of it any more (STY-007). The library's cache also reads the page's script nonce itself, so a custom `nonce` option is usually deletable (STY-010).",
     "message": "`createCache` takes the new engine's options now, and `cache.insert`, `inserted`, `compat` and `registered` are gone. Most apps need no cache of their own: use `styleCache` of `@gild-ui/react/engine`, or remove this cache with the registry around it.",
@@ -1277,10 +1277,10 @@
     "id": "STY-011",
     "area": "styling",
     "from": "tests, CSS and e2e that select Emotion's output: `css-<hash>-<Label>` classes, `[class^=\"css-\"]`, `style[data-emotion]`, helpers that read `data-emotion` ids",
-    "to": "classes `soroush-<hash>` (prefix = cache key); style elements `<style data-style=\"soroush\">` (client), `<style data-precedence=\"soroush\" data-href=...>` or `data-umber-registry` (server); tokens as `--soroush-<scale>-<key>` on `:root`",
+    "to": "classes `gild-<hash>` (prefix = cache key); style elements `<style data-style=\"gild\">` (client), `<style data-precedence=\"gild\" data-href=...>` or `data-umber-registry` (server); tokens as `--gild-<scale>-<key>` on `:root`",
     "kind": "manual",
     "how": "Report matching selectors/strings (file:line). The user rewrites them to the new prefix or to roles/test ids.",
-    "message": "This line reads what the previous engine wrote: a `css-<hash>` class or one of its style elements. Gild UI writes `soroush-<hash>` classes and `<style data-style=\"soroush\">`: find the element by its role or a test id instead.",
+    "message": "This line reads what the previous engine wrote: a `css-<hash>` class or one of its style elements. Gild UI writes `gild-<hash>` classes and `<style data-style=\"gild\">`: find the element by its role or a test id instead.",
     "evidence": [
       "2.2.0:packages/design-system/docs/consumer/providers.tsx:38",
       "HEAD:packages/react/src/index.server.test.tsx:23",
@@ -1307,7 +1307,7 @@
     "to": "the `theme` of a style function holds CSS variable references: use `alpha(color, 0.2)`, `negate(length)`, `subtract`, `useStyleValue` from `@gild-ui/react`; arithmetic on a reference is not valid CSS (`useTheme()` outside a style function still returns real values)",
     "kind": "manual",
     "how": "The step greps template literals that glue a token to a hex pair, a unit or a minus, and arithmetic on `theme.space`/`fontSizes` (heuristic, so it reports; it does not edit), where `theme` is the parameter of a style function: an interpolation or argument of `styled`, `css` or `keyframes`, a sheet of `StyleSheet.create`, `getStyles` of a 2.2.0 `useStyle`, a `css` or `styles` prop. A `theme` of `useTheme()`, or of any other binding, holds real values and is not reported. In 2.2.0 the library itself wrote `${main}1F`; 0.1.0 writes `alpha(main, 0.12)` (hex `1F` = 12.2%).",
-    "message": "The theme of a style function holds CSS variables now (`var(--soroush-palette-primary-main)`), so a hex pair, a unit or a minus glued to a token, or arithmetic on it, makes invalid CSS: use `alpha(color, 0.2)` for `${color}33` and `negate(length)` for `-${length}`, both from `@gild-ui/react/css`, and `calc()` for arithmetic.",
+    "message": "The theme of a style function holds CSS variables now (`var(--gild-palette-primary-main)`), so a hex pair, a unit or a minus glued to a token, or arithmetic on it, makes invalid CSS: use `alpha(color, 0.2)` for `${color}33` and `negate(length)` for `-${length}`, both from `@gild-ui/react/css`, and `calc()` for arithmetic.",
     "evidence": [
       "2.2.0:packages/design-system/src/MenuItem/MenuItem.tsx:169",
       "HEAD:packages/react/src/MenuItem/MenuItem.tsx:175",
@@ -1569,7 +1569,7 @@
     "id": "OUT-001",
     "area": "output",
     "from": "class names `css-<hash>` (Emotion's default cache) or `<key>-<hash>` under a custom cache (`dc-` in the init starter)",
-    "to": "`soroush-<hash>` (+ the theme/scope classes `soroush-theme-*`, `soroush-scope`)",
+    "to": "`gild-<hash>` (+ the theme/scope classes `gild-theme-*`, `gild-scope`)",
     "kind": "manual",
     "how": "Report-only: the step cannot edit a rendered result; it lists the files that assert on it. Same detection as STY-011.",
     "evidence": [
@@ -1595,7 +1595,7 @@
     "id": "OUT-002",
     "area": "output",
     "from": "`<style data-emotion=\"css <ids>\">` elements (inserted at runtime, or by the Next registry / `@emotion/server`)",
-    "to": "`<style data-style=\"soroush\">` on the client; on the server `<style data-precedence=\"soroush\" data-href=\"...\">` (React 19 hoisting) or, from a `StyleRegistry`, `<style data-umber=\"soroush ...\" data-umber-registry>`; the style element carries the page's nonce",
+    "to": "`<style data-style=\"gild\">` on the client; on the server `<style data-precedence=\"gild\" data-href=\"...\">` (React 19 hoisting) or, from a `StyleRegistry`, `<style data-umber=\"gild ...\" data-umber-registry>`; the style element carries the page's nonce",
     "kind": "manual",
     "how": "Report-only: the step cannot edit a rendered result; it lists the files that assert on it.",
     "evidence": [
@@ -1621,7 +1621,7 @@
     "id": "OUT-003",
     "area": "output",
     "from": "theme values inlined as literals in every rule (hex, rem), switching theme = new classes",
-    "to": "every token a CSS variable `--soroush-<scale>-<key>`, declared on `:root` by the outermost `ThemeProvider` (which renders no element); a theme switch rewrites that one rule",
+    "to": "every token a CSS variable `--gild-<scale>-<key>`, declared on `:root` by the outermost `ThemeProvider` (which renders no element); a theme switch rewrites that one rule",
     "kind": "manual",
     "how": "Report-only: the step cannot edit a rendered result; it lists the files that assert on it.",
     "evidence": [

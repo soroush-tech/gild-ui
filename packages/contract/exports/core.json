@@ -225,7 +225,7 @@
       "types": []
     },
     "./internal": {
-      "values": [],
+      "values": ["findMissingColors", "warnAboutMissingColors"],
       "types": ["ThemeColors", "ThemeShape", "ThemeStructure"]
     },
     "./theme": {

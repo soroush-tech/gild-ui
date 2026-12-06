@@ -13,7 +13,7 @@ export const theme = createTheme(darkTheme, { syntax: syntaxLight })
 export const withComponents = (components: ThemeComponents) =>
   defineThemes({ theme }, components).theme
 
-/** The rules of the classes an element has, as the engine wrote them: `margin:var(--soroush-space-2);`. */
+/** The rules of the classes an element has, as the engine wrote them: `margin:var(--gild-space-2);`. */
 export const rulesOf = (element: Element): string => {
   const { css } = styleCache.extract()
   return Array.from(element.classList)

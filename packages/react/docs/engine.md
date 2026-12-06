@@ -23,7 +23,7 @@ An app never imports the engine itself. It configures it, once, with `configure`
 
 ## `configure`
 
-`configure({ serverTheme, cache?, prefix?, plugins? })` sets the engine up. **The app calls it once for the whole program**, in a `setup` module of its own: one file next to its themes (`src/theme/setup.ts`) that imports them and exports a `setup()` function. Every entry of the app that runs first calls `setup()` before anything renders (the table below). `init`, `create` and `migrate` write that module and the calls.
+`configure({ serverTheme, cache?, plugins? })` sets the engine up. **The app calls it once for the whole program**, in a `setup` module of its own: one file next to its themes (`src/theme/setup.ts`) that imports them and exports a `setup()` function. Every entry of the app that runs first calls `setup()` before anything renders (the table below). `init`, `create` and `migrate` write that module and the calls.
 
 ```ts
 // src/theme/setup.ts
@@ -44,8 +44,7 @@ The options are kept in a registry on `globalThis`, shared by the client build, 
 | Option        | Is                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `serverTheme` | The theme of anything with no provider above it, on the server and in the browser: what a server component reads, what a client component with no provider reads, what `LayoutProvider` builds on, and what the outermost `ThemeProvider` renders on the server and while the browser hydrates. Required once the app registers its themes; `darkTheme` of `@gild-ui/core/theme` when left out (`lightTheme` is its light twin). Pass the same one on both sides. |
-| `cache`       | The cache every rule is written to. `styleCache`, the library's own, when left out. `createCache`, exported here, makes one of your own.                                                                                                                                                                                                                                                                                                                          |
-| `prefix`      | The class prefix. It is the prefix of the cache (`soroush` for `styleCache`), so leave it out unless the cache is your own.                                                                                                                                                                                                                                                                                                                                       |
+| `cache`       | The cache every rule is written to. `styleCache`, the library's own, when left out. `createCache`, exported here, makes one of your own - a shadow root or an iframe as its `container`, a `nonce` of its own - with every option of the engine's cache. Its key always starts with `gild`: none gives `gild`, `key: 'admin'` gives `gild-admin`, for a page that holds two caches. A cache whose key does not start with `gild` is refused.                      |
 | `plugins`     | What each declaration goes through before it is written, in order: `[rtl()]` writes both directions of every class (see [Right to left](#right-to-left)). None by default, and then the output is what it is without the option.                                                                                                                                                                                                                                  |
 
 There is no `modes` or `rawKeys` option: what stays a real value instead of a CSS variable is written in the theme, under `$modes` (breakpoints, transitions, sizes, typography, layout, `components` and `defaults` are the library's own; an app marks its own parts with `asIs()`, `val()`, `fallback()` and `variable()` and `defineTheme`, all exported here). See [Theming](./theming.md#building-themes-with-createtheme).
@@ -94,7 +93,7 @@ function setupEngine() {
 }
 ```
 
-In development, the first `ThemeProvider` that renders on an engine that `configure` never set up warns once: `[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` The app then renders as an unconfigured engine does, with the engine's own defaults.
+In development, the first `ThemeProvider` that renders on an engine that `configure` never set up warns once: `[gild-ui] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` The app then renders as an unconfigured engine does, with the engine's own defaults.
 
 ## Right to left
 
@@ -144,6 +143,8 @@ import { globalStyles } from '@gild-ui/react/engine'
 For server rendering and critical-CSS extraction. `styleCache` is the library's own cache, the default of `configure`'s `cache`; `CacheProvider` makes a cache the one the components write to, and without a `value` it gives the cache of the configured engine. Render the page under `<CacheProvider value={styleCache}>` (or `<CacheProvider>`) and extract the styles it used with `styleServer` from [`@gild-ui/react/server`](./server.md), which reads the same cache. The provider, the extraction and the engine's styles share one cache, so a page holds each rule once. Without the provider, extraction finds nothing and every styled element sends its own `<style>` element instead.
 
 An app that passes its own `cache` to `configure` renders under `<CacheProvider>` with no `value`, or with that cache. An app that does not render on the server does not use these.
+
+The prefix of everything Gild UI writes is `gild`, in every app: classes `gild-<hash>`, the theme's variables `--gild-<scale>-<key>`, and `<style data-style="gild">`. It is not an option: a cache of your own adds its key after it (`gild-admin-<hash>`), so a test or a stylesheet that reads these names can rely on the `gild` in front.
 
 ## `setNonceSource`
 

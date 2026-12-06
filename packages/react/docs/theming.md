@@ -39,6 +39,95 @@ const [isDark, setIsDark] = useState(true)
 <ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
 ```
 
+### A color of your own
+
+A palette color your themes add is a whole one - `main`, `light` (a hovered row), `dark` (a hovered button) and `contrastText` (the text on all three) - since components read all four. `{ brand: { main } }` alone is a type error: `missing the following properties: light, dark, contrastText`.
+
+```ts
+const brand = { main: '#0055FF', light: '#3377FF', dark: '#003399', contrastText: '#FFFFFF' }
+export const light = createTheme(lightTheme, { palette: { brand } }) // default, primary, ... stay
+```
+
+Once the themes are registered, `color="brand"` type-checks on every component. A built-in color takes part of its fields (`{ primary: { main } }`), but the others stay the neutral theme's grey - a blue button with a grey hover - so set all four for a brand color.
+
+### Every color yours, in full
+
+A theme on `baseTheme` sets each color group. This one compiles as it is:
+
+```ts
+import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { alpha, generateBoxShadow } from '@gild-ui/core/utils'
+
+// main, light (a hovered row), dark (a hovered button) and the text on all three
+const color = (main: string, light: string, dark: string, contrastText: string) => ({
+  main,
+  light,
+  dark,
+  contrastText,
+})
+const shadow = { color: '#000000', opacity: 0.2 }
+
+export const brandLight = createTheme(baseTheme, {
+  name: 'brand-light',
+  colorScheme: 'light',
+  palette: {
+    default: color('#C4C4C4', '#D0D0D0', '#BDBDBD', '#1A1A1A'),
+    primary: color('#0A7A5A', '#3D9B80', '#075640', '#FFFFFF'),
+    secondary: color('#5B4B8A', '#7E6FAA', '#40346A', '#FFFFFF'),
+    success: color('#2E7D32', '#4CAF50', '#1B5E20', '#FFFFFF'),
+    error: color('#C62828', '#E57373', '#8E0000', '#FFFFFF'),
+    info: color('#01579B', '#4FC3F7', '#002F6C', '#FFFFFF'),
+    warning: color('#A84300', '#FFB74D', '#7A2E00', '#FFFFFF'),
+  },
+  background: {
+    backdrop: '#00000080',
+    appBar: '#FFFFFFB3',
+    glass: '#FFFFFF4D',
+    modal: '#FFFFFF',
+    default: '#EEEEEE',
+    primary: '#FAFAFA',
+    secondary: '#F5F5F5',
+    paper: '#FFFFFF',
+    terminal: '#FFFFFF',
+    grid: alpha('#000000', 0.06),
+    transparent: '#FFFFFF00',
+    scrollbar: '#4C4C4C80',
+    scrollbarTrack: '#C7C7C780',
+  },
+  text: {
+    inherit: 'inherit',
+    initial: '#000000',
+    primary: '#1A1A1A',
+    secondary: '#616161',
+    disabled: '#9E9E9E',
+    error: '#C62828',
+    success: '#2B6E2F',
+    info: '#01579B',
+    warning: '#A84300',
+  },
+  border: {
+    default: '#E0E0E0',
+    light: alpha('#000000', 0.12),
+    primary: '#0A7A5A',
+    dark: '#9E9E9E',
+  },
+  skeleton: { highlight: alpha('#FFFFFF', 0.65) },
+  switch: { thumb: '#FFFFFF' },
+  shadow,
+  shadows: Array.from({ length: 25 }, (_, elevation) =>
+    generateBoxShadow(elevation, alpha(shadow.color, shadow.opacity))
+  ),
+  logoFilter: 'none',
+  portraitBlend: 'normal',
+})
+```
+
+`shadows` is one shadow for each elevation, 0 to 24. `logoFilter` and `portraitBlend` are a CSS `filter` and `mix-blend-mode` for pictures on the theme's surfaces; `none` and `normal` leave them as they are.
+
+### A theme with a color missing
+
+TypeScript names a missing color. A theme it does not see - plain JavaScript, a cast, a theme read from JSON - renders anyway, but each component writes its color as a CSS variable, so a missing one is a declaration the browser drops: no fill, no hover, and no error. In development every `ThemeProvider` warns once for such a theme: `[gild-ui] The theme "brand" has no palette.primary: components that use it show no colour there.` A production build has no check.
+
 ## Building themes with `createTheme`
 
 `createTheme(base, overrides)` deep-merges sparse patches onto a base theme:
@@ -47,7 +136,7 @@ const [isDark, setIsDark] = useState(true)
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 
 export const brandDark = createTheme(darkTheme, {
-  palette: { primary: { main: '#00ff88' } }, // sibling fields (light/dark/contrastText) survive
+  palette: { primary: { main: '#00ff88' } }, // light, dark and contrastText stay the theme's own
   radii: { md: '10px' },
   shadows: ['none'], // arrays replace wholesale, never merge
 })
@@ -112,11 +201,11 @@ Pass the themes to `ThemeProvider` as usual: the tokens are CSS variables, so th
 
 **Nested providers.** A `ThemeProvider` gives its theme to what is below it, and a provider inside another one renders its own theme at all times; only the outermost one stands in for the server theme until the browser has hydrated (below).
 
-In development, the first `ThemeProvider` on an engine that `configure` never set up warns once: `[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` There is no warning in production.
+In development, the first `ThemeProvider` on an engine that `configure` never set up warns once: `[gild-ui] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` There is no warning in production.
 
 **The server renders the default theme; the browser corrects it.** The server never knows which theme the browser chose (no cookie, no request header carries it), so it always renders your default theme. The outermost `ThemeProvider` does the same while the browser hydrates, whatever its `theme` prop is, so the HTML matches and React warns of nothing; right after hydration it renders its `theme` prop, once. A provider inside another one renders its own theme at all times. When the prop is the default theme, nothing changes. Nested providers are not affected: they render their own theme at all times.
 
-Two things follow. A visitor whose theme is not the default can see the default for a moment before the page is corrected (a flash); keep the choice in state your client code reads after hydration (`useSyncExternalStore` with the default as the server snapshot), never during the first render. And a server component is not corrected: only its HTML reaches the browser. Its colours, spacing and font sizes are CSS variables, so they follow the provider's theme; its raw tokens (breakpoints, sizes, typography, layout, transitions and `defaults`) are written into its classes with the default theme's values. Keep raw tokens the same in every theme: in development `defineThemes` compares every theme with the first (the one you pass to `configure` as `serverTheme`) and warns once when one differs (`[soroush] Theme "dark" and "light" differ at typography.h1.fontSize: ...`), and there is no warning in production.
+Two things follow. A visitor whose theme is not the default can see the default for a moment before the page is corrected (a flash); keep the choice in state your client code reads after hydration (`useSyncExternalStore` with the default as the server snapshot), never during the first render. And a server component is not corrected: only its HTML reaches the browser. Its colours, spacing and font sizes are CSS variables, so they follow the provider's theme; its raw tokens (breakpoints, sizes, typography, layout, transitions and `defaults`) are written into its classes with the default theme's values. Keep raw tokens the same in every theme: in development `defineThemes` compares every theme with the first (the one you pass to `configure` as `serverTheme`) and warns once when one differs (`[gild-ui] Theme "dark" and "light" differ at typography.h1.fontSize: ...`), and there is no warning in production.
 
 **Raw parts: `$modes`.** A token is a CSS variable, except what is not a CSS value: breakpoints, transitions, sizes, typography, layout, `components` and `defaults` stay real values (`asIs`). That is data in the theme, under the reserved key `$modes`, which `baseTheme`, and so `lightTheme` and `darkTheme`, carries (the library marks those parts with `asIs()` through `defineTheme`). `$modes` is plain data, so it survives `createTheme`, `defineThemes`, a spread, `JSON.stringify` and a server sending its theme to the browser, and it is never a token: it is no variable, no scale, no entry of the token pages. An app adds its own raw parts with the same helpers in its own theme: mark the part where you write it (`asIs`, `val`, `fallback`, `variable`) and call `defineTheme` on the theme once:
 

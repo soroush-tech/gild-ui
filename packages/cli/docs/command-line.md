@@ -550,7 +550,7 @@ The tests:
 
 The output:
 
-- Theme tokens are CSS variables, `--soroush-<scale>-<key>`, declared on `:root` by the outermost
+- Theme tokens are CSS variables, `--gild-<scale>-<key>`, declared on `:root` by the outermost
   `ThemeProvider`, so the rules hold `var(...)` where they held a colour or a size, and switching the
   theme changes that one rule.
 - A colour with an opacity is `color-mix(in srgb, <color> N%, transparent)`: the hovers, outlines and

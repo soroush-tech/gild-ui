@@ -6,7 +6,7 @@
 // What is compared, and what is not:
 //   - every element, attribute, text and the order of them, and every class that is not made by the
 //     engine (`hljs-keyword`, `language-ts`, `code-copy`, `cb-checked`);
-//   - the classes the engine makes (`soroush-...`: a class name is made from its CSS, so equal classes
+//   - the classes the engine makes (`gild-...`: a class name is made from its CSS, so equal classes
 //     are equal styles) on the elements that `Typography` and `View` draw. The elements `styled(View)`
 //     draws (the root, the quote, the table's container, the code block) carry the classes of the View
 //     and of the style on it in Vue, and one class of both in React; and the parts `@gild-ui/vue` has no
@@ -46,7 +46,7 @@ const COMPARED = new Set([
   'hr',
   'a',
 ])
-const GENERATED = 'soroush-'
+const GENERATED = 'gild-'
 
 // A document as a string that does not depend on how it was written: comments and preloads dropped,
 // adjacent texts joined, attributes and classes sorted.

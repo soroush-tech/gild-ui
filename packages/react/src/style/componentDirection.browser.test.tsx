@@ -17,11 +17,11 @@ const shiftOf = (selector: string) => Number(transformOf(selector).split(',')[4]
 const page = <SidedComponents />
 
 const glyphs = [
-  '[class*="soroush-BreadcrumbsSeparator"] svg',
-  '[class*="soroush-MenuItemSubmenuIcon"]',
-  '[class*="soroush-TransferListIcon"]',
+  '[class*="gild-BreadcrumbsSeparator"] svg',
+  '[class*="gild-MenuItemSubmenuIcon"]',
+  '[class*="gild-TransferListIcon"]',
   '[class*="ScrollButton"] svg',
-  '[class*="soroush-PaginationItem"] svg',
+  '[class*="gild-PaginationItem"] svg',
 ]
 
 describe.each([
@@ -59,8 +59,8 @@ describe.each([
     it('pulls a badge over its end corner, and centres the label of a mark on its point', () => {
       show()
       const sign = dir === 'rtl' ? -1 : 1
-      expect(Math.sign(shiftOf('[class*="soroush-BadgeMark"]'))).toBe(sign)
-      expect(Math.sign(shiftOf('[class*="soroush-RangeInputMarkLabel"]'))).toBe(-sign)
+      expect(Math.sign(shiftOf('[class*="gild-BadgeMark"]'))).toBe(sign)
+      expect(Math.sign(shiftOf('[class*="gild-RangeInputMarkLabel"]'))).toBe(-sign)
     })
   }
 )

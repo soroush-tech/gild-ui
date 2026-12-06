@@ -23,7 +23,7 @@ describe('an app with the theme package and no components', () => {
         <Badge data-testid="badge">hello</Badge>
       </ThemeProvider>
     )
-    expect(screen.getByTestId('badge').className).toMatch(/^soroush-/)
+    expect(screen.getByTestId('badge').className).toMatch(/^gild-/)
     expect(screen.getByTestId('badge')).toHaveStyle({ color: '#0a7a5a' })
   })
 

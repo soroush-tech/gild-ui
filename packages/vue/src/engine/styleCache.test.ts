@@ -8,8 +8,8 @@ describe('styleCache', () => {
     document.head.replaceChildren()
   })
 
-  it('has the soroush key', async () => {
-    expect((await load()).key).toBe('soroush')
+  it('has the gild key', async () => {
+    expect((await load()).key).toBe('gild')
   })
 
   it('has the nonce of a script of the page', async () => {

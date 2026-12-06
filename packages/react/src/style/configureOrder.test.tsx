@@ -19,13 +19,13 @@ describe('configure, then render', () => {
     configure({ serverTheme: darkTheme })
   })
 
-  it('renders with the soroush prefix, into the library cache, with text.inherit as a keyword', () => {
-    expect(renderToString(<Box />)).toMatch(/class="soroush-[a-z0-9]+"/)
+  it('renders with the gild prefix, into the library cache, with text.inherit as a keyword', () => {
+    expect(renderToString(<Box />)).toMatch(/class="gild-[a-z0-9]+"/)
     expect(getEngine().cache.sheet).toBe(styleCache.sheet)
     expect(getEngine().cache.inserted).toBe(styleCache.inserted)
     const { text } = getEngine().refs as unknown as { text: Record<string, string> }
     expect(text.inherit).toBe('inherit')
-    expect(text.primary).toMatch(/^var\(--soroush-text-primary/)
+    expect(text.primary).toMatch(/^var\(--gild-text-primary/)
   })
 
   it('raises the library token modes from the theme: breakpoints are real values', () => {

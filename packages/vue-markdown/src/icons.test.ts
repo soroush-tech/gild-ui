@@ -11,7 +11,7 @@ describe('the icons of the copy control', () => {
     const rules = rulesOf(svg.element)
     expect(rules).toContain('width:1.1rem')
     expect(rules).toContain('height:1.1rem')
-    expect(rules).toContain('color:var(--soroush-text-primary)')
+    expect(rules).toContain('color:var(--gild-text-primary)')
     expect(rules).toContain('fill:currentColor')
   })
 
@@ -19,6 +19,6 @@ describe('the icons of the copy control', () => {
     const themed = createTheme(theme, { icon: { md: '3px' } })
     const svg = mountComponent(CheckIcon, { color: 'success', size: 'md' }, {}, themed).find('svg')
     expect(rulesOf(svg.element)).toContain('width:3px')
-    expect(rulesOf(svg.element)).toContain('color:var(--soroush-text-success)')
+    expect(rulesOf(svg.element)).toContain('color:var(--gild-text-success)')
   })
 })

@@ -38,7 +38,7 @@ instead of guessing. Add the hosted server, `https://mcp.soroush.design/mcp`, to
 client; in Claude Code:
 
 ```sh
-claude mcp add --transport http soroush https://mcp.soroush.design/mcp
+claude mcp add --transport http gild https://mcp.soroush.design/mcp
 ```
 
 It also runs locally over stdio (`npx -y @soroush.design/mcp`). Claude Code users can
@@ -106,7 +106,7 @@ Server rendering with critical CSS (a Vike or other static or server renderer) i
 
 Right to left is opt-in: `configure({ serverTheme, plugins: [rtl()] })` (`rtl` and `dir` are exported by `@gild-ui/react/engine`) has every class hold both directions, the page picks by the `dir` attribute of `<html>`, and `Direction` (`@gild-ui/react/Direction`) keeps an area in its own direction ([docs](./docs/engine.md#right-to-left)).
 
-The cache key and class prefix is `soroush`. Server-rendered style elements carry `data-umber="soroush ..."`, and the live element in the browser is `<style data-style="soroush">`.
+The cache key and class prefix is `gild`, in every app; it is not an option. Server-rendered style elements carry `data-umber="gild ..."`, and the live element in the browser is `<style data-style="gild">`.
 
 The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, `StyleRegistry`).
 

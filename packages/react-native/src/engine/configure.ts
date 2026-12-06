@@ -19,7 +19,7 @@ export type ConfigureOptions<T = Theme> = Omit<WebConfigureOptions<T>, 'plugins'
  * Configures the styling, once for the whole program, in the `setup` module of the app:
  * `configure({ serverTheme: themes.light })`, the call `@gild-ui/react/engine` takes, so one setup
  * module runs on the web and on a phone. `serverTheme` is the theme of anything with no provider above
- * it. `plugins` is the list of plugins of a phone (`rtl()` is one). `cache` and `prefix` are accepted
+ * it. `plugins` is the list of plugins of a phone (`rtl()` is one). `cache` is accepted
  * and ignored: there is no style sheet to write on a phone.
  */
 export function configure<T extends Theme = Theme>(

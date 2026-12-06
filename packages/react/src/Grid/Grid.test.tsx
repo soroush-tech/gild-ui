@@ -154,7 +154,7 @@ describe('Grid', () => {
       )
       expect(baseRule?.cssText).toContain('grid-template-columns: 1fr 1fr')
       // The theme's space step 1, as the variable the rule reads.
-      expect(baseRule?.cssText).toContain('padding-left: var(--soroush-space-1)')
+      expect(baseRule?.cssText).toContain('padding-left: var(--gild-space-1)')
       // At the md window the layout's tracks and margin win.
       expect(getComputedStyle(grid).gridTemplateColumns).toBe('repeat(12, minmax(0px, 1fr))')
       expect(grid).toHaveStyle({ paddingLeft: '24px' })
@@ -176,8 +176,8 @@ describe('Grid', () => {
       // No breakpoint brings the theme's 16px / 24px gutter back: every rule reads space step 1.
       // The base rule writes its row and column gaps together as `gap`.
       expect(css.match(/(?:column-)?gap: [^;]+/g)).toEqual([
-        'gap: var(--soroush-space-1)',
-        ...Array(4).fill('column-gap: var(--soroush-space-1)'),
+        'gap: var(--gild-space-1)',
+        ...Array(4).fill('column-gap: var(--gild-space-1)'),
       ])
     })
 

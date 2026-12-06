@@ -140,6 +140,15 @@ describe('ThemeProvider in development', () => {
 
   afterEach(() => vi.restoreAllMocks())
 
+  it('warns about a theme that lacks a palette colour', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { primary: _primary, ...palette } = darkTheme.palette
+    mount({ ...darkTheme, name: 'no-primary', palette } as unknown as Theme)
+    expect(warn.mock.calls.flat()).toContainEqual(
+      expect.stringContaining('The theme "no-primary" has no palette.primary')
+    )
+  })
+
   it('warns once for each distinct problem in the components, naming the path', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const components = {

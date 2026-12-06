@@ -20,14 +20,14 @@ const Badge = styled('span')(({ theme }) => ({
 }))
 
 describe('an app with the theme package and no components, on the server', () => {
-  it('renders a themed, styled element with the theme variables and the soroush class prefix', () => {
+  it('renders a themed, styled element with the theme variables and the gild class prefix', () => {
     const html = renderToString(
       <ThemeProvider theme={brand}>
         <Badge>hello</Badge>
       </ThemeProvider>
     )
-    expect(html).toMatch(/<span class="soroush-[a-z0-9]+">hello<\/span>/)
-    expect(html).toContain('--soroush-')
+    expect(html).toMatch(/<span class="gild-[a-z0-9]+">hello<\/span>/)
+    expect(html).toContain('--gild-')
     expect(html).toContain('#0a7a5a')
   })
 })

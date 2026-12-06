@@ -2,6 +2,7 @@ import '../bridge'
 import type { ReactElement, ReactNode } from 'react'
 import { ThemeProvider as NativeThemeProvider } from '@umber-style/react-native'
 import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
+import { warnAboutMissingColors } from '@gild-ui/core/internal'
 import { derivedBy } from '../../../react/src/theme/derivedTheme'
 import { darkTheme, type Theme } from '../../../react/src/theme/themes'
 import { phoneTheme } from '../phoneTheme'
@@ -40,6 +41,8 @@ export function ThemeProvider<T extends ProviderTheme = Theme>({
   theme,
   defaults,
 }: Readonly<{ children?: ReactNode; theme?: T; defaults?: ThemeDefaults }>) {
+  // Development only: a theme that lacks a palette colour is warned about once.
+  if (theme) warnAboutMissingColors(theme)
   return (
     <NativeThemeProvider
       theme={withDefaults(theme ?? darkTheme, defaults ? sameDefaults(defaults) : noDefaults)}

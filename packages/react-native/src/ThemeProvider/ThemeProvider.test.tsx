@@ -15,6 +15,20 @@ afterEach(() => {
 })
 
 describe('ThemeProvider', () => {
+  it('warns, in development, about a theme that lacks a palette colour', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { primary: _primary, ...palette } = darkTheme.palette
+    render(
+      <ThemeProvider theme={{ ...darkTheme, name: 'no-primary', palette } as never}>
+        <Probe />
+      </ThemeProvider>
+    )
+    expect(warn.mock.calls.flat()).toContainEqual(
+      expect.stringContaining('The theme "no-primary" has no palette.primary')
+    )
+    warn.mockRestore()
+  })
+
   it('gives the real values of the theme, not variables', () => {
     render(
       <ThemeProvider theme={darkTheme}>

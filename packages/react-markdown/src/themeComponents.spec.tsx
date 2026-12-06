@@ -19,11 +19,11 @@ const MARKER = { textIndent: '7px' }
 
 /**
  * Finds the rendered element whose class ends its chain of labels with the given styled
- * `label` (`soroush-Typography-Link-<hash>` is a `Link`) - works across portals since it scans
+ * `label` (`gild-Typography-Link-<hash>` is a `Link`) - works across portals since it scans
  * the whole document.
  */
 function byLabel(label: string): HTMLElement {
-  const matcher = new RegExp(`(^|\\s)soroush-(?:\\S+-)?${label}-[^-\\s]+(\\s|$)`)
+  const matcher = new RegExp(`(^|\\s)gild-(?:\\S+-)?${label}-[^-\\s]+(\\s|$)`)
   const match = Array.from(document.body.querySelectorAll<HTMLElement>('*')).find((element) =>
     matcher.test(element.getAttribute('class') ?? '')
   )

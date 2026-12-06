@@ -43,7 +43,7 @@ const show = (hasPlugin: boolean, element: React.ReactElement) => {
   // A cache of its own: the checks of development are decided when a cache is made.
   configure({
     serverTheme: darkTheme,
-    cache: createCache({ key: 'soroush' }),
+    cache: createCache({ key: 'gild' }),
     ...(hasPlugin && { plugins: [rtl()] }),
   })
   render(<ThemeProvider theme={darkTheme}>{element}</ThemeProvider>)

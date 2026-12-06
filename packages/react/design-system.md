@@ -350,7 +350,7 @@ export const backgroundTokens = [...] satisfies BackgroundToken[]
 
 ## Class names
 
-There is no compiler plugin. The engine names every class `soroush-<labels>-<hash>`: `soroush` is the style cache key, and the labels come from a styled root's `name` and `slot` options. A prefix shared by every class is expected - do not mistake it for a naming collision.
+There is no compiler plugin. The engine names every class `gild-<labels>-<hash>`: `gild` is the style cache key, and the labels come from a styled root's `name` and `slot` options. A prefix shared by every class is expected - do not mistake it for a naming collision.
 
 ---
 

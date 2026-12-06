@@ -111,7 +111,7 @@ const warnAboutRawTokens = (themes: Record<string, ThemeShape>) => {
       const found = firstDifference(at(base, path), at(theme, path), path)
       if (!found) continue
       console.warn(
-        `[soroush] Theme "${name}" and "${firstName}" differ at ${found}: server components always render with the serverTheme you pass to configure. Keep raw tokens (breakpoints, sizes, typography, layout, transitions, defaults) the same in every theme; colours, spacing and font sizes may differ.`
+        `[gild-ui] Theme "${name}" and "${firstName}" differ at ${found}: server components always render with the serverTheme you pass to configure. Keep raw tokens (breakpoints, sizes, typography, layout, transitions, defaults) the same in every theme; colours, spacing and font sizes may differ.`
       )
       return
     }

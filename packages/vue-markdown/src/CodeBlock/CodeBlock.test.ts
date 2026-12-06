@@ -31,10 +31,10 @@ describe('CodeBlock', () => {
 
   it('takes the colours of the syntax of the theme', () => {
     const rules = rulesOf(draw().find('pre').element)
-    expect(rules).toContain('color:var(--soroush-syntax-base)')
-    expect(rules).toContain('font-family:var(--soroush-syntax-font)')
+    expect(rules).toContain('color:var(--gild-syntax-base)')
+    expect(rules).toContain('font-family:var(--gild-syntax-font)')
     expect(styleCache.extract().css).toContain(
-      'hljs-selector-attr{color:var(--soroush-syntax-keyword)'
+      'hljs-selector-attr{color:var(--gild-syntax-keyword)'
     )
   })
 

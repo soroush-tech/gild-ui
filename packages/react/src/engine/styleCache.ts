@@ -1,4 +1,4 @@
-import { createCache } from '@umber-style/cache'
+import { createCache } from './createCache'
 import type { UmberCache } from '@umber-style/react'
 
 /**
@@ -21,7 +21,6 @@ import type { UmberCache } from '@umber-style/react'
  * Typed through the engine's binding, whose module the built declarations then name: an app has it.
  */
 const styleCache: UmberCache = createCache({
-  key: 'soroush',
   hasStyleMemo: true,
   hasColorFallbacks: false,
   nonce:

@@ -8,7 +8,7 @@ import { ThemeProvider } from './ThemeProvider'
 // An app that never called `configure`: the engine is reset, and nothing here configures it. The
 // warning is once, so the case that says nothing comes first.
 const MESSAGE =
-  '[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).'
+  '[gild-ui] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).'
 const render = () => renderToString(<ThemeProvider theme={darkTheme}>x</ThemeProvider>)
 
 describe('ThemeProvider when configure was never called', () => {

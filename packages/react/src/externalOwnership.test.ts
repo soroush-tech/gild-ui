@@ -69,7 +69,7 @@ describe('the theme and the engine in the built library', () => {
     expect(defining(/function ThemeProvider\b/)).toBe(1)
     expect(defining(/function LayoutProvider\b/)).toBe(1)
     expect(defining(/hasStyleMemo/)).toBe(1)
-    expect(defining(/key: ["']soroush["']/)).toBe(1)
+    expect(defining(/PREFIX = ["']gild["']/)).toBe(1)
   })
 
   it.each(['.mjs', '.cjs'])('hold no copy of the engine in the %s build', (extension) => {

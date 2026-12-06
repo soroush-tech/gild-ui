@@ -1,4 +1,4 @@
-import { createCache } from '@umber-style/cache'
+import { createCache } from './createCache'
 import type { UmberCache } from '@umber-style/vue'
 
 /**
@@ -8,7 +8,6 @@ import type { UmberCache } from '@umber-style/vue'
  * that allows style elements by nonce; an empty string means no nonce.
  */
 const styleCache: UmberCache = createCache({
-  key: 'soroush',
   hasStyleMemo: true,
   hasColorFallbacks: false,
   nonce:

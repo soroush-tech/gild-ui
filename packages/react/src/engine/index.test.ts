@@ -1,13 +1,13 @@
-import { createCache } from '@umber-style/cache'
 import { asIs, defineTheme, fallback, setNonceSource, val, variable } from '@umber-style/react'
 import { dir, keep, rtl } from '@umber-style/rtl'
 import { describe, expect, it } from 'vitest'
 import * as engine from './index'
 import { configure } from './configure'
+import { createCache } from './createCache'
 import styleCache from './styleCache'
 
 describe('engine', () => {
-  it('re-exports setNonceSource and createCache, so an app needs no engine package of its own', () => {
+  it('re-exports setNonceSource, and its own createCache, so an app needs no engine package of its own', () => {
     expect(engine.setNonceSource).toBe(setNonceSource)
     expect(engine.createCache).toBe(createCache)
   })

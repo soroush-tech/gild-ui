@@ -41,7 +41,7 @@ describe('Modal', () => {
       expect(wrapper.find('.content').exists()).toBe(false)
       const [backdrop, trap] = Array.from(element?.children ?? [])
       expect(backdrop.getAttribute('aria-hidden')).toBe('true')
-      expect(rulesOf(backdrop)).toContain('background-color:var(--soroush-background-backdrop)')
+      expect(rulesOf(backdrop)).toContain('background-color:var(--gild-background-backdrop)')
       expect(rulesOf(backdrop)).toContain('pointer-events:none')
       expect(trap.getAttribute('tabindex')).toBe('-1')
       expect(trap.querySelector('.content')).not.toBeNull()
@@ -103,7 +103,7 @@ describe('Modal', () => {
         )
       )
       // The wrapper of the nested provider, repeated around the content that went to the body.
-      expect(root()?.parentElement?.classList).toContain('soroush-scope')
+      expect(root()?.parentElement?.classList).toContain('gild-scope')
     })
   })
 
@@ -113,7 +113,7 @@ describe('Modal', () => {
       const rules = rulesOf(must(root()))
       expect(rules).toContain('position:fixed')
       expect(rules).toContain('inset:0')
-      expect(rules).toContain('z-index:var(--soroush-z-order-modal)')
+      expect(rules).toContain('z-index:var(--gild-z-order-modal)')
       expect(rules).toContain('align-items:center')
     })
 
@@ -122,7 +122,7 @@ describe('Modal', () => {
       const rules = rulesOf(must(root()))
       expect(rules).toContain('overflow-y:auto')
       expect(rules).not.toContain('align-items:center')
-      expect(rules).toContain('z-index:var(--soroush-z-order-tooltip)')
+      expect(rules).toContain('z-index:var(--gild-z-order-tooltip)')
     })
 
     it('puts style, class, data-* and aria-* on the root', () => {

@@ -56,15 +56,15 @@ describe('what a component writes of its own for a right-to-left page', () => {
     configure({ serverTheme: darkTheme })
     const written = { badge: css(badge), slider: css(slider), group: css(group), nav: css(nav) }
     expect(written.badge).toMatch(
-      /\.soroush-BadgeMark-\w+:where\(:dir\(rtl\)\)\{transform:translate\(-50%, -50%\);\}/
+      /\.gild-BadgeMark-\w+:where\(:dir\(rtl\)\)\{transform:translate\(-50%, -50%\);\}/
     )
     expect(written.slider).toMatch(
-      /\.soroush-RangeInput\w*-\w+:where\(:dir\(rtl\)\)\{transform:translateX\(50%\);\}/
+      /\.gild-RangeInput\w*-\w+:where\(:dir\(rtl\)\)\{transform:translateX\(50%\);\}/
     )
     expect(written.group).toContain('margin-right:')
     expect(written.group).not.toContain(':dir(')
     expect(written.nav).toMatch(
-      /\.soroush-PaginationItem-\w+ svg:where\(:dir\(rtl\)\)\{transform:scaleX\(-1\);\}/
+      /\.gild-PaginationItem-\w+ svg:where\(:dir\(rtl\)\)\{transform:scaleX\(-1\);\}/
     )
   })
 
@@ -72,14 +72,14 @@ describe('what a component writes of its own for a right-to-left page', () => {
     resetForTests()
     configure({ serverTheme: darkTheme, plugins: [rtl()] })
     const written = { badge: css(badge), slider: css(slider), group: css(group), nav: css(nav) }
-    expect(written.badge).not.toContain('[dir="rtl"] .soroush-BadgeMark')
-    expect(written.slider).not.toContain('[dir="rtl"] .soroush-RangeInput')
+    expect(written.badge).not.toContain('[dir="rtl"] .gild-BadgeMark')
+    expect(written.slider).not.toContain('[dir="rtl"] .gild-RangeInput')
     expect(written.group).toMatch(
-      /\.soroush-NavGroupLabel-\w+::after\{[^}]*margin-right:[^}]*border-right:/
+      /\.gild-NavGroupLabel-\w+::after\{[^}]*margin-right:[^}]*border-right:/
     )
     expect(written.group).not.toContain('::after{margin-left')
     expect(written.nav).toMatch(
-      /\.soroush-PaginationItem-\w+ svg:where\(:dir\(rtl\)\)\{transform:scaleX\(-1\);\}/
+      /\.gild-PaginationItem-\w+ svg:where\(:dir\(rtl\)\)\{transform:scaleX\(-1\);\}/
     )
     expect(written.nav).toContain('scaleX(-1)')
   })

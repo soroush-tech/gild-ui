@@ -6,3 +6,5 @@
 // `ThemeStructure` (the shape of `baseTheme`) and `ThemeColors` (what `createTheme` asks for on
 // it) are that shape without and with only its colors, which `createTheme`'s signature names.
 export type { ThemeColors, ThemeShape, ThemeStructure } from '../theme/shape'
+// `warnAboutMissingColors` is the development check every `ThemeProvider` runs on its theme.
+export { findMissingColors, warnAboutMissingColors } from '../theme/missingColors'

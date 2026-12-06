@@ -13,8 +13,8 @@ describe('View', () => {
 
   it('resolves the style props against the theme', () => {
     const element = mountComponent(View, { m: 2, bg: 'paper', opacity: 0.5 }).find('div').element
-    expect(rulesOf(element)).toContain('margin:var(--soroush-space-2)')
-    expect(rulesOf(element)).toContain('background-color:var(--soroush-background-paper)')
+    expect(rulesOf(element)).toContain('margin:var(--gild-space-2)')
+    expect(rulesOf(element)).toContain('background-color:var(--gild-background-paper)')
     expect(rulesOf(element)).toContain('opacity:0.5')
   })
 

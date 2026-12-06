@@ -26,8 +26,8 @@ const expectStyleTheme = (given: StyleTheme | undefined, theme: CoreTheme) => {
   expect(given?.transitions.duration.short).toBe(theme.transitions.duration.short)
   expect(given?.defaults).toEqual(theme.defaults)
   expect(given?.breakpoints.md).toBe(theme.breakpoints.md)
-  expect(given?.space[2]).toBe('var(--soroush-space-2)')
-  expect(given?.fonts.body).toBe('var(--soroush-fonts-body)')
+  expect(given?.space[2]).toBe('var(--gild-space-2)')
+  expect(given?.fonts.body).toBe('var(--gild-fonts-body)')
 }
 
 describe('the theme of a style function', () => {

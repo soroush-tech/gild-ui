@@ -21,7 +21,7 @@ const declared = (element: HTMLElement, suffix: string, property: string) =>
  * (`20` in hex is 32/255), and that variable is declared with the theme's color.
  */
 const expectTint = (element: HTMLElement, color: 'primary' | 'secondary' | 'error') => {
-  const variable = `--soroush-palette-${color}-main`
+  const variable = `--gild-palette-${color}-main`
   const prefix = `color-mix(in srgb, var(${variable}) `
   const percent = declared(element, ':active', 'background-color')
     .find((value) => value.startsWith(prefix))
@@ -234,9 +234,9 @@ describe('Pressable', () => {
     const pressable = screen.getByRole('button')
     expect(pressable).toHaveStyle({ outlineStyle: 'none' })
     expect(declared(pressable, ':focus-visible', 'outline')).toContain(
-      '2px solid var(--soroush-palette-primary-main)'
+      '2px solid var(--gild-palette-primary-main)'
     )
-    expect(getCssVariable('--soroush-palette-primary-main')).toBe(darkTheme.palette.primary.main)
+    expect(getCssVariable('--gild-palette-primary-main')).toBe(darkTheme.palette.primary.main)
   })
 
   describe('a new tab', () => {

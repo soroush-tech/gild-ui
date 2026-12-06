@@ -32,6 +32,6 @@ describe('the base theme of the engine', () => {
     )
     expect(html).toContain('data-defaults="lg"')
     expect(html).toContain('>h3<')
-    expect(html).toMatch(/<div class="soroush-[a-z0-9-]+"/)
+    expect(html).toMatch(/<div class="gild-[a-z0-9-]+"/)
   })
 })

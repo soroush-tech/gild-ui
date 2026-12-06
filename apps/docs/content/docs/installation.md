@@ -96,11 +96,27 @@ Call `setup()` first in each entry of the app that runs first: the top of `main.
 `instrumentation-client.ts` and the root layout in Next.js. [The engine](/react/engine/) lists them
 all. The same call again does nothing.
 
-`lightTheme` and `darkTheme` are complete and neutral, so empty overrides are a valid start: set your
-brand in them (`palette.primary`, ...). `baseTheme` is the structure of both with no color, for an
-app that sets every color itself. The second argument of `defineThemes` holds the looks of the
-components, the same in every theme. See [Theming](/react/theme/) for building light and dark brand
-themes.
+`lightTheme` and `darkTheme` are complete and neutral, so empty overrides are a valid start. Your
+brand goes in them:
+
+```ts
+const primary = { main: '#0A7A5A', light: '#3D9B80', dark: '#075640', contrastText: '#FFFFFF' }
+const brand = { main: '#5B4B8A', light: '#7E6FAA', dark: '#40346A', contrastText: '#FFFFFF' }
+
+export const themes = defineThemes(
+  {
+    light: createTheme(lightTheme, { palette: { primary, brand } }),
+    dark: createTheme(darkTheme, { palette: { primary, brand } }),
+  },
+  {}
+)
+```
+
+`createTheme` merges deeply: `primary` is replaced, `brand` is added (`color="brand"` then type-checks),
+and every other color stays the neutral theme's. A palette color is all four fields. `baseTheme` is the
+structure of both themes with no color, for an app that sets every color itself; see
+[Theming](/react/theme/#every-color-yours-in-full) for a complete one. The second argument of
+`defineThemes` holds the looks of the components, the same in every theme.
 
 ## Fonts
 

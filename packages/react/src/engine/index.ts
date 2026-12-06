@@ -8,7 +8,7 @@
 // that mirrors the app (`configure({ plugins: [rtl()] })`), `dir` gives a property a value for each
 // direction, `keep` a value that is never flipped, and `ThemeRefs<T>` types a theme `T` as a style
 // function is given it (`StyleTheme` of the root is that of the app's theme; see right-to-left in engine.md).
-export { createCache } from '@umber-style/cache'
+export { createCache } from './createCache'
 export { dir, keep, rtl } from '@umber-style/rtl'
 export type { DirValues, RtlOptions } from '@umber-style/rtl'
 export type { CachePlugin, ThemeRefs } from '@umber-style/react'

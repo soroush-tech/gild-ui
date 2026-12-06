@@ -24,6 +24,16 @@ describe('ThemeProvider', () => {
     expect(nameUnder({ theme: light })).toBe('light')
   })
 
+  it('warns, in development, about a theme that lacks a palette colour', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { primary: _primary, ...palette } = darkTheme.palette
+    nameUnder({ theme: { ...darkTheme, name: 'no-primary', palette } as never })
+    expect(warn.mock.calls.flat()).toContainEqual(
+      expect.stringContaining('The theme "no-primary" has no palette.primary')
+    )
+    warn.mockRestore()
+  })
+
   it('provides the built-in base theme by default', () => {
     expect(nameUnder({})).toBe(darkTheme.name)
   })

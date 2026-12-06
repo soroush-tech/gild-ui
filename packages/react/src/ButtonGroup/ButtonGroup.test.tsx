@@ -155,7 +155,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     const only = groupRule('group', '> :only-child')
-    expect(only).toContain('border-radius: var(--soroush-radii-lg)')
+    expect(only).toContain('border-radius: var(--gild-radii-lg)')
   })
 
   it('rounds the top/bottom outer corners when vertical', () => {
@@ -191,7 +191,7 @@ describe('ButtonGroup', () => {
     // trailing buttons get a leading-edge divider in the color's dark shade (opaque)
     const divider = groupRule('group', 'border-inline-start-color')
     expect(divider).toContain(':not(:first-of-type)')
-    expect(divider).toContain('border-inline-start-color: var(--soroush-palette-primary-dark)')
+    expect(divider).toContain('border-inline-start-color: var(--gild-palette-primary-dark)')
     expect(divider).not.toContain('color-mix')
   })
 
@@ -206,7 +206,7 @@ describe('ButtonGroup', () => {
     expect(divider).toContain(':not(:first-of-type)')
     // The engine writes a translucent token as a color-mix of the variable, about half opaque.
     expect(divider).toMatch(
-      /border-inline-start-color: color-mix\(in srgb, var\(--soroush-palette-primary-main\) 50(\.\d+)?%, transparent\)/
+      /border-inline-start-color: color-mix\(in srgb, var\(--gild-palette-primary-main\) 50(\.\d+)?%, transparent\)/
     )
   })
 
@@ -237,7 +237,7 @@ describe('ButtonGroup', () => {
     )
     const divider = groupRule('group', 'border-top-color')
     expect(divider).toContain(':not(:first-of-type)')
-    expect(divider).toContain('border-top-color: var(--soroush-palette-primary-dark)')
+    expect(divider).toContain('border-top-color: var(--gild-palette-primary-dark)')
   })
 
   it('stretches to full width with children sharing it', () => {

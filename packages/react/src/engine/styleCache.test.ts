@@ -4,8 +4,8 @@ import styleCache from './styleCache'
 const load = async () => (await import('./styleCache')).default
 
 describe('styleCache', () => {
-  it('has key "soroush"', () => {
-    expect(styleCache.key).toBe('soroush')
+  it('has key "gild"', () => {
+    expect(styleCache.key).toBe('gild')
   })
 
   it('exposes an inserted map and a sheet', () => {

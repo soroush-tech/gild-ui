@@ -8,6 +8,7 @@ import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine
 import { darkTheme, type Theme } from './themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
+import { warnAboutMissingColors } from '@gild-ui/core/internal'
 
 interface ThemeProviderOwnProps<T> {
   children?: ReactNode
@@ -92,7 +93,7 @@ const warnAboutUnconfigured = () => {
   checkedConfigured = true
   if (getEngine().givenTheme) return
   console.warn(
-    '[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).'
+    '[gild-ui] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).'
   )
 }
 
@@ -123,6 +124,7 @@ export function ThemeProvider<T extends ProviderTheme = Theme>({
   if (process.env.NODE_ENV !== 'production') {
     warnAboutComponents(theme?.components)
     warnAboutUnconfigured()
+    if (theme) warnAboutMissingColors(theme)
   }
   const served = useServedTheme()
   const provider = (

@@ -42,7 +42,7 @@ export const styleProps = (
 
 // Without registered themes `configure` takes no options at all, or only the cache and the prefix.
 configure()
-configure({ cache: createCache({ key: 'soroush' }) })
+configure({ cache: createCache({ key: 'gild' }) })
 
 // Without registered themes the provider takes the built-in theme - with what this program declares
 // on it (`augmentation.ts`: `palette.brand`, `MyWidget`, ...) - and a theme that changes its values. A

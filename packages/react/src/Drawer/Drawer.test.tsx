@@ -82,8 +82,8 @@ describe('Drawer', () => {
 
     it('dims the page with the backdrop token, or not at all', () => {
       renderDrawer()
-      expect(backdropColors()).toEqual(['var(--soroush-background-backdrop)'])
-      expect(getCssVariable('--soroush-background-backdrop')).toBe(darkTheme.background.backdrop)
+      expect(backdropColors()).toEqual(['var(--gild-background-backdrop)'])
+      expect(getCssVariable('--gild-background-backdrop')).toBe(darkTheme.background.backdrop)
       cleanup()
       renderDrawer({ hasBackdrop: false })
       expect(backdropColors()).toEqual(['transparent'])

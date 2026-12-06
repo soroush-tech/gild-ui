@@ -30,8 +30,8 @@ describe('server rendering', () => {
       h(TextInput, { id: 'input', placeholder: 'p' }),
       h(Modal, { isOpen: true, shouldUsePortal: false }, () => h('p', 'modal')),
     ])
-    expect(html).toContain('<h2 id="type" class="soroush-Typography-')
-    expect(html).toContain('<button id="button" class="soroush-Button-')
+    expect(html).toContain('<h2 id="type" class="gild-Typography-')
+    expect(html).toContain('<button id="button" class="gild-Button-')
     expect(html).toContain('<input')
     expect(html).toContain('placeholder="p"')
     expect(html).toContain('role="presentation"')
@@ -40,19 +40,19 @@ describe('server rendering', () => {
     expect(html).toContain('>flex</div>')
 
     const { css } = styleCache.extract()
-    expect(css).toContain('margin:var(--soroush-space-2)')
+    expect(css).toContain('margin:var(--gild-space-2)')
     expect(css).toContain('display:flex')
-    expect(css).toContain('background-color:var(--soroush-palette-primary-main)')
+    expect(css).toContain('background-color:var(--gild-palette-primary-main)')
     expect(css).toContain('position:fixed')
-    expect(css).toContain('--soroush-space-2:')
+    expect(css).toContain('--gild-space-2:')
   })
 
   it('has the CSS of the page, from the classes of its markup', async () => {
     const html = await render(() => h(Button, {}, () => 'Go'))
     const { tag } = extractPageStyles(styleCache, html)
     expect(tag).toContain('<style')
-    expect(tag).toContain('soroush-Button-')
-    expect(tag).not.toContain('soroush-TextInput-')
+    expect(tag).toContain('gild-Button-')
+    expect(tag).not.toContain('gild-TextInput-')
   })
 
   it('renders a modal that portals to the body as nothing, as it cannot know the body', async () => {

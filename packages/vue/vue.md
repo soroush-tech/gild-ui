@@ -91,7 +91,7 @@ Decided once; every component follows it.
 - **`ThemeProvider`** takes `theme` and `defaults` as the web's, and the content as the default slot. The
   outermost provider renders no element and declares its theme on `:root`; a nested one renders a wrapper
   (`as`, `class`, `id`). `Modal` repeats the wrapper around its teleported content (`ThemeScope`).
-- **`configure`** (`@gild-ui/vue/engine`) takes `serverTheme`, `cache`, `prefix` and `plugins`, as the web's, once, before
+- **`configure`** (`@gild-ui/vue/engine`) takes `serverTheme`, `cache` and `plugins`, as the web's, once, before
   the first render. A theme the app registers (`Register` of `@gild-ui/core/theme`) types `useTheme`,
   `ThemeProvider` and `configure` through `src/bridge.ts`, which is the one place this package fills the
   engine's registries.

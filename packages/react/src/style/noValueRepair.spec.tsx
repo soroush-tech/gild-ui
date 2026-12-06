@@ -16,25 +16,25 @@ const REPAIRED_FORMS = {
 }
 
 const declarations = (): string[] =>
-  [...document.querySelectorAll('style[data-style="soroush"]')]
+  [...document.querySelectorAll('style[data-style="gild"]')]
     .flatMap((element) => (element.textContent ?? '').split(/[{};]/))
     .map((declaration) => declaration.trim())
 
 describe('the forms value repair rewrote', () => {
   it.each([
-    ['a hex alpha after a reference', 'color:var(--soroush-palette-primary-main)1F'],
-    ['a minus before a reference', 'margin-left:-var(--soroush-border-widths-thin)'],
-    ['a minus before a reference', 'box-shadow:inset 0 -var(--soroush-border-widths-thin) 0 red'],
-    ['a unit after a reference', 'font-size:var(--soroush-font-sizes-0)px'],
+    ['a hex alpha after a reference', 'color:var(--gild-palette-primary-main)1F'],
+    ['a minus before a reference', 'margin-left:-var(--gild-border-widths-thin)'],
+    ['a minus before a reference', 'box-shadow:inset 0 -var(--gild-border-widths-thin) 0 red'],
+    ['a unit after a reference', 'font-size:var(--gild-font-sizes-0)px'],
   ] as const)('are found in %s: %s', (form, declaration) => {
     expect(declaration).toMatch(REPAIRED_FORMS[form])
   })
 
   it.each([
-    'color:var(--soroush-palette-primary-main)',
-    'background-color:color-mix(in srgb, var(--soroush-palette-primary-main) 12%, transparent)',
-    'margin-left:calc(var(--soroush-border-widths-thin) * -1)',
-    'border:var(--soroush-border-widths-thin) solid var(--soroush-border-light)',
+    'color:var(--gild-palette-primary-main)',
+    'background-color:color-mix(in srgb, var(--gild-palette-primary-main) 12%, transparent)',
+    'margin-left:calc(var(--gild-border-widths-thin) * -1)',
+    'border:var(--gild-border-widths-thin) solid var(--gild-border-light)',
   ])('are not found in %s', (declaration) => {
     for (const form of Object.values(REPAIRED_FORMS)) expect(declaration).not.toMatch(form)
   })
