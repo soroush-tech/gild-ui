@@ -94,7 +94,7 @@ export class BaseThemeMigrator {
   private readonly local: string | undefined
   private readonly moved: Edit[] = []
   private kept = 0
-  private dark = 'darkTheme'
+  private readonly dark: string = 'darkTheme'
 
   constructor(
     text: string,

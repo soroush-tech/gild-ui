@@ -104,36 +104,56 @@ export function planServerExtraction(
 function readCalls(ast: File, id: Node, server: string): Handled | undefined {
   const edits: Edit[] = []
   const handled = new Set<Node>()
-  const locals =
-    id.type === 'Identifier'
-      ? new Map([[id.name, '']])
-      : id.type === 'ObjectPattern'
-        ? readPattern(id)
-        : undefined
+  const locals = localsOf(id)
   if (!locals) return undefined
   for (const [local, name] of locals) {
     for (const { node, ancestors } of findReferences(ast, local)) {
-      const parent = ancestors.at(-1)!
-      if (name) {
-        // A function of the pattern, called.
-        if (parent.type !== 'CallExpression' || parent.callee !== node) return undefined
-        edits.push({ start: node.start!, end: node.end!, text: `${server}.${name}` })
-        handled.add(parent)
-        continue
-      }
-      // The whole instance: each read is one of its functions.
-      if (
-        parent.type !== 'MemberExpression' ||
-        parent.object !== node ||
-        parent.computed ||
-        parent.property.type !== 'Identifier' ||
-        !SERVER_FUNCTIONS.has(parent.property.name)
-      )
-        return undefined
-      edits.push({ start: node.start!, end: node.end!, text: server })
-      const call = ancestors.at(-2)!
-      if (call.type === 'CallExpression' && call.callee === parent) handled.add(call)
+      const read = readOne(node, ancestors, name, server)
+      if (!read) return undefined
+      edits.push(read.edit)
+      if (read.call) handled.add(read.call)
     }
   }
   return { edits, handled }
+}
+
+/**
+ * The locals that hold what the factory made, with the function each one is (`''` for the whole
+ * instance): `const server = factory(...)` or `const { extractCritical } = factory(...)`.
+ */
+function localsOf(id: Node): Map<string, string> | undefined {
+  if (id.type === 'Identifier') return new Map([[id.name, '']])
+  if (id.type === 'ObjectPattern') return readPattern(id)
+  return undefined
+}
+
+/**
+ * One read of a local, as a read of `server`, and the call it is in: a function of the pattern
+ * (`name`), called, or the whole instance (`''`) with one of its functions read off it.
+ */
+function readOne(
+  node: Node,
+  ancestors: readonly Node[],
+  name: string,
+  server: string
+): { edit: Edit; call?: Node } | undefined {
+  const parent = ancestors.at(-1)!
+  if (name) {
+    if (parent.type !== 'CallExpression' || parent.callee !== node) return undefined
+    return { edit: { start: node.start!, end: node.end!, text: `${server}.${name}` }, call: parent }
+  }
+  if (
+    parent.type !== 'MemberExpression' ||
+    parent.object !== node ||
+    parent.computed ||
+    parent.property.type !== 'Identifier' ||
+    !SERVER_FUNCTIONS.has(parent.property.name)
+  )
+    return undefined
+  const call = ancestors.at(-2)!
+  const isCalled = call.type === 'CallExpression' && call.callee === parent
+  return {
+    edit: { start: node.start!, end: node.end!, text: server },
+    call: isCalled ? call : undefined,
+  }
 }

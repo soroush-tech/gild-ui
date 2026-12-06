@@ -43,7 +43,7 @@ function readFolder(
   )
   const scripts = Object.values(manifest?.scripts ?? {})
   const byScript = NAMES.find((name) =>
-    scripts.some((script) => new RegExp(`(?:^|[\\s&|;])${name}(?:\\s|$)`).test(script))
+    scripts.some((script) => new RegExp(String.raw`(?:^|[\s&|;])${name}(?:\s|$)`).test(script))
   )
   return byConfig ?? byDependency ?? byScript
 }

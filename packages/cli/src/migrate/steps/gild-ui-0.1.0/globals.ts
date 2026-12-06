@@ -42,14 +42,17 @@ export class GlobalStylesWriter {
   private readonly quote: string
 
   constructor(private readonly text: string) {
-    // The file imports `css` and `Global`: the quote of its first import.
-    this.quote = /^\s*import\b[^'"]*(['"])/m.exec(text)![1]
+    // The file imports `css` and `Global`: the quote of its first import, the first quote after the
+    // keyword at the start of a line.
+    const start = /^[ \t]*import\b/m.exec(text)!.index
+    this.quote = /['"]/.exec(text.slice(start))![0]
   }
 
   /** A string in the file's quotes. The template has no escape in it: a quote is the one to add. */
   private string(value: string): string {
     const { quote } = this
-    return `${quote}${value.replaceAll(quote, `\\${quote}`)}${quote}`
+    const escaped = value.replaceAll(quote, '\\' + quote)
+    return quote + escaped + quote
   }
 
   /** The rules of a template of plain CSS, or `undefined` for anything else. */
@@ -65,7 +68,8 @@ export class GlobalStylesWriter {
       .map((quasi, index) => (index === 0 ? '' : `\uE000${index - 1}\uE000`) + quasi.value.raw)
       .join('')
     const rules: Rule[] = []
-    const rule = /^\s*([^{}@;&/!\uE000]+)\{([^{}@/!]*)\}/
+    // The selector starts with what is not a space, so the spaces before it are matched one way.
+    const rule = /^\s*([^{}@;&/!\uE000\s][^{}@;&/!\uE000]*)\{([^{}@/!]*)\}/
     let rest = css
     while (rest.trim() !== '') {
       const match = rule.exec(rest)
@@ -82,8 +86,10 @@ export class GlobalStylesWriter {
   private readDeclarations(body: string, values: string[]): [string, string][] | undefined {
     const declarations: [string, string][] = []
     for (const item of body.split(';')) {
-      if (item.trim() === '') continue
-      const match = /^\s*(--[\w-]+|-?[a-z][a-z-]*)\s*:\s*(\S[^]*?)\s*$/.exec(item)
+      // Trimmed first, so the value runs to the end with no spaces to give back.
+      const declaration = item.trim()
+      if (declaration === '') continue
+      const match = /^(--[\w-]+|-?[a-z][a-z-]*)\s*:\s*(\S[^]*)$/.exec(declaration)
       if (!match) return undefined
       declarations.push([propertyKey(match[1]), this.value(match[2], values)])
     }
@@ -140,15 +146,9 @@ export function planGlobalStyles(
   const removed: Range[] = []
   let themeType: string | undefined
   for (const statement of ast.program.body) {
-    if (statement.type !== 'VariableDeclaration' || statement.declarations.length !== 1) continue
-    const [{ id, init }] = statement.declarations
-    if (id.type !== 'Identifier' || init?.type !== 'ArrowFunctionExpression') continue
-    const { params, body } = init
-    if (params.length !== 1 || params[0].type !== 'Identifier') continue
-    if (body.type !== 'TaggedTemplateExpression' || body.typeArguments) continue
-    if (body.tag.type !== 'Identifier' || body.tag.name !== css) continue
-    if (!isGivenToGlobal(ast, id.name, global)) continue
-    const [param] = params
+    const found = findGlobalStyles(ast, statement, css, global)
+    if (!found) continue
+    const { init, param, body } = found
     const rules = writer.readRules(body.quasi, param.name)
     if (!rules) continue
     themeType ??= names.claim('StyleTheme')
@@ -180,6 +180,34 @@ export function planGlobalStyles(
     if (reads.some(isReplaced) && reads.every(isReplaced)) imports.dropLocal(name)
   }
   return handled
+}
+
+/**
+ * The parts of `const name = (param) => css`...`` when `statement` is one, and `name` is given to
+ * `Global` and nowhere else; `undefined` for any other statement.
+ */
+function findGlobalStyles(
+  ast: File,
+  statement: Node,
+  css: string,
+  global: string
+):
+  | {
+      init: ArrowFunctionExpression
+      param: Extract<Node, { type: 'Identifier' }>
+      body: Extract<Node, { type: 'TaggedTemplateExpression' }>
+    }
+  | undefined {
+  if (statement.type !== 'VariableDeclaration' || statement.declarations.length !== 1) return
+  const [{ id, init }] = statement.declarations
+  if (id.type !== 'Identifier' || init?.type !== 'ArrowFunctionExpression') return
+  const { params, body } = init
+  const [param] = params
+  if (params.length !== 1 || param.type !== 'Identifier') return
+  if (body.type !== 'TaggedTemplateExpression' || body.typeArguments) return
+  if (body.tag.type !== 'Identifier' || body.tag.name !== css) return
+  if (!isGivenToGlobal(ast, id.name, global)) return
+  return { init, param, body }
 }
 
 /** Whether every read of `name` is in the `styles` of a `Global` element: the value, or one of its list. */
