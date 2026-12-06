@@ -172,14 +172,18 @@ export function planGlobalStyles(
       true
     )
   }
-  // `css` and the type the parameter had go, once nothing else reads them.
+  dropReplaced(ast, imports, removed)
+  return handled
+}
+
+/** Drops each import read only in the `removed` ranges: `css`, and the type the parameter had. */
+function dropReplaced(ast: File, imports: ImportEditor, removed: readonly Range[]): void {
   const isReplaced = ({ node }: { node: Node }) =>
     removed.some(([start, end]) => node.start! >= start && node.end! <= end)
   for (const [name] of imports.locals) {
     const reads = findReferences(ast, name)
     if (reads.some(isReplaced) && reads.every(isReplaced)) imports.dropLocal(name)
   }
-  return handled
 }
 
 /**

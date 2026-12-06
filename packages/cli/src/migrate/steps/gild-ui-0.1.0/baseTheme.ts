@@ -90,10 +90,11 @@ function setsEveryColor(overrides: Node | undefined): boolean {
 
 export class BaseThemeMigrator {
   /** The edits of the references; empty when the import alone is changed. */
-  edits: Edit[] = []
+  readonly edits: Edit[] = []
   private readonly local: string | undefined
   private readonly moved: Edit[] = []
-  private kept = 0
+  /** The reads of `baseTheme` a full theme builds on, which keep it. */
+  private readonly kept: Node[] = []
   private readonly dark: string = 'darkTheme'
 
   constructor(
@@ -128,7 +129,7 @@ export class BaseThemeMigrator {
         call.arguments[0] === node &&
         setsEveryColor(call.arguments[1])
       if (isFullTheme) {
-        this.kept += 1
+        this.kept.push(node)
         continue
       }
       this.moved.push(this.renamed(text, node, parent))
@@ -166,8 +167,8 @@ export class BaseThemeMigrator {
       this.imports.respecify(this.local, `darkTheme as ${this.local}`, this.local)
       return
     }
-    this.edits = this.moved
-    if (this.kept > 0) this.imports.addImport(THEME, this.specifier())
+    this.edits.push(...this.moved)
+    if (this.kept.length > 0) this.imports.addImport(THEME, this.specifier())
     else this.imports.respecify(this.local, this.specifier(), this.dark)
   }
 
