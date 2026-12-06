@@ -1,6 +1,6 @@
 // Set up by @soroush.tech/design-system init. Your themes: change any value, or add a theme.
 // Every token is listed at https://docs.soroush.tech/design-system/customization/theming/
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 
 // To add tokens of your own, declare them here, then give them values in each theme:
 //
@@ -13,7 +13,7 @@ import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 // }
 
 export const themes = defineThemes({
-  light: createTheme(baseTheme, {
+  light: createTheme(darkTheme, {
     name: 'light',
     colorScheme: 'light',
     logoFilter: 'brightness(0)',
@@ -64,7 +64,7 @@ export const themes = defineThemes({
       highlight: '#FFFFFFA6',
     },
   }),
-  dark: createTheme(baseTheme, {
+  dark: createTheme(darkTheme, {
     name: 'dark',
     colorScheme: 'dark',
   }),

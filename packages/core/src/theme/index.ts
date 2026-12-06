@@ -1,6 +1,8 @@
 export * from './types'
 export * from './register'
 export * from './baseTheme'
+export { darkTheme } from './darkTheme'
+export { lightTheme } from './lightTheme'
 export { createTheme, type DeepPartial, type ThemeOverride } from './createTheme'
 export { defineThemes } from './defineThemes'
 export * from './spacing'

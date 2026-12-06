@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { configure, rtl } from '../engine'
 import { Flex } from '../Flex'
 import { View } from '../View'
@@ -74,7 +74,7 @@ describe.each([
   afterAll(async () => {
     await page.viewport(414, 896)
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   const isRtl = dir === 'rtl'
@@ -84,7 +84,7 @@ describe.each([
 
   const show = async (props: Parameters<typeof Placed>[0]) => {
     resetForTests()
-    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     document.documentElement.dir = dir
     renderWithTheme(<Placed {...props} />)
     await vi.waitFor(() => expect(screen.getByTestId('positioner')).toBeVisible())

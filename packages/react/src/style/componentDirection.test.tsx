@@ -2,7 +2,7 @@
 import { resetForTests } from '@umber-style/react/testing'
 import { renderToString } from 'react-dom/server'
 import { afterAll, describe, expect, it } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { Badge } from '../Badge'
 import { NavGroup } from '../NavTree'
 import { PaginationItem } from '../Pagination'
@@ -47,13 +47,13 @@ const nav = <PaginationItem type="next" />
 describe('what a component writes of its own for a right-to-left page', () => {
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   // The direction is wrapped in `:where()`, so a rule is no stronger for it than its class alone.
   it('writes a value for each direction under :where(:dir()) when the app does not mirror itself', () => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
     const written = { badge: css(badge), slider: css(slider), group: css(group), nav: css(nav) }
     expect(written.badge).toMatch(
       /\.soroush-BadgeMark-\w+:where\(:dir\(rtl\)\)\{transform:translate\(-50%, -50%\);\}/
@@ -70,7 +70,7 @@ describe('what a component writes of its own for a right-to-left page', () => {
 
   it('writes the same with rtl(): a value for each direction, the sides of a drawn chevron kept, and the glyphs turned', () => {
     resetForTests()
-    configure({ serverTheme: baseTheme, plugins: [rtl()] })
+    configure({ serverTheme: darkTheme, plugins: [rtl()] })
     const written = { badge: css(badge), slider: css(slider), group: css(group), nav: css(nav) }
     expect(written.badge).not.toContain('[dir="rtl"] .soroush-BadgeMark')
     expect(written.slider).not.toContain('[dir="rtl"] .soroush-RangeInput')

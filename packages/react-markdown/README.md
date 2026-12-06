@@ -142,9 +142,9 @@ Everything is styled through Gild UI's theme, and there are two levels to reach 
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, lightTheme } from '@gild-ui/core/theme'
 
-const theme = createTheme(baseTheme, {
+const theme = createTheme(lightTheme, {
   palette: {
     primary: {
       main: '#7C3AED',
@@ -163,7 +163,7 @@ const theme = createTheme(baseTheme, {
 For tweaks specific to the editor, toolbar, or preview, this package registers three themeable slots under `theme.components` - `MarkdownEditor`, `MarkdownPreview`, and `MarkdownToolbar`:
 
 ```tsx
-const themes = defineThemes({ app: createTheme(baseTheme, {}) }, {
+const themes = defineThemes({ app: createTheme(lightTheme, {}) }, {
   MarkdownPreview: { styleOverrides: { root: { maxWidth: '72ch' } } },
   MarkdownToolbar: { styleOverrides: { root: { gap: 4 } } },
 } satisfies ThemeComponents)

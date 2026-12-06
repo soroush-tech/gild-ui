@@ -1,7 +1,7 @@
 import { resetForTests } from '@umber-style/react/testing'
 import { screen } from '@testing-library/react'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { configure, rtl } from '../engine'
 import { View } from '../View'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
@@ -25,12 +25,12 @@ describe.each([
     })
     afterAll(() => {
       resetForTests()
-      configure({ serverTheme: baseTheme })
+      configure({ serverTheme: darkTheme })
     })
 
     it('sits at the start edge at the start, and at the end edge at the end', async () => {
       resetForTests()
-      configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+      configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
       document.documentElement.dir = dir
       renderWithTheme(
         <ScrollArea axes="x" width="200px" aria-label="Row" tabIndex={0}>
@@ -58,7 +58,7 @@ describe.each([
     // A browser draws its own scrollbar at the end edge: the left of a right-to-left page.
     it('runs its downward track along the end edge, the thumb inside it', async () => {
       resetForTests()
-      configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+      configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
       document.documentElement.dir = dir
       renderWithTheme(
         <ScrollArea axes="y" maxHeight="100px" width="200px" aria-label="Column" tabIndex={0}>

@@ -1,0 +1,110 @@
+import { alpha } from '../utils/alpha'
+import { generateBoxShadow } from '../utils/generateBoxShadow'
+import { baseTheme } from './baseTheme'
+import { createTheme } from './createTheme'
+import type { ThemeShape } from './shape'
+
+// One base color for every shadow, lighter than the dark theme's: on a light page a shadow is
+// seen at less.
+const shadow = { color: '#000000', opacity: 0.2 }
+
+/**
+ * `baseTheme` with neutral light colors, the mirror of `darkTheme`: a near-black `primary`, a
+ * mid-grey `secondary`, a light-grey `default`, and status colors deep enough for white text and
+ * for text on a light page. An app sets its brand with
+ * `createTheme(lightTheme, { palette: { primary: ... } })`. Every text pair holds 4.5:1 and every
+ * line of a control 3:1 (themes.contrast.test.ts).
+ */
+export const lightTheme: ThemeShape = createTheme(baseTheme, {
+  name: 'light',
+  colorScheme: 'light',
+  // The thumb stays light on any track color.
+  switch: { thumb: '#FFFFFF' },
+  palette: {
+    default: {
+      main: '#C4C4C4',
+      light: '#D0D0D0',
+      dark: '#BDBDBD',
+      contrastText: '#1A1A1A',
+    },
+    primary: {
+      main: '#212121',
+      light: '#424242',
+      dark: '#000000',
+      contrastText: '#FFFFFF',
+    },
+    secondary: {
+      main: '#616161',
+      light: '#757575',
+      dark: '#4A4A4A',
+      contrastText: '#FFFFFF',
+    },
+    success: {
+      main: '#2B6E2F',
+      light: '#2E7D32',
+      dark: '#1B5E20',
+      contrastText: '#FFFFFF',
+    },
+    error: {
+      main: '#C62828',
+      light: '#D32F2F',
+      dark: '#B71C1C',
+      contrastText: '#FFFFFF',
+    },
+    info: {
+      main: '#01579B',
+      light: '#0277BD',
+      dark: '#01467D',
+      contrastText: '#FFFFFF',
+    },
+    warning: {
+      main: '#A84300',
+      light: '#C25100',
+      dark: '#8A3700',
+      contrastText: '#FFFFFF',
+    },
+  },
+  background: {
+    // A scrim stays dark on a light page.
+    backdrop: '#00000080',
+    appBar: '#FFFFFFB3',
+    glass: '#FFFFFF4D',
+    modal: '#FFFFFF',
+    default: '#EEEEEE',
+    primary: '#FAFAFA',
+    secondary: '#F5F5F5',
+    paper: '#FFFFFF',
+    terminal: '#FFFFFF',
+    grid: alpha('#000000', 0.06),
+    transparent: '#FFFFFF00',
+    scrollbar: '#4C4C4C80',
+    scrollbarTrack: '#C7C7C780',
+  },
+  text: {
+    inherit: 'inherit',
+    initial: '#000000',
+    primary: '#1A1A1A',
+    secondary: '#616161',
+    // Exempt from contrast (WCAG), but kept dimmer than secondary and still readable.
+    disabled: '#9E9E9E',
+    error: '#C62828',
+    success: '#2B6E2F',
+    info: '#01579B',
+    warning: '#A84300',
+  },
+  border: {
+    default: '#E0E0E0',
+    light: alpha('#000000', 0.12),
+    primary: '#212121',
+    dark: '#9E9E9E',
+  },
+  skeleton: {
+    highlight: alpha('#FFFFFF', 0.65),
+  },
+  logoFilter: 'brightness(0)',
+  portraitBlend: 'multiply',
+  shadow,
+  shadows: Array.from({ length: 25 }, (_, elevation) =>
+    generateBoxShadow(elevation, alpha(shadow.color, shadow.opacity))
+  ),
+})

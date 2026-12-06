@@ -5,15 +5,15 @@ import { Global, keyframes, StyleSheet, useStyle } from '../styleEngine'
 import { styled } from '../style/styled'
 import { Paper } from '../Paper'
 import { ThemeProvider } from './ThemeProvider'
-import { baseTheme, type StyleTheme } from './themes'
+import { darkTheme, type StyleTheme } from './themes'
 
 // What a style function of `Global`, `StyleSheet.create` and `keyframes` is given at run time, the
 // truth `StyleTheme` types (issue #196): each token is the CSS variable that holds it, and each part
 // the theme's `$modes` marks `asIs` is its real value. `defineThemes` is what an app that registers
 // its themes passes to the provider; registering changes the types alone.
-const created = createTheme(baseTheme, { background: { primary: '#123456' } })
+const created = createTheme(darkTheme, { background: { primary: '#123456' } })
 const themes: ReadonlyArray<[string, CoreTheme]> = [
-  ['baseTheme', baseTheme],
+  ['darkTheme', darkTheme],
   ['a theme of createTheme', created],
   ['a theme of defineThemes', defineThemes({ created }).created],
 ]
@@ -69,10 +69,10 @@ describe('the theme of a style function', () => {
     )
     const Box = styled('div')({ animationName: name, animationDuration: '1s' })
     render(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <Box />
       </ThemeProvider>
     )
-    expectStyleTheme(stepsTheme, baseTheme)
+    expectStyleTheme(stepsTheme, darkTheme)
   })
 })

@@ -2,7 +2,7 @@
 import { resetForTests } from '@umber-style/react/testing'
 import { renderToString } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { Button } from '../Button'
 import { CacheProvider } from '../theme/CacheProvider'
 import { Direction } from '../entries/Direction'
@@ -24,12 +24,12 @@ const page = (element: React.ReactElement) => {
 describe('configure with rtl()', () => {
   beforeAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme, plugins: [rtl()] })
+    configure({ serverTheme: darkTheme, plugins: [rtl()] })
   })
 
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   it('writes both directions of a styled component in its one class', () => {

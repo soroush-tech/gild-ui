@@ -8,7 +8,7 @@ type ThemeNode = Leaf | ThemeNode[] | { [key: string]: ThemeNode }
 
 // Scales that describe the theme's identity rather than a token contract, `$modes` (how the
 // engine writes the tokens: data about them, no token), and the parts an app's themes fill
-// (`components`, `defaults`), which the base theme holds empty.
+// (`components`, `defaults`), which the shipped themes hold empty or nearly so.
 const SKIP = new Set(['name', 'colorScheme', '$modes', 'components', 'defaults'])
 
 const isLeaf = (node: ThemeNode): node is Leaf =>
@@ -22,27 +22,25 @@ export const flatten = (node: ThemeNode, prefix = ''): TokenScale['tokens'] => {
   )
 }
 
-/**
- * The token contract, serialized from the live `baseTheme` object rather than a
- * hand-kept copy - a scale added to the theme shows up here with no extra step.
- * Loaded by path from the core, which owns it, so generating content pulls in
- * `baseTheme.ts` alone, not the component library.
- */
-export const buildTokens = async (): Promise<TokenScale[]> => {
-  const themesPath = join(packageDir('react'), '..', 'core', 'src', 'theme', 'baseTheme.ts')
-  const { baseTheme } = (await import(pathToFileURL(themesPath).href)) as {
-    baseTheme: Record<string, ThemeNode>
+/** The live `darkTheme`, loaded by path from the core, which owns it: the theme every default renders with. */
+const loadTheme = async (): Promise<Record<string, ThemeNode>> => {
+  const themePath = join(packageDir('react'), '..', 'core', 'src', 'theme', 'darkTheme.ts')
+  const { darkTheme } = (await import(pathToFileURL(themePath).href)) as {
+    darkTheme: Record<string, ThemeNode>
   }
-  return Object.entries(baseTheme)
-    .filter(([name]) => !SKIP.has(name))
-    .map(([name, scale]) => ({ name, tokens: flatten(scale) }))
+  return darkTheme
 }
 
+/**
+ * The token contract, serialized from the live `darkTheme` object - `baseTheme`, the structure,
+ * with every color - rather than a hand-kept copy: a scale added to the theme shows up here with no
+ * extra step. Loaded by path from the core, so generating content pulls in the theme alone, not the
+ * component library.
+ */
+export const buildTokens = async (): Promise<TokenScale[]> =>
+  Object.entries(await loadTheme())
+    .filter(([name]) => !SKIP.has(name))
+    .map(([name, scale]) => ({ name, tokens: flatten(scale) }))
+
 /** Every top-level key of the theme, so a test can assert nothing was dropped. */
-export const themeScaleNames = async (): Promise<string[]> => {
-  const themesPath = join(packageDir('react'), '..', 'core', 'src', 'theme', 'baseTheme.ts')
-  const { baseTheme } = (await import(pathToFileURL(themesPath).href)) as {
-    baseTheme: Record<string, ThemeNode>
-  }
-  return Object.keys(baseTheme)
-}
+export const themeScaleNames = async (): Promise<string[]> => Object.keys(await loadTheme())

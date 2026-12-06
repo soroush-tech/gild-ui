@@ -1,14 +1,12 @@
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 
 // The app's themes: `setup.ts` configures the engine with one of them, and `Providers` (a client
 // component) renders them, so the server and the browser hold the same `components` and `defaults`.
 const brand = { defaults: { surfaceRadius: 'lg' } } as const
 
-const light = createTheme(baseTheme, {
+const light = createTheme(lightTheme, {
   ...brand,
-  name: 'light',
-  colorScheme: 'light',
   palette: {
     brand: { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#ffffff' },
   },
@@ -16,7 +14,7 @@ const light = createTheme(baseTheme, {
   text: { initial: '#1a1a1a', primary: '#0a7a5a', secondary: '#555555' },
 })
 
-const dark = createTheme(baseTheme, {
+const dark = createTheme(darkTheme, {
   ...brand,
   palette: {
     brand: { main: '#3ddc97', light: '#7ae8b9', dark: '#1fa86f', contrastText: '#06231a' },

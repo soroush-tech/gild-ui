@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { describeRootSlot, overrides, colorsOf } from '../utils/describeRootSlot'
 import { CodeBlock } from './CodeBlock'
 import { syntaxDark } from './CodeBlock.data'
 
-const theme = createTheme(baseTheme, { syntax: syntaxDark })
+const theme = createTheme(darkTheme, { syntax: syntaxDark })
 const wrap = (ui: React.ReactNode) => <ThemeProvider theme={theme}>{ui}</ThemeProvider>
 
 describeRootSlot(

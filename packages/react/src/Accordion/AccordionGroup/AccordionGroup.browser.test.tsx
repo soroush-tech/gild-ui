@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from '../AccordionSummary'
@@ -10,7 +10,7 @@ import { AccordionGroup, type AccordionGroupProps } from './AccordionGroup'
 // Real cascade: the joints are rules on the group that beat the accordions' own borders, which
 // jsdom's computed style does not settle by specificity.
 
-const theme = createTheme(baseTheme, { defaults: { surfaceRadius: 'md' } })
+const theme = createTheme(darkTheme, { defaults: { surfaceRadius: 'md' } })
 const view = (props: AccordionGroupProps = {}) => (
   <ThemeProvider theme={theme}>
     <AccordionGroup data-testid="group" {...props}>
@@ -33,7 +33,7 @@ describe('AccordionGroup in a browser', () => {
       second.getBoundingClientRect().top - first.getBoundingClientRect().bottom
     ).toBeGreaterThan(0)
     expect(style(second).borderTopWidth).toBe('1px')
-    expect(style(second).borderTopLeftRadius).toBe(baseTheme.radii.md)
+    expect(style(second).borderTopLeftRadius).toBe(darkTheme.radii.md)
   })
 
   it('joins them when attached: one border at each joint, the outer corners round', () => {
@@ -43,11 +43,11 @@ describe('AccordionGroup in a browser', () => {
     expect(style(first).borderTopWidth).toBe('1px')
     expect(style(second).borderTopWidth).toBe('0px')
     expect(style(third).borderTopWidth).toBe('0px')
-    expect(style(first).borderTopLeftRadius).toBe(baseTheme.radii.md)
+    expect(style(first).borderTopLeftRadius).toBe(darkTheme.radii.md)
     expect(style(first).borderBottomLeftRadius).toBe('0px')
     expect(style(second).borderTopLeftRadius).toBe('0px')
     expect(style(second).borderBottomLeftRadius).toBe('0px')
     expect(style(third).borderTopLeftRadius).toBe('0px')
-    expect(style(third).borderBottomLeftRadius).toBe(baseTheme.radii.md)
+    expect(style(third).borderBottomLeftRadius).toBe(darkTheme.radii.md)
   })
 })

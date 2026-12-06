@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { Pressable } from './Pressable'
 import { toPx } from '../utils/test/toPx'
 import { getCssVariable } from '../utils/test/getCssVariable'
@@ -28,7 +28,7 @@ const expectTint = (element: HTMLElement, color: 'primary' | 'secondary' | 'erro
     ?.slice(prefix.length)
     .split('%, transparent)')[0]
   expect(Number(percent)).toBeCloseTo(12.5, 0)
-  expect(getCssVariable(variable)).toBe(baseTheme.palette[color].main)
+  expect(getCssVariable(variable)).toBe(darkTheme.palette[color].main)
 }
 
 describe('Pressable', () => {
@@ -210,9 +210,9 @@ describe('Pressable', () => {
       </Pressable>
     )
     expect(screen.getByRole('button')).toHaveStyle({
-      padding: baseTheme.space[2],
+      padding: darkTheme.space[2],
       width: toPx('10rem'),
-      borderRadius: baseTheme.radii.md,
+      borderRadius: darkTheme.radii.md,
     })
   })
 
@@ -236,7 +236,7 @@ describe('Pressable', () => {
     expect(declared(pressable, ':focus-visible', 'outline')).toContain(
       '2px solid var(--soroush-palette-primary-main)'
     )
-    expect(getCssVariable('--soroush-palette-primary-main')).toBe(baseTheme.palette.primary.main)
+    expect(getCssVariable('--soroush-palette-primary-main')).toBe(darkTheme.palette.primary.main)
   })
 
   describe('a new tab', () => {

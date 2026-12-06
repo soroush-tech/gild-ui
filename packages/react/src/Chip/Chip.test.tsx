@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Chip, type ChipProps } from './Chip'
 import { themeWith } from '../utils/test/themeWith'
@@ -125,8 +125,8 @@ describe('Chip', () => {
     it('is filled with its color, in the theme text for it, by default', () => {
       renderWithTheme(view())
       expect(root()).toHaveStyle({
-        backgroundColor: baseTheme.palette.default.main,
-        color: baseTheme.palette.default.contrastText,
+        backgroundColor: darkTheme.palette.default.main,
+        color: darkTheme.palette.default.contrastText,
       })
     })
 
@@ -135,8 +135,8 @@ describe('Chip', () => {
       (color) => {
         renderWithTheme(view({ color }))
         expect(root()).toHaveStyle({
-          backgroundColor: baseTheme.palette[color].main,
-          color: baseTheme.palette[color].contrastText,
+          backgroundColor: darkTheme.palette[color].main,
+          color: darkTheme.palette[color].contrastText,
         })
       }
     )
@@ -144,17 +144,17 @@ describe('Chip', () => {
     it('is only outlined, in its color, when outlined', () => {
       renderWithTheme(view({ variant: 'outlined', color: 'success' }))
       expect(root()).toHaveStyle({
-        color: baseTheme.palette.success.main,
-        border: `${baseTheme.borderWidths.thin} solid ${baseTheme.palette.success.main}`,
+        color: darkTheme.palette.success.main,
+        border: `${darkTheme.borderWidths.thin} solid ${darkTheme.palette.success.main}`,
       })
-      expect(root()).not.toHaveStyle({ backgroundColor: baseTheme.palette.success.main })
+      expect(root()).not.toHaveStyle({ backgroundColor: darkTheme.palette.success.main })
     })
 
     it('is outlined in the text and border colors of the theme when it has no color', () => {
       renderWithTheme(view({ variant: 'outlined' }))
       expect(root()).toHaveStyle({
-        color: baseTheme.text.initial,
-        border: `${baseTheme.borderWidths.thin} solid ${baseTheme.border.default}`,
+        color: darkTheme.text.initial,
+        border: `${darkTheme.borderWidths.thin} solid ${darkTheme.border.default}`,
       })
     })
 
@@ -162,25 +162,25 @@ describe('Chip', () => {
       const { rerender } = renderWithTheme(view({ variant: 'outlined', color: 'info' }))
       expect(getComputedStyle(root()).border).not.toContain('transparent')
       rerender(view({ variant: 'text', color: 'info' }))
-      expect(root()).not.toHaveStyle({ backgroundColor: baseTheme.palette.info.main })
-      expect(root()).toHaveStyle({ color: baseTheme.palette.info.main })
+      expect(root()).not.toHaveStyle({ backgroundColor: darkTheme.palette.info.main })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.info.main })
       // The same one-pixel line as an outlined chip, so the two are one size.
-      expect(getComputedStyle(root()).border).toContain(baseTheme.borderWidths.thin)
+      expect(getComputedStyle(root()).border).toContain(darkTheme.borderWidths.thin)
       expect(getComputedStyle(root()).border).toContain('rgba(0, 0, 0, 0)')
       rerender(view({ variant: 'text' }))
-      expect(root()).toHaveStyle({ color: baseTheme.text.initial })
+      expect(root()).toHaveStyle({ color: darkTheme.text.initial })
     })
 
     it('takes its padding and font from its size', () => {
       const { unmount } = renderWithTheme(view({ size: 'sm' }))
-      const small = baseTheme.sizes.sm
+      const small = darkTheme.sizes.sm
       expect(root()).toHaveStyle({
-        paddingTop: baseTheme.space[small.paddingTop],
-        fontSize: `${baseTheme.fontSizes[small.fontSize]}px`,
+        paddingTop: darkTheme.space[small.paddingTop],
+        fontSize: `${darkTheme.fontSizes[small.fontSize]}px`,
       })
       unmount()
       renderWithTheme(view({ size: 'lg' }))
-      expect(root()).toHaveStyle({ paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop] })
+      expect(root()).toHaveStyle({ paddingTop: darkTheme.space[darkTheme.sizes.lg.paddingTop] })
     })
   })
 
@@ -191,9 +191,9 @@ describe('Chip', () => {
       rerender(view({ shape: 'square' }))
       expect(root()).toHaveStyle({ borderRadius: '0' })
       rerender(view({ shape: 'rounded' }))
-      expect(root()).toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(root()).toHaveStyle({ borderRadius: darkTheme.radii.md })
       rerender(view({ shape: 'rounded', borderRadius: 'lg' }))
-      expect(root()).toHaveStyle({ borderRadius: baseTheme.radii.lg })
+      expect(root()).toHaveStyle({ borderRadius: darkTheme.radii.lg })
       rerender(view({ shape: 'pill', borderRadius: 'lg' }))
       expect(root()).toHaveStyle({ borderRadius: '9999px' })
       rerender(view({ shape: 'square', borderRadius: 'lg' }))
@@ -207,7 +207,7 @@ describe('Chip', () => {
       unmount()
       const radius = themeWith({ Chip: { defaultProps: { shape: 'rounded', borderRadius: 'sm' } } })
       render(view(), { wrapper: withTheme(radius) })
-      expect(root()).toHaveStyle({ borderRadius: baseTheme.radii.sm })
+      expect(root()).toHaveStyle({ borderRadius: darkTheme.radii.sm })
     })
   })
 
@@ -224,8 +224,8 @@ describe('Chip', () => {
         },
       })
       const { unmount } = render(view({ onDelete: vi.fn() }), { wrapper: withTheme(theme) })
-      expect(root()).toHaveStyle({ color: baseTheme.palette.info.main })
-      expect(root()).not.toHaveStyle({ backgroundColor: baseTheme.palette.info.main })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.info.main })
+      expect(root()).not.toHaveStyle({ backgroundColor: darkTheme.palette.info.main })
       expect(screen.getByRole('button', { name: 'Remove it' })).toBeInTheDocument()
       unmount()
       render(
@@ -235,7 +235,7 @@ describe('Chip', () => {
         }
       )
       expect(screen.getByRole('button', { name: 'Own' })).toBeInTheDocument()
-      expect(root()).toHaveStyle({ backgroundColor: baseTheme.palette.error.main })
+      expect(root()).toHaveStyle({ backgroundColor: darkTheme.palette.error.main })
     })
 
     it('styles each slot from styleOverrides', () => {
@@ -270,7 +270,7 @@ describe('Chip', () => {
   it('takes space props, a class name and a test id on its root', () => {
     renderWithTheme(view({ className: 'extra', m: 1 }))
     expect(root()).toHaveClass('extra')
-    expect(root()).toHaveStyle({ margin: baseTheme.space[1] })
+    expect(root()).toHaveStyle({ margin: darkTheme.space[1] })
   })
 })
 

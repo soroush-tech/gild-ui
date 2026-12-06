@@ -1,13 +1,13 @@
 import { Platform } from 'react-native'
 import { act, render } from '@testing-library/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
 import { Modal } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
 
 // The platform modal and the scrim carry no `testID` of their own: they are found by what they are.
 const modalProps = () => hostsOf('Modal')[0]
@@ -80,7 +80,7 @@ describe('Modal', () => {
       </Modal>
     )
     expect(backdropProps()).toMatchObject({ 'aria-hidden': true })
-    expect(painted(backdropProps()).backgroundColor).toBe(baseTheme.background.backdrop)
+    expect(painted(backdropProps()).backgroundColor).toBe(darkTheme.background.backdrop)
   })
 
   it('has no backdrop with `hasBackdrop` off', () => {

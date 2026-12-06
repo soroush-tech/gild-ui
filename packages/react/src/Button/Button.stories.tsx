@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fn } from 'storybook/test'
 import { m, p } from '../utils/test/storiesArgs'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import {
   borderRadiiTokens,
   buttonColorTokens,
@@ -314,7 +314,7 @@ const RAINBOW = [
 // The `&&` selector doubles specificity to beat Button's own variant styles.
 function rainbowBorder({
   speed = '2s',
-  innerBg = baseTheme.background.paper,
+  innerBg = darkTheme.background.paper,
   colors = RAINBOW,
 }: { speed?: string; innerBg?: string; colors?: string[] } = {}) {
   return StyleSheet.create({
@@ -379,9 +379,9 @@ export const RainbowBorder: Story = {
           fontWeight="medium"
           className={rainbowBorder({
             colors: [
-              baseTheme.palette.primary.main,
-              baseTheme.palette.secondary.main,
-              baseTheme.palette.primary.main,
+              darkTheme.palette.primary.main,
+              darkTheme.palette.secondary.main,
+              darkTheme.palette.primary.main,
             ],
           })}
         >
@@ -394,9 +394,9 @@ export const RainbowBorder: Story = {
           fontWeight="medium"
           className={rainbowBorder({
             colors: [
-              baseTheme.palette.error.main,
-              baseTheme.palette.warning.main,
-              baseTheme.palette.error.main,
+              darkTheme.palette.error.main,
+              darkTheme.palette.warning.main,
+              darkTheme.palette.error.main,
             ],
             speed: '1s',
           })}

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { MenuList } from '../Menu/MenuList'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import type { ReactNode } from 'react'
@@ -77,7 +77,7 @@ describe('MenuItem', () => {
         Alpha
       </MenuItem>
     )
-    expect(screen.getByRole('option')).toHaveStyle({ color: baseTheme.palette.error.main })
+    expect(screen.getByRole('option')).toHaveStyle({ color: darkTheme.palette.error.main })
   })
 
   it('applies its own textColor to the row, overriding the accent default', () => {
@@ -86,7 +86,7 @@ describe('MenuItem', () => {
         Alpha
       </MenuItem>
     )
-    expect(screen.getByRole('option')).toHaveStyle({ color: baseTheme.text.secondary })
+    expect(screen.getByRole('option')).toHaveStyle({ color: darkTheme.text.secondary })
   })
 
   it('applies the accent color when selected', () => {
@@ -95,7 +95,7 @@ describe('MenuItem', () => {
         Alpha
       </MenuItem>
     )
-    expect(screen.getByRole('option')).toHaveStyle({ color: baseTheme.palette.primary.main })
+    expect(screen.getByRole('option')).toHaveStyle({ color: darkTheme.palette.primary.main })
   })
 
   it('renders as a custom element via `as`', () => {
@@ -115,13 +115,13 @@ describe('MenuItem', () => {
         Alpha
       </MenuItem>
     )
-    expect(screen.getByRole('option')).toHaveStyle({ paddingTop: baseTheme.space[1] })
+    expect(screen.getByRole('option')).toHaveStyle({ paddingTop: darkTheme.space[1] })
     rerender(
       <MenuItem value="a" size="md" dense>
         Alpha
       </MenuItem>
     )
-    expect(screen.getByRole('option')).toHaveStyle({ paddingTop: baseTheme.space[0.5] })
+    expect(screen.getByRole('option')).toHaveStyle({ paddingTop: darkTheme.space[0.5] })
   })
 
   it('removes horizontal padding when disableGutters', () => {
@@ -143,7 +143,7 @@ describe('MenuItem', () => {
     )
     expect(screen.getByRole('option')).toHaveStyle({
       borderBottomStyle: 'solid',
-      borderBottomColor: baseTheme.border.light,
+      borderBottomColor: darkTheme.border.light,
     })
   })
 
@@ -465,13 +465,13 @@ describe('MenuItem in a MenuList', () => {
       </>
     )
     expect(screen.getByRole('menuitem', { name: 'Accent' })).toHaveStyle({
-      color: baseTheme.palette.error.main,
+      color: darkTheme.palette.error.main,
     })
     expect(screen.getByRole('menuitem', { name: 'Text' })).toHaveStyle({
-      color: baseTheme.text.secondary,
+      color: darkTheme.text.secondary,
     })
     expect(screen.getByRole('menuitem', { name: 'Off' })).toHaveStyle({
-      color: baseTheme.text.disabled,
+      color: darkTheme.text.disabled,
     })
   })
 })
@@ -495,8 +495,8 @@ describe('MenuItem theme defaults', () => {
       { wrapper: withTheme(theme) }
     )
     expect(screen.getByRole('menuitem', { name: 'Cut' })).toHaveStyle({
-      color: baseTheme.text.secondary,
-      paddingTop: baseTheme.space[0.5],
+      color: darkTheme.text.secondary,
+      paddingTop: darkTheme.space[0.5],
     })
   })
 })

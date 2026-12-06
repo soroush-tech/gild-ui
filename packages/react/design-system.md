@@ -19,7 +19,7 @@ How the theme is built, how components are structured, and the conventions every
 
 ## Theme
 
-`src/theme/themes.ts` exports `baseTheme` - one complete, dark-schemed default `Theme`. Its color values are raw hex literals: palettes belong to the consumer, who owns the brand color files and builds every brand theme with `createTheme(baseTheme, ...)` (this site's palettes and `light`/`dark` themes live in `apps/web/src/theme/`). Components must never hardcode colors - they read theme tokens only; `baseTheme` is the single place in the package where hex values are allowed.
+`@gild-ui/core/theme` ships three themes: `baseTheme`, the structure with no color, and `lightTheme` and `darkTheme`, `baseTheme` with neutral colors (`src/theme/themes.ts` here types `darkTheme` as this package's `ThemeShape`, the theme of whatever has none). Their color values are raw hex literals: palettes belong to the consumer, who owns the brand color files and builds every brand theme with `createTheme(lightTheme, ...)` or `createTheme(darkTheme, ...)`, or every color with `createTheme(baseTheme, ...)` (this site's palettes and `light`/`dark` themes live in `apps/web/src/theme/`). Components must never hardcode colors - they read theme tokens only; the core's three theme files are the single place in the packages where hex values are allowed.
 
 Rgba opacity is expressed via hex suffix - `#FFFFFFB3` = rgba(255,255,255,0.7). Never use `rgba()` strings directly.
 
@@ -109,7 +109,7 @@ Rules when converting a component:
 - Do NOT use top-level `name:` in argTypes (breaks `controls.include` matching)
 - Always add `table.category` - use: Content · Typography · Layout · Visual · Spacing · State · Progress · Behavior · Focus - make sure it matches the category; if unsure, suggest a name and verify before implementing.
 
-**No hardcoded hex values in components** - all component colors read theme tokens; hex literals are allowed only inside `themes.ts` (`baseTheme`) and test/story fixtures. Rgba opacity uses the hex suffix pattern: `#FFFFFFB3`.
+**No hardcoded hex values in components** - all component colors read theme tokens; hex literals are allowed only inside the core's theme files (`baseTheme.ts`, `lightTheme.ts`, `darkTheme.ts`) and test/story fixtures. Rgba opacity uses the hex suffix pattern: `#FFFFFFB3`.
 
 **`Typography` is the reference implementation** - follow its structure for every new component.
 
@@ -314,16 +314,16 @@ Minimum coverage:
 
 Two Storybooks render these same story files, for two different jobs.
 
-|         | Config                      | Themes               | Run                                              |
-| ------- | --------------------------- | -------------------- | ------------------------------------------------ |
-| Package | `packages/react/.storybook` | `baseTheme` only     | `pnpm storybook` from this directory (port 6007) |
-| Site    | `apps/web/.storybook`       | brand `light`/`dark` | `pnpm storybook` from the repo root (port 6006)  |
+|         | Config                      | Themes                     | Run                                              |
+| ------- | --------------------------- | -------------------------- | ------------------------------------------------ |
+| Package | `packages/react/.storybook` | `lightTheme` / `darkTheme` | `pnpm storybook` from this directory (port 6007) |
+| Site    | `apps/web/.storybook`       | brand `light`/`dark`       | `pnpm storybook` from the repo root (port 6006)  |
 
-The package Storybook is the consumer's-eye view: `baseTheme`, the package's own `globalStyles` reset, and no webfonts - so text falls back to the generic stack in `theme.fonts`, exactly as it does for a consumer who hasn't loaded them. Demo images resolve from `.storybook/public/`. It runs no brand code, so it stays usable if the app is broken or absent.
+The package Storybook is the consumer's-eye view: the shipped `lightTheme` and `darkTheme` (the toolbar's Theme switch, dark by default; the story frame is painted in the theme's `background.default`), the package's own `globalStyles` reset, and no webfonts - so text falls back to the generic stack in `theme.fonts`, exactly as it does for a consumer who hasn't loaded them. Demo images resolve from `.storybook/public/`. It runs no brand code, so it stays usable if the app is broken or absent.
 
 The site Storybook globs these files too and decorates them with the brand themes and fonts. That build is the Chromatic surface - visual baselines come from there, not from here.
 
-Story play functions and a11y checks run in both: `pnpm test:storybook` here (the `storybook` project in `vitest.config.ts`, against `baseTheme`), and in the app's own `storybook` project against the brand themes.
+Story play functions and a11y checks run in both: `pnpm test:storybook` here (the `storybook` and `storybook-light` projects in `vitest.config.ts`, every story in `darkTheme` and again in `lightTheme`), and in the app's own `storybook` project against the brand themes.
 
 ---
 

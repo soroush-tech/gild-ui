@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { Sidebar } from '../Sidebar'
 import { SidebarItem } from './SidebarItem'
 
@@ -80,10 +80,10 @@ describe('SidebarItem', () => {
     )
     // Outlined selection carries the accent border; the default text variant doesn't.
     expect(screen.getByRole('button', { name: 'GitHub' })).toHaveStyle({
-      borderColor: baseTheme.palette.primary.main,
+      borderColor: darkTheme.palette.primary.main,
     })
     expect(screen.getByRole('button', { name: 'Directory' })).not.toHaveStyle({
-      borderColor: baseTheme.palette.primary.main,
+      borderColor: darkTheme.palette.primary.main,
     })
   })
 
@@ -97,11 +97,11 @@ describe('SidebarItem', () => {
     // No fill either way - only the text color moves.
     expect(screen.getByRole('button', { name: 'Directory' })).toHaveStyle({
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      color: baseTheme.palette.primary.main,
+      color: darkTheme.palette.primary.main,
     })
     expect(screen.getByRole('button', { name: 'GitHub' })).toHaveStyle({
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      color: baseTheme.text.primary,
+      color: darkTheme.text.primary,
     })
   })
 
@@ -113,10 +113,10 @@ describe('SidebarItem', () => {
       </>
     )
     expect(screen.getByRole('button', { name: 'Directory' })).toHaveStyle({
-      paddingTop: baseTheme.space[baseTheme.sizes.sm.paddingTop],
+      paddingTop: darkTheme.space[darkTheme.sizes.sm.paddingTop],
     })
     expect(screen.getByRole('button', { name: 'GitHub' })).toHaveStyle({
-      paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop],
+      paddingTop: darkTheme.space[darkTheme.sizes.lg.paddingTop],
     })
   })
 
@@ -154,7 +154,7 @@ describe('SidebarItem', () => {
     renderItem(<SidebarItem icon="folder" label="Directory" isSelected disabled />)
     const item = screen.getByRole('button', { name: 'Directory' })
     expect(item).toHaveAttribute('aria-disabled', 'true')
-    expect(item).toHaveStyle({ color: baseTheme.palette.primary.main })
+    expect(item).toHaveStyle({ color: darkTheme.palette.primary.main })
   })
 
   it('activates from the keyboard', () => {

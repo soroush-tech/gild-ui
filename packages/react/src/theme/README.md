@@ -48,7 +48,7 @@ values, the tokens as CSS variables, so the page's theme (light or dark) decides
 share one configuration). A client component
 with no provider above it reads it too. See [`docs/consumer/setup.md`](../../docs/consumer/setup.md).
 
-The engine's base theme is the library's built-in `baseTheme` until an app defines its themes, so
+The engine's base theme is the library's built-in `darkTheme` until an app defines its themes, so
 an app that never calls `configure` renders with the engine's own defaults and warns once in
 development.
 
@@ -74,7 +74,7 @@ with the page's values merged on top, field by field. It derives the theme from 
 and changes nothing else - colours, typography, breakpoints and light/dark switching stay the
 app's. A value holds from its breakpoint up, until the page sets it again (the page's `lg` max
 width also covers `xl`, where the theme would change it). Providers nest: an inner one builds on
-the outer. Without a `ThemeProvider`, it builds on `baseTheme`.
+the outer. Without a `ThemeProvider`, it builds on `darkTheme`.
 
 | Scope              | Where                          |
 | ------------------ | ------------------------------ |

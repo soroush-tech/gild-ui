@@ -3,7 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
 import { resetForTests } from '@umber-style/react/testing'
 import { configure, rtl } from '../../engine'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { View } from '../../View'
 import { FabMenuItem } from '../FabMenuItem'
@@ -35,7 +35,7 @@ describe('FabMenu in a browser', () => {
       const near = item('Folder with a long name').getBoundingClientRect()
       const far = item('Document').getBoundingClientRect()
       // The one drawn last is next to the trigger, with a step between.
-      expect(base.top - near.bottom).toBeCloseTo(px(baseTheme.space[1]), 0)
+      expect(base.top - near.bottom).toBeCloseTo(px(darkTheme.space[1]), 0)
       expect(far.bottom).toBeLessThan(near.top)
       // Both line up with the trigger's end edge.
       expect(near.right).toBeCloseTo(base.right, 0)
@@ -52,7 +52,7 @@ describe('FabMenu in a browser', () => {
     await vi.waitFor(() => {
       const base = trigger().getBoundingClientRect()
       const first = item('Document').getBoundingClientRect()
-      expect(first.top - base.bottom).toBeCloseTo(px(baseTheme.space[1]), 0)
+      expect(first.top - base.bottom).toBeCloseTo(px(darkTheme.space[1]), 0)
       expect(first.left).toBeCloseTo(base.left, 0)
     })
   })
@@ -77,7 +77,7 @@ describe('FabMenu in a browser', () => {
           const base = trigger().getBoundingClientRect()
           const first = item('Document').getBoundingClientRect()
           const second = item('Folder with a long name').getBoundingClientRect()
-          const step = px(baseTheme.space[1])
+          const step = px(darkTheme.space[1])
           const middle = base.top + base.height / 2
           if (direction === 'left') {
             // Drawn first is the farthest: the second is next to the trigger.
@@ -276,13 +276,13 @@ describe.each([
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   const mirror = { left: 'right', right: 'left' } as const
   const open = async (corner: 'left' | 'right') => {
     resetForTests()
-    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     document.documentElement.dir = dir
     renderWithTheme(
       <View

@@ -21,7 +21,7 @@
       ]
     },
     "./catalog": {
-      "values": ["catalog", "validateThemeComponents"],
+      "values": ["catalog", "placeholderAvatar", "placeholderImage", "validateThemeComponents"],
       "types": [
         "CatalogContent",
         "CatalogEntry",
@@ -226,7 +226,7 @@
     },
     "./internal": {
       "values": [],
-      "types": ["ThemeShape"]
+      "types": ["ThemeColors", "ThemeShape", "ThemeStructure"]
     },
     "./theme": {
       "values": [
@@ -237,6 +237,7 @@
         "breakpoints",
         "containerQueries",
         "createTheme",
+        "darkTheme",
         "defineThemes",
         "down",
         "fontSizes",
@@ -245,6 +246,7 @@
         "icon",
         "layout",
         "letterSpacings",
+        "lightTheme",
         "lineHeights",
         "not",
         "only",
@@ -324,6 +326,7 @@
         "addExact",
         "alpha",
         "clamp",
+        "contrastRatio",
         "deepMerge",
         "generateBoxShadow",
         "getAnchorRel",

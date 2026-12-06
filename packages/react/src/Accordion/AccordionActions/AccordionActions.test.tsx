@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from '../AccordionSummary'
@@ -35,7 +35,7 @@ describe('AccordionActions', () => {
 
   it('pads at the sides, and not without gutters', () => {
     const { unmount } = renderWithTheme(view())
-    expect(screen.getByTestId('actions')).toHaveStyle({ paddingLeft: baseTheme.space[2] })
+    expect(screen.getByTestId('actions')).toHaveStyle({ paddingLeft: darkTheme.space[2] })
     unmount()
     renderWithTheme(view(false))
     expect(screen.getByTestId('actions')).toHaveStyle({ paddingLeft: '0px' })

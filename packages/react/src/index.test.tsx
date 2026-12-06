@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import * as root from './index'
 import * as engine from './engine'
 import { ThemeProvider } from './theme/ThemeProvider'
-import { baseTheme } from './theme/themes'
+import { darkTheme } from './theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { styled } from './style/styled'
 import { useTheme } from './styleEngine'
@@ -14,7 +14,7 @@ const Badge = styled('span')(({ theme }) => ({
   padding: theme.space[2],
 }))
 
-const brand = createTheme(baseTheme, { palette: { primary: { main: '#0a7a5a' } } })
+const brand = createTheme(darkTheme, { palette: { primary: { main: '#0a7a5a' } } })
 
 describe('an app with the theme package and no components', () => {
   it('renders a themed, styled element on the client', () => {

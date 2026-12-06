@@ -1,4 +1,4 @@
-import { baseTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '..'
 import { mountComponent, rulesOf } from '../testing/css'
 import { View } from './View'
@@ -54,7 +54,7 @@ describe('View', () => {
   })
 
   it('applies the styleOverrides and variants of theme.components.View', () => {
-    const themes = defineThemes({ light: baseTheme }, {
+    const themes = defineThemes({ light: darkTheme }, {
       View: {
         styleOverrides: { root: { color: 'red' } },
         variants: [
@@ -72,7 +72,7 @@ describe('View', () => {
   })
 
   it('leaves a theme with other components alone', () => {
-    const themes = defineThemes({ light: baseTheme }, { Flex: {} })
+    const themes = defineThemes({ light: darkTheme }, { Flex: {} })
     const { element } = mountComponent(View, {}, {}, themes.light).find('div')
     expect(rulesOf(element)).not.toContain('color:red')
   })

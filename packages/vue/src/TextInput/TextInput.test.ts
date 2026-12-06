@@ -1,5 +1,5 @@
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import { mount } from '@vue/test-utils'
 import { StyleSheet, type ThemeComponents } from '..'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
@@ -168,7 +168,7 @@ describe('TextInput', () => {
     })
 
     it('takes the defaults of the theme', () => {
-      const theme = createTheme(baseTheme, {
+      const theme = createTheme(darkTheme, {
         defaults: {
           size: 'sm',
           color: 'secondary',
@@ -360,7 +360,7 @@ describe('TextInput', () => {
     })
 
     it('styles the slots from theme.components.TextInput', () => {
-      const themes = defineThemes({ light: baseTheme }, {
+      const themes = defineThemes({ light: darkTheme }, {
         TextInput: {
           styleOverrides: { root: { opacity: 0.9 }, input: { opacity: 0.8 } },
         },

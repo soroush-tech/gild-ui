@@ -1,7 +1,7 @@
 // `ThemeShape`: every token Gild UI knows, the shape a theme is built in. What builds a theme
-// (`createTheme`, `defineThemes`, `baseTheme`) is typed by it, since the registered `Theme` is
-// computed from the built themes. It is no name of `@gild-ui/core/theme`: an app writes
-// `createTheme(baseTheme, ...)` and reads `Theme`. Our own packages reach it through
+// (`createTheme`, `defineThemes`, `lightTheme`, `darkTheme`) is typed by it, since the registered
+// `Theme` is computed from the built themes. It is no name of `@gild-ui/core/theme`: an app writes
+// `createTheme(lightTheme, ...)` and reads `Theme`. Our own packages reach it through
 // `@gild-ui/core/internal` - a platform composes its shape on top of it
 // (`interface ThemeShape extends CoreThemeShape { components?: ... }`), and a library adds a key of
 // its own by declaration merging against that entry:
@@ -78,3 +78,27 @@ export interface ThemeShape {
   zOrder: OpenScale<ThemeZOrder>
   transitions: ThemeTransitions
 }
+
+/**
+ * The tokens that follow a theme's color scheme: its colors, and what is chosen with them (the scheme
+ * itself, the shadows, the logo's filter and the portrait's blend). `baseTheme` has none of them;
+ * `lightTheme` and `darkTheme` have all.
+ */
+export type ThemeColorKey =
+  | 'colorScheme'
+  | 'palette'
+  | 'background'
+  | 'text'
+  | 'border'
+  | 'skeleton'
+  | 'switch'
+  | 'shadow'
+  | 'shadows'
+  | 'logoFilter'
+  | 'portraitBlend'
+
+/** The color tokens of a theme, every one: what a theme built on `baseTheme` must set in full. */
+export type ThemeColors = Pick<ThemeShape, ThemeColorKey>
+
+/** A theme without its colors: the shape of `baseTheme`, what an app rarely changes. */
+export type ThemeStructure = Omit<ThemeShape, ThemeColorKey>

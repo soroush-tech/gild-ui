@@ -1,7 +1,7 @@
 import { resetForTests } from '@umber-style/react/testing'
 import { screen } from '@testing-library/react'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { configure, rtl } from '../engine'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Quote } from './Quote'
@@ -19,12 +19,12 @@ describe.each([
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   it('draws its border on the side the text starts', () => {
     resetForTests()
-    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     document.documentElement.dir = dir
     renderWithTheme(<Quote>quoted text</Quote>)
     const style = getComputedStyle(screen.getByText('quoted text'))

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { getStyleRules } from '../utils/test/getStyleRules'
 import { rootCases } from '../utils/test/rootCases'
 import { Button } from '../Button'
@@ -26,7 +26,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     expect(screen.getByRole('button')).toHaveStyle({
-      backgroundColor: baseTheme.palette.secondary.main,
+      backgroundColor: darkTheme.palette.secondary.main,
     })
   })
 
@@ -38,7 +38,7 @@ describe('ButtonGroup', () => {
     )
     expect(screen.getByRole('button')).toHaveStyle({
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      borderColor: baseTheme.palette.primary.main,
+      borderColor: darkTheme.palette.primary.main,
     })
   })
 
@@ -49,7 +49,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     expect(screen.getByRole('button')).toHaveStyle({
-      paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop],
+      paddingTop: darkTheme.space[darkTheme.sizes.lg.paddingTop],
     })
   })
 
@@ -62,7 +62,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     const button = screen.getByRole('button')
-    expect(button).toHaveStyle({ backgroundColor: baseTheme.palette.secondary.main })
+    expect(button).toHaveStyle({ backgroundColor: darkTheme.palette.secondary.main })
     expect(button).not.toBeDisabled()
   })
 
@@ -131,7 +131,7 @@ describe('ButtonGroup', () => {
         <Button>Three</Button>
       </ButtonGroup>
     )
-    const r = baseTheme.radii.md
+    const r = darkTheme.radii.md
     const [first, middle, last] = screen.getAllByRole('button')
     expect(first).toHaveStyle({
       borderStartStartRadius: r,
@@ -165,7 +165,7 @@ describe('ButtonGroup', () => {
         <Button>Two</Button>
       </ButtonGroup>
     )
-    const r = baseTheme.radii.sm
+    const r = darkTheme.radii.sm
     const [first, last] = screen.getAllByRole('button')
     expect(first).toHaveStyle({
       borderTopLeftRadius: r,

@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { createTheme } from '@gild-ui/core/theme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { Checkbox, type CheckboxSize } from '../Checkbox'
@@ -130,14 +130,14 @@ describe('Checkbox', () => {
   describe('color', () => {
     it('default color resolves to theme.text.secondary', () => {
       renderWithTheme(<Checkbox color="default" />)
-      expect(root()).toHaveStyle({ color: baseTheme.text.secondary })
+      expect(root()).toHaveStyle({ color: darkTheme.text.secondary })
     })
 
     it('resolves theme.palette[color].main for named colors', () => {
       const colors = ['primary', 'secondary', 'success', 'error', 'info', 'warning'] as const
       colors.forEach((color) => {
         const { unmount } = renderWithTheme(<Checkbox color={color} />)
-        expect(root()).toHaveStyle({ color: baseTheme.palette[color].main })
+        expect(root()).toHaveStyle({ color: darkTheme.palette[color].main })
         unmount()
       })
     })
@@ -167,8 +167,8 @@ describe('Checkbox', () => {
     })
 
     it('reads augmented sizes from theme.icon (the theme supplies the glyph size)', () => {
-      const augmented = createTheme(baseTheme, {
-        sizes: { xl: { ...baseTheme.sizes.lg } } as Partial<Theme['sizes']>,
+      const augmented = createTheme(darkTheme, {
+        sizes: { xl: { ...darkTheme.sizes.lg } } as Partial<Theme['sizes']>,
         icon: { xl: '2rem' } as Partial<Theme['icon']>,
       })
       const { container } = renderWithTheme(<Checkbox size={'xl' as CheckboxSize} />, {
@@ -304,7 +304,7 @@ describe('Checkbox', () => {
           <Checkbox />
         </FormControl>
       )
-      expect(root()).toHaveStyle({ color: baseTheme.palette.success.main })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.success.main })
     })
 
     it('sets aria-describedby from the FormControl helper text', () => {
@@ -333,7 +333,7 @@ describe('Checkbox', () => {
           <Checkbox color="error" />
         </FormControl>
       )
-      expect(root()).toHaveStyle({ color: baseTheme.palette.error.main })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.error.main })
     })
   })
 })

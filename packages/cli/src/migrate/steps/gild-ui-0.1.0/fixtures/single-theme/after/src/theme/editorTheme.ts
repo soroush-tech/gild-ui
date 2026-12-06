@@ -1,7 +1,7 @@
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 
 // The one theme of the app.
-export const themes = defineThemes({ editor: createTheme(baseTheme, { name: 'editor' }) }, {})
+export const themes = defineThemes({ editor: createTheme(darkTheme, { name: 'editor' }) }, {})
 
 export const editorTheme = themes.editor
 

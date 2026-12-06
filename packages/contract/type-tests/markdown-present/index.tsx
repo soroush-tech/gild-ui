@@ -4,7 +4,7 @@
 import '@gild-ui/react-markdown/Preview'
 import type { ThemeComponents } from '@gild-ui/react'
 import { useTheme } from '@gild-ui/react/useTheme'
-import { baseTheme, createTheme, type Theme } from '@gild-ui/core/theme'
+import { baseTheme, createTheme, darkTheme, type Theme } from '@gild-ui/core/theme'
 
 export const components = {
   MarkdownEditor: { styleOverrides: { root: { padding: 8 } } },
@@ -19,5 +19,5 @@ export const Screen = () => {
 
 export const base: string | undefined = baseTheme.syntax?.keyword
 export const lineColor: Theme['mermaid'] = { lineColor: '#F8B229' }
-const withMermaid = createTheme(baseTheme, { mermaid: { primaryColor: '#BB2528' } })
+const withMermaid = createTheme(darkTheme, { mermaid: { primaryColor: '#BB2528' } })
 export const primaryColor: string | undefined = withMermaid.mermaid.primaryColor

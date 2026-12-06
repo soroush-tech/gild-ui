@@ -36,15 +36,19 @@ Default: `false`.
 
 Track color in the checked state.
 
-| Token         | Dark source                                    | Light source                                 |
-| ------------- | ---------------------------------------------- | -------------------------------------------- |
-| `"default"`   | `theme.text.secondary` (`kineticSurface[400]`) | `theme.text.secondary` (`kineticGreen[800]`) |
-| `"primary"`   | `kineticGreen[500]`                            | `kineticGreen[600]`                          |
-| `"secondary"` | `cyberCyan[500]`                               | `cyberCyan[700]`                             |
-| `"success"`   | `kineticGreen[700]`                            | `kineticGreen[700]`                          |
-| `"error"`     | `neonRed[500]`                                 | `neonRed[700]`                               |
-| `"info"`      | `cyberCyan[500]`                               | `cyberCyan[800]`                             |
-| `"warning"`   | `solarAmber[400]`                              | `solarAmber[500]`                            |
+| Token         | Checked track                  | Mark on the track (`inside`)           |
+| ------------- | ------------------------------ | -------------------------------------- |
+| `"default"`   | `theme.text.secondary`         | `theme.palette.default.main`           |
+| `"primary"`   | `theme.palette.primary.dark`   | `theme.palette.primary.contrastText`   |
+| `"secondary"` | `theme.palette.secondary.dark` | `theme.palette.secondary.contrastText` |
+| `"success"`   | `theme.palette.success.dark`   | `theme.palette.success.contrastText`   |
+| `"error"`     | `theme.palette.error.dark`     | `theme.palette.error.contrastText`     |
+| `"info"`      | `theme.palette.info.dark`      | `theme.palette.info.contrastText`      |
+| `"warning"`   | `theme.palette.warning.dark`   | `theme.palette.warning.contrastText`   |
+
+The neutral `default` is drawn as `Checkbox` and `Radio` draw it, in the label's grey: `palette.default`
+is a surface tone. In `lightTheme` and `darkTheme` the neutral and the primary checked tracks hold
+3:1 against every surface.
 
 In the unchecked state, the track uses `theme.background[bg]` when `bg` is set, or `theme.text.disabled` by default.
 
@@ -66,10 +70,10 @@ The checked-state color is always controlled by the `color` prop.
 
 Placement model for the thumb.
 
-| Value       | Style notes                                                                  |
-| ----------- | ---------------------------------------------------------------------------- |
-| `"outside"` | MUI-inspired; thumb overflows the track vertically; 4px root padding; 0.15s. |
-| `"inside"`  | iOS-inspired; thumb contained within the track; no root padding; 0.3s.       |
+| Value       | Style notes                                                    |
+| ----------- | -------------------------------------------------------------- |
+| `"outside"` | Thumb overflows the track vertically; 4px root padding; 0.15s. |
+| `"inside"`  | Thumb contained within the track; no root padding; 0.3s.       |
 
 The `size` prop works for both variants. Use `marked` to add ✓/✕ indicators.
 

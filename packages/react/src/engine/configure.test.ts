@@ -24,11 +24,11 @@ describe('configure', () => {
   it('configures the engine with the library cache and the built-in theme', () => {
     lib.configure()
     expect(configureEngine).toHaveBeenCalledTimes(1)
-    expect(given()).toEqual({ cache: lib.styleCache, serverTheme: lib.baseTheme })
+    expect(given()).toEqual({ cache: lib.styleCache, serverTheme: lib.darkTheme })
   })
 
   it('gives the engine the server theme and the cache the app passes', () => {
-    const serverTheme = lib.createTheme(lib.baseTheme, { name: 'own' })
+    const serverTheme = lib.createTheme(lib.darkTheme, { name: 'own' })
     const cache = lib.createCache({ key: 'own' })
     lib.configure({ serverTheme, cache, prefix: 'own' })
     expect(given().serverTheme).toBe(serverTheme)
@@ -46,7 +46,7 @@ describe('configure', () => {
   })
 
   it('passes the raw parts of the theme as they are: its $modes decides, not an option', () => {
-    lib.configure({ serverTheme: lib.baseTheme })
+    lib.configure({ serverTheme: lib.darkTheme })
     expect(given()).not.toHaveProperty('modes')
     expect(given()).not.toHaveProperty('rawKeys')
     expect(given().serverTheme.$modes).toMatchObject({ breakpoints: 'asIs' })

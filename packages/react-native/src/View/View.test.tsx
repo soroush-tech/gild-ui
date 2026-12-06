@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { hostProps, painted } from '../../vitest.react-native'
 import { View } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
 
 // Every style of the list, in order, as one object: what the platform view paints.
 
@@ -20,7 +20,7 @@ describe('View', () => {
   it('reads a color of the theme as the real value', () => {
     renderThemed(<View data-testid="view" bg="paper" borderColor="light" borderWidth="thin" />)
     expect(painted('view')).toMatchObject({
-      backgroundColor: baseTheme.background.paper,
+      backgroundColor: darkTheme.background.paper,
       borderWidth: 1,
     })
   })
@@ -52,7 +52,7 @@ describe('View', () => {
 
   it('takes the styles `theme.components.View` gives it', () => {
     const theme = {
-      ...baseTheme,
+      ...darkTheme,
       components: { View: { styleOverrides: { root: { opacity: 0.3 } } } },
     }
     render(

@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { TableContext } from '../TableContext'
 import { Table } from './Table'
 
@@ -35,17 +35,17 @@ describe('Table', () => {
   it('frames the table with a thin solid border by default', () => {
     renderWithTheme(<Table data-testid="table" />)
     expect(screen.getByTestId('table')).toHaveStyle({
-      borderWidth: baseTheme.borderWidths.thin,
+      borderWidth: darkTheme.borderWidths.thin,
       borderStyle: 'solid',
-      borderColor: baseTheme.border.light,
+      borderColor: darkTheme.border.light,
     })
   })
 
   it('lets explicit border props override the default frame', () => {
     renderWithTheme(<Table borderColor="primary" borderWidth="thick" data-testid="table" />)
     expect(screen.getByTestId('table')).toHaveStyle({
-      borderWidth: baseTheme.borderWidths.thick,
-      borderColor: baseTheme.border.primary,
+      borderWidth: darkTheme.borderWidths.thick,
+      borderColor: darkTheme.border.primary,
       borderStyle: 'solid',
     })
   })
@@ -85,13 +85,13 @@ describe('Table', () => {
   it('applies the bg theme token', () => {
     renderWithTheme(<Table bg="paper" data-testid="table" />)
     expect(screen.getByTestId('table')).toHaveStyle({
-      backgroundColor: baseTheme.background.paper,
+      backgroundColor: darkTheme.background.paper,
     })
   })
 
   it('applies space props', () => {
     renderWithTheme(<Table m={2} data-testid="table" />)
-    expect(screen.getByTestId('table')).toHaveStyle({ margin: baseTheme.space[2] })
+    expect(screen.getByTestId('table')).toHaveStyle({ margin: darkTheme.space[2] })
   })
 
   it('switches to the separate border model so borderRadius renders', () => {
@@ -102,7 +102,7 @@ describe('Table', () => {
       borderCollapse: 'separate',
       borderSpacing: '0',
       overflow: 'hidden',
-      borderRadius: baseTheme.radii.md,
+      borderRadius: darkTheme.radii.md,
     })
   })
 

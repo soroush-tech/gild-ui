@@ -1,7 +1,7 @@
 import type { Preview } from '@storybook/react-vite'
 import isChromatic from 'chromatic/isChromatic'
 import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { Global } from '@gild-ui/react/Global'
 import type { StyleTheme } from '@gild-ui/react'
 import { configure, globalStyles, rtl } from '@gild-ui/react/engine'
@@ -56,8 +56,19 @@ const withPlugin = (isOn: boolean): string => {
 const urlPlugin = typeof window === 'undefined' ? undefined : readUrlPlugin()
 const isPluginOn = typeof window !== 'undefined' && (urlPlugin ?? readPlugin())
 
-// The engine is configured once, before a story defines a styled component.
-configure({ serverTheme: baseTheme, ...(isPluginOn && { plugins: [rtl()] }) })
+// The engine is configured once, before a story defines a styled component, with the dark theme:
+// the toolbar's theme is the provider's, which decides what renders.
+configure({ serverTheme: darkTheme, ...(isPluginOn && { plugins: [rtl()] }) })
+
+// Each story is drawn on its theme's background, on its own page (the preview's body) and in its
+// frame on a docs page; the rest of a docs page keeps Storybook's look. Written as a rule of the
+// story's own, as the frame is outside the story: the value is the theme's, never a variable.
+const storyFrame = (selector: string, color: string) => () =>
+  css`
+    ${selector} {
+      background: ${color};
+    }
+  `
 
 // Font-family is consumer policy, not part of the package's reset - the site loads the
 // webfonts itself. Here only the family is applied, so text falls back to the generic
@@ -70,6 +81,9 @@ const fontFamily = (theme: StyleTheme) => css`
 
 const preview: Preview = {
   parameters: {
+    // The decorator paints the story's frame in the toolbar theme's background (`storyFrame`).
+    backgrounds: { disable: true },
+
     controls: {
       matchers: {
         color: /(background|color)$/i,
@@ -84,17 +98,31 @@ const preview: Preview = {
       test: 'error',
     },
 
-    // Chromatic captures every story in each mode: the plugin changes nothing left to right, so one
-    // mode covers it; right to left is captured without the plugin and with it.
+    // Chromatic captures every story in each mode: left to right in both themes; right to left,
+    // without the plugin and with it, in the dark theme only - the direction changes no color, and
+    // the plugin changes nothing left to right.
     chromatic: {
       modes: {
-        'left to right': { direction: 'ltr', rtlPlugin: 'off' },
-        'right to left': { direction: 'rtl', rtlPlugin: 'off' },
-        'right to left, rtl() plugin': { direction: 'rtl', rtlPlugin: 'on' },
+        'left to right, light': { theme: 'light', direction: 'ltr', rtlPlugin: 'off' },
+        'left to right, dark': { theme: 'dark', direction: 'ltr', rtlPlugin: 'off' },
+        'right to left': { theme: 'dark', direction: 'rtl', rtlPlugin: 'off' },
+        'right to left, rtl() plugin': { theme: 'dark', direction: 'rtl', rtlPlugin: 'on' },
       },
     },
   },
   globalTypes: {
+    theme: {
+      description: 'The theme the stories render in',
+      toolbar: {
+        title: 'Theme',
+        icon: 'mirror',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     direction: {
       description: 'The page writing direction',
       toolbar: {
@@ -120,9 +148,9 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { direction: 'ltr', rtlPlugin: 'off' },
+  initialGlobals: { theme: 'dark', direction: 'ltr', rtlPlugin: 'off' },
   decorators: [
-    (Story, { globals }) => {
+    (Story, { globals, viewMode, id }) => {
       const isOn = globals.rtlPlugin === 'on'
       // Configured the other way: keep the choice and load the preview again, configured with it -
       // never inside Chromatic, which loads each mode with its values in the URL already.
@@ -131,10 +159,17 @@ const preview: Preview = {
         window.location.replace(withPlugin(isOn))
         return <></>
       }
+      const theme = globals.theme === 'light' ? lightTheme : darkTheme
+      const frame =
+        viewMode === 'docs'
+          ? `#anchor--${id} .docs-story, #anchor--primary--${id} .docs-story`
+          : '.sb-show-main'
       return (
         <PageDirection dir={globals.direction === 'rtl' ? 'rtl' : 'ltr'}>
-          <ThemeProvider theme={baseTheme}>
-            <Global styles={[fontFamily, globalStyles]} />
+          <ThemeProvider theme={theme}>
+            <Global
+              styles={[fontFamily, globalStyles, storyFrame(frame, theme.background.default)]}
+            />
             <Story />
           </ThemeProvider>
         </PageDirection>

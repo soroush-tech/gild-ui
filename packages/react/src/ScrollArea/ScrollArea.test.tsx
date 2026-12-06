@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, type ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ScrollArea, type ScrollAreaProps } from './ScrollArea'
@@ -274,7 +274,7 @@ describe('ScrollArea', () => {
     expect(viewport().parentElement).toHaveStyle({
       maxHeight: '120px',
       width: '50%',
-      margin: baseTheme.space[2],
+      margin: darkTheme.space[2],
     })
   })
 
@@ -309,14 +309,14 @@ describe('ScrollArea', () => {
 
     it('draws its thumb and its track from the theme tokens', () => {
       sized(400, 100)
-      const theme = createTheme(baseTheme, {
+      const theme = createTheme(darkTheme, {
         background: { scrollbar: '#112233', scrollbarTrack: '#445566' },
       })
       render(view(), { wrapper: withTheme(theme) })
       const thumb = thumbOn('y') as HTMLElement
       expect(thumb).toHaveStyle({ backgroundColor: '#112233' })
-      expect(thumb.parentElement).toHaveStyle({ width: baseTheme.space[1.25] })
-      expect(thumb).toHaveStyle({ width: baseTheme.space[0.75] })
+      expect(thumb.parentElement).toHaveStyle({ width: darkTheme.space[1.25] })
+      expect(thumb).toHaveStyle({ width: darkTheme.space[0.75] })
     })
 
     it('styles every part from styleOverrides', () => {
@@ -347,7 +347,7 @@ describe('ScrollArea attributes', () => {
     expect(screen.getByTestId('area')).toBe(viewport())
     expect(viewport()).toHaveAttribute('aria-describedby', 'help')
     expect(viewport().parentElement).not.toHaveAttribute('data-testid')
-    expect(viewport().parentElement).toHaveStyle({ margin: baseTheme.space[2] })
+    expect(viewport().parentElement).toHaveStyle({ margin: darkTheme.space[2] })
   })
 })
 

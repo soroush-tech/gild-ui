@@ -65,7 +65,7 @@ whole trail and moves focus to its first link, so focus isn't lost with the butt
 every trail the app's language:
 
 ```tsx
-defineThemes({ app: createTheme(baseTheme, {}) }, {
+defineThemes({ app: createTheme(lightTheme, {}) }, {
   Breadcrumbs: { defaultProps: { expandLabel: 'Afficher le chemin', separator: '›' } },
 } satisfies ThemeComponents)
 ```

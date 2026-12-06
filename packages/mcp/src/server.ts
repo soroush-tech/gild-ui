@@ -78,7 +78,7 @@ export const renderTokens = (bundle: ContentBundle, scale?: string): string => {
     return `Unknown scale "${scale}". Available: ${bundle.tokens.map((item) => item.name).join(', ')}.`
   }
   return [
-    `Theme tokens from \`baseTheme\` (@gild-ui/react ${bundle.version}).`,
+    `Theme tokens from \`darkTheme\` (@gild-ui/react ${bundle.version}).`,
     'Reference them through the theme - never hardcode the literal value.',
     '',
     ...scales.flatMap((item) => [
@@ -144,7 +144,7 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
     'get_tokens',
     {
       description:
-        'Get the theme token contract - spacing, radii, palette, typography and the other scales, serialized from the live baseTheme. Use it to pick token names instead of hardcoding values.',
+        'Get the theme token contract - spacing, radii, palette, typography and the other scales, serialized from the live darkTheme. Use it to pick token names instead of hardcoding values.',
       inputSchema: {
         scale: z
           .string()

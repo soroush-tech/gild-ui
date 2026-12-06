@@ -3,7 +3,7 @@ import type { ThemeSyntax } from './CodeBlock/CodeBlock.data'
 /**
  * Per-theme overrides for the `Mermaid` renderer, merged over (and winning against) its default
  * mermaid `themeVariables`. Common variables are listed for autocomplete; any other mermaid theme
- * variable is accepted. Set via `theme.mermaid` (e.g. `createTheme(baseTheme, { mermaid: ... })`).
+ * variable is accepted. Set via `theme.mermaid` (e.g. `createTheme(darkTheme, { mermaid: ... })`).
  */
 export interface MermaidThemeVariables {
   darkMode?: boolean
@@ -60,7 +60,7 @@ declare module '@gild-ui/core/internal' {
     mermaid?: MermaidThemeVariables
     /**
      * Syntax-highlighting tokens for `CodeBlock` - see `syntaxDark`/`syntaxLight`. Optional
-     * only so `design-system`'s own `baseTheme` literal still satisfies `ThemeShape` in this
+     * only so `design-system`'s own `darkTheme` literal still satisfies `ThemeShape` in this
      * monorepo's source-consuming builds; `CodeBlock` requires it in practice (no fallback).
      */
     syntax?: ThemeSyntax

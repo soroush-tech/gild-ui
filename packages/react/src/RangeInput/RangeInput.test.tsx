@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { FormControl } from '../FormControl'
@@ -487,8 +487,8 @@ describe('RangeInput', () => {
   })
 
   it('draws a size the theme adds with a rail of the medium thickness', () => {
-    const theme = createTheme(baseTheme, {
-      sizes: { xl: { ...baseTheme.sizes.lg } },
+    const theme = createTheme(darkTheme, {
+      sizes: { xl: { ...darkTheme.sizes.lg } },
       icon: { xl: '2rem' },
     } as never)
     render(range({ size: 'xl' as never }), { wrapper: withTheme(theme) })
@@ -610,7 +610,7 @@ describe('RangeInput', () => {
       })
     )
     expect(root()).toHaveClass('mine')
-    expect(root()).toHaveStyle({ padding: baseTheme.space[1], width: '300px' })
+    expect(root()).toHaveStyle({ padding: darkTheme.space[1], width: '300px' })
     expect(slider()).toHaveAttribute('aria-describedby', 'hint')
     expect(slider()).toHaveAttribute('aria-labelledby', 'heading')
     expect(slider()).toHaveAttribute('id', 'own-id')
@@ -618,7 +618,7 @@ describe('RangeInput', () => {
 
   it('takes a size, and a vertical one stands up', () => {
     const { unmount } = renderWithTheme(range({ size: 'lg' }))
-    expect(root()).toHaveStyle({ height: toPx(baseTheme.icon.lg) })
+    expect(root()).toHaveStyle({ height: toPx(darkTheme.icon.lg) })
     unmount()
     renderWithTheme(range({ orientation: 'vertical' }))
     expect(root()).toHaveStyle({ height: toPx('12rem') })
@@ -660,7 +660,7 @@ describe('RangeInput', () => {
           <RangeInput aria-label="Volume" />
         </FormControl>
       )
-      expect(root()).toHaveStyle({ height: toPx(baseTheme.icon.lg) })
+      expect(root()).toHaveStyle({ height: toPx(darkTheme.icon.lg) })
       expect(slider()).toHaveAttribute('aria-invalid', 'true')
       expect(slider()).toBeDisabled()
       unmount()
@@ -670,7 +670,7 @@ describe('RangeInput', () => {
         </FormControl>
       )
       expect(slider()).toBeEnabled()
-      expect(root()).toHaveStyle({ height: toPx(baseTheme.icon.sm) })
+      expect(root()).toHaveStyle({ height: toPx(darkTheme.icon.sm) })
     })
 
     it("takes the field's color, and the error color over it", () => {

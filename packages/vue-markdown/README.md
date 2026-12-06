@@ -41,14 +41,10 @@ the same: `slotProps` and `style`.
 `syntaxLight` (exported by `@gild-ui/vue-markdown/CodeBlock`), or your own.
 
 ```ts
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { createTheme, lightTheme } from '@gild-ui/core/theme'
 import { syntaxLight } from '@gild-ui/vue-markdown/CodeBlock'
 
-export const light = createTheme(baseTheme, {
-  name: 'light',
-  colorScheme: 'light',
-  syntax: syntaxLight,
-})
+export const light = createTheme(lightTheme, { syntax: syntaxLight })
 ```
 
 `MarkdownPreview` and `CodeBlock` (slots `root` and `surface`) are keys of `theme.components`, typed once an

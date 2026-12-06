@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { AlertTitle } from './AlertTitle'
 import { themeWith } from '../../utils/test/themeWith'
@@ -22,7 +22,7 @@ describe('AlertTitle', () => {
     const title = screen.getByTestId('title')
     expect(title).toHaveTextContent('Saved')
     expect(title).toHaveClass('extra')
-    expect(title).toHaveStyle({ fontWeight: String(baseTheme.fontWeights.semiBold) })
+    expect(title).toHaveStyle({ fontWeight: String(darkTheme.fontWeights.semiBold) })
   })
 
   it('styles its root from styleOverrides', () => {

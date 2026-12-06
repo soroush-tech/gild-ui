@@ -1,5 +1,5 @@
 import type { ThemeLayout, ThemePalette } from '@gild-ui/core/theme'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import { radii } from './themePieces'
 import type { ThemeComponents } from '@gild-ui/react'
 
@@ -16,8 +16,8 @@ const palette = {
 const scheme: 'light' | 'dark' = 'light'
 
 export const themes = defineThemes({
-  light: createTheme(baseTheme, { name: 'light', colorScheme: scheme, layout, palette, radii }),
-  dark: createTheme(baseTheme, {
+  light: createTheme(darkTheme, { name: 'light', colorScheme: scheme, layout, palette, radii }),
+  dark: createTheme(darkTheme, {
     name: 'dark',
   }),
 }, components)

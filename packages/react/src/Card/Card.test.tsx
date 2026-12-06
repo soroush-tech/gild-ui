@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { Card } from './Card'
 import { toPx } from '../utils/test/toPx'
 import { lastColor, overrides } from '../utils/test/overrides'
@@ -95,7 +95,7 @@ describe('Card', () => {
       )
       const heading = screen.getByText('My Title')
       expect(heading.tagName).toBe('H6') // subtitle1 renders as h6 instead of overline's span
-      expect(heading).toHaveStyle({ color: baseTheme.text.secondary })
+      expect(heading).toHaveStyle({ color: darkTheme.text.secondary })
     })
 
     it('per-instance titleProps beat the theme titleProps', () => {
@@ -103,7 +103,7 @@ describe('Card', () => {
         { Card: { defaultProps: { titleProps: { color: 'secondary' } } } },
         <Card title="My Title" titleProps={{ color: 'error' }} />
       )
-      expect(screen.getByText('My Title')).toHaveStyle({ color: baseTheme.text.error })
+      expect(screen.getByText('My Title')).toHaveStyle({ color: darkTheme.text.error })
     })
 
     it('defaultProps.iconProps restyle the icon (instance iconProps still win)', () => {
@@ -114,7 +114,7 @@ describe('Card', () => {
       const svg = document.querySelector('svg')
       expect(svg).toHaveStyle({ width: toPx('3rem'), height: toPx('3rem') })
       // The fill is currentColor (kept as such by jsdom), so the color is what it follows.
-      expect(svg).toHaveStyle({ fill: 'currentcolor', color: baseTheme.text.warning })
+      expect(svg).toHaveStyle({ fill: 'currentcolor', color: darkTheme.text.warning })
     })
 
     it('defaultProps.captionProps restyle the caption', () => {
@@ -122,7 +122,7 @@ describe('Card', () => {
         { Card: { defaultProps: { captionProps: { color: 'warning' } } } },
         <Card caption="My Subtitle" />
       )
-      expect(screen.getByText('My Subtitle')).toHaveStyle({ color: baseTheme.text.warning })
+      expect(screen.getByText('My Subtitle')).toHaveStyle({ color: darkTheme.text.warning })
     })
 
     it('styleOverrides target the title and caption slots independently', () => {

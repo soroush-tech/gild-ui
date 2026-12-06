@@ -23,8 +23,9 @@ import {
 } from './colors'
 
 // The site's brand themes. Structural tokens (spacing, typography, radii, fonts, ...)
-// come from the design-system `baseTheme` via createTheme's deep merge; every
-// color-driven scale is defined here from the app's own palettes in `src/theme/colors/`.
+// come from `baseTheme` via createTheme's deep merge; every color-driven scale is defined
+// here from the app's own palettes in `src/theme/colors/` - `createTheme(baseTheme, ...)` asks
+// for each of them.
 
 const lightShadows = Array.from({ length: 25 }, (_, elevation) =>
   generateBoxShadow(elevation, blackAlpha[100])
@@ -139,6 +140,7 @@ const lightTheme = createTheme(baseTheme, {
     font: baseTheme.fonts.mono,
   },
   shadows: lightShadows,
+  switch: { thumb: neutral[100] },
 })
 
 const darkTheme = createTheme(baseTheme, {
@@ -241,6 +243,7 @@ const darkTheme = createTheme(baseTheme, {
     font: baseTheme.fonts.mono,
   },
   shadows: darkShadows,
+  switch: { thumb: neutral[100] },
 })
 
 const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)

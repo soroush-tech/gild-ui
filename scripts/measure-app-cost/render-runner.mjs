@@ -30,7 +30,7 @@ import { renderToString } from 'react-dom/server'
 import { styleServer } from '@gild-ui/react/server'
 import { Global, ThemeProvider } from '@gild-ui/react'
 import { CacheProvider, globalStyles, styleCache } from '@gild-ui/react/engine'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 ${subpaths.map((subpath, index) => `import * as m${index} from '@gild-ui/react/${subpath}'`).join('\n')}
 const modules = { ${subpaths.map((subpath, index) => `${JSON.stringify(subpath)}: m${index}`).join(', ')} }
 const entries = ${JSON.stringify(entries.map(({ name, subpath, example }) => ({ name, subpath, example })))}
@@ -47,7 +47,7 @@ const wrap = (children) =>
   createElement(
     CacheProvider,
     { value: styleCache },
-    createElement(ThemeProvider, { theme: baseTheme }, createElement(Global, { styles: globalStyles }), ...children)
+    createElement(ThemeProvider, { theme: darkTheme }, createElement(Global, { styles: globalStyles }), ...children)
   )
 
 /** The full server path of a page: its HTML, then the styles it used. */

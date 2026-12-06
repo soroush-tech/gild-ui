@@ -2,7 +2,7 @@ import { resetForTests } from '@umber-style/react/testing'
 import { screen } from '@testing-library/react'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { configure, rtl } from '../../engine'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { View } from '../../View'
@@ -37,7 +37,7 @@ describe.each([
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   const expectUnder = (name: string) => {
@@ -55,7 +55,7 @@ describe.each([
     variant: TabsProps['variant'] = 'underline'
   ) => {
     resetForTests()
-    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     return renderWithTheme(
       <PageDirection dir={dir}>
         <View width={width} data-testid="room">

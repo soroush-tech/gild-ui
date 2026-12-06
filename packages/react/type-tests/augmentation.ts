@@ -5,7 +5,7 @@
 // augmentations widen the scale unions that component props derive from.
 import type { ComponentConfig, LayoutProviderProps, ThemeComponents } from '@gild-ui/react'
 import type { Theme, PaletteEntry, SizeEntry, ThemeOverride } from '@gild-ui/core/theme'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { baseTheme, createTheme, darkTheme } from '@gild-ui/core/theme'
 import type { ButtonColor, ButtonVariant } from '@gild-ui/react/Button'
 import type { CheckboxSize } from '@gild-ui/react/Checkbox'
 import type { GridProps } from '@gild-ui/react/Grid'
@@ -78,7 +78,7 @@ export const override: ThemeOverride = {
   // theme.defaults accepts augmented keys - components then default to them.
   defaults: { size: 'xl', color: 'brand', bg: 'tertiary' },
 }
-export const augmentedTheme: Theme = createTheme(baseTheme, override)
+export const augmentedTheme: Theme = createTheme(darkTheme, override)
 
 // Per-component customization, built-in and consumer-registered components, checked against the
 // generated `ThemeComponents` - its keys are the component names, and `ownerState` is typed.
@@ -129,7 +129,7 @@ export const pageLayout: LayoutProviderProps['layout'] = {
 // @ts-expect-error -- `xl` was removed, so a page layout has no entry for it
 export const removedPageLayout: LayoutProviderProps['layout'] = { xl: { content: { columns: 16 } } }
 // @ts-expect-error -- LayoutProvider changes the layout only; it takes no theme
-export const pageTheme: LayoutProviderProps = { layout: {}, theme: baseTheme, children: null }
+export const pageTheme: LayoutProviderProps = { layout: {}, theme: darkTheme, children: null }
 
 // On a View, `layout` is the frame alone: margin and max width, no columns.
 export const frameLayout: ViewProps['layout'] = { maxWidth: '1280px', ultra: { margin: 4 } }

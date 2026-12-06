@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { themeWith } from './themeWith'
 
 describe('themeWith', () => {
@@ -7,7 +7,7 @@ describe('themeWith', () => {
     const components = { Button: { defaultProps: { size: 'sm' } } } as const
     const theme = themeWith(components)
     expect(theme.components).toBe(components)
-    expect(theme.palette).toEqual(baseTheme.palette)
+    expect(theme.palette).toEqual(darkTheme.palette)
   })
 
   it('applies token overrides', () => {

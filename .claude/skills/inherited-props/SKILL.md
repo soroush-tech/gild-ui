@@ -120,7 +120,7 @@ icon's and its height stretches to the tabs).
 ## Gotchas
 
 - Computed `box-shadow` and `border` colors come back lower-case: compare with
-  `baseTheme.palette.x.main.toLowerCase()`.
+  `darkTheme.palette.x.main.toLowerCase()`.
 - A disabled state's color wins over the one under test (a scroll button at a row's end is
   disabled in jsdom): render it with `disabled={false}`.
 - `react-hooks-js(preserve-manual-memoization)` on a memo dep derived from an array that is passed

@@ -1,32 +1,19 @@
+import { placeholderAvatar } from '@gild-ui/core/catalog'
 import { useState, type SVGProps } from 'react'
 import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
 import { border, m, p, position } from '../utils/test/storiesArgs'
 import { appBarSizeTokens, backgroundTokens } from '../utils/test/storiesOptions'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { StyleSheet } from '../style/styled'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 
 const statusStyles = StyleSheet.create({
   label: { fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase' },
   value: { fontFamily: 'monospace', fontSize: '12px' },
 })
 
-// Story-local light variant - the package ships only `baseTheme`; consumers
-// build their own light themes the same way.
-const light = createTheme(baseTheme, {
-  name: 'light',
-  colorScheme: 'light',
-  background: {
-    appBar: '#F9F9F9CC',
-    paper: '#F3F3F3',
-    default: '#FFFFFF',
-    primary: '#F9F9F9',
-    secondary: '#EEEEEE',
-  },
-  text: { initial: '#1A1C1C', secondary: '#444748' },
-  border: { default: '#D7D8DA' },
-})
 import { Avatar } from '../Avatar'
+import { Icon } from '../Icon'
 import { Flex } from '../Flex'
 import { Link } from '../Link'
 import { Typography } from '../Typography'
@@ -69,8 +56,8 @@ const MoonIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
   </svg>
 )
-// Public site asset served by the app's Storybook.
-const Logo = '/soroush.svg'
+// A neutral person: the catalog's placeholder, shown with no file to serve.
+const Logo = placeholderAvatar
 
 const meta: Meta<typeof AppBar> = {
   title: 'Theme/AppBar',
@@ -121,11 +108,51 @@ const meta: Meta<typeof AppBar> = {
 export default meta
 type Story = StoryObj<typeof AppBar>
 
+const APP_LINKS = ['Dashboard', 'Projects', 'Team', 'Reports'] as const
+
+// An app's header as an app has one: its mark and name, the main menu, and the signed-in user.
 export const Default: Story = {
   args: {
     color: 'paper',
-    children: 'Application Header',
   },
+  parameters: {
+    controls: { exclude: ['children'] },
+  },
+  render: (args) => (
+    <AppBar
+      {...args}
+      flexDirection="row"
+      alignItems="center"
+      justifyContent="space-between"
+      px={3}
+      minHeight={64}
+    >
+      <Flex flexDirection="row" alignItems="center" gap={1}>
+        <Icon name="stacks" color="primary" size="1.75rem" />
+        <Typography variant="h6" m={0}>
+          Product
+        </Typography>
+      </Flex>
+
+      <Flex as="nav" aria-label="Main" flexDirection="row" alignItems="center" gap={3}>
+        {APP_LINKS.map((label, i) => (
+          <Link
+            key={label}
+            href="#"
+            underline="hover"
+            color={i === 0 ? 'primary' : 'initial'}
+            aria-current={i === 0 ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </Flex>
+
+      <Avatar variant="circular" size="sm" bg="secondary" alt="User">
+        U
+      </Avatar>
+    </AppBar>
+  ),
 }
 
 export const Colors: Story = {
@@ -300,7 +327,7 @@ interface DarkModeArgs {
 const WithThemeToggle: Decorator = (Story, ctx) => {
   const [isDark, setIsDark] = useState(false)
   return (
-    <ThemeProvider theme={isDark ? baseTheme : light}>
+    <ThemeProvider theme={isDark ? darkTheme : lightTheme}>
       <Story args={{ ...ctx.args, isDark, onToggle: () => setIsDark((value) => !value) }} />
     </ThemeProvider>
   )

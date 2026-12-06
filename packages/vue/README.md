@@ -15,11 +15,11 @@ It needs `vue` `^3.5.0`.
 
 ```ts
 // src/theme/themes.ts - the same file as for @gild-ui/react
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
 export const themes = defineThemes({
-  light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
-  dark: createTheme(baseTheme, { name: 'dark', colorScheme: 'dark' }),
+  light: createTheme(lightTheme, {}),
+  dark: createTheme(darkTheme, {}),
 })
 ```
 

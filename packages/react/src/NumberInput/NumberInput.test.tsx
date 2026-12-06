@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useRef, useState, type ReactNode } from 'react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
@@ -290,7 +290,7 @@ describe('NumberInput', () => {
     expect(field()).toHaveFocus()
     expect(screen.getByTestId('field')).toBe(field())
     expect(field().parentElement).toHaveClass('mine')
-    expect(field().parentElement).toHaveStyle({ padding: baseTheme.space[1], width: '200px' })
+    expect(field().parentElement).toHaveStyle({ padding: darkTheme.space[1], width: '200px' })
   })
 
   it('sets its value in its color, a textColor winning over it', () => {
@@ -304,8 +304,8 @@ describe('NumberInput', () => {
         />
       </>
     )
-    expect(screen.getByTestId('follows')).toHaveStyle({ color: baseTheme.palette.error.main })
-    expect(screen.getByTestId('wins')).toHaveStyle({ color: baseTheme.text.info })
+    expect(screen.getByTestId('follows')).toHaveStyle({ color: darkTheme.palette.error.main })
+    expect(screen.getByTestId('wins')).toHaveStyle({ color: darkTheme.text.info })
   })
 
   it('takes a frame, a size, colors and the full width of its room', () => {
@@ -322,9 +322,9 @@ describe('NumberInput', () => {
     )
     const root = screen.getByTestId('field')
     expect(root).toHaveStyle({ display: 'flex', width: '100%', borderStyle: 'solid' })
-    expect(root).toHaveStyle({ color: baseTheme.text.secondary })
+    expect(root).toHaveStyle({ color: darkTheme.text.secondary })
     expect(field()).toHaveAttribute('aria-invalid', 'true')
-    expect(field()).toHaveStyle({ paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop] })
+    expect(field()).toHaveStyle({ paddingTop: darkTheme.space[darkTheme.sizes.lg.paddingTop] })
   })
 
   it('is off when disabled: dimmed and taking no pointer', () => {
@@ -391,10 +391,10 @@ describe('NumberInput', () => {
         />
       )
       expect(screen.getByText('a').parentElement).toHaveStyle({
-        paddingInlineStart: baseTheme.space[baseTheme.sizes.sm.paddingLeft],
+        paddingInlineStart: darkTheme.space[darkTheme.sizes.sm.paddingLeft],
       })
       expect(screen.getByText('b').parentElement).toHaveStyle({
-        paddingInlineEnd: baseTheme.space[baseTheme.sizes.sm.paddingRight],
+        paddingInlineEnd: darkTheme.space[darkTheme.sizes.sm.paddingRight],
       })
     })
 
@@ -615,7 +615,7 @@ describe('NumberInput', () => {
           <NumberInput />
         </FormControl>
       )
-      expect(field()).toHaveStyle({ paddingTop: baseTheme.space[baseTheme.sizes.sm.paddingTop] })
+      expect(field()).toHaveStyle({ paddingTop: darkTheme.space[darkTheme.sizes.sm.paddingTop] })
       expect(field()).toHaveAttribute('aria-invalid', 'true')
       expect(field()).toBeRequired()
       expect(field()).toBeDisabled()
@@ -626,7 +626,7 @@ describe('NumberInput', () => {
         </FormControl>
       )
       expect(field()).toBeEnabled()
-      expect(field()).toHaveStyle({ paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop] })
+      expect(field()).toHaveStyle({ paddingTop: darkTheme.space[darkTheme.sizes.lg.paddingTop] })
     })
 
     it('is a block under its label in a field, and in a line out of one', () => {
@@ -648,7 +648,7 @@ describe('NumberInput', () => {
         </FormControl>
       )
       expect(screen.getByTestId('field')).toHaveStyle({
-        color: baseTheme.text.secondary,
+        color: darkTheme.text.secondary,
         width: '100%',
       })
     })

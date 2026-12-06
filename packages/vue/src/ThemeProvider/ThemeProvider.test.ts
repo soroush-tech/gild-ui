@@ -1,12 +1,12 @@
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { useTheme } from '../useTheme'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Button } from '../Button'
 import { ThemeProvider, type ThemeProviderProps } from './ThemeProvider'
 
-const light = createTheme(baseTheme, { name: 'light' })
+const light = createTheme(darkTheme, { name: 'light' })
 
 /** The name of the theme a component below a provider reads. */
 const Name = defineComponent(() => {
@@ -25,7 +25,7 @@ describe('ThemeProvider', () => {
   })
 
   it('provides the built-in base theme by default', () => {
-    expect(nameUnder({})).toBe(baseTheme.name)
+    expect(nameUnder({})).toBe(darkTheme.name)
   })
 
   it('renders its content and no element of its own', () => {
@@ -39,7 +39,7 @@ describe('ThemeProvider', () => {
     const theme = ref(light)
     const wrapper = mount({ render: () => h(ThemeProvider, { theme: theme.value }, () => h(Name)) })
     expect(wrapper.text()).toBe('light')
-    theme.value = createTheme(baseTheme, { name: 'dark' })
+    theme.value = createTheme(darkTheme, { name: 'dark' })
     await nextTick()
     expect(wrapper.text()).toBe('dark')
   })
@@ -48,7 +48,7 @@ describe('ThemeProvider', () => {
     const wrapper = mount({
       render: () =>
         h(ThemeProvider, { theme: light }, () =>
-          h(ThemeProvider, { theme: baseTheme, as: 'section', class: 'inner', id: 'x' }, () =>
+          h(ThemeProvider, { theme: darkTheme, as: 'section', class: 'inner', id: 'x' }, () =>
             h(Name)
           )
         ),
@@ -56,7 +56,7 @@ describe('ThemeProvider', () => {
     const section = wrapper.find('section')
     expect(section.classes()).toContain('inner')
     expect(section.attributes('id')).toBe('x')
-    expect(section.find('output').text()).toBe(baseTheme.name)
+    expect(section.find('output').text()).toBe(darkTheme.name)
   })
 
   describe('defaults', () => {
@@ -64,7 +64,7 @@ describe('ThemeProvider', () => {
       const rules = (defaults?: object) =>
         rulesOf(
           mount({
-            render: () => h(ThemeProvider, { theme: baseTheme, defaults }, () => h(Button)),
+            render: () => h(ThemeProvider, { theme: darkTheme, defaults }, () => h(Button)),
           }).find('button').element
         )
       expect(rules({ size: 'lg' })).not.toBe(rules())
@@ -87,9 +87,9 @@ describe('ThemeProvider', () => {
     })
 
     it('makes a theme with no breakpoint helpers whole', () => {
-      const bare = { ...baseTheme, breakpoints: { ...baseTheme.breakpoints } }
+      const bare = { ...darkTheme, breakpoints: { ...darkTheme.breakpoints } }
       expect('up' in bare.breakpoints).toBe(false)
-      expect(nameUnder({ theme: bare })).toBe(baseTheme.name)
+      expect(nameUnder({ theme: bare })).toBe(darkTheme.name)
       expect(rulesOf(mountComponent(Button, {}, {}, bare).find('button').element)).toContain(
         'background-color'
       )

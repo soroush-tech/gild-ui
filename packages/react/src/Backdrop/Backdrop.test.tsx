@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen, fireEvent } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { Backdrop } from './'
 
 describe('Backdrop', () => {
   it('renders with the theme backdrop background by default', () => {
     renderWithTheme(<Backdrop data-testid="bd" />)
-    expect(screen.getByTestId('bd')).toHaveStyle({ backgroundColor: baseTheme.background.backdrop })
+    expect(screen.getByTestId('bd')).toHaveStyle({ backgroundColor: darkTheme.background.backdrop })
   })
 
   it('is fixed to the viewport', () => {
@@ -17,7 +17,7 @@ describe('Backdrop', () => {
 
   it('allows overriding the background through the bg prop', () => {
     renderWithTheme(<Backdrop data-testid="bd" bg="modal" />)
-    expect(screen.getByTestId('bd')).toHaveStyle({ backgroundColor: baseTheme.background.modal })
+    expect(screen.getByTestId('bd')).toHaveStyle({ backgroundColor: darkTheme.background.modal })
   })
 
   it('forwards click handlers', () => {

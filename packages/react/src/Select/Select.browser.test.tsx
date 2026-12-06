@@ -2,7 +2,7 @@ import { resetForTests } from '@umber-style/react/testing'
 import { screen } from '@testing-library/react'
 import { userEvent } from 'vitest/browser'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { configure, rtl } from '../engine'
 import { Flex } from '../Flex'
 import { MenuItem } from '../MenuItem'
@@ -31,7 +31,7 @@ describe.each([
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   const isRtl = dir === 'rtl'
@@ -39,7 +39,7 @@ describe.each([
 
   const show = () => {
     resetForTests()
-    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     document.documentElement.dir = dir
     // A field narrower than its list, in the middle of the window, so the list has room on both
     // sides of it.

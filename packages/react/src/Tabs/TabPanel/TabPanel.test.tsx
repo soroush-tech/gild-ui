@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { Tab } from '../Tab'
 import { TabList } from '../TabList'
 import { TabContext } from '../TabContext'
@@ -33,7 +33,7 @@ describe('TabPanel', () => {
     const panel = screen.getByRole('tabpanel', { name: 'A' })
     expect(panel).toHaveAttribute('tabindex', '0')
     expect(panel).toHaveClass('p')
-    expect(panel).toHaveStyle({ padding: baseTheme.space[2] })
+    expect(panel).toHaveStyle({ padding: darkTheme.space[2] })
     const hidden = screen.getByTestId('panel-b')
     expect(hidden).not.toBeVisible()
     expect(hidden).toBeEmptyDOMElement()
@@ -70,7 +70,7 @@ describe('TabPanel ground', () => {
         </TabPanel>
       </TabContext>
     )
-    expect(screen.getByTestId('panel')).toHaveStyle({ backgroundColor: baseTheme.background.paper })
+    expect(screen.getByTestId('panel')).toHaveStyle({ backgroundColor: darkTheme.background.paper })
   })
 })
 

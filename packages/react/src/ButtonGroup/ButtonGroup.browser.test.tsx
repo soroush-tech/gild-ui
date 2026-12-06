@@ -1,7 +1,7 @@
 import { resetForTests } from '@umber-style/react/testing'
 import { screen } from '@testing-library/react'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { Button } from '../Button'
 import { configure, rtl } from '../engine'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
@@ -22,7 +22,7 @@ describe.each([
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   const start = dir === 'rtl' ? 'Right' : 'Left'
@@ -30,7 +30,7 @@ describe.each([
 
   const show = () => {
     resetForTests()
-    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     document.documentElement.dir = dir
     renderWithTheme(
       <ButtonGroup variant="contained" borderRadius="md" aria-label="group">
@@ -52,7 +52,7 @@ describe.each([
 
   it('rounds the start of the first button and the end of the last, and squares the rest', () => {
     const [first, middle, last] = show() as [HTMLElement, HTMLElement, HTMLElement]
-    const r = baseTheme.radii.md
+    const r = darkTheme.radii.md
     expect(corners(first, start)).toEqual([r, r])
     expect(corners(first, end)).toEqual(['0px', '0px'])
     expect(corners(middle, start)).toEqual(['0px', '0px'])
@@ -63,7 +63,7 @@ describe.each([
 
   it('pulls each trailing button over the one before it, and draws the seam on its start edge', () => {
     const buttons = show()
-    const thin = baseTheme.borderWidths.thin
+    const thin = darkTheme.borderWidths.thin
     buttons.slice(1).forEach((button, at) => {
       const before = buttons[at]!.getBoundingClientRect()
       const box = button.getBoundingClientRect()
@@ -74,10 +74,10 @@ describe.each([
       expect(style.getPropertyValue(`margin-${start.toLowerCase()}`)).toBe(`-${thin}`)
       expect(style.getPropertyValue(`margin-${end.toLowerCase()}`)).toBe('0px')
       expect(style.getPropertyValue(`border-${start.toLowerCase()}-color`)).toBe(
-        toRgb(baseTheme.palette.primary.dark)
+        toRgb(darkTheme.palette.primary.dark)
       )
       expect(style.getPropertyValue(`border-${end.toLowerCase()}-color`)).not.toBe(
-        toRgb(baseTheme.palette.primary.dark)
+        toRgb(darkTheme.palette.primary.dark)
       )
     })
   })

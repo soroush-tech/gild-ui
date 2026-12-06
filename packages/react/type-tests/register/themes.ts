@@ -1,7 +1,7 @@
 // The theme file of an app: the themes, and the one registration line, in Gild UI. It adds a token
 // of its own (`chart`), which the cases read where the engine hands out the theme, and a key to
 // every scale a component prop reads (`tokens`), which `tokens.tsx` passes to those props.
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { baseTheme, createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { asIs, defineTheme } from '@gild-ui/react/engine'
 
@@ -10,7 +10,7 @@ import { asIs, defineTheme } from '@gild-ui/react/engine'
 // them. `createTheme` adds a key to the open scales (`palette`, `sizes`, `radii`, `text`, ...); the
 // others take theirs on the base the themes are built from.
 const base = {
-  ...baseTheme,
+  ...darkTheme,
   borderWidths: { ...baseTheme.borderWidths, heavy: '4px' },
   zOrder: { ...baseTheme.zOrder, popup: 1500 },
   avatar: { ...baseTheme.avatar, xxl: '96px' },

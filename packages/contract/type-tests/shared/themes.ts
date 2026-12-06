@@ -1,16 +1,16 @@
 // The theme file of an app on the final shape: two themes, one set of component looks, and the
 // one registration line. Programs that need a registered theme import it.
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 
-const light = createTheme(baseTheme, {
+const light = createTheme(lightTheme, {
   palette: {
     brand: { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#ffffff' },
   },
   chart: { grid: '#e5e7eb' },
 })
 
-const dark = createTheme(baseTheme, {
+const dark = createTheme(darkTheme, {
   palette: {
     brand: { main: '#3ddc97', light: '#7ae8b9', dark: '#1fa86f', contrastText: '#06231a' },
   },

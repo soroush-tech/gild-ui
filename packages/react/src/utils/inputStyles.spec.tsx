@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { Autocomplete } from '../Autocomplete'
 import { NativeSelect } from '../NativeSelect'
@@ -37,18 +37,18 @@ const ids = ['text', 'native', 'select', 'number', 'auto']
 
 describe('input least width', () => {
   it('is 12rem on every input by default', () => {
-    render(inputs(), { wrapper: withTheme(baseTheme) })
+    render(inputs(), { wrapper: withTheme(darkTheme) })
     for (const id of ids) expect(screen.getByTestId(id)).toHaveStyle({ minWidth: toPx('12rem') })
   })
 
   it('is what the theme sets', () => {
-    const theme = createTheme(baseTheme, { defaults: { inputMinWidth: '9rem' } })
+    const theme = createTheme(darkTheme, { defaults: { inputMinWidth: '9rem' } })
     render(inputs(), { wrapper: withTheme(theme) })
     for (const id of ids) expect(screen.getByTestId(id)).toHaveStyle({ minWidth: toPx('9rem') })
   })
 
   it('is overridden by a minWidth of the instance', () => {
-    render(inputs({ minWidth: '5rem' }), { wrapper: withTheme(baseTheme) })
+    render(inputs({ minWidth: '5rem' }), { wrapper: withTheme(darkTheme) })
     for (const id of ids) expect(screen.getByTestId(id)).toHaveStyle({ minWidth: toPx('5rem') })
   })
 })
@@ -72,16 +72,16 @@ describe('input affordance icons', () => {
             defaultValue="a"
           />
         </>,
-        { wrapper: withTheme(baseTheme) }
+        { wrapper: withTheme(darkTheme) }
       )
       const glyphs = [...document.querySelectorAll('svg')]
       expect(glyphs).toHaveLength(4)
       for (const glyph of glyphs) {
         expect(glyph).toHaveStyle({
-          width: toPx(baseTheme.icon[size]),
-          height: toPx(baseTheme.icon[size]),
+          width: toPx(darkTheme.icon[size]),
+          height: toPx(darkTheme.icon[size]),
         })
-        expect(glyph).toHaveStyle({ color: baseTheme.palette.error.main })
+        expect(glyph).toHaveStyle({ color: darkTheme.palette.error.main })
       }
     }
   )

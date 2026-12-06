@@ -1,5 +1,5 @@
 import { h, type Component } from 'vue'
-import { baseTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { mountThemed, must, rulesOf } from './testing/css'
 import { styled } from './styled'
 
@@ -7,10 +7,10 @@ const Plain = styled('div')({ color: 'red' })
 const Named = styled('div', { name: 'Thing' })({ color: 'red' })
 const Label = styled('span', { name: 'Thing', slot: 'label' })({ color: 'red' })
 
-const themed = (components: object) => defineThemes({ light: baseTheme }, components).light
+const themed = (components: object) => defineThemes({ light: darkTheme }, components).light
 
 /** The rules of the element a styled component renders, under a theme. */
-const rules = (component: Component, props: Record<string, unknown> = {}, theme = baseTheme) =>
+const rules = (component: Component, props: Record<string, unknown> = {}, theme = darkTheme) =>
   rulesOf(must(mountThemed(() => h(component, props), theme).find('div, span').element))
 
 describe('styled', () => {

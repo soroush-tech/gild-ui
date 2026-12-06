@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from './test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { Checkbox } from '../Checkbox'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
@@ -24,21 +24,21 @@ describe.each(choices)('%s label', (_name, choice, text) => {
         {choice}
       </Form>
     )
-    expect(screen.getByText(text)).toHaveStyle({ color: baseTheme.text.info })
+    expect(screen.getByText(text)).toHaveStyle({ color: darkTheme.text.info })
     // The mark is still the control's color.
     expect(screen.getByText(text).parentElement).toHaveStyle({
-      color: baseTheme.palette.error.main,
+      color: darkTheme.palette.error.main,
     })
   })
 
   it('takes the text color of its FormControl', () => {
     renderWithTheme(<FormControl textColor="warning">{choice}</FormControl>)
-    expect(screen.getByText(text)).toHaveStyle({ color: baseTheme.text.warning })
+    expect(screen.getByText(text)).toHaveStyle({ color: darkTheme.text.warning })
   })
 
   it('is the control color without a text color', () => {
     renderWithTheme(<Form color="error">{choice}</Form>)
-    expect(screen.getByText(text)).not.toHaveStyle({ color: baseTheme.text.info })
+    expect(screen.getByText(text)).not.toHaveStyle({ color: darkTheme.text.info })
   })
 })
 
@@ -51,9 +51,9 @@ describe('textColor of a choice', () => {
         <Switch textColor="warning">Three</Switch>
       </Form>
     )
-    expect(screen.getByText('One')).toHaveStyle({ color: baseTheme.text.error })
-    expect(screen.getByText('Two')).toHaveStyle({ color: baseTheme.text.success })
-    expect(screen.getByText('Three')).toHaveStyle({ color: baseTheme.text.warning })
+    expect(screen.getByText('One')).toHaveStyle({ color: darkTheme.text.error })
+    expect(screen.getByText('Two')).toHaveStyle({ color: darkTheme.text.success })
+    expect(screen.getByText('Three')).toHaveStyle({ color: darkTheme.text.warning })
   })
 })
 
@@ -70,8 +70,8 @@ describe('TransferList text color', () => {
         />
       </Form>
     )
-    expect(screen.getByText('Choices')).toHaveStyle({ color: baseTheme.text.info })
-    expect(screen.getByText('Apple')).toHaveStyle({ color: baseTheme.text.info })
+    expect(screen.getByText('Choices')).toHaveStyle({ color: darkTheme.text.info })
+    expect(screen.getByText('Apple')).toHaveStyle({ color: darkTheme.text.info })
   })
 
   it('is its own prop, winning over its field', () => {
@@ -87,6 +87,6 @@ describe('TransferList text color', () => {
         />
       </Form>
     )
-    expect(screen.getByText('Choices')).toHaveStyle({ color: baseTheme.text.error })
+    expect(screen.getByText('Choices')).toHaveStyle({ color: darkTheme.text.error })
   })
 })

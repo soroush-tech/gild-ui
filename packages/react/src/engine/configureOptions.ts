@@ -1,12 +1,12 @@
 import type { Register } from '@gild-ui/core/theme'
 import type { Exact } from '../theme/exact'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 
 // The options of `configure`, the same for every binding (React, Vue): only the engine's cache and
 // plugin types differ, so each binding passes its own.
 
 export interface ConfigureOwnProps<T, Cache, Plugin> {
-  /** The theme of anything with no provider above it: the server render, and the first render. Defaults to the built-in `baseTheme`. */
+  /** The theme of anything with no provider above it: the server render, and the first render. Defaults to the built-in `darkTheme`. */
   serverTheme?: T & Exact<T, Theme>
   /** The cache every rule is written to. Defaults to `styleCache`, the library's own. */
   cache?: Cache
@@ -43,5 +43,5 @@ export const withDefaults = <T, Cache, Plugin>(
   cache: cache ?? styleCache,
   prefix,
   plugins,
-  serverTheme: serverTheme ?? baseTheme,
+  serverTheme: serverTheme ?? darkTheme,
 })

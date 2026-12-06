@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createRef, type ReactNode } from 'react'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { Button } from '../../Button'
 import { MenuItem } from '../../MenuItem'
@@ -391,8 +391,8 @@ describe('Menu', () => {
   it('hands color, textColor, size and dense to its rows', () => {
     renderMenu({ defaultOpen: true, textColor: 'secondary', size: 'sm', dense: true })
     expect(row('New branch...')).toHaveStyle({
-      color: baseTheme.text.secondary,
-      paddingTop: baseTheme.space[0.5],
+      color: darkTheme.text.secondary,
+      paddingTop: darkTheme.space[0.5],
     })
   })
 
@@ -407,8 +407,8 @@ describe('Menu', () => {
     const surface = screen.getByRole('menu').parentElement!
     expect(surface).toHaveStyle({
       position: 'fixed',
-      zIndex: String(baseTheme.zOrder.drawer),
-      boxShadow: baseTheme.shadows[2],
+      zIndex: String(darkTheme.zOrder.drawer),
+      boxShadow: darkTheme.shadows[2],
     })
     expect(screen.getByTestId('m')).toBe(screen.getByRole('menu'))
     expect(trigger().parentElement).toHaveClass('c')
@@ -428,21 +428,21 @@ describe('Menu', () => {
 
     it('is square by default, and takes a radius of its own', () => {
       const { unmount } = renderMenu({ defaultOpen: true })
-      expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.sq })
+      expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.sq })
       unmount()
       renderMenu({ defaultOpen: true, borderRadius: 'lg' })
-      expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.lg })
+      expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.lg })
     })
 
     it('is rounded as the theme rounds its surfaces, or by the radius the theme gives menus', () => {
-      const rounded = createTheme(baseTheme, { defaults: { surfaceRadius: 'md' } })
+      const rounded = createTheme(darkTheme, { defaults: { surfaceRadius: 'md' } })
       const { unmount } = renderWithTheme(
         <Menu trigger={<Button>main</Button>} defaultOpen>
           <MenuItem value="a">One</MenuItem>
         </Menu>,
         { wrapper: withTheme(rounded) }
       )
-      expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.md })
       unmount()
       const own = themeWith({ Menu: { defaultProps: { borderRadius: 'sm' } } })
       renderWithTheme(
@@ -451,7 +451,7 @@ describe('Menu', () => {
         </Menu>,
         { wrapper: withTheme(own) }
       )
-      expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.sm })
+      expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.sm })
     })
   })
 
@@ -563,12 +563,12 @@ describe('Menu theme defaults', () => {
       { wrapper: withTheme(theme) }
     )
     expect(screen.getByRole('menu').parentElement).toHaveStyle({
-      zIndex: String(baseTheme.zOrder.drawer),
-      boxShadow: baseTheme.shadows[2],
+      zIndex: String(darkTheme.zOrder.drawer),
+      boxShadow: darkTheme.shadows[2],
     })
     expect(row('New branch...')).toHaveStyle({
-      color: baseTheme.text.secondary,
-      paddingTop: baseTheme.space[0.5],
+      color: darkTheme.text.secondary,
+      paddingTop: darkTheme.space[0.5],
     })
   })
 })

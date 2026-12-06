@@ -1,7 +1,7 @@
 import { dir, keep, rtl } from '@umber-style/rtl'
 import { h } from 'vue'
 import { resetForTests } from '@umber-style/vue/testing'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { View } from '../View'
 import { mountComponent, mountThemed } from '../testing/css'
 import { Direction } from '../Direction'
@@ -28,7 +28,7 @@ describe('configure', () => {
 
   it('takes the theme of anything with no provider above it', () => {
     resetForTests()
-    configure({ serverTheme: createTheme(baseTheme, { name: 'server' }) })
+    configure({ serverTheme: createTheme(darkTheme, { name: 'server' }) })
     expect(classOf()).toMatch(/^soroush-/)
   })
 

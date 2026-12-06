@@ -245,8 +245,8 @@ It installs `@gild-ui/react`, the version the command line was released next to 
 In a client-rendered React app, whatever builds it (Vite, webpack, Rspack, Parcel, Create React
 App), in TypeScript or JavaScript:
 
-- It writes `src/theme/themes` (a `light` and a `dark` theme, each a `createTheme(baseTheme,
-  {...})` call you edit), `src/theme/Providers` (`ThemeProvider` with the base page styles) and
+- It writes `src/theme/themes` (a `light` and a `dark` theme, `createTheme(lightTheme, {})` and
+  `createTheme(darkTheme, {})`, neutral until you set your brand in them), `src/theme/Providers` (`ThemeProvider` with the base page styles) and
   `src/theme/setup`, whose `setup()` configures the engine once with the theme the app starts in.
 - It wraps what your root renders in `<Providers>`, and calls `setup()` first in it.
 - It installs `@gild-ui/react` with your own package manager.
@@ -422,6 +422,11 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   themes: `: Theme`, `: Record<K, Theme>` and `satisfies` either come off every value built as a theme
   (`createTheme(...)`, `defineThemes(...)`, an object literal), and its type is inferred. A parameter
   typed `Theme` keeps it, and an import of `Theme` nothing uses then goes.
+- **`baseTheme`.** In 2.x it was a complete dark theme; in 0.1.0 it is the structure of every theme
+  with no color, and the dark theme it was is `darkTheme`. Where your app reads it as a theme - a
+  provider's `theme`, `serverTheme`, `baseTheme.palette...`, a spread, a `createTheme(baseTheme, {
+  ... })` that sets a few colors - it reads `darkTheme`, so the app looks the same. A
+  `createTheme(baseTheme, { ... })` that sets every color group in full keeps `baseTheme`.
 - **The registration.** In the TypeScript file that exports the `defineThemes` result, it adds
   `declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`, as `init`
   writes it, so `color="brand"` and the other values your themes add type-check. Beside it goes the

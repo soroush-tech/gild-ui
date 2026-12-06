@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { Accordion } from '../Accordion'
 import { AccordionDetails } from '../AccordionDetails'
@@ -15,7 +15,7 @@ const withTheme = (theme: Theme) =>
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
   }
 
-const standard = baseTheme.transitions.duration.standard
+const standard = darkTheme.transitions.duration.standard
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const summary = (name: string) => screen.getByRole('button', { name })
 const isOpen = (name: string) => summary(name).getAttribute('aria-expanded') === 'true'
@@ -212,6 +212,6 @@ describe('AccordionGroup', () => {
     renderWithTheme(view({ className: 'extra', p: 1 }))
     const group = screen.getByTestId('group')
     expect(group).toHaveClass('extra')
-    expect(group).toHaveStyle({ padding: baseTheme.space[1] })
+    expect(group).toHaveStyle({ padding: darkTheme.space[1] })
   })
 })

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { FormControl } from '../FormControl'
 import { NativeSelect, type NativeSelectOption } from './NativeSelect'
 
@@ -106,11 +106,11 @@ describe('NativeSelect', () => {
       </>
     )
     const root = (id: string) => container.querySelector(`[data-testid="${id}"]`)
-    expect(root('follows')).toHaveStyle({ color: baseTheme.palette.error.main })
-    expect(root('wins')).toHaveStyle({ color: baseTheme.text.info })
+    expect(root('follows')).toHaveStyle({ color: darkTheme.palette.error.main })
+    expect(root('wins')).toHaveStyle({ color: darkTheme.text.info })
     // The open list is painted in the same color as the value.
     expect(root('follows')?.querySelector('select')).toHaveStyle({
-      color: baseTheme.palette.error.main,
+      color: darkTheme.palette.error.main,
     })
   })
 
@@ -125,8 +125,7 @@ describe('NativeSelect', () => {
       />
     )
     const root = container.querySelector('[data-testid="root"]')
-    // dark theme error main - neonRed[500]
-    expect(root).toHaveStyle({ borderColor: 'rgb(255, 59, 48)' })
+    expect(root).toHaveStyle({ borderColor: darkTheme.palette.error.main })
   })
 
   it('defaults the background to the terminal token and lets bg override it', () => {
@@ -138,7 +137,7 @@ describe('NativeSelect', () => {
       />
     )
     expect(byDefault.querySelector('[data-testid="root"]')).toHaveStyle({
-      backgroundColor: baseTheme.background.terminal,
+      backgroundColor: darkTheme.background.terminal,
     })
 
     const { container: overridden } = renderWithTheme(
@@ -150,7 +149,7 @@ describe('NativeSelect', () => {
       />
     )
     expect(overridden.querySelector('[data-testid="root"]')).toHaveStyle({
-      backgroundColor: baseTheme.background.paper,
+      backgroundColor: darkTheme.background.paper,
     })
   })
 
@@ -159,16 +158,16 @@ describe('NativeSelect', () => {
       <NativeSelect options={options} defaultValue={10} />
     )
     expect(byDefault.querySelector('option')).toHaveStyle({
-      backgroundColor: baseTheme.background.terminal,
-      color: baseTheme.text.primary,
+      backgroundColor: darkTheme.background.terminal,
+      color: darkTheme.palette.primary.main,
     })
 
     const { container: overridden } = renderWithTheme(
       <NativeSelect options={options} defaultValue={10} bg="paper" textColor="secondary" />
     )
     expect(overridden.querySelector('option')).toHaveStyle({
-      backgroundColor: baseTheme.background.paper,
-      color: baseTheme.text.secondary,
+      backgroundColor: darkTheme.background.paper,
+      color: darkTheme.text.secondary,
     })
   })
 

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Collapse, type CollapseProps } from './Collapse'
 import { toPx } from '../utils/test/toPx'
@@ -15,7 +15,7 @@ const withTheme = (theme: Theme) =>
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
   }
 
-const standard = baseTheme.transitions.duration.standard
+const standard = darkTheme.transitions.duration.standard
 const root = () => screen.getByTestId('collapse')
 const view = (props: Partial<CollapseProps> = {}) => (
   <Collapse data-testid="collapse" {...props}>
@@ -113,10 +113,10 @@ describe('Collapse', () => {
     it('moves over the standard time and easing of the theme, or the ones it is given', () => {
       const { rerender } = mount(view())
       expect(transitionOf()).toContain(
-        `height ${standard / 1000}s ${baseTheme.transitions.easing.standard}`
+        `height ${standard / 1000}s ${darkTheme.transitions.easing.standard}`
       )
       rerender(view({ timeout: 90, easing: 'exit' }))
-      expect(transitionOf()).toContain(`height 0.09s ${baseTheme.transitions.easing.exit}`)
+      expect(transitionOf()).toContain(`height 0.09s ${darkTheme.transitions.easing.exit}`)
     })
   })
 
@@ -177,7 +177,7 @@ describe('Collapse', () => {
       }
       // shouldAppear is off: open at once.
       expect(root().style.width).toBe('')
-      expect(transitionOf()).toContain(`width 0.077s ${baseTheme.transitions.easing.enter}`)
+      expect(transitionOf()).toContain(`width 0.077s ${darkTheme.transitions.easing.enter}`)
       rerender(view({ isShown: false, orientation: 'vertical', collapsedSize: 5 }))
       tick(77)
       expect(root()).toHaveStyle({ height: '5px' })

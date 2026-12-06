@@ -21,14 +21,10 @@ The colours come from `theme.syntax`, which a theme must have: merge `syntaxDark
 your own. `theme.components.CodeBlock` styles the slots `root` and `surface`.
 
 ```ts
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { syntaxDark } from '@gild-ui/vue-markdown/CodeBlock'
 
-export const dark = createTheme(baseTheme, {
-  name: 'dark',
-  colorScheme: 'dark',
-  syntax: syntaxDark,
-})
+export const dark = createTheme(darkTheme, { syntax: syntaxDark })
 ```
 
 The button writes to `navigator.clipboard`; where there is none (an insecure context) it does nothing.

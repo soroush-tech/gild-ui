@@ -3,7 +3,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { MenuItem } from '../../MenuItem'
 import { MenuDivider } from '../MenuDivider'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import type { ReactNode } from 'react'
 import { MenuList } from './MenuList'
@@ -192,14 +192,14 @@ describe('MenuList', () => {
       </MenuList>
     )
     expect(row('Inherits')).toHaveStyle({
-      paddingTop: baseTheme.space[0.5],
-      color: baseTheme.text.primary,
+      paddingTop: darkTheme.space[0.5],
+      color: darkTheme.text.primary,
     })
     expect(getComputedStyle(row('Inherits')).paddingInlineStart).toBe(
-      baseTheme.space[baseTheme.sizes.sm.paddingLeft]
+      darkTheme.space[darkTheme.sizes.sm.paddingLeft]
     )
     expect(row('Overrides')).toHaveStyle({
-      paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop],
+      paddingTop: darkTheme.space[darkTheme.sizes.lg.paddingTop],
     })
   })
 
@@ -238,8 +238,8 @@ describe('MenuList theme defaults', () => {
       { wrapper: withTheme(theme) }
     )
     expect(row('Cut')).toHaveStyle({
-      color: baseTheme.text.secondary,
-      paddingTop: baseTheme.space[0.5],
+      color: darkTheme.text.secondary,
+      paddingTop: darkTheme.space[0.5],
     })
     row('Cut').focus()
     fireEvent.keyDown(row('Cut'), { key: 'ArrowUp' })

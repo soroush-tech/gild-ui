@@ -1,4 +1,4 @@
-import { baseTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Flex } from './Flex'
 
@@ -35,7 +35,7 @@ describe('Flex', () => {
 
   it('applies theme.components.Flex and theme.components.View', () => {
     const themes = defineThemes(
-      { light: baseTheme },
+      { light: darkTheme },
       {
         Flex: { styleOverrides: { root: { color: 'red' } } },
         View: { styleOverrides: { root: { opacity: 0.5 } } },

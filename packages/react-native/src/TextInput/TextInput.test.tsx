@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { FormControl } from '../../../react/src/FormControl'
@@ -7,7 +7,7 @@ import { call, hostProps, painted } from '../../vitest.react-native'
 import { TextInput } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
 // The platform field is the root's child: the host with the `testID` of the input slot.
 const field = { input: { 'data-testid': 'input' } }
 // A `data-testid` of the component is the field's: the root takes its own from `slotProps.root`.
@@ -20,17 +20,17 @@ describe('TextInput', () => {
     expect(painted('root')).toMatchObject({
       flexDirection: 'row',
       minWidth: 192,
-      backgroundColor: baseTheme.background.terminal,
+      backgroundColor: darkTheme.background.terminal,
       borderWidth: 1,
       borderStyle: 'solid',
-      borderColor: baseTheme.palette.primary.light,
+      borderColor: darkTheme.palette.primary.light,
     })
     expect(painted('input')).toMatchObject({
       flex: 1,
       paddingTop: 8,
       paddingLeft: 16,
       fontSize: 14,
-      color: baseTheme.palette.primary.main,
+      color: darkTheme.palette.primary.main,
     })
   })
 
@@ -72,13 +72,13 @@ describe('TextInput', () => {
     expect(hostProps('input')).toMatchObject({
       value: '42',
       placeholder: 'Age',
-      placeholderTextColor: 'rgba(0, 252, 64, 0.5)',
+      placeholderTextColor: 'rgba(224, 224, 224, 0.5)',
     })
   })
 
   it('takes the color of the typed value from `textColor`', () => {
     renderThemed(<TextInput textColor="secondary" slotProps={field} />)
-    expect(painted('input').color).toBe(baseTheme.text.secondary)
+    expect(painted('input').color).toBe(darkTheme.text.secondary)
   })
 
   it('takes the focus color on focus, and gives it back on blur', () => {
@@ -92,16 +92,16 @@ describe('TextInput', () => {
       />
     )
     act(() => call('input', 'onFocus', {}))
-    expect(painted('root').borderColor).toBe(baseTheme.palette.primary.main)
+    expect(painted('root').borderColor).toBe(darkTheme.palette.primary.main)
     expect(onFocus).toHaveBeenCalledOnce()
     act(() => call('input', 'onBlur', {}))
-    expect(painted('root').borderColor).toBe(baseTheme.palette.primary.light)
+    expect(painted('root').borderColor).toBe(darkTheme.palette.primary.light)
     expect(onBlur).toHaveBeenCalledOnce()
   })
 
   it('takes the error color, in error', () => {
     renderThemed(<TextInput slotProps={frame('root')} variant="outlined" error />)
-    expect(painted('root').borderColor).toBe(baseTheme.palette.error.main)
+    expect(painted('root').borderColor).toBe(darkTheme.palette.error.main)
   })
 
   it('is not editable when disabled or read only, and faded when disabled', () => {
@@ -156,7 +156,7 @@ describe('TextInput', () => {
     )
     expect(painted('inherited')).toMatchObject({
       opacity: 0.5,
-      borderColor: baseTheme.palette.error.main,
+      borderColor: darkTheme.palette.error.main,
     })
     expect(painted('input').paddingTop).toBe(12)
     expect(painted('own')).not.toHaveProperty('opacity')

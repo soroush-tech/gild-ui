@@ -11,6 +11,11 @@ export class Names {
     })
   }
 
+  /** Whether the file uses `name` nowhere yet. */
+  isFree(name: string): boolean {
+    return !this.used.has(name)
+  }
+
   /** `base`, or `base2`, `base3`, ... the first the file does not use; it is used from now on. */
   claim(base: string): string {
     let name = base

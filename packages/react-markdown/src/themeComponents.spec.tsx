@@ -2,7 +2,7 @@ import { type ReactNode } from 'react'
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, cleanup, fireEvent, screen } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, defineThemes, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, defineThemes, darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { CodeBlock } from './CodeBlock'
 import { syntaxDark } from './CodeBlock/CodeBlock.data'
@@ -105,7 +105,7 @@ const cases: Case[] = [
 describe('theme.components styleOverrides', () => {
   it.each(cases)('$name applies styleOverrides.$slot', ({ name, slot, label, ui, open }) => {
     const theme = defineThemes(
-      { theme: createTheme(baseTheme, { syntax: syntaxDark }) },
+      { theme: createTheme(darkTheme, { syntax: syntaxDark }) },
       { [name]: { styleOverrides: { [slot]: MARKER } } }
     ).theme
     render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Tooltip, type TooltipProps } from './Tooltip'
 import { themeWith } from '../utils/test/themeWith'
@@ -809,13 +809,13 @@ describe('Tooltip', () => {
       renderWithTheme(view({ defaultOpen: true }))
       expect(tooltip()).toHaveStyle({
         position: 'fixed',
-        zIndex: String(baseTheme.zOrder.tooltip),
+        zIndex: String(darkTheme.zOrder.tooltip),
       })
     })
 
     it('takes the layer it is given', () => {
       renderWithTheme(view({ defaultOpen: true, layer: 'modal' }))
-      expect(tooltip()).toHaveStyle({ zIndex: String(baseTheme.zOrder.modal) })
+      expect(tooltip()).toHaveStyle({ zIndex: String(darkTheme.zOrder.modal) })
     })
 
     it('sits above its child by default, a gap away', () => {
@@ -960,9 +960,9 @@ describe('Tooltip', () => {
     it('is square, on the modal background, in the theme text, by default', () => {
       renderWithTheme(view({ defaultOpen: true }))
       expect(tooltip()).toHaveStyle({
-        borderRadius: baseTheme.radii.sq,
-        backgroundColor: baseTheme.background.modal,
-        color: baseTheme.text.initial,
+        borderRadius: darkTheme.radii.sq,
+        backgroundColor: darkTheme.background.modal,
+        color: darkTheme.text.initial,
       })
     })
 
@@ -977,9 +977,9 @@ describe('Tooltip', () => {
         })
       )
       expect(tooltip()).toHaveStyle({
-        borderRadius: baseTheme.radii.lg,
-        backgroundColor: baseTheme.background.paper,
-        color: baseTheme.text.secondary,
+        borderRadius: darkTheme.radii.lg,
+        backgroundColor: darkTheme.background.paper,
+        color: darkTheme.text.secondary,
       })
       const arrow = tooltip().querySelector('[aria-hidden="true"]') as HTMLElement
       expect(getComputedStyle(arrow).backgroundColor).toBe(
@@ -993,9 +993,9 @@ describe('Tooltip', () => {
       })
       render(view({ defaultOpen: true }), { wrapper: withTheme(theme) })
       expect(tooltip()).toHaveStyle({
-        borderRadius: baseTheme.radii.md,
-        backgroundColor: baseTheme.background.paper,
-        color: baseTheme.text.secondary,
+        borderRadius: darkTheme.radii.md,
+        backgroundColor: darkTheme.background.paper,
+        color: darkTheme.text.secondary,
       })
     })
   })
@@ -1020,7 +1020,7 @@ describe('Tooltip', () => {
         },
       })
       const { unmount } = render(view({ defaultOpen: true }), { wrapper: withTheme(theme) })
-      expect(tooltip()).toHaveStyle({ zIndex: String(baseTheme.zOrder.modal) })
+      expect(tooltip()).toHaveStyle({ zIndex: String(darkTheme.zOrder.modal) })
       expect(tooltip().querySelector('[aria-hidden="true"]')).toBeInTheDocument()
       fireEvent.mouseEnter(button())
       tick(1000)
@@ -1038,7 +1038,7 @@ describe('Tooltip', () => {
       )
       fireEvent.mouseEnter(button())
       tick(5)
-      expect(tooltip()).toHaveStyle({ zIndex: String(baseTheme.zOrder.tooltip) })
+      expect(tooltip()).toHaveStyle({ zIndex: String(darkTheme.zOrder.tooltip) })
     })
 
     it('styles the surface and the arrow from styleOverrides', () => {

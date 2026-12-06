@@ -138,7 +138,7 @@
     "from": "@soroush.tech/design-system/theme: `createTheme`, `baseTheme`, `themeDefault`, the token scales (`space`, `radii`, `typography`, ...), `up/down/only/between/not`, `containerQueries`, `Theme*`, `Palette*`, `*Entry`, `Layout*`, `DeepPartial`, `ThemeOverride`, ... (70 names)",
     "to": "@gild-ui/core/theme",
     "kind": "mechanical",
-    "how": "Import rewrite per name (the old `./theme` mixed pure tokens and React; the new core has the pure part). Same names, same values: `baseTheme` has 223 leaf keys on both sides, 0 added, 0 removed, 0 changed (basetheme-diff.json).",
+    "how": "Import rewrite per name (the old `./theme` mixed pure tokens and React; the new core has the pure part). Same names. `baseTheme` had 223 leaf keys on both sides, 0 added, 0 removed, 0 changed (basetheme-diff.json), until 2026-12-06: it is the structure of a theme with no color now, and the dark theme it was is `darkTheme` (THM-013).",
     "evidence": [
       "npm @soroush.tech/design-system@2.2.0:package.json:634",
       "HEAD:packages/core/package.json:33"
@@ -1044,6 +1044,19 @@
     "kind": "mechanical",
     "how": "In the file the step registers the themes in, and in the files it imports by a relative path, the step rewrites `Theme['<key>']` where it types a value (`const x: Theme['k']`, `satisfies Theme['k']`, inside `Partial<...>` or `Record<...>` too) to the type of the key (`ThemeLayout`, `ThemePalette`, ..., `string` or `number[]` for a plain key), adds the types to the import of `@gild-ui/core/theme` and drops `Theme` where nothing else uses it. A parameter typed `Theme['k']`, and `Theme['k']` in any other file, stay: there it reads the app's theme, as it should. A key the theme's shape does not have (one a library or the app adds) is reported.",
     "message": "The themes are registered in this file, so a value typed with a key of `Theme` reads the type of the themes it is part of, which TypeScript cannot work out: type it with the interface you add the key to, or drop the annotation."
+  },
+  {
+    "id": "THM-013",
+    "area": "theme",
+    "from": "`baseTheme`, a complete dark theme: given to `ThemeProvider` or `configure`, its colors read (`baseTheme.palette.primary.main`), or the base of `createTheme(baseTheme, { ... })` that sets a few colors",
+    "to": "`baseTheme` is the structure of every theme with no color (space, sizes, breakpoints, typography, radii, ...), and the dark theme it was is `darkTheme`; `lightTheme` is new. `createTheme(baseTheme, overrides)` asks for every color group (2026-12-06: an app sets its brand on `lightTheme` or `darkTheme`, or every color itself)",
+    "kind": "mechanical",
+    "how": "Where the file reads `baseTheme` of an old theme path, the step reads `darkTheme` instead, so the app looks the same: the reference and the import (`baseTheme as x` keeps the local name `x`; a shorthand property and a local export keep the name they give). The first argument of a `createTheme` call whose overrides are an object that sets every color group in full - `colorScheme`, `palette` with each of its seven colors and their four shades, `background`, `text`, `border`, `skeleton`, `switch`, `shadow`, `shadows`, `logoFilter`, `portraitBlend`, with no spread or computed key - stays `baseTheme`, and `darkTheme` joins the import when the file reads both. A reference inside a range another edit of the step moves (the value of a `slotProps.list.onKeyDown`) cannot be edited: then the import brings `darkTheme` in under the old local name (`darkTheme as baseTheme`), which a full theme on it builds the same. A re-export (`export { baseTheme } from ...`) stays. Nothing is reported.",
+    "evidence": [
+      "2.2.0:packages/design-system/src/theme/themes.ts:1161",
+      "HEAD:packages/core/src/theme/baseTheme.ts",
+      "HEAD:packages/core/src/theme/darkTheme.ts"
+    ]
   },
   {
     "id": "STY-001",

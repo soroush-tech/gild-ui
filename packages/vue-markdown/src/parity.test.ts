@@ -18,7 +18,7 @@ import { createElement } from 'react'
 import { renderToString as renderReact } from 'react-dom/server'
 import { createSSRApp, h } from 'vue'
 import { renderToString as renderVue } from 'vue/server-renderer'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { configure as configureReact } from '@gild-ui/react/engine'
 import { ThemeProvider as ReactThemeProvider } from '@gild-ui/react/ThemeProvider'
 import { Preview as ReactPreview } from '@gild-ui/react-markdown/Preview'
@@ -26,7 +26,7 @@ import { syntaxLight } from '@gild-ui/react-markdown/CodeBlock'
 import { ThemeProvider } from '@gild-ui/vue/ThemeProvider'
 import { Preview } from './Preview'
 
-const theme = createTheme(baseTheme, { syntax: syntaxLight })
+const theme = createTheme(darkTheme, { syntax: syntaxLight })
 configureReact({ serverTheme: theme })
 
 // The elements whose engine classes are compared.

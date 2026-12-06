@@ -26,8 +26,8 @@ npx @soroush.design/cli init
 
 It shows every change before it makes one, and writes nothing until you say yes:
 
-- `src/theme/themes` - a `light` and a `dark` theme, each a `createTheme(baseTheme, {...})` call
-  you make your own, gathered by `defineThemes`, with the registration of the themes' types and the
+- `src/theme/themes` - a `light` and a `dark` theme, `createTheme(lightTheme, {})` and
+  `createTheme(darkTheme, {})`, neutral until you set your brand in them, gathered by `defineThemes`, with the registration of the themes' types and the
   theme the app starts in as the default;
 - `src/theme/Providers` - the `ThemeProvider` with the base page styles;
 - your root - what it renders is wrapped in `<Providers>`;
@@ -57,12 +57,12 @@ Every component reads its colors, spacing, and typography from the theme. Wrap y
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
 export const themes = defineThemes(
   {
-    light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
-    dark: createTheme(baseTheme, { name: 'dark', colorScheme: 'dark' }),
+    light: createTheme(lightTheme, {}),
+    dark: createTheme(darkTheme, {}),
   },
   {}
 )
@@ -96,9 +96,11 @@ Call `setup()` first in each entry of the app that runs first: the top of `main.
 `instrumentation-client.ts` and the root layout in Next.js. [The engine](/react/engine/) lists them
 all. The same call again does nothing.
 
-`baseTheme` is a complete dark-schemed default, so empty overrides are a valid start. The second
-argument of `defineThemes` holds the looks of the components, the same in every theme.
-See [Theming](/react/theme/) for building light and dark brand themes.
+`lightTheme` and `darkTheme` are complete and neutral, so empty overrides are a valid start: set your
+brand in them (`palette.primary`, ...). `baseTheme` is the structure of both with no color, for an
+app that sets every color itself. The second argument of `defineThemes` holds the looks of the
+components, the same in every theme. See [Theming](/react/theme/) for building light and dark brand
+themes.
 
 ## Fonts
 

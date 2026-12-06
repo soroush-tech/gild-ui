@@ -3,9 +3,9 @@
 // annotation reads the theme it annotates; `expect-errors.txt` holds what the output must say. Leave
 // a theme unannotated (`createTheme` types it), or annotate it with `ThemeShape`, which drops the
 // keys it adds.
-import { baseTheme, createTheme, defineThemes, type Theme } from '@gild-ui/core/theme'
+import { createTheme, defineThemes, lightTheme, type Theme } from '@gild-ui/core/theme'
 
-const light: Theme = createTheme(baseTheme, {
+const light: Theme = createTheme(lightTheme, {
   palette: {
     brand: { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#ffffff' },
   },

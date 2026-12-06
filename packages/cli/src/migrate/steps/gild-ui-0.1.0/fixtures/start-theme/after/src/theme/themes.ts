@@ -1,8 +1,8 @@
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme as darkBaseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 
-const lightTheme = createTheme(baseTheme, { name: 'light' })
+const lightTheme = createTheme(darkBaseTheme, { name: 'light' })
 
-const darkTheme = createTheme(baseTheme, { name: 'dark' })
+const darkTheme = createTheme(darkBaseTheme, { name: 'dark' })
 
 export const themes = defineThemes({ light: lightTheme, dark: darkTheme }, {})
 

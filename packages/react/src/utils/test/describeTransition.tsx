@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, screen } from '@testing-library/react'
 import type { ComponentType, ReactElement } from 'react'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import type { TransitionProps } from '../useTransition'
 import { renderWithTheme } from './renderWithTheme'
 
@@ -69,12 +69,12 @@ export function describeTransition(
       const { rerender } = mount(view())
       rerender(view({ isShown: true }))
       expect(child()).toHaveStyle(shown)
-      tick(baseTheme.transitions.duration.standard)
+      tick(darkTheme.transitions.duration.standard)
       expect(child()).toHaveStyle(shown)
       rerender(view({ isShown: false }))
       expectStyle(out)
       expect(child()).not.toHaveStyle({ visibility: 'hidden' })
-      tick(baseTheme.transitions.duration.standard)
+      tick(darkTheme.transitions.duration.standard)
       expect(child()).toHaveStyle({ ...out, visibility: 'hidden' })
     })
 
@@ -83,14 +83,14 @@ export function describeTransition(
       const { transition } = child().style
       for (const property of properties) {
         expect(transition).toContain(
-          `${property} ${baseTheme.transitions.duration.standard}ms ${baseTheme.transitions.easing.standard}`
+          `${property} ${darkTheme.transitions.duration.standard}ms ${darkTheme.transitions.easing.standard}`
         )
       }
     })
 
     it('takes its time and easing from its props', () => {
       mount(view({ isShown: true, timeout: 90, easing: 'enter' }))
-      expect(child().style.transition).toContain(`90ms ${baseTheme.transitions.easing.enter}`)
+      expect(child().style.transition).toContain(`90ms ${darkTheme.transitions.easing.enter}`)
     })
 
     it('keeps the style and the ref of its child', () => {
@@ -110,7 +110,7 @@ export function describeTransition(
       rerender(view({ shouldMountOnEnter: true, shouldUnmountOnExit: true, isShown: true }))
       expect(child()).toBeInTheDocument()
       rerender(view({ shouldMountOnEnter: true, shouldUnmountOnExit: true, isShown: false }))
-      tick(baseTheme.transitions.duration.standard)
+      tick(darkTheme.transitions.duration.standard)
       expect(screen.queryByTestId('child')).not.toBeInTheDocument()
     })
 
@@ -119,10 +119,10 @@ export function describeTransition(
       const onExited = vi.fn()
       const { rerender } = mount(view({ onEntered, onExited }))
       rerender(view({ onEntered, onExited, isShown: true }))
-      tick(baseTheme.transitions.duration.standard)
+      tick(darkTheme.transitions.duration.standard)
       expect(onEntered).toHaveBeenCalledWith(child())
       rerender(view({ onEntered, onExited, isShown: false }))
-      tick(baseTheme.transitions.duration.standard)
+      tick(darkTheme.transitions.duration.standard)
       expect(onExited).toHaveBeenCalledWith(child())
     })
   })

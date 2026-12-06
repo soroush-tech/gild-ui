@@ -44,7 +44,7 @@ npx skills add soroush-tech/design-system
 | ----------------- | ------------------------------------------------ | --------------------------------------------------------------------------- |
 | `list_components` | `package?`                                       | Every component with its category, summary, and exact subpath import        |
 | `get_component`   | `name`, `part?` (`all`/`intro`/`api`/`examples`) | The component's README - `api` is its props with token values and defaults  |
-| `get_tokens`      | `scale?`                                         | The token contract from `baseTheme`: space, palette, radii, typography, ... |
+| `get_tokens`      | `scale?`                                         | The token contract from `darkTheme`: space, palette, radii, typography, ... |
 | `list_docs`       | -                                                | The guide index: installation, usage, theming, layout kit                   |
 | `get_doc`         | `id`                                             | One guide or reference in full                                              |
 | `search_docs`     | `query`                                          | Best matches across components and guides, with snippets                    |
@@ -68,7 +68,7 @@ bundle without going through MCP.
 
 Nothing here is hand-written documentation. At build time the package reads the
 component registry and README splitter from the workspace, pulls each component's
-`README.md`, and serializes the live `baseTheme` object. The docs site at
+`README.md`, and serializes the live `darkTheme` object. The docs site at
 gild-ui.soroush.design renders the same sources, so the two cannot drift.
 
 ## License

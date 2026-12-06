@@ -1,5 +1,5 @@
 import { h } from 'vue'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '..'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Button } from './Button'
@@ -57,7 +57,7 @@ describe('Button', () => {
 
   it('lets the style props win over the theme', () => {
     const themes = defineThemes(
-      { light: baseTheme },
+      { light: darkTheme },
       { Button: { styleOverrides: { root: { margin: 0 } } } }
     )
     const rules = rulesOf(
@@ -230,7 +230,7 @@ describe('Button', () => {
   })
 
   describe('the theme', () => {
-    const themes = defineThemes({ light: baseTheme }, {
+    const themes = defineThemes({ light: darkTheme }, {
       Button: {
         defaultProps: { variant: 'outlined', color: 'secondary', size: 'lg', shape: 'pill' },
         styleOverrides: {
@@ -277,7 +277,7 @@ describe('Button', () => {
     })
 
     it('takes the defaults of the theme', () => {
-      const theme = createTheme(baseTheme, {
+      const theme = createTheme(darkTheme, {
         defaults: { buttonVariant: 'text', color: 'secondary', size: 'sm' },
       })
       const rules = rulesOf(mountComponent(Button, {}, {}, theme).find('button').element)

@@ -3,7 +3,7 @@
  * Not part of design-system's own scales; `../themeTypes.ts` augments
  * `@gild-ui/core/internal` so `theme.syntax` is available wherever this
  * package is imported. Merge one of the presets below into your theme via
- * `createTheme(baseTheme, { syntax: syntaxDark })`, or supply your own.
+ * `createTheme(darkTheme, { syntax: syntaxDark })`, or supply your own.
  */
 export interface ThemeSyntax {
   /** Default code text - plain identifiers, operators, punctuation. */

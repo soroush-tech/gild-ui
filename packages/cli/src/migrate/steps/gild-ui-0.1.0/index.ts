@@ -3,6 +3,7 @@
 // reads each file of the app once, makes the edits the inventory marks mechanical, and reports
 // the rest with its file and line.
 import type { Change, MigrationApp, MigrationStep } from '../../step'
+import { BaseThemeMigrator } from './baseTheme'
 import { docsLink, finding, OLD_PACKAGES, RELEVANT } from './data'
 import { planManifest, sectionOf, type AppFacts } from './dependencies'
 import { detectInSource, detectInText } from './detect'
@@ -59,14 +60,19 @@ function planSource(
   const slots = planSlotProps(text, ast, imports)
   const server = planServerExtraction(text, ast, imports, names)
   const globals = planGlobalStyles(text, ast, imports, names, /\.[cm]?tsx?$/.test(path))
-  const edits = [
-    ...imports.collectEdits(),
+  const base = new BaseThemeMigrator(text, ast, imports, names)
+  // The imports are rendered once for where they end, then again once `baseTheme` has settled
+  // what it imports.
+  imports.collectEdits()
+  const others = [
     ...styles.collectEdits(imports.importsEnd),
     ...theme.edits,
     ...slots.edits,
     ...server.edits,
     ...globals.edits,
   ]
+  base.settle(others)
+  const edits = [...imports.collectEdits(), ...others, ...base.edits]
   // Each report on the line it is on in the file the step leaves, which is what a person opens.
   const reports = [
     ...imports.reports,

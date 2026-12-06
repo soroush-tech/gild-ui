@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { CodeBlock } from './CodeBlock'
 import { syntaxDark } from './CodeBlock.data'
 
-const theme = createTheme(baseTheme, { syntax: syntaxDark })
+const theme = createTheme(darkTheme, { syntax: syntaxDark })
 const renderWithTheme = (ui: ReactNode) => render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
 
 const writeText = vi.fn()

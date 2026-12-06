@@ -3,10 +3,10 @@
 // a key, as the web's does - the app forgot to register its themes. A template checks a component as
 // `new ThemeProvider(props)`, which is what this file writes.
 import { ThemeProvider } from '@gild-ui/vue/ThemeProvider'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
 
-const light = createTheme(baseTheme, { palette: { primary: { main: '#0a7a5a' } } })
-const brand = createTheme(baseTheme, {
+const light = createTheme(lightTheme, { palette: { primary: { main: '#0a7a5a' } } })
+const brand = createTheme(darkTheme, {
   palette: {
     brand: { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#ffffff' },
   },
@@ -14,7 +14,7 @@ const brand = createTheme(baseTheme, {
 
 export const builtIn = [
   new ThemeProvider({}),
-  new ThemeProvider({ theme: baseTheme }),
+  new ThemeProvider({ theme: darkTheme }),
   new ThemeProvider({ theme: light, defaults: { size: 'sm' } }),
 ]
 // @ts-expect-error -- `palette.brand` is a key the built-in theme lacks

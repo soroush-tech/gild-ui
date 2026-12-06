@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render as renderRTL, screen, waitFor } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
 import mermaid from 'mermaid'
 import { syntaxDark } from '../CodeBlock/CodeBlock.data'
 import { Mermaid } from './Mermaid'
@@ -22,7 +22,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve))
 
 // `Mermaid` always renders a `CodeBlock` fallback until its diagram resolves, so every
 // theme rendering it here - success or failure - needs `theme.syntax`.
-const theme = createTheme(baseTheme, { syntax: syntaxDark })
+const theme = createTheme(darkTheme, { syntax: syntaxDark })
 const renderWithTheme = (ui: ReactNode) =>
   renderRTL(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
 
@@ -41,14 +41,13 @@ describe('Mermaid', () => {
 
   it('uses light-mode derivations and merges theme.mermaid overrides for a light theme', async () => {
     render.mockResolvedValue({ svg: '<svg data-testid="override"></svg>' } as never)
-    const lightTheme = createTheme(baseTheme, {
-      colorScheme: 'light',
+    const light = createTheme(lightTheme, {
       mermaid: { primaryColor: '#BB2528' },
       syntax: syntaxDark,
     })
 
     renderRTL(
-      <ThemeProvider theme={lightTheme}>
+      <ThemeProvider theme={light}>
         <Mermaid chart="graph TD; A-->B" />
       </ThemeProvider>
     )

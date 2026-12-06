@@ -5,7 +5,7 @@
 // `theme.components.MarkdownPreview` and `theme.syntax` type-check for npm consumers.
 import '@gild-ui/react-native-markdown'
 import type { ThemeComponents } from '@gild-ui/react-native'
-import { baseTheme, createTheme, type Theme } from '@gild-ui/core/theme'
+import { baseTheme, createTheme, darkTheme, type Theme } from '@gild-ui/core/theme'
 
 // The two named roots the package registers resolve to configurable component slots.
 export const preview: ThemeComponents['MarkdownPreview'] = {
@@ -37,4 +37,4 @@ export const syntax: Theme['syntax'] = {
 
 // ...and reaches the base theme and what `createTheme` builds: the package adds it to the core's shape.
 export const baseKeyword: string | undefined = baseTheme.syntax?.keyword
-export const builtKeyword: string = createTheme(baseTheme, { syntax }).syntax.keyword
+export const builtKeyword: string = createTheme(darkTheme, { syntax }).syntax.keyword

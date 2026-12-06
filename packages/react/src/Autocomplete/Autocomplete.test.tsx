@@ -5,7 +5,7 @@ import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { FormHelperText } from '../FormHelperText'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Autocomplete, type AutocompleteProps } from './Autocomplete'
 import { themeWith } from '../utils/test/themeWith'
@@ -544,12 +544,12 @@ describe('Autocomplete', () => {
       renderWithTheme(view({ variant: 'outlined' }))
       key('ArrowDown')
       expect(frame()).toHaveStyle({
-        borderRadius: baseTheme.radii.sq,
-        color: baseTheme.palette.primary.main,
+        borderRadius: darkTheme.radii.sq,
+        color: darkTheme.palette.primary.main,
       })
       expect(popup()).toHaveStyle({
-        borderRadius: baseTheme.radii.sq,
-        backgroundColor: baseTheme.background.modal,
+        borderRadius: darkTheme.radii.sq,
+        backgroundColor: darkTheme.background.modal,
       })
     })
 
@@ -559,18 +559,18 @@ describe('Autocomplete', () => {
       )
       key('ArrowDown')
       expect(frame()).toHaveStyle({
-        borderRadius: baseTheme.radii.lg,
-        color: baseTheme.text.secondary,
+        borderRadius: darkTheme.radii.lg,
+        color: darkTheme.text.secondary,
       })
       expect(popup()).toHaveStyle({
-        borderRadius: baseTheme.radii.lg,
-        backgroundColor: baseTheme.background.paper,
+        borderRadius: darkTheme.radii.lg,
+        backgroundColor: darkTheme.background.paper,
       })
     })
 
     it('rounds no frame that is only a line or text', () => {
       renderWithTheme(view({ variant: 'underline', borderRadius: 'lg' }))
-      expect(frame()).not.toHaveStyle({ borderRadius: baseTheme.radii.lg })
+      expect(frame()).not.toHaveStyle({ borderRadius: darkTheme.radii.lg })
     })
 
     it('takes its text color from its FormControl', () => {
@@ -579,7 +579,7 @@ describe('Autocomplete', () => {
           <Autocomplete options={CITIES} aria-label="City" />
         </FormControl>
       )
-      expect(frame()).toHaveStyle({ color: baseTheme.text.secondary })
+      expect(frame()).toHaveStyle({ color: darkTheme.text.secondary })
     })
   })
 

@@ -8,7 +8,7 @@ import type { TextInputColor, TextInputSize } from '../../TextInput'
 import type { SelectColor, SelectSize } from '../../Select'
 import type { FormControlProps } from '../../FormControl'
 import type { AppBarSize } from '../../AppBar'
-import { baseTheme, type CSSObject } from '../../theme/themes'
+import { darkTheme, type CSSObject } from '../../theme/themes'
 import {
   space,
   typography,
@@ -111,9 +111,9 @@ const objectKeys = <T extends object>(obj: T) => Object.keys(obj) as Array<keyof
 // --- Derived from component mappings ---
 
 export const typographyVariantTokens = objectKeys(typography)
-export const textColorTokens = objectKeys(baseTheme.text)
-export const backgroundTokens = objectKeys(baseTheme.background)
-export const borderColorTokens = objectKeys(baseTheme.border)
+export const textColorTokens = objectKeys(darkTheme.text)
+export const backgroundTokens = objectKeys(darkTheme.background)
+export const borderColorTokens = objectKeys(darkTheme.border)
 
 export const spaceTokens = objectKeys(space).map((k) => (k === 'auto' ? k : Number(k)))
 
@@ -125,7 +125,7 @@ export const letterSpacingTokens = objectKeys(letterSpacings)
 export const borderRadiiTokens = objectKeys(radii)
 export const borderWidthTokens = objectKeys(borderWidths)
 export const avatarSizeTokens = objectKeys(avatar)
-export const buttonColorTokens = objectKeys(baseTheme.palette) satisfies ButtonColor[]
+export const buttonColorTokens = objectKeys(darkTheme.palette) satisfies ButtonColor[]
 export const buttonSizeTokens = objectKeys(sizes) satisfies ButtonSize[]
 export const circularProgressColorTokens = [
   ...buttonColorTokens,
@@ -230,4 +230,4 @@ export const borderStyleTokens = [
   'none',
 ] satisfies CSSObject['borderStyle']
 
-export const zOrderTokens = objectKeys(baseTheme.zOrder)
+export const zOrderTokens = objectKeys(darkTheme.zOrder)

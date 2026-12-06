@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { View } from '../View'
 import { Fab, type FabProps } from './Fab'
@@ -24,7 +24,7 @@ describe('Fab in a browser', () => {
   it('keeps the least touch target square around the smallest fab, without drawing it larger', async () => {
     renderWithTheme(view({ size: 'sm' }))
     const box = fab().getBoundingClientRect()
-    const target = px(baseTheme.space[6])
+    const target = px(darkTheme.space[6])
     expect(box.width).toBeLessThan(target)
     // A point outside the drawn fab, inside the target, still hits it.
     const gap = (target - box.width) / 2 - 1
@@ -45,7 +45,7 @@ describe('Fab in a browser', () => {
   it('moves its shadow over the theme duration, with the theme easing', () => {
     renderWithTheme(view())
     const style = getComputedStyle(fab())
-    const seconds = baseTheme.transitions.duration.standard / 1000
+    const seconds = darkTheme.transitions.duration.standard / 1000
     expect(style.transitionProperty).toContain('box-shadow')
     expect(style.transitionDuration.split(', ')).toContain(`${seconds}s`)
   })
@@ -63,7 +63,7 @@ describe('Fab in a browser', () => {
     )
     const box = fab().getBoundingClientRect()
     expect(box.width).toBeLessThanOrEqual(160)
-    expect(box.height).toBe(px(baseTheme.avatar.md))
+    expect(box.height).toBe(px(darkTheme.avatar.md))
     const label = screen.getByText(/A label that is far/)
     expect(label.scrollWidth).toBeGreaterThan(label.clientWidth)
     expect(getComputedStyle(label).textOverflow).toBe('ellipsis')
@@ -72,9 +72,9 @@ describe('Fab in a browser', () => {
   it('lets its padding and margin be theme space keys, winning over its own', () => {
     renderWithTheme(view({ variant: 'extended', px: 5, m: 2, children: 'Create' }))
     const style = getComputedStyle(fab())
-    expect(style.paddingLeft).toBe(baseTheme.space[5])
-    expect(style.paddingRight).toBe(baseTheme.space[5])
-    expect(style.margin).toBe(baseTheme.space[2])
+    expect(style.paddingLeft).toBe(darkTheme.space[5])
+    expect(style.paddingRight).toBe(darkTheme.space[5])
+    expect(style.margin).toBe(darkTheme.space[2])
   })
 
   it('collapses to a circle of its height with the icon centred, and extends again', async () => {
@@ -87,12 +87,12 @@ describe('Fab in a browser', () => {
         'aria-label': undefined,
       })
     const { rerender } = renderWithTheme(extended(false))
-    expect(fab().getBoundingClientRect().width).toBeGreaterThan(px(baseTheme.avatar.md))
+    expect(fab().getBoundingClientRect().width).toBeGreaterThan(px(darkTheme.avatar.md))
     rerender(extended(true))
     await vi.waitFor(() =>
-      expect(fab().getBoundingClientRect().width).toBeCloseTo(px(baseTheme.avatar.md), 0)
+      expect(fab().getBoundingClientRect().width).toBeCloseTo(px(darkTheme.avatar.md), 0)
     )
-    expect(fab().getBoundingClientRect().height).toBe(px(baseTheme.avatar.md))
+    expect(fab().getBoundingClientRect().height).toBe(px(darkTheme.avatar.md))
     // Once the label is gone the icon is in the middle of the circle.
     await vi.waitFor(() => {
       const box = fab().getBoundingClientRect()
@@ -103,7 +103,7 @@ describe('Fab in a browser', () => {
     expect(screen.getByRole('button', { name: 'Create' })).toBe(fab())
     rerender(extended(false))
     await vi.waitFor(() =>
-      expect(fab().getBoundingClientRect().width).toBeGreaterThan(px(baseTheme.avatar.md) * 2)
+      expect(fab().getBoundingClientRect().width).toBeGreaterThan(px(darkTheme.avatar.md) * 2)
     )
   })
 })

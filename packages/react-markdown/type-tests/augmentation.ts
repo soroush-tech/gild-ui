@@ -7,7 +7,7 @@
 // `theme.components.MarkdownPreview` and friends type-check for npm consumers.
 import '@gild-ui/react-markdown'
 import type { ThemeComponents } from '@gild-ui/react'
-import { baseTheme, createTheme, type Theme } from '@gild-ui/core/theme'
+import { baseTheme, createTheme, darkTheme, type Theme } from '@gild-ui/core/theme'
 
 // The three slots the package registers resolve to configurable component slots.
 export const editor: ThemeComponents['MarkdownEditor'] = {
@@ -39,5 +39,5 @@ export const mermaid: Theme['mermaid'] = {
 
 // ...and reaches the base theme and what `createTheme` builds: the package adds it to the core's shape.
 export const baseMermaid: string | undefined = baseTheme.mermaid?.lineColor
-export const builtMermaid: string = createTheme(baseTheme, { mermaid: { lineColor: '#F8B229' } })
+export const builtMermaid: string = createTheme(darkTheme, { mermaid: { lineColor: '#F8B229' } })
   .mermaid.lineColor

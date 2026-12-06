@@ -432,6 +432,16 @@ export class ImportEditor {
     this.extras.push(group)
   }
 
+  /** Writes the specifier of `local`, a name an old import brought in, as `text`, which binds `name`. */
+  respecify(local: string, text: string, name: string): void {
+    for (const group of this.groups.values()) {
+      if (group.keyword !== 'import') continue
+      for (const spec of group.specs) {
+        if (spec.name === local) Object.assign(spec, { text, name })
+      }
+    }
+  }
+
   /** Takes the name an old import brought in out of the file's imports, once nothing uses it. */
   dropLocal(name: string): void {
     for (const group of this.groups.values()) {

@@ -48,7 +48,11 @@ export const entryImportLines: Record<string, ImportLine> = {
   server: importLine(REACT_PACKAGE, ['styleServer'], 'server'),
   testing: importLine(REACT_PACKAGE, ['installPopover'], 'testing'),
   style: importLine(REACT_PACKAGE, ['styled', 'css']),
-  theme: importLine(CORE_PACKAGE, ['baseTheme', 'createTheme', 'defineThemes'], 'theme'),
+  theme: importLine(
+    CORE_PACKAGE,
+    ['createTheme', 'defineThemes', 'lightTheme', 'darkTheme'],
+    'theme'
+  ),
   utils: importLine(CORE_PACKAGE, ['alpha'], 'utils'),
 }
 

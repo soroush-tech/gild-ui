@@ -1,6 +1,8 @@
 {
   // The themes of `themesAnnotated.ts` after the step, registered (`typecheck.d.ts`): with a `: Theme`
   // left on any of them, the registration would read the theme it types, and the check would fail.
+  // `themesFull.ts`: a theme that sets every color type-checks on `baseTheme`, the others on
+  // `darkTheme`.
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2023", "DOM"],
@@ -17,5 +19,5 @@
       "@gild-ui/core/*": ["../../../../../../../core/dist/*.d.mts"]
     }
   },
-  "files": ["typecheck.d.ts", "after/src/themesAnnotated.ts"]
+  "files": ["typecheck.d.ts", "after/src/themesAnnotated.ts", "after/src/themesFull.ts"]
 }

@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react'
 const SvgArrowUpward = (props: SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="#9cff93" xmlns="http://www.w3.org/2000/svg" {...props}>
+  <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...props}>
     <path d="m4 12 1.41 1.41L11 7.83V20h2V7.83l5.58 5.58L20 12l-8-8z" />
   </svg>
 )

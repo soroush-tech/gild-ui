@@ -1,5 +1,5 @@
 import { resetForTests } from '@umber-style/vue/testing'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { syntaxLight } from '@gild-ui/react-markdown/CodeBlock'
 import { afterEach, beforeEach } from 'vitest'
 import { enableAutoUnmount } from '@vue/test-utils'
@@ -14,5 +14,5 @@ afterEach(() => {
 enableAutoUnmount(afterEach)
 beforeEach(() => {
   resetForTests()
-  configure({ serverTheme: createTheme(baseTheme, { syntax: syntaxLight }) })
+  configure({ serverTheme: createTheme(darkTheme, { syntax: syntaxLight }) })
 })

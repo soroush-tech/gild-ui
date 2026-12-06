@@ -1,5 +1,5 @@
 import { StyleSheet } from '@gild-ui/react-native'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { Linking } from 'react-native'
 import { vi } from 'vitest'
 import { call, giveImageSize, hostsOf, painted } from '../../vitest.react-native'
@@ -27,9 +27,9 @@ describe('Preview', () => {
   it('takes the type of each element from the theme', () => {
     draw('# One\n\n## Two\n\ntext')
     const [h1, h2, p] = texts().map(({ style }) => style)
-    expect(h1).toMatchObject({ fontSize: baseTheme.fontSizes[6], color: baseTheme.text.primary })
-    expect(h2.fontSize).toBe(baseTheme.fontSizes[5])
-    expect(p).toMatchObject({ color: baseTheme.text.secondary, marginBottom: 16 })
+    expect(h1).toMatchObject({ fontSize: darkTheme.fontSizes[6], color: darkTheme.text.primary })
+    expect(h2.fontSize).toBe(darkTheme.fontSizes[5])
+    expect(p).toMatchObject({ color: darkTheme.text.secondary, marginBottom: 16 })
   })
 
   it('gives a heading a margin a phone can read, and no em', () => {
@@ -44,9 +44,9 @@ describe('Preview', () => {
     draw('text\n\n- item')
     const [paragraph, item] = texts().map(({ style }) => style)
     expect(paragraph.lineHeight).toBe(
-      Math.round(baseTheme.fontSizes[2] * baseTheme.lineHeights.relaxed)
+      Math.round(darkTheme.fontSizes[2] * darkTheme.lineHeights.relaxed)
     )
-    expect(item.lineHeight).toBe(Math.round(baseTheme.fontSizes[2] * baseTheme.lineHeights.base))
+    expect(item.lineHeight).toBe(Math.round(darkTheme.fontSizes[2] * darkTheme.lineHeights.base))
     for (const { style } of texts()) expect(style.lineHeight ?? 99).toBeGreaterThan(8)
   })
 
@@ -81,7 +81,7 @@ describe('Preview', () => {
     draw('`code`')
     const code = texts().find(({ style }) => style.fontFamily === 'Menlo')
     expect(code?.style).toMatchObject({
-      backgroundColor: baseTheme.background.paper,
+      backgroundColor: darkTheme.background.paper,
       borderRadius: 4,
     })
   })
@@ -96,7 +96,7 @@ describe('Preview', () => {
       draw('[a link](https://example.com/page)')
       const link = hostsOf('Text').find((props) => props.role === 'link') ?? {}
       expect(painted(link)).toMatchObject({
-        color: baseTheme.text.primary,
+        color: darkTheme.text.primary,
         textDecorationLine: 'underline',
       })
       call(link, 'onPress')
@@ -180,8 +180,8 @@ describe('Preview', () => {
         'left',
         'right',
       ])
-      expect(cells[0].style.color).toBe(baseTheme.text.primary)
-      expect(cells[2].style.color).toBe(baseTheme.text.secondary)
+      expect(cells[0].style.color).toBe(darkTheme.text.primary)
+      expect(cells[2].style.color).toBe(darkTheme.text.secondary)
       expect(cells[2].style.marginBottom).toBeUndefined()
     })
 
@@ -268,7 +268,7 @@ describe('Preview', () => {
     const quote = hostsOf('View').find((props) => painted(props).borderLeftWidth)
     expect(painted(quote ?? {})).toMatchObject({
       borderLeftWidth: 2,
-      borderLeftColor: baseTheme.border.primary,
+      borderLeftColor: darkTheme.border.primary,
     })
   })
 
@@ -311,10 +311,10 @@ describe('Preview', () => {
         },
       })
       const styles = texts().map(({ style }) => style)
-      expect(styles[0].fontSize).toBe(baseTheme.fontSizes[5])
-      expect(styles[1].color).toBe(baseTheme.text.primary)
+      expect(styles[0].fontSize).toBe(darkTheme.fontSizes[5])
+      expect(styles[1].color).toBe(darkTheme.text.primary)
       expect(
-        styles.filter(({ color }) => color === baseTheme.text.error).length
+        styles.filter(({ color }) => color === darkTheme.text.error).length
       ).toBeGreaterThanOrEqual(4)
       const views = hostsOf('View').map((props) => painted(props))
       expect(views.filter(({ marginBottom }) => marginBottom === 32).length).toBeGreaterThanOrEqual(

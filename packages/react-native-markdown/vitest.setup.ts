@@ -1,5 +1,5 @@
 import { resetForTests } from '@umber-style/react-native/testing'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { afterEach, beforeEach } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import { configure } from '@gild-ui/react-native/engine'
@@ -10,7 +10,7 @@ import { forgetHosts } from './vitest.react-native'
 // markdown needs (the base theme and the syntax colours of `CodeBlock`), and no host rendered.
 beforeEach(() => {
   resetForTests()
-  configure({ serverTheme: createTheme(baseTheme, { syntax: syntaxLight }) })
+  configure({ serverTheme: createTheme(darkTheme, { syntax: syntaxLight }) })
 })
 afterEach(() => {
   cleanup()

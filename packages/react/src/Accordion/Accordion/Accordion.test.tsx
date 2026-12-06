@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState, type ReactNode } from 'react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { AccordionDetails } from '../AccordionDetails'
@@ -15,7 +15,7 @@ const withTheme = (theme: Theme) =>
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
   }
 
-const standard = baseTheme.transitions.duration.standard
+const standard = darkTheme.transitions.duration.standard
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const button = () => screen.getByRole('button', { name: 'Title' })
 // Closed, the region is hidden from the accessibility tree - and so has no name: it is looked for there.
@@ -124,7 +124,7 @@ describe('Accordion', () => {
   describe('gutters', () => {
     it('pads the summary at the sides, and not without them', () => {
       const { unmount } = renderWithTheme(view())
-      expect(button()).toHaveStyle({ paddingLeft: baseTheme.space[2] })
+      expect(button()).toHaveStyle({ paddingLeft: darkTheme.space[2] })
       unmount()
       renderWithTheme(view({ hasGutters: false }))
       expect(button()).toHaveStyle({ paddingLeft: '0px' })
@@ -152,18 +152,18 @@ describe('Accordion', () => {
     it('is square, on the paper, in the theme text, by default', () => {
       renderWithTheme(view())
       expect(root()).toHaveStyle({
-        borderRadius: baseTheme.radii.sq,
-        backgroundColor: baseTheme.background.paper,
-        color: baseTheme.text.initial,
+        borderRadius: darkTheme.radii.sq,
+        backgroundColor: darkTheme.background.paper,
+        color: darkTheme.text.initial,
       })
     })
 
     it('takes a radius, a background and a text color of its own', () => {
       renderWithTheme(view({ borderRadius: 'lg', bg: 'modal', textColor: 'secondary' }))
       expect(root()).toHaveStyle({
-        borderRadius: baseTheme.radii.lg,
-        backgroundColor: baseTheme.background.modal,
-        color: baseTheme.text.secondary,
+        borderRadius: darkTheme.radii.lg,
+        backgroundColor: darkTheme.background.modal,
+        color: darkTheme.text.secondary,
       })
     })
 
@@ -173,19 +173,19 @@ describe('Accordion', () => {
       })
       const { unmount } = render(view(), { wrapper: withTheme(theme) })
       expect(root()).toHaveStyle({
-        borderRadius: baseTheme.radii.md,
-        backgroundColor: baseTheme.background.modal,
-        color: baseTheme.text.secondary,
+        borderRadius: darkTheme.radii.md,
+        backgroundColor: darkTheme.background.modal,
+        color: darkTheme.text.secondary,
       })
       unmount()
       render(view({ borderRadius: 'sm' }), { wrapper: withTheme(theme) })
-      expect(root()).toHaveStyle({ borderRadius: baseTheme.radii.sm })
+      expect(root()).toHaveStyle({ borderRadius: darkTheme.radii.sm })
     })
 
     it('is rounded as the theme rounds its surfaces', () => {
-      const theme = createTheme(baseTheme, { defaults: { surfaceRadius: 'md' } })
+      const theme = createTheme(darkTheme, { defaults: { surfaceRadius: 'md' } })
       render(view(), { wrapper: withTheme(theme) })
-      expect(root()).toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(root()).toHaveStyle({ borderRadius: darkTheme.radii.md })
     })
   })
 
@@ -196,7 +196,7 @@ describe('Accordion', () => {
       expect(button()).toHaveStyle({ paddingLeft: '0px' })
       unmount()
       render(view({ hasGutters: true }), { wrapper: withTheme(theme) })
-      expect(button()).toHaveStyle({ paddingLeft: baseTheme.space[2] })
+      expect(button()).toHaveStyle({ paddingLeft: darkTheme.space[2] })
     })
 
     it('styles the root and the region from styleOverrides', () => {
@@ -213,6 +213,6 @@ describe('Accordion', () => {
     renderWithTheme(view({ className: 'extra', p: 1 }))
     const root = screen.getByTestId('accordion')
     expect(root).toHaveClass('extra')
-    expect(root).toHaveStyle({ padding: baseTheme.space[1] })
+    expect(root).toHaveStyle({ padding: darkTheme.space[1] })
   })
 })

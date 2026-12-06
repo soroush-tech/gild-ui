@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from './ThemeProvider'
 import { Button } from './Button'
 import { TextInput } from './TextInput'
@@ -21,7 +21,7 @@ it('renders', () => {
   const onChange = vi.fn()
   const onClose = vi.fn()
   const { container } = render(
-    <ThemeProvider theme={baseTheme}>
+    <ThemeProvider theme={darkTheme}>
       <Button data-testid="b" onClick={onClick} startIcon={<span>i</span>}>
         Go
       </Button>

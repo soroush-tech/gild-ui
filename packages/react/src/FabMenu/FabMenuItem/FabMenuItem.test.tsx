@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { FabMenu } from '../FabMenu'
 import { FabMenuItem } from './FabMenuItem'
 
@@ -26,7 +26,7 @@ describe('FabMenuItem', () => {
       </FabMenuItem>
     )
     expect(screen.getByTestId('item')).toHaveAttribute('title', 'Hint')
-    expect(screen.getByTestId('item')).toHaveStyle({ margin: baseTheme.space[2] })
+    expect(screen.getByTestId('item')).toHaveStyle({ margin: darkTheme.space[2] })
   })
 
   it('passes its class name on to its button', () => {

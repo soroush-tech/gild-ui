@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from 'react'
 import { StyleSheet, css, useStyle, useStyleValue } from './styled'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 
 const sheet = StyleSheet.create((theme) => ({
@@ -14,7 +14,7 @@ const sheet = StyleSheet.create((theme) => ({
 const objectSheet = StyleSheet.create({ box: { opacity: 0.25 } })
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ThemeProvider theme={baseTheme}>{children}</ThemeProvider>
+  <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
 )
 
 describe('useStyle', () => {

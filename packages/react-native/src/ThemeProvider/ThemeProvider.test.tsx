@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { useTheme } from '../useTheme'
 import { ThemeProvider } from '.'
 
@@ -17,11 +17,11 @@ afterEach(() => {
 describe('ThemeProvider', () => {
   it('gives the real values of the theme, not variables', () => {
     render(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <Probe />
       </ThemeProvider>
     )
-    expect(last().palette.primary.main).toBe('#00FC40')
+    expect(last().palette.primary.main).toBe('#E0E0E0')
     expect(last().space[1]).toBe(8)
     expect(last().radii.md).toBe(8)
     expect(last().fontSizes[2]).toBe(16)
@@ -34,11 +34,11 @@ describe('ThemeProvider', () => {
         <Probe />
       </ThemeProvider>
     )
-    expect(last().palette.primary.main).toBe(baseTheme.palette.primary.main)
+    expect(last().palette.primary.main).toBe(darkTheme.palette.primary.main)
   })
 
   it('turns the letter spacings from em to points, and keeps the ones in other units', () => {
-    const theme = createTheme(baseTheme, { letterSpacings: { wide: '2px' } })
+    const theme = createTheme(darkTheme, { letterSpacings: { wide: '2px' } })
     render(
       <ThemeProvider theme={theme}>
         <Probe />
@@ -50,9 +50,9 @@ describe('ThemeProvider', () => {
   })
 
   it('switches theme when the theme changes', () => {
-    const brand = createTheme(baseTheme, { palette: { primary: { main: '#112233' } } })
+    const brand = createTheme(darkTheme, { palette: { primary: { main: '#112233' } } })
     const { rerender } = render(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <Probe />
       </ThemeProvider>
     )
@@ -65,21 +65,21 @@ describe('ThemeProvider', () => {
   })
 
   it('lets a nested provider change the theme of its subtree', () => {
-    const brand = createTheme(baseTheme, { palette: { primary: { main: '#112233' } } })
+    const brand = createTheme(darkTheme, { palette: { primary: { main: '#112233' } } })
     render(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <Probe />
         <ThemeProvider theme={brand}>
           <Probe />
         </ThemeProvider>
       </ThemeProvider>
     )
-    expect(seen.map((theme) => theme.palette.primary.main)).toEqual(['#00FC40', '#112233'])
+    expect(seen.map((theme) => theme.palette.primary.main)).toEqual(['#E0E0E0', '#112233'])
   })
 
   it('merges `defaults` into the theme, and keeps one theme for the same defaults', () => {
     const { rerender } = render(
-      <ThemeProvider theme={baseTheme} defaults={{ size: 'sm' }}>
+      <ThemeProvider theme={darkTheme} defaults={{ size: 'sm' }}>
         <Probe />
       </ThemeProvider>
     )
@@ -87,7 +87,7 @@ describe('ThemeProvider', () => {
     expect(first.defaults?.size).toBe('sm')
     // A literal is a new object on every render: the theme stays the same one.
     rerender(
-      <ThemeProvider theme={baseTheme} defaults={{ size: 'sm' }}>
+      <ThemeProvider theme={darkTheme} defaults={{ size: 'sm' }}>
         <Probe />
       </ThemeProvider>
     )
@@ -95,11 +95,11 @@ describe('ThemeProvider', () => {
   })
 
   it('adds the query helpers to a theme that lacks them', () => {
-    const { up: _up, ...breakpoints } = baseTheme.breakpoints
+    const { up: _up, ...breakpoints } = darkTheme.breakpoints
     render(
       // A theme written by hand has none of the helpers.
       // @ts-expect-error the type of a theme has them
-      <ThemeProvider theme={{ ...baseTheme, breakpoints }}>
+      <ThemeProvider theme={{ ...darkTheme, breakpoints }}>
         <Probe />
       </ThemeProvider>
     )

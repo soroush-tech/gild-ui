@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { Link } from '../Link'
 import { rootCases } from '../utils/test/rootCases'
 
@@ -56,7 +56,7 @@ describe('Link', () => {
           Link
         </Link>
       )
-      expect(screen.getByTestId('link')).toHaveStyle({ color: baseTheme.text.primary })
+      expect(screen.getByTestId('link')).toHaveStyle({ color: darkTheme.text.primary })
     })
 
     it('sets an explicit color on :hover to prevent global a:hover overrides', () => {
@@ -88,8 +88,8 @@ describe('Link', () => {
     })
 
     it('applies each text color token without error', () => {
-      const tokens = (Object.keys(baseTheme.text) as (keyof typeof baseTheme.text)[]).filter(
-        (t) => baseTheme.text[t] !== 'inherit'
+      const tokens = (Object.keys(darkTheme.text) as (keyof typeof darkTheme.text)[]).filter(
+        (t) => darkTheme.text[t] !== 'inherit'
       )
       tokens.forEach((token) => {
         const { unmount } = renderWithTheme(
@@ -97,7 +97,7 @@ describe('Link', () => {
             Link
           </Link>
         )
-        expect(screen.getByTestId('link')).toHaveStyle({ color: baseTheme.text[token] })
+        expect(screen.getByTestId('link')).toHaveStyle({ color: darkTheme.text[token] })
         unmount()
       })
     })
@@ -120,7 +120,7 @@ describe('Link', () => {
         </Link>
       )
       // body1 → fontSizes index 2 = 16
-      expect(screen.getByTestId('link')).toHaveStyle({ fontSize: `${baseTheme.fontSizes[2]}px` })
+      expect(screen.getByTestId('link')).toHaveStyle({ fontSize: `${darkTheme.fontSizes[2]}px` })
     })
   })
 
@@ -217,7 +217,7 @@ describe('Link', () => {
           Link
         </Link>
       )
-      expect(screen.getByTestId('link')).toHaveStyle({ padding: baseTheme.space[1] })
+      expect(screen.getByTestId('link')).toHaveStyle({ padding: darkTheme.space[1] })
     })
   })
 })

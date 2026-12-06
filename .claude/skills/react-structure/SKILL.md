@@ -54,7 +54,7 @@ same contract. Scaffold design-system components with `/design_system <Name>`;
 2. **Prop forwarding** - `createShouldForwardProp([...props, 'customProp'])` so style
    props never reach the DOM.
 3. **Custom prop -> theme scale** - wire through `system()`; `scale` must name a `Theme`
-   key. No hardcoded hex anywhere outside `baseTheme` and test/story fixtures.
+   key. No hardcoded hex anywhere outside the core's theme files and test/story fixtures.
 4. **Styled base** - `styled('el', { shouldForwardProp })(space, layout, custom, ...)`,
    custom systems before built-ins so overrides win.
 5. **Wrapper component** - only when the rendered element varies (`as`, variant mapping,

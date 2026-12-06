@@ -6,6 +6,7 @@ import type { CatalogEntry, DesignSystemCatalog } from './types'
 
 export type * from './types'
 export { validateThemeComponents, type ThemeProblem } from './validateThemeComponents'
+export { placeholderAvatar, placeholderImage } from './placeholders'
 
 // Every name is in a category - the catalog's tests hold it to the docs' taxonomy.
 const categoryOf = (name: string): string =>

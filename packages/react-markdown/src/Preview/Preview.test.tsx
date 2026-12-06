@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { renderWithTheme } from '@gild-ui/react/utils/test/renderWithTheme'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { syntaxDark } from '../CodeBlock/CodeBlock.data'
 import { Preview } from './Preview'
 
@@ -49,7 +49,7 @@ const content = [
   '![alt text](https://example.com/img.png)',
 ].join('\n')
 
-const syntaxTheme = createTheme(baseTheme, { syntax: syntaxDark })
+const syntaxTheme = createTheme(darkTheme, { syntax: syntaxDark })
 const renderPreview = () =>
   render(
     <ThemeProvider theme={syntaxTheme}>
@@ -74,7 +74,7 @@ describe('Preview', () => {
       )
     }
     const { container } = render(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <Preview>{'## Rows from data\n\n## Rows from data\n\n### `MenuItem` props'}</Preview>
       </ThemeProvider>
     )

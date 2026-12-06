@@ -1,5 +1,5 @@
 import type { CSSObject as EngineCSSObject, ThemeRefs } from '@umber-style/react'
-import { baseTheme as coreBaseTheme } from '@gild-ui/core/theme'
+import { darkTheme as coreDarkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from './components'
 
 export type { ThemeComponents }
@@ -140,7 +140,8 @@ export type StyleTheme = ThemeRefs<Theme & StyleThemeModes>
 export type ThemeOverride = DeepPartial<ThemeShape>
 
 /**
- * The core's base theme, typed as this package's `ThemeShape` - the same object. `createTheme(baseTheme, ...)`
- * then accepts and returns `theme.components` too.
+ * The core's dark theme, typed as this package's `ThemeShape` - the same object: the theme of
+ * whatever has no theme of its own. `createTheme(darkTheme, ...)` then accepts and returns
+ * `theme.components` too.
  */
-export const baseTheme: ThemeShape = coreBaseTheme
+export const darkTheme: ThemeShape = coreDarkTheme

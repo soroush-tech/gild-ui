@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type ComponentConfig } from '../theme/themes'
+import { darkTheme, type ComponentConfig } from '../theme/themes'
 import { styled } from './styled'
 import { themeWith } from '../utils/test/themeWith'
 
@@ -107,7 +107,7 @@ describe('styled (theme customization wrapper)', () => {
       },
       <TestBox tone="loud" data-testid="box" />
     )
-    expect(screen.getByTestId('box')).toHaveStyle({ padding: baseTheme.space[2] })
+    expect(screen.getByTestId('box')).toHaveStyle({ padding: darkTheme.space[2] })
   })
 
   it('skips a variant whose props do not match', () => {

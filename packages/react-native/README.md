@@ -16,11 +16,11 @@ It needs `react` `^19.2.8` and `react-native` `>=0.76.0`.
 
 ```tsx
 // theme/themes.ts - the same file as on the web
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
 export const themes = defineThemes({
-  light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
-  dark: createTheme(baseTheme, { name: 'dark', colorScheme: 'dark' }),
+  light: createTheme(lightTheme, {}),
+  dark: createTheme(darkTheme, {}),
 })
 ```
 

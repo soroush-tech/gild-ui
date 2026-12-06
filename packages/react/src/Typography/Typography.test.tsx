@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { StyleSheet } from '../style/styled'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { typography, fonts } from '@gild-ui/core/theme'
 import { Typography, type TypographyVariant, type TextColorToken } from '../Typography'
 import { toPx } from '../utils/test/toPx'
@@ -248,10 +248,10 @@ describe('Typography', () => {
 
   describe('color resolves from theme.text', () => {
     const cases: Array<[TextColorToken, string]> = [
-      ['initial', baseTheme.text.initial],
-      ['secondary', baseTheme.text.secondary],
-      ['error', baseTheme.text.error],
-      ['success', baseTheme.text.success],
+      ['initial', darkTheme.text.initial],
+      ['secondary', darkTheme.text.secondary],
+      ['error', darkTheme.text.error],
+      ['success', darkTheme.text.success],
     ]
 
     it.each(cases)('color="%s" resolves to theme.text value', (token, expected) => {

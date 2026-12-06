@@ -3,7 +3,7 @@
 // the markup uses, in the cache of the engine (`styleCache.extract()` and `extractPageStyles` read it).
 import { createSSRApp, h, type VNodeChild } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from './ThemeProvider'
 import { Button } from './Button'
 import { Flex } from './Flex'
@@ -14,7 +14,7 @@ import { View } from './View'
 import { extractPageStyles, styleCache } from './engine'
 
 const render = (content: () => VNodeChild) =>
-  renderToString(createSSRApp({ render: () => h(ThemeProvider, { theme: baseTheme }, content) }))
+  renderToString(createSSRApp({ render: () => h(ThemeProvider, { theme: darkTheme }, content) }))
 
 describe('server rendering', () => {
   it('has no document', () => {

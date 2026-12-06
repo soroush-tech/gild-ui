@@ -1,6 +1,7 @@
 import { screen, fireEvent, act } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
+import { darkTheme } from '../theme/themes'
 import { Avatar } from '../Avatar'
 
 describe('Avatar', () => {
@@ -303,7 +304,7 @@ describe('Avatar', () => {
 
     it('ringColor applies the correct outline color from theme.border', () => {
       renderWithTheme(<Avatar ring ringColor="primary" data-testid="avatar" />)
-      expect(screen.getByTestId('avatar')).toHaveStyle({ outlineColor: '#00FC40' })
+      expect(screen.getByTestId('avatar')).toHaveStyle({ outlineColor: darkTheme.border.primary })
     })
   })
 })

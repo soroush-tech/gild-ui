@@ -1,7 +1,7 @@
 import { resetForTests } from '@umber-style/react/testing'
 import { render } from '@testing-library/react'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { Autocomplete } from '../Autocomplete'
 import { configure, createCache, rtl } from '../engine'
 import { Menu } from '../Menu'
@@ -42,11 +42,11 @@ const show = (hasPlugin: boolean, element: React.ReactElement) => {
   resetForTests()
   // A cache of its own: the checks of development are decided when a cache is made.
   configure({
-    serverTheme: baseTheme,
+    serverTheme: darkTheme,
     cache: createCache({ key: 'soroush' }),
     ...(hasPlugin && { plugins: [rtl()] }),
   })
-  render(<ThemeProvider theme={baseTheme}>{element}</ThemeProvider>)
+  render(<ThemeProvider theme={darkTheme}>{element}</ThemeProvider>)
   return [...warn.mock.calls, ...error.mock.calls]
     .map((call) => call.map(String).join(' '))
     .filter((text) => text.includes('[rtl]') || text.includes('no plugin reads'))
@@ -59,7 +59,7 @@ describe.each([false, true])('what development reports, with the plugin: %s', (h
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   it('is nothing for the components of the library', () => {

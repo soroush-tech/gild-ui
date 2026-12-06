@@ -1,7 +1,7 @@
 import { resetForTests } from '@umber-style/react/testing'
 import { page as browser } from 'vitest/browser'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { configure, rtl } from '../engine'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { SidedComponents } from '../utils/test/SidedComponents'
@@ -41,12 +41,12 @@ describe.each([
     })
     afterAll(() => {
       resetForTests()
-      configure({ serverTheme: baseTheme })
+      configure({ serverTheme: darkTheme })
     })
 
     const show = () => {
       resetForTests()
-      configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+      configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
       document.documentElement.dir = dir
       renderWithTheme(page)
     }

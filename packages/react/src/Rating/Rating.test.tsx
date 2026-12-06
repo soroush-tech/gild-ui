@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
@@ -36,7 +36,7 @@ const toRgb = (hex: string) => {
   return `rgb(${red}, ${green}, ${blue})`
 }
 const isFilled = (name: string) =>
-  getComputedStyle(iconOf(name)).color === toRgb(baseTheme.palette.warning.main)
+  getComputedStyle(iconOf(name)).color === toRgb(darkTheme.palette.warning.main)
 
 // jsdom lays nothing out: the pointer needs a box to be along.
 const layOut = (width = 100, left = 0) =>
@@ -327,12 +327,12 @@ describe('Rating', () => {
     expect(root).toHaveAttribute('aria-describedby', 'hint')
     expect(root).toHaveClass('mine')
     expect(root).toHaveAttribute('id', 'own-id')
-    expect(root).toHaveStyle({ padding: baseTheme.space[1] })
+    expect(root).toHaveStyle({ padding: darkTheme.space[1] })
   })
 
   it('takes size and color: the icons as large as the theme says, in the color it is given', () => {
     renderWithTheme(<Rating size="lg" color="success" defaultValue={1} />)
-    expect(group()).toHaveStyle({ fontSize: toPx(baseTheme.icon.lg) })
+    expect(group()).toHaveStyle({ fontSize: toPx(darkTheme.icon.lg) })
     expect(getComputedStyle(iconOf('1')).color).not.toBe(getComputedStyle(iconOf('3')).color)
   })
 
@@ -392,7 +392,7 @@ describe('Rating', () => {
           <Rating />
         </FormControl>
       )
-      expect(group()).toHaveStyle({ fontSize: toPx(baseTheme.icon.sm) })
+      expect(group()).toHaveStyle({ fontSize: toPx(darkTheme.icon.sm) })
       expect(group()).toHaveAttribute('aria-invalid', 'true')
       expect(radios().every((item) => (item as HTMLInputElement).disabled)).toBe(true)
       unmount()
@@ -401,7 +401,7 @@ describe('Rating', () => {
           <Rating size="lg" disabled={false} error={false} />
         </FormControl>
       )
-      expect(group()).toHaveStyle({ fontSize: toPx(baseTheme.icon.lg) })
+      expect(group()).toHaveStyle({ fontSize: toPx(darkTheme.icon.lg) })
       expect(radios().every((item) => !(item as HTMLInputElement).disabled)).toBe(true)
     })
   })
@@ -420,12 +420,12 @@ describe('Rating', () => {
     })
     const { unmount } = render(<Rating />, { wrapper: withTheme(theme) })
     expect(radios()).toHaveLength(6)
-    expect(group()).toHaveStyle({ fontSize: toPx(baseTheme.icon.sm) })
+    expect(group()).toHaveStyle({ fontSize: toPx(darkTheme.icon.sm) })
     unmount()
     render(<Rating max={4} precision={1} size="lg" highlightSelectedOnly={false} />, {
       wrapper: withTheme(theme),
     })
     expect(radios()).toHaveLength(4)
-    expect(group()).toHaveStyle({ fontSize: toPx(baseTheme.icon.lg) })
+    expect(group()).toHaveStyle({ fontSize: toPx(darkTheme.icon.lg) })
   })
 })

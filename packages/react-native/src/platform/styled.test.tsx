@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react'
 import { Image, Pressable, Text, TextInput, View } from 'react-native'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { call, hostProps, painted } from '../../vitest.react-native'
 import { hostOf, styled } from './styled'
 
 const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
 
 describe('the base elements', () => {
   it.each([

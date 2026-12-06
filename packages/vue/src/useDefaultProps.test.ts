@@ -1,11 +1,11 @@
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { baseTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { ThemeProvider } from './ThemeProvider'
 import { useDefaultProps } from '.'
 import type { ThemeComponents } from '.'
 
-const defaultsUnder = (theme: typeof baseTheme) => {
+const defaultsUnder = (theme: typeof darkTheme) => {
   let seen: object | undefined
   const Reader = defineComponent(() => {
     const defaults = useDefaultProps('Button')
@@ -20,15 +20,15 @@ const defaultsUnder = (theme: typeof baseTheme) => {
 
 describe('useDefaultProps', () => {
   it('gives the defaultProps of the component in the theme', () => {
-    const themes = defineThemes({ light: baseTheme }, {
+    const themes = defineThemes({ light: darkTheme }, {
       Button: { defaultProps: { size: 'lg' } },
     } satisfies ThemeComponents)
     expect(defaultsUnder(themes.light)).toEqual({ size: 'lg' })
   })
 
   it('gives an empty object for a component the theme does not name, or one with none', () => {
-    expect(defaultsUnder(baseTheme)).toEqual({})
-    expect(defaultsUnder(defineThemes({ light: baseTheme }, { Flex: {} }).light)).toEqual({})
-    expect(defaultsUnder(defineThemes({ light: baseTheme }, { Button: {} }).light)).toEqual({})
+    expect(defaultsUnder(darkTheme)).toEqual({})
+    expect(defaultsUnder(defineThemes({ light: darkTheme }, { Flex: {} }).light)).toEqual({})
+    expect(defaultsUnder(defineThemes({ light: darkTheme }, { Button: {} }).light)).toEqual({})
   })
 })

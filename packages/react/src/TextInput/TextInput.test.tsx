@@ -2,7 +2,7 @@ import type { HTMLAttributes, InputHTMLAttributes } from 'react'
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { TextInput } from '../TextInput'
@@ -187,14 +187,14 @@ describe('TextInput', () => {
   describe('error', () => {
     it('applies error.main border color', () => {
       renderWithTheme(<TextInput error slotProps={{ root: { 'data-testid': 'root' } }} />)
-      expect(screen.getByTestId('root')).toHaveStyle({ borderColor: baseTheme.palette.error.main })
+      expect(screen.getByTestId('root')).toHaveStyle({ borderColor: darkTheme.palette.error.main })
     })
 
     it('error overrides the color prop border', () => {
       renderWithTheme(
         <TextInput color="primary" error slotProps={{ root: { 'data-testid': 'root' } }} />
       )
-      expect(screen.getByTestId('root')).toHaveStyle({ borderColor: baseTheme.palette.error.main })
+      expect(screen.getByTestId('root')).toHaveStyle({ borderColor: darkTheme.palette.error.main })
     })
   })
 
@@ -204,7 +204,7 @@ describe('TextInput', () => {
     it('resting border uses palette[color].light', () => {
       renderWithTheme(<TextInput color="primary" slotProps={{ root: { 'data-testid': 'root' } }} />)
       expect(screen.getByTestId('root')).toHaveStyle({
-        borderColor: baseTheme.palette.primary.light,
+        borderColor: darkTheme.palette.primary.light,
       })
     })
 
@@ -215,7 +215,7 @@ describe('TextInput', () => {
           <TextInput color={color} slotProps={{ root: { 'data-testid': 'root' } }} />
         )
         expect(screen.getByTestId('root')).toHaveStyle({
-          borderColor: baseTheme.palette[color].light,
+          borderColor: darkTheme.palette[color].light,
         })
         unmount()
       })
@@ -227,7 +227,7 @@ describe('TextInput', () => {
   describe('variant', () => {
     it('outlined (default) has border-radius from theme', () => {
       renderWithTheme(<TextInput slotProps={{ root: { 'data-testid': 'root' } }} />)
-      expect(screen.getByTestId('root')).toHaveStyle({ borderRadius: baseTheme.radii.sq })
+      expect(screen.getByTestId('root')).toHaveStyle({ borderRadius: darkTheme.radii.sq })
     })
 
     it('outlined has terminal background', () => {
@@ -235,7 +235,7 @@ describe('TextInput', () => {
         <TextInput variant="outlined" slotProps={{ root: { 'data-testid': 'root' } }} />
       )
       expect(screen.getByTestId('root')).toHaveStyle({
-        backgroundColor: baseTheme.background.terminal,
+        backgroundColor: darkTheme.background.terminal,
       })
     })
 
@@ -259,7 +259,7 @@ describe('TextInput', () => {
       renderWithTheme(
         <TextInput borderRadius="md" slotProps={{ root: { 'data-testid': 'root' } }} />
       )
-      expect(screen.getByTestId('root')).toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(screen.getByTestId('root')).toHaveStyle({ borderRadius: darkTheme.radii.md })
     })
 
     it('applies borderRadius to outlined variant', () => {
@@ -270,7 +270,7 @@ describe('TextInput', () => {
           slotProps={{ root: { 'data-testid': 'root' } }}
         />
       )
-      expect(screen.getByTestId('root')).toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(screen.getByTestId('root')).toHaveStyle({ borderRadius: darkTheme.radii.md })
     })
 
     it('ignores borderRadius on underline variant', () => {
@@ -281,7 +281,7 @@ describe('TextInput', () => {
           slotProps={{ root: { 'data-testid': 'root' } }}
         />
       )
-      expect(screen.getByTestId('root')).not.toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(screen.getByTestId('root')).not.toHaveStyle({ borderRadius: darkTheme.radii.md })
     })
 
     it('ignores borderRadius on text variant', () => {
@@ -292,7 +292,7 @@ describe('TextInput', () => {
           slotProps={{ root: { 'data-testid': 'root' } }}
         />
       )
-      expect(screen.getByTestId('root')).not.toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(screen.getByTestId('root')).not.toHaveStyle({ borderRadius: darkTheme.radii.md })
     })
   })
 
@@ -576,7 +576,7 @@ describe('TextInput', () => {
           <TextInput slotProps={{ root: { 'data-testid': 'root' } }} />
         </FormControl>
       )
-      expect(screen.getByTestId('root')).toHaveStyle({ borderColor: baseTheme.palette.error.main })
+      expect(screen.getByTestId('root')).toHaveStyle({ borderColor: darkTheme.palette.error.main })
     })
 
     it('lets an explicit prop override context', () => {
@@ -594,7 +594,7 @@ describe('TextInput', () => {
           <TextInput slotProps={{ root: { 'data-testid': 'root' } }} />
         </FormControl>
       )
-      expect(screen.getByTestId('root')).toHaveStyle({ color: baseTheme.text.info })
+      expect(screen.getByTestId('root')).toHaveStyle({ color: darkTheme.text.info })
     })
   })
 
@@ -603,7 +603,7 @@ describe('TextInput', () => {
   describe('textColor', () => {
     it('defaults the text color to the accent color, as a Select does', () => {
       renderWithTheme(<TextInput slotProps={{ root: { 'data-testid': 'root' } }} />)
-      expect(screen.getByTestId('root')).toHaveStyle({ color: baseTheme.palette.primary.main })
+      expect(screen.getByTestId('root')).toHaveStyle({ color: darkTheme.palette.primary.main })
     })
 
     it('follows its color, and a textColor wins over it', () => {
@@ -617,15 +617,15 @@ describe('TextInput', () => {
           />
         </>
       )
-      expect(screen.getByTestId('follows')).toHaveStyle({ color: baseTheme.palette.error.main })
-      expect(screen.getByTestId('wins')).toHaveStyle({ color: baseTheme.text.info })
+      expect(screen.getByTestId('follows')).toHaveStyle({ color: darkTheme.palette.error.main })
+      expect(screen.getByTestId('wins')).toHaveStyle({ color: darkTheme.text.info })
     })
 
     it('applies an explicit textColor token to the text color', () => {
       renderWithTheme(
         <TextInput textColor="success" slotProps={{ root: { 'data-testid': 'root' } }} />
       )
-      expect(screen.getByTestId('root')).toHaveStyle({ color: baseTheme.text.success })
+      expect(screen.getByTestId('root')).toHaveStyle({ color: darkTheme.text.success })
     })
   })
 })

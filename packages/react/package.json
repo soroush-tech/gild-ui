@@ -962,7 +962,7 @@
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:storybook": "vitest run --project=storybook",
+    "test:storybook": "vitest run --project=storybook --project=storybook-light",
     "test:coverage": "vitest run --coverage",
     "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && node scripts/check-dts.mjs && node scripts/check-catalog-dist.mjs && tsc -p type-tests/tsconfig.json && tsc -p type-tests/register/tsconfig.json && tsc -p type-tests/register-wide/tsconfig.json && node scripts/check-single-copy.mjs",
     "check:dts": "node scripts/check-dts.mjs",

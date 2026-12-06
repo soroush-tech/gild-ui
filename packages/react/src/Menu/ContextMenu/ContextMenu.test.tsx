@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { MenuItem } from '../../MenuItem'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import type { ReactNode } from 'react'
@@ -126,11 +126,11 @@ describe('ContextMenu corners', () => {
   it('is square by default, and takes a radius of its own', () => {
     const { unmount } = renderMenu()
     openAt()
-    expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.sq })
+    expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.sq })
     unmount()
     renderMenu({ borderRadius: 'lg' })
     openAt()
-    expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.lg })
+    expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.lg })
   })
 
   it('takes its radius from the theme', () => {
@@ -142,7 +142,7 @@ describe('ContextMenu corners', () => {
       { wrapper: ({ children }) => <ThemeProvider theme={theme}>{children}</ThemeProvider> }
     )
     openAt()
-    expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.md })
+    expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.md })
   })
 })
 
@@ -352,12 +352,12 @@ describe('ContextMenu', () => {
     })
     fireEvent.contextMenu(canvas())
     expect(surface()).toHaveStyle({
-      zIndex: String(baseTheme.zOrder.drawer),
-      boxShadow: baseTheme.shadows[2],
+      zIndex: String(darkTheme.zOrder.drawer),
+      boxShadow: darkTheme.shadows[2],
     })
     expect(row('Paste')).toHaveStyle({
-      color: baseTheme.text.secondary,
-      paddingTop: baseTheme.space[0.5],
+      color: darkTheme.text.secondary,
+      paddingTop: darkTheme.space[0.5],
     })
   })
 
@@ -417,13 +417,13 @@ describe('ContextMenu theme defaults', () => {
     )
     fireEvent.contextMenu(canvas())
     expect(surface()).toHaveStyle({
-      zIndex: String(baseTheme.zOrder.drawer),
-      boxShadow: baseTheme.shadows[2],
+      zIndex: String(darkTheme.zOrder.drawer),
+      boxShadow: darkTheme.shadows[2],
       outlineStyle: 'dotted',
     })
     expect(row('Paste')).toHaveStyle({
-      color: baseTheme.text.secondary,
-      paddingTop: baseTheme.space[0.5],
+      color: darkTheme.text.secondary,
+      paddingTop: darkTheme.space[0.5],
     })
   })
 })

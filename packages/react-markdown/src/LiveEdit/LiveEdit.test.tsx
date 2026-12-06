@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { syntaxDark } from '../CodeBlock/CodeBlock.data'
 import { Control } from '../Control'
 import { LiveEdit } from './LiveEdit'
@@ -16,7 +16,7 @@ vi.mock('mermaid', () => ({
   },
 }))
 
-const syntaxTheme = createTheme(baseTheme, { syntax: syntaxDark })
+const syntaxTheme = createTheme(darkTheme, { syntax: syntaxDark })
 
 const CONTENT = '# Title\n\nFirst paragraph.\n\nSecond paragraph.'
 
@@ -146,7 +146,7 @@ describe('LiveEdit', () => {
         <LiveEdit value="plain text" onChange={vi.fn()} slotProps={{ p: { color: 'primary' } }} />
       </ThemeProvider>
     )
-    expect(screen.getByText('plain text')).toHaveStyle({ color: '#00FC40' })
+    expect(screen.getByText('plain text')).toHaveStyle({ color: darkTheme.text.primary })
   })
 
   it('keeps the fence language when a code block is edited in place', () => {

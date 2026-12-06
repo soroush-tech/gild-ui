@@ -9,7 +9,7 @@ import { MenuItem } from '../MenuItem'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { p } from '../utils/test/storiesArgs'
 import {
@@ -208,7 +208,7 @@ export const CondensedWithMenu: Story = {
 }
 
 const customized = {
-  ...baseTheme,
+  ...darkTheme,
   components: {
     Breadcrumbs: {
       defaultProps: { separator: '›', color: 'primary' },

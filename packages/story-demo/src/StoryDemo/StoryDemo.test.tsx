@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { syntaxDark } from '@gild-ui/react-markdown/CodeBlock'
 import * as sampleStories from '../utils/__fixtures__/Sample.stories'
 import sampleRaw from '../utils/__fixtures__/Sample.stories.tsx?raw'
@@ -34,7 +34,7 @@ vi.mock('./LiveCode', () => ({
   ),
 }))
 
-const theme = createTheme(baseTheme, { syntax: syntaxDark })
+const theme = createTheme(darkTheme, { syntax: syntaxDark })
 const stories = sampleStories as unknown as StoriesModule
 const renderDemo = (
   props: Partial<React.ComponentProps<typeof StoryDemo>> & { storyName: string }

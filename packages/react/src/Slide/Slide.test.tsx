@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { describeTransition } from '../utils/test/describeTransition'
 import { View } from '../View'
@@ -84,19 +84,19 @@ describe('Slide', () => {
       })
     )
     expect(seen).toEqual([offsets.up, 'none'])
-    tick(baseTheme.transitions.duration.standard)
+    tick(darkTheme.transitions.duration.standard)
     expect(child().style.transform).toBe('none')
     expect(child().style.transition).toContain('transform')
   })
 
   it('measures the node in its place, not where a move left it', () => {
     const { rerender } = mount(view({ direction: 'up', isShown: true }))
-    tick(baseTheme.transitions.duration.standard)
+    tick(darkTheme.transitions.duration.standard)
     rerender(view({ direction: 'up', isShown: false }))
     // Back in while it was still going out: measured again, not stacked on the move.
     rerender(view({ direction: 'up', isShown: true }))
     expect(child().style.transform).toBe('none')
-    tick(baseTheme.transitions.duration.standard)
+    tick(darkTheme.transitions.duration.standard)
     rerender(view({ direction: 'up', isShown: false }))
     expect(child().style.transform).toBe(offsets.up)
   })
@@ -109,7 +109,7 @@ describe('Slide', () => {
         <View data-testid="child">Hello</View>
       </Slide>
     )
-    tick(baseTheme.transitions.duration.standard)
+    tick(darkTheme.transitions.duration.standard)
     expect(child().style.transform).toBe('none')
     rerender(
       <Slide isShown={false} direction="up">

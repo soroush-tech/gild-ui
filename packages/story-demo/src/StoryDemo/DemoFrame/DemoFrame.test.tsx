@@ -1,13 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { ThemeProvider } from '@gild-ui/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { DemoFrame } from './DemoFrame'
 
 describe('DemoFrame', () => {
   it('lays out the preview, the error, the toolbar and the code, in that order', () => {
     render(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <DemoFrame
           preview={<span>the preview</span>}
           error="the error"

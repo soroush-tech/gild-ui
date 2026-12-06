@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react'
 const SvgStacks = (props: SVGProps<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="#9cff93" xmlns="http://www.w3.org/2000/svg" {...props}>
+  <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...props}>
     <path d="M12 14L1 8l11-6l11 6zm0 4L1.575 12.325l2.1-1.15L12 15.725l8.325-4.55l2.1 1.15zm0 4L1.575 16.325l2.1-1.15L12 19.725l8.325-4.55l2.1 1.15z" />
   </svg>
 )

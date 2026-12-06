@@ -4,7 +4,7 @@ import { ThemeProvider as EngineThemeProvider } from '@umber-style/vue'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 import { derivedBy } from '../../../react/src/theme/derivedTheme'
 import type { Exact, ProviderTheme } from '../../../react/src/theme/exact'
-import { baseTheme, type Theme } from '../../../react/src/theme/themes'
+import { darkTheme, type Theme } from '../../../react/src/theme/themes'
 
 /**
  * What the provider takes: `theme` is optional until the app registers its themes, which have no
@@ -57,7 +57,7 @@ export const ThemeProvider = defineComponent(
         {
           ...attrs,
           theme: withDefaults(
-            props.theme ?? baseTheme,
+            props.theme ?? darkTheme,
             props.defaults ? sameDefaults(props.defaults) : noDefaults
           ),
         },

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { installPopover } from '../testing'
 import { getCssVariable } from '../utils/test/getCssVariable'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
@@ -77,13 +77,13 @@ describe('Drawer', () => {
 
     it('draws its surface with Paper at the elevation', () => {
       renderDrawer({ elevation: 4 })
-      expect(getPanel().firstElementChild).toHaveStyle({ boxShadow: baseTheme.shadows[4] })
+      expect(getPanel().firstElementChild).toHaveStyle({ boxShadow: darkTheme.shadows[4] })
     })
 
     it('dims the page with the backdrop token, or not at all', () => {
       renderDrawer()
       expect(backdropColors()).toEqual(['var(--soroush-background-backdrop)'])
-      expect(getCssVariable('--soroush-background-backdrop')).toBe(baseTheme.background.backdrop)
+      expect(getCssVariable('--soroush-background-backdrop')).toBe(darkTheme.background.backdrop)
       cleanup()
       renderDrawer({ hasBackdrop: false })
       expect(backdropColors()).toEqual(['transparent'])

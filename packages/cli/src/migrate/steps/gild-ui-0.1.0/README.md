@@ -16,6 +16,7 @@ inventory of [#171](https://github.com/soroush-tech/design-system/issues/171).
 | `imports.ts`                      | Rewrites imports, exports, `import()`, `require()`, mocks, `declare module`           |
 | `styles.ts`                       | `css` and `style` on components, and `useStyle` with a factory                        |
 | `theme.ts`                        | `components` into `defineThemes`, `Theme['components']`, theme augmentations          |
+| `baseTheme.ts`                    | `baseTheme` read as a theme: `darkTheme`, the dark theme it was in 2.x                |
 | `register.ts`                     | The registration of the themes, the opt-out of the style props, the pieces retyped    |
 | `detect.ts`                       | What is only reported: calls whose meaning changed, token math, old output            |
 | `slots.ts`                        | `slotProps` of a component: a Popover's `paper` renamed, what a slot does not take    |
@@ -81,6 +82,14 @@ things this step has to do.
   its name. Themes with no `components` get an empty one. A `: Theme` on those themes (or a type on the
   object that holds them) is removed: the registered type is the result of `defineThemes`, and an
   annotation makes a type cycle.
+- **`baseTheme`** (THM-013, `baseTheme.ts`): in 2.x a complete dark theme, in 0.1.0 the structure of
+  every theme with no color; `darkTheme` is what it was. Every place the file reads it - a provider's
+  `theme`, `serverTheme`, `baseTheme.palette...`, a spread, `createTheme(baseTheme, { name: 'x' })` -
+  reads `darkTheme`, so the app looks the same, and so does the import. `createTheme(baseTheme, {
+  ... })` whose overrides set every color group in full (`colorScheme`, `palette` with its seven
+  colors and their shades, `background`, `text`, `border`, `skeleton`, `switch`, `shadow`, `shadows`,
+  `logoFilter`, `portraitBlend`) keeps `baseTheme`. A reference inside a range another edit moves is
+  left as it is, and the import brings `darkTheme` in under the old name.
 - **The registration** (THM-006): in the TypeScript file that exports the `defineThemes` result -
   the one the step wrote, or one the app had - `declare module '@gild-ui/core/theme' { interface
   Register { themes: typeof <name> } }`, as `init` writes it (`createRegistration` of

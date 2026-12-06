@@ -3,4 +3,6 @@
 // build their shape on it, and for a library that adds a theme key of its own by declaration
 // merging against this module (`declare module '@gild-ui/core/internal' { interface ThemeShape {
 // ... } }`); the signatures of `@gild-ui/core/theme` read it from the same declaration.
-export type { ThemeShape } from '../theme/shape'
+// `ThemeStructure` (the shape of `baseTheme`) and `ThemeColors` (what `createTheme` asks for on
+// it) are that shape without and with only its colors, which `createTheme`'s signature names.
+export type { ThemeColors, ThemeShape, ThemeStructure } from '../theme/shape'

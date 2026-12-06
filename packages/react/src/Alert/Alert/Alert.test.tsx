@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { Alert, type AlertProps } from './Alert'
 import { themeWith } from '../../utils/test/themeWith'
@@ -110,42 +110,42 @@ describe('Alert', () => {
   describe('looks', () => {
     it.each(severities)('is tinted with %s, in the theme text, by default', (severity) => {
       renderWithTheme(view({ severity }))
-      expect(root()).toHaveStyle({ color: baseTheme.text.initial })
-      expect(root()).not.toHaveStyle({ backgroundColor: baseTheme.palette[severity].main })
+      expect(root()).toHaveStyle({ color: darkTheme.text.initial })
+      expect(root()).not.toHaveStyle({ backgroundColor: darkTheme.palette[severity].main })
     })
 
     it.each(severities)('is filled with %s, with its contrast text', (severity) => {
       renderWithTheme(view({ severity, variant: 'contained' }))
       expect(root()).toHaveStyle({
-        backgroundColor: baseTheme.palette[severity].main,
-        color: baseTheme.palette[severity].contrastText,
+        backgroundColor: darkTheme.palette[severity].main,
+        color: darkTheme.palette[severity].contrastText,
       })
     })
 
     it.each(severities)('is outlined in %s, in the theme text', (severity) => {
       renderWithTheme(view({ severity, variant: 'outlined' }))
       expect(root()).toHaveStyle({
-        color: baseTheme.text.initial,
-        border: `${baseTheme.borderWidths.thin} solid ${baseTheme.palette[severity].main}`,
+        color: darkTheme.text.initial,
+        border: `${darkTheme.borderWidths.thin} solid ${darkTheme.palette[severity].main}`,
       })
     })
 
     it('colors the icon of a tinted alert in the severity, and a filled one in its text', () => {
       const { unmount } = renderWithTheme(view({ severity: 'warning' }))
       expect(root().querySelector('svg')?.parentElement).toHaveStyle({
-        color: baseTheme.palette.warning.main,
+        color: darkTheme.palette.warning.main,
       })
       unmount()
       renderWithTheme(view({ severity: 'warning', variant: 'contained' }))
       expect(root().querySelector('svg')?.parentElement).toHaveStyle({
-        color: baseTheme.palette.warning.contrastText,
+        color: darkTheme.palette.warning.contrastText,
       })
     })
 
     describe.each(severities)('the text of a %s alert', (severity) => {
-      const text = parse(baseTheme.text.initial)
-      const paper = parse(baseTheme.background.paper)
-      const main = parse(baseTheme.palette[severity].main)
+      const text = parse(darkTheme.text.initial)
+      const paper = parse(darkTheme.background.paper)
+      const main = parse(darkTheme.palette[severity].main)
 
       it('reads on its tinted surface (AA)', () => {
         expect(contrast(text, over(main, paper, 0.15))).toBeGreaterThanOrEqual(4.5)
@@ -160,12 +160,12 @@ describe('Alert', () => {
   describe('corners', () => {
     it("is square by default, and takes a radius of its own or the theme's", () => {
       const { rerender } = renderWithTheme(view())
-      expect(root()).toHaveStyle({ borderRadius: baseTheme.radii.sq })
+      expect(root()).toHaveStyle({ borderRadius: darkTheme.radii.sq })
       rerender(view({ borderRadius: 'lg' }))
-      expect(root()).toHaveStyle({ borderRadius: baseTheme.radii.lg })
+      expect(root()).toHaveStyle({ borderRadius: darkTheme.radii.lg })
       const theme = themeWith({ Alert: { defaultProps: { borderRadius: 'md' } } })
       render(view(), { wrapper: withTheme(theme) })
-      expect(screen.getAllByTestId('alert')[1]).toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(screen.getAllByTestId('alert')[1]).toHaveStyle({ borderRadius: darkTheme.radii.md })
     })
   })
 
@@ -183,7 +183,7 @@ describe('Alert', () => {
       })
       const { unmount } = render(view({ onClose: vi.fn() }), { wrapper: withTheme(theme) })
       expect(screen.getByRole('status')).toHaveStyle({
-        border: `${baseTheme.borderWidths.thin} solid ${baseTheme.palette.warning.main}`,
+        border: `${darkTheme.borderWidths.thin} solid ${darkTheme.palette.warning.main}`,
       })
       expect(screen.getByRole('button', { name: 'Close it' })).toBeInTheDocument()
       unmount()
@@ -220,6 +220,6 @@ describe('Alert', () => {
   it('takes space props, a class name and a test id on its root', () => {
     renderWithTheme(view({ className: 'extra', m: 1 }))
     expect(root()).toHaveClass('extra')
-    expect(root()).toHaveStyle({ margin: baseTheme.space[1] })
+    expect(root()).toHaveStyle({ margin: darkTheme.space[1] })
   })
 })

@@ -5,7 +5,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { derivedBy } from './derivedTheme'
 import type { Exact, ProviderTheme } from './exact'
 import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
-import { baseTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from './themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 
@@ -14,7 +14,7 @@ interface ThemeProviderOwnProps<T> {
   /**
    * The active theme. Bring one theme, or as many as you like - switching
    * between them is your state, not the provider's. Defaults to the built-in
-   * `baseTheme`.
+   * `darkTheme`.
    */
   theme?: T & Exact<T, Theme>
   /**
@@ -128,7 +128,7 @@ export function ThemeProvider<T extends ProviderTheme = Theme>({
   const provider = (
     <DefaultThemeProvider
       theme={withDefaults(
-        served ?? theme ?? baseTheme,
+        served ?? theme ?? darkTheme,
         defaults ? sameDefaults(defaults) : noDefaults
       )}
     >

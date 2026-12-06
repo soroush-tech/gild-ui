@@ -3,7 +3,7 @@
 // key: the app forgot to register its themes (`no-register-message` holds what the error says).
 import { Button } from '@gild-ui/react/Button'
 import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
 export const Screen = () => (
   <>
@@ -13,19 +13,19 @@ export const Screen = () => (
   </>
 )
 
-const light = createTheme(baseTheme, {
+const light = createTheme(lightTheme, {
   palette: { primary: { main: '#0a7a5a' } },
   radii: { md: '10px' },
 })
-const brand = createTheme(baseTheme, {
+const brand = createTheme(darkTheme, {
   palette: {
     brand: { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#ffffff' },
   },
 })
-const sized = createTheme(baseTheme, {
+const sized = createTheme(darkTheme, {
   sizes: { xl: { paddingTop: 2, paddingBottom: 2, paddingLeft: 4, paddingRight: 4, fontSize: 2 } },
 })
-const charted = { ...baseTheme, chart: { grid: '#222222' } }
+const charted = { ...darkTheme, chart: { grid: '#222222' } }
 const themes = defineThemes({ light }, {})
 const pill = defineThemes({ light }, {
   Tabs: { variants: [{ props: { variant: 'pill' }, style: { borderRadius: 999 } }] },
@@ -35,7 +35,7 @@ const widget = defineThemes({ light }, { MyWidget: { styleOverrides: { root: { p
 export const Providers = () => (
   <>
     <ThemeProvider>default</ThemeProvider>
-    <ThemeProvider theme={baseTheme}>built-in</ThemeProvider>
+    <ThemeProvider theme={darkTheme}>built-in</ThemeProvider>
     <ThemeProvider theme={light} defaults={{ size: 'sm' }}>
       values
     </ThemeProvider>

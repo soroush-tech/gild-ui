@@ -7,8 +7,9 @@ import { dependencies, version } from '../../react/package.json'
 export const APP_PACKAGE = '@gild-ui/react'
 
 /**
- * The package an app takes its theme from (`createTheme`, `baseTheme`): the React package depends on
- * it, and an app that imports it names it in its own dependencies, at the same version.
+ * The package an app takes its theme from (`createTheme`, `lightTheme`, `darkTheme`): the React
+ * package depends on it, and an app that imports it names it in its own dependencies, at the same
+ * version.
  */
 export const CORE_PACKAGE = '@gild-ui/core'
 

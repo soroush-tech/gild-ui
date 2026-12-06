@@ -2,7 +2,7 @@ import { resetForTests } from '@umber-style/react/testing'
 import { screen } from '@testing-library/react'
 import { userEvent } from 'vitest/browser'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { Autocomplete } from '../Autocomplete'
 import { configure, rtl } from '../engine'
 import { Menu } from '../Menu'
@@ -72,12 +72,12 @@ describe.each([
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   it.each(Object.keys(surfaces))('keeps %s where its placement puts it', async (name) => {
     resetForTests()
-    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     document.documentElement.dir = dir
     renderWithTheme(surfaces[name]!())
     if (name === 'autocomplete') {
@@ -102,12 +102,12 @@ describe.each([
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   it('lines up with the field on its first placement', async () => {
     resetForTests()
-    configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     document.documentElement.dir = dir
     renderWithTheme(
       <View position="absolute" top="100px" left="150px">
@@ -140,14 +140,14 @@ describe.each([
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   it.each<TooltipPlacement>(['top', 'top-start', 'bottom-end', 'left', 'right'])(
     'points at the anchor from a %s placement',
     async (placement) => {
       resetForTests()
-      configure({ serverTheme: baseTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+      configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
       document.documentElement.dir = dir
       renderWithTheme(
         <View position="absolute" top="200px" left="150px">

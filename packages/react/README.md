@@ -224,17 +224,17 @@ The theme belongs to you - the package only ships defaults. This section is the 
 
 ### One theme, yours
 
-`ThemeProvider` provides exactly one theme - the built-in dark theme when you pass nothing. Bring one theme, or as many as you like: switching between them is your state, not the provider's.
+`ThemeProvider` provides exactly one theme - the built-in `darkTheme` when you pass nothing. Bring one theme, or as many as you like: switching between them is your state, not the provider's. `@gild-ui/core/theme` ships `lightTheme` and `darkTheme`, complete and neutral, for an app to set its brand on, and `baseTheme`, the structure with no color, on which `createTheme` asks for every color group.
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
-// Your themes - written from scratch or extended from the base, gathered by `defineThemes`.
+// Your themes - your brand on the neutral ones, gathered by `defineThemes`.
 export const themes = defineThemes(
   {
-    light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
-    dark: createTheme(baseTheme, { palette: { primary: { main: '#00ff88' } } }),
+    light: createTheme(lightTheme, { palette: { primary: { main: '#0a7a5a' } } }),
+    dark: createTheme(darkTheme, { palette: { primary: { main: '#00ff88' } } }),
   },
   {}
 )
@@ -297,10 +297,10 @@ Two `defaults` objects with the same contents give the same theme, so an inline 
 Customize one component for the whole app - default prop values, per-slot CSS, and new variant values - without wrapping or forking:
 
 ```tsx
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 
-const brand = createTheme(baseTheme, { name: 'brand' })
+const brand = createTheme(darkTheme, { name: 'brand' })
 
 // The components are set once for all your themes, and checked with `satisfies ThemeComponents`.
 export const themes = defineThemes({ brand }, {
@@ -347,7 +347,7 @@ Your own components can join the same mechanism: create their roots with this pa
 `Theme` is the theme your app registers, so a key your themes add - a palette color, a background, a size, a radius, a whole new scale - is typed for every component prop and for `useTheme()`, with no declaration of its own:
 
 ```tsx
-const brandDark = createTheme(baseTheme, {
+const brandDark = createTheme(darkTheme, {
   palette: { brand: { main: '#00ff88', light: '#66ffb2', dark: '#00b25f', contrastText: '#000' } },
   background: { tertiary: '#101418' },
   elevations: { low: '0 1px 2px', mid: '0 2px 6px', high: '0 6px 18px' },
@@ -374,10 +374,6 @@ Scaffold with the skill - it reads the live `Typography` files and `design-syste
 ```
 
 Then work through the checklist at the bottom of [`design-system.md`](./design-system.md).
-
----
-
-The library takes inspiration from [Material UI](https://mui.com/) - its component vocabulary and prop conventions will feel familiar - but it is written entirely in house. It is not a clone or a fork: every component is built from scratch on our own engine and token system, and the API is free to diverge wherever it serves its consumers better.
 
 ---
 

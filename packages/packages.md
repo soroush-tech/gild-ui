@@ -61,7 +61,7 @@ so every name has one path.
 
 | Package                          | Holds                                                                                                                                    | An app writes                            |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `@gild-ui/core`                  | What every platform shares and needs no framework: the theme, tokens, `createTheme`, `baseTheme`, breakpoints, the catalog               | `@gild-ui/core/theme`                    |
+| `@gild-ui/core`                  | What every platform shares and needs no framework: the theme, tokens, `createTheme`, the themes, breakpoints, the catalog                | `@gild-ui/core/theme`                    |
 | `@gild-ui/hooks`                 | General hooks, one subpath each, usable without Gild UI                                                                                  | `@gild-ui/hooks/useDebounce`             |
 | `@gild-ui/react`                 | The components (one subpath each) and the styling system: `ThemeProvider`, `useTheme`, `styled`, `Global`, ...                           | `@gild-ui/react/Button`, `.../useTheme`  |
 | `@gild-ui/react-markdown`        | The markdown editor and renderer, with its third-party libraries; a peer of `@gild-ui/react`                                             | `@gild-ui/react-markdown/Editor`         |
@@ -101,7 +101,8 @@ one place the guard, the publish workflow and this page agree on. `@soroush.desi
 ### The core
 
 `@gild-ui/core` holds what every platform shares and that needs **no framework**: the theme
-(the token scales, `baseTheme`, the `Theme` types, `createTheme`, `themeDefault`, `spacing`) at
+(the token scales, `lightTheme`, `darkTheme`, `baseTheme`, the `Theme` types, `createTheme`,
+`themeDefault`, `spacing`) at
 `/theme`, the breakpoint and container-query helpers at `/breakpoints`, the pure utilities at
 `/utils`, and the catalog at `/catalog`. The platform packages depend on it as a real dependency -
 `workspace:^`, never bundled - and import it by its subpaths (`@gild-ui/core/catalog`), one

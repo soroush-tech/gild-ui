@@ -1,4 +1,4 @@
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme as darkBaseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import { alpha, generateBoxShadow } from '@gild-ui/core/utils'
 import {
   blackAlpha,
@@ -36,7 +36,7 @@ const darkShadows = Array.from({ length: 25 }, (_, elevation) =>
 // The docs' buttons are pills, as the rest of the rounded look.
 const components = { Button: { defaultProps: { shape: 'pill' as const } } }
 
-const lightTheme = createTheme(baseTheme, {
+const lightTheme = createTheme(darkBaseTheme, {
   name: 'light',
   colorScheme: 'light',
   logoFilter: 'brightness(0)',
@@ -133,12 +133,12 @@ const lightTheme = createTheme(baseTheme, {
     type: pineTeal[600], // #137B86 ≈ JB type #007e8a
     comment: lightSurface[850], // #747878 ≈ JB comment #8c8c8c
     tag: pineTeal[600], // #137B86 ≈ JB tag #008077
-    font: baseTheme.fonts.mono,
+    font: darkBaseTheme.fonts.mono,
   },
   shadows: lightShadows,
 })
 
-const darkTheme = createTheme(baseTheme, {
+const darkTheme = createTheme(darkBaseTheme, {
   name: 'dark',
   colorScheme: 'dark',
   logoFilter: 'brightness(0) invert(1)',
@@ -235,7 +235,7 @@ const darkTheme = createTheme(baseTheme, {
     type: pineTeal[400], // #2AACB8 ≈ Islands type #16baac
     comment: neutral[600], // #919191 ≈ Islands comment #7a7e85
     tag: sandGold[400], // #D5B778 = Islands markup tag #d5b778
-    font: baseTheme.fonts.mono,
+    font: darkBaseTheme.fonts.mono,
   },
   shadows: darkShadows,
 })

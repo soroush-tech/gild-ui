@@ -6689,7 +6689,7 @@
       "types": []
     },
     "@gild-ui/core/theme": {
-      "values": ["defineThemes", "spacing"],
+      "values": ["defineThemes", "spacing", "lightTheme", "darkTheme"],
       "types": [
         "TextTransform",
         "InputVariantKey",
@@ -6731,7 +6731,8 @@
         "getDecimalPrecision",
         "roundToPrecision",
         "addExact",
-        "snapToStep"
+        "snapToStep",
+        "contrastRatio"
       ],
       "types": ["Shape"]
     },
