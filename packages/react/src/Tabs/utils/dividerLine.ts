@@ -1,13 +1,15 @@
 'use client'
 
-import { type AppTheme as Theme } from '../../theme/themes'
+import { type Theme } from '../../theme/themes'
 import { negate } from '../../style/styled'
+import { dir } from '@umber-style/rtl'
 import { get } from '@soroush.tech/styled-system'
 import type { TabsVariant } from '../Tabs/Tabs.types'
 
 /**
  * The divider - the line along a row of tabs' foot, a column's end side - as an inset shadow,
- * so it adds no size and runs unbroken across the pieces that each draw a stretch of it.
+ * so it adds no size and runs unbroken across the pieces that each draw a stretch of it. A
+ * column's end is its left side in a right-to-left page, with the plugin or without it.
  */
 export const getDividerShadow = (
   theme: Pick<Theme, 'borderWidths'>,
@@ -15,8 +17,8 @@ export const getDividerShadow = (
   color: string
 ): string => {
   const thin = theme.borderWidths.thin
-  const offset = isVertical ? `${negate(thin)} 0` : `0 ${negate(thin)}`
-  return `inset ${offset} 0 ${color}`
+  if (!isVertical) return `inset 0 ${negate(thin)} 0 ${color}`
+  return dir({ ltr: `inset ${negate(thin)} 0 0 ${color}`, rtl: `inset ${thin} 0 0 ${color}` })
 }
 
 /** The divider's color: the accent in the enclosed look, which outlines the tab in it too. */

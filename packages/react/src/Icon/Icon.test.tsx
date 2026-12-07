@@ -4,7 +4,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Icon } from './Icon'
 import { icons, type IconName } from './icons'
 import { toPx } from '../utils/test/toPx'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { rootCases } from '../utils/test/rootCases'
 
 describe('Icon', () => {
   it('renders the named icon as an svg', () => {
@@ -78,8 +78,13 @@ describe('Icon', () => {
   })
 })
 
-describeRootSlot(
-  'Icon',
-  (props) => <Icon name="close" data-testid="root" {...props} />,
-  () => screen.getByTestId('root')
-)
+describe('Icon overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <Icon name="close" data-testid="root" {...props} />,
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

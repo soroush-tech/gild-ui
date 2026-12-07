@@ -1,7 +1,7 @@
 import * as React from 'react'
 import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { configure } from './engine/configure'
 import { Direction } from './entries/Direction'
 import { StyleSheet } from './entries/StyleSheet'
@@ -11,7 +11,7 @@ import { withTheme } from './entries/withTheme'
 // What an app's bundler gives a server component under the `react-server` condition: the engine's
 // server build, which has no hook and no context. A wrapper is called where a server component
 // would be, with no provider above it, so what it hands over is the base theme.
-configure({ serverTheme: baseTheme })
+configure({ serverTheme: darkTheme })
 const Probe = (props: { id: string }) => <i id={props.id} />
 const sheet = StyleSheet.create((theme) => ({ card: { color: theme.text.primary } }))
 
@@ -23,7 +23,7 @@ describe('withTheme and withStyle in a server component', () => {
   it('hand the wrapped component the base theme', () => {
     const element = (withTheme(Probe) as (props: { id: string }) => ReactElement)({ id: 'a' })
     expect(element.type).toBe(Probe)
-    expect(element.props).toMatchObject({ id: 'a', theme: { name: baseTheme.name } })
+    expect(element.props).toMatchObject({ id: 'a', theme: { name: darkTheme.name } })
   })
 
   it('hand the wrapped component the entries of the sheet', () => {

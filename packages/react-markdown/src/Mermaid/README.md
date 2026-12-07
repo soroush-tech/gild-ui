@@ -13,7 +13,7 @@ Diagram colors follow the active design-system theme: a lean set of anchors is m
 
 - **Per theme** - set `theme.mermaid` (typed `MermaidThemeVariables`) to override any variable or
   add ones not anchored here; it wins over the defaults. e.g.
-  `createTheme(baseTheme, { mermaid: { primaryColor: '#BB2528', lineColor: '#F8B229' } })`.
+  `createTheme(darkTheme, { mermaid: { primaryColor: '#BB2528', lineColor: '#F8B229' } })`.
 - **Per diagram** - a diagram's own `config` frontmatter `themeVariables` overrides for that one
   diagram.
 

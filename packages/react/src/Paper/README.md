@@ -44,9 +44,9 @@ const styles = StyleSheet.create({
 
 ---
 
-### `style` and `slotProps`
+### `style`
 
-`style` takes an entry of `StyleSheet.create`, or a list of them, and overrides the surface's CSS. `slotProps.root` takes the same `style`, a `className` and `data-*` / `aria-*` attributes; the `style` prop is merged after `slotProps.root.style`, so it wins.
+`style` takes an entry of `StyleSheet.create`, or a list of them, and overrides the surface's CSS. Its only slot is the root, so it takes no `slotProps`: `className`, `data-*` and `aria-*` attributes go on the root too.
 
 ---
 

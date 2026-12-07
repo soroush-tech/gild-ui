@@ -7,7 +7,7 @@
 What every platform of the Gild UI family shares and that needs no framework. The React,
 React Native and Vue libraries build on it, and an app installs it to write its own theme with
 `createTheme` and `defineThemes`. It holds the theme
-(the tokens, `baseTheme`, `createTheme`), the breakpoint and container-query helpers, the pure
+(the tokens, `lightTheme`, `darkTheme`, `baseTheme`, `createTheme`), the breakpoint and container-query helpers, the pure
 utilities, and the component catalog.
 
 ```sh
@@ -22,15 +22,31 @@ of the engine, and a test fails when it does.
 ## The theme
 
 One theme, read by every platform: the token scales (`palette`, `space`, `radii`, `typography`,
-`breakpoints`, `transitions`, ...), `baseTheme`, `createTheme`, the `Theme` types and the component
-defaults. It imports no framework: a platform library composes its own `Theme` on top of this one.
+`breakpoints`, `transitions`, ...), the shipped themes, `createTheme`, the `Theme` types and the
+component defaults. It imports no framework: a platform library composes its own `Theme` on top of
+this one.
+
+Three themes ship, hex values inlined:
+
+- `lightTheme` and `darkTheme` - complete and neutral: grey `default`, `primary` and `secondary`,
+  and colored only where grey cannot speak (`success`, `error`, `info`, `warning`). Every text pair
+  holds 4.5:1, and the focus line and a checked control's track 3:1, which a test holds for both. An
+  app that sets no colors looks unbranded; an app sets its brand on one of them, any part.
+- `baseTheme` - the structure of both, with no color: space, sizes, breakpoints, layout,
+  typography, fonts, radii, border widths, transitions, the stacking order and `defaults` (the
+  default radius of a rounded control is `md`). `createTheme(baseTheme, ...)` asks for every color
+  group in full (`colorScheme`, `palette`, `background`, `text`, `border`, `skeleton`, `switch`,
+  `shadow`, `shadows`, `logoFilter`, `portraitBlend`), and names one left out.
 
 ```ts
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { baseTheme, createTheme, lightTheme } from '@gild-ui/core/theme'
 
-const brand = createTheme(baseTheme, { palette: { primary: { main: '#0a7' } } })
+const brand = createTheme(lightTheme, { palette: { primary: { main: '#0a7' } } })
 brand.palette.primary.main // '#0a7'
 brand.breakpoints.up('md') // '@media (width >= 840px)'
+
+// Every color yours: a group left out is a type error that names it.
+const own = createTheme(baseTheme, { colorScheme: 'light', palette, background, text /* ... */ })
 ```
 
 `createTheme` deep-merges a sparse override onto a base theme, keeps arrays and functions whole,
@@ -38,18 +54,13 @@ never mutates its arguments, and returns the base's own type, so a platform's ex
 back as itself. `themeDefault(theme, key, fallback)` reads a component default the theme may
 override, and `spacing(units)` steps the 8px unit.
 
-Every scale is an open interface: declare it again to add a token, and the keys reach each
-platform's components.
-
-```ts
-import type { PaletteEntry } from '@gild-ui/core/theme'
-
-declare module '@gild-ui/core/theme' {
-  interface ThemePalette {
-    brand: PaletteEntry
-  }
-}
-```
+`Theme` is the app's theme: the themes it registers once,
+`declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }`, with every
+key they add, so a token a theme adds reaches each platform's components with no declaration of its
+own; the built-in shape, the tokens Gild UI knows, while the app registers none. What builds a theme
+(`createTheme`, `defineThemes`, `lightTheme`, `darkTheme`) is typed by that shape, which an app
+never names; `baseTheme` by that shape without its colors. The
+scale interfaces stay open to declaration merging, for a library that adds a theme key of its own.
 
 ## Breakpoints
 
@@ -60,9 +71,11 @@ scale. They are pure string functions; `@soroush.tech/styled-system` has a copy 
 
 ## Utilities
 
-`@gild-ui/core/utils` holds pure helpers: `clamp`, `alpha`, `luminance`,
+`@gild-ui/core/utils` holds pure helpers: `clamp`, `alpha`, `luminance`, `contrastRatio`,
 `generateBoxShadow`, `getAnchorRel`, `getShapeRadius`, `getSurfaceRadius` and the step arithmetic
-of `precision`.
+of `precision`. `contrastRatio(foreground, background)` is the WCAG 2.x ratio of two hex colors,
+a `#RRGGBBAA` foreground painted over the background first, for a test that holds a theme's pairs
+to 4.5:1 and 3:1.
 
 ## The catalog
 

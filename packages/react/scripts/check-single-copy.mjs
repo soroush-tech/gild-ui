@@ -25,10 +25,10 @@ const run = (command, args, cwd) =>
 // The same checks, written for a loader: `require` in a CommonJS file, `await import` in a module.
 const check = (load) => `
 const assert = ${load === 'require' ? "require('node:assert')" : "(await import('node:assert')).default"}
-const { baseTheme, createTheme } = ${load === 'require' ? "require('@gild-ui/core/theme')" : "await import('@gild-ui/core/theme')"}
+const { darkTheme, createTheme } = ${load === 'require' ? "require('@gild-ui/core/theme')" : "await import('@gild-ui/core/theme')"}
 const { configure } = ${load === 'require' ? "require('@gild-ui/react/engine')" : "await import('@gild-ui/react/engine')"}
 // The app configures the engine first, in its setup module: the components below are defined after.
-const brand = createTheme(baseTheme, { palette: { primary: { main: '#0a7a5a' } } })
+const brand = createTheme(darkTheme, { palette: { primary: { main: '#0a7a5a' } } })
 configure({ serverTheme: brand })
 const root = ${load === 'require' ? "require('@gild-ui/react')" : "await import('@gild-ui/react')"}
 const provider = ${load === 'require' ? "require('@gild-ui/react/ThemeProvider')" : "await import('@gild-ui/react/ThemeProvider')"}
@@ -45,10 +45,10 @@ const html = renderToString(
   h(provider.ThemeProvider, { theme: brand }, h(Button, null, 'Save'), h(mine, null, 'mine'))
 )
 assert.strictEqual(html.split('<style').length - 1, 1, 'one style stream')
-assert.strictEqual(html.split('@layer soroush-theme{:where(:root)').length - 1, 1, 'theme declared once')
-assert.ok(html.includes('--soroush-palette-primary-main:#0a7a5a'), 'the component reads the theme of the provider')
+assert.strictEqual(html.split('@layer gild-theme{:where(:root)').length - 1, 1, 'theme declared once')
+assert.ok(html.includes('--gild-palette-primary-main:#0a7a5a'), 'the component reads the theme of the provider')
 for (const [, classes] of html.matchAll(/class="([^"]+)"/g)) {
-  for (const name of classes.split(' ')) assert.ok(name.startsWith('soroush-'), name)
+  for (const name of classes.split(' ')) assert.ok(name.startsWith('gild-'), name)
 }
 `
 

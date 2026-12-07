@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { getStyleRules } from '../utils/test/getStyleRules'
-import { lastColor, overrides } from '../utils/test/overrides'
+import { rootCases } from '../utils/test/rootCases'
 import { Button } from '../Button'
 import { ButtonGroup } from './ButtonGroup'
 
@@ -26,7 +26,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     expect(screen.getByRole('button')).toHaveStyle({
-      backgroundColor: baseTheme.palette.secondary.main,
+      backgroundColor: darkTheme.palette.secondary.main,
     })
   })
 
@@ -38,7 +38,7 @@ describe('ButtonGroup', () => {
     )
     expect(screen.getByRole('button')).toHaveStyle({
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      borderColor: baseTheme.palette.primary.main,
+      borderColor: darkTheme.palette.primary.main,
     })
   })
 
@@ -49,7 +49,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     expect(screen.getByRole('button')).toHaveStyle({
-      paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop],
+      paddingTop: darkTheme.space[darkTheme.sizes.lg.paddingTop],
     })
   })
 
@@ -62,7 +62,7 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     const button = screen.getByRole('button')
-    expect(button).toHaveStyle({ backgroundColor: baseTheme.palette.secondary.main })
+    expect(button).toHaveStyle({ backgroundColor: darkTheme.palette.secondary.main })
     expect(button).not.toBeDisabled()
   })
 
@@ -105,7 +105,7 @@ describe('ButtonGroup', () => {
       (rule) =>
         groupClasses.some((cls) => rule.cssText.includes(cls)) &&
         rule.cssText.includes(':not(:first-of-type)') &&
-        rule.cssText.includes('margin-left')
+        rule.cssText.includes('margin-inline-start')
     )
     expect(hasMergeRule).toBe(true)
   })
@@ -121,6 +121,8 @@ describe('ButtonGroup', () => {
     )?.cssText
   }
 
+  // A row's corners are logical, so they are asserted as written: jsdom resolves them left to
+  // right only, and the browser test measures them in both directions.
   it('rounds the group outer corners and squares the inner ones (horizontal)', () => {
     renderWithTheme(
       <ButtonGroup borderRadius="md" aria-label="group" data-testid="group">
@@ -129,19 +131,19 @@ describe('ButtonGroup', () => {
         <Button>Three</Button>
       </ButtonGroup>
     )
-    const r = baseTheme.radii.md
+    const r = darkTheme.radii.md
     const [first, middle, last] = screen.getAllByRole('button')
     expect(first).toHaveStyle({
-      borderTopLeftRadius: r,
-      borderBottomLeftRadius: r,
-      borderTopRightRadius: '0px',
-      borderBottomRightRadius: '0px',
+      borderStartStartRadius: r,
+      borderEndStartRadius: r,
+      borderStartEndRadius: '0px',
+      borderEndEndRadius: '0px',
     })
     expect(last).toHaveStyle({
-      borderTopLeftRadius: '0px',
-      borderBottomLeftRadius: '0px',
-      borderTopRightRadius: r,
-      borderBottomRightRadius: r,
+      borderStartStartRadius: '0px',
+      borderEndStartRadius: '0px',
+      borderStartEndRadius: r,
+      borderEndEndRadius: r,
     })
     expect(middle).toHaveStyle({ borderRadius: '0px' })
   })
@@ -152,8 +154,8 @@ describe('ButtonGroup', () => {
         <Button>Only</Button>
       </ButtonGroup>
     )
-    const only = groupRule('group', ':only-child')
-    expect(only).toContain('border-radius: var(--soroush-radii-lg)')
+    const only = groupRule('group', '> :only-child')
+    expect(only).toContain('border-radius: var(--gild-radii-lg)')
   })
 
   it('rounds the top/bottom outer corners when vertical', () => {
@@ -163,7 +165,7 @@ describe('ButtonGroup', () => {
         <Button>Two</Button>
       </ButtonGroup>
     )
-    const r = baseTheme.radii.sm
+    const r = darkTheme.radii.sm
     const [first, last] = screen.getAllByRole('button')
     expect(first).toHaveStyle({
       borderTopLeftRadius: r,
@@ -187,9 +189,9 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     // trailing buttons get a leading-edge divider in the color's dark shade (opaque)
-    const divider = groupRule('group', 'border-left-color')
+    const divider = groupRule('group', 'border-inline-start-color')
     expect(divider).toContain(':not(:first-of-type)')
-    expect(divider).toContain('border-left-color: var(--soroush-palette-primary-dark)')
+    expect(divider).toContain('border-inline-start-color: var(--gild-palette-primary-dark)')
     expect(divider).not.toContain('color-mix')
   })
 
@@ -200,11 +202,11 @@ describe('ButtonGroup', () => {
         <Button>Two</Button>
       </ButtonGroup>
     )
-    const divider = groupRule('group', 'border-left-color')
+    const divider = groupRule('group', 'border-inline-start-color')
     expect(divider).toContain(':not(:first-of-type)')
     // The engine writes a translucent token as a color-mix of the variable, about half opaque.
     expect(divider).toMatch(
-      /border-left-color: color-mix\(in srgb, var\(--soroush-palette-primary-main\) 50(\.\d+)?%, transparent\)/
+      /border-inline-start-color: color-mix\(in srgb, var\(--gild-palette-primary-main\) 50(\.\d+)?%, transparent\)/
     )
   })
 
@@ -216,9 +218,9 @@ describe('ButtonGroup', () => {
       </ButtonGroup>
     )
     // width is kept (no layout shift); only the color goes transparent
-    const seam = groupRule('group', 'border-left-color')
+    const seam = groupRule('group', 'border-inline-start-color')
     expect(seam).toContain(':not(:first-of-type)')
-    expect(seam).toMatch(/border-left-color: (transparent|rgba\(0, 0, 0, 0\))/)
+    expect(seam).toMatch(/border-inline-start-color: (transparent|rgba\(0, 0, 0, 0\))/)
   })
 
   it('draws the divider on the top edge when vertical', () => {
@@ -235,7 +237,7 @@ describe('ButtonGroup', () => {
     )
     const divider = groupRule('group', 'border-top-color')
     expect(divider).toContain(':not(:first-of-type)')
-    expect(divider).toContain('border-top-color: var(--soroush-palette-primary-dark)')
+    expect(divider).toContain('border-top-color: var(--gild-palette-primary-dark)')
   })
 
   it('stretches to full width with children sharing it', () => {
@@ -269,40 +271,16 @@ describe('ButtonGroup', () => {
 })
 
 describe('ButtonGroup overrides', () => {
-  const mark = (name: string) => ({
-    className: name,
-    style: overrides.first,
-    'data-mark': name,
-    'aria-details': name,
-  })
-  const expectMarked = (element: HTMLElement, name: string) => {
-    expect(element).toHaveClass(name)
-    expect(element).toHaveAttribute('data-mark', name)
-    expect(element).toHaveAttribute('aria-details', name)
-    expect(lastColor(element)).toBe('rgb(1, 2, 3)')
-  }
-
-  it('puts the style, class name and attributes of the root slot on its root', () => {
-    renderWithTheme(
-      <ButtonGroup slotProps={{ root: mark('root') }}>
-        <Button>One</Button>
-      </ButtonGroup>
+  it.each(
+    rootCases(
+      (props) => (
+        <ButtonGroup {...props}>
+          <Button>One</Button>
+        </ButtonGroup>
+      ),
+      () => screen.getByRole('group')
     )
-    expectMarked(screen.getByRole('group'), 'root')
-  })
-
-  it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
-    renderWithTheme(
-      <ButtonGroup
-        className="own"
-        style={[false, null, undefined, overrides.second]}
-        slotProps={{ root: { className: 'slot', style: overrides.first } }}
-      >
-        <Button>One</Button>
-      </ButtonGroup>
-    )
-    const group = screen.getByRole('group')
-    expect(group).toHaveClass('slot', 'own')
-    expect(lastColor(group)).toBe('rgb(4, 5, 6)')
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
   })
 })

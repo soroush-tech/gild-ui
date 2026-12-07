@@ -51,7 +51,7 @@ without a step.
 ## Writing a step
 
 1. **The folder and the interface.** `steps/gild-ui-<version>/index.ts` exports
-   `step: MigrationStep` (`src/migrate/step.ts`): `{ id, from: { package, range }, to: { package, version }, summary, plan(app) }`.
+   `step: MigrationStep` (`src/migrate/step.ts`): `{ id, from: { package, range }, to: { package, version }, summary, followUp?, plan(app) }`.
    `id` is the folder name; `range` is a version with `x` (`2.x`, `0.1.x`); `plan` only reads
    `app` (`packageJson`, `readFile`, `listFiles`) and answers with `Change`s - `create`, `edit`
    (the whole new text), `dependency` (`add`, `update`, `remove`; package.json is changed only
@@ -72,12 +72,16 @@ without a step.
 5. **Mechanical or reported.** Edit only what has one right answer in every app (an import path,
    a renamed prop, a dependency). Everything that needs a person - a call whose meaning changed,
    token math, output that differs - is a `report` with the file and line, never a guess.
-6. **Report ids and messages.** A message starts with `[ID]`, the inventory item, then the
-   item's `how` text, so a message cannot drift from the inventory
-   (`fixtures.test.ts` checks it); a check with no item reports as `CHECK`. Every `report` change also carries a `code`, a
-   field and not parsed from the message: the item's id, or the check's (`IMP-SPLIT`), which
-   `migrate --json` prints. Say what changed,
-   where, and what to do.
+6. **Report ids and messages.** A message starts with `[ID]`, the inventory item, then what is at
+   the place found and the item's `message`, so a message cannot drift from the inventory
+   (`fixtures.test.ts` checks it); a check with no item reports as `CHECK`. `message` is what a
+   person reads: for that file and line, what is wrong and what to do, in plain words. `how` is the
+   inventory's own note ("the step reports ..."), never shown. No message holds such a note, the
+   name of another UI or styling library (the import on the line is enough), or a sentence left
+   open; `fixtures.test.ts` checks every message the fixtures produce. Every `report` change also
+   carries a `code`, a field and not parsed from the message: the item's id, or the check's
+   (`IMP-SPLIT`), which `migrate --json` prints. What no line shows (output, types) is no item:
+   the step's `followUp`, one line printed after the checklist, links to the list.
 7. **Idempotent.** The step's output, planned again, must be empty, and the runner moves the
    app's package to `to.version`, so a second `migrate` says it is already there.
 

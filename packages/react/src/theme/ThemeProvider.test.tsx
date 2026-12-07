@@ -3,11 +3,11 @@ import { useTheme } from '../styleEngine'
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { createTheme } from '@gild-ui/core/theme'
-import { baseTheme } from './themes'
+import { darkTheme } from './themes'
 import { ThemeProvider } from './ThemeProvider'
 
 // A second theme with a distinct name - proves the theme prop replaces the default.
-const light = createTheme(baseTheme, { name: 'light' })
+const light = createTheme(darkTheme, { name: 'light' })
 
 // The warning about an engine that was never configured has its own file.
 const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -36,7 +36,7 @@ describe('ThemeProvider', () => {
 
   it('provides the built-in base theme by default', () => {
     const { result } = renderHook(() => useTheme(), { wrapper })
-    expect(result.current).toMatchObject({ name: baseTheme.name })
+    expect(result.current).toMatchObject({ name: darkTheme.name })
   })
 
   it('provides the theme passed via the theme prop', () => {
@@ -48,19 +48,19 @@ describe('ThemeProvider', () => {
   })
 
   it('accepts a theme extended from the defaults via createTheme', () => {
-    const brand = createTheme(baseTheme, { palette: { primary: { main: '#123456' } } })
+    const brand = createTheme(darkTheme, { palette: { primary: { main: '#123456' } } })
     const brandWrapper = ({ children }: { children: ReactNode }) => (
       <ThemeProvider theme={brand}>{children}</ThemeProvider>
     )
     const { result } = renderHook(() => useTheme(), { wrapper: brandWrapper })
     expect(result.current.palette.primary.main).toBe('#123456')
-    expect(result.current.palette.primary.contrastText).toBe(baseTheme.palette.primary.contrastText)
+    expect(result.current.palette.primary.contrastText).toBe(darkTheme.palette.primary.contrastText)
   })
 
   it('gives a hand-built theme the breakpoint helpers', () => {
-    const handBuilt = { ...baseTheme, breakpoints: { ...baseTheme.breakpoints, sm: '500px' } }
+    const handBuilt = { ...darkTheme, breakpoints: { ...darkTheme.breakpoints, sm: '500px' } }
     const handWrapper = ({ children }: { children: ReactNode }) => (
-      <ThemeProvider theme={handBuilt as typeof baseTheme}>{children}</ThemeProvider>
+      <ThemeProvider theme={handBuilt as typeof darkTheme}>{children}</ThemeProvider>
     )
     const { result } = renderHook(() => useTheme(), { wrapper: handWrapper })
     expect(result.current.breakpoints.up('sm')).toBe('@media (width >= 500px)')
@@ -72,14 +72,18 @@ describe('ThemeProvider', () => {
         <ThemeProvider defaults={{ size: 'lg', switchVariant: 'inside' }}>{children}</ThemeProvider>
       )
       const { result } = renderHook(() => useTheme(), { wrapper: defaultsWrapper })
-      expect(result.current.defaults).toEqual({ size: 'lg', switchVariant: 'inside' })
-      expect(result.current.name).toBe(baseTheme.name)
+      expect(result.current.defaults).toEqual({
+        ...darkTheme.defaults,
+        size: 'lg',
+        switchVariant: 'inside',
+      })
+      expect(result.current.name).toBe(darkTheme.name)
     })
 
     it('leaves the theme untouched when omitted', () => {
       const { result } = renderHook(() => useTheme(), { wrapper })
-      expect(result.current.defaults).toEqual({})
-      expect(result.current).toEqual(baseTheme)
+      expect(result.current.defaults).toEqual(darkTheme.defaults)
+      expect(result.current).toEqual(darkTheme)
     })
   })
 })
@@ -101,14 +105,14 @@ describe('ThemeProvider, the theme the engine gets', () => {
 
   it('gives a theme built by hand its breakpoint helpers', () => {
     // The helpers are not enumerable, so a copy of the breakpoints has none.
-    const byHand = { ...baseTheme, breakpoints: { ...baseTheme.breakpoints } } as Theme
+    const byHand = { ...darkTheme, breakpoints: { ...darkTheme.breakpoints } } as Theme
     expect('up' in byHand.breakpoints).toBe(false)
     expect(themeOf({ theme: byHand }).breakpoints.up('sm')).toMatch(/^@media/)
   })
 
   it('is another object for another theme, and the given theme is never changed', () => {
-    expect(themeOf({ theme: light })).not.toBe(themeOf({ theme: baseTheme }))
-    expect(light.defaults).toEqual({})
+    expect(themeOf({ theme: light })).not.toBe(themeOf({ theme: darkTheme }))
+    expect(light.defaults).toEqual(darkTheme.defaults)
   })
 
   it('is the same object for the same theme and the same defaults contents, an inline literal too', () => {
@@ -117,7 +121,7 @@ describe('ThemeProvider, the theme the engine gets', () => {
     )
     expect(themeOf({ theme: light, defaults: { size: 'lg' } })).not.toBe(themeOf({ theme: light }))
     expect(themeOf({ theme: light, defaults: { size: 'lg' } })).not.toBe(
-      themeOf({ theme: baseTheme, defaults: { size: 'lg' } })
+      themeOf({ theme: darkTheme, defaults: { size: 'lg' } })
     )
     expect(themeOf({ theme: light, defaults: { size: 'lg' } })).not.toBe(
       themeOf({ theme: light, defaults: { size: 'sm' } })
@@ -126,7 +130,7 @@ describe('ThemeProvider, the theme the engine gets', () => {
 })
 
 describe('ThemeProvider in development', () => {
-  const themeWith = (components: object) => ({ ...baseTheme, components }) as Theme
+  const themeWith = (components: object) => ({ ...darkTheme, components }) as Theme
   const mount = (theme: Theme) =>
     renderHook(() => useTheme(), {
       wrapper: ({ children }: { children: ReactNode }) => (
@@ -135,6 +139,15 @@ describe('ThemeProvider in development', () => {
     })
 
   afterEach(() => vi.restoreAllMocks())
+
+  it('warns about a theme that lacks a palette colour', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { primary: _primary, ...palette } = darkTheme.palette
+    mount({ ...darkTheme, name: 'no-primary', palette } as unknown as Theme)
+    expect(warn.mock.calls.flat()).toContainEqual(
+      expect.stringContaining('The theme "no-primary" has no palette.primary')
+    )
+  })
 
   it('warns once for each distinct problem in the components, naming the path', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -168,7 +181,7 @@ describe('ThemeProvider in development', () => {
   it('says nothing for correct components, and for a theme with none', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     mount(themeWith({ Button: { defaultProps: { shape: 'pill' } } }))
-    mount(baseTheme)
+    mount(darkTheme)
     expect(warn).not.toHaveBeenCalled()
   })
 

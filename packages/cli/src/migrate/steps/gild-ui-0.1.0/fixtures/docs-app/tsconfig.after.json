@@ -1,6 +1,7 @@
 {
   // Gild UI's own types read the files the step wrote: the theme with `defineThemes`, a styled
-  // component file, the providers and the test wrapper. The other files of the docs app import
+  // component file, the providers and the test wrapper, with the markdown package's theme keys
+  // (`markdown-augment.d.ts`), which the themes write and the provider checks. The other files of the docs app import
   // modules this fixture does not carry (vike, the pages' data), or hold what the step reports and
   // leaves to the person (an object in `style`).
   "compilerOptions": {
@@ -21,6 +22,7 @@
       "@gild-ui/react/*": ["../../../../../../../react/dist/*.d.mts"],
       "@gild-ui/core/*": ["../../../../../../../core/dist/*.d.mts"],
       "@gild-ui/hooks/*": ["../../../../../../../hooks/dist/*.d.mts"],
+      "@gild-ui/react-markdown": ["../../../../../../../react-markdown/dist/index.d.mts"],
       "@soroush.tech/styled-system": [
         "../../../../../../../react/node_modules/@soroush.tech/styled-system/dist/index.d.mts"
       ],
@@ -32,6 +34,7 @@
   },
   "files": [
     "typecheck.d.ts",
+    "after/src/markdown-augment.d.ts",
     "after/src/theme/themes.ts",
     "after/src/theme/ThemeModeProvider.tsx",
     "after/src/theme/GlobalStyles.tsx",

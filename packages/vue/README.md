@@ -15,11 +15,11 @@ It needs `vue` `^3.5.0`.
 
 ```ts
 // src/theme/themes.ts - the same file as for @gild-ui/react
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
 export const themes = defineThemes({
-  light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
-  dark: createTheme(baseTheme, { name: 'dark', colorScheme: 'dark' }),
+  light: createTheme(lightTheme, {}),
+  dark: createTheme(darkTheme, {}),
 })
 ```
 
@@ -78,7 +78,7 @@ later. Each component's README says how its props map to Vue; [`vue.md`](./vue.m
 
 ## Right to left
 
-Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/vue/engine`. Every class then holds both directions and the browser picks by the `dir` attribute of `<html>`; `Direction` (`@gild-ui/vue/Direction`) keeps an area in its own direction, and `dir({ ltr, rtl })` gives a property a value for each. The rules are those of the web's, in [the engine docs](../react/docs/engine.md#right-to-left).
+Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/vue/engine`. Every class then holds both directions and the browser picks by the `dir` attribute of `<html>`; `Direction` (`@gild-ui/vue/Direction`) keeps an area in its own direction, `dir({ ltr, rtl })` gives a property a value for each, and `keep(value)` one that is never flipped. The rules are those of the web's, in [the engine docs](../react/docs/engine.md#right-to-left).
 
 ## Server rendering
 

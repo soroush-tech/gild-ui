@@ -5,11 +5,20 @@ import { expect, test, type Page } from '@playwright/test'
 // JavaScript shows them. The interactive components are client components the page renders.
 //
 // The colors of `app/theme.ts`: each theme has its own brand, paper and text.primary (the dark
-// theme's text is the library's own).
-// The library's own primary color, which the variant of the Card uses as a token.
-const primary = 'rgb(0, 252, 64)'
-const light = { brand: 'rgb(10, 122, 90)', paper: 'rgb(244, 241, 238)', text: 'rgb(10, 122, 90)' }
-const dark = { brand: 'rgb(61, 220, 151)', paper: 'rgb(19, 19, 19)', text: 'rgb(0, 252, 64)' }
+// theme's text is the library's own), and the primary color of the library's theme it is built on
+// (`lightTheme`, `darkTheme`), which the variant of the Card uses as a token.
+const light = {
+  brand: 'rgb(10, 122, 90)',
+  paper: 'rgb(244, 241, 238)',
+  text: 'rgb(10, 122, 90)',
+  primary: 'rgb(33, 33, 33)',
+}
+const dark = {
+  brand: 'rgb(61, 220, 151)',
+  paper: 'rgb(19, 19, 19)',
+  text: 'rgb(242, 242, 242)',
+  primary: 'rgb(224, 224, 224)',
+}
 
 const style = (page: Page, testId: string, property: string) =>
   page
@@ -23,7 +32,7 @@ const expectStaticLook = async (page: Page, colors: typeof light) => {
   // A default: `defaults.surfaceRadius` is `lg` (16px); the library's own is none.
   expect(await style(page, 'paper', 'border-top-left-radius')).toBe('16px')
   // A look from the theme: `components.Card.variants` for the `interactive` variant.
-  expect(await style(page, 'card', 'border-left-color')).toBe(primary)
+  expect(await style(page, 'card', 'border-left-color')).toBe(colors.primary)
   expect(await style(page, 'card', 'border-left-width')).toBe('4px')
   // The brand color on a static component: `palette.brand` is a key only the app's theme has.
   expect(

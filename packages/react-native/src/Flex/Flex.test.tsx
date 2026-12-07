@@ -1,11 +1,11 @@
 import { render } from '@testing-library/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { hostProps, painted } from '../../vitest.react-native'
 import { Flex } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
 
 describe('Flex', () => {
   it('is a column by default, with the gap and padding of the theme as real values', () => {
@@ -34,14 +34,8 @@ describe('Flex', () => {
     })
   })
 
-  it('takes `slotProps.root` and `aria-*`', () => {
-    renderThemed(
-      <Flex
-        data-testid="flex"
-        aria-label="Toolbar"
-        slotProps={{ root: { 'aria-live': 'polite' } }}
-      />
-    )
+  it('takes `aria-*`', () => {
+    renderThemed(<Flex data-testid="flex" aria-label="Toolbar" aria-live="polite" />)
     expect(hostProps('flex')).toMatchObject({ 'aria-label': 'Toolbar', 'aria-live': 'polite' })
   })
 })

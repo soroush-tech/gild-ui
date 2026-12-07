@@ -10,7 +10,7 @@ import {
   space,
   typography,
 } from '@soroush.tech/styled-system'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 
 // Reads the scales from the parsers; the catalog holds the same table as data in
 // `@gild-ui/core`, and catalog.test.ts holds the two equal. Not shipped.
@@ -48,7 +48,7 @@ export function readStyleScales(): Record<string, string> {
     // Every parser here is built by `system()`, so it carries its config.
     for (const [prop, config] of Object.entries(parser.config as object)) {
       const { scale } = config as { scale?: string }
-      if (scale && scale in baseTheme) scales[prop] = scale
+      if (scale && scale in darkTheme) scales[prop] = scale
     }
   }
   return { ...scales, ...DESIGN_SYSTEM_SCALES }

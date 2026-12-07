@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { createTheme } from '@gild-ui/core/theme'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { PaginationItem, type PaginationItemProps } from './PaginationItem'
 import { toPx } from '../../utils/test/toPx'
@@ -19,7 +19,7 @@ describe('PaginationItem', () => {
     renderWithTheme(<PaginationItem page={2} isSelected data-testid="item" />)
     const item = screen.getByTestId('item')
     expect(item).toHaveAttribute('aria-current', 'page')
-    expect(item).toHaveStyle({ backgroundColor: baseTheme.palette.primary.main })
+    expect(item).toHaveStyle({ backgroundColor: darkTheme.palette.primary.main })
   })
 
   it('does not set aria-current on unselected pages', () => {
@@ -50,7 +50,7 @@ describe('PaginationItem', () => {
   it('resolves the selected color against the palette', () => {
     renderWithTheme(<PaginationItem page={1} isSelected color="secondary" data-testid="item" />)
     expect(screen.getByTestId('item')).toHaveStyle({
-      backgroundColor: baseTheme.palette.secondary.main,
+      backgroundColor: darkTheme.palette.secondary.main,
     })
   })
 
@@ -62,13 +62,13 @@ describe('PaginationItem', () => {
   it('uses the palette color for the border when selected and outlined', () => {
     renderWithTheme(<PaginationItem page={1} isSelected variant="outlined" data-testid="item" />)
     expect(screen.getByTestId('item')).toHaveStyle({
-      borderColor: baseTheme.palette.primary.main,
+      borderColor: darkTheme.palette.primary.main,
     })
   })
 
   it('applies shape tokens', () => {
     renderWithTheme(<PaginationItem page={1} shape="rounded" data-testid="item" />)
-    expect(screen.getByTestId('item')).toHaveStyle({ borderRadius: baseTheme.radii.md })
+    expect(screen.getByTestId('item')).toHaveStyle({ borderRadius: darkTheme.radii.md })
 
     renderWithTheme(<PaginationItem page={1} shape="circular" data-testid="circular" />)
     expect(screen.getByTestId('circular')).toHaveStyle({ borderRadius: '9999px' })
@@ -77,8 +77,8 @@ describe('PaginationItem', () => {
   it('falls back to md dimensions for an augmented size without entries', () => {
     // Simulates a consumer-augmented theme: `sizes.xl` exists on the theme, but the
     // component's static dimension map only knows sm/md/lg.
-    const augmented = createTheme(baseTheme, {
-      sizes: { xl: { ...baseTheme.sizes.lg } } as Partial<Theme['sizes']>,
+    const augmented = createTheme(darkTheme, {
+      sizes: { xl: { ...darkTheme.sizes.lg } } as Partial<Theme['sizes']>,
     })
     renderWithTheme(
       <PaginationItem page={1} size={'xl' as PaginationItemProps['size']} data-testid="item" />,

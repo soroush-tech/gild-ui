@@ -1,5 +1,5 @@
 import { h } from 'vue'
-import { baseTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Typography } from './Typography'
@@ -17,9 +17,9 @@ describe('Typography', () => {
 
   it('takes its type from the theme variant', () => {
     const { element } = mountComponent(Typography, { variant: 'h1' }).find('h1')
-    const { fontSize } = baseTheme.typography.h1
-    expect(rulesOf(element)).toContain(`font-size:var(--soroush-font-sizes-${fontSize})`)
-    expect(rulesOf(element)).toContain('font-weight:var(--soroush-font-weights-')
+    const { fontSize } = darkTheme.typography.h1
+    expect(rulesOf(element)).toContain(`font-size:var(--gild-font-sizes-${fontSize})`)
+    expect(rulesOf(element)).toContain('font-weight:var(--gild-font-weights-')
   })
 
   it('takes the text transform and the letter spacing of a variant, and nothing a variant lacks', () => {
@@ -27,7 +27,7 @@ describe('Typography', () => {
       mountComponent(Typography, { variant: 'overline' }).find('span').element
     )
     expect(overline).toContain('text-transform:uppercase')
-    expect(overline).toContain('letter-spacing:var(--soroush-letter-spacings-wider)')
+    expect(overline).toContain('letter-spacing:var(--gild-letter-spacings-wider)')
     const inherit = rulesOf(mountComponent(Typography, { variant: 'inherit' }).find('span').element)
     expect(inherit).not.toContain('font-size')
     expect(inherit).not.toContain('font-weight')
@@ -57,7 +57,7 @@ describe('Typography', () => {
       textTransform: 'uppercase',
     }).find('p')
     const rules = rulesOf(element)
-    expect(rules).toContain('color:var(--soroush-text-primary)')
+    expect(rules).toContain('color:var(--gild-text-primary)')
     expect(rules).toContain('text-align:center')
     expect(rules).toContain('margin-bottom:0.5em')
     expect(rules).toContain('white-space:nowrap')
@@ -84,22 +84,21 @@ describe('Typography', () => {
     expect(Object.keys(element.attributes()).sort()).toEqual(['class', 'datetime', 'id'])
   })
 
-  it('merges class, style and slotProps.root', () => {
+  it('puts its class, style and data-* on its element', () => {
     const sheet = StyleSheet.create({ own: { color: 'red' } })
     const { element } = mountComponent(Typography, {
       class: 'a',
       style: sheet.own,
-      slotProps: { root: { className: 'b', 'data-slot': 'on' } },
+      'data-slot': 'on',
     }).find('p')
     expect(element.classList).toContain('a')
-    expect(element.classList).toContain('b')
     expect(element.getAttribute('data-slot')).toBe('on')
     expect(rulesOf(element)).toContain('color:red')
   })
 
   it('applies theme.components.Typography', () => {
     const themes = defineThemes(
-      { light: baseTheme },
+      { light: darkTheme },
       { Typography: { styleOverrides: { root: { color: 'red' } } } }
     )
     expect(rulesOf(mountComponent(Typography, {}, {}, themes.light).find('p').element)).toContain(

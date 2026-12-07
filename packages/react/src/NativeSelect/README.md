@@ -46,13 +46,17 @@ import { NativeSelect } from '@gild-ui/react/NativeSelect'
 | `borderRadius` | `keyof Theme['radii']`                              | -               | Corner radius - applies only to `default` and `outlined` variants.                                                      |
 | `iconName`     | `IconName`                                          | `'expand_more'` | Dropdown affordance icon from the Icon registry.                                                                        |
 | `iconProps`    | `Omit<IconProps, 'name'>`                           | -               | Extra props for the dropdown icon.                                                                                      |
-| `selectProps`  | `SelectHTMLAttributes<HTMLSelectElement>`           | -               | Extra attributes spread onto the native `<select>`. Explicit top-level props take priority.                             |
+| `selectProps`  | `SelectHTMLAttributes<HTMLSelectElement>`           | -               | Extra attributes spread onto the native `<select>`. Explicit top-level props, `aria-*` and `data-*` too, take priority. |
 | `id` / `name`  | `string`                                            | -               | Native passthrough. `id` is inherited from `FormControl` when omitted.                                                  |
 | `style`        | `StyleOverride`                                     | -               | Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. |
 | `slotProps`    | `{ root?, select?, icon? }`                         | -               | Overrides per slot - `style`, `className`, `data-*` and `aria-*` - for the slots a theme can style.                     |
 
 Also supports all `space` props (`p`, `m`, and directional variants) plus `width` / `minWidth` /
 `maxWidth` on the root.
+
+### Where props go
+
+`style`, `className` and the style props (`m`, `width`...) go to the root, the frame: the visible box with the border (the `<select>` in it is borderless), where a layout takes hold. `id`, `data-*` (`data-testid` too) and `aria-*` go to the `<select>`, the element the user works: assistive technology reads its name there, and a form or a test reaches it. `slotProps.root` puts an attribute on the frame. A top-level `aria-*` or `data-*` attribute wins over the same one in `selectProps`.
 
 ## Form integration
 

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { getCssVariable } from '../utils/test/getCssVariable'
@@ -33,8 +33,8 @@ describe('Fab', () => {
       expect(screen.getByRole('button', { name: 'Add' })).toBe(fab())
       expect(fab()).toHaveStyle({
         borderRadius: '50%',
-        width: baseTheme.avatar.md,
-        height: baseTheme.avatar.md,
+        width: darkTheme.avatar.md,
+        height: darkTheme.avatar.md,
       })
       expect(screen.getByTestId('icon')).toBeInTheDocument()
     })
@@ -87,22 +87,22 @@ describe('Fab', () => {
 
     it('is raised on a shadow of the theme', () => {
       renderWithTheme(view())
-      expect(fab()).toHaveStyle({ boxShadow: baseTheme.shadows[6] })
+      expect(fab()).toHaveStyle({ boxShadow: darkTheme.shadows[6] })
     })
   })
 
   describe('looks', () => {
     it('is filled with the primary color by default, and with the one it is given', () => {
       const { unmount } = renderWithTheme(view())
-      expect(fab()).toHaveStyle({ backgroundColor: baseTheme.palette.primary.main })
+      expect(fab()).toHaveStyle({ backgroundColor: darkTheme.palette.primary.main })
       unmount()
       renderWithTheme(view({ color: 'secondary' }))
-      expect(fab()).toHaveStyle({ backgroundColor: baseTheme.palette.secondary.main })
+      expect(fab()).toHaveStyle({ backgroundColor: darkTheme.palette.secondary.main })
     })
 
     it('is as tall as an avatar of its size', () => {
       renderWithTheme(view({ size: 'lg' }))
-      expect(fab()).toHaveStyle({ height: baseTheme.avatar.lg })
+      expect(fab()).toHaveStyle({ height: darkTheme.avatar.lg })
     })
   })
 
@@ -114,8 +114,8 @@ describe('Fab', () => {
       const { unmount } = render(<Fab data-testid="fab">Create</Fab>, { wrapper: withTheme(theme) })
       expect(fab()).toHaveStyle({
         borderRadius: '9999px',
-        backgroundColor: baseTheme.palette.success.main,
-        height: baseTheme.avatar.sm,
+        backgroundColor: darkTheme.palette.success.main,
+        height: darkTheme.avatar.sm,
       })
       unmount()
       render(
@@ -126,8 +126,8 @@ describe('Fab', () => {
       )
       expect(fab()).toHaveStyle({
         borderRadius: '50%',
-        backgroundColor: baseTheme.palette.error.main,
-        height: baseTheme.avatar.lg,
+        backgroundColor: darkTheme.palette.error.main,
+        height: darkTheme.avatar.lg,
       })
     })
 
@@ -141,7 +141,7 @@ describe('Fab', () => {
   describe('motion', () => {
     it('moves its shadow and its colors over the theme duration, with its easing', () => {
       renderWithTheme(view())
-      const { duration, easing } = baseTheme.transitions
+      const { duration, easing } = darkTheme.transitions
       const transition = getComputedStyle(fab()).transition
       // A computed transition gives its time in seconds, as a browser does.
       expect(transition).toContain(`box-shadow ${duration.standard / 1000}s`)
@@ -156,14 +156,14 @@ describe('Fab', () => {
         getStyleRulesFor(fab(), suffix)
           .map((rule) => rule.style.getPropertyValue('box-shadow'))
           .filter(Boolean)
-      expect(shadowOf(':hover:not(:disabled)')).toEqual(['var(--soroush-shadows-8)'])
-      expect(shadowOf(':active:not(:disabled)')).toEqual(['var(--soroush-shadows-6)'])
-      expect(getCssVariable('--soroush-shadows-8')).toBe(baseTheme.shadows[8])
-      expect(getCssVariable('--soroush-shadows-6')).toBe(baseTheme.shadows[6])
+      expect(shadowOf(':hover:not(:disabled)')).toEqual(['var(--gild-shadows-8)'])
+      expect(shadowOf(':active:not(:disabled)')).toEqual(['var(--gild-shadows-6)'])
+      expect(getCssVariable('--gild-shadows-8')).toBe(darkTheme.shadows[8])
+      expect(getCssVariable('--gild-shadows-6')).toBe(darkTheme.shadows[6])
     })
 
     it('takes its transition from a theme of its own', () => {
-      const theme = createTheme(baseTheme, {
+      const theme = createTheme(darkTheme, {
         transitions: { duration: { standard: 400 } },
       })
       render(view(), { wrapper: withTheme(theme) })
@@ -175,21 +175,21 @@ describe('Fab', () => {
     it('takes margin and padding as theme space keys, winning over its own', () => {
       renderWithTheme(view({ variant: 'extended', children: 'Create', px: 5, m: 2, mt: 4 }))
       expect(fab()).toHaveStyle({
-        paddingLeft: baseTheme.space[5],
-        paddingRight: baseTheme.space[5],
-        marginTop: baseTheme.space[4],
-        marginLeft: baseTheme.space[2],
+        paddingLeft: darkTheme.space[5],
+        paddingRight: darkTheme.space[5],
+        marginTop: darkTheme.space[4],
+        marginLeft: darkTheme.space[2],
       })
     })
 
     it('has more room after the label than before the icon, and the icon one space step from it', () => {
       renderWithTheme(view({ variant: 'extended', children: 'Create', startIcon: icon }))
       expect(fab()).toHaveStyle({
-        paddingLeft: baseTheme.space[2],
-        paddingRight: baseTheme.space[3],
+        paddingLeft: darkTheme.space[2],
+        paddingRight: darkTheme.space[3],
       })
       // The room between them is the label's own, a space step in, so it goes as the label collapses.
-      expect(screen.getByText('Create')).toHaveStyle({ textIndent: baseTheme.space[1.5] })
+      expect(screen.getByText('Create')).toHaveStyle({ textIndent: darkTheme.space[1.5] })
     })
   })
 
@@ -209,7 +209,7 @@ describe('Fab', () => {
       expect(fab()).toHaveStyle({
         paddingLeft: '0',
         paddingRight: '0',
-        minWidth: baseTheme.avatar.md,
+        minWidth: darkTheme.avatar.md,
       })
     })
 
@@ -227,7 +227,7 @@ describe('Fab', () => {
 
     it('moves its label and its padding over the theme duration, and not under reduced motion', () => {
       renderWithTheme(extended(false))
-      const { duration, easing } = baseTheme.transitions
+      const { duration, easing } = darkTheme.transitions
       expect(getComputedStyle(label()).transition).toContain(
         `grid-template-columns ${duration.standard / 1000}s ${easing.standard}`
       )

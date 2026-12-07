@@ -20,7 +20,14 @@
       "@gild-ui/react": ["../../../../../../../react/dist/index.d.mts"],
       "@gild-ui/react/*": ["../../../../../../../react/dist/*.d.mts"],
       "@gild-ui/core/*": ["../../../../../../../core/dist/*.d.mts"],
-      "@gild-ui/hooks/*": ["../../../../../../../hooks/dist/*.d.mts"]
+      "@gild-ui/hooks/*": ["../../../../../../../hooks/dist/*.d.mts"],
+      // The step adds it: the opt-out of the style props beside the registration augments it.
+      "@soroush.tech/styled-system": [
+        "../../../../../../../react/node_modules/@soroush.tech/styled-system/dist/index.d.mts"
+      ],
+      "@soroush.tech/styled-system/*": [
+        "../../../../../../../react/node_modules/@soroush.tech/styled-system/dist/*.d.mts"
+      ]
     }
   },
   "include": ["after/src"]

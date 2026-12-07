@@ -4,7 +4,7 @@ import type { StyleTheme } from '@gild-ui/react'
 // selectors are required because `rehype-highlight` emits `<span class="hljs-*">`
 // children inside the code element that props can't reach. Colors come from the
 // active theme, so blocks re-tint for light and dark automatically.
-// `theme.syntax` is optional only so design-system's own `baseTheme` literal still
+// `theme.syntax` is optional only so design-system's own `darkTheme` literal still
 // satisfies `Theme` - CodeBlock requires it in practice, with no fallback, so any
 // theme rendering this component must merge `syntaxDark`/`syntaxLight` (or its own).
 export const syntaxStyles = ({ theme }: { theme: StyleTheme }) => ({

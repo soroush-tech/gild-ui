@@ -6,7 +6,7 @@ import { nodeFileSystem, type FileSystem } from '../apply/fileSystem'
 import { createTestApp, createTestIo } from '../testApp'
 import { runMigrate, type MigrateOptions } from './migrate'
 import type { MigrationStep } from './step'
-import { STEP_TWO, TEST_APP_FILES, TEST_STEPS } from './testSteps'
+import { STEP_THREE, STEP_TWO, TEST_APP_FILES, TEST_STEPS } from './testSteps'
 
 const YES: MigrateOptions = { isConfirmed: true, isDryRun: false, isJson: false, to: undefined }
 const read = (root: string, path: string) => readFileSync(join(root, path), 'utf8')
@@ -84,6 +84,37 @@ describe('runMigrate', () => {
     expect(await runMigrate(YES, second.io, TEST_STEPS)).toBe(2)
     expect(second.getOutput()).toContain('from @test/a 2.0.0 to @test/a 3.0.0 in 1 step:')
     expect(read(root, 'src/main.ts')).toContain('latestName')
+  })
+
+  it('writes a --to prerelease exactly, for the package and for what the step adds at its version, and a second run does nothing', async () => {
+    // The step adds a package of its own family at its own version, as a lockstep family does.
+    const withCompanion: MigrationStep = {
+      ...STEP_THREE,
+      plan: (app) => [
+        ...STEP_THREE.plan(app),
+        { kind: 'dependency', action: 'add', name: '@test/companion', range: '^3.0.0' },
+        { kind: 'dependency', action: 'add', name: '@other/tool', range: '^3.0.0' },
+      ],
+    }
+    const root = createTestApp(TEST_APP_FILES)
+    const first = createTestIo(root)
+    const options = { ...YES, to: '3.0.0-alpha.4' }
+    expect(await runMigrate(options, first.io, [STEP_TWO, withCompanion])).toBe(2)
+    expect(first.getOutput()).toContain('from @test/a 1.2.0 to @test/a 3.0.0-alpha.4 in 2 steps:')
+    expect(first.getOutput()).toContain('Done: test-app is on @test/a 3.0.0-alpha.4.')
+    expect(dependencies(root)).toEqual({
+      '@other/tool': '^3.0.0',
+      '@test/a': '3.0.0-alpha.4',
+      '@test/companion': '3.0.0-alpha.4',
+      '@test/helper': '^1.0.0',
+      react: '^19.0.0',
+    })
+
+    const second = createTestIo(root)
+    expect(await runMigrate(options, second.io, [STEP_TWO, withCompanion])).toBe(3)
+    expect(second.getOutput()).toBe(
+      'Already on @test/a 3.0.0-alpha.4: migrate has nothing to do.\n'
+    )
   })
 
   it('shows the plan and writes nothing on --dry-run', async () => {
@@ -252,6 +283,52 @@ describe('runMigrate', () => {
     expect(dependencies(root)['@test/a']).toBe('^2.0.0')
   })
 
+  it("ends with the step's follow-up line, a checklist or none before it", async () => {
+    const root = createTestApp(TEST_APP_FILES)
+    const quiet: MigrationStep = { ...STEP_TWO, plan: () => [], followUp: 'Then look around.' }
+    const { io, getOutput } = createTestIo(root)
+    expect(await runMigrate(YES, io, [quiet])).toBe(0)
+    // With no formatter in the app, the files it changed close the output, to format.
+    expect(getOutput()).toMatch(
+      /Done: test-app is on @test\/a 2\.0\.0\.\n\nThen look around\.\n\nmigrate found no formatter in the app \(oxfmt or prettier\): format the files it changed with yours:\n {2}package\.json\n$/
+    )
+  })
+
+  it("formats the files it changed with the app's formatter, before the install", async () => {
+    const root = createTestApp({ ...TEST_APP_FILES, '.oxfmtrc.json': '{}' })
+    const { io, commands, getOutput } = createTestIo(root)
+    expect(await runMigrate(YES, io, TEST_STEPS)).toBe(2)
+    expect(commands.map(({ command, args }) => [command, ...args].join(' '))).toEqual([
+      'npm exec --no -- oxfmt package.json src/generated.ts src/main.ts',
+      'npm install --ignore-scripts',
+    ])
+    expect(commands[0].options).toMatchObject({ cwd: root, showOutput: true })
+    expect(getOutput()).toContain('\nFormatting the files it changed with oxfmt:\n')
+    expect(getOutput()).not.toContain('format them')
+  })
+
+  it('leaves the files as written when the formatter fails or does not start, and says so', async () => {
+    const files = { ...TEST_APP_FILES, '.prettierrc': '{}' }
+    const failing = createTestApp(files)
+    const failed = createTestIo(failing, {
+      run: (command, args) => ({ status: args.includes('--write') ? 1 : 0, stdout: '' }),
+    })
+    expect(await runMigrate(YES, failed.io, TEST_STEPS)).toBe(2)
+    expect(failed.getOutput()).toMatch(
+      /\nThe formatter failed \(npm exec --no -- prettier --write --ignore-unknown package\.json src\/generated\.ts src\/main\.ts\): the files are written as migrate left them\. Format them yourself:\n {2}package\.json\n {2}src\/generated\.ts\n {2}src\/main\.ts\n$/
+    )
+    expect(read(failing, 'src/main.ts')).toContain('latestName')
+    const throwing = createTestApp(files)
+    const thrown = createTestIo(throwing, {
+      run: (command, args) => {
+        if (args.includes('--write')) throw new Error('init does not run the argument')
+        return { status: 0, stdout: '' }
+      },
+    })
+    expect(await runMigrate(YES, thrown.io, TEST_STEPS)).toBe(2)
+    expect(thrown.getOutput()).toContain('The formatter failed (npm exec --no -- prettier')
+  })
+
   it('names an app with no name', async () => {
     const root = createTestApp({
       'package.json': JSON.stringify({ dependencies: { '@test/a': '^2.0.0' } }),
@@ -332,6 +409,7 @@ describe('runMigrate --json', () => {
       changedFiles: ['package.json', 'src/generated.ts', 'src/main.ts'],
       installed: false,
       lockfileChanged: false,
+      formatter: null,
     })
   })
 
@@ -362,6 +440,22 @@ describe('runMigrate --json', () => {
     // The install's own output stays off stdout.
     expect(commands[0].options.showOutput).toBe(false)
     expect(read(root, 'src/main.ts')).toContain('latestName')
+    expect(report.formatter).toBeNull()
+  })
+
+  it("names the app's formatter and whether it formatted, with its output off stdout", async () => {
+    const root = createTestApp({ ...TEST_APP_FILES, '.oxfmtrc.json': '{}' })
+    const formatted = await runJson(root)
+    expect(formatted.report.formatter).toEqual({ name: 'oxfmt', formatted: true })
+    expect(formatted.commands[0].options.showOutput).toBe(false)
+    const failing = createTestApp({ ...TEST_APP_FILES, '.oxfmtrc.json': '{}' })
+    const failed = await runJson(failing, {}, TEST_STEPS, {
+      run: (command, args) => ({ status: args.includes('oxfmt') ? 2 : 0, stdout: '' }),
+    })
+    // The migration stands: the exit code is the one without a formatter.
+    expect(failed.code).toBe(2)
+    expect(failed.report.formatter).toEqual({ name: 'oxfmt', formatted: false })
+    expect(failed.report.error).toBeUndefined()
   })
 
   it('says the lockfile is unchanged when the install leaves it, or there is none', async () => {
@@ -377,6 +471,9 @@ describe('runMigrate --json', () => {
     const { code, report } = await runJson(root, {}, [quiet])
     expect(code).toBe(0)
     expect(report.status).toBe('applied')
+    const followed = createTestApp(TEST_APP_FILES)
+    const step = { ...quiet, followUp: 'Then look around.' }
+    expect((await runJson(followed, {}, [step])).report.steps[0].followUp).toBe('Then look around.')
   })
 
   it('says nothing is to migrate: exit 3, with --dry-run too', async () => {

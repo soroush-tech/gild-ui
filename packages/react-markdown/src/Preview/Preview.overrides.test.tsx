@@ -18,3 +18,16 @@ describe('Preview table alignment', () => {
     expect(cell).not.toHaveAttribute('style')
   })
 })
+
+describe('Preview props', () => {
+  it('puts its data-* and aria-* on the root', () => {
+    renderWithTheme(
+      <Preview data-testid="preview" aria-description="the article">
+        {'text'}
+      </Preview>
+    )
+    const root = screen.getByText('text').closest('[class*="MarkdownPreview"]')
+    expect(root).toBe(screen.getByTestId('preview'))
+    expect(root).toHaveAttribute('aria-description', 'the article')
+  })
+})

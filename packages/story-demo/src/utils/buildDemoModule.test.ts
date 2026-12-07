@@ -162,11 +162,11 @@ describe('buildDemoModule', () => {
     const module = [
       "import { css } from '@umber-style/css'",
       "import { m } from '../utils/test/storiesArgs'",
-      "import { baseTheme } from '@gild-ui/core/theme'",
+      "import { darkTheme } from '@gild-ui/core/theme'",
       "import { Chip } from './Chip'",
       'const meta: Meta<typeof Chip> = { component: Chip }',
       'export const S: Story = {',
-      '  render: () => <Chip className={css({ color: baseTheme.x })} m={m} />,',
+      '  render: () => <Chip className={css({ color: darkTheme.x })} m={m} />,',
       '}',
     ].join('\n')
     const demo = buildDemoModule({
@@ -177,7 +177,7 @@ describe('buildDemoModule', () => {
     })
     expect(demo.full).toContain("import { css } from '@umber-style/css'")
     expect(demo.full).toContain("import { m } from '@gild-ui/react/utils/test/storiesArgs'")
-    expect(demo.full).toContain("import { baseTheme } from '@gild-ui/core/theme'")
+    expect(demo.full).toContain("import { darkTheme } from '@gild-ui/core/theme'")
     expect(demo.full).toContain("import { Chip } from '@gild-ui/react/Chip'")
   })
 

@@ -19,102 +19,43 @@ export type Scheme = 'light' | 'dark'
 
 const THEMING_DOCS = 'https://gild-ui.soroush.design/react/theme/'
 
-// The augmentation stub stays a comment: an empty interface is an error under some lint rules,
-// and the app's lint is the app's own.
-const AUGMENTATION_STUB = `
-// To add tokens of your own, declare them here, then give them values in each theme:
-//
-// import type { PaletteEntry } from '${CORE_PACKAGE}/theme'
-//
-// declare module '${CORE_PACKAGE}/theme' {
-//   interface ThemePalette {
-//     brand: PaletteEntry
-//   }
-// }
-`
-
-// Registers the themes with the types of every library: colors, sizes and looks the themes add are
-// then known to the components.
-const REGISTRATION = `
-declare module '${CORE_PACKAGE}/theme' {
+/**
+ * Registers the themes `binding` names with the types of every library: every token and look the
+ * themes add is then known to the components, with no declaration of its own. `migrate` writes it
+ * too, in the quotes of the file it adds it to.
+ */
+export const createRegistration = (binding: string, quote = "'") => `
+declare module ${quote}${CORE_PACKAGE}/theme${quote} {
   interface Register {
-    themes: typeof themes
+    themes: typeof ${binding}
   }
 }
 `
 
+const REGISTRATION = createRegistration('themes')
+
 /**
  * The app's themes. The default export is what `defineThemes` returns: named themes, each a
  * `createTheme` call with a literal object last, the shape tools that edit a theme read and write.
- * `{}` is the components' customization, the same in every theme.
+ * Each starts from the neutral theme of its scheme (`lightTheme`, `darkTheme`), so the app sets
+ * only its brand; the comment shows where. `{}` is the components' customization, the same in every
+ * theme.
  */
 export function createThemesSource({ isTypeScript }: { isTypeScript: boolean }): string {
   return `${MARKER} Your themes: change any value, or add a theme.
 // Every token is listed at ${THEMING_DOCS}
-import { baseTheme, createTheme, defineThemes } from '${CORE_PACKAGE}/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '${CORE_PACKAGE}/theme'
 ${
   isTypeScript
     ? `import type { ThemeComponents } from '${APP_PACKAGE}'
 `
     : ''
-}${isTypeScript ? AUGMENTATION_STUB : ''}
+}
 const themes = defineThemes(
   {
-    light: createTheme(baseTheme, {
-      name: 'light',
-      colorScheme: 'light',
-      logoFilter: 'brightness(0)',
-      portraitBlend: 'multiply',
-      portraitOpacity: 1,
-      palette: {
-        default: { main: '#5E6065', light: '#8F9094', dark: '#111214', contrastText: '#FFFFFF' },
-        primary: { main: '#006E17', light: '#D4F9D2', dark: '#00530F', contrastText: '#FFFFFF' },
-        secondary: { main: '#5ACC57', light: '#D4F9D2', dark: '#3AAA37', contrastText: '#FFFFFF' },
-        success: { main: '#009928', light: '#E8FFE5', dark: '#006413', contrastText: '#FFFFFF' },
-        error: { main: '#BA1A1A', light: '#FFDAD6', dark: '#93000A', contrastText: '#FFFFFF' },
-        info: { main: '#0071A4', light: '#E0FAFF', dark: '#004D70', contrastText: '#FFFFFF' },
-        warning: { main: '#CCA800', light: '#FFF0A0', dark: '#8C6D00', contrastText: '#FFFFFF' },
-      },
-      background: {
-        backdrop: '#00000080',
-        appBar: '#FFFFFFD9',
-        glass: '#FFFFFF4D',
-        modal: '#FFFFFF',
-        default: '#EEEEEE',
-        primary: '#F9F9F9',
-        secondary: '#F3F3F3',
-        paper: '#FFFFFF',
-        terminal: '#EEEEEE',
-        grid: '#5ACC5733',
-        transparent: '#00000000',
-        scrollbar: '#0000004D',
-        scrollbarTrack: '#F3F3F380',
-      },
-      text: {
-        inherit: 'inherit',
-        initial: '#1A1C1C',
-        primary: '#006E17',
-        secondary: '#444748',
-        disabled: '#1A1C1C73',
-        error: '#BA1A1A',
-        success: '#009928',
-        info: '#0071A4',
-        warning: '#8C6D00',
-      },
-      border: {
-        default: '#1A1C1C24',
-        light: '#0073181A',
-        primary: '#006E17',
-        dark: '#003D0B',
-      },
-      skeleton: {
-        highlight: '#FFFFFFA6',
-      },
-    }),
-    dark: createTheme(baseTheme, {
-      name: 'dark',
-      colorScheme: 'dark',
-    }),
+    // Brand colors: palette: { primary: { main: ..., light: ..., dark: ..., contrastText: ... } }
+    light: createTheme(lightTheme, {}),
+    dark: createTheme(darkTheme, {}),
   },
   {}${isTypeScript ? ' satisfies ThemeComponents' : ''}
 )

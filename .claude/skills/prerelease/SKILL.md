@@ -83,7 +83,9 @@ nobody edits it.
 
 1. Dispatch from `main` with `channel: stable`, dependencies first - same `package.json`, no
    commit needed.
-2. `npm view @gild-ui/<pkg> dist-tags`: `latest` is `X.Y.Z`.
+2. `npm view @gild-ui/<pkg> dist-tags`: `latest` is `X.Y.Z`. The same run deploys the docs to
+   gild-ui.soroush.design (`cd-docs.yml`): they describe the stable release, so an alpha or an rc
+   never deploys them.
 3. Consumers move from the tag to `^X.Y.Z`. The next change needs a new target.
 4. `pnpm deprecate-alpha`: deprecates every alpha whose release is now on npm, in every
    package, pointing each at `^X.Y.Z` (it asks for npm's one-time code; `--dry-run` only lists).

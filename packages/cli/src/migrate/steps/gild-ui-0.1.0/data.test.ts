@@ -1,9 +1,9 @@
 // The step's data against the packages it moves an app to: every module the import map names must
 // be an entry the workspace's package has, so the map cannot name a path that does not exist.
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { REACT_ENTRIES, resolveName, ruleOfPath } from './data'
+import { docsLink, REACT_ENTRIES, resolveName, ruleOfPath } from './data'
 import imports from './inventory/imports.json'
 import inventory from './inventory/inventory.json'
 
@@ -64,17 +64,16 @@ describe('the inventory', () => {
     const ids = new Set((inventory as { id: string }[]).map((item) => item.id))
     const used = [
       'IMP-DYNAMIC',
-      'IMP-EMOTION',
+      'IMP-OLD-ENGINE',
       'EXP-001',
       'EXP-002',
       'EXP-003',
       'EXP-004',
       'EXP-005',
       'THM-001',
-      'THM-003',
       'THM-005',
       'THM-006',
-      'THM-007',
+      'THM-012',
       'SET-001',
       'SET-002',
       'SET-003',
@@ -86,6 +85,7 @@ describe('the inventory', () => {
       'CMP-008',
       'CMP-009',
       'CMP-010',
+      'CMP-011',
       'STY-001',
       'STY-002',
       'STY-003',
@@ -105,5 +105,50 @@ describe('the inventory', () => {
       'OUT-005',
     ]
     expect(used.filter((id) => !ids.has(id))).toEqual([])
+    // Each has a message a person reads, and no item that is not reported has one.
+    const worded = (inventory as { id: string; message?: string }[]).filter((item) => item.message)
+    expect(worded.map((item) => item.id).sort()).toEqual([...used].sort())
+  })
+})
+
+describe('the links', () => {
+  const REPOSITORY = join(PACKAGES, '..')
+  const sources = readdirSync(import.meta.dirname)
+    .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+    .map((file) => readFileSync(join(import.meta.dirname, file), 'utf8'))
+  /** The anchor GitHub gives a heading: its words in lower case, joined by hyphens. */
+  const anchorOf = (heading: string) =>
+    heading
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, '')
+      .trim()
+      .replace(/\s/g, '-')
+
+  it('point at a file of the repository on GitHub, and at a heading it has', () => {
+    const files = [
+      ...sources.flatMap((source) =>
+        [...source.matchAll(/docsLink\('([^']+)'\)/g)].map(([, file]) => file)
+      ),
+      ...(inventory as { guide?: string }[]).flatMap(({ guide }) => (guide ? [guide] : [])),
+    ]
+    expect(files.length).toBeGreaterThan(4)
+    for (const file of files) {
+      const [path, anchor] = file.split('#')
+      expect(existsSync(join(REPOSITORY, path)), path).toBe(true)
+      if (!anchor) continue
+      const headings = readFileSync(join(REPOSITORY, path), 'utf8')
+        .split('\n')
+        .filter((line) => line.startsWith('#'))
+        .map((line) => anchorOf(line.replace(/^#+\s*/, '')))
+      expect(headings, file).toContain(anchor)
+    }
+    expect(docsLink('packages/react/docs/server.md')).toBe(
+      'https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/server.md'
+    )
+  })
+
+  it('never point at the docs site, which is deployed with a stable release only', () => {
+    const texts = [...sources, JSON.stringify(inventory)]
+    expect(texts.filter((text) => text.includes('gild-ui.soroush.design'))).toEqual([])
   })
 })

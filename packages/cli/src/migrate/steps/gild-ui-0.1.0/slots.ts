@@ -58,7 +58,11 @@ function renameSlot(
   const name = keyOf(slot)
   if (component !== 'Popover' || name !== 'paper') return name
   if (slot.shorthand || slots.properties.some((other) => keyOf(other) === 'root')) {
-    add(slot, 'CMP-009', 'It cannot be renamed here: `root` is there already, or it is shorthand.')
+    add(
+      slot,
+      'CMP-009',
+      'This `paper` could not be renamed: the object has a `root` already, or `paper` is shorthand.'
+    )
     return name
   }
   const quote = slot.key.type === 'StringLiteral' ? text[slot.key.start!] : ''
@@ -95,7 +99,7 @@ function moveKeyDown(
     add(
       part,
       'CMP-010',
-      'It cannot be moved here: the component has an `onKeyDown` already, or the value is not a name.'
+      'This `onKeyDown` could not be moved: the component has an `onKeyDown` already, or the value is not a name.'
     )
   }
 }

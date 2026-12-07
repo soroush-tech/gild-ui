@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { screen, within } from '@testing-library/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { Sidebar } from './Sidebar'
 import { SidebarItem } from '../SidebarItem'
@@ -37,7 +37,7 @@ describe('Sidebar stacked layout', () => {
     )
     expect(screen.getByText('Home')).toBeInTheDocument()
     rerender(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <Sidebar aria-label="Primary" layout="stacked" isOpen={false}>
           <SidebarItem icon="home" label="Home" />
         </Sidebar>
@@ -153,7 +153,7 @@ describe('Sidebar panel in place', () => {
 
   it('is in the server-rendered markup, which a ported panel is not', () => {
     const html = renderToString(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <Sidebar aria-label="Primary" layout="stacked" panel={<p>The tree</p>}>
           <SidebarItem icon="home" label="Home" />
         </Sidebar>

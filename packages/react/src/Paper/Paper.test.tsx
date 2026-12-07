@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Paper } from '../Paper'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { rootCases } from '../utils/test/rootCases'
 
 describe('Paper', () => {
   describe('children', () => {
@@ -30,13 +30,13 @@ describe('Paper', () => {
 
     it('defaults to borderRadius="sq" (0)', () => {
       renderWithTheme(<Paper data-testid="paper" />)
-      expect(screen.getByTestId('paper')).toHaveStyle({ borderRadius: baseTheme.radii.sq })
+      expect(screen.getByTestId('paper')).toHaveStyle({ borderRadius: darkTheme.radii.sq })
     })
 
     it('defaults to elevation=1 box-shadow', () => {
       renderWithTheme(<Paper data-testid="paper" />)
       expect(screen.getByTestId('paper')).toHaveStyle({
-        boxShadow: baseTheme.shadows[1],
+        boxShadow: darkTheme.shadows[1],
       })
     })
   })
@@ -45,21 +45,21 @@ describe('Paper', () => {
     it('elevation=0 applies flat shadow', () => {
       renderWithTheme(<Paper elevation={0} data-testid="paper" />)
       expect(screen.getByTestId('paper')).toHaveStyle({
-        boxShadow: baseTheme.shadows[0],
+        boxShadow: darkTheme.shadows[0],
       })
     })
 
     it('elevation=4 applies correct box-shadow', () => {
       renderWithTheme(<Paper elevation={4} data-testid="paper" />)
       expect(screen.getByTestId('paper')).toHaveStyle({
-        boxShadow: baseTheme.shadows[4],
+        boxShadow: darkTheme.shadows[4],
       })
     })
 
     it('elevation=24 applies maximum box-shadow', () => {
       renderWithTheme(<Paper elevation={24} data-testid="paper" />)
       expect(screen.getByTestId('paper')).toHaveStyle({
-        boxShadow: baseTheme.shadows[24],
+        boxShadow: darkTheme.shadows[24],
       })
     })
 
@@ -130,12 +130,17 @@ describe('Paper', () => {
   })
 })
 
-describeRootSlot(
-  'Paper',
-  (props) => (
-    <Paper data-testid="root" {...props}>
-      text
-    </Paper>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('Paper overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <Paper data-testid="root" {...props}>
+          text
+        </Paper>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

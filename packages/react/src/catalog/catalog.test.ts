@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { catalog as core } from '@gild-ui/core/catalog'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { catalog } from './index'
 import { DESIGN_SYSTEM_SCALES, readStyleScales } from './styleScales'
 
@@ -37,7 +37,7 @@ describe('catalog', () => {
 
   it.each(entries)("draws $name's options from scales the theme has", (entry) => {
     for (const option of Object.values(entry.options)) {
-      if (option.scale) expect(baseTheme).toHaveProperty(option.scale)
+      if (option.scale) expect(darkTheme).toHaveProperty(option.scale)
     }
   })
 
@@ -49,7 +49,7 @@ describe('catalog', () => {
     expect(catalog.styleScales).toEqual(readStyleScales())
     expect(catalog.styleScales).toMatchObject(DESIGN_SYSTEM_SCALES)
     for (const scale of Object.values(catalog.styleScales)) {
-      expect(baseTheme).toHaveProperty(scale)
+      expect(darkTheme).toHaveProperty(scale)
     }
     expect(catalog.styleScales).not.toHaveProperty('display')
   })

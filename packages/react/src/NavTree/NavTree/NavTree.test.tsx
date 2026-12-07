@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { screen } from '@testing-library/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { NavGroup } from '../NavGroup'
 import { NavLink } from '../NavLink'
@@ -35,7 +35,7 @@ describe('NavTree', () => {
 
   it('is in the server-rendered markup, links and all', () => {
     const html = renderToString(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <NavTree>
           <NavGroup label="Components" isCollapsible isOpen>
             <NavLink href="/a/" isCurrent>

@@ -38,6 +38,7 @@ function formatStepPlan({ step, from, plan, dependencies, reports }: StepPlan, o
       ...reports.map((report) => `    - ${formatReport(report)}`)
     )
   }
+  if (step.followUp) lines.push('', `  ${step.followUp}`)
   return `${lines.join('\n')}\n`
 }
 
@@ -48,10 +49,14 @@ export function formatStepPlans(plans: readonly StepPlan[]): string {
     .join('\n')
 }
 
-/** The report items of every step, as a checklist; empty when there are none. */
+/**
+ * The report items of every step, as a checklist, then the follow-up line of each step; empty
+ * when there is neither.
+ */
 export function formatChecklist(plans: readonly StepPlan[]): string {
   const reports = plans.flatMap((stepPlan) => stepPlan.reports)
-  if (reports.length === 0) return ''
-  const items = reports.map((item) => `  [ ] ${formatReport(item)}`).join('\n')
-  return `Still left to you (${reports.length}):\n${items}\n`
+  const items = reports.map((item) => `  [ ] ${formatReport(item)}\n`).join('')
+  const checklist = reports.length > 0 ? [`Still left to you (${reports.length}):\n${items}`] : []
+  const followUps = plans.flatMap(({ step }) => (step.followUp ? [`${step.followUp}\n`] : []))
+  return [...checklist, ...followUps].join('\n')
 }

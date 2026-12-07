@@ -38,7 +38,7 @@ instead of guessing. Add the hosted server, `https://mcp.soroush.design/mcp`, to
 client; in Claude Code:
 
 ```sh
-claude mcp add --transport http soroush https://mcp.soroush.design/mcp
+claude mcp add --transport http gild https://mcp.soroush.design/mcp
 ```
 
 It also runs locally over stdio (`npx -y @soroush.design/mcp`). Claude Code users can
@@ -77,7 +77,7 @@ import { type Theme } from '@gild-ui/core/theme'
 import { ThemeProvider, useTheme } from '@gild-ui/react'
 ```
 
-Overriding a component: its `style` prop takes entries of `StyleSheet.create` only, and `slotProps` takes a `style`, a `className` and `data-*` and `aria-*` attributes for each slot a theme can style. A sheet that reads the theme (`StyleSheet.create((theme) => ...)`) gives a handle for each name, which `style` takes as it is (`style={sheet.card}`); `useStyle` reads the entries where a handle cannot go:
+Overriding a component: its `style` prop takes entries of `StyleSheet.create` only, and on a component with more than one slot a theme can style, `slotProps` takes a `style`, a `className` and `data-*` and `aria-*` attributes for each of them (one whose only slot is its root takes `style` and `className` directly). A sheet that reads the theme (`StyleSheet.create((theme) => ...)`) gives a handle for each name, which `style` takes as it is (`style={sheet.card}`); `useStyle` reads the entries where a handle cannot go:
 
 ```ts
 import { StyleSheet, useStyle } from '@gild-ui/react'
@@ -92,7 +92,7 @@ import { Global } from '@gild-ui/react'
 import { configure, globalStyles, CacheProvider, styleCache } from '@gild-ui/react/engine'
 ```
 
-`Global` (retyped against this package's `Theme`) applies app-wide CSS and should render inside `ThemeProvider` so it resolves against the active theme. `globalStyles(theme)` is the base reset this package owns - box-sizing, margin/table resets, and theme-driven body colors - compose it into your own `Global` styles array alongside your app's own concerns (font-family, webfont loading, and anything else app-specific stay entirely app policy).
+`Global` (a function in its `styles` is given `StyleTheme`, as every style function is) applies app-wide CSS and should render inside `ThemeProvider` so it resolves against the active theme. `globalStyles(theme)` is the base reset this package owns - box-sizing, margin/table resets, and theme-driven body colors - compose it into your own `Global` styles array alongside your app's own concerns (font-family, webfont loading, and anything else app-specific stay entirely app policy).
 
 The component catalog - every component as data, for tools that place and write components (a
 design tool's palette, a source writer) - lives at its own subpath and loads in plain Node
@@ -106,7 +106,7 @@ Server rendering with critical CSS (a Vike or other static or server renderer) i
 
 Right to left is opt-in: `configure({ serverTheme, plugins: [rtl()] })` (`rtl` and `dir` are exported by `@gild-ui/react/engine`) has every class hold both directions, the page picks by the `dir` attribute of `<html>`, and `Direction` (`@gild-ui/react/Direction`) keeps an area in its own direction ([docs](./docs/engine.md#right-to-left)).
 
-The cache key and class prefix is `soroush`. Server-rendered style elements carry `data-umber="soroush ..."`, and the live element in the browser is `<style data-style="soroush">`.
+The cache key and class prefix is `gild`, in every app; it is not an option. Server-rendered style elements carry `data-umber="gild ..."`, and the live element in the browser is `<style data-style="gild">`.
 
 The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, `StyleRegistry`).
 
@@ -214,7 +214,7 @@ Components never hardcode colors or sizes - props resolve against scales on the 
 | Component scales   | `avatar` (size steps) · `skeleton` (wave highlight)                                                           |
 | Layering & effects | `zOrder` (appBar/drawer/modal/snackbar/tooltip) · `blur` · `logoFilter` · `portraitBlend` · `portraitOpacity` |
 
-Prop types are derived from the interface (`keyof Theme['text']`), so adding a token to `themes.ts` propagates everywhere automatically. See [`design-system.md`](./design-system.md) for the full scale table and the palette rules.
+Prop types are derived from your theme (`keyof Theme['text']`), so a token your registered themes add is accepted everywhere, with no declaration of its own. See [`design-system.md`](./design-system.md) for the full scale table and the palette rules.
 
 ---
 
@@ -224,17 +224,17 @@ The theme belongs to you - the package only ships defaults. This section is the 
 
 ### One theme, yours
 
-`ThemeProvider` provides exactly one theme - the built-in dark theme when you pass nothing. Bring one theme, or as many as you like: switching between them is your state, not the provider's.
+`ThemeProvider` provides exactly one theme - the built-in `darkTheme` when you pass nothing. Bring one theme, or as many as you like: switching between them is your state, not the provider's. `@gild-ui/core/theme` ships `lightTheme` and `darkTheme`, complete and neutral, for an app to set its brand on, and `baseTheme`, the structure with no color, on which `createTheme` asks for every color group.
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
-// Your themes - written from scratch or extended from the base, gathered by `defineThemes`.
+// Your themes - your brand on the neutral ones, gathered by `defineThemes`.
 export const themes = defineThemes(
   {
-    light: createTheme(baseTheme, { name: 'light', colorScheme: 'light' }),
-    dark: createTheme(baseTheme, { palette: { primary: { main: '#00ff88' } } }),
+    light: createTheme(lightTheme, { palette: { primary: { main: '#0a7a5a' } } }),
+    dark: createTheme(darkTheme, { palette: { primary: { main: '#00ff88' } } }),
   },
   {}
 )
@@ -247,7 +247,7 @@ const [isDark, setIsDark] = useState(true)
 <ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
 ```
 
-With no theme, `ThemeProvider` provides the built-in dark theme. Themes are not annotated with `Theme`: their own type is what the registration (below) hands to every component.
+With no theme, `ThemeProvider` provides the built-in dark theme. Themes are not annotated with `Theme`: their own type is what the registration (below) hands to every component, and `Theme` is that registered type, so the annotation would read the theme it annotates.
 
 `createTheme(base, overrides)` (exported from `@gild-ui/core/theme`) is the merge primitive: plain objects recurse, arrays (`shadows`, `fontSizes`) and functions replace wholesale, `undefined` values are ignored - keys are added or replaced, never removed.
 
@@ -297,10 +297,10 @@ Two `defaults` objects with the same contents give the same theme, so an inline 
 Customize one component for the whole app - default prop values, per-slot CSS, and new variant values - without wrapping or forking:
 
 ```tsx
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 
-const brand = createTheme(baseTheme, { name: 'brand' })
+const brand = createTheme(darkTheme, { name: 'brand' })
 
 // The components are set once for all your themes, and checked with `satisfies ThemeComponents`.
 export const themes = defineThemes({ brand }, {
@@ -342,42 +342,26 @@ Style callbacks receive `{ theme, ownerState }`, where `ownerState` is the style
 
 Your own components can join the same mechanism: create their roots with this package's `styled(tag, { name: 'MyWidget', slot: 'root' })` and register the name by augmenting `ThemeComponents`. Zero-config themes pay nothing - the resolver bails out on the first check when `theme.components` is absent.
 
-### Extending tokens (declaration merging)
+### Extending tokens
 
-Every scale is an open interface declared on `@gild-ui/core/theme`, so you can add palette colors, tokens, or whole scales - and every component prop union (`color`, `bg`, `size`, ...) widens automatically:
-
-```ts
-import type { PaletteEntry } from '@gild-ui/core/theme'
-
-declare module '@gild-ui/core/theme' {
-  interface ThemePalette {
-    brand: PaletteEntry // new palette color
-  }
-  interface ThemeBackground {
-    tertiary: string // new background token
-  }
-  interface Theme {
-    elevations: Record<'low' | 'mid' | 'high', string> // whole new scale
-  }
-}
-```
-
-Then supply the values with `createTheme` and use the new keys:
+`Theme` is the theme your app registers, so a key your themes add - a palette color, a background, a size, a radius, a whole new scale - is typed for every component prop and for `useTheme()`, with no declaration of its own:
 
 ```tsx
-const brandDark = createTheme(baseTheme, {
+const brandDark = createTheme(darkTheme, {
   palette: { brand: { main: '#00ff88', light: '#66ffb2', dark: '#00b25f', contrastText: '#000' } },
   background: { tertiary: '#101418' },
   elevations: { low: '0 1px 2px', mid: '0 2px 6px', high: '0 6px 18px' },
 })
+export const themes = defineThemes({ brandDark }, {})
+// ...and the registration of `themes` (see Theming)
 
-<ThemeProvider theme={brandDark}>
+<ThemeProvider theme={themes.brandDark}>
   <Button color="brand" />
   <View bg="tertiary" />
 </ThemeProvider>
 ```
 
-Notes: new object-valued keys (like a `PaletteEntry`) must be supplied complete - components read `.main`/`.contrastText` at runtime; and TypeScript cannot verify at runtime that an augmented token was actually supplied, so always pair an augmentation with the matching override.
+A new object-valued key (a `PaletteEntry`) is supplied complete - components read `.main`/`.contrastText` at run time, and the types ask for every field. See [theming.md](./docs/theming.md#extending-the-type-system) for the scales `createTheme` opens and the one declaration still in use (breakpoint names).
 
 ---
 
@@ -390,10 +374,6 @@ Scaffold with the skill - it reads the live `Typography` files and `design-syste
 ```
 
 Then work through the checklist at the bottom of [`design-system.md`](./design-system.md).
-
----
-
-The library takes inspiration from [Material UI](https://mui.com/) - its component vocabulary and prop conventions will feel familiar - but it is written entirely in house. It is not a clone or a fork: every component is built from scratch on our own engine and token system, and the API is free to diverge wherever it serves its consumers better.
 
 ---
 

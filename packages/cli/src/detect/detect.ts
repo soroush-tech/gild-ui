@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
 import { compareText } from '../compareText'
+import { filterAppFiles, readOuterIgnoreRules, SKIPPED_FOLDERS } from './ignore'
 import type { PackageManager, PackageManagerName } from '../plan/planInit'
 import { isRootSource } from '../plan/rootEdit'
 
@@ -105,7 +106,6 @@ export function satisfiesRange(version: string, range: string): boolean {
   })
 }
 
-const SKIPPED_FOLDERS = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', 'public'])
 const MAX_DEPTH = 5
 /** The hidden folders that hold the app's own source: its Storybook configuration imports the design system too. */
 const SOURCE_HIDDEN_FOLDERS = new Set(['.storybook'])
@@ -134,23 +134,30 @@ export function findRootFiles(root: string, folder = '', depth = 0): string[] {
   return found
 }
 
-/**
- * Every file under the app's folder, by its path from the root, sorted. Hidden folders (but
- * `.storybook`, which holds source), the ones that hold output or dependencies, and symbolic
- * links are not listed.
- */
-export function listAppFiles(root: string, folder = '', depth = 0): string[] {
+function listFolder(root: string, folder: string, depth: number): string[] {
   const found: string[] = []
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     const path = posix.join(folder, entry.name)
     if (entry.name.startsWith('.') && !SOURCE_HIDDEN_FOLDERS.has(entry.name)) continue
     if (entry.isDirectory() && !SKIPPED_FOLDERS.has(entry.name) && depth < MAX_DEPTH) {
-      found.push(...listAppFiles(root, path, depth + 1))
+      found.push(...listFolder(root, path, depth + 1))
     } else if (entry.isFile()) {
       found.push(path)
     }
   }
-  return found.sort(compareText)
+  return found
+}
+
+/**
+ * Every file of the app's own under its folder, by its path from the root, sorted. Hidden folders
+ * (but `.storybook`, which holds source), the ones that hold output or dependencies
+ * (`SKIPPED_FOLDERS`), what the app's `.gitignore` files ignore - up to the root of its
+ * repository - and symbolic links are not listed.
+ */
+export function listAppFiles(root: string): string[] {
+  const read = (path: string) => readText(join(root, path))
+  const outer = readOuterIgnoreRules(root, readText)
+  return filterAppFiles(listFolder(root, '', 0), read, outer).sort(compareText)
 }
 
 /** Whether the folder is a workspace's root: pnpm's `pnpm-workspace.yaml`, or a `workspaces` field. */

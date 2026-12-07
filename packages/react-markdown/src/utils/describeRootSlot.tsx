@@ -24,6 +24,7 @@ export const colorsOf = (element: Element): string[] =>
     .filter(Boolean)
 
 interface OverrideProps {
+  className?: string
   style?: StyleOverride
   slotProps?: { root?: SlotOverride }
 }
@@ -35,7 +36,7 @@ export interface RootSlotCase {
   expected: unknown
 }
 
-/** The cases of a component with a `root` slot: `slotProps.root` and `style` on the root. */
+/** The cases of a component with a `root` slot: `slotProps.root`, `style` and `className` on the root. */
 export const rootSlotCases = (
   render: (props: OverrideProps) => ReactElement,
   root: () => HTMLElement
@@ -76,6 +77,16 @@ export const rootSlotCases = (
       return colorsOf(root()).at(-1)
     },
     expected: 'rgb(4, 5, 6)',
+  },
+  {
+    name: 'puts its className on the root, after the one of slotProps.root',
+    run: () => {
+      renderWithTheme(render({ className: 'own', slotProps: { root: { className: 'slot' } } }))
+      return root()
+        .className.split(' ')
+        .filter((name) => ['slot', 'own'].includes(name))
+    },
+    expected: ['slot', 'own'],
   },
 ]
 

@@ -70,8 +70,8 @@ export default defineConfig({
       },
       {
         // Story tier: every story's play function and a11y check, run against the
-        // package's own Storybook (`baseTheme`). The site's Storybook runs these
-        // same stories in the brand themes from its own vitest project.
+        // package's own Storybook in its default theme (`darkTheme`). The site's Storybook runs
+        // these same stories in the brand themes from its own vitest project.
         plugins: [storybookTest({ configDir: resolve(__dirname, '.storybook') })],
         test: {
           name: 'storybook',
@@ -83,6 +83,22 @@ export default defineConfig({
             instances: [{ browser: 'chromium' }],
             // See the `browser` project: avoid the Windows excluded port range.
             api: { port: 51318 },
+          },
+        },
+      },
+      {
+        // The story tier again, in `lightTheme` (the toolbar's other theme).
+        plugins: [storybookTest({ configDir: resolve(__dirname, '.storybook') })],
+        test: {
+          name: 'storybook-light',
+          setupFiles: ['./.storybook/vitest.light.setup.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+            // A port of its own beside the dark pass's, outside the Windows excluded range too.
+            api: { port: 51319 },
           },
         },
       },

@@ -2,7 +2,7 @@ import { resetForTests } from '@umber-style/react/testing'
 import { screen } from '@testing-library/react'
 import { userEvent } from 'vitest/browser'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { Autocomplete } from '../Autocomplete'
 import { configure, rtl } from '../engine'
 import { Menu } from '../Menu'
@@ -61,18 +61,23 @@ const finders: Record<string, () => HTMLElement> = {
   autocomplete: () => screen.getByRole('listbox'),
 }
 
-describe.each(['ltr', 'rtl'])('a placed surface in a %s page, with rtl() configured', (dir) => {
+describe.each([
+  ['ltr', false],
+  ['rtl', false],
+  ['ltr', true],
+  ['rtl', true],
+] as const)('a placed surface in a %s page, with the plugin: %s', (dir, hasPlugin) => {
   afterEach(() => {
     document.documentElement.removeAttribute('dir')
   })
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   it.each(Object.keys(surfaces))('keeps %s where its placement puts it', async (name) => {
     resetForTests()
-    configure({ serverTheme: baseTheme, plugins: [rtl()] })
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
     document.documentElement.dir = dir
     renderWithTheme(surfaces[name]!())
     if (name === 'autocomplete') {
@@ -86,84 +91,88 @@ describe.each(['ltr', 'rtl'])('a placed surface in a %s page, with rtl() configu
 // The list of an Autocomplete is made as wide as the field before it is placed: in a right-to-left
 // page it ends at the field's right edge, so the width it is placed with decides where it starts.
 // It is opened from the keys with nothing typed, so its first placement is the one measured.
-describe.each(['ltr', 'rtl'])(
-  'the list of an Autocomplete in a %s page, with rtl() configured',
-  (dir) => {
-    afterEach(() => {
-      document.documentElement.removeAttribute('dir')
-    })
-    afterAll(() => {
-      resetForTests()
-      configure({ serverTheme: baseTheme })
-    })
+describe.each([
+  ['ltr', false],
+  ['rtl', false],
+  ['ltr', true],
+  ['rtl', true],
+] as const)('the list of an Autocomplete in a %s page, with the plugin: %s', (dir, hasPlugin) => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir')
+  })
+  afterAll(() => {
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+  })
 
-    it('lines up with the field on its first placement', async () => {
-      resetForTests()
-      configure({ serverTheme: baseTheme, plugins: [rtl()] })
-      document.documentElement.dir = dir
-      renderWithTheme(
-        <View position="absolute" top="100px" left="150px">
-          <Autocomplete options={['Berlin']} aria-label="City" />
-        </View>
-      )
-      screen.getByRole('combobox').focus()
-      await userEvent.keyboard('{ArrowDown}')
-      await vi.waitFor(() => expect(surfaceOf(screen.getByRole('listbox'))).toBeVisible())
-      const field = (
-        screen.getByRole('combobox').parentElement as HTMLElement
-      ).getBoundingClientRect()
-      const list = surfaceOf(screen.getByRole('listbox')).getBoundingClientRect()
-      const start = dir === 'rtl' ? 'right' : 'left'
-      expect(Math.abs(list[start] - field[start])).toBeLessThanOrEqual(1)
-      expect(list.width).toBeGreaterThanOrEqual(field.width)
-    })
-  }
-)
+  it('lines up with the field on its first placement', async () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+    document.documentElement.dir = dir
+    renderWithTheme(
+      <View position="absolute" top="100px" left="150px">
+        <Autocomplete options={['Berlin']} aria-label="City" />
+      </View>
+    )
+    screen.getByRole('combobox').focus()
+    await userEvent.keyboard('{ArrowDown}')
+    await vi.waitFor(() => expect(surfaceOf(screen.getByRole('listbox'))).toBeVisible())
+    const field = (
+      screen.getByRole('combobox').parentElement as HTMLElement
+    ).getBoundingClientRect()
+    const list = surfaceOf(screen.getByRole('listbox')).getBoundingClientRect()
+    const start = dir === 'rtl' ? 'right' : 'left'
+    expect(Math.abs(list[start] - field[start])).toBeLessThanOrEqual(1)
+    expect(list.width).toBeGreaterThanOrEqual(field.width)
+  })
+})
 
 // The arrow is measured from the tooltip's left edge in the page's pixels: it stays on the edge that
 // faces the anchor, and under the anchor's middle, in both directions.
-describe.each(['ltr', 'rtl'])(
-  'the arrow of a tooltip in a %s page, with rtl() configured',
-  (dir) => {
-    afterEach(() => {
-      document.documentElement.removeAttribute('dir')
-    })
-    afterAll(() => {
-      resetForTests()
-      configure({ serverTheme: baseTheme })
-    })
+describe.each([
+  ['ltr', false],
+  ['rtl', false],
+  ['ltr', true],
+  ['rtl', true],
+] as const)('the arrow of a tooltip in a %s page, with the plugin: %s', (dir, hasPlugin) => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('dir')
+  })
+  afterAll(() => {
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+  })
 
-    it.each<TooltipPlacement>(['top', 'top-start', 'bottom-end', 'left', 'right'])(
-      'points at the anchor from a %s placement',
-      async (placement) => {
-        resetForTests()
-        configure({ serverTheme: baseTheme, plugins: [rtl()] })
-        document.documentElement.dir = dir
-        renderWithTheme(
-          <View position="absolute" top="200px" left="150px">
-            <Tooltip title="A tooltip with some words" placement={placement} hasArrow isOpen>
-              <button type="button">Anchor</button>
-            </Tooltip>
-          </View>
-        )
-        await vi.waitFor(() => expect(surfaceOf(screen.getByRole('tooltip'))).toBeVisible())
-        const surface = surfaceOf(screen.getByRole('tooltip'))
-        await vi.waitFor(() => {
-          const arrow = surface.querySelector('[aria-hidden="true"]') as HTMLElement
-          const anchor = screen.getByRole('button').getBoundingClientRect()
-          const box = surface.getBoundingClientRect()
-          const point = arrow.getBoundingClientRect()
-          const centreX = point.left + point.width / 2
-          const centreY = point.top + point.height / 2
-          if (placement.startsWith('top') || placement.startsWith('bottom')) {
-            expect(Math.abs(centreX - (anchor.left + anchor.width / 2))).toBeLessThanOrEqual(1)
-          } else {
-            const facing = box.right <= anchor.left + 1 ? box.right : box.left
-            expect(Math.abs(centreX - facing)).toBeLessThanOrEqual(1)
-            expect(Math.abs(centreY - (anchor.top + anchor.height / 2))).toBeLessThanOrEqual(1)
-          }
-        })
-      }
-    )
-  }
-)
+  it.each<TooltipPlacement>(['top', 'top-start', 'bottom-end', 'left', 'right'])(
+    'points at the anchor from a %s placement',
+    async (placement) => {
+      resetForTests()
+      configure({ serverTheme: darkTheme, ...(hasPlugin && { plugins: [rtl()] }) })
+      document.documentElement.dir = dir
+      renderWithTheme(
+        <View position="absolute" top="200px" left="150px">
+          <Tooltip title="A tooltip with some words" placement={placement} hasArrow isOpen>
+            <button type="button">Anchor</button>
+          </Tooltip>
+        </View>
+      )
+      await vi.waitFor(() => expect(surfaceOf(screen.getByRole('tooltip'))).toBeVisible())
+      const surface = surfaceOf(screen.getByRole('tooltip'))
+      await vi.waitFor(() => {
+        const arrow = surface.querySelector('[aria-hidden="true"]') as HTMLElement
+        const anchor = screen.getByRole('button').getBoundingClientRect()
+        const box = surface.getBoundingClientRect()
+        const point = arrow.getBoundingClientRect()
+        const centreX = point.left + point.width / 2
+        const centreY = point.top + point.height / 2
+        if (placement.startsWith('top') || placement.startsWith('bottom')) {
+          expect(Math.abs(centreX - (anchor.left + anchor.width / 2))).toBeLessThanOrEqual(1)
+        } else {
+          const facing = box.right <= anchor.left + 1 ? box.right : box.left
+          expect(Math.abs(centreX - facing)).toBeLessThanOrEqual(1)
+          expect(Math.abs(centreY - (anchor.top + anchor.height / 2))).toBeLessThanOrEqual(1)
+        }
+      })
+    }
+  )
+})

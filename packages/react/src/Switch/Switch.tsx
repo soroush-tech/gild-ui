@@ -11,6 +11,7 @@ import { useFormControl } from '../FormControl'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { SwitchSlot } from './Switch.types'
+import { splitAttributes } from '../utils/splitAttributes'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -50,15 +51,17 @@ export interface SwitchProps extends SpaceProps {
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<SwitchSlot>
+  /** On the input, as every `aria-*` attribute: the element with the role. */
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-describedby'?: string
+  /** On the input, as every `data-*` attribute. */
   'data-testid'?: string
 }
 
 // ─── Size constants ───────────────────────────────────────────────────────────
 
-// outside: thumb overflows track both vertically and horizontally by 2px (MUI-style).
+// outside: thumb overflows track both vertically and horizontally by 2px.
 // Translate = trackWidth - thumbSize + 2×overflow(2px)
 //   sm: 34-20+4=18  md: 44-24+4=24  lg: 54-28+4=30
 const OUTSIDE_TRACK: Record<SwitchSize, { width: string; height: string }> = {
@@ -70,7 +73,7 @@ const OUTSIDE_THUMB: Record<SwitchSize, string> = { sm: '20px', md: '24px', lg: 
 const OUTSIDE_THUMB_START: Record<SwitchSize, string> = { sm: '-2px', md: '-2px', lg: '-2px' }
 const OUTSIDE_TRANSLATE: Record<SwitchSize, string> = { sm: '18px', md: '24px', lg: '30px' }
 
-// inside: thumb contained within the track (iOS-style).
+// inside: thumb contained within the track.
 // Thumb = trackHeight - 2×startGap(2px). Translate = trackWidth - thumbSize - 2×startGap
 //   sm: 36-16-4=16  md: 46-22-4=20  lg: 56-28-4=24
 const INSIDE_TRACK: Record<SwitchSize, { width: string; height: string }> = {
@@ -129,8 +132,11 @@ const SwitchTrack = styled('span', {
   size: SwitchSize
   variant?: SwitchVariant
   bg?: keyof Theme['background']
-}>(({ theme, size, variant = 'outside', bg = themeDefault(theme, 'bg', 'default') }) => {
-  const trackBg = theme.background[bg]
+}>(({ theme, size, variant = 'outside', bg = theme.defaults?.bg }) => {
+  // With no surface chosen (the prop, or the theme's default), an unchecked track is a veil of the
+  // text colour: a surface colour vanished on that same surface. At half strength it stands out
+  // from every surface of the light and the dark theme at 3:1, as a control's boundary must.
+  const trackBg = bg ? theme.background[bg] : alpha(theme.text.primary, 0.5)
   if (variant === 'outside') {
     // Track element is a wrapper (height = thumbSize).
     // The visual pill lives in ::before (height = trackHeight, centered).
@@ -232,6 +238,12 @@ const baseStyle = ({
   color = themeDefault(theme, 'neutralColor', 'default'),
 }: SwitchRootProps & { theme: StyleTheme }) => {
   const focusRing = theme.palette[themeDefault(theme, 'color', 'primary')].main
+  // A neutral checked track is the label's grey, as Checkbox and Radio draw their neutral color:
+  // palette.default is a surface tone, so its dark shade disappears into a dark page. The mark
+  // drawn on that track takes the thumb's tone.
+  const isNeutral = color === 'default'
+  const checkedTrack = isNeutral ? theme.text.secondary : theme.palette[color].dark
+  const trackMark = isNeutral ? theme.palette.default.main : theme.palette[color].contrastText
   const thumbTranslate =
     variant === 'outside' ? OUTSIDE_TRANSLATE[knownSize(size)] : INSIDE_TRANSLATE[knownSize(size)]
   const gap = theme?.space?.[1]
@@ -252,7 +264,7 @@ const baseStyle = ({
     ...(disabled && { opacity: 0.5 }),
     ...(variant === 'outside'
       ? {
-          '& input:checked ~ .sw-track::before': { backgroundColor: theme?.palette[color].dark },
+          '& input:checked ~ .sw-track::before': { backgroundColor: checkedTrack },
           '&:has(input:focus-visible) .sw-track::before': {
             outline: `2px solid ${focusRing}`,
             outlineOffset: '2px',
@@ -260,7 +272,7 @@ const baseStyle = ({
           },
         }
       : {
-          '& input:checked ~ .sw-track': { backgroundColor: theme?.palette[color].dark },
+          '& input:checked ~ .sw-track': { backgroundColor: checkedTrack },
           '&:has(input:focus-visible) .sw-track': {
             outline: `2px solid ${focusRing}`,
             outlineOffset: '2px',
@@ -282,7 +294,7 @@ const baseStyle = ({
       transform: 'translateY(-50%)',
       lineHeight: 0,
       pointerEvents: 'none' as const,
-      color: theme?.palette[color].contrastText,
+      color: trackMark,
     },
     '& .sw-track .sw-track-x': {
       position: 'absolute' as const,
@@ -355,12 +367,12 @@ export function Switch({
   className,
   style,
   slotProps,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<SwitchProps>) {
+  // The `data-*` and `aria-*` attributes go to the input, the element with the role; the style props
+  // place the label around it.
+  const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
   // Resolve form-field props through context (Form -> FormControl -> explicit); `color` is left
   // unresolved when unset, so the styled layer falls back to its own neutral default.
@@ -395,11 +407,11 @@ export function Switch({
       disabled={disabled}
       edge={edge}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       {...spaceProps}
     >
       <HiddenInput
         {...slotProps?.input}
+        {...attributes}
         type="checkbox"
         role="switch"
         checked={checked}
@@ -409,8 +421,6 @@ export function Switch({
         required={required}
         onChange={onChange}
         onKeyDown={handleKeyDown}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
         aria-describedby={describedBy}
       />
       <SwitchTrack

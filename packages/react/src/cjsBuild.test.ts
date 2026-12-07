@@ -61,7 +61,7 @@ describe('the CommonJS build', () => {
     const html: string = renderToString(
       createElement(ThemeProvider, null, createElement(Button, null, 'Save'))
     )
-    expect(html).toMatch(/<button[^>]* class="[^"]*soroush-/)
+    expect(html).toMatch(/<button[^>]* class="[^"]*gild-/)
     expect(html).toContain('<style')
   })
 })

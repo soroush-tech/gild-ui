@@ -6,7 +6,7 @@
 // What is compared, and what is not:
 //   - every element, attribute, text and the order of them, and every class that is not made by the
 //     engine (`hljs-keyword`, `language-ts`, `code-copy`, `cb-checked`);
-//   - the classes the engine makes (`soroush-...`: a class name is made from its CSS, so equal classes
+//   - the classes the engine makes (`gild-...`: a class name is made from its CSS, so equal classes
 //     are equal styles) on the elements that `Typography` and `View` draw. The elements `styled(View)`
 //     draws (the root, the quote, the table's container, the code block) carry the classes of the View
 //     and of the style on it in Vue, and one class of both in React; and the parts `@gild-ui/vue` has no
@@ -18,7 +18,7 @@ import { createElement } from 'react'
 import { renderToString as renderReact } from 'react-dom/server'
 import { createSSRApp, h } from 'vue'
 import { renderToString as renderVue } from 'vue/server-renderer'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { configure as configureReact } from '@gild-ui/react/engine'
 import { ThemeProvider as ReactThemeProvider } from '@gild-ui/react/ThemeProvider'
 import { Preview as ReactPreview } from '@gild-ui/react-markdown/Preview'
@@ -26,7 +26,7 @@ import { syntaxLight } from '@gild-ui/react-markdown/CodeBlock'
 import { ThemeProvider } from '@gild-ui/vue/ThemeProvider'
 import { Preview } from './Preview'
 
-const theme = createTheme(baseTheme, { syntax: syntaxLight })
+const theme = createTheme(darkTheme, { syntax: syntaxLight })
 configureReact({ serverTheme: theme })
 
 // The elements whose engine classes are compared.
@@ -46,7 +46,7 @@ const COMPARED = new Set([
   'hr',
   'a',
 ])
-const GENERATED = 'soroush-'
+const GENERATED = 'gild-'
 
 // A document as a string that does not depend on how it was written: comments and preloads dropped,
 // adjacent texts joined, attributes and classes sorted.

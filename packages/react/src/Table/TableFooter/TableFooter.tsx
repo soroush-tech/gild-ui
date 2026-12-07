@@ -4,8 +4,7 @@ import { type ElementType, type HTMLAttributes } from 'react'
 import { TableSectionContext } from '../TableSectionContext'
 import type { SpaceProps, BorderProps } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { TableFooterSlot } from './TableFooter.types'
+import type { StyleOverride } from '#overrides'
 import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, border, system } from '@soroush.tech/styled-system'
@@ -30,10 +29,8 @@ export interface TableFooterProps
   bg?: TableFooterBackgroundToken
   /** Resolves against theme.border - light · primary · dark */
   borderColor?: TableFooterBorderColorToken
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TableFooterSlot>
   as?: ElementType
 }
 
@@ -57,12 +54,11 @@ export function TableFooter({
   children,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<TableFooterProps>) {
   return (
     <TableSectionContext.Provider value="footer">
-      <TableFooterBase as={as} {...mergeOverrides(slotProps?.root, { style, className })} {...rest}>
+      <TableFooterBase as={as} style={style} className={className} {...rest}>
         {children}
       </TableFooterBase>
     </TableSectionContext.Provider>

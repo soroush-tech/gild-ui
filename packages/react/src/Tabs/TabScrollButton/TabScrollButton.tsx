@@ -2,8 +2,8 @@
 
 import { useContext, type MouseEvent, type ReactNode } from 'react'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { TabScrollButtonSlot } from './TabScrollButton.types'
+import { dir } from '@umber-style/rtl'
+import type { StyleOverride } from '#overrides'
 import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { get } from '@soroush.tech/styled-system'
@@ -34,10 +34,8 @@ export interface TabScrollButtonProps {
   /** What it shows. Default: a chevron pointing the way it scrolls. */
   children?: ReactNode
   className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the button: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TabScrollButtonSlot>
   'data-testid'?: string
 }
 
@@ -79,7 +77,7 @@ const TabsScrollButtonRoot = styled('button', {
     visibility: isHidden ? ('hidden' as const) : ('visible' as const),
     '&:disabled': { color: get(theme, 'text.disabled'), cursor: 'default' },
     // The chevron points the way the row scrolls.
-    ...(!isVertical && { '[dir="rtl"] & svg': { transform: 'scaleX(-1)' } }),
+    ...(!isVertical && { '& svg': { transform: dir({ rtl: 'scaleX(-1)' }) } }),
     // Where swiping does the job, the buttons give their room to the tabs.
     ...(!shouldShowOnMobile && { [theme.breakpoints.down('sm')]: { display: 'none' } }),
   })
@@ -115,8 +113,8 @@ export function TabScrollButton({
   children,
   className,
   style,
-  slotProps,
-  'data-testid': dataTestid,
+  // Only `data-*` and `aria-*` are left: the button is its one element, so they are the button's.
+  ...attributes
 }: Readonly<TabScrollButtonProps>) {
   const theme = useTheme()
   const dp = useDefaultProps('TabScrollButton')
@@ -137,6 +135,7 @@ export function TabScrollButton({
     : {}
   return (
     <TabScrollButtonRoot
+      {...attributes}
       type="button"
       aria-hidden
       tabIndex={-1}
@@ -147,8 +146,8 @@ export function TabScrollButton({
       shouldShowOnMobile={tabs?.shouldShowScrollButtonsOnMobile ?? false}
       divider={divider}
       data-scroll-direction={direction}
-      {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
+      style={style}
+      className={className}
       onClick={onClick}
     >
       {children ?? (

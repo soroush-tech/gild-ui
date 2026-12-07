@@ -1,11 +1,11 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { FormControl } from '../FormControl'
 import { Form } from '../Form'
 import { FormHelperText } from './FormHelperText'
-import { describeRootSlot } from '../utils/test/describeRootSlot'
+import { rootCases } from '../utils/test/rootCases'
 
 describe('FormHelperText', () => {
   it('renders a paragraph with its text', () => {
@@ -16,7 +16,7 @@ describe('FormHelperText', () => {
 
   it('has room above it, so it does not touch its control', () => {
     renderWithTheme(<FormHelperText>Helper</FormHelperText>)
-    expect(screen.getByText('Helper')).toHaveStyle({ marginTop: baseTheme.space[0.5] })
+    expect(screen.getByText('Helper')).toHaveStyle({ marginTop: darkTheme.space[0.5] })
   })
 
   it('uses the FormControl helper id', () => {
@@ -45,7 +45,7 @@ describe('FormHelperText', () => {
     )
     const node = screen.getByText('Invalid')
     expect(node).toHaveAttribute('role', 'alert')
-    expect(node).toHaveStyle({ color: baseTheme.text.error })
+    expect(node).toHaveStyle({ color: darkTheme.text.error })
   })
 
   it('shows error styling from an explicit prop', () => {
@@ -57,7 +57,7 @@ describe('FormHelperText', () => {
     renderWithTheme(<FormHelperText>Helper</FormHelperText>)
     const node = screen.getByText('Helper')
     expect(node).not.toHaveAttribute('role')
-    expect(node).toHaveStyle({ color: baseTheme.text.secondary })
+    expect(node).toHaveStyle({ color: darkTheme.text.secondary })
   })
 
   it('forwards an explicit role when not in error', () => {
@@ -91,7 +91,7 @@ describe('FormHelperText', () => {
           <FormHelperText>Hint</FormHelperText>
         </FormControl>
       )
-      expect(screen.getByText('Hint')).toHaveStyle({ color: baseTheme.text.info })
+      expect(screen.getByText('Hint')).toHaveStyle({ color: darkTheme.text.info })
     })
 
     it('inherits textColor from a parent Form', () => {
@@ -100,7 +100,7 @@ describe('FormHelperText', () => {
           <FormHelperText>Hint</FormHelperText>
         </Form>
       )
-      expect(screen.getByText('Hint')).toHaveStyle({ color: baseTheme.text.success })
+      expect(screen.getByText('Hint')).toHaveStyle({ color: darkTheme.text.success })
     })
 
     it('lets an explicit color win over context textColor', () => {
@@ -109,7 +109,7 @@ describe('FormHelperText', () => {
           <FormHelperText color="warning">Hint</FormHelperText>
         </FormControl>
       )
-      expect(screen.getByText('Hint')).toHaveStyle({ color: baseTheme.text.warning })
+      expect(screen.getByText('Hint')).toHaveStyle({ color: darkTheme.text.warning })
     })
 
     it('keeps the error color over textColor in the error state', () => {
@@ -119,18 +119,23 @@ describe('FormHelperText', () => {
         </FormControl>
       )
       const node = screen.getByText('Bad')
-      expect(node).toHaveStyle({ color: baseTheme.text.error })
+      expect(node).toHaveStyle({ color: darkTheme.text.error })
       expect(node).toHaveAttribute('role', 'alert')
     })
   })
 })
 
-describeRootSlot(
-  'FormHelperText',
-  (props) => (
-    <FormHelperText data-testid="root" {...props}>
-      text
-    </FormHelperText>
-  ),
-  () => screen.getByTestId('root')
-)
+describe('FormHelperText overrides', () => {
+  it.each(
+    rootCases(
+      (props) => (
+        <FormHelperText data-testid="root" {...props}>
+          text
+        </FormHelperText>
+      ),
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})

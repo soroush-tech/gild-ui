@@ -4,7 +4,7 @@ import type {
   LayoutGridProps,
 } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { withRootOverrides } from '../style/withRootOverrides'
+import type { StrictStyled } from '#overrides'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { grid, flexbox, layoutGrid, space } from '@soroush.tech/styled-system'
@@ -35,4 +35,4 @@ const GridRoot = styled(View, {
   systemProps: [layoutGrid, grid, flexbox, space],
 })<GridProps>({ display: 'grid' })
 
-export const Grid = withRootOverrides(GridRoot)
+export const Grid = GridRoot as StrictStyled<typeof GridRoot>

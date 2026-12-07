@@ -28,10 +28,10 @@ describe('the core in plain Node', () => {
   })
 
   it('loads the theme, the breakpoint helpers and the utilities, and builds a theme', async () => {
-    const { baseTheme, createTheme } = await import('./theme')
+    const { darkTheme, createTheme } = await import('./theme')
     const { createMediaHelpers } = await import('./breakpoints')
     const { clamp } = await import('./utils')
-    const theme = createTheme(baseTheme, { palette: { primary: { main: '#123456' } } })
+    const theme = createTheme(darkTheme, { palette: { primary: { main: '#123456' } } })
     expect(theme.palette.primary.main).toBe('#123456')
     expect(createMediaHelpers({ md: '840px' }).up('md')).toBe('@media (width >= 840px)')
     expect(clamp(5, 0, 1)).toBe(1)

@@ -8,6 +8,7 @@
   "dependencies": {
     "@gild-ui/core": "^0.1.0",
     "@gild-ui/react": "^0.1.0",
+    "@soroush.tech/styled-system": "^6.1.0",
     "next": "^16.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

@@ -3,19 +3,22 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { FabMenuItem } from '../FabMenuItem'
 import { FabMenu, type FabMenuProps } from './FabMenu'
 import { themeWith } from '../../utils/test/themeWith'
+import { describeMain } from '../../utils/test/describeMain'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
   }
 
-const settle = () => act(() => vi.advanceTimersByTime(baseTheme.transitions.duration.long + 500))
+const settle = () => act(() => vi.advanceTimersByTime(darkTheme.transitions.duration.long + 500))
 const trigger = () => screen.getByRole('button', { name: 'Create' })
+// `data-testid` names the trigger, the button the user works; the root is the box around it.
+const root = () => trigger().parentElement!
 const item = (name: string) => screen.getByRole('button', { name })
 const noItem = (name: string) =>
   expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
@@ -242,11 +245,11 @@ describe('FabMenu', () => {
       )
       settle()
       expect(item('One')).toHaveStyle({
-        backgroundColor: baseTheme.palette.secondary.main,
-        height: baseTheme.avatar.sm,
+        backgroundColor: darkTheme.palette.secondary.main,
+        height: darkTheme.avatar.sm,
         borderRadius: '9999px',
       })
-      expect(item('Two')).toHaveStyle({ backgroundColor: baseTheme.palette.error.main })
+      expect(item('Two')).toHaveStyle({ backgroundColor: darkTheme.palette.error.main })
     })
 
     it('must be in a menu', () => {
@@ -346,7 +349,7 @@ describe('FabMenu', () => {
         bubbles: true,
         cancelable: true,
       })
-      screen.getByTestId('menu').dispatchEvent(event)
+      root().dispatchEvent(event)
       expect(event.defaultPrevented).toBe(false)
     })
 
@@ -370,7 +373,7 @@ describe('FabMenu', () => {
       renderWithTheme(view({ defaultOpen: true }))
       expect(list()).toHaveStyle({
         position: 'absolute',
-        bottom: `calc(100% + ${baseTheme.space[1]})`,
+        bottom: `calc(100% + ${darkTheme.space[1]})`,
         insetInlineEnd: '0',
         alignItems: 'flex-end',
       })
@@ -393,7 +396,7 @@ describe('FabMenu', () => {
     it('goes down, along its start, when it is told', () => {
       renderWithTheme(view({ defaultOpen: true, direction: 'down', align: 'start' }))
       expect(list()).toHaveStyle({
-        top: `calc(100% + ${baseTheme.space[1]})`,
+        top: `calc(100% + ${darkTheme.space[1]})`,
         insetInlineStart: '0',
         alignItems: 'flex-start',
       })
@@ -410,7 +413,7 @@ describe('FabMenu', () => {
         flexDirection: 'row',
         top: '0',
         bottom: '0',
-        insetInlineEnd: `calc(100% + ${baseTheme.space[1]})`,
+        insetInlineEnd: `calc(100% + ${darkTheme.space[1]})`,
         alignItems: 'center',
       })
     })
@@ -419,7 +422,7 @@ describe('FabMenu', () => {
       renderWithTheme(view({ defaultOpen: true, direction: 'right' }))
       expect(list()).toHaveStyle({
         flexDirection: 'row',
-        insetInlineStart: `calc(100% + ${baseTheme.space[1]})`,
+        insetInlineStart: `calc(100% + ${darkTheme.space[1]})`,
       })
     })
 
@@ -496,7 +499,7 @@ describe('FabMenu', () => {
       renderWithTheme(view({ direction: 'left', defaultOpen: true }))
       expect(list()).toHaveStyle({
         flexDirection: 'column',
-        bottom: `calc(100% + ${baseTheme.space[1]})`,
+        bottom: `calc(100% + ${darkTheme.space[1]})`,
       })
     })
 
@@ -506,7 +509,7 @@ describe('FabMenu', () => {
       renderWithTheme(view({ direction: 'right', defaultOpen: true }))
       expect(list()).toHaveStyle({
         flexDirection: 'column',
-        top: `calc(100% + ${baseTheme.space[1]})`,
+        top: `calc(100% + ${darkTheme.space[1]})`,
       })
     })
 
@@ -572,7 +575,7 @@ describe('FabMenu', () => {
       expect(list()).toHaveStyle({
         maxHeight: '76px',
         overflowY: 'auto',
-        padding: baseTheme.space[0.5],
+        padding: darkTheme.space[0.5],
       })
     })
 
@@ -636,15 +639,15 @@ describe('FabMenu', () => {
     it('takes the color and the size of the trigger', () => {
       renderWithTheme(view({ color: 'error', size: 'lg' }))
       expect(trigger()).toHaveStyle({
-        backgroundColor: baseTheme.palette.error.main,
-        height: baseTheme.avatar.lg,
+        backgroundColor: darkTheme.palette.error.main,
+        height: darkTheme.avatar.lg,
       })
     })
 
     it('takes spacing as theme space keys, and a class name and test id on its root', () => {
       renderWithTheme(view({ m: 3, className: 'mine' }))
-      expect(screen.getByTestId('menu')).toHaveClass('mine')
-      expect(screen.getByTestId('menu')).toHaveStyle({ margin: baseTheme.space[3] })
+      expect(root()).toHaveClass('mine')
+      expect(root()).toHaveStyle({ margin: darkTheme.space[3] })
     })
   })
 
@@ -657,22 +660,22 @@ describe('FabMenu', () => {
       })
       const { unmount } = render(view({ defaultOpen: true }), { wrapper: withTheme(theme) })
       const list = document.getElementById(trigger().getAttribute('aria-controls') as string)
-      expect(list).toHaveStyle({ top: `calc(100% + ${baseTheme.space[1]})` })
+      expect(list).toHaveStyle({ top: `calc(100% + ${darkTheme.space[1]})` })
       expect(trigger()).toHaveStyle({
-        backgroundColor: baseTheme.palette.error.main,
-        height: baseTheme.avatar.sm,
+        backgroundColor: darkTheme.palette.error.main,
+        height: darkTheme.avatar.sm,
       })
       unmount()
       render(view({ defaultOpen: true, direction: 'up' }), { wrapper: withTheme(theme) })
       const own = document.getElementById(trigger().getAttribute('aria-controls') as string)
-      expect(own).toHaveStyle({ bottom: `calc(100% + ${baseTheme.space[1]})` })
+      expect(own).toHaveStyle({ bottom: `calc(100% + ${darkTheme.space[1]})` })
     })
 
     it('styles its root and its list from styleOverrides', () => {
       const style = { outlineColor: 'rgb(1, 2, 3)' }
       const theme = themeWith({ FabMenu: { styleOverrides: { root: style, list: style } } })
       render(view({ defaultOpen: true }), { wrapper: withTheme(theme) })
-      expect(screen.getByTestId('menu')).toHaveStyle(style)
+      expect(root()).toHaveStyle(style)
       expect(
         document.getElementById(trigger().getAttribute('aria-controls') as string)
       ).toHaveStyle(style)
@@ -696,27 +699,35 @@ describe('FabMenu overrides', () => {
 
   it('puts the style, class name and attributes of each slot on its element', () => {
     renderWithTheme(
-      <FabMenu
-        aria-label="Create"
-        data-testid="root"
-        slotProps={{ root: mark('root'), list: mark('list') }}
-      />
+      <FabMenu aria-label="Create" slotProps={{ root: mark('root'), list: mark('list') }} />
     )
-    expectMarked(screen.getByTestId('root'), 'root')
-    expectMarked(screen.getByTestId('root').firstElementChild, 'list')
+    expectMarked(root(), 'root')
+    expectMarked(root().firstElementChild, 'list')
   })
 
   it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
     renderWithTheme(
       <FabMenu
         aria-label="Create"
-        data-testid="root"
         className="own"
         style={[false, null, undefined, overrides.second]}
         slotProps={{ root: { className: 'slot', style: overrides.first } }}
       />
     )
-    expect(screen.getByTestId('root')).toHaveClass('slot', 'own')
-    expect(lastColor(screen.getByTestId('root'))).toBe('rgb(4, 5, 6)')
+    expect(root()).toHaveClass('slot', 'own')
+    expect(lastColor(root())).toBe('rgb(4, 5, 6)')
   })
+})
+
+describe('FabMenu attributes', () => {
+  it('puts data-testid on the trigger, and keeps its own aria-expanded', () => {
+    renderWithTheme(view({ 'aria-expanded': true } as object))
+    expect(screen.getByTestId('menu')).toBe(trigger())
+    expect(trigger()).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+describeMain('FabMenu', (props) => <FabMenu aria-label="Create" {...props} />, {
+  root: () => screen.getByRole('button', { name: 'Create' }).parentElement!,
+  main: () => screen.getByRole('button', { name: 'Create' }),
 })

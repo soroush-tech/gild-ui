@@ -1,6 +1,6 @@
 import { withBreakpointHelpers } from '../breakpoints'
 import { deepMerge } from '../utils/deepMerge'
-import type { Theme } from './types'
+import type { ThemeColors, ThemeShape, ThemeStructure } from './shape'
 
 /**
  * Recursive partial of a theme shape. Plain objects recurse; arrays and
@@ -17,7 +17,7 @@ export type DeepPartial<T> = {
 }
 
 /** Sparse theme patch accepted by `createTheme` and `ThemeProvider`'s `themes` prop. */
-export type ThemeOverride = DeepPartial<Theme>
+export type ThemeOverride = DeepPartial<ThemeShape>
 
 /** The scales an override may add keys to: `palette.brand`, `sizes.xl`, `background.tertiary`. */
 type OpenScales =
@@ -86,9 +86,29 @@ export type ThemeMerge<T, O> = T extends Primitive
         } & { [K in Exclude<keyof O, keyof T | 'components'>]: Added<O[K]> }
       >
 
+/** `T` with its colors: `T` itself when it has them, else `T` with the color tokens a theme has. */
+type WithColors<T> = T extends ThemeColors ? T : T & ThemeColors
+
+/**
+ * The color tokens `createTheme` asks for in full: none on a theme that has its colors
+ * (`lightTheme`, `darkTheme`), every color group on one that has none (`baseTheme`) - a group left
+ * out is an error that names it. Arrays are read-only here, as a `const` argument writes them.
+ */
+type ColorsToSet<T> = T extends ThemeColors
+  ? unknown
+  : {
+      [K in keyof ThemeColors]-?: ThemeColors[K] extends readonly unknown[]
+        ? Readonly<ThemeColors[K]>
+        : ThemeColors[K]
+    }
+
 /**
  * Builds a theme by deep-merging sparse `overrides` onto `base`.
  *
+ * - On a theme with colors (`lightTheme`, `darkTheme`) any part may be set. On `baseTheme`, which has
+ *   none, every color group must be set in full (`palette` with each of its colors, `background`,
+ *   `text`, `border`, `skeleton`, `switch`, `shadow`, `shadows`, `colorScheme`, `logoFilter`,
+ *   `portraitBlend`); the types name a group left out.
  * - Recurses only where both sides are plain objects; arrays (`shadows`,
  *   `fontSizes`) and functions replace wholesale.
  * - `undefined` override values are ignored - a key can be added or replaced,
@@ -97,19 +117,22 @@ export type ThemeMerge<T, O> = T extends Primitive
  * - `breakpoints` gets its query helpers back, built from the merged sizes.
  * - The returned type keeps what the overrides add - see `ThemeMerge`.
  */
-export const createTheme = <T extends Theme, const O extends ThemeOverrides<T, O>>(
+export const createTheme = <
+  T extends ThemeStructure,
+  const O extends ThemeOverrides<WithColors<T>, O> & ColorsToSet<T>,
+>(
   base: T,
   overrides: O
-): ThemeMerge<T, O> => {
+): ThemeMerge<WithColors<T>, O> => {
   const theme = deepMerge(
     base as unknown as Record<string, unknown>,
     overrides as Record<string, unknown>
-  ) as unknown as ThemeMerge<T, O>
-  return withHelpers(theme as unknown as Theme) as unknown as ThemeMerge<T, O>
+  ) as unknown as ThemeMerge<WithColors<T>, O>
+  return withHelpers(theme as unknown as ThemeShape) as unknown as ThemeMerge<WithColors<T>, O>
 }
 
 /** A theme whose `breakpoints` carry the query helpers - added when a hand-built theme lacks them. */
-const withHelpers = <T extends Theme>(theme: T): T =>
+const withHelpers = <T extends ThemeShape>(theme: T): T =>
   theme.breakpoints && !('up' in theme.breakpoints)
     ? ({ ...theme, breakpoints: withBreakpointHelpers(theme.breakpoints) } as T)
     : theme

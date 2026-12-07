@@ -5,8 +5,7 @@ import { styled, keyframes } from '../style/styled'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { Paper, type PaperElevation } from '../Paper'
 import { FocusTrap } from '../FocusTrap'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { DrawerSlot } from './Drawer.types'
+import type { StyleOverride } from '#overrides'
 
 export type DrawerAnchor = 'left' | 'right' | 'top' | 'bottom'
 
@@ -42,10 +41,8 @@ export interface DrawerProps {
   /** With JavaScript: return focus to where it was when the drawer closes. Default: true. */
   shouldRestoreFocus?: boolean
   className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the panel: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<DrawerSlot>
 }
 
 const slideIn: Record<DrawerAnchor, ReturnType<typeof keyframes>> = {
@@ -127,7 +124,7 @@ export function Drawer({
   shouldRestoreFocus = true,
   className,
   style,
-  slotProps,
+  ...rest
 }: Readonly<DrawerProps>) {
   const panelRef = useRef<HTMLDivElement>(null)
   const [isShown, setIsShown] = useState(false)
@@ -193,13 +190,15 @@ export function Drawer({
 
   return (
     <DrawerPanel
+      {...rest}
       ref={panelRef}
       id={id}
       popover="auto"
       anchor={anchor}
       duration={transitionDuration}
       hasBackdrop={hasBackdrop}
-      {...mergeOverrides(slotProps?.root, { style, className })}
+      style={style}
+      className={className}
     >
       <Paper elevation={elevation} width="100%" height="100%" overflow="auto">
         <FocusTrap

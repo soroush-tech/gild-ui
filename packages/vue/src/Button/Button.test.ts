@@ -1,5 +1,5 @@
 import { h } from 'vue'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '..'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Button } from './Button'
@@ -18,11 +18,11 @@ describe('Button', () => {
 
   it('is contained, primary, medium and square by default', () => {
     const rules = rulesOf(mountComponent(Button).find('button').element)
-    expect(rules).toContain('background-color:var(--soroush-palette-primary-main)')
-    expect(rules).toContain('color:var(--soroush-palette-primary-contrast-text)')
+    expect(rules).toContain('background-color:var(--gild-palette-primary-main)')
+    expect(rules).toContain('color:var(--gild-palette-primary-contrast-text)')
     expect(rules).toContain('border-radius:0')
-    expect(rules).toContain('font-weight:var(--soroush-font-weights-bold)')
-    expect(rules).toContain('letter-spacing:var(--soroush-letter-spacings-tight)')
+    expect(rules).toContain('font-weight:var(--gild-font-weights-bold)')
+    expect(rules).toContain('letter-spacing:var(--gild-letter-spacings-tight)')
     expect(rules).not.toContain('width:100%')
   })
 
@@ -31,7 +31,7 @@ describe('Button', () => {
       mountComponent(Button, { variant: 'outlined', color: 'secondary' }).find('button').element
     )
     expect(outlined).toContain('background-color:transparent')
-    expect(outlined).toContain('solid var(--soroush-palette-secondary-main)')
+    expect(outlined).toContain('solid var(--gild-palette-secondary-main)')
     const text = rulesOf(mountComponent(Button, { variant: 'text' }).find('button').element)
     expect(text).toContain('background-color:transparent')
     expect(text).toContain('solid transparent')
@@ -45,7 +45,7 @@ describe('Button', () => {
       'border-radius:9999px'
     )
     expect(rulesOf(mountComponent(Button, { shape: 'rounded' }).find('button').element)).toContain(
-      'border-radius:var(--soroush-radii-md)'
+      'border-radius:var(--gild-radii-md)'
     )
   })
 
@@ -57,13 +57,13 @@ describe('Button', () => {
 
   it('lets the style props win over the theme', () => {
     const themes = defineThemes(
-      { light: baseTheme },
+      { light: darkTheme },
       { Button: { styleOverrides: { root: { margin: 0 } } } }
     )
     const rules = rulesOf(
       mountComponent(Button, { m: 3, width: '50%' }, {}, themes.light).find('button').element
     )
-    expect(rules).toContain('margin:var(--soroush-space-3)')
+    expect(rules).toContain('margin:var(--gild-space-3)')
     expect(rules).toContain('width:50%')
   })
 
@@ -230,7 +230,7 @@ describe('Button', () => {
   })
 
   describe('the theme', () => {
-    const themes = defineThemes({ light: baseTheme }, {
+    const themes = defineThemes({ light: darkTheme }, {
       Button: {
         defaultProps: { variant: 'outlined', color: 'secondary', size: 'lg', shape: 'pill' },
         styleOverrides: {
@@ -248,14 +248,14 @@ describe('Button', () => {
 
     it('gives the default props of theme.components.Button', () => {
       const rules = rulesOf(mountComponent(Button, {}, {}, themes.light).find('button').element)
-      expect(rules).toContain('solid var(--soroush-palette-secondary-main)')
+      expect(rules).toContain('solid var(--gild-palette-secondary-main)')
       expect(rules).toContain('border-radius:9999px')
       const explicit = rulesOf(
         mountComponent(Button, { variant: 'contained', shape: 'square' }, {}, themes.light).find(
           'button'
         ).element
       )
-      expect(explicit).toContain('background-color:var(--soroush-palette-secondary-main)')
+      expect(explicit).toContain('background-color:var(--gild-palette-secondary-main)')
       expect(explicit).toContain('border-radius:0')
     })
 
@@ -277,11 +277,11 @@ describe('Button', () => {
     })
 
     it('takes the defaults of the theme', () => {
-      const theme = createTheme(baseTheme, {
+      const theme = createTheme(darkTheme, {
         defaults: { buttonVariant: 'text', color: 'secondary', size: 'sm' },
       })
       const rules = rulesOf(mountComponent(Button, {}, {}, theme).find('button').element)
-      expect(rules).toContain('color:var(--soroush-palette-secondary-main)')
+      expect(rules).toContain('color:var(--gild-palette-secondary-main)')
       expect(rules).toContain('solid transparent')
     })
   })

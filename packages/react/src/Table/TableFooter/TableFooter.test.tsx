@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { TableSectionContext } from '../TableSectionContext'
 import { TableFooter } from './TableFooter'
 
@@ -48,9 +48,9 @@ describe('TableFooter', () => {
       </table>
     )
     expect(screen.getByTestId('footer')).toHaveStyle({
-      backgroundColor: baseTheme.background.secondary,
-      color: baseTheme.text.secondary,
-      borderColor: baseTheme.border.dark,
+      backgroundColor: darkTheme.background.secondary,
+      color: darkTheme.text.secondary,
+      borderColor: darkTheme.border.dark,
     })
   })
 

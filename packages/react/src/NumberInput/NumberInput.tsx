@@ -26,6 +26,7 @@ import { inputVariantStyles } from '../utils/inputVariantStyles'
 import { useHoldRepeat } from './hooks/useHoldRepeat'
 import { useNumberInput } from './hooks/useNumberInput'
 import { useWheelStep } from './hooks/useWheelStep'
+import { splitAttributes } from '../utils/splitAttributes'
 
 export type NumberInputVariant = 'default' | 'outlined' | 'text' | 'underline'
 export type NumberInputSpinButtons = 'stacked' | 'sides' | 'none'
@@ -92,9 +93,11 @@ export interface NumberInputProps
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<NumberInputSlot>
+  /** On the field, as every `aria-*` attribute: the `role="spinbutton"` input. */
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-describedby'?: string
+  /** On the field, as every `data-*` attribute. `slotProps.root` puts one on the frame. */
   'data-testid'?: string
 }
 
@@ -376,12 +379,12 @@ export function NumberInput({
   className,
   style,
   slotProps,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
-  'data-testid': dataTestid,
-  ...rest
+  ...others
 }: Readonly<NumberInputProps>) {
+  // The `data-*` and `aria-*` attributes go to the field, the element with the role; the style props
+  // and `style` and `className` go to the frame, the visible box around it.
+  const [attributes, rest] = splitAttributes(others)
   const theme = useTheme()
   const dp = useDefaultProps('NumberInput')
   const isInField = useContext(FormControlContext) !== null
@@ -454,7 +457,6 @@ export function NumberInput({
       isFullWidth={fc.fullWidth}
       isInField={isInField}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       {...rest}
     >
       {isSide && decrement}
@@ -465,6 +467,7 @@ export function NumberInput({
       )}
       <NumberInputInput
         {...slotProps?.input}
+        {...attributes}
         ref={inputRef}
         type="text"
         role="spinbutton"
@@ -482,8 +485,6 @@ export function NumberInput({
         aria-valuenow={field.value ?? undefined}
         aria-valuemin={min}
         aria-valuemax={max}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
         aria-describedby={ariaDescribedby ?? fc['aria-describedby']}
         aria-invalid={fc.error || undefined}
         onChange={field.handleChange}

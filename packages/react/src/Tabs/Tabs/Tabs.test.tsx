@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createRef } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { type TabsVariants } from '@gild-ui/core/theme'
 import { Tabs, type TabsActions, type TabsProps } from './Tabs'
@@ -262,23 +262,23 @@ describe('Tabs', () => {
 
   it('colors the selected tab with the accent in the underline look', () => {
     renderViews({ defaultValue: 'canvas', color: 'error', textColor: 'secondary' })
-    expect(tab('Canvas')).toHaveStyle({ color: baseTheme.palette.error.main })
-    expect(tab('Design system')).toHaveStyle({ color: baseTheme.text.secondary })
-    expect(tab('Common components')).toHaveStyle({ color: baseTheme.text.disabled })
+    expect(tab('Canvas')).toHaveStyle({ color: darkTheme.palette.error.main })
+    expect(tab('Design system')).toHaveStyle({ color: darkTheme.text.secondary })
+    expect(tab('Common components')).toHaveStyle({ color: darkTheme.text.disabled })
   })
 
   it('fills the selected tab with selectedBg, and the strip with bg', () => {
     const { unmount } = renderViews({ defaultValue: 'canvas', selectedBg: 'default', bg: 'paper' })
     expect(tab('Canvas').parentElement).toHaveStyle({
-      backgroundColor: baseTheme.background.default,
+      backgroundColor: darkTheme.background.default,
     })
     expect(screen.getByRole('tablist').parentElement).toHaveStyle({
-      backgroundColor: baseTheme.background.paper,
+      backgroundColor: darkTheme.background.paper,
     })
     unmount()
     // The enclosed look with no divider to outline its tab fills it instead - paper by default.
     renderViews({ defaultValue: 'canvas', variant: 'enclosed', hasDivider: false })
-    expect(tab('Canvas').parentElement).toHaveStyle({ backgroundColor: baseTheme.background.paper })
+    expect(tab('Canvas').parentElement).toHaveStyle({ backgroundColor: darkTheme.background.paper })
   })
 
   it('takes selectedBg from the theme', () => {
@@ -290,14 +290,14 @@ describe('Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(tab('A').parentElement).toHaveStyle({ backgroundColor: baseTheme.background.default })
+    expect(tab('A').parentElement).toHaveStyle({ backgroundColor: darkTheme.background.default })
   })
 
   it('boxes the selected tab on a raised ground in the boxed look, with no indicator', () => {
     renderViews({ defaultValue: 'canvas', variant: 'boxed' })
-    expect(tab('Canvas').parentElement).toHaveStyle({ backgroundColor: baseTheme.background.paper })
+    expect(tab('Canvas').parentElement).toHaveStyle({ backgroundColor: darkTheme.background.paper })
     expect(tab('Design system').parentElement).not.toHaveStyle({
-      backgroundColor: baseTheme.background.paper,
+      backgroundColor: darkTheme.background.paper,
     })
     expect(screen.getByRole('tablist').querySelector('[aria-hidden]')).toBeNull()
   })
@@ -306,7 +306,7 @@ describe('Tabs', () => {
     renderViews({ defaultValue: 'canvas', variant: 'tonal' })
     expect(screen.getByRole('tablist').parentElement).toHaveStyle({
       borderRadius: '999px',
-      backgroundColor: baseTheme.background.secondary,
+      backgroundColor: darkTheme.background.secondary,
     })
     expect(tab('Canvas').parentElement).toHaveStyle({ borderRadius: '999px' })
     expect(getComputedStyle(tab('Canvas').parentElement!).backgroundColor).not.toBe(
@@ -317,7 +317,7 @@ describe('Tabs', () => {
 
   it('leaves the tonal tab to a ground of its own when one is given', () => {
     renderViews({ defaultValue: 'canvas', variant: 'tonal', selectedBg: 'paper' })
-    expect(tab('Canvas').parentElement).toHaveStyle({ backgroundColor: baseTheme.background.paper })
+    expect(tab('Canvas').parentElement).toHaveStyle({ backgroundColor: darkTheme.background.paper })
   })
 
   // The enclosed look and the divider are drawn with inset shadows, which jsdom doesn't model:
@@ -347,8 +347,8 @@ describe('Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(tab('One').parentElement).toHaveStyle({ backgroundColor: baseTheme.background.paper })
-    expect(tab('One')).toHaveStyle({ paddingTop: baseTheme.space[baseTheme.sizes.sm.paddingTop] })
+    expect(tab('One').parentElement).toHaveStyle({ backgroundColor: darkTheme.background.paper })
+    expect(tab('One')).toHaveStyle({ paddingTop: darkTheme.space[darkTheme.sizes.sm.paddingTop] })
   })
 
   describe('indicator', () => {
@@ -364,10 +364,22 @@ describe('Tabs', () => {
     it('sits under the selected tab, and hides with none selected', () => {
       measure({ offsetLeft: 40, offsetWidth: 90 })
       const { unmount } = renderViews({ defaultValue: 'system' })
-      expect(indicator()).toHaveStyle({ display: 'block', left: '40px', width: '90px' })
+      expect(indicator()).toHaveStyle({ display: 'block', insetInlineStart: '40px', width: '90px' })
       unmount()
       renderViews()
       expect(indicator()).toHaveStyle({ display: 'none' })
+    })
+
+    it('counts from the right edge of the list in a right-to-left page', () => {
+      measure({ offsetLeft: 40, offsetWidth: 90 })
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+      document.documentElement.dir = 'rtl'
+      try {
+        renderViews({ defaultValue: 'system' })
+        expect(indicator()).toHaveStyle({ insetInlineStart: '170px', width: '90px' })
+      } finally {
+        document.documentElement.removeAttribute('dir')
+      }
     })
 
     it('sits beside the selected tab when vertical', () => {
@@ -386,9 +398,11 @@ describe('Tabs', () => {
       )
       const { rerender } = renderWithTheme(views('horizontal'))
       rerender(views('vertical'))
-      expect(indicator().style).toMatchObject({ left: '', width: '', top: '30px', height: '24px' })
+      expect(indicator().style.getPropertyValue('inset-inline-start')).toBe('')
+      expect(indicator().style).toMatchObject({ width: '', top: '30px', height: '24px' })
       rerender(views('horizontal'))
-      expect(indicator().style).toMatchObject({ top: '', height: '', left: '40px', width: '90px' })
+      expect(indicator().style.getPropertyValue('inset-inline-start')).toBe('40px')
+      expect(indicator().style).toMatchObject({ top: '', height: '', width: '90px' })
     })
 
     it('re-measures through action.updateIndicator', () => {
@@ -399,16 +413,18 @@ describe('Tabs', () => {
       act(() => {
         action.current!.updateIndicator()
       })
-      expect(indicator()).toHaveStyle({ left: '12px', width: '60px' })
+      expect(indicator()).toHaveStyle({ insetInlineStart: '12px', width: '60px' })
     })
   })
 
-  it('forwards id, className, data-testid and space props', () => {
+  it('puts id and data-testid on the tablist, className and space props on the root', () => {
     renderViews({ id: 'views', className: 'c', 'data-testid': 'tabs', p: 1 })
-    const root = screen.getByTestId('tabs')
-    expect(root).toHaveAttribute('id', 'views')
+    const list = screen.getByTestId('tabs')
+    expect(list).toHaveAttribute('role', 'tablist')
+    expect(list).toHaveAttribute('id', 'views')
+    const root = list.parentElement!
     expect(root).toHaveClass('c')
-    expect(root).toHaveStyle({ padding: baseTheme.space[1] })
+    expect(root).toHaveStyle({ padding: darkTheme.space[1] })
   })
 
   it("forwards a tab's className, data-testid and title", () => {
@@ -453,9 +469,9 @@ describe('theme.components.Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(screen.getByTestId('tabs')).toHaveStyle({
+    expect(screen.getByTestId('tabs').parentElement).toHaveStyle({
       borderStyle: 'dashed',
-      borderColor: baseTheme.border.primary,
+      borderColor: darkTheme.border.primary,
     })
   })
 
@@ -482,7 +498,7 @@ describe('theme.components.Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(indicator()).toHaveStyle({ backgroundColor: baseTheme.palette.error.main })
+    expect(indicator()).toHaveStyle({ backgroundColor: darkTheme.palette.error.main })
   })
 
   it('per-instance space props beat styleOverrides', () => {
@@ -495,6 +511,6 @@ describe('theme.components.Tabs', () => {
         </Tabs>
       </ThemeProvider>
     )
-    expect(screen.getByTestId('tabs')).toHaveStyle({ margin: baseTheme.space[2] })
+    expect(screen.getByTestId('tabs').parentElement).toHaveStyle({ margin: darkTheme.space[2] })
   })
 })

@@ -33,10 +33,10 @@ describe('Preview', () => {
 
   it('takes its look from the tokens of the theme', () => {
     const wrapper = draw('# Title\n\ntext\n\n`code`')
-    expect(rulesOf(wrapper.find('h1').element)).toContain('margin-top:var(--soroush-space-2)')
-    expect(rulesOf(wrapper.find('p').element)).toContain('margin-bottom:var(--soroush-space-2)')
+    expect(rulesOf(wrapper.find('h1').element)).toContain('margin-top:var(--gild-space-2)')
+    expect(rulesOf(wrapper.find('p').element)).toContain('margin-bottom:var(--gild-space-2)')
     expect(rulesOf(wrapper.find('code').element)).toContain(
-      'background-color:var(--soroush-background-paper)'
+      'background-color:var(--gild-background-paper)'
     )
   })
 
@@ -88,7 +88,7 @@ describe('Preview', () => {
   it('underlines a link on hover, in the accent of the theme', () => {
     const rules = rulesOf(draw('[a](https://example.com)').find('a').element)
     expect(rules).toContain('text-decoration:none')
-    expect(rules).toContain('color:var(--soroush-text-primary)')
+    expect(rules).toContain('color:var(--gild-text-primary)')
   })
 
   it('shows markup in the source as text, and draws the elements it has no primitive for', () => {
@@ -152,13 +152,13 @@ describe('Preview', () => {
       )
       expect(wrapper.find('h1').exists()).toBe(false)
       expect(wrapper.find('h2').text()).toBe('A')
-      expect(rulesOf(wrapper.find('p').element)).toContain('color:var(--soroush-text-primary)')
-      expect(rulesOf(wrapper.find('strong').element)).toContain('color:var(--soroush-text-error)')
-      expect(rulesOf(wrapper.find('li').element)).toContain('color:var(--soroush-text-error)')
-      expect(rulesOf(wrapper.find('ul').element)).toContain('margin-bottom:var(--soroush-space-4)')
-      expect(rulesOf(wrapper.find('hr').element)).toContain('margin-top:var(--soroush-space-4)')
+      expect(rulesOf(wrapper.find('p').element)).toContain('color:var(--gild-text-primary)')
+      expect(rulesOf(wrapper.find('strong').element)).toContain('color:var(--gild-text-error)')
+      expect(rulesOf(wrapper.find('li').element)).toContain('color:var(--gild-text-error)')
+      expect(rulesOf(wrapper.find('ul').element)).toContain('margin-bottom:var(--gild-space-4)')
+      expect(rulesOf(wrapper.find('hr').element)).toContain('margin-top:var(--gild-space-4)')
       expect(rulesOf(wrapper.find('blockquote').element)).toContain(
-        'margin-top:var(--soroush-space-4)'
+        'margin-top:var(--gild-space-4)'
       )
       expect(rulesOf(wrapper.find('img').element)).toContain('max-width:50%')
       expect(rulesOf(wrapper.find('a').element)).toContain('text-decoration:none')
@@ -177,17 +177,15 @@ describe('Preview', () => {
           pre: { 'data-part': 'pre' },
         },
       })
-      expect(rulesOf(wrapper.find('table').element)).toContain('margin-top:var(--soroush-space-4)')
+      expect(rulesOf(wrapper.find('table').element)).toContain('margin-top:var(--gild-space-4)')
       expect(rulesOf(wrapper.find('thead').element)).toContain(
-        'background-color:var(--soroush-background-paper)'
+        'background-color:var(--gild-background-paper)'
       )
       expect(wrapper.find('tbody').attributes('data-part')).toBe('body')
       expect(wrapper.find('tr').attributes('data-part')).toBe('row')
       expect(wrapper.find('th').attributes('data-part')).toBe('head-cell')
       expect(rulesOf(wrapper.find('td').element)).toContain('text-align:center')
-      expect(rulesOf(wrapper.find('label').element)).toContain(
-        'margin-right:var(--soroush-space-3)'
-      )
+      expect(rulesOf(wrapper.find('label').element)).toContain('margin-right:var(--gild-space-3)')
       expect(wrapper.find('[data-part="pre"]').exists()).toBe(true)
     })
 
@@ -206,6 +204,14 @@ describe('Preview', () => {
       expect(root.getAttribute('data-mark')).toBe('a')
       const rules = rulesOf(root)
       expect(rules.lastIndexOf('color:blue')).toBeGreaterThan(rules.lastIndexOf('color:red'))
+    })
+
+    it('puts its own data-* and aria-* on the root, the one element it draws around the document', () => {
+      const root = draw('text', { class: 'own', 'data-smoke': 'yes', 'aria-label': 'Notes' }).find(
+        '.own'
+      ).element
+      expect(root.getAttribute('data-smoke')).toBe('yes')
+      expect(root.getAttribute('aria-label')).toBe('Notes')
     })
   })
 

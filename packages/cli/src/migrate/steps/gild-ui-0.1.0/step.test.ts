@@ -1,9 +1,12 @@
 // The step on small sources: one behaviour each, written out. The fixtures (fixtures.test.ts) hold
 // whole apps; these hold the shapes a whole app has no reason to repeat.
 import { describe, expect, it } from 'vitest'
+import { planChain } from '../../simulate'
 import type { Change } from '../../step'
 import { inventoryMessage, resolveName, ruleOfPath, targetsOfPath } from './data'
 import { step } from './index'
+import { findReferences } from './names'
+import { retypeThemePieces } from './register'
 import { applyEdits, isSourceFile, lineAt, parseSource } from './source'
 
 const PM = { name: 'npm', isYarnBerry: false } as const
@@ -39,6 +42,13 @@ const ids = (source: string, path = 'src/a.tsx') =>
 
 const TITLE = "import { Card } from '@soroush.tech/design-system/Card'\n"
 const SHEET = "import { StyleSheet } from '@gild-ui/react/StyleSheet'"
+/** The registration the step writes after the themes it collects in `defineThemes` (THM-006). */
+const CORE_REGISTRATION =
+  "\ndeclare module '@gild-ui/core/theme' {\n  interface Register {\n    themes: typeof themes\n  }\n}\n"
+/** The opt-out written with it: the style props keep taking raw values. */
+const WIDE_VALUES =
+  "\n// Style props take raw values (p=\"13px\") as in 2.x; remove this block and they take only your themes' tokens: https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/theming.md#defining-and-registering-your-themes\ndeclare module '@soroush.tech/styled-system' {\n  interface Register {\n    values: 'wide'\n  }\n}\n"
+const REGISTRATION = CORE_REGISTRATION + WIDE_VALUES
 
 describe('imports', () => {
   it('moves each name to its entry, keeping aliases and type modifiers, and merges what meets', () => {
@@ -167,12 +177,14 @@ describe('imports', () => {
       '',
     ].join('\n')
     const out = run({ 'src/a.ts': source })
+    // Lines of the file the step leaves: the first statement goes, and the fourth is merged into the
+    // second, so its report stays where the statement was taken out.
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '1:EXP-004',
       '1:EXP-002',
+      '1:IMP-UNKNOWN',
       '2:IMP-UNKNOWN',
       '3:IMP-UNKNOWN',
-      '4:IMP-UNKNOWN',
     ])
     expect(out.after['src/a.ts']).toBe(
       "import { Unknown, 'string-name' as named } from '@soroush.tech/design-system/theme'\nimport { Mystery } from '@soroush.tech/design-system/Mystery'\n"
@@ -311,7 +323,7 @@ describe('imports', () => {
           kind: 'dependency',
           action: 'add',
           name: '@soroush.tech/styled-system',
-          range: '^6.0.3',
+          range: '^6.1.0',
           section: 'dependencies',
         },
       ])
@@ -471,7 +483,7 @@ describe('the theme', () => {
         'src/a.ts'
       )
     ).toBe(
-      `import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'\n\nconst components = { Button: {} }\n\nexport const themes = defineThemes({\n  light: createTheme(baseTheme, { name: 'light' }),\n  'dark': createTheme(baseTheme, {\n    name: 'dark',\n  }),\n}, components)\n\nexport default themes\n`
+      `import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'\n\nconst components = { Button: {} }\n\nexport const themes = defineThemes({\n  light: createTheme(darkTheme, { name: 'light' }),\n  'dark': createTheme(darkTheme, {\n    name: 'dark',\n  }),\n}, components)\n\nexport default themes\n${REGISTRATION}`
     )
   })
 
@@ -520,8 +532,55 @@ export const themes: Record<string, Theme> = {
         'src/a.ts'
       )
     ).toBe(
-      `import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'\nimport { components } from './components'\n\nconst lightTheme = createTheme(baseTheme, { name: 'light' })\nconst darkTheme = createTheme(baseTheme, {\n  name: 'dark',\n})\n\nexport const themes = defineThemes({ light: lightTheme, main: darkTheme }, components)\n\nexport const { light } = themes\n\nconst { main: dark } = themes\nexport const used = [light, dark]\n`
+      `import { darkTheme as darkBaseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'\nimport { components } from './components'\n\nconst lightTheme = createTheme(darkBaseTheme, { name: 'light' })\nconst darkTheme = createTheme(darkBaseTheme, {\n  name: 'dark',\n})\n\nexport const themes = defineThemes({ light: lightTheme, main: darkTheme }, components)\n\nexport const { light } = themes\n\nconst { main: dark } = themes\nexport const used = [light, dark]\n${REGISTRATION}`
     )
+  })
+
+  it('registers the themes it collects, in the quotes and line breaks of their file, once', () => {
+    const source = `${HEAD}const themes = { light: createTheme(baseTheme, {}) }\n`
+    const out = run({ 'src/a.ts': source })
+    expect(out.after['src/a.ts']).toMatch(
+      /\}, \{\}\)\n\ndeclare module '@gild-ui\/core\/theme' \{\n/
+    )
+    expect(out.reports.map(({ id }) => id)).not.toContain('THM-006')
+    const crlf = run({ 'src/a.ts': source.replaceAll("'", '"').replaceAll('\n', '\r\n') })
+    expect(crlf.after['src/a.ts']).toContain(
+      '}, {})\r\n\r\ndeclare module "@gild-ui/core/theme" {\r\n  interface Register {\r\n    themes: typeof themes\r\n  }\r\n}\r\n'
+    )
+    // A second run finds the registration and adds none.
+    expect(run({ 'src/a.ts': out.after['src/a.ts'] }).changes).not.toContainEqual(
+      expect.objectContaining({ kind: 'edit', path: 'src/a.ts' })
+    )
+  })
+
+  it('registers the defineThemes result a file exports, even one it does not edit', () => {
+    const source = [
+      '// Was @soroush.tech/design-system/theme.',
+      "import { createTheme, defineThemes } from '@gild-ui/core/theme'",
+      'export const themes = defineThemes({ light: createTheme({}) }, {})',
+      'export const others = defineThemes({}, {})',
+      '',
+    ].join('\n')
+    expect(run({ 'src/a.ts': source }).after['src/a.ts']).toBe(`${source}${REGISTRATION}`)
+  })
+
+  it('writes no registration in JavaScript, nor where the app has one, and drops the item then', () => {
+    const source = `${HEAD}const themes = { light: createTheme(baseTheme, {}) }\n`
+    const js = run({ 'src/a.js': source })
+    expect(js.after['src/a.js']).not.toContain('Register')
+    expect(js.reports.map(({ id }) => id)).not.toContain('THM-006')
+    const declared = run({
+      'src/a.ts': source,
+      'src/types.d.ts':
+        "import type { themes } from './a'\ndeclare module '@gild-ui/core/theme' {\n  interface ThemePalette { brand: string }\n  interface Register { themes: typeof themes }\n}\n",
+    })
+    expect(declared.after['src/a.ts']).not.toContain('Register')
+    // Themes it cannot collect, in an app that registers its own: nothing to ask.
+    const loose = `${HEAD}export const light = createTheme(baseTheme, {})\nexport const dark = createTheme(baseTheme, {})\n`
+    expect(run({ 'src/a.ts': loose }).reports.map(({ id }) => id)).toContain('THM-006')
+    expect(
+      run({ 'src/a.ts': loose, 'src/types.d.ts': declared.after['src/types.d.ts'] }).reports
+    ).toEqual([])
   })
 
   it('writes the call over lines when it is long', () => {
@@ -540,20 +599,23 @@ export const themes: Record<string, Theme> = {
       'src/a.ts'
     )
     expect(out).toContain("import type { Theme } from '@gild-ui/core/theme'")
-    expect(out).toContain('const lightTheme = createTheme(baseTheme, {})')
+    expect(out).toContain('const lightTheme = createTheme(darkTheme, {})')
   })
 
-  it('reports each components of a file it cannot move, each annotation, and a non-string element', () => {
+  it('reports each components of a file it cannot move, and a non-string element', () => {
     const out = run({
       'src/a.ts': `${HEAD}import type { Theme } from '@soroush.tech/design-system'\nconst components = {}\nconst other = {}\nexport const a: Theme = createTheme(baseTheme, { components })\nexport const b = createTheme(baseTheme, { components: other, typography: { h1: { element: Tag, other: 1 } } })\nexport const c = createTheme(baseTheme, { 'components': { X: 1 } })\nexport const d = createTheme(baseTheme)\n`,
     })
+    // The annotation goes, and the import of `Theme` with it: a line less.
+    expect(out.after['src/a.ts']).toContain(
+      'export const a = createTheme(darkTheme, { components })'
+    )
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
-      '5:THM-006',
+      '4:THM-006',
+      '4:THM-001',
       '5:THM-001',
-      '5:THM-003',
+      '5:CMP-003',
       '6:THM-001',
-      '6:CMP-003',
-      '7:THM-001',
     ])
   })
 
@@ -606,12 +668,311 @@ export const themes: Record<string, Theme> = {
       'src/a.d.ts':
         "declare module '@soroush.tech/design-system/theme' {\n  interface Theme { name: string }\n  interface Theme { components?: {} }\n  interface Other { components: 1 }\n  interface ThemeComponents {}\n  interface TabsVariants {}\n  type X = 1\n}\ndeclare module 'other' { interface TabsVariants {} }\ndeclare namespace Foo {}\n",
     })
+    // The block is split where `Theme` ends, so the reports below it move down by the new lines.
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '3:THM-005',
-      '5:THM-005',
-      '6:EXP-004',
+      '8:THM-005',
+      '9:EXP-004',
     ])
-    expect(out.after['src/a.d.ts']).toContain("declare module '@gild-ui/core/theme' {")
+    // `Theme` is a type now: what added to it adds to `ThemeShape`, in the core's entry of it.
+    expect(out.after['src/a.d.ts']).toBe(
+      "declare module '@gild-ui/core/internal' {\n  interface ThemeShape { name: string }\n  interface ThemeShape { components?: {} }\n}\n\ndeclare module '@gild-ui/core/theme' {\n  interface Other { components: 1 }\n  interface ThemeComponents {}\n  interface TabsVariants {}\n  type X = 1\n}\ndeclare module 'other' { interface TabsVariants {} }\ndeclare namespace Foo {}\n"
+    )
+  })
+
+  it('moves an augmentation of `Theme` to the core entry of `ThemeShape`, wherever it is in its block', () => {
+    const out = run({
+      'src/a.d.ts':
+        "declare module '@soroush.tech/design-system/theme' {\n  interface ThemePalette { brand: PaletteEntry }\n  /** A whole new scale. */\n  export interface Theme { elevations: string }\n}\ndeclare module \"@soroush.tech/design-system/theme\" {\n  interface ThemeSizes { xl: SizeEntry }\n  interface Theme { blur: string }\n  interface ThemeSpace { huge: number }\n}\ndeclare module '*.svg'\n",
+    })
+    expect(out.after['src/a.d.ts']).toBe(
+      'declare module \'@gild-ui/core/theme\' {\n  interface ThemePalette { brand: PaletteEntry }\n}\n\ndeclare module \'@gild-ui/core/internal\' {\n  /** A whole new scale. */\n  export interface ThemeShape { elevations: string }\n}\ndeclare module "@gild-ui/core/theme" {\n  interface ThemeSizes { xl: SizeEntry }\n}\n\ndeclare module "@gild-ui/core/internal" {\n  interface ThemeShape { blur: string }\n}\n\ndeclare module "@gild-ui/core/theme" {\n  interface ThemeSpace { huge: number }\n}\ndeclare module \'*.svg\'\n'
+    )
+  })
+})
+
+describe('`Theme` on a theme', () => {
+  const HEAD = "import { baseTheme, createTheme } from '@soroush.tech/design-system/theme'"
+  const lines = (...items: string[]) => `${items.join('\n')}\n`
+
+  it('takes `: Theme` off a theme it builds, and the import of `Theme` nothing uses then', () => {
+    const out = run({
+      'src/a.ts': lines(
+        HEAD,
+        "import type { Theme } from '@soroush.tech/design-system'",
+        'export const light: Theme = createTheme(baseTheme, {})',
+        'export const extra: Theme = createTheme(baseTheme, {})',
+        "export const dark: Theme = { ...baseTheme, name: 'dark' }",
+        'export const all: Record<string, Theme> = { light, dark }'
+      ),
+    })
+    expect(out.after['src/a.ts']).toBe(
+      lines(
+        "import { darkTheme, createTheme } from '@gild-ui/core/theme'",
+        'export const light = createTheme(darkTheme, {})',
+        'export const extra = createTheme(darkTheme, {})',
+        "export const dark = { ...darkTheme, name: 'dark' }",
+        'export const all = { light, dark }'
+      )
+    )
+    expect(out.reports.map(({ id }) => id)).toEqual(['THM-006'])
+  })
+
+  it('takes `satisfies Theme` off, under an alias, and keeps what closes the value', () => {
+    expect(
+      migrate(
+        lines(
+          HEAD,
+          "import type { Theme as T } from '@soroush.tech/design-system'",
+          'export const a = createTheme(baseTheme, {}) satisfies T',
+          'export const b = (createTheme(baseTheme, {})) satisfies T',
+          'export const c = {',
+          '  ...baseTheme,',
+          '}  satisfies T',
+          'export const all = { a, b, c } satisfies Record<string, T>'
+        ),
+        'src/a.ts'
+      )
+    ).toBe(
+      lines(
+        "import { darkTheme, createTheme } from '@gild-ui/core/theme'",
+        'export const a = createTheme(darkTheme, {})',
+        'export const b = (createTheme(darkTheme, {}))',
+        'export const c = {',
+        '  ...darkTheme,',
+        '}',
+        'export const all = { a, b, c }'
+      )
+    )
+  })
+
+  it('reads `Theme` and `defineThemes` of the core theme too, and takes `Theme` out of that import', () => {
+    const cases = [
+      [
+        "import { defineThemes, type Theme } from '@gild-ui/core/theme'",
+        "import { defineThemes } from '@gild-ui/core/theme'",
+      ],
+      [
+        "import { type Theme, defineThemes } from '@gild-ui/core/theme'",
+        "import { defineThemes } from '@gild-ui/core/theme'",
+      ],
+    ]
+    for (const [before, after] of cases) {
+      expect(
+        migrate(
+          lines(
+            HEAD,
+            before,
+            'export const themes: Record<string, Theme> = defineThemes({ light: createTheme(baseTheme, {}) })'
+          ),
+          'src/a.ts'
+        )
+      ).toBe(
+        lines(
+          "import { darkTheme, createTheme } from '@gild-ui/core/theme'",
+          after,
+          'export const themes = defineThemes({ light: createTheme(darkTheme, {}) })',
+          REGISTRATION
+        ).slice(0, -1)
+      )
+    }
+    expect(
+      migrate(
+        lines(
+          HEAD,
+          "import type { Theme as AppTheme } from '@gild-ui/core/theme'",
+          'export const light: AppTheme = createTheme(baseTheme, {})',
+          'export const dark: AppTheme = createTheme(baseTheme, {})'
+        ),
+        'src/a.ts'
+      )
+    ).toBe(
+      lines(
+        "import { darkTheme, createTheme } from '@gild-ui/core/theme'",
+        'export const light = createTheme(darkTheme, {})',
+        'export const dark = createTheme(darkTheme, {})'
+      )
+    )
+  })
+
+  it('leaves `Theme` where it types no theme the file builds, and a `Theme` of another module', () => {
+    const body = [
+      "import type { Theme as Own } from './own'",
+      'export const f = (theme: Theme) => theme',
+      'export const g = (theme: Theme = createTheme(baseTheme, {})) => theme',
+      'export const base: Theme = baseTheme',
+      'export const made: Theme = make() satisfies Theme',
+      'export const tagged: Theme = themes.createTheme()',
+      'export const partial: Partial<Theme> = createTheme(baseTheme, {}) satisfies Partial<Theme>',
+      'export const one: Record<Theme> = {}',
+      'export const nested: Record<string, Record<string, Theme>> = {}',
+      'export const scoped: ns.Theme = {}',
+      'export const text: string = {}',
+      'export const cast = {} as Theme',
+      'export let later: Theme',
+      'export const own: Own = createTheme(baseTheme, {})',
+      'export const [first]: Theme[] = [createTheme(baseTheme, {})]',
+    ]
+    expect(
+      migrate(
+        lines(HEAD, "import type { Theme } from '@soroush.tech/design-system'", ...body),
+        'src/a.ts'
+      )
+    ).toBe(
+      lines(
+        "import { darkTheme, createTheme } from '@gild-ui/core/theme'",
+        "import type { Theme } from '@gild-ui/core/theme'",
+        ...body.map((line) => line.replaceAll('baseTheme', 'darkTheme'))
+      )
+    )
+  })
+})
+
+describe('baseTheme, the dark theme of 2.x (THM-013)', () => {
+  const HEAD = "import { baseTheme, createTheme } from '@soroush.tech/design-system/theme'"
+  const CORE = "import { darkTheme, createTheme } from '@gild-ui/core/theme'"
+  const PALETTE = ['default', 'primary', 'secondary', 'success', 'error', 'info', 'warning']
+    .map((name) => `${name}: { main: a, light: a, dark: a, contrastText: a }`)
+    .join(', ')
+  const lines = (...items: string[]) => `${items.join('\n')}\n`
+  const GROUPS: Record<string, string> = {
+    colorScheme: "colorScheme: 'light'",
+    palette: `palette: { ${PALETTE} }`,
+    background:
+      'background: { backdrop: a, appBar: a, glass: a, modal: a, default: a, primary: a, paper: a, terminal: a, grid: a, transparent: a, scrollbar: a, scrollbarTrack: a }',
+    text: 'text: { inherit: a, initial: a, primary: a, secondary: a, disabled: a, error: a, success: a, info: a, warning: a }',
+    border: 'border: { primary: a }',
+    skeleton: 'skeleton: { highlight: a }',
+    switch: 'switch: { thumb: a }',
+    shadow: 'shadow: { color: a, opacity: 1 }',
+    shadows: 'shadows',
+    logoFilter: 'logoFilter: a',
+    portraitBlend: "portraitBlend: 'multiply'",
+  }
+  /** Overrides that set every color group in full, each of `changes` written as given (`''` leaves it out). */
+  const colors = (changes: Record<string, string> = {}) =>
+    Object.entries({ ...GROUPS, ...changes })
+      .map(([, text]) => text)
+      .filter(Boolean)
+      .join(', ')
+
+  it('reads darkTheme where the app uses the theme as a theme, and in its import', () => {
+    const body = [
+      'export const a = createTheme(baseTheme, { name: "a" })',
+      'export const b = createTheme(baseTheme)',
+      'export const c = { ...baseTheme, name: "c" }',
+      'export const d = baseTheme.palette.primary.main',
+      'export const e = { baseTheme }',
+      'export type T = typeof baseTheme',
+      'export { baseTheme }',
+    ]
+    // A second file of themes, so this one is not collected as the app's one theme.
+    const other = { 'src/b.ts': lines(HEAD, 'export const b = createTheme(baseTheme, {})') }
+    const two = (source: string) => run({ 'src/a.ts': source, ...other }).after['src/a.ts']
+    expect(two(lines(HEAD, ...body))).toBe(
+      lines(
+        CORE,
+        ...body.slice(0, 4).map((line) => line.replaceAll('baseTheme', 'darkTheme')),
+        'export const e = { baseTheme: darkTheme }',
+        'export type T = typeof darkTheme',
+        'export { darkTheme as baseTheme }'
+      )
+    )
+  })
+
+  it('keeps baseTheme for a theme that sets every color group, and imports darkTheme beside it', () => {
+    const full = `export const light = createTheme(baseTheme, { ${colors()} })`
+    const other = { 'src/b.ts': lines(HEAD, 'export const b = createTheme(baseTheme, {})') }
+    const two = (source: string) => run({ 'src/a.ts': source, ...other }).after['src/a.ts']
+    expect(two(lines(HEAD, full))).toBe(
+      lines("import { baseTheme, createTheme } from '@gild-ui/core/theme'", full)
+    )
+    expect(two(lines(HEAD, full, 'export const dark = createTheme(baseTheme, {})'))).toBe(
+      lines(
+        "import { baseTheme, createTheme, darkTheme } from '@gild-ui/core/theme'",
+        full,
+        'export const dark = createTheme(darkTheme, {})'
+      )
+    )
+  })
+
+  it.each([
+    ['a color group left out', colors({ switch: '' })],
+    ['a key of a group left out', colors({ switch: 'switch: { other: a }' })],
+    ['a palette color left out', colors({ palette: 'palette: { default: a }' })],
+    [
+      'a key of a palette color left out',
+      colors({ palette: `palette: { ${PALETTE.replace('warning: { main', 'warning: { main2')} }` }),
+    ],
+    ['a group that is spread', colors({ border: 'border: { ...b }' })],
+    ['a spread of overrides', `...rest, ${colors()}`],
+    ['a computed key', `[key]: 1, ${colors()}`],
+    ['a numeric key', `1: 1, ${colors()}`],
+  ])('reads darkTheme for a theme with %s', (_, overrides) => {
+    const out = migrate(lines(HEAD, `export const t = createTheme(baseTheme, { ${overrides} })`))
+    expect(out).toContain('createTheme(darkTheme, {')
+  })
+
+  it('reads overrides that are no object, and a palette color that is a name, as they are', () => {
+    const named = colors({
+      palette: 'palette',
+      text: `text: { ${GROUPS.text.slice(8, -2)}, extra }`,
+    })
+    expect(migrate(lines(HEAD, `export const t = createTheme(baseTheme, { ${named} })`))).toContain(
+      'createTheme(baseTheme, {'
+    )
+    expect(migrate(lines(HEAD, 'export const t = createTheme(baseTheme, overrides)'))).toContain(
+      'createTheme(darkTheme, overrides)'
+    )
+  })
+
+  it('names it darkBaseTheme where the file has a darkTheme, and keeps an alias of the import', () => {
+    expect(
+      migrate(lines(HEAD, 'const darkTheme = 1', 'export const t = { ...baseTheme }'), 'src/a.ts')
+    ).toBe(
+      lines(
+        "import { darkTheme as darkBaseTheme, createTheme } from '@gild-ui/core/theme'",
+        'const darkTheme = 1',
+        'export const t = { ...darkBaseTheme }'
+      )
+    )
+    expect(
+      migrate(
+        lines(
+          "import { baseTheme as base, createTheme } from '@soroush.tech/design-system/theme'",
+          'export const t = { ...base }'
+        ),
+        'src/a.ts'
+      )
+    ).toBe(lines(CORE, 'export const t = { ...darkTheme }'))
+  })
+
+  it('leaves an import nothing reads, a re-export, and a file with no baseTheme', () => {
+    const unused = lines(HEAD, 'export const t = 1')
+    expect(migrate(unused, 'src/a.ts')).toBe(
+      lines("import { baseTheme, createTheme } from '@gild-ui/core/theme'", 'export const t = 1')
+    )
+    expect(
+      migrate("export { baseTheme } from '@soroush.tech/design-system/theme'\n", 'src/a.ts')
+    ).toBe("export { baseTheme } from '@gild-ui/core/theme'\n")
+    const reexport = "export { baseTheme } from '@soroush.tech/design-system/theme'"
+    expect(migrate(lines(HEAD, reexport, 'export const t = { ...baseTheme }'), 'src/a.ts')).toBe(
+      lines(
+        CORE,
+        "export { baseTheme } from '@gild-ui/core/theme'",
+        'export const t = { ...darkTheme }'
+      )
+    )
+  })
+
+  it('brings darkTheme in under the old name where a reference is in a range the step moves', () => {
+    const source = `import { Menu } from '@soroush.tech/design-system/Menu'\n${HEAD}\nexport const A = () => <Menu slotProps={{ list: { onKeyDown: baseTheme } }} />\nexport const t = { ...baseTheme }\n`
+    const out = migrate(source)
+    expect(out).toContain(
+      "import { darkTheme as baseTheme, createTheme } from '@gild-ui/core/theme'"
+    )
+    expect(out).toContain('onKeyDown={baseTheme}')
+    expect(out).toContain('export const t = { ...baseTheme }')
   })
 })
 
@@ -630,11 +991,11 @@ describe('what is found in the text', () => {
       ].join('\n'),
     })
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
-      '1:IMP-EMOTION',
-      '2:IMP-EMOTION',
-      '3:IMP-EMOTION',
+      '1:IMP-OLD-ENGINE',
+      '2:IMP-OLD-ENGINE',
+      '3:IMP-OLD-ENGINE',
       '4:STY-008',
-      '5:IMP-EMOTION',
+      '5:IMP-OLD-ENGINE',
     ])
     expect(
       run({
@@ -643,7 +1004,18 @@ describe('what is found in the text', () => {
         .changes.filter((c) => c.kind === 'report')
         .map((c) => (c as { message: string }).message)
         .join('\n')
-    ).toContain('Replacements: the default import: styled from @gild-ui/react/styled.')
+    ).toContain(
+      'For this import: the default import is styled from @gild-ui/react/styled.\n[IMP-OLD-ENGINE]'
+    )
+    expect(
+      run({ 'src/a.ts': "import { css, jsx } from '@emotion/react'\n" }).changes.find(
+        (c) => c.kind === 'report'
+      )
+    ).toMatchObject({
+      message: expect.stringMatching(
+        /For this import: css is css from @gild-ui\/react\/css; jsx has none\.$/
+      ),
+    })
   })
 
   it('reports the calls whose meaning changed', () => {
@@ -652,23 +1024,49 @@ describe('what is found in the text', () => {
     })
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual(
       [
-        '5:STY-002',
-        '6:STY-002',
-        '7:STY-003',
-        '8:STY-003',
-        '9:CMP-001',
-        '10:STY-007',
-        '11:STY-009',
-        '11:STY-010',
-        '12:STY-009',
+        // The first import is three after the step: every line below it is two further down.
+        '7:STY-002',
+        '8:STY-002',
+        '11:CMP-001',
+        '12:STY-007',
         '13:STY-009',
-        '14:STY-008',
-        '15:STY-008',
-        '17:STY-005',
+        '13:STY-010',
+        '14:STY-009',
+        '15:STY-009',
+        '16:STY-008',
+        '17:STY-008',
         '19:STY-005',
-        '23:STY-001',
+        '21:STY-005',
+        '25:STY-001',
       ].filter((entry) => !entry.endsWith('STY-005') || true)
     )
+  })
+
+  it('reports a member read of what keyframes made, and not the value used in a style', () => {
+    const source = [
+      "import { keyframes, styled } from '@soroush.tech/design-system'",
+      'const spin = keyframes`to { opacity: 1; }`',
+      'const fade = keyframes({ to: { opacity: 1 } })',
+      'const other = make()',
+      'let later',
+      'export const A = styled.div`animation: ${spin} 1s;`',
+      'export const B = styled.div({ animation: `${fade} 1s` })',
+      'export const names = [spin.name, fade.styles, spin.anim, spin["name"], other.name]',
+      'export const label = spin.length + later',
+      '',
+    ].join('\n')
+    const { reports, changes } = run({ 'src/a.ts': source })
+    expect(reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
+      '9:STY-003',
+      '9:STY-003',
+      '9:STY-003',
+    ])
+    expect(changes.find((c) => c.kind === 'report')).toMatchObject({
+      message: expect.stringMatching(/^\[STY-003\] `spin\.name` is undefined now\. `keyframes`/),
+    })
+    expect(
+      ids("import { css } from '@soroush.tech/design-system'\nexport const n = spin.name\n")
+    ).toEqual([])
   })
 
   it('reports a slot style on the arrow, a provider, and a portal', () => {
@@ -676,9 +1074,9 @@ describe('what is found in the text', () => {
       'src/a.tsx': `import { Tooltip } from '@soroush.tech/design-system/Tooltip'\nimport { Portal } from '@soroush.tech/design-system/Portal'\nimport { LayoutProvider, ThemeProvider } from '@soroush.tech/design-system/theme'\n\nexport const A = () => (\n  <>\n    <Tooltip slotProps={{ arrow: { style: { top: 1 } } }} />\n    <Tooltip slotProps={{ arrow: { className: 'x' } }} />\n    <Tooltip slotProps={{ arrow: other }} />\n    <Tooltip slotProps={{ root: {} }} />\n    <Tooltip slotProps={props} />\n    <Tooltip slotProps="x" />\n    <Tooltip slotProps />\n    <Tooltip {...props} other={1} />\n    <Portal />\n    <LayoutProvider />\n    <ThemeProvider />\n    <this.Foo />\n  </>\n)\n`,
     })
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
-      '7:CMP-005',
-      '15:OUT-005',
-      '16:OUT-004',
+      '8:CMP-005',
+      '16:OUT-005',
+      '17:OUT-004',
     ])
   })
 
@@ -769,18 +1167,42 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '1:EXP-005',
       '1:EXP-005',
-      '3:CMP-007',
-      '4:EXP-005',
+      '2:CMP-007',
+      '3:EXP-005',
     ])
     // The import is left alone: there is no entry for the name to move to.
     expect(JSON.stringify(out.changes)).not.toContain('@gild-ui/react/withStyles')
     expect(JSON.stringify(out.changes)).toContain('withStyle(StyleSheet.create(')
   })
 
+  it('reports the data-* of a control drawn in a box, which is on the control now, and the id of a Tabs', () => {
+    const source = `import { Checkbox } from '@soroush.tech/design-system/Checkbox'
+import { Select } from '@soroush.tech/design-system/Select'
+import { Tabs } from '@soroush.tech/design-system/Tabs'
+import { Button } from '@soroush.tech/design-system/Button'
+
+export const A = () => (
+  <>
+    <Checkbox data-testid="terms" aria-label="Terms" id="t" {...rest} />
+    <Select native data-testid="size" />
+    <Select data-testid="color" />
+    <Tabs id="sections" data-a="1" />
+    <Button data-testid="save" />
+    <this.Checkbox data-testid="other" />
+  </>
+)
+`
+    expect(ids(source)).toEqual(['8:CMP-011', '9:CMP-011', '11:CMP-011', '11:CMP-011'])
+    const [first] = run({ 'src/a.tsx': source }).changes.filter(
+      (change) => change.kind === 'report'
+    )
+    expect(first.message).toContain('`data-testid` of Checkbox is on its `<input>` now.')
+  })
+
   it('reports tokens glued to text, and arithmetic on them', () => {
     const out = run({
       'src/a.ts':
-        "import { styled } from '@soroush.tech/design-system'\nexport const a = (theme) => [\n  `${theme.palette.primary.main}1F`,\n  `-${theme.space[2]}`,\n  `${theme.fontSizes[2]}px`,\n  `${theme.space[1]} ${theme.space[2]}`,\n  `${other.palette}1F`,\n  `${theme.palette.primary.main}`,\n  theme.space[2] * 2,\n  theme.palette.x * 2,\n  other.space[2] * 2,\n  theme.space,\n  1 + 2,\n  theme * 2,\n  `${theme}1F`,\n  `${call()}1F`,\n  `${({ theme }) => theme.palette.primary.main}1F`,\n  `${({ theme }) => { return theme.space[1] }}px`,\n]\n",
+        "import { styled } from '@soroush.tech/design-system'\nexport const a = StyleSheet.create((theme) => [\n  `${theme.palette.primary.main}1F`,\n  `-${theme.space[2]}`,\n  `${theme.fontSizes[2]}px`,\n  `${theme.space[1]} ${theme.space[2]}`,\n  `${other.palette}1F`,\n  `${theme.palette.primary.main}`,\n  theme.space[2] * 2,\n  theme.palette.x * 2,\n  other.space[2] * 2,\n  theme.space,\n  1 + 2,\n  theme * 2,\n  `${theme}1F`,\n  `${call()}1F`,\n  styled.a`color: ${({ theme }) => theme.palette.primary.main}1F;`,\n  `${({ theme }) => { return theme.space[1] }}px`,\n])\n",
     })
     expect(out.reports.map(({ line, id }) => `${line}:${id}`)).toEqual([
       '3:STY-012',
@@ -790,6 +1212,84 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
       '15:STY-012',
       '17:STY-012',
     ])
+  })
+
+  it("reports a token only where the theme is a style function's, not a theme of useTheme()", () => {
+    // `// yes` marks each line reported, `// no` each that is not.
+    const source = [
+      "import { css, keyframes, styled } from '@soroush.tech/design-system'",
+      "import { useTheme } from '@soroush.tech/design-system/theme'",
+      'export const A = styled.div`color: ${({ theme }) => theme.palette.a}33;` // yes',
+      "export const B = styled('div')(({ theme }) => ({ margin: `-${theme.space[1]}` })) // yes",
+      'export const C = keyframes((theme) => ({ to: { width: `${theme.sizes.x}px` } })) // yes',
+      'export const D = StyleSheet.create((theme) => ({ a: { padding: theme.space[1] * 2 } })) // yes',
+      'export const E = make({ getStyles: (theme) => ({ color: `${theme.palette.a}33` }) }) // yes',
+      'export const F = () => <Box css={(theme) => ({ color: `${theme.palette.a}33` })} /> // yes',
+      'export const G = () => <Global styles={(theme) => ({ a: `${theme.palette.a}33` })} /> // yes',
+      'export const H = styled.div(function ({ theme }) { return { m: `-${theme.space[1]}` } }) // yes',
+      'export const I = styled.div(({ theme }) => { const f = () => `${theme.palette.a}33`; return f() }) // yes',
+      'export const J = css`margin: ${({ theme = base }) => theme.space[1]}px;` // yes',
+      'export function K() { const theme = useTheme(); return `${theme.palette.a}33` } // no',
+      'export function L() { const theme = useTheme(); return theme.space[1] * 2 } // no',
+      'export const M = (theme) => `${theme.palette.a}33` // no',
+      'const theme = { palette: { a: 1 }, space: [0] }',
+      'export const N = `${theme.palette.a}33` // no',
+      'export const O = other((theme) => `${theme.palette.a}33`) // no',
+      'export const P = styled.div(() => { const { theme } = use(); return `${theme.palette.a}33` }) // no',
+      'export const Q = template`${({ theme }) => theme.palette.a}33` // no',
+      'export const R = () => <Box title={(theme) => `${theme.palette.a}33`} /> // no',
+      'export const S = make({ other: (theme) => `${theme.palette.a}33` }) // no',
+      'export const T = [(theme) => `${theme.palette.a}33`] // no',
+      'export const U = this.x`${({ theme }) => theme.palette.a}33` // no',
+      'export const V = (a || b)((theme) => `${theme.palette.a}33`) // no',
+      'export const W = css``.a`${({ theme }) => theme.palette.a}33` // yes',
+      'export const X = styled.div.attrs({})`color: ${({ theme }) => theme.palette.a}33;` // yes',
+      'export const Y = `${(theme) => theme.palette.a}33` // no',
+      '',
+    ].join('\n')
+    const { after, reports } = run({ 'src/a.tsx': source })
+    const lines = after['src/a.tsx'].split('\n')
+    const reported = reports
+      .filter(({ id }) => id === 'STY-012')
+      .map(({ line }) => lines[line! - 1])
+    expect(reported.filter((line) => !line.endsWith('// yes'))).toEqual([])
+    expect(new Set(reported).size).toBe(lines.filter((line) => line.endsWith('// yes')).length)
+  })
+
+  it('reports no setting that is commented out, and the pragma in any comment', () => {
+    const out = run({
+      'tsconfig.app.json':
+        '{\n  "compilerOptions": {\n    "jsx": "react-jsx",\n    //"jsxImportSource": "@emotion/react",\n    "a": 1, // "jsxImportSource": "@emotion/react"\n    "jsxImportSource": "@emotion/react"\n  }\n}\n',
+      '.babelrc':
+        '{\n  # "plugins": ["@emotion/babel-plugin"],\n  "plugins": ["@emotion/babel-plugin"]\n}\n',
+      'src/a.ts':
+        "// @jsxImportSource @emotion/react\n// const a = { jsxImportSource: '@emotion/react' }\nexport const b = { url: 'https://x', jsxImportSource: '@emotion/react' }\n",
+    })
+    expect(out.reports.map(({ path, line, id }) => `${path}:${line}:${id}`)).toEqual([
+      '.babelrc:3:DEP-009',
+      'src/a.ts:1:DEP-009',
+      'src/a.ts:3:DEP-009',
+      'tsconfig.app.json:6:DEP-009',
+    ])
+  })
+
+  it('gives a report the line it is on in the file the step leaves, the line of the glued token', () => {
+    const source = [
+      "import { keyframes, styled } from '@soroush.tech/design-system'",
+      "const A = styled('div')`",
+      '  color: red;',
+      '  font-size: ${({ theme }) => theme.fontSizes[0]}px;',
+      '`',
+      'export const spin = keyframes`from { opacity: 0 }`',
+      'export const name = spin.name',
+      '',
+    ].join('\n')
+    const { after, reports } = run({ 'src/a.tsx': source })
+    const lines = after['src/a.tsx'].split('\n')
+    // The import became two lines, so what follows it moved down by one.
+    expect(reports.map(({ line, id }) => `${line}:${id}`)).toEqual(['5:STY-012', '8:STY-003'])
+    expect(lines[4]).toContain('fontSizes[0]}px')
+    expect(lines[7]).toContain('spin.name')
   })
 
   it('reports what reads the old output or the old tools in a file, line by line', () => {
@@ -811,6 +1311,337 @@ export const B = () => <StylesConsumer style={s}>{(x) => null}</StylesConsumer>
       'src/a.test.ts:8:DEP-009',
       'tsconfig.app.json:1:DEP-009',
     ])
+  })
+})
+
+describe('the server extraction (STY-008)', () => {
+  const FACTORY = "import createEmotionServer from '@emotion/server/create-instance'"
+  const CACHE = "import { styleCache } from '@soroush.tech/design-system/engine'"
+  const lines = (...items: string[]) => `${items.join('\n')}\n`
+
+  it('reads styleServer where the factory made the functions, and takes the factory and the cache away', () => {
+    const out = run({
+      'src/render.tsx': lines(
+        "import { renderToString } from 'react-dom/server'",
+        FACTORY,
+        CACHE,
+        '',
+        'export const render = () => {',
+        '  const { extractCriticalToChunks, constructStyleTagsFromChunks: tags } = createEmotionServer(styleCache)',
+        '  const html = renderToString(null)',
+        '  return tags(extractCriticalToChunks(html))',
+        '}'
+      ),
+    })
+    expect(out.after['src/render.tsx']).toBe(
+      lines(
+        "import { renderToString } from 'react-dom/server'",
+        "import { styleServer } from '@gild-ui/react/server'",
+        '',
+        'export const render = () => {',
+        '  const html = renderToString(null)',
+        '  return styleServer.constructStyleTagsFromChunks(styleServer.extractCriticalToChunks(html))',
+        '}'
+      )
+    )
+    expect(out.reports).toEqual([])
+  })
+
+  it('reads styleServer where the instance was read, under a name the file does not use, and keeps a cache read elsewhere', () => {
+    const out = run({
+      'src/render.ts': lines(
+        FACTORY,
+        CACHE,
+        'const styleServer = 1',
+        'const server = createEmotionServer(styleCache); const all = server.extractCritical',
+        'export const styles = server.constructStyleTagsFromChunks(server.extractCriticalToChunks(html))',
+        'export const cache = [styleCache, styleServer, all]'
+      ),
+    })
+    expect(out.after['src/render.ts']).toBe(
+      lines(
+        "import { styleCache } from '@gild-ui/react/engine'",
+        "import { styleServer as styleServer2 } from '@gild-ui/react/server'",
+        'const styleServer = 1',
+        ' const all = styleServer2.extractCritical',
+        'export const styles = styleServer2.constructStyleTagsFromChunks(styleServer2.extractCriticalToChunks(html))',
+        'export const cache = [styleCache, styleServer, all]'
+      )
+    )
+    expect(out.reports).toEqual([])
+  })
+
+  it.each([
+    [
+      'a named import of the factory',
+      "import { createInstance as createEmotionServer } from '@emotion/server/create-instance'\nconst s = createEmotionServer(styleCache)\n",
+    ],
+    [
+      'two calls',
+      `${FACTORY}\nconst a = createEmotionServer(styleCache)\nconst b = createEmotionServer(styleCache)\n`,
+    ],
+    [
+      'a factory that is not called',
+      `${FACTORY}\nexport type S = ReturnType<typeof createEmotionServer>\n`,
+    ],
+    ['a call alone', `${FACTORY}\ncreateEmotionServer(styleCache)\n`],
+    ['a call with no cache', `${FACTORY}\nconst s = createEmotionServer()\n`],
+    ['a call that is part of a value', `${FACTORY}\nconst s = [createEmotionServer(styleCache)]\n`],
+    ['a call that is passed on', `${FACTORY}\nconst s = use(createEmotionServer(styleCache))\n`],
+    ['a let', `${FACTORY}\nlet s = createEmotionServer(styleCache)\n`],
+    ['two declarations', `${FACTORY}\nconst s = createEmotionServer(styleCache), t = 1\n`],
+    [
+      'an export',
+      `${FACTORY}\nexport const { extractCritical } = createEmotionServer(styleCache)\n`,
+    ],
+    [
+      'a cache of its own',
+      `${FACTORY}\nconst cache = createCache({ key: 'x' })\nconst s = createEmotionServer(cache)\n`,
+    ],
+    ['a cache that is not a name', `${FACTORY}\nconst s = createEmotionServer(caches[0])\n`],
+    ['a list', `${FACTORY}\nconst [s] = createEmotionServer(styleCache)\n`],
+    ['a rest', `${FACTORY}\nconst { ...s } = createEmotionServer(styleCache)\n`],
+    [
+      'a name that is no function of it',
+      `${FACTORY}\nconst { cache } = createEmotionServer(styleCache)\n`,
+    ],
+    ['a default', `${FACTORY}\nconst { extractCritical = f } = createEmotionServer(styleCache)\n`],
+    [
+      'a function passed on',
+      `${FACTORY}\nconst { extractCritical } = createEmotionServer(styleCache)\nuse(extractCritical)\n`,
+    ],
+    ['an instance passed on', `${FACTORY}\nconst s = createEmotionServer(styleCache)\nuse(s)\n`],
+    [
+      'a member read by its name',
+      `${FACTORY}\nconst s = createEmotionServer(styleCache)\ns['extractCritical'](html)\n`,
+    ],
+    [
+      'a member that is no function of it',
+      `${FACTORY}\nconst s = createEmotionServer(styleCache)\ns.cache\n`,
+    ],
+  ])('reports %s, and changes nothing of it', (_name, body) => {
+    const source = `${CACHE}\n${body}`
+    const { after, reports } = run({ 'src/render.ts': source })
+    expect(after['src/render.ts']).not.toContain('styleServer')
+    expect(reports.map(({ id }) => id)).toContain('STY-008')
+  })
+
+  it('takes out a declaration that shares its line, and no more', () => {
+    const out = run({
+      'src/render.ts': lines(
+        FACTORY,
+        CACHE,
+        'export const render = (html: string) => { const { extractCritical } = createEmotionServer(styleCache); return extractCritical(html) }'
+      ),
+    })
+    expect(out.after['src/render.ts']).toBe(
+      lines(
+        "import { styleServer } from '@gild-ui/react/server'",
+        'export const render = (html: string) => {  return styleServer.extractCritical(html) }'
+      )
+    )
+  })
+
+  it('names, in the item, the package to remove once no file imports it', () => {
+    const message = inventoryMessage('STY-008')
+    expect(message).toContain('remove that package from package.json')
+    expect(message).toMatch(
+      / The guide: https:\/\/github\.com\/soroush-tech\/gild-ui\/blob\/main\/packages\/react\/docs\/server\.md$/
+    )
+  })
+})
+
+describe('the global styles (STY-002)', () => {
+  const HEAD = [
+    "import { css, type Theme } from '@soroush.tech/design-system'",
+    "import { Global, globalStyles } from '@soroush.tech/design-system/engine'",
+    '',
+  ]
+  const USE =
+    'export const GlobalStyles = () => <Global styles={[globalLocalStyles, globalStyles]} />'
+  const lines = (...items: string[]) => `${items.join('\n')}\n`
+
+  it('makes the style object of a css template of plain rules, typed with the theme of a style function', () => {
+    const out = run({
+      'src/GlobalStyles.tsx': lines(
+        "import '@fontsource-variable/space-grotesk/wght.css'",
+        ...HEAD,
+        'const globalLocalStyles = (theme: Theme) => css`',
+        '  html {',
+        '    font-family: ${theme.fonts.body};',
+        '  }',
+        '',
+        '  #root {',
+        '    min-height: 100dvh;',
+        '  }',
+        '`',
+        '',
+        USE
+      ),
+    })
+    expect(out.after['src/GlobalStyles.tsx']).toBe(
+      lines(
+        "import '@fontsource-variable/space-grotesk/wght.css'",
+        "import { Global } from '@gild-ui/react/Global'",
+        "import { globalStyles } from '@gild-ui/react/engine'",
+        "import type { StyleTheme } from '@gild-ui/react'",
+        '',
+        'const globalLocalStyles = (theme: StyleTheme) => ({',
+        '  html: { fontFamily: theme.fonts.body },',
+        "  '#root': { minHeight: '100dvh' },",
+        '})',
+        '',
+        USE
+      )
+    )
+    expect(out.reports).toEqual([])
+  })
+
+  it('writes every value, property and selector as the object has them, in the quotes of the file', () => {
+    const out = run({
+      'src/a.tsx': lines(
+        'import { css, type Theme } from "@soroush.tech/design-system"',
+        'import { Global, globalStyles } from "@soroush.tech/design-system/engine"',
+        'const StyleTheme = 1',
+        'const local = theme => css`',
+        '  h1, h2 { -webkit-font-smoothing: antialiased; -ms-flex: 1; --gap: 2px; font: ${theme.fonts.body}, "Mono"; }',
+        '  a[href="x"] { font-family: "Mono"; color: ${theme.palette.text} ${theme.palette.bg}; }',
+        '`',
+        'const typed = (theme: Parameters<typeof globalStyles>[0]) => css`html { color: red; }`',
+        'export const a = (theme: Theme) => [css`a { b: c; }`, theme]',
+        'export const G = () => <><Global styles={local} /><Global styles={[typed]} /></>'
+      ),
+    })
+    expect(out.after['src/a.tsx']).toBe(
+      lines(
+        'import { css } from "@gild-ui/react/css"',
+        'import { type Theme } from "@gild-ui/core/theme"',
+        // `globalStyles` was read in a type that is gone.
+        'import { Global } from "@gild-ui/react/Global"',
+        'import type { StyleTheme as StyleTheme2 } from "@gild-ui/react"',
+        'const StyleTheme = 1',
+        'const local = (theme: StyleTheme2) => ({',
+        '  "h1, h2": { WebkitFontSmoothing: "antialiased", msFlex: "1", "--gap": "2px", font: `${theme.fonts.body}, "Mono"` },',
+        '  "a[href=\\"x\\"]": { fontFamily: "\\"Mono\\"", color: `${theme.palette.text} ${theme.palette.bg}` },',
+        '})',
+        'const typed = (theme: StyleTheme2) => ({',
+        '  html: { color: "red" },',
+        '})',
+        'export const a = (theme: Theme) => [css`a { b: c; }`, theme]',
+        'export const G = () => <><Global styles={local} /><Global styles={[typed]} /></>'
+      )
+    )
+  })
+
+  it('types a parameter that had no type, in its parentheses', () => {
+    const out = run({
+      'src/a.tsx': lines(
+        ...HEAD,
+        'const globalLocalStyles = (theme) => css`html { color: ${theme.text.primary}; }`',
+        USE
+      ),
+    })
+    expect(out.after['src/a.tsx']).toContain('const globalLocalStyles = (theme: StyleTheme) => ({')
+    // `Theme` was read nowhere it goes: it stays, as the step found it.
+    expect(out.after['src/a.tsx']).toContain("import { type Theme } from '@gild-ui/core/theme'")
+  })
+
+  it('adds no type in JavaScript', () => {
+    const out = run({
+      'src/a.jsx': lines(
+        ...HEAD.slice(1),
+        "import { css } from '@soroush.tech/design-system'",
+        'const local = (theme) => css`html { color: ${theme.text.primary}; }`',
+        USE.replace('globalLocalStyles', 'local')
+      ),
+    })
+    expect(out.after['src/a.jsx']).toContain(
+      'const local = (theme) => ({\n  html: { color: theme.text.primary },\n})'
+    )
+    expect(out.after['src/a.jsx']).not.toContain('StyleTheme')
+    expect(out.after['src/a.jsx']).not.toContain('/css')
+  })
+
+  it.each([
+    [
+      'a call in it',
+      "css`html { scroll-margin: 9rem; } ${theme.breakpoints.up('lg')} { main { scroll-margin: 5rem; } }`",
+    ],
+    ['a nested rule', 'css`html { a { color: red; } }`'],
+    ['an at-rule', 'css`@media print { html { color: red; } }`'],
+    ['a comment', 'css`/* note */ html { color: red; }`'],
+    ['!important', 'css`html { color: red !important; }`'],
+    ['an escape', 'css`html { content: "\\\\201C"; }`'],
+    ['a value that is no read of the theme', 'css`html { color: ${color}; }`'],
+    ['a computed read', 'css`html { color: ${theme[key]}; }`'],
+    ['the theme itself', 'css`html { color: ${theme}; }`'],
+    ['a theme read in a selector', 'css`${theme.x} { color: red; }`'],
+    ['no rules', 'css``'],
+    ['a rule with no declarations', 'css`html { }`'],
+    ['a declaration that is not one', 'css`html { color red; }`'],
+    ['the same property twice', 'css`html { color: red; color: blue; }`'],
+    ['the same selector twice', 'css`html { color: red; } html { margin: 0; }`'],
+    ['a type argument', 'css<X>`html { color: red; }`'],
+    ['another tag', 'other`html { color: red; }`'],
+    ['an object', '({ html: { color: "red" } })'],
+  ])('reports a template with %s, and changes nothing of it', (_name, body) => {
+    const out = run({
+      'src/a.tsx': lines(...HEAD, `const globalLocalStyles = (theme: Theme) => ${body}`, USE),
+    })
+    expect(out.after['src/a.tsx']).not.toContain('StyleTheme')
+  })
+
+  it.each([
+    ['given elsewhere too', 'export const b = globalLocalStyles'],
+    ['given in another prop', 'export const b = <Global other={globalLocalStyles} />'],
+    ['given to another element', 'export const b = <Other styles={globalLocalStyles} />'],
+    ['given to a member element', 'export const b = <x.Global styles={globalLocalStyles} />'],
+    ['given in a nested list', 'export const b = <Global styles={[[globalLocalStyles]]} />'],
+  ])('leaves global styles %s', (_name, extra) => {
+    const out = run({
+      'src/a.tsx': lines(
+        ...HEAD,
+        'const globalLocalStyles = (theme: Theme) => css`html { color: red; }`',
+        USE,
+        extra
+      ),
+    })
+    expect(out.after['src/a.tsx']).not.toContain('StyleTheme')
+    expect(out.reports.map(({ id }) => id)).toContain('STY-002')
+  })
+
+  it.each([
+    ['exported', 'export const globalLocalStyles = (theme: Theme) => css`html { color: red; }`'],
+    [
+      'with two declarations',
+      'const globalLocalStyles = (theme: Theme) => css`html { color: red; }`, x = 1',
+    ],
+    [
+      'not an arrow',
+      'const globalLocalStyles = function (theme: Theme) { return css`html { color: red; }` }',
+    ],
+    [
+      'of two parameters',
+      'const globalLocalStyles = (theme: Theme, x: number) => css`html { color: red; }`',
+    ],
+    [
+      'of a destructured parameter',
+      'const globalLocalStyles = ({ fonts }: Theme) => css`html { color: red; }`',
+    ],
+    ['unused', 'const unused = (theme: Theme) => css`html { color: red; }`'],
+    ['a pattern', 'const [globalLocalStyles] = [(theme: Theme) => css`html { color: red; }`]'],
+  ])('leaves a function %s', (_name, declaration) => {
+    const out = run({ 'src/a.tsx': lines(...HEAD, declaration, USE) })
+    expect(out.after['src/a.tsx']).not.toContain('StyleTheme')
+  })
+
+  it('needs both css and Global of the old package', () => {
+    const source = lines(
+      "import { css } from '@soroush.tech/design-system'",
+      'const globalLocalStyles = (theme) => css`html { color: red; }`',
+      'export const G = () => <Global styles={globalLocalStyles} />'
+    )
+    expect(run({ 'src/a.tsx': source }).after['src/a.tsx']).not.toContain('StyleTheme')
   })
 })
 
@@ -848,7 +1679,7 @@ describe('package.json', () => {
         kind: 'dependency',
         action: 'add',
         name: '@soroush.tech/styled-system',
-        range: '^6.0.3',
+        range: '^6.1.0',
         section: 'dependencies',
       },
       {
@@ -945,8 +1776,6 @@ describe('package.json', () => {
       'DEP-006',
       'DEP-003',
       'DEP-003',
-      undefined,
-      undefined,
       'SET-001',
     ])
   })
@@ -965,25 +1794,276 @@ describe('package.json', () => {
     ).toEqual([])
   })
 
-  it('reports Next.js for the server components, and a package.json with none of the scripts', () => {
+  it('reports no line for what no line shows: a Next.js app, the output and the types', () => {
     const out = plan({
       name: 'app',
       dependencies: { '@soroush.tech/design-system': '^2.2.0', next: '^16.0.0' },
     })
+    expect(out.changes.filter((change) => change.kind === 'report')).toEqual([
+      expect.objectContaining({ path: 'package.json', code: 'SET-001' }),
+    ])
+    expect(step.followUp).toMatch(
+      /^Then run your type check .* https:\/\/github\.com\/soroush-tech\/gild-ui\/blob\/main\/packages\/cli\/docs\/command-line\.md#what-to-check-once-the-app-runs$/
+    )
+  })
+})
+
+describe('the pieces of the themes (THM-012)', () => {
+  const retype = (source: string) => retypeThemePieces('src/a.ts', source).after
+  const lines = (...items: string[]) => `${items.join('\n')}\n`
+
+  it('types a piece with its scale, and imports the type in place of `Theme` once nothing uses it', () => {
     expect(
-      out.changes.some(
-        (change) => change.kind === 'report' && change.message.startsWith('[THM-007]')
+      retype(
+        lines(
+          "import { type Theme, createTheme } from '@gild-ui/core/theme'",
+          "const layout: Theme['layout'] = {}",
+          "const palette = {} satisfies Partial<Theme['palette']>",
+          "const both: Record<string, Theme['radii'][]> = {}",
+          "const name: Theme['name'] = 'a'",
+          'export const t = createTheme({ layout, palette, both, name })'
+        )
       )
-    ).toBe(true)
-    const dev = plan({
-      name: 'app',
-      devDependencies: { '@soroush.tech/design-system': '^2.2.0', next: '^16.0.0' },
+    ).toBe(
+      lines(
+        "import { type ThemeLayout, type ThemePalette, type ThemeRadii, createTheme } from '@gild-ui/core/theme'",
+        'const layout: ThemeLayout = {}',
+        'const palette = {} satisfies Partial<ThemePalette>',
+        'const both: Record<string, ThemeRadii[]> = {}',
+        "const name: string = 'a'",
+        'export const t = createTheme({ layout, palette, both, name })'
+      )
+    )
+  })
+
+  it('keeps `Theme` where it is still used, and adds the types beside it', () => {
+    expect(
+      retype(
+        lines(
+          "import type { Theme as T } from '@gild-ui/core/theme'",
+          "const fonts: T['fonts'] = {}",
+          "export const pick = (theme: T['palette']) => theme",
+          "const blur: T['blur'] = ''",
+          "const [first]: T['space'][] = []",
+          'export type All = T'
+        )
+      )
+    ).toContain("import type { Theme as T, ThemeFonts } from '@gild-ui/core/theme'")
+    const used = lines(
+      "import type { Theme } from '@gild-ui/core/theme'",
+      "const blur: Theme['blur'] = ''",
+      'export type All = Theme'
+    )
+    expect(retype(used)).toBe(used.replace("Theme['blur']", 'string'))
+  })
+
+  it('takes out an import of `Theme` that nothing needs, and adds no type already imported', () => {
+    const only = "import { Theme } from '@gild-ui/core/theme'\nconst a: Theme['name'] = 'x'\n"
+    expect(retype(only)).toBe("const a: string = 'x'\n")
+    expect(retype(only.replaceAll('\n', '\r\n'))).toBe("const a: string = 'x'\r\n")
+    expect(
+      retype(
+        "import { type ThemeLayout, type Theme } from '@gild-ui/core/theme'\nconst a: Theme['layout'] = {}\n"
+      )
+    ).toBe("import { type ThemeLayout } from '@gild-ui/core/theme'\nconst a: ThemeLayout = {}\n")
+    expect(
+      retype(
+        "import Base, { type Theme, type ThemeLayout } from '@gild-ui/core/theme'\nconst a: Theme['layout'] = Base\n"
+      )
+    ).toBe(
+      "import Base, { type ThemeLayout } from '@gild-ui/core/theme'\nconst a: ThemeLayout = Base\n"
+    )
+  })
+
+  it('reports a key the theme does not have, and leaves a file it cannot read or with no `Theme`', () => {
+    const unknown =
+      "import type { Theme } from '@gild-ui/core/theme'\nconst m: Theme['mermaid'] = {}\n"
+    const result = retypeThemePieces('src/a.ts', unknown)
+    expect(result.after).toBe(unknown)
+    expect(result.reports).toEqual([
+      expect.objectContaining({ path: 'src/a.ts', line: 2, code: 'THM-012' }),
+    ])
+    for (const source of [
+      "import type { Theme } from './own'\nconst m: Theme['layout'] = {}\n",
+      "import type { Theme } from '@gild-ui/core/theme'\nconst m: Theme[0] = {}\nconst n: Other['layout'] = {}\n",
+      'const = {',
+    ])
+      expect(retype(source)).toBe(source)
+  })
+
+  it('retypes the files the themes file imports, and no other', () => {
+    const piece = (name: string) =>
+      `import type { Theme } from '@soroush.tech/design-system'\nexport const ${name}: Theme['radii'] = { sq: '0', sm: '0', md: '0', lg: '0' }\n`
+    const { after, changes } = run({
+      'src/theme/themes.ts': [
+        "import { baseTheme, createTheme } from '@soroush.tech/design-system/theme'",
+        "import { a } from './a'",
+        "import { b } from '../b.js'",
+        "import { c } from './c'",
+        "import { d } from './missing'",
+        "import data from './data.json'",
+        'const themes = { light: createTheme(baseTheme, { radii: a }) }',
+        '',
+      ].join('\n'),
+      'src/theme/a.ts': piece('a'),
+      'src/b.ts': piece('b'),
+      'src/theme/c/index.ts': piece('c'),
+      'src/theme/data.json': '{}',
+      'src/other.ts': piece('other'),
     })
+    expect(after['src/theme/a.ts']).toContain('export const a: ThemeRadii')
+    expect(after['src/b.ts']).toContain('export const b: ThemeRadii')
+    expect(after['src/theme/c/index.ts']).toContain('export const c: ThemeRadii')
+    expect(after['src/other.ts']).toContain("export const other: Theme['radii']")
+    expect(changes).toContainEqual({
+      kind: 'dependency',
+      action: 'add',
+      name: '@soroush.tech/styled-system',
+      range: '^6.1.0',
+      section: 'dependencies',
+    })
+  })
+
+  it('writes no opt-out of the style props where the app has one, and adds no package it lists', () => {
+    const source = `import { baseTheme, createTheme } from "@soroush.tech/design-system/theme"\nconst themes = { light: createTheme(baseTheme, {}) }\n`
+    const declared = run(
+      {
+        'src/a.ts': source,
+        'src/values.d.ts':
+          "declare module '@soroush.tech/styled-system' {\n  interface Register { values: 'wide' }\n}\n",
+      },
+      {
+        name: 'app',
+        dependencies: { '@soroush.tech/design-system': '^2.2.0' },
+        devDependencies: { '@soroush.tech/styled-system': 'workspace:*' },
+      }
+    )
+    expect(declared.after['src/a.ts']).toContain('declare module "@gild-ui/core/theme"')
+    expect(declared.after['src/a.ts']).not.toContain('values')
+    const listed = run(
+      { 'src/a.ts': source },
+      {
+        name: 'app',
+        dependencies: {
+          '@soroush.tech/design-system': '^2.2.0',
+          '@soroush.tech/styled-system': '6.0.0',
+        },
+      }
+    )
+    expect(listed.after['src/a.ts']).toContain('values: "wide"')
     expect(
-      dev.changes.some(
-        (change) => change.kind === 'report' && change.message.startsWith('[THM-007]')
-      )
-    ).toBe(true)
+      listed.dependencies.filter((change) => change.name === '@soroush.tech/styled-system')
+    ).toEqual([
+      { kind: 'dependency', action: 'update', name: '@soroush.tech/styled-system', range: '6.1.0' },
+    ])
+  })
+})
+
+describe("the app's own style-prop package", () => {
+  const raised = (range: string, section = 'dependencies') =>
+    run(
+      {},
+      {
+        name: 'app',
+        dependencies: { '@soroush.tech/design-system': '^2.2.0' },
+        [section]: { '@soroush.tech/styled-system': range },
+      }
+    ).dependencies.filter((change) => change.name === '@soroush.tech/styled-system')
+
+  it('takes the version Gild UI depends on where it is lower, in the range style the app writes', () => {
+    expect(raised('6.0.0')).toEqual([
+      { kind: 'dependency', action: 'update', name: '@soroush.tech/styled-system', range: '6.1.0' },
+    ])
+    expect(raised('^6.0.1', 'devDependencies')[0]).toMatchObject({ range: '^6.1.0' })
+    expect(raised('~6.0.3')[0]).toMatchObject({ range: '~6.1.0' })
+    for (const range of ['^6.1.0', '^6.2.0', 'workspace:*', '>=6.0.0', 'latest'])
+      expect(raised(range)).toEqual([])
+  })
+})
+
+describe('a file of an old package read by another path (IMP-INSIDE)', () => {
+  const FILES = {
+    'src/a.ts': [
+      "import pkg from 'npm/@soroush.tech/design-system/package.json'",
+      "import readme from 'npm/@soroush.tech/design-system/README.md?raw'",
+      "import md from 'npm/@soroush.tech/markdown/package.json'",
+      "import hooks from 'npm/@soroush.tech/hooks'",
+      '',
+    ].join('\n'),
+    'src/b.ts': "import pkg from 'npm/@soroush.tech/design-system/package.json'\n",
+  }
+  const PACKAGE_JSON = {
+    name: 'app',
+    dependencies: {
+      '@soroush.tech/design-system': '2.1.0',
+      '@soroush.tech/markdown': '1.2.3',
+      react: '^19.2.8',
+    },
+    devDependencies: { '@soroush.tech/hooks': 'workspace:*' },
+  }
+
+  /** package.json as the runner leaves it, after the step and the move to its version. */
+  const planned = (packageJson: Record<string, unknown>, files: Record<string, string>) => {
+    const all: Record<string, string> = {
+      'package.json': `${JSON.stringify(packageJson, null, 2)}\n`,
+      ...files,
+    }
+    const disk = { readFile: (path: string) => all[path], listFiles: () => Object.keys(all).sort() }
+    const start = { package: '@soroush.tech/design-system', version: '2.1.0' }
+    const [result] = planChain([step], disk, PM, start)
+    const edit = result.plan.edits.find(({ path }) => path === 'package.json')!
+    return { manifest: JSON.parse(edit.after), result }
+  }
+
+  it('keeps each package a file reads, as a devDependency at the version the app had', () => {
+    const { manifest, result } = planned(PACKAGE_JSON, FILES)
+    expect(manifest.dependencies).toEqual({
+      '@gild-ui/react': '^0.1.0',
+      '@gild-ui/react-markdown': '^0.1.0',
+      react: '^19.2.8',
+    })
+    expect(manifest.devDependencies).toEqual({
+      '@gild-ui/hooks': '^0.1.0',
+      '@soroush.tech/design-system': '2.1.0',
+      '@soroush.tech/hooks': 'workspace:*',
+      '@soroush.tech/markdown': '1.2.3',
+    })
+    expect(result.reports.map(({ path, line, code }) => `${path}:${line}:${code}`)).toEqual([
+      'src/a.ts:1:IMP-INSIDE',
+      'src/a.ts:2:IMP-INSIDE',
+      'src/a.ts:3:IMP-INSIDE',
+      'src/a.ts:4:IMP-INSIDE',
+      'src/b.ts:1:IMP-INSIDE',
+      'package.json:1:SET-001',
+    ])
+    const messages = result.reports.map(({ message }) => message)
+    expect(messages[1]).toBe(
+      '[IMP-INSIDE] npm/@soroush.tech/design-system/README.md?raw reads `README.md` of @soroush.tech/design-system, so migrate keeps @soroush.tech/design-system as a devDependency instead of removing it: change this import (to the same file of @gild-ui/react, if that is what the page shows), then remove @soroush.tech/design-system from devDependencies.'
+    )
+    expect(messages[2]).toContain('to the same file of @gild-ui/react-markdown')
+    expect(messages[3]).toContain('npm/@soroush.tech/hooks reads @soroush.tech/hooks, so migrate')
+  })
+
+  it('removes what no file reads any more, and says when a package it reads is not listed', () => {
+    const { manifest, result } = planned(PACKAGE_JSON, { 'src/b.ts': FILES['src/b.ts'] })
+    expect(manifest.dependencies).toEqual({
+      '@gild-ui/react': '^0.1.0',
+      '@gild-ui/react-markdown': '^0.1.0',
+      react: '^19.2.8',
+    })
+    expect(manifest.devDependencies).toEqual({
+      '@gild-ui/hooks': '^0.1.0',
+      '@soroush.tech/design-system': '2.1.0',
+    })
+    const unlisted = planned(
+      { name: 'app', devDependencies: { '@soroush.tech/design-system': '^2.2.0' } },
+      { 'src/c.ts': "import md from 'npm/@soroush.tech/markdown/package.json'\n" }
+    )
+    expect(unlisted.manifest.devDependencies).toEqual({ '@gild-ui/react': '^0.1.0' })
+    expect(unlisted.result.reports[0].message).toBe(
+      '[IMP-INSIDE] npm/@soroush.tech/markdown/package.json reads `package.json` of @soroush.tech/markdown, which package.json does not list: change this import (to the same file of @gild-ui/react-markdown, if that is what the page shows).'
+    )
+    expect(result.reports.map(({ code }) => code)).toEqual(['IMP-INSIDE', 'SET-001'])
   })
 })
 
@@ -1031,6 +2111,22 @@ describe('the files it reads', () => {
 })
 
 describe('the helpers', () => {
+  it('finds the places a name is read, in code and in types, and no place that binds it', () => {
+    const source = [
+      "import { a } from 'x'",
+      'const { a: b, c: a } = o',
+      'export function f(a) { return o.a }',
+      'export const g = (a) => [o[a], { a: 1 }, { [a]: 2 }, { a }, a()]',
+      'export type T = typeof a',
+      '',
+    ].join('\n')
+    const reads = findReferences(parseSource('src/a.ts', source)!, 'a').map(({ node }) =>
+      source.slice(node.start! - 2, node.end! + 1)
+    )
+    // `o[a]`, `{ [a]: 2 }`, `{ a }`, `a()` and `typeof a`, each with the text around it.
+    expect(reads).toEqual(['o[a]', ' [a]', '{ a ', ', a(', 'f a\n'])
+  })
+
   it('reads and edits source text', () => {
     expect(isSourceFile('a.ts') && isSourceFile('a.tsx') && isSourceFile('a.mjs')).toBe(true)
     expect(isSourceFile('a.json')).toBe(false)
@@ -1052,7 +2148,8 @@ describe('the helpers', () => {
 
   it('answers from the inventory', () => {
     expect(inventoryMessage('EXP-001', 'Here.')).toMatch(/^\[EXP-001\] Here\. /)
-    expect(() => inventoryMessage('NOPE')).toThrow('no item NOPE')
+    expect(() => inventoryMessage('NOPE')).toThrow('no message for NOPE')
+    expect(() => inventoryMessage('IMP-COMP')).toThrow('no message for IMP-COMP')
     expect(resolveName('@soroush.tech/design-system/theme', 'ButtonOwnerState')).toEqual({
       to: '@gild-ui/react/Button',
     })
@@ -1157,7 +2254,7 @@ describe('the setup module', () => {
     expect(reportsOf(out.changes, 'SET-001')).toEqual([
       expect.objectContaining({
         path: 'src/setup.ts',
-        message: expect.stringContaining('exists, so the step left it as it is'),
+        message: expect.stringContaining('exists, so migrate left it as it is'),
       }),
     ])
   })
@@ -1323,24 +2420,71 @@ export function Mode({ children, ...rest }) {
 
   const single = (text: string) => run({ 'src/theme.ts': `${HEAD}${text}` })
 
-  it('writes the setup module for an app of one theme, and exports the theme', () => {
-    const out = single("const editorTheme = createTheme(baseTheme, { name: 'editor' })\n")
-    expect(out.after['src/theme.ts']).toContain('export const editorTheme = createTheme(')
+  it('collects the one theme of an app in defineThemes, registers it, and keeps its name', () => {
+    const out = single(
+      "import type { Theme } from '@soroush.tech/design-system'\nexport const editorTheme: Theme = createTheme(baseTheme, { name: 'editor' });\n"
+    )
+    expect(out.after['src/theme.ts']).toBe(
+      `import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'\nexport const themes = defineThemes({ editor: createTheme(darkTheme, { name: 'editor' }) }, {});\n\nexport const editorTheme = themes.editor;\n${REGISTRATION}`
+    )
     const content = created(out.changes)['src/setup.ts']
-    expect(content).toContain("import { editorTheme } from './theme'")
-    expect(content).toContain('configure({ serverTheme: editorTheme })')
+    expect(content).toContain("import { themes } from './theme'")
+    expect(content).toContain('configure({ serverTheme: themes.editor })')
+    expect(out.reports).toEqual([])
     expect(reportsOf(out.changes, 'SET-003')).toEqual([])
   })
 
-  it('leaves a theme the file exports already, by its declaration or in a list', () => {
-    const declared = single('export const editorTheme = createTheme(baseTheme, {})\n')
-    expect(declared.after['src/theme.ts']).toContain('export const editorTheme')
-    expect(declared.after['src/theme.ts']).not.toContain('export export')
+  it('names the key after the theme, the themes by a name the file does not use, and moves its components', () => {
     const listed = single(
-      "const editorTheme = createTheme(baseTheme, {})\nconst other = 1\nexport { other, editorTheme }\nexport * from './x'\nexport { y } from './y'\n"
+      'const themes = 1\nconst components = {}\nconst theme = createTheme(baseTheme, { components })\nexport { themes, theme }\n'
+    )
+    expect(listed.after['src/theme.ts']).toContain(
+      'export const themes2 = defineThemes({ theme: createTheme(darkTheme, {}) }, components)\n\nconst theme = themes2.theme\nexport { themes, theme }\n'
+    )
+    expect(created(listed.changes)['src/setup.ts']).toContain('serverTheme: themes2.theme')
+    // A const named `Theme` keeps its whole name as the key.
+    expect(
+      single('export const Theme = createTheme(baseTheme, {})\n').after['src/theme.ts']
+    ).toContain('export const Theme = themes.Theme')
+  })
+
+  it("keeps a type of the app's own on the theme, and collects it only when its file holds every theme", () => {
+    const own = single(
+      "import type { Theme } from './brand'\nexport const brand: Theme = createTheme(baseTheme, {})\n"
+    )
+    expect(own.after['src/theme.ts']).toContain(
+      "import type { Theme } from './brand'\nexport const themes = defineThemes({ brand: createTheme(darkTheme, {}) }, {})\n\nexport const brand: Theme = themes.brand\n"
+    )
+    const two = run({
+      'src/theme.ts': `${HEAD}export const a = createTheme(baseTheme, {})\n`,
+      'src/other.ts': `${HEAD}export const b = createTheme(baseTheme, {})\n`,
+    })
+    expect(two.after['src/theme.ts']).not.toContain('defineThemes')
+    expect(two.after['src/other.ts']).not.toContain('defineThemes')
+  })
+
+  it('exports the one theme it cannot collect, with no registration', () => {
+    const cases = [
+      // `components` that is not a name moves nowhere.
+      'const editorTheme = createTheme(baseTheme, { components: { Button: {} } })\n',
+      'let editorTheme = createTheme(baseTheme, {})\n',
+      'const editorTheme = createTheme(baseTheme, {}), other = 1\n',
+    ]
+    for (const text of cases) {
+      const out = single(text)
+      expect(out.after['src/theme.ts']).toContain('export ')
+      expect(out.after['src/theme.ts']).not.toContain('defineThemes')
+      expect(created(out.changes)['src/setup.ts']).toContain(
+        'configure({ serverTheme: editorTheme })'
+      )
+      expect(out.reports.map(({ id }) => id)).toContain('THM-006')
+    }
+    const listed = single(
+      "const editorTheme = createTheme(baseTheme, { components: { Button: {} } })\nconst other = 1\nexport { other, editorTheme }\nexport * from './x'\nexport { y } from './y'\n"
     )
     expect(listed.after['src/theme.ts']).not.toContain('export const')
-    expect(created(listed.changes)['src/setup.ts']).toContain('serverTheme: editorTheme')
+    const declared = single('export let editorTheme = createTheme(baseTheme, {})\n')
+    expect(declared.after['src/theme.ts']).not.toContain('export export')
   })
 
   it.each([

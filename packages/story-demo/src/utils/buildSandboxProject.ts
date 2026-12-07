@@ -20,10 +20,10 @@ const INDEX_HTML = '<div id="root"></div>'
 
 const createIndexSource = (packageName: string) => `import { createRoot } from 'react-dom/client'
 import { ThemeProvider } from '${packageName}'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import Demo from './Demo'
 
-const theme = createTheme(baseTheme, {})
+const theme = createTheme(darkTheme, {})
 
 createRoot(document.getElementById('root')!).render(
   <ThemeProvider theme={theme}>

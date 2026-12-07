@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import type { ComponentType } from 'react'
 import { Tab } from '../Tab'
@@ -9,6 +9,7 @@ import { Tabs } from '../Tabs'
 import { TabScrollButton, type TabScrollButtonProps } from './TabScrollButton'
 import { toRgb } from '../../utils/test/toRgb'
 import { themeWith } from '../../utils/test/themeWith'
+import { rootCases } from '../../utils/test/rootCases'
 
 // It is aria-hidden - out of the accessibility tree - so it is found by its test id.
 const button = () => screen.getByTestId('scroll')
@@ -125,7 +126,7 @@ describe('Tabs slots.scrollButton', () => {
         <Tab label="Two" />
       </Tabs>
     )
-    expect(screen.getByTestId('arrow-end')).toHaveStyle({ minHeight: baseTheme.space[5] })
+    expect(screen.getByTestId('arrow-end')).toHaveStyle({ minHeight: darkTheme.space[5] })
   })
 })
 
@@ -154,14 +155,14 @@ describe("a scroll button's own look", () => {
   it("draws its stretch of the divider in the row's line - the selected tab's color - or its own", () => {
     enclosedRow((props) => <TabScrollButton {...props} data-testid={`scroll-${props.direction}`} />)
     expect(getComputedStyle(screen.getByTestId('scroll-start')).boxShadow).toContain(
-      toRgb(baseTheme.palette.warning.main)
+      toRgb(darkTheme.palette.warning.main)
     )
     cleanup()
     enclosedRow((props) => (
       <TabScrollButton {...props} color="error" data-testid={`scroll-${props.direction}`} />
     ))
     expect(getComputedStyle(screen.getByTestId('scroll-start')).boxShadow).toContain(
-      toRgb(baseTheme.palette.error.main)
+      toRgb(darkTheme.palette.error.main)
     )
   })
 
@@ -198,13 +199,31 @@ describe("a scroll button's own look", () => {
       )
     const start = () => screen.getByTestId('scroll-start')
     row({ textColor: 'secondary' })
-    expect(start()).toHaveStyle({ color: baseTheme.text.secondary })
+    expect(start()).toHaveStyle({ color: darkTheme.text.secondary })
     cleanup()
     row({}, { textColor: 'primary' })
-    expect(start()).toHaveStyle({ color: baseTheme.text.primary })
+    expect(start()).toHaveStyle({ color: darkTheme.text.primary })
     cleanup()
     row({})
-    expect(start()).toHaveStyle({ color: baseTheme.text.disabled })
-    expect(getComputedStyle(start()).boxShadow).toContain(toRgb(baseTheme.palette.success.main))
+    expect(start()).toHaveStyle({ color: darkTheme.text.disabled })
+    expect(getComputedStyle(start()).boxShadow).toContain(toRgb(darkTheme.palette.success.main))
+  })
+})
+
+describe('TabScrollButton overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <TabScrollButton direction="start" data-testid="scroll" {...props} />,
+      button
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
+  })
+})
+
+describe('TabScrollButton attributes', () => {
+  it('keeps it hidden from assistive technology whatever it is given', () => {
+    renderWithTheme(<TabScrollButton direction="start" data-testid="scroll" aria-hidden={false} />)
+    expect(button()).toHaveAttribute('aria-hidden', 'true')
   })
 })

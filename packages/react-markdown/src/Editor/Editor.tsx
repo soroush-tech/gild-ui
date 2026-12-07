@@ -71,16 +71,27 @@ export interface EditorProps {
   disabled?: boolean
   /** Shows a one-line hint about the Tab / focus-release shortcuts under the field. Default: `true`. */
   showShortcutHint?: boolean
+  /** The accessible name of the textarea. Default: `'Markdown source'`. */
+  'aria-label'?: string
+  /** Ids of elements that describe the textarea, read before the shortcut hint's. */
+  'aria-describedby'?: string
+  /** The class name of the root, the box that holds the field and its hint. */
+  className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
+  /**
+   * Overrides of the root, the box that holds the field and its hint: `style`, `className`, `data-*`
+   * and `aria-*`. The component's own `data-*` and `aria-*` go to the textarea, so this is the way to
+   * put them on the box.
+   */
   slotProps?: SlotProps<'root'>
 }
 
 /**
  * The source `<textarea>`, with selection tracking and Tab-to-indent. Inside a `Control` it is
  * driven by context (so the `Toolbar` can act on it); on its own it is a plain controlled field
- * via `value`/`onChange`.
+ * via `value`/`onChange`. `style` and `className` go to the root, the box around the field; `id`,
+ * `data-*` and `aria-*` go to the textarea, the element a user types in and assistive tech names.
  */
 export function Editor({
   value: valueProp,
@@ -98,8 +109,12 @@ export function Editor({
   required,
   disabled,
   showShortcutHint = true,
+  'aria-label': ariaLabel = 'Markdown source',
+  'aria-describedby': ariaDescribedby,
+  className,
   style,
   slotProps,
+  ...attributes
 }: Readonly<EditorProps>) {
   const context = useContext(MarkdownContext)
   const theme = useTheme()
@@ -181,7 +196,7 @@ export function Editor({
       flex={1}
       minWidth={0}
       gap={1}
-      {...mergeOverrides(slotProps?.root, { style })}
+      {...mergeOverrides(slotProps?.root, { style, className })}
     >
       <TextInput
         multiline
@@ -202,8 +217,11 @@ export function Editor({
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         inputProps={{
-          'aria-label': 'Markdown source',
-          'aria-describedby': showShortcutHint ? hintId : undefined,
+          ...attributes,
+          'aria-label': ariaLabel,
+          'aria-describedby':
+            [ariaDescribedby, showShortcutHint ? hintId : undefined].filter(Boolean).join(' ') ||
+            undefined,
           onSelect: rememberSelection,
           onBlur: rememberSelection,
           onKeyDown: handleKeyDown,

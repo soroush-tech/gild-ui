@@ -20,14 +20,14 @@
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
-    "@mdx-js/react": "^3.1.1",
     "@gild-ui/core": "workspace:*",
     "@gild-ui/docs-content": "workspace:*",
+    "@gild-ui/hooks": "workspace:*",
     "@gild-ui/lab": "workspace:*",
     "@gild-ui/react": "workspace:*",
-    "@gild-ui/hooks": "workspace:*",
     "@gild-ui/react-markdown": "workspace:*",
     "@gild-ui/story-demo": "workspace:*",
+    "@mdx-js/react": "^3.1.1",
     "@soroush.tech/styled-system": "^6.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -56,6 +56,7 @@
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "~8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
   }
 }

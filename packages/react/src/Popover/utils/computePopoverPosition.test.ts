@@ -141,4 +141,43 @@ describe('computePopoverPosition', () => {
     })
     expect(result).toMatchObject({ top: -100, left: -100 })
   })
+
+  describe('right to left', () => {
+    // The anchor spans 50..250 of a 1000px window; the paper is 100px wide.
+    const rtl = { ...base, isRtl: true }
+
+    it('lines the start edges up: the right edges', () => {
+      expect(computePopoverPosition(rtl)).toEqual({
+        top: 140,
+        left: 150,
+        transformOrigin: '100px 0px',
+      })
+    })
+
+    it('reads right as the end side, and a number from the right edge', () => {
+      const atEnd = { vertical: 'top', horizontal: 'right' } as const
+      expect(
+        computePopoverPosition({ ...rtl, anchorOrigin: atEnd, transformOrigin: atEnd })
+      ).toEqual({ top: 100, left: 50, transformOrigin: '0px 0px' })
+      expect(
+        computePopoverPosition({ ...rtl, anchorOrigin: { vertical: 'bottom', horizontal: 30 } })
+      ).toMatchObject({ left: 120 })
+    })
+
+    it('turns the point of an anchorPosition round too', () => {
+      expect(
+        computePopoverPosition({
+          ...rtl,
+          anchorReference: 'anchorPosition',
+          anchorPosition: { top: 200, left: 600 },
+        })
+      ).toMatchObject({ top: 200, left: 500 })
+    })
+
+    it('mirrors the transform origin of a popover that is not placed', () => {
+      expect(
+        computePopoverPosition({ ...rtl, anchorReference: 'none', anchorRect: null })
+      ).toMatchObject({ transformOrigin: '100px 0px' })
+    })
+  })
 })

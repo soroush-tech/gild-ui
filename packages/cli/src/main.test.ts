@@ -22,16 +22,25 @@ async function runMain(...argv: string[]) {
 
 describe('main', () => {
   it('runs init with its options', async () => {
-    const { code, io } = await runMain('init', '-y', '--dry-run', '--force', '--scheme', 'dark')
+    const { code, io } = await runMain(
+      'init',
+      '-y',
+      '--dry-run',
+      '--force',
+      '--scheme',
+      'dark',
+      '--tag',
+      'alpha'
+    )
     expect(code).toBe(0)
     expect(runInit).toHaveBeenLastCalledWith(
-      { isConfirmed: true, isDryRun: true, scheme: 'dark' },
+      { isConfirmed: true, isDryRun: true, scheme: 'dark', tag: 'alpha' },
       io,
       DESIGN_SYSTEM
     )
     await runMain('init')
     expect(runInit).toHaveBeenLastCalledWith(
-      { isConfirmed: false, isDryRun: false, scheme: undefined },
+      { isConfirmed: false, isDryRun: false, scheme: undefined, tag: undefined },
       expect.anything(),
       DESIGN_SYSTEM
     )
@@ -51,7 +60,9 @@ describe('main', () => {
       '--render',
       'ssg',
       '--with',
-      'tanstack-query, msw'
+      'tanstack-query, msw',
+      '--tag',
+      '0.1.0-alpha.4'
     )
     expect(code).toBe(0)
     expect(runCreate).toHaveBeenLastCalledWith(
@@ -66,6 +77,7 @@ describe('main', () => {
         libraries: ['tanstack-query', 'msw'],
         scheme: 'dark',
         hasSampleData: true,
+        tag: '0.1.0-alpha.4',
         isConfirmed: true,
         isDryRun: true,
       },
@@ -82,6 +94,7 @@ describe('main', () => {
         isTypeScript: undefined,
         framework: undefined,
         hasSampleData: undefined,
+        tag: undefined,
       }),
       expect.anything()
     )
@@ -105,6 +118,9 @@ describe('main', () => {
     for (const option of ['--framework', '--ts, --js', '--sample-data', '--no-git', '--scheme']) {
       expect(HELP.create).toContain(option)
     }
+    expect(HELP.create).toContain('--tag <tag>')
+    expect(HELP.init).toContain('--tag <tag>')
+    expect(HELP.migrate).not.toContain('--tag')
     expect(HELP.create).not.toContain('--force')
     const [first, ...others] = Object.keys(STARTERS)
     expect(HELP.create).toContain(
@@ -135,6 +151,19 @@ describe('main', () => {
       code: 1,
       output: '--scheme is light or dark, not blue.\n',
     })
+  })
+
+  it('refuses a --tag that is no tag it takes and no version, before running the command', async () => {
+    vi.mocked(runCreate).mockClear()
+    expect(await runMain('create', '--tag', 'beta')).toMatchObject({
+      code: 1,
+      output: '--tag is alpha, rc or a version (0.1.0-alpha.4), not beta.\n',
+    })
+    expect(await runMain('init', '--tag', '^0.1.0')).toMatchObject({
+      code: 1,
+      output: '--tag is alpha, rc or a version (0.1.0-alpha.4), not ^0.1.0.\n',
+    })
+    expect(runCreate).not.toHaveBeenCalled()
   })
 
   it('takes no library for an empty --with, and refuses one create does not know', async () => {
@@ -234,6 +263,12 @@ ${HELP.migrate}`,
     expect(await runMain('migrate', '--scheme', 'dark')).toMatchObject({
       code: 1,
       output: `--scheme is an option of init and create, not of migrate.
+
+${HELP.migrate}`,
+    })
+    expect(await runMain('migrate', '--tag', 'alpha')).toMatchObject({
+      code: 1,
+      output: `--tag is an option of init and create, not of migrate.
 
 ${HELP.migrate}`,
     })

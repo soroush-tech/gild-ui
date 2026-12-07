@@ -1,11 +1,11 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { h, type Component, type VNodeChild } from 'vue'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { styleCache } from '../engine'
 import type { Theme } from '../../../react/src/theme/themes'
 
-/** The rules of the classes an element has, as the engine wrote them: `margin:var(--soroush-space-2);`. */
+/** The rules of the classes an element has, as the engine wrote them: `margin:var(--gild-space-2);`. */
 export const rulesOf = (element: Element): string => {
   const { css } = styleCache.extract()
   return Array.from(element.classList)
@@ -14,7 +14,7 @@ export const rulesOf = (element: Element): string => {
 }
 
 /** Mounts what `content` renders under a `ThemeProvider` of `theme`, attached to the document. */
-export const mountThemed = (content: () => VNodeChild, theme: Theme = baseTheme): VueWrapper =>
+export const mountThemed = (content: () => VNodeChild, theme: Theme = darkTheme): VueWrapper =>
   mount({ render: () => h(ThemeProvider, { theme }, content) }, { attachTo: document.body })
 
 /** Mounts `component` with `props` and `slots` under a `ThemeProvider` of `theme`. */

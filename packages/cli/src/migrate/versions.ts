@@ -1,13 +1,18 @@
 // The small part of semver the migrations need: reading a version, ordering two, and matching
-// the `x` ranges a step starts from.
+// the `x` ranges a step starts from. `--tag` of init and create reads and writes versions with it too.
 
 interface Version {
   core: [number, number, number]
   pre: string[]
 }
 
+const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/
+
+/** Whether `text` is one exact version: `0.1.0`, `0.1.0-alpha.4`. */
+export const isVersion = (text: string): boolean => VERSION.test(text)
+
 function parseVersion(version: string): Version {
-  const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec(version)
+  const match = VERSION.exec(version)
   if (!match) throw new Error(`migrate cannot read the version ${version}`)
   return {
     core: [Number(match[1]), Number(match[2]), Number(match[3])],

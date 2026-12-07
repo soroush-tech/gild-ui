@@ -190,7 +190,7 @@ describe('token pipeline', () => {
     const [scales, names] = await Promise.all([buildTokens(), themeScaleNames()])
     const serialized = new Set(scales.map((scale) => scale.name))
     const skipped = names.filter((name) => !serialized.has(name))
-    // A new scale added to baseTheme must appear here with no other change.
+    // A new scale added to the theme must appear here with no other change.
     expect(skipped.sort()).toEqual(['$modes', 'colorScheme', 'components', 'defaults', 'name'])
   })
 

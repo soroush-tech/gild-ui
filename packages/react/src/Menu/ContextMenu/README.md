@@ -55,6 +55,7 @@ Rows can come as data instead, with `items` - the same entries
 | `size`            | `keyof Theme['sizes']`                        | -                                           | Density token for every row.                                                                                                                                                                                            |
 | `dense`           | `boolean`                                     | -                                           | Compact vertical padding for every row.                                                                                                                                                                                 |
 | `aria-label`      | `string`                                      | -                                           | Names the list.                                                                                                                                                                                                         |
+| `id`              | `string`                                      | a generated one                             | The id of the list.                                                                                                                                                                                                     |
 | `className`       | `string`                                      | -                                           | Class on the menu's root.                                                                                                                                                                                               |
 | `style`           | `StyleOverride`                               | -                                           | Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`.                                                                                                 |
 | `slotProps`       | `{ root?, paper?, list? }`                    | -                                           | Overrides per slot - `style`, `className`, `data-*` and `aria-*` - for the slots a theme can style.                                                                                                                     |
@@ -72,4 +73,8 @@ Rows can come as data instead, with `items` - the same entries
   `className`, `data-*` and `aria-*`; the menu's own `role` and `id` win, and so does its
   `aria-label`. `theme.components.Menu.styleOverrides.list` styles every menu's lists,
   `theme.components.ContextMenu.styleOverrides.list` this one's alone.
+- **Where its props go.** The look goes to the root and the attributes to the main element: `style`
+  and `className` to the root, the box around the target; `id`, `data-*` (`data-testid` too) and
+  `aria-*` to the `role="menu"` list, which is there while the menu is open. `slotProps.root` reaches
+  the root's attributes.
 - Submenus, the keys inside the list and focus following the pointer are the same as in a `Menu`.

@@ -6,6 +6,7 @@ import { getStyleRules } from '../utils/test/getStyleRules'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { Grid } from '../Grid'
 import { lastColor, overrides } from '../utils/test/overrides'
+import { rootCases } from '../utils/test/rootCases'
 
 const styles = StyleSheet.create({ half: { opacity: 0.5 } })
 
@@ -153,7 +154,7 @@ describe('Grid', () => {
       )
       expect(baseRule?.cssText).toContain('grid-template-columns: 1fr 1fr')
       // The theme's space step 1, as the variable the rule reads.
-      expect(baseRule?.cssText).toContain('padding-left: var(--soroush-space-1)')
+      expect(baseRule?.cssText).toContain('padding-left: var(--gild-space-1)')
       // At the md window the layout's tracks and margin win.
       expect(getComputedStyle(grid).gridTemplateColumns).toBe('repeat(12, minmax(0px, 1fr))')
       expect(grid).toHaveStyle({ paddingLeft: '24px' })
@@ -175,8 +176,8 @@ describe('Grid', () => {
       // No breakpoint brings the theme's 16px / 24px gutter back: every rule reads space step 1.
       // The base rule writes its row and column gaps together as `gap`.
       expect(css.match(/(?:column-)?gap: [^;]+/g)).toEqual([
-        'gap: var(--soroush-space-1)',
-        ...Array(4).fill('column-gap: var(--soroush-space-1)'),
+        'gap: var(--gild-space-1)',
+        ...Array(4).fill('column-gap: var(--gild-space-1)'),
       ])
     })
 
@@ -189,6 +190,17 @@ describe('Grid', () => {
         </Grid>
       )
       expect(blockWidths(screen.getByText('ordered'))).toEqual([600, 840, 1200, 1600])
+    })
+
+    // An object that names a wide breakpoint first writes its block before `layout` writes the
+    // narrower ones: at 1440px the frame of `lg` was lost to the blocks of 600px and 840px.
+    it('keeps the blocks in order when a prop names a wide breakpoint first', () => {
+      renderWithTheme(
+        <Grid layout rowGap={4} columnGap={{ xs: 4, lg: 3 }}>
+          wide first
+        </Grid>
+      )
+      expect(blockWidths(screen.getByText('wide first'))).toEqual([600, 840, 1200, 1600])
     })
 
     it('writes the frame once: View draws it, Grid adds only the columns', () => {
@@ -213,5 +225,16 @@ describe('Grid style', () => {
       </Grid>
     )
     expect(lastColor(screen.getByTestId('root'))).toBe('rgb(4, 5, 6)')
+  })
+})
+
+describe('Grid overrides', () => {
+  it.each(
+    rootCases(
+      (props) => <Grid data-testid="root" {...props} />,
+      () => screen.getByTestId('root')
+    )
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
   })
 })

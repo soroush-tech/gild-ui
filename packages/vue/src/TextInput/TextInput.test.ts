@@ -1,5 +1,5 @@
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import { mount } from '@vue/test-utils'
 import { StyleSheet, type ThemeComponents } from '..'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
@@ -134,12 +134,12 @@ describe('TextInput', () => {
       expect(rules({ variant: 'outlined' })).toContain('border-style:solid')
       expect(rules({ variant: 'underline' })).toContain('border-bottom-style:solid')
       expect(rules({ variant: 'text' })).toContain('border-style:none')
-      expect(rules({ color: 'secondary' })).toContain('var(--soroush-palette-secondary-light)')
-      expect(rules({ color: 'secondary' })).toContain('var(--soroush-palette-secondary-main)')
-      expect(rules({ error: true })).toContain('border-color:var(--soroush-palette-error-main)')
-      expect(rules({ textColor: 'primary' })).toContain('color:var(--soroush-text-primary)')
-      expect(rules({})).toContain('color:var(--soroush-palette-primary-main)')
-      expect(rules({ borderRadius: 'md' })).toContain('border-radius:var(--soroush-radii-md)')
+      expect(rules({ color: 'secondary' })).toContain('var(--gild-palette-secondary-light)')
+      expect(rules({ color: 'secondary' })).toContain('var(--gild-palette-secondary-main)')
+      expect(rules({ error: true })).toContain('border-color:var(--gild-palette-error-main)')
+      expect(rules({ textColor: 'primary' })).toContain('color:var(--gild-text-primary)')
+      expect(rules({})).toContain('color:var(--gild-palette-primary-main)')
+      expect(rules({ borderRadius: 'md' })).toContain('border-radius:var(--gild-radii-md)')
       expect(rules({ variant: 'underline', borderRadius: 'md' })).not.toContain('radii-md')
       expect(rules({ variant: 'text', borderRadius: 'md' })).not.toContain('radii-md')
       const small = rulesOf(mountComponent(TextInput, { size: 'sm' }).find('input').element)
@@ -161,14 +161,14 @@ describe('TextInput', () => {
       const element = mountComponent(TextInput, { m: 2, width: '50%', maxWidth: 400 }).find(
         'div'
       ).element
-      expect(rulesOf(element)).toContain('margin:var(--soroush-space-2)')
+      expect(rulesOf(element)).toContain('margin:var(--gild-space-2)')
       expect(rulesOf(element)).toContain('width:50%')
       expect(rulesOf(element)).toContain('max-width:400px')
       expect(Array.from(element.attributes).map(({ name }) => name)).toEqual(['class'])
     })
 
     it('takes the defaults of the theme', () => {
-      const theme = createTheme(baseTheme, {
+      const theme = createTheme(darkTheme, {
         defaults: {
           size: 'sm',
           color: 'secondary',
@@ -179,7 +179,7 @@ describe('TextInput', () => {
       const wrapper = mountComponent(TextInput, {}, {}, theme)
       const rules = rulesOf(wrapper.find('div').element)
       expect(rules).toContain('border-style:solid')
-      expect(rules).toContain('var(--soroush-palette-secondary-main)')
+      expect(rules).toContain('var(--gild-palette-secondary-main)')
       expect(rules).toContain('min-width:5rem')
     })
   })
@@ -332,18 +332,35 @@ describe('TextInput', () => {
           input: { className: 'slot-input', 'aria-label': 'field' },
         },
         'data-testid': 't',
+        'aria-description': 'd',
       })
       const root = wrapper.find('div')
       expect(root.classes()).toEqual(expect.arrayContaining(['a', 'r', 'slot-root']))
-      expect(root.attributes()).toMatchObject({ 'data-slot': 'root', 'data-testid': 't' })
+      expect(root.attributes()).toMatchObject({ 'data-slot': 'root' })
+      expect(root.attributes('data-testid')).toBeUndefined()
       expect(rulesOf(root.element)).toContain('color:red')
       const input = wrapper.find('input')
       expect(input.classes()).toEqual(expect.arrayContaining(['i', 'slot-input']))
-      expect(input.attributes('aria-label')).toBe('field')
+      expect(input.attributes()).toMatchObject({
+        'aria-label': 'field',
+        'data-testid': 't',
+        'aria-description': 'd',
+      })
+    })
+
+    it('keeps the class of inputProps, and lets an own aria-* or data-* attribute win over it', () => {
+      const wrapper = mountComponent(TextInput, {
+        inputProps: { class: 'own-input', 'aria-describedby': 'input' },
+        classes: { input: 'i' },
+        'aria-describedby': 'own',
+      })
+      const input = wrapper.find('input')
+      expect(input.classes()).toEqual(expect.arrayContaining(['own-input', 'i']))
+      expect(input.attributes('aria-describedby')).toBe('own')
     })
 
     it('styles the slots from theme.components.TextInput', () => {
-      const themes = defineThemes({ light: baseTheme }, {
+      const themes = defineThemes({ light: darkTheme }, {
         TextInput: {
           styleOverrides: { root: { opacity: 0.9 }, input: { opacity: 0.8 } },
         },

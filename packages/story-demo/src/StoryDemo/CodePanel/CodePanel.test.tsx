@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 import { render } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { syntaxDark } from '@gild-ui/react-markdown/CodeBlock'
 import { CodePanel } from './CodePanel'
 
-const theme = createTheme(baseTheme, { syntax: syntaxDark })
+const theme = createTheme(darkTheme, { syntax: syntaxDark })
 const renderWithTheme = (ui: ReactNode) => render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
 
 describe('CodePanel', () => {

@@ -8,6 +8,8 @@ import { askScheme } from '../init'
 import type { Io } from '../io'
 import { formatPlan } from '../plan/formatPlan'
 import type { PackageManager, PackageManagerName, Plan } from '../plan/planInit'
+import { toDeclaredRange } from '../migrate/versions'
+import { fetchVersions, resolveTag, type ReadVersions } from '../registry'
 import type { Scheme } from '../templates/templates'
 import {
   createAppInstallCommand,
@@ -45,6 +47,11 @@ export interface CreateOptions {
   scheme: Scheme | undefined
   /** Adds the pages that read sample data: asked for, or not, when missing. */
   hasSampleData: boolean | undefined
+  /**
+   * The Gild UI version the app gets (`--tag`): a dist-tag, `alpha` or `rc`, or a version. The one
+   * the command line was released next to when not given.
+   */
+  tag?: string
   /** Creates without asking. */
   isConfirmed: boolean
   /** Prints the plan and exits. */
@@ -56,6 +63,8 @@ export interface CreateDependencies {
   fileSystem?: FileSystem
   /** Who ran `create`, which says the package manager to install with. */
   userAgent?: string
+  /** Reads the versions `--tag` picks from: the npm registry's. */
+  readVersions?: ReadVersions
 }
 
 const DEFAULT_NAME = 'my-app'
@@ -249,8 +258,21 @@ interface Choices {
 /** A question's label, as the summary says what was picked: with no "(recommended)". */
 const toPicked = (label: string) => label.replace(' (recommended)', '')
 
+/** The Gild UI version the app gets, and the `--tag` that named it, if any. */
+interface Release {
+  tag: string | undefined
+  version: string
+}
+
+/** The row of the version `--tag` picked: what every Gild UI package of the app is written at. */
+function formatReleaseRows({ tag, version }: Release): [string, string[]][] {
+  if (tag === undefined) return []
+  const tagNote = tag === version ? '' : `, the ${tag} on npm`
+  return [['Gild UI', [`${toDeclaredRange(version)}${tagNote}`]]]
+}
+
 /** The summary of every choice, one a line, which create shows before the files it writes. */
-function formatChoices(choices: Choices): string {
+function formatChoices(choices: Choices, release: Release): string {
   const libraries = LIBRARIES.filter(({ name }) => choices.libraries.includes(name))
   const rows: [string, string[]][] = [
     ['Title', [choices.title]],
@@ -265,6 +287,7 @@ function formatChoices(choices: Choices): string {
       'Sample data pages',
       [choices.hasSampleData ? 'yes: /items and /items/<id>, from src/data/items' : 'no'],
     ],
+    ...formatReleaseRows(release),
   ]
   const width = Math.max(...rows.map(([key]) => key.length)) + 2
   return rows
@@ -512,8 +535,20 @@ export async function runCreate(
     starters = STARTERS,
     fileSystem = nodeFileSystem,
     userAgent = process.env.npm_config_user_agent,
+    readVersions = fetchVersions,
   }: CreateDependencies = {}
 ): Promise<number> {
+  const { tag } = options
+  // Read first, so a version npm does not have stops create before it asks anything.
+  const resolved =
+    tag === undefined
+      ? { version: APP_PACKAGE_VERSION }
+      : await resolveTag(tag, 'create', readVersions)
+  if ('refusal' in resolved) {
+    io.write(`${resolved.refusal}\n`)
+    return 1
+  }
+  const release: Release = { tag, version: resolved.version }
   const isPreviewOnly = options.isDryRun || (!io.isInteractive && !options.isConfirmed)
   const canAsk = !isPreviewOnly && !options.isConfirmed
   const choices = await readChoices(options, io, starters, userAgent, canAsk)
@@ -532,7 +567,7 @@ export async function runCreate(
     libraries: choices.libraries,
     scheme: choices.scheme,
     hasSampleData: choices.hasSampleData,
-    version: APP_PACKAGE_VERSION,
+    version: release.version,
   })
   const plan: Plan = {
     creates: isWorkspace
@@ -544,7 +579,7 @@ export async function runCreate(
     install: createAppInstallCommand(packageManager),
   }
   io.write(`${formatHeadline(choices)}\n\n`)
-  io.write(`${formatChoices(choices)}\n\n`)
+  io.write(`${formatChoices(choices, release)}\n\n`)
   io.write(`${formatPlan(plan)}\n`)
   if (!(await isApproved(options, isPreviewOnly, io))) return 0
   return writeAndInstall(

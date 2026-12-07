@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { Tabs, type TabsProps } from './Tabs'
 import { Tab } from '../Tab'
@@ -165,8 +165,8 @@ describe('the divider in a browser', () => {
     renderRow()
     const { root, start, end } = parts()
     expect(insets(root)).toBe(1)
-    expect(getComputedStyle(start).paddingRight).toBe(baseTheme.space[2])
-    expect(getComputedStyle(end).paddingLeft).toBe(baseTheme.space[2])
+    expect(getComputedStyle(start).paddingRight).toBe(darkTheme.space[2])
+    expect(getComputedStyle(end).paddingLeft).toBe(darkTheme.space[2])
   })
 
   it('draws no line without hasDivider, and none by default in the boxed look', () => {
@@ -210,7 +210,7 @@ describe('the divider in a browser', () => {
     unmount()
     renderRow({ variant: 'enclosed', orientation: 'vertical' })
     const { start } = parts()
-    expect(getComputedStyle(start).paddingBottom).toBe(baseTheme.space[2])
+    expect(getComputedStyle(start).paddingBottom).toBe(darkTheme.space[2])
     expect(getComputedStyle(box('Design system')).boxShadow).toMatch(
       /-1px 0px 0px 0px inset|inset -1px 0px 0px/
     )

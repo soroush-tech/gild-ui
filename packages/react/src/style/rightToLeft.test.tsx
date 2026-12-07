@@ -2,7 +2,7 @@
 import { resetForTests } from '@umber-style/react/testing'
 import { renderToString } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { Button } from '../Button'
 import { CacheProvider } from '../theme/CacheProvider'
 import { Direction } from '../entries/Direction'
@@ -24,19 +24,20 @@ const page = (element: React.ReactElement) => {
 describe('configure with rtl()', () => {
   beforeAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme, plugins: [rtl()] })
+    configure({ serverTheme: darkTheme, plugins: [rtl()] })
   })
 
   afterAll(() => {
     resetForTests()
-    configure({ serverTheme: baseTheme })
+    configure({ serverTheme: darkTheme })
   })
 
   it('writes both directions of a styled component in its one class', () => {
     const { html, css } = page(<Item>One</Item>)
-    const name = /class="(soroush-[^" ]+)"/.exec(html)![1]
-    expect(css).toContain(`.${name}:dir(ltr){margin-left:8px;margin-top:2px;}`)
-    expect(css).toContain(`.${name}:dir(rtl){margin-right:8px;margin-top:4px;}`)
+    const name = /class="(gild-[^" ]+)"/.exec(html)![1]
+    // `:where()` keeps each rule as strong as the class alone.
+    expect(css).toContain(`.${name}:where(:dir(ltr)){margin-left:8px;margin-top:2px;}`)
+    expect(css).toContain(`.${name}:where(:dir(rtl)){margin-right:8px;margin-top:4px;}`)
     expect(css).toContain('@supports not selector(:dir(ltr))')
   })
 
@@ -52,7 +53,7 @@ describe('configure with rtl()', () => {
       </Direction>
     )
     expect(html).toMatch(
-      /^<div dir="ltr" class="soroush-[^"]+"><li class="soroush-[^"]+">Two<\/li><\/div>$/
+      /^<div dir="ltr" class="gild-[^"]+"><li class="gild-[^"]+">Two<\/li><\/div>$/
     )
   })
 })

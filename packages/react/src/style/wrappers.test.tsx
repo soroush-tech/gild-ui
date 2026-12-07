@@ -1,14 +1,15 @@
 import { Component, type ReactNode } from 'react'
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { Button } from '../Button'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { withTheme } from '../styleEngine'
 import { StyleSheet, useStyle, withStyle } from './styled'
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ThemeProvider theme={baseTheme}>{children}</ThemeProvider>
+  <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
 )
 
 describe('withTheme', () => {
@@ -30,8 +31,8 @@ describe('withTheme', () => {
       </>,
       { wrapper }
     )
-    expect(screen.getByTestId('fn').textContent).toBe(baseTheme.name)
-    expect(screen.getByTestId('class').textContent).toBe(baseTheme.name)
+    expect(screen.getByTestId('fn').textContent).toBe(darkTheme.name)
+    expect(screen.getByTestId('class').textContent).toBe(darkTheme.name)
   })
 })
 
@@ -61,7 +62,7 @@ describe('a handle of a sheet of the theme', () => {
     render(
       <>
         <Paper data-testid="list" style={[sheet.card, false, sheet.wide]} />
-        <Paper data-testid="slot" slotProps={{ root: { style: sheet.card } }} />
+        <Button data-testid="slot" slotProps={{ root: { style: sheet.card } }} />
       </>,
       { wrapper }
     )

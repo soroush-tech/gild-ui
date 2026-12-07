@@ -1,6 +1,6 @@
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import { baseTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, ThemeProvider, type ThemeComponents } from '..'
 import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
 import { Modal } from './Modal'
@@ -41,7 +41,7 @@ describe('Modal', () => {
       expect(wrapper.find('.content').exists()).toBe(false)
       const [backdrop, trap] = Array.from(element?.children ?? [])
       expect(backdrop.getAttribute('aria-hidden')).toBe('true')
-      expect(rulesOf(backdrop)).toContain('background-color:var(--soroush-background-backdrop)')
+      expect(rulesOf(backdrop)).toContain('background-color:var(--gild-background-backdrop)')
       expect(rulesOf(backdrop)).toContain('pointer-events:none')
       expect(trap.getAttribute('tabindex')).toBe('-1')
       expect(trap.querySelector('.content')).not.toBeNull()
@@ -98,12 +98,12 @@ describe('Modal', () => {
 
     it('carries the theme of a nested provider into the portal', () => {
       mountThemed(() =>
-        h(ThemeProvider, { theme: baseTheme }, () =>
+        h(ThemeProvider, { theme: darkTheme }, () =>
           h(Modal, { isOpen: true }, { default: content })
         )
       )
       // The wrapper of the nested provider, repeated around the content that went to the body.
-      expect(root()?.parentElement?.classList).toContain('soroush-scope')
+      expect(root()?.parentElement?.classList).toContain('gild-scope')
     })
   })
 
@@ -113,7 +113,7 @@ describe('Modal', () => {
       const rules = rulesOf(must(root()))
       expect(rules).toContain('position:fixed')
       expect(rules).toContain('inset:0')
-      expect(rules).toContain('z-index:var(--soroush-z-order-modal)')
+      expect(rules).toContain('z-index:var(--gild-z-order-modal)')
       expect(rules).toContain('align-items:center')
     })
 
@@ -122,14 +122,11 @@ describe('Modal', () => {
       const rules = rulesOf(must(root()))
       expect(rules).toContain('overflow-y:auto')
       expect(rules).not.toContain('align-items:center')
-      expect(rules).toContain('z-index:var(--soroush-z-order-tooltip)')
+      expect(rules).toContain('z-index:var(--gild-z-order-tooltip)')
     })
 
-    it('merges style and slotProps.root', () => {
-      open({
-        style: sheet.own,
-        slotProps: { root: { className: 'mine', 'aria-label': 'dialog', 'data-slot': 'root' } },
-      })
+    it('puts style, class, data-* and aria-* on the root', () => {
+      open({ style: sheet.own, class: 'mine', 'aria-label': 'dialog', 'data-slot': 'root' })
       const element = must(root())
       expect(element.classList).toContain('mine')
       expect(element.getAttribute('aria-label')).toBe('dialog')
@@ -138,7 +135,7 @@ describe('Modal', () => {
     })
 
     it('is styled by theme.components.Modal, Backdrop and FocusTrap', () => {
-      const themes = defineThemes({ light: baseTheme }, {
+      const themes = defineThemes({ light: darkTheme }, {
         Modal: { styleOverrides: { root: { opacity: 0.9 } } },
         Backdrop: { styleOverrides: { root: { opacity: 0.8 } } },
         FocusTrap: { styleOverrides: { root: { opacity: 0.7 } } },
@@ -234,7 +231,7 @@ describe('Modal', () => {
       const isOpen = ref(false)
       const trigger = document.createElement('button')
       document.body.append(trigger)
-      mountThemed(() => h(Modal, { isOpen: isOpen.value }, { default: content }), baseTheme)
+      mountThemed(() => h(Modal, { isOpen: isOpen.value }, { default: content }), darkTheme)
       trigger.focus()
       isOpen.value = true
       await nextTick()
@@ -405,7 +402,7 @@ describe('Modal', () => {
   it('works as a component of an app', () => {
     const App = defineComponent(
       () => () =>
-        h(ThemeProvider, { theme: baseTheme }, () => h(Modal, { isOpen: true }, () => 'text'))
+        h(ThemeProvider, { theme: darkTheme }, () => h(Modal, { isOpen: true }, () => 'text'))
     )
     mount(App, { attachTo: document.body })
     expect(root()?.textContent).toBe('text')

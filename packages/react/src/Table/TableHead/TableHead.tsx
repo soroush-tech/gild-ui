@@ -4,8 +4,7 @@ import { type ElementType, type HTMLAttributes } from 'react'
 import { TableSectionContext } from '../TableSectionContext'
 import type { SpaceProps, BorderProps } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { TableHeadSlot } from './TableHead.types'
+import type { StyleOverride } from '#overrides'
 import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, border, system } from '@soroush.tech/styled-system'
@@ -30,10 +29,8 @@ export interface TableHeadProps
   bg?: TableHeadBackgroundToken
   /** Resolves against theme.border - light · primary · dark */
   borderColor?: TableHeadBorderColorToken
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TableHeadSlot>
   as?: ElementType
 }
 
@@ -52,17 +49,10 @@ const TableHeadBase = styled('thead', {
   systemProps: [space, border, colorSystem],
 })<TableHeadProps>()
 
-export function TableHead({
-  as,
-  children,
-  style,
-  className,
-  slotProps,
-  ...rest
-}: Readonly<TableHeadProps>) {
+export function TableHead({ as, children, style, className, ...rest }: Readonly<TableHeadProps>) {
   return (
     <TableSectionContext.Provider value="head">
-      <TableHeadBase as={as} {...mergeOverrides(slotProps?.root, { style, className })} {...rest}>
+      <TableHeadBase as={as} style={style} className={className} {...rest}>
         {children}
       </TableHeadBase>
     </TableSectionContext.Provider>

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { Table } from '../Table'
 import { TableHead } from '../TableHead'
 import { TableBody } from '../TableBody'
@@ -151,9 +151,9 @@ describe('TableCell', () => {
       </Table>
     )
     expect(screen.getByTestId('cell')).toHaveStyle({
-      borderBottomWidth: baseTheme.borderWidths.thin,
+      borderBottomWidth: darkTheme.borderWidths.thin,
       borderBottomStyle: 'solid',
-      borderBottomColor: baseTheme.border.light,
+      borderBottomColor: darkTheme.border.light,
     })
   })
 
@@ -169,10 +169,10 @@ describe('TableCell', () => {
       </Table>
     )
     expect(screen.getByTestId('cascaded')).toHaveStyle({
-      borderBottomColor: baseTheme.border.primary,
+      borderBottomColor: darkTheme.border.primary,
     })
     expect(screen.getByTestId('overridden')).toHaveStyle({
-      borderBottomColor: baseTheme.border.dark,
+      borderBottomColor: darkTheme.border.dark,
     })
   })
 
@@ -183,10 +183,10 @@ describe('TableCell', () => {
 
   it('applies md density padding by default', () => {
     renderCell(<TableCell data-testid="cell" />)
-    const { paddingTop, fontSize } = baseTheme.sizes.md
+    const { paddingTop, fontSize } = darkTheme.sizes.md
     expect(screen.getByTestId('cell')).toHaveStyle({
-      paddingTop: baseTheme.space[paddingTop],
-      fontSize: baseTheme.fontSizes[fontSize],
+      paddingTop: darkTheme.space[paddingTop],
+      fontSize: darkTheme.fontSizes[fontSize],
     })
   })
 
@@ -202,10 +202,10 @@ describe('TableCell', () => {
       </Table>
     )
     expect(screen.getByTestId('inherited')).toHaveStyle({
-      paddingTop: baseTheme.space[baseTheme.sizes.lg.paddingTop],
+      paddingTop: darkTheme.space[darkTheme.sizes.lg.paddingTop],
     })
     expect(screen.getByTestId('overridden')).toHaveStyle({
-      paddingTop: baseTheme.space[baseTheme.sizes.sm.paddingTop],
+      paddingTop: darkTheme.space[darkTheme.sizes.sm.paddingTop],
     })
   })
 
@@ -243,7 +243,7 @@ describe('TableCell', () => {
     expect(screen.getByTestId('head-cell')).toHaveStyle({
       position: 'sticky',
       top: '0',
-      backgroundColor: baseTheme.background.paper,
+      backgroundColor: darkTheme.background.paper,
     })
     expect(screen.getByTestId('body-cell')).not.toHaveStyle({ position: 'sticky' })
   })
@@ -260,7 +260,7 @@ describe('TableCell', () => {
     )
     expect(screen.getByTestId('head-cell')).toHaveStyle({
       position: 'sticky',
-      backgroundColor: baseTheme.background.secondary,
+      backgroundColor: darkTheme.background.secondary,
     })
   })
 
@@ -316,9 +316,9 @@ describe('TableCell', () => {
       />
     )
     expect(screen.getByTestId('cell')).toHaveStyle({
-      borderColor: baseTheme.border.light,
-      backgroundColor: baseTheme.background.paper,
-      color: baseTheme.text.secondary,
+      borderColor: darkTheme.border.light,
+      backgroundColor: darkTheme.background.paper,
+      color: darkTheme.text.secondary,
     })
   })
 

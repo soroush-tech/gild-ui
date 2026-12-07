@@ -285,3 +285,12 @@ jobs:
             echo "### 🏷️ Released \`$tag\`" >> "$GITHUB_STEP_SUMMARY"
           done
           [ -z "$missing" ] || exit 1
+
+  # The docs describe the stable release, so they deploy after one, from main alone - never after
+  # an alpha or an rc (cd-docs.yml). A run whose publish failed deploys nothing.
+  docs:
+    needs: publish
+    if: inputs.channel == 'stable' && github.ref == 'refs/heads/main' && needs.publish.result == 'success'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/cd-docs.yml

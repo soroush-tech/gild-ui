@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { Tabs, type TabsProps } from '../Tabs'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import type { ReactNode } from 'react'
 import { Menu } from '../../Menu'
@@ -258,8 +258,8 @@ describe('Tab ground', () => {
         <Tab value="b" label="B" bg="default" />
       </Tabs>
     )
-    expect(tab('A').parentElement).toHaveStyle({ backgroundColor: baseTheme.background.paper })
-    expect(tab('B').parentElement).toHaveStyle({ backgroundColor: baseTheme.background.default })
+    expect(tab('A').parentElement).toHaveStyle({ backgroundColor: darkTheme.background.paper })
+    expect(tab('B').parentElement).toHaveStyle({ backgroundColor: darkTheme.background.default })
   })
 
   it('takes bg and borderRadius from the theme', () => {
@@ -272,16 +272,16 @@ describe('Tab ground', () => {
       { wrapper: withTheme(theme) }
     )
     expect(tab('B').parentElement).toHaveStyle({
-      backgroundColor: baseTheme.background.default,
-      borderRadius: baseTheme.radii.md,
+      backgroundColor: darkTheme.background.default,
+      borderRadius: darkTheme.radii.md,
     })
   })
 })
 
 // As a table cell's: a tab takes its row's look, and its own value wins.
 describe("a tab's own look", () => {
-  const sizes = baseTheme.sizes
-  const space = baseTheme.space as Record<string | number, string>
+  const sizes = darkTheme.sizes
+  const space = darkTheme.space as Record<string | number, string>
 
   it("takes color, textColor, size and selectedBg of its own over its row's", () => {
     renderWithTheme(
@@ -292,13 +292,13 @@ describe("a tab's own look", () => {
       </Tabs>
     )
     expect(tab('A')).toHaveStyle({
-      color: baseTheme.palette.error.main,
+      color: darkTheme.palette.error.main,
       paddingLeft: space[sizes.sm.paddingLeft],
     })
-    expect(tab('A').parentElement).toHaveStyle({ backgroundColor: baseTheme.background.default })
-    expect(tab('B')).toHaveStyle({ color: baseTheme.text.secondary })
+    expect(tab('A').parentElement).toHaveStyle({ backgroundColor: darkTheme.background.default })
+    expect(tab('B')).toHaveStyle({ color: darkTheme.text.secondary })
     expect(tab('C')).toHaveStyle({
-      color: baseTheme.text.primary,
+      color: darkTheme.text.primary,
       paddingTop: space[sizes.md.paddingTop],
     })
   })
@@ -316,9 +316,9 @@ describe("a tab's own look", () => {
       </>,
       { wrapper: withTheme(theme) }
     )
-    expect(tab('Set on the row')).toHaveStyle({ color: baseTheme.palette.error.main })
+    expect(tab('Set on the row')).toHaveStyle({ color: darkTheme.palette.error.main })
     expect(tab('From the theme')).toHaveStyle({
-      color: baseTheme.palette.success.main,
+      color: darkTheme.palette.success.main,
       paddingTop: space[sizes.sm.paddingTop],
     })
   })
@@ -331,9 +331,9 @@ describe("a tab's own look", () => {
       </Tabs>
     )
     const indicator = screen.getByRole('tablist').querySelector('[aria-hidden]')
-    expect(indicator).toHaveStyle({ backgroundColor: baseTheme.palette.warning.main })
+    expect(indicator).toHaveStyle({ backgroundColor: darkTheme.palette.warning.main })
     fireEvent.click(tab('B'))
-    expect(indicator).toHaveStyle({ backgroundColor: baseTheme.palette.primary.main })
+    expect(indicator).toHaveStyle({ backgroundColor: darkTheme.palette.primary.main })
   })
 
   it("keeps a smaller tab's label on its row's line - the row's tallest top and bottom padding, its own sides", () => {
@@ -347,7 +347,7 @@ describe("a tab's own look", () => {
       paddingTop: space[sizes.md.paddingTop],
       paddingBottom: space[sizes.md.paddingBottom],
       paddingLeft: space[sizes.sm.paddingLeft],
-      fontSize: `${baseTheme.fontSizes[sizes.sm.fontSize]}px`,
+      fontSize: `${darkTheme.fontSizes[sizes.sm.fontSize]}px`,
     })
   })
 
@@ -378,8 +378,8 @@ describe("a tab's own look", () => {
       </Tabs>
     )
     const shadow = (name: string) => getComputedStyle(tab(name).parentElement!).boxShadow
-    expect(shadow('B')).toContain(toRgb(baseTheme.palette.warning.main))
+    expect(shadow('B')).toContain(toRgb(darkTheme.palette.warning.main))
     fireEvent.click(tab('B'))
-    expect(shadow('A')).toContain(toRgb(baseTheme.palette.primary.main))
+    expect(shadow('A')).toContain(toRgb(darkTheme.palette.primary.main))
   })
 })

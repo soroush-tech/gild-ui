@@ -9,8 +9,7 @@ import type {
   BorderProps,
 } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { TableCellSlot } from './TableCell.types'
+import type { StyleOverride } from '#overrides'
 import { type StyleTheme, type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space, typography, border, system, get } from '@soroush.tech/styled-system'
@@ -59,10 +58,8 @@ export interface TableCellProps
    * `hasEllipsis`. Needs a constrained width (e.g. `maxWidth`) to kick in.
    */
   hasEllipsis?: boolean
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TableCellSlot>
   as?: ElementType
 }
 
@@ -151,7 +148,6 @@ export function TableCell({
   children,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<TableCellProps>) {
   const section = useContext(TableSectionContext)
@@ -172,7 +168,8 @@ export function TableCell({
       isSticky={isHead && Boolean(table.hasStickyHeader)}
       scope={scope ?? (isHead ? 'col' : undefined)}
       aria-sort={sortDirection && (sortDirection === 'asc' ? 'ascending' : 'descending')}
-      {...mergeOverrides(slotProps?.root, { style, className })}
+      style={style}
+      className={className}
       {...rest}
     >
       {children}

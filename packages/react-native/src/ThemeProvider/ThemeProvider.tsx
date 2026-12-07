@@ -2,10 +2,12 @@ import '../bridge'
 import type { ReactElement, ReactNode } from 'react'
 import { ThemeProvider as NativeThemeProvider } from '@umber-style/react-native'
 import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
+import { warnAboutMissingColors } from '@gild-ui/core/internal'
 import { derivedBy } from '../../../react/src/theme/derivedTheme'
-import { baseTheme, type Theme } from '../../../react/src/theme/themes'
+import { darkTheme, type Theme } from '../../../react/src/theme/themes'
 import { phoneTheme } from '../phoneTheme'
 import type { ThemeProviderProps } from '../../../react/src/theme/ThemeProvider'
+import type { ProviderTheme } from '../../../react/src/theme/exact'
 
 const noDefaults: ThemeDefaults = {}
 
@@ -31,17 +33,19 @@ const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
  * The theme of the subtree: the same props as `@gild-ui/react`'s provider, over the binding for
  * phones. It renders no element, so there is nothing to server-render and no class to hydrate.
  */
-export function ThemeProvider<T extends Theme = Theme>(
+export function ThemeProvider<T extends ProviderTheme = Theme>(
   props: Readonly<ThemeProviderProps<T>>
 ): ReactElement
-export function ThemeProvider<T extends Theme = Theme>({
+export function ThemeProvider<T extends ProviderTheme = Theme>({
   children,
   theme,
   defaults,
 }: Readonly<{ children?: ReactNode; theme?: T; defaults?: ThemeDefaults }>) {
+  // Development only: a theme that lacks a palette colour is warned about once.
+  if (theme) warnAboutMissingColors(theme)
   return (
     <NativeThemeProvider
-      theme={withDefaults(theme ?? baseTheme, defaults ? sameDefaults(defaults) : noDefaults)}
+      theme={withDefaults(theme ?? darkTheme, defaults ? sameDefaults(defaults) : noDefaults)}
     >
       {children}
     </NativeThemeProvider>

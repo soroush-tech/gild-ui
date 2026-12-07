@@ -3,20 +3,21 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { derivedBy } from './derivedTheme'
-import type { Exact } from './exact'
+import type { Exact, ProviderTheme } from './exact'
 import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
-import { baseTheme, type AppTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from './themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
+import { warnAboutMissingColors } from '@gild-ui/core/internal'
 
 interface ThemeProviderOwnProps<T> {
   children?: ReactNode
   /**
    * The active theme. Bring one theme, or as many as you like - switching
    * between them is your state, not the provider's. Defaults to the built-in
-   * `baseTheme`.
+   * `darkTheme`.
    */
-  theme?: T & Exact<T, AppTheme>
+  theme?: T & Exact<T, Theme>
   /**
    * Optional component default token/variant keys, merged into the theme
    * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
@@ -29,7 +30,7 @@ interface ThemeProviderOwnProps<T> {
 interface RegisteredThemeProviderProps<T> {
   children?: ReactNode
   /** The active theme: one of the registered themes. Switching between them is your state, not the provider's. */
-  theme: T & Exact<T, AppTheme>
+  theme: T & Exact<T, Theme>
   /**
    * Optional component default token/variant keys, merged into the theme
    * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
@@ -92,7 +93,7 @@ const warnAboutUnconfigured = () => {
   checkedConfigured = true
   if (getEngine().givenTheme) return
   console.warn(
-    '[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).'
+    '[gild-ui] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).'
   )
 }
 
@@ -112,10 +113,10 @@ const useServedTheme = () => {
   return nested || hydrated ? undefined : getEngine().givenTheme
 }
 
-export function ThemeProvider<T extends Theme = Theme>(
+export function ThemeProvider<T extends ProviderTheme = Theme>(
   props: Readonly<ThemeProviderProps<T>>
 ): ReactElement
-export function ThemeProvider<T extends Theme = Theme>({
+export function ThemeProvider<T extends ProviderTheme = Theme>({
   children,
   theme,
   defaults,
@@ -123,12 +124,13 @@ export function ThemeProvider<T extends Theme = Theme>({
   if (process.env.NODE_ENV !== 'production') {
     warnAboutComponents(theme?.components)
     warnAboutUnconfigured()
+    if (theme) warnAboutMissingColors(theme)
   }
   const served = useServedTheme()
   const provider = (
     <DefaultThemeProvider
       theme={withDefaults(
-        served ?? theme ?? baseTheme,
+        served ?? theme ?? darkTheme,
         defaults ? sameDefaults(defaults) : noDefaults
       )}
     >

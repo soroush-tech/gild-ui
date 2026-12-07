@@ -5,11 +5,11 @@ Customize one component for the whole app - default prop values, per-slot CSS, a
 Component customization is set once for all your themes, by `defineThemes(themes, components)`; `createTheme` builds tokens only and does not accept `components` (the error says to use `defineThemes`). Check `components` where you write it with `satisfies ThemeComponents`: it types `ownerState`, the slot names and the default props.
 
 ```ts
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 
-const light = createTheme(baseTheme, { name: 'light', colorScheme: 'light' })
-const dark = createTheme(baseTheme, { name: 'dark' })
+const light = createTheme(lightTheme, {})
+const dark = createTheme(darkTheme, {})
 
 export const themes = defineThemes({ light, dark }, {
   Button: {

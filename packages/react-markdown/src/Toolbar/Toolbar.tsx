@@ -88,14 +88,27 @@ function ActionLabel({
 }
 
 export interface ToolbarProps {
+  /** The accessible name of the toolbar. Default: `'Markdown formatting'`. */
+  'aria-label'?: string
+  /** The class name of the root. */
+  className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<MarkdownToolbarSlot>
 }
 
-/** Formatting buttons, heading + code-language selects, and the table-size picker. */
-export function Toolbar({ style, slotProps }: Readonly<ToolbarProps>) {
+/**
+ * Formatting buttons, heading + code-language selects, and the table-size picker. The root is the
+ * `role="toolbar"`: its `style`, `className`, `data-*` and `aria-*` go there.
+ */
+export function Toolbar({
+  'aria-label': ariaLabel = 'Markdown formatting',
+  className,
+  style,
+  slotProps,
+  ...attributes
+}: Readonly<ToolbarProps>) {
   const { dispatch } = useMarkdownContext()
 
   const renderButton = (action: ToolbarAction) => (
@@ -113,12 +126,13 @@ export function Toolbar({ style, slotProps }: Readonly<ToolbarProps>) {
 
   return (
     <ToolbarRoot
-      {...mergeOverrides(slotProps?.root, { style })}
+      {...mergeOverrides(slotProps?.root, { style, className })}
       flexDirection="row"
       flexWrap="wrap"
       gap={1}
       role="toolbar"
-      aria-label="Markdown formatting"
+      aria-label={ariaLabel}
+      {...attributes}
     >
       <Select
         native

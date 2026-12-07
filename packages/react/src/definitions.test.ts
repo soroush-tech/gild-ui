@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { resetForTests } from '@umber-style/react/testing'
 import { describe, expect, it } from 'vitest'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { configure } from './engine/configure'
 
 // Importing a component only defines it: nothing reads the engine, so an app that imports its
@@ -30,7 +30,7 @@ describe('the components of the package', () => {
       for (const folder of folders) await import(`./${folder}/index.ts`)
       expect(folders.length).toBeGreaterThan(50)
       expect(() =>
-        configure({ serverTheme: createTheme(baseTheme, { name: 'late' }) })
+        configure({ serverTheme: createTheme(darkTheme, { name: 'late' }) })
       ).not.toThrow()
     },
     IMPORT_TIMEOUT_MS

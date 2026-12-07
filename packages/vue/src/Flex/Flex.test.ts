@@ -1,4 +1,4 @@
-import { baseTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { mountComponent, rulesOf } from '../testing/css'
 import { Flex } from './Flex'
 
@@ -20,22 +20,22 @@ describe('Flex', () => {
     }).find('div')
     expect(rulesOf(element)).toContain('flex-direction:row')
     expect(rulesOf(element)).toContain('justify-content:center')
-    expect(rulesOf(element)).toContain('gap:var(--soroush-space-2)')
-    expect(rulesOf(element)).toContain('padding:var(--soroush-space-1)')
+    expect(rulesOf(element)).toContain('gap:var(--gild-space-2)')
+    expect(rulesOf(element)).toContain('padding:var(--gild-space-1)')
   })
 
   it('takes the props of a View', () => {
     const { element } = mountComponent(Flex, {
       bg: 'paper',
-      slotProps: { root: { className: 'x' } },
+      class: 'x',
     }).find('div')
-    expect(rulesOf(element)).toContain('background-color:var(--soroush-background-paper)')
+    expect(rulesOf(element)).toContain('background-color:var(--gild-background-paper)')
     expect(element.classList).toContain('x')
   })
 
   it('applies theme.components.Flex and theme.components.View', () => {
     const themes = defineThemes(
-      { light: baseTheme },
+      { light: darkTheme },
       {
         Flex: { styleOverrides: { root: { color: 'red' } } },
         View: { styleOverrides: { root: { opacity: 0.5 } } },

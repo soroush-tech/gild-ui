@@ -103,7 +103,7 @@ const resolveContainer = (container: ModalProps['portalContainer']): HTMLElement
  * scroll, and closes on Escape or backdrop click. The content is the default slot.
  */
 export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<ModalSlots>>(
-  (props, { emit, slots }) => {
+  (props, { attrs, emit, slots }) => {
     const root = ref<HTMLElement | null>(null)
     const trap = ref<HTMLElement | null>(null)
     let modal: ManagedModal | undefined
@@ -175,7 +175,9 @@ export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<M
     }
 
     return () => {
-      const { isOpen, scroll = 'paper', layer = 'modal', style, slotProps } = props
+      const { isOpen, scroll = 'paper', layer = 'modal', style } = props
+      // Its `data-*`, `aria-*` and class: its only slot is the root, so it takes no `slotProps`.
+      const attributes: Readonly<Record<string, unknown>> = attrs
       if (!props.shouldKeepMounted && !isOpen) {
         return null
       }
@@ -183,6 +185,7 @@ export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<M
       const content = h(
         ModalRoot,
         {
+          ...attributes,
           scroll,
           layer,
           // role="presentation" tells assistive tech the wrapper itself isn't interactive.
@@ -190,7 +193,7 @@ export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<M
           onKeydown: handleKeydown,
           onClick: handleClick,
           ref: root,
-          ...mergeOverrides(slotProps?.root, { style }),
+          ...mergeOverrides({ style, class: attributes.class }),
         },
         () =>
           [
@@ -215,7 +218,7 @@ export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<M
     name: 'Modal',
     inheritAttrs: false,
     props: {
-      ...declare('portalContainer', 'scroll', 'layer', 'style', 'slotProps'),
+      ...declare('portalContainer', 'scroll', 'layer', 'style'),
       isOpen: { type: Boolean, required: true },
       hasBackdrop: { type: Boolean, default: true },
       shouldKeepMounted: { type: Boolean, default: false },

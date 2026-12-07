@@ -5,11 +5,51 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { filterAppFiles } from '../../../detect/ignore'
 import { planChain } from '../../simulate'
 import { runMigrate } from '../../migrate'
 import { createTestApp, createTestIo } from '../../../testApp'
+import { PREVIOUS_ENGINE } from './data'
 import inventory from './inventory/inventory.json'
 import { step } from './index'
+
+/** The inventory's notes to itself, which a message a person reads never holds. */
+const NOTES = [
+  'the step',
+  'Report ',
+  'Report-only',
+  'greps',
+  '(same detection',
+  'file:line',
+  'the user',
+]
+/** The previous engine's name, which no message says either: the import on the line is enough. */
+const ENGINE = PREVIOUS_ENGINE.scope.slice(1, -1)
+
+/** What is wrong with the words of a message: a note of the inventory, the engine's name, a sentence left open. */
+function wordingProblems(message: string): string[] {
+  const text = message.toLowerCase()
+  const problems = NOTES.filter((note) => text.includes(note.toLowerCase()))
+  if (text.includes(ENGINE)) problems.push('names the previous engine')
+  // A sentence ends on a full stop, a bracket, or the link it gives.
+  if (!/[.)]$|\/$|https:\/\/\S+$/.test(message)) problems.push('ends before its sentence does')
+  return problems
+}
+
+describe('the messages', () => {
+  it('say what is wrong at the place and what to do, in words for a person', () => {
+    for (const { id, message } of inventory as { id: string; message?: string }[]) {
+      if (message) expect(wordingProblems(`[${id}] ${message}`), id).toEqual([])
+    }
+    expect(wordingProblems('[X] The step greps the output of emotion: Report it')).toEqual([
+      'the step',
+      'Report ',
+      'greps',
+      'names the previous engine',
+      'ends before its sentence does',
+    ])
+  })
+})
 
 const ROOT = join(import.meta.dirname, 'fixtures')
 const NAMES = [
@@ -50,12 +90,13 @@ interface Outcome {
   reports: { path: string; line: number | undefined; id: string; message: string }[]
 }
 
+/** The files of a tree the runner lists: none of build output, or that a `.gitignore` ignores. */
+const listFiles = (tree: Tree) => () =>
+  filterAppFiles(Object.keys(tree).sort(), (path) => tree[path])
+
 /** The step planned by the runner over `before`, as the files it leaves and the reports. */
 function runOver(before: Tree): Outcome {
-  const disk = {
-    readFile: (path: string) => before[path],
-    listFiles: () => Object.keys(before).sort(),
-  }
+  const disk = { readFile: (path: string) => before[path], listFiles: listFiles(before) }
   const [result] = planChain([step], disk, PM, START)
   const tree = { ...before }
   for (const edit of result.plan.edits) tree[edit.path] = edit.after
@@ -91,17 +132,28 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
   it('reports exactly the places of reports.json, in the inventory words', () => {
     expect(summary(outcome)).toEqual(JSON.parse(readFileSync(join(folder, 'reports.json'), 'utf8')))
     const items = new Map(
-      (inventory as { id: string; how: string }[]).map((item) => [item.id, item.how])
+      (inventory as { id: string; message?: string }[]).map((item) => [item.id, item.message])
     )
     for (const { id, message } of outcome.reports) {
       if (items.has(id)) expect(message).toContain(items.get(id))
     }
   })
 
+  it('words every item it leaves for a person', () => {
+    for (const { id, message } of outcome.reports) expect(wordingProblems(message), id).toEqual([])
+  })
+
+  it('leaves build output alone: it is in after as it is in before', () => {
+    for (const path of Object.keys(before).filter((file) => file.startsWith('storybook-static/'))) {
+      expect(outcome.tree[path]).toBe(before[path])
+      expect(outcome.reports.map((report) => report.path)).not.toContain(path)
+    }
+  })
+
   it('has nothing left to edit in the files it made', () => {
     const [result] = planChain(
       [step],
-      { readFile: (path) => outcome.tree[path], listFiles: () => Object.keys(outcome.tree).sort() },
+      { readFile: (path) => outcome.tree[path], listFiles: listFiles(outcome.tree) },
       PM,
       START
     )
@@ -114,10 +166,22 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
     const first = createTestIo(root)
     expect(
       await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io, [step])
-    ).toBe(2)
+    ).toBe(outcome.reports.length > 0 ? 2 : 0)
     expect(readTree(root, '')).toMatchObject(
       Object.fromEntries(Object.entries(outcome.tree).filter(([path]) => path !== 'package.json'))
     )
+    // An app with a formatter has exactly the files the step changed formatted, before the install.
+    const format = first.commands.find(({ args }) => args.includes('prettier'))
+    if (before['.prettierrc.json'] === undefined) expect(format).toBeUndefined()
+    else {
+      const changed = Object.keys(outcome.tree).filter(
+        (path) => outcome.tree[path] !== before[path]
+      )
+      expect(first.commands.indexOf(format!)).toBe(0)
+      expect(new Set(format!.args.slice(format!.args.indexOf('--ignore-unknown') + 1))).toEqual(
+        new Set(changed)
+      )
+    }
     const written = readTree(root)
     const mtimes = Object.keys(written).map((path) => statSync(join(root, path)).mtimeMs)
     const second = createTestIo(root)

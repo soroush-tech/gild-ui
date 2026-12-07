@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { resetForTests } from '@umber-style/react-native/testing'
-import { dir, rtl } from '@umber-style/rtl'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { dir, keep, rtl } from '@umber-style/rtl'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { useTheme } from '../useTheme'
 import { ThemeProvider } from '../ThemeProvider'
 import { Typography } from '../Typography'
@@ -24,7 +24,7 @@ beforeEach(() => {
 
 describe('configure', () => {
   it('gives anything with no provider the theme it was given', () => {
-    const brand = createTheme(baseTheme, { palette: { primary: { main: '#112233' } } })
+    const brand = createTheme(darkTheme, { palette: { primary: { main: '#112233' } } })
     configure({ serverTheme: brand })
     render(<Probe />)
     expect(seen[0].palette.primary.main).toBe('#112233')
@@ -33,7 +33,7 @@ describe('configure', () => {
   it('takes the built-in theme without a `serverTheme`', () => {
     configure()
     render(<Probe />)
-    expect(seen[0].palette.primary.main).toBe(baseTheme.palette.primary.main)
+    expect(seen[0].palette.primary.main).toBe(darkTheme.palette.primary.main)
   })
 
   it('has the values of its theme as numbers, the letter spacings too', () => {
@@ -44,14 +44,14 @@ describe('configure', () => {
   })
 
   it('accepts the options of the web and ignores them', () => {
-    expect(() => configure({ serverTheme: baseTheme, prefix: 'app' })).not.toThrow()
+    expect(() => configure({ serverTheme: darkTheme, cache: {} as never })).not.toThrow()
   })
 })
 
 describe('right to left', () => {
   const inDirection = (dir: 'ltr' | 'rtl') =>
     render(
-      <ThemeProvider theme={baseTheme}>
+      <ThemeProvider theme={darkTheme}>
         <Direction dir={dir}>
           <Typography data-testid="text" textAlign="left">
             text
@@ -62,6 +62,7 @@ describe('right to left', () => {
 
   it('re-exports the plugin that mirrors the app, and the value of each direction', () => {
     expect([engine.rtl, engine.dir]).toEqual([rtl, dir])
+    expect(engine.keep).toBe(keep)
   })
 
   it('takes the plugins of the app: rtl() flips what the platform does not mirror', () => {

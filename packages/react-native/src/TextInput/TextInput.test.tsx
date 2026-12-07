@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { FormControl } from '../../../react/src/FormControl'
@@ -7,37 +7,39 @@ import { call, hostProps, painted } from '../../vitest.react-native'
 import { TextInput } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
 // The platform field is the root's child: the host with the `testID` of the input slot.
 const field = { input: { 'data-testid': 'input' } }
+// A `data-testid` of the component is the field's: the root takes its own from `slotProps.root`.
+const frame = (id: string) => ({ root: { 'data-testid': id } })
 
 describe('TextInput', () => {
   it('is a platform text input in a view, with the look of its variant as real values', () => {
-    renderThemed(<TextInput data-testid="root" variant="outlined" slotProps={field} />)
+    renderThemed(<TextInput variant="outlined" slotProps={{ ...field, ...frame('root') }} />)
     expect(document.querySelector('[data-host="View"] [data-host="TextInput"]')).not.toBeNull()
     expect(painted('root')).toMatchObject({
       flexDirection: 'row',
       minWidth: 192,
-      backgroundColor: baseTheme.background.terminal,
+      backgroundColor: darkTheme.background.terminal,
       borderWidth: 1,
       borderStyle: 'solid',
-      borderColor: baseTheme.palette.primary.light,
+      borderColor: darkTheme.palette.primary.light,
     })
     expect(painted('input')).toMatchObject({
       flex: 1,
       paddingTop: 8,
       paddingLeft: 16,
       fontSize: 14,
-      color: baseTheme.palette.primary.main,
+      color: darkTheme.palette.primary.main,
     })
   })
 
   it('draws only the bottom border in the underline variant, and none in the others', () => {
     renderThemed(
       <>
-        <TextInput data-testid="underline" variant="underline" />
-        <TextInput data-testid="default" />
-        <TextInput data-testid="text" variant="text" />
+        <TextInput slotProps={frame('underline')} variant="underline" />
+        <TextInput slotProps={frame('default')} />
+        <TextInput slotProps={frame('text')} variant="text" />
       </>
     )
     expect(painted('underline')).toMatchObject({ borderBottomWidth: 1 })
@@ -49,8 +51,8 @@ describe('TextInput', () => {
   it('rounds the corners of the default and outlined variants only', () => {
     renderThemed(
       <>
-        <TextInput data-testid="outlined" variant="outlined" borderRadius="md" />
-        <TextInput data-testid="underline" variant="underline" borderRadius="md" />
+        <TextInput slotProps={frame('outlined')} variant="outlined" borderRadius="md" />
+        <TextInput slotProps={frame('underline')} variant="underline" borderRadius="md" />
       </>
     )
     expect(painted('outlined').borderRadius).toBe(8)
@@ -70,13 +72,13 @@ describe('TextInput', () => {
     expect(hostProps('input')).toMatchObject({
       value: '42',
       placeholder: 'Age',
-      placeholderTextColor: 'rgba(0, 252, 64, 0.5)',
+      placeholderTextColor: 'rgba(224, 224, 224, 0.5)',
     })
   })
 
   it('takes the color of the typed value from `textColor`', () => {
     renderThemed(<TextInput textColor="secondary" slotProps={field} />)
-    expect(painted('input').color).toBe(baseTheme.text.secondary)
+    expect(painted('input').color).toBe(darkTheme.text.secondary)
   })
 
   it('takes the focus color on focus, and gives it back on blur', () => {
@@ -84,33 +86,28 @@ describe('TextInput', () => {
     const onBlur = vi.fn()
     renderThemed(
       <TextInput
-        data-testid="root"
         variant="outlined"
         inputProps={{ onFocus, onBlur }}
-        slotProps={field}
+        slotProps={{ ...field, ...frame('root') }}
       />
     )
     act(() => call('input', 'onFocus', {}))
-    expect(painted('root').borderColor).toBe(baseTheme.palette.primary.main)
+    expect(painted('root').borderColor).toBe(darkTheme.palette.primary.main)
     expect(onFocus).toHaveBeenCalledOnce()
     act(() => call('input', 'onBlur', {}))
-    expect(painted('root').borderColor).toBe(baseTheme.palette.primary.light)
+    expect(painted('root').borderColor).toBe(darkTheme.palette.primary.light)
     expect(onBlur).toHaveBeenCalledOnce()
   })
 
   it('takes the error color, in error', () => {
-    renderThemed(<TextInput data-testid="root" variant="outlined" error />)
-    expect(painted('root').borderColor).toBe(baseTheme.palette.error.main)
+    renderThemed(<TextInput slotProps={frame('root')} variant="outlined" error />)
+    expect(painted('root').borderColor).toBe(darkTheme.palette.error.main)
   })
 
   it('is not editable when disabled or read only, and faded when disabled', () => {
     renderThemed(
       <>
-        <TextInput
-          data-testid="off"
-          disabled
-          slotProps={{ input: { 'data-testid': 'offInput' } }}
-        />
+        <TextInput disabled slotProps={{ input: { 'data-testid': 'offInput' }, ...frame('off') }} />
         <TextInput readOnly slotProps={field} />
       </>
     )
@@ -146,20 +143,20 @@ describe('TextInput', () => {
   })
 
   it('fills its row with `fullWidth`', () => {
-    renderThemed(<TextInput data-testid="root" fullWidth />)
+    renderThemed(<TextInput slotProps={frame('root')} fullWidth />)
     expect(painted('root').width).toBe('100%')
   })
 
   it('takes the field state of a form control, and its own props before it', () => {
     renderThemed(
       <FormControl disabled error size="lg">
-        <TextInput data-testid="inherited" variant="outlined" slotProps={field} />
-        <TextInput data-testid="own" disabled={false} error={false} variant="outlined" />
+        <TextInput variant="outlined" slotProps={{ ...field, ...frame('inherited') }} />
+        <TextInput slotProps={frame('own')} disabled={false} error={false} variant="outlined" />
       </FormControl>
     )
     expect(painted('inherited')).toMatchObject({
       opacity: 0.5,
-      borderColor: baseTheme.palette.error.main,
+      borderColor: darkTheme.palette.error.main,
     })
     expect(painted('input').paddingTop).toBe(12)
     expect(painted('own')).not.toHaveProperty('opacity')
@@ -169,7 +166,6 @@ describe('TextInput', () => {
     const { wide } = StyleSheet.create({ wide: { maxWidth: 300 } })
     renderThemed(
       <TextInput
-        data-testid="root"
         m={1}
         id="name"
         style={wide}
@@ -184,7 +180,7 @@ describe('TextInput', () => {
         autoComplete="name"
         autoFocus
         slotProps={{
-          root: { 'aria-label': 'Name field' },
+          root: { 'aria-label': 'Name field', 'data-testid': 'root' },
           input: { 'data-testid': 'input', 'aria-label': 'Name' },
         }}
       />
@@ -198,5 +194,20 @@ describe('TextInput', () => {
       autoComplete: 'name',
       autoFocus: true,
     })
+  })
+
+  it('puts `data-*` and `aria-*` on the field, the one the user types in, over its slot', () => {
+    renderThemed(
+      <TextInput
+        data-testid="own"
+        aria-label="Name"
+        slotProps={{ input: { 'aria-label': 'Slot' }, ...frame('root') }}
+      />
+    )
+    expect(document.querySelector('[data-host="TextInput"]')).toBe(
+      document.querySelector('[data-testid="own"]')
+    )
+    expect(hostProps('own')).toMatchObject({ 'aria-label': 'Name' })
+    expect(hostProps('root')).not.toHaveProperty('aria-label')
   })
 })

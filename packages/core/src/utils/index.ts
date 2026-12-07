@@ -1,5 +1,6 @@
 export * from './alpha'
 export * from './clamp'
+export * from './contrastRatio'
 export * from './deepMerge'
 export * from './generateBoxShadow'
 export * from './getAnchorRel'

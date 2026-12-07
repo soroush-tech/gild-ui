@@ -1,11 +1,5 @@
-import type {
-  BreakpointKey,
-  Theme,
-  ThemePalette,
-  ThemeSizes,
-  ThemeSpace,
-  ThemeTypographyVariants,
-} from './types'
+import type { BreakpointHelpers } from '../breakpoints'
+import type { ThemeShape } from './shape'
 
 /**
  * The app's themes, named once, for every platform. An app registers the type of its `defineThemes`
@@ -21,23 +15,22 @@ import type {
 export interface Register {}
 
 /**
- * The shape the registered themes share (`defineThemes` makes every theme have the same keys), with
- * the one `components` value; `Fallback` (a platform passes its own `Theme`) when none is registered.
+ * The app's theme: the shape the registered themes share (`defineThemes` makes every theme have the
+ * same keys), with the one `components` value - every key the themes add is in it, with no
+ * declaration of its own. `ThemeShape`, the tokens Gild UI knows, when the app registers none.
  */
-export type RegisteredTheme<Fallback = Theme> = Register extends { themes: infer T }
-  ? T[keyof T]
-  : Fallback
+export type Theme = Register extends { themes: infer T } ? T[keyof T] : ThemeShape
 
-/** A palette color: the built-in and augmented ones, and those the registered theme adds. */
-export type ThemeColor = keyof ThemePalette | keyof RegisteredTheme['palette']
+/** A palette color of `theme.palette`. */
+export type ThemeColor = keyof Theme['palette']
 /** A size step of `theme.sizes`. */
-export type ThemeSize = keyof ThemeSizes | keyof RegisteredTheme['sizes']
+export type ThemeSize = keyof Theme['sizes']
 /** A `theme.space` key. */
-export type ThemeSpaceKey = keyof ThemeSpace | keyof RegisteredTheme['space']
-/** A breakpoint name. */
-export type ThemeBreakpoint = BreakpointKey | keyof RegisteredTheme['breakpoints']
+export type ThemeSpaceKey = keyof Theme['space']
+/** A breakpoint name of `theme.breakpoints`. */
+export type ThemeBreakpoint = Exclude<keyof Theme['breakpoints'], keyof BreakpointHelpers>
 /** A typography variant of `theme.typography`. */
-export type ThemeTypography = keyof ThemeTypographyVariants | keyof RegisteredTheme['typography']
+export type ThemeTypography = keyof Theme['typography']
 
 /**
  * The values of `props[Prop]` over the variants the registered theme defines for component `Name`
@@ -74,7 +67,7 @@ type KeysOf<T> = T extends Leaf | readonly unknown[] | ((...args: never[]) => un
  * palette color, each size, each token), with any values. `components` is left out - its looks are
  * checked by `LooksOf`. Use it as `{ light, dark } satisfies Record<string, ThemeFor>`.
  */
-export type ThemeFor<R = RegisteredTheme> = KeysOf<Omit<R, 'components'>> & { components?: unknown }
+export type ThemeFor<R = Theme> = KeysOf<Omit<R, 'components'>> & { components?: unknown }
 
 /** Every `[component, prop, value]` look a theme defines in `components.<Name>.variants[].props`, as `'Tabs.variant.pill'`. */
 export type LooksOf<T> = T extends { components: infer C }

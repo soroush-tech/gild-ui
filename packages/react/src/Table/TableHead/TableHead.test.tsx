@@ -2,7 +2,7 @@ import { useContext } from 'react'
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { TableSectionContext } from '../TableSectionContext'
 import { TableHead } from './TableHead'
 
@@ -48,9 +48,9 @@ describe('TableHead', () => {
       </table>
     )
     expect(screen.getByTestId('head')).toHaveStyle({
-      backgroundColor: baseTheme.background.secondary,
-      color: baseTheme.text.primary,
-      borderColor: baseTheme.border.primary,
+      backgroundColor: darkTheme.background.secondary,
+      color: darkTheme.text.primary,
+      borderColor: darkTheme.border.primary,
     })
   })
 

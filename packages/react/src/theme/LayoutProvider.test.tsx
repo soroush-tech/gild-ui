@@ -5,14 +5,14 @@ import { render, renderHook, screen } from '@testing-library/react'
 import { useTheme } from '../styleEngine'
 import { LayoutProvider } from './LayoutProvider'
 import { ThemeProvider } from './ThemeProvider'
-import { baseTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from './themes'
 import { createTheme, type ThemeLayout } from '@gild-ui/core/theme'
 import { styled } from '../style/styled'
 
 const Framed = styled('div')(({ theme }) => ({ paddingInline: theme.layout.xs?.content?.margin }))
 
-const light = createTheme(baseTheme, { palette: { primary: { main: '#111111' } } })
-const dark = createTheme(baseTheme, { palette: { primary: { main: '#eeeeee' } } })
+const light = createTheme(darkTheme, { palette: { primary: { main: '#111111' } } })
+const dark = createTheme(darkTheme, { palette: { primary: { main: '#eeeeee' } } })
 const page: ThemeLayout = { lg: { content: { maxWidth: '1376px' } } }
 
 const scoped = (theme: Theme, layout: ThemeLayout) =>
@@ -84,12 +84,12 @@ describe('LayoutProvider', () => {
     const { result } = renderHook(() => useTheme(), {
       wrapper: ({ children }) => <LayoutProvider layout={page}>{children}</LayoutProvider>,
     })
-    expect(result.current.palette).toStrictEqual(baseTheme.palette)
+    expect(result.current.palette).toStrictEqual(darkTheme.palette)
     expect(result.current.layout.lg?.content?.maxWidth).toBe('1376px')
   })
 
   it('builds on the theme the app gave the engine, not the built-in one', () => {
-    const given = createTheme(baseTheme, { palette: { primary: { main: '#abcdef' } } })
+    const given = createTheme(darkTheme, { palette: { primary: { main: '#abcdef' } } })
     const spy = vi.spyOn(getEngine(), 'givenTheme', 'get').mockReturnValue(given)
     const { result } = renderHook(() => useTheme(), {
       wrapper: ({ children }) => <LayoutProvider layout={page}>{children}</LayoutProvider>,
@@ -104,7 +104,7 @@ describe('LayoutProvider', () => {
       wrapper: ({ children }) => <LayoutProvider layout={page}>{children}</LayoutProvider>,
     })
     spy.mockRestore()
-    expect(result.current.palette).toStrictEqual(baseTheme.palette)
+    expect(result.current.palette).toStrictEqual(darkTheme.palette)
   })
 
   it("puts the styled elements inside on the page's frame", () => {

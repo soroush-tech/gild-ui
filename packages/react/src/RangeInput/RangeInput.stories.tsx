@@ -8,7 +8,7 @@ import { NumberInput } from '../NumberInput'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { height, m, maxWidth, minWidth, p, width } from '../utils/test/storiesArgs'
 import {
@@ -407,7 +407,7 @@ export const RightToLeft: Story = {
 }
 
 const customized = {
-  ...baseTheme,
+  ...darkTheme,
   components: {
     RangeInput: {
       defaultProps: { color: 'success', size: 'lg', valueLabel: 'auto', step: 5 },

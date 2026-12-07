@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs'
 import { lastColor, overrides } from '../utils/test/overrides'
@@ -99,8 +99,8 @@ describe('Breadcrumbs', () => {
     const root = list().parentElement!
     expect(root.tagName).toBe('DIV')
     expect(root).toHaveStyle({
-      color: baseTheme.text.error,
-      fontSize: `${baseTheme.fontSizes[0]}px`,
+      color: darkTheme.text.error,
+      fontSize: `${darkTheme.fontSizes[0]}px`,
     })
   })
 
@@ -114,7 +114,7 @@ describe('Breadcrumbs', () => {
       </Breadcrumbs>
     )
     expect(crumbs()).toHaveLength(2)
-    expect(list().parentElement).toHaveStyle({ color: baseTheme.text.secondary })
+    expect(list().parentElement).toHaveStyle({ color: darkTheme.text.secondary })
   })
 
   it("takes the theme's defaults - its separator, collapse, label and color - and its own props win", () => {
@@ -140,7 +140,7 @@ describe('Breadcrumbs', () => {
     )
     expect(screen.getByRole('button', { name: 'Afficher le chemin' })).toBeInTheDocument()
     expect(list()).toHaveTextContent('first››third')
-    expect(list().parentElement).toHaveStyle({ color: baseTheme.text.primary })
+    expect(list().parentElement).toHaveStyle({ color: darkTheme.text.primary })
     unmount()
     render(
       <Breadcrumbs aria-label="Fil" separator="-" maxItems={8} color="secondary">
@@ -151,7 +151,7 @@ describe('Breadcrumbs', () => {
       { wrapper: withTheme(theme) }
     )
     expect(list()).toHaveTextContent('first-second-third')
-    expect(list().parentElement).toHaveStyle({ color: baseTheme.text.secondary })
+    expect(list().parentElement).toHaveStyle({ color: darkTheme.text.secondary })
   })
 })
 

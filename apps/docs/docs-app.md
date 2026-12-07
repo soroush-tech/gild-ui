@@ -48,8 +48,8 @@ frozen from the first publish of the site, so no route is renamed after it.
 - **A member of a family is under the entry it is imported from**: `TableCell` is exported by
   `@gild-ui/react/Table`, so its page is `/react/Table/TableCell/`. If the library later
   exports a nested entry point, the path is that import path and nothing else changes.
-- **A lowercase form of a component path redirects to the capitalised page**, because Cloudflare Pages
-  tells paths apart by case: `/react/button/` goes to `/react/Button/`. `emitRedirects.ts` writes
+- **A lowercase form of a component path redirects to the capitalised page**, because the host (a
+  Cloudflare Worker's static assets) tells paths apart by case: `/react/button/` goes to `/react/Button/`. `emitRedirects.ts` writes
   the `_redirects` file of the build from the same list of pages as the sitemap (the slash and the
   no-slash form of every rule: about 400 of the 2000 static rules the host takes). Two pages that
   differ only by case are an error.
@@ -99,10 +99,13 @@ frozen from the first publish of the site, so no route is renamed after it.
 
 ## Versioning
 
-The site is gild-ui.soroush.design, the documentation of Gild UI on Cloudflare Pages
-(the deploy is [#147](https://github.com/soroush-tech/design-system/issues/147); until it lands CI
-only builds this app, in the `docs` job of `ci.yml`). The former site, docs.soroush.tech, documents
-the former package and is frozen: nothing here refers to it.
+The site is gild-ui.soroush.design, the documentation of Gild UI: a Cloudflare Worker of static
+assets, `gild-ui-docs` (`wrangler.jsonc`: the build's `build/client`, the `404.html` page, and the
+custom domain, whose DNS record and certificate wrangler creates on the first deploy). It deploys
+after a stable release: `cd-packages.yml` calls `cd-docs.yml` once a stable run from `main` has
+published, never after an alpha or an rc, and `cd-docs.yml` can be run by hand from `main` to
+deploy again. CI only builds it, in the `docs` job of `ci.yml`. The former
+site, docs.soroush.tech, documents the former package and is frozen: nothing here refers to it.
 
 `DOCS_BASE` (vite base) + `DOCS_SECTION` are the build hooks of a section snapshot
 (`DOCS_SECTION=<id> DOCS_BASE=/<route>/<version>/` prerenders that section alone, noindex). The

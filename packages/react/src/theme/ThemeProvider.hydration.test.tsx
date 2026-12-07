@@ -4,7 +4,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { resetForTests } from '@umber-style/react/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { configure } from '../engine/configure'
 import { useTheme } from '../styleEngine'
 import { ThemeProvider } from './ThemeProvider'
@@ -14,7 +14,7 @@ import { ThemeProvider } from './ThemeProvider'
 // a raw token: it is the value a component reads in JavaScript, not a variable the page's theme can
 // change after the fact.
 const raw = (fontSize: number) =>
-  createTheme(baseTheme, { typography: { h1: { fontSize } } }) as typeof baseTheme
+  createTheme(darkTheme, { typography: { h1: { fontSize } } }) as typeof darkTheme
 const light = raw(1)
 const dark = raw(2)
 beforeAll(() => {

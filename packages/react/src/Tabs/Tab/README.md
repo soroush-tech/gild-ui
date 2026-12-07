@@ -97,3 +97,5 @@ the arrow keys, Home and End move through its rows, not between the tabs.
 ## Overrides
 
 `style` takes an entry of `StyleSheet.create`, or a list of them with `false`, `null` and `undefined`, and puts it on the root after the component's own styles. `slotProps` takes, for each slot (`root`, `label`, `icon`, `secondaryAction`, `close`), a `style` of the same kind, a `className`, and `data-*` and `aria-*` attributes. On the root, `style` and `className` come after `slotProps.root`, so they win.
+
+The look goes to the root and the attributes to the main element: `style` and `className` to the root, the box that holds the tab and its close and secondary controls; `data-*` (`data-testid` too) and `aria-*` to the tab itself, the `role="tab"` (a link or button in a navigation). The tab's own `role`, `id`, `aria-selected` and `aria-controls` win over them; `slotProps.root` reaches the box's attributes.

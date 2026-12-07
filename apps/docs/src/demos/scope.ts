@@ -1,5 +1,7 @@
 import * as React from 'react'
 import * as theme from '@gild-ui/core/theme'
+// The neutral pictures the stories show (`placeholderImage`, `placeholderAvatar`).
+import { placeholderAvatar, placeholderImage } from '@gild-ui/core/catalog'
 import * as styling from '@gild-ui/react'
 import * as storiesOptions from '@gild-ui/react/utils/test/storiesOptions'
 // The stories' shared toggle helpers (`ColorSwatchRows`) render inside their demos.
@@ -37,4 +39,7 @@ export const demoScope: Record<string, unknown> = { ...reactExports, React }
 for (const module of [...Object.values(catalogModules), ...Object.values(componentModules)]) {
   Object.assign(demoScope, module)
 }
-Object.assign(demoScope, theme, styling, storiesOptions, storiesToggle, storiesTransition)
+Object.assign(demoScope, theme, styling, storiesOptions, storiesToggle, storiesTransition, {
+  placeholderAvatar,
+  placeholderImage,
+})

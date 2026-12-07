@@ -8,7 +8,6 @@ import { mark } from '../utils/test/slotMark'
 import { Tab } from './Tab'
 import { TabContext } from './TabContext'
 import { TabList } from './TabList'
-import { TabPanel } from './TabPanel'
 import { TabScrollButton } from './TabScrollButton'
 import { Tabs } from './Tabs'
 
@@ -17,11 +16,13 @@ afterEach(() => {
 })
 
 const rootProps = {
-  'data-testid': 'target',
   className: 'own',
   style: [false, null, undefined, overrides.second],
   slotProps: { root: mark('root') },
 }
+
+// The root is the box around the tablist: `data-testid` names the tablist.
+const root = () => screen.getByRole('tablist').parentElement as HTMLElement
 
 const inTabs = (tab: ReactElement) => <Tabs defaultValue="a">{tab}</Tabs>
 
@@ -35,15 +36,6 @@ const roots: Array<[string, (props: object) => ReactElement]> = [
       </TabContext>
     ),
   ],
-  [
-    'TabPanel',
-    (props) => (
-      <TabContext defaultValue="a">
-        <TabPanel value="a" {...props} />
-      </TabContext>
-    ),
-  ],
-  ['TabScrollButton', (props) => <TabScrollButton direction="start" {...props} />],
 ]
 
 describe('the root of the Tabs components takes style and slotProps.root', () => {
@@ -51,7 +43,7 @@ describe('the root of the Tabs components takes style and slotProps.root', () =>
     '%s: the style prop wins over slotProps.root.style, and the classes join',
     (_, view) => {
       renderWithTheme(view(rootProps))
-      const target = screen.getByTestId('target')
+      const target = root()
       expect(target).toHaveClass('c-root', 'own')
       expect(target).toHaveAttribute('data-mark', 'root')
       expect(lastColor(target)).toBe('rgb(4, 5, 6)')
@@ -59,9 +51,24 @@ describe('the root of the Tabs components takes style and slotProps.root', () =>
   )
 
   it.each(roots)('%s: slotProps.root.style alone is applied', (_, view) => {
-    renderWithTheme(view({ 'data-testid': 'target', slotProps: { root: mark('root') } }))
-    expect(lastColor(screen.getByTestId('target'))).toBe('rgb(1, 2, 3)')
+    renderWithTheme(view({ slotProps: { root: mark('root') } }))
+    expect(lastColor(root())).toBe('rgb(1, 2, 3)')
   })
+
+  it.each(roots)(
+    '%s: puts its id, data-* and aria-* on the tablist, its style on the root',
+    (_, view) => {
+      renderWithTheme(
+        view({ id: 'views', 'data-testid': 'list', 'aria-label': 'Views', className: 'own' })
+      )
+      const list = screen.getByRole('tablist', { name: 'Views' })
+      expect(list).toHaveAttribute('id', 'views')
+      expect(list).toHaveAttribute('data-testid', 'list')
+      expect(root()).toHaveClass('own')
+      expect(root()).not.toHaveAttribute('id')
+      expect(root()).not.toHaveAttribute('data-testid')
+    }
+  )
 
   it('Tab: puts style, className and slotProps.root on the box, the style prop winning', () => {
     renderWithTheme(
@@ -191,5 +198,59 @@ describe('the slots of Tabs', () => {
     expectMarked(button, 'overflowButton')
     fireEvent.click(button)
     expectMarked(bySlot('overflowClose'), 'overflowClose')
+  })
+})
+
+describe('where the props of the Tabs components go', () => {
+  it('keeps id, data-* and aria-* on the nav of a navigation, its main element', () => {
+    renderWithTheme(
+      <Tabs as="nav" id="pages" data-testid="nav" aria-label="Pages" className="own">
+        <Tab label="One" />
+      </Tabs>
+    )
+    const nav = screen.getByRole('navigation', { name: 'Pages' })
+    expect(nav).toHaveAttribute('id', 'pages')
+    expect(nav).toHaveAttribute('data-testid', 'nav')
+    expect(nav).toHaveClass('own')
+  })
+
+  it("puts a tab's data-* and aria-* on the tab, and keeps its own semantics", () => {
+    renderWithTheme(
+      inTabs(
+        <Tab
+          value="a"
+          label="One"
+          className="own"
+          data-mark="tab"
+          aria-description="first"
+          aria-selected={false}
+          slotProps={{ label: { 'data-mark': 'slot' } }}
+        />
+      )
+    )
+    const tab = screen.getByRole('tab', { name: 'One' })
+    expect(tab).toHaveAttribute('data-mark', 'tab')
+    expect(tab).toHaveAttribute('aria-description', 'first')
+    expect(tab).toHaveAttribute('aria-selected', 'true')
+    expect(tab.parentElement).toHaveClass('own')
+    expect(tab.parentElement).not.toHaveAttribute('data-mark')
+    expect(tab.parentElement).toHaveAttribute('data-tab-value', 'a')
+  })
+
+  it('hands slotProps.scrollButton to a scroll button of its own as props', () => {
+    renderWithTheme(
+      <Tabs
+        defaultValue="a"
+        overflowBehavior="scroll"
+        scrollButtons="always"
+        slots={{ scrollButton: (props) => <TabScrollButton {...props} /> }}
+        slotProps={{ scrollButton: mark('scrollButton') }}
+      >
+        <Tab value="a" label="One" />
+      </Tabs>
+    )
+    const buttons = document.querySelectorAll('[data-scroll-direction]')
+    expect(buttons).toHaveLength(2)
+    buttons.forEach((button) => expectMarked(button, 'scrollButton'))
   })
 })

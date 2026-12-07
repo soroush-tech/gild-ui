@@ -9,19 +9,23 @@ Private. The final public shape of the Gild UI React family, written as data and
 - `expected-failures.json` - the checks that fail today, each with the task that makes it pass.
 - `src/` - the checker (`exportsOf` reads declarations with the compiler API; `lists`, `programs`, `expected`, `build`, `check`), with its own tests at 100% coverage.
 
-| Program                  | Holds                                                                                                 |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `paths`                  | every root name and every subpath of `@gild-ui/react` resolves                                        |
-| `define-themes`          | `color="brand"` and `variant="pill"` accepted, misspellings rejected, `chart.grid` typed              |
-| `define-themes-mismatch` | a theme missing a key another has fails at `defineThemes`                                             |
-| `define-themes-message`  | the same, with no suppression: the output says `missing palette.brand`                                |
-| `satisfies-errors`       | a misspelt owner-state field, slot or default prop fails `satisfies ThemeComponents`                  |
-| `overrides`              | `style` takes entries of `StyleSheet.create` only, `slotProps` is keyed by the slots of the component |
-| `provider`               | `ThemeProvider` takes a registered theme and rejects an unknown key                                   |
-| `with-theme`             | `withTheme` hands a class component the registered theme type                                         |
-| `markdown-present`       | with a markdown entry imported, its slots and `theme.syntax` are typed                                |
-| `markdown-absent`        | without one, `theme.syntax` is an error                                                               |
-| `no-register`            | without the registration, the colors are the built-in ones                                            |
+| Program                     | Holds                                                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `paths`                     | every root name and every subpath of `@gild-ui/react` resolves                                                                                                |
+| `define-themes`             | `color="brand"` and `variant="pill"` accepted, misspellings rejected, `chart.grid` typed                                                                      |
+| `define-themes-mismatch`    | a theme missing a key another has fails at `defineThemes`                                                                                                     |
+| `define-themes-message`     | the same, with no suppression: the output says `missing palette.brand`                                                                                        |
+| `create-theme-base`         | a theme on `baseTheme` that sets every color group compiles; a brand on `darkTheme` and a change on `lightTheme` take any part                                |
+| `create-theme-base-message` | a theme on `baseTheme` that leaves out `text` fails, and the output names it                                                                                  |
+| `satisfies-errors`          | a misspelt owner-state field, slot or default prop fails `satisfies ThemeComponents`                                                                          |
+| `overrides`                 | `style` takes entries of `StyleSheet.create` only, `slotProps` is keyed by the slots of the component, and a component whose only slot is its root takes none |
+| `provider`                  | `ThemeProvider` takes a registered theme and rejects an unknown key                                                                                           |
+| `with-theme`                | `withTheme` hands a class component the registered theme type                                                                                                 |
+| `markdown-present`          | with a markdown entry imported, its slots and `theme.syntax` are typed                                                                                        |
+| `markdown-absent`           | without one, `theme.syntax` is an error                                                                                                                       |
+| `no-register`               | without the registration, the colors are the built-in ones, and `ThemeProvider` rejects a theme that adds a key                                               |
+| `no-register-message`       | the same, with no suppression: the output tells the app to register its themes                                                                                |
+| `theme-annotated`           | a theme annotated with `Theme` in the theme file fails: the annotation reads the theme it annotates                                                           |
 
 A program with an `expect-errors.txt` must fail, and its `tsc` output must hold each line of the file: it checks a message that `@ts-expect-error` cannot read.
 

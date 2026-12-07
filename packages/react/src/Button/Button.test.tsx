@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { ButtonGroup } from '../ButtonGroup'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { Button, type ButtonColor, type ButtonVariant, type ButtonSize } from '../Button'
 import type { ButtonShape } from '../Button'
 import { toPx } from '../utils/test/toPx'
@@ -97,7 +97,7 @@ describe('Button', () => {
       renderWithTheme(<Button data-testid="btn">Click</Button>)
       const button = screen.getByTestId('btn')
       expect(button).toHaveStyle({
-        letterSpacing: toPx(baseTheme.letterSpacings.tight, getComputedStyle(button).fontSize),
+        letterSpacing: toPx(darkTheme.letterSpacings.tight, getComputedStyle(button).fontSize),
       })
     })
   })
@@ -123,8 +123,8 @@ describe('Button', () => {
         </Button>
       )
       expect(screen.getByTestId('btn')).toHaveStyle({
-        backgroundColor: baseTheme.palette.primary.main,
-        color: baseTheme.palette.primary.contrastText,
+        backgroundColor: darkTheme.palette.primary.main,
+        color: darkTheme.palette.primary.contrastText,
       })
     })
 
@@ -137,8 +137,8 @@ describe('Button', () => {
         </ThemeProvider>
       )
       expect(screen.getByTestId('btn')).toHaveStyle({
-        backgroundColor: baseTheme.palette.error.main,
-        color: baseTheme.palette.error.contrastText,
+        backgroundColor: darkTheme.palette.error.main,
+        color: darkTheme.palette.error.contrastText,
       })
     })
   })
@@ -154,7 +154,7 @@ describe('Button', () => {
           <Button data-testid="btn">btn</Button>
         )
         expect(screen.getByTestId('btn')).toHaveStyle({
-          backgroundColor: baseTheme.palette.error.main,
+          backgroundColor: darkTheme.palette.error.main,
           borderRadius: '9999px',
         })
       })
@@ -167,7 +167,7 @@ describe('Button', () => {
           </Button>
         )
         expect(screen.getByTestId('btn')).toHaveStyle({
-          backgroundColor: baseTheme.palette.primary.main,
+          backgroundColor: darkTheme.palette.primary.main,
         })
       })
 
@@ -179,7 +179,7 @@ describe('Button', () => {
           </ButtonGroup>
         )
         expect(screen.getByTestId('btn')).toHaveStyle({
-          borderColor: baseTheme.palette.success.main,
+          borderColor: darkTheme.palette.success.main,
         })
       })
 
@@ -195,7 +195,7 @@ describe('Button', () => {
           </ThemeProvider>
         )
         expect(screen.getByTestId('btn')).toHaveStyle({
-          backgroundColor: baseTheme.palette.error.main,
+          backgroundColor: darkTheme.palette.error.main,
         })
       })
     })
@@ -227,7 +227,7 @@ describe('Button', () => {
           <Button data-testid="btn">btn</Button>
         )
         expect(screen.getByTestId('btn')).toHaveStyle({
-          outlineColor: baseTheme.palette.error.main,
+          outlineColor: darkTheme.palette.error.main,
         })
       })
 
@@ -275,7 +275,7 @@ describe('Button', () => {
         )
         expect(screen.getByTestId('btn')).toHaveStyle({
           borderStyle: 'dashed',
-          borderColor: baseTheme.border.primary,
+          borderColor: darkTheme.border.primary,
         })
       })
 
@@ -302,7 +302,7 @@ describe('Button', () => {
           btn
         </Button>
       )
-      expect(screen.getByTestId('btn')).toHaveStyle({ color: baseTheme.palette.primary.main })
+      expect(screen.getByTestId('btn')).toHaveStyle({ color: darkTheme.palette.primary.main })
     })
 
     it('text - applies main color as text with no border', () => {
@@ -312,7 +312,7 @@ describe('Button', () => {
         </Button>
       )
       expect(screen.getByTestId('btn')).toHaveStyle({
-        color: baseTheme.palette.primary.main,
+        color: darkTheme.palette.primary.main,
       })
     })
   })
@@ -330,7 +330,7 @@ describe('Button', () => {
             btn
           </Button>
         )
-        expect(screen.getByTestId('btn')).toHaveStyle({ color: baseTheme.palette[color].main })
+        expect(screen.getByTestId('btn')).toHaveStyle({ color: darkTheme.palette[color].main })
       }
     )
 
@@ -341,7 +341,7 @@ describe('Button', () => {
         </Button>
       )
       expect(screen.getByTestId('btn')).toHaveStyle({
-        backgroundColor: baseTheme.palette[color].main,
+        backgroundColor: darkTheme.palette[color].main,
       })
     })
 

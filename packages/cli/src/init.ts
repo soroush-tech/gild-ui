@@ -21,6 +21,7 @@ import {
 import type { Io } from './io'
 import { formatPlan } from './plan/formatPlan'
 import { isPlanEmpty, planInit, type InitFacts, type Plan } from './plan/planInit'
+import { fetchVersions, resolveTag, type ReadVersions } from './registry'
 import type { Scheme } from './templates/templates'
 
 export interface InitOptions {
@@ -29,6 +30,11 @@ export interface InitOptions {
   /** Prints the plan and exits. */
   isDryRun: boolean
   scheme: Scheme | undefined
+  /**
+   * The Gild UI version to install (`--tag`): a dist-tag, `alpha` or `rc`, or a version. The one
+   * the command line was released next to when not given.
+   */
+  tag?: string
 }
 
 function formatClosing({ creates, manual }: Plan): string {
@@ -115,7 +121,7 @@ export async function askScheme(io: Io): Promise<Scheme> {
   return (await io.select('Default color scheme', choices)) as Scheme
 }
 
-function collectFacts(app: App, scheme: Scheme | undefined): InitFacts {
+function collectFacts(app: App, scheme: Scheme | undefined, version: string): InitFacts {
   const { root, packageJson, rootCandidates } = app
   const rootPath = rootCandidates.length === 1 ? rootCandidates[0] : undefined
   return {
@@ -126,7 +132,7 @@ function collectFacts(app: App, scheme: Scheme | undefined): InitFacts {
     hasDesignSystem: Boolean(getDependency(packageJson, APP_PACKAGE)),
     needsParcelPackageExports: needsParcelPackageExports(packageJson),
     packageManager: detectPackageManager(root, packageJson),
-    version: APP_PACKAGE_VERSION,
+    version,
     scheme: scheme ?? 'light',
     readFile: (path) => readText(join(root, path)),
   }
@@ -189,14 +195,16 @@ function applyAndInstall(plan: Plan, root: string, io: Io, fileSystem: FileSyste
 /**
  * Sets up Gild UI in the app in `io.cwd`: checks, plans, shows the plan, and applies it
  * only after a yes. It installs `@gild-ui/react` and `@gild-ui/core`; `designSystem` is
- * the React package, whose peer range for React the app is checked against. Returns the
+ * the React package, whose peer range for React the app is checked against. With `--tag`, the
+ * version is read from the registry through `readVersions` before anything is planned. Returns the
  * exit code.
  */
 export async function runInit(
   options: InitOptions,
   io: Io,
   designSystem: PackageJson,
-  fileSystem: FileSystem = nodeFileSystem
+  fileSystem: FileSystem = nodeFileSystem,
+  readVersions: ReadVersions = fetchVersions
 ): Promise<number> {
   const app = findApp(realpathSync(io.cwd))
   if (typeof app === 'string') {
@@ -210,9 +218,17 @@ export async function runInit(
     io.write(`${refusal}\n`)
     return 1
   }
+  const release =
+    options.tag === undefined
+      ? { version: APP_PACKAGE_VERSION }
+      : await resolveTag(options.tag, 'init', readVersions)
+  if ('refusal' in release) {
+    io.write(`${release.refusal}\n`)
+    return 1
+  }
   const isPreviewOnly = options.isDryRun || (!io.isInteractive && !options.isConfirmed)
 
-  const facts = collectFacts(app, options.scheme)
+  const facts = collectFacts(app, options.scheme, release.version)
   const canAsk = !options.scheme && !isPreviewOnly && !options.isConfirmed
   const plan = await planWithScheme(facts, canAsk, io)
 

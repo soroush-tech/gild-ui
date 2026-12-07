@@ -1,19 +1,19 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { h, type Component, type VNodeChild } from 'vue'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/vue'
 import { styleCache } from '@gild-ui/vue/engine'
 import { ThemeProvider } from '@gild-ui/vue/ThemeProvider'
 import { syntaxLight } from '../CodeBlock'
 
 /** The theme a page of markdown needs: the base theme and the syntax colours of `CodeBlock`. */
-export const theme = createTheme(baseTheme, { syntax: syntaxLight })
+export const theme = createTheme(darkTheme, { syntax: syntaxLight })
 
 /** The theme with the `theme.components` given: the way an app writes them, with `defineThemes`. */
 export const withComponents = (components: ThemeComponents) =>
   defineThemes({ theme }, components).theme
 
-/** The rules of the classes an element has, as the engine wrote them: `margin:var(--soroush-space-2);`. */
+/** The rules of the classes an element has, as the engine wrote them: `margin:var(--gild-space-2);`. */
 export const rulesOf = (element: Element): string => {
   const { css } = styleCache.extract()
   return Array.from(element.classList)

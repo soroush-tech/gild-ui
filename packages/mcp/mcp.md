@@ -52,12 +52,12 @@ public, move it into the plugin's `skills/` and add its name to `PUBLIC_SKILLS` 
 `packages/mcp/src/generated/content.ts`, which both bundlers inline. Nothing is read
 from disk at runtime.
 
-| Content           | Source of truth                                                                |
-| ----------------- | ------------------------------------------------------------------------------ |
-| Component records | `packages/*/src/*/README.md`, split into `intro` / `api` / `examples`          |
-| Token contract    | `baseTheme` in `packages/core/src/theme/baseTheme.ts`, imported and serialized |
-| Guides            | `packages/react/docs/`, `apps/docs/content/docs/`                              |
-| Consumer refs     | `packages/react/docs/consumer/`                                                |
+| Content           | Source of truth                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| Component records | `packages/*/src/*/README.md`, split into `intro` / `api` / `examples`                                        |
+| Token contract    | `darkTheme` in `packages/core/src/theme/darkTheme.ts` (`baseTheme` with its colors), imported and serialized |
+| Guides            | `packages/react/docs/`, `apps/docs/content/docs/`                                                            |
+| Consumer refs     | `packages/react/docs/consumer/`                                                                              |
 
 Two consequences worth knowing:
 
@@ -67,7 +67,7 @@ Two consequences worth knowing:
   which components legitimately have none (`Backdrop`, `Toolbar`), so a third one
   appearing fails the suite.
 - **A new theme scale needs no change here.** `buildTokens` serializes whatever
-  `baseTheme` holds, and a test compares the serialized scale names against the live
+  `darkTheme` holds, and a test compares the serialized scale names against the live
   object, so a dropped scale fails rather than disappearing quietly.
 
 Relative links in READMEs (`../View/`) are rewritten to absolute docs URLs by

@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { syntaxDark } from '@gild-ui/react-markdown/CodeBlock'
 import { DemoToolbar, type DemoToolbarProps } from './DemoToolbar'
 
-const theme = createTheme(baseTheme, { syntax: syntaxDark })
+const theme = createTheme(darkTheme, { syntax: syntaxDark })
 const renderWithTheme = (ui: ReactNode) => render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
 
 const baseProps: DemoToolbarProps = {

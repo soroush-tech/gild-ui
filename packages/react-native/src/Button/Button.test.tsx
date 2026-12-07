@@ -1,13 +1,13 @@
 import { createRef } from 'react'
 import { act, render } from '@testing-library/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { ButtonGroupContext } from '../../../react/src/ButtonGroup/ButtonGroupContext'
 import { call, Linking, finger, hostProps, painted } from '../../vitest.react-native'
 import { Button } from '.'
 
-const renderThemed = (ui: React.ReactNode, theme = baseTheme) =>
+const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
   render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
 describe('Button', () => {
   it('is a pressable with the look of its variant as real values', () => {
@@ -15,7 +15,7 @@ describe('Button', () => {
     expect(document.querySelector('[data-host="Pressable"]')).not.toBeNull()
     expect(hostProps('button')).toMatchObject({ role: 'button', disabled: false })
     expect(painted('button')).toMatchObject({
-      backgroundColor: baseTheme.palette.primary.main,
+      backgroundColor: darkTheme.palette.primary.main,
       borderWidth: 1,
       borderColor: 'transparent',
       borderRadius: 0,
@@ -28,7 +28,7 @@ describe('Button', () => {
   it('draws the label with the color, size, weight and letter spacing of the button', () => {
     renderThemed(<Button slotProps={{ label: { 'data-testid': 'label' } }}>Save</Button>)
     expect(painted('label')).toMatchObject({
-      color: baseTheme.palette.primary.contrastText,
+      color: darkTheme.palette.primary.contrastText,
       fontSize: 14,
       fontWeight: 700,
       letterSpacing: -0.4,
@@ -39,13 +39,13 @@ describe('Button', () => {
   it('follows a finger: the pressed look is the dark color, and the web has its `:active`', () => {
     renderThemed(<Button data-testid="button">Save</Button>)
     act(() => finger.down('button'))
-    expect(painted('button').backgroundColor).toBe(baseTheme.palette.primary.dark)
+    expect(painted('button').backgroundColor).toBe(darkTheme.palette.primary.dark)
     act(() => finger.up('button'))
-    expect(painted('button').backgroundColor).toBe(baseTheme.palette.primary.main)
+    expect(painted('button').backgroundColor).toBe(darkTheme.palette.primary.main)
   })
 
   it.each([
-    ['outlined', baseTheme.palette.primary.main],
+    ['outlined', darkTheme.palette.primary.main],
     ['text', 'transparent'],
   ] as const)('is transparent in the %s variant, with its own border', (variant, border) => {
     renderThemed(
@@ -70,7 +70,7 @@ describe('Button', () => {
     expect(painted('pill')).toMatchObject({
       borderRadius: 9999,
       width: '100%',
-      backgroundColor: baseTheme.palette.secondary.main,
+      backgroundColor: darkTheme.palette.secondary.main,
     })
     expect(painted('rounded').borderRadius).toBe(8)
   })
@@ -162,7 +162,7 @@ describe('Button', () => {
       </ButtonGroupContext.Provider>
     )
     expect(painted('grouped')).toMatchObject({
-      borderColor: baseTheme.palette.error.main,
+      borderColor: darkTheme.palette.error.main,
       paddingTop: 12,
       width: '100%',
     })
@@ -173,12 +173,12 @@ describe('Button', () => {
 
   it('takes the defaults the theme gives it', () => {
     const theme = {
-      ...baseTheme,
+      ...darkTheme,
       components: { Button: { defaultProps: { variant: 'outlined', shape: 'pill' } } },
     } as const
     renderThemed(<Button data-testid="button">A</Button>, theme)
     expect(painted('button')).toMatchObject({
-      borderColor: baseTheme.palette.primary.main,
+      borderColor: darkTheme.palette.primary.main,
       borderRadius: 9999,
     })
   })
@@ -197,6 +197,16 @@ describe('Button', () => {
     )
     expect(painted('button').margin).toBe(8)
     expect(painted('label')).toMatchObject({ fontSize: 20, textAlign: 'center' })
+  })
+
+  it('takes `style` and `slotProps.root` after its own styles, the `style` last', () => {
+    const { slot, own } = StyleSheet.create({ slot: { opacity: 0.5 }, own: { opacity: 0.25 } })
+    renderThemed(
+      <Button data-testid="button" slotProps={{ root: { style: slot } }} style={own}>
+        Save
+      </Button>
+    )
+    expect(painted('button').opacity).toBe(0.25)
   })
 
   it('takes `aria-*`, `slotProps` and `style`, and accepts `className`', () => {
@@ -222,7 +232,7 @@ describe('Button', () => {
 
   it('takes the styles `theme.components.Button` gives its slots', () => {
     const theme = {
-      ...baseTheme,
+      ...darkTheme,
       components: { Button: { styleOverrides: { root: { opacity: 0.9 } } } },
     }
     renderThemed(<Button data-testid="button">A</Button>, theme)
@@ -242,7 +252,7 @@ describe('Button', () => {
 
 describe('Button with the theme looks', () => {
   const theme = {
-    ...baseTheme,
+    ...darkTheme,
     components: {
       Button: {
         defaultProps: { shape: 'rounded', size: 'lg' },

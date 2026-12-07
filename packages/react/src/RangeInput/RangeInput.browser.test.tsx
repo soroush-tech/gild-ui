@@ -9,7 +9,8 @@ import { RangeInput } from './RangeInput'
 // slider's own box, and a release lets it go - none of which jsdom can do.
 
 const inputs = () => screen.getAllByRole('slider') as HTMLInputElement[]
-const root = () => screen.getByTestId('range')
+// The input sits in its thumb, in the root: the root takes `style`, `className` and the style props.
+const root = () => screen.getAllByRole('slider')[0].parentElement!.parentElement!
 
 // A thumb's room on each side: the slider is drawn this far in.
 const edge = () => root().getBoundingClientRect()
@@ -19,12 +20,7 @@ describe('RangeInput in a browser', () => {
     const onChangeCommitted = vi.fn()
     renderWithTheme(
       <View width="400px">
-        <RangeInput
-          data-testid="range"
-          aria-label="Volume"
-          defaultValue={0}
-          onChangeCommitted={onChangeCommitted}
-        />
+        <RangeInput aria-label="Volume" defaultValue={0} onChangeCommitted={onChangeCommitted} />
       </View>
     )
     const box = edge()
@@ -42,12 +38,7 @@ describe('RangeInput in a browser', () => {
   it('moves the nearer thumb of a range, and counts up from the bottom when vertical', async () => {
     renderWithTheme(
       <View height="300px">
-        <RangeInput
-          data-testid="range"
-          aria-label="Level"
-          orientation="vertical"
-          defaultValue={[10, 90]}
-        />
+        <RangeInput aria-label="Level" orientation="vertical" defaultValue={[10, 90]} />
       </View>
     )
     const box = edge()

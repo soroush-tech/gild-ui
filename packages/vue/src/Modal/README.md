@@ -23,6 +23,7 @@ Same props, slot (`root`) and owner state as the [web's](../../../react/src/Moda
 ## Vue
 
 - The content is the default slot.
+- Its only slot is the root, so it takes no `slotProps`: `class`, `data-*` and `aria-*` attributes go on the root, with `style`.
 - `onClose` is the `close` emit, `(event, reason)` with the reason `'escapeKey'` or `'backdropClick'`. `v-model:isOpen` is `isOpen` and the `update:isOpen` emit, with `false`, sent with every close request.
 - It teleports to `portalContainer` or the body, inside the wrapper of the nearest nested `ThemeProvider` so the theme of the subtree reaches it. On a server it renders nothing while it portals: the body is not known.
 - Not in this round: the `Drawer`, `Popover` and others that build on it.

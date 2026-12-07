@@ -1,9 +1,17 @@
+import { placeholderImage } from '@gild-ui/core/catalog'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { borderRadius, height, m, p, width } from '../utils/test/storiesArgs'
 import { objectFitTokens } from '../utils/test/storiesOptions'
 import { Image } from './Image'
 
-const DEMO_IMG = '/soroush.svg'
+const DEMO_IMG = placeholderImage
+// The controls name the sources; the URLs behind them stay out of the table.
+const SOURCES = { placeholder: DEMO_IMG, broken: 'broken.jpg' }
+const sourceControl = {
+  control: 'select' as const,
+  options: Object.keys(SOURCES),
+  mapping: SOURCES,
+}
 
 const meta: Meta<typeof Image> = {
   title: 'Theme/Image',
@@ -28,7 +36,7 @@ const meta: Meta<typeof Image> = {
   },
   argTypes: {
     src: {
-      control: 'text',
+      ...sourceControl,
       description: 'Primary image URL.',
       table: { category: 'Content' },
     },
@@ -43,7 +51,7 @@ const meta: Meta<typeof Image> = {
       table: { category: 'Content' },
     },
     fallback: {
-      control: 'text',
+      ...sourceControl,
       description: 'Fallback URL tried when primary source fails. `onError` fires when both fail.',
       table: { category: 'Content' },
     },
@@ -66,7 +74,7 @@ type Story = StoryObj<typeof Image>
 
 export const Default: Story = {
   args: {
-    src: DEMO_IMG,
+    src: 'placeholder',
     alt: 'Soroush logo',
     width: '200px',
     height: '200px',
@@ -76,7 +84,7 @@ export const Default: Story = {
 
 export const Cover: Story = {
   args: {
-    src: DEMO_IMG,
+    src: 'placeholder',
     alt: 'Cover',
     width: '300px',
     height: '200px',
@@ -86,8 +94,8 @@ export const Cover: Story = {
 
 export const WithFallback: Story = {
   args: {
-    src: 'broken.jpg',
-    fallback: DEMO_IMG,
+    src: 'broken',
+    fallback: 'placeholder',
     alt: 'With fallback',
     width: '200px',
     height: '200px',

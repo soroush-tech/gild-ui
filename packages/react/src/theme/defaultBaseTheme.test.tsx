@@ -6,11 +6,11 @@ import { createTheme } from '@gild-ui/core/theme'
 import { configure } from '../engine/configure'
 import { getEngine, useTheme } from '../styleEngine'
 import { styled } from '../style/styled'
-import { baseTheme } from './themes'
+import { darkTheme } from './themes'
 
 // What a component with no provider above it reads: the `serverTheme` the app gave `configure`,
 // with its defaults.
-const own = createTheme(baseTheme, { defaults: { size: 'lg' } })
+const own = createTheme(darkTheme, { defaults: { size: 'lg' } })
 beforeAll(() => {
   resetForTests()
   configure({ serverTheme: own })
@@ -32,6 +32,6 @@ describe('the base theme of the engine', () => {
     )
     expect(html).toContain('data-defaults="lg"')
     expect(html).toContain('>h3<')
-    expect(html).toMatch(/<div class="soroush-[a-z0-9-]+"/)
+    expect(html).toMatch(/<div class="gild-[a-z0-9-]+"/)
   })
 })

@@ -2,7 +2,7 @@
 
 import { Children, useId, type HTMLAttributes, type ReactNode } from 'react'
 import { alpha, styled } from '../../style/styled'
-import { keep } from '../../style/mirrored'
+import { keep } from '@umber-style/rtl'
 import { get } from '@soroush.tech/styled-system'
 import { Typography } from '../../Typography'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'

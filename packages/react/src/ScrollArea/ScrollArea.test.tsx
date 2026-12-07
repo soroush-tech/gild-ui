@@ -2,11 +2,12 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createRef, type ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ScrollArea, type ScrollAreaProps } from './ScrollArea'
 import { themeWith } from '../utils/test/themeWith'
+import { describeMain } from '../utils/test/describeMain'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -53,6 +54,7 @@ const view = (props: Partial<ScrollAreaProps> = {}) => (
   </ScrollArea>
 )
 const viewport = () => document.querySelector<HTMLElement>('[data-scroll-viewport]') as HTMLElement
+// `data-testid` names the viewport, the scrolling box; the root is the frame around it.
 const thumbOn = (axis: 'x' | 'y') =>
   document.querySelector<HTMLElement>(`[data-scroll-track="${axis}"] [data-scroll-thumb]`)
 
@@ -269,10 +271,10 @@ describe('ScrollArea', () => {
   it('takes a size, a ceiling and its spacing as props', () => {
     sized(100, 100)
     renderWithTheme(view({ maxHeight: 120, width: '50%', m: 2 }))
-    expect(screen.getByTestId('area')).toHaveStyle({
+    expect(viewport().parentElement).toHaveStyle({
       maxHeight: '120px',
       width: '50%',
-      margin: baseTheme.space[2],
+      margin: darkTheme.space[2],
     })
   })
 
@@ -307,14 +309,14 @@ describe('ScrollArea', () => {
 
     it('draws its thumb and its track from the theme tokens', () => {
       sized(400, 100)
-      const theme = createTheme(baseTheme, {
+      const theme = createTheme(darkTheme, {
         background: { scrollbar: '#112233', scrollbarTrack: '#445566' },
       })
       render(view(), { wrapper: withTheme(theme) })
       const thumb = thumbOn('y') as HTMLElement
       expect(thumb).toHaveStyle({ backgroundColor: '#112233' })
-      expect(thumb.parentElement).toHaveStyle({ width: baseTheme.space[1.25] })
-      expect(thumb).toHaveStyle({ width: baseTheme.space[0.75] })
+      expect(thumb.parentElement).toHaveStyle({ width: darkTheme.space[1.25] })
+      expect(thumb).toHaveStyle({ width: darkTheme.space[0.75] })
     })
 
     it('styles every part from styleOverrides', () => {
@@ -327,7 +329,7 @@ describe('ScrollArea', () => {
       })
       render(view(), { wrapper: withTheme(theme) })
       for (const part of [
-        screen.getByTestId('area'),
+        viewport().parentElement,
         viewport(),
         document.querySelector('[data-scroll-track]'),
         thumbOn('y'),
@@ -336,4 +338,20 @@ describe('ScrollArea', () => {
       }
     })
   })
+})
+
+describe('ScrollArea attributes', () => {
+  it('puts its data-* and aria-* on the viewport, its layout on the root', () => {
+    sized(100, 100)
+    renderWithTheme(view({ 'aria-describedby': 'help', m: 2 }))
+    expect(screen.getByTestId('area')).toBe(viewport())
+    expect(viewport()).toHaveAttribute('aria-describedby', 'help')
+    expect(viewport().parentElement).not.toHaveAttribute('data-testid')
+    expect(viewport().parentElement).toHaveStyle({ margin: darkTheme.space[2] })
+  })
+})
+
+describeMain('ScrollArea', (props) => <ScrollArea {...props}>Content</ScrollArea>, {
+  root: () => viewport().parentElement!,
+  main: viewport,
 })

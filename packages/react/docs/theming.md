@@ -2,43 +2,141 @@
 
 The theme belongs to you - the package ships defaults, every part is replaceable, and the type system widens with your extensions. This guide covers the full ladder, from using the built-ins to owning every token.
 
-`ThemeProvider`, the hooks that read the theme, the `Theme` type and the configured styling live in `@gild-ui/react`, which an app can also use for its own components, built on the tokens with `styled`. The tokens, `baseTheme` and `createTheme` are `@gild-ui/core`'s, imported from `@gild-ui/core/theme`; each component adds the typing of its own slots to `theme.components`.
+`ThemeProvider`, the hooks that read the theme and the configured styling live in `@gild-ui/react`, which an app can also use for its own components, built on the tokens with `styled`. The tokens, the three shipped themes (`lightTheme`, `darkTheme` and `baseTheme`), `createTheme` and the `Theme` type are `@gild-ui/core`'s, imported from `@gild-ui/core/theme`; each component adds the typing of its own slots to `theme.components`.
 
 ## The ladder
 
-1. **Use the default** - `<ThemeProvider>` with no props renders the built-in `baseTheme` (dark-schemed).
+1. **Use the default** - `<ThemeProvider>` with no props renders the built-in `darkTheme`; `lightTheme` is its light twin.
 2. **Override values** - build your theme with `createTheme(base, overrides)` (tokens only), collect your themes with `defineThemes` and pass one via `theme`.
 3. **Repoint component defaults** - `theme.defaults` / the provider's `defaults` prop change what components fall back to.
-4. **Extend the type system** - declaration merging adds palette colors, scale keys, and whole scales.
+4. **Extend the type system** - a key or a scale your themes add is typed by the one registration of your themes.
 5. **Customize single components** - `theme.components` (see [customization.md](./customization.md)).
 
 ---
 
 ## One theme, yours
 
-`ThemeProvider` provides exactly one theme. The package ships a single complete default - `baseTheme` - and you derive every mode from it; switching (dark/light, or ten brand modes) is your state:
+`ThemeProvider` provides exactly one theme; switching (dark/light, or ten brand modes) is your state. The package ships three, from `@gild-ui/core/theme`:
+
+- **`lightTheme` and `darkTheme`** - complete and neutral: grey `default`, `primary` and `secondary`, and status colors (`success`, `error`, `info`, `warning`) that keep their hues, since grey cannot say a status. Every text pair holds 4.5:1, and the focus line and a checked control's track 3:1, which a test holds for both. An app that sets no colors looks unbranded.
+- **`baseTheme`** - the structure of every theme with no color: space, sizes, breakpoints, layout, typography, fonts, radii, border widths, transitions, the stacking order and `defaults`, what an app rarely changes. `lightTheme` and `darkTheme` are `baseTheme` with their colors.
+
+There are two ways to build your themes (2026-12-06: the structure an app rarely changes is kept apart from the colors it always sets):
+
+- **Your brand on a neutral theme.** `createTheme(lightTheme, ...)` and `createTheme(darkTheme, ...)` take any part: set what is yours (`palette.primary`, ...), and the rest stays neutral.
+- **Every color yours.** `createTheme(baseTheme, ...)` asks for every color group in full: `colorScheme`, `palette` with each of its colors, `background`, `text`, `border`, `skeleton`, `switch`, `shadow`, `shadows`, `logoFilter` and `portraitBlend`. A group left out is a type error that names it: `Property 'text' is missing in type '{ ... }' but required in type '{ ... }'`.
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
-const dark = createTheme(baseTheme, { name: 'dark' /* your palettes */ })
-const light = createTheme(baseTheme, { name: 'light', colorScheme: 'light' /* your palettes */ })
-export const themes = defineThemes({ dark, light }, {})
+const brand = { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#ffffff' }
+const light = createTheme(lightTheme, { palette: { primary: brand } })
+const dark = createTheme(darkTheme, { palette: { primary: brand } })
+export const themes = defineThemes({ light, dark }, {})
 
 const [isDark, setIsDark] = useState(true)
 <ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
 ```
+
+### A color of your own
+
+A palette color your themes add is a whole one - `main`, `light` (a hovered row), `dark` (a hovered button) and `contrastText` (the text on all three) - since components read all four. `{ brand: { main } }` alone is a type error: `missing the following properties: light, dark, contrastText`.
+
+```ts
+const brand = { main: '#0055FF', light: '#3377FF', dark: '#003399', contrastText: '#FFFFFF' }
+export const light = createTheme(lightTheme, { palette: { brand } }) // default, primary, ... stay
+```
+
+Once the themes are registered, `color="brand"` type-checks on every component. A built-in color takes part of its fields (`{ primary: { main } }`), but the others stay the neutral theme's grey - a blue button with a grey hover - so set all four for a brand color.
+
+### Every color yours, in full
+
+A theme on `baseTheme` sets each color group. This one compiles as it is:
+
+```ts
+import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { alpha, generateBoxShadow } from '@gild-ui/core/utils'
+
+// main, light (a hovered row), dark (a hovered button) and the text on all three
+const color = (main: string, light: string, dark: string, contrastText: string) => ({
+  main,
+  light,
+  dark,
+  contrastText,
+})
+const shadow = { color: '#000000', opacity: 0.2 }
+
+export const brandLight = createTheme(baseTheme, {
+  name: 'brand-light',
+  colorScheme: 'light',
+  palette: {
+    default: color('#C4C4C4', '#D0D0D0', '#BDBDBD', '#1A1A1A'),
+    primary: color('#0A7A5A', '#3D9B80', '#075640', '#FFFFFF'),
+    secondary: color('#5B4B8A', '#7E6FAA', '#40346A', '#FFFFFF'),
+    success: color('#2E7D32', '#4CAF50', '#1B5E20', '#FFFFFF'),
+    error: color('#C62828', '#E57373', '#8E0000', '#FFFFFF'),
+    info: color('#01579B', '#4FC3F7', '#002F6C', '#FFFFFF'),
+    warning: color('#A84300', '#FFB74D', '#7A2E00', '#FFFFFF'),
+  },
+  background: {
+    backdrop: '#00000080',
+    appBar: '#FFFFFFB3',
+    glass: '#FFFFFF4D',
+    modal: '#FFFFFF',
+    default: '#EEEEEE',
+    primary: '#FAFAFA',
+    secondary: '#F5F5F5',
+    paper: '#FFFFFF',
+    terminal: '#FFFFFF',
+    grid: alpha('#000000', 0.06),
+    transparent: '#FFFFFF00',
+    scrollbar: '#4C4C4C80',
+    scrollbarTrack: '#C7C7C780',
+  },
+  text: {
+    inherit: 'inherit',
+    initial: '#000000',
+    primary: '#1A1A1A',
+    secondary: '#616161',
+    disabled: '#9E9E9E',
+    error: '#C62828',
+    success: '#2B6E2F',
+    info: '#01579B',
+    warning: '#A84300',
+  },
+  border: {
+    default: '#E0E0E0',
+    light: alpha('#000000', 0.12),
+    primary: '#0A7A5A',
+    dark: '#9E9E9E',
+  },
+  skeleton: { highlight: alpha('#FFFFFF', 0.65) },
+  switch: { thumb: '#FFFFFF' },
+  shadow,
+  shadows: Array.from({ length: 25 }, (_, elevation) =>
+    generateBoxShadow(elevation, alpha(shadow.color, shadow.opacity))
+  ),
+  logoFilter: 'none',
+  portraitBlend: 'normal',
+})
+```
+
+`shadows` is one shadow for each elevation, 0 to 24. `logoFilter` and `portraitBlend` are a CSS `filter` and `mix-blend-mode` for pictures on the theme's surfaces; `none` and `normal` leave them as they are.
+
+### A theme with a color missing
+
+TypeScript names a missing color. A theme it does not see - plain JavaScript, a cast, a theme read from JSON - renders anyway, but each component writes its color as a CSS variable, so a missing one is a declaration the browser drops: no fill, no hover, and no error. In development every `ThemeProvider` warns once for such a theme: `[gild-ui] The theme "brand" has no palette.primary: components that use it show no colour there.` A production build has no check.
 
 ## Building themes with `createTheme`
 
 `createTheme(base, overrides)` deep-merges sparse patches onto a base theme:
 
 ```ts
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 
-export const brandDark = createTheme(baseTheme, {
-  palette: { primary: { main: '#00ff88' } }, // sibling fields (light/dark/contrastText) survive
+export const brandDark = createTheme(darkTheme, {
+  palette: { primary: { main: '#00ff88' } }, // light, dark and contrastText stay the theme's own
   radii: { md: '10px' },
   shadows: ['none'], // arrays replace wholesale, never merge
 })
@@ -56,20 +154,20 @@ Components carry visible literal fallbacks (`size = 'md'`, `variant = 'outside'`
 
 Two `defaults` objects with the same contents give the same theme, so an inline literal costs nothing per render: the provider derives one theme for each theme and `defaults` contents, and the engine declares its tokens once.
 
-The full key table lives in the [README's Theming section](../README.md#component-defaults). The built-in `baseTheme` carries no `defaults` - the literals apply until you say otherwise. For _per-component_ defaults (only Buttons compact), use `theme.components.X.defaultProps` instead ([customization.md](./customization.md)).
+The full key table lives in the [README's Theming section](../README.md#component-defaults). The built-in themes carry one default, `borderRadius: 'md'`, the radius of a rounded `Button`, `Chip`, `ButtonGroup` and `PaginationItem` (2026-12-06: the default radius is `md`); the other literals apply until you say otherwise. For _per-component_ defaults (only Buttons compact), use `theme.components.X.defaultProps` instead ([customization.md](./customization.md)).
 
 ## Defining and registering your themes
 
 `defineThemes(themes, components)` collects the themes of an app, one or many, and gives every one the same `components` (see [customization.md](./customization.md)). It returns new objects and changes none of its arguments. Register the result once, and every component, hook and `styled` callback knows what your themes add:
 
 ```ts
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 
-const light = createTheme(baseTheme, {
+const light = createTheme(lightTheme, {
   palette: { brand: { main: '#0a7a5a', light: '#3d9b80', dark: '#075640', contrastText: '#fff' } },
 })
-const dark = createTheme(baseTheme, {
+const dark = createTheme(darkTheme, {
   palette: {
     brand: { main: '#3ddc97', light: '#7ae8b9', dark: '#1fa86f', contrastText: '#06231a' },
   },
@@ -86,7 +184,16 @@ declare module '@gild-ui/core/theme' {
 }
 ```
 
-Now `<Button color="brand">` and `<Tabs variant="pill">` typecheck, `<Button color="brnad">` does not, and `useTheme()` carries your custom tokens. The colors, sizes, spacing keys, breakpoints, typography variants and component looks are read from the themes, so adding one is an edit of a theme, not of a declaration. `<ThemeProvider theme={themes.dark}>` takes any registered theme, and a theme object with a key the registered themes do not have is an error.
+Now `<Button color="brand">` and `<Tabs variant="pill">` typecheck, `<Button color="brnad">` does not, and `useTheme()` carries your custom tokens. Every key the themes add - a color, a size, a radius, a spacing key, a background, a text or border color, a typography variant, a breakpoint - and every component look is read from the themes, so adding one is an edit of a theme, not of a declaration. `<ThemeProvider theme={themes.dark}>` takes any registered theme, and a theme object with a key the registered themes do not have is an error.
+
+**Forgetting the registration.** Without the `declare module` block, the types know only the built-in theme. `ThemeProvider` then takes `lightTheme`, `darkTheme` and any theme that changes their values (`createTheme(darkTheme, { palette: { primary: { main: '#0a7' } } })`), and rejects a theme that adds a key the built-in theme lacks - a palette color, a key of a scale (`sizes.xl`), a top-level key, a component or a look in `components` - naming the key and the fix:
+
+```
+The types of 'palette.brand' are incompatible between these types.
+  Type '{ main: string; ... }' is not assignable to type '"Your themes add keys the built-in theme does not have. Register them once: declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }"'.
+```
+
+So the provider of the app is where a missing registration shows, not the first component that reads a custom token. The same holds for `ThemeProvider` of `@gild-ui/vue` and `@gild-ui/react-native`.
 
 **The server theme.** A server component has no provider above it to read, so the app gives the engine one theme for it, once, in its setup module: `configure({ serverTheme: themes.light })` from `@gild-ui/react/engine` (see [the engine entry](./engine.md)). `serverTheme` is the theme of anything with no provider above it, on the server and in the browser: server components, a client component with no provider, and the first render of the page. The setup module is its own file next to the themes (`src/theme/setup.ts`), and each entry of the app that runs first calls its `setup()`; `defineThemes` only defines the themes: it records nothing.
 
@@ -94,20 +201,20 @@ Pass the themes to `ThemeProvider` as usual: the tokens are CSS variables, so th
 
 **Nested providers.** A `ThemeProvider` gives its theme to what is below it, and a provider inside another one renders its own theme at all times; only the outermost one stands in for the server theme until the browser has hydrated (below).
 
-In development, the first `ThemeProvider` on an engine that `configure` never set up warns once: `[soroush] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` There is no warning in production.
+In development, the first `ThemeProvider` on an engine that `configure` never set up warns once: `[gild-ui] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` There is no warning in production.
 
 **The server renders the default theme; the browser corrects it.** The server never knows which theme the browser chose (no cookie, no request header carries it), so it always renders your default theme. The outermost `ThemeProvider` does the same while the browser hydrates, whatever its `theme` prop is, so the HTML matches and React warns of nothing; right after hydration it renders its `theme` prop, once. A provider inside another one renders its own theme at all times. When the prop is the default theme, nothing changes. Nested providers are not affected: they render their own theme at all times.
 
-Two things follow. A visitor whose theme is not the default can see the default for a moment before the page is corrected (a flash); keep the choice in state your client code reads after hydration (`useSyncExternalStore` with the default as the server snapshot), never during the first render. And a server component is not corrected: only its HTML reaches the browser. Its colours, spacing and font sizes are CSS variables, so they follow the provider's theme; its raw tokens (breakpoints, sizes, typography, layout, transitions and `defaults`) are written into its classes with the default theme's values. Keep raw tokens the same in every theme: in development `defineThemes` compares every theme with the first (the one you pass to `configure` as `serverTheme`) and warns once when one differs (`[soroush] Theme "dark" and "light" differ at typography.h1.fontSize: ...`), and there is no warning in production.
+Two things follow. A visitor whose theme is not the default can see the default for a moment before the page is corrected (a flash); keep the choice in state your client code reads after hydration (`useSyncExternalStore` with the default as the server snapshot), never during the first render. And a server component is not corrected: only its HTML reaches the browser. Its colours, spacing and font sizes are CSS variables, so they follow the provider's theme; its raw tokens (breakpoints, sizes, typography, layout, transitions and `defaults`) are written into its classes with the default theme's values. Keep raw tokens the same in every theme: in development `defineThemes` compares every theme with the first (the one you pass to `configure` as `serverTheme`) and warns once when one differs (`[gild-ui] Theme "dark" and "light" differ at typography.h1.fontSize: ...`), and there is no warning in production.
 
-**Raw parts: `$modes`.** A token is a CSS variable, except what is not a CSS value: breakpoints, transitions, sizes, typography, layout, `components` and `defaults` stay real values (`asIs`). That is data in the theme, under the reserved key `$modes`, which `baseTheme` carries (the library marks those parts with `asIs()` through `defineTheme`). `$modes` is plain data, so it survives `createTheme`, `defineThemes`, a spread, `JSON.stringify` and a server sending its theme to the browser, and it is never a token: it is no variable, no scale, no entry of the token pages. An app adds its own raw parts with the same helpers in its own theme: mark the part where you write it (`asIs`, `val`, `fallback`, `variable`) and call `defineTheme` on the theme once:
+**Raw parts: `$modes`.** A token is a CSS variable, except what is not a CSS value: breakpoints, transitions, sizes, typography, layout, `components` and `defaults` stay real values (`asIs`). That is data in the theme, under the reserved key `$modes`, which `baseTheme`, and so `lightTheme` and `darkTheme`, carries (the library marks those parts with `asIs()` through `defineTheme`). `$modes` is plain data, so it survives `createTheme`, `defineThemes`, a spread, `JSON.stringify` and a server sending its theme to the browser, and it is never a token: it is no variable, no scale, no entry of the token pages. An app adds its own raw parts with the same helpers in its own theme: mark the part where you write it (`asIs`, `val`, `fallback`, `variable`) and call `defineTheme` on the theme once:
 
 ```ts
 import { asIs, defineTheme } from '@gild-ui/react/engine'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { createTheme, lightTheme } from '@gild-ui/core/theme'
 
 // `chart.grid` is a real value in JavaScript, not a CSS variable.
-const light = defineTheme(createTheme(baseTheme, { chart: asIs({ grid: '#222222' }) }))
+const light = defineTheme(createTheme(lightTheme, { chart: asIs({ grid: '#222222' }) }))
 ```
 
 The marks are what a style function's `theme` is typed by: a part that is not marked is a `var(--...)` reference in the type, so it cannot be used as a number (`theme.chart.size * 2` is a type error), and a part marked `asIs()` or `val()` keeps its real type (see [the theme a style function is given](./style.md#the-theme-a-style-function-is-given)).
@@ -123,8 +230,8 @@ The outermost provider declares its theme on `:root`, so the page (`<body>`) fol
 - A misspelt key in a lone theme becomes a new key (`palette.primray`): the other themes catch it, since they lack it; with one theme, a use of it does.
 - Some values are checked where the theme is used, not in the theme file: the `defaultProps` values and variant `props` values of the props the registered themes widen (`color`, `size`, `variant`, `mb`, `marginThreshold`). In development `ThemeProvider` warns about a default outside the catalog's listed values.
 - In the registered theme's own style callbacks, reading a derived `ownerState` prop (`variant`, `color`, `size`) makes TypeScript read the theme it is building. Write the callback's return type (`({ ownerState }): CSSObject => ...`) to break the loop. The other `ownerState` fields (`fullWidth`) read fine.
-- `theme` in a `components` callback is the built-in `Theme`, not the registered one.
-- Do not annotate a theme with `Theme` (`const light: Theme = ...`): the annotation erases the keys the theme adds.
+- `theme` in a `components` callback is the built-in shape (the tokens Gild UI knows), not the registered theme: the callbacks are part of the themes the registration reads.
+- Do not annotate a theme with `Theme` in the theme file (`const light: Theme = ...`): `Theme` is the registered theme, which is the type of these themes, so the annotation reads the theme it annotates and TypeScript fails (`'light' is referenced directly or indirectly in its own type annotation`). Leave the theme unannotated: `createTheme` types it.
 
 **Style props follow the registered themes.** Once you register, `p`, `m`, `gap`, `bg`, `color`, `fontSize`, `borderRadius` and the other style props of every component take the keys of your themes' scales, in strict mode: `<View p="huge" />` compiles when a theme has `space.huge`; `p="nope"` and a raw value (`p="13px"`) are errors, and a responsive value takes your breakpoint names (`p={{ xs: 'huge', md: 2 }}`). The size props (`width`, `height`, `minWidth`, ...) still take lengths (`width="320px"`) beside the `sizes` keys. Write nothing beyond the registration above. A value that is not a token goes in a `styled` component or a `StyleSheet` entry. To take raw values back, opt out in the `Register` of the style props, for every scale or for some:
 
@@ -140,40 +247,25 @@ An app that registers no themes keeps the loose types.
 
 ## Extending the type system
 
-Every scale is an open interface owned by `@gild-ui/core/theme` - that module (not the styling engine, an internal implementation detail) is the augmentation surface, and it merges reliably across tsdown's chunked d.ts for every consumer:
+`Theme` (from `@gild-ui/core/theme`) is your theme: the registered one, with every key your themes add, or the built-in shape (the tokens Gild UI knows) while you register none. Every component prop that reads a scale is typed from it, so the registration above types every token your themes add - write no declaration for one:
 
 ```ts
-import type { PaletteEntry, SizeEntry } from '@gild-ui/core/theme'
-
-declare module '@gild-ui/core/theme' {
-  interface ThemePalette {
-    brand: PaletteEntry // new palette color
-  }
-  interface ThemeBackground {
-    tertiary: string // new background token
-  }
-  interface ThemeSizes {
-    xl: SizeEntry // new size step
-  }
-  interface Theme {
-    elevations: Record<'low' | 'mid' | 'high', string> // whole new scale
-  }
-}
-```
-
-Component prop unions derive via `keyof Theme['scale']`, so `color="brand"`, `bg="tertiary"`, and `size="xl"` typecheck everywhere automatically. Then supply the values:
-
-```ts
-const brand = createTheme(baseTheme, {
-  palette: { brand: { main: '#00ff88', light: '#66ffb2', dark: '#00b25f', contrastText: '#000' } },
+const light = createTheme(lightTheme, {
+  palette: {
+    'brand-primary': { main: '#00b25f', light: '#66ffb2', dark: '#007a3d', contrastText: '#000' },
+  },
   background: { tertiary: '#101418' },
   sizes: { xl: { paddingTop: 2, paddingBottom: 2, paddingLeft: 4, paddingRight: 4, fontSize: 2 } },
-  elevations: { low: '0 1px 2px', mid: '0 2px 6px', high: '0 6px 18px' },
-  defaults: { size: 'xl' }, // components may default to augmented keys
+  radii: { blob: '24px' },
+  elevations: { low: '0 1px 2px', mid: '0 2px 6px', high: '0 6px 18px' }, // a whole new scale
 })
 ```
 
-Two rules: new object-valued keys (like a `PaletteEntry`) must be supplied complete - components read `.main`/`.contrastText` at runtime; and TypeScript cannot verify at runtime that an augmented token was supplied - **always pair an augmentation with the matching override**.
+With the themes registered, `<Button color="brand-primary" size="xl">`, `<View bg="tertiary">` and `<Chip shape="rounded" borderRadius="blob">` typecheck, a misspelt key does not, and `useTheme().elevations.mid` is a string. The key types have names, for an app's own props: `ThemeColor`, `ThemeSize`, `ThemeSpaceKey`, `ThemeBreakpoint` and `ThemeTypography` are `keyof Theme['palette']`, `keyof Theme['sizes']`, and so on.
+
+`createTheme` takes a new key on `palette`, `sizes`, `background`, `text`, `border`, `radii`, `fonts` and `space`, and a new top-level scale. A new key on another scale (`typography`, `zOrder`, `borderWidths`, ...) goes on the base the theme is built from: `createTheme({ ...lightTheme, typography: { ...lightTheme.typography, display: { element: 'h1', fontSize: 9 } } }, {...})`. A new palette color is a whole `PaletteEntry` - components read `.main` and `.contrastText` - and the types ask for all four fields.
+
+The scale interfaces (`ThemePalette`, `ThemeSizes`, ...) stay open to declaration merging on `@gild-ui/core/theme`, for what has no registered theme to read: a library that adds a theme key for its components (as `@gild-ui/react-markdown` adds `theme.syntax`), and the breakpoint names below. An app does not need them.
 
 ## Reading the theme and the window
 
@@ -332,7 +424,7 @@ The same page without the prop needs every value written out - and stops followi
 Override values with `createTheme`, like any scale:
 
 ```ts
-const theme = createTheme(baseTheme, {
+const theme = createTheme(lightTheme, {
   breakpoints: { md: '900px' },
   layout: { lg: { content: { maxWidth: '1280px' } } },
 })
@@ -341,7 +433,9 @@ const theme = createTheme(baseTheme, {
 The helpers on `theme.breakpoints` are rebuilt from the merged sizes. `createTheme` merges, so
 it can change values and add a larger breakpoint after the existing ones, but not remove or rename
 one. To use your own names, declare them by augmenting `BreakpointOverrides` (`true` adds a name,
-`false` removes a default) and replace the scale and the layout on the base:
+`false` removes a default) and replace the scale and the layout on the base. This is the one
+declaration an app may still need: a registered theme adds names, but the default ones are in the
+built-in types until a declaration removes them.
 
 ```ts
 declare module '@gild-ui/core/theme' {
@@ -359,7 +453,7 @@ declare module '@gild-ui/core/theme' {
 
 const theme = createTheme(
   {
-    ...baseTheme,
+    ...lightTheme,
     breakpoints: withBreakpointHelpers({ mobile: '0px', tablet: '768px', web: '1280px' }),
     layout: { mobile: { ...a complete entry... }, tablet: { ... }, web: { ... } },
   },

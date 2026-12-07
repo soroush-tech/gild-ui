@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
@@ -152,7 +152,7 @@ describe('TransferList', () => {
     it('shows its value, and moves only as its owner moves it', () => {
       const onChange = vi.fn()
       const { rerender } = render(list({ value: ['a'], onChange }), {
-        wrapper: withTheme(baseTheme),
+        wrapper: withTheme(darkTheme),
       })
       fireEvent.click(box('Banana'))
       fireEvent.click(button('Move right'))
@@ -223,14 +223,14 @@ describe('TransferList', () => {
     it('draws the lists in the error color', () => {
       renderWithTheme(list({ error: true }))
       lists().forEach((items) =>
-        expect(items.parentElement).toHaveStyle({ borderColor: baseTheme.palette.error.main })
+        expect(items.parentElement).toHaveStyle({ borderColor: darkTheme.palette.error.main })
       )
     })
 
     it('does not by default', () => {
       renderWithTheme(list())
       lists().forEach((items) =>
-        expect(items.parentElement).not.toHaveStyle({ borderColor: baseTheme.palette.error.main })
+        expect(items.parentElement).not.toHaveStyle({ borderColor: darkTheme.palette.error.main })
       )
     })
   })
@@ -248,7 +248,7 @@ describe('TransferList', () => {
       expect(group).toHaveAttribute('id', 'fruit')
       expect(group).toHaveAccessibleDescription('Pick some.')
       expect(box('Apple').closest('[data-side]')).toHaveStyle({
-        borderColor: baseTheme.palette.error.main,
+        borderColor: darkTheme.palette.error.main,
       })
     })
 
@@ -321,6 +321,6 @@ describe('TransferList', () => {
     renderWithTheme(list({ className: 'extra', p: 2 }))
     const root = screen.getByTestId('transfer')
     expect(root).toHaveClass('extra')
-    expect(root).toHaveStyle({ padding: baseTheme.space[2] })
+    expect(root).toHaveStyle({ padding: darkTheme.space[2] })
   })
 })

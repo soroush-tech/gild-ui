@@ -1,3 +1,4 @@
+import { placeholderImage } from '../placeholders'
 import { defineCatalogEntry } from '../defineCatalogEntry'
 
 export const imageObjectFitValues = ['cover', 'contain', 'fill', 'none', 'scale-down'] as const
@@ -10,7 +11,7 @@ const fitLabels: Record<(typeof imageObjectFitValues)[number], string> = {
   'scale-down': 'Scale down',
 }
 
-const picture = { src: '/soroush.svg', alt: 'Logo', width: '200px', height: '200px' }
+const picture = { src: placeholderImage, alt: 'A picture', width: '200px', height: '150px' }
 
 export const imageCatalog = defineCatalogEntry({
   summary: 'An image with an optional fallback source, sized and fitted through props.',

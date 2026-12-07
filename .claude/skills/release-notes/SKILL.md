@@ -45,6 +45,9 @@ bump decides which sections the notes need.
 
 ## Required contents
 
+A release note names no one as the one who decided, and no assistant as an author: write the
+decision, its date and its reason - see "No attribution" in the [`commit`](../commit/SKILL.md) skill.
+
 A breaking release of the Gild UI family also ships a `migrate` step, and each Breaking item says whether `migrate` handles it or what to do by hand: see the `migrations` skill (`pnpm check:migrations` enforces both).
 
 Every release body **must** have:

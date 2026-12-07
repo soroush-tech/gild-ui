@@ -7,7 +7,7 @@ import { FormLabel } from '../FormLabel'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { m, p } from '../utils/test/storiesArgs'
 import { buttonColorTokens, textInputSizeTokens } from '../utils/test/storiesOptions'
@@ -207,7 +207,7 @@ export const RightToLeft: Story = {
 }
 
 const customized = {
-  ...baseTheme,
+  ...darkTheme,
   components: {
     TransferList: {
       defaultProps: {

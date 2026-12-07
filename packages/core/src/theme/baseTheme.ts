@@ -1,10 +1,8 @@
 import { asIs, defineTheme } from '@umber-style/core'
 import { withBreakpointHelpers } from '../breakpoints'
-import { alpha } from '../utils/alpha'
-import { generateBoxShadow } from '../utils/generateBoxShadow'
 import { spacing } from './spacing'
+import type { ThemeStructure } from './shape'
 import type {
-  Theme,
   ThemeBreakpoints,
   ThemeDefaults,
   ThemeIconSizes,
@@ -14,13 +12,6 @@ import type {
   ThemeTypographyVariants,
 } from './types'
 
-// One base color for every shadow - the elevation array and component shadows
-// (e.g. the Switch thumb) all composite from `shadow.color`.
-const shadow = { color: '#000000', opacity: 0.4 }
-
-const shadows = Array.from({ length: 25 }, (_, elevation) =>
-  generateBoxShadow(elevation, alpha(shadow.color, shadow.opacity))
-)
 export const radii = {
   sq: '0',
   sm: '4px',
@@ -202,18 +193,9 @@ export const typography: ThemeTypographyVariants = {
   },
 }
 
-/**
- * The package's complete default theme (dark-schemed). Raw hex only - palettes
- * belong to the consumer, who builds brand themes with `createTheme(baseTheme, ...)`.
- *
- * What is not a CSS value stays what it is (`asIs`, which `defineTheme` writes into the theme's
- * `$modes`): breakpoints, transitions, sizes, typography, layout, and `components` and
- * `defaults`, which an app's themes fill. Every other token is a CSS variable.
- */
-export const baseTheme: Theme = defineTheme({
+// The theme as `defineTheme` returns it: its type still records the parts marked `asIs`.
+const definedBaseTheme = defineTheme({
   name: 'base',
-  // The thumb stays light on any track color.
-  switch: { thumb: '#FFFFFF' },
   radii,
   borderWidths,
   fontSizes,
@@ -231,94 +213,30 @@ export const baseTheme: Theme = defineTheme({
   zOrder,
   transitions: asIs(transitions),
   blur: '12px',
-  colorScheme: 'dark',
-  palette: {
-    default: {
-      main: '#262626',
-      light: '#363636',
-      dark: '#0E0E0E',
-      contrastText: '#F2F3F4',
-    },
-    primary: {
-      main: '#00FC40',
-      light: '#9CFF93',
-      dark: '#006413',
-      contrastText: '#000000',
-    },
-    secondary: {
-      main: '#b3eeb1',
-      light: '#d4f9d2',
-      dark: '#5acc57',
-      contrastText: '#000000',
-    },
-    success: {
-      main: '#009928',
-      light: '#00FC40',
-      dark: '#006413',
-      contrastText: '#FFFFFF',
-    },
-    error: {
-      main: '#FF3B30',
-      light: '#FF9590',
-      dark: '#E0251A',
-      contrastText: '#FFFFFF',
-    },
-    info: {
-      main: '#00B8D9',
-      light: '#33D9FF',
-      dark: '#0099CC',
-      contrastText: '#000000',
-    },
-    warning: {
-      main: '#FFD930',
-      light: '#FFF0A0',
-      dark: '#CCA800',
-      contrastText: '#000000',
-    },
-  },
-  background: {
-    backdrop: '#000000B3',
-    appBar: '#000000B3',
-    glass: '#0000004D',
-    modal: '#131313',
-    default: '#262626',
-    primary: '#0E0E0E',
-    secondary: '#1A1A1A',
-    paper: '#131313',
-    terminal: '#000000',
-    grid: alpha('#00FC40', 0.06),
-    transparent: '#00000000',
-    scrollbar: '#B3B3B380',
-    scrollbarTrack: '#38383880',
-  },
-  text: {
-    inherit: 'inherit',
-    initial: '#FFFFFF',
-    primary: '#00FC40',
-    secondary: '#9C9C9C',
-    disabled: '#363636',
-    error: '#D70015',
-    success: '#009928',
-    info: '#00B8D9',
-    warning: '#8C6D00',
-  },
-  border: {
-    default: '#262626',
-    light: alpha('#E8FFE5', 0.1),
-    primary: '#00FC40',
-    dark: '#006413',
-  },
-  skeleton: {
-    highlight: alpha('#363636', 0.65),
-  },
-  logoFilter: 'brightness(0) invert(1)',
-  portraitBlend: 'screen',
   portraitOpacity: 0.8,
-  shadow,
-  shadows,
   components: asIs({}),
-  defaults: asIs<ThemeDefaults>({}),
+  // The radius of grouped controls (a rounded Button, a Chip, a ButtonGroup): md, 2026-12-06, so a
+  // rounded control looks rounded before an app sets a default of its own.
+  defaults: asIs<ThemeDefaults>({ borderRadius: 'md' }),
 })
+
+/**
+ * The parts of `baseTheme` that are not CSS values, as `defineTheme` records them from its `asIs`
+ * marks: a style function is given them as they are. Read from the theme, so the marks are said once.
+ */
+export type BaseThemeModes = (typeof definedBaseTheme)['$modes']
+
+/**
+ * The structure of every theme, with no color: space, sizes, breakpoints, layout, typography, fonts,
+ * radii, border widths, transitions, stacking order and `defaults` - what an app rarely changes.
+ * `lightTheme` and `darkTheme` are it with neutral colors; an app sets its brand on one of them, or
+ * builds every color itself with `createTheme(baseTheme, ...)`, which then asks for each color group.
+ *
+ * What is not a CSS value stays what it is (`asIs`, which `defineTheme` writes into the theme's
+ * `$modes`): breakpoints, transitions, sizes, typography, layout, and `components` and
+ * `defaults`, which an app's themes fill. Every other token is a CSS variable.
+ */
+export const baseTheme: ThemeStructure = definedBaseTheme
 
 /**
  * The query helpers for `baseTheme`'s breakpoints, as plain functions. A theme with its own

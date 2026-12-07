@@ -1,0 +1,2 @@
+The types of 'palette.brand' are incompatible between these types.
+Your themes add keys the built-in theme does not have. Register them once: declare module '@gild-ui/core/theme' { interface Register { themes: typeof themes } }

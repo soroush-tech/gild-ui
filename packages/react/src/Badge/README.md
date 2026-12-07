@@ -17,19 +17,19 @@ import { Badge } from '@gild-ui/react/Badge'
 
 ## Props
 
-| Prop                       | Type                                                            | Default                                  | Description                                                             |
-| -------------------------- | --------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
-| `children`                 | `ReactNode`                                                     | -                                        | What the badge sits over.                                               |
-| `badgeContent`             | `ReactNode`                                                     | -                                        | The count or the text.                                                  |
-| `max`                      | `number`                                                        | `99`                                     | Above it, a number shows as `max+`.                                     |
-| `variant`                  | `'standard' \| 'dot'`                                           | `'standard'`                             | A count, or only a dot. A dot has no content, and is not hidden for it. |
-| `color`                    | `keyof Theme['palette']`                                        | `'error'`                                | Resolves to `theme.palette`; the text is the theme's `contrastText`.    |
-| `isHidden`                 | `boolean`                                                       | `false`                                  | Draws no badge.                                                         |
-| `shouldShowZero`           | `boolean`                                                       | `false`                                  | Draws a badge for a count of zero.                                      |
-| `anchorOrigin`             | `{ vertical: 'top' \| 'bottom', horizontal: 'start' \| 'end' }` | `{ vertical: 'top', horizontal: 'end' }` | The corner it sits on. `'end'` is the left in a right-to-left page.     |
-| `overlap`                  | `'rectangular' \| 'circular'`                                   | `'rectangular'`                          | Sits on the box's corner, or on the curve of a circle.                  |
-| `badgeLabel`               | `string`                                                        | -                                        | What a screen reader hears - no built-in English.                       |
-| `className`, `data-testid` |                                                                 |                                          | On the root.                                                            |
+| Prop                            | Type                                                            | Default                                  | Description                                                             |
+| ------------------------------- | --------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
+| `children`                      | `ReactNode`                                                     | -                                        | What the badge sits over.                                               |
+| `badgeContent`                  | `ReactNode`                                                     | -                                        | The count or the text.                                                  |
+| `max`                           | `number`                                                        | `99`                                     | Above it, a number shows as `max+`.                                     |
+| `variant`                       | `'standard' \| 'dot'`                                           | `'standard'`                             | A count, or only a dot. A dot has no content, and is not hidden for it. |
+| `color`                         | `keyof Theme['palette']`                                        | `'error'`                                | Resolves to `theme.palette`; the text is the theme's `contrastText`.    |
+| `isHidden`                      | `boolean`                                                       | `false`                                  | Draws no badge.                                                         |
+| `shouldShowZero`                | `boolean`                                                       | `false`                                  | Draws a badge for a count of zero.                                      |
+| `anchorOrigin`                  | `{ vertical: 'top' \| 'bottom', horizontal: 'start' \| 'end' }` | `{ vertical: 'top', horizontal: 'end' }` | The corner it sits on. `'end'` is the left in a right-to-left page.     |
+| `overlap`                       | `'rectangular' \| 'circular'`                                   | `'rectangular'`                          | Sits on the box's corner, or on the curve of a circle.                  |
+| `badgeLabel`                    | `string`                                                        | -                                        | What a screen reader hears - no built-in English.                       |
+| `className`, `data-*`, `aria-*` |                                                                 |                                          | On the root.                                                            |
 
 It takes the styled-system space props too.
 

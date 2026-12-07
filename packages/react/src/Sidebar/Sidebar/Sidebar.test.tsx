@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme } from '../../theme/themes'
+import { darkTheme } from '../../theme/themes'
 import { Typography } from '../../Typography'
 import { Sidebar } from './Sidebar'
 import { SidebarItem } from '../SidebarItem'
@@ -102,12 +102,12 @@ describe('Sidebar', () => {
     )
     // Inherited outlined: accent border on selection.
     expect(screen.getByRole('button', { name: 'Directory' })).toHaveStyle({
-      borderColor: baseTheme.palette.primary.main,
+      borderColor: darkTheme.palette.primary.main,
     })
     // Explicit plain overrides the rail: no fill, no accent border.
     const plain = screen.getByRole('button', { name: 'Gist history' })
     expect(plain).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)' })
-    expect(plain).not.toHaveStyle({ borderColor: baseTheme.palette.primary.main })
+    expect(plain).not.toHaveStyle({ borderColor: darkTheme.palette.primary.main })
   })
 
   describe('hasPanel', () => {

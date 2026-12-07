@@ -8,7 +8,7 @@ import { FormLabel } from '../FormLabel'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { m, maxWidth, minWidth, p, width } from '../utils/test/storiesArgs'
 import {
@@ -412,7 +412,7 @@ export const RightToLeft: Story = {
 }
 
 const customized = {
-  ...baseTheme,
+  ...darkTheme,
   components: {
     NumberInput: {
       defaultProps: {

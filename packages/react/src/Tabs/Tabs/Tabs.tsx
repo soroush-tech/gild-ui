@@ -19,7 +19,7 @@ import {
 } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { alpha, negate, styled } from '../../style/styled'
-import { type AppTheme as Theme } from '../../theme/themes'
+import { type Theme } from '../../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { get, space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
@@ -49,6 +49,7 @@ import { getPanelId, getTabId } from '../utils/tabIds'
 import { getDividerColor, getDividerShadow, getEnclosedPieceStyle } from '../utils/dividerLine'
 import { surfaceSystem } from '../utils/surfaceSystem'
 import { TONAL_RADIUS } from '../utils/tonalRadius'
+import { splitAttributes } from '../../utils/splitAttributes'
 
 export type { TabValue } from '../TabsContext'
 export type TabsOrientation = 'horizontal' | 'vertical'
@@ -133,8 +134,10 @@ export interface TabsProps extends SpaceProps {
   endContent?: ReactNode
   /** Imperative handle - see `TabsActions`. */
   action?: Ref<TabsActions>
+  /** Names the `tablist` - or the `nav`, in a navigation. Every `aria-*` and `data-*` goes there too. */
   'aria-label'?: string
   'aria-labelledby'?: string
+  /** The id of the `tablist` - or of the `nav`, in a navigation. */
   id?: string
   className?: string
   /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
@@ -277,7 +280,8 @@ const TabsIndicator = styled('span', {
     position: 'absolute' as const,
     backgroundColor: get(theme, `palette.${color}.main`),
     pointerEvents: 'none' as const,
-    transition: 'left 0.15s ease, width 0.15s ease, top 0.15s ease, height 0.15s ease',
+    transition:
+      'inset-inline-start 0.15s ease, width 0.15s ease, top 0.15s ease, height 0.15s ease',
     ...(isVertical
       ? { insetInlineEnd: 0, width: theme.borderWidths.base }
       : { bottom: 0, height: theme.borderWidths.base }),
@@ -453,15 +457,15 @@ export function Tabs({
   startContent,
   endContent,
   action,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledBy,
   id,
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<TabsProps>) {
+  // `id`, `data-*` and `aria-*` go to the main element: the `tablist`, or the `nav` itself in a
+  // navigation. The look - `style`, `className` and the space props - stays on the root.
+  const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
   const dp = useDefaultProps('Tabs')
   const variant = variantProp ?? dp.variant ?? 'underline'
@@ -583,14 +587,22 @@ export function Tabs({
     // Along one axis only: the other's measure, left from before the orientation changed,
     // goes, so the line takes its styled thickness and edge again.
     if (isVertical) {
-      indicator.style.left = ''
+      indicator.style.removeProperty('inset-inline-start')
       indicator.style.width = ''
       indicator.style.top = `${selected.offsetTop}px`
       indicator.style.height = `${selected.offsetHeight}px`
     } else {
+      // Placed from the list's start edge - the right, right to left - by the tabs before the
+      // selected one, which is the same length in both directions: a direction set after this
+      // with no render (an app's `dir`, a page that sets its own after its children) or a list
+      // that grows keeps the line under its tab.
+      const list = listRef.current as HTMLDivElement
+      const start = isRtl(list)
+        ? list.clientWidth - selected.offsetLeft - selected.offsetWidth
+        : selected.offsetLeft
       indicator.style.top = ''
       indicator.style.height = ''
-      indicator.style.left = `${selected.offsetLeft}px`
+      indicator.style.setProperty('inset-inline-start', `${start}px`)
       indicator.style.width = `${selected.offsetWidth}px`
     }
   }, [isVertical])
@@ -655,7 +667,7 @@ export function Tabs({
         disabled={scrollButtons === 'always' && !canScroll}
         isHidden={scrollButtons === 'auto' && !canScroll}
         onClick={() => scroll.scrollByView(direction)}
-        slotProps={{ root: slotProps?.scrollButton }}
+        {...slotProps?.scrollButton}
       />
     )
   }
@@ -689,11 +701,8 @@ export function Tabs({
         {...styleProps}
         bg={bg}
         as={as}
-        id={id}
         {...mergeOverrides(slotProps?.root, { style, className })}
-        data-testid={dataTestid}
-        aria-label={isNavigation ? ariaLabel : undefined}
-        aria-labelledby={isNavigation ? ariaLabelledBy : undefined}
+        {...(isNavigation && { ...attributes, id })}
       >
         {startContent != null && (
           <StartContent {...slotProps?.startContent} {...styleProps}>
@@ -709,10 +718,9 @@ export function Tabs({
           isScrolling={isScrolling}
           isFitting={isFitting}
           hasVisibleScrollbar={hasVisibleScrollbar}
+          {...(!isNavigation && { ...attributes, id })}
           role={isNavigation ? undefined : 'tablist'}
           aria-orientation={isNavigation ? undefined : orientation}
-          aria-label={isNavigation ? undefined : ariaLabel}
-          aria-labelledby={isNavigation ? undefined : ariaLabelledBy}
           onKeyDown={handleKeyDown}
         >
           {Children.toArray(children).map((child, index) => {

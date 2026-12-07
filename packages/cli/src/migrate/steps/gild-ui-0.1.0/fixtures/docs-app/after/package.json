@@ -28,7 +28,7 @@
     "@soroush.tech/docs-content": "workspace:*",
     "@soroush.tech/lab": "workspace:*",
     "@soroush.tech/story-demo": "workspace:*",
-    "@soroush.tech/styled-system": "^6.0.3",
+    "@soroush.tech/styled-system": "^6.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rehype-highlight": "^7.0.2",

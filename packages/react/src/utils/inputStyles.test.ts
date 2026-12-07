@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { getFocusRing, getInputMinWidth } from './inputStyles'
 
 describe('getInputMinWidth', () => {
   it('is 12rem, or what the theme sets', () => {
-    expect(getInputMinWidth(baseTheme)).toBe('12rem')
-    expect(getInputMinWidth(createTheme(baseTheme, { defaults: { inputMinWidth: '8rem' } }))).toBe(
+    expect(getInputMinWidth(darkTheme)).toBe('12rem')
+    expect(getInputMinWidth(createTheme(darkTheme, { defaults: { inputMinWidth: '8rem' } }))).toBe(
       '8rem'
     )
   })
@@ -14,12 +14,12 @@ describe('getInputMinWidth', () => {
 
 describe('getFocusRing', () => {
   it('is a ring in the color, or in the error color while it is in error', () => {
-    expect(getFocusRing(baseTheme, 'secondary')).toEqual({
-      outline: `2px solid ${baseTheme.palette.secondary.main}`,
+    expect(getFocusRing(darkTheme, 'secondary')).toEqual({
+      outline: `2px solid ${darkTheme.palette.secondary.main}`,
       outlineOffset: '2px',
     })
-    expect(getFocusRing(baseTheme, 'secondary', true).outline).toBe(
-      `2px solid ${baseTheme.palette.error.main}`
+    expect(getFocusRing(darkTheme, 'secondary', true).outline).toBe(
+      `2px solid ${darkTheme.palette.error.main}`
     )
   })
 })

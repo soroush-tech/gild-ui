@@ -962,7 +962,7 @@
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:storybook": "vitest run --project=storybook",
+    "test:storybook": "vitest run --project=storybook --project=storybook-light",
     "test:coverage": "vitest run --coverage",
     "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && node scripts/check-dts.mjs && node scripts/check-catalog-dist.mjs && tsc -p type-tests/tsconfig.json && tsc -p type-tests/register/tsconfig.json && tsc -p type-tests/register-wide/tsconfig.json && node scripts/check-single-copy.mjs",
     "check:dts": "node scripts/check-dts.mjs",
@@ -976,11 +976,11 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.10.0",
-    "@umber-style/react": "0.10.0",
-    "@umber-style/rtl": "0.10.0",
-    "@umber-style/server": "0.10.0",
-    "@umber-style/styled": "0.10.0"
+    "@umber-style/cache": "0.14.0",
+    "@umber-style/react": "0.14.0",
+    "@umber-style/rtl": "0.14.0",
+    "@umber-style/server": "0.14.0",
+    "@umber-style/styled": "0.14.0"
   },
   "peerDependencies": {
     "next": "^16.3.3",
@@ -1005,6 +1005,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
+    "chromatic": "^18.16.0",
     "jsdom": "^31.0.1",
     "next": "16.4.6",
     "oxlint": "^1.96.0",

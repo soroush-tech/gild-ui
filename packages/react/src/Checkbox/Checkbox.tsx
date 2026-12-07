@@ -10,6 +10,7 @@ import { createShouldForwardProp, props } from '@soroush.tech/styled-system/shou
 import { themeDefault, type PaletteColor } from '@gild-ui/core/theme'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { CheckboxSlot } from './Checkbox.types'
+import { splitAttributes } from '../utils/splitAttributes'
 
 export type CheckboxColor = PaletteColor
 export type CheckboxSize = keyof Theme['sizes']
@@ -49,9 +50,11 @@ export interface CheckboxProps extends SpaceProps {
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<CheckboxSlot>
+  /** On the input, as every `aria-*` attribute: the element with the role. */
   'aria-label'?: string
   'aria-labelledby'?: string
   'aria-describedby'?: string
+  /** On the input, as every `data-*` attribute. */
   'data-testid'?: string
 }
 
@@ -212,12 +215,12 @@ export function Checkbox({
   className,
   style,
   slotProps,
-  'aria-label': ariaLabel,
-  'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<CheckboxProps>) {
+  // The `data-*` and `aria-*` attributes go to the input, the element with the role; the style props
+  // place the label around it.
+  const [attributes, spaceProps] = splitAttributes(rest)
   // Resolve form-field props through context (Form → FormControl → explicit). `color` is
   // resolved separately to keep Checkbox's own `'default'` domain; `error` has no visual here.
   const fc = useFormControl({
@@ -246,11 +249,11 @@ export function Checkbox({
       disabled={disabled}
       fullWidth={fullWidth}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      data-testid={dataTestid}
       {...spaceProps}
     >
       <HiddenInput
         {...slotProps?.input}
+        {...attributes}
         ref={inputRef}
         type="checkbox"
         checked={checked}
@@ -262,8 +265,6 @@ export function Checkbox({
         value={value}
         onChange={onChange}
         data-indeterminate={indeterminate || undefined}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
         aria-describedby={describedBy}
       />
       <CheckboxIconWrapper size={size} {...slotProps?.icon}>

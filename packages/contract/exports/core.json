@@ -21,7 +21,7 @@
       ]
     },
     "./catalog": {
-      "values": ["catalog", "validateThemeComponents"],
+      "values": ["catalog", "placeholderAvatar", "placeholderImage", "validateThemeComponents"],
       "types": [
         "CatalogContent",
         "CatalogEntry",
@@ -224,6 +224,10 @@
       ],
       "types": []
     },
+    "./internal": {
+      "values": ["findMissingColors", "warnAboutMissingColors"],
+      "types": ["ThemeColors", "ThemeShape", "ThemeStructure"]
+    },
     "./theme": {
       "values": [
         "avatar",
@@ -233,6 +237,7 @@
         "breakpoints",
         "containerQueries",
         "createTheme",
+        "darkTheme",
         "defineThemes",
         "down",
         "fontSizes",
@@ -241,6 +246,7 @@
         "icon",
         "layout",
         "letterSpacings",
+        "lightTheme",
         "lineHeights",
         "not",
         "only",
@@ -255,6 +261,7 @@
         "zOrder"
       ],
       "types": [
+        "BaseThemeModes",
         "BreakpointKey",
         "BreakpointOverrides",
         "ButtonVariants",
@@ -273,7 +280,6 @@
         "PaletteColor",
         "PaletteEntry",
         "Register",
-        "RegisteredTheme",
         "SizeEntry",
         "SpaceUnits",
         "TextTransform",
@@ -320,6 +326,7 @@
         "addExact",
         "alpha",
         "clamp",
+        "contrastRatio",
         "deepMerge",
         "generateBoxShadow",
         "getAnchorRel",

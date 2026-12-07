@@ -4,6 +4,7 @@
 // templates/astro/ (see templates/templates.md); this module adds what is computed: package.json,
 // and the themes and Providers `init` writes too.
 import { APP_PACKAGE, CORE_PACKAGE } from '../../designSystemPackage'
+import { toDeclaredRange } from '../../migrate/versions'
 import {
   createProvidersSource,
   createSetupSource,
@@ -11,7 +12,7 @@ import {
 } from '../../templates/templates'
 import type { Starter, StarterFacts, StarterFile } from '../starters'
 import { createTemplateFiles } from '../template/starterFiles'
-import { getLibraryPackages, pickVersions, TEST_PACKAGES, toRange, VERSIONS } from '../versions'
+import { getLibraryPackages, pickVersions, TEST_PACKAGES, VERSIONS } from '../versions'
 
 // Astro's type checker (`astro check`) takes TypeScript 6 at most: this package keeps that
 // version under an alias.
@@ -42,8 +43,8 @@ function createPackageJson({
       test: 'vitest run',
     },
     dependencies: {
-      [APP_PACKAGE]: toRange(version),
-      [CORE_PACKAGE]: toRange(version),
+      [APP_PACKAGE]: toDeclaredRange(version),
+      [CORE_PACKAGE]: toDeclaredRange(version),
       ...pickVersions([
         ...(isServer ? (['@astrojs/node'] as const) : ([] as const)),
         '@astrojs/react',

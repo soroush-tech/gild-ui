@@ -47,6 +47,7 @@ import { Button } from '@gild-ui/react/Button'
 | `size`            | `keyof Theme['sizes']`                        | -                                           | Density token for every row.                                                                                                                                                                                            |
 | `dense`           | `boolean`                                     | -                                           | Compact vertical padding for every row.                                                                                                                                                                                 |
 | `aria-label`      | `string`                                      | trigger's name                              | Names the list. Without it the trigger names it (`aria-labelledby`).                                                                                                                                                    |
+| `id`              | `string`                                      | a generated one                             | The id of the list, which the trigger's `aria-controls` names.                                                                                                                                                          |
 | `className`       | `string`                                      | -                                           | Class on the menu's root.                                                                                                                                                                                               |
 | `style`           | `StyleOverride`                               | -                                           | Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`.                                                                                                 |
 | `slotProps`       | `{ root?, paper?, list? }`                    | -                                           | Overrides per slot - `style`, `className`, `data-*` and `aria-*` - for the slots a theme can style.                                                                                                                     |
@@ -80,6 +81,10 @@ The arrow keys, Home, End and type-ahead inside the list are [`MenuList`](../Men
 - **The list.** `slotProps.list` (and `theme.components.Menu.styleOverrides.list`) is the `role="menu"`
   list, and every submenu's list too: `style`, `className`, `data-*` and `aria-*`. The menu's own
   `role`, `id` and name win over it.
+- **Where its props go.** The look goes to the root and the attributes to the main element: `style`
+  and `className` to the root, the box around the trigger; `id`, `data-*` (`data-testid` too) and
+  `aria-*` to the `role="menu"` list, which is there while the menu is open. An `aria-labelledby` of
+  its own names the list in place of the trigger. `slotProps.root` reaches the root's attributes.
 - **Submenus.** A `MenuItem` with `submenu` opens a nested list beside it, placed and drawn
   the way the menu's own list is - see [`MenuItem`'s submenus](../../MenuItem/README.md#submenus).
   Escape in a submenu closes only that submenu.

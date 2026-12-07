@@ -43,7 +43,7 @@ export interface TextInputProps
   inputComponent?: ElementType
   /** Native HTML `size` attribute - visible width in character widths. Has no effect with `multiline` or `resize`. */
   inputSize?: number
-  /** Extra props spread onto the native element. Explicit top-level props take priority. */
+  /** Extra props spread onto the native element. Explicit top-level props, `data-*` and `aria-*` too, take priority. */
   inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, 'style'> &
     Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'style'>
   /** Maximum rows before the auto-grow textarea starts scrolling. Only applies when `resize` is set. */
@@ -84,6 +84,11 @@ export interface TextInputProps
   style?: StyleOverride
   /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
   slotProps?: SlotProps<TextInputSlot>
+  /** On the native element, as every `aria-*` attribute: the element the user types in. */
+  'aria-label'?: string
+  'aria-labelledby'?: string
+  'aria-describedby'?: string
+  /** On the native element, as every `data-*` attribute. `slotProps.root` puts one on the frame. */
   'data-testid'?: string
 }
 

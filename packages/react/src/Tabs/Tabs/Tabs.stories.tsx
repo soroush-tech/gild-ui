@@ -35,7 +35,7 @@ import { Tab, type TabProps } from '../Tab'
 import { TabContext } from '../TabContext'
 import { TabList } from '../TabList'
 import { TabScrollButton, type TabScrollButtonProps } from '../TabScrollButton'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { exampleArgs } from '../../utils/test/renderExample'
@@ -531,7 +531,7 @@ export const VerticalScrolling: Story = {
 // Customization - every part of the row through the theme, and a scroll button of your own.
 
 const customTheme = {
-  ...baseTheme,
+  ...darkTheme,
   components: {
     Tabs: {
       defaultProps: { color: 'secondary' },

@@ -1,26 +1,12 @@
 // The themes of the app, written the way the Gild UI command line writes them: change any value, or
 // add a theme. Every token is listed in the theming guide of the docs.
-import { baseTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 import { syntaxDark, syntaxLight } from '@gild-ui/react-native-markdown/CodeBlock'
-
-// To add tokens of your own, declare them here, then give them values in each theme:
-//
-// import type { PaletteEntry } from '@gild-ui/core/theme'
-//
-// declare module '@gild-ui/core/theme' {
-//   interface ThemePalette {
-//     brand: PaletteEntry
-//   }
-// }
 
 export const themes = defineThemes(
   {
-    light: createTheme(baseTheme, {
-      name: 'light',
-      colorScheme: 'light',
+    light: createTheme(lightTheme, {
       syntax: syntaxLight,
-      logoFilter: 'brightness(0)',
-      portraitBlend: 'multiply',
       portraitOpacity: 1,
       palette: {
         default: { main: '#5E6065', light: '#8F9094', dark: '#111214', contrastText: '#FFFFFF' },
@@ -67,9 +53,7 @@ export const themes = defineThemes(
         highlight: '#FFFFFFA6',
       },
     }),
-    dark: createTheme(baseTheme, {
-      name: 'dark',
-      colorScheme: 'dark',
+    dark: createTheme(darkTheme, {
       syntax: syntaxDark,
     }),
   },

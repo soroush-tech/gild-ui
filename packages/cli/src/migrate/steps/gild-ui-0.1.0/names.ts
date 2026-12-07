@@ -1,5 +1,5 @@
 // The names a file already uses, so the declarations the step adds never collide with one.
-import type { File, Node } from '@babel/types'
+import type { File, Identifier, Node } from '@babel/types'
 import { walk } from './source'
 
 export class Names {
@@ -9,6 +9,11 @@ export class Names {
     walk(ast.program, (node) => {
       if (node.type === 'Identifier' || node.type === 'JSXIdentifier') this.used.add(node.name)
     })
+  }
+
+  /** Whether the file uses `name` nowhere yet. */
+  isFree(name: string): boolean {
+    return !this.used.has(name)
   }
 
   /** `base`, or `base2`, `base3`, ... the first the file does not use; it is used from now on. */
@@ -37,6 +42,35 @@ export function readNames(root: Node): Set<string> {
     if (!isKey && !isMember) names.add(node.name)
   })
   return names
+}
+
+/** A place a name is read at, with the chain of nodes above it (the nearest last). */
+export interface Reference {
+  node: Identifier
+  ancestors: readonly Node[]
+}
+
+/**
+ * Every place the file reads `name`, in code and in types: not in an import, not a property key or a
+ * member name, and not where a declaration or a parameter binds it.
+ */
+export function findReferences(ast: File, name: string): Reference[] {
+  const found: Reference[] = []
+  walk(ast.program, (node, ancestors) => {
+    if (node.type === 'ImportDeclaration') return false
+    if (node.type !== 'Identifier' || node.name !== name) return
+    const [grandparent, parent] = ancestors.slice(-2)
+    // A key (a shorthand property's key is a copy of its value), a member name, or a name a
+    // declaration, a destructuring or a parameter binds.
+    const isNotRead =
+      (parent.type === 'ObjectProperty' &&
+        (grandparent.type === 'ObjectPattern' || (parent.key === node && !parent.computed))) ||
+      (parent.type === 'MemberExpression' && parent.property === node && !parent.computed) ||
+      (parent.type === 'VariableDeclarator' && parent.id === node) ||
+      ('params' in parent && (parent.params as Node[]).includes(node))
+    if (!isNotRead) found.push({ node, ancestors })
+  })
+  return found
 }
 
 const EXPRESSION_WRAPPERS = new Set([

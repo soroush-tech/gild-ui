@@ -8,7 +8,8 @@ description: Build UI with @gild-ui/react - the token-driven React component lib
 A house style, not just a package. Two layers:
 
 1. **`@gild-ui/react`** (npm, MIT) - UmberStyle + `@soroush.tech/styled-system`
-   primitives and components. Ships a _dark, unbranded_ `baseTheme` with raw hex.
+   primitives and components. Ships _unbranded_ `lightTheme` and `darkTheme` with raw hex,
+   and `baseTheme`, their structure with no color.
 2. **The brand layer** - a `theme.ts` in each app that builds `light` and `dark` via
    `createTheme(baseTheme, ...)` from the shared color ramps, plus a small local
    "layout kit" of app-level components (`PageCard`, `PageHeader`, `Pill`, ...).

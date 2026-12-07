@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from 'react'
 import { StyleSheet, css, useStyle, useStyleValue } from './styled'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme } from '../theme/themes'
+import { darkTheme } from '../theme/themes'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 
 const sheet = StyleSheet.create((theme) => ({
@@ -14,7 +14,7 @@ const sheet = StyleSheet.create((theme) => ({
 const objectSheet = StyleSheet.create({ box: { opacity: 0.25 } })
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <ThemeProvider theme={baseTheme}>{children}</ThemeProvider>
+  <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>
 )
 
 describe('useStyle', () => {
@@ -50,7 +50,7 @@ describe('a live value in the style prop', () => {
     function Thumb() {
       const [left, set] = useStyleValue(10, '%')
       setLeft = set
-      const style = useMemo(() => css({ left: `${left}` }), [left])
+      const style = useMemo(() => css({ left }), [left])
       return (
         <Paper data-testid="thumb" style={style}>
           x

@@ -2,7 +2,7 @@ import { type ReactNode } from 'react'
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, cleanup, fireEvent, screen } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
-import { createTheme, defineThemes, baseTheme } from '@gild-ui/core/theme'
+import { createTheme, defineThemes, darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { CodeBlock } from './CodeBlock'
 import { syntaxDark } from './CodeBlock/CodeBlock.data'
@@ -19,11 +19,11 @@ const MARKER = { textIndent: '7px' }
 
 /**
  * Finds the rendered element whose class ends its chain of labels with the given styled
- * `label` (`soroush-Typography-Link-<hash>` is a `Link`) - works across portals since it scans
+ * `label` (`gild-Typography-Link-<hash>` is a `Link`) - works across portals since it scans
  * the whole document.
  */
 function byLabel(label: string): HTMLElement {
-  const matcher = new RegExp(`(^|\\s)soroush-(?:\\S+-)?${label}-[^-\\s]+(\\s|$)`)
+  const matcher = new RegExp(`(^|\\s)gild-(?:\\S+-)?${label}-[^-\\s]+(\\s|$)`)
   const match = Array.from(document.body.querySelectorAll<HTMLElement>('*')).find((element) =>
     matcher.test(element.getAttribute('class') ?? '')
   )
@@ -105,7 +105,7 @@ const cases: Case[] = [
 describe('theme.components styleOverrides', () => {
   it.each(cases)('$name applies styleOverrides.$slot', ({ name, slot, label, ui, open }) => {
     const theme = defineThemes(
-      { theme: createTheme(baseTheme, { syntax: syntaxDark }) },
+      { theme: createTheme(darkTheme, { syntax: syntaxDark }) },
       { [name]: { styleOverrides: { [slot]: MARKER } } }
     ).theme
     render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)

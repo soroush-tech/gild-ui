@@ -3,8 +3,7 @@
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { AccordionGroupSlot } from './AccordionGroup.types'
+import type { StyleOverride } from '#overrides'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
@@ -20,10 +19,8 @@ export interface AccordionGroupProps extends SpaceProps {
   /** `'separated'` keeps a gap between them; `'attached'` joins them into one block: no gap, one border at each joint, only the outer corners round. Default: `'separated'`. */
   variant?: AccordionGroupVariant
   className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<AccordionGroupSlot>
   'data-testid'?: string
 }
 
@@ -71,9 +68,7 @@ export function AccordionGroup({
   variant: variantProp,
   className,
   style,
-  slotProps,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<AccordionGroupProps>) {
   const dp = useDefaultProps('AccordionGroup')
   const isExclusive = isExclusiveProp ?? dp.isExclusive ?? false
@@ -95,10 +90,10 @@ export function AccordionGroup({
     <AccordionGroupContext.Provider value={context}>
       <GroupRoot
         variant={variant}
-        {...mergeOverrides(slotProps?.root, { style, className })}
-        data-testid={dataTestid}
+        style={style}
+        className={className}
         onKeyDown={handleKeyDown}
-        {...spaceProps}
+        {...rest}
       >
         {children}
       </GroupRoot>

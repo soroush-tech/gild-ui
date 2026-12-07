@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createRef, type ReactNode } from 'react'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { Button } from '../../Button'
 import { MenuItem } from '../../MenuItem'
@@ -11,6 +11,7 @@ import { ThemeProvider } from '../../theme/ThemeProvider'
 import { Menu, type MenuProps } from './Menu'
 import { themeWith } from '../../utils/test/themeWith'
 import { lastColor, overrides } from '../../utils/test/overrides'
+import { describeMain } from '../../utils/test/describeMain'
 
 const renderMenu = (props: Partial<MenuProps> = {}) =>
   renderWithTheme(
@@ -390,8 +391,8 @@ describe('Menu', () => {
   it('hands color, textColor, size and dense to its rows', () => {
     renderMenu({ defaultOpen: true, textColor: 'secondary', size: 'sm', dense: true })
     expect(row('New branch...')).toHaveStyle({
-      color: baseTheme.text.secondary,
-      paddingTop: baseTheme.space[0.5],
+      color: darkTheme.text.secondary,
+      paddingTop: darkTheme.space[0.5],
     })
   })
 
@@ -406,10 +407,20 @@ describe('Menu', () => {
     const surface = screen.getByRole('menu').parentElement!
     expect(surface).toHaveStyle({
       position: 'fixed',
-      zIndex: String(baseTheme.zOrder.drawer),
-      boxShadow: baseTheme.shadows[2],
+      zIndex: String(darkTheme.zOrder.drawer),
+      boxShadow: darkTheme.shadows[2],
     })
-    expect(screen.getByTestId('m')).toHaveClass('c')
+    expect(screen.getByTestId('m')).toBe(screen.getByRole('menu'))
+    expect(trigger().parentElement).toHaveClass('c')
+    expect(trigger().parentElement).not.toHaveAttribute('data-testid')
+  })
+
+  it('takes an id for its list, which the trigger controls, and lets its own aria-* name it', () => {
+    renderMenu({ defaultOpen: true, id: 'branch-menu', 'aria-labelledby': 'heading' } as object)
+    const list = screen.getByRole('menu', { hidden: true })
+    expect(list).toHaveAttribute('id', 'branch-menu')
+    expect(list).toHaveAttribute('aria-labelledby', 'heading')
+    expect(trigger()).toHaveAttribute('aria-controls', 'branch-menu')
   })
 
   describe('corners', () => {
@@ -417,21 +428,21 @@ describe('Menu', () => {
 
     it('is square by default, and takes a radius of its own', () => {
       const { unmount } = renderMenu({ defaultOpen: true })
-      expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.sq })
+      expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.sq })
       unmount()
       renderMenu({ defaultOpen: true, borderRadius: 'lg' })
-      expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.lg })
+      expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.lg })
     })
 
     it('is rounded as the theme rounds its surfaces, or by the radius the theme gives menus', () => {
-      const rounded = createTheme(baseTheme, { defaults: { surfaceRadius: 'md' } })
+      const rounded = createTheme(darkTheme, { defaults: { surfaceRadius: 'md' } })
       const { unmount } = renderWithTheme(
         <Menu trigger={<Button>main</Button>} defaultOpen>
           <MenuItem value="a">One</MenuItem>
         </Menu>,
         { wrapper: withTheme(rounded) }
       )
-      expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.md })
       unmount()
       const own = themeWith({ Menu: { defaultProps: { borderRadius: 'sm' } } })
       renderWithTheme(
@@ -440,7 +451,7 @@ describe('Menu', () => {
         </Menu>,
         { wrapper: withTheme(own) }
       )
-      expect(surface()).toHaveStyle({ borderRadius: baseTheme.radii.sm })
+      expect(surface()).toHaveStyle({ borderRadius: darkTheme.radii.sm })
     })
   })
 
@@ -552,12 +563,26 @@ describe('Menu theme defaults', () => {
       { wrapper: withTheme(theme) }
     )
     expect(screen.getByRole('menu').parentElement).toHaveStyle({
-      zIndex: String(baseTheme.zOrder.drawer),
-      boxShadow: baseTheme.shadows[2],
+      zIndex: String(darkTheme.zOrder.drawer),
+      boxShadow: darkTheme.shadows[2],
     })
     expect(row('New branch...')).toHaveStyle({
-      color: baseTheme.text.secondary,
-      paddingTop: baseTheme.space[0.5],
+      color: darkTheme.text.secondary,
+      paddingTop: darkTheme.space[0.5],
     })
   })
 })
+
+describeMain(
+  'Menu',
+  (props) => (
+    <Menu trigger={<Button>main</Button>} defaultOpen {...props}>
+      <MenuItem>New</MenuItem>
+    </Menu>
+  ),
+  {
+    root: () => screen.getByRole('button', { name: 'main' }).parentElement!,
+    main: () => screen.getByRole('menu'),
+    hasId: true,
+  }
+)

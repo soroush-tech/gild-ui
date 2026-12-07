@@ -4,11 +4,15 @@ import { describe, it, expect, vi } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { createTheme } from '@gild-ui/core/theme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { Checkbox, type CheckboxSize } from '../Checkbox'
 import { toPx } from '../utils/test/toPx'
+import { describeMain } from '../utils/test/describeMain'
+
+// The label around the input: the root, which takes `style`, `className` and the style props.
+const root = () => screen.getByRole('checkbox').parentElement!
 
 describe('Checkbox', () => {
   // ─── element ─────────────────────────────────────────────────────────────────
@@ -20,8 +24,8 @@ describe('Checkbox', () => {
     })
 
     it('renders a label as root element', () => {
-      renderWithTheme(<Checkbox data-testid="cb" />)
-      expect(screen.getByTestId('cb').tagName.toLowerCase()).toBe('label')
+      renderWithTheme(<Checkbox />)
+      expect(root().tagName.toLowerCase()).toBe('label')
     })
   })
 
@@ -125,22 +129,22 @@ describe('Checkbox', () => {
 
   describe('color', () => {
     it('default color resolves to theme.text.secondary', () => {
-      renderWithTheme(<Checkbox color="default" data-testid="cb" />)
-      expect(screen.getByTestId('cb')).toHaveStyle({ color: baseTheme.text.secondary })
+      renderWithTheme(<Checkbox color="default" />)
+      expect(root()).toHaveStyle({ color: darkTheme.text.secondary })
     })
 
     it('resolves theme.palette[color].main for named colors', () => {
       const colors = ['primary', 'secondary', 'success', 'error', 'info', 'warning'] as const
       colors.forEach((color) => {
-        const { unmount } = renderWithTheme(<Checkbox color={color} data-testid="cb" />)
-        expect(screen.getByTestId('cb')).toHaveStyle({ color: baseTheme.palette[color].main })
+        const { unmount } = renderWithTheme(<Checkbox color={color} />)
+        expect(root()).toHaveStyle({ color: darkTheme.palette[color].main })
         unmount()
       })
     })
 
     it('does not forward color to DOM', () => {
-      renderWithTheme(<Checkbox color="primary" data-testid="cb" />)
-      expect(screen.getByTestId('cb')).not.toHaveAttribute('color')
+      renderWithTheme(<Checkbox color="primary" />)
+      expect(root()).not.toHaveAttribute('color')
     })
   })
 
@@ -163,8 +167,8 @@ describe('Checkbox', () => {
     })
 
     it('reads augmented sizes from theme.icon (the theme supplies the glyph size)', () => {
-      const augmented = createTheme(baseTheme, {
-        sizes: { xl: { ...baseTheme.sizes.lg } } as Partial<Theme['sizes']>,
+      const augmented = createTheme(darkTheme, {
+        sizes: { xl: { ...darkTheme.sizes.lg } } as Partial<Theme['sizes']>,
         icon: { xl: '2rem' } as Partial<Theme['icon']>,
       })
       const { container } = renderWithTheme(<Checkbox size={'xl' as CheckboxSize} />, {
@@ -174,8 +178,8 @@ describe('Checkbox', () => {
     })
 
     it('does not forward size to DOM', () => {
-      renderWithTheme(<Checkbox size="md" data-testid="cb" />)
-      expect(screen.getByTestId('cb')).not.toHaveAttribute('size')
+      renderWithTheme(<Checkbox size="md" />)
+      expect(root()).not.toHaveAttribute('size')
     })
   })
 
@@ -183,13 +187,13 @@ describe('Checkbox', () => {
 
   describe('fullWidth', () => {
     it('sets width 100% on root', () => {
-      renderWithTheme(<Checkbox fullWidth data-testid="cb" />)
-      expect(screen.getByTestId('cb')).toHaveStyle({ width: '100%' })
+      renderWithTheme(<Checkbox fullWidth />)
+      expect(root()).toHaveStyle({ width: '100%' })
     })
 
     it('does not forward fullWidth to DOM', () => {
-      renderWithTheme(<Checkbox fullWidth data-testid="cb" />)
-      expect(screen.getByTestId('cb')).not.toHaveAttribute('fullWidth')
+      renderWithTheme(<Checkbox fullWidth />)
+      expect(root()).not.toHaveAttribute('fullWidth')
     })
   })
 
@@ -268,8 +272,8 @@ describe('Checkbox', () => {
     })
 
     it('forwards className to the root', () => {
-      renderWithTheme(<Checkbox className="custom" data-testid="cb" />)
-      expect(screen.getByTestId('cb')).toHaveClass('custom')
+      renderWithTheme(<Checkbox className="custom" />)
+      expect(root()).toHaveClass('custom')
     })
   })
 
@@ -297,10 +301,10 @@ describe('Checkbox', () => {
     it('inherits color from FormControl', () => {
       renderWithTheme(
         <FormControl color="success">
-          <Checkbox data-testid="cb" />
+          <Checkbox />
         </FormControl>
       )
-      expect(screen.getByTestId('cb')).toHaveStyle({ color: baseTheme.palette.success.main })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.success.main })
     })
 
     it('sets aria-describedby from the FormControl helper text', () => {
@@ -326,12 +330,18 @@ describe('Checkbox', () => {
     it('lets an explicit color override context', () => {
       renderWithTheme(
         <FormControl color="success">
-          <Checkbox color="error" data-testid="cb" />
+          <Checkbox color="error" />
         </FormControl>
       )
-      expect(screen.getByTestId('cb')).toHaveStyle({ color: baseTheme.palette.error.main })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.error.main })
     })
   })
+})
+
+describeMain('Checkbox', (props) => <Checkbox {...props} />, {
+  root,
+  main: () => screen.getByRole('checkbox'),
+  hasId: true,
 })
 
 describe('Checkbox overrides', () => {
@@ -351,7 +361,6 @@ describe('Checkbox overrides', () => {
   it('puts the style, class name and attributes of each slot on its element', () => {
     renderWithTheme(
       <Checkbox
-        data-testid="root"
         slotProps={{
           root: mark('root'),
           input: mark('input'),
@@ -362,7 +371,7 @@ describe('Checkbox overrides', () => {
         Accept
       </Checkbox>
     )
-    expectMarked(screen.getByTestId('root'), 'root')
+    expectMarked(root(), 'root')
     expectMarked(screen.getByRole('checkbox'), 'input')
     expectMarked(screen.getByText('Accept').previousElementSibling, 'icon')
     expectMarked(screen.getByText('Accept'), 'label')
@@ -371,13 +380,12 @@ describe('Checkbox overrides', () => {
   it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
     renderWithTheme(
       <Checkbox
-        data-testid="root"
         className="own"
         style={[false, null, undefined, overrides.second]}
         slotProps={{ root: { className: 'slot', style: overrides.first } }}
       />
     )
-    expect(screen.getByTestId('root')).toHaveClass('slot', 'own')
-    expect(lastColor(screen.getByTestId('root'))).toBe('rgb(4, 5, 6)')
+    expect(root()).toHaveClass('slot', 'own')
+    expect(lastColor(root())).toBe('rgb(4, 5, 6)')
   })
 })

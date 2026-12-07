@@ -13,6 +13,11 @@ README bodies.
 | ----------- | ------------------ | ------------------------------------------------------------------- |
 | `children`  | `string`           | The markdown source to render.                                      |
 | `slotProps` | `PreviewSlotProps` | Per-element prop overrides, merged over the defaults (caller wins). |
+| `className` | `string`           | The class name of the root.                                         |
+| `style`     | `StyleOverride`    | Overrides the CSS of the root; it wins over `slotProps.root.style`. |
+
+The root is the one element the preview draws around the document, so it takes `style`,
+`className`, `data-*` and `aria-*` alike.
 
 ```tsx
 <Preview>{`# Title\n\nSome **bold** text.`}</Preview>

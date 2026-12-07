@@ -3,8 +3,7 @@
 import { useMemo, type ReactNode, type SyntheticEvent } from 'react'
 import { type Theme } from '../theme/themes'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { FormSlot } from './Form.types'
+import type { StyleOverride } from '#overrides'
 import { FormContext } from './FormContext'
 
 // Named styled root - the `<form>` element is theme-customizable via
@@ -26,10 +25,8 @@ export interface FormProps {
   fullWidth?: boolean
   id?: string
   className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<FormSlot>
   /** Skips native browser validation so field-level validation owns the UX. */
   noValidate?: boolean
   'data-testid'?: string
@@ -47,12 +44,9 @@ export function Form({
   textColor,
   disabled,
   fullWidth,
-  id,
   className,
   style,
-  slotProps,
-  noValidate,
-  'data-testid': dataTestid,
+  ...rest
 }: Readonly<FormProps>) {
   const value = useMemo(
     () => ({ size, color, textColor, disabled, fullWidth }),
@@ -61,13 +55,7 @@ export function Form({
 
   return (
     <FormContext.Provider value={value}>
-      <FormRoot
-        id={id}
-        {...mergeOverrides(slotProps?.root, { style, className })}
-        noValidate={noValidate}
-        onSubmit={onSubmit}
-        data-testid={dataTestid}
-      >
+      <FormRoot style={style} className={className} onSubmit={onSubmit} {...rest}>
         {children}
       </FormRoot>
     </FormContext.Provider>

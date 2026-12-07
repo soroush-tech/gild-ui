@@ -7,7 +7,7 @@ import { createElement, type ReactNode } from 'react'
 import { renderToString as renderReact } from 'react-dom/server'
 import { createSSRApp, h, type VNodeChild } from 'vue'
 import { renderToString as renderVue } from 'vue/server-renderer'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { configure as configureReact } from '@gild-ui/react/engine'
 import { ThemeProvider as ReactThemeProvider } from '@gild-ui/react/ThemeProvider'
 import { Button as ReactButton } from '@gild-ui/react/Button'
@@ -24,7 +24,7 @@ import { TextInput } from './TextInput'
 import { Typography } from './Typography'
 import { View } from './View'
 
-configureReact({ serverTheme: baseTheme })
+configureReact({ serverTheme: darkTheme })
 
 // A document as a string that does not depend on how it was written: comments dropped, attributes and
 // classes sorted.
@@ -47,11 +47,11 @@ const normalized = (html: string): string => {
 }
 
 const web = (element: ReactNode) =>
-  normalized(renderReact(createElement(ReactThemeProvider, { theme: baseTheme }, element)))
+  normalized(renderReact(createElement(ReactThemeProvider, { theme: darkTheme }, element)))
 
 const vue = async (content: () => VNodeChild) =>
   normalized(
-    await renderVue(createSSRApp({ render: () => h(ThemeProvider, { theme: baseTheme }, content) }))
+    await renderVue(createSSRApp({ render: () => h(ThemeProvider, { theme: darkTheme }, content) }))
   )
 
 // The pairs of the same component with the same props: `props` for both, and the content as text.
@@ -207,6 +207,30 @@ const cases: ReadonlyArray<{
     vue: () =>
       h(Modal, { isOpen: true, shouldUsePortal: false, hasBackdrop: false, scroll: 'body' }, () =>
         h('p', 'content')
+      ),
+  },
+  {
+    name: 'Modal with a class and attributes on its root',
+    web: () =>
+      createElement(ReactModal, {
+        isOpen: true,
+        shouldUsePortal: false,
+        className: 'mine',
+        'data-mark': 'm',
+        'aria-description': 'd',
+        children: createElement('p', null, 'content'),
+      } as Parameters<typeof ReactModal>[0]),
+    vue: () =>
+      h(
+        Modal,
+        {
+          isOpen: true,
+          shouldUsePortal: false,
+          class: 'mine',
+          'data-mark': 'm',
+          'aria-description': 'd',
+        },
+        () => h('p', 'content')
       ),
   },
 ]

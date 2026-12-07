@@ -101,7 +101,7 @@ const meta: Meta<typeof Switch> = {
       control: { type: 'inline-radio' },
       options: switchVariantTokens,
       description:
-        '`"outside"` - thumb overflows the track vertically (MUI-style). `"inside"` - thumb is contained within the track (iOS-style). The `size` prop works for both.',
+        '`"outside"` - thumb overflows the track vertically. `"inside"` - thumb is contained within the track. The `size` prop works for both.',
       table: { category: 'Visual', defaultValue: { summary: 'outside' } },
     },
     marked: {

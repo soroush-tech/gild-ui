@@ -1,19 +1,10 @@
-import type {
-  CSSObject as EngineCSSObject,
-  Theme as EngineTheme,
-  ThemeRefs,
-} from '@umber-style/react'
-import { baseTheme as coreBaseTheme } from '@gild-ui/core/theme'
+import type { CSSObject as EngineCSSObject, ThemeRefs } from '@umber-style/react'
+import { darkTheme as coreDarkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from './components'
 
 export type { ThemeComponents }
-import type {
-  DeepPartial,
-  OpenScale,
-  Register,
-  RegisteredTheme,
-  Theme as CoreTheme,
-} from '@gild-ui/core/theme'
+import type { BaseThemeModes, DeepPartial, OpenScale, Register } from '@gild-ui/core/theme'
+import type { ThemeShape as CoreThemeShape } from '@gild-ui/core/internal'
 
 /** Design-system's own style-object shape - the engine stays an internal implementation detail. */
 export type CSSObject = EngineCSSObject
@@ -21,11 +12,12 @@ export type CSSObject = EngineCSSObject
 /**
  * A style contributed from `theme.components` - a plain CSS object, or a
  * callback receiving the theme and the styled root's resolved props
- * (`ownerState`) for conditional styling.
+ * (`ownerState`) for conditional styling. The theme is the shape the themes are built in: the
+ * callbacks are part of the registered themes, so they cannot be typed by them.
  */
 export type ComponentStyle<OwnerState> =
   | CSSObject
-  | ((args: { theme: Theme; ownerState: OwnerState }) => CSSObject)
+  | ((args: { theme: ThemeShape; ownerState: OwnerState }) => CSSObject)
 
 /**
  * The owner-state fields whose types the registered themes widen: the colors, sizes, spacing keys
@@ -69,46 +61,87 @@ export interface ComponentConfig<
   readonly $owner?: OwnerState
 }
 
-/** The core's theme, with the typing of `theme.components` that the libraries and the app add. */
-export interface Theme extends CoreTheme {
+/** The core's shape, with the typing of `theme.components` that the libraries and the app add: what a theme is built in. */
+export interface ThemeShape extends CoreThemeShape {
   /** Optional per-component customization - see `ThemeComponents`. */
   components?: OpenScale<ThemeComponents>
 }
 
-/** This package's `Theme` under a name no other interface of the engine's modules has: the bridge extends the engine's `Theme` from it. */
-export type GildTheme = Theme
+/** The app's theme: the one it registered (see `Register` in the core), or this package's `ThemeShape` when it registered none. */
+export type Theme = Register extends { themes: infer T } ? T[keyof T] : ThemeShape
 
-/** The theme the app registered (see `Register` in the core), or this package's `Theme` when it registered none. */
-export type AppTheme = RegisteredTheme<Theme>
+/** This package's `ThemeShape` under a name no other interface of the engine's modules has: the bridge extends the engine's `Theme` from it. */
+export type GildTheme = ThemeShape
 
-/** The parts of the theme that a style function reads as they are: the same ones `baseTheme` marks with `asIs`. */
-interface StyleThemeModes {
-  readonly $modes: {
-    readonly defaults: 'asIs'
-    readonly typography: 'asIs'
-    readonly sizes: 'asIs'
-    readonly layout: 'asIs'
-    readonly transitions: 'asIs'
+/**
+ * The parts of the theme that a style function reads as they are: those `baseTheme` marks with `asIs`,
+ * read from the base theme itself (`BaseThemeModes`), since the `Theme` type does not carry them - so
+ * the marks are said once, in the theme. Optional, as a theme's own `$modes` is. The bridge adds it to
+ * the engine's `Theme` too, so `Global`, `StyleSheet.create` and `keyframes` hand out this type.
+ */
+export interface StyleThemeModes {
+  readonly $modes?: BaseThemeModes
+}
+
+/**
+ * What the bridges (`theme/bridge.ts` here, `src/bridge.ts` of `@gild-ui/vue`) give the engine's
+ * `Theme`: the built-in theme while the app registers no themes - once it does, the registered shape is
+ * the one base of the engine's `Theme`. Either way the theme carries the modes of the library's raw
+ * parts (`StyleThemeModes`), so what `Global`, `StyleSheet.create` and `keyframes` hand a function is
+ * `StyleTheme`, as the theme is at run time.
+ */
+export type GildFallback = Register extends { themes: unknown }
+  ? Record<never, never>
+  : GildTheme & StyleThemeModes
+
+/** What the bridges give the engine's `Register`: the themes the app registers in Gild UI, each with the modes of the raw parts. */
+export type GildEngineRegister = Register extends { themes: infer Themes }
+  ? { themes: { [Name in keyof Themes]: Themes[Name] & StyleThemeModes } }
+  : Record<never, never>
+
+type GildStyleThemes = Register extends { themes: infer Themes }
+  ? { themes: Themes }
+  : Record<never, never>
+
+/**
+ * What the bridges give the `Register` of `@soroush.tech/styled-system`: the style props read the
+ * same registered themes, so an app writes the one registration in Gild UI and nothing else. Without
+ * registered themes the props keep their loose types. The default mode is strict for every scale but
+ * `sizes`, which keeps taking lengths (`width="320px"`); an app overrides any of it with its own
+ * `values` in the engine's `Register`.
+ */
+export interface GildStyleRegister extends GildStyleThemes {
+  defaultValues: {
+    space: 'strict'
+    sizes: 'wide'
+    colors: 'strict'
+    fontSizes: 'strict'
+    fontWeights: 'strict'
+    lineHeights: 'strict'
+    letterSpacings: 'strict'
+    fonts: 'strict'
+    borders: 'strict'
+    borderStyles: 'strict'
+    borderWidths: 'strict'
+    radii: 'strict'
+    shadows: 'strict'
+    zIndices: 'strict'
   }
 }
 
 /**
  * The theme a style function is given (`styled`, `StyleSheet.create`, `keyframes`, `Global`): each token
  * is the CSS variable that holds it, and the parts that are not CSS values (`sizes`, `typography`,
- * `layout`, `transitions`, `breakpoints`, `components`, `defaults`) are what they are. A function given to
- * `Global`, `StyleSheet.create` or `keyframes` (the engine's own, with no modes of the theme) is given
- * `EngineStyleTheme`.
+ * `layout`, `transitions`, `breakpoints`, `components`, `defaults`) are what they are.
  */
-export type StyleTheme = ThemeRefs<AppTheme & StyleThemeModes>
-
-/** The theme the engine hands a style function it was not told the modes for: `Global`, `StyleSheet.create`, `keyframes`. */
-export type EngineStyleTheme = ThemeRefs<EngineTheme>
+export type StyleTheme = ThemeRefs<Theme & StyleThemeModes>
 
 /** Sparse theme patch accepted by `createTheme` and `ThemeProvider`'s `themes` prop. */
-export type ThemeOverride = DeepPartial<Theme>
+export type ThemeOverride = DeepPartial<ThemeShape>
 
 /**
- * The core's base theme, typed as this package's `Theme` - the same object. `createTheme(baseTheme, ...)`
- * then accepts and returns `theme.components` too.
+ * The core's dark theme, typed as this package's `ThemeShape` - the same object: the theme of
+ * whatever has no theme of its own. `createTheme(darkTheme, ...)` then accepts and returns
+ * `theme.components` too.
  */
-export const baseTheme: Theme = coreBaseTheme
+export const darkTheme: ThemeShape = coreDarkTheme

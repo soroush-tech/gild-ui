@@ -1,7 +1,7 @@
-import { dir, rtl } from '@umber-style/rtl'
+import { dir, keep, rtl } from '@umber-style/rtl'
 import { h } from 'vue'
 import { resetForTests } from '@umber-style/vue/testing'
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { View } from '../View'
 import { mountComponent, mountThemed } from '../testing/css'
 import { Direction } from '../Direction'
@@ -15,33 +15,49 @@ const classOf = () =>
     .classes()[0]
 
 describe('configure', () => {
-  it('writes to the library cache with the soroush prefix by default', () => {
-    expect(classOf()).toMatch(/^soroush-/)
-    expect(styleCache.extract().css).toContain('soroush-')
+  it('writes to the library cache with the gild prefix by default', () => {
+    expect(classOf()).toMatch(/^gild-/)
+    expect(styleCache.extract().css).toContain('gild-')
   })
 
-  it('takes a cache and a prefix of its own', () => {
+  it('takes a cache of its own, which writes the same prefix', () => {
     resetForTests()
-    configure({ cache: createCache({ key: 'mine' }), prefix: 'mine' })
-    expect(classOf()).toMatch(/^mine-/)
+    const cache = createCache()
+    configure({ cache })
+    expect(classOf()).toMatch(/^gild-/)
+    expect(cache.extract().css).toContain('gild-')
+    expect(createCache({ nonce: 'abc' }).nonce).toBe('abc')
+  })
+
+  it('puts the prefix in front of a key of the app', () => {
+    resetForTests()
+    configure({ cache: createCache({ key: 'admin' }) })
+    expect(classOf()).toMatch(/^gild-admin-/)
+  })
+
+  it('refuses a cache with another prefix', () => {
+    resetForTests()
+    const foreign = { ...createCache(), key: 'mine' }
+    expect(() => configure({ cache: foreign })).toThrow(/starts with "gild"/)
   })
 
   it('takes the theme of anything with no provider above it', () => {
     resetForTests()
-    configure({ serverTheme: createTheme(baseTheme, { name: 'server' }) })
-    expect(classOf()).toMatch(/^soroush-/)
+    configure({ serverTheme: createTheme(darkTheme, { name: 'server' }) })
+    expect(classOf()).toMatch(/^gild-/)
   })
 
   it('takes no options at all', () => {
     resetForTests()
     expect(() => configure()).not.toThrow()
-    expect(classOf()).toMatch(/^soroush-/)
+    expect(classOf()).toMatch(/^gild-/)
   })
 })
 
 describe('right to left', () => {
   it('re-exports the plugin that mirrors the app, and the value of each direction', () => {
     expect([engine.rtl, engine.dir]).toEqual([rtl, dir])
+    expect(engine.keep).toBe(keep)
   })
 
   it('takes the plugins of the app: with rtl(), a class holds both directions', () => {
@@ -49,8 +65,9 @@ describe('right to left', () => {
     configure({ plugins: [rtl()] })
     mountThemed(() => h(View, { ml: 1 }))
     const { css } = styleCache.extract()
-    expect(css).toMatch(/:dir\(ltr\)\{margin-left:/)
-    expect(css).toMatch(/:dir\(rtl\)\{margin-right:/)
+    // `:where()` keeps each rule as strong as the class alone.
+    expect(css).toMatch(/:where\(:dir\(ltr\)\)\{margin-left:/)
+    expect(css).toMatch(/:where\(:dir\(rtl\)\)\{margin-right:/)
   })
 
   it('has Direction, a wrapper of the direction that takes no space', () => {
@@ -59,6 +76,6 @@ describe('right to left', () => {
     const wrapper = mountComponent(Direction, { dir: 'rtl' }, { default: () => 'text' })
     const area = wrapper.find('[dir="rtl"]')
     expect(area.text()).toBe('text')
-    expect(area.classes()[0]).toMatch(/^soroush-/)
+    expect(area.classes()[0]).toMatch(/^gild-/)
   })
 })

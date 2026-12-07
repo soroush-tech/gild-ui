@@ -3,11 +3,21 @@ import { describe, it, expect, vi } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { createTheme } from '@gild-ui/core/theme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { Radio, type RadioSize } from '../Radio'
 import { toPx } from '../utils/test/toPx'
+import { describeMain } from '../utils/test/describeMain'
+
+// The label around the input: the root, which takes `style`, `className` and the style props.
+const root = () => screen.getByRole('radio').parentElement!
+
+describeMain('Radio', (props) => <Radio {...props} />, {
+  root,
+  main: () => screen.getByRole('radio'),
+  hasId: true,
+})
 
 describe('Radio', () => {
   // ─── element ─────────────────────────────────────────────────────────────────
@@ -19,8 +29,8 @@ describe('Radio', () => {
     })
 
     it('renders a label as root element', () => {
-      renderWithTheme(<Radio data-testid="rb" />)
-      expect(screen.getByTestId('rb').tagName.toLowerCase()).toBe('label')
+      renderWithTheme(<Radio />)
+      expect(root().tagName.toLowerCase()).toBe('label')
     })
   })
 
@@ -83,22 +93,22 @@ describe('Radio', () => {
 
   describe('color', () => {
     it('default color resolves to theme.text.secondary', () => {
-      renderWithTheme(<Radio color="default" data-testid="rb" />)
-      expect(screen.getByTestId('rb')).toHaveStyle({ color: baseTheme.text.secondary })
+      renderWithTheme(<Radio color="default" />)
+      expect(root()).toHaveStyle({ color: darkTheme.text.secondary })
     })
 
     it('resolves theme.palette[color].main for named colors', () => {
       const colors = ['primary', 'secondary', 'success', 'error', 'info', 'warning'] as const
       colors.forEach((color) => {
-        const { unmount } = renderWithTheme(<Radio color={color} data-testid="rb" />)
-        expect(screen.getByTestId('rb')).toHaveStyle({ color: baseTheme.palette[color].main })
+        const { unmount } = renderWithTheme(<Radio color={color} />)
+        expect(root()).toHaveStyle({ color: darkTheme.palette[color].main })
         unmount()
       })
     })
 
     it('does not forward color to DOM', () => {
-      renderWithTheme(<Radio color="primary" data-testid="rb" />)
-      expect(screen.getByTestId('rb')).not.toHaveAttribute('color')
+      renderWithTheme(<Radio color="primary" />)
+      expect(root()).not.toHaveAttribute('color')
     })
   })
 
@@ -121,8 +131,8 @@ describe('Radio', () => {
     })
 
     it('reads augmented sizes from theme.icon (the theme supplies the glyph size)', () => {
-      const augmented = createTheme(baseTheme, {
-        sizes: { xl: { ...baseTheme.sizes.lg } } as Partial<Theme['sizes']>,
+      const augmented = createTheme(darkTheme, {
+        sizes: { xl: { ...darkTheme.sizes.lg } } as Partial<Theme['sizes']>,
         icon: { xl: '2rem' } as Partial<Theme['icon']>,
       })
       const { container } = renderWithTheme(<Radio size={'xl' as RadioSize} />, {
@@ -132,8 +142,8 @@ describe('Radio', () => {
     })
 
     it('does not forward size to DOM', () => {
-      renderWithTheme(<Radio size="md" data-testid="rb" />)
-      expect(screen.getByTestId('rb')).not.toHaveAttribute('size')
+      renderWithTheme(<Radio size="md" />)
+      expect(root()).not.toHaveAttribute('size')
     })
   })
 
@@ -220,8 +230,8 @@ describe('Radio', () => {
 
   describe('accessibility', () => {
     it('forwards className to the root', () => {
-      renderWithTheme(<Radio className="custom" data-testid="rb" />)
-      expect(screen.getByTestId('rb')).toHaveClass('custom')
+      renderWithTheme(<Radio className="custom" />)
+      expect(root()).toHaveClass('custom')
     })
   })
 
@@ -249,10 +259,10 @@ describe('Radio', () => {
     it('inherits color from FormControl', () => {
       renderWithTheme(
         <FormControl color="success">
-          <Radio name="plan" value="pro" data-testid="rb" />
+          <Radio name="plan" value="pro" />
         </FormControl>
       )
-      expect(screen.getByTestId('rb')).toHaveStyle({ color: baseTheme.palette.success.main })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.success.main })
     })
 
     it('sets aria-describedby from the FormControl helper text', () => {
@@ -275,13 +285,30 @@ describe('Radio', () => {
       expect(screen.getByRole('radio')).toHaveAttribute('aria-describedby', 'explicit')
     })
 
+    it('lets a top-level aria-* or data-* attribute win over inputProps', () => {
+      renderWithTheme(
+        <FormControl id="plan">
+          <Radio
+            name="plan"
+            value="pro"
+            aria-describedby="own"
+            data-kind="own"
+            inputProps={{ 'aria-describedby': 'input', 'data-kind': 'input' } as object}
+          />
+          <FormHelperText>Pick one</FormHelperText>
+        </FormControl>
+      )
+      expect(screen.getByRole('radio')).toHaveAttribute('aria-describedby', 'own')
+      expect(screen.getByRole('radio')).toHaveAttribute('data-kind', 'own')
+    })
+
     it('lets an explicit color override context', () => {
       renderWithTheme(
         <FormControl color="success">
-          <Radio name="plan" value="pro" color="error" data-testid="rb" />
+          <Radio name="plan" value="pro" color="error" />
         </FormControl>
       )
-      expect(screen.getByTestId('rb')).toHaveStyle({ color: baseTheme.palette.error.main })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.error.main })
     })
   })
 })

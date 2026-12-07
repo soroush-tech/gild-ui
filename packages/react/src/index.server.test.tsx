@@ -4,11 +4,11 @@ import { resetForTests } from '@umber-style/react/testing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { configure } from './engine/configure'
 import { ThemeProvider } from './theme/ThemeProvider'
-import { baseTheme } from './theme/themes'
+import { darkTheme } from './theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { styled } from './style/styled'
 
-const brand = createTheme(baseTheme, { palette: { primary: { main: '#0a7a5a' } } })
+const brand = createTheme(darkTheme, { palette: { primary: { main: '#0a7a5a' } } })
 beforeAll(() => {
   resetForTests()
   configure({ serverTheme: brand })
@@ -20,14 +20,14 @@ const Badge = styled('span')(({ theme }) => ({
 }))
 
 describe('an app with the theme package and no components, on the server', () => {
-  it('renders a themed, styled element with the theme variables and the soroush class prefix', () => {
+  it('renders a themed, styled element with the theme variables and the gild class prefix', () => {
     const html = renderToString(
       <ThemeProvider theme={brand}>
         <Badge>hello</Badge>
       </ThemeProvider>
     )
-    expect(html).toMatch(/<span class="soroush-[a-z0-9]+">hello<\/span>/)
-    expect(html).toContain('--soroush-')
+    expect(html).toMatch(/<span class="gild-[a-z0-9]+">hello<\/span>/)
+    expect(html).toContain('--gild-')
     expect(html).toContain('#0a7a5a')
   })
 })

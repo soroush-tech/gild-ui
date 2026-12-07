@@ -30,6 +30,7 @@ import { FabMenuContext } from '../FabMenuContext'
 import { useFabMenuLayout } from '../hooks/useFabMenuLayout'
 import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
 import type { FabMenuSlot } from './FabMenu.types'
+import { splitAttributes } from '../../utils/splitAttributes'
 
 export type FabMenuDirection = 'up' | 'down' | 'left' | 'right'
 export type FabMenuAlign = 'start' | 'end'
@@ -179,9 +180,11 @@ export function FabMenu({
   className,
   style,
   slotProps,
-  'data-testid': dataTestid,
-  ...spaceProps
+  ...rest
 }: Readonly<FabMenuProps>) {
+  // `data-*` and `aria-*` go to the trigger, the button the user works; the space props, `style`
+  // and `className` to the root, the box around it and its actions.
+  const [attributes, spaceProps] = splitAttributes(rest)
   const dp = useDefaultProps('FabMenu')
   const asked = directionProp ?? dp.direction ?? 'up'
   const align = alignProp ?? dp.align
@@ -279,7 +282,6 @@ export function FabMenu({
       <FabMenuRoot
         ref={rootRef}
         {...mergeOverrides(slotProps?.root, { style, className })}
-        data-testid={dataTestid}
         onKeyDown={handleKeyDown}
         {...spaceProps}
       >
@@ -309,6 +311,7 @@ export function FabMenu({
           color={color ?? dp.color ?? 'primary'}
           size={size}
           startIcon={isExtended ? triggerIcon : undefined}
+          {...attributes}
           aria-label={isExtended ? undefined : ariaLabel}
           aria-expanded={isOpen}
           aria-controls={isOpen ? listId : undefined}

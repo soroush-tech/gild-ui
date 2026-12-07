@@ -9,26 +9,31 @@ import {
 } from './templates'
 
 describe('createThemesSource', () => {
-  it('default-exports defineThemes of named themes, each createTheme(base, {...literal})', () => {
+  it('default-exports defineThemes of named themes, each createTheme(neutral theme, {...literal})', () => {
     const source = createThemesSource({ isTypeScript: true })
     expect(source.startsWith(MARKER)).toBe(true)
-    expect(source).toMatch(
-      /\nconst themes = defineThemes\(\n {2}\{\n {4}light: createTheme\(baseTheme, \{\n/
+    expect(source).toContain(
+      "import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'"
     )
-    expect(source).toMatch(/\n {4}dark: createTheme\(baseTheme, \{\n/)
+    expect(source).toMatch(
+      /\nconst themes = defineThemes\(\n {2}\{\n {4}\/\/ Brand colors: palette: \{ primary: .*\n {4}light: createTheme\(lightTheme, \{\}\),\n/
+    )
+    expect(source).toMatch(/\n {4}dark: createTheme\(darkTheme, \{\}\),\n/)
     expect(source).toMatch(/\n {2}\},\n {2}\{\} satisfies ThemeComponents\n\)\n/)
     expect(source).toMatch(/\nexport default themes\n$/)
     // Every theme ends with a literal object: no theme is built by a function or from a variable.
     const themeCalls = [...source.matchAll(/createTheme\((\w+), (.)/g)]
     expect(themeCalls.map(([, base, next]) => [base, next])).toEqual([
-      ['baseTheme', '{'],
-      ['baseTheme', '{'],
+      ['lightTheme', '{'],
+      ['darkTheme', '{'],
     ])
+    // No color of a brand: the app sets its own.
+    expect(source).not.toMatch(/#[0-9A-Fa-f]{6}/)
   })
 
-  it('gives a TypeScript app the augmentation stub, as a comment, and the registration; a JavaScript app neither', () => {
+  it('gives a TypeScript app the registration, and no declaration of tokens; a JavaScript app neither', () => {
     const source = createThemesSource({ isTypeScript: true })
-    expect(source).toContain("// declare module '@gild-ui/core/theme' {")
+    expect(source).not.toContain('interface ThemePalette')
     expect(source).toContain(
       "\ndeclare module '@gild-ui/core/theme' {\n  interface Register {\n    themes: typeof themes\n  }\n}\n"
     )

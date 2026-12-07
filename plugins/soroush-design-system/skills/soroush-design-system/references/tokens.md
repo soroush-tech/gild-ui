@@ -2,12 +2,8 @@
 
 # Token contract
 
-Every scale on `theme`, serialized from `baseTheme` (@gild-ui/react 0.1.0).
+Every scale on `theme`, serialized from `darkTheme` (@gild-ui/react 0.1.0).
 Reference tokens through the theme; a literal value in a component is a bug.
-
-## switch
-
-- `theme.switch.thumb` - #FFFFFF
 
 ## radii
 
@@ -225,35 +221,43 @@ Reference tokens through the theme; a literal value in a component is a bug.
 
 - `theme.blur` - 12px
 
+## portraitOpacity
+
+- `theme.portraitOpacity` - 0.8
+
+## switch
+
+- `theme.switch.thumb` - #FFFFFF
+
 ## palette
 
-- `theme.palette.default.main` - #262626
-- `theme.palette.default.light` - #363636
-- `theme.palette.default.dark` - #0E0E0E
+- `theme.palette.default.main` - #424242
+- `theme.palette.default.light` - #4D4D4D
+- `theme.palette.default.dark` - #383838
 - `theme.palette.default.contrastText` - #F2F3F4
-- `theme.palette.primary.main` - #00FC40
-- `theme.palette.primary.light` - #9CFF93
-- `theme.palette.primary.dark` - #006413
+- `theme.palette.primary.main` - #E0E0E0
+- `theme.palette.primary.light` - #F5F5F5
+- `theme.palette.primary.dark` - #BDBDBD
 - `theme.palette.primary.contrastText` - #000000
-- `theme.palette.secondary.main` - #b3eeb1
-- `theme.palette.secondary.light` - #d4f9d2
-- `theme.palette.secondary.dark` - #5acc57
+- `theme.palette.secondary.main` - #9E9E9E
+- `theme.palette.secondary.light` - #C2C2C2
+- `theme.palette.secondary.dark` - #7A7A7A
 - `theme.palette.secondary.contrastText` - #000000
-- `theme.palette.success.main` - #009928
-- `theme.palette.success.light` - #00FC40
-- `theme.palette.success.dark` - #006413
-- `theme.palette.success.contrastText` - #FFFFFF
-- `theme.palette.error.main` - #FF3B30
-- `theme.palette.error.light` - #FF9590
-- `theme.palette.error.dark` - #E0251A
-- `theme.palette.error.contrastText` - #FFFFFF
-- `theme.palette.info.main` - #00B8D9
-- `theme.palette.info.light` - #33D9FF
-- `theme.palette.info.dark` - #0099CC
+- `theme.palette.success.main` - #66BB6A
+- `theme.palette.success.light` - #81C784
+- `theme.palette.success.dark` - #43A047
+- `theme.palette.success.contrastText` - #000000
+- `theme.palette.error.main` - #E57373
+- `theme.palette.error.light` - #EF9A9A
+- `theme.palette.error.dark` - #E53935
+- `theme.palette.error.contrastText` - #000000
+- `theme.palette.info.main` - #29B6F6
+- `theme.palette.info.light` - #4FC3F7
+- `theme.palette.info.dark` - #0288D1
 - `theme.palette.info.contrastText` - #000000
-- `theme.palette.warning.main` - #FFD930
-- `theme.palette.warning.light` - #FFF0A0
-- `theme.palette.warning.dark` - #CCA800
+- `theme.palette.warning.main` - #FFA726
+- `theme.palette.warning.light` - #FFB74D
+- `theme.palette.warning.dark` - #F57C00
 - `theme.palette.warning.contrastText` - #000000
 
 ## background
@@ -267,7 +271,7 @@ Reference tokens through the theme; a literal value in a component is a bug.
 - `theme.background.secondary` - #1A1A1A
 - `theme.background.paper` - #131313
 - `theme.background.terminal` - #000000
-- `theme.background.grid` - #00FC400F
+- `theme.background.grid` - #FFFFFF0F
 - `theme.background.transparent` - #00000000
 - `theme.background.scrollbar` - #B3B3B380
 - `theme.background.scrollbarTrack` - #38383880
@@ -276,20 +280,20 @@ Reference tokens through the theme; a literal value in a component is a bug.
 
 - `theme.text.inherit` - inherit
 - `theme.text.initial` - #FFFFFF
-- `theme.text.primary` - #00FC40
+- `theme.text.primary` - #F2F2F2
 - `theme.text.secondary` - #9C9C9C
-- `theme.text.disabled` - #363636
-- `theme.text.error` - #D70015
-- `theme.text.success` - #009928
-- `theme.text.info` - #00B8D9
-- `theme.text.warning` - #8C6D00
+- `theme.text.disabled` - #666666
+- `theme.text.error` - #E57373
+- `theme.text.success` - #66BB6A
+- `theme.text.info` - #29B6F6
+- `theme.text.warning` - #FFA726
 
 ## border
 
 - `theme.border.default` - #262626
-- `theme.border.light` - #E8FFE51A
-- `theme.border.primary` - #00FC40
-- `theme.border.dark` - #006413
+- `theme.border.light` - #FFFFFF1A
+- `theme.border.primary` - #E0E0E0
+- `theme.border.dark` - #616161
 
 ## skeleton
 
@@ -302,10 +306,6 @@ Reference tokens through the theme; a literal value in a component is a bug.
 ## portraitBlend
 
 - `theme.portraitBlend` - screen
-
-## portraitOpacity
-
-- `theme.portraitOpacity` - 0.8
 
 ## shadow
 

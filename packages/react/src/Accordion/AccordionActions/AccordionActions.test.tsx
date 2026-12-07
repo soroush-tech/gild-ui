@@ -2,13 +2,13 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '../../theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from '../AccordionSummary'
 import { AccordionActions } from './AccordionActions'
 import { themeWith } from '../../utils/test/themeWith'
-import { lastColor, overrides } from '../../utils/test/overrides'
+import { rootCases } from '../../utils/test/rootCases'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -35,7 +35,7 @@ describe('AccordionActions', () => {
 
   it('pads at the sides, and not without gutters', () => {
     const { unmount } = renderWithTheme(view())
-    expect(screen.getByTestId('actions')).toHaveStyle({ paddingLeft: baseTheme.space[2] })
+    expect(screen.getByTestId('actions')).toHaveStyle({ paddingLeft: darkTheme.space[2] })
     unmount()
     renderWithTheme(view(false))
     expect(screen.getByTestId('actions')).toHaveStyle({ paddingLeft: '0px' })
@@ -57,48 +57,19 @@ describe('AccordionActions', () => {
 })
 
 describe('AccordionActions overrides', () => {
-  it('puts the style, class name and attributes of the root slot on its root', () => {
-    renderWithTheme(
-      <Accordion>
-        <AccordionSummary>Title</AccordionSummary>
-        <AccordionActions
-          data-testid="actions"
-          slotProps={{
-            root: {
-              className: 'slot',
-              style: overrides.first,
-              'data-mark': 'a',
-              'aria-label': 'Actions',
-            },
-          }}
-        >
-          Save
-        </AccordionActions>
-      </Accordion>
+  it.each(
+    rootCases(
+      (props) => (
+        <Accordion>
+          <AccordionSummary>Title</AccordionSummary>
+          <AccordionActions data-testid="actions" {...props}>
+            Save
+          </AccordionActions>
+        </Accordion>
+      ),
+      () => screen.getByTestId('actions')
     )
-    const actions = screen.getByTestId('actions')
-    expect(actions).toHaveClass('slot')
-    expect(actions).toHaveAttribute('data-mark', 'a')
-    expect(actions).toHaveAttribute('aria-label', 'Actions')
-    expect(lastColor(actions)).toBe('rgb(1, 2, 3)')
-  })
-
-  it('lets the style prop win over slotProps.root.style, and joins the class names', () => {
-    renderWithTheme(
-      <Accordion>
-        <AccordionSummary>Title</AccordionSummary>
-        <AccordionActions
-          data-testid="actions"
-          className="own"
-          style={[false, overrides.second]}
-          slotProps={{ root: { className: 'slot', style: overrides.first } }}
-        >
-          Save
-        </AccordionActions>
-      </Accordion>
-    )
-    const actions = screen.getByTestId('actions')
-    expect(actions).toHaveClass('slot', 'own')
-    expect(lastColor(actions)).toBe('rgb(4, 5, 6)')
+  )('$name', ({ run, expected }) => {
+    expect(run()).toEqual(expected)
   })
 })

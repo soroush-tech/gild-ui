@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { LayoutProvider } from './LayoutProvider'
-import { baseTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from './themes'
 import { type ThemeLayout } from '@gild-ui/core/theme'
 
 type Derive = (outer: Theme) => Theme
@@ -25,15 +25,15 @@ const derivedFor = (layout: ThemeLayout, outer: Theme) => {
 
 describe('LayoutProvider, the theme it gives the engine', () => {
   it('is the same object for the same outer theme and layout, render after render', () => {
-    expect(derivedFor(page, baseTheme)).toBe(derivedFor(page, baseTheme))
+    expect(derivedFor(page, darkTheme)).toBe(derivedFor(page, darkTheme))
   })
 
   it('is another object for another layout or another outer theme', () => {
-    expect(derivedFor({ ...page }, baseTheme)).not.toBe(derivedFor(page, baseTheme))
-    expect(derivedFor(page, { ...baseTheme })).not.toBe(derivedFor(page, baseTheme))
+    expect(derivedFor({ ...page }, darkTheme)).not.toBe(derivedFor(page, darkTheme))
+    expect(derivedFor(page, { ...darkTheme })).not.toBe(derivedFor(page, darkTheme))
   })
 
   it('builds on the base theme where no theme provider is above', () => {
-    expect(derivedFor(page, {} as Theme)).toBe(derivedFor(page, baseTheme))
+    expect(derivedFor(page, {} as Theme)).toBe(derivedFor(page, darkTheme))
   })
 })

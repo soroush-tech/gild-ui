@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { FormControl } from '../FormControl'
@@ -11,6 +11,7 @@ import { FormHelperText } from '../FormHelperText'
 import { RangeInput, type RangeInputProps } from './RangeInput'
 import { toPx } from '../utils/test/toPx'
 import { themeWith } from '../utils/test/themeWith'
+import { describeMain } from '../utils/test/describeMain'
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -21,12 +22,13 @@ const withTheme = (theme: Theme) =>
 
 const sliders = () => screen.getAllByRole('slider') as HTMLInputElement[]
 const slider = () => sliders()[0]
-const root = () => screen.getByTestId('range')
+// The input sits in its thumb, in the root: the root takes `style`, `className` and the style props.
+const root = () => screen.getAllByRole('slider')[0].parentElement!.parentElement!
 const press = (key: string, index = 0, init: Partial<KeyboardEventInit> = {}) =>
   fireEvent.keyDown(sliders()[index], { key, ...init })
 
 const range = (props: Partial<RangeInputProps> = {}) => (
-  <RangeInput data-testid="range" aria-label="Volume" {...props} />
+  <RangeInput aria-label="Volume" {...props} />
 )
 
 // jsdom lays nothing out: the pointer needs a box - 200 wide and tall, its start at 100 - to be along.
@@ -485,8 +487,8 @@ describe('RangeInput', () => {
   })
 
   it('draws a size the theme adds with a rail of the medium thickness', () => {
-    const theme = createTheme(baseTheme, {
-      sizes: { xl: { ...baseTheme.sizes.lg } },
+    const theme = createTheme(darkTheme, {
+      sizes: { xl: { ...darkTheme.sizes.lg } },
       icon: { xl: '2rem' },
     } as never)
     render(range({ size: 'xl' as never }), { wrapper: withTheme(theme) })
@@ -608,7 +610,7 @@ describe('RangeInput', () => {
       })
     )
     expect(root()).toHaveClass('mine')
-    expect(root()).toHaveStyle({ padding: baseTheme.space[1], width: '300px' })
+    expect(root()).toHaveStyle({ padding: darkTheme.space[1], width: '300px' })
     expect(slider()).toHaveAttribute('aria-describedby', 'hint')
     expect(slider()).toHaveAttribute('aria-labelledby', 'heading')
     expect(slider()).toHaveAttribute('id', 'own-id')
@@ -616,7 +618,7 @@ describe('RangeInput', () => {
 
   it('takes a size, and a vertical one stands up', () => {
     const { unmount } = renderWithTheme(range({ size: 'lg' }))
-    expect(root()).toHaveStyle({ height: toPx(baseTheme.icon.lg) })
+    expect(root()).toHaveStyle({ height: toPx(darkTheme.icon.lg) })
     unmount()
     renderWithTheme(range({ orientation: 'vertical' }))
     expect(root()).toHaveStyle({ height: toPx('12rem') })
@@ -627,7 +629,7 @@ describe('RangeInput', () => {
       renderWithTheme(
         <FormControl id="volume">
           <FormLabel>Volume</FormLabel>
-          <RangeInput data-testid="range" defaultValue={[10, 20]} />
+          <RangeInput defaultValue={[10, 20]} />
           <FormHelperText>Loud or quiet.</FormHelperText>
         </FormControl>
       )
@@ -645,7 +647,7 @@ describe('RangeInput', () => {
     it('has no label to point at without a FormLabel', () => {
       renderWithTheme(
         <FormControl id="volume">
-          <RangeInput data-testid="range" aria-label="Volume" />
+          <RangeInput aria-label="Volume" />
         </FormControl>
       )
       expect(slider()).not.toHaveAttribute('aria-labelledby')
@@ -655,27 +657,27 @@ describe('RangeInput', () => {
     it("takes the field's size, error and disabled state - its own props winning", () => {
       const { unmount } = renderWithTheme(
         <FormControl size="lg" error disabled>
-          <RangeInput data-testid="range" aria-label="Volume" />
+          <RangeInput aria-label="Volume" />
         </FormControl>
       )
-      expect(root()).toHaveStyle({ height: toPx(baseTheme.icon.lg) })
+      expect(root()).toHaveStyle({ height: toPx(darkTheme.icon.lg) })
       expect(slider()).toHaveAttribute('aria-invalid', 'true')
       expect(slider()).toBeDisabled()
       unmount()
       renderWithTheme(
         <FormControl size="lg" disabled>
-          <RangeInput data-testid="range" aria-label="Volume" size="sm" disabled={false} />
+          <RangeInput aria-label="Volume" size="sm" disabled={false} />
         </FormControl>
       )
       expect(slider()).toBeEnabled()
-      expect(root()).toHaveStyle({ height: toPx(baseTheme.icon.sm) })
+      expect(root()).toHaveStyle({ height: toPx(darkTheme.icon.sm) })
     })
 
     it("takes the field's color, and the error color over it", () => {
       const color = (error: boolean) => {
         const { unmount } = renderWithTheme(
           <FormControl color="success" error={error}>
-            <RangeInput data-testid="range" aria-label="Volume" valueLabel="on" />
+            <RangeInput aria-label="Volume" valueLabel="on" />
           </FormControl>
         )
         const background = getComputedStyle(screen.getByText('0')).backgroundColor
@@ -722,5 +724,44 @@ describe('RangeInput', () => {
     )
     expect(slider()).toHaveAttribute('step', 'any')
     expect(screen.queryByText('10')).toBeNull()
+  })
+})
+
+describeMain('RangeInput', (props) => <RangeInput aria-label="Volume" {...props} />, {
+  root,
+  main: slider,
+  hasId: true,
+})
+
+describe('RangeInput attributes of two thumbs', () => {
+  it('puts aria-* on every thumb, and data-* and id on the first only', () => {
+    renderWithTheme(
+      <RangeInput
+        defaultValue={[10, 20]}
+        id="level"
+        aria-label="Level"
+        aria-description="Two ends"
+        data-testid="level"
+      />
+    )
+    expect(sliders().map((input) => input.getAttribute('aria-description'))).toEqual([
+      'Two ends',
+      'Two ends',
+    ])
+    expect(screen.getByTestId('level')).toBe(sliders()[0])
+    expect(sliders()[0]).toHaveAttribute('id', 'level')
+    expect(sliders()[1]).not.toHaveAttribute('data-testid')
+    expect(root()).not.toHaveAttribute('data-testid')
+  })
+
+  it('lets getAriaLabel name each thumb over aria-label', () => {
+    renderWithTheme(
+      <RangeInput
+        defaultValue={[10, 20]}
+        aria-label="Level"
+        getAriaLabel={(index) => (index ? 'Top' : 'Bottom')}
+      />
+    )
+    expect(sliders().map((input) => input.getAttribute('aria-label'))).toEqual(['Bottom', 'Top'])
   })
 })

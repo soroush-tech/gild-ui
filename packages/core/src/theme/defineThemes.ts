@@ -1,4 +1,4 @@
-import type { Theme } from './types'
+import type { ThemeShape } from './shape'
 
 type Opaque =
   | string
@@ -103,7 +103,7 @@ const firstDifference = (a: unknown, b: unknown, path: string): string | undefin
 // Development only: server components render with the default theme's raw tokens and the browser
 // cannot correct them, so a theme that differs in one is a page that shows two values. Every theme
 // is compared with the first, which is the one an app gives `configure` as its default.
-const warnAboutRawTokens = (themes: Record<string, Theme>) => {
+const warnAboutRawTokens = (themes: Record<string, ThemeShape>) => {
   const [[firstName, base] = []] = Object.entries(themes)
   if (!base) return
   for (const [name, theme] of Object.entries(themes)) {
@@ -111,7 +111,7 @@ const warnAboutRawTokens = (themes: Record<string, Theme>) => {
       const found = firstDifference(at(base, path), at(theme, path), path)
       if (!found) continue
       console.warn(
-        `[soroush] Theme "${name}" and "${firstName}" differ at ${found}: server components always render with the serverTheme you pass to configure. Keep raw tokens (breakpoints, sizes, typography, layout, transitions, defaults) the same in every theme; colours, spacing and font sizes may differ.`
+        `[gild-ui] Theme "${name}" and "${firstName}" differ at ${found}: server components always render with the serverTheme you pass to configure. Keep raw tokens (breakpoints, sizes, typography, layout, transitions, defaults) the same in every theme; colours, spacing and font sizes may differ.`
       )
       return
     }
@@ -132,7 +132,7 @@ const warnAboutRawTokens = (themes: Record<string, Theme>) => {
  * requires a theme object not to change once it is in use.
  */
 export const defineThemes = <
-  T extends Record<string, Theme>,
+  T extends Record<string, ThemeShape>,
   C extends object = Record<never, never>,
 >(
   themes: T & Mismatches<T>,

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { Badge, type BadgeProps } from './Badge'
@@ -105,8 +105,8 @@ describe('Badge', () => {
 
     it('turns the pull round right to left', () => {
       render(<div dir="rtl">{view()}</div>, { wrapper: ThemeProvider })
-      // The rule for right to left sits in the stylesheet under [dir="rtl"].
-      const rtl = getStyleRulesFor(mark(), '[dir="rtl"]')
+      // The rule for right to left sits in the stylesheet under :dir(rtl).
+      const rtl = getStyleRulesFor(mark(), ':dir(rtl)')
       expect(rtl.map((rule) => rule.style.getPropertyValue('transform'))).toContain(
         'translate(-50%, -50%)'
       )
@@ -117,8 +117,8 @@ describe('Badge', () => {
     it('is the error color by default, with its contrast text', () => {
       renderWithTheme(view())
       expect(mark()).toHaveStyle({
-        backgroundColor: baseTheme.palette.error.main,
-        color: baseTheme.palette.error.contrastText,
+        backgroundColor: darkTheme.palette.error.main,
+        color: darkTheme.palette.error.contrastText,
       })
     })
 
@@ -127,8 +127,8 @@ describe('Badge', () => {
       (color) => {
         renderWithTheme(view({ color }))
         expect(mark()).toHaveStyle({
-          backgroundColor: baseTheme.palette[color].main,
-          color: baseTheme.palette[color].contrastText,
+          backgroundColor: darkTheme.palette[color].main,
+          color: darkTheme.palette[color].contrastText,
         })
       }
     )
@@ -201,7 +201,7 @@ describe('Badge', () => {
       })
       const { unmount } = render(view(), { wrapper: withTheme(theme) })
       expect(mark()).toHaveStyle({
-        backgroundColor: baseTheme.palette.info.main,
+        backgroundColor: darkTheme.palette.info.main,
         bottom: '14%',
         width: '8px',
       })
@@ -230,6 +230,6 @@ describe('Badge', () => {
   it('takes space props, a class name and a test id on its root', () => {
     renderWithTheme(view({ className: 'extra', m: 1 }))
     expect(root()).toHaveClass('extra')
-    expect(root()).toHaveStyle({ margin: baseTheme.space[1] })
+    expect(root()).toHaveStyle({ margin: darkTheme.space[1] })
   })
 })

@@ -3,8 +3,7 @@
 import { type HTMLAttributes } from 'react'
 import { PaginationItem, type PaginationItemSize } from '../../Pagination'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { TablePaginationActionsSlot } from './TablePaginationActions.types'
+import type { StyleOverride } from '#overrides'
 import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 
@@ -27,10 +26,8 @@ export interface TablePaginationActionsProps extends Omit<HTMLAttributes<HTMLDiv
   shouldShowLastButton?: boolean
   /** Button density - resolves against `theme.sizes`. Default: `'sm'`. */
   size?: PaginationItemSize
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
   style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TablePaginationActionsSlot>
 }
 
 const ActionsRoot = styled('div', {
@@ -60,7 +57,6 @@ export function TablePaginationActions({
   size: sizeProp,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<TablePaginationActionsProps>) {
   const theme = useTheme()
@@ -72,7 +68,7 @@ export function TablePaginationActions({
   const isLastDisabled = disabled || count === -1 || page >= lastPage
 
   return (
-    <ActionsRoot {...mergeOverrides(slotProps?.root, { style, className })} {...rest}>
+    <ActionsRoot style={style} className={className} {...rest}>
       {shouldShowFirstButton && (
         <PaginationItem
           type="first"

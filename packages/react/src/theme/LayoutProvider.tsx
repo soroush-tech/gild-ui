@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type { ReactNode } from 'react'
 import { derivedBy } from './derivedTheme'
 import { getEngine, ThemeProvider } from '../styleEngine'
-import { baseTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from './themes'
 import { createTheme, type ThemeLayout } from '@gild-ui/core/theme'
 import { deepMerge } from '@gild-ui/core/utils'
 
@@ -49,7 +49,7 @@ export function LayoutProvider({ layout, children }: Readonly<LayoutProviderProp
     (outer: Theme) => {
       // Without a ThemeProvider, the engine's theme is `{}` - build on the base theme the app
       // gave the engine (the default theme of `defineThemes`), which is the built-in one when it has none.
-      const theme = 'breakpoints' in outer ? outer : (getEngine().givenTheme ?? baseTheme)
+      const theme = 'breakpoints' in outer ? outer : (getEngine().givenTheme ?? darkTheme)
       return withLayout(theme, layout)
     },
     [layout]

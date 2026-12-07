@@ -1,6 +1,6 @@
 import { type HTMLAttributes } from 'react'
 import type { SpaceProps, PaddingProps } from '@soroush.tech/styled-system'
-import { styled, keyframes } from '../style/styled'
+import { alpha, styled, keyframes } from '../style/styled'
 import { type StyleTheme, type Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { system, variant as styledVariant, space } from '@soroush.tech/styled-system'
@@ -69,9 +69,11 @@ const radiusSystem = system({
 const circularStyle = ({ variant }: SkeletonProps) =>
   variant === 'circular' ? { borderRadius: '50%' } : {}
 
+// A veil of the text colour, not a surface colour: it shows on any surface it sits on (a page, a
+// card, a dialog), in a light theme and a dark one. A surface colour vanished on that same surface.
 const baseStyle = ({ theme }: SkeletonProps & { theme: StyleTheme }) => ({
   display: 'block',
-  backgroundColor: theme.background.default,
+  backgroundColor: alpha(theme.text.primary, 0.11),
 })
 
 // Number → px (the engine's default); string → raw. Empty text skeletons get a line's height via the nbsp trick.

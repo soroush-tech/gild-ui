@@ -19,7 +19,7 @@ How the theme is built, how components are structured, and the conventions every
 
 ## Theme
 
-`src/theme/themes.ts` exports `baseTheme` - one complete, dark-schemed default `Theme`. Its color values are raw hex literals: palettes belong to the consumer, who owns the brand color files and builds every brand theme with `createTheme(baseTheme, ...)` (this site's palettes and `light`/`dark` themes live in `apps/web/src/theme/`). Components must never hardcode colors - they read theme tokens only; `baseTheme` is the single place in the package where hex values are allowed.
+`@gild-ui/core/theme` ships three themes: `baseTheme`, the structure with no color, and `lightTheme` and `darkTheme`, `baseTheme` with neutral colors (`src/theme/themes.ts` here types `darkTheme` as this package's `ThemeShape`, the theme of whatever has none). Their color values are raw hex literals: palettes belong to the consumer, who owns the brand color files and builds every brand theme with `createTheme(lightTheme, ...)` or `createTheme(darkTheme, ...)`, or every color with `createTheme(baseTheme, ...)` (this site's palettes and `light`/`dark` themes live in `apps/web/src/theme/`). Components must never hardcode colors - they read theme tokens only; the core's three theme files are the single place in the packages where hex values are allowed.
 
 Rgba opacity is expressed via hex suffix - `#FFFFFFB3` = rgba(255,255,255,0.7). Never use `rgba()` strings directly.
 
@@ -51,7 +51,7 @@ Each scale is a named, consumer-extensible interface (declared in `src/theme/the
 
 ### Theme augmentation
 
-The entire type layer is declared natively - as plain exported interfaces owned by this package - in `src/theme/themes.ts`. `Theme` is this package's own type, not the engine's: the styling engine is an internal implementation detail (see `src/styleEngine.ts`) and is never part of the public type surface. `declare module '@gild-ui/core/theme'` is the augmentation surface consumers use to extend scales by declaration merging; it survives tsdown's chunked d.ts output the same way augmenting an external module used to (verified by `type-tests/augmentation.ts`).
+The entire type layer is declared natively - as plain exported interfaces owned by this package - in `src/theme/themes.ts`. `Theme` is this package's own type, not the engine's: the styling engine is an internal implementation detail (see `src/styleEngine.ts`) and is never part of the public type surface. `Theme` is the app's registered theme (`ThemeShape`, the built-in shape, when none is registered), so a key the app's themes add is typed with no declaration; what builds a theme (`createTheme`, `defineThemes`, `baseTheme`, a `components` callback's `theme`) is typed by `ThemeShape`, never `Theme`, which is computed from it. `declare module '@gild-ui/core/theme'` is the augmentation surface a library uses to add a theme key of its own (`ThemeShape`, or a scale interface) by declaration merging; it survives tsdown's chunked d.ts output the same way augmenting an external module used to (verified by `type-tests/augmentation.ts`).
 
 ```ts
 import { type Theme } from '@gild-ui/core/theme'
@@ -60,9 +60,9 @@ type MyColorProp = keyof Theme['text'] // 'inherit' | 'initial' | 'primary' | ..
 type MyBgProp = keyof Theme['background'] // 'backdrop' | 'modal' | 'primary' | ...
 ```
 
-**Consumers of the published package** extend scales by augmenting `@gild-ui/core/theme` (see the README's "Theming" section), build the values with `createTheme(base, overrides)`, and pass the finished theme to `ThemeProvider`'s `theme` prop. `type-tests/augmentation.ts` (run by `pnpm test:types`) verifies this recipe against the real dist d.ts.
+**Consumers of the published package** add keys in their themes, built with `createTheme(base, overrides)` and registered once (see the README's "Theming" section), and pass a finished theme to `ThemeProvider`'s `theme` prop; they declare nothing per key. `type-tests/augmentation.ts` (run by `pnpm test:types`) verifies this recipe against the real dist d.ts.
 
-**The in-repo app must NOT augment scale interfaces with new keys** - the monorepo consumes package _source_, so a merged required key would fail the `light: Theme` completeness check inside `src/theme/themes.ts`. The app only overrides values (`apps/web/src/theme/themes.ts` via `createTheme`).
+**The in-repo app must NOT augment scale interfaces with new keys** - the monorepo consumes package _source_, so a merged required key would fail the `ThemeShape` completeness check of `baseTheme` inside `src/theme/themes.ts`. The app only overrides values (`apps/web/src/theme/themes.ts` via `createTheme`).
 
 **New scale interfaces must be declared natively in `src/theme/themes.ts`** (not inside a `declare module` block - this package owns them outright), so member identity stays stable across d.ts chunks.
 
@@ -109,7 +109,7 @@ Rules when converting a component:
 - Do NOT use top-level `name:` in argTypes (breaks `controls.include` matching)
 - Always add `table.category` - use: Content · Typography · Layout · Visual · Spacing · State · Progress · Behavior · Focus - make sure it matches the category; if unsure, suggest a name and verify before implementing.
 
-**No hardcoded hex values in components** - all component colors read theme tokens; hex literals are allowed only inside `themes.ts` (`baseTheme`) and test/story fixtures. Rgba opacity uses the hex suffix pattern: `#FFFFFFB3`.
+**No hardcoded hex values in components** - all component colors read theme tokens; hex literals are allowed only inside the core's theme files (`baseTheme.ts`, `lightTheme.ts`, `darkTheme.ts`) and test/story fixtures. Rgba opacity uses the hex suffix pattern: `#FFFFFFB3`.
 
 **`Typography` is the reference implementation** - follow its structure for every new component.
 
@@ -146,7 +146,19 @@ export interface MyComponentProps
 
 Export prop types - Storybook's `storiesOptions.ts` will import and use them in `satisfies` constraints.
 
-Every component that renders an element takes `style?: StyleOverride` and, when it has slots, `slotProps?: SlotProps<NameSlot>` (both from `style/overrides.ts`; `NameSlot` is the union in `Name.types.ts`). Omit React's `style` from the HTML props it extends. `style` goes to the root styled element, and each slot's element takes `{...slotProps?.slot}`; the root merges `mergeOverrides(slotProps?.root, { style, className })`, so the `style` prop wins over `slotProps.root.style`. A component that renders no element of its own (a provider, a transition wrapper) takes neither. See [`docs/style.md`](./docs/style.md).
+Every component that renders an element takes `style?: StyleOverride` and, when it has slots besides `root`, `slotProps?: SlotProps<NameSlot>` (both from `style/overrides.ts`; `NameSlot` is the union in `Name.types.ts`). Omit React's `style` from the HTML props it extends. `style` goes to the root styled element, and each slot's element takes `{...slotProps?.slot}`; the root merges `mergeOverrides(slotProps?.root, { style, className })`, so the `style` prop wins over `slotProps.root.style`. A component whose only slot is `root` takes no `slotProps` - `slotProps.root` would repeat what its `style`, `className`, `data-*` and `aria-*` already do on that element - and gives its root `style` and `className` - as `{...mergeOverrides({ style, className })}` in a source `@gild-ui/react-native` shares, whose `#overrides` types that record as an open one - with its `theme.components.Name.styleOverrides.root` unchanged. A component that renders no element of its own (a provider, a transition wrapper) takes neither. See [`docs/style.md`](./docs/style.md).
+
+#### Where props go
+
+Decided 2026-12-05. A component may draw more than one element: its **root** is the outermost box, and its **main element** is the one with the role, that the user works - the `<button>` of an `AccordionSummary`, the `<input>` of a `Checkbox` or a `TextInput`, the `<select>` of a `NativeSelect`, the `role="tab"` of a `Tab`, the `role="menu"` list of a `Menu`, the `role="status"` box of a `Snackbar`. In most components the two are one element.
+
+| Prop                                                                                                               | Goes to             |
+| ------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| `aria-*`, `data-*` (`data-testid` too), `id`, form attributes, event handlers, `ref` where the component takes one | the main element    |
+| `style`, `className`, the style props (`m`, `width`, ...)                                                          | the root            |
+| `slotProps.<slot>`                                                                                                 | that slot's element |
+
+`slotProps` reaches the other side: `slotProps.root` puts attributes on a wrapper, `slotProps.input` a look on an inner element. A component that draws one element - its root is its main element, and nothing else - takes no `slotProps`. Assistive technology reads a name and a state from the element with the role, a form and a test need the real control, layout works on the outermost box only, and a `style` on a visually hidden native input does nothing. Two kinds keep their look on a box that is not the root's element by name: a frame-style field (`TextInput`, `NumberInput`, `Autocomplete`, `NativeSelect`) has its border on the root frame and a borderless input inside, so `style` and `className` stay on the frame; a `MenuItem` takes `style` on its row (its `root` slot), as the outer `entry` exists only with a submenu or a note. `splitAttributes` (`utils/splitAttributes.ts`) takes the `data-*` and `aria-*` out of a component's rest props for its main element; `describeMain` (`utils/test/describeMain.tsx`) tests it, and `themeComponents.spec.tsx` holds every component of the catalog to the rule.
 
 ### 2. Prop forwarding
 
@@ -292,8 +304,8 @@ Minimum coverage:
 
 - Children render correctly
 - Each custom prop applies the expected CSS
-- HTML attribute passthrough (`className`, `data-*`, `aria-*`, `onClick`)
-- `style` (an entry, and a list with `false`) and `slotProps` for every slot: its entry, class name and attributes land on the slot's element, and on the root `style` wins over `slotProps.root.style`
+- HTML attribute passthrough (`className`, `data-*`, `aria-*`, `onClick`), each on the element the rule in "Where props go" names: a component whose main element is not its root uses `describeMain` (`utils/test/describeMain.tsx`)
+- `style` (an entry, and a list with `false`) and `slotProps` for every slot: its entry, class name and attributes land on the slot's element, and on the root `style` wins over `slotProps.root.style`. A component whose only slot is `root` takes no `slotProps`: the cases of `rootCases` (`utils/test/rootCases.ts`), run with an `it.each` in the test file, hold that its own `style`, `className`, `data-*` and `aria-*` land on the root
 - Variant → element mapping (if applicable)
 
 ---
@@ -302,16 +314,16 @@ Minimum coverage:
 
 Two Storybooks render these same story files, for two different jobs.
 
-|         | Config                      | Themes               | Run                                              |
-| ------- | --------------------------- | -------------------- | ------------------------------------------------ |
-| Package | `packages/react/.storybook` | `baseTheme` only     | `pnpm storybook` from this directory (port 6007) |
-| Site    | `apps/web/.storybook`       | brand `light`/`dark` | `pnpm storybook` from the repo root (port 6006)  |
+|         | Config                      | Themes                     | Run                                              |
+| ------- | --------------------------- | -------------------------- | ------------------------------------------------ |
+| Package | `packages/react/.storybook` | `lightTheme` / `darkTheme` | `pnpm storybook` from this directory (port 6007) |
+| Site    | `apps/web/.storybook`       | brand `light`/`dark`       | `pnpm storybook` from the repo root (port 6006)  |
 
-The package Storybook is the consumer's-eye view: `baseTheme`, the package's own `globalStyles` reset, and no webfonts - so text falls back to the generic stack in `theme.fonts`, exactly as it does for a consumer who hasn't loaded them. Demo images resolve from `.storybook/public/`. It runs no brand code, so it stays usable if the app is broken or absent.
+The package Storybook is the consumer's-eye view: the shipped `lightTheme` and `darkTheme` (the toolbar's Theme switch, dark by default; the story frame is painted in the theme's `background.default`), the package's own `globalStyles` reset, and no webfonts - so text falls back to the generic stack in `theme.fonts`, exactly as it does for a consumer who hasn't loaded them. Demo images resolve from `.storybook/public/`. It runs no brand code, so it stays usable if the app is broken or absent.
 
 The site Storybook globs these files too and decorates them with the brand themes and fonts. That build is the Chromatic surface - visual baselines come from there, not from here.
 
-Story play functions and a11y checks run in both: `pnpm test:storybook` here (the `storybook` project in `vitest.config.ts`, against `baseTheme`), and in the app's own `storybook` project against the brand themes.
+Story play functions and a11y checks run in both: `pnpm test:storybook` here (the `storybook` and `storybook-light` projects in `vitest.config.ts`, every story in `darkTheme` and again in `lightTheme`), and in the app's own `storybook` project against the brand themes.
 
 ---
 
@@ -338,7 +350,7 @@ export const backgroundTokens = [...] satisfies BackgroundToken[]
 
 ## Class names
 
-There is no compiler plugin. The engine names every class `soroush-<labels>-<hash>`: `soroush` is the style cache key, and the labels come from a styled root's `name` and `slot` options. A prefix shared by every class is expected - do not mistake it for a naming collision.
+There is no compiler plugin. The engine names every class `gild-<labels>-<hash>`: `gild` is the style cache key, and the labels come from a styled root's `name` and `slot` options. A prefix shared by every class is expected - do not mistake it for a naming collision.
 
 ---
 

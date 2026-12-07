@@ -12,11 +12,11 @@ import { View } from '@gild-ui/vue/View'
 </template>
 ```
 
-Same props, slot names (`root`, for `slotProps`) and owner state as the [web's](../../../react/src/View/README.md); the markup is the web's for the same props.
+Same props, slot name (`root`, for `theme.components.View`) and owner state as the [web's](../../../react/src/View/README.md); the markup is the web's for the same props.
 
 ## Vue
 
 - The content is the default slot (`children` of the web).
-- `class` is the class of the element (`className` of the web); `slotProps.root.className` is unchanged.
+- `class` is the class of the element (`className` of the web).
 - The style props (`m`, `p`, `bg`, `flexDirection`, ...) are attributes: write them in camelCase, in the order their styles should apply. Listeners and `aria-*` / `data-*` go to the element.
 - `style` takes entries of `StyleSheet.create`, never a style object or a string.

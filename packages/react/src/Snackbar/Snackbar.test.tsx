@@ -2,20 +2,23 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { baseTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '../theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import type { TransitionProps } from '../utils/useTransition'
 import { Snackbar, type SnackbarProps } from './Snackbar'
 import { themeWith } from '../utils/test/themeWith'
+import { describeMain } from '../utils/test/describeMain'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
     return <ThemeProvider theme={theme}>{children}</ThemeProvider>
   }
 
-const standard = baseTheme.transitions.duration.standard
+const standard = darkTheme.transitions.duration.standard
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const status = () => screen.getByRole('status')
+// `data-testid` names the status, the element that is announced; the root is the box it sits in.
+const snackbarRoot = () => status().parentElement as HTMLElement
 const none = () => expect(screen.queryByRole('status')).not.toBeInTheDocument()
 
 // A move starts a tick after the render that asks for it: the render lets it begin.
@@ -218,14 +221,14 @@ describe('Snackbar', () => {
   })
 
   describe('where it sits', () => {
-    const root = () => screen.getByTestId('snackbar')
+    const root = () => snackbarRoot()
 
     it('is fixed in the bottom start corner, above the page, by default', () => {
       mount(view({ defaultOpen: true }))
       expect(root()).toHaveStyle({
         position: 'fixed',
-        bottom: baseTheme.space[3],
-        zIndex: String(baseTheme.zOrder.snackbar),
+        bottom: darkTheme.space[3],
+        zIndex: String(darkTheme.zOrder.snackbar),
         pointerEvents: 'none',
       })
       expect(status()).toHaveStyle({ pointerEvents: 'auto' })
@@ -233,7 +236,7 @@ describe('Snackbar', () => {
 
     it('goes to the top end corner', () => {
       mount(view({ defaultOpen: true, anchorOrigin: { vertical: 'top', horizontal: 'end' } }))
-      expect(root()).toHaveStyle({ top: baseTheme.space[3] })
+      expect(root()).toHaveStyle({ top: darkTheme.space[3] })
     })
 
     it('goes to the middle of the window', () => {
@@ -243,7 +246,7 @@ describe('Snackbar', () => {
 
     it('takes the layer it is given', () => {
       mount(view({ defaultOpen: true, layer: 'modal' }))
-      expect(root()).toHaveStyle({ zIndex: String(baseTheme.zOrder.modal) })
+      expect(root()).toHaveStyle({ zIndex: String(darkTheme.zOrder.modal) })
     })
 
     it('renders into the container it is given', () => {
@@ -284,17 +287,17 @@ describe('Snackbar', () => {
     it('is square, on the modal background, in the theme text, by default', () => {
       mount(view({ isOpen: true }))
       expect(status()).toHaveStyle({
-        borderRadius: baseTheme.radii.sq,
-        backgroundColor: baseTheme.background.modal,
-        color: baseTheme.text.initial,
+        borderRadius: darkTheme.radii.sq,
+        backgroundColor: darkTheme.background.modal,
+        color: darkTheme.text.initial,
       })
     })
 
     it('is square or a pill by shape, whatever its radius, and rounded by its radius by default', () => {
       const { rerender } = mount(view({ isOpen: true, borderRadius: 'lg' }))
-      expect(status()).toHaveStyle({ borderRadius: baseTheme.radii.lg })
+      expect(status()).toHaveStyle({ borderRadius: darkTheme.radii.lg })
       rerender(view({ isOpen: true, shape: 'rounded', borderRadius: 'md' }))
-      expect(status()).toHaveStyle({ borderRadius: baseTheme.radii.md })
+      expect(status()).toHaveStyle({ borderRadius: darkTheme.radii.md })
       rerender(view({ isOpen: true, shape: 'square', borderRadius: 'lg' }))
       expect(status()).toHaveStyle({ borderRadius: '0' })
       rerender(view({ isOpen: true, shape: 'pill', borderRadius: 'lg' }))
@@ -304,9 +307,9 @@ describe('Snackbar', () => {
     it('takes a radius, a background and a text color of its own', () => {
       mount(view({ isOpen: true, borderRadius: 'lg', bg: 'paper', textColor: 'secondary' }))
       expect(status()).toHaveStyle({
-        borderRadius: baseTheme.radii.lg,
-        backgroundColor: baseTheme.background.paper,
-        color: baseTheme.text.secondary,
+        borderRadius: darkTheme.radii.lg,
+        backgroundColor: darkTheme.background.paper,
+        color: darkTheme.text.secondary,
       })
     })
 
@@ -324,9 +327,9 @@ describe('Snackbar', () => {
       render(view({ isOpen: true }), { wrapper: withTheme(theme) })
       tick(0)
       expect(status()).toHaveStyle({
-        borderRadius: baseTheme.radii.md,
-        backgroundColor: baseTheme.background.paper,
-        color: baseTheme.text.secondary,
+        borderRadius: darkTheme.radii.md,
+        backgroundColor: darkTheme.background.paper,
+        color: darkTheme.text.secondary,
       })
     })
   })
@@ -346,8 +349,8 @@ describe('Snackbar', () => {
       const onClose = vi.fn()
       const { unmount } = render(view({ isOpen: true, onClose }), { wrapper: withTheme(theme) })
       tick(0)
-      const root = screen.getByTestId('snackbar')
-      expect(root).toHaveStyle({ top: baseTheme.space[3], zIndex: String(baseTheme.zOrder.modal) })
+      const root = snackbarRoot()
+      expect(root).toHaveStyle({ top: darkTheme.space[3], zIndex: String(darkTheme.zOrder.modal) })
       tick(500)
       expect(onClose).toHaveBeenCalledTimes(1)
       unmount()
@@ -362,9 +365,9 @@ describe('Snackbar', () => {
         { wrapper: withTheme(theme) }
       )
       tick(0)
-      expect(screen.getByTestId('snackbar')).toHaveStyle({
-        bottom: baseTheme.space[3],
-        zIndex: String(baseTheme.zOrder.tooltip),
+      expect(snackbarRoot()).toHaveStyle({
+        bottom: darkTheme.space[3],
+        zIndex: String(darkTheme.zOrder.tooltip),
       })
       tick(600)
       expect(onClose).toHaveBeenCalledTimes(1)
@@ -386,7 +389,7 @@ describe('Snackbar', () => {
         wrapper: withTheme(theme),
       })
       tick(0)
-      expect(screen.getByTestId('snackbar')).toHaveStyle({ opacity: '0.9' })
+      expect(snackbarRoot()).toHaveStyle({ opacity: '0.9' })
       expect(status()).toHaveStyle({ textTransform: 'uppercase' })
       expect(screen.getByText('Saved')).toHaveStyle({ opacity: '0.7' })
       expect(screen.getByRole('button', { name: 'Undo' }).parentElement).toHaveStyle({
@@ -394,4 +397,11 @@ describe('Snackbar', () => {
       })
     })
   })
+})
+
+// Still growing in, it is hidden from the accessibility tree: found with `hidden`.
+const growing = () => screen.getByRole('status', { hidden: true })
+describeMain('Snackbar', (props) => <Snackbar defaultOpen message="Saved" {...props} />, {
+  root: () => growing().parentElement!,
+  main: growing,
 })

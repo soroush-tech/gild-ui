@@ -107,7 +107,17 @@
       ]
     },
     "./engine": {
-      "values": ["asIs", "configure", "defineTheme", "dir", "fallback", "rtl", "val", "variable"],
+      "values": [
+        "asIs",
+        "configure",
+        "defineTheme",
+        "dir",
+        "fallback",
+        "keep",
+        "rtl",
+        "val",
+        "variable"
+      ],
       "types": [
         "ConfigureOptions",
         "DirValues",

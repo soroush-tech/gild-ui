@@ -21,5 +21,6 @@ This is its own implementation of the same props: a `View` (the border, the back
 - `type` sets the keyboard (`email`, `number`, `tel`, `url`) and hides a `password`.
 - `disabled` and `readOnly` make it not editable; `rows` over one, or `multiline`, make it multiline.
 - The border takes the focus color while the field has the focus.
+- `data-testid` (its `testID`) and the `aria-*` attributes go to the platform `TextInput`, the field the user types in, as on the web; `slotProps.root` puts one on the `View` around it.
 - Accepted and not used: `className`, `classes`, `components`, `inputComponent`, `inputSize`, `resize`, `minRows`, `maxRows`, `name`, `required`.
 - `aria-describedby` is not a native attribute.

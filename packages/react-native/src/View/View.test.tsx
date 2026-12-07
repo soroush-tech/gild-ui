@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react'
-import { baseTheme } from '@gild-ui/core/theme'
+import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { hostProps, painted } from '../../vitest.react-native'
 import { View } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>)
+  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
 
 // Every style of the list, in order, as one object: what the platform view paints.
 
@@ -20,7 +20,7 @@ describe('View', () => {
   it('reads a color of the theme as the real value', () => {
     renderThemed(<View data-testid="view" bg="paper" borderColor="light" borderWidth="thin" />)
     expect(painted('view')).toMatchObject({
-      backgroundColor: baseTheme.background.paper,
+      backgroundColor: darkTheme.background.paper,
       borderWidth: 1,
     })
   })
@@ -43,22 +43,16 @@ describe('View', () => {
     expect(props).not.toHaveProperty('data-testid')
   })
 
-  it('takes `style` and `slotProps.root` after its own styles, the `style` last', () => {
-    const { slot, own } = StyleSheet.create({ slot: { opacity: 0.5 }, own: { opacity: 0.25 } })
-    renderThemed(
-      <View
-        data-testid="view"
-        slotProps={{ root: { style: slot, 'aria-label': 'slot' } }}
-        style={own}
-      />
-    )
-    expect(hostProps('view')).toMatchObject({ 'aria-label': 'slot' })
+  it('takes `style` after its own styles, and `aria-*`', () => {
+    const { own } = StyleSheet.create({ own: { opacity: 0.25 } })
+    renderThemed(<View data-testid="view" aria-label="own" style={own} />)
+    expect(hostProps('view')).toMatchObject({ 'aria-label': 'own' })
     expect(painted('view').opacity).toBe(0.25)
   })
 
   it('takes the styles `theme.components.View` gives it', () => {
     const theme = {
-      ...baseTheme,
+      ...darkTheme,
       components: { View: { styleOverrides: { root: { opacity: 0.3 } } } },
     }
     render(

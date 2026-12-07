@@ -1,3 +1,4 @@
+import { useId, useLayoutEffect, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../Button'
 import { Flex } from '../Flex'
@@ -5,7 +6,7 @@ import { Icon } from '../Icon'
 import { View } from '../View'
 import { exampleArgs } from '../utils/test/renderExample'
 import { tooltipCatalog, tooltipPlacementValues } from '@gild-ui/core/catalog/entries'
-import { Tooltip } from './Tooltip'
+import { Tooltip, type TooltipProps } from './Tooltip'
 import { TooltipGroup } from './TooltipGroup'
 
 const meta: Meta<typeof Tooltip> = {
@@ -197,6 +198,32 @@ export const InAGroup: Story = {
   ),
 }
 
+// The point is in the window, so the demo measures where its own centre is - on a docs page, and as
+// the page scrolls - and marks it with a dot: the tooltip stays inside the example.
+function PointDemo(args: Readonly<TooltipProps>) {
+  const boxId = useId()
+  const [point, setPoint] = useState<{ top: number; left: number } | null>(null)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const rect = document.getElementById(boxId)!.getBoundingClientRect()
+      setPoint({ top: rect.top + rect.height / 2, left: rect.left + rect.width / 2 })
+    }
+    measure()
+    window.addEventListener('scroll', measure, true)
+    window.addEventListener('resize', measure)
+    return () => {
+      window.removeEventListener('scroll', measure, true)
+      window.removeEventListener('resize', measure)
+    }
+  }, [boxId])
+  return (
+    <Flex id={boxId} height="240px" alignItems="center" justifyContent="center">
+      <View width="8px" height="8px" borderRadius="lg" bg="primary" aria-hidden />
+      {point && <Tooltip {...args} anchorPosition={point} />}
+    </Flex>
+  )
+}
+
 // No child: the tooltip is at a point in the window, open when it is told to be.
 export const AtAPoint: Story = {
   // The meta's example child is left out: there is none.
@@ -204,13 +231,8 @@ export const AtAPoint: Story = {
     children: undefined,
     isOpen: true,
     title: 'Move the track',
-    anchorPosition: { top: 160, left: 200 },
   },
-  render: (args) => (
-    <View height="240px">
-      <Tooltip {...args} />
-    </View>
-  ),
+  render: (args) => <PointDemo {...args} />,
 }
 
 // A button with text: the tooltip adds to it.
@@ -225,9 +247,12 @@ export const DescribesAButton: Story = {
 
 export const Open: Story = {
   parameters: { controls: { include: [] } },
+  // Room above and below the button, so the open tooltip stays inside the example.
   render: (args) => (
-    <Tooltip {...args} defaultOpen>
-      <Button variant="outlined">Always open</Button>
-    </Tooltip>
+    <Flex height="200px" alignItems="center" justifyContent="center">
+      <Tooltip {...args} defaultOpen>
+        <Button variant="outlined">Always open</Button>
+      </Tooltip>
+    </Flex>
   ),
 }

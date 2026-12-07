@@ -33,10 +33,10 @@ independent of `theme.fonts.mono`). It's required wherever `CodeBlock` renders, 
 shipped presets into your theme:
 
 ```ts
-import { baseTheme, createTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { syntaxDark } from '@gild-ui/react-markdown/CodeBlock'
 
-const theme = createTheme(baseTheme, { syntax: syntaxDark })
+const theme = createTheme(darkTheme, { syntax: syntaxDark })
 ```
 
 `syntaxLight` is also exported for a light-mode theme. Both are JetBrains "Islands" scheme

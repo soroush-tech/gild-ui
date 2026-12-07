@@ -45,8 +45,5 @@ export function mergeOverrides(...parts: (Override | undefined)[]): Record<strin
  * types of the theme name it (it is React's type, as they are written over React); nothing here builds one.
  */
 export type StrictStyled<C extends ElementType> = FunctionComponent<
-  Omit<ComponentProps<C>, 'style' | 'slotProps'> & {
-    style?: StyleOverride
-    slotProps?: SlotProps<'root'>
-  }
+  Omit<ComponentProps<C>, 'style'> & { style?: StyleOverride }
 >

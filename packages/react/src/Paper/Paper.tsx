@@ -1,7 +1,6 @@
 import { type CSSProperties, type ElementType } from 'react'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps } from '#overrides'
-import type { PaperSlot } from './Paper.types'
+import { mergeOverrides } from '#overrides'
 import { type Theme } from '../theme/themes'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import { system } from '@soroush.tech/styled-system'
@@ -49,8 +48,6 @@ export interface PaperProps extends FlexProps {
   borderStyle?: CSSProperties['borderStyle']
   /** Renders the surface as a different element (e.g. 'section'). */
   as?: ElementType
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<PaperSlot>
 }
 
 // aspectRatio needs no manual wiring since @soroush.tech/styled-system 5.8.0 - it
@@ -84,7 +81,6 @@ export function Paper({
   borderRadius,
   style,
   className,
-  slotProps,
   ...rest
 }: Readonly<PaperProps>) {
   const theme = useTheme()
@@ -94,7 +90,9 @@ export function Paper({
       p={p}
       bg={bg ?? themeDefault(theme, 'surfaceBg', 'paper')}
       borderRadius={borderRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')}
-      {...mergeOverrides(slotProps?.root, { style, className })}
+      // Merged, not passed as they are: `@gild-ui/react-native` shares this source, and its `#overrides`
+      // types the record as an open one, which an element typed over the web engine takes.
+      {...mergeOverrides({ style, className })}
       {...rest}
     />
   )

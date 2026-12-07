@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const styleServer = vi.hoisted(() => ({
   extractCriticalToChunks: vi.fn(() => ({ html: '<div />', styles: [] })),
-  constructStyleTagsFromChunks: vi.fn(() => '<style data-umber="soroush"></style>'),
+  constructStyleTagsFromChunks: vi.fn(() => '<style data-umber="gild"></style>'),
 }))
 vi.mock('@gild-ui/react/server', () => ({ styleServer }))
 vi.mock('react-dom/server', () => ({ renderToString: vi.fn(() => '<div id="app" />') }))
