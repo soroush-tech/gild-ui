@@ -7,6 +7,22 @@
     "dir": "react-markdown",
     "npm": "@gild-ui/react-markdown"
   },
+  "vue": {
+    "dir": "vue",
+    "npm": "@gild-ui/vue"
+  },
+  "vue-markdown": {
+    "dir": "vue-markdown",
+    "npm": "@gild-ui/vue-markdown"
+  },
+  "react-native": {
+    "dir": "react-native",
+    "npm": "@gild-ui/react-native"
+  },
+  "react-native-markdown": {
+    "dir": "react-native-markdown",
+    "npm": "@gild-ui/react-native-markdown"
+  },
   "styled-system": {
     "dir": null,
     "npm": "@soroush.tech/styled-system",

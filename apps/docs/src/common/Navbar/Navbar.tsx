@@ -58,11 +58,17 @@ export function Navbar({ menuDrawer, onSearch, versionMenu }: Readonly<NavbarPro
               <Link href="/react/" color="secondary">
                 Gild UI for React
               </Link>
+              <Link href="/vue/" color="secondary">
+                Vue
+              </Link>
+              <Link href="/react-native/" color="secondary">
+                React Native
+              </Link>
               <Link href="/react/markdown/" color="secondary">
                 Markdown
               </Link>
-              <Link href="/styled-system/" color="secondary">
-                Styled System
+              <Link href="/cli/" color="secondary">
+                Command line
               </Link>
             </Flex>
           </View>

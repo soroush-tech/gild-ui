@@ -15,8 +15,9 @@ export default function Page() {
         Packages
       </Typography>
       <Typography variant="body1" color="secondary" gutterBottom>
-        What @soroush.tech publishes: Gild UI and its two companions have docs here; the MCP server
-        and the UI spec are on npm and GitHub.
+        Gild UI is a library of components for React, Vue and React Native, with two companions:
+        Markdown, to render and edit markdown in the same style, and the Command line, to set Gild
+        UI up in an app.
       </Typography>
       <Grid gridTemplateColumns={{ xs: '1fr', md: '1fr 1fr' }} gridGap={3} mt={3}>
         {PACKAGES.map((entry) => (

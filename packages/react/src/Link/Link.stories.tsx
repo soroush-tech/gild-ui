@@ -135,7 +135,7 @@ export const InlineProse: Story = {
   render: () => (
     <Typography variant="body1" maxWidth="480px">
       The design system is built on UmberStyle and{' '}
-      <Link href="https://github.com/soroush-tech/design-system/tree/main/packages/styled-system">
+      <Link href="https://github.com/soroush-tech/gild-ui/tree/main/packages/styled-system">
         styled-system
       </Link>
       . All components resolve color, spacing, and typography from theme tokens - see the{' '}

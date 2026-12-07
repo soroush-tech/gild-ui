@@ -1,9 +1,9 @@
 # Command line
 
-`@soroush.design/cli` is the command line of the [`@soroush.tech`](https://gild-ui.soroush.design)
-design system. It has three commands: `create` starts a new app on Gild UI - a working
-boilerplate with the theme, the providers and a few pages in place - `init` sets the design
-system up in an existing React app, and `migrate` moves an app to the latest version.
+`@soroush.design/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
+three commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
+providers and a few pages in place - `init` sets Gild UI up in an existing React app, and
+`migrate` moves an app to the latest version.
 
 ```sh
 npx @soroush.design/cli create my-app
@@ -189,7 +189,7 @@ With sample data pages, it also shows how data gets onto a page, with no data li
 - SSR (the default), the server renders each page on each request, and the islands hydrate in
   the browser. Astro's client router moves between pages with no reload: it fetches the next
   page's HTML and swaps it in, keeping the header, the scheme and the state. The layout keeps the
-  design system's styles as it does. `npm start` runs the server, on any Node host.
+  Gild UI's styles as it does. `npm start` runs the server, on any Node host.
 - SSG, the React parts render at build time only, and a page ships no JavaScript.
 - With sample data pages, `/items` and `/items/<id>` read `src/data/items`: on each request
   with SSR, or at build time with SSG, with one page written per item.

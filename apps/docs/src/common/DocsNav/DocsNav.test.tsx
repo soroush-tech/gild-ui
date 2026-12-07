@@ -64,12 +64,19 @@ describe('DocsNav', () => {
     expect(screen.getByRole('link', { name: 'Preview' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('renders the styled-system section nav on styled-system paths', () => {
-    renderNav('/styled-system/')
+  it('renders the command line section nav on command line paths', () => {
+    renderNav('/cli/')
     expect(
-      screen.getByRole('navigation', { name: 'Styled-system documentation' })
+      screen.getByRole('navigation', { name: 'Command line documentation' })
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('renders the nav of Vue, React Native and their markdown on their paths', () => {
+    renderNav('/vue/Button/')
+    expect(screen.getByRole('navigation', { name: 'Vue documentation' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Button' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('combobox', { name: 'Package' })).toHaveTextContent('Gild UI for Vue')
   })
 
   it('lists the packages on the packages page, each with its version', () => {
@@ -80,8 +87,8 @@ describe('DocsNav', () => {
     )
     for (const [name, href] of [
       ['Markdown', '/react/markdown/'],
-      ['MCP server', '/mcp/'],
-      ['UI spec', '/ui-spec/'],
+      ['Gild UI for Vue', '/vue/'],
+      ['Markdown for React Native', '/react-native/markdown/'],
       ['Command line', '/cli/'],
     ]) {
       const link = screen.getByRole('link', { name: new RegExp(`^${name}\\s*v\\d`) })
@@ -101,9 +108,10 @@ describe('DocsNav', () => {
     expect(options.map((option) => option.textContent)).toEqual([
       'Gild UI for React',
       'Markdown',
-      'Styled System',
-      'MCP server',
-      'UI spec',
+      'Gild UI for Vue',
+      'Markdown for Vue',
+      'Gild UI for React Native',
+      'Markdown for React Native',
       'Command line',
     ])
     expect(options[0]).toHaveAttribute('aria-selected', 'true')
@@ -116,8 +124,8 @@ describe('DocsNav', () => {
     vi.stubGlobal('location', { ...window.location, assign })
     renderNav('/react/markdown/Preview/')
     await user.click(screen.getByRole('combobox', { name: 'Package' }))
-    await user.click(screen.getByRole('option', { name: 'Styled System' }))
-    expect(assign).toHaveBeenCalledWith('/styled-system/')
+    await user.click(screen.getByRole('option', { name: 'Command line' }))
+    expect(assign).toHaveBeenCalledWith('/cli/')
     vi.unstubAllGlobals()
   })
 

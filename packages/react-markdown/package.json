@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react-markdown",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A markdown editor and renderer for @gild-ui/react - Control, Toolbar, Editor, Preview, LiveEdit, CodeBlock and a themed, zoomable diagram viewer.",
   "keywords": [
     "markdown",

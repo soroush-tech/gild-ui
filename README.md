@@ -34,7 +34,7 @@ with any coding agent:
 
 ```sh
 # The house-style and accessibility (WCAG) skills, installed for the agents you use
-npx skills add soroush-tech/design-system
+npx skills add soroush-tech/gild-ui
 ```
 
 and the hosted MCP server at `https://mcp.soroush.design/mcp` (no install), added to any MCP
@@ -44,7 +44,7 @@ client. In Claude Code that is
 Claude Code users can install both at once as a plugin, with a UI review agent on top:
 
 ```sh
-claude plugin marketplace add soroush-tech/design-system
+claude plugin marketplace add soroush-tech/gild-ui
 claude plugin install soroush-design-system@soroush-tech
 ```
 

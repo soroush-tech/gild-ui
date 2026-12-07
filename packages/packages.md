@@ -53,8 +53,8 @@ Keep the **public API in `index.ts`** (the single entry); extract internal helpe
 
 ## The Gild UI family
 
-The layout of the UI packages ([#114](https://github.com/soroush-tech/design-system/issues/114),
-[#157](https://github.com/soroush-tech/design-system/issues/157)). A package is separate only when it
+The layout of the UI packages ([#114](https://github.com/soroush-tech/gild-ui/issues/114),
+[#157](https://github.com/soroush-tech/gild-ui/issues/157)). A package is separate only when it
 is **shared by platforms**, **brings third-party dependencies** an app should not be forced to
 install, or is **meant to be used without Gild UI**. Packages never re-export each other,
 so every name has one path.
@@ -84,7 +84,7 @@ and a diagram library, and an app that wants buttons should not install either. 
 
 `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react`, `@gild-ui/react-markdown`, `@gild-ui/react-native`,
 `@gild-ui/react-native-markdown`, `@gild-ui/vue` and `@gild-ui/vue-markdown` are one product: they share **one version** and are published
-together ([#159](https://github.com/soroush-tech/design-system/issues/159)), so an app never has to
+together ([#159](https://github.com/soroush-tech/gild-ui/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
 one place the guard, the publish workflow and this page agree on. `@soroush.design/mcp`, `@soroush.design/cli` and `@soroush.tech/ui-spec` keep a version of their own.
 
@@ -328,7 +328,7 @@ Ask what the hook is about:
 Internal-only packages stay `"private": true` and consume source directly. To make a package publishable:
 
 - Drop `private`; add `version`, `description`, `keywords`, `license`, `author`, `repository.directory`, `homepage`, `files: ["dist"]`.
-- `repository.url` is this repo - `git+https://github.com/soroush-tech/design-system.git` - and `bugs.url` its issues. npm verifies a publish's provenance against `repository.url` and refuses one that names another repo (`E422 ... expected to match "https://github.com/soroush-tech/design-system" from provenance`), which is how markdown, still pointing at soroush-tech/core, failed to publish.
+- `repository.url` is this repo - `git+https://github.com/soroush-tech/gild-ui.git` - and `bugs.url` its issues. npm verifies a publish's provenance against `repository.url` and refuses one that names another repo (`E422 ... expected to match "https://github.com/soroush-tech/gild-ui" from provenance`), which is how markdown, still pointing at soroush-tech/core, failed to publish.
 - Build with **tsdown** (`format: ['esm', 'cjs']`, `dts: true`) → `dist/`. tsdown is preferred over tsup here: it emits declarations via Oxc/Rolldown and does **not** inject the deprecated `baseUrl` that breaks `.d.ts` under TypeScript 6.
 - Keep `exports → ./src/index.ts` for the monorepo, and use **`publishConfig`** to swap `exports`/`main`/`module`/`types` to `dist/` **only on publish** - so the app keeps consuming source while npm gets compiled output:
 

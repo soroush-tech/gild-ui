@@ -1,3 +1,4 @@
+import type { PlatformSection } from './platforms'
 import type { DocsPackage } from './registry'
 import json from './sections.json'
 import { sectionRoutes } from './sectionRoutes'
@@ -6,7 +7,13 @@ import { sectionRoutes } from './sectionRoutes'
  * A part of the site that documents a package. Every section is versioned: the live docs, and
  * a frozen snapshot per release.
  */
-export type DocsSection = DocsPackage | 'styled-system' | 'mcp' | 'ui-spec' | 'cli'
+export type DocsSection =
+  | DocsPackage
+  | PlatformSection
+  | 'styled-system'
+  | 'mcp'
+  | 'ui-spec'
+  | 'cli'
 
 /**
  * What a docs section stands for. The id keys the section (its `DOCS_SECTION`, its route folder,
@@ -18,7 +25,8 @@ export interface SectionDescription {
   id: DocsSection
   /**
    * Where the section is on the docs site (`/<route>/`): `react` for the React package, and
-   * `react/markdown` for the markdown package, whose pages are grouped under the platform.
+   * `react/markdown` for the markdown package, whose pages are grouped under the platform - as
+   * `vue/markdown` and `react-native/markdown` are under theirs.
    */
   route: string
   /** The package's folder under `packages/`; `null` for a package that lives in its own repository. */

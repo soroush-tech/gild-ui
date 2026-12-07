@@ -4,7 +4,7 @@ import type { StoriesModule } from '@gild-ui/story-demo/StoryDemo'
 import { renderWithTheme } from 'src/test/utils/wrapper'
 import { MdxStoryDemo } from './MdxStoryDemo'
 
-// The real registry eagerly bundles every design-system stories module - far too heavy
+// The real registry eagerly bundles every Gild UI stories module - far too heavy
 // for a unit test. A single synthetic entry exercises the same lookup and wiring.
 vi.mock('src/demos/registry', () => {
   const stories: StoriesModule = {

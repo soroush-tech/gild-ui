@@ -10,7 +10,7 @@ test.describe('landing page', () => {
     await expect(page.getByText('npm i @gild-ui/react @gild-ui/core')).toBeVisible()
   })
 
-  test('opens the docs from its buttons and lists the three packages', async ({ page }) => {
+  test('opens the docs from its buttons and lists the packages', async ({ page }) => {
     await page.goto('/')
     const main = page.locator('main')
     await expect(main.getByRole('link', { name: 'Get started' })).toHaveAttribute(
@@ -21,8 +21,18 @@ test.describe('landing page', () => {
       'href',
       '/react/components/'
     )
-    for (const name of ['Gild UI for React', 'Markdown', 'Styled System']) {
-      await expect(page.getByRole('link', { name: `${name} documentation` })).toBeVisible()
+    for (const name of [
+      'Gild UI for React',
+      'Markdown',
+      'Gild UI for Vue',
+      'Markdown for Vue',
+      'Gild UI for React Native',
+      'Markdown for React Native',
+      'Command line',
+    ]) {
+      await expect(
+        page.getByRole('link', { name: `${name} documentation`, exact: true })
+      ).toBeVisible()
     }
     await expect(page.getByRole('heading', { level: 3, name: 'Tokens first' })).toBeVisible()
   })

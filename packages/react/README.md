@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@gild-ui/react.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react)
 [![npm downloads](https://img.shields.io/npm/dm/@gild-ui/react.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=react)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=react)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=react)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=react)
 [![unpacked size](https://img.shields.io/npm/unpacked-size/@gild-ui/react.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react)
 [![types included](https://img.shields.io/npm/types/@gild-ui/react.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react)
 [![license](https://img.shields.io/npm/l/@gild-ui/react.svg?cacheSeconds=86400)](./LICENSE)
@@ -29,7 +29,7 @@ WCAG 2.2 AA skill for contrast, labels, landmarks and accessibility tests. Both 
 whichever agents you use:
 
 ```sh
-npx skills add soroush-tech/design-system
+npx skills add soroush-tech/gild-ui
 ```
 
 An MCP server serves this library's component inventory, every component's props
@@ -46,7 +46,7 @@ install the plugin instead, which brings the skills, the server and a UI review 
 one step:
 
 ```sh
-claude plugin marketplace add soroush-tech/design-system
+claude plugin marketplace add soroush-tech/gild-ui
 claude plugin install soroush-design-system@soroush-tech
 ```
 
@@ -331,12 +331,16 @@ export const themes = defineThemes({ brand }, {
   },
 } satisfies ThemeComponents)
 
+// Needed once your themes add keys (a `brand` color, a size, component looks in `components`);
+// a theme that only changes values needs none. `init` and `create` write it for you.
 declare module '@gild-ui/core/theme' {
   interface Register {
     themes: typeof themes
   }
 }
 ```
+
+The rule is in [when the themes need a registration](./docs/theming.md#when-the-themes-need-a-registration).
 
 Style callbacks receive `{ theme, ownerState }`, where `ownerState` is the styled root's **resolved** props (after group context, `defaultProps`, and `theme.defaults`). `defaultProps` sits in the standard precedence chain: explicit prop → group context → `defaultProps` → `theme.defaults.*` → the component's literal fallback.
 
@@ -380,4 +384,4 @@ Then work through the checklist at the bottom of [`design-system.md`](./design-s
 ## Release notes
 
 Per-version notes for every published release live in
-[`release-notes/`](https://github.com/soroush-tech/design-system/tree/main/packages/react/release-notes).
+[`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react/release-notes).

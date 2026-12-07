@@ -2,7 +2,7 @@
 
 # Token contract
 
-Every scale on `theme`, serialized from `darkTheme` (@gild-ui/react 0.1.0).
+Every scale on `theme`, serialized from `darkTheme` (@gild-ui/react 0.1.1).
 Reference tokens through the theme; a literal value in a component is a bug.
 
 ## radii

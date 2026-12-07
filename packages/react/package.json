@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Gild UI for React: components, the theme's provider and hooks, and the styling system (`styled`, `css`, `keyframes`, `Global`) on the UmberStyle engine, as one package.",
   "keywords": [
     "design-system",

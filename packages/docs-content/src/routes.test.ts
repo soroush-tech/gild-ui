@@ -138,6 +138,18 @@ describe('renderRedirects', () => {
 })
 
 describe('docsPages', () => {
+  it('gives each section of the other platforms an overview, its components and its releases', () => {
+    for (const route of ['vue', 'vue/markdown', 'react-native', 'react-native/markdown']) {
+      expect(paths).toContain(`/${route}/`)
+      expect(paths).toContain(`/${route}/releases/`)
+    }
+    expect(paths).toContain('/vue/Button/')
+    expect(paths).toContain('/react-native/TextInput/')
+    expect(paths).toContain('/vue/markdown/Preview/')
+    expect(paths).toContain('/react-native/markdown/CodeBlock/')
+    expect(caseRedirects(pages)).toContainEqual(['/vue/button/', '/vue/Button/'])
+  })
+
   it('lists an accessibility page only for what the caller says has notes', () => {
     const withNotes = (name: string) =>
       docsPages((item) => item.name === name).map(({ path }) => path)

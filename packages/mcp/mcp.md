@@ -12,15 +12,15 @@ For the consumer-facing view - how to connect and what the tools do - see
 
 ## The pieces
 
-| Piece                                | Lives in                                    | Ships via                                                   |
-| ------------------------------------ | ------------------------------------------- | ----------------------------------------------------------- |
-| MCP server (hosted)                  | `packages/mcp/src/worker.ts`                | Cloudflare Worker at `mcp.soroush.design`                   |
-| MCP server (local)                   | `packages/mcp/src/bin.ts`                   | `npx -y @soroush.design/mcp` (npm, public)                  |
-| `llms.txt` / `llms-full.txt`         | `apps/docs/scripts/emitLlms.ts`             | The docs build, into `build/client`                         |
-| Claude Code plugin                   | `plugins/soroush-design-system/`            | `.claude-plugin/marketplace.json` at the root               |
-| House-style skill                    | `plugins/.../skills/soroush-design-system/` | The plugin, and `npx skills add soroush-tech/design-system` |
-| Accessibility (WCAG) skill           | `plugins/.../skills/wcag/`                  | The plugin, and `npx skills add soroush-tech/design-system` |
-| Shared registry and README splitting | `packages/docs-content/`                    | Private workspace package                                   |
+| Piece                                | Lives in                                    | Ships via                                             |
+| ------------------------------------ | ------------------------------------------- | ----------------------------------------------------- |
+| MCP server (hosted)                  | `packages/mcp/src/worker.ts`                | Cloudflare Worker at `mcp.soroush.design`             |
+| MCP server (local)                   | `packages/mcp/src/bin.ts`                   | `npx -y @soroush.design/mcp` (npm, public)            |
+| `llms.txt` / `llms-full.txt`         | `apps/docs/scripts/emitLlms.ts`             | The docs build, into `build/client`                   |
+| Claude Code plugin                   | `plugins/soroush-design-system/`            | `.claude-plugin/marketplace.json` at the root         |
+| House-style skill                    | `plugins/.../skills/soroush-design-system/` | The plugin, and `npx skills add soroush-tech/gild-ui` |
+| Accessibility (WCAG) skill           | `plugins/.../skills/wcag/`                  | The plugin, and `npx skills add soroush-tech/gild-ui` |
+| Shared registry and README splitting | `packages/docs-content/`                    | Private workspace package                             |
 
 `@gild-ui/docs-content` is the seam. It owns the component taxonomy and the
 `splitReadme` / `stripReadmeChrome` / `kebabCase` helpers, and `apps/docs/src/common/nav.ts`
@@ -29,7 +29,7 @@ library from one registry - which is the whole point of the package existing.
 
 ## Which skills are public
 
-`npx skills add soroush-tech/design-system` reads two places: `.claude/skills/` and, through
+`npx skills add soroush-tech/gild-ui` reads two places: `.claude/skills/` and, through
 `.claude-plugin/marketplace.json`, the plugin's `skills/` folder. It lists every skill with a
 `name` and a `description`, and hides one whose frontmatter has `metadata.internal: true`.
 

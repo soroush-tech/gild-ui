@@ -12,6 +12,25 @@ The theme belongs to you - the package ships defaults, every part is replaceable
 4. **Extend the type system** - a key or a scale your themes add is typed by the one registration of your themes.
 5. **Customize single components** - `theme.components` (see [customization.md](./customization.md)).
 
+## When the themes need a registration
+
+The registration is one declaration next to your themes, the same for `@gild-ui/react`, `@gild-ui/vue` and `@gild-ui/react-native` (it is on `@gild-ui/core/theme`):
+
+```ts
+declare module '@gild-ui/core/theme' {
+  interface Register {
+    themes: typeof themes
+  }
+}
+```
+
+| Your themes                                                                                        | The registration |
+| -------------------------------------------------------------------------------------------------- | ---------------- |
+| Add keys: a palette color (`brand`), a size, a typography variant, component looks in `components` | Needed           |
+| Only change values: `palette.primary`, `radii.md`                                                  | Not needed       |
+
+Without it, a theme that adds keys is rejected by `ThemeProvider` (`Your themes add keys the built-in theme does not have. Register them once: ...`), `color="brand"` is a type error, and `useTheme().palette.brand` does not exist. One declaration covers every key the app adds. The command line's `init`, `create` and `migrate` write it for the app. The details are in [Defining and registering your themes](#defining-and-registering-your-themes).
+
 ---
 
 ## One theme, yours

@@ -1,10 +1,11 @@
 import cliPkg from 'packages/cli/package.json'
 import corePkg from 'packages/core/package.json'
 import markdownPkg from 'packages/react-markdown/package.json'
-import mcpPkg from 'packages/mcp/package.json'
 import reactPkg from 'packages/react/package.json'
-import docsPkg from '../../package.json'
-import uiSpecPkg from 'packages/ui-spec/package.json'
+import reactNativeMarkdownPkg from 'packages/react-native-markdown/package.json'
+import reactNativePkg from 'packages/react-native/package.json'
+import vueMarkdownPkg from 'packages/vue-markdown/package.json'
+import vuePkg from 'packages/vue/package.json'
 import type { DocsSection } from 'src/common/nav'
 
 /** The React range the React package supports: its peer dependency. */
@@ -24,9 +25,9 @@ export const CORE_PACKAGE_VERSION = corePkg.version
 export const PACKAGE_VERSIONS: Record<DocsSection, string> = {
   react: reactPkg.version,
   markdown: markdownPkg.version,
-  // The version the docs install: the package's manifest is no entry of its `exports`.
-  'styled-system': docsPkg.dependencies['@soroush.tech/styled-system'].replace(/^\^/, ''),
-  mcp: mcpPkg.version,
-  'ui-spec': uiSpecPkg.version,
+  vue: vuePkg.version,
+  'vue-markdown': vueMarkdownPkg.version,
+  'react-native': reactNativePkg.version,
+  'react-native-markdown': reactNativeMarkdownPkg.version,
   cli: cliPkg.version,
 }

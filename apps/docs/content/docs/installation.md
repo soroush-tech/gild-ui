@@ -67,6 +67,8 @@ export const themes = defineThemes(
   {}
 )
 
+// Needed once your themes add keys (a `brand` color, a size, component looks in `components`);
+// a theme that only changes values needs none. `init` and `create` write it for you.
 declare module '@gild-ui/core/theme' {
   interface Register {
     themes: typeof themes
@@ -77,6 +79,8 @@ export function App() {
   return <ThemeProvider theme={themes.dark}>{/* your app */}</ThemeProvider>
 }
 ```
+
+The rule is in [when the themes need a registration](/react/theme/#when-the-themes-need-a-registration).
 
 Then configure the engine once, in a module of its own, with the theme the app starts in. It is what
 server components, and a component with no provider above it, read:

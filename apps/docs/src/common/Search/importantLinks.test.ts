@@ -14,7 +14,7 @@ describe('importantLinksFor', () => {
     ])
   })
 
-  it('names the design-system pages that matter, and no specs page', () => {
+  it('names the React pages that matter, and no specs page', () => {
     const labels = importantLinksFor(sectionFor('/react/')).map((entry) => entry.label)
     expect(labels).toEqual(
       expect.arrayContaining(['Theme', 'How to customize', 'Button', 'TextInput', 'Tabs'])
@@ -22,10 +22,23 @@ describe('importantLinksFor', () => {
     expect(importantLinksFor(sectionFor('/react/')).some((e) => e.group === 'Specs')).toBe(false)
   })
 
-  it('has links for the markdown and the styled-system sections, from their own pages', () => {
+  it('has links for the markdown and the command line sections, from their own pages', () => {
     expect(hrefs('/react/markdown/')[0]).toBe('/react/markdown/')
     expect(hrefs('/react/markdown/')).toContain('/react/markdown/Preview/')
-    expect(hrefs('/styled-system/')).toEqual(['/styled-system/'])
+    expect(hrefs('/cli/')).toEqual(['/cli/', '/cli/releases/'])
+  })
+
+  it('has links for Vue, React Native and their markdown, from their own pages', () => {
+    expect(hrefs('/vue/')).toEqual([
+      '/vue/',
+      '/vue/Button/',
+      '/vue/TextInput/',
+      '/vue/Modal/',
+      '/vue/releases/',
+    ])
+    expect(hrefs('/react-native/')).toContain('/react-native/Button/')
+    expect(hrefs('/vue/markdown/')).toContain('/vue/markdown/Preview/')
+    expect(hrefs('/react-native/markdown/')).toContain('/react-native/markdown/CodeBlock/')
   })
 
   it('skips a page the section does not list', () => {

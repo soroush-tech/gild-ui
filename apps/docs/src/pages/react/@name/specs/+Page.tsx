@@ -12,7 +12,7 @@ import { componentOfRoute, componentPageParts } from 'src/common/componentPage'
 import { ComponentHero } from 'src/common/ComponentHero/ComponentHero'
 import { usePageContext } from 'src/hooks/usePageContext'
 
-const REPO_SRC = `https://github.com/soroush-tech/design-system/tree/main/packages/${sections.react.dir}/src`
+const REPO_SRC = `https://github.com/soroush-tech/gild-ui/tree/main/packages/${sections.react.dir}/src`
 
 export default function Page() {
   const item = componentOfRoute(usePageContext().routeParams)

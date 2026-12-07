@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react-native-markdown",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The markdown viewer of Gild UI for React Native, with the names, props and theme of @gild-ui/react-markdown - Preview and CodeBlock drawn with the views of iOS and Android.",
   "keywords": [
     "markdown",

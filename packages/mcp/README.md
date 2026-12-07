@@ -35,7 +35,7 @@ The server pairs with a house-style skill, which tells an agent when and how to 
 tools, and a WCAG 2.2 AA accessibility skill. Both install for any coding agent:
 
 ```sh
-npx skills add soroush-tech/design-system
+npx skills add soroush-tech/gild-ui
 ```
 
 ## Tools

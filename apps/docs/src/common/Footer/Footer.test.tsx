@@ -18,14 +18,25 @@ describe('Footer', () => {
     renderFooter()
     const footer = screen.getByRole('contentinfo')
     expect(footer).toHaveTextContent('SOROUSH.TECH')
-    expect(footer).toHaveTextContent('Built for speed, scaled for eternity.')
+    expect(footer).toHaveTextContent(
+      'Gild UI: themeable components for React, Vue and React Native, with Markdown and a command line to set them up.'
+    )
+    expect(footer).not.toHaveTextContent('proprietary')
     expect(footer.querySelector('img')).toHaveAttribute('alt', '')
   })
 
-  it('links the docs of every package', () => {
+  it('links the docs of every package of Gild UI', () => {
     renderFooter()
     const docs = within(screen.getByRole('navigation', { name: 'Documentation' }))
-    expect(docs.getByRole('link', { name: 'All packages' })).toHaveAttribute('href', '/packages/')
+    expect(docs.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Gild UI for React',
+      'Markdown',
+      'Gild UI for Vue',
+      'Markdown for Vue',
+      'Gild UI for React Native',
+      'Markdown for React Native',
+      'Command line',
+    ])
     for (const entry of PACKAGES) {
       const link = docs.getByRole('link', { name: entry.name })
       expect(link).toHaveAttribute('href', sectionPath(entry.docs, '/'))
@@ -41,6 +52,14 @@ describe('Footer', () => {
       'npm',
       'soroush.tech',
     ])
+    expect(places.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/soroush-tech/gild-ui'
+    )
+    expect(places.getByRole('link', { name: 'npm' })).toHaveAttribute(
+      'href',
+      'https://www.npmjs.com/org/gild-ui'
+    )
     expect(places.getByRole('link', { name: 'soroush.tech' })).toHaveAttribute(
       'href',
       'https://soroush.tech'

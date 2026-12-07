@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { REDIRECT_LIMIT, docsPages } from '@gild-ui/docs-content'
 import { loadReadme } from '@gild-ui/docs-content/node'
 import { splitAccessibility } from '../src/common/readmeText'
+import { sitePages } from '../src/common/siteSections'
 
 const ORIGIN = process.env.VITE_SITE_URL ?? 'https://gild-ui.soroush.design'
 
@@ -19,7 +20,9 @@ if (process.env.DOCS_SECTION) {
   console.log('routes: skipped (section snapshot build)')
 } else {
   const out = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'build', 'client')
-  const pages = docsPages((item) => splitAccessibility(loadReadme(item)).accessibility !== '')
+  const pages = sitePages(
+    docsPages((item) => splitAccessibility(loadReadme(item)).accessibility !== '')
+  )
   const paths = pages.map(({ path }) => path).sort()
   const problems: string[] = []
 

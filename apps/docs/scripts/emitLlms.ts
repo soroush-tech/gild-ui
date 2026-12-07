@@ -18,10 +18,14 @@ import {
   importSubpathOf,
   markdownComponents,
   membersOf,
+  platformLinkTarget,
+  platformSections,
   reactHooks,
+  sections,
   splitReadme,
   stripReadmeChrome,
   type ComponentNavItem,
+  type PlatformSection,
 } from '@gild-ui/docs-content'
 import { loadPackageFile, loadReadme, loadRepoFile } from '@gild-ui/docs-content/node'
 
@@ -52,14 +56,44 @@ const hookSummary = (hook: string): string =>
 const hookLink = (hook: string): string =>
   `- [${hook}](${SITE_URL}/react/hooks/${hook}/): ${hookSummary(hook)}`
 
+// Vue, React Native and their markdown packages: the same components as React's, a page each.
+const PLATFORMS: Array<[PlatformSection, string]> = [
+  ['vue', 'Gild UI for Vue'],
+  ['vue-markdown', 'Markdown for Vue'],
+  ['react-native', 'Gild UI for React Native'],
+  ['react-native-markdown', 'Markdown for React Native'],
+]
+
+// A README of those packages links its own components and the React package's by their folders.
+const platformReadme = (section: PlatformSection, name: string): string =>
+  loadPackageFile(section, `src/${name}/README.md`).replace(
+    /\]\(([^)\s]+)\)/g,
+    (link, href: string) => {
+      const target = platformLinkTarget(href, section)
+      return target ? `](${SITE_URL}${sitePath(target.section, target.path)})` : link
+    }
+  )
+
+const platformLinks = ([section, title]: [PlatformSection, string]): string[] => [
+  `## ${title}`,
+  '',
+  `- [Overview](${SITE_URL}${sitePath(section, '/')}): install and set up ${sections[section].npm}.`,
+  ...platformSections[section].components.map(
+    (name) =>
+      `- [${name}](${SITE_URL}${sitePath(section, `/${name}/`)}): ${firstLine(platformReadme(section, name))}`
+  ),
+  '',
+]
+
 /** The spec-shaped index: what this is, then links out to everything. */
 export const renderIndex = (): string =>
   [
     '# Gild UI',
     '',
-    '> A token-driven React component library built on a typed style-prop engine, with a',
-    '> markdown companion library. Every component documents its props, token values, and',
-    '> defaults in its own README, which is what these pages render.',
+    '> A token-driven component library for React, Vue and React Native, built on a typed',
+    '> style-prop engine, with a markdown companion library. Every component documents its props,',
+    '> token values, and defaults in its own README, which is what these pages render. The',
+    '> components of Vue and React Native have the props of the React ones.',
     '',
     'An MCP server serves this same content to AI tools:',
     'https://mcp.soroush.design/mcp (or `npx -y @soroush.design/mcp`).',
@@ -83,13 +117,7 @@ export const renderIndex = (): string =>
     '',
     ...markdownComponents.map(link),
     '',
-    '## styled-system',
-    '',
-    'The style-prop package lives in its own repository.',
-    '',
-    `- [Overview](${SITE_URL}/styled-system/)`,
-    '- [Documentation](https://github.com/soroush-tech/styled-system/tree/main/docs)',
-    '',
+    ...PLATFORMS.flatMap(platformLinks),
   ].join('\n')
 
 /** Everything inlined, for one-shot ingestion. */
@@ -120,6 +148,20 @@ export const renderFull = (): string =>
     '',
     ...reactHooks.map((hook) => hookSection(hooksReadme(), hook)),
     '',
+    '---',
+    '',
+    '# Vue and React Native',
+    '',
+    ...PLATFORMS.flatMap(([section, title]) =>
+      platformSections[section].components.flatMap((name) => [
+        `## ${title}: ${name}`,
+        '',
+        `Import: \`import { ${name} } from '${sections[section].npm}/${name}'\``,
+        '',
+        stripReadmeChrome(platformReadme(section, name)),
+        '',
+      ])
+    ),
     '---',
     '',
     '# Guides',

@@ -3,13 +3,14 @@ import { sections } from '@gild-ui/docs-content'
 import { allComponents } from 'src/common/nav'
 import { PACKAGES, sourceUrlOf } from './packages'
 
-// The MCP server and the command line are published under their own scope.
+// The command line is published under its own scope.
 const NPM_NAMES = {
   react: '@gild-ui/react',
   markdown: '@gild-ui/react-markdown',
-  'styled-system': '@soroush.tech/styled-system',
-  mcp: '@soroush.design/mcp',
-  'ui-spec': '@soroush.tech/ui-spec',
+  vue: '@gild-ui/vue',
+  'vue-markdown': '@gild-ui/vue-markdown',
+  'react-native': '@gild-ui/react-native',
+  'react-native-markdown': '@gild-ui/react-native-markdown',
   cli: '@soroush.design/cli',
 }
 
@@ -18,9 +19,10 @@ describe('PACKAGES', () => {
     expect(PACKAGES.map((entry) => entry.id)).toEqual([
       'react',
       'markdown',
-      'styled-system',
-      'mcp',
-      'ui-spec',
+      'vue',
+      'vue-markdown',
+      'react-native',
+      'react-native-markdown',
       'cli',
     ])
     expect(PACKAGES.map((entry) => entry.docs)).toEqual(PACKAGES.map((entry) => entry.id))
@@ -30,11 +32,8 @@ describe('PACKAGES', () => {
     for (const entry of PACKAGES) {
       expect(entry.version).toMatch(/^\d+\.\d+\.\d+$/)
       expect(entry.npm).toBe(`https://www.npmjs.com/package/${NPM_NAMES[entry.id]}`)
-      const { dir, repo } = sections[entry.id]
       expect(entry.github).toBe(
-        dir === null
-          ? repo
-          : `https://github.com/soroush-tech/design-system/tree/main/packages/${dir}`
+        `https://github.com/soroush-tech/gild-ui/tree/main/packages/${sections[entry.id].dir}`
       )
       expect(entry.description.length).toBeGreaterThan(20)
     }
@@ -46,13 +45,13 @@ describe('sourceUrlOf', () => {
 
   it("is the component's folder on GitHub", () => {
     expect(sourceUrlOf(find('Button'))).toBe(
-      'https://github.com/soroush-tech/design-system/tree/main/packages/react/src/Button'
+      'https://github.com/soroush-tech/gild-ui/tree/main/packages/react/src/Button'
     )
   })
 
   it('is the inner folder of a component that is a family', () => {
     expect(sourceUrlOf(find('Table'))).toBe(
-      'https://github.com/soroush-tech/design-system/tree/main/packages/react/src/Table/Table'
+      'https://github.com/soroush-tech/gild-ui/tree/main/packages/react/src/Table/Table'
     )
   })
 })

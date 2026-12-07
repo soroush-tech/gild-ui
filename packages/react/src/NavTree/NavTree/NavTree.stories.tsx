@@ -42,7 +42,7 @@ const meta: Meta<typeof NavTree> = {
           <NavLink href="#markdown" note="v1.2.3">
             Markdown
           </NavLink>
-          <NavLink href="https://github.com/soroush-tech/design-system" isExternal note="v0.1.1">
+          <NavLink href="https://github.com/soroush-tech/gild-ui" isExternal note="v0.1.1">
             MCP server
           </NavLink>
         </NavGroup>

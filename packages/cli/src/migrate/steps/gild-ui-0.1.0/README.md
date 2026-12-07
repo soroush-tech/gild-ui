@@ -2,8 +2,8 @@
 
 Moves an app from `@soroush.tech/design-system` 2.x (and its companions `@soroush.tech/markdown` and
 `@soroush.tech/hooks`) to Gild UI 0.1.0: `@gild-ui/react`, `@gild-ui/core`, `@gild-ui/hooks` and
-`@gild-ui/react-markdown`. Task [#176](https://github.com/soroush-tech/design-system/issues/176), from the
-inventory of [#171](https://github.com/soroush-tech/design-system/issues/171).
+`@gild-ui/react-markdown`. Task [#176](https://github.com/soroush-tech/gild-ui/issues/176), from the
+inventory of [#171](https://github.com/soroush-tech/gild-ui/issues/171).
 
 ## Files
 

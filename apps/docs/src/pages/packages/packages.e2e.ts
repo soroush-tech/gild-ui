@@ -14,11 +14,15 @@ test.describe('packages', () => {
     for (const name of [
       'Gild UI for React',
       'Markdown',
-      'Styled System',
-      'MCP server',
-      'UI spec',
+      'Gild UI for Vue',
+      'Markdown for Vue',
+      'Gild UI for React Native',
+      'Markdown for React Native',
+      'Command line',
     ]) {
-      await expect(page.locator('main').getByRole('heading', { level: 2, name })).toBeVisible()
+      await expect(
+        page.locator('main').getByRole('heading', { level: 2, name, exact: true })
+      ).toBeVisible()
     }
     await expect(page.locator('main').getByRole('link', { name: 'npm' }).first()).toHaveAttribute(
       'href',
@@ -37,16 +41,21 @@ test.describe('packages', () => {
       'href',
       '/react/markdown/'
     )
-    await expect(nav.getByRole('link', { name: /MCP server/ })).toHaveAttribute('href', '/mcp/')
-    await expect(nav.getByRole('link', { name: /UI spec/ })).toHaveAttribute('href', '/ui-spec/')
     await expect(nav.getByRole('link', { name: /Command line/ })).toHaveAttribute('href', '/cli/')
+    await expect(nav.getByRole('link', { name: /^Gild UI for Vue\s*v\d/ })).toHaveAttribute(
+      'href',
+      '/vue/'
+    )
+    await expect(
+      nav.getByRole('link', { name: /^Markdown for React Native\s*v\d/ })
+    ).toHaveAttribute('href', '/react-native/markdown/')
   })
 
   test("a component's head links its source on GitHub", async ({ page }) => {
     await page.goto('/react/Button/')
     await expect(page.locator('main header').getByRole('link', { name: 'Source' })).toHaveAttribute(
       'href',
-      'https://github.com/soroush-tech/design-system/tree/main/packages/react/src/Button'
+      'https://github.com/soroush-tech/gild-ui/tree/main/packages/react/src/Button'
     )
   })
 })

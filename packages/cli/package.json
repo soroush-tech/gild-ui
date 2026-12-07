@@ -1,6 +1,6 @@
 {
   "name": "@soroush.design/cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "The command line of Gild UI: init sets it up in an existing React app, and create starts a new one, each showing every change first.",
   "keywords": [
     "cli",

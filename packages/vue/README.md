@@ -1,5 +1,5 @@
 [![npm version](https://img.shields.io/npm/v/@gild-ui/vue.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/vue)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=vue)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=vue)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=vue)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=vue)
 [![license](https://img.shields.io/npm/l/@gild-ui/vue.svg?cacheSeconds=86400)](./LICENSE)
 
 ## Gild UI for **Vue**
@@ -21,7 +21,18 @@ export const themes = defineThemes({
   light: createTheme(lightTheme, {}),
   dark: createTheme(darkTheme, {}),
 })
+
+// Needed once your themes add keys (a `brand` color, a size, component looks in `components`);
+// a theme that only changes values needs none. `init` and `create` write it for you.
+declare module '@gild-ui/core/theme' {
+  interface Register {
+    themes: typeof themes
+  }
+}
 ```
+
+The registration is the one of `@gild-ui/react`, on `@gild-ui/core/theme`:
+[when the themes need a registration](../react/docs/theming.md#when-the-themes-need-a-registration).
 
 ```ts
 // src/theme/setup.ts - called first, before anything renders

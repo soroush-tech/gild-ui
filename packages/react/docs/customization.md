@@ -40,7 +40,7 @@ declare module '@gild-ui/core/theme' {
 }
 ```
 
-`defineThemes` returns new theme objects, each with the one shared `components` object; it changes none of its arguments. See [theming.md](./theming.md#defining-and-registering-your-themes) for the registration and its limits.
+`defineThemes` returns new theme objects, each with the one shared `components` object; it changes none of its arguments. A look a theme adds (`variant: 'dashed'`) needs the registration: see [when the themes need a registration](./theming.md#when-the-themes-need-a-registration), and [theming.md](./theming.md#defining-and-registering-your-themes) for its limits.
 
 The `Theme/Customization` Storybook story renders all three mechanisms under a customized theme and is locked by Chromatic - it is the living contract.
 

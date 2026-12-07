@@ -21,36 +21,116 @@ test.describe('markdown section', () => {
   })
 })
 
-test.describe('styled-system section', () => {
-  test('is one page that points to the package repository', async ({ page }) => {
-    await page.goto('/styled-system/')
-    await expect(page.getByRole('heading', { level: 1, name: 'Styled System' })).toBeVisible()
-    await expect(page.getByText('npm i @soroush.tech/styled-system')).toBeVisible()
-    await expect(
-      page.getByRole('main').getByRole('link', { name: 'Source on GitHub' })
-    ).toHaveAttribute('href', 'https://github.com/soroush-tech/styled-system')
-    await expect(
-      page.getByRole('main').getByRole('link', { name: 'Documentation' })
-    ).toHaveAttribute('href', 'https://github.com/soroush-tech/styled-system/tree/main/docs')
+test.describe('cli section', () => {
+  test('Command line has an overview and its releases', async ({ page }) => {
+    await page.goto('/cli/')
+    await expect(page.getByRole('heading', { level: 1, name: 'Command line' })).toBeVisible()
+    const nav = page.getByRole('navigation', { name: 'Command line documentation' })
+    await nav.getByRole('link', { name: 'Releases' }).click()
+    await expect(page).toHaveURL(/\/cli\/releases\/$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /^v\d+\.\d+\.\d+$/ }).first()).toBeVisible()
   })
 })
 
-test.describe('mcp, ui-spec and cli sections', () => {
-  for (const [path, name] of [
-    ['mcp', 'MCP server'],
-    ['ui-spec', 'UI spec'],
-    ['cli', 'Command line'],
-  ]) {
-    test(`${name} has an overview and its releases`, async ({ page }) => {
-      await page.goto(`/${path}/`)
-      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
-      const nav = page.getByRole('navigation', { name: `${name} documentation` })
-      await nav.getByRole('link', { name: 'Releases' }).click()
-      await expect(page).toHaveURL(new RegExp(`/${path}/releases/$`))
-      await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
-      await expect(page.getByRole('heading', { name: /^v\d+\.\d+\.\d+$/ }).first()).toBeVisible()
+// Vue, React Native and their markdown packages: an overview, a page per component and the releases.
+const PLATFORMS = [
+  {
+    route: 'vue',
+    title: 'Gild UI for Vue',
+    nav: 'Vue documentation',
+    npm: '@gild-ui/vue',
+    react: '/react',
+    components: ['View', 'Flex', 'Typography', 'Button', 'TextInput', 'Modal'],
+  },
+  {
+    route: 'vue/markdown',
+    title: 'Markdown for Vue',
+    nav: 'Vue markdown documentation',
+    npm: '@gild-ui/vue-markdown',
+    react: '/react/markdown',
+    components: ['Preview', 'CodeBlock'],
+  },
+  {
+    route: 'react-native',
+    title: 'Gild UI for React Native',
+    nav: 'React Native documentation',
+    npm: '@gild-ui/react-native',
+    react: '/react',
+    components: ['View', 'Flex', 'Typography', 'Button', 'TextInput', 'Modal'],
+  },
+  {
+    route: 'react-native/markdown',
+    title: 'Markdown for React Native',
+    nav: 'React Native markdown documentation',
+    npm: '@gild-ui/react-native-markdown',
+    react: '/react/markdown',
+    components: ['Preview', 'CodeBlock'],
+  },
+]
+
+for (const section of PLATFORMS) {
+  test.describe(`${section.title} section`, () => {
+    test('the overview renders the package README', async ({ page }) => {
+      await page.goto(`/${section.route}/`)
+      await expect(page).toHaveTitle(`${section.title} · Gild UI`)
+      await expect(
+        page.getByRole('heading', { level: 1, name: section.title, exact: true })
+      ).toBeVisible()
+      const nav = page.getByRole('navigation', { name: section.nav, exact: true })
+      await expect(nav.getByRole('link', { name: 'Overview' })).toHaveAttribute(
+        'aria-current',
+        'page'
+      )
     })
-  }
+
+    test('each component has a page: its README, and a link to its React page', async ({
+      page,
+    }) => {
+      for (const name of section.components) {
+        await page.goto(`/${section.route}/${name}/`)
+        await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
+        await expect(
+          page.locator('main').getByRole('link', { name: `the React page of ${name}` })
+        ).toHaveAttribute('href', `${section.react}/${name}/`)
+        await expect(
+          page
+            .getByRole('navigation', { name: section.nav, exact: true })
+            .getByRole('link', { name, exact: true })
+        ).toHaveAttribute('aria-current', 'page')
+      }
+    })
+
+    test('the releases are a page of their own, headed by the version alone', async ({ page }) => {
+      await page.goto(`/${section.route}/releases/`)
+      await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'v0.1.0' })).toBeVisible()
+      await expect(page.getByText(`${section.npm}@`)).toHaveCount(0)
+    })
+  })
+}
+
+test.describe('the links of the READMEs of Vue and React Native', () => {
+  test('lead to the pages of the site', async ({ page }) => {
+    await page.goto('/vue/')
+    const main = page.locator('main')
+    await expect(main.getByRole('link', { name: '@gild-ui/react', exact: true })).toHaveAttribute(
+      'href',
+      '/react/'
+    )
+    await expect(main.getByRole('link', { name: 'the engine docs' })).toHaveAttribute(
+      'href',
+      '/react/engine/#right-to-left'
+    )
+    await page.goto('/react-native/Flex/')
+    await expect(
+      page.locator('main').getByRole('link', { name: 'View', exact: true })
+    ).toHaveAttribute('href', '/react-native/View/')
+    await page.goto('/vue/markdown/')
+    await expect(
+      page.locator('main').getByRole('link', { name: '@gild-ui/vue', exact: true })
+    ).toHaveAttribute('href', '/vue/')
+  })
 })
 
 test.describe('cross-section chrome', () => {
@@ -58,9 +138,11 @@ test.describe('cross-section chrome', () => {
     await page.goto('/react/')
     const nav = page.getByRole('navigation', { name: 'Gild UI documentation' })
     await nav.getByRole('combobox', { name: 'Package' }).click()
-    await expect(page.getByRole('option', { name: 'Gild UI for React' })).toBeVisible()
-    await expect(page.getByRole('option', { name: 'Styled System' })).toBeVisible()
-    await page.getByRole('option', { name: 'Markdown' }).click()
+    for (const name of ['Gild UI for React', 'Gild UI for Vue', 'Gild UI for React Native']) {
+      await expect(page.getByRole('option', { name, exact: true })).toBeVisible()
+    }
+    await expect(page.getByRole('option', { name: 'Command line' })).toBeVisible()
+    await page.getByRole('option', { name: 'Markdown', exact: true }).click()
     await expect(page).toHaveURL(/\/react\/markdown\/$/)
   })
 
@@ -70,5 +152,16 @@ test.describe('cross-section chrome', () => {
     const xml = await response.text()
     expect(xml).toContain('https://gild-ui.soroush.design/react/')
     expect(xml).toContain('https://gild-ui.soroush.design/react/markdown/')
+    for (const { route, components } of PLATFORMS) {
+      expect(xml).toContain(`https://gild-ui.soroush.design/${route}/`)
+      expect(xml).toContain(`https://gild-ui.soroush.design/${route}/releases/`)
+      for (const name of components) {
+        expect(xml).toContain(`https://gild-ui.soroush.design/${route}/${name}/`)
+      }
+    }
+    // The packages documented elsewhere have no pages here.
+    for (const path of ['styled-system', 'mcp', 'ui-spec']) {
+      expect(xml).not.toContain(`https://gild-ui.soroush.design/${path}/`)
+    }
   })
 })

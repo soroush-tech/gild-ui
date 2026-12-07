@@ -7,5 +7,5 @@ export default {
   prerender: !docsSection(),
   title: 'Packages',
   description:
-    'The @soroush.tech packages: Gild UI, markdown, styled-system, the MCP server and the UI spec - with their docs, npm pages and source.',
+    'The packages of Gild UI: the components for React, Vue and React Native, Markdown and the command line - with their docs, npm pages and source.',
 } satisfies Config

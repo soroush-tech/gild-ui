@@ -7,7 +7,7 @@
     "url": "https://soroush.tech"
   },
   "homepage": "https://gild-ui.soroush.design",
-  "repository": "https://github.com/soroush-tech/design-system",
+  "repository": "https://github.com/soroush-tech/gild-ui",
   "license": "MIT",
   "keywords": ["design-system", "react", "umberstyle", "ui", "mcp"]
 }

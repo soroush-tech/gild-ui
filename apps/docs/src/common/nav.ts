@@ -6,13 +6,15 @@ import {
   componentSpecsPath,
   entryGuides,
   markdownComponents,
+  platformSections,
   reactHooks,
   sections,
   type ComponentNavItem,
-  type DocsSection,
+  type PlatformSection,
 } from '@gild-ui/docs-content'
 import { PACKAGES } from 'src/common/packages'
 import { sectionPath } from 'src/common/sectionPath'
+import type { SiteSection } from 'src/common/siteSections'
 
 // The component taxonomy lives in
 // @gild-ui/docs-content, shared with the MCP server so both describe the same
@@ -20,6 +22,12 @@ import { sectionPath } from 'src/common/sectionPath'
 // guarded against the files on disk by that package's own tests. What stays below is
 // app-specific: turning the registry into the rail, the sidebar groups and the hrefs.
 export * from '@gild-ui/docs-content'
+
+/**
+ * A section of this site: `@gild-ui/docs-content` describes more packages, for the MCP server, and
+ * the site documents Gild UI's alone. Declared here, it is the name the app imports.
+ */
+export type DocsSection = SiteSection
 
 export interface NavItem {
   label: string
@@ -231,27 +239,8 @@ const markdownRail: RailItem[] = [
   },
 ]
 
-// The package lives in its own repository: one page here, and no releases of its own.
-const styledSystemRail: RailItem[] = [
-  HOME,
-  PACKAGES_ITEM,
-  {
-    id: 'get-started',
-    label: 'Get started',
-    icon: 'dots',
-    href: sectionPath('styled-system', '/'),
-    matches: [],
-    groups: [
-      {
-        label: 'Get started',
-        items: [{ label: 'Overview', href: sectionPath('styled-system', '/') }],
-      },
-    ],
-  },
-]
-
-// A package with an overview and its releases, and nothing else yet.
-const overviewRail = (pkg: 'mcp' | 'ui-spec' | 'cli'): RailItem[] => [
+// A package with an overview and its releases.
+const overviewRail = (pkg: 'cli' | PlatformSection): RailItem[] => [
   HOME,
   PACKAGES_ITEM,
   {
@@ -272,13 +261,50 @@ const overviewRail = (pkg: 'mcp' | 'ui-spec' | 'cli'): RailItem[] => [
   },
 ]
 
+// Vue, React Native and their markdown packages: the overview, the releases, and a page per
+// component - its README; the live example is on the React page of the same component.
+const platformRail = (pkg: PlatformSection): RailItem[] => {
+  const { components } = platformSections[pkg]
+  const href = (name: string) => sectionPath(pkg, `/${name}/`)
+  return [
+    ...overviewRail(pkg),
+    {
+      id: 'components',
+      label: 'Components',
+      icon: 'add_circle',
+      // There is no page of the list: the rail opens the first component, the sidebar lists the rest.
+      href: href(components[0]),
+      matches: [],
+      groups: [
+        {
+          label: 'Components',
+          items: components.map((name) => ({ label: name, href: href(name) })),
+        },
+      ],
+    },
+  ]
+}
+
 const SECTIONS: SectionNav[] = (
   [
     { pkg: 'react', label: 'Gild UI documentation', rail: reactRail },
     { pkg: 'markdown', label: 'Markdown documentation', rail: markdownRail },
-    { pkg: 'styled-system', label: 'Styled-system documentation', rail: styledSystemRail },
-    { pkg: 'mcp', label: 'MCP server documentation', rail: overviewRail('mcp') },
-    { pkg: 'ui-spec', label: 'UI spec documentation', rail: overviewRail('ui-spec') },
+    { pkg: 'vue', label: 'Vue documentation', rail: platformRail('vue') },
+    {
+      pkg: 'vue-markdown',
+      label: 'Vue markdown documentation',
+      rail: platformRail('vue-markdown'),
+    },
+    {
+      pkg: 'react-native',
+      label: 'React Native documentation',
+      rail: platformRail('react-native'),
+    },
+    {
+      pkg: 'react-native-markdown',
+      label: 'React Native markdown documentation',
+      rail: platformRail('react-native-markdown'),
+    },
     { pkg: 'cli', label: 'Command line documentation', rail: overviewRail('cli') },
   ] satisfies Omit<SectionNav, 'groups'>[]
 ).map((section) => ({
