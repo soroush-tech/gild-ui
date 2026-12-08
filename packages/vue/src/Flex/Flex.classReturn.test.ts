@@ -6,7 +6,8 @@ import type { StyleTheme } from '../index'
 import { ThemeProvider } from '../ThemeProvider'
 import { Flex } from './Flex'
 
-// A class whose rule a `Global` took with it when it unmounted (@umber-style/core 0.15.0): a global set
+// Kept since UmberStyle 0.15.1 fixed it (umber-style#189). A class whose rule a `Global` took with it
+// when it unmounted (@umber-style/core 0.15.0): a global set
 // that is written while the root theme rule is on the page, and whose rules use a theme variable not
 // used before, moves the root rule to the end of the sheet (`markUsed` -> `writeRoot` -> `removeAt`)
 // before the set is entered in `globals`, so the place the set keeps of its rule is not moved down
@@ -26,7 +27,7 @@ const settle = async () => {
 }
 
 describe('a class keeps its rule when a Global unmounts', () => {
-  it.fails('with the plain engine of @umber-style/vue', async () => {
+  it('with the plain engine of @umber-style/vue', async () => {
     const style = createStyle(
       { colors: { page: '#111111', text: '#eeeeee', box: '#2222ff' } },
       { prefix: 'repro' }
@@ -65,7 +66,7 @@ describe('a class keeps its rule when a Global unmounts', () => {
     expect(ruleCount(className)).toBe(1)
   })
 
-  it.fails('with Flex under the decorator of the Storybook, row -> column -> row', async () => {
+  it('with Flex under the decorator of the Storybook, row -> column -> row', async () => {
     const direction = ref<'row' | 'column'>('row')
     // The decorator of `.storybook/preview.ts` around the story: the provider, the page's global
     // styles, the story.

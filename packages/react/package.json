@@ -976,12 +976,12 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.15.0",
-    "@umber-style/is-prop-valid": "0.15.0",
-    "@umber-style/react": "0.15.0",
-    "@umber-style/rtl": "0.15.0",
-    "@umber-style/server": "0.15.0",
-    "@umber-style/styled": "0.15.0"
+    "@umber-style/cache": "0.15.1-alpha.0",
+    "@umber-style/is-prop-valid": "0.15.1-alpha.0",
+    "@umber-style/react": "0.15.1-alpha.0",
+    "@umber-style/rtl": "0.15.1-alpha.0",
+    "@umber-style/server": "0.15.1-alpha.0",
+    "@umber-style/styled": "0.15.1-alpha.0"
   },
   "peerDependencies": {
     "next": "^16.3.3",
