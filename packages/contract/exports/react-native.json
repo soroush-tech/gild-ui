@@ -61,6 +61,10 @@
       "values": ["Flex"],
       "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]
     },
+    "./Icon": {
+      "values": ["Icon", "icons"],
+      "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [

@@ -1,10 +1,21 @@
 {
-  "vue": ["Button", "Collapse", "Direction", "Flex", "Modal", "TextInput", "Typography", "View"],
+  "vue": [
+    "Button",
+    "Collapse",
+    "Direction",
+    "Flex",
+    "Icon",
+    "Modal",
+    "TextInput",
+    "Typography",
+    "View"
+  ],
   "react-native": [
     "Button",
     "Collapse",
     "Direction",
     "Flex",
+    "Icon",
     "Modal",
     "TextInput",
     "Typography",

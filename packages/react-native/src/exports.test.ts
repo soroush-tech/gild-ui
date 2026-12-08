@@ -14,6 +14,7 @@ import * as Modal from './Modal'
 import * as styled from './styled'
 import * as animated from './animated'
 import * as Collapse from './Collapse'
+import * as Icon from './Icon'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
 vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))
@@ -42,6 +43,7 @@ const entries = {
   './styled': styled,
   './animated': animated,
   './Collapse': Collapse,
+  './Icon': Icon,
 }
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria

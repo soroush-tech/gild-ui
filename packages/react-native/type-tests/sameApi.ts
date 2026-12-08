@@ -20,6 +20,8 @@ import type * as WebDirection from '@gild-ui/react/Direction'
 import type * as PhoneDirection from '@gild-ui/react-native/Direction'
 import type * as WebFlex from '@gild-ui/react/Flex'
 import type * as PhoneFlex from '@gild-ui/react-native/Flex'
+import type * as WebIcon from '@gild-ui/react/Icon'
+import type * as PhoneIcon from '@gild-ui/react-native/Icon'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as PhoneModal from '@gild-ui/react-native/Modal'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
@@ -35,6 +37,7 @@ type Components = {
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]
   Flex: [WebFlex.FlexProps, PhoneFlex.FlexProps]
+  Icon: [WebIcon.IconProps, PhoneIcon.IconProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Typography: [WebTypography.TypographyProps, PhoneTypography.TypographyProps]

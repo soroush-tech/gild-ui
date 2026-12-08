@@ -12,6 +12,7 @@ import * as Button from './Button'
 import * as TextInput from './TextInput'
 import * as Modal from './Modal'
 import * as Collapse from './Collapse'
+import * as Icon from './Icon'
 
 interface Names {
   values: string[]
@@ -35,6 +36,7 @@ const entries = {
   './TextInput': TextInput,
   './Modal': Modal,
   './Collapse': Collapse,
+  './Icon': Icon,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -44,6 +46,7 @@ const added: Record<string, Names> = {
   './Button': { values: [], types: ['ButtonSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
+  './Icon': { values: [], types: ['IconSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },

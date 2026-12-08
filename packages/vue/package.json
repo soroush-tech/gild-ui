@@ -34,6 +34,7 @@
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
+    "./Icon": "./src/Icon/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -94,6 +95,16 @@
         "require": {
           "types": "./dist/Flex.d.cts",
           "default": "./dist/Flex.cjs"
+        }
+      },
+      "./Icon": {
+        "import": {
+          "types": "./dist/Icon.d.mts",
+          "default": "./dist/Icon.mjs"
+        },
+        "require": {
+          "types": "./dist/Icon.d.cts",
+          "default": "./dist/Icon.cjs"
         }
       },
       "./Modal": {

@@ -69,6 +69,17 @@
         "GapToken"
       ]
     },
+    "./Icon": {
+      "values": ["Icon", "icons"],
+      "types": [
+        "IconName",
+        "IconOwnerState",
+        "IconProps",
+        "IconSlot",
+        "IconSlots",
+        "IconThemeConfig"
+      ]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [
