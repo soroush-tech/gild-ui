@@ -11,6 +11,7 @@ import type { BackdropThemeConfig } from '@gild-ui/shared/props/Backdrop'
 import type { BadgeThemeConfig } from '@gild-ui/shared/props/Badge'
 import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
 import type { ButtonGroupThemeConfig } from '@gild-ui/shared/props/ButtonGroup'
+import type { CardThemeConfig } from '@gild-ui/shared/props/Card'
 import type { ChipThemeConfig } from '@gild-ui/shared/props/Chip'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
@@ -47,6 +48,7 @@ export interface ThemeComponents {
   Breadcrumbs?: BreadcrumbsThemeConfig
   Button?: ButtonThemeConfig
   ButtonGroup?: ButtonGroupThemeConfig
+  Card?: CardThemeConfig
   Chip?: ChipThemeConfig
   Collapse?: CollapseThemeConfig
   Flex?: FlexThemeConfig

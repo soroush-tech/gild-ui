@@ -173,6 +173,17 @@
         "ButtonGroupThemeConfig"
       ]
     },
+    "./Card": {
+      "values": ["Card"],
+      "types": [
+        "CardOwnerState",
+        "CardProps",
+        "CardSlot",
+        "CardSlots",
+        "CardThemeConfig",
+        "CardVariant"
+      ]
+    },
     "./Chip": {
       "values": ["Chip"],
       "types": [

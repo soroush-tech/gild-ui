@@ -24,6 +24,7 @@ import * as Portal from './Portal'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
 import * as Breadcrumbs from './Breadcrumbs'
+import * as Card from './Card'
 import * as Chip from './Chip'
 import * as FormControl from './FormControl'
 
@@ -61,6 +62,7 @@ const entries = {
   './Accordion': Accordion,
   './Alert': Alert,
   './Breadcrumbs': Breadcrumbs,
+  './Card': Card,
   './Chip': Chip,
   './FormControl': FormControl,
 }
@@ -88,6 +90,7 @@ const added: Record<string, Names> = {
   './Breadcrumbs': { values: [], types: ['BreadcrumbsSlots'] },
   './Button': { values: [], types: ['ButtonSlots'] },
   './ButtonGroup': { values: [], types: ['ButtonGroupSlots'] },
+  './Card': { values: [], types: ['CardSlots'] },
   './Chip': { values: [], types: ['ChipSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },

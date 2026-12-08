@@ -40,6 +40,7 @@
     "./Breadcrumbs": "./src/Breadcrumbs/index.ts",
     "./Button": "./src/Button/index.ts",
     "./ButtonGroup": "./src/ButtonGroup/index.ts",
+    "./Card": "./src/Card/index.ts",
     "./Chip": "./src/Chip/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
@@ -161,6 +162,16 @@
         "require": {
           "types": "./dist/ButtonGroup.d.cts",
           "default": "./dist/ButtonGroup.cjs"
+        }
+      },
+      "./Card": {
+        "import": {
+          "types": "./dist/Card.d.mts",
+          "default": "./dist/Card.mjs"
+        },
+        "require": {
+          "types": "./dist/Card.d.cts",
+          "default": "./dist/Card.cjs"
         }
       },
       "./Chip": {
