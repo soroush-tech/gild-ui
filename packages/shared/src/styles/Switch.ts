@@ -22,10 +22,13 @@ export interface SwitchMetrics {
   translate: number
 }
 
+/** The sizes a switch has metrics for. */
+type MeasuredSize = 'sm' | 'md' | 'lg'
+
 // outside: thumb overflows track both vertically and horizontally by 2px.
 // Translate = trackWidth - thumbSize + 2×overflow(2px)
 //   sm: 34-20+4=18  md: 44-24+4=24  lg: 54-28+4=30
-const OUTSIDE: Record<'sm' | 'md' | 'lg', SwitchMetrics> = {
+const OUTSIDE: Record<MeasuredSize, SwitchMetrics> = {
   sm: { trackWidth: 34, trackHeight: 14, thumb: 20, thumbStart: -2, translate: 18 },
   md: { trackWidth: 44, trackHeight: 18, thumb: 24, thumbStart: -2, translate: 24 },
   lg: { trackWidth: 54, trackHeight: 22, thumb: 28, thumbStart: -2, translate: 30 },
@@ -34,15 +37,14 @@ const OUTSIDE: Record<'sm' | 'md' | 'lg', SwitchMetrics> = {
 // inside: thumb contained within the track.
 // Thumb = trackHeight - 2×startGap(2px). Translate = trackWidth - thumbSize - 2×startGap
 //   sm: 36-16-4=16  md: 46-22-4=20  lg: 56-28-4=24
-const INSIDE: Record<'sm' | 'md' | 'lg', SwitchMetrics> = {
+const INSIDE: Record<MeasuredSize, SwitchMetrics> = {
   sm: { trackWidth: 36, trackHeight: 20, thumb: 16, thumbStart: 2, translate: 16 },
   md: { trackWidth: 46, trackHeight: 26, thumb: 22, thumbStart: 2, translate: 20 },
   lg: { trackWidth: 56, trackHeight: 32, thumb: 28, thumbStart: 2, translate: 24 },
 }
 
 // Sizes added by theme augmentation have no metrics here - fall back to md.
-const knownSize = (size: SwitchSize): 'sm' | 'md' | 'lg' =>
-  size === 'sm' || size === 'lg' ? size : 'md'
+const knownSize = (size: SwitchSize): MeasuredSize => (size === 'sm' || size === 'lg' ? size : 'md')
 
 /** The measures of a switch of this size and variant; a size a theme adds takes `md`'s. */
 export const switchMetrics = (

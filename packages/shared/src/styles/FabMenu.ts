@@ -149,8 +149,9 @@ export function fabMenuFocusTarget(
 ): number {
   if (key === 'Home') return 0
   if (key === 'End') return last
-  const isRow = fabMenuIsRow(direction)
-  const toward = isRow && rtl ? 'ArrowLeft' : isRow ? 'ArrowRight' : 'ArrowDown'
+  // A row goes toward the end of the line, which is the left in a right-to-left page.
+  const rowToward = rtl ? 'ArrowLeft' : 'ArrowRight'
+  const toward = fabMenuIsRow(direction) ? rowToward : 'ArrowDown'
   const step = key === toward ? 1 : -1
   return Math.min(last, Math.max(0, at + step))
 }

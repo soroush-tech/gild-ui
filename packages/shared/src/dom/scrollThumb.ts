@@ -116,11 +116,10 @@ export function pressTrack(
   const target = event.currentTarget as HTMLElement
   const sign = getSign(box, axis)
   const track = target.getBoundingClientRect()
+  // Across a row, from the start of the line: the right edge when it reads right to left.
+  const across = sign === 1 ? event.clientX - track.left : track.right - event.clientX
   const at =
-    axis === 'y'
-      ? ((event.clientY - track.top) / track.height) * 100
-      : ((sign === 1 ? event.clientX - track.left : track.right - event.clientX) / track.width) *
-        100
+    axis === 'y' ? ((event.clientY - track.top) / track.height) * 100 : (across / track.width) * 100
   if (at < thumb.start || at > thumb.start + thumb.size) {
     // Off the thumb: one view toward the pointer, as a native track does.
     const page = getScrollMetrics(box, axis).view * (at < thumb.start ? -1 : 1)

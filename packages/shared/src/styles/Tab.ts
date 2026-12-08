@@ -67,13 +67,23 @@ export const tabShouldForwardProp = createShouldForwardProp([
 // as its panel's.
 const getEnclosedEdgeStyle = (
   theme: StyleTheme,
-  main: string,
-  lineMain: string,
-  isSelected: boolean,
-  isVertical: boolean,
-  hasDivider: boolean,
-  radius: string,
-  direction: TabsDirection
+  {
+    main,
+    lineMain,
+    isSelected,
+    isVertical,
+    hasDivider,
+    radius,
+    direction,
+  }: {
+    main: string
+    lineMain: string
+    isSelected: boolean
+    isVertical: boolean
+    hasDivider: boolean
+    radius: string
+    direction: TabsDirection
+  }
 ) => {
   const thin = theme.borderWidths.thin
   // The inset shadow on each side but the divider's: top, right, foot, left.
@@ -195,16 +205,15 @@ export const tabRootStyles =
       border: `${theme.borderWidths.thin} solid ${outlineColor}`,
       borderRadius: radius,
       ...(variant === 'enclosed' &&
-        getEnclosedEdgeStyle(
-          theme,
+        getEnclosedEdgeStyle(theme, {
           main,
-          get(theme, `palette.${lineColor}.main`),
+          lineMain: get(theme, `palette.${lineColor}.main`),
           isSelected,
           isVertical,
           hasDivider,
-          String(radius),
-          direction
-        )),
+          radius: String(radius),
+          direction,
+        })),
       transition: 'background-color 0.12s ease',
       ...(isDisabled
         ? {}
