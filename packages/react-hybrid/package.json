@@ -35,6 +35,7 @@
     "./Backdrop": "./src/Backdrop/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
+    "./Fade": "./src/Fade/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
     "./Portal": "./src/Portal/index.ts",
@@ -128,6 +129,26 @@
         "require": {
           "types": "./dist/web/Direction.d.cts",
           "default": "./dist/web/Direction.cjs"
+        }
+      },
+      "./Fade": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Fade.d.mts",
+            "default": "./dist/native/Fade.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Fade.d.cts",
+            "default": "./dist/native/Fade.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Fade.d.mts",
+          "default": "./dist/web/Fade.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Fade.d.cts",
+          "default": "./dist/web/Fade.cjs"
         }
       },
       "./Flex": {
