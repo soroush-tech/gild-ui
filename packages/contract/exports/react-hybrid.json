@@ -299,6 +299,30 @@
       "values": ["Link"],
       "types": ["LinkOwnerState", "LinkProps", "LinkSlot", "LinkThemeConfig", "LinkUnderline"]
     },
+    "./Pagination": {
+      "values": ["Pagination", "PaginationItem", "usePagination"],
+      "types": [
+        "PaginationColor",
+        "PaginationItemColor",
+        "PaginationItemOwnerState",
+        "PaginationItemProps",
+        "PaginationItemShape",
+        "PaginationItemSize",
+        "PaginationItemSlot",
+        "PaginationItemThemeConfig",
+        "PaginationItemType",
+        "PaginationItemVariant",
+        "PaginationOwnerState",
+        "PaginationProps",
+        "PaginationShape",
+        "PaginationSize",
+        "PaginationSlot",
+        "PaginationThemeConfig",
+        "PaginationVariant",
+        "UsePaginationItem",
+        "UsePaginationProps"
+      ]
+    },
     "./Paper": {
       "values": ["Paper"],
       "types": ["PaperElevation", "PaperOwnerState", "PaperProps", "PaperSlot", "PaperThemeConfig"]

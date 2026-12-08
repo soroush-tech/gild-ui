@@ -73,6 +73,8 @@ import type * as WebLinearProgress from '@gild-ui/react/LinearProgress'
 import type * as HybridLinearProgress from '@gild-ui/react-hybrid/LinearProgress'
 import type * as WebLink from '@gild-ui/react/Link'
 import type * as HybridLink from '@gild-ui/react-hybrid/Link'
+import type * as WebPagination from '@gild-ui/react/Pagination'
+import type * as HybridPagination from '@gild-ui/react-hybrid/Pagination'
 import type * as WebPaper from '@gild-ui/react/Paper'
 import type * as HybridPaper from '@gild-ui/react-hybrid/Paper'
 import type * as WebPortal from '@gild-ui/react/Portal'
@@ -145,6 +147,8 @@ type Components = {
   Image: [WebImage.ImageProps, HybridImage.ImageProps]
   LinearProgress: [WebLinearProgress.LinearProgressProps, HybridLinearProgress.LinearProgressProps]
   Link: [WebLink.LinkProps, HybridLink.LinkProps]
+  Pagination: [WebPagination.PaginationProps, HybridPagination.PaginationProps]
+  PaginationItem: [WebPagination.PaginationItemProps, HybridPagination.PaginationItemProps]
   Paper: [WebPaper.PaperProps, HybridPaper.PaperProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Pressable: [WebPressable.PressableProps, HybridPressable.PressableProps]
@@ -209,6 +213,8 @@ type Exported = {
     typeof HybridLinearProgress.LinearProgress,
   ]
   Link: [typeof WebLink.Link, typeof HybridLink.Link]
+  Pagination: [typeof WebPagination.Pagination, typeof HybridPagination.Pagination]
+  PaginationItem: [typeof WebPagination.PaginationItem, typeof HybridPagination.PaginationItem]
   Paper: [typeof WebPaper.Paper, typeof HybridPaper.Paper]
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
   Pressable: [typeof WebPressable.Pressable, typeof HybridPressable.Pressable]

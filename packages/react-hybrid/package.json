@@ -61,6 +61,7 @@
     "./Image": "./src/Image/index.ts",
     "./LinearProgress": "./src/LinearProgress/index.ts",
     "./Link": "./src/Link/index.ts",
+    "./Pagination": "./src/Pagination/index.ts",
     "./Paper": "./src/Paper/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./Pressable": "./src/Pressable/index.ts",
@@ -686,6 +687,26 @@
         "require": {
           "types": "./dist/web/Link.d.cts",
           "default": "./dist/web/Link.cjs"
+        }
+      },
+      "./Pagination": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Pagination.d.mts",
+            "default": "./dist/native/Pagination.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Pagination.d.cts",
+            "default": "./dist/native/Pagination.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Pagination.d.mts",
+          "default": "./dist/web/Pagination.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Pagination.d.cts",
+          "default": "./dist/web/Pagination.cjs"
         }
       },
       "./Paper": {
