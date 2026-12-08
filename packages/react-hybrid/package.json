@@ -32,6 +32,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./Backdrop": "./src/Backdrop/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
@@ -66,6 +67,26 @@
         "require": {
           "types": "./dist/web/index.d.cts",
           "default": "./dist/web/index.cjs"
+        }
+      },
+      "./Backdrop": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Backdrop.d.mts",
+            "default": "./dist/native/Backdrop.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Backdrop.d.cts",
+            "default": "./dist/native/Backdrop.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Backdrop.d.mts",
+          "default": "./dist/web/Backdrop.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Backdrop.d.cts",
+          "default": "./dist/web/Backdrop.cjs"
         }
       },
       "./Direction": {

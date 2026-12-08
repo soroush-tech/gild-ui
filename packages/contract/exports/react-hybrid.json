@@ -34,6 +34,10 @@
         "ThemeComponents"
       ]
     },
+    "./Backdrop": {
+      "values": ["Backdrop"],
+      "types": ["BackdropOwnerState", "BackdropProps", "BackdropSlot", "BackdropThemeConfig"]
+    },
     "./Direction": {
       "values": ["Direction"],
       "types": ["DirectionProps"]
