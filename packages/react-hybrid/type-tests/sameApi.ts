@@ -81,6 +81,8 @@ import type * as WebPressable from '@gild-ui/react/Pressable'
 import type * as HybridPressable from '@gild-ui/react-hybrid/Pressable'
 import type * as WebQuote from '@gild-ui/react/Quote'
 import type * as HybridQuote from '@gild-ui/react-hybrid/Quote'
+import type * as WebRadio from '@gild-ui/react/Radio'
+import type * as HybridRadio from '@gild-ui/react-hybrid/Radio'
 import type * as WebScrollArea from '@gild-ui/react/ScrollArea'
 import type * as HybridScrollArea from '@gild-ui/react-hybrid/ScrollArea'
 import type * as WebSkeleton from '@gild-ui/react/Skeleton'
@@ -143,6 +145,7 @@ type Components = {
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Pressable: [WebPressable.PressableProps, HybridPressable.PressableProps]
   Quote: [WebQuote.QuoteProps, HybridQuote.QuoteProps]
+  Radio: [WebRadio.RadioProps, HybridRadio.RadioProps]
   ScrollArea: [WebScrollArea.ScrollAreaProps, HybridScrollArea.ScrollAreaProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
@@ -204,6 +207,7 @@ type Exported = {
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
   Pressable: [typeof WebPressable.Pressable, typeof HybridPressable.Pressable]
   Quote: [typeof WebQuote.Quote, typeof HybridQuote.Quote]
+  Radio: [typeof WebRadio.Radio, typeof HybridRadio.Radio]
   ScrollArea: [typeof WebScrollArea.ScrollArea, typeof HybridScrollArea.ScrollArea]
   Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
