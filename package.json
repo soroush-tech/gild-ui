@@ -19,6 +19,7 @@
     "gen:publish-options": "node scripts/gen-publish-options.mjs",
     "gen:theme-components": "node packages/react/scripts/gen-theme-components.mjs",
     "gen:plugin-refs": "pnpm --filter @soroush.design/mcp gen -- --plugin",
+    "gen:platform-components": "pnpm --filter @gild-ui/docs-content gen --",
     "check:release-notes": "node scripts/check-release-notes.mjs",
     "check:lockstep": "node scripts/check-lockstep.mjs",
     "check:migrations": "node scripts/check-migrations.mjs",

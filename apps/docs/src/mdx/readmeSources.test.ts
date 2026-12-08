@@ -23,8 +23,9 @@ describe('readmeSources', () => {
   })
 
   it('throws for a component the section has no page for', () => {
-    expect(() => platformReadme('vue', 'Tooltip')).toThrow(
-      'No README for Tooltip of the "vue" section'
+    // Web-only: no entry of React Native, so no page, though its folder has a README that says why.
+    expect(() => platformReadme('react-native', 'NativeSelect')).toThrow(
+      'No README for NativeSelect of the "react-native" section'
     )
     expect(() => platformReadme('vue-markdown', 'Button')).toThrow(
       'No README for Button of the "vue-markdown" section'

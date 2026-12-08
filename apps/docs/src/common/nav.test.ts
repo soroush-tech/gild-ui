@@ -3,6 +3,7 @@ import { SITE_SECTIONS } from 'src/common/siteSections'
 import {
   allDocComponents,
   componentCategories,
+  platformSections,
   reactNav,
   sitePath,
   railItemFor,
@@ -137,16 +138,11 @@ describe('the packages in the rail', () => {
       '/vue/',
       '/vue/releases/',
     ])
-    expect(section.rail[3].href).toBe('/vue/View/')
-    expect(section.rail[3].groups[0].items.map((item) => item.label)).toEqual([
-      'View',
-      'Flex',
-      'Typography',
-      'Button',
-      'TextInput',
-      'Modal',
-      'Direction',
-    ])
+    // A page for each component whose folder has a README, as `platformComponents.json` lists them.
+    const { components } = platformSections.vue
+    expect(components).toEqual(expect.arrayContaining(['View', 'Button', 'Modal', 'Direction']))
+    expect(section.rail[3].href).toBe(`/vue/${components[0]}/`)
+    expect(section.rail[3].groups[0].items.map((item) => item.label)).toEqual([...components])
     expect(railItemFor(section, '/vue/Modal/').id).toBe('components')
     const markdown = sectionFor('/react-native/markdown/')
     expect(markdown.label).toBe('React Native markdown documentation')

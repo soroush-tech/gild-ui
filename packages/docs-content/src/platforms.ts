@@ -1,5 +1,6 @@
 import { componentByName, componentLinkPath, docPagePath, type DocsPackage } from './registry'
 import { sectionIds, sections } from './sections'
+import platformComponents from './platformComponents.json'
 
 /**
  * Gild UI's sections for Vue and React Native, and their markdown packages. The site is a React
@@ -18,15 +19,10 @@ export interface PlatformDocs {
   components: readonly string[]
 }
 
-const PLATFORM_COMPONENTS = [
-  'View',
-  'Flex',
-  'Typography',
-  'Button',
-  'TextInput',
-  'Modal',
-  'Direction',
-] as const
+// The components of Vue and React Native with a page: the entry points whose folder has a README,
+// written by `pnpm gen:platform-components` from the files (`node/platformComponents.ts`), so a new
+// component's README gives it a page. A test fails when the file is out of date.
+const PLATFORM_COMPONENTS = platformComponents as Record<'vue' | 'react-native', readonly string[]>
 
 /**
  * The components React documents on a page of its docs rather than on a component page of their own:
@@ -37,9 +33,9 @@ const MARKDOWN_COMPONENTS = ['Preview', 'CodeBlock'] as const
 
 /** What each of the sections of the other platforms documents. */
 export const platformSections: Record<PlatformSection, PlatformDocs> = {
-  vue: { react: 'react', components: PLATFORM_COMPONENTS },
+  vue: { react: 'react', components: PLATFORM_COMPONENTS.vue },
   'vue-markdown': { react: 'markdown', components: MARKDOWN_COMPONENTS },
-  'react-native': { react: 'react', components: PLATFORM_COMPONENTS },
+  'react-native': { react: 'react', components: PLATFORM_COMPONENTS['react-native'] },
   'react-native-markdown': { react: 'markdown', components: MARKDOWN_COMPONENTS },
 }
 

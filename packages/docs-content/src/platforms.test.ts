@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { listComponentReadmes, packageDir } from './node/loadReadme'
+import { platformComponentsOf } from './node/platformComponents'
 import {
   isPlatformSection,
   platformLinkTarget,
@@ -10,13 +8,6 @@ import {
   reactDocsOf,
 } from './platforms'
 import { componentByName } from './registry'
-
-const entriesOf = (dir: string): string[] => {
-  const { publishConfig } = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
-    publishConfig: { exports: Record<string, unknown> }
-  }
-  return Object.keys(publishConfig.exports).map((subpath) => subpath.slice(2))
-}
 
 describe('platformSections', () => {
   it('is Vue and React Native, each with its markdown package', () => {
@@ -29,11 +20,11 @@ describe('platformSections', () => {
   })
 
   it('gives a page to each entry point whose folder has a README, and to nothing else', () => {
+    // For Vue and React Native the list is `platformComponents.json`: `pnpm gen:platform-components`.
     for (const id of platformSectionIds) {
-      const withReadme = listComponentReadmes(id).map((path) => path.split('/')[0])
-      expect([...platformSections[id].components].sort(), id).toEqual(withReadme.sort())
-      const entries = entriesOf(packageDir(id))
-      for (const name of platformSections[id].components) expect(entries, id).toContain(name)
+      expect([...platformSections[id].components].sort(), id).toEqual(
+        platformComponentsOf(id).sort()
+      )
     }
   })
 
@@ -70,7 +61,9 @@ describe('platformLinkTarget', () => {
       section: 'react-native',
       path: '/View/#props',
     })
-    expect(platformLinkTarget('../Grid/README.md', 'vue')).toBeUndefined()
+    // No page: an entry React has and Vue does not, and a README-only folder of no entry point.
+    expect(platformLinkTarget('../LayoutProvider/README.md', 'vue')).toBeUndefined()
+    expect(platformLinkTarget('../NativeSelect/README.md', 'react-native')).toBeUndefined()
   })
 
   it('sends a link to a component of another package to its page there', () => {
@@ -90,7 +83,9 @@ describe('platformLinkTarget', () => {
       section: 'vue',
       path: '/Flex/',
     })
-    expect(platformLinkTarget('../../../vue/src/Grid/README.md', 'vue-markdown')).toBeUndefined()
+    expect(
+      platformLinkTarget('../../../vue/src/LayoutProvider/README.md', 'vue-markdown')
+    ).toBeUndefined()
     expect(platformLinkTarget('../../../react/src/Preview/README.md', 'vue')).toBeUndefined()
   })
 
