@@ -1,0 +1,132 @@
+// The props of every component of `@gild-ui/react-hybrid` are the props of `@gild-ui/react`: one
+// declaration (the web's `<Name>.types.ts`), read through the built declarations of both packages. A
+// component whose props differ fails to compile here, named in the error.
+//
+// `style` and `slotProps` are the two members the platform types: a style is an entry of the hybrid
+// `StyleSheet`, so their entries differ in kind. What is checked for them is the rest of the shape:
+// `style` is an optional member in both, and `slotProps` has the same slots, each with the same
+// attributes but its style. The props of the component itself are checked too, by name: the hybrid adds
+// none (the engine's `pressed`, `hovered`, `focused`) and drops none (`as`, `ref`).
+//
+// Every component of every entry the two packages share is a row of `Components`: each component task
+// adds its rows.
+import type { ComponentProps, ComponentType } from 'react'
+import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/engine'
+import type { ConfigureOptions as HybridConfigureOptions } from '@gild-ui/react-hybrid/engine'
+import type * as WebRoot from '@gild-ui/react'
+import type * as HybridRoot from '@gild-ui/react-hybrid'
+import type * as WebDirection from '@gild-ui/react/Direction'
+import type * as HybridDirection from '@gild-ui/react-hybrid/Direction'
+import type * as WebFlex from '@gild-ui/react/Flex'
+import type * as HybridFlex from '@gild-ui/react-hybrid/Flex'
+import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
+import type * as HybridThemeProvider from '@gild-ui/react-hybrid/ThemeProvider'
+import type * as WebTypography from '@gild-ui/react/Typography'
+import type * as HybridTypography from '@gild-ui/react-hybrid/Typography'
+import type * as WebView from '@gild-ui/react/View'
+import type * as HybridView from '@gild-ui/react-hybrid/View'
+
+// A component: its props, and the component, on the web and in the hybrid package.
+type Components = {
+  Direction: [WebDirection.DirectionProps, HybridDirection.DirectionProps]
+  Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
+  Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
+  View: [WebView.ViewProps, HybridView.ViewProps]
+}
+type Exported = {
+  Direction: [typeof WebDirection.Direction, typeof HybridDirection.Direction]
+  Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]
+  ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
+  Typography: [typeof WebTypography.Typography, typeof HybridTypography.Typography]
+  View: [typeof WebView.View, typeof HybridView.View]
+}
+
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
+// Each takes the other: for the two copies of one declaration that each package's build carries (the
+// provider's props name the theme types each package compiles in).
+type Mutual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+
+type PlatformMembers = 'style' | 'slotProps'
+// The props a component passes to a part of it have a `style` too, as have those of a component it is
+// given to draw a part with.
+type Part<Value> =
+  Value extends ComponentType<infer Props>
+    ? ComponentType<Omit<Props, 'style'>>
+    : Value extends object
+      ? 'style' extends keyof Value
+        ? Omit<Value, 'style'>
+        : Value
+      : Value
+type Unstyled<Value> =
+  Value extends ComponentType<never>
+    ? Part<Value>
+    : Value extends (...args: never[]) => unknown
+      ? Value
+      : Value extends object
+        ? 'style' extends keyof Value
+          ? Omit<Value, 'style'>
+          : { [K in keyof Value]: Part<Value[K]> }
+        : Value
+type Shape<Props> = { [K in keyof Omit<Props, PlatformMembers>]: Unstyled<Props[K]> }
+type SameProps<Web, Hybrid> = Equal<Shape<Web>, Shape<Hybrid>>
+// The slots of `slotProps`: none for a component whose only slot is its root (it takes no `slotProps`).
+type Slots<Props> = Props extends { slotProps?: infer Slot } ? keyof NonNullable<Slot> : never
+// The attributes of a slot other than its style are the same: `className`, `data-*` and `aria-*`.
+type SlotAttributes<Props> = Props extends { slotProps?: infer Slot }
+  ? { [S in keyof NonNullable<Slot>]: Omit<NonNullable<NonNullable<Slot>[S]>, 'style'> }
+  : never
+type SameSlots<Web, Hybrid> =
+  Equal<Slots<Web>, Slots<Hybrid>> extends true
+    ? Equal<SlotAttributes<Web>, SlotAttributes<Hybrid>>
+    : false
+// Optional in both, as an object with neither is a valid set of props; or in neither, as `Direction`
+// takes none.
+type StyleMember<Props> = 'style' extends keyof Props
+  ? undefined extends Props['style' & keyof Props]
+    ? 'optional'
+    : 'required'
+  : 'none'
+// The names a component takes: those of its props, and of its element (`as`, `ref`) on the web; `key`
+// is React's, on every component.
+type Names<C> = C extends (props: infer Props) => unknown ? Exclude<keyof Props, 'key'> : never
+// The HTML attribute `color` of the web's `div`: `ViewProps` leaves it out on purpose (a View has
+// no text colour), and the type of the web's styled root lets it back in.
+type WebElementOnly = { View: 'color'; Flex: 'color' }
+type WebOnly<C> = C extends keyof WebElementOnly ? WebElementOnly[C] : never
+
+type Every<Rows, Check> = { [C in keyof Rows]: Check }
+declare const sameProps: { [C in keyof Components]: SameProps<Components[C][0], Components[C][1]> }
+declare const sameSlots: { [C in keyof Components]: SameSlots<Components[C][0], Components[C][1]> }
+declare const styleMembers: {
+  [C in keyof Components]: [StyleMember<Components[C][0]>, StyleMember<Components[C][1]>]
+}
+declare const sameNames: {
+  [C in keyof Exported]: Equal<Exclude<Names<Exported[C][0]>, WebOnly<C>>, Names<Exported[C][1]>>
+}
+
+export const everyProps: Every<Components, true> = sameProps
+export const everySlots: Every<Components, true> = sameSlots
+export const everyStyle: Every<Components, ['optional', 'optional'] | ['none', 'none']> =
+  styleMembers
+export const everyName: Every<Exported, true> = sameNames
+
+// The types that name a component's parts for the theme are the same declarations; so are the props of
+// the provider and the options of `configure`, but `animated`, the motion driver a phone alone has.
+export const sameThemeTypes: [
+  Equal<WebView.ViewOwnerState, HybridView.ViewOwnerState>,
+  Equal<WebView.ViewSlot, HybridView.ViewSlot>,
+  Equal<WebView.ViewColorToken, HybridView.ViewColorToken>,
+  Equal<WebFlex.FlexOwnerState, HybridFlex.FlexOwnerState>,
+  Equal<WebTypography.TypographyVariant, HybridTypography.TypographyVariant>,
+  Equal<WebConfigureOptions, Omit<HybridConfigureOptions, 'animated'>>,
+  Mutual<
+    ComponentProps<typeof WebRoot.ThemeProvider>,
+    ComponentProps<typeof HybridRoot.ThemeProvider>
+  >,
+  Equal<WebRoot.ComponentConfig, HybridRoot.ComponentConfig>,
+  Equal<
+    Omit<NonNullable<WebRoot.SlotProps<'root'>['root']>, 'style'>,
+    Omit<NonNullable<HybridRoot.SlotProps<'root'>['root']>, 'style'>
+  >,
+] = [true, true, true, true, true, true, true, true, true]

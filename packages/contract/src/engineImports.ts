@@ -5,9 +5,10 @@ import { findGit } from './git'
 
 /**
  * The files an app, or a reader of the docs, sees: none of them imports the engine
- * (`@umber-style/*`). What an app needs of it is exported by `@gild-ui/react`. The package's own
- * source (`packages/react/src`, but not its stories and markdown), `react-markdown`'s source and
- * the measure scripts are outside this list on purpose: they may use the engine.
+ * (`@umber-style/*`, or the umbrella `umber-style`). What an app needs of it is exported by
+ * `@gild-ui/react` and `@gild-ui/react-hybrid`. The packages' own sources (`packages/react/src` and
+ * `packages/react-hybrid/src`, but not their stories and markdown), `react-markdown`'s source and the
+ * measure scripts are outside this list on purpose: they may use the engine.
  */
 export const guardedPatterns: RegExp[] = [
   /^apps\//,
@@ -17,18 +18,22 @@ export const guardedPatterns: RegExp[] = [
   /^packages\/[^/]+\/README\.md$/,
   /^packages\/[^/]+\/src\/.*\.mdx?$/,
   /^packages\/react\/src\/.*\.stories\.tsx$/,
+  /^packages\/react-hybrid\/src\/.*\.stories\.tsx$/,
   /^packages\/mcp\//,
   /^plugins\//,
 ]
 
+/** The name of a package of the engine: a scoped one, or the umbrella (`umber-style`, `umber-style/react`). */
+const ENGINE = String.raw`(?:@umber-style\/|umber-style['"/])`
+
 /** What an import of the engine looks like in code, a doc's example, a mock, or a manifest. */
 const engineImports: RegExp[] = [
-  /\bfrom\s*['"]@umber-style\//,
-  /\bimport\s*['"]@umber-style\//,
-  /\bimport\s*\(\s*['"]@umber-style\//,
-  /\brequire\(\s*['"]@umber-style\//,
-  /\bmock\(\s*['"]@umber-style\//,
-  /"@umber-style\/[\w-]+"\s*:/,
+  new RegExp(String.raw`\bfrom\s*['"]${ENGINE}`),
+  new RegExp(String.raw`\bimport\s*['"]${ENGINE}`),
+  new RegExp(String.raw`\bimport\s*\(\s*['"]${ENGINE}`),
+  new RegExp(String.raw`\brequire\(\s*['"]${ENGINE}`),
+  new RegExp(String.raw`\bmock\(\s*['"]${ENGINE}`),
+  /"(?:@umber-style\/[\w-]+|umber-style)"\s*:/,
 ]
 
 /** Whether `path` (relative to the repository, with `/`) is a file that must not import the engine. */
@@ -41,7 +46,7 @@ export const findEngineImports = (files: ReadonlyArray<{ path: string; text: str
     .filter(
       ({ path, text }) => isGuarded(path) && engineImports.some((pattern) => pattern.test(text))
     )
-    .map(({ path }) => `${path} imports @umber-style/*: use @gild-ui/react`)
+    .map(({ path }) => `${path} imports the engine: use @gild-ui/react or @gild-ui/react-hybrid`)
 
 /** The files git tracks in `root`, relative to it. */
 export const trackedFiles = (root: string): string[] =>

@@ -5,10 +5,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   checkLayers,
   codeFiles,
+  hybridBuilds,
+  hybridReactImports,
+  hybridSources,
   reactSources,
   sharedBundled,
   sharedIsNeutral,
   specifiersOf,
+  typeOnlyOf,
   withoutReact,
 } from './layers'
 
@@ -212,6 +216,187 @@ describe('reactSources', () => {
   })
 })
 
+describe('typeOnlyOf', () => {
+  it('names the modules named in type-only statements and in no other', () => {
+    const text = [
+      "import type { A } from './a'",
+      "export type * from './b'",
+      "export type * as C from './c'",
+      "import type D from './d'",
+      "import type { E } from './e'",
+      "import { e } from './e'",
+      "import { type F } from './f'",
+    ].join('\n')
+    expect([...typeOnlyOf(text)].sort()).toEqual(['./a', './b', './c', './d'])
+  })
+})
+
+describe('reactSources, for the hybrid package', () => {
+  // A module named at run time anywhere in a file is not type-only in it: each line that names it is named.
+  it('lets it import the types of a component, type-only, and nothing else of the web', () => {
+    write('react/src/View/View.types.ts', '')
+    write('react/src/Tabs/TabsContext.ts', '')
+    write(
+      'react-hybrid/src/View/index.ts',
+      [
+        "export type * from '../../../react/src/View/View.types'",
+        "import type { ViewProps } from '../../../react/src/View/View.types.ts'",
+        "import { TabsContext } from '../../../react/src/Tabs/TabsContext'",
+        "import { types } from '../../../react/src/View/View.types'",
+      ].join('\n')
+    )
+    expect(
+      reactSources(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-hybrid/src/View/index.ts imports ../../../react/src/Tabs/TabsContext',
+      'react-hybrid/src/View/index.ts imports ../../../react/src/View/View.types',
+      'react-hybrid/src/View/index.ts imports ../../../react/src/View/View.types',
+    ])
+  })
+})
+
+describe('hybridReactImports', () => {
+  it('holds each listed module, and all it runs, to touch no DOM and no engine', () => {
+    write(
+      'react/src/ok/useOk.ts',
+      "import { useState } from 'react'\nimport { pure } from './pure'\n"
+    )
+    write(
+      'react/src/ok/pure.ts',
+      "import type { T } from '../styleEngine'\nexport const pure = 1\n"
+    )
+    write('react/src/ok/index.tsx', "export * from './useOk'\nexport * from './pure'\n")
+    write('react/src/dom/useDom.ts', "import { createPortal } from 'react-dom'\n")
+    write('react/src/dom/useWindow.ts', 'export const width = () => window.innerWidth\n')
+    write('react/src/dom/useStyle.ts', "import { styled } from '../style/styled'\n")
+    write('react/src/dom/useEngine.ts', "import { css } from 'umber-style/react'\n")
+    write('react/src/dom/useOutside.ts', "import { x } from '../../../shared/src/x'\n")
+    expect(
+      hybridReactImports(root, [
+        'ok',
+        'ok/useOk',
+        'dom/useDom',
+        'dom/useWindow',
+        'dom/useStyle',
+        'dom/useEngine',
+        'dom/useOutside',
+        'missing/useMissing',
+      ]).problems
+    ).toEqual([
+      'react/src/dom/useDom imports react-dom',
+      'react/src/dom/useWindow reads the browser',
+      'react/src/dom/useStyle imports ../style/styled',
+      'react/src/dom/useEngine imports umber-style/react',
+      'react/src/dom/useOutside imports ../../../shared/src/x',
+      'react/src/missing/useMissing is not a module',
+    ])
+  })
+
+  it('passes with nothing listed', () => {
+    expect(hybridReactImports(root)).toEqual({ name: 'hybrid-react-imports', problems: [] })
+  })
+})
+
+describe('hybridSources', () => {
+  it('keeps each platform to its files, and the engine to its doors', () => {
+    write('react-native/vitest.react-native.ts', '')
+    write('react-native/src/x.ts', '')
+    write('react-hybrid/vitest.config.ts', "import '../react-native/vitest.react-native.ts'\n")
+    write(
+      'react-hybrid/test/platform.native.ts',
+      "import { call } from '../../react-native/vitest.react-native'\nimport 'react-native'\n"
+    )
+    write('react-hybrid/test/wrong.ts', "import { x } from '../../react-native/src/x'\n")
+    write(
+      'react-hybrid/src/base/View.tsx',
+      "import { styled } from 'umber-style/react'\nconst Div = styled('div')()\n"
+    )
+    write(
+      'react-hybrid/src/base/View.native.tsx',
+      "import { View } from 'react-native'\nimport 'umber-style/react-native'\n"
+    )
+    write(
+      'react-hybrid/src/engine/styleEngine.ts',
+      "import { styled } from 'umber-style/react-hybrid'\n"
+    )
+    write('react-hybrid/src/engine/bridge.ts', "declare module 'umber-style/react-hybrid' {}\n")
+    write(
+      'react-hybrid/src/engine/animated.native.ts',
+      "import 'umber-style/react-native/animated'\n"
+    )
+    write('react-hybrid/src/engine/animated.ts', 'export {}\n')
+    write(
+      'react-hybrid/src/engine/engine.test.tsx',
+      "import { resetForTests } from 'umber-style/testing'\n"
+    )
+    write(
+      'react-hybrid/src/engine/index.ts',
+      "import { rtl } from '@umber-style/rtl'\nimport '@umber-style/is-prop-valid/react'\n"
+    )
+    write(
+      'react-hybrid/src/View/View.tsx',
+      [
+        "import { View } from 'react-native'",
+        "import { css } from 'umber-style/react'",
+        "import { createPortal } from 'react-dom'",
+        "import { styled } from 'umber-style/react-hybrid'",
+        "import { resetForTests } from 'umber-style/testing'",
+        "import { styled as raw } from '@umber-style/styled'",
+        "const Box = styled('section')()",
+      ].join('\n')
+    )
+    write('react-hybrid/src/View/View.test.tsx', "const Div = styled('div')()\n")
+    write('react-hybrid/dist/web/a.mjs', "import 'react-native'\n")
+    expect(
+      hybridSources(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'src/View/View.tsx imports @umber-style/styled',
+      'src/View/View.tsx imports react-dom',
+      'src/View/View.tsx imports react-native',
+      'src/View/View.tsx imports umber-style/react',
+      'src/View/View.tsx imports umber-style/react-hybrid',
+      'src/View/View.tsx imports umber-style/testing',
+      'src/View/View.tsx styles the tag section',
+      'test/wrong.ts imports ../../react-native/src/x',
+    ])
+  })
+
+  it('passes with no hybrid package', () => {
+    expect(hybridSources(root)).toEqual({ name: 'hybrid-sources', problems: [] })
+  })
+})
+
+describe('hybridBuilds', () => {
+  it("names a build that imports the other platform's packages", () => {
+    write('react-hybrid/dist/web/a.mjs', 'import "react-native";\nimport "umber-style/react";\n')
+    write('react-hybrid/dist/web/b.d.mts', 'import "@umber-style/is-prop-valid/react-native";\n')
+    write(
+      'react-hybrid/dist/native/a.mjs',
+      'import "umber-style/react";\nimport "umber-style/react-native";\n'
+    )
+    write(
+      'react-hybrid/dist/native/b.cjs',
+      'require("react-dom");\nrequire("umber-style/react-hybrid");\n'
+    )
+    write('react-hybrid/dist/native/c.mjs', 'import "@umber-style/is-prop-valid/react";\n')
+    expect(
+      hybridBuilds(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-hybrid/dist/native/a.mjs imports umber-style/react',
+      'react-hybrid/dist/native/b.cjs imports react-dom',
+      'react-hybrid/dist/native/c.mjs imports @umber-style/is-prop-valid/react',
+      'react-hybrid/dist/web/a.mjs imports react-native',
+      'react-hybrid/dist/web/b.d.mts imports @umber-style/is-prop-valid/react-native',
+    ])
+  })
+})
+
 describe('sharedBundled', () => {
   it('names a built file that imports @gild-ui/shared or its map', () => {
     write('react/dist/a.mjs', 'import { x } from "@gild-ui/shared/theme/themes";\n')
@@ -235,6 +420,9 @@ describe('checkLayers', () => {
       { name: 'vue-without-react', problems: [] },
       { name: 'react-sources', problems: [] },
       { name: 'shared-bundled', problems: [] },
+      { name: 'hybrid-react-imports', problems: [] },
+      { name: 'hybrid-sources', problems: [] },
+      { name: 'hybrid-builds', problems: [] },
     ])
   })
 })

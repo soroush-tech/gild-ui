@@ -10,6 +10,7 @@
     "@gild-ui/react-markdown",
     "@gild-ui/react-native",
     "@gild-ui/react-native-markdown",
+    "@gild-ui/react-hybrid",
     "@gild-ui/vue",
     "@gild-ui/vue-markdown"
   ],

@@ -1,0 +1,102 @@
+{
+  "package": "@gild-ui/react-hybrid",
+  "entries": {
+    ".": {
+      "values": [
+        "Direction",
+        "Global",
+        "StyleSheet",
+        "ThemeProvider",
+        "alpha",
+        "css",
+        "keyframes",
+        "negate",
+        "styled",
+        "useDefaultProps",
+        "useMediaQuery",
+        "useStyle",
+        "useStyleValue",
+        "useTheme",
+        "withStyle",
+        "withTheme"
+      ],
+      "types": [
+        "ComponentConfig",
+        "DirectionProps",
+        "SharedStyleObject",
+        "SharedStyleValue",
+        "SlotOverride",
+        "SlotProps",
+        "StyleOverride",
+        "StyleTheme",
+        "ThemeComponents"
+      ]
+    },
+    "./Direction": {
+      "values": ["Direction"],
+      "types": ["DirectionProps"]
+    },
+    "./Flex": {
+      "values": ["Flex"],
+      "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]
+    },
+    "./ThemeProvider": {
+      "values": ["ThemeProvider"],
+      "types": []
+    },
+    "./Typography": {
+      "values": ["Typography"],
+      "types": [
+        "BackgroundToken",
+        "TextColorToken",
+        "TypographyAlign",
+        "TypographyOwnerState",
+        "TypographyProps",
+        "TypographySlot",
+        "TypographyThemeConfig",
+        "TypographyVariant"
+      ]
+    },
+    "./View": {
+      "values": ["View"],
+      "types": [
+        "ViewBackgroundToken",
+        "ViewBorderColorToken",
+        "ViewBorderRadiusToken",
+        "ViewBorderWidthToken",
+        "ViewColorToken",
+        "ViewOwnerState",
+        "ViewProps",
+        "ViewSlot",
+        "ViewThemeConfig"
+      ]
+    },
+    "./animated": {
+      "values": ["animated"],
+      "types": ["AnimatedDriver"]
+    },
+    "./engine": {
+      "values": [
+        "asIs",
+        "configure",
+        "defineTheme",
+        "dir",
+        "fallback",
+        "globalStyles",
+        "keep",
+        "rtl",
+        "val",
+        "variable"
+      ],
+      "types": ["CachePlugin", "ConfigureOptions", "DirValues", "RtlOptions"]
+    },
+    "./styled": {
+      "values": ["styled"],
+      "types": []
+    },
+    "./useTheme": {
+      "values": ["useTheme"],
+      "types": []
+    }
+  }
+}

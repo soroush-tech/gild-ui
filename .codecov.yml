@@ -23,6 +23,7 @@ coverage:
           - lab
           - mcp
           - react
+          - react-hybrid
           - react-markdown
           - react-native
           - react-native-markdown
@@ -70,6 +71,9 @@ flag_management:
     - name: react
       paths:
         - packages/react/
+    - name: react-hybrid
+      paths:
+        - packages/react-hybrid/
     - name: react-markdown
       paths:
         - packages/react-markdown/
@@ -145,6 +149,10 @@ component_management:
       name: react
       paths:
         - packages/react/**
+    - component_id: react-hybrid
+      name: react-hybrid
+      paths:
+        - packages/react-hybrid/**
     - component_id: react-markdown
       name: react-markdown
       paths:

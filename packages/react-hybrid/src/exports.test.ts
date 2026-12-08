@@ -1,0 +1,30 @@
+import { describeEntries, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
+
+// The web has no `./animated`: its entry here is the phone's motion driver alone.
+const web = { ...exportList('react'), './animated': { values: [], types: [] } }
+const own = exportList('react-hybrid')
+// The module of each entry: `src/index.ts` and `src/<Name>/index.ts`.
+const modules = await loadEntries(own, (file) => import(/* @vite-ignore */ file))
+
+// What an entry of the web has and this one leaves out: the page's frame of `LayoutProvider` (no task
+// yet), the web's own style types (`SharedStyleObject` and `SharedStyleValue` take their place), and
+// the server rendering of the web (its cache, its provider and its nonce), not in 0.2.0.
+const left: Record<string, Names> = {
+  '.': {
+    values: ['LayoutProvider'],
+    types: ['CSSObject', 'LayoutProviderProps', 'LiveValue'],
+  },
+  './engine': {
+    values: ['CacheProvider', 'createCache', 'setNonceSource', 'styleCache'],
+    types: ['ThemeRefs'],
+  },
+}
+
+// What an entry of this package has and the web's lacks: the style types of both platforms, and the
+// motion driver of a phone.
+const added: Record<string, Names> = {
+  '.': { values: [], types: ['SharedStyleObject', 'SharedStyleValue'] },
+  './animated': { values: ['animated'], types: ['AnimatedDriver'] },
+}
+
+describeEntries({ modules, own, web, added, left, leftOut: 'those left out on purpose' })

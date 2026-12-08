@@ -1,0 +1,59 @@
+import { readdirSync } from 'node:fs'
+import { sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, type Plugin } from 'vitest/config'
+
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+
+// The platform as React Native's bundler resolves it: `react-native` is the stand-in of
+// `@gild-ui/react-native`'s tests (host components that record their props), the engine's hybrid entry is
+// its binding for phones, and its animated entry, which loads the animation library, is a driver of the
+// tests.
+const standIn = here('../react-native/vitest.react-native.ts')
+const animatedStandIn = here('./test/animated.ts')
+const phone: Plugin = {
+  name: 'phone',
+  enforce: 'pre',
+  resolveId(source, importer, options) {
+    if (source === 'react-native') return standIn
+    if (source === 'umber-style/react-native/animated') return animatedStandIn
+    if (source === 'umber-style/react-hybrid')
+      return this.resolve('umber-style/react-native', importer, { ...options, skipSelf: true })
+    return null
+  },
+}
+
+// The `.native` files and their web twins: a run never loads the other platform's file of a pair.
+const natives = (readdirSync(here('src'), { recursive: true }) as string[])
+  .map((path) => `src/${path.split(sep).join('/')}`)
+  .filter((path) => /\.native\.tsx?$/.test(path))
+const webTwins = natives.map((path) => path.replace(/\.native(\.tsx?)$/, '$1'))
+
+// Every test of `src` runs twice, in jsdom: `vitest run` on the web binding, `vitest run --mode native`
+// on the phone's, where a `.native` file wins over its web twin, as a phone's bundler picks it. Each run
+// covers the files it loads at 100%, with a report of its own (`coverage/web`, `coverage/native`).
+export default defineConfig(({ mode }) => {
+  const isNative = mode === 'native'
+  return {
+    plugins: isNative ? [phone] : [],
+    resolve: isNative
+      ? { extensions: ['.native.tsx', '.native.ts', '.tsx', '.ts', '.mjs', '.js', '.jsx', '.json'] }
+      : {},
+    test: {
+      globals: true,
+      environment: 'jsdom',
+      setupFiles: [isNative ? './vitest.setup.native.ts' : './vitest.setup.ts'],
+      include: ['src/**/*.{test,spec}.{ts,tsx}'],
+      // The bindings import `react-native`, which only the plugin above can answer.
+      server: { deps: { inline: isNative ? [/umber-style/] : [] } },
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'lcov'],
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: [...(isNative ? webTwins : natives), '**/*.d.ts', '**/*.stories.tsx'],
+        thresholds: { 100: true },
+        reportsDirectory: isNative ? 'coverage/native' : 'coverage/web',
+      },
+    },
+  }
+})

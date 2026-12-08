@@ -35,6 +35,18 @@ describe('isStale', () => {
   })
 })
 
+describe('isStale, with a build for each platform', () => {
+  it('reads the files of its folders when dist has none of its own', () => {
+    const dir = pkg('platforms', 200)
+    mkdirSync(join(dir, 'dist', 'web'), { recursive: true })
+    writeFileSync(join(dir, 'dist', 'web', 'index.mjs'), '')
+    at(join(dir, 'dist', 'web', 'index.mjs'), 100)
+    expect(isStale(dir)).toBe(true)
+    at(join(dir, 'dist', 'web', 'index.mjs'), 300)
+    expect(isStale(dir)).toBe(false)
+  })
+})
+
 describe('isStale, with the shared sources beside it', () => {
   it('is stale when the sources of @gild-ui/shared are newer than the output', () => {
     const workspace = mkdtempSync(join(tmpdir(), 'contract-shared-'))

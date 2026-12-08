@@ -1,0 +1,94 @@
+'use client'
+
+import { createContext, createElement, useContext, type ReactElement } from 'react'
+import { validateThemeComponents } from '@gild-ui/core/catalog'
+import { warnAboutMissingColors } from '@gild-ui/core/internal'
+import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
+import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
+import type { ProviderTheme } from '@gild-ui/shared/theme/exact'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
+import { platformTheme } from '../engine/platformTheme'
+import { useServedTheme, warnIfUnconfigured } from '../engine/servedTheme'
+import { EngineThemeProvider } from '../engine/styleEngine'
+import type { ThemeProviderOwnProps, ThemeProviderProps } from './ThemeProvider.types'
+
+const noDefaults: ThemeDefaults = {}
+
+// The first `defaults` object of each content stands for every object of that content: a literal
+// in a component is a new object each render, and the derived theme is kept by the object.
+const known = new Map<string, ThemeDefaults>()
+const sameDefaults = (defaults: ThemeDefaults) => {
+  const key = JSON.stringify(defaults)
+  const first = known.get(key)
+  if (first) return first
+  known.set(key, defaults)
+  return defaults
+}
+
+// One derived theme for each theme and `defaults`: the engine sees the same object on every render (on
+// a server too, where `useMemo` keeps nothing between renders), and a phone's binding converts a theme
+// once for each object. A theme that needs nothing added is its own derived theme on the web, so the
+// theme the app gave `configure` is the very object its provider gives the engine.
+const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) =>
+  platformTheme(
+    defaults === noDefaults && 'up' in theme.breakpoints
+      ? theme
+      : createTheme(theme, defaults === noDefaults ? {} : { defaults })
+  )
+)
+
+// The build tool of the app replaces this, so a production build drops the checks below; a program
+// that compiles this source without Node's types still knows the name.
+declare const process: { env: { NODE_ENV?: string } }
+
+// Development only: the active theme's `components` are checked against the catalog, each distinct
+// problem is warned about once, and a `components` object is checked once however many themes share it.
+const checked = new WeakSet<object>()
+const warned = new Set<string>()
+const warnAboutComponents = (components: object | undefined) => {
+  if (!components || checked.has(components)) return
+  checked.add(components)
+  for (const { message } of validateThemeComponents(components)) {
+    if (warned.has(message)) continue
+    warned.add(message)
+    console.warn(message)
+  }
+}
+
+// Whether a provider is inside another one: only the outermost renders the served theme.
+const Nesting = createContext(false)
+
+/**
+ * The theme of the subtree, on the web and on a phone: one of the app's themes, with `defaults` merged
+ * in. The outermost provider of a served page renders the theme given to `configure` until the browser
+ * has hydrated it.
+ */
+export function ThemeProvider<T extends ProviderTheme = Theme>(
+  props: Readonly<ThemeProviderProps<T>>
+): ReactElement
+export function ThemeProvider<T extends ProviderTheme = Theme>({
+  children,
+  theme,
+  defaults,
+}: Readonly<ThemeProviderOwnProps<T>>) {
+  if (process.env.NODE_ENV !== 'production') {
+    warnAboutComponents(theme?.components)
+    warnIfUnconfigured()
+    if (theme) warnAboutMissingColors(theme)
+  }
+  const served = useServedTheme(useContext(Nesting))
+  return createElement(
+    Nesting.Provider,
+    { value: true },
+    createElement(
+      EngineThemeProvider,
+      {
+        theme: withDefaults(
+          served ?? theme ?? darkTheme,
+          defaults ? sameDefaults(defaults) : noDefaults
+        ) as never,
+      },
+      children
+    )
+  )
+}

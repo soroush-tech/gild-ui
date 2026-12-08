@@ -12,7 +12,9 @@ const newest = (dir: string, recursive: boolean): number =>
 /**
  * A package needs a build when it has none, or when its sources or manifest are newer than its output.
  * The sources of `@gild-ui/shared` (`packages/shared/src`, beside it) are compiled into each package
- * that uses it, so they count as its sources too.
+ * that uses it, so they count as its sources too. The output is the files at the top of `dist`, or,
+ * for a package that builds into a folder for each platform (`dist/web`, `dist/native`), its files
+ * at any depth.
  */
 export const isStale = (packageDir: string): boolean => {
   const dist = join(packageDir, 'dist')
@@ -23,7 +25,7 @@ export const isStale = (packageDir: string): boolean => {
     statSync(join(packageDir, 'package.json')).mtimeMs,
     existsSync(shared) ? newest(shared, true) : 0
   )
-  return sources > newest(dist, false)
+  return sources > (newest(dist, false) || newest(dist, true))
 }
 
 /** Builds the packages whose output is missing or older than their sources; returns the names it built. */

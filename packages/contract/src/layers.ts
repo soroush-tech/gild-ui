@@ -52,9 +52,9 @@ const importsOf = (file: string) =>
     target: specifier.startsWith('.') ? resolve(dirname(file), specifier) : undefined,
   }))
 
-/** The modules of a framework, or of a binding of the engine for one. */
+/** The modules of a framework, or of a binding of the engine for one (the scoped package's or the umbrella's). */
 const FRAMEWORK =
-  /^(?:react|react-dom|react-native|vue|@umber-style\/(?:react|react-native|vue))(?:\/|$)/
+  /^(?:react|react-dom|react-native|vue|@umber-style\/(?:react|react-native|vue)|umber-style\/(?:react|react-hybrid|react-native|vue))(?:\/|$)/
 
 /** What names React for the Vue package: React, its types, the React packages of the family and the engine's binding. */
 const REACT =
@@ -97,6 +97,15 @@ export const REACT_NATIVE_IMPORTS: readonly string[] = [
   'theme/hooks/useDefaultProps',
   'utils/useTransition',
 ]
+
+/**
+ * The modules of `packages/react/src` that `packages/react-hybrid` may import at run time, by path without
+ * the extension: React hooks and contexts that touch no DOM, no engine and no styling module, which the
+ * hybrid's native build can carry (`hybridReactImports` holds each to it, and all it imports). Besides
+ * them, the hybrid takes the `<Name>.types` of every component, type-only. A new one is a decision,
+ * written here.
+ */
+export const HYBRID_REACT_IMPORTS: readonly string[] = []
 
 /**
  * The types and the contexts of a component, at any depth of `packages/react/src`
@@ -167,10 +176,12 @@ export const withoutReact = (packagesDir: string): LayerCheck => ({
 export const reactSources = (packagesDir: string): LayerCheck => {
   const reactSrc = join(packagesDir, 'react', 'src')
   const reactMarkdown = join(packagesDir, 'react-markdown')
-  const allowed = (name: string, target: string): boolean => {
+  const allowed = (name: string, target: string, isTypeOnly: boolean): boolean => {
     const module = inside(reactSrc, target)
     if (module !== undefined) {
       const path = module.replace(/(?:\/index)?\.[cm]?[jt]sx?$/, '')
+      if (name === 'react-hybrid')
+        return HYBRID_REACT_IMPORTS.includes(path) || (isTypeOnly && /\.types$/.test(path))
       return (
         name === 'react-native' && (REACT_NATIVE_IMPORTS.includes(path) || REACT_SHARED.test(path))
       )
@@ -182,14 +193,164 @@ export const reactSources = (packagesDir: string): LayerCheck => {
     problems: readdirSync(packagesDir, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && !['react', 'contract'].includes(entry.name))
       .flatMap(({ name }) =>
-        codeFiles(join(packagesDir, name), ['dist']).flatMap((file) =>
-          importsOf(file)
-            .filter(({ target }) => target !== undefined && !allowed(name, target))
+        codeFiles(join(packagesDir, name), ['dist']).flatMap((file) => {
+          const typeOnly = typeOnlyOf(readFileSync(file, 'utf8'))
+          return importsOf(file)
+            .filter(
+              ({ specifier, target }) =>
+                target !== undefined && !allowed(name, target, typeOnly.has(specifier))
+            )
             .map(({ specifier }) => `${inside(packagesDir, file)} imports ${specifier}`)
-        )
+        })
       ),
   }
 }
+
+/** A statement that names a module for its types alone: `import type`, `export type`. */
+const TYPE_ONLY =
+  /\b(?:import|export)\s+type\s+(?:\*(?:\s+as\s+\w+)?|\{[^}]*\}|\w+)\s+from\s*['"]([^'"]+)['"]/g
+
+/** The modules `text` names for their types alone: in a type-only statement, and in no other. */
+export const typeOnlyOf = (text: string): Set<string> => {
+  const typed = [...text.matchAll(TYPE_ONLY)].map(([, specifier]) => specifier)
+  const count = (list: string[], specifier: string) =>
+    list.filter((name) => name === specifier).length
+  const all = specifiersOf(text)
+  return new Set(typed.filter((specifier) => count(typed, specifier) === count(all, specifier)))
+}
+
+/** What a module the hybrid runs may not reach: the DOM's packages, the engine, and the web's styling. */
+const DOM_OR_ENGINE = /^(?:react-dom|umber-style|@umber-style\/)(?:\/|$)/
+const WEB_STYLING = /^(?:styleEngine|style\/.*)$/
+const BROWSER_GLOBAL = /\b(?:document|window)\b/
+
+/** The file a module path of `packages/react/src` names: itself with an extension, or its `index`. */
+const fileOf = (path: string): string | undefined =>
+  ['.ts', '.tsx', '/index.ts', '/index.tsx']
+    .map((ending) => `${path}${ending}`)
+    .find((file) => existsSync(file))
+
+/**
+ * Each module of `HYBRID_REACT_IMPORTS` (in `allowed`, for the tests), and everything it imports at run
+ * time, reaches no DOM and no engine: no `react-dom`, no `document` or `window`, no `styleEngine` or
+ * `style/*` of the web, no package of the engine. Otherwise the web's binding would end up in the
+ * hybrid's native build.
+ */
+export const hybridReactImports = (
+  packagesDir: string,
+  allowed: readonly string[] = HYBRID_REACT_IMPORTS
+): LayerCheck => {
+  const reactSrc = join(packagesDir, 'react', 'src')
+  const seen = new Set<string>()
+  const problemsOf = (module: string): string[] => {
+    const file = fileOf(join(reactSrc, module))
+    if (file === undefined) return [`react/src/${module} is not a module`]
+    if (seen.has(file)) return []
+    seen.add(file)
+    const text = readFileSync(file, 'utf8')
+    const typeOnly = typeOnlyOf(text)
+    const own = BROWSER_GLOBAL.test(text) ? [`react/src/${module} reads the browser`] : []
+    return [
+      ...own,
+      ...importsOf(file)
+        .filter(({ specifier }) => !typeOnly.has(specifier))
+        .flatMap(({ specifier, target }) => {
+          if (target === undefined)
+            return DOM_OR_ENGINE.test(specifier) ? [`react/src/${module} imports ${specifier}`] : []
+          const reached = inside(reactSrc, target)
+          if (reached === undefined || WEB_STYLING.test(reached))
+            return [`react/src/${module} imports ${specifier}`]
+          return problemsOf(reached)
+        }),
+    ]
+  }
+  return { name: 'hybrid-react-imports', problems: allowed.flatMap(problemsOf) }
+}
+
+/** The file of the hybrid package that may import a file of `@gild-ui/react-native`: the stand-in of `react-native` in its tests. */
+const HYBRID_STAND_IN = 'react-native/vitest.react-native'
+
+/** The engine packages the hybrid's sources may import by a scoped name: what the umbrella does not carry. */
+const HYBRID_SCOPED = /^@umber-style\/(?:rtl|is-prop-valid)(?:\/|$)/
+
+/**
+ * The sources of `@gild-ui/react-hybrid` keep each platform to its files: `react-native` and the
+ * engine's binding for phones in a `.native` file only, the web's binding and `react-dom` in a web twin
+ * only (a file whose `.native` twin exists), the hybrid entry in `src/engine/styleEngine.ts` and
+ * `src/engine/bridge.ts` only, `umber-style/testing` in a test only, no scoped engine package but
+ * `@umber-style/rtl` and `@umber-style/is-prop-valid`, and no `styled('<tag>')` outside the web twins
+ * of `src/base` (a phone has no tags). Nothing of the package imports a file of `@gild-ui/react-native`
+ * but its tests' stand-in of `react-native`.
+ */
+export const hybridSources = (packagesDir: string): LayerCheck => {
+  const dir = join(packagesDir, 'react-hybrid')
+  const src = join(dir, 'src')
+  const reactNative = join(packagesDir, 'react-native')
+  const problemsOf = (file: string): string[] => {
+    const path = relative(dir, file).split(sep).join('/')
+    const isSource = path.startsWith('src/')
+    const isNative = /\.native\.tsx?$/.test(path)
+    const isWebTwin = !isNative && existsSync(file.replace(/(\.tsx?)$/, '.native$1'))
+    const isTest = /\.(?:test|spec)\.tsx?$/.test(path)
+    const breaks = (specifier: string, target: string | undefined): boolean => {
+      if (target !== undefined) {
+        const native = inside(reactNative, target)
+        return (
+          native !== undefined &&
+          `react-native/${native.replace(/\.tsx?$/, '')}` !== HYBRID_STAND_IN
+        )
+      }
+      if (!isSource) return false
+      if (/^(?:react-native|umber-style\/react-native)(?:\/|$)/.test(specifier)) return !isNative
+      if (
+        /^(?:react-dom|umber-style\/react)(?:\/|$)/.test(specifier) &&
+        specifier !== 'umber-style/react-hybrid'
+      )
+        return !isWebTwin
+      if (specifier === 'umber-style/react-hybrid')
+        return !['src/engine/styleEngine.ts', 'src/engine/bridge.ts'].includes(path)
+      if (specifier === 'umber-style/testing') return !isTest
+      return specifier.startsWith('@umber-style/') && !HYBRID_SCOPED.test(specifier)
+    }
+    const imports = importsOf(file)
+      .filter(({ specifier, target }) => breaks(specifier, target))
+      .map(({ specifier }) => `${path} imports ${specifier}`)
+    const tags =
+      isSource && !isTest && !(isWebTwin && path.startsWith('src/base/'))
+        ? [...readFileSync(file, 'utf8').matchAll(/\bstyled\(\s*['"]([\w-]+)['"]/g)].map(
+            ([, tag]) => `${path} styles the tag ${tag}`
+          )
+        : []
+    return [...imports, ...tags]
+  }
+  return {
+    name: 'hybrid-sources',
+    problems: existsSync(src) ? codeFiles(dir, ['dist']).flatMap(problemsOf) : [],
+  }
+}
+
+/** What each build of the hybrid may not import: the other platform's packages. */
+const HYBRID_BUILDS = {
+  web: /^(?:react-native|umber-style\/react-native|@umber-style\/is-prop-valid\/react-native)(?:\/|$)/,
+  native: /^(?:react-dom|@umber-style\/is-prop-valid\/react)(?:\/|$)|^umber-style\/react$/,
+}
+
+/**
+ * The two builds of `@gild-ui/react-hybrid` keep to their platform: `dist/web` imports no
+ * `react-native` and nothing of the engine's binding for phones, `dist/native` no `react-dom` and not the
+ * web's binding (`umber-style/react`, `@umber-style/is-prop-valid/react`).
+ */
+export const hybridBuilds = (packagesDir: string): LayerCheck => ({
+  name: 'hybrid-builds',
+  problems: (['web', 'native'] as const).flatMap((platform) => {
+    const dist = join(packagesDir, 'react-hybrid', 'dist', platform)
+    return codeFiles(dist).flatMap((file) =>
+      specifiersOf(readFileSync(file, 'utf8'))
+        .filter((specifier) => HYBRID_BUILDS[platform].test(specifier))
+        .map((specifier) => `${inside(packagesDir, file)} imports ${specifier}`)
+    )
+  }),
+})
 
 /** No built package imports `@gild-ui/shared`, or its map `#theme-components`: they are compiled in. */
 export const sharedBundled = (packagesDir: string): LayerCheck => ({
@@ -209,4 +370,7 @@ export const checkLayers = (packagesDir: string): LayerCheck[] => [
   withoutReact(packagesDir),
   reactSources(packagesDir),
   sharedBundled(packagesDir),
+  hybridReactImports(packagesDir),
+  hybridSources(packagesDir),
+  hybridBuilds(packagesDir),
 ]

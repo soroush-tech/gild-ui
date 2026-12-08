@@ -19,6 +19,7 @@ export const LISTED = [
   'react-markdown',
   'react-native',
   'react-native-markdown',
+  'react-hybrid',
   'vue',
   'vue-markdown',
 ]
