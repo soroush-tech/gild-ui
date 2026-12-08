@@ -49,6 +49,8 @@ import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as HybridPortal from '@gild-ui/react-hybrid/Portal'
 import type * as WebPressable from '@gild-ui/react/Pressable'
 import type * as HybridPressable from '@gild-ui/react-hybrid/Pressable'
+import type * as WebQuote from '@gild-ui/react/Quote'
+import type * as HybridQuote from '@gild-ui/react-hybrid/Quote'
 import type * as WebSkeleton from '@gild-ui/react/Skeleton'
 import type * as HybridSkeleton from '@gild-ui/react-hybrid/Skeleton'
 import type * as WebSlide from '@gild-ui/react/Slide'
@@ -84,6 +86,7 @@ type Components = {
   Paper: [WebPaper.PaperProps, HybridPaper.PaperProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Pressable: [WebPressable.PressableProps, HybridPressable.PressableProps]
+  Quote: [WebQuote.QuoteProps, HybridQuote.QuoteProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
@@ -114,6 +117,7 @@ type Exported = {
   Paper: [typeof WebPaper.Paper, typeof HybridPaper.Paper]
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
   Pressable: [typeof WebPressable.Pressable, typeof HybridPressable.Pressable]
+  Quote: [typeof WebQuote.Quote, typeof HybridQuote.Quote]
   Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
@@ -172,8 +176,9 @@ type StyleMember<Props> = 'style' extends keyof Props
 // is React's, on every component.
 type Names<C> = C extends (props: infer Props) => unknown ? Exclude<keyof Props, 'key'> : never
 // The HTML attribute `color` of the web's `div`: `ViewProps` leaves it out on purpose (a View has
-// no text colour), and the type of the web's styled root lets it back in.
-type WebElementOnly = { View: 'color'; Flex: 'color' }
+// no text colour), and the type of the web's styled root lets it back in, for View and the components
+// whose root is a View of the web (`Flex`, `Quote`).
+type WebElementOnly = { View: 'color'; Flex: 'color'; Quote: 'color' }
 type WebOnly<C> = C extends keyof WebElementOnly ? WebElementOnly[C] : never
 
 type Every<Rows, Check> = { [C in keyof Rows]: Check }

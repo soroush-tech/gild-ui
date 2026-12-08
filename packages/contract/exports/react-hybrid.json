@@ -149,6 +149,10 @@
         "PressableThemeConfig"
       ]
     },
+    "./Quote": {
+      "values": ["Quote"],
+      "types": ["QuoteOwnerState", "QuoteProps", "QuoteSlot", "QuoteThemeConfig"]
+    },
     "./Skeleton": {
       "values": ["Skeleton"],
       "types": [

@@ -49,6 +49,7 @@
     "./Paper": "./src/Paper/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./Pressable": "./src/Pressable/index.ts",
+    "./Quote": "./src/Quote/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -422,6 +423,26 @@
         "require": {
           "types": "./dist/web/Pressable.d.cts",
           "default": "./dist/web/Pressable.cjs"
+        }
+      },
+      "./Quote": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Quote.d.mts",
+            "default": "./dist/native/Quote.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Quote.d.cts",
+            "default": "./dist/native/Quote.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Quote.d.mts",
+          "default": "./dist/web/Quote.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Quote.d.cts",
+          "default": "./dist/web/Quote.cjs"
         }
       },
       "./Skeleton": {
