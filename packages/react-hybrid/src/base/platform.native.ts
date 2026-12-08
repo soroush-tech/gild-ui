@@ -80,7 +80,8 @@ const keyEvent = (key: string, nativeEvent: unknown) => ({
 /**
  * A text field of the web as a phone's text input takes it: its keyboard, `editable` and lines, the
  * value as a string, `onChange` with `event.target.value`, `onKeyDown` with `{ key }` for each key the
- * platform reports and for the return key that submits a field of one line (`onSubmitEditing` too), a
+ * platform reports and for the return key that submits a field of one line (`onSubmitEditing` too, and
+ * only there: iOS reports that key as a key press as well, which would be a second Enter), a
  * screen reader's increment and decrement for `onAdjust`, the autofill hint the phone knows, and the
  * element `host` names. What the web alone reads is left out.
  */
@@ -93,6 +94,7 @@ const phoneField = (tag: string | undefined, props: Props): Props => {
     host?: ElementType
     autoComplete?: string
   }
+  const isOneLine = tag !== 'textarea'
   return {
     ...nativeTextInputProps({ ...props, tag: tag ?? 'input' }),
     as: host,
@@ -101,8 +103,12 @@ const phoneField = (tag: string | undefined, props: Props): Props => {
     onChange: webChange(props.onChange),
     onKeyDown: undefined,
     onKeyPress: onKeyDown
-      ? (event: { nativeEvent: { key: string } }) =>
-          onKeyDown(keyEvent(event.nativeEvent.key, event.nativeEvent))
+      ? (event: { nativeEvent: { key: string } }) => {
+          const { key } = event.nativeEvent
+          // The return key of a field of one line is its submit's, below.
+          if (key === 'Enter' && isOneLine) return
+          onKeyDown(keyEvent(key, event.nativeEvent))
+        }
       : undefined,
     onSubmitEditing:
       onKeyDown || onSubmitEditing

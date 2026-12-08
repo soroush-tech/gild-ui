@@ -181,6 +181,12 @@ export interface BaseScrollViewProps extends Omit<BaseViewProps, 'onScroll'> {
   onScroll?: (event: ScrollEvent) => void
   /** Called with the size of what scrolls once it is laid out, and when it changes. */
   onContentSizeChange?: (width: number, height: number) => void
+  /**
+   * Whether a press reaches what is in it while a phone's keyboard is up: `'handled'` lets a press its
+   * content takes (an option under a field) through, and keeps the keyboard. The platform's default
+   * (`'never'`) takes the first press to put the keyboard away. The web has no such keyboard.
+   */
+  keyboardShouldPersistTaps?: 'always' | 'never' | 'handled'
 }
 
 /** Where to scroll a scroll view to: down (`y`) and from the start edge (`x`), at once or `animated`. */
@@ -192,6 +198,12 @@ export interface ScrollTarget {
 
 /** Scrolls the element of a `BaseScrollView` (what its `ref` holds) to `target`. */
 export type ScrollTo = (element: unknown, target: ScrollTarget) => void
+
+/**
+ * Brings an element inside a scroll view (what its `ref` holds) into view, the nearest way, as the keys
+ * walk to it (a highlighted option); nothing on a phone, whose finger scrolls and whose keys walk nothing.
+ */
+export type ScrollIntoView = (element: unknown) => void
 
 /** What `useGridTracks` reads: the props of a grid that place its items. */
 export interface GridTrackProps {

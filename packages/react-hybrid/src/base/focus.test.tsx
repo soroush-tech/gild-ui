@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { useRef, type ComponentType } from 'react'
 import { platform } from '../../test/platform'
 import { styled } from '../style/styled'
@@ -131,5 +131,23 @@ describe('useKeyActions', () => {
     platform.key('keys', 'Enter')
     expect(onDelete).toHaveBeenCalledTimes(platform.select({ web: 2, native: 0 }))
     expect(platform.hostProps('keys').onKeyDown).toBeUndefined()
+  })
+
+  it('holds back the keys it acts on from the browser, but one whose action returns false', () => {
+    function Choosy() {
+      const keys = useKeyActions({ Home: () => {}, End: () => false })
+      return (
+        <Item data-testid="keys" {...keys}>
+          Keys
+        </Item>
+      )
+    }
+    render(<Choosy />)
+    const kept = (key: string) => fireEvent.keyDown(screen.getByTestId('keys'), { key })
+    expect([kept('Home'), kept('End'), kept('Enter')]).toEqual([
+      platform.select({ web: false, native: true }),
+      true,
+      true,
+    ])
   })
 })

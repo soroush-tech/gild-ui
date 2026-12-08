@@ -21,30 +21,50 @@ const layoutEvent = (width: number, height: number) => ({
   nativeEvent: { layout: { x: 0, y: 0, width, height } },
 })
 
+/** The layer a surface is placed in: the view that is never collapsed away, to be measured; the last one. */
+const isLayer = (props: Record<string, unknown>) =>
+  props.collapsable === false && typeof props.onLayout === 'function'
+
+/** The surface placed last: the first view laid out in the last layer. */
+const lastSurface = () => {
+  const views = hostsOf('View')
+  return views
+    .slice(views.findLastIndex(isLayer) + 1)
+    .find((props) => typeof props.onLayout === 'function')!
+}
+
+/** The style a surface was placed by. */
+const placedBy = (props: Record<string, unknown> | string) => {
+  const { top, left, transformOrigin } = painted(props) as Record<string, never>
+  return {
+    ...(top !== undefined && { top }),
+    ...(left !== undefined && { left }),
+    ...(transformOrigin !== undefined && { transformOrigin }),
+  }
+}
+
+/** The layer is at `layer` in the window, and the surface `surface` big. */
+const layOutSurface = (
+  surfaceProps: Record<string, unknown> | string,
+  { surface, layer }: { surface: { width: number; height: number }; layer: Rect }
+) => {
+  act(() => {
+    const view = hostsOf('View').findLast(isLayer)!
+    give(view.ref as Ref, measured(layer))
+    call(view, 'onLayout', layoutEvent(layer.width, layer.height))
+    call(surfaceProps, 'onLayout', layoutEvent(surface.width, surface.height))
+  })
+}
+
 export const overlay: OverlayTest = {
   anchorAt: measured,
   placeHost: (testId, rect) => {
     act(() => give(hostProps(testId).ref as Ref, measured(rect)))
   },
-  layOut: (testId, { surface, layer }) => {
-    act(() => {
-      // The layer around the surface: the view that is never collapsed away, to be measured.
-      const view = hostsOf('View').findLast(
-        (props) => props.collapsable === false && typeof props.onLayout === 'function'
-      )!
-      give(view.ref as Ref, measured(layer))
-      call(view, 'onLayout', layoutEvent(layer.width, layer.height))
-      call(testId, 'onLayout', layoutEvent(surface.width, surface.height))
-    })
-  },
-  placedAt: (testId) => {
-    const { top, left, transformOrigin } = painted(testId) as Record<string, never>
-    return {
-      ...(top !== undefined && { top }),
-      ...(left !== undefined && { left }),
-      ...(transformOrigin !== undefined && { transformOrigin }),
-    }
-  },
+  layOut: layOutSurface,
+  layOutAround: (_testId, sizes) => layOutSurface(lastSurface(), sizes),
+  placedAround: () => placedBy(lastSurface()),
+  placedAt: placedBy,
   escape: () => {
     act(() => {
       const isModalShown = document.querySelector('[data-host="Modal"]') !== null
@@ -69,4 +89,6 @@ export const overlay: OverlayTest = {
     })
   },
   pressOutside: () => {},
+  contextPress: (testId, { top, left }) =>
+    act(() => call(testId, 'onLongPress', { nativeEvent: { pageX: left, pageY: top } })),
 }

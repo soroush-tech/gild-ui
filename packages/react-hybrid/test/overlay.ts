@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react'
-import type { OverlayTest, Rect } from './overlay.types'
+import type { OverlayTest, Rect, Size } from './overlay.types'
 
 /** Gives `element` a value of a property jsdom computes as 0. */
 const define = (element: object, name: string, value: unknown) =>
@@ -24,6 +24,37 @@ const boxOf =
 const place = (element: HTMLElement, rect: Rect) =>
   define(element, 'getBoundingClientRect', boxOf(rect))
 
+/** The nearest element around the element of this test id whose place was written on it. */
+const surfaceAround = (testId: string) => {
+  let element = screen.getByTestId(testId).parentElement as HTMLElement
+  while (element.style.top === '') element = element.parentElement as HTMLElement
+  return element
+}
+
+/** Where an element was placed: what was written on it. */
+const placedOn = (element: HTMLElement) => {
+  const { top, left, transformOrigin } = element.style
+  return {
+    ...(top && { top: Number.parseFloat(top) }),
+    ...(left && { left: Number.parseFloat(left) }),
+    ...(transformOrigin && { transformOrigin }),
+  }
+}
+
+/** The surface `element` is `surface` big, in a window of the layer's size. */
+const layOutElement = (
+  element: HTMLElement,
+  { surface, layer }: { surface: Size; layer: Rect }
+) => {
+  define(element, 'offsetWidth', surface.width)
+  define(element, 'offsetHeight', surface.height)
+  act(() => {
+    define(window, 'innerWidth', layer.width)
+    define(window, 'innerHeight', layer.height)
+    window.dispatchEvent(new Event('resize'))
+  })
+}
+
 export const overlay: OverlayTest = {
   anchorAt: (rect) => {
     const element = document.createElement('div')
@@ -32,24 +63,10 @@ export const overlay: OverlayTest = {
     return element
   },
   placeHost: (testId, rect) => place(screen.getByTestId(testId), rect),
-  layOut: (testId, { surface, layer }) => {
-    const element = screen.getByTestId(testId)
-    define(element, 'offsetWidth', surface.width)
-    define(element, 'offsetHeight', surface.height)
-    act(() => {
-      define(window, 'innerWidth', layer.width)
-      define(window, 'innerHeight', layer.height)
-      window.dispatchEvent(new Event('resize'))
-    })
-  },
-  placedAt: (testId) => {
-    const { top, left, transformOrigin } = screen.getByTestId(testId).style
-    return {
-      ...(top && { top: Number.parseFloat(top) }),
-      ...(left && { left: Number.parseFloat(left) }),
-      ...(transformOrigin && { transformOrigin }),
-    }
-  },
+  layOut: (testId, sizes) => layOutElement(screen.getByTestId(testId), sizes),
+  placedAt: (testId) => placedOn(screen.getByTestId(testId)),
+  layOutAround: (testId, sizes) => layOutElement(surfaceAround(testId), sizes),
+  placedAround: (testId) => placedOn(surfaceAround(testId)),
   escape: () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
   },
@@ -76,5 +93,8 @@ export const overlay: OverlayTest = {
   },
   pressOutside: () => {
     fireEvent.pointerDown(document.body)
+  },
+  contextPress: (testId, { top, left }) => {
+    fireEvent.contextMenu(screen.getByTestId(testId), { clientX: left, clientY: top })
   },
 }

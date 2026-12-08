@@ -34,14 +34,19 @@ export type UseRovingFocus = (selector: string, keys?: RovingKeys) => KeyBinding
  */
 export type FocusFirstIn = (element: unknown) => void
 
-/** What each key does, by `event.key` (`'Backspace'`, `'Delete'`): called once its default is prevented. */
+/**
+ * What each key does, by `event.key` (`'Backspace'`, `'Delete'`). The key is held back from the browser
+ * once its action has run, unless the action returns `false`: the key was not its (pressed on an element
+ * it does not act on), and the browser keeps it.
+ */
 export type KeyActions = Readonly<
-  Partial<Record<string, (event: KeyboardEvent<HTMLElement>) => void>>
+  Partial<Record<string, (event: KeyboardEvent<HTMLElement>) => false | void>>
 >
 
 /**
  * The keys an element acts on, while it or an element inside it has the keyboard's focus: on the web, a
- * key of `actions` is held back from the browser and does its action; on a phone, nothing (its views
- * report no keys, and the screen reader acts by its own gestures).
+ * key of `actions` does its action and is held back from the browser, unless the action returns
+ * `false`; on a phone, nothing (its views report no keys, and the screen reader acts by its own
+ * gestures).
  */
 export type UseKeyActions = (actions: KeyActions) => KeyBinding

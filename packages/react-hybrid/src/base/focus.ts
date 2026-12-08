@@ -52,12 +52,10 @@ export const focusFirstIn: FocusFirstIn = (element) => {
   ;(element as HTMLElement | null)?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
 }
 
-/** A key of `actions` is held back from the browser, and does its action. */
+/** A key of `actions` does its action, and is held back from the browser unless the action returned `false`. */
 export const useKeyActions: UseKeyActions = (actions) => ({
   onKeyDown: (event) => {
     const action = actions[event.key]
-    if (action === undefined) return
-    event.preventDefault()
-    action(event)
+    if (action !== undefined && action(event) !== false) event.preventDefault()
   },
 })

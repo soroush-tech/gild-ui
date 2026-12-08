@@ -191,6 +191,28 @@ describe('BaseTextInput', () => {
     expect(onSubmitEditing).toHaveBeenCalledTimes(platform.select({ web: 0, native: 1 }))
   })
 
+  it('gives `onKeyDown` one Enter for one press of the return key, and Enter in a field of lines', () => {
+    const onKeyDown = vi.fn()
+    renderThemed(
+      <>
+        <Field data-testid="field" onKeyDown={onKeyDown} />
+        <Field data-testid="area" as="textarea" onKeyDown={onKeyDown} />
+      </>
+    )
+    // A phone reports the return key of a field of one line as a key press (iOS) and as its submit.
+    platform.select({
+      web: () => platform.submitEditing('field'),
+      native: () => {
+        platform.keyDown('field', 'Enter')
+        platform.submitEditing('field')
+      },
+    })()
+    expect(onKeyDown).toHaveBeenCalledOnce()
+    // A field of lines takes the return key as a new line, which no submit reports.
+    platform.keyDown('area', 'Enter')
+    expect(onKeyDown.mock.calls.map(([event]) => event.key)).toEqual(['Enter', 'Enter'])
+  })
+
   it('submits a field of one line with no key listener', () => {
     const onSubmitEditing = vi.fn()
     renderThemed(

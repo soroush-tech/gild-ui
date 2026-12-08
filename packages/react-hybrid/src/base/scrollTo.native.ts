@@ -1,4 +1,4 @@
-import type { ScrollTo } from './types'
+import type { ScrollIntoView, ScrollTo } from './types'
 
 interface PhoneScrollView {
   scrollTo: (target: { x?: number; y?: number; animated?: boolean }) => void
@@ -8,3 +8,6 @@ interface PhoneScrollView {
 export const scrollTo: ScrollTo = (element, { x, y, animated = false }) => {
   ;(element as PhoneScrollView).scrollTo({ x, y, animated })
 }
+
+/** A phone's finger scrolls, and its keys walk nothing: nothing to bring into view. */
+export const scrollIntoView: ScrollIntoView = () => {}

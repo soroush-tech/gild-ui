@@ -46,4 +46,14 @@ export interface OverlayTest {
   pressBackdrop(): void
   /** A press of the page outside every overlay: a `pointerdown` on the body on the web; none on a phone. */
   pressOutside(): void
+  /**
+   * The surface placed around the element of this test id (a submenu's, which has no test id of its own)
+   * is `surface` big, in a layer at `layer`: on the web the nearest element around it that was placed; on
+   * a phone the surface placed last.
+   */
+  layOutAround(testId: string, sizes: { surface: Size; layer: Rect }): void
+  /** Where the surface placed around the element of this test id was placed, as `placedAt` tells. */
+  placedAround(testId: string): { top?: number; left?: number }
+  /** Asks for the element's context menu at a point of the window: a right click there on the web, a long press there on a phone. */
+  contextPress(testId: string, point: { top: number; left: number }): void
 }

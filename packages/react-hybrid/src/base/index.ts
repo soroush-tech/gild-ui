@@ -6,6 +6,8 @@
 // phone twin folds with `Collapse`, a component that imports this module.
 // The panel of the Popover API (`./popoverPanel`, `usePopoverPanel` and `panelToggleProps`, with
 // `./PanelLayer`) is imported from its file too: its phone twin slides with `Slide`.
+// The layer of a menu's list (`./MenuLayer`) is imported from its file too: its phone twin draws a
+// `Backdrop`.
 export * from './anchoredLayout'
 export type * from './anchoredLayout.types'
 export * from './AnchorLayer'
@@ -39,6 +41,10 @@ export * from './keepFocus'
 export type * from './keepFocus.types'
 export * from './livePercent'
 export type * from './livePercent.types'
+export * from './measure'
+export type * from './measure.types'
+export * from './menu'
+export type * from './menu.types'
 export * from './ModalLayer'
 export * from './modalScope'
 export type * from './modalScope.types'

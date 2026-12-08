@@ -54,6 +54,7 @@ describe('nativeRole', () => {
     expect(nativeRole('menuitemcheckbox')).toBe(
       platform.select({ web: 'menuitemcheckbox', native: 'checkbox' })
     )
+    expect(nativeRole('listbox')).toBe(platform.select({ web: 'listbox', native: 'list' }))
     expect(nativeRole('menuitem')).toBe('menuitem')
     expect(nativeRole(undefined)).toBeUndefined()
   })

@@ -3,9 +3,9 @@ import { call, hostsOf } from '../../../react-native/vitest.react-native'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
 import { styled } from '../style/styled'
-import { BaseScrollView, BaseView, scrollTo } from '.'
+import { BaseScrollView, BaseView, scrollIntoView, scrollTo } from '.'
 
-// The scroll contract of `BaseScrollView`, as a component styles it, and `scrollTo`.
+// The scroll contract of `BaseScrollView`, as a component styles it, `scrollTo` and `scrollIntoView`.
 const Scroller = styled(BaseScrollView)() as unknown as ComponentType<Record<string, unknown>>
 const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
 
@@ -213,5 +213,24 @@ describe('BaseScrollView', () => {
       },
       native: () => expect(platform.hostName('scroller')).toBe('ScrollView'),
     })()
+  })
+
+  it("lets a press through while a phone's keyboard is up, when told; the web's box takes no such prop", () => {
+    renderThemed(<Scroller data-testid="scroller" keyboardShouldPersistTaps="handled" />)
+    expect(platform.hostProps('scroller').keyboardShouldPersistTaps).toBe(
+      platform.select({ web: undefined, native: 'handled' })
+    )
+  })
+})
+
+describe('scrollIntoView', () => {
+  it('brings an element into view the nearest way on the web, and does nothing on a phone', () => {
+    const scrolled = vi.fn()
+    scrollIntoView({ scrollIntoView: scrolled })
+    // A document without layout (jsdom) has no such scroll: nothing is done.
+    scrollIntoView({})
+    expect(scrolled.mock.calls).toEqual(
+      platform.select({ web: [[{ block: 'nearest' }]], native: [] })
+    )
   })
 })
