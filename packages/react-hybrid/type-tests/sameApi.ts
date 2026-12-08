@@ -17,6 +17,8 @@ import type * as WebRoot from '@gild-ui/react'
 import type * as HybridRoot from '@gild-ui/react-hybrid'
 import type * as WebBackdrop from '@gild-ui/react/Backdrop'
 import type * as HybridBackdrop from '@gild-ui/react-hybrid/Backdrop'
+import type * as WebCollapse from '@gild-ui/react/Collapse'
+import type * as HybridCollapse from '@gild-ui/react-hybrid/Collapse'
 import type * as WebDirection from '@gild-ui/react/Direction'
 import type * as HybridDirection from '@gild-ui/react-hybrid/Direction'
 import type * as WebFlex from '@gild-ui/react/Flex'
@@ -35,6 +37,7 @@ import type * as HybridView from '@gild-ui/react-hybrid/View'
 // A component: its props, and the component, on the web and in the hybrid package.
 type Components = {
   Backdrop: [WebBackdrop.BackdropProps, HybridBackdrop.BackdropProps]
+  Collapse: [WebCollapse.CollapseProps, HybridCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, HybridDirection.DirectionProps]
   Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
   FocusTrap: [WebFocusTrap.FocusTrapProps, HybridFocusTrap.FocusTrapProps]
@@ -44,6 +47,7 @@ type Components = {
 }
 type Exported = {
   Backdrop: [typeof WebBackdrop.Backdrop, typeof HybridBackdrop.Backdrop]
+  Collapse: [typeof WebCollapse.Collapse, typeof HybridCollapse.Collapse]
   Direction: [typeof WebDirection.Direction, typeof HybridDirection.Direction]
   Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]
   FocusTrap: [typeof WebFocusTrap.FocusTrap, typeof HybridFocusTrap.FocusTrap]

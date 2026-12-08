@@ -33,6 +33,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
+    "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
@@ -87,6 +88,26 @@
         "require": {
           "types": "./dist/web/Backdrop.d.cts",
           "default": "./dist/web/Backdrop.cjs"
+        }
+      },
+      "./Collapse": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Collapse.d.mts",
+            "default": "./dist/native/Collapse.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Collapse.d.cts",
+            "default": "./dist/native/Collapse.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Collapse.d.mts",
+          "default": "./dist/web/Collapse.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Collapse.d.cts",
+          "default": "./dist/web/Collapse.cjs"
         }
       },
       "./Direction": {

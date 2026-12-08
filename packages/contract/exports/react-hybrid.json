@@ -38,6 +38,16 @@
       "values": ["Backdrop"],
       "types": ["BackdropOwnerState", "BackdropProps", "BackdropSlot", "BackdropThemeConfig"]
     },
+    "./Collapse": {
+      "values": ["Collapse"],
+      "types": [
+        "CollapseOrientation",
+        "CollapseOwnerState",
+        "CollapseProps",
+        "CollapseSlot",
+        "CollapseThemeConfig"
+      ]
+    },
     "./Direction": {
       "values": ["Direction"],
       "types": ["DirectionProps"]
