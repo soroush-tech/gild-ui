@@ -251,6 +251,10 @@
         "FormHelperTextThemeConfig"
       ]
     },
+    "./FormLabel": {
+      "values": ["FormLabel"],
+      "types": ["FormLabelOwnerState", "FormLabelProps", "FormLabelSlot", "FormLabelThemeConfig"]
+    },
     "./Icon": {
       "values": ["Icon", "icons"],
       "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]

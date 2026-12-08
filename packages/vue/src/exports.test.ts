@@ -34,6 +34,7 @@ import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
+import * as FormLabel from './FormLabel'
 
 interface Names {
   values: string[]
@@ -79,6 +80,7 @@ const entries = {
   './FabMenu': FabMenu,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
+  './FormLabel': FormLabel,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -116,6 +118,7 @@ const added: Record<string, Names> = {
   './Form': { values: [], types: ['FormSlots'] },
   './FormControl': { values: [], types: ['FormControlSlots'] },
   './FormHelperText': { values: [], types: ['FormHelperTextSlots'] },
+  './FormLabel': { values: [], types: ['FormLabelSlots'] },
   './Icon': { values: [], types: ['IconSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './Paper': { values: [], types: ['PaperSlots'] },

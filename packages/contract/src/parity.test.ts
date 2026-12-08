@@ -80,8 +80,10 @@ import { Chip } from '@gild-ui/vue/Chip'
 import { FabMenu as ReactFabMenu, FabMenuItem as ReactFabMenuItem } from '@gild-ui/react/FabMenu'
 import { FabMenu, FabMenuItem } from '@gild-ui/vue/FabMenu'
 import { FormControl as ReactFormControl } from '@gild-ui/react/FormControl'
+import { FormLabel as ReactFormLabel } from '@gild-ui/react/FormLabel'
 import { FormHelperText as ReactFormHelperText } from '@gild-ui/react/FormHelperText'
 import { FormControl } from '@gild-ui/vue/FormControl'
+import { FormLabel } from '@gild-ui/vue/FormLabel'
 import { FormHelperText } from '@gild-ui/vue/FormHelperText'
 
 configureReact({ serverTheme: darkTheme })
@@ -1627,6 +1629,58 @@ const cases: ReadonlyArray<{
     },
   },
   {
+    name: 'FormControl around a label, a text input and a helper text',
+    web: () =>
+      createElement(
+        ReactFormControl,
+        { id: 'email', required: true },
+        createElement(ReactFormLabel, null, 'Email'),
+        createElement(ReactTextInput, { placeholder: 'me' }),
+        createElement(ReactFormHelperText, null, 'Help')
+      ),
+    vue: () =>
+      h(FormControl, { id: 'email', required: true }, () => [
+        h(FormLabel, null, () => 'Email'),
+        h(TextInput, { placeholder: 'me' }),
+        h(FormHelperText, null, () => 'Help'),
+      ]),
+  },
+  {
+    name: 'FormControl full width, in error, with its size and colors',
+    web: () =>
+      createElement(
+        ReactFormControl,
+        {
+          id: 'f',
+          error: true,
+          fullWidth: true,
+          size: 'lg',
+          color: 'secondary',
+          textColor: 'primary',
+        },
+        createElement(ReactFormLabel, null, 'Name'),
+        createElement(ReactTextInput, { variant: 'outlined' }),
+        createElement(ReactFormHelperText, null, 'Wrong')
+      ),
+    vue: () =>
+      h(
+        FormControl,
+        {
+          id: 'f',
+          error: true,
+          fullWidth: true,
+          size: 'lg',
+          color: 'secondary',
+          textColor: 'primary',
+        },
+        () => [
+          h(FormLabel, null, () => 'Name'),
+          h(TextInput, { variant: 'outlined' }),
+          h(FormHelperText, null, () => 'Wrong'),
+        ]
+      ),
+  },
+  {
     name: 'FormControl disabled, with a class, style, style props and attributes',
     web: () =>
       createElement(
@@ -1655,6 +1709,42 @@ const cases: ReadonlyArray<{
           'data-x': '1',
         },
         () => h(TextInput)
+      ),
+  },
+  {
+    name: 'FormLabel on its own',
+    web: () => createElement(ReactFormLabel, { htmlFor: 'x' }, 'Label'),
+    vue: () => h(FormLabel, { htmlFor: 'x' }, () => 'Label'),
+  },
+  {
+    name: 'FormLabel required, colored, with a class, style and attributes',
+    web: () =>
+      createElement(
+        ReactFormLabel,
+        {
+          id: 'l',
+          required: true,
+          color: 'secondary',
+          className: 'mine',
+          style: webSheet.mark,
+          'aria-details': 'd',
+          ...dataX,
+        },
+        'Label'
+      ),
+    vue: () =>
+      h(
+        FormLabel,
+        {
+          id: 'l',
+          required: true,
+          color: 'secondary',
+          class: 'mine',
+          style: vueSheet.mark,
+          'aria-details': 'd',
+          'data-x': '1',
+        },
+        () => 'Label'
       ),
   },
   {
@@ -1695,6 +1785,23 @@ const cases: ReadonlyArray<{
     name: 'FormHelperText colored',
     web: () => createElement(ReactFormHelperText, { color: 'primary', role: 'note' }, 'Help'),
     vue: () => h(FormHelperText, { color: 'primary', role: 'note' }, () => 'Help'),
+  },
+  {
+    name: 'TextInput in a disabled, required FormControl, with a label and a helper text',
+    web: () =>
+      createElement(
+        ReactFormControl,
+        { id: 'field', disabled: true, required: true, size: 'sm' },
+        createElement(ReactFormLabel, null, 'Name'),
+        createElement(ReactTextInput, { placeholder: 'me', variant: 'outlined' }),
+        createElement(ReactFormHelperText, null, 'Help')
+      ),
+    vue: () =>
+      h(FormControl, { id: 'field', disabled: true, required: true, size: 'sm' }, () => [
+        h(FormLabel, null, () => 'Name'),
+        h(TextInput, { placeholder: 'me', variant: 'outlined' }),
+        h(FormHelperText, null, () => 'Help'),
+      ]),
   },
 ]
 
