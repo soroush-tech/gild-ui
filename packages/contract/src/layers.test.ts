@@ -142,6 +142,52 @@ describe('withoutReact', () => {
   })
 })
 
+describe('reactSources', () => {
+  it('names an import of the sources of React, or of React markdown, by a package not listed', () => {
+    write('react/src/Flex/index.ts', '')
+    write('react/src/Paper/Paper.tsx', '')
+    write('react/src/a.ts', "import '../../react-native/src/x'\n")
+    write(
+      'react-native/src/a.ts',
+      [
+        "export * from '../../react/src/Flex'",
+        "export * from '../../react/src/Flex/index.ts'",
+        "import { styled } from '../../react/src/style/styled'",
+        "import { Paper } from '../../react/src/Paper/Paper'",
+        "import * as all from '../../react/src'",
+        "import { ok } from '../../react/package.json'",
+        "import type { AProps } from '../../react/src/A/A.types'",
+        "import type { BProps } from '../../react/src/A/B/B.types.ts'",
+        "import { useA } from '../../react/src/A/useA'",
+        "import { types } from '../../react/src/a.types'",
+        "import type { FadeProps } from '../../react/src/Fade/Fade'",
+        "import { AContext } from '../../react/src/A/AContext'",
+        "import { context } from '../../react/src/A/context'",
+      ].join('\n')
+    )
+    write('react-native/dist/a.mjs', "import '../../react/src/Paper/Paper'\n")
+    write('vue-markdown/src/a.ts', "import { e } from '../../react-markdown/src/tree/elements'\n")
+    write('react-markdown/src/b.ts', "import { e } from './tree/elements'\n")
+    write('cli/src/a.ts', "import { e } from '../../react-markdown/src/tree/elements'\n")
+    write('vue/src/a.ts', "import { Paper } from '../../react/src/Paper/Paper'\nimport 'react'\n")
+    write('contract/src/a.test.ts', "import { Paper } from '../../react/src/Paper/Paper'\n")
+    expect(
+      reactSources(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'cli/src/a.ts imports ../../react-markdown/src/tree/elements',
+      'react-native/src/a.ts imports ../../react/src',
+      'react-native/src/a.ts imports ../../react/src/A/context',
+      'react-native/src/a.ts imports ../../react/src/A/useA',
+      'react-native/src/a.ts imports ../../react/src/Paper/Paper',
+      'react-native/src/a.ts imports ../../react/src/a.types',
+      'vue-markdown/src/a.ts imports ../../react-markdown/src/tree/elements',
+      'vue/src/a.ts imports ../../react/src/Paper/Paper',
+    ])
+  })
+})
+
 describe('sharedBundled', () => {
   it('names a built file that imports @gild-ui/shared or its map', () => {
     write('react/dist/a.mjs', 'import { x } from "@gild-ui/shared/theme/themes";\n')

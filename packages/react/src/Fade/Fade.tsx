@@ -1,5 +1,6 @@
 'use client'
 
+import { fadeStyles } from '@gild-ui/shared/styles/Fade'
 import { useTransitionChild } from '../utils/useTransitionChild'
 import type { TransitionProps } from '../utils/useTransition'
 
@@ -11,9 +12,5 @@ export type FadeProps = TransitionProps
  * it change at once.
  */
 export function Fade(props: Readonly<FadeProps>) {
-  return useTransitionChild(props, ({ status, duration, easing }) => ({
-    opacity: status === 'entering' || status === 'entered' ? 1 : 0,
-    transition: `opacity ${duration}ms ${easing}`,
-    visibility: status === 'exited' ? 'hidden' : undefined,
-  }))
+  return useTransitionChild(props, fadeStyles)
 }

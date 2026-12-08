@@ -214,6 +214,10 @@
         "FabMenuThemeConfig"
       ]
     },
+    "./Fade": {
+      "values": ["Fade"],
+      "types": ["FadeProps"]
+    },
     "./Flex": {
       "values": ["Flex"],
       "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]

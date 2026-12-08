@@ -28,12 +28,14 @@ import { View } from '@gild-ui/vue/View'
 import { StyleSheet as ReactStyleSheet } from '@gild-ui/react'
 import { Backdrop as ReactBackdrop } from '@gild-ui/react/Backdrop'
 import { Collapse as ReactCollapse } from '@gild-ui/react/Collapse'
+import { Fade as ReactFade } from '@gild-ui/react/Fade'
 import { FocusTrap as ReactFocusTrap } from '@gild-ui/react/FocusTrap'
 import { Form as ReactForm } from '@gild-ui/react/Form'
 import { Zoom as ReactZoom } from '@gild-ui/react/Zoom'
 import { StyleSheet as VueStyleSheet } from '@gild-ui/vue'
 import { Backdrop } from '@gild-ui/vue/Backdrop'
 import { Collapse } from '@gild-ui/vue/Collapse'
+import { Fade } from '@gild-ui/vue/Fade'
 import { FocusTrap } from '@gild-ui/vue/FocusTrap'
 import { Form } from '@gild-ui/vue/Form'
 import { Zoom } from '@gild-ui/vue/Zoom'
@@ -430,6 +432,41 @@ const cases: ReadonlyArray<{
         },
         () => h('p', 'content')
       ),
+  },
+  {
+    name: 'Fade hidden',
+    web: () => createElement(ReactFade, null, createElement('div', null, 'content')),
+    vue: () => h(Fade, null, () => h('div', 'content')),
+  },
+  {
+    name: 'Fade shown',
+    web: () => createElement(ReactFade, { isShown: true }, createElement('div', null, 'content')),
+    vue: () => h(Fade, { isShown: true }, () => h('div', 'content')),
+  },
+  {
+    name: 'Fade shown, not appearing, with a timeout and an easing',
+    web: () =>
+      createElement(
+        ReactFade,
+        { isShown: true, shouldAppear: false, timeout: 100, easing: 'enter' },
+        createElement('div', { className: 'child' }, 'content')
+      ),
+    vue: () =>
+      h(Fade, { isShown: true, shouldAppear: false, timeout: 100, easing: 'enter' }, () =>
+        h('div', { class: 'child' }, 'content')
+      ),
+  },
+  {
+    name: 'Fade unmounted until shown',
+    web: () =>
+      createElement(ReactFade, { shouldMountOnEnter: true }, createElement('div', null, 'content')),
+    vue: () => h(Fade, { shouldMountOnEnter: true }, () => h('div', 'content')),
+  },
+  {
+    name: 'Fade around a View',
+    web: () =>
+      createElement(ReactFade, { isShown: true }, createElement(ReactView, { p: 2 }, 'content')),
+    vue: () => h(Fade, { isShown: true }, () => h(View, { p: 2 }, () => 'content')),
   },
   {
     name: 'Zoom hidden',

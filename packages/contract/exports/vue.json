@@ -246,6 +246,10 @@
         "FabMenuThemeConfig"
       ]
     },
+    "./Fade": {
+      "values": ["Fade"],
+      "types": ["FadeEmits", "FadeProps", "FadeSlots"]
+    },
     "./Flex": {
       "values": ["Flex"],
       "types": [

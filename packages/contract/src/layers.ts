@@ -61,6 +61,7 @@ const REACT =
  * written here.
  */
 export const REACT_NATIVE_IMPORTS: readonly string[] = [
+  'Fade/Fade',
   'Flex',
   'FormControl',
   'FormControl/useFormControl',

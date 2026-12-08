@@ -21,6 +21,7 @@ import * as ButtonGroup from './ButtonGroup'
 import * as CircularProgress from './CircularProgress'
 import * as Collapse from './Collapse'
 import * as Fab from './Fab'
+import * as Fade from './Fade'
 import * as FocusTrap from './FocusTrap'
 import * as Form from './Form'
 import * as Icon from './Icon'
@@ -69,6 +70,7 @@ const entries = {
   './CircularProgress': CircularProgress,
   './Collapse': Collapse,
   './Fab': Fab,
+  './Fade': Fade,
   './FocusTrap': FocusTrap,
   './Form': Form,
   './Icon': Icon,

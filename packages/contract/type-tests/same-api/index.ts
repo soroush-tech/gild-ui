@@ -70,6 +70,8 @@ import type {
   CollapseSlots,
   CollapseEmits,
 } from '@gild-ui/vue/Collapse'
+import type { FadeProps as WebFade } from '@gild-ui/react/Fade'
+import type { FadeProps as VueFade, FadeSlots, FadeEmits } from '@gild-ui/vue/Fade'
 import type { ZoomProps as WebZoom } from '@gild-ui/react/Zoom'
 import type { ZoomProps as VueZoom, ZoomSlots, ZoomEmits } from '@gild-ui/vue/Zoom'
 import type { IconProps as WebIcon } from '@gild-ui/react/Icon'
@@ -369,6 +371,16 @@ export const collapse: [
   SameSlotAttributes<WebCollapse, VueCollapse>,
   SameStyle<WebCollapse, VueCollapse>,
   Equal<keyof CollapseEmits, TransitionEmitNames>,
+] = [true, true, true, true, true, true, true]
+
+export const fade: [
+  SameProps<WebFade, VueFade, keyof FadeSlots | OwnForm<'Fade'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebFade, VueFade, VueAdd<'Fade'>, VueAttributes>,
+  SameSlots<WebFade, FadeSlots, NotSlot<'Fade'>>,
+  SameThemeSlots<WebFade, VueFade>,
+  SameSlotAttributes<WebFade, VueFade>,
+  SameStyle<WebFade, VueFade>,
+  Equal<keyof FadeEmits, TransitionEmitNames>,
 ] = [true, true, true, true, true, true, true]
 
 export const zoom: [

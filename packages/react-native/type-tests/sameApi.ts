@@ -44,6 +44,8 @@ import type * as WebFab from '@gild-ui/react/Fab'
 import type * as PhoneFab from '@gild-ui/react-native/Fab'
 import type * as WebFabMenu from '@gild-ui/react/FabMenu'
 import type * as PhoneFabMenu from '@gild-ui/react-native/FabMenu'
+import type * as WebFade from '@gild-ui/react/Fade'
+import type * as PhoneFade from '@gild-ui/react-native/Fade'
 import type * as WebFlex from '@gild-ui/react/Flex'
 import type * as PhoneFlex from '@gild-ui/react-native/Flex'
 import type * as WebFocusTrap from '@gild-ui/react/FocusTrap'
@@ -96,6 +98,7 @@ type Components = {
   Fab: [WebFab.FabProps, PhoneFab.FabProps]
   FabMenu: [WebFabMenu.FabMenuProps, PhoneFabMenu.FabMenuProps]
   FabMenuItem: [WebFabMenu.FabMenuItemProps, PhoneFabMenu.FabMenuItemProps]
+  Fade: [WebFade.FadeProps, PhoneFade.FadeProps]
   Flex: [WebFlex.FlexProps, PhoneFlex.FlexProps]
   FocusTrap: [WebFocusTrap.FocusTrapProps, PhoneFocusTrap.FocusTrapProps]
   Form: [WebForm.FormProps, PhoneForm.FormProps]

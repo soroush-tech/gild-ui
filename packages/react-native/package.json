@@ -47,6 +47,7 @@
     "./Direction": "./src/Direction/index.ts",
     "./Fab": "./src/Fab/index.ts",
     "./FabMenu": "./src/FabMenu/index.ts",
+    "./Fade": "./src/Fade/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
     "./Form": "./src/Form/index.ts",
@@ -237,6 +238,16 @@
         "require": {
           "types": "./dist/FabMenu.d.cts",
           "default": "./dist/FabMenu.cjs"
+        }
+      },
+      "./Fade": {
+        "import": {
+          "types": "./dist/Fade.d.mts",
+          "default": "./dist/Fade.mjs"
+        },
+        "require": {
+          "types": "./dist/Fade.d.cts",
+          "default": "./dist/Fade.cjs"
         }
       },
       "./Flex": {
