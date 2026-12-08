@@ -1,0 +1,6 @@
+export * from './Pagination.native'
+export * from './PaginationItem.native'
+export { usePagination } from '../../../react/src/Pagination/hooks/usePagination'
+export type * from '../../../react/src/Pagination/hooks/usePagination'
+export type * from '../../../react/src/Pagination/Pagination.types'
+export type * from '../../../react/src/Pagination/PaginationItem/PaginationItem.types'

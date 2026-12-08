@@ -40,6 +40,7 @@ import * as Card from './Card'
 import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
 import * as NavTree from './NavTree'
+import * as Pagination from './Pagination'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
@@ -105,6 +106,7 @@ const entries = {
   './Chip': Chip,
   './FabMenu': FabMenu,
   './NavTree': NavTree,
+  './Pagination': Pagination,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,

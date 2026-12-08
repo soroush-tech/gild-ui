@@ -70,6 +70,7 @@ export const REACT_NATIVE_IMPORTS: readonly string[] = [
   'NavTree/NavTree/NavTree',
   'NumberInput/hooks/useHoldRepeat',
   'NumberInput/hooks/useNumberInput',
+  'Pagination/hooks/usePagination',
   'Typography',
   'View',
   'Zoom/Zoom',

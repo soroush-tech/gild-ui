@@ -38,6 +38,7 @@ import * as Card from './Card'
 import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
 import * as NavTree from './NavTree'
+import * as Pagination from './Pagination'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
@@ -99,6 +100,7 @@ const entries = {
   './Chip': Chip,
   './FabMenu': FabMenu,
   './NavTree': NavTree,
+  './Pagination': Pagination,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
@@ -177,6 +179,10 @@ const added: Record<string, Names> = {
   './NativeSelect': { values: [], types: ['NativeSelectEmits', 'NativeSelectSlots'] },
   './NavTree': { values: [], types: ['NavGroupSlots', 'NavLinkSlots', 'NavTreeSlots'] },
   './NumberInput': { values: [], types: ['NumberInputEmits', 'NumberInputSlots'] },
+  './Pagination': {
+    values: [],
+    types: ['PaginationEmits', 'PaginationItemSlots', 'PaginationSlots'],
+  },
   './Paper': { values: [], types: ['PaperSlots'] },
   './Popover': { values: [], types: ['PopoverEmits', 'PopoverSlots'] },
   './Portal': { values: [], types: ['PortalSlots'] },

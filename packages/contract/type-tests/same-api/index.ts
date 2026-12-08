@@ -148,6 +148,17 @@ import type { CardProps as VueCard, CardSlots } from '@gild-ui/vue/Card'
 import type { ChipProps as WebChip } from '@gild-ui/react/Chip'
 import type { ChipProps as VueChip, ChipSlots } from '@gild-ui/vue/Chip'
 import type {
+  PaginationProps as WebPagination,
+  PaginationItemProps as WebPaginationItem,
+} from '@gild-ui/react/Pagination'
+import type {
+  PaginationProps as VuePagination,
+  PaginationSlots,
+  PaginationEmits,
+  PaginationItemProps as VuePaginationItem,
+  PaginationItemSlots,
+} from '@gild-ui/vue/Pagination'
+import type {
   FabMenuProps as WebFabMenu,
   FabMenuItemProps as WebFabMenuItem,
 } from '@gild-ui/react/FabMenu'
@@ -469,6 +480,7 @@ interface VueAdds {
   Checkbox: 'modelValue'
   Link: 'as'
   NavLink: 'as'
+  Pagination: 'modelValue'
   NativeSelect: 'modelValue'
   NumberInput: 'modelValue'
   RangeInput: 'modelValue'
@@ -486,6 +498,8 @@ interface NotSlots {
   Icon: 'children'
   Image: 'children'
   LinearProgress: 'children'
+  Pagination: 'children'
+  PaginationItem: 'children'
 }
 type NotSlot<Name extends string> = Name extends keyof NotSlots ? NotSlots[Name] : never
 
@@ -863,6 +877,35 @@ export const chip: [
   SameThemeSlots<WebChip, VueChip>,
   SameSlotAttributes<WebChip, VueChip>,
   SameStyle<WebChip, VueChip>,
+] = [true, true, true, true, true, true]
+
+export const pagination: [
+  SameProps<
+    WebPagination,
+    VuePagination,
+    keyof PaginationSlots | OwnForm<'Pagination'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebPagination, VuePagination, VueAdd<'Pagination'>, VueAttributes>,
+  SameSlots<WebPagination, PaginationSlots, NotSlot<'Pagination'>>,
+  SameThemeSlots<WebPagination, VuePagination>,
+  SameSlotAttributes<WebPagination, VuePagination>,
+  SameStyle<WebPagination, VuePagination>,
+  Equal<keyof PaginationEmits, 'change' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+export const paginationItem: [
+  SameProps<
+    WebPaginationItem,
+    VuePaginationItem,
+    keyof PaginationItemSlots | OwnForm<'PaginationItem'>,
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  OnlyAdds<WebPaginationItem, VuePaginationItem, VueAdd<'PaginationItem'>, VueButtonAttributes>,
+  SameSlots<WebPaginationItem, PaginationItemSlots, NotSlot<'PaginationItem'>>,
+  SameThemeSlots<WebPaginationItem, VuePaginationItem>,
+  SameSlotAttributes<WebPaginationItem, VuePaginationItem>,
+  SameStyle<WebPaginationItem, VuePaginationItem>,
 ] = [true, true, true, true, true, true]
 
 export const fabMenu: [

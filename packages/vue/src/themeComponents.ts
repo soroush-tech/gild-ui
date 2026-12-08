@@ -41,6 +41,8 @@ import type { NavGroupThemeConfig } from '@gild-ui/shared/props/NavGroup'
 import type { NavLinkThemeConfig } from '@gild-ui/shared/props/NavLink'
 import type { NavTreeThemeConfig } from '@gild-ui/shared/props/NavTree'
 import type { NumberInputThemeConfig } from '@gild-ui/shared/props/NumberInput'
+import type { PaginationThemeConfig } from '@gild-ui/shared/props/Pagination'
+import type { PaginationItemThemeConfig } from '@gild-ui/shared/props/PaginationItem'
 import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
 import type { PopoverThemeConfig } from '@gild-ui/shared/props/Popover'
 import type { RangeInputThemeConfig } from '@gild-ui/shared/props/RangeInput'
@@ -103,6 +105,8 @@ export interface ThemeComponents {
   NavLink?: NavLinkThemeConfig
   NavTree?: NavTreeThemeConfig
   NumberInput?: NumberInputThemeConfig
+  Pagination?: PaginationThemeConfig
+  PaginationItem?: PaginationItemThemeConfig
   Paper?: PaperThemeConfig
   Popover?: PopoverThemeConfig
   RangeInput?: RangeInputThemeConfig

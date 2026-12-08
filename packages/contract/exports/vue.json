@@ -529,6 +529,33 @@
         "UseHoldRepeatOptions"
       ]
     },
+    "./Pagination": {
+      "values": ["Pagination", "PaginationItem", "usePagination"],
+      "types": [
+        "PaginationColor",
+        "PaginationEmits",
+        "PaginationItemColor",
+        "PaginationItemOwnerState",
+        "PaginationItemProps",
+        "PaginationItemShape",
+        "PaginationItemSize",
+        "PaginationItemSlot",
+        "PaginationItemSlots",
+        "PaginationItemThemeConfig",
+        "PaginationItemType",
+        "PaginationItemVariant",
+        "PaginationOwnerState",
+        "PaginationProps",
+        "PaginationShape",
+        "PaginationSize",
+        "PaginationSlot",
+        "PaginationSlots",
+        "PaginationThemeConfig",
+        "PaginationVariant",
+        "UsePaginationItem",
+        "UsePaginationProps"
+      ]
+    },
     "./Paper": {
       "values": ["Paper"],
       "types": [

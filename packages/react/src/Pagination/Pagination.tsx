@@ -1,83 +1,35 @@
 'use client'
 
-import { type HTMLAttributes } from 'react'
-import {
-  usePagination,
-  type PaginationItemType,
-  type UsePaginationProps,
-} from './hooks/usePagination'
-import {
-  PaginationItem,
-  type PaginationItemColor,
-  type PaginationItemShape,
-  type PaginationItemSize,
-  type PaginationItemVariant,
-} from './PaginationItem'
+import { usePagination } from './hooks/usePagination'
+import { PaginationItem } from './PaginationItem'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { PaginationSlot } from './Pagination.types'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { space } from '@soroush.tech/styled-system'
+import { mergeOverrides } from '#overrides'
+import type { PaginationProps } from './Pagination.types'
+import {
+  defaultPaginationItemAriaLabel,
+  isPaginationEllipsis,
+  PAGINATION_ARIA_LABEL,
+  paginationListStyles,
+  paginationShouldForwardProp,
+  paginationSystemProps,
+} from '@gild-ui/shared/styles/Pagination'
 
-export type PaginationColor = PaginationItemColor
-export type PaginationVariant = PaginationItemVariant
-export type PaginationShape = PaginationItemShape
-export type PaginationSize = PaginationItemSize
-
-export interface PaginationProps
-  extends
-    Omit<HTMLAttributes<HTMLElement>, 'color' | 'onChange' | 'style'>,
-    UsePaginationProps,
-    SpaceProps {
-  /** Selected-item color - resolves against `theme.palette`. Default: 'primary', overridable via `theme.defaults.color`. */
-  color?: PaginationColor
-  /** Item style - `text` or `outlined`. Default: `'text'`. */
-  variant?: PaginationVariant
-  /** Item corner shape. Default: `'circular'`. */
-  shape?: PaginationShape
-  /** Item density - resolves against `theme.sizes`. Default: 'md', overridable via `theme.defaults.size`. */
-  size?: PaginationSize
-  /** Accessible name per item - important for screen readers. A sensible default is provided. */
-  getItemAriaLabel?: (type: PaginationItemType, page: number | null, isSelected: boolean) => string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
-  style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<PaginationSlot>
-}
-
-const defaultGetItemAriaLabel = (
-  type: PaginationItemType,
-  page: number | null,
-  isSelected: boolean
-) => {
-  if (type === 'page') return isSelected ? `page ${page}` : `Go to page ${page}`
-  return `Go to ${type} page`
-}
-
-const shouldForwardProp = createShouldForwardProp([...props])
+export type { PaginationProps } from './Pagination.types'
 
 const PaginationNav = styled('nav', {
   name: 'Pagination',
   label: 'PaginationNav',
-  shouldForwardProp,
-  systemProps: [space],
+  shouldForwardProp: paginationShouldForwardProp,
+  systemProps: paginationSystemProps,
 })<SpaceProps>()
 
 const PaginationList = styled('ul', {
   name: 'Pagination',
   slot: 'list',
   label: 'Pagination',
-  shouldForwardProp,
-})({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: '0.25rem',
-  listStyle: 'none',
-  margin: 0,
-  padding: 0,
-})
+  shouldForwardProp: paginationShouldForwardProp,
+})(paginationListStyles)
 
 export function Pagination({
   count,
@@ -96,8 +48,8 @@ export function Pagination({
   variant,
   shape,
   size,
-  getItemAriaLabel = defaultGetItemAriaLabel,
-  'aria-label': ariaLabel = 'pagination navigation',
+  getItemAriaLabel = defaultPaginationItemAriaLabel,
+  'aria-label': ariaLabel = PAGINATION_ARIA_LABEL,
   style,
   className,
   slotProps,
@@ -125,7 +77,7 @@ export function Pagination({
     >
       <PaginationList {...slotProps?.list}>
         {items.map((item, index) => {
-          const isEllipsis = item.type === 'start-ellipsis' || item.type === 'end-ellipsis'
+          const isEllipsis = isPaginationEllipsis(item.type)
           return (
             <li key={`${item.type}-${item.page ?? index}`} aria-hidden={isEllipsis || undefined}>
               <PaginationItem

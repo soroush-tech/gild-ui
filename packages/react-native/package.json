@@ -67,6 +67,7 @@
     "./Modal": "./src/Modal/index.ts",
     "./NavTree": "./src/NavTree/index.ts",
     "./NumberInput": "./src/NumberInput/index.ts",
+    "./Pagination": "./src/Pagination/index.ts",
     "./Paper": "./src/Paper/index.ts",
     "./Popover": "./src/Popover/index.ts",
     "./Portal": "./src/Portal/index.ts",
@@ -454,6 +455,16 @@
         "require": {
           "types": "./dist/NumberInput.d.cts",
           "default": "./dist/NumberInput.cjs"
+        }
+      },
+      "./Pagination": {
+        "import": {
+          "types": "./dist/Pagination.d.mts",
+          "default": "./dist/Pagination.mjs"
+        },
+        "require": {
+          "types": "./dist/Pagination.d.cts",
+          "default": "./dist/Pagination.cjs"
         }
       },
       "./Paper": {

@@ -87,7 +87,12 @@ import { Chip as ReactChip } from '@gild-ui/react/Chip'
 import { Breadcrumbs } from '@gild-ui/vue/Breadcrumbs'
 import { Card } from '@gild-ui/vue/Card'
 import { Chip } from '@gild-ui/vue/Chip'
+import {
+  Pagination as ReactPagination,
+  PaginationItem as ReactPaginationItem,
+} from '@gild-ui/react/Pagination'
 import { FabMenu as ReactFabMenu, FabMenuItem as ReactFabMenuItem } from '@gild-ui/react/FabMenu'
+import { Pagination, PaginationItem } from '@gild-ui/vue/Pagination'
 import { FabMenu, FabMenuItem } from '@gild-ui/vue/FabMenu'
 import {
   NavGroup as ReactNavGroup,
@@ -1806,6 +1811,145 @@ const cases: ReadonlyArray<{
         { label: () => h('b', 'Tag'), icon: () => '*' }
       )
     },
+  },
+  {
+    name: 'Pagination',
+    web: () => createElement(ReactPagination, { count: 10 }),
+    vue: () => h(Pagination, { count: 10 }),
+  },
+  {
+    name: 'Pagination at a page, with its ends, outlined, rounded, small, of a color',
+    web: () =>
+      createElement(ReactPagination, {
+        count: 20,
+        page: 10,
+        siblingCount: 2,
+        boundaryCount: 2,
+        shouldShowFirstButton: true,
+        shouldShowLastButton: true,
+        variant: 'outlined',
+        shape: 'rounded',
+        size: 'sm',
+        color: 'secondary',
+        m: 1,
+      }),
+    vue: () =>
+      h(Pagination, {
+        count: 20,
+        page: 10,
+        siblingCount: 2,
+        boundaryCount: 2,
+        shouldShowFirstButton: true,
+        shouldShowLastButton: true,
+        variant: 'outlined',
+        shape: 'rounded',
+        size: 'sm',
+        color: 'secondary',
+        m: 1,
+      }),
+  },
+  {
+    name: 'Pagination disabled, without its arrows, with its own labels',
+    web: () =>
+      createElement(ReactPagination, {
+        count: 3,
+        defaultPage: 2,
+        disabled: true,
+        shouldHidePrevButton: true,
+        shouldHideNextButton: true,
+        getItemAriaLabel: (type, page, isSelected) => `${type} ${page} ${isSelected}`,
+      }),
+    vue: () =>
+      h(Pagination, {
+        count: 3,
+        defaultPage: 2,
+        disabled: true,
+        shouldHidePrevButton: true,
+        shouldHideNextButton: true,
+        getItemAriaLabel: (type: string, page: number | null, isSelected: boolean) =>
+          `${type} ${page} ${isSelected}`,
+      }),
+  },
+  {
+    name: 'Pagination with classes, attributes and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(ReactPagination, {
+        count: 5,
+        className: 'mine',
+        style: sheet.mark,
+        'aria-label': 'Pages',
+        'data-testid': 't',
+        slotProps: {
+          root: { className: 'root', 'data-root': 'r' },
+          list: { className: 'list', 'aria-description': 'l' },
+        },
+        ...dataX,
+      })
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(Pagination, {
+        count: 5,
+        class: 'mine',
+        style: sheet.mark,
+        'aria-label': 'Pages',
+        'data-testid': 't',
+        slotProps: {
+          root: { className: 'root', 'data-root': 'r' },
+          list: { className: 'list', 'aria-description': 'l' },
+        },
+        'data-x': '1',
+      })
+    },
+  },
+  {
+    name: 'PaginationItem of each type',
+    web: () =>
+      createElement(
+        'div',
+        null,
+        createElement(ReactPaginationItem, { type: 'page', page: 3, isSelected: true }),
+        createElement(ReactPaginationItem, { type: 'next', disabled: true }),
+        createElement(ReactPaginationItem, {
+          type: 'end-ellipsis',
+          slotProps: { ellipsis: { className: 'ellipsis', 'data-e': 'e' } },
+        }),
+        createElement(ReactPaginationItem, {
+          type: 'page',
+          page: 4,
+          variant: 'outlined',
+          shape: 'rounded',
+          size: 'lg',
+          color: 'secondary',
+          className: 'item',
+          'aria-label': 'Page 4',
+          slotProps: { root: { className: 'root', 'data-root': 'r' } },
+        })
+      ),
+    vue: () =>
+      h('div', null, [
+        h(PaginationItem, { type: 'page', isSelected: true }, { page: () => '3' }),
+        h(PaginationItem, { type: 'next', disabled: true }),
+        h(PaginationItem, {
+          type: 'end-ellipsis',
+          slotProps: { ellipsis: { className: 'ellipsis', 'data-e': 'e' } },
+        }),
+        h(
+          PaginationItem,
+          {
+            type: 'page',
+            variant: 'outlined',
+            shape: 'rounded',
+            size: 'lg',
+            color: 'secondary',
+            class: 'item',
+            'aria-label': 'Page 4',
+            slotProps: { root: { className: 'root', 'data-root': 'r' } },
+          },
+          { page: () => '4' }
+        ),
+      ]),
   },
   {
     name: 'FabMenu closed',
