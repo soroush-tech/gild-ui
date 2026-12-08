@@ -64,6 +64,10 @@
       "values": ["FocusTrap"],
       "types": ["FocusTrapOwnerState", "FocusTrapProps", "FocusTrapSlot", "FocusTrapThemeConfig"]
     },
+    "./Grow": {
+      "values": ["Grow"],
+      "types": ["GrowProps"]
+    },
     "./Portal": {
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]

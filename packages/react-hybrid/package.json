@@ -38,6 +38,7 @@
     "./Fade": "./src/Fade/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
+    "./Grow": "./src/Grow/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Typography": "./src/Typography/index.ts",
@@ -189,6 +190,26 @@
         "require": {
           "types": "./dist/web/FocusTrap.d.cts",
           "default": "./dist/web/FocusTrap.cjs"
+        }
+      },
+      "./Grow": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Grow.d.mts",
+            "default": "./dist/native/Grow.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Grow.d.cts",
+            "default": "./dist/native/Grow.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Grow.d.mts",
+          "default": "./dist/web/Grow.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Grow.d.cts",
+          "default": "./dist/web/Grow.cjs"
         }
       },
       "./Portal": {
