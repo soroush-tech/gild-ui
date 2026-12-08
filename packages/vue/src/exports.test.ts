@@ -18,6 +18,7 @@ import * as ButtonGroup from './ButtonGroup'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
+import * as Paper from './Paper'
 import * as Portal from './Portal'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
@@ -53,6 +54,7 @@ const entries = {
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,
+  './Paper': Paper,
   './Portal': Portal,
   './Accordion': Accordion,
   './Alert': Alert,
@@ -90,6 +92,7 @@ const added: Record<string, Names> = {
   './FormControl': { values: [], types: ['FormControlSlots'] },
   './Icon': { values: [], types: ['IconSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
+  './Paper': { values: [], types: ['PaperSlots'] },
   './Portal': { values: [], types: ['PortalSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },

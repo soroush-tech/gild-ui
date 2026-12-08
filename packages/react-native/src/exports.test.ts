@@ -20,6 +20,7 @@ import * as ButtonGroup from './ButtonGroup'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
+import * as Paper from './Paper'
 import * as Portal from './Portal'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
@@ -60,6 +61,7 @@ const entries = {
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,
+  './Paper': Paper,
   './Portal': Portal,
   './Accordion': Accordion,
   './Alert': Alert,

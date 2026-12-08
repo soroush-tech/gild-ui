@@ -17,6 +17,7 @@ import type { FormThemeConfig } from '@gild-ui/shared/props/Form'
 import type { FormControlThemeConfig } from '@gild-ui/shared/props/FormControl'
 import type { IconThemeConfig } from '@gild-ui/shared/props/Icon'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
+import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
 import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
@@ -51,6 +52,7 @@ export interface ThemeComponents {
   FormControl?: FormControlThemeConfig
   Icon?: IconThemeConfig
   Modal?: ModalThemeConfig
+  Paper?: PaperThemeConfig
   TextInput?: TextInputThemeConfig
   Typography?: TypographyThemeConfig
   View?: ViewThemeConfig

@@ -7,7 +7,7 @@ import type {
   ThemeSpaceKey,
 } from '@gild-ui/core/theme'
 import type { ComponentConfig } from '../../theme/themes'
-import type { PaperElevation } from '../../Paper/Paper'
+import type { PaperElevation } from '../../Paper'
 
 /** The defaults a theme may set for every `Menu`. */
 export interface MenuOwnerState {

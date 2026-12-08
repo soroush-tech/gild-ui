@@ -46,6 +46,7 @@
     "./FormControl": "./src/FormControl/index.ts",
     "./Icon": "./src/Icon/index.ts",
     "./Modal": "./src/Modal/index.ts",
+    "./Paper": "./src/Paper/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -226,6 +227,16 @@
         "require": {
           "types": "./dist/Modal.d.cts",
           "default": "./dist/Modal.cjs"
+        }
+      },
+      "./Paper": {
+        "import": {
+          "types": "./dist/Paper.d.mts",
+          "default": "./dist/Paper.mjs"
+        },
+        "require": {
+          "types": "./dist/Paper.d.cts",
+          "default": "./dist/Paper.cjs"
         }
       },
       "./Portal": {

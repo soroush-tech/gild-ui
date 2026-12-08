@@ -44,6 +44,8 @@ import type * as WebIcon from '@gild-ui/react/Icon'
 import type * as PhoneIcon from '@gild-ui/react-native/Icon'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as PhoneModal from '@gild-ui/react-native/Modal'
+import type * as WebPaper from '@gild-ui/react/Paper'
+import type * as PhonePaper from '@gild-ui/react-native/Paper'
 import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as PhonePortal from '@gild-ui/react-native/Portal'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
@@ -76,6 +78,7 @@ type Components = {
   FormControl: [WebFormControl.FormControlProps, PhoneFormControl.FormControlProps]
   Icon: [WebIcon.IconProps, PhoneIcon.IconProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
+  Paper: [WebPaper.PaperProps, PhonePaper.PaperProps]
   Portal: [WebPortal.PortalProps, PhonePortal.PortalProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Typography: [WebTypography.TypographyProps, PhoneTypography.TypographyProps]

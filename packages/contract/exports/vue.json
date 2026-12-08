@@ -249,6 +249,17 @@
         "ModalThemeConfig"
       ]
     },
+    "./Paper": {
+      "values": ["Paper"],
+      "types": [
+        "PaperElevation",
+        "PaperOwnerState",
+        "PaperProps",
+        "PaperSlot",
+        "PaperSlots",
+        "PaperThemeConfig"
+      ]
+    },
     "./Portal": {
       "values": ["Portal"],
       "types": ["PortalProps", "PortalSlots"]
