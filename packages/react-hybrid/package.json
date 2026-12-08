@@ -41,6 +41,7 @@
     "./Fade": "./src/Fade/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
+    "./Grid": "./src/Grid/index.ts",
     "./Grow": "./src/Grow/index.ts",
     "./Icon": "./src/Icon/index.ts",
     "./Image": "./src/Image/index.ts",
@@ -263,6 +264,26 @@
         "require": {
           "types": "./dist/web/FocusTrap.d.cts",
           "default": "./dist/web/FocusTrap.cjs"
+        }
+      },
+      "./Grid": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Grid.d.mts",
+            "default": "./dist/native/Grid.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Grid.d.cts",
+            "default": "./dist/native/Grid.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Grid.d.mts",
+          "default": "./dist/web/Grid.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Grid.d.cts",
+          "default": "./dist/web/Grid.cjs"
         }
       },
       "./Grow": {

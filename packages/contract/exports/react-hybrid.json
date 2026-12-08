@@ -102,6 +102,10 @@
       "values": ["FocusTrap"],
       "types": ["FocusTrapOwnerState", "FocusTrapProps", "FocusTrapSlot", "FocusTrapThemeConfig"]
     },
+    "./Grid": {
+      "values": ["Grid"],
+      "types": ["GapToken", "GridOwnerState", "GridProps", "GridSlot", "GridThemeConfig"]
+    },
     "./Grow": {
       "values": ["Grow"],
       "types": ["GrowProps"]

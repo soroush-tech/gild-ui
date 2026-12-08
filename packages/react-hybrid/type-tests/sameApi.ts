@@ -33,6 +33,8 @@ import type * as WebFlex from '@gild-ui/react/Flex'
 import type * as HybridFlex from '@gild-ui/react-hybrid/Flex'
 import type * as WebFocusTrap from '@gild-ui/react/FocusTrap'
 import type * as HybridFocusTrap from '@gild-ui/react-hybrid/FocusTrap'
+import type * as WebGrid from '@gild-ui/react/Grid'
+import type * as HybridGrid from '@gild-ui/react-hybrid/Grid'
 import type * as WebGrow from '@gild-ui/react/Grow'
 import type * as HybridGrow from '@gild-ui/react-hybrid/Grow'
 import type * as WebIcon from '@gild-ui/react/Icon'
@@ -78,6 +80,7 @@ type Components = {
   Fade: [WebFade.FadeProps, HybridFade.FadeProps]
   Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
   FocusTrap: [WebFocusTrap.FocusTrapProps, HybridFocusTrap.FocusTrapProps]
+  Grid: [WebGrid.GridProps, HybridGrid.GridProps]
   Grow: [WebGrow.GrowProps, HybridGrow.GrowProps]
   Icon: [WebIcon.IconProps, HybridIcon.IconProps]
   Image: [WebImage.ImageProps, HybridImage.ImageProps]
@@ -106,6 +109,7 @@ type Exported = {
   Fade: [typeof WebFade.Fade, typeof HybridFade.Fade]
   Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]
   FocusTrap: [typeof WebFocusTrap.FocusTrap, typeof HybridFocusTrap.FocusTrap]
+  Grid: [typeof WebGrid.Grid, typeof HybridGrid.Grid]
   Grow: [typeof WebGrow.Grow, typeof HybridGrow.Grow]
   Icon: [typeof WebIcon.Icon, typeof HybridIcon.Icon]
   Image: [typeof WebImage.Image, typeof HybridImage.Image]
@@ -177,8 +181,8 @@ type StyleMember<Props> = 'style' extends keyof Props
 type Names<C> = C extends (props: infer Props) => unknown ? Exclude<keyof Props, 'key'> : never
 // The HTML attribute `color` of the web's `div`: `ViewProps` leaves it out on purpose (a View has
 // no text colour), and the type of the web's styled root lets it back in, for View and the components
-// whose root is a View of the web (`Flex`, `Quote`).
-type WebElementOnly = { View: 'color'; Flex: 'color'; Quote: 'color' }
+// whose root is a View of the web (`Flex`, `Grid`, `Quote`).
+type WebElementOnly = { View: 'color'; Flex: 'color'; Quote: 'color'; Grid: 'color' }
 type WebOnly<C> = C extends keyof WebElementOnly ? WebElementOnly[C] : never
 
 type Every<Rows, Check> = { [C in keyof Rows]: Check }
