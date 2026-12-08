@@ -1,4 +1,10 @@
-import { createContext, createElement, useContext, type ElementType } from 'react'
+import {
+  createContext,
+  createElement,
+  useContext,
+  type ComponentType,
+  type ElementType,
+} from 'react'
 import { Image, Pressable, Text, TextInput, View } from 'react-native'
 import { styled as nativeStyled } from '@umber-style/react-native'
 import { isPropValid as isWebProp } from '@umber-style/is-prop-valid/react'
@@ -33,6 +39,7 @@ const hosts: Record<string, ElementType> = {
   h6: Text,
 }
 const headings = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+const natives = new Set<ElementType>([...Object.values(hosts), View])
 
 /** The element a tag stands for; a component stands for itself. */
 export const hostOf = (tag: Tag): ElementType =>
@@ -41,13 +48,42 @@ export const hostOf = (tag: Tag): ElementType =>
 /**
  * Which props reach the element. A component of the web filters its props with the web's list (what
  * `createShouldForwardProp` of the style props does), which has no `testID` and has `className`. On a
- * phone a prop reaches the element when the native views know it, and the filter of the component
+ * phone a prop reaches a native element when the native views know it, and the filter of the component
  * agrees whenever the web's list knows the prop too; a prop only the phone knows (`testID`,
  * `accessibilityLabel`) is not one the component filters out. `className` and `data-*` are not native
- * props: they are accepted and not passed on.
+ * props: they are accepted and not passed on. A component that is not a native element (`Button`,
+ * `View` of this package) takes its own props, which no native view knows (`variant`, `bg`): the filter
+ * it was given decides, but for a prop only the phone knows, which it gets.
  */
-const forwardsProp = (filter: ((prop: string) => boolean) | undefined) => (prop: string) =>
-  isNativeProp(prop) && (isWebProp(prop) ? (filter?.(prop) ?? true) : true)
+const forwardsProp = (tag: Tag, filter: ((prop: string) => boolean) | undefined) => {
+  const phoneOnly = (prop: string) => isNativeProp(prop) && !isWebProp(prop)
+  return isElement(tag)
+    ? (prop: string) => isNativeProp(prop) && (phoneOnly(prop) || (filter?.(prop) ?? true))
+    : (prop: string) =>
+        prop === 'webAs' || (prop !== 'nestedText' && (phoneOnly(prop) || (filter?.(prop) ?? true)))
+}
+
+/** Whether `tag` is a base element (a tag of the web, or a platform view), not a component. */
+const isElement = (tag: Tag) => typeof tag === 'string' || natives.has(tag)
+
+const forwarding = new WeakMap<object, ElementType>()
+/**
+ * A component as the binding renders it: given `as` back, which the binding would take to replace the
+ * component (`webAs` on the way). The web's engine gives a component that `styled` did not make its
+ * `as` (a `Typography` renders its own tag), and so does this.
+ */
+const forwardingAs = (component: ComponentType<Record<string, unknown>>): ElementType => {
+  const known = forwarding.get(component)
+  if (known) return known
+  const Forwarding = ({ webAs, ...props }: { webAs?: Tag }) =>
+    createElement(component, webAs === undefined ? props : { ...props, as: webAs })
+  forwarding.set(component, Forwarding)
+  return Forwarding
+}
+
+/** The keys the base element sets that are `undefined` left out: such a key would replace a default of the component. */
+const defined = (props: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined))
 
 const keyboards: Record<string, string> = {
   email: 'email-address',
@@ -110,7 +146,10 @@ const textInputProps = (
  * native name (`testID`), `onClick` is `onPress`, and a text input takes its props as the native one
  * names them (`textInputProps`).
  */
-function withTags(Styled: ReturnType<NativeCreate>, tag: Tag): ElementType {
+function withTags(
+  Styled: ReturnType<NativeCreate>,
+  tag: Tag
+): ComponentType<WebProps & Record<string, unknown>> {
   const Tagged = ({
     as,
     role,
@@ -127,10 +166,12 @@ function withTags(Styled: ReturnType<NativeCreate>, tag: Tag): ElementType {
       ...props,
       nestedText,
       ...(isInput && textInputProps(target, props)),
-      testID,
-      onPress,
-      as: as === undefined ? undefined : hostOf(as),
-      role: role ?? (typeof target === 'string' && headings.has(target) ? 'heading' : undefined),
+      ...defined({
+        testID,
+        onPress,
+        ...(isElement(tag) ? { as: as === undefined ? undefined : hostOf(as) } : { webAs: as }),
+        role: role ?? (typeof target === 'string' && headings.has(target) ? 'heading' : undefined),
+      }),
     })
     return hostOf(target) === Text
       ? createElement(InText.Provider, { value: true }, element)
@@ -149,16 +190,50 @@ const flattened = (style: unknown) =>
     ? (...args: unknown[]) => flat(Reflect.apply(style, undefined, args))
     : style
 
-/** `styled` of the engine's web binding, over the base elements of a phone. */
-export const styled = Object.assign(
-  (tag: Tag, { shouldForwardProp, ...options }: StyledOptions = {}) => {
-    const create = nativeStyled(hostOf(tag), {
-      ...options,
-      shouldForwardProp: forwardsProp(shouldForwardProp),
-    })
-    const own = hostOf(tag) === Text ? [defaultColor] : []
-    return (...styles: unknown[]) =>
-      withTags(Reflect.apply(create, undefined, [...own, ...styles].map(flattened)), tag)
-  },
-  nativeStyled
-)
+/** What a component made by `styled` below was made of: its tag, its options and its styles. */
+interface Made {
+  tag: Tag
+  options: StyledOptions
+  styles: unknown[]
+}
+const made = new WeakMap<object, Made>()
+
+/** Both filters, when both are given: a prop reaches the element when each lets it through. */
+const both = (
+  inner: ((prop: string) => boolean) | undefined,
+  outer: ((prop: string) => boolean) | undefined
+) => (inner && outer ? (prop: string) => inner(prop) && outer(prop) : (inner ?? outer))
+
+/**
+ * `styled` of the engine's web binding, over the base elements of a phone. Styling a component that
+ * this `styled` made makes one element of both, as the web's engine does: the inner component's tag,
+ * its styles and then the new ones, and both filters. So a style prop that the inner component's own
+ * style props read (`width` of `View` under `Flex`, `color` of `Typography`) is read, and an `as`
+ * replaces the tag, not the inner component and its styles.
+ */
+export const styled = Object.assign((target: Tag, options: StyledOptions = {}) => {
+  const inner = typeof target === 'string' ? undefined : made.get(target)
+  const tag = inner?.tag ?? target
+  const { shouldForwardProp, ...rest } = {
+    ...inner?.options,
+    ...options,
+    shouldForwardProp: both(inner?.options.shouldForwardProp, options.shouldForwardProp),
+  }
+  const create = nativeStyled(
+    isElement(tag) ? hostOf(tag) : forwardingAs(tag as ComponentType<Record<string, unknown>>),
+    {
+      ...rest,
+      shouldForwardProp: forwardsProp(tag, shouldForwardProp),
+    }
+  )
+  const own = hostOf(tag) === Text ? [defaultColor] : []
+  return (...styles: unknown[]) => {
+    const all = [...(inner?.styles ?? []), ...styles]
+    const component = withTags(
+      Reflect.apply(create, undefined, [...own, ...all].map(flattened)),
+      tag
+    )
+    made.set(component, { tag, options: { ...rest, shouldForwardProp }, styles: all })
+    return component
+  }
+}, nativeStyled)

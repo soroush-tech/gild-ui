@@ -17,7 +17,9 @@ export default defineConfig({
   ),
   format: ['esm', 'cjs'],
   dts: true,
-  // The tests import `@gild-ui/react-markdown` to compare it with this package; the build must not see them.
+  // The build reads the sources, not the tests.
   tsconfig: 'tsconfig.build.json',
   clean: true,
+  // `@gild-ui/shared` is never installed by an app: its sources are compiled in.
+  deps: { alwaysBundle: [/^@gild-ui\/shared/] },
 })

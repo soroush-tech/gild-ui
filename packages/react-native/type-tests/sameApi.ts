@@ -1,93 +1,104 @@
 // The props of every component of `@gild-ui/react-native` are the props of `@gild-ui/react`: one
-// declaration, shared by both packages. A line here fails to compile when one differs.
+// declaration, shared by both packages. A component whose props differ fails to compile here, named in
+// the error.
 //
 // `style` and `slotProps` are the two members the platform types: a style is an entry of the binding's
 // `StyleSheet` (a style object on a phone, a class on the web), so their entries differ in kind. What
 // is checked for them is the rest of the shape: `style` is an optional member in both, and `slotProps`
 // has the same slots, each with the same attributes but its style.
-import type { ButtonProps as WebButton } from '@gild-ui/react/Button'
-import type { FlexProps as WebFlex } from '@gild-ui/react/Flex'
-import type { ModalProps as WebModal } from '@gild-ui/react/Modal'
-import type { TextInputProps as WebTextInput } from '@gild-ui/react/TextInput'
-import type { TypographyProps as WebTypography } from '@gild-ui/react/Typography'
-import type {
-  ViewColorToken as WebViewColorToken,
-  ViewOwnerState as WebViewOwnerState,
-  ViewProps as WebView,
-  ViewSlot as WebViewSlot,
-} from '@gild-ui/react/View'
+//
+// Every component of every entry the two packages share is a row of `Components`. `PortalHost` is a
+// phone's alone, and `NativeSelect` the web's alone: neither has a row.
+import type { ComponentType } from 'react'
 import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/engine'
-import type { ButtonProps as PhoneButton } from '@gild-ui/react-native/Button'
-import type { FlexProps as PhoneFlex } from '@gild-ui/react-native/Flex'
-import type { ModalProps as PhoneModal } from '@gild-ui/react-native/Modal'
-import type { TextInputProps as PhoneTextInput } from '@gild-ui/react-native/TextInput'
-import type { TypographyProps as PhoneTypography } from '@gild-ui/react-native/Typography'
-import type {
-  ViewColorToken as PhoneViewColorToken,
-  ViewOwnerState as PhoneViewOwnerState,
-  ViewProps as PhoneView,
-  ViewSlot as PhoneViewSlot,
-} from '@gild-ui/react-native/View'
 import type { ConfigureOptions as PhoneConfigureOptions } from '@gild-ui/react-native/engine'
+import type * as WebButton from '@gild-ui/react/Button'
+import type * as PhoneButton from '@gild-ui/react-native/Button'
+import type * as WebDirection from '@gild-ui/react/Direction'
+import type * as PhoneDirection from '@gild-ui/react-native/Direction'
+import type * as WebFlex from '@gild-ui/react/Flex'
+import type * as PhoneFlex from '@gild-ui/react-native/Flex'
+import type * as WebModal from '@gild-ui/react/Modal'
+import type * as PhoneModal from '@gild-ui/react-native/Modal'
+import type * as WebTextInput from '@gild-ui/react/TextInput'
+import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
+import type * as WebTypography from '@gild-ui/react/Typography'
+import type * as PhoneTypography from '@gild-ui/react-native/Typography'
+import type * as WebView from '@gild-ui/react/View'
+import type * as PhoneView from '@gild-ui/react-native/View'
+
+// A component: its props on the web, and on a phone.
+type Components = {
+  Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
+  Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]
+  Flex: [WebFlex.FlexProps, PhoneFlex.FlexProps]
+  Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
+  TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
+  Typography: [WebTypography.TypographyProps, PhoneTypography.TypographyProps]
+  View: [WebView.ViewProps, PhoneView.ViewProps]
+}
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 
 type PlatformMembers = 'style' | 'slotProps'
-type SameProps<Web, Phone> = Equal<Omit<Web, PlatformMembers>, Omit<Phone, PlatformMembers>>
+// The props a component passes to a part of it (`iconProps`, `titleProps`, ...) have a `style` too, as
+// have those of a component it is given to draw a part with (`slots.scrollButton`).
+type Part<Value> =
+  Value extends ComponentType<infer Props>
+    ? ComponentType<Omit<Props, 'style'>>
+    : Value extends object
+      ? 'style' extends keyof Value
+        ? Omit<Value, 'style'>
+        : Value
+      : Value
+type Unstyled<Value> =
+  Value extends ComponentType<never>
+    ? Part<Value>
+    : Value extends (...args: never[]) => unknown
+      ? Value
+      : Value extends object
+        ? 'style' extends keyof Value
+          ? Omit<Value, 'style'>
+          : { [K in keyof Value]: Part<Value[K]> }
+        : Value
+type Shape<Props> = { [K in keyof Omit<Props, PlatformMembers>]: Unstyled<Props[K]> }
+type SameProps<Web, Phone> = Equal<Shape<Web>, Shape<Phone>>
 // The slots of `slotProps`: none for a component whose only slot is its root (it takes no `slotProps`).
 type Slots<Props> = Props extends { slotProps?: infer Slot } ? keyof NonNullable<Slot> : never
-type SameSlots<Web, Phone> = Equal<Slots<Web>, Slots<Phone>>
 // The attributes of a slot other than its style are the same: `className`, `data-*` and `aria-*`.
-type SlotAttributes<Props extends { slotProps?: Record<string, object | undefined> }> = {
-  [S in keyof NonNullable<Props['slotProps']>]: Omit<
-    NonNullable<NonNullable<Props['slotProps']>[S]>,
-    'style'
-  >
+type SlotAttributes<Props> = Props extends { slotProps?: infer Slot }
+  ? { [S in keyof NonNullable<Slot>]: Omit<NonNullable<NonNullable<Slot>[S]>, 'style'> }
+  : never
+type SameSlots<Web, Phone> =
+  Equal<Slots<Web>, Slots<Phone>> extends true
+    ? Equal<SlotAttributes<Web>, SlotAttributes<Phone>>
+    : false
+// Optional in both, as an object with neither is a valid set of props; or in neither, as `Direction`
+// takes none.
+type StyleMember<Props> = 'style' extends keyof Props
+  ? undefined extends Props['style' & keyof Props]
+    ? 'optional'
+    : 'required'
+  : 'none'
+
+type Every<Check> = { [C in keyof Components]: Check }
+declare const sameProps: { [C in keyof Components]: SameProps<Components[C][0], Components[C][1]> }
+declare const sameSlots: { [C in keyof Components]: SameSlots<Components[C][0], Components[C][1]> }
+declare const styleMembers: {
+  [C in keyof Components]: [StyleMember<Components[C][0]>, StyleMember<Components[C][1]>]
 }
-type SameSlotAttributes<
-  Web extends { slotProps?: Record<string, object | undefined> },
-  Phone extends { slotProps?: Record<string, object | undefined> },
-> = Equal<SlotAttributes<Web>, SlotAttributes<Phone>>
 
-// Optional in both: an object with neither is a valid set of props.
-type OptionalStyle<Props extends { style?: unknown }> = undefined extends Props['style']
-  ? true
-  : false
+export const everyProps: Every<true> = sameProps
+export const everySlots: Every<true> = sameSlots
+export const everyStyle: Every<['optional', 'optional'] | ['none', 'none']> = styleMembers
 
-export const sameProps: [
-  SameProps<WebView, PhoneView>,
-  SameProps<WebFlex, PhoneFlex>,
-  SameProps<WebTypography, PhoneTypography>,
-  SameProps<WebButton, PhoneButton>,
-  SameProps<WebTextInput, PhoneTextInput>,
-  SameProps<WebModal, PhoneModal>,
-] = [true, true, true, true, true, true]
-
-export const sameSlots: [
-  SameSlots<WebView, PhoneView>,
-  SameSlots<WebFlex, PhoneFlex>,
-  SameSlots<WebTypography, PhoneTypography>,
-  SameSlots<WebButton, PhoneButton>,
-  SameSlots<WebTextInput, PhoneTextInput>,
-  SameSlots<WebModal, PhoneModal>,
-  SameSlotAttributes<WebButton, PhoneButton>,
-  SameSlotAttributes<WebTextInput, PhoneTextInput>,
-] = [true, true, true, true, true, true, true, true]
-
-export const optionalStyle: [
-  OptionalStyle<PhoneView>,
-  OptionalStyle<PhoneFlex>,
-  OptionalStyle<PhoneTypography>,
-  OptionalStyle<PhoneButton>,
-  OptionalStyle<PhoneTextInput>,
-  OptionalStyle<PhoneModal>,
-] = [true, true, true, true, true, true]
-
-// The types that name a component's parts for the theme are the same declarations.
+// The types that name a component's parts for the theme are the same declarations. The options of
+// `configure` are too, but the plugins, typed by each binding, and `animated`, the motion driver a phone
+// alone has.
 export const sameThemeTypes: [
-  Equal<WebViewOwnerState, PhoneViewOwnerState>,
-  Equal<WebViewSlot, PhoneViewSlot>,
-  Equal<WebViewColorToken, PhoneViewColorToken>,
-  Equal<Omit<WebConfigureOptions, 'plugins'>, Omit<PhoneConfigureOptions, 'plugins'>>,
+  Equal<WebView.ViewOwnerState, PhoneView.ViewOwnerState>,
+  Equal<WebView.ViewSlot, PhoneView.ViewSlot>,
+  Equal<WebView.ViewColorToken, PhoneView.ViewColorToken>,
+  Equal<Omit<WebConfigureOptions, 'plugins'>, Omit<PhoneConfigureOptions, 'plugins' | 'animated'>>,
 ] = [true, true, true, true]

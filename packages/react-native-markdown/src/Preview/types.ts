@@ -1,7 +1,7 @@
 import type { SlotProps, StyleOverride } from '@gild-ui/react-native'
 import type { TypographyProps } from '@gild-ui/react-native/Typography'
 import type { ViewProps } from '@gild-ui/react-native/View'
-import type { CellAlign } from '../../../react-markdown/src/tree/elements'
+import type { CellAlign } from '@gild-ui/shared/markdown/elements'
 import type { CodeBlockProps } from '../CodeBlock'
 
 export type LinkUnderline = 'always' | 'hover' | 'none'

@@ -1,4 +1,4 @@
 import '../themeTypes'
 export * from './CodeBlock'
-export * from '../../../react-markdown/src/CodeBlock/CodeBlock.data'
+export * from '@gild-ui/shared/markdown/codeBlockData'
 export type { CodeBlockSlot } from '../themeTypes'

@@ -1,5 +1,5 @@
 import type { ComponentConfig } from '@gild-ui/react-native'
-import type { ThemeSyntax } from '../../react-markdown/src/CodeBlock/CodeBlock.data'
+import type { ThemeSyntax } from '@gild-ui/shared/markdown/codeBlockData'
 
 /** The slots of `CodeBlock` a theme can style, and `slotProps` can override. */
 export type CodeBlockSlot = 'root' | 'surface'

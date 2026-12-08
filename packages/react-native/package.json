@@ -39,7 +39,9 @@
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
+    "./animated": "./src/animated/index.ts",
     "./engine": "./src/engine/index.ts",
+    "./styled": "./src/styled/index.ts",
     "./useTheme": "./src/useTheme/index.ts"
   },
   "types": "./src/index.ts",
@@ -136,6 +138,16 @@
           "default": "./dist/View.cjs"
         }
       },
+      "./animated": {
+        "import": {
+          "types": "./dist/animated.d.mts",
+          "default": "./dist/animated.mjs"
+        },
+        "require": {
+          "types": "./dist/animated.d.cts",
+          "default": "./dist/animated.cjs"
+        }
+      },
       "./engine": {
         "import": {
           "types": "./dist/engine.d.mts",
@@ -144,6 +156,16 @@
         "require": {
           "types": "./dist/engine.d.cts",
           "default": "./dist/engine.cjs"
+        }
+      },
+      "./styled": {
+        "import": {
+          "types": "./dist/styled.d.mts",
+          "default": "./dist/styled.mjs"
+        },
+        "require": {
+          "types": "./dist/styled.d.cts",
+          "default": "./dist/styled.cjs"
         }
       },
       "./useTheme": {
@@ -180,7 +202,17 @@
   },
   "peerDependencies": {
     "react": "^19.2.8",
-    "react-native": ">=0.76.0"
+    "react-native": ">=0.76.0",
+    "react-native-reanimated": "~4.7.0 || ~4.8.0",
+    "react-native-worklets": "~0.13.0 || ~0.14.0"
+  },
+  "peerDependenciesMeta": {
+    "react-native-reanimated": {
+      "optional": true
+    },
+    "react-native-worklets": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@gild-ui/react": "workspace:*",
