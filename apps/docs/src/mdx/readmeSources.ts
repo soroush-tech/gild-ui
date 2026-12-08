@@ -31,9 +31,10 @@ const findSource = (pkg: DocsPackage, readmePath: string): string | undefined =>
     key.endsWith(`/${sections[pkg].dir}/src/${readmePath}`)
   )?.[1]
 
-// The components of Vue, React Native and their markdown packages: each README is its page.
+// The components of Vue, React Native, their markdown packages and React Hybrid: each README is its
+// page.
 const platforms = import.meta.glob(
-  'packages/{vue,vue-markdown,react-native,react-native-markdown}/src/*/README.md',
+  'packages/{vue,vue-markdown,react-native,react-native-markdown,react-hybrid}/src/*/README.md',
   { query: '?raw', import: 'default', eager: true }
 ) as Record<string, string>
 
@@ -46,8 +47,8 @@ const platformSources = new Map(
 )
 
 /**
- * The raw README of a component of Vue, React Native or their markdown packages; throws on a
- * component the section has no page for.
+ * The raw README of a component of Vue, React Native, their markdown packages or React Hybrid;
+ * throws on a component the section has no page for.
  */
 export const platformReadme = (section: PlatformSection, name: string): string => {
   const source =

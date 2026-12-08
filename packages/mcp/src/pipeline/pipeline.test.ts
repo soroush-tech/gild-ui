@@ -18,7 +18,7 @@ import { buildContent, designSystemVersion } from './build'
 describe('component pipeline', () => {
   const components = buildComponents()
 
-  it('covers every registered component, and every component of Vue and React Native with a README', () => {
+  it('covers every registered component, and every component of the other platforms with a README', () => {
     const platformCount = platformSectionIds.reduce(
       (total, section) => total + platformComponentNames(section).length,
       0
@@ -28,6 +28,9 @@ describe('component pipeline', () => {
     expect(platformComponentNames('react-native-markdown')).toContain('Preview')
     // A README of a folder that is no entry is no component: it would have no import and no page.
     expect(platformComponentNames('react-native')).not.toContain('NativeSelect')
+    // React Hybrid has every component of React, NativeSelect among them, and its entry points.
+    expect(platformComponentNames('react-hybrid')).toContain('NativeSelect')
+    expect(platformComponentNames('react-hybrid')).toContain('useSwitchTheme')
   })
 
   it('gives every component a summary, an import line, and a docs URL', () => {
@@ -42,9 +45,10 @@ describe('component pipeline', () => {
   it('splits a props reference out of every README that has one', () => {
     // Backdrop and Toolbar document defaults/controls rather than props, so their
     // whole README stays in the intro - everything else exposes an api section.
-    // A component of Vue or React Native always has one: its own, or the React component's.
+    // A component of the other platforms always has one: its own, or the React component's - but
+    // for React Hybrid's `animated`, the motion driver of a phone, which React has no counterpart of.
     const withoutApi = components.filter((component) => !component.api).map((c) => c.name)
-    expect(withoutApi.sort()).toEqual(['Backdrop', 'Toolbar'])
+    expect(withoutApi.sort()).toEqual(['Backdrop', 'Toolbar', 'animated'])
   })
 
   it('strips the leading heading out of the intro', () => {
@@ -68,6 +72,7 @@ describe('component pipeline', () => {
       'vue-markdown',
       'react-native',
       'react-native-markdown',
+      'react-hybrid',
     ])
     for (const component of components) {
       expect(component.packageName).toBe(`@gild-ui/${component.pkg}`)
@@ -207,6 +212,10 @@ describe('doc pipeline', () => {
         `## @gild-ui/${pkg}@0.1.0`
       )
     }
+    expect(url('react-hybrid-overview')).toBe('https://gild-ui.soroush.design/react-hybrid/')
+    expect(docs.find((doc) => doc.id === 'react-hybrid-release-notes')!.body).toContain(
+      '## @gild-ui/react-hybrid@0.2.0'
+    )
     expect(url('react-markdown-release-notes')).toBe(
       'https://gild-ui.soroush.design/react/markdown/releases/'
     )
@@ -214,7 +223,7 @@ describe('doc pipeline', () => {
 
   it('sets each platform up in the setup guide: install, the themes and their registration, configure', () => {
     const setup = docs.find((doc) => doc.id === 'setup')!.body
-    for (const pkg of ['@gild-ui/vue', '@gild-ui/react-native']) {
+    for (const pkg of ['@gild-ui/vue', '@gild-ui/react-native', '@gild-ui/react-hybrid']) {
       const section = setup.slice(setup.indexOf(`(\`${pkg}\`)`))
       expect(section).toContain(`npm install ${pkg} @gild-ui/core`)
       expect(section).toContain('interface Register')

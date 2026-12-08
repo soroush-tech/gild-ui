@@ -48,23 +48,26 @@ public, move it into the plugin's `skills/` and add its name to `PUBLIC_SKILLS` 
 
 ## What the server serves
 
-The server is named `gild-ui`, and serves all six libraries of Gild UI. The `package` a tool takes
+The server is named `gild-ui`, and serves all seven libraries of Gild UI. The `package` a tool takes
 (and a component record's `pkg`) is the package's npm name without its scope: `react`,
-`react-markdown`, `vue`, `vue-markdown`, `react-native` and `react-native-markdown`.
+`react-markdown`, `vue`, `vue-markdown`, `react-native`, `react-native-markdown` and `react-hybrid`.
 
 - **Components.** `@gild-ui/react` and `@gild-ui/react-markdown` come from the registry of
-  `@gild-ui/docs-content`. Vue, React Native and their markdown packages come from their folders:
+  `@gild-ui/docs-content`. Vue, React Native, their markdown packages and React Hybrid come from
+  their folders:
   every `src/<Name>/README.md` is a component (`platformComponentNames`), so one is served as soon as
   its README is written, with no list to update here. A component of those packages has the props
   of the React one of the same name: when its README has no props reference of its own, its `api`
-  is the React component's, with a line that says so (`reactProps`).
+  is the React component's, with a line that says so (`reactProps`). An entry point React documents
+  on a page of its docs (`ThemeProvider`, `useTheme`, `styled` of React Hybrid) points at that page
+  (`reactDocsOf`); React Hybrid's `animated`, which React has no counterpart of, has no `api`.
 - **The same name in several packages.** `get_component` takes a `package`; without one, a name
   resolves to the React component. `search_docs` says the package of each component it finds.
 - **Docs.** The guides of `@gild-ui/react`; `gild-ui-overview` (the README of `@gild-ui/react`),
-  `markdown-overview`, and `<package>-overview` for the four others; `<package>-release-notes` for
-  each of the six, the newest first. The `setup` guide is React's, followed by the opening section
-  of the READMEs of `@gild-ui/vue` and `@gild-ui/react-native`: the install, the themes file with
-  its registration, and `configure`.
+  `markdown-overview`, and `<package>-overview` for the five others; `<package>-release-notes` for
+  each of the seven, the newest first. The `setup` guide is React's, followed by the opening section
+  of the READMEs of `@gild-ui/vue`, `@gild-ui/react-native` and `@gild-ui/react-hybrid`: the
+  install, the themes file with its registration, and `configure`.
 
 ## Content pipeline
 

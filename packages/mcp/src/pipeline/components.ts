@@ -122,8 +122,8 @@ const buildReactComponents = (): ComponentRecord[] =>
   })
 
 /**
- * The components of a package of Vue or React Native: the entry points whose folder has a README, the
- * components the site has a page for. A README of a folder that is no entry (React Native's
+ * The components of a package of Vue, React Native or React Hybrid: the entry points whose folder has
+ * a README, the components the site has a page for. A README of a folder that is no entry (React Native's
  * `NativeSelect`, which says why it is not there) is no component: it has no import and no page.
  */
 export const platformComponentNames = (section: PlatformSection): readonly string[] =>
@@ -135,7 +135,7 @@ const SIBLING = /^\.\.\/([A-Z]\w*)\/(?:README\.md)?(#[\w-]+)?$/
 const PACKAGE = /^\.\.\/([a-z][\w-]*)\/?$/
 
 /**
- * Rewrites the links of a README of a package of Vue or React Native to site URLs: a component of
+ * Rewrites the links of a README of a package of the other platforms to site URLs: a component of
  * the same package (`names`), another package by its folder, or what `platformLinkTarget`
  * resolves - a component or a doc of the React packages. Any other link is left as it is.
  */
@@ -158,7 +158,7 @@ export const platformReadmeLinks = (
   })
 
 /**
- * The props of a component of Vue or React Native whose README has no props reference of its own:
+ * The props of a component of the other platforms whose README has no props reference of its own:
  * the same as the React component's, whose reference is served with a line that says so.
  */
 export const reactProps = (
@@ -209,8 +209,8 @@ const buildPlatformComponents = (
 }
 
 /**
- * Every component of the six packages: React's and its markdown package's from the registry, then
- * those of Vue, React Native and their markdown packages from their READMEs.
+ * Every component of the seven packages: React's and its markdown package's from the registry, then
+ * those of Vue, React Native, their markdown packages and React Hybrid from their READMEs.
  */
 export const buildComponents = (): ComponentRecord[] => {
   const reactComponents = buildReactComponents()

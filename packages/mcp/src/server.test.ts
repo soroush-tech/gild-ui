@@ -57,7 +57,13 @@ describe('MCP protocol surface', () => {
 
   it('takes every Gild UI package, and refuses a former value', async () => {
     const client = await connect()
-    for (const pkg of ['react', 'vue-markdown', 'react-native', 'react-native-markdown']) {
+    for (const pkg of [
+      'react',
+      'vue-markdown',
+      'react-native',
+      'react-native-markdown',
+      'react-hybrid',
+    ]) {
       expect(await call(client, 'list_components', { package: pkg })).toContain(`@gild-ui/${pkg}`)
     }
     expect(await call(client, 'list_components', { package: 'design-system' })).toContain(

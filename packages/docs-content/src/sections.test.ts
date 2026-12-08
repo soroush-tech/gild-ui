@@ -8,7 +8,7 @@ const manifestOf = (dir: string): { name: string } =>
   JSON.parse(readFileSync(join(repoRoot(), 'packages', dir, 'package.json'), 'utf8'))
 
 describe('sections', () => {
-  it('describes the ten sections of the site, in its order', () => {
+  it('describes the eleven sections of the site, in its order', () => {
     expect(sectionIds).toEqual([
       'react',
       'markdown',
@@ -16,6 +16,7 @@ describe('sections', () => {
       'vue-markdown',
       'react-native',
       'react-native-markdown',
+      'react-hybrid',
       'styled-system',
       'mcp',
       'ui-spec',
@@ -36,6 +37,7 @@ describe('sections', () => {
         'vue-markdown': 'vue/markdown',
         'react-native': 'react-native',
         'react-native-markdown': 'react-native/markdown',
+        'react-hybrid': 'react-hybrid',
         'styled-system': 'styled-system',
         mcp: 'mcp',
         'ui-spec': 'ui-spec',

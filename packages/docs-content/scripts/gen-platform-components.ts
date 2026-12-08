@@ -1,11 +1,14 @@
-// Writes `src/platformComponents.json`, the components of Vue and React Native that have a page on the
-// site: the entry points whose folder has a README. `--check` fails when the file is out of date.
+// Writes `src/platformComponents.json`, the components of Vue, React Native and React Hybrid that have
+// a page on the site: the entry points whose folder has a README. `--check` fails when the file is out
+// of date.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { platformComponentsOf } from '../src/node/platformComponents'
 
+const SECTIONS = ['vue', 'react-native', 'react-hybrid'] as const
+
 const path = fileURLToPath(new URL('../src/platformComponents.json', import.meta.url))
-const text = `${JSON.stringify({ vue: platformComponentsOf('vue'), 'react-native': platformComponentsOf('react-native') }, null, 2)}\n`
+const text = `${JSON.stringify(Object.fromEntries(SECTIONS.map((section) => [section, platformComponentsOf(section)])), null, 2)}\n`
 
 if (process.argv.includes('--check')) {
   if (readFileSync(path, 'utf8') !== text) {

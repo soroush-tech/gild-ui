@@ -10,6 +10,7 @@ export const PACKAGES = [
   'vue-markdown',
   'react-native',
   'react-native-markdown',
+  'react-hybrid',
 ] as const
 
 export type PackageId = (typeof PACKAGES)[number]
@@ -25,7 +26,7 @@ export interface ComponentRecord {
   packageName: string
   /**
    * Category in the component taxonomy of `@gild-ui/react`; the components of the markdown
-   * packages, Vue and React Native are uncategorized.
+   * packages, Vue, React Native and React Hybrid are uncategorized.
    */
   category?: string
   /** For a member of a family (`MenuList` of `Menu`), the family - its subpath is the family's. */

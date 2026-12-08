@@ -2,7 +2,7 @@
 
 # Components
 
-The 228 components shipped by Gild UI, and when to reach for each.
+The 297 components shipped by Gild UI, and when to reach for each.
 Import every component from its own subpath.
 
 ## Layout & surfaces
@@ -268,3 +268,75 @@ Import every component from its own subpath.
 
 - **Preview** - Renders a markdown **string** as native views and texts: headings, paragraphs, emphasis, lists, task lists, links, blockquotes, tables, images and highlighted fenced code (`CodeBlock`), with the primitives of `@gild-ui/react-native` and the tokens of the theme.
 - **CodeBlock** - A fenced-code surface: the code in the monospace font of the platform, in a surface that scrolls sideways, coloured by the tokens of `theme.syntax`.
+
+## @gild-ui/react-hybrid
+
+- **Accordion** - Headings that open and close a region of content, written once for the web and a phone: the entry `@gild-ui/react-hybrid/Accordion` has the whole family.
+- **Alert** - An inline message with a severity, written once for the web and a phone: the entry `@gild-ui/react-hybrid/Alert` has the `Alert` - an icon, the message, an action and a close control - and the `AlertTitle`, the first line of its message in a heavier weight.
+- **AppBar** - The bar at the top of a page or a screen, written once for the web and a phone: a `header` across the width, in a background of the theme (`color`), with the shadow of its `elevation` (`4` by default) and the padding and the text size of its `size`.
+- **Autocomplete** - A field whose text finds an option in a list, written once for the web and a phone.
+- **Avatar** - A person's picture, written once for the web and a phone: its image (`src`, `srcSet`, `alt`), a `fallback` image when it fails, and its content (initials, an icon) when every image fails or none is given, clipped to its shape.
+- **Backdrop** - The dimmed layer behind a modal's content, in the theme's `backdrop` background, written once for the web and a phone.
+- **Badge** - A count or a dot anchored over another element, written once for the web and a phone: `badgeContent`, `max`, `variant` (`standard`, `dot`), `color`, `isHidden`, `shouldShowZero`, `anchorOrigin` (mirrored right to left), `overlap` and `badgeLabel`.
+- **Breadcrumbs** - The trail of links from a site's root to the current page, written once for the web and a phone: a navigation landmark named by `aria-label`, its crumbs an ordered list with a separator between two.
+- **Button** - A button in the theme's variants, colours, sizes and shapes, with icons and a loading indicator, written once for the web and a phone.
+- **ButtonGroup** - Related buttons joined into one cluster, written once for the web and a phone.
+- **Card** - A Paper surface with an optional icon, an overline title and a caption above its content, written once for the web and a phone, in one of three variants: `paper`, `bracketBox` (two corner brackets) and `interactive` (the secondary background under the pointer).
+- **Checkbox** - A checkbox, written once for the web and a phone: its box, unchecked, checked or indeterminate, and its label; a press toggles it.
+- **Chip** - A compact tag, written once for the web and a phone: a label, an icon or an avatar, and, given `onClick`, a button, and, given `onDelete`, a delete control named by `deleteLabel`.
+- **CircularProgress** - A circular progress indicator, written once for the web and a phone: indeterminate, or the arc of `value` between `min` and `max`, with the `progressbar` role and its values.
+- **Collapse** - Opens and closes its content by its height (or, horizontal, its width), written once for the web and a phone.
+- **Direction** - Lays out what it holds in one direction, `ltr` or `rtl`.
+- **Drawer** - A panel that slides in from an edge of the window, written once for the web and a phone, with `DrawerToggle`, the button that shows, hides or toggles it.
+- **Fab** - A floating action button, written once for the web and a phone: the one main action of a page, circular (its icon) or extended (`variant="extended"`), a pill with its `startIcon` and a label.
+- **FabMenu** - A `Fab` that opens a stack of actions - extended pills, each a `FabMenuItem` - from one corner of a page or a screen, written once for the web and a phone: the entry `@gild-ui/react-hybrid/FabMenu` has both.
+- **Fade** - Fades one child in and out by its opacity, written once for the web and a phone.
+- **Flex** - A flex container, a column unless `flexDirection` says otherwise, written once for the web and a phone.
+- **FocusTrap** - Keeps focus within its children while active, written once for the web and a phone: the keyboard's on the web, the screen reader's on a phone.
+- **Form** - Groups its fields and their submit, written once for the web and a phone.
+- **FormControl** - Groups a label, a control and a helper text into one field and gives them its state, written once for the web and a phone.
+- **FormHelperText** - The helper or error text of a field, written once for the web and a phone.
+- **FormLabel** - The label of a field, written once for the web and a phone.
+- **Grid** - Items on columns, written once for the web and a phone: the columns of `gridTemplateColumns`, or of `layout` (the theme's columns and gutter per breakpoint, `layout={{ lg: { columns: 16 } }}`), each item's `span` and the gaps from `theme.space`.
+- **Grow** - Grows one child in from three quarters of its size, fading as it does, and shrinks it out, written once for the web and a phone.
+- **Icon** - A themeable icon from the registry, written once for the web and a phone.
+- **Image** - An image with a fallback, written once for the web and a phone: it tries the candidates of `srcSet`, then `src` alone, then `fallback`, and calls `onError` once none loaded.
+- **LinearProgress** - A linear progress bar, written once for the web and a phone: indeterminate, query or determinate, with a buffer or a spinning segment, and the `progressbar` role and its values.
+- **Link** - A text link: `Typography` as an anchor, in the theme's accent text colour, underlined, written once for the web and a phone.
+- **Menu** - A trigger and the `MenuList` it opens, written once for the web and a phone: the entry `@gild-ui/react-hybrid/Menu` has `Menu`, `MenuList`, `MenuDivider`, `MenuItems` and `ContextMenu`, and the context of a list (`MenuListContext`, `useMenuListContext`).
+- **MenuItem** - A row of a list, written once for the web and a phone.
+- **Modal** - An accessible overlay, written once for the web and a phone: its content over the page, dimmed by a backdrop, the focus kept in it, closed on Escape (a phone's back button) and on a press of the backdrop.
+- **NativeSelect** - The platform's own select, written for the web and a phone: the browser's `<select>` on the web, and on a phone [`Select`](https://gild-ui.soroush.design/react-hybrid/Select/)'s list, the form a phone gives a choice from a list.
+- **NavTree** - A tree of links to the pages of a site or the screens of an app: its `NavGroup`s, each with its `NavLink`s, and any link of its own, written once for the web and a phone.
+- **NumberInput** - A field for a number, written once for the web and a phone: what is typed is the user's until it is settled, read and written in its locale, clamped to `min` and `max`, and stepped by the keys, a phone's screen reader, the mouse wheel and buttons that repeat while held.
+- **Pagination** - Page-number navigation, written once for the web and a phone: the pages, the ellipses, and the first, previous, next and last controls, drawn by `PaginationItem`s, with the same range and the same names for the screen reader.
+- **Paper** - A surface of the theme, written once for the web and a phone: a column with the background (`theme.defaults.surfaceBg`), the corners (`theme.defaults.surfaceRadius`), a padding of `2` and the shadow of its `elevation` (`0` to `24`, `1` by default).
+- **Popover** - Floating content next to an anchor, over the page, written once for the web and a phone.
+- **Portal** - Renders its children outside the component tree they are written in, over the page, written once for the web and a phone.
+- **Pressable** - An unstyled pressable surface, with the semantics of a button and none of its looks, written once for the web and a phone.
+- **Quote** - A View with a 2px primary border on the side its text starts (the left, the right right to left), for quotations, terminal readouts and the blockquotes of markdown, written once for the web and a phone.
+- **Radio** - A radio, written once for the web and a phone: its ring, chosen or not, and its label; a press chooses it.
+- **RangeInput** - A slider, written once for the web and a phone: one value on a range, or two or more thumbs for a range of values.
+- **Rating** - A rating, written once for the web and a phone: a row of icons the user sets with a press, or, `readOnly`, shows.
+- **ScrollArea** - A scrolling area whose scrollbars are drawn over its content, written once for the web and a phone: what is in it scrolls along `axes` (`'y'`, the default, `'x'` or `'both'`), in a frame that grows in its container and takes the space and size props (`maxHeight`, ...).
+- **Select** - The select to use for every choice from a list, written once for the web and a phone.
+- **Sidebar** - A collapsible vertical icon rail, written once for the web and a phone: collapsed, it shows icon-only `SidebarItem`s; open, each item's label appears next to its icon, away from the anchored edge.
+- **Skeleton** - A placeholder while content loads, written once for the web and a phone: the `text`, `circular` and `rectangular` shapes, the `pulse` and `wave` animations (or none), a size given or the size of its content.
+- **Slide** - Slides one child in from an edge of the window and back out, written once for the web and a phone.
+- **Snackbar** - A transient message along an edge of the window, over the page, written once for the web and a phone.
+- **Switch** - A switch, written once for the web and a phone: its track and thumb, on or off, and its label; a press toggles it.
+- **Table** - A data table and its parts, written once for the web and a phone: `Table`, `TableHead`, `TableBody`, `TableFooter`, `TableRow`, `TableCell`, `TableContainer`, `TableSortLabel`, `TablePagination`, `TablePaginationActions`, `TableControl`, the contexts `TableContext` and `TableSectionContext`, and the hooks `useTableSort`, `useTableSelection` and `useTablePagination`.
+- **Tabs** - A row of tabs, written once for the web and a phone: the entry `@gild-ui/react-hybrid/Tabs` has `Tabs`, `Tab`, `TabList`, `TabPanel`, `TabContext` and `TabScrollButton`.
+- **TextInput** - A text field in the variants of the theme, written once for the web and a phone.
+- **ThemeProvider** - The theme of its subtree, on the web and on a phone: one of the app's themes, with `defaults` merged in.
+- **ThemeScript** - The inline script that puts the stored theme on `<html>` before the first paint, for the head of a page a server renders.
+- **ToggleButton** - Toggle buttons, written once for the web and a phone: `ToggleButton`, an outlined `Button` that is on or off, alone or in a `ToggleButtonGroup`, a `ButtonGroup` with single (`isExclusive`) or multiple selection.
+- **Tooltip** - A short description of one child, in a `role="tooltip"` over the page, placed beside it and flipped for want of room, written once for the web and a phone.
+- **TransferList** - Two lists, and the buttons that move the checked items from one to the other, written once for the web and a phone.
+- **Typography** - Text in the variants of the theme, written once for the web and a phone.
+- **View** - The layout primitive of `@gild-ui/react`, written once for the web and a phone.
+- **Zoom** - Zooms one child in from nothing and out to nothing, written once for the web and a phone.
+- **animated** - The motion driver for `configure({ animated })`.
+- **styled** - Gild UI's `styled`, for a component of your own that runs on the web and on a phone: a component of this package (or a component of yours), its options, then its styles.
+- **useSwitchTheme** - The switch of a `ThemeProvider` given `themes`: the chosen name and `setTheme` to choose another, for the page (no key) or for the provider given a `switchKey`.
+- **useTheme** - The theme of the nearest `ThemeProvider` (or the one given to `configure`), with its real values.

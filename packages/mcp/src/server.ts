@@ -106,7 +106,7 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
     'list_components',
     {
       description:
-        'List every component of Gild UI - React, Vue, React Native and the markdown package of each - with its category, one-line summary, and exact subpath import. Start here when building UI with this library.',
+        'List every component of Gild UI - React, Vue, React Native, the markdown package of each, and React Hybrid (written once for the web and React Native) - with its category, one-line summary, and exact subpath import. Start here when building UI with this library.',
       inputSchema: {
         package: z
           .enum(PACKAGES)
@@ -123,7 +123,7 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
     'get_component',
     {
       description:
-        "Get a component's documentation from its README: `intro` (what it is and how it composes), `api` (its props with token values and defaults), `examples`, or `all`. A component of Vue or React Native has the props of the React one: its `api` is React's props reference, unless its README has its own. Use this before writing markup with a component.",
+        "Get a component's documentation from its README: `intro` (what it is and how it composes), `api` (its props with token values and defaults), `examples`, or `all`. A component of Vue, React Native or React Hybrid has the props of the React one: its `api` is React's props reference, unless its README has its own. Use this before writing markup with a component.",
       inputSchema: {
         name: z.string().describe('Component name or slug, e.g. "Button" or "text-input".'),
         part: z
@@ -134,7 +134,7 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
           .enum(PACKAGES)
           .optional()
           .describe(
-            'The package of the component, e.g. "vue" or "react-native". Omit for the React one of that name.'
+            'The package of the component, e.g. "vue", "react-native" or "react-hybrid". Omit for the React one of that name.'
           ),
       },
     },
@@ -169,7 +169,7 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
     'list_docs',
     {
       description:
-        'List the available guides and references: installation, usage, theming, customization, app setup (React, Vue and React Native), the layout kit, the brand theme, and the overview and release notes of each package.',
+        'List the available guides and references: installation, usage, theming, customization, app setup (React, Vue, React Native and React Hybrid), the layout kit, the brand theme, and the overview and release notes of each package.',
       inputSchema: {},
     },
     () => text(renderDocIndex(bundle))

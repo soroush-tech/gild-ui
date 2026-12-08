@@ -58,7 +58,7 @@ const GUIDES: DocSource[] = [
     id: 'setup',
     title: 'New app setup',
     summary:
-      'End-to-end checklist for a new app: fonts, global reset, providers, theme - then the setup of Vue and React Native: install, the themes file and its registration, configure.',
+      'End-to-end checklist for a new app: fonts, global reset, providers, theme - then the setup of Vue, React Native and React Hybrid: install, the themes file and its registration, configure.',
     read: () =>
       [
         loadPackageFile('react', 'docs/consumer/setup.md').trimEnd(),
@@ -122,7 +122,7 @@ const GUIDES: DocSource[] = [
   },
 ]
 
-/** The README of a package of Vue or React Native, its links made site URLs. */
+/** The README of a package of the other platforms, its links made site URLs. */
 const platformReadme = (section: PlatformSection): string =>
   platformReadmeLinks(
     stripReadmeChrome(loadPackageFile(section, 'README.md')),
@@ -142,7 +142,7 @@ export const openingSection = (markdown: string): string => {
 }
 
 /**
- * How an app sets a package of Vue or React Native up: the opening section of its README, under its
+ * How an app sets a package of the other platforms up: the opening section of its README, under its
  * title - the install line, the themes file with its registration, and `configure`.
  */
 const platformSetup = (section: PlatformSection): string => openingSection(platformReadme(section))
@@ -151,6 +151,7 @@ const platformSetup = (section: PlatformSection): string => openingSection(platf
 const PLATFORM_SETUPS: Array<[PlatformSection, string]> = [
   ['vue', 'Vue'],
   ['react-native', 'React Native'],
+  ['react-hybrid', 'React Hybrid'],
 ]
 
 const PLATFORM_TITLES: Record<PlatformSection, string> = {
@@ -158,6 +159,7 @@ const PLATFORM_TITLES: Record<PlatformSection, string> = {
   'vue-markdown': 'Markdown for Vue',
   'react-native': 'Gild UI for React Native',
   'react-native-markdown': 'Markdown for React Native',
+  'react-hybrid': 'Gild UI for React Hybrid',
 }
 
 const PLATFORM_OVERVIEWS: DocSource[] = platformSectionIds.map((section) => ({

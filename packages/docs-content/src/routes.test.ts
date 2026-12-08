@@ -139,7 +139,13 @@ describe('renderRedirects', () => {
 
 describe('docsPages', () => {
   it('gives each section of the other platforms an overview, its components and its releases', () => {
-    for (const route of ['vue', 'vue/markdown', 'react-native', 'react-native/markdown']) {
+    for (const route of [
+      'vue',
+      'vue/markdown',
+      'react-native',
+      'react-native/markdown',
+      'react-hybrid',
+    ]) {
       expect(paths).toContain(`/${route}/`)
       expect(paths).toContain(`/${route}/releases/`)
     }
@@ -147,6 +153,8 @@ describe('docsPages', () => {
     expect(paths).toContain('/react-native/TextInput/')
     expect(paths).toContain('/vue/markdown/Preview/')
     expect(paths).toContain('/react-native/markdown/CodeBlock/')
+    expect(paths).toContain('/react-hybrid/Tabs/')
+    expect(paths).toContain('/react-hybrid/useSwitchTheme/')
     expect(caseRedirects(pages)).toContainEqual(['/vue/button/', '/vue/Button/'])
   })
 

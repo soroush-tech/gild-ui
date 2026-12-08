@@ -6,7 +6,7 @@ import type { DocsSection } from './sections'
 /**
  * Where each section is on the docs site (`/<route>/`): `react`, and `react/markdown` for the
  * markdown package, whose pages are grouped under the platform - as the markdown packages of Vue
- * and React Native are under theirs.
+ * and React Native are under theirs. `@gild-ui/react-hybrid` is a platform of its own: `react-hybrid`.
  */
 export const sectionRoutes: Record<DocsSection, string> = {
   react: 'react',
@@ -15,6 +15,7 @@ export const sectionRoutes: Record<DocsSection, string> = {
   'vue-markdown': 'vue/markdown',
   'react-native': 'react-native',
   'react-native-markdown': 'react-native/markdown',
+  'react-hybrid': 'react-hybrid',
   'styled-system': 'styled-system',
   mcp: 'mcp',
   'ui-spec': 'ui-spec',

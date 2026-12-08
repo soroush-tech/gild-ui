@@ -23,6 +23,10 @@
     "dir": "react-native-markdown",
     "npm": "@gild-ui/react-native-markdown"
   },
+  "react-hybrid": {
+    "dir": "react-hybrid",
+    "npm": "@gild-ui/react-hybrid"
+  },
   "styled-system": {
     "dir": null,
     "npm": "@soroush.tech/styled-system",
