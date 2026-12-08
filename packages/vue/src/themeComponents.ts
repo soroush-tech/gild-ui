@@ -36,6 +36,7 @@ import type { MenuDividerThemeConfig } from '@gild-ui/shared/props/MenuDivider'
 import type { MenuItemThemeConfig } from '@gild-ui/shared/props/MenuItem'
 import type { MenuListThemeConfig } from '@gild-ui/shared/props/MenuList'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
+import type { NativeSelectThemeConfig } from '@gild-ui/shared/props/NativeSelect'
 import type { NavGroupThemeConfig } from '@gild-ui/shared/props/NavGroup'
 import type { NavLinkThemeConfig } from '@gild-ui/shared/props/NavLink'
 import type { NavTreeThemeConfig } from '@gild-ui/shared/props/NavTree'
@@ -96,6 +97,7 @@ export interface ThemeComponents {
   MenuItem?: MenuItemThemeConfig
   MenuList?: MenuListThemeConfig
   Modal?: ModalThemeConfig
+  NativeSelect?: NativeSelectThemeConfig
   NavGroup?: NavGroupThemeConfig
   NavLink?: NavLinkThemeConfig
   NavTree?: NavTreeThemeConfig

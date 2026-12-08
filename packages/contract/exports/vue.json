@@ -478,6 +478,23 @@
         "ModalThemeConfig"
       ]
     },
+    "./NativeSelect": {
+      "values": ["NativeSelect"],
+      "types": [
+        "NativeSelectBackgroundToken",
+        "NativeSelectColor",
+        "NativeSelectEmits",
+        "NativeSelectOption",
+        "NativeSelectOwnerState",
+        "NativeSelectProps",
+        "NativeSelectSize",
+        "NativeSelectSlot",
+        "NativeSelectSlots",
+        "NativeSelectTextColor",
+        "NativeSelectThemeConfig",
+        "NativeSelectVariant"
+      ]
+    },
     "./NavTree": {
       "values": ["NavGroup", "NavLink", "NavTree"],
       "types": [

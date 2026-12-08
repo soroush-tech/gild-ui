@@ -103,6 +103,7 @@ import { FormLabel } from '@gild-ui/vue/FormLabel'
 import { FormHelperText } from '@gild-ui/vue/FormHelperText'
 import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
 import { Checkbox } from '@gild-ui/vue/Checkbox'
+import { NativeSelect as ReactNativeSelect } from '@gild-ui/react/NativeSelect'
 import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
 import { Autocomplete as ReactAutocomplete } from '@gild-ui/react/Autocomplete'
 import { Tooltip as ReactTooltip } from '@gild-ui/react/Tooltip'
@@ -113,6 +114,7 @@ import {
   MenuList as ReactMenuList,
 } from '@gild-ui/react/Menu'
 import { MenuItem as ReactMenuItem } from '@gild-ui/react/MenuItem'
+import { NativeSelect } from '@gild-ui/vue/NativeSelect'
 import { RangeInput } from '@gild-ui/vue/RangeInput'
 import { Autocomplete } from '@gild-ui/vue/Autocomplete'
 import { Tooltip } from '@gild-ui/vue/Tooltip'
@@ -2318,6 +2320,52 @@ const cases: ReadonlyArray<{
         step: 10,
         marks: true,
         'aria-label': 'Volume',
+      }),
+  },
+  {
+    name: 'NativeSelect with a placeholder',
+    web: () =>
+      createElement(ReactNativeSelect, {
+        id: 's',
+        placeholder: 'Pick one',
+        options: [
+          { label: 'One', value: 1 },
+          { label: 'Two', value: 2 },
+        ],
+      }),
+    vue: () =>
+      h(NativeSelect, {
+        id: 's',
+        placeholder: 'Pick one',
+        options: [
+          { label: 'One', value: 1 },
+          { label: 'Two', value: 2 },
+        ],
+      }),
+  },
+  {
+    name: 'NativeSelect with a value',
+    web: () =>
+      createElement(ReactNativeSelect, {
+        id: 's',
+        name: 'n',
+        value: 'b',
+        variant: 'outlined',
+        options: [
+          { label: 'A', value: 'a' },
+          { label: 'B', value: 'b' },
+        ],
+      }),
+    vue: () =>
+      h(NativeSelect, {
+        id: 's',
+        name: 'n',
+        value: 'b',
+        variant: 'outlined',
+        options: [
+          { label: 'A', value: 'a' },
+          { label: 'B', value: 'b' },
+        ],
       }),
   },
   {

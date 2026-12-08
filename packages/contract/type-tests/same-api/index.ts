@@ -188,6 +188,12 @@ import type {
   CheckboxProps as VueCheckbox,
   CheckboxSlots,
 } from '@gild-ui/vue/Checkbox'
+import type { NativeSelectProps as WebNativeSelect } from '@gild-ui/react/NativeSelect'
+import type {
+  NativeSelectEmits,
+  NativeSelectProps as VueNativeSelect,
+  NativeSelectSlots,
+} from '@gild-ui/vue/NativeSelect'
 import type { RangeInputProps as WebRangeInput } from '@gild-ui/react/RangeInput'
 import type {
   RangeInputEmits,
@@ -433,6 +439,8 @@ interface OwnForms {
   Breadcrumbs: 'slots'
   /** The props of an inner component, in each framework's form. */
   Card: 'captionProps' | 'iconProps' | 'titleProps'
+  /** The props of its icon and the attributes of its `<select>`, in each framework's form. */
+  NativeSelect: 'iconProps' | 'selectProps'
   /** A mark's label and what the value label says are each framework's nodes. */
   RangeInput: 'marks' | 'formatValueLabel'
   /** What an option's row draws: a function that returns a node in React, the `option` scoped slot in Vue. */
@@ -455,6 +463,7 @@ interface VueAdds {
   Checkbox: 'modelValue'
   Link: 'as'
   NavLink: 'as'
+  NativeSelect: 'modelValue'
   RangeInput: 'modelValue'
   Autocomplete: 'modelValue'
 }
@@ -990,6 +999,29 @@ export const checkbox: [
   SameSlotAttributes<WebCheckbox, VueCheckbox>,
   SameStyle<WebCheckbox, VueCheckbox>,
   Equal<keyof CheckboxEmits, 'change' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+// --- The inputs, the tooltip and the menus ------------------------------------------
+//
+// A member that is text in Vue and any node in React (Tooltip's `title`, the `emptyLabel` of the
+// menus, MenuItem's `shortcut`) is a prop and a slot of the same name in Vue: the slot is checked
+// with the slots, as any `ReactNode` prop, and the prop is allowed by `OnlyAdds` because React has
+// the member. A slot for what React takes as an element it clones (Menu's `trigger`, ContextMenu's
+// `target`) or as a function (Autocomplete's `renderOption`) is named in `SameSlots`' last argument.
+
+export const nativeSelect: [
+  SameProps<
+    WebNativeSelect,
+    VueNativeSelect,
+    keyof NativeSelectSlots | OwnForm<'NativeSelect'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebNativeSelect, VueNativeSelect, VueAdd<'NativeSelect'>, VueAttributes>,
+  SameSlots<WebNativeSelect, NativeSelectSlots, NotSlot<'NativeSelect'>>,
+  SameThemeSlots<WebNativeSelect, VueNativeSelect>,
+  SameSlotAttributes<WebNativeSelect, VueNativeSelect>,
+  SameStyle<WebNativeSelect, VueNativeSelect>,
+  Equal<keyof NativeSelectEmits, 'change' | 'update:modelValue'>,
 ] = [true, true, true, true, true, true, true]
 
 export const rangeInput: [

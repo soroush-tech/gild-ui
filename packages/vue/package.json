@@ -64,6 +64,7 @@
     "./Menu": "./src/Menu/index.ts",
     "./MenuItem": "./src/MenuItem/index.ts",
     "./Modal": "./src/Modal/index.ts",
+    "./NativeSelect": "./src/NativeSelect/index.ts",
     "./NavTree": "./src/NavTree/index.ts",
     "./Paper": "./src/Paper/index.ts",
     "./Popover": "./src/Popover/index.ts",
@@ -430,6 +431,16 @@
         "require": {
           "types": "./dist/Modal.d.cts",
           "default": "./dist/Modal.cjs"
+        }
+      },
+      "./NativeSelect": {
+        "import": {
+          "types": "./dist/NativeSelect.d.mts",
+          "default": "./dist/NativeSelect.mjs"
+        },
+        "require": {
+          "types": "./dist/NativeSelect.d.cts",
+          "default": "./dist/NativeSelect.cjs"
         }
       },
       "./NavTree": {
