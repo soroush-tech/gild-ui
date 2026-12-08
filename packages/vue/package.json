@@ -1,7 +1,7 @@
 {
   "name": "@gild-ui/vue",
   "version": "0.2.0",
-  "description": "Gild UI for Vue: the same components, props and themes as @gild-ui/react, as Vue components - ThemeProvider, useTheme, View, Flex, Typography, Button, TextInput and Modal.",
+  "description": "Gild UI for Vue: the same components, props and themes as @gild-ui/react, as Vue components, one entry point each.",
   "keywords": [
     "design-system",
     "vue",

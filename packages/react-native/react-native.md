@@ -59,6 +59,25 @@ Three kinds of file, and nothing is written twice that need not be:
 - **Every prop a phone cannot use is accepted and documented** in the "React Native" section of its
   component README. A prop is never removed from the type.
 
+- **`styled` is the web's, exported.** The root and `/styled` export `styled` of `../react/src/style/styled`
+  (the theme's `components[name]` by `name` and `slot`) over `platform/styled.ts`, so React Native markdown and
+  an app write their roots as on the web. On a native element (a tag, `View`, `Text`, `Pressable`, `Image`,
+  `TextInput`) a prop reaches it when the native views know it; on a component (`Button`, `View` of this
+  package) every prop but what its `shouldForwardProp` filters out, so its own props (`variant`, `bg`) stay.
+  A key that is `undefined` is not passed, so it never replaces a default of the component (`role`).
+  Styling a component that this `styled` made (`styled(Flex)`, `styled(View)`) makes one element of both,
+  as the web's engine does: the inner tag, its styles and the new ones, and both filters, so the inner
+  component's style props (`width` of `View`) are read. A component it did not make (`Typography`) is
+  given its `as`, which the binding would otherwise take to replace it.
+- **Animation is optional.** `configure({ animated })` gives the binding its motion driver, `animated` of
+  `@gild-ui/react-native/animated` (the binding's, re-exported), which runs the `transition*` and
+  `animation*` keys through `react-native-reanimated`. It and `react-native-worklets` are optional peers, at
+  the ranges the binding supports: an app without them does not import the entry, and a transition changes
+  at once. `type-tests/sameApi.ts` leaves `animated` out of the options it holds to the web's.
+- **Drawing is optional.** `Icon` and `CircularProgress` draw with `react-native-svg`, an optional peer
+  (`>=15`) kept external in the build, through `src/platform/svg.tsx`, the one module that imports it: an
+  app that imports neither needs nothing. The tests answer it with `src/testing/svg.tsx`.
+
 - **Right to left is `Direction` and the plugin.** `Direction` sets the platform's `direction` of a subtree, which mirrors layout; `configure({ plugins: [rtl()] })` (from `@gild-ui/react-native/engine`) also flips a `translateX`, the width of a shadow offset and `textAlign`, and resolves `dir()`. The components of this package add nothing of their own. `plugins` is typed `NativePlugin[]`: the web's `CachePlugin` has no `native`.
 
 ## Tests

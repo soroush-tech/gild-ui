@@ -46,7 +46,7 @@ Keep the **public API in `index.ts`** (the single entry); extract internal helpe
 
 ## Naming & scope
 
-- The UI packages are scoped **`@gild-ui/*`**, private ones included (`@gild-ui/docs-content`, `story-demo`, `lab`, `contract`). The command line and the MCP server stay `@soroush.design/cli` and `@soroush.design/mcp`, and so does the docs app, `@soroush.design/docs`. The exceptions: **`@soroush.tech/ui-spec`**, which keeps its name and is not edited; and **`@soroush.tech/eslint-config`**, which keeps its name because `ui-spec` lists it as a `workspace:*` dev dependency and renaming it would edit `ui-spec`. A new UI package takes the `@gild-ui` scope (apps are not - `apps/web` stays `@soroush/web`).
+- The UI packages are scoped **`@gild-ui/*`**, private ones included (`@gild-ui/docs-content`, `story-demo`, `lab`, `contract`, `shared`). The command line and the MCP server stay `@soroush.design/cli` and `@soroush.design/mcp`, and so does the docs app, `@soroush.design/docs`. The exceptions: **`@soroush.tech/ui-spec`**, which keeps its name and is not edited; and **`@soroush.tech/eslint-config`**, which keeps its name because `ui-spec` lists it as a `workspace:*` dev dependency and renaming it would edit `ui-spec`. A new UI package takes the `@gild-ui` scope (apps are not - `apps/web` stays `@soroush/web`).
 - A Vite plugin's internal `name` field **must equal its package name minus the scope** (`vite-plugin-watch`), so build logs read `[vite-plugin-watch]`. Keep the directory, package name, and plugin `name` in sync.
 
 ---
@@ -133,6 +133,61 @@ per area.
   declarations import it).
 - **Publish the core before the packages that use it.** `scripts/prerelease-versions.mjs` orders a
   run dependencies-first.
+
+### The shared package
+
+`@gild-ui/shared` (`packages/shared`) is the code of the platform packages that has nothing to do with a
+framework, written once ([#198](https://github.com/soroush-tech/gild-ui/issues/198)). It is `private`,
+sources only, and never published: each package that uses it compiles it in, so an app never installs it.
+
+- **Framework-neutral code only.** No `react`, `react-dom`, `react-native`, `vue`, and no binding of the
+  engine (`@umber-style/react`, `@umber-style/vue`, `@umber-style/react-native`): its dependencies are
+  `@gild-ui/core`, `@umber-style/core` and `@soroush.tech/styled-system`. What names a framework (an
+  element's attributes, `ReactNode`, a slot, a listener, the type of `style`) stays in the package of that
+  framework, and it imports no file of another package. The guards of `packages/contract` fail the run on
+  any of them (`shared-is-neutral`), on a built package that still imports it (`shared-bundled`), and on a
+  package that imports the sources of `@gild-ui/react` but the listed modules React Native compiles
+  (`react-sources`).
+- **`theme.components` is each platform's.** `theme/themes.ts` types `theme.components` (and so
+  `ThemeShape`, `Theme`, `StyleTheme`, `ComponentConfig`) by `ThemeComponents` of the subpath import
+  `#theme-components`, which each package that compiles these sources maps to the map of its own
+  components, in the `paths` of its `tsconfig.json` and the `alias` of its `tsdown.config.ts`:
+  `@gild-ui/react` and `@gild-ui/react-native` to the generated `react/src/theme/components.ts`,
+  `@gild-ui/vue` to its `src/themeComponents.ts`. So the built declarations of each carry its own map, and
+  a theme's looks are checked against the components of the package. This package's own map (`imports` of
+  its `package.json`, `src/theme/components.ts`) has no component: it types a program that compiles these
+  sources with no map of its own.
+- **What it holds**, one module per subpath (`exports: { "./*": "./src/*.ts" }`), imported as
+  `@gild-ui/shared/<folder>/<name>`:
+  - `theme/`: `themes` (`Theme`, `StyleTheme` on `ThemeRefs` of `@umber-style/core`, `ComponentConfig`,
+    `darkTheme`, ...), `exact`, `derivedTheme`;
+  - `engine/`: `prefix` (`PREFIX`, `assertPrefix`), `configureOptions`;
+  - `dom/`: `splitAttributes`, `ModalManager` and its `ownerDocument`, `ownerWindow` and
+    `getScrollbarSize`;
+  - `props/<Name>`: a component's own props (`<Name>OwnProps`), its variant and size unions, its owner
+    state, slot names and theme config, with their doc comments;
+  - `styles/<Name>`: a component's style functions, its style props and its `shouldForwardProp` list,
+    made by `styles/shouldForwardProp` (`createShouldForwardProp`): it blocks the component's own props and
+    the style props, and takes the platform's test of an attribute name as its second argument, which each
+    platform's `styled` passes (React's names, Vue's), so no shared filter picks one platform's list;
+  - `markdown/`: `parseMarkdown` (the markdown string to the tree), `elements` (what each element takes and
+    how a node is read), `codeBlockData` (`ThemeSyntax`, `syntaxDark`, `syntaxLight`) and `codeBlockSyntax`
+    (the CSS of the highlight tokens), for the three markdown packages; the parser libraries are its
+    dependencies, and each markdown package lists them too.
+- **How a package uses it.** It lists `"@gild-ui/shared": "workspace:*"` in `devDependencies`, maps
+  `@gild-ui/shared/*` to `../shared/src/*` in its `tsconfig.json` `paths` (so the declarations of the
+  shared files are emitted with its own), and bundles it: `deps: { alwaysBundle: [/^@gild-ui\/shared/] }`
+  in its `tsdown.config.ts`. Its `dist` holds the code and names no `@gild-ui/shared`. `@gild-ui/react`
+  depends on the engine's core through its React binding only, so its build keeps `@umber-style/core`
+  external and rewrites the built files to import it from `@umber-style/react` (`check:dts` holds it).
+- **A component's types are the shared props and the platform's part.** `@gild-ui/react`'s
+  `<Name>.types.ts` is `<Name>OwnProps`, React's attributes of the element (`Omit<...>`), `children` and the
+  `ReactNode` props; `@gild-ui/vue`'s own `<Name>.types.ts` is `<Name>OwnProps`, Vue's attributes
+  (`import type { ButtonHTMLAttributes } from 'vue'`) and its slots. Both re-export the shared names, so
+  the public names do not change; `pnpm gen:theme-components` reads the owner state and slots of a
+  component from the `props/<Name>` module its `.types.ts` imports.
+- **Tested here at 100%**, like any package; the components that use the styles are tested in their
+  packages.
 
 ### The React package
 
@@ -227,15 +282,17 @@ UmberStyle's Vue binding. It is a package of its own because it depends on Vue, 
 framework must not install. Its conventions, and how it shares source with the React package, are in
 [`vue/vue.md`](./vue/vue.md); in short:
 
-- **The props are declared once, in the React package.** A component's `*.types.ts` is one declaration, used
-  by both packages; the Vue props type is derived from it (`SharedProps`, `Listeners`) by leaving out what is
-  React's (`children`, nodes, handlers, `className`) and adding Vue's forms of them (slots, listeners and
-  `emits`, `class`, `v-model`).
-- **The Vue package compiles the shared types in; it does not depend on, or re-export, the React package.**
-  `#overrides`, a subpath import of `@gild-ui/react`, is resolved to the module of this package.
-- **The same API is tested.** `type-tests/sameApi.ts` checks that the props of each shipped component equal the
-  React package's but for a written list of exceptions, `src/parity.test.ts` that the markup and classes are
-  the same, and `packages/contract/exports/vue.json` lists the names of each entry.
+- **The props are declared once, in `@gild-ui/shared`.** A component's own props are `props/<Name>` of the
+  shared package; the Vue package's `<Name>.types.ts` adds Vue's attributes of the element, `style`,
+  `slotProps` and the slots, as React's adds React's (`children`, nodes, handlers, `className`).
+- **The Vue package compiles the shared sources in; it does not depend on, or re-export, the React
+  package.** `#theme-components` is resolved to its own `src/themeComponents.ts`.
+- **No React.** The Vue package has no React in its dependencies, sources, tests or built files, so an app
+  installs none; the guard `vue-without-react` of `packages/contract` holds it.
+- **The same API is tested, in `packages/contract`**, which depends on both: `type-tests/same-api` checks
+  that the props of each shipped component equal the React package's but for a written list of exceptions,
+  `src/parity.test.ts` that the markup and classes are the same, and `exports/vue.json` lists the names of
+  each entry.
 
 ### The markdown packages of the platforms
 
@@ -246,13 +303,16 @@ that does not show markdown must not install, and each is a peer of its platform
 conventions are in [`react-native-markdown/react-native-markdown.md`](./react-native-markdown/react-native-markdown.md)
 and [`vue-markdown/vue-markdown.md`](./vue-markdown/vue-markdown.md); in short:
 
-- **The parsing is shared, the rendering is not.** The markdown string to the tree is one module of the
-  web package (`react-markdown/src/tree`), which both compile in and the web package does not import; each
-  platform walks the tree with its own primitives. The editor, live editing and diagrams are not in them yet.
-- **The same API is tested.** `type-tests/sameApi.ts` checks the props of each viewer against the web
-  package's but for a written list, `type-tests/augmentation.ts` the theme slots through the built
-  declarations, and `packages/contract/exports/<name>.json` lists the names of each entry. The Vue package also
-  has `src/parity.test.ts`, which compares the markup of `Preview` with the web package's.
+- **The parsing is shared, the rendering is not.** The markdown string to the tree is one module of
+  `@gild-ui/shared` (`markdown/`), which both compile in and the web package does not import; each platform
+  walks the tree with its own primitives. No markdown package imports the files of another; the guard
+  `react-sources` holds it. The editor, live editing and diagrams are not in them yet.
+- **The same API is tested.** The props of each viewer are checked against the web package's but for a
+  written list (React Native markdown's `type-tests/sameApi.ts`; for Vue markdown, which names no React,
+  `type-tests/same-api-markdown` of `packages/contract`), `type-tests/augmentation.ts` the theme slots through
+  the built declarations, and `packages/contract/exports/<name>.json` lists the names of each entry.
+  `packages/contract` also has `src/markdownParity.test.ts`, which compares the markup of `Preview` of Vue
+  markdown with the web package's.
 
 ### Subpath names
 

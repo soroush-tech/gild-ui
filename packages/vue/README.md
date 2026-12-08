@@ -69,11 +69,12 @@ const name = ref('')
 </template>
 ```
 
-## What is in the first round
+## What is in it
 
-`ThemeProvider`, `useTheme`, `useDefaultProps`, `styled` and `configure` (`@gild-ui/vue/engine`), `View`,
-`Flex`, `Typography`, `Button`, `TextInput` and `Modal`. Every other component of `@gild-ui/react` comes
-later. Each component's README says how its props map to Vue; [`vue.md`](./vue.md) has the rules.
+`ThemeProvider`, `useTheme`, `useDefaultProps`, `styled` and `configure` (`@gild-ui/vue/engine`), and
+every component of `@gild-ui/react`, with the same names, each an entry point of its own
+(`@gild-ui/vue/Button`, `@gild-ui/vue/Table`; the `exports` of `package.json` list them). Each
+component's README says how its props map to Vue; [`vue.md`](./vue.md) has the rules.
 
 ## How it maps the web's props
 
@@ -101,6 +102,12 @@ import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
 const html = await renderToString(createSSRApp(App))
 const style = extractPageStyles(styleCache, html).tag // a <style> for the head
 ```
+
+## Storybook
+
+`pnpm --filter @gild-ui/vue storybook` serves the stories of every component, the twins of `@gild-ui/react`'s,
+with the same toolbar (the theme, the direction and the `rtl()` plugin); [`vue.md`](./vue.md#storybook) says how
+it is set up.
 
 ## Run the example
 

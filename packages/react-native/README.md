@@ -58,15 +58,57 @@ export default function App() {
 }
 ```
 
-## What is in the first round
+## What is in it
 
-`ThemeProvider`, `useTheme`, `configure` (`@gild-ui/react-native/engine`), `View`, `Flex`,
-`Typography`, `Button`, `TextInput` and `Modal`. Every other component of `@gild-ui/react` comes later.
-Each component's README says what a phone does with each prop.
+`ThemeProvider`, `useTheme`, `styled` (`@gild-ui/react-native/styled`), `configure`
+(`@gild-ui/react-native/engine`), `animated` (`@gild-ui/react-native/animated`), and every component of
+`@gild-ui/react`, with the same names, each an entry point of its own (`@gild-ui/react-native/Button`;
+the `exports` of `package.json` list them), but `NativeSelect`, which has no phone form: its README
+points at `Select`. Each component's README says what a phone does with each prop.
 
 ## Right to left
 
 Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/react-native/engine`. `Direction` (`@gild-ui/react-native/Direction`) lays a subtree out in its direction at once; with the plugin, what the platform does not mirror (a `translateX`, the width of a shadow offset, `textAlign`) flips as well, and `dir({ ltr, rtl })` picks its side from the nearest `Direction`; `keep(value)` is the value itself. The plugin never flips layout: the platform does that under `direction`.
+
+## Animation
+
+A transition or an animation in a style (`transition`, `animation`, the keys of `keyframes`) runs through
+`react-native-reanimated`. It is optional: install it and `react-native-worklets`, and give the driver to
+`configure`. Without them an app works, and a transition changes at once.
+
+```sh
+npm install react-native-reanimated react-native-worklets
+```
+
+```tsx
+import { configure } from '@gild-ui/react-native/engine'
+import { animated } from '@gild-ui/react-native/animated'
+
+configure({ serverTheme: themes.light, animated })
+```
+
+## Drawing
+
+`Icon` and `CircularProgress` draw with `react-native-svg`, an optional peer: an app that imports either
+installs it. An app that imports neither needs nothing.
+
+```sh
+npm install react-native-svg
+```
+
+## Your own styled components
+
+`styled` (from `@gild-ui/react-native`, or `@gild-ui/react-native/styled`) is the one of `@gild-ui/react`,
+over the platform views: `styled('div')` is a `View`, `styled('span')` a `Text`, and a component of this
+package keeps its own props. A root that passes `name` is styled by the theme's `components[name]`, its
+`styleOverrides` by `slot` and its `variants`, after its own styles:
+
+```tsx
+import { styled } from '@gild-ui/react-native'
+import { View } from '@gild-ui/react-native/View'
+
+const Card = styled(View, { name: 'Card' })({ borderRadius: 8 })
+```
 
 ## How it maps the web's props
 

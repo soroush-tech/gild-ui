@@ -1,7 +1,7 @@
 {
   "name": "@gild-ui/react-native",
   "version": "0.2.0",
-  "description": "Gild UI for React Native: the same components, props and themes as @gild-ui/react, drawn with the platform views of iOS and Android - ThemeProvider, useTheme, View, Flex, Typography, Button, TextInput and Modal.",
+  "description": "Gild UI for React Native: the same components, props and themes as @gild-ui/react, drawn with the platform views of iOS and Android, one entry point each.",
   "keywords": [
     "design-system",
     "react-native",

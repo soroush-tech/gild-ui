@@ -58,7 +58,7 @@ sub-component adds `SubName.README.md` + `SubName.stories.tsx` next to its sibli
   rest) with `darkMode` from `theme.colorScheme`, and lets consumers override any variable via the
   augmented `theme.mermaid` key (typed `MermaidThemeVariables`). Hex literals appear only in
   test/story fixtures.
-- **`theme.syntax`** (typed `ThemeSyntax`, defined in `CodeBlock/CodeBlock.data.ts`) is likewise a
+- **`theme.syntax`** (typed `ThemeSyntax`, defined in `markdown/codeBlockData` of `@gild-ui/shared` and exported by `/CodeBlock`) is likewise a
   markdown-owned augmentation, not a design-system scale - it exists solely for `CodeBlock`'s
   highlight.js token mapping and its own `font` (independent of `theme.fonts.mono`). It's required,
   with no runtime fallback: any theme rendering `CodeBlock` (directly, or via `Preview`/`Mermaid`'s

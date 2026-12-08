@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "description": "The framework-neutral code of Gild UI, written once: the theme types, the engine options, each component's own props and styles, the DOM helpers and the markdown parsing. Sources only: each package that uses it bundles it, so an app never installs it.",
   "sideEffects": false,
   "exports": {
     "./*": "./src/*.ts"
