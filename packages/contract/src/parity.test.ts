@@ -33,6 +33,7 @@ import { FocusTrap as ReactFocusTrap } from '@gild-ui/react/FocusTrap'
 import { Form as ReactForm } from '@gild-ui/react/Form'
 import { Grid as ReactGrid } from '@gild-ui/react/Grid'
 import { Grow as ReactGrow } from '@gild-ui/react/Grow'
+import { Link as ReactLink } from '@gild-ui/react/Link'
 import { Zoom as ReactZoom } from '@gild-ui/react/Zoom'
 import { StyleSheet as VueStyleSheet } from '@gild-ui/vue'
 import { Backdrop } from '@gild-ui/vue/Backdrop'
@@ -42,6 +43,7 @@ import { FocusTrap } from '@gild-ui/vue/FocusTrap'
 import { Form } from '@gild-ui/vue/Form'
 import { Grid } from '@gild-ui/vue/Grid'
 import { Grow } from '@gild-ui/vue/Grow'
+import { Link } from '@gild-ui/vue/Link'
 import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
@@ -566,6 +568,52 @@ const cases: ReadonlyArray<{
         Backdrop,
         { bg: 'paper', class: 'mine', style: vueSheet.mark, 'data-x': '1' },
         () => 'content'
+      ),
+  },
+  {
+    name: 'Link',
+    web: () => createElement(ReactLink, { href: '/x' }, 'Docs'),
+    vue: () => h(Link, { href: '/x' }, () => 'Docs'),
+  },
+  {
+    name: 'Link in a new tab, underlined on hover',
+    web: () =>
+      createElement(ReactLink, { href: '/x', target: '_blank', underline: 'hover' }, 'Docs'),
+    vue: () => h(Link, { href: '/x', target: '_blank', underline: 'hover' }, () => 'Docs'),
+  },
+  {
+    name: 'Link with a rel, no underline, a variant, a color, a class and a style',
+    web: () =>
+      createElement(
+        ReactLink,
+        {
+          href: '/x',
+          target: '_blank',
+          rel: 'me',
+          underline: 'none',
+          variant: 'body2',
+          color: 'secondary',
+          className: 'mine',
+          style: webSheet.mark,
+          ...dataX,
+        },
+        'Docs'
+      ),
+    vue: () =>
+      h(
+        Link,
+        {
+          href: '/x',
+          target: '_blank',
+          rel: 'me',
+          underline: 'none',
+          variant: 'body2',
+          color: 'secondary',
+          class: 'mine',
+          style: vueSheet.mark,
+          'data-x': '1',
+        },
+        () => 'Docs'
       ),
   },
   {

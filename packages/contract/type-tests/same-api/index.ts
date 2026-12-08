@@ -104,6 +104,8 @@ import type { PortalProps as WebPortal } from '@gild-ui/react/Portal'
 import type { PortalProps as VuePortal, PortalSlots } from '@gild-ui/vue/Portal'
 import type { FocusTrapProps as WebFocusTrap } from '@gild-ui/react/FocusTrap'
 import type { FocusTrapProps as VueFocusTrap, FocusTrapSlots } from '@gild-ui/vue/FocusTrap'
+import type { LinkProps as WebLink } from '@gild-ui/react/Link'
+import type { LinkProps as VueLink, LinkSlots } from '@gild-ui/vue/Link'
 import type { ButtonGroupProps as WebButtonGroup } from '@gild-ui/react/ButtonGroup'
 import type { ButtonGroupProps as VueButtonGroup, ButtonGroupSlots } from '@gild-ui/vue/ButtonGroup'
 import type { FabProps as WebFab } from '@gild-ui/react/Fab'
@@ -391,6 +393,7 @@ type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name]
 /** What Vue adds: the `as` of a router link, and `modelValue` for `v-model`. */
 interface VueAdds {
   Checkbox: 'modelValue'
+  Link: 'as'
   NavLink: 'as'
   RangeInput: 'modelValue'
 }
@@ -592,6 +595,20 @@ export const focusTrap: [
   SameThemeSlots<WebFocusTrap, VueFocusTrap>,
   SameSlotAttributes<WebFocusTrap, VueFocusTrap>,
   SameStyle<WebFocusTrap, VueFocusTrap>,
+] = [true, true, true, true, true, true]
+
+export const link: [
+  SameProps<
+    WebLink,
+    VueLink,
+    keyof LinkSlots | OwnForm<'Link'>,
+    WebAnchorAttributes<HTMLAnchorElement>
+  >,
+  OnlyAdds<WebLink, VueLink, VueAdd<'Link'>, VueAnchorAttributes>,
+  SameSlots<WebLink, LinkSlots, NotSlot<'Link'>>,
+  SameThemeSlots<WebLink, VueLink>,
+  SameSlotAttributes<WebLink, VueLink>,
+  SameStyle<WebLink, VueLink>,
 ] = [true, true, true, true, true, true]
 
 export const buttonGroup: [

@@ -378,6 +378,17 @@
         "LinearProgressVariant"
       ]
     },
+    "./Link": {
+      "values": ["Link"],
+      "types": [
+        "LinkOwnerState",
+        "LinkProps",
+        "LinkSlot",
+        "LinkSlots",
+        "LinkThemeConfig",
+        "LinkUnderline"
+      ]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [

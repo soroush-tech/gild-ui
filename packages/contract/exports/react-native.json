@@ -294,6 +294,10 @@
         "LinearProgressVariant"
       ]
     },
+    "./Link": {
+      "values": ["Link"],
+      "types": ["LinkOwnerState", "LinkProps", "LinkSlot", "LinkThemeConfig", "LinkUnderline"]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [
