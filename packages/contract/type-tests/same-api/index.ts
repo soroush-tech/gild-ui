@@ -101,6 +101,8 @@ import type { FabProps as WebFab } from '@gild-ui/react/Fab'
 import type { FabProps as VueFab, FabSlots } from '@gild-ui/vue/Fab'
 import type { FormProps as WebForm } from '@gild-ui/react/Form'
 import type { FormProps as VueForm, FormSlots } from '@gild-ui/vue/Form'
+import type { GridProps as WebGrid } from '@gild-ui/react/Grid'
+import type { GridProps as VueGrid, GridSlots } from '@gild-ui/vue/Grid'
 import type {
   AccordionProps as WebAccordion,
   AccordionGroupProps as WebAccordionGroup,
@@ -559,6 +561,15 @@ export const form: [
   SameThemeSlots<WebForm, VueForm>,
   SameSlotAttributes<WebForm, VueForm>,
   SameStyle<WebForm, VueForm>,
+] = [true, true, true, true, true, true]
+
+export const grid: [
+  SameProps<WebGrid, VueGrid, keyof GridSlots | OwnForm<'Grid'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebGrid, VueGrid, VueAdd<'Grid'>, VueAttributes>,
+  SameSlots<WebGrid, GridSlots, NotSlot<'Grid'>>,
+  SameThemeSlots<WebGrid, VueGrid>,
+  SameSlotAttributes<WebGrid, VueGrid>,
+  SameStyle<WebGrid, VueGrid>,
 ] = [true, true, true, true, true, true]
 
 export const accordion: [

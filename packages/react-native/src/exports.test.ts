@@ -24,6 +24,7 @@ import * as Fab from './Fab'
 import * as Fade from './Fade'
 import * as FocusTrap from './FocusTrap'
 import * as Form from './Form'
+import * as Grid from './Grid'
 import * as Icon from './Icon'
 import * as Paper from './Paper'
 import * as Portal from './Portal'
@@ -76,6 +77,7 @@ const entries = {
   './Fade': Fade,
   './FocusTrap': FocusTrap,
   './Form': Form,
+  './Grid': Grid,
   './Icon': Icon,
   './Paper': Paper,
   './Portal': Portal,

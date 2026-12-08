@@ -266,6 +266,10 @@
       "values": ["FormLabel"],
       "types": ["FormLabelOwnerState", "FormLabelProps", "FormLabelSlot", "FormLabelThemeConfig"]
     },
+    "./Grid": {
+      "values": ["Grid"],
+      "types": ["GapToken", "GridOwnerState", "GridProps", "GridSlot", "GridThemeConfig"]
+    },
     "./Icon": {
       "values": ["Icon", "icons"],
       "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]

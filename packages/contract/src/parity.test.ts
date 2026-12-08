@@ -31,6 +31,7 @@ import { Collapse as ReactCollapse } from '@gild-ui/react/Collapse'
 import { Fade as ReactFade } from '@gild-ui/react/Fade'
 import { FocusTrap as ReactFocusTrap } from '@gild-ui/react/FocusTrap'
 import { Form as ReactForm } from '@gild-ui/react/Form'
+import { Grid as ReactGrid } from '@gild-ui/react/Grid'
 import { Zoom as ReactZoom } from '@gild-ui/react/Zoom'
 import { StyleSheet as VueStyleSheet } from '@gild-ui/vue'
 import { Backdrop } from '@gild-ui/vue/Backdrop'
@@ -38,6 +39,7 @@ import { Collapse } from '@gild-ui/vue/Collapse'
 import { Fade } from '@gild-ui/vue/Fade'
 import { FocusTrap } from '@gild-ui/vue/FocusTrap'
 import { Form } from '@gild-ui/vue/Form'
+import { Grid } from '@gild-ui/vue/Grid'
 import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
@@ -572,6 +574,63 @@ const cases: ReadonlyArray<{
           'data-x': '1',
         },
         () => h('input', { name: 'n' })
+      ),
+  },
+  {
+    name: 'Grid',
+    web: () =>
+      createElement(
+        ReactGrid,
+        { gridTemplateColumns: '1fr 2fr', gap: 2, alignItems: 'center' },
+        createElement(ReactView, null, 'a'),
+        createElement(ReactView, null, 'b')
+      ),
+    vue: () =>
+      h(Grid, { gridTemplateColumns: '1fr 2fr', gap: 2, alignItems: 'center' }, () => [
+        h(View, null, () => 'a'),
+        h(View, null, () => 'b'),
+      ]),
+  },
+  {
+    name: 'Grid on the layout of the theme, with spans',
+    web: () =>
+      createElement(
+        ReactGrid,
+        { layout: true },
+        createElement(ReactView, { span: { xs: 'full', md: 8 } }, 'main'),
+        createElement(ReactView, { span: 4 }, 'aside')
+      ),
+    vue: () =>
+      h(Grid, { layout: true }, () => [
+        h(View, { span: { xs: 'full', md: 8 } }, () => 'main'),
+        h(View, { span: 4 }, () => 'aside'),
+      ]),
+  },
+  {
+    name: 'Grid on a layout of its own, with a class and a style',
+    web: () =>
+      createElement(
+        ReactGrid,
+        {
+          layout: { lg: { columns: 16 } },
+          columnGap: 3,
+          className: 'mine',
+          style: webSheet.mark,
+          ...dataX,
+        },
+        'content'
+      ),
+    vue: () =>
+      h(
+        Grid,
+        {
+          layout: { lg: { columns: 16 } },
+          columnGap: 3,
+          class: 'mine',
+          style: vueSheet.mark,
+          'data-x': '1',
+        },
+        () => 'content'
       ),
   },
   {
