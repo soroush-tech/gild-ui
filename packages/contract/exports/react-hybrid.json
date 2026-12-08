@@ -42,6 +42,10 @@
       "values": ["Flex"],
       "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]
     },
+    "./FocusTrap": {
+      "values": ["FocusTrap"],
+      "types": ["FocusTrapOwnerState", "FocusTrapProps", "FocusTrapSlot", "FocusTrapThemeConfig"]
+    },
     "./Portal": {
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]

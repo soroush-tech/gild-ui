@@ -34,6 +34,7 @@
     ".": "./src/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
+    "./FocusTrap": "./src/FocusTrap/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Typography": "./src/Typography/index.ts",
@@ -105,6 +106,26 @@
         "require": {
           "types": "./dist/web/Flex.d.cts",
           "default": "./dist/web/Flex.cjs"
+        }
+      },
+      "./FocusTrap": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FocusTrap.d.mts",
+            "default": "./dist/native/FocusTrap.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FocusTrap.d.cts",
+            "default": "./dist/native/FocusTrap.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FocusTrap.d.mts",
+          "default": "./dist/web/FocusTrap.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FocusTrap.d.cts",
+          "default": "./dist/web/FocusTrap.cjs"
         }
       },
       "./Portal": {
