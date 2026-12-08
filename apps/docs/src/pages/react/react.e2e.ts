@@ -76,7 +76,7 @@ test.describe('react section', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
     // The page's own headings: the sidebar has h2s too, none is a version.
     await expect(page.getByRole('heading', { level: 2, name: /^v[0-9]/ })).toHaveText([
-      'v0.1.1',
+      'v0.2.0',
       'v0.1.0',
     ])
   })

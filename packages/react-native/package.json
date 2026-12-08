@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react-native",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Gild UI for React Native: the same components, props and themes as @gild-ui/react, drawn with the platform views of iOS and Android - ThemeProvider, useTheme, View, Flex, Typography, Button, TextInput and Modal.",
   "keywords": [
     "design-system",
@@ -184,6 +184,7 @@
   },
   "devDependencies": {
     "@gild-ui/react": "workspace:*",
+    "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",

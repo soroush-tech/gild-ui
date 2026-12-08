@@ -625,6 +625,9 @@ importers:
         specifier: 0.14.0
         version: 0.14.0(next@16.4.6(@playwright/test@1.65.1)(@types/node@26.6.11)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@gild-ui/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@soroush.tech/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -737,6 +740,9 @@ importers:
       '@gild-ui/react':
         specifier: workspace:*
         version: link:../react
+      '@gild-ui/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@soroush.tech/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -819,6 +825,9 @@ importers:
       '@gild-ui/react':
         specifier: workspace:*
         version: link:../react
+      '@gild-ui/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@soroush.tech/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -901,6 +910,9 @@ importers:
       '@gild-ui/react-native':
         specifier: workspace:*
         version: link:../react-native
+      '@gild-ui/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@soroush.tech/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -934,6 +946,37 @@ importers:
       tsdown:
         specifier: ^0.23.7
         version: 0.23.7(@volar/typescript@2.4.31(typescript@7.0.2))(@vue/language-core@3.3.14)(oxc-resolver@11.21.2)(tsx@4.23.15)(typescript@7.0.2)(vue-tsc@3.3.14(typescript@7.0.2))
+      typescript:
+        specifier: ~7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(msw@3.0.8(@types/node@26.6.11)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/shared:
+    dependencies:
+      '@gild-ui/core':
+        specifier: workspace:*
+        version: link:../core
+      '@soroush.tech/styled-system':
+        specifier: 6.1.0
+        version: 6.1.0(prop-types@15.8.1)
+    devDependencies:
+      '@soroush.tech/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1
+      oxlint:
+        specifier: ^1.96.0
+        version: 1.96.0
       typescript:
         specifier: ~7.0.2
         version: 7.0.2
@@ -1069,6 +1112,9 @@ importers:
       '@gild-ui/react':
         specifier: workspace:*
         version: link:../react
+      '@gild-ui/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@soroush.tech/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -1148,6 +1194,9 @@ importers:
       '@gild-ui/react-markdown':
         specifier: workspace:*
         version: link:../react-markdown
+      '@gild-ui/shared':
+        specifier: workspace:*
+        version: link:../shared
       '@gild-ui/vue':
         specifier: workspace:*
         version: link:../vue
@@ -4480,7 +4529,6 @@ packages:
 
   '@umber-style/core@0.14.0':
     resolution: {integrity: sha512-VWcspfr53U6/QpBNs4qzF61GmD6snBb52TZFhsh9Vh8g2gSf885J+15OdAf/1bMsGsAjTPQosmv0YxIKjGLU2A==}
-
 
   '@umber-style/is-prop-valid@0.14.0':
     resolution: {integrity: sha512-XrhzrDWLwn6MpeHnEjFUVqeVtposH4SW4ml0rcTVgMUJmqy6ZjVyNfb6vbw6gWeGEAOOq9OAsC5732BXY2YQ/A==}
@@ -12334,7 +12382,6 @@ snapshots:
   '@umber-style/core@0.14.0':
     dependencies:
       csstype: 3.2.4
-
 
   '@umber-style/is-prop-valid@0.14.0': {}
 

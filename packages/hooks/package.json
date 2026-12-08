@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/hooks",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "The React hooks of the Gild UI family that belong to no component and no theme - copy to the clipboard, a stable event callback, merged refs, a controlled-or-not value, a debounced value.",
   "keywords": [
     "react",

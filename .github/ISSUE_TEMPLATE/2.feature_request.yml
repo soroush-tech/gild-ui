@@ -22,6 +22,7 @@ body:
         - react-markdown
         - react-native
         - react-native-markdown
+        - shared
         - story-demo
         - ui-spec
         - vue

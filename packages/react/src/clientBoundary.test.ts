@@ -105,6 +105,23 @@ describe.each(['.mjs', '.cjs'] as const)('the %s build', (extension) => {
     expect(lacking).toEqual([])
   })
 
+  // A client entry the bundler builds as a facade - a file that only re-exports the one chunk holding its
+  // code, which other entries import too - is that chunk: reaching the chunk is reaching the entry.
+  const facadeLine = {
+    '.mjs': /^export \{[^}]*\} from "\.\/[^"]+\.mjs";$/,
+    '.cjs':
+      /^(?:Object\.defineProperty\(exports, Symbol\.toStringTag, \{ value: "Module" \}\);|const \w+ = require\("\.\/[^"]+\.cjs"\);|exports\.\w+ = \w+\.\w+;)$/,
+  }[extension]
+  const isFacade = (file: string) =>
+    reached(file).length === 1 &&
+    code
+      .get(file)!
+      .split('\n')
+      .every((line) => line === '' || line === directive || facadeLine.test(line))
+  const clientFiles = clientEntries
+    .map((entry) => entry + extension)
+    .flatMap((file) => (isFacade(file) ? [file, ...reached(file)] : [file]))
+
   it.each(serverEntries.filter((entry) => !barrels.includes(entry)))(
     'reaches from %s no client chunk but the entry of a client component',
     (entry) => {
@@ -120,7 +137,7 @@ describe.each(['.mjs', '.cjs'] as const)('the %s build', (extension) => {
         reached(file).forEach(visit)
       }
       visit(entry + extension)
-      expect(clientChunks.filter((file) => !clientEntries.includes(file.slice(0, -4)))).toEqual([])
+      expect(clientChunks.filter((file) => !clientFiles.includes(file))).toEqual([])
     }
   )
 

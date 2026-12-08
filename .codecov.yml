@@ -26,6 +26,7 @@ coverage:
           - react-markdown
           - react-native
           - react-native-markdown
+          - shared
           - story-demo
           - ui-spec
           - vue
@@ -78,6 +79,9 @@ flag_management:
     - name: react-native-markdown
       paths:
         - packages/react-native-markdown/
+    - name: shared
+      paths:
+        - packages/shared/
     - name: story-demo
       paths:
         - packages/story-demo/
@@ -153,6 +157,10 @@ component_management:
       name: react-native-markdown
       paths:
         - packages/react-native-markdown/**
+    - component_id: shared
+      name: shared
+      paths:
+        - packages/shared/**
     - component_id: story-demo
       name: story-demo
       paths:

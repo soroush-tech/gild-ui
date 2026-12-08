@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Gild UI for React: components, the theme's provider and hooks, and the styling system (`styled`, `css`, `keyframes`, `Global`) on the UmberStyle engine, as one package.",
   "keywords": [
     "design-system",
@@ -993,6 +993,7 @@
     }
   },
   "devDependencies": {
+    "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@storybook/addon-a11y": "^10.6.10",
     "@storybook/addon-docs": "^10.6.10",

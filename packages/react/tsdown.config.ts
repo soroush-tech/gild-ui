@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'tsdown'
 
@@ -42,6 +43,24 @@ const keepUseClient = {
   },
 }
 
+// `@gild-ui/shared` names the engine's core (`@umber-style/core`), which this package does not depend
+// on: it reaches the core through the React binding, which re-exports the same names. The core stays
+// external, and once built the code and the declarations import it from the binding, so neither names
+// a package an app may not have. (The declarations of the CommonJS build pass no plugin, so the built
+// files are rewritten.)
+const core = '"@umber-style/core"'
+const coreThroughBinding = ({
+  chunks,
+}: {
+  chunks: ReadonlyArray<{ outDir: string; fileName: string }>
+}) => {
+  for (const { outDir, fileName } of chunks) {
+    const path = join(outDir, fileName)
+    const code = readFileSync(path, 'utf8')
+    if (code.includes(core)) writeFileSync(path, code.replaceAll(core, '"@umber-style/react"'))
+  }
+}
+
 export default defineConfig({
   // `CacheProvider` is the one client module a server-capable entry (`engine`) re-exports: as an
   // entry of its own it stays a chunk with the directive, and the `engine` entry file has none.
@@ -56,7 +75,19 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
+  // `@gild-ui/shared` is never installed by an app: its sources are compiled in.
+  deps: {
+    alwaysBundle: [/^@gild-ui\/shared/],
+    neverBundle: ['@umber-style/core'],
+    dts: { alwaysBundle: [/^@gild-ui\/shared/], neverBundle: ['@umber-style/core'] },
+  },
+  // The theme types of `@gild-ui/shared` type `theme.components` by the map `#theme-components`: in
+  // this build, the components of this package (as `paths` of `tsconfig.json` says for the checker).
+  alias: {
+    '#theme-components': fileURLToPath(new URL('src/theme/components.ts', import.meta.url)),
+  },
   plugins: [keepUseClient],
+  hooks: { 'build:done': coreThroughBinding },
   // The plugin above keeps the directives, so the bundler's warning about them says nothing new.
   inputOptions: {
     onLog(level, log, defaultHandler) {

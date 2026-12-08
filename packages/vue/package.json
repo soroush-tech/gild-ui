@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/vue",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Gild UI for Vue: the same components, props and themes as @gild-ui/react, as Vue components - ThemeProvider, useTheme, View, Flex, Typography, Button, TextInput and Modal.",
   "keywords": [
     "design-system",
@@ -183,6 +183,7 @@
   },
   "devDependencies": {
     "@gild-ui/react": "workspace:*",
+    "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@types/node": "^26.6.11",
     "@types/react-dom": "^19.3.0",
