@@ -17,6 +17,7 @@ import type { CheckboxThemeConfig } from '@gild-ui/shared/props/Checkbox'
 import type { ChipThemeConfig } from '@gild-ui/shared/props/Chip'
 import type { CircularProgressThemeConfig } from '@gild-ui/shared/props/CircularProgress'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
+import type { ContextMenuThemeConfig } from '@gild-ui/shared/props/ContextMenu'
 import type { FabThemeConfig } from '@gild-ui/shared/props/Fab'
 import type { FabMenuThemeConfig } from '@gild-ui/shared/props/FabMenu'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
@@ -30,6 +31,10 @@ import type { IconThemeConfig } from '@gild-ui/shared/props/Icon'
 import type { ImageThemeConfig } from '@gild-ui/shared/props/Image'
 import type { LinearProgressThemeConfig } from '@gild-ui/shared/props/LinearProgress'
 import type { LinkThemeConfig } from '@gild-ui/shared/props/Link'
+import type { MenuThemeConfig } from '@gild-ui/shared/props/Menu'
+import type { MenuDividerThemeConfig } from '@gild-ui/shared/props/MenuDivider'
+import type { MenuItemThemeConfig } from '@gild-ui/shared/props/MenuItem'
+import type { MenuListThemeConfig } from '@gild-ui/shared/props/MenuList'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
 import type { NavGroupThemeConfig } from '@gild-ui/shared/props/NavGroup'
 import type { NavLinkThemeConfig } from '@gild-ui/shared/props/NavLink'
@@ -72,6 +77,7 @@ export interface ThemeComponents {
   Chip?: ChipThemeConfig
   CircularProgress?: CircularProgressThemeConfig
   Collapse?: CollapseThemeConfig
+  ContextMenu?: ContextMenuThemeConfig
   Fab?: FabThemeConfig
   FabMenu?: FabMenuThemeConfig
   Flex?: FlexThemeConfig
@@ -85,6 +91,10 @@ export interface ThemeComponents {
   Image?: ImageThemeConfig
   LinearProgress?: LinearProgressThemeConfig
   Link?: LinkThemeConfig
+  Menu?: MenuThemeConfig
+  MenuDivider?: MenuDividerThemeConfig
+  MenuItem?: MenuItemThemeConfig
+  MenuList?: MenuListThemeConfig
   Modal?: ModalThemeConfig
   NavGroup?: NavGroupThemeConfig
   NavLink?: NavLinkThemeConfig

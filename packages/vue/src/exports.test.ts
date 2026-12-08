@@ -46,6 +46,8 @@ import * as Popover from './Popover'
 import * as RangeInput from './RangeInput'
 import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
+import * as Menu from './Menu'
+import * as MenuItem from './MenuItem'
 
 interface Names {
   values: string[]
@@ -103,6 +105,8 @@ const entries = {
   './RangeInput': RangeInput,
   './Autocomplete': Autocomplete,
   './Tooltip': Tooltip,
+  './Menu': Menu,
+  './MenuItem': MenuItem,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -152,6 +156,19 @@ const added: Record<string, Names> = {
   './Image': { values: [], types: ['ImageEmits', 'ImageSlots'] },
   './LinearProgress': { values: [], types: ['LinearProgressSlots'] },
   './Link': { values: [], types: ['LinkSlots'] },
+  './Menu': {
+    values: [],
+    types: [
+      'ContextMenuEmits',
+      'ContextMenuSlots',
+      'MenuDividerSlots',
+      'MenuEmits',
+      'MenuListEmits',
+      'MenuListSlots',
+      'MenuSlots',
+    ],
+  },
+  './MenuItem': { values: [], types: ['MenuItemEmits', 'MenuItemSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './NavTree': { values: [], types: ['NavGroupSlots', 'NavLinkSlots', 'NavTreeSlots'] },
   './Paper': { values: [], types: ['PaperSlots'] },

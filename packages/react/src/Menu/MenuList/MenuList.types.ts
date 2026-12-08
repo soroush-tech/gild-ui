@@ -1,17 +1,24 @@
-import type { ThemeText, ThemeColor, ThemeSize } from '@gild-ui/core/theme'
-import type { ComponentConfig } from '../../theme/themes'
+import type { KeyboardEvent, ReactNode } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { MenuItemValue, MenuListOwnProps } from '@gild-ui/shared/props/MenuList'
 
-/** The defaults a theme may set for every `MenuList` - and so for its rows. */
-export interface MenuListOwnerState {
-  color?: ThemeColor
-  textColor?: keyof ThemeText
-  size?: ThemeSize
-  dense?: boolean
-  shouldWrap?: boolean
+export type {
+  MenuListOwnerState,
+  MenuListSlot,
+  MenuListThemeConfig,
+} from '@gild-ui/shared/props/MenuList'
+
+export interface MenuListProps extends MenuListOwnProps {
+  /** `MenuItem` rows and `MenuDivider`s. */
+  children?: ReactNode
+  /** Fired with a row's `value` when a row that has one is chosen. */
+  onSelect?: (value: MenuItemValue) => void
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
+  id?: string
+  className?: string
+  /** Overrides the CSS of the list: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  'aria-label'?: string
+  'aria-labelledby'?: string
+  'data-testid'?: string
 }
-
-/** The slots of MenuList a theme can style with `styleOverrides`. */
-export type MenuListSlot = 'root'
-
-/** What `theme.components.MenuList` takes. */
-export type MenuListThemeConfig = ComponentConfig<MenuListOwnerState, MenuListSlot>

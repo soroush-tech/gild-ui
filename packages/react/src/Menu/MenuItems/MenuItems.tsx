@@ -1,36 +1,15 @@
 'use client'
 
-import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { MenuDivider } from '../MenuDivider'
-import type { MenuItemValue } from '../MenuListContext'
-import { MenuItem, type MenuItemRole } from '../../MenuItem'
+import { MenuItem } from '../../MenuItem'
+import type { MenuDividerData, MenuItemData, MenuItemsProps } from './MenuItems.types'
 
-/** A menu row as data - what a `MenuItem` takes, with its label as `label`. */
-export interface MenuItemRowData {
-  value?: MenuItemValue
-  label: ReactNode
-  role?: MenuItemRole
-  selected?: boolean
-  disabled?: boolean
-  startIcon?: ReactNode
-  shortcut?: ReactNode
-  note?: string
-  onClick?: (event: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => void
-  /** The rows of this row's submenu; `null` or `[]` is an empty one. */
-  submenu?: MenuItemData[] | null
-  emptyLabel?: ReactNode
-}
-
-/** A divider between groups of rows. */
-export interface MenuDividerData {
-  type: 'divider'
-}
-
-export type MenuItemData = MenuItemRowData | MenuDividerData
-
-export interface MenuItemsProps {
-  items: readonly MenuItemData[]
-}
+export type {
+  MenuDividerData,
+  MenuItemData,
+  MenuItemRowData,
+  MenuItemsProps,
+} from './MenuItems.types'
 
 const isDivider = (item: MenuItemData): item is MenuDividerData =>
   'type' in item && item.type === 'divider'

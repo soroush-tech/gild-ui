@@ -311,6 +311,57 @@
       "values": ["Link"],
       "types": ["LinkOwnerState", "LinkProps", "LinkSlot", "LinkThemeConfig", "LinkUnderline"]
     },
+    "./Menu": {
+      "values": [
+        "ContextMenu",
+        "Menu",
+        "MenuDivider",
+        "MenuItems",
+        "MenuList",
+        "MenuListContext",
+        "useMenuListContext"
+      ],
+      "types": [
+        "ContextMenuOwnerState",
+        "ContextMenuProps",
+        "ContextMenuSlot",
+        "ContextMenuThemeConfig",
+        "MenuAlign",
+        "MenuCloseReason",
+        "MenuDividerData",
+        "MenuDividerOwnerState",
+        "MenuDividerProps",
+        "MenuDividerSlot",
+        "MenuDividerThemeConfig",
+        "MenuItemData",
+        "MenuItemRowData",
+        "MenuItemValue",
+        "MenuItemsProps",
+        "MenuListContextValue",
+        "MenuListOwnerState",
+        "MenuListProps",
+        "MenuListSlot",
+        "MenuListThemeConfig",
+        "MenuOwnerState",
+        "MenuProps",
+        "MenuSlot",
+        "MenuStep",
+        "MenuThemeConfig"
+      ]
+    },
+    "./MenuItem": {
+      "values": ["MenuItem"],
+      "types": [
+        "MenuItemColor",
+        "MenuItemOwnerState",
+        "MenuItemProps",
+        "MenuItemRole",
+        "MenuItemSize",
+        "MenuItemSlot",
+        "MenuItemTextColor",
+        "MenuItemThemeConfig"
+      ]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [

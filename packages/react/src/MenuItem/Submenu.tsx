@@ -5,6 +5,7 @@ import { MenuListSlot } from '../Menu/MenuListSlot'
 import { MenuPaper } from '../Menu/MenuPaper'
 import { MenuContext, useMenuContext } from '../Menu/MenuContext'
 import { useMenuPlacement } from '../Menu/hooks/useMenuPlacement'
+import { flipMenuAlign } from '@gild-ui/shared/dom/menu'
 
 export interface SubmenuProps {
   /** The row's entry - the submenu opens beside it. */
@@ -33,7 +34,7 @@ export function Submenu({ anchorRef, listId, labelledBy, children }: Readonly<Su
   })
   // Opened the other way for want of room, its own submenus go on that way - away from the
   // menu, not back over it.
-  const flippedAlign = align === 'start' ? 'end' : 'start'
+  const flippedAlign = flipMenuAlign(align)
   const context = useMemo(
     () => ({ ...menu, align: isFlipped ? flippedAlign : align }),
     [menu, isFlipped, flippedAlign, align]

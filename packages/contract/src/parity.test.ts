@@ -106,9 +106,18 @@ import { Checkbox } from '@gild-ui/vue/Checkbox'
 import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
 import { Autocomplete as ReactAutocomplete } from '@gild-ui/react/Autocomplete'
 import { Tooltip as ReactTooltip } from '@gild-ui/react/Tooltip'
+import {
+  ContextMenu as ReactContextMenu,
+  Menu as ReactMenu,
+  MenuDivider as ReactMenuDivider,
+  MenuList as ReactMenuList,
+} from '@gild-ui/react/Menu'
+import { MenuItem as ReactMenuItem } from '@gild-ui/react/MenuItem'
 import { RangeInput } from '@gild-ui/vue/RangeInput'
 import { Autocomplete } from '@gild-ui/vue/Autocomplete'
 import { Tooltip } from '@gild-ui/vue/Tooltip'
+import { ContextMenu, Menu, MenuDivider, MenuList } from '@gild-ui/vue/Menu'
+import { MenuItem } from '@gild-ui/vue/MenuItem'
 
 configureReact({ serverTheme: darkTheme })
 configureVue({ serverTheme: darkTheme })
@@ -2389,6 +2398,21 @@ const cases: ReadonlyArray<{
         h(FormHelperText, null, () => 'Pick one'),
       ]),
   },
+  {
+    name: 'MenuItem as a chosen option',
+    web: () => createElement(ReactMenuItem, { value: 'a', selected: true }, 'A'),
+    vue: () => h(MenuItem, { value: 'a', selected: true }, () => 'A'),
+  },
+  {
+    name: 'MenuItem as a chosen option of many',
+    web: () =>
+      createElement(
+        ReactMenuItem,
+        { value: 'b', selected: true, multiple: true, dense: true },
+        'B'
+      ),
+    vue: () => h(MenuItem, { value: 'b', selected: true, multiple: true, dense: true }, () => 'B'),
+  },
 ]
 
 describe('the markup of @gild-ui/react', () => {
@@ -2540,6 +2564,69 @@ const mountedCases: ReadonlyArray<{
     vue: () =>
       h(Tooltip, { title: 'Back', defaultOpen: true, placement: 'left', hasArrow: false }, () =>
         h('button', { type: 'button' }, '<')
+      ),
+  },
+  {
+    name: 'Menu open, with rows, a divider and its trigger',
+    web: () =>
+      createElement(
+        ReactMenu,
+        {
+          trigger: createElement(ReactButton, null, 'File'),
+          defaultOpen: true,
+          'data-testid': 'menu',
+        },
+        createElement(ReactMenuItem, { value: 'new' }, 'New'),
+        createElement(ReactMenuDivider, null),
+        createElement(ReactMenuItem, { value: 'quit', shortcut: 'Ctrl+Q' }, 'Quit')
+      ),
+    vue: () =>
+      h(
+        Menu,
+        { defaultOpen: true, 'data-testid': 'menu' },
+        {
+          trigger: () => h(Button, null, () => 'File'),
+          default: () => [
+            h(MenuItem, { value: 'new' }, () => 'New'),
+            h(MenuDivider),
+            h(MenuItem, { value: 'quit', shortcut: 'Ctrl+Q' }, () => 'Quit'),
+          ],
+        }
+      ),
+  },
+  {
+    name: 'Menu open and empty, with its label',
+    web: () =>
+      createElement(ReactMenu, {
+        trigger: createElement(ReactButton, null, 'Recent'),
+        isOpen: true,
+        emptyLabel: 'Nothing yet',
+        align: 'end',
+      }),
+    vue: () =>
+      h(
+        Menu,
+        { isOpen: true, emptyLabel: 'Nothing yet', align: 'end' },
+        { trigger: () => h(Button, null, () => 'Recent') }
+      ),
+  },
+  {
+    name: 'ContextMenu open at a point',
+    web: () =>
+      createElement(
+        ReactContextMenu,
+        { isOpen: true, anchorPosition: { top: 40, left: 60 }, 'aria-label': 'Edit' },
+        createElement(ReactMenuItem, { value: 'copy' }, 'Copy'),
+        createElement(ReactMenuItem, { value: 'paste', disabled: true }, 'Paste')
+      ),
+    vue: () =>
+      h(
+        ContextMenu,
+        { isOpen: true, anchorPosition: { top: 40, left: 60 }, 'aria-label': 'Edit' },
+        () => [
+          h(MenuItem, { value: 'copy' }, () => 'Copy'),
+          h(MenuItem, { value: 'paste', disabled: true }, () => 'Paste'),
+        ]
       ),
   },
 ]

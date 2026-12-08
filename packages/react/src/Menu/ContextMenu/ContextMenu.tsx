@@ -13,20 +13,19 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
-  type ReactNode,
   type SyntheticEvent,
 } from 'react'
 import { styled } from '../../style/styled'
-import { type Theme } from '../../theme/themes'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { useTheme } from '../../styleEngine'
-import type { PaperElevation } from '../../Paper'
-import type { PopoverPosition } from '../../Popover/utils/computePopoverPosition'
+import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
+import { isContextMenuKey } from '@gild-ui/shared/dom/menu'
+import { contextMenuRootStyles } from '@gild-ui/shared/styles/Menu'
 import { MenuListSlot } from '../MenuListSlot'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { ContextMenuSlot } from './ContextMenu.types'
+import { mergeOverrides } from '#overrides'
+import type { ContextMenuProps } from './ContextMenu.types'
 import { MenuItem } from '../../MenuItem'
-import { MenuItems, type MenuItemData } from '../MenuItems'
+import { MenuItems } from '../MenuItems'
 import { MenuActivationContext } from '../MenuActivationContext'
 import type { MenuItemValue } from '../MenuListContext'
 import { MenuContext, type MenuContextValue } from '../MenuContext'
@@ -34,56 +33,11 @@ import { MenuPaper, type MenuPaperProps } from '../MenuPaper'
 import { useMenuPlacement } from '../hooks/useMenuPlacement'
 import type { MenuCloseReason } from '../Menu'
 
+export type { ContextMenuProps } from './ContextMenu.types'
+
 interface TargetProps {
   onContextMenu?: (event: MouseEvent<HTMLElement>) => void
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
-}
-
-export interface ContextMenuProps {
-  /** The element whose right-click opens the menu - the canvas, a row, a card. Its own `onContextMenu` / `onKeyDown` still run. Optional when the app opens the menu itself, with `isOpen` and `anchorPosition`. */
-  target?: ReactElement<TargetProps>
-  /** Whether the menu is open, when the app decides: it then opens at `anchorPosition` - from a hit test, a shortcut, a toolbar button - and asks to close through `onClose`, whatever was right-clicked. Without it, the menu opens at the target's right-click or context-menu key, as before. */
-  isOpen?: boolean
-  /** With `isOpen`: where the menu opens - a point in the window, client coordinates, as Popover's. A changed point moves the open list. Without one, the menu stays closed. */
-  anchorPosition?: PopoverPosition
-  /** `MenuItem` rows and `MenuDivider`s. */
-  children?: ReactNode
-  /** The rows as data, in place of `children`. */
-  items?: readonly MenuItemData[]
-  /** Fired when the menu asks to close, with why. */
-  onClose?: (event: SyntheticEvent, reason: MenuCloseReason) => void
-  /** Fired with a row's `value` when a row that has one is chosen. */
-  onSelect?: (value: MenuItemValue) => void
-  /** Fired with the key events of the menu's lists - the list and every submenu's - after the menu has handled them (the arrow keys, Home, End, type-ahead, Escape): `preventDefault()` here does not undo what the menu did. */
-  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
-  /** The least room between the list and the window's edge - a `theme.space` key. Default: `2`. */
-  marginThreshold?: keyof Theme['space']
-  /** Shadow depth of the surface. Default: `8`. */
-  /** Corner radius of the list, resolves against `theme.radii`. Default: `theme.defaults.surfaceRadius`, else square. */
-  borderRadius?: keyof Theme['radii']
-  elevation?: PaperElevation
-  /** Stacking layer from `theme.zOrder`. Default: `'modal'`. */
-  layer?: keyof Theme['zOrder']
-  /** Shown as one disabled row when the menu has no rows. Without it, the list stays empty. */
-  emptyLabel?: ReactNode
-  /** Accent color for every row - resolves to `theme.palette[color]`. */
-  color?: keyof Theme['palette']
-  /** Base text color for every row - resolves against `theme.text`. */
-  textColor?: keyof Theme['text']
-  /** Density token for every row - resolves against `theme.sizes`. */
-  size?: keyof Theme['sizes']
-  /** Compact vertical padding for every row. */
-  dense?: boolean
-  /** Names the list. */
-  'aria-label'?: string
-  /** The id of the `role="menu"` list. Default: a generated one. */
-  id?: string
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
-  style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is the box around the target, `paper` the surface of the list, `list` the `role="menu"` list - every submenu's too. The menu's own `role`, `id` and name win over `list`. */
-  slotProps?: SlotProps<ContextMenuSlot>
-  'data-testid'?: string
 }
 
 // Lays nothing out of its own: the target keeps its place, and the list is fixed in the window.
@@ -103,12 +57,9 @@ const ContextMenuList = styled(MenuListSlot, {
   label: 'ContextMenuList',
 })()
 
-const ContextMenuRoot = styled('div', { name: 'ContextMenu', label: 'ContextMenu' })({
-  display: 'contents',
-})
-
-const isMenuKey = (event: KeyboardEvent) =>
-  event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+const ContextMenuRoot = styled('div', { name: 'ContextMenu', label: 'ContextMenu' })(
+  contextMenuRootStyles
+)
 
 interface ContextMenuTargetProps {
   element: ReactElement<TargetProps>
@@ -227,7 +178,7 @@ export function ContextMenu({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     target?.props.onKeyDown?.(event)
-    if (isControlled || !isMenuKey(event)) return
+    if (isControlled || !isContextMenuKey(event)) return
     event.preventDefault()
     // From the keyboard it opens at the focused element's start corner.
     const { bottom, left } = (event.target as HTMLElement).getBoundingClientRect()

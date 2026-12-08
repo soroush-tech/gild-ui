@@ -405,6 +405,66 @@
         "LinkUnderline"
       ]
     },
+    "./Menu": {
+      "values": [
+        "ContextMenu",
+        "Menu",
+        "MenuDivider",
+        "MenuItems",
+        "MenuList",
+        "MenuListContext",
+        "useMenuListContext"
+      ],
+      "types": [
+        "ContextMenuEmits",
+        "ContextMenuOwnerState",
+        "ContextMenuProps",
+        "ContextMenuSlot",
+        "ContextMenuSlots",
+        "ContextMenuThemeConfig",
+        "MenuAlign",
+        "MenuCloseReason",
+        "MenuDividerData",
+        "MenuDividerOwnerState",
+        "MenuDividerProps",
+        "MenuDividerSlot",
+        "MenuDividerSlots",
+        "MenuDividerThemeConfig",
+        "MenuEmits",
+        "MenuItemData",
+        "MenuItemRowData",
+        "MenuItemValue",
+        "MenuItemsProps",
+        "MenuListContextValue",
+        "MenuListEmits",
+        "MenuListOwnerState",
+        "MenuListProps",
+        "MenuListSlot",
+        "MenuListSlots",
+        "MenuListThemeConfig",
+        "MenuOwnerState",
+        "MenuProps",
+        "MenuSlot",
+        "MenuSlots",
+        "MenuStep",
+        "MenuThemeConfig"
+      ]
+    },
+    "./MenuItem": {
+      "values": ["MenuItem"],
+      "types": [
+        "MenuItemColor",
+        "MenuItemEmits",
+        "MenuItemOwnerState",
+        "MenuItemProps",
+        "MenuItemRole",
+        "MenuItemSize",
+        "MenuItemSlot",
+        "MenuItemSlots",
+        "MenuItemTextColor",
+        "MenuItemThemeConfig"
+      ]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [

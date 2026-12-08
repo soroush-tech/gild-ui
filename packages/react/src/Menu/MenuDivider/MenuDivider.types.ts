@@ -1,10 +1,14 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { StyleOverride } from '#overrides'
 
-/** The resolved props MenuDivider's styled elements receive - what `ownerState` exposes. */
-export type MenuDividerOwnerState = Record<string, unknown>
+export type {
+  MenuDividerOwnerState,
+  MenuDividerSlot,
+  MenuDividerThemeConfig,
+} from '@gild-ui/shared/props/MenuDivider'
 
-/** The slots of MenuDivider a theme can style with `styleOverrides`. */
-export type MenuDividerSlot = 'root'
-
-/** What `theme.components.MenuDivider` takes. */
-export type MenuDividerThemeConfig = ComponentConfig<MenuDividerOwnerState, MenuDividerSlot>
+export interface MenuDividerProps {
+  className?: string
+  /** Overrides the CSS of the divider: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  'data-testid'?: string
+}

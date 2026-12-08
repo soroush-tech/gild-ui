@@ -74,6 +74,10 @@ import type * as WebLinearProgress from '@gild-ui/react/LinearProgress'
 import type * as PhoneLinearProgress from '@gild-ui/react-native/LinearProgress'
 import type * as WebLink from '@gild-ui/react/Link'
 import type * as PhoneLink from '@gild-ui/react-native/Link'
+import type * as WebMenu from '@gild-ui/react/Menu'
+import type * as PhoneMenu from '@gild-ui/react-native/Menu'
+import type * as WebMenuItem from '@gild-ui/react/MenuItem'
+import type * as PhoneMenuItem from '@gild-ui/react-native/MenuItem'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as PhoneModal from '@gild-ui/react-native/Modal'
 import type * as WebNavTree from '@gild-ui/react/NavTree'
@@ -139,6 +143,12 @@ type Components = {
   Image: [WebImage.ImageProps, PhoneImage.ImageProps]
   LinearProgress: [WebLinearProgress.LinearProgressProps, PhoneLinearProgress.LinearProgressProps]
   Link: [WebLink.LinkProps, PhoneLink.LinkProps]
+  ContextMenu: [WebMenu.ContextMenuProps, PhoneMenu.ContextMenuProps]
+  Menu: [WebMenu.MenuProps, PhoneMenu.MenuProps]
+  MenuDivider: [WebMenu.MenuDividerProps, PhoneMenu.MenuDividerProps]
+  MenuItems: [WebMenu.MenuItemsProps, PhoneMenu.MenuItemsProps]
+  MenuList: [WebMenu.MenuListProps, PhoneMenu.MenuListProps]
+  MenuItem: [WebMenuItem.MenuItemProps, PhoneMenuItem.MenuItemProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
   NavGroup: [WebNavTree.NavGroupProps, PhoneNavTree.NavGroupProps]
   NavLink: [WebNavTree.NavLinkProps, PhoneNavTree.NavLinkProps]

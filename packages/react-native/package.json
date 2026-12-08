@@ -62,6 +62,8 @@
     "./Image": "./src/Image/index.ts",
     "./LinearProgress": "./src/LinearProgress/index.ts",
     "./Link": "./src/Link/index.ts",
+    "./Menu": "./src/Menu/index.ts",
+    "./MenuItem": "./src/MenuItem/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./NavTree": "./src/NavTree/index.ts",
     "./Paper": "./src/Paper/index.ts",
@@ -401,6 +403,26 @@
         "require": {
           "types": "./dist/Link.d.cts",
           "default": "./dist/Link.cjs"
+        }
+      },
+      "./Menu": {
+        "import": {
+          "types": "./dist/Menu.d.mts",
+          "default": "./dist/Menu.mjs"
+        },
+        "require": {
+          "types": "./dist/Menu.d.cts",
+          "default": "./dist/Menu.cjs"
+        }
+      },
+      "./MenuItem": {
+        "import": {
+          "types": "./dist/MenuItem.d.mts",
+          "default": "./dist/MenuItem.mjs"
+        },
+        "require": {
+          "types": "./dist/MenuItem.d.cts",
+          "default": "./dist/MenuItem.cjs"
         }
       },
       "./Modal": {

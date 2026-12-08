@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import {
   buttonColorTokens,
   menuAlignTokens,
@@ -192,10 +193,16 @@ export const IconsAndShortcuts: Story = {
 }
 
 export const Empty: Story = {
-  args: { emptyLabel: 'Coming soon' },
+  // No rows: the catalog example's children are left out, so the empty label shows.
+  args: { emptyLabel: 'Coming soon', children: undefined },
   render: (args) => (
     <Menu {...args} trigger={<Button variant="outlined">Remote branches</Button>} />
   ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Remote branches' }))
+    const label = await within(document.body).findByRole('menuitem', { name: 'Coming soon' })
+    await expect(label).toHaveAttribute('aria-disabled', 'true')
+  },
 }
 
 const barMenus = ['File', 'Edit', 'View']

@@ -211,6 +211,33 @@ import type {
   TooltipGroupProps as VueTooltipGroup,
   TooltipGroupSlots,
 } from '@gild-ui/vue/Tooltip'
+import type {
+  ContextMenuProps as WebContextMenu,
+  MenuDividerProps as WebMenuDivider,
+  MenuItemsProps as WebMenuItems,
+  MenuListProps as WebMenuList,
+  MenuProps as WebMenu,
+} from '@gild-ui/react/Menu'
+import type {
+  ContextMenuEmits,
+  ContextMenuProps as VueContextMenu,
+  ContextMenuSlots,
+  MenuDividerProps as VueMenuDivider,
+  MenuDividerSlots,
+  MenuEmits,
+  MenuItemsProps as VueMenuItems,
+  MenuListEmits,
+  MenuListProps as VueMenuList,
+  MenuListSlots,
+  MenuProps as VueMenu,
+  MenuSlots,
+} from '@gild-ui/vue/Menu'
+import type { MenuItemProps as WebMenuItem } from '@gild-ui/react/MenuItem'
+import type {
+  MenuItemEmits,
+  MenuItemProps as VueMenuItem,
+  MenuItemSlots,
+} from '@gild-ui/vue/MenuItem'
 import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
@@ -416,6 +443,10 @@ interface OwnForms {
    * the `element` the tooltip is about.
    */
   Tooltip: 'slots' | 'ref'
+  /** The rows as data: a row's label, icon, shortcut and empty label are each framework's nodes. */
+  Menu: 'items'
+  ContextMenu: 'items'
+  MenuItems: 'items'
 }
 type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
 
@@ -1021,3 +1052,82 @@ export const tooltipGroup: [
   SameThemeSlots<WebTooltipGroup, VueTooltipGroup>,
   SameStyle<WebTooltipGroup, VueTooltipGroup>,
 ] = [true, true, true, true, true]
+
+export const menu: [
+  SameProps<WebMenu, VueMenu, keyof MenuSlots | OwnForm<'Menu'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebMenu, VueMenu, VueAdd<'Menu'>, VueAttributes>,
+  SameSlots<WebMenu, MenuSlots, NotSlot<'Menu'>, 'trigger'>,
+  SameThemeSlots<WebMenu, VueMenu>,
+  SameSlotAttributes<WebMenu, VueMenu>,
+  SameStyle<WebMenu, VueMenu>,
+  Equal<keyof MenuEmits, 'open' | 'close' | 'update:isOpen' | 'step' | 'select' | 'keydown'>,
+] = [true, true, true, true, true, true, true]
+
+export const contextMenu: [
+  SameProps<
+    WebContextMenu,
+    VueContextMenu,
+    keyof ContextMenuSlots | OwnForm<'ContextMenu'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebContextMenu, VueContextMenu, VueAdd<'ContextMenu'>, VueAttributes>,
+  SameSlots<WebContextMenu, ContextMenuSlots, NotSlot<'ContextMenu'>, 'target'>,
+  SameThemeSlots<WebContextMenu, VueContextMenu>,
+  SameSlotAttributes<WebContextMenu, VueContextMenu>,
+  SameStyle<WebContextMenu, VueContextMenu>,
+  Equal<keyof ContextMenuEmits, 'close' | 'update:isOpen' | 'select' | 'keydown'>,
+] = [true, true, true, true, true, true, true]
+
+export const menuList: [
+  SameProps<
+    WebMenuList,
+    VueMenuList,
+    keyof MenuListSlots | OwnForm<'MenuList'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebMenuList, VueMenuList, VueAdd<'MenuList'>, VueAttributes>,
+  SameSlots<WebMenuList, MenuListSlots, NotSlot<'MenuList'>>,
+  SameThemeSlots<WebMenuList, VueMenuList>,
+  SameSlotAttributes<WebMenuList, VueMenuList>,
+  SameStyle<WebMenuList, VueMenuList>,
+  Equal<keyof MenuListEmits, 'select' | 'keydown'>,
+] = [true, true, true, true, true, true, true]
+
+// Its rows only, drawn as `MenuItem`s and `MenuDivider`s: no element of its own, and no slots (Vue
+// declares none, `Record<never, never>`).
+export const menuItems: [
+  SameProps<WebMenuItems, VueMenuItems, OwnForm<'MenuItems'>>,
+  OnlyAdds<WebMenuItems, VueMenuItems, VueAdd<'MenuItems'>>,
+  SameSlots<WebMenuItems, Record<never, never>, NotSlot<'MenuItems'>>,
+  SameThemeSlots<WebMenuItems, VueMenuItems>,
+  SameStyle<WebMenuItems, VueMenuItems>,
+] = [true, true, true, true, true]
+
+export const menuDivider: [
+  SameProps<
+    WebMenuDivider,
+    VueMenuDivider,
+    keyof MenuDividerSlots | OwnForm<'MenuDivider'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebMenuDivider, VueMenuDivider, VueAdd<'MenuDivider'>, VueAttributes>,
+  SameSlots<WebMenuDivider, MenuDividerSlots, NotSlot<'MenuDivider'>>,
+  SameThemeSlots<WebMenuDivider, VueMenuDivider>,
+  SameSlotAttributes<WebMenuDivider, VueMenuDivider>,
+  SameStyle<WebMenuDivider, VueMenuDivider>,
+] = [true, true, true, true, true, true]
+
+export const menuItem: [
+  SameProps<
+    WebMenuItem,
+    VueMenuItem,
+    keyof MenuItemSlots | OwnForm<'MenuItem'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebMenuItem, VueMenuItem, VueAdd<'MenuItem'>, VueAttributes>,
+  SameSlots<WebMenuItem, MenuItemSlots, NotSlot<'MenuItem'>>,
+  SameThemeSlots<WebMenuItem, VueMenuItem>,
+  SameSlotAttributes<WebMenuItem, VueMenuItem>,
+  SameStyle<WebMenuItem, VueMenuItem>,
+  Equal<keyof MenuItemEmits, 'click' | 'select'>,
+] = [true, true, true, true, true, true, true]
