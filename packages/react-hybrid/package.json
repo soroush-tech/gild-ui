@@ -86,6 +86,7 @@
     "./Slide": "./src/Slide/index.ts",
     "./Snackbar": "./src/Snackbar/index.ts",
     "./Switch": "./src/Switch/index.ts",
+    "./Table": "./src/Table/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./ToggleButton": "./src/ToggleButton/index.ts",
@@ -1203,6 +1204,26 @@
         "require": {
           "types": "./dist/web/Switch.d.cts",
           "default": "./dist/web/Switch.cjs"
+        }
+      },
+      "./Table": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Table.d.mts",
+            "default": "./dist/native/Table.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Table.d.cts",
+            "default": "./dist/native/Table.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Table.d.mts",
+          "default": "./dist/web/Table.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Table.d.cts",
+          "default": "./dist/web/Table.cjs"
         }
       },
       "./TextInput": {

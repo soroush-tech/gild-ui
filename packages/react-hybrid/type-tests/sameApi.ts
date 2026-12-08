@@ -123,6 +123,8 @@ import type * as WebSnackbar from '@gild-ui/react/Snackbar'
 import type * as HybridSnackbar from '@gild-ui/react-hybrid/Snackbar'
 import type * as WebSwitch from '@gild-ui/react/Switch'
 import type * as HybridSwitch from '@gild-ui/react-hybrid/Switch'
+import type * as WebTable from '@gild-ui/react/Table'
+import type * as HybridTable from '@gild-ui/react-hybrid/Table'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as HybridTextInput from '@gild-ui/react-hybrid/TextInput'
 import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
@@ -214,6 +216,19 @@ type Components = {
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Snackbar: [WebSnackbar.SnackbarProps, HybridSnackbar.SnackbarProps]
   Switch: [WebSwitch.SwitchProps, HybridSwitch.SwitchProps]
+  Table: [WebTable.TableProps, HybridTable.TableProps]
+  TableBody: [WebTable.TableBodyProps, HybridTable.TableBodyProps]
+  TableCell: [WebTable.TableCellProps, HybridTable.TableCellProps]
+  TableContainer: [WebTable.TableContainerProps, HybridTable.TableContainerProps]
+  TableFooter: [WebTable.TableFooterProps, HybridTable.TableFooterProps]
+  TableHead: [WebTable.TableHeadProps, HybridTable.TableHeadProps]
+  TablePagination: [WebTable.TablePaginationProps, HybridTable.TablePaginationProps]
+  TablePaginationActions: [
+    WebTable.TablePaginationActionsProps,
+    HybridTable.TablePaginationActionsProps,
+  ]
+  TableRow: [WebTable.TableRowProps, HybridTable.TableRowProps]
+  TableSortLabel: [WebTable.TableSortLabelProps, HybridTable.TableSortLabelProps]
   TextInput: [WebTextInput.TextInputProps, HybridTextInput.TextInputProps]
   ToggleButton: [WebToggleButton.ToggleButtonProps, HybridToggleButton.ToggleButtonProps]
   ToggleButtonGroup: [
@@ -306,6 +321,19 @@ type Exported = {
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   Snackbar: [typeof WebSnackbar.Snackbar, typeof HybridSnackbar.Snackbar]
   Switch: [typeof WebSwitch.Switch, typeof HybridSwitch.Switch]
+  Table: [typeof WebTable.Table, typeof HybridTable.Table]
+  TableBody: [typeof WebTable.TableBody, typeof HybridTable.TableBody]
+  TableCell: [typeof WebTable.TableCell, typeof HybridTable.TableCell]
+  TableContainer: [typeof WebTable.TableContainer, typeof HybridTable.TableContainer]
+  TableFooter: [typeof WebTable.TableFooter, typeof HybridTable.TableFooter]
+  TableHead: [typeof WebTable.TableHead, typeof HybridTable.TableHead]
+  TablePagination: [typeof WebTable.TablePagination, typeof HybridTable.TablePagination]
+  TablePaginationActions: [
+    typeof WebTable.TablePaginationActions,
+    typeof HybridTable.TablePaginationActions,
+  ]
+  TableRow: [typeof WebTable.TableRow, typeof HybridTable.TableRow]
+  TableSortLabel: [typeof WebTable.TableSortLabel, typeof HybridTable.TableSortLabel]
   TextInput: [typeof WebTextInput.TextInput, typeof HybridTextInput.TextInput]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
   ToggleButton: [typeof WebToggleButton.ToggleButton, typeof HybridToggleButton.ToggleButton]

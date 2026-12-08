@@ -110,6 +110,12 @@ export const HYBRID_REACT_IMPORTS: readonly string[] = [
   'NumberInput/hooks/useNumberInput',
   // The items of a pagination, from its count and its page: React and the shared logic alone (2026-12-08).
   'Pagination/hooks/usePagination',
+  // A table's rows from its data, its sort, its selection and its pages: React and the shared logic alone,
+  // exported as they are, so a table's state is the same on every platform (2026-12-08).
+  'Table/TableControl/TableControl',
+  'Table/hooks/useTablePagination',
+  'Table/hooks/useTableSelection',
+  'Table/hooks/useTableSort',
 ]
 
 /**

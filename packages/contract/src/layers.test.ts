@@ -305,6 +305,10 @@ describe('hybridReactImports', () => {
     expect(HYBRID_REACT_IMPORTS).toEqual([
       'NumberInput/hooks/useNumberInput',
       'Pagination/hooks/usePagination',
+      'Table/TableControl/TableControl',
+      'Table/hooks/useTablePagination',
+      'Table/hooks/useTableSelection',
+      'Table/hooks/useTableSort',
     ])
     expect(hybridReactImports(packages).problems).toEqual([])
   })
