@@ -125,6 +125,8 @@ export function ContextMenu({
   const surfaceRef = useRef<HTMLDivElement>(null)
   // Where focus was when the menu opened - it goes back there.
   const returnFocusRef = useRef<HTMLElement | null>(null)
+  // Set while a close gives the focus back: its leaving the box is that close, not a blur.
+  const isReturningFocusRef = useRef(false)
   const generatedListId = useId()
   const listId = id ?? generatedListId
 
@@ -158,7 +160,10 @@ export function ContextMenu({
     (event: SyntheticEvent, reason: MenuCloseReason) => {
       if (!isControlled) setOpenPoint(null)
       onClose?.(event, reason)
-      if (reason !== 'blur') returnFocusRef.current?.focus()
+      if (reason === 'blur') return
+      isReturningFocusRef.current = true
+      returnFocusRef.current?.focus()
+      isReturningFocusRef.current = false
     },
     [isControlled, onClose]
   )
@@ -195,7 +200,8 @@ export function ContextMenu({
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget as Node | null
-    if (isOpen && !event.currentTarget.contains(next)) close(event, 'blur')
+    if (isOpen && !isReturningFocusRef.current && !event.currentTarget.contains(next))
+      close(event, 'blur')
   }
 
   const hasRows = items ? items.length > 0 : Children.toArray(children).length > 0

@@ -75,6 +75,8 @@ export const ContextMenu = defineComponent<
     const isOpen = computed(() => point.value !== null)
     // Where focus was when the menu opened - it goes back there.
     let returnFocus: HTMLElement | null = null
+    // Set while a close gives the focus back: its leaving the box is that close, not a blur.
+    let isReturningFocus = false
 
     const { margin, renderSurface } = useMenuSurface(props, defaults, () => 'start')
     useMenuPlacement({
@@ -105,7 +107,10 @@ export const ContextMenu = defineComponent<
       if (!isControlled.value) openPoint.value = null
       emit('update:isOpen', false)
       emit('close', event, reason)
-      if (reason !== 'blur') returnFocus?.focus()
+      if (reason === 'blur') return
+      isReturningFocus = true
+      returnFocus?.focus()
+      isReturningFocus = false
     }
     provide(MenuActivationContext, (_value, event) => close(event, 'select'))
 
@@ -131,7 +136,8 @@ export const ContextMenu = defineComponent<
     }
     const handleFocusOut = (event: FocusEvent) => {
       const next = event.relatedTarget as Node | null
-      if (isOpen.value && !(event.currentTarget as HTMLElement).contains(next)) close(event, 'blur')
+      if (isOpen.value && !isReturningFocus && !(event.currentTarget as HTMLElement).contains(next))
+        close(event, 'blur')
     }
 
     return () => {

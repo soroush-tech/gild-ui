@@ -594,6 +594,32 @@ describe('ContextMenu', () => {
     expect(document.activeElement).toBe(document.querySelector('#before'))
   })
 
+  it('closes once, with its first reason, as the focus goes back to an element outside it', async () => {
+    const isOpen = ref(false)
+    const onClose = vi.fn()
+    mountThemed(() => [
+      h('button', { id: 'before' }),
+      h(
+        ContextMenu,
+        {
+          isOpen: isOpen.value,
+          anchorPosition: { top: 40, left: 50 },
+          onClose,
+          'onUpdate:isOpen': (value: boolean) => (isOpen.value = value),
+        },
+        { default: rows }
+      ),
+    ])
+    must(document.querySelector<HTMLElement>('#before')).focus()
+    isOpen.value = true
+    await settle()
+    key(row('Cut'), 'Escape')
+    await settle()
+    expect(document.activeElement).toBe(document.querySelector('#before'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(onClose).toHaveBeenCalledWith(expect.any(KeyboardEvent), 'escapeKey')
+  })
+
   it('stays closed when controlled with no point, and needs no target', async () => {
     mountThemed(() => h(ContextMenu, { isOpen: true }, { default: rows }))
     await settle()
