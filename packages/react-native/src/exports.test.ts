@@ -65,6 +65,7 @@ import * as Menu from './Menu'
 import * as MenuItem from './MenuItem'
 import * as Table from './Table'
 import * as Select from './Select'
+import * as Tabs from './Tabs'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
 vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))
@@ -144,6 +145,7 @@ const entries = {
   './MenuItem': MenuItem,
   './Table': Table,
   './Select': Select,
+  './Tabs': Tabs,
 }
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria

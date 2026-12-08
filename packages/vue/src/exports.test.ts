@@ -64,6 +64,7 @@ import * as Menu from './Menu'
 import * as MenuItem from './MenuItem'
 import * as Table from './Table'
 import * as Select from './Select'
+import * as Tabs from './Tabs'
 
 interface Names {
   values: string[]
@@ -139,6 +140,7 @@ const entries = {
   './MenuItem': MenuItem,
   './Table': Table,
   './Select': Select,
+  './Tabs': Tabs,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -242,6 +244,23 @@ const added: Record<string, Names> = {
       'TableRowSlots',
       'TableSlots',
       'TableSortLabelSlots',
+    ],
+  },
+  './Tabs': {
+    values: [],
+    types: [
+      'TabContextEmits',
+      'TabContextSlots',
+      'TabEmits',
+      'TabListEmits',
+      'TabListSlots',
+      'TabPanelSlots',
+      'TabScrollButtonEmits',
+      'TabScrollButtonSlots',
+      'TabSlots',
+      'TabsElements',
+      'TabsEmits',
+      'TabsSlots',
     ],
   },
   './TextInput': { values: [], types: ['TextInputEmits'] },

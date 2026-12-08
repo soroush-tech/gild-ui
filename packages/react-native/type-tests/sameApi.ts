@@ -120,6 +120,8 @@ import type * as WebSwitch from '@gild-ui/react/Switch'
 import type * as PhoneSwitch from '@gild-ui/react-native/Switch'
 import type * as WebTable from '@gild-ui/react/Table'
 import type * as PhoneTable from '@gild-ui/react-native/Table'
+import type * as WebTabs from '@gild-ui/react/Tabs'
+import type * as PhoneTabs from '@gild-ui/react-native/Tabs'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
 import type * as WebTooltip from '@gild-ui/react/Tooltip'
@@ -219,6 +221,12 @@ type Components = {
   ]
   TableRow: [WebTable.TableRowProps, PhoneTable.TableRowProps]
   TableSortLabel: [WebTable.TableSortLabelProps, PhoneTable.TableSortLabelProps]
+  Tab: [WebTabs.TabProps, PhoneTabs.TabProps]
+  TabContext: [WebTabs.TabContextProps, PhoneTabs.TabContextProps]
+  TabList: [WebTabs.TabListProps, PhoneTabs.TabListProps]
+  TabPanel: [WebTabs.TabPanelProps, PhoneTabs.TabPanelProps]
+  TabScrollButton: [WebTabs.TabScrollButtonProps, PhoneTabs.TabScrollButtonProps]
+  Tabs: [WebTabs.TabsProps, PhoneTabs.TabsProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]
   TooltipGroup: [WebTooltip.TooltipGroupProps, PhoneTooltip.TooltipGroupProps]

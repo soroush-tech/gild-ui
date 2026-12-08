@@ -58,6 +58,9 @@ import type { SidebarItemThemeConfig } from '@gild-ui/shared/props/SidebarItem'
 import type { SkeletonThemeConfig } from '@gild-ui/shared/props/Skeleton'
 import type { SnackbarThemeConfig } from '@gild-ui/shared/props/Snackbar'
 import type { SwitchThemeConfig } from '@gild-ui/shared/props/Switch'
+import type { TabThemeConfig } from '@gild-ui/shared/props/Tab'
+import type { TabPanelThemeConfig } from '@gild-ui/shared/props/TabPanel'
+import type { TabScrollButtonThemeConfig } from '@gild-ui/shared/props/TabScrollButton'
 import type { TableThemeConfig } from '@gild-ui/shared/props/Table'
 import type { TableBodyThemeConfig } from '@gild-ui/shared/props/TableBody'
 import type { TableCellThemeConfig } from '@gild-ui/shared/props/TableCell'
@@ -68,6 +71,7 @@ import type { TablePaginationThemeConfig } from '@gild-ui/shared/props/TablePagi
 import type { TablePaginationActionsThemeConfig } from '@gild-ui/shared/props/TablePaginationActions'
 import type { TableRowThemeConfig } from '@gild-ui/shared/props/TableRow'
 import type { TableSortLabelThemeConfig } from '@gild-ui/shared/props/TableSortLabel'
+import type { TabsThemeConfig } from '@gild-ui/shared/props/Tabs'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
@@ -144,6 +148,9 @@ export interface ThemeComponents {
   Skeleton?: SkeletonThemeConfig
   Snackbar?: SnackbarThemeConfig
   Switch?: SwitchThemeConfig
+  Tab?: TabThemeConfig
+  TabPanel?: TabPanelThemeConfig
+  TabScrollButton?: TabScrollButtonThemeConfig
   Table?: TableThemeConfig
   TableBody?: TableBodyThemeConfig
   TableCell?: TableCellThemeConfig
@@ -154,6 +161,7 @@ export interface ThemeComponents {
   TablePaginationActions?: TablePaginationActionsThemeConfig
   TableRow?: TableRowThemeConfig
   TableSortLabel?: TableSortLabelThemeConfig
+  Tabs?: TabsThemeConfig
   TextInput?: TextInputThemeConfig
   Tooltip?: TooltipThemeConfig
   Typography?: TypographyThemeConfig

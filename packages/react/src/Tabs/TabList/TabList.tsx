@@ -1,12 +1,13 @@
 'use client'
 
 import { useMemo } from 'react'
-import { Tabs, type TabsProps } from '../Tabs'
+import { Tabs } from '../Tabs'
 import { TabListContext } from '../TabListContext'
 import type { TabValue } from '../TabsContext'
 import { useTabsValue } from '../TabsValueContext'
+import type { TabListProps } from './TabList.types'
 
-export type TabListProps = Omit<TabsProps, 'value' | 'defaultValue'>
+export type { TabListProps } from './TabList.types'
 
 /**
  * @description The `Tabs` of a `TabContext`: it shows the context's value and chooses through it,

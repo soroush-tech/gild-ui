@@ -348,6 +348,33 @@ import type {
   TableSortLabelProps as VueTableSortLabel,
   TableSortLabelSlots,
 } from '@gild-ui/vue/Table'
+import type {
+  TabContextProps as WebTabContext,
+  TabListProps as WebTabList,
+  TabPanelProps as WebTabPanel,
+  TabProps as WebTab,
+  TabScrollButtonProps as WebTabScrollButton,
+  TabsProps as WebTabs,
+} from '@gild-ui/react/Tabs'
+import type {
+  TabContextEmits,
+  TabContextProps as VueTabContext,
+  TabContextSlots,
+  TabEmits,
+  TabListEmits,
+  TabListProps as VueTabList,
+  TabListSlots,
+  TabPanelProps as VueTabPanel,
+  TabPanelSlots,
+  TabProps as VueTab,
+  TabScrollButtonEmits,
+  TabScrollButtonProps as VueTabScrollButton,
+  TabScrollButtonSlots,
+  TabSlots,
+  TabsEmits,
+  TabsProps as VueTabs,
+  TabsSlots,
+} from '@gild-ui/vue/Tabs'
 import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
@@ -566,6 +593,13 @@ interface OwnForms {
   /** What the rows label says: a function that returns each framework's node. */
   TablePagination: 'displayedRowsLabel'
   TableSortLabel: 'iconProps'
+  /**
+   * An imperative handle (`updateIndicator`, `updateOverflow`): in Vue, what the component's template
+   * ref exposes. And the element swap: `slots.scrollButton` is a Vue component (its type is
+   * `TabsElements`: Vue's `TabsSlots` is its slots).
+   */
+  Tabs: 'action' | 'slots'
+  TabList: 'action' | 'slots'
 }
 type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
 
@@ -582,6 +616,8 @@ interface VueAdds {
   Rating: 'modelValue'
   RangeInput: 'modelValue'
   Autocomplete: 'modelValue'
+  Tabs: 'modelValue'
+  TabContext: 'modelValue'
 }
 type VueAdd<Name extends string> = Name extends keyof VueAdds ? VueAdds[Name] : never
 
@@ -1674,3 +1710,80 @@ export const tableControl: [
   SameThemeSlots<WebAnyTableControl, VueAnyTableControl>,
   SameStyle<WebAnyTableControl, VueAnyTableControl>,
 ] = [true, true, true, true, true]
+
+// --- The tabs --------------------------------------------------------------------
+
+export const tabs: [
+  SameProps<WebTabs, VueTabs, keyof TabsSlots | OwnForm<'Tabs'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebTabs, VueTabs, VueAdd<'Tabs'>, VueAttributes>,
+  SameSlots<WebTabs, TabsSlots, NotSlot<'Tabs'>>,
+  SameThemeSlots<WebTabs, VueTabs>,
+  SameSlotAttributes<WebTabs, VueTabs>,
+  SameStyle<WebTabs, VueTabs>,
+  Equal<keyof TabsEmits, 'change' | 'update:modelValue' | 'tabClose'>,
+] = [true, true, true, true, true, true, true]
+
+export const tabList: [
+  SameProps<
+    WebTabList,
+    VueTabList,
+    keyof TabListSlots | OwnForm<'TabList'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebTabList, VueTabList, VueAdd<'TabList'>, VueAttributes>,
+  SameSlots<WebTabList, TabListSlots, NotSlot<'TabList'>>,
+  SameThemeSlots<WebTabList, VueTabList>,
+  SameSlotAttributes<WebTabList, VueTabList>,
+  SameStyle<WebTabList, VueTabList>,
+  Equal<keyof TabListEmits, 'change' | 'tabClose'>,
+] = [true, true, true, true, true, true, true]
+
+// It provides the value to its tabs and panels and renders nothing of its own: no attributes.
+export const tabContext: [
+  SameProps<WebTabContext, VueTabContext, keyof TabContextSlots | OwnForm<'TabContext'>>,
+  OnlyAdds<WebTabContext, VueTabContext, VueAdd<'TabContext'>>,
+  SameSlots<WebTabContext, TabContextSlots, NotSlot<'TabContext'>>,
+  SameThemeSlots<WebTabContext, VueTabContext>,
+  SameSlotAttributes<WebTabContext, VueTabContext>,
+  SameStyle<WebTabContext, VueTabContext>,
+  Equal<keyof TabContextEmits, 'change' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+export const tab: [
+  SameProps<WebTab, VueTab, keyof TabSlots | OwnForm<'Tab'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebTab, VueTab, VueAdd<'Tab'>, VueAttributes>,
+  SameSlots<WebTab, TabSlots, NotSlot<'Tab'>>,
+  SameThemeSlots<WebTab, VueTab>,
+  SameSlotAttributes<WebTab, VueTab>,
+  SameStyle<WebTab, VueTab>,
+  Equal<keyof TabEmits, 'click'>,
+] = [true, true, true, true, true, true, true]
+
+export const tabPanel: [
+  SameProps<
+    WebTabPanel,
+    VueTabPanel,
+    keyof TabPanelSlots | OwnForm<'TabPanel'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebTabPanel, VueTabPanel, VueAdd<'TabPanel'>, VueAttributes>,
+  SameSlots<WebTabPanel, TabPanelSlots, NotSlot<'TabPanel'>>,
+  SameThemeSlots<WebTabPanel, VueTabPanel>,
+  SameSlotAttributes<WebTabPanel, VueTabPanel>,
+  SameStyle<WebTabPanel, VueTabPanel>,
+] = [true, true, true, true, true, true]
+
+export const tabScrollButton: [
+  SameProps<
+    WebTabScrollButton,
+    VueTabScrollButton,
+    keyof TabScrollButtonSlots | OwnForm<'TabScrollButton'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebTabScrollButton, VueTabScrollButton, VueAdd<'TabScrollButton'>, VueAttributes>,
+  SameSlots<WebTabScrollButton, TabScrollButtonSlots, NotSlot<'TabScrollButton'>>,
+  SameThemeSlots<WebTabScrollButton, VueTabScrollButton>,
+  SameSlotAttributes<WebTabScrollButton, VueTabScrollButton>,
+  SameStyle<WebTabScrollButton, VueTabScrollButton>,
+  Equal<keyof TabScrollButtonEmits, 'click'>,
+] = [true, true, true, true, true, true, true]

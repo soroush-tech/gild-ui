@@ -171,6 +171,15 @@ import {
   TableRow,
   TableSortLabel,
 } from '@gild-ui/vue/Table'
+import {
+  Tab as ReactTab,
+  TabContext as ReactTabContext,
+  TabList as ReactTabList,
+  TabPanel as ReactTabPanel,
+  TabScrollButton as ReactTabScrollButton,
+  Tabs as ReactTabs,
+} from '@gild-ui/react/Tabs'
+import { Tab, TabContext, TabList, TabPanel, TabScrollButton, Tabs } from '@gild-ui/vue/Tabs'
 
 configureReact({ serverTheme: darkTheme })
 configureVue({ serverTheme: darkTheme })
@@ -3264,6 +3273,47 @@ const cases: ReadonlyArray<{
       ]),
   },
   {
+    name: 'MenuList with a radio row, a shortcut, an icon, a disabled row with a note and an action',
+    web: () =>
+      createElement(
+        ReactMenuList,
+        { 'aria-label': 'Actions', id: 'list' },
+        createElement(
+          ReactMenuItem,
+          { value: 'grid', role: 'menuitemradio', selected: true },
+          'Grid'
+        ),
+        createElement(ReactMenuItem, { value: 'copy', shortcut: 'Ctrl+C' }, 'Copy'),
+        createElement(ReactMenuItem, { value: 'paste', startIcon: 'i' }, 'Paste'),
+        createElement(ReactMenuDivider, null),
+        createElement(ReactMenuItem, { value: 'cut', disabled: true, note: 'Soon' }, 'Cut'),
+        createElement(
+          ReactMenuItem,
+          {
+            value: 'tab',
+            secondaryAction: createElement('button', { type: 'button', tabIndex: -1 }, 'x'),
+          },
+          'Tab'
+        )
+      ),
+    vue: () =>
+      h(MenuList, { 'aria-label': 'Actions', id: 'list' }, () => [
+        h(MenuItem, { value: 'grid', role: 'menuitemradio', selected: true }, () => 'Grid'),
+        h(MenuItem, { value: 'copy', shortcut: 'Ctrl+C' }, () => 'Copy'),
+        h(MenuItem, { value: 'paste' }, { default: () => 'Paste', startIcon: () => 'i' }),
+        h(MenuDivider),
+        h(MenuItem, { value: 'cut', disabled: true, note: 'Soon' }, () => 'Cut'),
+        h(
+          MenuItem,
+          { value: 'tab' },
+          {
+            default: () => 'Tab',
+            secondaryAction: () => h('button', { type: 'button', tabindex: -1 }, 'x'),
+          }
+        ),
+      ]),
+  },
+  {
     name: 'MenuItem as a chosen option',
     web: () => createElement(ReactMenuItem, { value: 'a', selected: true }, 'A'),
     vue: () => h(MenuItem, { value: 'a', selected: true }, () => 'A'),
@@ -3582,6 +3632,204 @@ const cases: ReadonlyArray<{
           h(TableBody, null, () => h(TableRow, null, () => h(TableCell, null, () => 'B'))),
         ])
       ),
+  },
+  {
+    name: 'Tabs uncontrolled, with a disabled tab',
+    web: () =>
+      createElement(
+        ReactTabs,
+        { defaultValue: 'b', 'aria-label': 'Sections' } as Parameters<typeof ReactTabs>[0],
+        createElement(ReactTab, { value: 'a', label: 'A' }),
+        createElement(ReactTab, { value: 'b', label: 'B' }),
+        createElement(ReactTab, { value: 'c', label: 'C', disabled: true })
+      ),
+    vue: () =>
+      h(Tabs, { defaultValue: 'b', 'aria-label': 'Sections' }, () => [
+        h(Tab, { value: 'a', label: 'A' }),
+        h(Tab, { value: 'b', label: 'B' }),
+        h(Tab, { value: 'c', label: 'C', disabled: true }),
+      ]),
+  },
+  {
+    name: 'TabContext with a TabList and its panels, one kept mounted',
+    web: () =>
+      createElement(
+        ReactTabContext,
+        { defaultValue: 1 },
+        createElement(
+          ReactTabList,
+          null,
+          createElement(ReactTab, { value: 1, label: 'One' }),
+          createElement(ReactTab, { value: 2, label: 'Two' })
+        ),
+        createElement(ReactTabPanel, { value: 1 }, 'First'),
+        createElement(ReactTabPanel, { value: 2, shouldKeepMounted: true, p: 2 }, 'Second')
+      ),
+    vue: () =>
+      h(TabContext, { defaultValue: 1 }, () => [
+        h(TabList, null, () => [
+          h(Tab, { value: 1, label: 'One' }),
+          h(Tab, { value: 2, label: 'Two' }),
+        ]),
+        h(TabPanel, { value: 1 }, () => 'First'),
+        h(TabPanel, { value: 2, shouldKeepMounted: true, p: 2 }, () => 'Second'),
+      ]),
+  },
+  {
+    name: 'Tabs enclosed, closable, with icons and a secondary action',
+    web: () =>
+      createElement(
+        ReactTabs,
+        {
+          value: 'x',
+          variant: 'enclosed',
+          shouldAnnounceClose: true,
+          onTabClose: () => {},
+        },
+        createElement(ReactTab, { value: 'x', label: 'X', icon: 'i', closeLabel: 'Close X' }),
+        createElement(ReactTab, {
+          value: 'y',
+          label: 'Y',
+          iconPosition: 'start',
+          icon: 'j',
+          secondaryAction: createElement('span', null, '*'),
+        })
+      ),
+    vue: () =>
+      h(
+        Tabs,
+        { value: 'x', variant: 'enclosed', shouldAnnounceClose: true, onTabClose: () => {} },
+        () => [
+          h(Tab, { value: 'x', label: 'X', closeLabel: 'Close X' }, { icon: () => 'i' }),
+          h(
+            Tab,
+            { value: 'y', label: 'Y', iconPosition: 'start' },
+            { icon: () => 'j', secondaryAction: () => h('span', '*') }
+          ),
+        ]
+      ),
+  },
+  {
+    name: 'Tabs as a navigation, boxed, of links',
+    web: () =>
+      createElement(
+        ReactTabs,
+        { as: 'nav', variant: 'boxed', value: '/a', 'aria-label': 'Site' } as Parameters<
+          typeof ReactTabs
+        >[0],
+        createElement(ReactTab, { value: '/a', label: 'A', href: '/a' }),
+        createElement(ReactTab, { value: '/b', label: 'B', href: '/b' })
+      ),
+    vue: () =>
+      h(Tabs, { as: 'nav', variant: 'boxed', value: '/a', 'aria-label': 'Site' }, () => [
+        h(Tab, { value: '/a', label: 'A', href: '/a' }),
+        h(Tab, { value: '/b', label: 'B', href: '/b' }),
+      ]),
+  },
+  {
+    name: 'Tabs tonal, vertical, centered and full width, with content at both ends and slotProps',
+    web: () =>
+      createElement(
+        ReactTabs,
+        {
+          value: 0,
+          variant: 'tonal',
+          orientation: 'vertical',
+          isCentered: true,
+          fullWidth: true,
+          startContent: 's',
+          endContent: 'e',
+          className: 'mine',
+          style: webSheet.mark,
+          slotProps: { root: slot('root'), list: slot('list'), indicator: slot('indicator') },
+          'data-testid': 't',
+        },
+        createElement(ReactTab, { value: 0, label: 'Zero', slotProps: { label: slot('label') } }),
+        createElement(ReactTab, { value: 1, label: 'One' })
+      ),
+    vue: () =>
+      h(
+        Tabs,
+        {
+          value: 0,
+          variant: 'tonal',
+          orientation: 'vertical',
+          isCentered: true,
+          fullWidth: true,
+          class: 'mine',
+          style: vueSheet.mark,
+          slotProps: { root: slot('root'), list: slot('list'), indicator: slot('indicator') },
+          'data-testid': 't',
+        },
+        {
+          default: () => [
+            h(Tab, { value: 0, label: 'Zero', slotProps: { label: slot('label') } }),
+            h(Tab, { value: 1, label: 'One' }),
+          ],
+          startContent: () => 's',
+          endContent: () => 'e',
+        }
+      ),
+  },
+  {
+    name: 'Tabs that scroll, their buttons always shown',
+    web: () =>
+      createElement(
+        ReactTabs,
+        { value: 'a', overflowBehavior: 'scroll', scrollButtons: 'always' } as Parameters<
+          typeof ReactTabs
+        >[0],
+        createElement(ReactTab, { value: 'a', label: 'A' }),
+        createElement(ReactTab, { value: 'b', label: 'B' })
+      ),
+    vue: () =>
+      h(Tabs, { value: 'a', overflowBehavior: 'scroll', scrollButtons: 'always' }, () => [
+        h(Tab, { value: 'a', label: 'A' }),
+        h(Tab, { value: 'b', label: 'B' }),
+      ]),
+  },
+  {
+    name: 'Tabs closable without announcing it, an icon below, a tab as a div',
+    web: () =>
+      createElement(
+        ReactTabs,
+        { value: 'a', onTabClose: () => {} },
+        createElement(ReactTab, {
+          value: 'a',
+          label: 'A',
+          icon: 'i',
+          iconPosition: 'bottom',
+          closeLabel: 'Close A',
+          as: 'div',
+        })
+      ),
+    vue: () =>
+      h(Tabs, { value: 'a', onTabClose: () => {} }, () =>
+        h(
+          Tab,
+          { value: 'a', label: 'A', iconPosition: 'bottom', closeLabel: 'Close A', as: 'div' },
+          { icon: () => 'i' }
+        )
+      ),
+  },
+  {
+    name: 'TabScrollButton on its own',
+    web: () =>
+      createElement(ReactTabScrollButton, {
+        direction: 'end',
+        orientation: 'vertical',
+        disabled: true,
+        color: 'secondary',
+        'data-testid': 'b',
+      }),
+    vue: () =>
+      h(TabScrollButton, {
+        direction: 'end',
+        orientation: 'vertical',
+        disabled: true,
+        color: 'secondary',
+        'data-testid': 'b',
+      }),
   },
 ]
 
