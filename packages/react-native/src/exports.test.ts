@@ -37,6 +37,7 @@ import * as Breadcrumbs from './Breadcrumbs'
 import * as Card from './Card'
 import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
+import * as NavTree from './NavTree'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
@@ -92,6 +93,7 @@ const entries = {
   './Card': Card,
   './Chip': Chip,
   './FabMenu': FabMenu,
+  './NavTree': NavTree,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,

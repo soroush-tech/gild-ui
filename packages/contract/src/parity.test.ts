@@ -85,6 +85,12 @@ import { Card } from '@gild-ui/vue/Card'
 import { Chip } from '@gild-ui/vue/Chip'
 import { FabMenu as ReactFabMenu, FabMenuItem as ReactFabMenuItem } from '@gild-ui/react/FabMenu'
 import { FabMenu, FabMenuItem } from '@gild-ui/vue/FabMenu'
+import {
+  NavGroup as ReactNavGroup,
+  NavLink as ReactNavLink,
+  NavTree as ReactNavTree,
+} from '@gild-ui/react/NavTree'
+import { NavGroup, NavLink, NavTree } from '@gild-ui/vue/NavTree'
 import { FormControl as ReactFormControl } from '@gild-ui/react/FormControl'
 import { FormLabel as ReactFormLabel } from '@gild-ui/react/FormLabel'
 import { FormHelperText as ReactFormHelperText } from '@gild-ui/react/FormHelperText'
@@ -1746,6 +1752,144 @@ const cases: ReadonlyArray<{
           'data-x': '1',
         },
         () => h(FabMenuItem, { class: 'item', 'data-x': '1' }, () => 'Add')
+      )
+    },
+  },
+  {
+    name: 'NavTree with a group and its links',
+    web: () =>
+      createElement(
+        ReactNavTree,
+        null,
+        createElement(
+          ReactNavGroup,
+          { label: 'Guides' },
+          createElement(ReactNavLink, { href: '/a', isCurrent: true }, 'Start'),
+          createElement(ReactNavLink, { href: '/b', note: 'new' }, 'Theming')
+        )
+      ),
+    vue: () =>
+      h(NavTree, null, () =>
+        h(NavGroup, null, {
+          label: () => 'Guides',
+          default: () => [
+            h(NavLink, { href: '/a', isCurrent: true }, () => 'Start'),
+            h(NavLink, { href: '/b' }, { default: () => 'Theming', note: () => 'new' }),
+          ],
+        })
+      ),
+  },
+  {
+    name: 'NavTree of a color, with a collapsible group open and an external link',
+    web: () =>
+      createElement(
+        ReactNavTree,
+        { color: 'secondary', gap: 2, p: 1 },
+        createElement(
+          ReactNavGroup,
+          { label: 'More', isCollapsible: true, isOpen: true },
+          createElement(ReactNavLink, { href: 'https://x.test', isExternal: true }, 'Out'),
+          createElement(ReactNavLink, { href: '/c', color: 'primary' }, 'In')
+        ),
+        createElement(
+          ReactNavGroup,
+          { label: 'Closed', isCollapsible: true },
+          createElement(ReactNavLink, { href: '/d' }, 'Hidden')
+        )
+      ),
+    vue: () =>
+      h(NavTree, { color: 'secondary', gap: 2, p: 1 }, () => [
+        h(
+          NavGroup,
+          { isCollapsible: true, isOpen: true },
+          {
+            label: () => 'More',
+            default: () => [
+              h(NavLink, { href: 'https://x.test', isExternal: true }, () => 'Out'),
+              h(NavLink, { href: '/c', color: 'primary' }, () => 'In'),
+            ],
+          }
+        ),
+        h(
+          NavGroup,
+          { isCollapsible: true },
+          { label: () => 'Closed', default: () => h(NavLink, { href: '/d' }, () => 'Hidden') }
+        ),
+      ]),
+  },
+  {
+    name: 'NavTree with classes, attributes and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactNavTree,
+        { className: 'tree', style: sheet.mark, ...dataX },
+        createElement(
+          ReactNavGroup,
+          {
+            label: 'Guides',
+            className: 'group',
+            style: sheet.mark,
+            'data-g': 'g',
+            slotProps: {
+              root: { className: 'root', 'data-root': 'r' },
+              label: { className: 'label', 'aria-description': 'l' },
+              list: { className: 'list' },
+            },
+          } as Parameters<typeof ReactNavGroup>[0],
+          createElement(ReactNavLink, {
+            href: '/a',
+            note: 'new',
+            className: 'link',
+            style: sheet.mark,
+            target: '_self',
+            'aria-description': 'a',
+            slotProps: {
+              root: { className: 'root', 'data-root': 'r' },
+              label: { className: 'label' },
+              note: { className: 'note', 'data-n': 'n' },
+            },
+            children: 'Start',
+          } as Parameters<typeof ReactNavLink>[0])
+        )
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(NavTree, { class: 'tree', style: sheet.mark, 'data-x': '1' }, () =>
+        h(
+          NavGroup,
+          {
+            class: 'group',
+            style: sheet.mark,
+            'data-g': 'g',
+            slotProps: {
+              root: { className: 'root', 'data-root': 'r' },
+              label: { className: 'label', 'aria-description': 'l' },
+              list: { className: 'list' },
+            },
+          },
+          {
+            label: () => 'Guides',
+            default: () =>
+              h(
+                NavLink,
+                {
+                  href: '/a',
+                  class: 'link',
+                  style: sheet.mark,
+                  target: '_self',
+                  'aria-description': 'a',
+                  slotProps: {
+                    root: { className: 'root', 'data-root': 'r' },
+                    label: { className: 'label' },
+                    note: { className: 'note', 'data-n': 'n' },
+                  },
+                },
+                { default: () => 'Start', note: () => 'new' }
+              ),
+          }
+        )
       )
     },
   },

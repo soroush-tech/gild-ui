@@ -2,19 +2,15 @@
 
 import { useMemo } from 'react'
 import { styled } from '../../style/styled'
-import { type Theme } from '../../theme/themes'
-import { Flex, type FlexProps } from '../../Flex'
+import { navTreeStyles } from '@gild-ui/shared/styles/NavTree'
+import { Flex } from '../../Flex'
+import { mergeOverrides } from '#overrides'
 import { NavTreeContext } from '../NavTreeContext'
+import type { NavTreeProps } from './NavTree.types'
 
-export interface NavTreeProps extends FlexProps {
-  /** Palette color of the current page's pill, a hovered link and the focus ring - resolves to `theme.palette`. Default: `'primary'`. */
-  color?: keyof Theme['palette']
-}
+export type { NavTreeProps } from './NavTree.types'
 
-const NavTreeRoot = styled(Flex, { name: 'NavTree', label: 'NavTree' })(({ theme }) => ({
-  flexDirection: 'column',
-  gap: theme.space[1],
-}))
+const NavTreeRoot = styled(Flex, { name: 'NavTree', label: 'NavTree' })(navTreeStyles)
 
 /**
  * @description A tree of links to the pages of a site: its `NavGroup`s, each with its `NavLink`s,
@@ -27,7 +23,7 @@ export function NavTree({ color = 'primary', style, className, ...rest }: Readon
   const context = useMemo(() => ({ color }), [color])
   return (
     <NavTreeContext.Provider value={context}>
-      <NavTreeRoot {...rest} style={style} className={className} />
+      <NavTreeRoot {...rest} {...mergeOverrides({ style, className })} />
     </NavTreeContext.Provider>
   )
 }

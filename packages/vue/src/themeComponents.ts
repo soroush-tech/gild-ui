@@ -28,6 +28,9 @@ import type { GridThemeConfig } from '@gild-ui/shared/props/Grid'
 import type { IconThemeConfig } from '@gild-ui/shared/props/Icon'
 import type { ImageThemeConfig } from '@gild-ui/shared/props/Image'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
+import type { NavGroupThemeConfig } from '@gild-ui/shared/props/NavGroup'
+import type { NavLinkThemeConfig } from '@gild-ui/shared/props/NavLink'
+import type { NavTreeThemeConfig } from '@gild-ui/shared/props/NavTree'
 import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
@@ -74,6 +77,9 @@ export interface ThemeComponents {
   Icon?: IconThemeConfig
   Image?: ImageThemeConfig
   Modal?: ModalThemeConfig
+  NavGroup?: NavGroupThemeConfig
+  NavLink?: NavLinkThemeConfig
+  NavTree?: NavTreeThemeConfig
   Paper?: PaperThemeConfig
   TextInput?: TextInputThemeConfig
   Typography?: TypographyThemeConfig

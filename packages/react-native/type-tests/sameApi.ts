@@ -70,6 +70,8 @@ import type * as WebImage from '@gild-ui/react/Image'
 import type * as PhoneImage from '@gild-ui/react-native/Image'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as PhoneModal from '@gild-ui/react-native/Modal'
+import type * as WebNavTree from '@gild-ui/react/NavTree'
+import type * as PhoneNavTree from '@gild-ui/react-native/NavTree'
 import type * as WebPaper from '@gild-ui/react/Paper'
 import type * as PhonePaper from '@gild-ui/react-native/Paper'
 import type * as WebPortal from '@gild-ui/react/Portal'
@@ -123,6 +125,9 @@ type Components = {
   Icon: [WebIcon.IconProps, PhoneIcon.IconProps]
   Image: [WebImage.ImageProps, PhoneImage.ImageProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
+  NavGroup: [WebNavTree.NavGroupProps, PhoneNavTree.NavGroupProps]
+  NavLink: [WebNavTree.NavLinkProps, PhoneNavTree.NavLinkProps]
+  NavTree: [WebNavTree.NavTreeProps, PhoneNavTree.NavTreeProps]
   Paper: [WebPaper.PaperProps, PhonePaper.PaperProps]
   Portal: [WebPortal.PortalProps, PhonePortal.PortalProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]

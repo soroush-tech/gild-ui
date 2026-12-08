@@ -59,6 +59,7 @@
     "./Icon": "./src/Icon/index.ts",
     "./Image": "./src/Image/index.ts",
     "./Modal": "./src/Modal/index.ts",
+    "./NavTree": "./src/NavTree/index.ts",
     "./Paper": "./src/Paper/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
@@ -371,6 +372,16 @@
         "require": {
           "types": "./dist/Modal.d.cts",
           "default": "./dist/Modal.cjs"
+        }
+      },
+      "./NavTree": {
+        "import": {
+          "types": "./dist/NavTree.d.mts",
+          "default": "./dist/NavTree.mjs"
+        },
+        "require": {
+          "types": "./dist/NavTree.d.cts",
+          "default": "./dist/NavTree.cjs"
         }
       },
       "./Paper": {

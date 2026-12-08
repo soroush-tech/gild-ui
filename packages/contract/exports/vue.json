@@ -378,6 +378,26 @@
         "ModalThemeConfig"
       ]
     },
+    "./NavTree": {
+      "values": ["NavGroup", "NavLink", "NavTree"],
+      "types": [
+        "NavGroupOwnerState",
+        "NavGroupProps",
+        "NavGroupSlot",
+        "NavGroupSlots",
+        "NavGroupThemeConfig",
+        "NavLinkOwnerState",
+        "NavLinkProps",
+        "NavLinkSlot",
+        "NavLinkSlots",
+        "NavLinkThemeConfig",
+        "NavTreeOwnerState",
+        "NavTreeProps",
+        "NavTreeSlot",
+        "NavTreeSlots",
+        "NavTreeThemeConfig"
+      ]
+    },
     "./Paper": {
       "values": ["Paper"],
       "types": [

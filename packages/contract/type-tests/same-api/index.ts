@@ -151,6 +151,19 @@ import type {
   FabMenuItemProps as VueFabMenuItem,
   FabMenuItemSlots,
 } from '@gild-ui/vue/FabMenu'
+import type {
+  NavTreeProps as WebNavTree,
+  NavGroupProps as WebNavGroup,
+  NavLinkProps as WebNavLink,
+} from '@gild-ui/react/NavTree'
+import type {
+  NavTreeProps as VueNavTree,
+  NavTreeSlots,
+  NavGroupProps as VueNavGroup,
+  NavGroupSlots,
+  NavLinkProps as VueNavLink,
+  NavLinkSlots,
+} from '@gild-ui/vue/NavTree'
 import type { FormControlProps as WebFormControl } from '@gild-ui/react/FormControl'
 import type { FormControlProps as VueFormControl, FormControlSlots } from '@gild-ui/vue/FormControl'
 import type { FormLabelProps as WebFormLabel } from '@gild-ui/react/FormLabel'
@@ -365,6 +378,7 @@ type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name]
 /** What Vue adds: the `as` of a router link, and `modelValue` for `v-model`. */
 interface VueAdds {
   Checkbox: 'modelValue'
+  NavLink: 'as'
 }
 type VueAdd<Name extends string> = Name extends keyof VueAdds ? VueAdds[Name] : never
 
@@ -755,6 +769,48 @@ export const fabMenuItem: [
   SameThemeSlots<WebFabMenuItem, VueFabMenuItem>,
   SameSlotAttributes<WebFabMenuItem, VueFabMenuItem>,
   SameStyle<WebFabMenuItem, VueFabMenuItem>,
+] = [true, true, true, true, true, true]
+
+export const navTree: [
+  SameProps<
+    WebNavTree,
+    VueNavTree,
+    keyof NavTreeSlots | OwnForm<'NavTree'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebNavTree, VueNavTree, VueAdd<'NavTree'>, VueAttributes>,
+  SameSlots<WebNavTree, NavTreeSlots, NotSlot<'NavTree'>>,
+  SameThemeSlots<WebNavTree, VueNavTree>,
+  SameSlotAttributes<WebNavTree, VueNavTree>,
+  SameStyle<WebNavTree, VueNavTree>,
+] = [true, true, true, true, true, true]
+
+export const navGroup: [
+  SameProps<
+    WebNavGroup,
+    VueNavGroup,
+    keyof NavGroupSlots | OwnForm<'NavGroup'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebNavGroup, VueNavGroup, VueAdd<'NavGroup'>, VueAttributes>,
+  SameSlots<WebNavGroup, NavGroupSlots, NotSlot<'NavGroup'>>,
+  SameThemeSlots<WebNavGroup, VueNavGroup>,
+  SameSlotAttributes<WebNavGroup, VueNavGroup>,
+  SameStyle<WebNavGroup, VueNavGroup>,
+] = [true, true, true, true, true, true]
+
+export const navLink: [
+  SameProps<
+    WebNavLink,
+    VueNavLink,
+    keyof NavLinkSlots | OwnForm<'NavLink'>,
+    WebAnchorAttributes<HTMLAnchorElement>
+  >,
+  OnlyAdds<WebNavLink, VueNavLink, VueAdd<'NavLink'>, VueAnchorAttributes>,
+  SameSlots<WebNavLink, NavLinkSlots, NotSlot<'NavLink'>>,
+  SameThemeSlots<WebNavLink, VueNavLink>,
+  SameSlotAttributes<WebNavLink, VueNavLink>,
+  SameStyle<WebNavLink, VueNavLink>,
 ] = [true, true, true, true, true, true]
 
 export const formControl: [
