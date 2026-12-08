@@ -268,6 +268,21 @@
       "values": ["ThemeScript"],
       "types": ["ThemeScriptProps"]
     },
+    "./ToggleButton": {
+      "values": ["ToggleButton", "ToggleButtonGroup", "ToggleButtonGroupContext"],
+      "types": [
+        "ToggleButtonGroupContextValue",
+        "ToggleButtonGroupOwnerState",
+        "ToggleButtonGroupProps",
+        "ToggleButtonGroupSlot",
+        "ToggleButtonGroupThemeConfig",
+        "ToggleButtonOwnerState",
+        "ToggleButtonProps",
+        "ToggleButtonSlot",
+        "ToggleButtonThemeConfig",
+        "ToggleButtonValue"
+      ]
+    },
     "./Typography": {
       "values": ["Typography"],
       "types": [

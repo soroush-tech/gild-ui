@@ -75,6 +75,8 @@ import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as HybridTextInput from '@gild-ui/react-hybrid/TextInput'
 import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
 import type * as HybridThemeProvider from '@gild-ui/react-hybrid/ThemeProvider'
+import type * as WebToggleButton from '@gild-ui/react/ToggleButton'
+import type * as HybridToggleButton from '@gild-ui/react-hybrid/ToggleButton'
 import type * as WebTypography from '@gild-ui/react/Typography'
 import type * as HybridTypography from '@gild-ui/react-hybrid/Typography'
 import type * as WebView from '@gild-ui/react/View'
@@ -116,6 +118,11 @@ type Components = {
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   TextInput: [WebTextInput.TextInputProps, HybridTextInput.TextInputProps]
+  ToggleButton: [WebToggleButton.ToggleButtonProps, HybridToggleButton.ToggleButtonProps]
+  ToggleButtonGroup: [
+    WebToggleButton.ToggleButtonGroupProps,
+    HybridToggleButton.ToggleButtonGroupProps,
+  ]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
   View: [WebView.ViewProps, HybridView.ViewProps]
   Zoom: [WebZoom.ZoomProps, HybridZoom.ZoomProps]
@@ -160,6 +167,11 @@ type Exported = {
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   TextInput: [typeof WebTextInput.TextInput, typeof HybridTextInput.TextInput]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
+  ToggleButton: [typeof WebToggleButton.ToggleButton, typeof HybridToggleButton.ToggleButton]
+  ToggleButtonGroup: [
+    typeof WebToggleButton.ToggleButtonGroup,
+    typeof HybridToggleButton.ToggleButtonGroup,
+  ]
   Typography: [typeof WebTypography.Typography, typeof HybridTypography.Typography]
   View: [typeof WebView.View, typeof HybridView.View]
   Zoom: [typeof WebZoom.Zoom, typeof HybridZoom.Zoom]

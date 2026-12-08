@@ -62,6 +62,7 @@
     "./Slide": "./src/Slide/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
+    "./ToggleButton": "./src/ToggleButton/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
     "./Zoom": "./src/Zoom/index.ts",
@@ -694,6 +695,26 @@
         "require": {
           "types": "./dist/web/ThemeProvider.d.cts",
           "default": "./dist/web/ThemeProvider.cjs"
+        }
+      },
+      "./ToggleButton": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/ToggleButton.d.mts",
+            "default": "./dist/native/ToggleButton.mjs"
+          },
+          "require": {
+            "types": "./dist/web/ToggleButton.d.cts",
+            "default": "./dist/native/ToggleButton.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/ToggleButton.d.mts",
+          "default": "./dist/web/ToggleButton.mjs"
+        },
+        "require": {
+          "types": "./dist/web/ToggleButton.d.cts",
+          "default": "./dist/web/ToggleButton.cjs"
         }
       },
       "./Typography": {
