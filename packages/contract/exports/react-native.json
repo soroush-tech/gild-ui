@@ -123,6 +123,10 @@
       "values": ["Flex"],
       "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]
     },
+    "./Form": {
+      "values": ["Form", "FormContext"],
+      "types": ["FormContextValue", "FormOwnerState", "FormProps", "FormSlot", "FormThemeConfig"]
+    },
     "./Icon": {
       "values": ["Icon", "icons"],
       "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]

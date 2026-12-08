@@ -14,6 +14,7 @@ import * as Modal from './Modal'
 import * as styled from './styled'
 import * as animated from './animated'
 import * as Collapse from './Collapse'
+import * as Form from './Form'
 import * as Icon from './Icon'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
@@ -46,6 +47,7 @@ const entries = {
   './styled': styled,
   './animated': animated,
   './Collapse': Collapse,
+  './Form': Form,
   './Icon': Icon,
   './Accordion': Accordion,
   './Alert': Alert,

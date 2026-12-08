@@ -12,6 +12,7 @@ import * as Button from './Button'
 import * as TextInput from './TextInput'
 import * as Modal from './Modal'
 import * as Collapse from './Collapse'
+import * as Form from './Form'
 import * as Icon from './Icon'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
@@ -39,6 +40,7 @@ const entries = {
   './TextInput': TextInput,
   './Modal': Modal,
   './Collapse': Collapse,
+  './Form': Form,
   './Icon': Icon,
   './Accordion': Accordion,
   './Alert': Alert,
@@ -65,6 +67,7 @@ const added: Record<string, Names> = {
   './Chip': { values: [], types: ['ChipSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
+  './Form': { values: [], types: ['FormSlots'] },
   './Icon': { values: [], types: ['IconSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },

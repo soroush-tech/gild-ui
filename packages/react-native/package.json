@@ -38,6 +38,7 @@
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
+    "./Form": "./src/Form/index.ts",
     "./Icon": "./src/Icon/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
@@ -131,6 +132,16 @@
         "require": {
           "types": "./dist/Flex.d.cts",
           "default": "./dist/Flex.cjs"
+        }
+      },
+      "./Form": {
+        "import": {
+          "types": "./dist/Form.d.mts",
+          "default": "./dist/Form.mjs"
+        },
+        "require": {
+          "types": "./dist/Form.d.cts",
+          "default": "./dist/Form.cjs"
         }
       },
       "./Icon": {

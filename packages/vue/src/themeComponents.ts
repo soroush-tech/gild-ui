@@ -9,6 +9,7 @@ import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
 import type { ChipThemeConfig } from '@gild-ui/shared/props/Chip'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
+import type { FormThemeConfig } from '@gild-ui/shared/props/Form'
 import type { IconThemeConfig } from '@gild-ui/shared/props/Icon'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
@@ -35,6 +36,7 @@ export interface ThemeComponents {
   Chip?: ChipThemeConfig
   Collapse?: CollapseThemeConfig
   Flex?: FlexThemeConfig
+  Form?: FormThemeConfig
   Icon?: IconThemeConfig
   Modal?: ModalThemeConfig
   TextInput?: TextInputThemeConfig

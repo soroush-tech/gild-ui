@@ -140,6 +140,17 @@
         "GapToken"
       ]
     },
+    "./Form": {
+      "values": ["Form", "FormContext"],
+      "types": [
+        "FormContextValue",
+        "FormOwnerState",
+        "FormProps",
+        "FormSlot",
+        "FormSlots",
+        "FormThemeConfig"
+      ]
+    },
     "./Icon": {
       "values": ["Icon", "icons"],
       "types": [
