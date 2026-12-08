@@ -3,7 +3,8 @@ import { fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { overrides } from '../utils/test/overrides'
-import { Autocomplete, type AutocompleteProps } from './Autocomplete'
+import { Autocomplete } from './Autocomplete'
+import type { AutocompleteProps } from './Autocomplete.types'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,

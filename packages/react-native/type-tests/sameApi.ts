@@ -18,6 +18,8 @@ import type * as WebAlert from '@gild-ui/react/Alert'
 import type * as PhoneAlert from '@gild-ui/react-native/Alert'
 import type * as WebAppBar from '@gild-ui/react/AppBar'
 import type * as PhoneAppBar from '@gild-ui/react-native/AppBar'
+import type * as WebAutocomplete from '@gild-ui/react/Autocomplete'
+import type * as PhoneAutocomplete from '@gild-ui/react-native/Autocomplete'
 import type * as WebAvatar from '@gild-ui/react/Avatar'
 import type * as PhoneAvatar from '@gild-ui/react-native/Avatar'
 import type * as WebBackdrop from '@gild-ui/react/Backdrop'
@@ -103,6 +105,7 @@ type Components = {
   Alert: [WebAlert.AlertProps, PhoneAlert.AlertProps]
   AlertTitle: [WebAlert.AlertTitleProps, PhoneAlert.AlertTitleProps]
   AppBar: [WebAppBar.AppBarProps, PhoneAppBar.AppBarProps]
+  Autocomplete: [WebAutocomplete.AutocompleteProps, PhoneAutocomplete.AutocompleteProps]
   Avatar: [WebAvatar.AvatarProps, PhoneAvatar.AvatarProps]
   Backdrop: [WebBackdrop.BackdropProps, PhoneBackdrop.BackdropProps]
   Badge: [WebBadge.BadgeProps, PhoneBadge.BadgeProps]

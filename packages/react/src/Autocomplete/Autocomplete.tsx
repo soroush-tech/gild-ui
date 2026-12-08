@@ -8,268 +8,88 @@ import {
   useLayoutEffect,
   useRef,
   type MouseEvent,
-  type ReactNode,
   type RefObject,
 } from 'react'
-import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../style/styled'
 import { keep } from '@umber-style/rtl'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { AutocompleteSlot } from './Autocomplete.types'
-import { type StyleTheme, type Theme } from '../theme/themes'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { get, system, space } from '@soroush.tech/styled-system'
+import { mergeOverrides, type SlotProps } from '#overrides'
+import type { AutocompleteProps, AutocompleteSlot } from './Autocomplete.types'
+import { space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useTheme } from '../styleEngine'
-import { getSurfaceRadius } from '@gild-ui/core/utils'
-import { getFocusRing, getInputMinWidth } from '../utils/inputStyles'
 import { useFormControl } from '../FormControl'
 import { FormControlContext } from '../FormControl/FormControlContext'
 import { Chip } from '../Chip'
 import { Icon } from '../Icon'
 import { Portal } from '../Portal'
 import { themeDefault } from '@gild-ui/core/theme'
-import { inputVariantStyles } from '../utils/inputVariantStyles'
+import { inputVariantStyles } from '@gild-ui/shared/styles/inputVariantStyles'
 import { useAnchoredPlacement } from '../utils/useAnchoredPlacement'
-import { splitAttributes } from '../utils/splitAttributes'
+import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
-  useAutocomplete,
-  type AutocompleteChangeReason,
-  type AutocompleteInputReason,
-  type AutocompleteValue,
-} from './hooks/useAutocomplete'
-
-export type {
-  AutocompleteChangeReason,
-  AutocompleteInputReason,
-  AutocompleteValue,
-} from './hooks/useAutocomplete'
-
-type SettingKey = 'variant' | 'shouldAllowFreeText' | 'layer' | 'borderRadius' | 'bg'
-
-type LabelKey = 'clearLabel' | 'openLabel' | 'closeLabel' | 'loadingText' | 'noOptionsText'
-
-export type AutocompleteVariant = 'default' | 'outlined' | 'text' | 'underline'
-
-export interface AutocompleteProps<T = string, Multiple extends boolean | undefined = false>
-  extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
-  /** What can be chosen - strings, or anything `getOptionLabel` can say. */
-  options: readonly T[]
-  /** The chosen option - `null` for none - or, with `multiple`, the chosen list. Controlled with `onChange`. */
-  value?: AutocompleteValue<T, Multiple>
-  /** The choice at first, when uncontrolled. */
-  defaultValue?: AutocompleteValue<T, Multiple>
-  /** Fired as the choice changes, with why. */
-  onChange?: (
-    event: React.SyntheticEvent,
-    value: AutocompleteValue<T, Multiple>,
-    reason: AutocompleteChangeReason
-  ) => void
-  /** The text in the field. Controlled with `onInputChange`. */
-  inputValue?: string
-  /** Fired as the text changes, with why. */
-  onInputChange?: (
-    event: React.SyntheticEvent,
-    value: string,
-    reason: AutocompleteInputReason
-  ) => void
-  /** Chooses several: each shows as a `Chip`. */
-  multiple?: Multiple
-  /** Takes a typed text that is no option as the value - a string - on Enter, or on leaving the field. Default: `false`. */
-  shouldAllowFreeText?: boolean
-  /** What an option says, and what is typed to find it. Default: a string as it is, else its `label`. */
-  getOptionLabel?: (option: T) => string
-  /** Whether an option is the value. Default: `===`. */
-  isOptionEqualToValue?: (option: T, value: T) => boolean
-  /** The options that match what is typed. Default: those whose label holds it, in any case. */
-  filterOptions?: (options: readonly T[], state: { inputValue: string }) => readonly T[]
-  /** The group an option sits in - options of one group are next to one another. */
-  groupBy?: (option: T) => string
-  /** What an option shows in its row, in place of its label. */
-  renderOption?: (option: T, state: { isSelected: boolean; isHighlighted: boolean }) => ReactNode
-  /** Shows `loadingText` while there is nothing to list. Default: `false`. */
-  isLoading?: boolean
-  /** What the list says while it is loading - no built-in English. */
-  loadingText?: string
-  /** What the list says when nothing matches. Without it, the list stays closed. */
-  noOptionsText?: string
-  /** Names the clear control - without it, there is none. */
-  clearLabel?: string
-  /** Names the control that opens the list. */
-  openLabel?: string
-  /** Names the control that closes the list. */
-  closeLabel?: string
-  /** Names the control that removes a chip of `multiple`, by its label. Without it, a chip has none. */
-  getRemoveLabel?: (label: string) => string
-  placeholder?: string
-  /** Frame of the field. Default: its `FormControl`'s, else `'default'`. */
-  variant?: AutocompleteVariant
-  /** Resolves against `theme.sizes`. Default: its `FormControl`'s, else `'md'`. */
-  size?: keyof Theme['sizes']
-  /** Focus color - resolves to `theme.palette`. Default: its `FormControl`'s, else `'primary'`. */
-  color?: keyof Theme['palette']
-  /** Text color, resolves against `theme.text`. Default: the focus color. */
-  textColor?: keyof Theme['text']
-  /** Corner radius of the field - only the `default` and `outlined` frames - and of the list. Resolves against `theme.radii`. The field is square by default; the list takes `theme.defaults.surfaceRadius`. */
-  borderRadius?: keyof Theme['radii']
-  /** Background of the list, resolves against `theme.background`. Default: `'modal'`. */
-  bg?: keyof Theme['background']
-  disabled?: boolean
-  error?: boolean
-  required?: boolean
-  fullWidth?: boolean
-  name?: string
-  id?: string
-  /** Stacking layer of the list, from `theme.zOrder`. Default: `'modal'`. */
-  layer?: keyof Theme['zOrder']
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
-  style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<AutocompleteSlot>
-  /** On the field, as every `aria-*` attribute: the `role="combobox"` input. It names the list too. */
-  'aria-label'?: string
-  'aria-labelledby'?: string
-  'aria-describedby'?: string
-  /** On the field, as every `data-*` attribute. `slotProps.root` puts one on the frame. */
-  'data-testid'?: string
-}
+  autocompleteGroupLabelStyles,
+  autocompleteHasStatus,
+  autocompleteIndicatorLabel,
+  autocompleteIndicatorStyles,
+  autocompleteInputShouldForwardProp,
+  autocompleteInputStyles,
+  autocompleteListAria,
+  autocompleteListStyles,
+  autocompleteMargin,
+  autocompleteOptionLabel,
+  autocompleteOptionShouldForwardProp,
+  autocompleteOptionStyles,
+  autocompleteOrigins,
+  autocompletePopupShouldForwardProp,
+  autocompletePopupStyles,
+  autocompleteRootShouldForwardProp,
+  autocompleteRootStyles,
+  autocompleteStatusStyles,
+  autocompleteTagsStyles,
+  autocompleteWidthStyles,
+  filterAutocompleteOptions,
+  groupAutocompleteOptions,
+  isAutocompleteOptionEqual,
+  resolveAutocomplete,
+  type AutocompletePopupStyleProps,
+  type AutocompleteRootStyleProps,
+} from '@gild-ui/shared/styles/Autocomplete'
+import type { Theme } from '@gild-ui/shared/theme/themes'
+import { useAutocomplete } from './hooks/useAutocomplete'
 
 // ─── Frame ────────────────────────────────────────────────────────────────────
-
-interface RootStyle extends SpaceProps, Pick<LayoutProps, 'width' | 'minWidth' | 'maxWidth'> {
-  color: keyof Theme['palette']
-  textColor?: keyof Theme['text']
-  borderRadius?: keyof Theme['radii']
-  variant: AutocompleteVariant
-  isError: boolean
-  isDisabled: boolean
-  isFullWidth: boolean
-  isInField: boolean
-}
-
-const widthStyles = system({ width: true, minWidth: true, maxWidth: true })
-
-const frameStyle = ({
-  theme,
-  color,
-  textColor,
-  borderRadius,
-  variant,
-  isError,
-  isDisabled,
-  isFullWidth,
-  isInField,
-}: RootStyle & { theme: StyleTheme }) => {
-  const hasCorners = variant === 'default' || variant === 'outlined'
-  const main = get(theme, `palette.${color}.main`)
-  const border = isError ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.light`)
-  return {
-    display: isFullWidth || isInField ? 'flex' : 'inline-flex',
-    ...(isFullWidth && { width: '100%' }),
-    ...(isInField && !isFullWidth && { width: 'fit-content' }),
-    minWidth: getInputMinWidth(theme),
-    flexWrap: 'wrap' as const,
-    alignItems: 'center',
-    gap: theme.space[1],
-    boxSizing: 'border-box' as const,
-    transition: 'border-color 0.15s ease',
-    backgroundColor: get(theme, `background.${themeDefault(theme, 'inputBg', 'terminal')}`),
-    color: textColor ? get(theme, `text.${textColor}`) : main,
-    ...(hasCorners && borderRadius && { borderRadius: get(theme, `radii.${borderRadius}`) }),
-    fontFamily: get(theme, 'fonts.body'),
-    lineHeight: get(theme, 'lineHeights.base'),
-    borderColor: border,
-    '&:focus-within': { borderColor: isError ? get(theme, 'palette.error.main') : main },
-    '&:has(:focus-visible)': getFocusRing(theme, color, isError),
-    ...(isDisabled && { opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'none' as const }),
-  }
-}
 
 const AutocompleteRoot = styled('div', {
   name: 'Autocomplete',
   label: 'Autocomplete',
-  shouldForwardProp: createShouldForwardProp([
-    ...props,
-    'color',
-    'textColor',
-    'borderRadius',
-    'variant',
-    'isError',
-    'isDisabled',
-    'isFullWidth',
-    'isInField',
-  ]),
-  systemProps: [space, widthStyles],
-})<RootStyle>(inputVariantStyles, frameStyle)
+  shouldForwardProp: autocompleteRootShouldForwardProp,
+  systemProps: [space, autocompleteWidthStyles],
+})<AutocompleteRootStyleProps>(inputVariantStyles, autocompleteRootStyles)
 
 const AutocompleteTags = styled('span', {
   name: 'Autocomplete',
   slot: 'tags',
   label: 'AutocompleteTags',
-})(({ theme }) => ({
-  display: 'contents',
-  // The chips sit in the frame's own padding, so the field's size is the input's.
-  '& > *': { marginInlineStart: theme.space[1] },
-}))
+})(autocompleteTagsStyles)
 
 const AutocompleteInput = styled('input', {
   name: 'Autocomplete',
   slot: 'input',
   label: 'AutocompleteInput',
-  shouldForwardProp: createShouldForwardProp(['sizeToken']),
-})<{ sizeToken: keyof Theme['sizes'] }>(({ theme, sizeToken }) => {
-  const s = theme.sizes[sizeToken]
-  return {
-    flex: '1 1 6rem',
-    minWidth: 0,
-    // No width of its own, or its size would widen the field past its least width.
-    width: 0,
-    border: 'none',
-    outline: 'none',
-    background: 'transparent',
-    color: 'inherit',
-    fontFamily: 'inherit',
-    lineHeight: 'inherit',
-    paddingTop: theme.space[s.paddingTop],
-    paddingBottom: theme.space[s.paddingBottom],
-    paddingLeft: theme.space[s.paddingLeft],
-    paddingRight: theme.space[s.paddingRight],
-    fontSize: theme.fontSizes[s.fontSize],
-    '&::placeholder': { color: 'inherit', opacity: 0.5 },
-    '&:disabled': { cursor: 'not-allowed' },
-  }
-})
-
-const indicatorStyle = (theme: StyleTheme) => ({
-  appearance: 'none' as const,
-  display: 'inline-grid',
-  placeItems: 'center',
-  flexShrink: 0,
-  width: theme.icon.lg,
-  height: theme.icon.lg,
-  margin: 0,
-  padding: 0,
-  border: 'none',
-  borderRadius: '50%',
-  background: 'transparent',
-  color: 'inherit',
-  cursor: 'pointer',
-  opacity: 0.8,
-  '&:hover': { opacity: 1 },
-})
+  shouldForwardProp: autocompleteInputShouldForwardProp,
+})<{ sizeToken: keyof Theme['sizes'] }>(autocompleteInputStyles)
 
 const AutocompleteClear = styled('button', {
   name: 'Autocomplete',
   slot: 'clearIndicator',
   label: 'AutocompleteClearIndicator',
-})(({ theme }) => indicatorStyle(theme))
+})(autocompleteIndicatorStyles)
 
 const AutocompletePopupIndicator = styled('button', {
   name: 'Autocomplete',
   slot: 'popupIndicator',
   label: 'AutocompletePopupIndicator',
-})(({ theme }) => indicatorStyle(theme))
+})(autocompleteIndicatorStyles)
 
 // ─── The list ─────────────────────────────────────────────────────────────────
 
@@ -277,109 +97,45 @@ const AutocompletePopup = styled('div', {
   name: 'Autocomplete',
   slot: 'popup',
   label: 'AutocompletePopup',
-  shouldForwardProp: createShouldForwardProp(['layer', 'borderRadius', 'bg']),
-})<{
-  layer: keyof Theme['zOrder']
-  borderRadius?: keyof Theme['radii']
-  bg?: keyof Theme['background']
-}>(({ theme, layer, borderRadius, bg }) => ({
-  position: 'fixed',
-  top: 0,
-  // Placed by `left` in the window's pixels: the plugin must not add a `right` beside it.
-  left: keep(0),
-  // Shown by the placement, as it is placed.
-  visibility: 'hidden',
-  zIndex: theme.zOrder[layer],
-  boxSizing: 'border-box',
-  maxHeight: '16rem',
-  overflowY: 'auto',
-  borderRadius: getSurfaceRadius(theme, borderRadius),
-  boxShadow: theme.shadows[8],
-  backgroundColor: get(theme, `background.${bg ?? 'modal'}`),
-  color: get(theme, 'text.initial'),
-  fontFamily: get(theme, 'fonts.body'),
-  fontSize: theme.fontSizes[1],
-}))
+  shouldForwardProp: autocompletePopupShouldForwardProp,
+})<AutocompletePopupStyleProps>(autocompletePopupStyles(keep(0)))
 
 const AutocompleteListbox = styled('ul', {
   name: 'Autocomplete',
   slot: 'listbox',
   label: 'AutocompleteListbox',
-})({ margin: 0, padding: 0, listStyle: 'none' })
+})(autocompleteListStyles)
 
 const AutocompleteGroup = styled('li', {
   name: 'Autocomplete',
   slot: 'group',
   label: 'AutocompleteGroup',
-})({ margin: 0, padding: 0, listStyle: 'none' })
+})(autocompleteListStyles)
 
 const AutocompleteGroupLabel = styled('div', {
   name: 'Autocomplete',
   slot: 'groupLabel',
   label: 'AutocompleteGroupLabel',
-})(({ theme }) => ({
-  padding: `${theme.space[1]} ${theme.space[2]}`,
-  fontWeight: get(theme, 'fontWeights.semiBold'),
-  color: get(theme, 'text.secondary'),
-}))
+})(autocompleteGroupLabelStyles)
 
 const AutocompleteGroupItems = styled('ul', {
   name: 'Autocomplete',
   slot: 'groupItems',
   label: 'AutocompleteGroupItems',
-})({ margin: 0, padding: 0, listStyle: 'none' })
+})(autocompleteListStyles)
 
 const AutocompleteOption = styled('li', {
   name: 'Autocomplete',
   slot: 'option',
   label: 'AutocompleteOption',
-  shouldForwardProp: createShouldForwardProp(['isHighlighted', 'isSelected']),
-})<{ isHighlighted: boolean; isSelected: boolean }>(({ theme, isHighlighted, isSelected }) => ({
-  margin: 0,
-  padding: `${theme.space[1]} ${theme.space[2]}`,
-  cursor: 'pointer',
-  ...(isSelected && { fontWeight: get(theme, 'fontWeights.semiBold') }),
-  ...(isHighlighted && { backgroundColor: get(theme, 'background.secondary') }),
-}))
+  shouldForwardProp: autocompleteOptionShouldForwardProp,
+})<{ isHighlighted: boolean; isSelected: boolean }>(autocompleteOptionStyles)
 
 const AutocompleteStatus = styled('li', {
   name: 'Autocomplete',
   slot: 'status',
   label: 'AutocompleteStatus',
-})(({ theme }) => ({
-  margin: 0,
-  padding: `${theme.space[1]} ${theme.space[2]}`,
-  listStyle: 'none',
-  color: get(theme, 'text.secondary'),
-}))
-
-// Neighbouring options with one label share a group; each keeps its place in the whole list.
-const groupOptions = <T,>(options: readonly T[], groupBy: (option: T) => string) => {
-  const groups: { label: string; rows: { option: T; index: number }[] }[] = []
-  options.forEach((option, index) => {
-    const label = groupBy(option)
-    const last = groups.at(-1)
-    if (last?.label === label) last.rows.push({ option, index })
-    else groups.push({ label, rows: [{ option, index }] })
-  })
-  return groups
-}
-
-// The words of the field - the instance's, else the theme's: no built-in English.
-const useLabels = (given: Pick<AutocompleteProps, LabelKey>) => {
-  const dp = useDefaultProps('Autocomplete')
-  return {
-    clearLabel: given.clearLabel ?? dp.clearLabel,
-    openLabel: given.openLabel ?? dp.openLabel,
-    closeLabel: given.closeLabel ?? dp.closeLabel,
-    loadingText: given.loadingText ?? dp.loadingText,
-    noOptionsText: given.noOptionsText ?? dp.noOptionsText,
-  }
-}
-
-// The list shows what there is to choose, a word that there is nothing, or that it is coming.
-const getHasStatus = (count: number, isLoading: boolean, noOptionsText: ReactNode) =>
-  count === 0 && (isLoading || noOptionsText !== undefined)
+})(autocompleteStatusStyles)
 
 // The highlighted option is kept in view as the keys walk the list.
 const useScrollHighlightIntoView = (
@@ -439,60 +195,6 @@ const focusOnFramePress = (
   inputRef.current?.focus()
 }
 
-// What the input says of the list it controls, while it is shown.
-const getListAria = (
-  isShown: boolean,
-  highlight: number,
-  listboxId: string,
-  optionId: (index: number) => string
-) => ({
-  'aria-controls': isShown ? listboxId : undefined,
-  'aria-activedescendant': isShown && highlight !== -1 ? optionId(highlight) : undefined,
-})
-
-// The arrow is named for what it does next, and hidden from assistive technology when it has no name.
-const getIndicatorLabel = (isShown: boolean, closeLabel?: string, openLabel?: string) => {
-  const label = isShown ? closeLabel : openLabel
-  return { 'aria-label': label, 'aria-hidden': label === undefined }
-}
-
-// How the field looks and behaves - the instance's, else the theme's.
-const useSettings = (given: Pick<AutocompleteProps, SettingKey>) => {
-  const theme = useTheme()
-  const dp = useDefaultProps('Autocomplete')
-  return {
-    variant: given.variant ?? dp.variant ?? themeDefault(theme, 'inputVariant', 'default'),
-    shouldAllowFreeText: given.shouldAllowFreeText ?? dp.shouldAllowFreeText ?? false,
-    layer: given.layer ?? dp.layer ?? 'modal',
-    borderRadius: given.borderRadius ?? dp.borderRadius,
-    bg: given.bg ?? dp.bg,
-  }
-}
-
-// The options whose label holds what is typed, in any case.
-const defaultFilter = <T,>(
-  options: readonly T[],
-  { inputValue }: { inputValue: string },
-  getOptionLabel: (option: T) => string
-) => {
-  const wanted = inputValue.toLowerCase()
-  return options.filter((option) => getOptionLabel(option).toLowerCase().includes(wanted))
-}
-
-const defaultGetOptionLabel = (option: unknown) => {
-  if (typeof option === 'string') return option
-  return String((option as { label?: unknown }).label ?? option)
-}
-
-// The origins of the list: under the field, along its start edge.
-const getOrigins = ({ isRtl }: { isRtl: boolean }) => {
-  const edge = isRtl ? 'right' : 'left'
-  return {
-    anchorOrigin: { vertical: 'bottom', horizontal: edge } as const,
-    transformOrigin: { vertical: 'top', horizontal: edge } as const,
-  }
-}
-
 /**
  * @description A field whose text finds an option in a list: a `role="combobox"` input with a
  * listbox below it, `aria-activedescendant` on the highlighted option. ArrowDown and ArrowUp open
@@ -510,8 +212,8 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
   onInputChange,
   multiple,
   shouldAllowFreeText: shouldAllowFreeTextProp,
-  getOptionLabel = defaultGetOptionLabel,
-  isOptionEqualToValue = (option, chosen) => option === chosen,
+  getOptionLabel = autocompleteOptionLabel,
+  isOptionEqualToValue = isAutocompleteOptionEqual,
   filterOptions,
   groupBy,
   renderOption,
@@ -561,20 +263,34 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
     textColor: textColorProp ?? dp.textColor,
   })
   const color = fc.color ?? themeDefault(theme, 'color', 'primary')
-  const { variant, shouldAllowFreeText, layer, borderRadius, bg } = useSettings({
-    variant: variantProp,
-    shouldAllowFreeText: shouldAllowFreeTextProp,
-    layer: layerProp,
-    borderRadius: borderRadiusProp,
-    bg: bgProp,
-  })
-  const { clearLabel, openLabel, closeLabel, loadingText, noOptionsText } = useLabels({
-    clearLabel: clearLabelProp,
-    openLabel: openLabelProp,
-    closeLabel: closeLabelProp,
-    loadingText: loadingTextProp,
-    noOptionsText: noOptionsTextProp,
-  })
+  // How the field looks and behaves, and its words - the instance's, else the theme's.
+  const {
+    variant,
+    shouldAllowFreeText,
+    layer,
+    borderRadius,
+    bg,
+    clearLabel,
+    openLabel,
+    closeLabel,
+    loadingText,
+    noOptionsText,
+  } = resolveAutocomplete(
+    {
+      variant: variantProp,
+      shouldAllowFreeText: shouldAllowFreeTextProp,
+      layer: layerProp,
+      borderRadius: borderRadiusProp,
+      bg: bgProp,
+      clearLabel: clearLabelProp,
+      openLabel: openLabelProp,
+      closeLabel: closeLabelProp,
+      loadingText: loadingTextProp,
+      noOptionsText: noOptionsTextProp,
+    },
+    dp,
+    theme
+  )
   const baseId = useId()
   const listboxId = `${baseId}-listbox`
   const optionId = (index: number) => `${baseId}-option-${index}`
@@ -589,13 +305,14 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
     onInputChange,
     getOptionLabel,
     isOptionEqualToValue,
-    filterOptions: filterOptions ?? ((list, query) => defaultFilter(list, query, getOptionLabel)),
+    filterOptions:
+      filterOptions ?? ((list, query) => filterAutocompleteOptions(list, query, getOptionLabel)),
     shouldAllowFreeText,
     disabled: fc.disabled,
   })
   const { filtered, highlight } = state
 
-  const hasStatus = getHasStatus(filtered.length, isLoading, noOptionsText)
+  const hasStatus = autocompleteHasStatus(filtered.length, isLoading, noOptionsText)
   const isShown = state.isOpen && !fc.disabled && (filtered.length > 0 || hasStatus)
 
   // Required of the field until something is chosen.
@@ -616,8 +333,8 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
     isOpen: isShown,
     anchorRef: frameRef,
     surfaceRef: popupRef,
-    getOrigins,
-    margin: 8,
+    getOrigins: autocompleteOrigins,
+    margin: autocompleteMargin,
   })
 
   useScrollHighlightIntoView(isShown, highlight, optionId)
@@ -647,7 +364,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
   // Grouped: a heading, and the options of the group under it - each counted in the whole list.
   const renderRows = () => {
     if (!groupBy) return filtered.map((option, index) => renderRow(option, index))
-    return groupOptions(filtered, groupBy).map((group, position) => {
+    return groupAutocompleteOptions(filtered, groupBy).map((group, position) => {
       const groupId = `${baseId}-group-${position}`
       return (
         <AutocompleteGroup {...slotProps?.group} key={groupId} role="presentation">
@@ -700,7 +417,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={isShown}
-          {...getListAria(isShown, highlight, listboxId, optionId)}
+          {...autocompleteListAria(isShown, highlight, listboxId, optionId)}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledby}
           aria-describedby={ariaDescribedby ?? fc['aria-describedby']}
@@ -731,7 +448,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
           {...slotProps?.popupIndicator}
           type="button"
           tabIndex={-1}
-          {...getIndicatorLabel(isShown, closeLabel, openLabel)}
+          {...autocompleteIndicatorLabel(isShown, closeLabel, openLabel)}
           disabled={fc.disabled}
           // A press must not take the focus from the field - or it would close as it leaves.
           onMouseDown={(event) => event.preventDefault()}

@@ -89,6 +89,19 @@
         "AppBarThemeConfig"
       ]
     },
+    "./Autocomplete": {
+      "values": ["Autocomplete"],
+      "types": [
+        "AutocompleteChangeReason",
+        "AutocompleteInputReason",
+        "AutocompleteOwnerState",
+        "AutocompleteProps",
+        "AutocompleteSlot",
+        "AutocompleteThemeConfig",
+        "AutocompleteValue",
+        "AutocompleteVariant"
+      ]
+    },
     "./Avatar": {
       "values": ["Avatar"],
       "types": [

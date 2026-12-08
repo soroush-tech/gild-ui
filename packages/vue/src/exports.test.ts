@@ -44,6 +44,7 @@ import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as RangeInput from './RangeInput'
+import * as Autocomplete from './Autocomplete'
 
 interface Names {
   values: string[]
@@ -99,6 +100,7 @@ const entries = {
   './FormLabel': FormLabel,
   './Popover': Popover,
   './RangeInput': RangeInput,
+  './Autocomplete': Autocomplete,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -118,6 +120,10 @@ const added: Record<string, Names> = {
   },
   './Alert': { values: [], types: ['AlertSlots', 'AlertTitleSlots'] },
   './AppBar': { values: [], types: ['AppBarSlots'] },
+  './Autocomplete': {
+    values: [],
+    types: ['AutocompleteEmits', 'AutocompleteOptionSlotProps', 'AutocompleteSlots'],
+  },
   './Avatar': { values: [], types: ['AvatarSlots'] },
   './Backdrop': { values: [], types: ['BackdropSlots'] },
   './Badge': { values: [], types: ['BadgeSlots'] },

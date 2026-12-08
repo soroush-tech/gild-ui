@@ -194,6 +194,12 @@ import type {
   RangeInputProps as VueRangeInput,
   RangeInputSlots,
 } from '@gild-ui/vue/RangeInput'
+import type { AutocompleteProps as WebAutocomplete } from '@gild-ui/react/Autocomplete'
+import type {
+  AutocompleteEmits,
+  AutocompleteProps as VueAutocomplete,
+  AutocompleteSlots,
+} from '@gild-ui/vue/Autocomplete'
 import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
@@ -391,6 +397,8 @@ interface OwnForms {
   Card: 'captionProps' | 'iconProps' | 'titleProps'
   /** A mark's label and what the value label says are each framework's nodes. */
   RangeInput: 'marks' | 'formatValueLabel'
+  /** What an option's row draws: a function that returns a node in React, the `option` scoped slot in Vue. */
+  Autocomplete: 'renderOption'
 }
 type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
 
@@ -400,6 +408,7 @@ interface VueAdds {
   Link: 'as'
   NavLink: 'as'
   RangeInput: 'modelValue'
+  Autocomplete: 'modelValue'
 }
 type VueAdd<Name extends string> = Name extends keyof VueAdds ? VueAdds[Name] : never
 
@@ -948,4 +957,26 @@ export const rangeInput: [
   SameSlotAttributes<WebRangeInput, VueRangeInput>,
   SameStyle<WebRangeInput, VueRangeInput>,
   Equal<keyof RangeInputEmits, 'change' | 'changeCommitted' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+// Generic in its option and in whether it takes many: compared for options that are strings, one
+// at a time.
+type WebStringAutocomplete = WebAutocomplete<string, false>
+type VueStringAutocomplete = VueAutocomplete<string, false>
+export const autocomplete: [
+  SameProps<
+    WebStringAutocomplete,
+    VueStringAutocomplete,
+    keyof AutocompleteSlots<string> | OwnForm<'Autocomplete'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebStringAutocomplete, VueStringAutocomplete, VueAdd<'Autocomplete'>, VueAttributes>,
+  SameSlots<WebStringAutocomplete, AutocompleteSlots<string>, NotSlot<'Autocomplete'>, 'option'>,
+  SameThemeSlots<WebStringAutocomplete, VueStringAutocomplete>,
+  SameSlotAttributes<WebStringAutocomplete, VueStringAutocomplete>,
+  SameStyle<WebStringAutocomplete, VueStringAutocomplete>,
+  Equal<
+    keyof AutocompleteEmits<string, false>,
+    'change' | 'inputChange' | 'update:modelValue' | 'update:inputValue'
+  >,
 ] = [true, true, true, true, true, true, true]

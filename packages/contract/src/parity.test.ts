@@ -104,7 +104,9 @@ import { FormHelperText } from '@gild-ui/vue/FormHelperText'
 import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
 import { Checkbox } from '@gild-ui/vue/Checkbox'
 import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
+import { Autocomplete as ReactAutocomplete } from '@gild-ui/react/Autocomplete'
 import { RangeInput } from '@gild-ui/vue/RangeInput'
+import { Autocomplete } from '@gild-ui/vue/Autocomplete'
 
 configureReact({ serverTheme: darkTheme })
 configureVue({ serverTheme: darkTheme })
@@ -2324,6 +2326,67 @@ const cases: ReadonlyArray<{
         h(FormHelperText, null, () => 'Help'),
       ]),
   },
+  {
+    name: 'Autocomplete closed, with a value and the labels of its buttons',
+    web: () =>
+      createElement(ReactAutocomplete, {
+        id: 'a',
+        options: ['Red', 'Green', 'Blue'],
+        defaultValue: 'Green',
+        clearLabel: 'Empty',
+        openLabel: 'Show',
+        placeholder: 'Color',
+        'aria-label': 'Color',
+      }),
+    vue: () =>
+      h(Autocomplete, {
+        id: 'a',
+        options: ['Red', 'Green', 'Blue'],
+        defaultValue: 'Green',
+        clearLabel: 'Empty',
+        openLabel: 'Show',
+        placeholder: 'Color',
+        'aria-label': 'Color',
+      }),
+  },
+  {
+    name: 'Autocomplete of many, with chips',
+    web: () =>
+      createElement(ReactAutocomplete<string, true>, {
+        id: 'a',
+        multiple: true,
+        options: ['Red', 'Green', 'Blue'],
+        defaultValue: ['Red', 'Blue'],
+        getRemoveLabel: (label: string) => `Drop ${label}`,
+        variant: 'outlined',
+      }),
+    vue: () =>
+      h(Autocomplete, {
+        id: 'a',
+        multiple: true,
+        options: ['Red', 'Green', 'Blue'],
+        defaultValue: ['Red', 'Blue'],
+        getRemoveLabel: (label: string) => `Drop ${label}`,
+        variant: 'outlined',
+      }),
+  },
+  {
+    name: 'Autocomplete in a FormControl, with a label and a helper text',
+    web: () =>
+      createElement(
+        ReactFormControl,
+        { id: 'city', required: true, error: true },
+        createElement(ReactFormLabel, null, 'City'),
+        createElement(ReactAutocomplete, { options: ['Oslo', 'Rome'] }),
+        createElement(ReactFormHelperText, null, 'Pick one')
+      ),
+    vue: () =>
+      h(FormControl, { id: 'city', required: true, error: true }, () => [
+        h(FormLabel, null, () => 'City'),
+        h(Autocomplete, { options: ['Oslo', 'Rome'] }),
+        h(FormHelperText, null, () => 'Pick one'),
+      ]),
+  },
 ]
 
 describe('the markup of @gild-ui/react', () => {
@@ -2382,4 +2445,71 @@ const mountedCases: ReadonlyArray<{
   web: () => ReactNode
   vue: () => VNodeChild
   interact?: (container: HTMLElement) => void
-}> = []
+}> = [
+  {
+    name: 'Autocomplete open after ArrowDown, its options in groups',
+    web: () =>
+      createElement(ReactAutocomplete, {
+        id: 'a',
+        options: ['Ant', 'Bee', 'Cat'],
+        groupBy: (option: string) => (option === 'Cat' ? 'Mammals' : 'Insects'),
+        defaultValue: 'Bee',
+        'aria-label': 'Animal',
+      }),
+    vue: () =>
+      h(Autocomplete, {
+        id: 'a',
+        options: ['Ant', 'Bee', 'Cat'],
+        groupBy: (option: string) => (option === 'Cat' ? 'Mammals' : 'Insects'),
+        defaultValue: 'Bee',
+        'aria-label': 'Animal',
+      }),
+    interact: pressOnField('ArrowDown'),
+  },
+  {
+    name: 'Autocomplete of many open after ArrowDown',
+    web: () =>
+      createElement(ReactAutocomplete<string, true>, {
+        id: 'a',
+        multiple: true,
+        options: ['Ant', 'Bee'],
+        defaultValue: ['Ant'],
+      }),
+    vue: () =>
+      h(Autocomplete, { id: 'a', multiple: true, options: ['Ant', 'Bee'], defaultValue: ['Ant'] }),
+    interact: pressOnField('ArrowDown'),
+  },
+  {
+    name: 'Autocomplete open with no options',
+    web: () =>
+      createElement(ReactAutocomplete, { id: 'a', options: [], noOptionsText: 'Nothing here' }),
+    vue: () => h(Autocomplete, { id: 'a', options: [], noOptionsText: 'Nothing here' }),
+    interact: pressOnField('ArrowDown'),
+  },
+  {
+    name: 'Autocomplete open while loading',
+    web: () =>
+      createElement(ReactAutocomplete, {
+        id: 'a',
+        options: [],
+        isLoading: true,
+        loadingText: 'Wait',
+      }),
+    vue: () => h(Autocomplete, { id: 'a', options: [], isLoading: true, loadingText: 'Wait' }),
+    interact: pressOnField('ArrowDown'),
+  },
+]
+
+describe('the markup of @gild-ui/react in a browser', () => {
+  beforeAll(() => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  })
+
+  it.each(mountedCases)('$name', async ({ web: webCase, vue: vueCase, interact }) => {
+    const html = {
+      vue: await mountedVue(vueCase, interact),
+      web: await mountedWeb(webCase(), interact),
+    }
+    expect(html.vue).toBe(html.web)
+  })
+})
