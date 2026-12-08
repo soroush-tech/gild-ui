@@ -39,6 +39,7 @@
     "./Button": "./src/Button/index.ts",
     "./ButtonGroup": "./src/ButtonGroup/index.ts",
     "./Card": "./src/Card/index.ts",
+    "./Chip": "./src/Chip/index.ts",
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
@@ -238,6 +239,26 @@
         "require": {
           "types": "./dist/web/Card.d.cts",
           "default": "./dist/web/Card.cjs"
+        }
+      },
+      "./Chip": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Chip.d.mts",
+            "default": "./dist/native/Chip.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Chip.d.cts",
+            "default": "./dist/native/Chip.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Chip.d.mts",
+          "default": "./dist/web/Chip.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Chip.d.cts",
+          "default": "./dist/web/Chip.cjs"
         }
       },
       "./CircularProgress": {

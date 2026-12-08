@@ -29,6 +29,8 @@ import type * as WebButtonGroup from '@gild-ui/react/ButtonGroup'
 import type * as HybridButtonGroup from '@gild-ui/react-hybrid/ButtonGroup'
 import type * as WebCard from '@gild-ui/react/Card'
 import type * as HybridCard from '@gild-ui/react-hybrid/Card'
+import type * as WebChip from '@gild-ui/react/Chip'
+import type * as HybridChip from '@gild-ui/react-hybrid/Chip'
 import type * as WebCircularProgress from '@gild-ui/react/CircularProgress'
 import type * as HybridCircularProgress from '@gild-ui/react-hybrid/CircularProgress'
 import type * as WebCollapse from '@gild-ui/react/Collapse'
@@ -99,6 +101,7 @@ type Components = {
   Button: [WebButton.ButtonProps, HybridButton.ButtonProps]
   ButtonGroup: [WebButtonGroup.ButtonGroupProps, HybridButtonGroup.ButtonGroupProps]
   Card: [WebCard.CardProps, HybridCard.CardProps]
+  Chip: [WebChip.ChipProps, HybridChip.ChipProps]
   CircularProgress: [
     WebCircularProgress.CircularProgressProps,
     HybridCircularProgress.CircularProgressProps,
@@ -144,6 +147,7 @@ type Exported = {
   Button: [typeof WebButton.Button, typeof HybridButton.Button]
   ButtonGroup: [typeof WebButtonGroup.ButtonGroup, typeof HybridButtonGroup.ButtonGroup]
   Card: [typeof WebCard.Card, typeof HybridCard.Card]
+  Chip: [typeof WebChip.Chip, typeof HybridChip.Chip]
   CircularProgress: [
     typeof WebCircularProgress.CircularProgress,
     typeof HybridCircularProgress.CircularProgress,

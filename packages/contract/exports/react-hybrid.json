@@ -114,6 +114,19 @@
       "values": ["Card"],
       "types": ["CardOwnerState", "CardProps", "CardSlot", "CardThemeConfig", "CardVariant"]
     },
+    "./Chip": {
+      "values": ["Chip"],
+      "types": [
+        "ChipColor",
+        "ChipOwnerState",
+        "ChipProps",
+        "ChipShape",
+        "ChipSize",
+        "ChipSlot",
+        "ChipThemeConfig",
+        "ChipVariant"
+      ]
+    },
     "./CircularProgress": {
       "values": ["CircularProgress"],
       "types": [
