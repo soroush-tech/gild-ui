@@ -1,5 +1,5 @@
 import { darkTheme } from '../theme/themes'
-import { HYBRID_LENGTH_KEYS, toPhoneTheme } from './theme'
+import { HYBRID_LENGTH_KEYS, lengthInPoints, toPhoneTheme } from './theme'
 
 describe('hybrid/theme', () => {
   it('names the scales the binding for phones reads as lengths', () => {
@@ -10,6 +10,7 @@ describe('hybrid/theme', () => {
       'fontSizes',
       'borderWidths',
       'letterSpacings',
+      'icon',
     ])
   })
 
@@ -29,5 +30,13 @@ describe('hybrid/theme', () => {
   it('keeps a letter spacing that is not in em', () => {
     const theme = { ...darkTheme, letterSpacings: { ...darkTheme.letterSpacings, wide: '2px' } }
     expect(toPhoneTheme(theme).letterSpacings.wide).toBe('2px')
+  })
+
+  it.each([
+    ['1.25rem', 20],
+    ['24px', 24],
+    [12, 12],
+  ])('reads %s as %s points on a phone', (length, points) => {
+    expect(lengthInPoints(length)).toBe(points)
   })
 })

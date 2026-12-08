@@ -1,10 +1,12 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   checkLayers,
   codeFiles,
+  HYBRID_REACT_IMPORTS,
   hybridBuilds,
   hybridReactImports,
   hybridSources,
@@ -295,7 +297,16 @@ describe('hybridReactImports', () => {
   })
 
   it('passes with nothing listed', () => {
-    expect(hybridReactImports(root)).toEqual({ name: 'hybrid-react-imports', problems: [] })
+    expect(hybridReactImports(root, [])).toEqual({ name: 'hybrid-react-imports', problems: [] })
+  })
+
+  it('passes the modules of the list as they are in the repository', () => {
+    const packages = fileURLToPath(new URL('../..', import.meta.url))
+    expect(HYBRID_REACT_IMPORTS).toEqual([
+      'NumberInput/hooks/useNumberInput',
+      'Pagination/hooks/usePagination',
+    ])
+    expect(hybridReactImports(packages).problems).toEqual([])
   })
 })
 
@@ -415,6 +426,7 @@ describe('sharedBundled', () => {
 
 describe('checkLayers', () => {
   it('runs every guard', () => {
+    for (const path of HYBRID_REACT_IMPORTS) write(`react/src/${path}.ts`, 'export {}\n')
     expect(checkLayers(root)).toEqual([
       { name: 'shared-is-neutral', problems: [] },
       { name: 'vue-without-react', problems: [] },

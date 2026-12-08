@@ -18,13 +18,21 @@ export const HYBRID_LENGTH_KEYS = [
   'fontSizes',
   'borderWidths',
   'letterSpacings',
+  'icon',
 ] as const
 
 /**
  * The length scales a style function reads as numbers. `sizes` is not one: its presets name keys of
- * `space`, which are read as numbers there.
+ * `space`, which are read as numbers there. `icon` is the side of an icon (and of what is drawn at its
+ * size: a slider's thumb, a check box), which the engine's arithmetic halves.
  */
-export type HybridLengthScale = 'space' | 'radii' | 'fontSizes' | 'borderWidths' | 'letterSpacings'
+export type HybridLengthScale =
+  | 'space'
+  | 'radii'
+  | 'fontSizes'
+  | 'borderWidths'
+  | 'letterSpacings'
+  | 'icon'
 
 /** A length scale as a style function reads it: each step a number, and `auto` the keyword it is. */
 export type HybridLengths<Scale> = { [K in keyof Scale]: K extends 'auto' ? 'auto' : number }
@@ -51,3 +59,12 @@ export const toPhoneTheme = <T extends Theme>(theme: T): T => ({
     Object.entries(theme.letterSpacings).map(([name, spacing]) => [name, inPoints(spacing)])
   ),
 })
+
+/**
+ * A length of the web as a phone's points, for a style's `native` part: a `rem` (`'1.25rem'`) is 16
+ * points, as the binding for phones reads one; a `px` length or a number is its number.
+ */
+export const lengthInPoints = (length: string | number): number =>
+  typeof length === 'number'
+    ? length
+    : Number.parseFloat(length) * (length.endsWith('rem') ? EM_POINTS : 1)

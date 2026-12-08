@@ -20,7 +20,8 @@ icon a component that draws it with the props it is given.
   installs it (`npm install react-native-svg`); an app that does not needs nothing.
 - A phone has no CSS colour to inherit: the drawing is given the colour of `theme.text[color]`, which its
   `currentColor` fill and strokes take, over the fill an icon's asset bakes in (a stroked icon keeps
-  `fill="none"`).
+  `fill="none"`). `color="inherit"` takes the colour of the frame around it (a button's, a chip's, an
+  alert's), else the text's (`theme.text.initial`).
 - `icons` draws with the same props on both platforms; the attributes of an `svg` element (`viewBox`,
   `strokeWidth`, ...) are the drawing's, and `aria-*`, `role` and `data-testid` (as `testID`) the view's.
 - On the web the root's `fill` attribute is now `currentColor` (or `none` for a stroked icon) where the

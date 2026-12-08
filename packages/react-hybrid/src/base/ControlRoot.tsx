@@ -1,0 +1,123 @@
+import { useEffect, useRef, type ComponentType, type KeyboardEvent, type MouseEvent } from 'react'
+import { styled, type WebStyleObject } from 'umber-style/react'
+import { selectionInputStyles } from '@gild-ui/shared/styles/selectionControl'
+import { isSwitchToggleKey } from '@gild-ui/shared/styles/Switch'
+import { themeStyles } from '../style/styled'
+import type { ControlRootComponent, ControlRootProps } from './ControlRoot.types'
+
+type Props = Record<string, unknown>
+
+/** The looks of `theme.components[themeName].styleOverrides[slot]`, for an element of the control. */
+const slotStyles =
+  (slot: string) =>
+  (props: Props): WebStyleObject | null =>
+    props.themeName === undefined
+      ? null
+      : (themeStyles(String(props.themeName), slot, undefined)(props) as WebStyleObject)
+
+// The native input of a control: in the markup for the form, the keyboard and the screen reader, and
+// not seen. It takes a `style` of a sheet and a class, and the theme's looks of the slot `input`, as
+// the slot `input` of a component does.
+const Input = styled('input', { label: 'ControlInput' })(
+  selectionInputStyles,
+  slotStyles('input')
+) as ComponentType<Props>
+
+// A name for the screen reader alone, in the label: not seen, and taking no room.
+const HiddenText = styled('span', { label: 'ControlText' })(
+  {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    margin: -1,
+    padding: 0,
+    borderWidth: 0,
+    overflow: 'hidden',
+    clip: 'rect(0 0 0 0)',
+    whiteSpace: 'nowrap',
+  },
+  slotStyles('text')
+) as ComponentType<Props>
+
+/**
+ * A control of the web: a `<label>` around a native input no one sees, which holds the state (`checked`
+ * and `defaultChecked` as given, `indeterminate` as its property), so a press on the label, the keys,
+ * the form and the screen reader work as the platform's. The input takes the input's props; a switch
+ * toggles on Enter too. What only a phone reads is left out.
+ */
+function WebControlRoot({
+  type,
+  role = type,
+  checked,
+  defaultChecked,
+  isChecked: _isChecked,
+  indeterminate = false,
+  disabled,
+  required,
+  name,
+  value,
+  id,
+  inputProps = {},
+  label,
+  labelProps,
+  labelledBy: _labelledBy,
+  themeName,
+  onPress,
+  onChange,
+  onPressIn: _onPressIn,
+  onPressOut: _onPressOut,
+  children,
+  ...props
+}: ControlRootProps) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    inputRef.current!.indeterminate = indeterminate
+  }, [indeterminate])
+  const { onKeyDown, onClick, ...input } = inputProps
+
+  const handleClick = (event: MouseEvent<HTMLInputElement>) => {
+    onClick?.(event)
+    // A key's click (Space on the input) has no position: it is no press.
+    if (event.clientX === 0 && event.clientY === 0) return
+    onPress?.(event)
+  }
+  // The native checkbox toggles on Space; a switch toggles on Enter too, as the ARIA pattern has it.
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(event)
+    if (role !== 'switch' || !isSwitchToggleKey(event.key)) return
+    event.preventDefault()
+    event.currentTarget.click()
+  }
+
+  return (
+    <label {...props}>
+      <Input
+        {...input}
+        themeName={themeName}
+        ref={inputRef}
+        type={type}
+        role={role === type ? undefined : role}
+        checked={checked}
+        defaultChecked={defaultChecked}
+        disabled={disabled}
+        required={required}
+        name={name}
+        value={value}
+        id={id}
+        onClick={handleClick}
+        onChange={onChange}
+        onKeyDown={handleKeyDown}
+        data-indeterminate={indeterminate || undefined}
+      />
+      {label === undefined ? null : (
+        <HiddenText {...labelProps} themeName={themeName}>
+          {label}
+        </HiddenText>
+      )}
+      {children}
+    </label>
+  )
+}
+
+/** A control: a label around its hidden native input, on the web. */
+export const ControlRoot: ControlRootComponent = WebControlRoot

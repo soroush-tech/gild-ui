@@ -105,7 +105,12 @@ export const REACT_NATIVE_IMPORTS: readonly string[] = [
  * them, the hybrid takes the `<Name>.types` of every component, type-only. A new one is a decision,
  * written here.
  */
-export const HYBRID_REACT_IMPORTS: readonly string[] = []
+export const HYBRID_REACT_IMPORTS: readonly string[] = [
+  // NumberInput's state, its parse and its steps: React and the shared logic alone (2026-12-08).
+  'NumberInput/hooks/useNumberInput',
+  // The items of a pagination, from its count and its page: React and the shared logic alone (2026-12-08).
+  'Pagination/hooks/usePagination',
+]
 
 /**
  * The types and the contexts of a component, at any depth of `packages/react/src`

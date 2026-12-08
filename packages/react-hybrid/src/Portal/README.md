@@ -22,6 +22,15 @@ import { Portal, PortalHost } from '@gild-ui/react-hybrid/Portal'
 The props of the [web's Portal](../../../react/src/Portal/README.md). `PortalHost` is added: the phone's
 place for the portals, and nothing on the web, so one app tree runs on both.
 
+## A named PortalHost
+
+`<PortalHost name={id}>` is a place, where it stands, for the content a component of this package portals to
+that name (a `Sidebar` renders the content of its selected item into its panel this way): its children first,
+then that content. On the web it is a box that takes no room of its own (`display: contents`), so the content
+is laid out by the element around it; on a phone the content is in place, in the flow of the views around it.
+A name is unique in the app (take it from `useId`). The `Portal` of the props of the web renders into the
+host at the root of the app, never into a named one.
+
 ## On the web
 
 - Into `container` (an element, or a function that returns one), or the document's body, inside the theme

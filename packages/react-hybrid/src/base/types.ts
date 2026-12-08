@@ -39,6 +39,15 @@ export interface BaseViewProps extends Omit<HTMLAttributes<HTMLElement>, 'style'
   onLayout?: (event: LayoutEvent) => void
 }
 
+/** The level of a heading: its tag on the web (`h1`..`h6`), its `aria-level` on a phone. */
+export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
+
+/** The props of `BaseHeading`: a view's, and its level as `aria-level` (default `2`); no `as`, the level is its tag. */
+export interface BaseHeadingProps extends Omit<BaseViewProps, 'as' | 'aria-level'> {
+  /** The level: the tag on the web (`h3` for `3`), the level the screen reader is told on a phone. */
+  'aria-level'?: HeadingLevel
+}
+
 /** A link, on the web an anchor's: on a phone a press opens `href` in the system unless `onClick` prevented it. */
 export interface BaseLinkProps {
   /** The address a press opens: an anchor's on the web, opened in the system on a phone after `onClick`, unless it called `event.preventDefault()`. */
@@ -213,8 +222,14 @@ export type UseGridTracks = (props: GridTrackProps, children: ReactNode) => Grid
 
 /** The props of `PortalHost`. */
 export interface PortalHostProps {
-  /** The app: its screens, which the content of the portals is laid over. */
+  /** The app: its screens, which the content of the portals is laid over. A named host renders them first, then the content of its portals. */
   children?: ReactNode
+  /**
+   * Makes it a named place, where it stands, for the portals that name it (`host`): a box that takes no
+   * room of its own on the web (`display: contents`), the content in place on a phone. A name is unique
+   * in the app (from `useId`).
+   */
+  name?: string
 }
 
 /** The props of `BasePortal`. */
@@ -225,6 +240,8 @@ export interface BasePortalProps {
   disablePortal?: boolean
   /** Where it renders on the web: an element, or a function that returns one; the document's body with none. A phone renders into its `PortalHost`, and ignores it. */
   container?: PortalContainer
+  /** Renders into the `PortalHost` of this `name`, where it stands, in place of `container`, on both platforms; nothing while there is none. */
+  host?: string
 }
 
 /** A component that also takes `onLayout`. */

@@ -89,9 +89,10 @@ const mergeStyles = (styles: readonly unknown[]): Props =>
 /**
  * The looks `theme.components[name]` gives a root: its `styleOverrides[slot]` (or what
  * `overridesResolver` picks) and, for the root slot, each variant whose props match. One style object,
- * as the binding for phones takes one from a function.
+ * as the binding for phones takes one from a function. A base element of the web that renders a slot
+ * of its own (a control's hidden input) takes it too.
  */
-const themeStyles =
+export const themeStyles =
   (name: string, slot: string, overridesResolver: ThemeCustomizationOptions['overridesResolver']) =>
   (props: Props) => {
     const theme = props.theme as { components?: Record<string, ComponentThemeConfig | undefined> }

@@ -1,4 +1,5 @@
 import { darkTheme } from '@gild-ui/core/theme'
+import { ColorScope } from '../base/ColorScope'
 import { drawing } from '../../test/drawing'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
@@ -87,6 +88,23 @@ describe('Icon', () => {
         })
       ).toLowerCase()
     ).toBe(darkTheme.text.error.toLowerCase())
+  })
+
+  it('takes the colour around it for `inherit`: the CSS colour on the web, the scope or the text on a phone', () => {
+    renderThemed(
+      <>
+        <Icon name="hub" data-testid="text" color="inherit" />
+        <ColorScope color="#123456">
+          <Icon name="hub" data-testid="scoped" color="inherit" />
+        </ColorScope>
+      </>
+    )
+    expect(platform.select({ web: undefined, native: drawing('text')[0].props.color })).toBe(
+      platform.select({ web: undefined, native: darkTheme.text.initial })
+    )
+    expect(platform.select({ web: undefined, native: drawing('scoped')[0].props.color })).toBe(
+      platform.select({ web: undefined, native: '#123456' })
+    )
   })
 
   it('keeps its own props from the element, and takes the style props and a style', () => {

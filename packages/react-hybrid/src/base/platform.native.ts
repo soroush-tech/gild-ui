@@ -7,7 +7,7 @@ import {
 } from 'react'
 import { Linking } from 'react-native'
 import { isPropValid as isNativeProp } from '@umber-style/is-prop-valid/react-native'
-import { hostOfTag, isHeadingTag, type HybridHost } from '@gild-ui/shared/hybrid/hosts'
+import { hostOfTag, isHeadingTag, roleOfTag, type HybridHost } from '@gild-ui/shared/hybrid/hosts'
 import { nativeTextInputProps, phoneAutoComplete } from '@gild-ui/shared/hybrid/textInput'
 import { hostKindOf, hosts } from './bases'
 import type { ImageFit, PlatformOptions } from './types'
@@ -171,25 +171,33 @@ const pressOf = (onClick: unknown, href: unknown) =>
 const checkedOf = (pressed: unknown) =>
   pressed === 'mixed' ? 'mixed' : pressed === true || pressed === 'true'
 
-/** The role a phone is told: the element's own, else a toggle's, a link's, a heading's or a button's. */
+/**
+ * The role a phone is told: the element's own, else a toggle's, a link's, a heading's, a button's, or
+ * that of its tag's landmark or list (`nav`, `ul`, `ol`, `li`).
+ */
 const roleOf = (own: HybridHost, tag: string | undefined, props: Props) => {
   if (props.role !== undefined) return props.role
   if (props['aria-pressed'] !== undefined) return 'togglebutton'
   if (props.href !== undefined) return 'link'
   if (tag !== undefined && isHeadingTag(tag)) return 'heading'
-  return own === 'pressable' ? 'button' : undefined
+  if (own === 'pressable') return 'button'
+  return tag === undefined ? undefined : roleOfTag(tag)
 }
+
+/** The current item of a set (`aria-current`), which a phone's screen reader has not: it is told the item is selected. */
+const selectedOf = (current: unknown) =>
+  current === undefined || current === false || current === 'false' ? undefined : true
 
 /**
  * The props of a base element of the kind `own` as a phone takes them: `as` is the host of its tag (a
  * heading a text with `role="heading"`, a `button` a pressable) or the component it names,
  * `data-testid` is `testID`, `onClick` is `onPress` (and makes a plain view pressable; with `href` it opens the address), a
- * pressable is always the platform's, `aria-pressed` is a toggle's `aria-checked`, and the host's own
- * props are mapped (`forHost`).
+ * pressable is always the platform's, `aria-pressed` is a toggle's `aria-checked`, `aria-current` is
+ * `aria-selected`, and the host's own props are mapped (`forHost`).
  */
 const mapPropsOf =
   (own: HybridHost) =>
-  ({ as, 'data-testid': dataTestId, onClick, ...props }: Props): Props => {
+  ({ as, 'data-testid': dataTestId, onClick, 'aria-current': current, ...props }: Props): Props => {
     const tag = typeof as === 'string' ? as : undefined
     const isPressed = as === undefined && own === 'view' && onClick !== undefined
     // A pressable is the platform's own, whatever tag the web renders: the tag is the web's alone.
@@ -205,6 +213,7 @@ const mapPropsOf =
         onPress: pressOf(onClick, props.href),
         role: roleOf(own, tag, props),
         'aria-checked': pressed === undefined ? undefined : checkedOf(pressed),
+        'aria-selected': props['aria-selected'] ?? selectedOf(current),
       }),
     }
   }

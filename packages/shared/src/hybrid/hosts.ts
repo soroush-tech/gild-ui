@@ -36,3 +36,14 @@ export const hostOfTag = (tag: string): HybridHost => hosts[tag] ?? 'view'
 /** Whether a tag is a heading. */
 export const isHeadingTag = (tag: string): boolean =>
   (HEADING_TAGS as readonly string[]).includes(tag)
+
+// The roles of the tags of a landmark or a list, which a phone's views have only when they are told.
+const TAG_ROLES: Readonly<Record<string, string>> = {
+  nav: 'navigation',
+  ul: 'list',
+  ol: 'list',
+  li: 'listitem',
+}
+
+/** The role a phone's screen reader is told for a tag of a landmark or a list (`nav`, `ul`, `ol`, `li`); none for any other. */
+export const roleOfTag = (tag: string): string | undefined => TAG_ROLES[tag]
