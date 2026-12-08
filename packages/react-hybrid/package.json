@@ -42,6 +42,7 @@
     "./Button": "./src/Button/index.ts",
     "./ButtonGroup": "./src/ButtonGroup/index.ts",
     "./Card": "./src/Card/index.ts",
+    "./Checkbox": "./src/Checkbox/index.ts",
     "./Chip": "./src/Chip/index.ts",
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
@@ -302,6 +303,26 @@
         "require": {
           "types": "./dist/web/Card.d.cts",
           "default": "./dist/web/Card.cjs"
+        }
+      },
+      "./Checkbox": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Checkbox.d.mts",
+            "default": "./dist/native/Checkbox.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Checkbox.d.cts",
+            "default": "./dist/native/Checkbox.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Checkbox.d.mts",
+          "default": "./dist/web/Checkbox.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Checkbox.d.cts",
+          "default": "./dist/web/Checkbox.cjs"
         }
       },
       "./Chip": {

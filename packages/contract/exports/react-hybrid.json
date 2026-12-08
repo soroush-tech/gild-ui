@@ -172,6 +172,17 @@
       "values": ["Card"],
       "types": ["CardOwnerState", "CardProps", "CardSlot", "CardThemeConfig", "CardVariant"]
     },
+    "./Checkbox": {
+      "values": ["Checkbox"],
+      "types": [
+        "CheckboxColor",
+        "CheckboxOwnerState",
+        "CheckboxProps",
+        "CheckboxSize",
+        "CheckboxSlot",
+        "CheckboxThemeConfig"
+      ]
+    },
     "./Chip": {
       "values": ["Chip"],
       "types": [
