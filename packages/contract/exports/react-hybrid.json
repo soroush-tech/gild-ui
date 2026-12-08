@@ -299,6 +299,22 @@
       "values": ["Link"],
       "types": ["LinkOwnerState", "LinkProps", "LinkSlot", "LinkThemeConfig", "LinkUnderline"]
     },
+    "./Modal": {
+      "values": ["Modal", "ModalManager", "exposeToAria", "hideFromAria", "useModal"],
+      "types": [
+        "ManagedModal",
+        "ManagedModalProps",
+        "ModalCloseReason",
+        "ModalManager",
+        "ModalOwnerState",
+        "ModalProps",
+        "ModalScroll",
+        "ModalSlot",
+        "ModalThemeConfig",
+        "UseModalParameters",
+        "UseModalReturnValue"
+      ]
+    },
     "./NumberInput": {
       "values": ["NumberInput", "useHoldRepeat"],
       "types": [
