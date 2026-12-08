@@ -1,4 +1,4 @@
-# design-system
+# Gild UI
 
 Monorepo for the `@soroush.tech` UI libraries, extracted from [`soroush-tech/core`](https://github.com/soroush-tech/core) with full git history.
 
@@ -21,6 +21,7 @@ Monorepo for the `@soroush.tech` UI libraries, extracted from [`soroush-tech/cor
 | [`@gild-ui/lab`](packages/lab)                                                 | Incubator for components heading into Gild UI (private, internal)                                       |
 | [`@gild-ui/story-demo`](packages/story-demo)                                   | Renders CSF3 stories as interactive docs demos (private, internal)                                      |
 | [`@gild-ui/docs-content`](packages/docs-content)                               | Component registry and README parsing shared by the docs app and MCP server                             |
+| [`@gild-ui/shared`](packages/shared)                                           | The framework-neutral code of the platform packages, compiled into each (private, internal)             |
 | [`@gild-ui/contract`](packages/contract)                                       | The final public shape as export lists and type tests (private, internal)                               |
 | [`@soroush.tech/eslint-config`](packages/eslint-config)                        | Shared oxlint config and custom lint plugins (private, internal)                                        |
 
@@ -45,7 +46,7 @@ Claude Code users can install both at once as a plugin, with a UI review agent o
 
 ```sh
 claude plugin marketplace add soroush-tech/gild-ui
-claude plugin install soroush-design-system@soroush-tech
+claude plugin install gild-ui@soroush-tech
 ```
 
 `npx -y @soroush.design/mcp` runs the same server locally over stdio, and
@@ -62,5 +63,5 @@ pnpm typecheck
 pnpm test          # vitest, all packages
 pnpm test:coverage # 100% coverage required on all packages
 pnpm build         # tsdown
-pnpm storybook     # design-system storybook
+pnpm storybook     # Gild UI storybook
 ```

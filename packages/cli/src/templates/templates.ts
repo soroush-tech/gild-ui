@@ -1,11 +1,13 @@
 import { APP_PACKAGE, CORE_PACKAGE } from '../designSystemPackage'
 
 /** The first line of every file init writes: a second run finds its own files by it. */
-export const MARKER = `// Set up by ${APP_PACKAGE} init.`
+export const MARKER = '// Set up by Gild UI (@soroush.design/cli init).'
 
 // What init wrote under the names it had earlier: an app set up then still owns such files. The
-// first is the component library's former name, which the marker had.
+// first is the package an app imports from, which the marker named before it named Gild UI; the
+// others are the component library's former names.
 const FORMER_MARKERS = [
+  `// Set up by ${APP_PACKAGE} init.`,
   '// Set up by @soroush.design/react-components init.',
   '// Set up by @soroush.tech/design-system init.',
 ]

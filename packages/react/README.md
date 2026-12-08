@@ -47,7 +47,7 @@ one step:
 
 ```sh
 claude plugin marketplace add soroush-tech/gild-ui
-claude plugin install soroush-design-system@soroush-tech
+claude plugin install gild-ui@soroush-tech
 ```
 
 Any other tool can read [gild-ui.soroush.design/llms.txt](https://gild-ui.soroush.design/llms.txt).

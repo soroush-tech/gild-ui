@@ -1,5 +1,5 @@
 ---
-name: soroush-design-system
+name: gild-ui
 description: Build UI with @gild-ui/react - the token-driven React component library documented at gild-ui.soroush.design. Load when starting or styling a React/Next.js app that should match that house style, when wiring ThemeProvider or the brand light+dark themes, when adding pages, cards, tables, forms, nav chrome, or status chips, or when reviewing UI code for token compliance (no raw hex, no ad-hoc spacing).
 ---
 

@@ -11,7 +11,7 @@ allow-list that omits either leaves you unable to check the API you are judging.
 
 ## How to work
 
-1. Load the `soroush-design-system` skill for the house rules and the token contract.
+1. Load the `gild-ui` skill for the house rules and the token contract.
 2. Establish ground truth before judging an API. When a component's props are in
    question, call the `soroush` MCP server's `get_component` with `part: "api"` rather
    than assuming - a prop you believe exists may not, and one you flag as invented may

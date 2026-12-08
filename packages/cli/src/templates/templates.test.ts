@@ -120,11 +120,15 @@ describe('createProvidersSource', () => {
 })
 
 describe('isSetUpByInit', () => {
-  it('writes the name of the package an app imports from', () => {
-    expect(MARKER).toBe('// Set up by @gild-ui/react init.')
+  it('writes the name of the library and of the command that set the file up', () => {
+    expect(MARKER).toBe('// Set up by Gild UI (@soroush.design/cli init).')
   })
 
   it('recognises a file that starts with the current marker', () => {
+    expect(isSetUpByInit('// Set up by Gild UI (@soroush.design/cli init). Your themes')).toBe(true)
+  })
+
+  it('recognises a file that starts with the marker that named the package an app imports from', () => {
     expect(isSetUpByInit('// Set up by @gild-ui/react init. Your themes')).toBe(true)
   })
 

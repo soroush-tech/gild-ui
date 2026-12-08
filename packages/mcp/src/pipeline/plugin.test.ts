@@ -95,7 +95,7 @@ describe('syncPluginReferences', () => {
 
   it('points at the plugin skill directory', () => {
     expect(pluginReferencesDir().replace(/\\/g, '/')).toMatch(
-      /plugins\/soroush-design-system\/skills\/soroush-design-system\/references$/
+      /plugins\/gild-ui\/skills\/gild-ui\/references$/
     )
   })
 })

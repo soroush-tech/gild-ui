@@ -43,9 +43,9 @@ Publish this package first: Gild UI's release names its exact version. CD orders
   only in the standard shape and prints the lines to add for any other.
 - `src/apply/` writes the plan, taking every change back when a write fails.
 - `src/templates/` holds the files `init` writes. Each starts with `MARKER`
-  (`// Set up by @gild-ui/react init.`), which is how a second run tells its own files from the
-  app's. A file that starts with an earlier marker, the former library name or `@soroush.tech/design-system`,
-  is still init's own.
+  (`// Set up by Gild UI (@soroush.design/cli init).`), which is how a second run tells its own files
+  from the app's. A file that starts with an earlier marker, `// Set up by @gild-ui/react init.`, the
+  former library name or `@soroush.tech/design-system`, is still init's own.
 - `src/migrate/` runs `migrate`: `migrate.ts` is the runner, `steps/` holds the steps.
 - `src/closing.ts` holds the lines both commands end on: the fonts, and the agent suggestions.
 - `src/registry.ts` is `--tag` of `init` and `create`: the version of an npm tag (`alpha`, `rc`), or

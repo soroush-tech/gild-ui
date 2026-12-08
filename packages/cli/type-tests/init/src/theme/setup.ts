@@ -1,4 +1,4 @@
-// Set up by @gild-ui/react init. Configures the engine once for the whole program.
+// Set up by Gild UI (@soroush.design/cli init). Configures the engine once for the whole program.
 // What a server component reads with no provider above it, and what the page shows until the
 // browser hydrates, is the theme the app starts in. Every entry of the app calls setup() first; the
 // same call again does nothing.
