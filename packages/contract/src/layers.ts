@@ -74,6 +74,7 @@ export const REACT_NATIVE_IMPORTS: readonly string[] = [
   'Select/hooks/useSelectPopover',
   'Select/utils/getOptionsFromChildren',
   'Slide/Slide',
+  'Snackbar/hooks/useAutoHide',
   'Typography',
   'View',
   'Zoom/Zoom',

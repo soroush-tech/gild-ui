@@ -723,6 +723,21 @@
       "values": ["Slide"],
       "types": ["SlideDirection", "SlideEmits", "SlideProps", "SlideSlots"]
     },
+    "./Snackbar": {
+      "values": ["Snackbar", "useAutoHide"],
+      "types": [
+        "SnackbarAnchorOrigin",
+        "SnackbarCloseReason",
+        "SnackbarEmits",
+        "SnackbarOwnerState",
+        "SnackbarProps",
+        "SnackbarShape",
+        "SnackbarSlot",
+        "SnackbarSlots",
+        "SnackbarThemeConfig",
+        "UseAutoHideParams"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

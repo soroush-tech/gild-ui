@@ -56,6 +56,7 @@ import type { SelectThemeConfig } from '@gild-ui/shared/props/Select'
 import type { SidebarThemeConfig } from '@gild-ui/shared/props/Sidebar'
 import type { SidebarItemThemeConfig } from '@gild-ui/shared/props/SidebarItem'
 import type { SkeletonThemeConfig } from '@gild-ui/shared/props/Skeleton'
+import type { SnackbarThemeConfig } from '@gild-ui/shared/props/Snackbar'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
@@ -130,6 +131,7 @@ export interface ThemeComponents {
   Sidebar?: SidebarThemeConfig
   SidebarItem?: SidebarItemThemeConfig
   Skeleton?: SkeletonThemeConfig
+  Snackbar?: SnackbarThemeConfig
   TextInput?: TextInputThemeConfig
   Tooltip?: TooltipThemeConfig
   Typography?: TypographyThemeConfig

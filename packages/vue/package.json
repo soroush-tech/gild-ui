@@ -82,6 +82,7 @@
     "./Sidebar": "./src/Sidebar/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
+    "./Snackbar": "./src/Snackbar/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -623,6 +624,16 @@
         "require": {
           "types": "./dist/Slide.d.cts",
           "default": "./dist/Slide.cjs"
+        }
+      },
+      "./Snackbar": {
+        "import": {
+          "types": "./dist/Snackbar.d.mts",
+          "default": "./dist/Snackbar.mjs"
+        },
+        "require": {
+          "types": "./dist/Snackbar.d.cts",
+          "default": "./dist/Snackbar.cjs"
         }
       },
       "./TextInput": {

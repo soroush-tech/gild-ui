@@ -229,6 +229,12 @@ import type {
   DrawerToggleProps as VueDrawerToggle,
   DrawerToggleSlots,
 } from '@gild-ui/vue/Drawer'
+import type { SnackbarProps as WebSnackbar } from '@gild-ui/react/Snackbar'
+import type {
+  SnackbarProps as VueSnackbar,
+  SnackbarSlots,
+  SnackbarEmits,
+} from '@gild-ui/vue/Snackbar'
 import type { CheckboxProps as WebCheckbox } from '@gild-ui/react/Checkbox'
 import type {
   CheckboxEmits,
@@ -492,6 +498,7 @@ interface OwnForms {
   ScrollArea: 'viewportRef'
   /** A component that runs the opening and closing, or the showing and hiding: a Vue component. */
   Accordion: 'transition'
+  Snackbar: 'transition'
   /** An imperative handle (`updatePosition`): in Vue, what the component's template ref exposes. */
   Popover: 'action'
   /** The elements of its parts: the button's icon is the `collapsedIcon` slot in Vue. */
@@ -1200,6 +1207,21 @@ export const drawerToggle: [
   SameSlotAttributes<WebDrawerToggle, VueDrawerToggle>,
   SameStyle<WebDrawerToggle, VueDrawerToggle>,
 ] = [true, true, true, true, true, true]
+
+export const snackbar: [
+  SameProps<
+    WebSnackbar,
+    VueSnackbar,
+    keyof SnackbarSlots | OwnForm<'Snackbar'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebSnackbar, VueSnackbar, VueAdd<'Snackbar'>, VueAttributes>,
+  SameSlots<WebSnackbar, SnackbarSlots, NotSlot<'Snackbar'>>,
+  SameThemeSlots<WebSnackbar, VueSnackbar>,
+  SameSlotAttributes<WebSnackbar, VueSnackbar>,
+  SameStyle<WebSnackbar, VueSnackbar>,
+  Equal<keyof SnackbarEmits, 'close' | 'update:isOpen'>,
+] = [true, true, true, true, true, true, true]
 
 export const checkbox: [
   SameProps<

@@ -52,6 +52,7 @@ import * as Checkbox from './Checkbox'
 import * as Radio from './Radio'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
+import * as Snackbar from './Snackbar'
 import * as NativeSelect from './NativeSelect'
 import * as NumberInput from './NumberInput'
 import * as Rating from './Rating'
@@ -124,6 +125,7 @@ const entries = {
   './Radio': Radio,
   './FormLabel': FormLabel,
   './Popover': Popover,
+  './Snackbar': Snackbar,
   './NativeSelect': NativeSelect,
   './NumberInput': NumberInput,
   './Rating': Rating,
@@ -217,6 +219,7 @@ const added: Record<string, Names> = {
   './Sidebar': { values: [], types: ['SidebarItemEmits', 'SidebarItemSlots', 'SidebarSlots'] },
   './Skeleton': { values: [], types: ['SkeletonSlots'] },
   './Slide': { values: [], types: ['SlideEmits', 'SlideSlots'] },
+  './Snackbar': { values: [], types: ['SnackbarEmits', 'SnackbarSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },

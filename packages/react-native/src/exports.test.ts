@@ -54,6 +54,7 @@ import * as Checkbox from './Checkbox'
 import * as Radio from './Radio'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
+import * as Snackbar from './Snackbar'
 import * as NumberInput from './NumberInput'
 import * as Rating from './Rating'
 import * as RangeInput from './RangeInput'
@@ -130,6 +131,7 @@ const entries = {
   './Radio': Radio,
   './FormLabel': FormLabel,
   './Popover': Popover,
+  './Snackbar': Snackbar,
   './NumberInput': NumberInput,
   './Rating': Rating,
   './RangeInput': RangeInput,
