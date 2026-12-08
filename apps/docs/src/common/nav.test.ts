@@ -30,6 +30,7 @@ describe('section navigation', () => {
     expect(sectionFor('/vue/markdown/Preview/').pkg).toBe('vue-markdown')
     expect(sectionFor('/react-native/').pkg).toBe('react-native')
     expect(sectionFor('/react-native/markdown/releases/').pkg).toBe('react-native-markdown')
+    expect(sectionFor('/react-hybrid/Button/').pkg).toBe('react-hybrid')
     // The packages documented elsewhere have no section here.
     expect(sectionFor('/mcp/').pkg).toBe('react')
     expect(sectionFor('/').pkg).toBe('react')
@@ -108,6 +109,7 @@ describe('the packages in the rail', () => {
       ['Markdown for Vue', '/vue/markdown/'],
       ['Gild UI for React Native', '/react-native/'],
       ['Markdown for React Native', '/react-native/markdown/'],
+      ['Gild UI for React Hybrid', '/react-hybrid/'],
       ['Command line', '/cli/'],
     ])
     for (const entry of docs) expect(entry.note).toMatch(/^v\d+\.\d+\.\d+$/)
@@ -150,6 +152,19 @@ describe('the packages in the rail', () => {
       { label: 'Preview', href: '/react-native/markdown/Preview/' },
       { label: 'CodeBlock', href: '/react-native/markdown/CodeBlock/' },
     ])
+  })
+
+  it('gives React Hybrid an overview, the releases, and its components and entry points', () => {
+    const section = sectionFor('/react-hybrid/')
+    expect(section.label).toBe('React Hybrid documentation')
+    expect(section.rail[2].groups[0].items.map((item) => item.href)).toEqual([
+      '/react-hybrid/',
+      '/react-hybrid/releases/',
+    ])
+    const labels = section.rail[3].groups[0].items.map((item) => item.label)
+    expect(labels).toEqual([...platformSections['react-hybrid'].components])
+    expect(labels).toEqual(expect.arrayContaining(['Tabs', 'NativeSelect', 'useSwitchTheme']))
+    expect(railItemFor(section, '/react-hybrid/Tabs/').id).toBe('components')
   })
 
   it('is the part the packages page belongs to', () => {

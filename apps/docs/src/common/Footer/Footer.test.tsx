@@ -35,6 +35,7 @@ describe('Footer', () => {
       'Markdown for Vue',
       'Gild UI for React Native',
       'Markdown for React Native',
+      'Gild UI for React Hybrid',
       'Command line',
     ])
     for (const entry of PACKAGES) {

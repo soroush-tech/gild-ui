@@ -112,6 +112,7 @@ describe('DocsNav', () => {
       'Markdown for Vue',
       'Gild UI for React Native',
       'Markdown for React Native',
+      'Gild UI for React Hybrid',
       'Command line',
     ])
     expect(options[0]).toHaveAttribute('aria-selected', 'true')

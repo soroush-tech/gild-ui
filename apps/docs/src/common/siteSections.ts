@@ -14,6 +14,7 @@ export const SITE_SECTIONS = [
   'vue-markdown',
   'react-native',
   'react-native-markdown',
+  'react-hybrid',
   'cli',
 ] as const satisfies readonly DocsSection[]
 

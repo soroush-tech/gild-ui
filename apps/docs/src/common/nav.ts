@@ -261,8 +261,8 @@ const overviewRail = (pkg: 'cli' | PlatformSection): RailItem[] => [
   },
 ]
 
-// Vue, React Native and their markdown packages: the overview, the releases, and a page per
-// component - its README; the live example is on the React page of the same component.
+// Vue, React Native, their markdown packages and React Hybrid: the overview, the releases, and a
+// page per component - its README; the live example is on the React page of the same component.
 const platformRail = (pkg: PlatformSection): RailItem[] => {
   const { components } = platformSections[pkg]
   const href = (name: string) => sectionPath(pkg, `/${name}/`)
@@ -304,6 +304,11 @@ const SECTIONS: SectionNav[] = (
       pkg: 'react-native-markdown',
       label: 'React Native markdown documentation',
       rail: platformRail('react-native-markdown'),
+    },
+    {
+      pkg: 'react-hybrid',
+      label: 'React Hybrid documentation',
+      rail: platformRail('react-hybrid'),
     },
     { pkg: 'cli', label: 'Command line documentation', rail: overviewRail('cli') },
   ] satisfies Omit<SectionNav, 'groups'>[]

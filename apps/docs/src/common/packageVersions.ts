@@ -2,6 +2,7 @@ import cliPkg from 'packages/cli/package.json'
 import corePkg from 'packages/core/package.json'
 import markdownPkg from 'packages/react-markdown/package.json'
 import reactPkg from 'packages/react/package.json'
+import reactHybridPkg from 'packages/react-hybrid/package.json'
 import reactNativeMarkdownPkg from 'packages/react-native-markdown/package.json'
 import reactNativePkg from 'packages/react-native/package.json'
 import vueMarkdownPkg from 'packages/vue-markdown/package.json'
@@ -29,5 +30,6 @@ export const PACKAGE_VERSIONS: Record<DocsSection, string> = {
   'vue-markdown': vueMarkdownPkg.version,
   'react-native': reactNativePkg.version,
   'react-native-markdown': reactNativeMarkdownPkg.version,
+  'react-hybrid': reactHybridPkg.version,
   cli: cliPkg.version,
 }

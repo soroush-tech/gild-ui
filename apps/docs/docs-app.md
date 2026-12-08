@@ -6,8 +6,8 @@ every input is an in-repo glob over `packages/` and `content/` - no remote fetch
 
 ## Sections
 
-Seven per-package sections, independently versioned: `/react/`, `/react/markdown/`, `/vue/`,
-`/vue/markdown/`, `/react-native/`, `/react-native/markdown/` and `/cli/`.
+Eight per-package sections, independently versioned: `/react/`, `/react/markdown/`, `/vue/`,
+`/vue/markdown/`, `/react-native/`, `/react-native/markdown/`, `/react-hybrid/` and `/cli/`.
 The site is about Gild UI alone: `@gild-ui/docs-content` also describes `styled-system`, `mcp`
 and `ui-spec` (the MCP server reads them), and those packages get docs of their own elsewhere.
 `SITE_SECTIONS` in `src/common/siteSections.ts` names the site's sections - the app's
@@ -19,13 +19,19 @@ sidebars, the component pages, and the drift tests; `sectionFor(pathname)` picks
 the one with the longest route that holds the path, so `/react/markdown/Editor/` is the markdown
 section's and not React's.
 
-The sections of Vue, React Native and their markdown packages are built as the command line's is:
-an overview (the package README), the release notes, and a page per component - its README, under
-a line that links the React page of the same component (`ReactCounterpart`). The site is a React app,
-so their code does not run here: no live demos, and the props are the React page's, the same by
-design. `platformSections` in `@gild-ui/docs-content` lists their components (the entry points whose
-folder has a README), and `platformLinkTarget` resolves their READMEs' links to a sibling
-(`../View/README.md`) and to the React package's files (`../../../react/src/Button/README.md`).
+The sections of Vue, React Native, their markdown packages and React Hybrid (`@gild-ui/react-hybrid`,
+the components written once for the web and React Native) are built as the command line's is: an
+overview (the package README), the release notes, and a page per component - its README, under a line
+that links the React page of the same component (`ReactCounterpart`). The site is a React app that
+does not run their code: no live demos, and the props are the React page's, the same by design.
+`platformSections` in `@gild-ui/docs-content` lists their components (the entry points whose folder has
+a README: a family, such as React Hybrid's `Tabs`, by the README at the top of its folder), and
+`platformLinkTarget` resolves their READMEs' links to a sibling (`../View/README.md`), to a component
+from the package's README (`src/View/README.md`) and to the React package's files
+(`../../../react/src/Button/README.md`, a member of a family as `.../react/src/Tabs/Tab/README.md`).
+An entry point that is no component (React Hybrid's `ThemeProvider`, `useTheme`, `styled`) links the
+React docs page that describes it (`reactDocsOf`), and one React has no counterpart of (`animated`)
+links nothing (`platformOnly`).
 
 ## Routes
 
@@ -42,6 +48,7 @@ frozen from the first publish of the site, so no route is renamed after it.
 | `@gild-ui/react-markdown/Editor`                                    | `/react/markdown/Editor/`               | the markdown package's README                     |
 | `@gild-ui/hooks/useDebounce`                                        | `/react/hooks/useDebounce/`             | its section of the hooks README                   |
 | `@gild-ui/vue/Button`, `@gild-ui/react-native/Button`               | `/vue/Button/`, `/react-native/Button/` | the component's README                            |
+| `@gild-ui/react-hybrid/Button`, `@gild-ui/react-hybrid/useTheme`    | `/react-hybrid/Button/`                 | the component's or the entry point's README       |
 | `@gild-ui/vue-markdown/Preview`                                     | `/vue/markdown/Preview/`                | the component's README                            |
 | a package of no platform: `@soroush.design/cli`                     | `/cli/`                                 | its README and release notes                      |
 

@@ -20,6 +20,7 @@ const IMPORTANT: Record<SectionNav['pkg'], string[]> = {
   'vue-markdown': ['Overview', 'Preview', 'CodeBlock', 'Releases'],
   'react-native': ['Overview', 'Button', 'TextInput', 'Modal', 'Releases'],
   'react-native-markdown': ['Overview', 'Preview', 'CodeBlock', 'Releases'],
+  'react-hybrid': ['Overview', 'Button', 'TextInput', 'ThemeProvider', 'Releases'],
   cli: ['Overview', 'Releases'],
 }
 

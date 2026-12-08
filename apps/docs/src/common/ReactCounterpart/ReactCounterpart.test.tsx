@@ -40,4 +40,19 @@ describe('ReactCounterpart', () => {
       'Same props as in @gild-ui/react: Direction is described in the React docs.'
     )
   })
+
+  it('sends an entry point of React Hybrid to the React docs that describe it', () => {
+    renderWithTheme(<ReactCounterpart section="react-hybrid" name="useSwitchTheme" />)
+    expect(screen.getByRole('link', { name: 'the React docs' })).toHaveAttribute(
+      'href',
+      '/react/theme/#several-themes-and-a-switch'
+    )
+  })
+
+  it('says nothing for an entry point React has no counterpart of', () => {
+    const { container } = renderWithTheme(
+      <ReactCounterpart section="react-hybrid" name="animated" />
+    )
+    expect(container.textContent).toBe('')
+  })
 })

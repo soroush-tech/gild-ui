@@ -18,6 +18,7 @@ test.describe('packages', () => {
       'Markdown for Vue',
       'Gild UI for React Native',
       'Markdown for React Native',
+      'Gild UI for React Hybrid',
       'Command line',
     ]) {
       await expect(
@@ -49,6 +50,9 @@ test.describe('packages', () => {
     await expect(
       nav.getByRole('link', { name: /^Markdown for React Native\s*v\d/ })
     ).toHaveAttribute('href', '/react-native/markdown/')
+    await expect(
+      nav.getByRole('link', { name: /^Gild UI for React Hybrid\s*v\d/ })
+    ).toHaveAttribute('href', '/react-hybrid/')
   })
 
   test("a component's head links its source on GitHub", async ({ page }) => {

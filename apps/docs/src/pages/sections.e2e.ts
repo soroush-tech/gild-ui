@@ -33,7 +33,8 @@ test.describe('cli section', () => {
   })
 })
 
-// Vue, React Native and their markdown packages: an overview, a page per component and the releases.
+// Vue, React Native, their markdown packages and React Hybrid: an overview, a page per component and
+// the releases, the first of which each heads.
 const PLATFORMS = [
   {
     route: 'vue',
@@ -66,6 +67,24 @@ const PLATFORMS = [
     npm: '@gild-ui/react-native-markdown',
     react: '/react/markdown',
     components: ['Preview', 'CodeBlock'],
+  },
+  {
+    route: 'react-hybrid',
+    title: 'Gild UI for React Hybrid',
+    nav: 'React Hybrid documentation',
+    npm: '@gild-ui/react-hybrid',
+    react: '/react',
+    components: [
+      'View',
+      'Flex',
+      'Typography',
+      'Button',
+      'TextInput',
+      'Modal',
+      'Tabs',
+      'NativeSelect',
+    ],
+    firstRelease: 'v0.2.0',
   },
 ]
 
@@ -104,13 +123,15 @@ for (const section of PLATFORMS) {
     test('the releases are a page of their own, headed by the version alone', async ({ page }) => {
       await page.goto(`/${section.route}/releases/`)
       await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'v0.1.0' })).toBeVisible()
+      await expect(
+        page.getByRole('heading', { name: section.firstRelease ?? 'v0.1.0' })
+      ).toBeVisible()
       await expect(page.getByText(`${section.npm}@`)).toHaveCount(0)
     })
   })
 }
 
-test.describe('the links of the READMEs of Vue and React Native', () => {
+test.describe('the links of the READMEs of Vue, React Native and React Hybrid', () => {
   test('lead to the pages of the site', async ({ page }) => {
     await page.goto('/vue/')
     const main = page.locator('main')
@@ -130,6 +151,14 @@ test.describe('the links of the READMEs of Vue and React Native', () => {
     await expect(
       page.locator('main').getByRole('link', { name: '@gild-ui/vue', exact: true })
     ).toHaveAttribute('href', '/vue/')
+    // The README of React Hybrid links its components by their folders, and its entry points.
+    await page.goto('/react-hybrid/')
+    await expect(
+      page.locator('main').getByRole('link', { name: 'Tabs', exact: true })
+    ).toHaveAttribute('href', '/react-hybrid/Tabs/')
+    await expect(
+      page.locator('main').getByRole('link', { name: 'useSwitchTheme', exact: true })
+    ).toHaveAttribute('href', '/react-hybrid/useSwitchTheme/')
   })
 })
 
@@ -138,7 +167,12 @@ test.describe('cross-section chrome', () => {
     await page.goto('/react/')
     const nav = page.getByRole('navigation', { name: 'Gild UI documentation' })
     await nav.getByRole('combobox', { name: 'Package' }).click()
-    for (const name of ['Gild UI for React', 'Gild UI for Vue', 'Gild UI for React Native']) {
+    for (const name of [
+      'Gild UI for React',
+      'Gild UI for Vue',
+      'Gild UI for React Native',
+      'Gild UI for React Hybrid',
+    ]) {
       await expect(page.getByRole('option', { name, exact: true })).toBeVisible()
     }
     await expect(page.getByRole('option', { name: 'Command line' })).toBeVisible()

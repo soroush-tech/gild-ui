@@ -11,6 +11,7 @@ const NPM_NAMES = {
   'vue-markdown': '@gild-ui/vue-markdown',
   'react-native': '@gild-ui/react-native',
   'react-native-markdown': '@gild-ui/react-native-markdown',
+  'react-hybrid': '@gild-ui/react-hybrid',
   cli: '@soroush.design/cli',
 }
 
@@ -23,6 +24,7 @@ describe('PACKAGES', () => {
       'vue-markdown',
       'react-native',
       'react-native-markdown',
+      'react-hybrid',
       'cli',
     ])
     expect(PACKAGES.map((entry) => entry.docs)).toEqual(PACKAGES.map((entry) => entry.id))

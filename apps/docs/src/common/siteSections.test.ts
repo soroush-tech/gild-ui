@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { SITE_SECTIONS, sitePages } from './siteSections'
 
 describe('siteSections', () => {
-  it("is Gild UI's sections: React, Vue and React Native with their markdown, and the command line", () => {
+  it("is Gild UI's sections: React, Vue and React Native with their markdown, React Hybrid, and the command line", () => {
     expect(SITE_SECTIONS).toEqual([
       'react',
       'markdown',
@@ -10,6 +10,7 @@ describe('siteSections', () => {
       'vue-markdown',
       'react-native',
       'react-native-markdown',
+      'react-hybrid',
       'cli',
     ])
   })

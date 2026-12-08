@@ -56,12 +56,14 @@ const hookSummary = (hook: string): string =>
 const hookLink = (hook: string): string =>
   `- [${hook}](${SITE_URL}/react/hooks/${hook}/): ${hookSummary(hook)}`
 
-// Vue, React Native and their markdown packages: the same components as React's, a page each.
+// Vue, React Native, their markdown packages and React Hybrid: the same components as React's, a
+// page each.
 const PLATFORMS: Array<[PlatformSection, string]> = [
   ['vue', 'Gild UI for Vue'],
   ['vue-markdown', 'Markdown for Vue'],
   ['react-native', 'Gild UI for React Native'],
   ['react-native-markdown', 'Markdown for React Native'],
+  ['react-hybrid', 'Gild UI for React Hybrid'],
 ]
 
 // A README of those packages links its own components and the React package's by their folders.
@@ -93,7 +95,8 @@ export const renderIndex = (): string =>
     '> A token-driven component library for React, Vue and React Native, built on a typed',
     '> style-prop engine, with a markdown companion library. Every component documents its props,',
     '> token values, and defaults in its own README, which is what these pages render. The',
-    '> components of Vue and React Native have the props of the React ones.',
+    '> components of Vue and React Native, and of React Hybrid (written once for the web and React',
+    '> Native), have the props of the React ones.',
     '',
     'An MCP server serves this same content to AI tools:',
     'https://mcp.soroush.design/mcp (or `npx -y @soroush.design/mcp`).',
@@ -150,7 +153,7 @@ export const renderFull = (): string =>
     '',
     '---',
     '',
-    '# Vue and React Native',
+    '# Vue, React Native and React Hybrid',
     '',
     ...PLATFORMS.flatMap(([section, title]) =>
       platformSections[section].components.flatMap((name) => [

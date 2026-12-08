@@ -64,6 +64,11 @@ export const PACKAGES: PackageInfo[] = [
     'The Preview and CodeBlock of Markdown as native views and texts, colored by the same theme.'
   ),
   packageOf(
+    'react-hybrid',
+    'Gild UI for React Hybrid',
+    'The components of Gild UI for React with the same names, props, slots and themes, written once for the web and React Native.'
+  ),
+  packageOf(
     'cli',
     'Command line',
     'Sets Gild UI up in an existing React app with one command, showing every change first.'

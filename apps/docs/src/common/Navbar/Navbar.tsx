@@ -64,6 +64,9 @@ export function Navbar({ menuDrawer, onSearch, versionMenu }: Readonly<NavbarPro
               <Link href="/react-native/" color="secondary">
                 React Native
               </Link>
+              <Link href="/react-hybrid/" color="secondary">
+                React Hybrid
+              </Link>
               <Link href="/react/markdown/" color="secondary">
                 Markdown
               </Link>
