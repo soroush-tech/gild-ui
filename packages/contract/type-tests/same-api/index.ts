@@ -83,6 +83,8 @@ import type {
   CircularProgressProps as VueCircularProgress,
   CircularProgressSlots,
 } from '@gild-ui/vue/CircularProgress'
+import type { ImageProps as WebImage } from '@gild-ui/react/Image'
+import type { ImageProps as VueImage, ImageSlots, ImageEmits } from '@gild-ui/vue/Image'
 import type { PaperProps as WebPaper } from '@gild-ui/react/Paper'
 import type { PaperProps as VuePaper, PaperSlots } from '@gild-ui/vue/Paper'
 import type { AppBarProps as WebAppBar } from '@gild-ui/react/AppBar'
@@ -374,6 +376,7 @@ interface NotSlots {
   Badge: 'badgeContent'
   CircularProgress: 'children'
   Icon: 'children'
+  Image: 'children'
 }
 type NotSlot<Name extends string> = Name extends keyof NotSlots ? NotSlots[Name] : never
 
@@ -444,6 +447,21 @@ export const circularProgress: [
   SameSlotAttributes<WebCircularProgress, VueCircularProgress>,
   SameStyle<WebCircularProgress, VueCircularProgress>,
 ] = [true, true, true, true, true, true]
+
+export const image: [
+  SameProps<
+    WebImage,
+    VueImage,
+    keyof ImageSlots | OwnForm<'Image'>,
+    WebImgAttributes<HTMLImageElement>
+  >,
+  OnlyAdds<WebImage, VueImage, VueAdd<'Image'>, VueImgAttributes>,
+  SameSlots<WebImage, ImageSlots, NotSlot<'Image'>>,
+  SameThemeSlots<WebImage, VueImage>,
+  SameSlotAttributes<WebImage, VueImage>,
+  SameStyle<WebImage, VueImage>,
+  Equal<keyof ImageEmits, 'error'>,
+] = [true, true, true, true, true, true, true]
 
 export const paper: [
   SameProps<WebPaper, VuePaper, keyof PaperSlots | OwnForm<'Paper'>, WebAttributes<HTMLElement>>,

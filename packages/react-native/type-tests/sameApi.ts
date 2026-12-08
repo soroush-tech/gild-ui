@@ -66,6 +66,8 @@ import type * as WebGrow from '@gild-ui/react/Grow'
 import type * as PhoneGrow from '@gild-ui/react-native/Grow'
 import type * as WebIcon from '@gild-ui/react/Icon'
 import type * as PhoneIcon from '@gild-ui/react-native/Icon'
+import type * as WebImage from '@gild-ui/react/Image'
+import type * as PhoneImage from '@gild-ui/react-native/Image'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as PhoneModal from '@gild-ui/react-native/Modal'
 import type * as WebPaper from '@gild-ui/react/Paper'
@@ -119,6 +121,7 @@ type Components = {
   Grid: [WebGrid.GridProps, PhoneGrid.GridProps]
   Grow: [WebGrow.GrowProps, PhoneGrow.GrowProps]
   Icon: [WebIcon.IconProps, PhoneIcon.IconProps]
+  Image: [WebImage.ImageProps, PhoneImage.ImageProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
   Paper: [WebPaper.PaperProps, PhonePaper.PaperProps]
   Portal: [WebPortal.PortalProps, PhonePortal.PortalProps]

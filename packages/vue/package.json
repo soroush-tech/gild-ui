@@ -57,6 +57,7 @@
     "./Grid": "./src/Grid/index.ts",
     "./Grow": "./src/Grow/index.ts",
     "./Icon": "./src/Icon/index.ts",
+    "./Image": "./src/Image/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./Paper": "./src/Paper/index.ts",
     "./Portal": "./src/Portal/index.ts",
@@ -350,6 +351,16 @@
         "require": {
           "types": "./dist/Icon.d.cts",
           "default": "./dist/Icon.cjs"
+        }
+      },
+      "./Image": {
+        "import": {
+          "types": "./dist/Image.d.mts",
+          "default": "./dist/Image.mjs"
+        },
+        "require": {
+          "types": "./dist/Image.d.cts",
+          "default": "./dist/Image.cjs"
         }
       },
       "./Modal": {

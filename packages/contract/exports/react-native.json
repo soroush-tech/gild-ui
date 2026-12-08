@@ -278,6 +278,10 @@
       "values": ["Icon", "icons"],
       "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]
     },
+    "./Image": {
+      "values": ["Image"],
+      "types": ["ImageOwnerState", "ImageProps", "ImageSlot", "ImageThemeConfig"]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [

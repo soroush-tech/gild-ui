@@ -26,6 +26,7 @@ import type { FormHelperTextThemeConfig } from '@gild-ui/shared/props/FormHelper
 import type { FormLabelThemeConfig } from '@gild-ui/shared/props/FormLabel'
 import type { GridThemeConfig } from '@gild-ui/shared/props/Grid'
 import type { IconThemeConfig } from '@gild-ui/shared/props/Icon'
+import type { ImageThemeConfig } from '@gild-ui/shared/props/Image'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
 import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
@@ -71,6 +72,7 @@ export interface ThemeComponents {
   FormLabel?: FormLabelThemeConfig
   Grid?: GridThemeConfig
   Icon?: IconThemeConfig
+  Image?: ImageThemeConfig
   Modal?: ModalThemeConfig
   Paper?: PaperThemeConfig
   TextInput?: TextInputThemeConfig

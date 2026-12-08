@@ -354,6 +354,17 @@
         "IconThemeConfig"
       ]
     },
+    "./Image": {
+      "values": ["Image"],
+      "types": [
+        "ImageEmits",
+        "ImageOwnerState",
+        "ImageProps",
+        "ImageSlot",
+        "ImageSlots",
+        "ImageThemeConfig"
+      ]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [

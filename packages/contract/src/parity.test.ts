@@ -45,6 +45,7 @@ import { Grow } from '@gild-ui/vue/Grow'
 import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
+import { Image as ReactImage } from '@gild-ui/react/Image'
 import { Paper as ReactPaper } from '@gild-ui/react/Paper'
 import { AppBar as ReactAppBar } from '@gild-ui/react/AppBar'
 import { Avatar as ReactAvatar } from '@gild-ui/react/Avatar'
@@ -53,6 +54,7 @@ import { ButtonGroup as ReactButtonGroup } from '@gild-ui/react/ButtonGroup'
 import { Fab as ReactFab } from '@gild-ui/react/Fab'
 import { Icon } from '@gild-ui/vue/Icon'
 import { CircularProgress } from '@gild-ui/vue/CircularProgress'
+import { Image } from '@gild-ui/vue/Image'
 import { Paper } from '@gild-ui/vue/Paper'
 import { AppBar } from '@gild-ui/vue/AppBar'
 import { Avatar } from '@gild-ui/vue/Avatar'
@@ -743,6 +745,42 @@ const cases: ReadonlyArray<{
         'aria-label': 'Saving',
         'data-x': '1',
         slotProps: { root: slot('root'), track: slot('track'), circle: slot('circle') },
+      }),
+  },
+  {
+    name: 'Image',
+    web: () => createElement(ReactImage, { src: '/a.png', alt: 'a' }),
+    vue: () => h(Image, { src: '/a.png', alt: 'a' }),
+  },
+  {
+    name: 'Image with a fallback, a radius, style props and attributes',
+    web: () =>
+      createElement(ReactImage, {
+        src: '/a.png',
+        alt: 'a',
+        fallback: '/b.png',
+        borderRadius: 'md',
+        objectFit: 'cover',
+        width: 120,
+        m: 1,
+        loading: 'lazy',
+        className: 'mine',
+        style: webSheet.mark,
+        ...dataX,
+      }),
+    vue: () =>
+      h(Image, {
+        src: '/a.png',
+        alt: 'a',
+        fallback: '/b.png',
+        borderRadius: 'md',
+        objectFit: 'cover',
+        width: 120,
+        m: 1,
+        loading: 'lazy',
+        class: 'mine',
+        style: vueSheet.mark,
+        'data-x': '1',
       }),
   },
   {
