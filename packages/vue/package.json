@@ -77,6 +77,7 @@
     "./RangeInput": "./src/RangeInput/index.ts",
     "./Rating": "./src/Rating/index.ts",
     "./ScrollArea": "./src/ScrollArea/index.ts",
+    "./Select": "./src/Select/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -568,6 +569,16 @@
         "require": {
           "types": "./dist/ScrollArea.d.cts",
           "default": "./dist/ScrollArea.cjs"
+        }
+      },
+      "./Select": {
+        "import": {
+          "types": "./dist/Select.d.mts",
+          "default": "./dist/Select.mjs"
+        },
+        "require": {
+          "types": "./dist/Select.d.cts",
+          "default": "./dist/Select.cjs"
         }
       },
       "./TextInput": {

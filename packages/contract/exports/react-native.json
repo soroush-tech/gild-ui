@@ -500,6 +500,21 @@
         "ScrollAxes"
       ]
     },
+    "./Select": {
+      "values": ["Select"],
+      "types": [
+        "SelectBackgroundToken",
+        "SelectColor",
+        "SelectOwnerState",
+        "SelectProps",
+        "SelectSize",
+        "SelectSlot",
+        "SelectTextColor",
+        "SelectThemeConfig",
+        "SelectValue",
+        "SelectVariant"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

@@ -57,6 +57,7 @@ import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
 import * as Menu from './Menu'
 import * as MenuItem from './MenuItem'
+import * as Select from './Select'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
 vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))
@@ -128,6 +129,7 @@ const entries = {
   './Tooltip': Tooltip,
   './Menu': Menu,
   './MenuItem': MenuItem,
+  './Select': Select,
 }
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria

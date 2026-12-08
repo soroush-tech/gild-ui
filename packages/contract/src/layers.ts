@@ -71,6 +71,8 @@ export const REACT_NATIVE_IMPORTS: readonly string[] = [
   'NumberInput/hooks/useHoldRepeat',
   'NumberInput/hooks/useNumberInput',
   'Pagination/hooks/usePagination',
+  'Select/hooks/useSelectPopover',
+  'Select/utils/getOptionsFromChildren',
   'Typography',
   'View',
   'Zoom/Zoom',

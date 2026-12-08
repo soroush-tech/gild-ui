@@ -653,6 +653,23 @@
         "ScrollAxes"
       ]
     },
+    "./Select": {
+      "values": ["Select"],
+      "types": [
+        "SelectBackgroundToken",
+        "SelectColor",
+        "SelectEmits",
+        "SelectOwnerState",
+        "SelectProps",
+        "SelectSize",
+        "SelectSlot",
+        "SelectSlots",
+        "SelectTextColor",
+        "SelectThemeConfig",
+        "SelectValue",
+        "SelectVariant"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

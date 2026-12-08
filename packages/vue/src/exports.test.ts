@@ -56,6 +56,7 @@ import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
 import * as Menu from './Menu'
 import * as MenuItem from './MenuItem'
+import * as Select from './Select'
 
 interface Names {
   values: string[]
@@ -123,6 +124,7 @@ const entries = {
   './Tooltip': Tooltip,
   './Menu': Menu,
   './MenuItem': MenuItem,
+  './Select': Select,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -202,6 +204,7 @@ const added: Record<string, Names> = {
   './RangeInput': { values: [], types: ['RangeInputEmits', 'RangeInputSlots'] },
   './Rating': { values: [], types: ['RatingEmits', 'RatingSlots'] },
   './ScrollArea': { values: [], types: ['ScrollAreaSlots'] },
+  './Select': { values: [], types: ['SelectEmits', 'SelectSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },
