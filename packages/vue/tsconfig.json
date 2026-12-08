@@ -16,5 +16,5 @@
       "#theme-components": ["./src/themeComponents.ts"]
     }
   },
-  "include": ["src", "vitest.setup.ts"]
+  "include": ["src", "vitest.setup.ts", ".storybook"]
 }

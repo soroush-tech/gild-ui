@@ -3,7 +3,7 @@
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["dist", "coverage"],
+  "ignorePatterns": ["dist", "coverage", "storybook-static"],
   "overrides": [
     {
       "files": ["*.config.ts", "vitest.setup.ts", "vitest.react-native.ts"],
