@@ -3,8 +3,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref } from 'vue'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
-import { border, m, p, position } from '../testing/stories/storiesArgs'
-import { appBarSizeTokens, backgroundTokens } from '../testing/stories/storiesOptions'
+import { appBarArgTypes, appBarControls } from '@gild-ui/shared/stories/AppBar'
 import { storyComponent } from '../testing/stories/renderExample'
 import { ThemeProvider } from '../ThemeProvider'
 import { Avatar } from '../Avatar'
@@ -71,9 +70,7 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
-    controls: {
-      include: ['children', 'color', 'size', 'elevation', 'position', 'blur', 'border', 'm', 'p'],
-    },
+    controls: { include: appBarControls },
   },
   argTypes: {
     children: {
@@ -81,33 +78,7 @@ const meta: Meta = {
       description: 'Content rendered inside the AppBar - the default slot.',
       table: { category: 'Content' },
     },
-    color: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description: 'Background color - resolves from theme.background.',
-      table: { category: 'Visual' },
-    },
-    size: {
-      control: { type: 'select' },
-      options: appBarSizeTokens,
-      description: 'Padding preset - resolves from theme.sizes. Default: "md".',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    elevation: {
-      control: { type: 'number', min: 0, max: 24 },
-      description: 'Box-shadow elevation - resolves from theme.shadows[n]. Omit for no shadow.',
-      table: { category: 'Visual' },
-    },
-    position,
-    blur: {
-      control: 'boolean',
-      description:
-        'Applies `backdrop-filter: blur(theme.blur)` + `-webkit-` prefix. Use with `color="backdrop"` for a frosted-glass effect.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    border,
-    m,
-    p,
+    ...appBarArgTypes,
   },
 }
 
@@ -115,6 +86,20 @@ export default meta
 type Story = StoryObj
 
 const APP_LINKS = ['Dashboard', 'Projects', 'Team', 'Reports'] as const
+
+// One link of the app's main menu; the first is the current page.
+const appLink = (label: string, i: number) =>
+  h(
+    Link,
+    {
+      key: label,
+      href: '#',
+      underline: 'hover',
+      color: i === 0 ? 'primary' : 'initial',
+      'aria-current': i === 0 ? 'page' : undefined,
+    },
+    () => label
+  )
 
 // An app's header as an app has one: its mark and name, the main menu, and the signed-in user.
 export const Default: Story = {
@@ -144,20 +129,7 @@ export const Default: Story = {
           h(
             Flex,
             { as: 'nav', 'aria-label': 'Main', flexDirection: 'row', alignItems: 'center', gap: 3 },
-            () =>
-              APP_LINKS.map((label, i) =>
-                h(
-                  Link,
-                  {
-                    key: label,
-                    href: '#',
-                    underline: 'hover',
-                    color: i === 0 ? 'primary' : 'initial',
-                    'aria-current': i === 0 ? 'page' : undefined,
-                  },
-                  () => label
-                )
-              )
+            () => APP_LINKS.map(appLink)
           ),
           h(Avatar, { variant: 'circular', size: 'sm', bg: 'secondary', alt: 'User' }, () => 'U'),
         ]
@@ -165,20 +137,18 @@ export const Default: Story = {
   }),
 }
 
+// The caption on a bar of the stories below.
+const barCaption = (text: string, padding: { px?: number; py?: number } = { px: 2, py: 1.5 }) =>
+  h(Flex, { flexDirection: 'row', alignItems: 'center', ...padding }, () =>
+    h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => text)
+  )
+
 export const Colors: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column' }, () =>
         (['paper', 'primary', 'secondary', 'modal'] as const).map((color) =>
-          h(AppBar, { key: color, color, mb: 1 }, () =>
-            h(Flex, { flexDirection: 'row', alignItems: 'center', px: 2, py: 1.5 }, () =>
-              h(
-                Typography,
-                { variant: 'caption', color: 'secondary', m: 0 },
-                () => `color="${color}"`
-              )
-            )
-          )
+          h(AppBar, { key: color, color, mb: 1 }, () => barCaption(`color="${color}"`))
         )
       ),
   }),
@@ -190,22 +160,19 @@ export const Sizes: Story = {
       h(Flex, { flexDirection: 'column' }, () =>
         (['sm', 'md', 'lg'] as const).map((size) =>
           h(AppBar, { key: size, size, color: 'paper', mb: 1 }, () =>
-            h(Flex, { flexDirection: 'row', alignItems: 'center' }, () =>
-              h(
-                Typography,
-                { variant: 'caption', color: 'secondary', m: 0 },
-                () => `size="${size}"`
-              )
-            )
+            barCaption(`size="${size}"`, {})
           )
         )
       ),
   }),
 }
 
-const positionLabel = (pos: string) =>
-  h(Flex, { flexDirection: 'row', alignItems: 'center', px: 2, py: 1.5 }, () =>
-    h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => `position="${pos}"`)
+const positionLabel = (pos: string) => barCaption(`position="${pos}"`)
+
+// An absolute or fixed bar, in a box of its own so it stays in the story.
+const positionedBar = (pos: 'absolute' | 'fixed') =>
+  h(Flex, { key: pos, position: 'relative', height: '48px', mb: 1 }, () =>
+    h(AppBar, { position: pos, color: 'paper' }, () => positionLabel(pos))
   )
 
 export const Positions: Story = {
@@ -215,11 +182,7 @@ export const Positions: Story = {
         ...(['static', 'relative', 'sticky'] as const).map((pos) =>
           h(AppBar, { key: pos, position: pos, color: 'paper', mb: 1 }, () => positionLabel(pos))
         ),
-        ...(['absolute', 'fixed'] as const).map((pos) =>
-          h(Flex, { key: pos, position: 'relative', height: '48px', mb: 1 }, () =>
-            h(AppBar, { position: pos, color: 'paper' }, () => positionLabel(pos))
-          )
-        ),
+        ...(['absolute', 'fixed'] as const).map((pos) => positionedBar(pos)),
       ]),
   }),
 }
@@ -230,13 +193,7 @@ export const Elevations: Story = {
       h(Flex, { flexDirection: 'column' }, () =>
         ([0, 4, 8, 12, 16, 24] as const).map((elevation) =>
           h(AppBar, { key: elevation, elevation, color: 'paper', mb: 1 }, () =>
-            h(Flex, { flexDirection: 'row', alignItems: 'center', px: 2, py: 1.5 }, () =>
-              h(
-                Typography,
-                { variant: 'caption', color: 'secondary', m: 0 },
-                () => `elevation=${elevation}`
-              )
-            )
+            barCaption(`elevation=${elevation}`)
           )
         )
       ),
@@ -276,6 +233,21 @@ const nav = () =>
     )
   )
 
+// The status of the site, in the header's actions.
+const status = () =>
+  h(Flex, { flexDirection: 'column', alignItems: 'flex-end' }, () => [
+    h(
+      Typography,
+      { variant: 'caption', color: 'secondary', m: 0, style: statusStyles.label },
+      () => 'Status'
+    ),
+    h(
+      Typography,
+      { variant: 'caption', color: 'primary', m: 0, style: statusStyles.value },
+      () => 'OPTIMIZED'
+    ),
+  ])
+
 export const SiteHeader: Story = {
   parameters: {
     layout: 'fullscreen',
@@ -302,18 +274,7 @@ export const SiteHeader: Story = {
           // Actions
           h(Flex, { flexDirection: 'row', alignItems: 'center', gap: 1 }, () => [
             h(View, { height: '32px', mx: 2, width: '2px', bg: 'grid' }),
-            h(Flex, { flexDirection: 'column', alignItems: 'flex-end' }, () => [
-              h(
-                Typography,
-                { variant: 'caption', color: 'secondary', m: 0, style: statusStyles.label },
-                () => 'Status'
-              ),
-              h(
-                Typography,
-                { variant: 'caption', color: 'primary', m: 0, style: statusStyles.value },
-                () => 'OPTIMIZED'
-              ),
-            ]),
+            status(),
           ]),
         ]
       ),
@@ -352,6 +313,12 @@ export const Frosted: Story = {
   }),
 }
 
+// The sun and the moon of the dark-mode Switch.
+const themeIcons = {
+  icon: () => SunIcon({ 'aria-hidden': 'true', width: 14, height: 14 }),
+  checkedIcon: () => MoonIcon({ 'aria-hidden': 'true', width: 14, height: 14 }),
+}
+
 // Owns the theme-mode state and a ThemeProvider around the header, so the toggle Switch can stay
 // inside the AppBar content.
 export const DarkMode: Story = {
@@ -387,10 +354,7 @@ export const DarkMode: Story = {
                   onChange: onToggle,
                   'aria-label': 'Toggle dark mode',
                 },
-                {
-                  icon: () => SunIcon({ 'aria-hidden': 'true', width: 14, height: 14 }),
-                  checkedIcon: () => MoonIcon({ 'aria-hidden': 'true', width: 14, height: 14 }),
-                }
+                themeIcons
               ),
             ]
           )

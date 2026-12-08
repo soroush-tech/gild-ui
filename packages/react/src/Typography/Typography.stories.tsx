@@ -1,17 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { bg, m, opacity, p } from '../utils/test/storiesArgs'
 import {
-  alignTokens,
-  asTokens,
-  fontFamilyTokens,
-  fontSizeIndices,
-  fontStyleTokens,
-  fontWeightTokens,
-  letterSpacingTokens,
-  lineHeightTokens,
-  textColorTokens,
-  typographyVariantTokens,
-} from '../utils/test/storiesOptions'
+  typographyArgTypes,
+  typographyControls,
+  typographyDefaultArgs,
+} from '@gild-ui/shared/stories/Typography'
 import { Flex } from '../Flex'
 import { View } from '../View'
 import { Typography } from './Typography'
@@ -22,29 +14,7 @@ const meta: Meta<typeof Typography> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      // Only show the Typography-specific and key styled-system props.
-      // Without this, Storybook lists every HTMLAttributes<HTMLElement> field.
-      include: [
-        'children',
-        'variant',
-        'align',
-        'gutterBottom',
-        'noWrap',
-        'as',
-        'color',
-        'bg',
-        'opacity',
-        'm',
-        'p',
-        'fontFamily',
-        'fontSize',
-        'fontWeight',
-        'fontStyle',
-        'lineHeight',
-        'letterSpacing',
-      ],
-    },
+    controls: { include: typographyControls },
   },
   argTypes: {
     children: {
@@ -52,82 +22,7 @@ const meta: Meta<typeof Typography> = {
       description: 'Text content rendered inside the element.',
       table: { category: 'Content' },
     },
-    variant: {
-      control: { type: 'select' },
-      options: typographyVariantTokens,
-      description: 'Sets typographic scale and maps to a semantic HTML element via variantMapping.',
-      table: { category: 'Typography', defaultValue: { summary: 'body1' } },
-    },
-    align: {
-      control: { type: 'inline-radio' },
-      options: alignTokens,
-      description: 'CSS text-align.',
-      table: { category: 'Layout' },
-    },
-    gutterBottom: {
-      control: 'boolean',
-      description: 'Adds margin-bottom: 0.5em beneath the element.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    noWrap: {
-      control: 'boolean',
-      description: 'Clips overflow text with an ellipsis (white-space: nowrap).',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    as: {
-      control: { type: 'select' },
-      options: asTokens,
-      description: 'Overrides the HTML element chosen by variant.',
-      table: { category: 'Layout' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Semantic text color - resolves from theme.text.',
-      table: { category: 'Visual' },
-    },
-    bg,
-    opacity,
-    m,
-    p,
-    fontFamily: {
-      control: { type: 'inline-radio' },
-      options: fontFamilyTokens,
-      description: 'Theme font token (theme.fonts).',
-      table: { category: 'Typography' },
-    },
-    fontSize: {
-      control: { type: 'select' },
-      options: fontSizeIndices,
-      description:
-        'theme.fontSizes index - 0=12px · 1=14px · 2=16px · 3=20px · 4=24px · 5=32px · 6=48px',
-      table: { category: 'Typography' },
-    },
-    fontWeight: {
-      control: { type: 'select' },
-      options: fontWeightTokens,
-      description: 'Theme font-weight keyword (theme.fontWeights).',
-      table: { category: 'Typography' },
-    },
-    fontStyle: {
-      control: { type: 'inline-radio' },
-      options: fontStyleTokens,
-      description: 'CSS font-style.',
-      table: { category: 'Typography' },
-    },
-    lineHeight: {
-      control: { type: 'select' },
-      options: lineHeightTokens,
-      description:
-        'theme.lineHeights key - none=1 · tight=1.2 · snug=1.35 · base=1.5 · relaxed=1.625 · loose=2',
-      table: { category: 'Typography' },
-    },
-    letterSpacing: {
-      control: { type: 'select' },
-      options: letterSpacingTokens,
-      description: 'theme.letterSpacings key.',
-      table: { category: 'Typography' },
-    },
+    ...typographyArgTypes,
   },
 }
 
@@ -135,10 +30,7 @@ export default meta
 type Story = StoryObj<typeof Typography>
 
 export const Default: Story = {
-  args: {
-    variant: 'body1',
-    children: 'Great products are built through clarity, consistency, and attention to detail.',
-  },
+  args: typographyDefaultArgs,
 }
 
 export const AllVariants: Story = {

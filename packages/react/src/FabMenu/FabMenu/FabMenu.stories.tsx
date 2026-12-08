@@ -4,13 +4,9 @@ import { Flex } from '../../Flex'
 import { Icon } from '../../Icon'
 import { View } from '../../View'
 import { exampleArgs } from '../../utils/test/renderExample'
-import { buttonColorTokens, textInputSizeTokens } from '../../utils/test/storiesOptions'
 import { FabMenuItem } from '../FabMenuItem'
-import {
-  fabMenuAlignValues,
-  fabMenuCatalog,
-  fabMenuDirectionValues,
-} from '@gild-ui/core/catalog/entries'
+import { fabMenuCatalog } from '@gild-ui/core/catalog/entries'
+import { fabMenuArgTypes, fabMenuControls } from '@gild-ui/shared/stories/FabMenu'
 import { FabMenu, type FabMenuProps } from './FabMenu'
 
 const meta: Meta<typeof FabMenu> = {
@@ -19,39 +15,11 @@ const meta: Meta<typeof FabMenu> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: ['direction', 'align', 'color', 'size', 'isOpen', 'label'] },
+    controls: { include: fabMenuControls },
   },
   args: { ...exampleArgs(fabMenuCatalog.example), children: undefined },
   argTypes: {
-    direction: {
-      control: { type: 'inline-radio' },
-      options: fabMenuDirectionValues,
-      description: 'Which way the actions go from the trigger.',
-      table: { category: 'Layout', defaultValue: { summary: 'up' } },
-    },
-    align: {
-      control: { type: 'inline-radio' },
-      options: fabMenuAlignValues,
-      description: 'The edge of the trigger the actions line up with.',
-      table: { category: 'Layout', defaultValue: { summary: 'the side with more room' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: "The trigger's color, from `theme.palette`.",
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: "The trigger's size, and the items'.",
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    isOpen: {
-      control: 'boolean',
-      description: 'Whether the actions are shown. Unset, it opens and closes itself.',
-      table: { category: 'State' },
-    },
+    ...fabMenuArgTypes,
     label: {
       control: 'text',
       description: 'Makes the trigger an extended fab with this label.',

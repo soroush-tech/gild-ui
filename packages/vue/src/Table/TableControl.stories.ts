@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, type PropType } from 'vue'
 import { storyComponent } from '../testing/stories/renderExample'
 import { Table } from './Table'
 import { TableHead } from './TableHead'
@@ -107,7 +107,10 @@ const SortedAndPaginated = defineComponent(
         ),
       ])
   },
-  { name: 'SortedAndPaginated', props: ['data'] }
+  {
+    name: 'SortedAndPaginated',
+    props: { data: { type: Array as PropType<Service[]>, required: true } },
+  }
 )
 
 export const Default: Story = {
@@ -132,7 +135,7 @@ const SortOnly = defineComponent(
         ),
       ])
   },
-  { name: 'SortOnly', props: ['data'] }
+  { name: 'SortOnly', props: { data: { type: Array as PropType<Service[]>, required: true } } }
 )
 
 export const SortOnlyTable: Story = {

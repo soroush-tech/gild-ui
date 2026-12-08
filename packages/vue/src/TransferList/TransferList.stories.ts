@@ -2,9 +2,8 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref } from 'vue'
 import { darkTheme } from '@gild-ui/core/theme'
 import { transferListCatalog } from '@gild-ui/core/catalog/entries'
+import { transferListArgTypes, transferListControls } from '@gild-ui/shared/stories/TransferList'
 import type { ThemeComponents } from '..'
-import { m, p } from '../testing/stories/storiesArgs'
-import { buttonColorTokens, textInputSizeTokens } from '../testing/stories/storiesOptions'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
 import { Flex } from '../Flex'
 import { FormControl } from '../FormControl'
@@ -22,21 +21,7 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'defaultValue',
-        'leftLabel',
-        'rightLabel',
-        'shouldShowMoveAll',
-        'hasSelectAll',
-        'size',
-        'color',
-        'error',
-        'disabled',
-        'p',
-        'm',
-      ],
-    },
+    controls: { include: transferListControls },
   },
   args: exampleArgs(transferListCatalog.example),
   decorators: [
@@ -45,59 +30,7 @@ const meta: Meta = {
       return { render: () => h(View, { width: '36rem', maxWidth: '100%' }, () => h(Story)) }
     },
   ],
-  argTypes: {
-    defaultValue: {
-      control: 'object',
-      description:
-        'The values on the right at first, when uncontrolled. Changing it starts the story over.',
-      table: { category: 'Content', defaultValue: { summary: '[]' } },
-    },
-    leftLabel: {
-      control: 'text',
-      description: "The left list's title, which names it - no built-in English.",
-      table: { category: 'Content' },
-    },
-    rightLabel: {
-      control: 'text',
-      description: "The right list's title, which names it - no built-in English.",
-      table: { category: 'Content' },
-    },
-    shouldShowMoveAll: {
-      control: 'boolean',
-      description: 'Adds the buttons that move every enabled item at once.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    hasSelectAll: {
-      control: 'boolean',
-      description:
-        "A checkbox in each list's header - all, some or none - and the count beside it.",
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: "The checkboxes' and buttons' size - resolves against `theme.sizes`.",
-      table: { category: 'Layout', defaultValue: { summary: 'md' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: "The checkboxes' and buttons' color - resolves to `theme.palette`.",
-      table: { category: 'Visual' },
-    },
-    error: {
-      control: 'boolean',
-      description: 'The lists take the error color.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Dimmed, every checkbox and button off.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    p,
-    m,
-  },
+  argTypes: transferListArgTypes,
 }
 
 export default meta

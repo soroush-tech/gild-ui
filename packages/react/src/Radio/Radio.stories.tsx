@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
 import { m } from '../utils/test/storiesArgs'
-import { radioColorTokens, radioSizeTokens } from '../utils/test/storiesOptions'
+import { radioArgTypes, radioControls } from '@gild-ui/shared/stories/Radio'
 import { ColorSwatchRows, WithCheckedState, type ControlledArgs } from '../utils/test/storiesToggle'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
@@ -16,9 +16,7 @@ const meta: Meta<typeof Radio> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: ['checked', 'disabled', 'color', 'size', 'children', 'm'],
-    },
+    controls: { include: radioControls },
   },
   argTypes: {
     checked: {
@@ -26,24 +24,7 @@ const meta: Meta<typeof Radio> = {
       description: 'Controlled checked state. Must be paired with `onChange`.',
       table: { category: 'State' },
     },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the radio.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: radioColorTokens,
-      description:
-        'Stroke/fill color. `"default"` resolves to `theme.text.secondary`; others to `theme.palette[color].main`.',
-      table: { category: 'Visual', defaultValue: { summary: 'default' } },
-    },
-    size: {
-      control: { type: 'inline-radio' },
-      options: radioSizeTokens,
-      description: 'Icon size.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
+    ...radioArgTypes,
     children: {
       control: 'text',
       description: 'Label text rendered next to the radio.',

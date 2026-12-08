@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
 import { placeholderImage } from '@gild-ui/core/catalog'
 import { skeletonCatalog } from '@gild-ui/core/catalog/entries'
-import { m, width, height, borderRadius } from '../testing/stories/storiesArgs'
+import { skeletonArgTypes, skeletonControls } from '@gild-ui/shared/stories/Skeleton'
 import { skeletonVariantTokens, skeletonAnimationTokens } from '../testing/stories/storiesOptions'
 import { exampleArgs, renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { Avatar } from '../Avatar'
@@ -22,7 +22,7 @@ const MEDIA_SIZES = '(min-width: 640px) min(30vw, 400px), 100vw'
 // pipeline, so the "loaded" card shows the catalog's neutral picture.
 const portrait = { sources: {} as Record<string, string>, img: { src: placeholderImage } }
 
-type Animation = SkeletonProps['animation']
+type Animation = NonNullable<SkeletonProps['animation']>
 // The args the stories below read: the `animation` control drives every skeleton they draw.
 type SkeletonArgs = { animation?: Animation }
 
@@ -34,32 +34,14 @@ const meta: Meta = {
   args: exampleArgs(skeletonCatalog.example),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: ['variant', 'borderRadius', 'animation', 'width', 'height', 'children', 'm'],
-    },
+    controls: { include: skeletonControls },
   },
   argTypes: {
-    variant: {
-      control: { type: 'select' },
-      options: skeletonVariantTokens,
-      description: 'Shape of the placeholder.',
-      table: { category: 'Layout', defaultValue: { summary: 'text' } },
-    },
-    animation: {
-      control: { type: 'select' },
-      options: skeletonAnimationTokens,
-      description: 'Loading animation - `false` disables it.',
-      table: { category: 'Behavior', defaultValue: { summary: 'pulse' } },
-    },
+    ...skeletonArgTypes,
     children: {
-      control: 'text',
+      ...skeletonArgTypes.children,
       description: 'Content to infer width and height from - rendered invisibly; the default slot.',
-      table: { category: 'Content' },
     },
-    borderRadius,
-    width,
-    height,
-    m,
   },
 }
 
@@ -70,43 +52,47 @@ export const Text: Story = {
   args: { width: 240 },
 }
 
+// One variant, named under it; the `animation` control drives it.
+const variantSample = (v: (typeof skeletonVariantTokens)[number], args: SkeletonArgs) =>
+  h(Flex, { key: v, flexDirection: 'column', gap: 1, alignItems: 'center' }, () => [
+    h(Skeleton, {
+      variant: v,
+      width: 64,
+      height: v === 'text' ? undefined : 64,
+      animation: args.animation,
+    }),
+    h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => v),
+  ])
+
 export const Variants: Story = {
   render: (args: SkeletonArgs) => ({
     render: () =>
       h(Flex, { flexDirection: 'row', gap: 4, alignItems: 'center' }, () =>
-        skeletonVariantTokens.map((v) =>
-          h(Flex, { key: v, flexDirection: 'column', gap: 1, alignItems: 'center' }, () => [
-            h(Skeleton, {
-              variant: v,
-              width: 64,
-              height: v === 'text' ? undefined : 64,
-              animation: args.animation,
-            }),
-            h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => v),
-          ])
-        )
+        skeletonVariantTokens.map((v) => variantSample(v, args))
       ),
   }),
 }
+
+// One animation, named above it.
+const animationSample = (a: (typeof skeletonAnimationTokens)[number]) =>
+  h(Flex, { key: String(a), flexDirection: 'column', gap: 1 }, () => [
+    h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () =>
+      a === false ? 'false (none)' : a
+    ),
+    h(Skeleton, {
+      variant: 'rectangular',
+      borderRadius: 'md',
+      width: '100%',
+      height: 24,
+      animation: a,
+    }),
+  ])
 
 export const Animations: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
-        skeletonAnimationTokens.map((a) =>
-          h(Flex, { key: String(a), flexDirection: 'column', gap: 1 }, () => [
-            h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () =>
-              a === false ? 'false (none)' : a
-            ),
-            h(Skeleton, {
-              variant: 'rectangular',
-              borderRadius: 'md',
-              width: '100%',
-              height: 24,
-              animation: a,
-            }),
-          ])
-        )
+        skeletonAnimationTokens.map((a) => animationSample(a))
       ),
   }),
 }
@@ -258,6 +244,27 @@ const LoadingColumn = ({ label, animation }: { label: string; animation: 'pulse'
     }),
   ])
 
+// The loaded row the skeletons hold the place of.
+const loadedColumn = () =>
+  h(Flex, { flex: '1', gap: 1 }, () => [
+    h(Typography, { variant: 'overline', color: 'secondary', m: 0 }, () => 'Loaded'),
+    h(Flex, { flexDirection: 'row', gap: 3, alignItems: 'center', mb: 2 }, () => [
+      h(Avatar, { variant: 'circular', size: 'md', bg: 'secondary', alt: 'User' }, () => 'U'),
+      h(Flex, { gap: 0.5 }, () => [
+        h(Typography, { variant: 'body2', m: 0 }, () => 'User Name'),
+        h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => 'Product designer'),
+      ]),
+    ]),
+    h(Image, {
+      src: placeholderImage,
+      alt: 'A picture',
+      width: '100%',
+      height: '200px',
+      objectFit: 'cover',
+      borderRadius: 'md',
+    }),
+  ])
+
 export const LoadingCard: Story = {
   parameters: { controls: { disable: true } },
   render: () => ({
@@ -276,32 +283,7 @@ export const LoadingCard: Story = {
           h(Flex, { flexDirection: ['column', 'row'], gap: 4 }, () => [
             h(LoadingColumn, { label: 'Pulse', animation: 'pulse' }),
             h(LoadingColumn, { label: 'Wave', animation: 'wave' }),
-            h(Flex, { flex: '1', gap: 1 }, () => [
-              h(Typography, { variant: 'overline', color: 'secondary', m: 0 }, () => 'Loaded'),
-              h(Flex, { flexDirection: 'row', gap: 3, alignItems: 'center', mb: 2 }, () => [
-                h(
-                  Avatar,
-                  { variant: 'circular', size: 'md', bg: 'secondary', alt: 'User' },
-                  () => 'U'
-                ),
-                h(Flex, { gap: 0.5 }, () => [
-                  h(Typography, { variant: 'body2', m: 0 }, () => 'User Name'),
-                  h(
-                    Typography,
-                    { variant: 'caption', color: 'secondary', m: 0 },
-                    () => 'Product designer'
-                  ),
-                ]),
-              ]),
-              h(Image, {
-                src: placeholderImage,
-                alt: 'A picture',
-                width: '100%',
-                height: '200px',
-                objectFit: 'cover',
-                borderRadius: 'md',
-              }),
-            ]),
+            loadedColumn(),
           ])
       ),
   }),

@@ -48,6 +48,26 @@ const list = () =>
     notes.map((note) => h(Typography, { key: note, variant: 'body2' }, () => note))
   )
 
+// The notes in a row, each on one line.
+const tags = () =>
+  h(Flex, { flexDirection: 'row', gap: 2, padding: 2, width: 'max-content' }, () =>
+    notes.map((note) =>
+      h(Typography, { key: note, variant: 'body2', whiteSpace: 'nowrap' }, () => note)
+    )
+  )
+
+// The notes in a column, each line wider than the area.
+const wideList = () =>
+  h(Flex, { flexDirection: 'column', gap: 1, padding: 2, width: 'max-content' }, () =>
+    notes.map((note) =>
+      h(
+        Typography,
+        { key: note, variant: 'body2', whiteSpace: 'nowrap' },
+        () => `${note} - and a line that is wider than the area that holds it`
+      )
+    )
+  )
+
 export const Default: Story = {
   render: (args) => ({
     render: () =>
@@ -62,13 +82,7 @@ export const Sideways: Story = {
   render: (args) => ({
     render: () =>
       h(Paper, { p: 0 }, () =>
-        h(ScrollArea, { ...args, 'aria-label': 'Tags', tabIndex: 0 }, () =>
-          h(Flex, { flexDirection: 'row', gap: 2, padding: 2, width: 'max-content' }, () =>
-            notes.map((note) =>
-              h(Typography, { key: note, variant: 'body2', whiteSpace: 'nowrap' }, () => note)
-            )
-          )
-        )
+        h(ScrollArea, { ...args, 'aria-label': 'Tags', tabIndex: 0 }, () => tags())
       ),
   }),
 }
@@ -78,17 +92,7 @@ export const BothWays: Story = {
   render: (args) => ({
     render: () =>
       h(Paper, { p: 0 }, () =>
-        h(ScrollArea, { ...args, 'aria-label': 'Table of notes', tabIndex: 0 }, () =>
-          h(Flex, { flexDirection: 'column', gap: 1, padding: 2, width: 'max-content' }, () =>
-            notes.map((note) =>
-              h(
-                Typography,
-                { key: note, variant: 'body2', whiteSpace: 'nowrap' },
-                () => `${note} - and a line that is wider than the area that holds it`
-              )
-            )
-          )
-        )
+        h(ScrollArea, { ...args, 'aria-label': 'Table of notes', tabIndex: 0 }, () => wideList())
       ),
   }),
 }

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
-import { textColorTokens } from '../testing/stories/storiesOptions'
+import { formLabelArgTypes, formLabelControls } from '@gild-ui/shared/stories/FormLabel'
 import { renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { FormControl } from '../FormControl'
 import { FormLabel } from './FormLabel'
@@ -12,7 +12,7 @@ const meta: Meta = {
   render: renderChildren(FormLabel),
   parameters: {
     layout: 'padded',
-    controls: { include: ['children', 'required', 'color'] },
+    controls: { include: formLabelControls },
   },
   argTypes: {
     children: {
@@ -20,18 +20,7 @@ const meta: Meta = {
       description: 'Label text - the default slot.',
       table: { category: 'Content' },
     },
-    required: {
-      control: 'boolean',
-      description: 'Appends a `*` indicator. Falls back to the FormControl `required` value.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description:
-        'Text color - resolves against `theme.text`. Inherits `textColor` from context when unset.',
-      table: { category: 'Visual' },
-    },
+    ...formLabelArgTypes,
   },
 }
 

@@ -1,15 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, within } from 'storybook/test'
 import { defineComponent, h, ref, type VNodeChild } from 'vue'
-import {
-  buttonColorTokens,
-  menuAlignTokens,
-  spaceTokens,
-  textColorTokens,
-  textInputSizeTokens,
-  zOrderTokens,
-} from '../testing/stories/storiesOptions'
-import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
+import { menuArgs, menuArgTypes, menuControls } from '@gild-ui/shared/stories/Menu'
+import { exampleArgs, exampleChildren, storyComponent } from '../testing/stories/renderExample'
+import { radioRows } from '../testing/stories/menuStories'
 import { Button } from '../Button'
 import { Flex } from '../Flex'
 import { Icon } from '../Icon'
@@ -27,102 +21,10 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'align',
-        'defaultOpen',
-        'marginThreshold',
-        'elevation',
-        'borderRadius',
-        'layer',
-        'emptyLabel',
-        'color',
-        'textColor',
-        'size',
-        'dense',
-        'aria-label',
-      ],
-    },
+    controls: { include: menuControls },
   },
-  args: {
-    ...exampleArgs(menuCatalog.example),
-    align: 'start',
-    defaultOpen: false,
-    marginThreshold: 2,
-    elevation: 8,
-    layer: 'modal',
-    color: 'primary',
-    size: 'md',
-  },
-  argTypes: {
-    align: {
-      control: { type: 'select' },
-      options: menuAlignTokens,
-      description: 'Which edge of the trigger the list lines up with.',
-      table: { category: 'Layout', defaultValue: { summary: 'start' } },
-    },
-    defaultOpen: {
-      control: 'boolean',
-      description: 'Uncontrolled initial open state.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    marginThreshold: {
-      control: { type: 'select' },
-      options: spaceTokens,
-      description: "The least room between the list and the window's edge - a `theme.space` key.",
-      table: { category: 'Layout', defaultValue: { summary: '2' } },
-    },
-    elevation: {
-      control: { type: 'range', min: 0, max: 24, step: 1 },
-      description: 'Shadow depth of the surface - resolves against `theme.shadows`.',
-      table: { category: 'Visual', defaultValue: { summary: '8' } },
-    },
-    borderRadius: {
-      control: { type: 'select' },
-      options: ['sq', 'sm', 'md', 'lg'],
-      description: 'Corner radius of the list - resolves against `theme.radii`.',
-      table: { category: 'Visual' },
-    },
-    layer: {
-      control: { type: 'select' },
-      options: zOrderTokens,
-      description: 'Stacking layer from `theme.zOrder`.',
-      table: { category: 'Behavior', defaultValue: { summary: 'modal' } },
-    },
-    emptyLabel: {
-      control: 'text',
-      description: 'Shown as one disabled row when the menu has no rows.',
-      table: { category: 'Content' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: 'Accent color for every row - resolves to `theme.palette`.',
-      table: { category: 'Visual' },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: "Every row's text color - resolves against `theme.text`.",
-      table: { category: 'Visual' },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: 'Density for every row - resolves against `theme.sizes`.',
-      table: { category: 'Layout' },
-    },
-    dense: {
-      control: 'boolean',
-      description: 'Compact vertical padding for every row.',
-      table: { category: 'Layout' },
-    },
-    'aria-label': {
-      control: 'text',
-      description: 'Names the list. Without it the trigger names it.',
-      table: { category: 'Content' },
-    },
-  },
+  args: { ...exampleArgs(menuCatalog.example), ...menuArgs },
+  argTypes: menuArgTypes,
 }
 
 export default meta
@@ -136,11 +38,11 @@ type Args = Record<string, unknown>
  */
 const menu = (args: Args, trigger: () => VNodeChild, rows?: () => VNodeChild) => {
   const { children, ...props } = args
-  return h(Menu, props, {
-    trigger,
-    ...(rows ? { default: rows } : children === undefined ? {} : { default: () => children }),
-  })
+  const content = rows ?? (children === undefined ? undefined : () => exampleChildren(children))
+  return h(Menu, props, { trigger, ...(content ? { default: content } : {}) })
 }
+
+const outlinedTrigger = (label: string) => () => h(Button, { variant: 'outlined' }, () => label)
 
 const branchRows = () => [
   h(MenuItem, { value: 'new' }, () => 'New branch...'),
@@ -168,14 +70,7 @@ export const CurrentChoice: Story = {
         menu(
           { ...args, onSelect: (value: string | number) => (branch.value = String(value)) },
           () => h(Button, { variant: 'outlined' }, () => branch.value),
-          () =>
-            ['main', 'feat/menu', 'fix/tabs'].map((name) =>
-              h(
-                MenuItem,
-                { key: name, value: name, role: 'menuitemradio', selected: branch.value === name },
-                () => name
-              )
-            )
+          () => radioRows(['main', 'feat/menu', 'fix/tabs'], branch.value)
         )
     },
   }),
@@ -243,6 +138,11 @@ export const Empty: Story = {
 }
 
 const barMenus = ['File', 'Edit', 'View']
+const barTrigger = (name: string) => () => h(Button, { variant: 'text' }, () => name)
+const barRows = (name: string) => () => [
+  h(MenuItem, null, () => `${name} one`),
+  h(MenuItem, null, () => `${name} two`),
+]
 
 const MenuBar = defineComponent({
   name: 'MenuBar',
@@ -263,8 +163,8 @@ const MenuBar = defineComponent({
               onClose: () => (openIndex.value = null),
               onStep: step(index),
             },
-            () => h(Button, { variant: 'text' }, () => name),
-            () => [h(MenuItem, null, () => `${name} one`), h(MenuItem, null, () => `${name} two`)]
+            barTrigger(name),
+            barRows(name)
           )
         )
       )
@@ -308,19 +208,7 @@ export const Submenus: Story = {
             ),
             h(MenuDivider),
             h(MenuItem, null, {
-              submenu: () =>
-                local.map((name) =>
-                  h(
-                    MenuItem,
-                    {
-                      key: name,
-                      value: name,
-                      role: 'menuitemradio',
-                      selected: branch.value === name,
-                    },
-                    () => name
-                  )
-                ),
+              submenu: () => radioRows(local, branch.value),
               default: () => 'Local branches',
             }),
             // A submenu slot that renders nothing is an empty one.
@@ -335,6 +223,15 @@ export const Submenus: Story = {
   }),
 }
 
+const textRows = () => [
+  h(MenuItem, { key: 'h1' }, () => 'Heading'),
+  h(MenuItem, { key: 'p' }, () => 'Paragraph'),
+]
+const mediaRows = () => [
+  h(MenuItem, { key: 'img' }, () => 'Image'),
+  h(MenuItem, { key: 'vid' }, () => 'Video'),
+]
+
 export const NestedSubmenus: Story = {
   render: (args) => ({
     render: () =>
@@ -344,28 +241,8 @@ export const NestedSubmenus: Story = {
         () => [
           h(MenuItem, null, {
             submenu: () => [
-              h(
-                MenuItem,
-                { key: 'text' },
-                {
-                  submenu: () => [
-                    h(MenuItem, { key: 'h1' }, () => 'Heading'),
-                    h(MenuItem, { key: 'p' }, () => 'Paragraph'),
-                  ],
-                  default: () => 'Text',
-                }
-              ),
-              h(
-                MenuItem,
-                { key: 'media' },
-                {
-                  submenu: () => [
-                    h(MenuItem, { key: 'img' }, () => 'Image'),
-                    h(MenuItem, { key: 'vid' }, () => 'Video'),
-                  ],
-                  default: () => 'Media',
-                }
-              ),
+              h(MenuItem, { key: 'text' }, { submenu: textRows, default: () => 'Text' }),
+              h(MenuItem, { key: 'media' }, { submenu: mediaRows, default: () => 'Media' }),
             ],
             default: () => 'Element',
           }),
@@ -439,12 +316,7 @@ export const RoomForOneSubmenu: Story = {
             h(
               View,
               { key: name, position: 'absolute', left: 'calc(100% - 20rem - 24px)', ...place },
-              () =>
-                menu(
-                  { ...args, align: 'start' },
-                  () => h(Button, { variant: 'outlined' }, () => name),
-                  roomForOneRows
-                )
+              () => menu({ ...args, align: 'start' }, outlinedTrigger(name), roomForOneRows)
             )
           ),
         ]
@@ -475,7 +347,7 @@ export const AtTheEdges: Story = {
           ),
           ...corners.map(({ name, ...place }) =>
             h(View, { key: name, position: 'absolute', p: 2, ...place }, () =>
-              menu(args, () => h(Button, { variant: 'outlined' }, () => name), edgeRows)
+              menu(args, outlinedTrigger(name), edgeRows)
             )
           ),
         ]

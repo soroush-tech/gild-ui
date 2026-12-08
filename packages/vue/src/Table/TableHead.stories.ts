@@ -1,27 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
-import {
-  bg,
-  p,
-  m,
-  border,
-  borderWidth,
-  borderStyle,
-  borderColor,
-} from '../testing/stories/storiesArgs'
-import { textColorTokens } from '../testing/stories/storiesOptions'
+import { tableSectionArgTypes, tableSectionControls } from '@gild-ui/shared/stories/Table'
 import { storyComponent } from '../testing/stories/renderExample'
+import { deploymentRows, deploymentsHeadRow } from '../testing/stories/tableStories'
 import { Table } from './Table'
 import { TableBody } from './TableBody'
-import { TableRow } from './TableRow'
-import { TableCell } from './TableCell'
 import { TableHead } from './TableHead'
-
-const deployments = [
-  { service: 'web', region: 'fra1', latency: 42 },
-  { service: 'api', region: 'fra1', latency: 87 },
-  { service: 'worker', region: 'iad1', latency: 213 },
-]
 
 const meta: Meta = {
   title: 'Theme/Table/TableHead',
@@ -29,25 +13,9 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: ['color', 'bg', 'borderColor', 'p', 'm', 'border', 'borderWidth', 'borderStyle'],
-    },
+    controls: { include: tableSectionControls },
   },
-  argTypes: {
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Text color - resolves against `theme.text`.',
-      table: { category: 'Visual' },
-    },
-    bg,
-    borderColor,
-    p,
-    m,
-    border,
-    borderWidth,
-    borderStyle,
-  },
+  argTypes: tableSectionArgTypes,
 }
 
 export default meta
@@ -57,22 +25,8 @@ export const Default: Story = {
   render: (args) => ({
     render: () =>
       h(Table, null, () => [
-        h(TableHead, args, () =>
-          h(TableRow, null, () => [
-            h(TableCell, null, () => 'Service'),
-            h(TableCell, null, () => 'Region'),
-            h(TableCell, { align: 'right' }, () => 'Latency (ms)'),
-          ])
-        ),
-        h(TableBody, null, () =>
-          deployments.map((row) =>
-            h(TableRow, { key: row.service, isHoverable: true }, () => [
-              h(TableCell, null, () => row.service),
-              h(TableCell, null, () => row.region),
-              h(TableCell, { align: 'right' }, () => row.latency),
-            ])
-          )
-        ),
+        h(TableHead, args, () => deploymentsHeadRow()),
+        h(TableBody, null, () => deploymentRows({ isHoverable: true })),
       ]),
   }),
 }

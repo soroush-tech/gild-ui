@@ -1,14 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref } from 'vue'
 import { nativeSelectCatalog } from '@gild-ui/core/catalog/entries'
-import { borderRadius, m, p, width, minWidth, maxWidth } from '../testing/stories/storiesArgs'
-import {
-  backgroundTokens,
-  textInputColorTokens,
-  textInputVariantTokens,
-  textInputSizeTokens,
-  textColorTokens,
-} from '../testing/stories/storiesOptions'
+import { nativeSelectArgTypes, nativeSelectControls } from '@gild-ui/shared/stories/NativeSelect'
 import { exampleArgs, renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
@@ -35,104 +28,10 @@ const meta: Meta = {
   render: renderChildren(NativeSelect),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'variant',
-        'color',
-        'textColor',
-        'bg',
-        'size',
-        'borderRadius',
-        'options',
-        'disabled',
-        'error',
-        'required',
-        'fullWidth',
-        'placeholder',
-        'iconName',
-        'p',
-        'm',
-        'width',
-        'minWidth',
-        'maxWidth',
-      ],
-    },
+    controls: { include: nativeSelectControls },
   },
   args: exampleArgs(nativeSelectCatalog.example),
-  argTypes: {
-    borderRadius,
-    options: {
-      control: 'object',
-      description: 'The options to populate the select with - `{ label, value }` each.',
-      table: { category: 'Content' },
-    },
-    variant: {
-      control: { type: 'select' },
-      options: textInputVariantTokens,
-      description:
-        '`outlined`/`default` - full border box · `underline` - bottom border only · `text` - no border.',
-      table: { category: 'Visual', defaultValue: { summary: 'default' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textInputColorTokens,
-      description: 'Focus/active border color - resolves to `theme.palette[color]`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Text color of the selected value - resolves against `theme.text`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    bg: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description: 'Background color - resolves against `theme.background`.',
-      table: { category: 'Visual', defaultValue: { summary: 'terminal' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: 'Controls padding and font size - resolves against `theme.sizes`.',
-      table: { category: 'Layout', defaultValue: { summary: 'md' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the select.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    error: {
-      control: 'boolean',
-      description: 'Marks the field as invalid - applies error border color.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    required: {
-      control: 'boolean',
-      description: 'Marks the native select as required.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Stretches the root to fill its container.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    placeholder: {
-      control: 'text',
-      description: 'Empty-state label shown while nothing is selected.',
-      table: { category: 'Content' },
-    },
-    iconName: {
-      control: 'text',
-      description: 'Dropdown affordance icon from the Icon registry.',
-      table: { category: 'Visual', defaultValue: { summary: 'expand_more' } },
-    },
-    p,
-    m,
-    width,
-    minWidth,
-    maxWidth,
-  },
+  argTypes: nativeSelectArgTypes,
 }
 
 export default meta

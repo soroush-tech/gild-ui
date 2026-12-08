@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { textColorTokens } from '../utils/test/storiesOptions'
+import { formLabelArgTypes, formLabelControls } from '@gild-ui/shared/stories/FormLabel'
 import { FormControl } from '../FormControl'
 import { FormLabel } from './FormLabel'
 
@@ -9,7 +9,7 @@ const meta: Meta<typeof FormLabel> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: ['children', 'required', 'color'] },
+    controls: { include: formLabelControls },
   },
   argTypes: {
     children: {
@@ -17,18 +17,7 @@ const meta: Meta<typeof FormLabel> = {
       description: 'Label text.',
       table: { category: 'Content' },
     },
-    required: {
-      control: 'boolean',
-      description: 'Appends a `*` indicator. Falls back to the FormControl `required` value.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description:
-        'Text color - resolves against `theme.text`. Inherits `textColor` from context when unset.',
-      table: { category: 'Visual' },
-    },
+    ...formLabelArgTypes,
   },
 }
 

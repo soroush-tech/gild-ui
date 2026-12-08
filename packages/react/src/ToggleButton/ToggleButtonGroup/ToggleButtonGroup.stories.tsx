@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { buttonColorTokens, tableSizeTokens } from '../../utils/test/storiesOptions'
-import { borderRadius } from '../../utils/test/storiesArgs'
+import {
+  toggleButtonGroupArgTypes,
+  toggleButtonGroupControls,
+} from '@gild-ui/shared/stories/ToggleButtonGroup'
 import { Flex } from '../../Flex'
 import { ToggleButton } from '../ToggleButton'
 import { ToggleButtonGroup, type ToggleButtonGroupProps } from './ToggleButtonGroup'
@@ -13,57 +15,9 @@ const meta: Meta<typeof ToggleButtonGroup> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'isExclusive',
-        'color',
-        'size',
-        'borderRadius',
-        'orientation',
-        'disabled',
-        'fullWidth',
-      ],
-    },
+    controls: { include: toggleButtonGroupControls },
   },
-  argTypes: {
-    borderRadius: {
-      ...borderRadius,
-      description: "Rounds the group's outer corners only - resolves from `theme.radii`.",
-    },
-    isExclusive: {
-      control: 'boolean',
-      description: 'Only one child value can be selected at a time.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: 'Selected-state color for all children - resolves against `theme.palette`.',
-      table: { category: 'Visual' },
-    },
-    size: {
-      control: { type: 'select' },
-      options: tableSizeTokens,
-      description: 'Density for all children - resolves against `theme.sizes`.',
-      table: { category: 'Layout' },
-    },
-    orientation: {
-      control: { type: 'select' },
-      options: ['horizontal', 'vertical'],
-      description: 'Layout flow direction.',
-      table: { category: 'Layout', defaultValue: { summary: 'horizontal' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables all children.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Group fills its container; children share the width.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-  },
+  argTypes: toggleButtonGroupArgTypes,
 }
 
 export default meta

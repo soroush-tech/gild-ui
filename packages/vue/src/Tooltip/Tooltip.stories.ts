@@ -9,6 +9,7 @@ import {
   type ComponentPublicInstance,
 } from 'vue'
 import { tooltipCatalog, tooltipPlacementValues } from '@gild-ui/core/catalog/entries'
+import { tooltipArgTypes, tooltipControls } from '@gild-ui/shared/stories/Tooltip'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
 import { Button } from '../Button'
 import { Flex } from '../Flex'
@@ -16,6 +17,7 @@ import { Icon } from '../Icon'
 import { View } from '../View'
 import { Tooltip } from './Tooltip'
 import { TooltipGroup } from './TooltipGroup'
+import type { TooltipPlacement } from './Tooltip.types'
 
 const meta: Meta = {
   title: 'Theme/Tooltip',
@@ -23,22 +25,7 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'title',
-        'placement',
-        'hasArrow',
-        'enterDelay',
-        'leaveDelay',
-        'shouldDescribeChild',
-        'isDescriptionPersistent',
-        'isInteractive',
-        'shouldOpenOnHover',
-        'shouldOpenOnFocus',
-        'shouldOpenOnTouch',
-        'layer',
-      ],
-    },
+    controls: { include: tooltipControls },
   },
   args: exampleArgs(tooltipCatalog.example),
   decorators: [
@@ -46,71 +33,7 @@ const meta: Meta = {
       render: () => h(View, { padding: 8 }, () => h(story())),
     }),
   ],
-  argTypes: {
-    title: {
-      control: 'text',
-      description: 'What it says. Nothing says no tooltip.',
-      table: { category: 'Content' },
-    },
-    placement: {
-      control: { type: 'select' },
-      options: tooltipPlacementValues,
-      description: 'The side of the child, and the end it lines up with. Flips for want of room.',
-      table: { category: 'Layout', defaultValue: { summary: 'top' } },
-    },
-    hasArrow: {
-      control: 'boolean',
-      description: 'An arrow towards the middle of the child.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    enterDelay: {
-      control: 'number',
-      description: 'Before it opens, in milliseconds.',
-      table: { category: 'Behavior', defaultValue: { summary: '100' } },
-    },
-    leaveDelay: {
-      control: 'number',
-      description: 'After the pointer or focus has left, in milliseconds.',
-      table: { category: 'Behavior', defaultValue: { summary: '0' } },
-    },
-    shouldDescribeChild: {
-      control: 'boolean',
-      description: 'Describes the child instead of naming it.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    isDescriptionPersistent: {
-      control: 'boolean',
-      description: 'With shouldDescribeChild: describes the child while the tooltip is closed too.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    isInteractive: {
-      control: 'boolean',
-      description:
-        'Whether the pointer can move onto the tooltip. False: it takes no pointer events, so a click goes to what is under it.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    shouldOpenOnHover: {
-      control: 'boolean',
-      description: 'Opens on hover.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    shouldOpenOnFocus: {
-      control: 'boolean',
-      description: 'Opens on keyboard focus.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    shouldOpenOnTouch: {
-      control: 'boolean',
-      description: 'Opens on a long touch.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    layer: {
-      control: { type: 'select' },
-      options: ['appBar', 'drawer', 'modal', 'snackbar', 'tooltip'],
-      description: 'Stacking layer from `theme.zOrder`.',
-      table: { category: 'Layout', defaultValue: { summary: 'tooltip' } },
-    },
-  },
+  argTypes: tooltipArgTypes,
 }
 
 export default meta
@@ -140,16 +63,18 @@ export const WithAnArrow: Story = {
   }),
 }
 
+/** A tooltip on `placement` of a small button, as an item of the Placements row. */
+const placementTooltip = (args: Record<string, unknown>, placement: TooltipPlacement) =>
+  h(Tooltip, { key: placement, ...tooltipProps(args), placement, title: placement }, () =>
+    h(Button, { variant: 'outlined', size: 'sm' }, () => placement)
+  )
+
 export const Placements: Story = {
   parameters: { controls: { include: [] } },
   render: (args) => ({
     render: () =>
       h(Flex, { flexDirection: 'row', gap: 2, flexWrap: 'wrap' }, () =>
-        tooltipPlacementValues.map((placement) =>
-          h(Tooltip, { key: placement, ...tooltipProps(args), placement, title: placement }, () =>
-            h(Button, { variant: 'outlined', size: 'sm' }, () => placement)
-          )
-        )
+        tooltipPlacementValues.map((placement) => placementTooltip(args, placement))
       ),
   }),
 }
@@ -193,6 +118,12 @@ export const NotInteractive: Story = {
   }),
 }
 
+/** A tooltip saying `title` over a button that says it too, as an item of the group. */
+const groupTooltip = (args: Record<string, unknown>, title: string) =>
+  h(Tooltip, { key: title, ...tooltipProps(args), title }, () =>
+    h(Button, { variant: 'outlined' }, () => title)
+  )
+
 // Hover the first until it opens, then move along: each next one opens at once.
 export const InAGroup: Story = {
   args: { enterDelay: 500 },
@@ -200,11 +131,7 @@ export const InAGroup: Story = {
     render: () =>
       h(TooltipGroup, { skipDelayDuration: 300 }, () =>
         h(Flex, { gap: 1 }, () =>
-          ['Layers', 'Assets', 'Pages'].map((title) =>
-            h(Tooltip, { key: title, ...tooltipProps(args), title }, () =>
-              h(Button, { variant: 'outlined' }, () => title)
-            )
-          )
+          ['Layers', 'Assets', 'Pages'].map((title) => groupTooltip(args, title))
         )
       ),
   }),

@@ -1,12 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
 import { buttonGroupCatalog } from '@gild-ui/core/catalog/entries'
-import {
-  buttonColorTokens,
-  buttonVariantTokens,
-  buttonSizeTokens,
-  borderRadiiTokens,
-} from '../testing/stories/storiesOptions'
+import { buttonGroupArgTypes, buttonGroupControls } from '@gild-ui/shared/stories/ButtonGroup'
+import { borderRadiiTokens } from '../testing/stories/storiesOptions'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
 import { Flex } from '../Flex'
 import { Button } from '../Button'
@@ -18,68 +14,10 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'variant',
-        'color',
-        'size',
-        'orientation',
-        'borderRadius',
-        'disabled',
-        'fullWidth',
-        'as',
-      ],
-    },
+    controls: { include: buttonGroupControls },
   },
   args: exampleArgs(buttonGroupCatalog.example),
-  argTypes: {
-    as: {
-      control: { type: 'select' },
-      options: ['div', 'section', 'nav'],
-      description: 'Overrides the root element.',
-      table: { category: 'Layout', defaultValue: { summary: 'div' } },
-    },
-    variant: {
-      control: { type: 'select' },
-      options: buttonVariantTokens,
-      description: 'Visual style for all child buttons.',
-      table: { category: 'Visual', defaultValue: { summary: 'outlined' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: 'Color palette for all child buttons - resolves against `theme.palette`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: buttonSizeTokens,
-      description: 'Density for all child buttons - resolves against `theme.sizes`.',
-      table: { category: 'Layout', defaultValue: { summary: 'md' } },
-    },
-    orientation: {
-      control: { type: 'select' },
-      options: ['horizontal', 'vertical'],
-      description: 'Layout flow direction.',
-      table: { category: 'Layout', defaultValue: { summary: 'horizontal' } },
-    },
-    borderRadius: {
-      control: { type: 'select' },
-      options: borderRadiiTokens,
-      description: "Group corner radius - rounds the group's outer corners only.",
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables all child buttons.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Group fills its container; children share the width.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-  },
+  argTypes: buttonGroupArgTypes,
 }
 
 export default meta

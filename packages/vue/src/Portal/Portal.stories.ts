@@ -37,6 +37,20 @@ const meta: Meta<PortalStoryArgs> = {
 export default meta
 type Story = StoryObj<PortalStoryArgs>
 
+// The label inside the custom container.
+const containerLabel = () =>
+  h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => 'Custom container')
+
+// The portaled banner: it says where it went.
+const banner = (args: PortalStoryArgs) =>
+  h(Paper, { p: 3, mt: 2, style: args.target === 'body' ? styles.fixed : undefined }, () =>
+    h(
+      Typography,
+      { color: 'info', variant: 'body2', m: 0 },
+      () => `Portaled to ${args.target === 'body' ? 'document.body' : 'the custom container'}`
+    )
+  )
+
 export const Default: Story = {
   args: { target: 'container' },
   render: (args) => ({
@@ -65,30 +79,14 @@ export const Default: Story = {
               borderColor: 'primary',
               borderRadius: 'md',
             },
-            () =>
-              h(
-                Typography,
-                { variant: 'caption', color: 'secondary', m: 0 },
-                () => 'Custom container'
-              )
+            () => containerLabel()
           ),
           // For the container target, wait for the ref to attach before portaling.
           args.target === 'body' || container.value
             ? h(
                 Portal,
                 { container: args.target === 'container' ? container.value : undefined },
-                () =>
-                  h(
-                    Paper,
-                    { p: 3, mt: 2, style: args.target === 'body' ? styles.fixed : undefined },
-                    () =>
-                      h(
-                        Typography,
-                        { color: 'info', variant: 'body2', m: 0 },
-                        () =>
-                          `Portaled to ${args.target === 'body' ? 'document.body' : 'the custom container'}`
-                      )
-                  )
+                () => banner(args)
               )
             : null,
         ])

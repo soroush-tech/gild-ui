@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { h, ref } from 'vue'
+import { h, ref, type Ref } from 'vue'
 import { styled } from '..'
 import { m } from '../testing/stories/storiesArgs'
-import { radioColorTokens, radioSizeTokens } from '../testing/stories/storiesOptions'
+import { radioArgTypes, radioControls } from '@gild-ui/shared/stories/Radio'
 import { colorSwatchRows } from '../testing/stories/storiesToggle'
+import { captionRow, sizeColumn } from '../testing/stories/formStories'
 import { renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
@@ -21,9 +22,7 @@ const meta: Meta = {
   render: renderChildren(Radio),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: ['checked', 'disabled', 'color', 'size', 'children', 'm'],
-    },
+    controls: { include: radioControls },
   },
   argTypes: {
     checked: {
@@ -31,24 +30,7 @@ const meta: Meta = {
       description: 'Controlled checked state. It wins over `v-model`.',
       table: { category: 'State' },
     },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the radio.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: radioColorTokens,
-      description:
-        'Stroke/fill color. `"default"` resolves to `theme.text.secondary`; others to `theme.palette[color].main`.',
-      table: { category: 'Visual', defaultValue: { summary: 'default' } },
-    },
-    size: {
-      control: { type: 'inline-radio' },
-      options: radioSizeTokens,
-      description: 'Icon size.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
+    ...radioArgTypes,
     children: {
       control: 'text',
       description: 'Label text rendered next to the radio - the default slot.',
@@ -85,14 +67,7 @@ export const States: Story = {
             { label: 'Disabled checked', props: { disabled: true, checked: true } },
           ] as const
         ).map(({ label, props }) =>
-          h(Flex, { key: label, flexDirection: 'row', alignItems: 'center', gap: 2 }, () => [
-            h(
-              Typography,
-              { variant: 'caption', color: 'secondary', width: '10rem', flexShrink: 0, m: 0 },
-              () => label
-            ),
-            h(Radio, { color: 'primary', ...props }),
-          ])
+          captionRow(label, '10rem', 2, () => [h(Radio, { color: 'primary', ...props })])
         )
       ),
   }),
@@ -110,10 +85,7 @@ export const Sizes: Story = {
     render: () =>
       h(Flex, { flexDirection: 'row', gap: 4, alignItems: 'center' }, () =>
         (['sm', 'md', 'lg'] as const).map((size) =>
-          h(Flex, { key: size, flexDirection: 'column', alignItems: 'center', gap: 1 }, () => [
-            h(Radio, { size, color: 'primary', checked: true }),
-            h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => size),
-          ])
+          sizeColumn(size, () => h(Radio, { size, color: 'primary', checked: true }))
         )
       ),
   }),
@@ -142,6 +114,23 @@ export const CustomIcons: Story = {
   }),
 }
 
+// One radio of the group, bound with v-model to the selected value.
+const groupOption = (v: string, selected: Ref<RadioModel>) =>
+  h(
+    Radio,
+    {
+      key: v,
+      color: 'primary',
+      name: 'demo',
+      value: v,
+      modelValue: selected.value,
+      'onUpdate:modelValue': (next: RadioModel) => {
+        selected.value = next
+      },
+    },
+    () => `Option ${v.toUpperCase()}`
+  )
+
 // Owns the selected value in a ref; each radio of the group is bound to it with v-model.
 export const Group: Story = {
   render: () => ({
@@ -149,22 +138,7 @@ export const Group: Story = {
       const selected = ref<RadioModel>('b')
       return () =>
         h(Flex, { flexDirection: 'column', gap: 1 }, () => [
-          ...(['a', 'b', 'c'] as const).map((v) =>
-            h(
-              Radio,
-              {
-                key: v,
-                color: 'primary',
-                name: 'demo',
-                value: v,
-                modelValue: selected.value,
-                'onUpdate:modelValue': (next: RadioModel) => {
-                  selected.value = next
-                },
-              },
-              () => `Option ${v.toUpperCase()}`
-            )
-          ),
+          ...(['a', 'b', 'c'] as const).map((v) => groupOption(v, selected)),
           h(
             Typography,
             { variant: 'caption', color: 'secondary', mt: 1, mb: 0 },

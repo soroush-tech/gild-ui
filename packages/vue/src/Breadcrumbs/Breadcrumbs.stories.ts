@@ -12,13 +12,9 @@ import { MenuItem } from '../MenuItem'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { ThemeProvider } from '../ThemeProvider'
-import { p } from '../testing/stories/storiesArgs'
-import {
-  breadcrumbsSeparatorTokens,
-  textColorTokens,
-  typographyVariantTokens,
-} from '../testing/stories/storiesOptions'
-import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
+import { breadcrumbsArgTypes, breadcrumbsControls } from '@gild-ui/shared/stories/Breadcrumbs'
+import { breadcrumbsSeparatorTokens } from '../testing/stories/storiesOptions'
+import { exampleArgs, exampleChildren, storyComponent } from '../testing/stories/renderExample'
 import { Breadcrumbs } from './Breadcrumbs'
 
 // The separator control picks a character, or the chevron icon.
@@ -28,12 +24,14 @@ const separatorMapping = {
   chevron,
 }
 
-// A trail from the args: a separator of text is the `separator` prop, the chevron the `separator`
-// slot. The crumbs are the default slot - the args' `children` unless the story gives its own.
+// A trail from the args: a separator of text is the `separator` prop, the chevron - or its name,
+// which a story's args hold as data - the `separator` slot. The crumbs are the default slot - the
+// args' `children` unless the story gives its own.
 const trail = (args: Record<string, unknown>, crumbs?: () => VNodeChild) => {
-  const { children, separator, ...props } = args
+  const { children, separator: given, ...props } = args
+  const separator = given === 'chevron' ? chevron : given
   return h(Breadcrumbs, typeof separator === 'string' ? { ...props, separator } : props, {
-    default: crumbs ?? (() => children as VNodeChild),
+    default: crumbs ?? (() => exampleChildren(children)),
     ...(typeof separator === 'function' && { separator: separator as () => VNodeChild }),
   })
 }
@@ -45,20 +43,7 @@ const meta: Meta = {
   render: (args) => ({ render: () => trail(args) }),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'separator',
-        'maxItems',
-        'itemsBeforeCollapse',
-        'itemsAfterCollapse',
-        'expandLabel',
-        'color',
-        'typography',
-        'aria-label',
-        'as',
-        'p',
-      ],
-    },
+    controls: { include: breadcrumbsControls },
   },
   args: exampleArgs(breadcrumbsCatalog.example),
   argTypes: {
@@ -69,51 +54,7 @@ const meta: Meta = {
       description: 'Between two crumbs - a character, or an icon (which mirrors right to left).',
       table: { category: 'Content', defaultValue: { summary: '/' } },
     },
-    maxItems: {
-      control: { type: 'number', min: 1 },
-      description:
-        'Past this many crumbs the trail collapses to its first and last, a button between them.',
-      table: { category: 'Behavior', defaultValue: { summary: '8' } },
-    },
-    itemsBeforeCollapse: {
-      control: { type: 'number', min: 0 },
-      description: 'Crumbs shown before the button when collapsed.',
-      table: { category: 'Behavior', defaultValue: { summary: '1' } },
-    },
-    itemsAfterCollapse: {
-      control: { type: 'number', min: 0 },
-      description: 'Crumbs shown after the button when collapsed.',
-      table: { category: 'Behavior', defaultValue: { summary: '1' } },
-    },
-    expandLabel: {
-      control: 'text',
-      description: 'Names the button that shows the whole trail - no built-in text.',
-      table: { category: 'Content' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: "The trail's and its separators' color - resolves against `theme.text`.",
-      table: { category: 'Visual', defaultValue: { summary: 'secondary' } },
-    },
-    typography: {
-      control: { type: 'select' },
-      options: typographyVariantTokens,
-      description: "The trail's type - resolves against `theme.typography`.",
-      table: { category: 'Visual', defaultValue: { summary: 'body1' } },
-    },
-    'aria-label': {
-      control: 'text',
-      description: 'Names the navigation landmark - always give one.',
-      table: { category: 'Content' },
-    },
-    as: {
-      control: { type: 'select' },
-      options: ['nav', 'div'],
-      description: 'The root element.',
-      table: { category: 'Layout', defaultValue: { summary: 'nav' } },
-    },
-    p,
+    ...breadcrumbsArgTypes,
   },
 }
 
@@ -193,6 +134,8 @@ export const Collapsed: Story = {
   }),
 }
 
+const menuItem = (label: string) => h(MenuItem, { key: label }, () => label)
+
 // Instead of showing them in the trail, the crumbs between open in a menu - its trigger named,
 // so it isn't announced as a bare button.
 export const CondensedWithMenu: Story = {
@@ -210,10 +153,7 @@ export const CondensedWithMenu: Story = {
                 { variant: 'text', size: 'sm', 'aria-label': 'Show the hidden crumbs' },
                 () => h(Icon, { name: 'more_horiz', size: 'sm', color: 'inherit' })
               ),
-            default: () =>
-              ['Catalog', 'Accessories', 'New collection'].map((label) =>
-                h(MenuItem, { key: label }, () => label)
-              ),
+            default: () => ['Catalog', 'Accessories', 'New collection'].map(menuItem),
           }
         ),
         current(text('Belts')),
@@ -251,7 +191,7 @@ export const Customized: Story = {
 
 // Right to left the trail reads the other way, and an icon separator points that way too.
 export const RightToLeft: Story = {
-  args: { separator: chevron },
+  args: { separator: 'chevron' },
   render: (args) => ({
     render: () =>
       h(View, { dir: 'rtl' }, () =>

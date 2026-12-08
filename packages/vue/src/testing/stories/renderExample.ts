@@ -191,16 +191,23 @@ export function renderExample(example: ExampleNode | string): VNodeChild {
 }
 
 /**
- * A story's `args` from a catalog example: its props, and its children rendered - one text child as
- * text, so a story's `children` control still edits it. `renderChildren` draws `children` as the
- * default slot.
+ * A story's `args` from a catalog example, as data: its props, and its children as the catalog has
+ * them - one text child as text, so a story's `children` control still edits it. Storybook serialises
+ * the args, which a vnode cannot be (once drawn it refers back to itself), so `exampleChildren` draws
+ * them in the story's render, and `renderChildren` as the default slot.
  */
 export function exampleArgs(example: ExampleNode): Record<string, unknown> {
   const { props, children } = example
   if (children.length === 0) return { ...props }
   const isText = children.length === 1 && typeof children[0] === 'string'
-  return { ...props, children: isText ? children[0] : children.map(renderExample) }
+  return { ...props, children: isText ? children[0] : children }
 }
+
+/** The `children` arg of {@link exampleArgs} as vnodes: text as itself, the catalog's nodes rendered. */
+export const exampleChildren = (children: unknown): VNodeChild =>
+  Array.isArray(children)
+    ? (children as (ExampleNode | string)[]).map(renderExample)
+    : (children as VNodeChild)
 
 /**
  * The default render of a story whose args hold `children`, as `@gild-ui/react`'s stories have it: the
@@ -213,7 +220,7 @@ export const renderChildren = (component: Component) => (args: Record<string, un
     return h(
       component,
       props,
-      children === undefined ? undefined : { default: () => children as VNodeChild }
+      children === undefined ? undefined : { default: () => exampleChildren(children) }
     )
   },
 })

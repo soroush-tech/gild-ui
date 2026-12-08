@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
-import { textColorTokens } from '../testing/stories/storiesOptions'
+import {
+  formHelperTextArgTypes,
+  formHelperTextControls,
+} from '@gild-ui/shared/stories/FormHelperText'
 import { renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from './FormHelperText'
@@ -12,7 +15,7 @@ const meta: Meta = {
   render: renderChildren(FormHelperText),
   parameters: {
     layout: 'padded',
-    controls: { include: ['children', 'error', 'color'] },
+    controls: { include: formHelperTextControls },
   },
   argTypes: {
     children: {
@@ -20,19 +23,7 @@ const meta: Meta = {
       description: 'Helper or error text - the default slot.',
       table: { category: 'Content' },
     },
-    error: {
-      control: 'boolean',
-      description:
-        'Renders in the error color and announces via `role="alert"`. Falls back to the FormControl `error` value.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description:
-        'Text color - resolves against `theme.text`. Inherits `textColor` from context when unset; ignored in the error state.',
-      table: { category: 'Visual', defaultValue: { summary: 'secondary' } },
-    },
+    ...formHelperTextArgTypes,
   },
 }
 

@@ -13,5 +13,16 @@ const config: StorybookConfig = {
     // `vue-docgen-api` is deprecated. Each story's argTypes say what its controls are, as React's do.
     options: { docgen: false },
   },
+  // Vue's compile-time flags, set as Vue's defaults say, so the bundle states them and Vue does not
+  // warn on every story that they are undefined.
+  viteFinal: (viteConfig) => ({
+    ...viteConfig,
+    define: {
+      ...viteConfig.define,
+      __VUE_OPTIONS_API__: 'true',
+      __VUE_PROD_DEVTOOLS__: 'false',
+      __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+    },
+  }),
 }
 export default config

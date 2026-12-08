@@ -1,14 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref } from 'vue'
 import { m } from '../testing/stories/storiesArgs'
-import {
-  backgroundTokens,
-  switchColorTokens,
-  switchEdgeTokens,
-  switchSizeTokens,
-  switchVariantTokens,
-} from '../testing/stories/storiesOptions'
+import { switchColorTokens } from '../testing/stories/storiesOptions'
+import { switchArgTypes, switchControls } from '@gild-ui/shared/stories/Switch'
 import { renderChildren, storyComponent } from '../testing/stories/renderExample'
+import { captionRow, sizeColumn } from '../testing/stories/formStories'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
 import { Switch } from './Switch'
@@ -59,72 +55,10 @@ const meta: Meta = {
   render: renderChildren(Switch),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'checked',
-        'disabled',
-        'color',
-        'bg',
-        'size',
-        'variant',
-        'marked',
-        'edge',
-        'children',
-        'm',
-      ],
-    },
+    controls: { include: switchControls },
   },
   argTypes: {
-    checked: {
-      control: 'boolean',
-      description: 'Controlled checked state.',
-      table: { category: 'Visual' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the switch.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: switchColorTokens,
-      description:
-        'Track and thumb color when checked. Resolves to `theme.palette[color].dark` for the track and `theme.palette[color].main` for the thumb.',
-      table: { category: 'Visual', defaultValue: { summary: 'default' } },
-    },
-    bg: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description:
-        'Track background color in the unchecked state. Uses `theme.background` tokens. Defaults to `theme.background.primary` when not set.',
-      table: { category: 'Visual' },
-    },
-    size: {
-      control: { type: 'inline-radio' },
-      options: switchSizeTokens,
-      description: 'Track and thumb size. Applies to both `"outside"` and `"inside"` variants.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    variant: {
-      control: { type: 'inline-radio' },
-      options: switchVariantTokens,
-      description:
-        '`"outside"` - thumb overflows the track vertically. `"inside"` - thumb is contained within the track. The `size` prop works for both.',
-      table: { category: 'Visual', defaultValue: { summary: 'outside' } },
-    },
-    marked: {
-      control: 'boolean',
-      description:
-        'Shows ✓/✕ indicators. For `"outside"`, SVG icons appear inside the thumb. For `"inside"`, marks appear as CSS pseudo-elements in the track.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    edge: {
-      control: { type: 'inline-radio' },
-      options: switchEdgeTokens,
-      description:
-        'Applies a negative margin to counteract root padding on the given side. Useful when the switch sits at the edge of a layout.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
+    ...switchArgTypes,
     children: {
       control: 'text',
       description: 'Label text rendered next to the switch - the default slot.',
@@ -146,12 +80,7 @@ export const Colors: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 2 }, () =>
         switchColorTokens.map((color) =>
-          h(Flex, { key: color, flexDirection: 'row', alignItems: 'center', gap: 3 }, () => [
-            h(
-              Typography,
-              { variant: 'caption', color: 'secondary', width: '6rem', flexShrink: 0, m: 0 },
-              () => color
-            ),
+          captionRow(color, '6rem', 3, () => [
             h(Switch, { color, 'aria-label': `${color} off` }),
             h(Switch, { color, checked: true, 'aria-label': `${color} on` }),
           ])
@@ -160,30 +89,26 @@ export const Colors: Story = {
   }),
 }
 
+// The three sizes of one variant, each captioned.
+const variantSizes = (variant: 'outside' | 'inside') =>
+  (['sm', 'md', 'lg'] as const).map((size) =>
+    sizeColumn(size, () =>
+      h(Switch, {
+        variant,
+        size,
+        color: 'primary',
+        checked: true,
+        'aria-label': `${variant} ${size}`,
+      })
+    )
+  )
+
 export const Sizes: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
         (['outside', 'inside'] as const).map((variant) =>
-          h(Flex, { key: variant, flexDirection: 'row', gap: 4, alignItems: 'center' }, () => [
-            h(
-              Typography,
-              { variant: 'caption', color: 'secondary', width: '5rem', flexShrink: 0, m: 0 },
-              () => variant
-            ),
-            ...(['sm', 'md', 'lg'] as const).map((size) =>
-              h(Flex, { key: size, flexDirection: 'column', alignItems: 'center', gap: 1 }, () => [
-                h(Switch, {
-                  variant,
-                  size,
-                  color: 'primary',
-                  checked: true,
-                  'aria-label': `${variant} ${size}`,
-                }),
-                h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => size),
-              ])
-            ),
-          ])
+          captionRow(variant, '5rem', 4, () => variantSizes(variant))
         )
       ),
   }),
@@ -199,12 +124,7 @@ export const Disabled: Story = {
             { label: 'Disabled on', props: { disabled: true, checked: true } },
           ] as const
         ).map(({ label, props }) =>
-          h(Flex, { key: label, flexDirection: 'row', alignItems: 'center', gap: 2 }, () => [
-            h(
-              Typography,
-              { variant: 'caption', color: 'secondary', width: '8rem', flexShrink: 0, m: 0 },
-              () => label
-            ),
+          captionRow(label, '8rem', 2, () => [
             h(Switch, { color: 'primary', ...props, 'aria-label': label }),
           ])
         )
@@ -249,12 +169,7 @@ export const Variants: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
         (['outside', 'inside'] as const).map((variant) =>
-          h(Flex, { key: variant, flexDirection: 'row', alignItems: 'center', gap: 3 }, () => [
-            h(
-              Typography,
-              { variant: 'caption', color: 'secondary', width: '5rem', flexShrink: 0, m: 0 },
-              () => variant
-            ),
+          captionRow(variant, '5rem', 3, () => [
             h(Switch, { variant, color: 'primary', 'aria-label': `${variant} off` }),
             h(Switch, {
               variant,
@@ -273,12 +188,7 @@ export const Marked: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
         (['outside', 'inside'] as const).map((variant) =>
-          h(Flex, { key: variant, flexDirection: 'row', alignItems: 'center', gap: 3 }, () => [
-            h(
-              Typography,
-              { variant: 'caption', color: 'secondary', width: '5rem', flexShrink: 0, m: 0 },
-              () => variant
-            ),
+          captionRow(variant, '5rem', 3, () => [
             h(Switch, {
               variant,
               marked: true,
@@ -298,6 +208,40 @@ export const Marked: Story = {
   }),
 }
 
+// The moon when off, the sun when on.
+const themeIcons = { icon: () => MoonIcon(), checkedIcon: () => SunIcon() }
+
+// A row per size: the outside and the inside switch, each bound to the story's state by `model`.
+const themeToggleRows = (args: object, model: () => object) =>
+  (['sm', 'md', 'lg'] as const).map((size) =>
+    captionRow(size, '3rem', 3, () => [
+      h(
+        Switch,
+        {
+          size,
+          variant: 'outside',
+          color: 'primary',
+          ...args,
+          ...model(),
+          'aria-label': `outside ${size} theme toggle`,
+        },
+        themeIcons
+      ),
+      h(
+        Switch,
+        {
+          variant: 'inside',
+          size,
+          color: 'primary',
+          ...args,
+          ...model(),
+          'aria-label': `inside ${size} theme toggle`,
+        },
+        themeIcons
+      ),
+    ])
+  )
+
 // The checked state is owned in a ref and bound with v-model to every switch.
 export const WithIcons: Story = {
   render: (args) => ({
@@ -309,44 +253,9 @@ export const WithIcons: Story = {
           checked.value = next
         },
       })
-      const icons = { icon: () => MoonIcon(), checkedIcon: () => SunIcon() }
       return () =>
         h(Paper, { p: 2 }, () =>
-          h(Flex, { flexDirection: 'column', gap: 3 }, () =>
-            (['sm', 'md', 'lg'] as const).map((size) =>
-              h(Flex, { key: size, flexDirection: 'row', alignItems: 'center', gap: 3 }, () => [
-                h(
-                  Typography,
-                  { variant: 'caption', color: 'secondary', width: '3rem', flexShrink: 0, m: 0 },
-                  () => size
-                ),
-                h(
-                  Switch,
-                  {
-                    size,
-                    variant: 'outside',
-                    color: 'primary',
-                    ...args,
-                    ...model(),
-                    'aria-label': `outside ${size} theme toggle`,
-                  },
-                  icons
-                ),
-                h(
-                  Switch,
-                  {
-                    variant: 'inside',
-                    size,
-                    color: 'primary',
-                    ...args,
-                    ...model(),
-                    'aria-label': `inside ${size} theme toggle`,
-                  },
-                  icons
-                ),
-              ])
-            )
-          )
+          h(Flex, { flexDirection: 'column', gap: 3 }, () => themeToggleRows(args, model))
         )
     },
   }),

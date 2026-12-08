@@ -68,21 +68,19 @@ export const Default: Story = {
   },
 }
 
+const codeSample = () =>
+  h(
+    View,
+    { as: 'pre', p: 2, m: 0, bg: 'paper', borderRadius: 'sm' },
+    () => 'const total = price * quantity'
+  )
+
 // A code sample stays left to right inside an area that is right to left.
 export const Nested: Story = {
   render: () => ({
     render: () =>
       h(Direction, { dir: 'rtl' }, () =>
-        h(Flex, { gap: 2 }, () => [
-          row(),
-          h(Direction, { dir: 'ltr' }, () =>
-            h(
-              View,
-              { as: 'pre', p: 2, m: 0, bg: 'paper', borderRadius: 'sm' },
-              () => 'const total = price * quantity'
-            )
-          ),
-        ])
+        h(Flex, { gap: 2 }, () => [row(), h(Direction, { dir: 'ltr' }, () => codeSample())])
       ),
   }),
 }

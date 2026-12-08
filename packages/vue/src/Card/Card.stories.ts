@@ -1,16 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
 import { cardCatalog } from '@gild-ui/core/catalog/entries'
-import {
-  bg,
-  borderColor,
-  borderRadius,
-  borderStyle,
-  borderWidth,
-  m,
-  p,
-} from '../testing/stories/storiesArgs'
-import { cardVariantTokens } from '../testing/stories/storiesOptions'
+import { cardArgTypes, cardControls } from '@gild-ui/shared/stories/Card'
 import { exampleArgs, renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { Flex } from '../Flex'
 import { View } from '../View'
@@ -23,23 +14,7 @@ const meta: Meta = {
   render: renderChildren(Card),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'children',
-        'variant',
-        'icon',
-        'title',
-        'caption',
-        'elevation',
-        'bg',
-        'borderRadius',
-        'borderColor',
-        'borderWidth',
-        'borderStyle',
-        'p',
-        'm',
-      ],
-    },
+    controls: { include: cardControls },
   },
   argTypes: {
     children: {
@@ -47,42 +22,7 @@ const meta: Meta = {
       description: 'Additional content rendered below the caption - the default slot.',
       table: { category: 'Content' },
     },
-    icon: {
-      control: { type: 'select' },
-      options: [undefined, 'account_tree', 'psychology', 'smart_toy', 'code'],
-      description: 'Icon registry name rendered as the topmost element of the card.',
-      table: { category: 'Content' },
-    },
-    title: {
-      control: 'text',
-      description:
-        'Rendered as `caption` Typography with `color="primary"` and `fontFamily="mono"`.',
-      table: { category: 'Content' },
-    },
-    caption: {
-      control: 'text',
-      description: 'Rendered as `caption` Typography with `color="secondary"`.',
-      table: { category: 'Content' },
-    },
-    variant: {
-      control: { type: 'inline-radio' },
-      options: cardVariantTokens,
-      description:
-        '`paper` uses a plain Paper surface; `bracketBox` adds corner bracket accents; `interactive` fills with the secondary background on hover.',
-      table: { category: 'Visual', defaultValue: { summary: 'paper' } },
-    },
-    elevation: {
-      control: { type: 'range', min: 0, max: 24, step: 1 },
-      description: 'Shadow depth - 0 (flat) to 24 (highest). Resolves to theme.shadows[n].',
-      table: { category: 'Visual', defaultValue: { summary: '1' } },
-    },
-    bg,
-    borderRadius,
-    borderColor,
-    borderWidth,
-    borderStyle,
-    p,
-    m,
+    ...cardArgTypes,
   },
 }
 
@@ -181,16 +121,15 @@ export const SubtitleOnly: Story = {
   }),
 }
 
+const stackItem = (item: string) => h(View, { key: item, p: 0.5 }, () => item)
+
 export const WithChildren: Story = {
   render: () => ({
     render: () =>
       h(
         Card,
         { variant: 'bracketBox', p: 3, elevation: 0, title: 'Stack', caption: 'Tech in use.' },
-        () =>
-          h(View, { mt: 2 }, () =>
-            ['Vue', 'TypeScript', 'Vite'].map((item) => h(View, { key: item, p: 0.5 }, () => item))
-          )
+        () => h(View, { mt: 2 }, () => ['Vue', 'TypeScript', 'Vite'].map(stackItem))
       ),
   }),
 }

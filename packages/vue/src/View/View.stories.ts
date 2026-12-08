@@ -1,24 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
 import { viewCatalog } from '@gild-ui/core/catalog/entries'
-import {
-  aspectRatio,
-  bg,
-  border,
-  borderColor,
-  borderRadius,
-  borderStyle,
-  borderWidth,
-  cursor,
-  display,
-  height,
-  m,
-  opacity,
-  order,
-  p,
-  position,
-  width,
-} from '../testing/stories/storiesArgs'
+import { viewArgTypes, viewControls, viewDocs } from '@gild-ui/shared/stories/View'
 import { exampleArgs, renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { View } from './View'
 
@@ -29,51 +12,10 @@ const meta: Meta = {
   render: renderChildren(View),
   parameters: {
     layout: 'padded',
-    docs: {
-      description: {
-        component:
-          'The base layout primitive. Renders as `<div>`. All styled-system prop groups are supported: space, layout, color, typography, flexbox, border, and position.',
-      },
-    },
-    controls: {
-      include: [
-        'bg',
-        'opacity',
-        'p',
-        'm',
-        'width',
-        'height',
-        'display',
-        'border',
-        'borderWidth',
-        'borderStyle',
-        'borderColor',
-        'borderRadius',
-        'position',
-        'cursor',
-        'aspectRatio',
-        'order',
-      ],
-    },
+    docs: viewDocs,
+    controls: { include: viewControls },
   },
-  argTypes: {
-    bg,
-    opacity,
-    p,
-    m,
-    width,
-    height,
-    display,
-    border,
-    borderWidth,
-    borderStyle,
-    borderColor,
-    borderRadius,
-    position,
-    cursor,
-    aspectRatio,
-    order,
-  },
+  argTypes: viewArgTypes,
   args: exampleArgs(viewCatalog.example),
 }
 

@@ -1,10 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
-  paginationColor,
-  paginationVariant,
-  paginationShape,
-  paginationSize,
-} from '../../utils/test/storiesArgs'
+  paginationItemArgTypes,
+  paginationItemControls,
+} from '@gild-ui/shared/stories/PaginationItem'
 import { Flex } from '../../Flex'
 import { exampleArgs } from '../../utils/test/renderExample'
 import { PaginationItem } from './PaginationItem'
@@ -16,54 +14,10 @@ const meta: Meta<typeof PaginationItem> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'centered',
-    controls: {
-      include: [
-        'type',
-        'page',
-        'isSelected',
-        'color',
-        'variant',
-        'shape',
-        'size',
-        'disabled',
-        'as',
-      ],
-    },
+    controls: { include: paginationItemControls },
   },
   args: exampleArgs(paginationItemCatalog.example),
-  argTypes: {
-    as: {
-      control: { type: 'select' },
-      options: ['button', 'a'],
-      description: "Overrides the root element - `'a'` for an item that is a link.",
-      table: { category: 'Layout', defaultValue: { summary: 'button' } },
-    },
-    type: {
-      control: { type: 'select' },
-      options: ['page', 'first', 'previous', 'next', 'last', 'start-ellipsis', 'end-ellipsis'],
-      description: 'What the item renders - page number, nav control, or ellipsis.',
-      table: { category: 'Content', defaultValue: { summary: 'page' } },
-    },
-    page: {
-      control: { type: 'number', min: 1 },
-      description: 'The page number/content for `type="page"`.',
-      table: { category: 'Content' },
-    },
-    isSelected: {
-      control: 'boolean',
-      description: 'Active styling for the current page - also sets `aria-current="page"`.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    color: paginationColor,
-    variant: paginationVariant,
-    shape: paginationShape,
-    size: paginationSize,
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the item.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-  },
+  argTypes: paginationItemArgTypes,
 }
 
 export default meta

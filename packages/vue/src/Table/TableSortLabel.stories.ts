@@ -1,15 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { defineComponent, h, type VNodeChild } from 'vue'
 import { tableSortLabelCatalog } from '@gild-ui/core/catalog/entries'
-import { p, m } from '../testing/stories/storiesArgs'
+import { tableSortLabelArgTypes, tableSortLabelControls } from '@gild-ui/shared/stories/Table'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
+import { threeCellRow } from '../testing/stories/tableStories'
 import { Table } from './Table'
 import { TableHead } from './TableHead'
 import { TableBody } from './TableBody'
 import { TableRow } from './TableRow'
 import { TableCell } from './TableCell'
 import { TableControl } from './TableControl'
-import { useTableSort } from './useTableSort'
+import { useTableSort, type TableSortEntry } from './useTableSort'
 import { TableSortLabel } from './TableSortLabel'
 
 const meta: Meta = {
@@ -18,46 +19,24 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: ['children', 'isActive', 'direction', 'shouldHideSortIcon', 'iconName', 'p', 'm'],
-    },
+    controls: { include: tableSortLabelControls },
   },
   args: exampleArgs(tableSortLabelCatalog.example),
   argTypes: {
+    ...tableSortLabelArgTypes,
     children: {
-      control: 'text',
+      ...tableSortLabelArgTypes.children,
       description: 'Label contents - the default slot; the arrow is appended automatically.',
-      table: { category: 'Content' },
     },
-    isActive: {
-      control: 'boolean',
-      description: 'Active styling for the currently-sorted column.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    direction: {
-      control: { type: 'select' },
-      options: ['asc', 'desc'],
-      description: 'Current sort direction - rotates the arrow.',
-      table: { category: 'Behavior', defaultValue: { summary: 'asc' } },
-    },
-    shouldHideSortIcon: {
-      control: 'boolean',
-      description:
-        'Hides the inactive sort icon, revealing it on hover/focus. Set `false` to keep it always visible (dimmed). Inherited from the enclosing `Table` via `TableContext`.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    iconName: {
-      control: 'text',
-      description: 'Sort arrow icon from the Icon registry.',
-      table: { category: 'Visual', defaultValue: { summary: 'arrow_upward' } },
-    },
-    p,
-    m,
   },
 }
 
 export default meta
 type Story = StoryObj
+
+// A head cell holding a sort label.
+const sortLabelCell = (cellProps: { align: 'right' } | null, props: object, label: VNodeChild) =>
+  h(TableCell, cellProps, () => h(TableSortLabel, props, () => label))
 
 // Controls apply to every sort label so the effect is visible across the header.
 export const Default: Story = {
@@ -67,18 +46,14 @@ export const Default: Story = {
       return h(Table, null, () => [
         h(TableHead, null, () =>
           h(TableRow, null, () => [
-            h(TableCell, null, () => h(TableSortLabel, props, () => children as VNodeChild)),
-            h(TableCell, null, () => h(TableSortLabel, props, () => 'Region')),
-            h(TableCell, { align: 'right' }, () => h(TableSortLabel, props, () => 'Latency (ms)')),
+            sortLabelCell(null, props, children as VNodeChild),
+            sortLabelCell(null, props, 'Region'),
+            sortLabelCell({ align: 'right' }, props, 'Latency (ms)'),
           ])
         ),
         h(TableBody, null, () =>
           rows.map((row) =>
-            h(TableRow, { key: row.name, isHoverable: true }, () => [
-              h(TableCell, null, () => row.name),
-              h(TableCell, null, () => 'fra1'),
-              h(TableCell, { align: 'right' }, () => row.latency),
-            ])
+            threeCellRow({ key: row.name, isHoverable: true }, [row.name, 'fra1', row.latency])
           )
         ),
       ])
@@ -94,6 +69,21 @@ const rows = [
 
 type Row = (typeof rows)[number]
 
+// A head cell that sorts by its column.
+const sortHeadCell = (cellProps: { align: 'right' } | null, state: TableSortEntry, label: string) =>
+  h(TableCell, { ...cellProps, sortDirection: state.isActive ? state.direction : undefined }, () =>
+    h(TableSortLabel, { ...state }, () => label)
+  )
+
+// The default slot of `TableControl` draws one row, given `{ row, index }`.
+const sortedRow = ({ row }: { row: unknown }) => {
+  const { name: service, latency: ms } = row as Row
+  return h(TableRow, { key: service, isHoverable: true }, () => [
+    h(TableCell, null, () => service),
+    h(TableCell, { align: 'right' }, () => ms),
+  ])
+}
+
 const SortableTable = defineComponent(
   () => {
     const sort = useTableSort(['name', 'latency'])
@@ -103,30 +93,12 @@ const SortableTable = defineComponent(
       return h(Table, { shouldHideSortIcon: false }, () => [
         h(TableHead, null, () =>
           h(TableRow, null, () => [
-            h(TableCell, { sortDirection: name.isActive ? name.direction : undefined }, () =>
-              h(TableSortLabel, { ...name }, () => 'Service')
-            ),
-            h(
-              TableCell,
-              { align: 'right', sortDirection: latency.isActive ? latency.direction : undefined },
-              () => h(TableSortLabel, { ...latency }, () => 'Latency (ms)')
-            ),
+            sortHeadCell(null, name, 'Service'),
+            sortHeadCell({ align: 'right' }, latency, 'Latency (ms)'),
           ])
         ),
         h(TableBody, null, () =>
-          h(
-            TableControl,
-            { data: rows, sort: sort.value },
-            {
-              default: ({ row }: { row: unknown }) => {
-                const { name: service, latency: ms } = row as Row
-                return h(TableRow, { key: service, isHoverable: true }, () => [
-                  h(TableCell, null, () => service),
-                  h(TableCell, { align: 'right' }, () => ms),
-                ])
-              },
-            }
-          )
+          h(TableControl, { data: rows, sort: sort.value }, { default: sortedRow })
         ),
       ])
     }

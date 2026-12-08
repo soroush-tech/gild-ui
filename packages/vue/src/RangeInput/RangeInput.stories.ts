@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref } from 'vue'
 import { darkTheme } from '@gild-ui/core/theme'
 import { rangeInputCatalog } from '@gild-ui/core/catalog/entries'
+import { rangeInputArgTypes, rangeInputControls } from '@gild-ui/shared/stories/RangeInput'
 import type { ThemeComponents } from '..'
 import { Flex } from '../Flex'
 import { FormControl } from '../FormControl'
@@ -11,14 +12,6 @@ import { NumberInput } from '../NumberInput'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { ThemeProvider } from '../ThemeProvider'
-import { height, m, maxWidth, minWidth, p, width } from '../testing/stories/storiesArgs'
-import {
-  buttonColorTokens,
-  rangeInputOrientationTokens,
-  rangeInputTrackTokens,
-  rangeInputValueLabelTokens,
-  textInputSizeTokens,
-} from '../testing/stories/storiesOptions'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
 import { RangeInput } from './RangeInput'
 import type { RangeInputProps } from './RangeInput.types'
@@ -29,32 +22,7 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'defaultValue',
-        'min',
-        'max',
-        'step',
-        'shiftStep',
-        'marks',
-        'orientation',
-        'track',
-        'valueLabel',
-        'shouldSwapThumbs',
-        'size',
-        'color',
-        'error',
-        'disabled',
-        'name',
-        'aria-label',
-        'p',
-        'm',
-        'width',
-        'height',
-        'minWidth',
-        'maxWidth',
-      ],
-    },
+    controls: { include: rangeInputControls },
   },
   args: exampleArgs(rangeInputCatalog.example),
   decorators: [
@@ -63,100 +31,7 @@ const meta: Meta = {
       return { render: () => h(View, { width: '24rem', maxWidth: '100%' }, () => h(Story)) }
     },
   ],
-  argTypes: {
-    defaultValue: {
-      control: 'object',
-      description:
-        'The value at first, when uncontrolled - a number, or an array for a range. Changing it starts the story over.',
-      table: { category: 'Content', defaultValue: { summary: 'min' } },
-    },
-    min: {
-      control: 'number',
-      description: 'The least value.',
-      table: { category: 'Behavior', defaultValue: { summary: '0' } },
-    },
-    max: {
-      control: 'number',
-      description: 'The greatest value.',
-      table: { category: 'Behavior', defaultValue: { summary: '100' } },
-    },
-    step: {
-      control: 'number',
-      description: 'The step - empty limits the value to `marks`.',
-      table: { category: 'Behavior', defaultValue: { summary: '1' } },
-    },
-    shiftStep: {
-      control: 'number',
-      description: 'The step of PageUp, PageDown and Shift with an arrow.',
-      table: { category: 'Behavior', defaultValue: { summary: '10' } },
-    },
-    marks: {
-      control: 'boolean',
-      description: 'Marks every step. Marks with labels are given as an array - see CustomMarks.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    orientation: {
-      control: { type: 'inline-radio' },
-      options: rangeInputOrientationTokens,
-      description: 'Horizontal, or standing up.',
-      table: { category: 'Layout', defaultValue: { summary: 'horizontal' } },
-    },
-    track: {
-      control: { type: 'select' },
-      options: [...rangeInputTrackTokens, false],
-      description: "The line between the thumbs - 'inverted' fills the rest, false draws none.",
-      table: { category: 'Visual', defaultValue: { summary: 'normal' } },
-    },
-    valueLabel: {
-      control: { type: 'inline-radio' },
-      options: rangeInputValueLabelTokens,
-      description: 'When a thumb shows its value: never, while hovered or focused, or always.',
-      table: { category: 'Visual', defaultValue: { summary: 'off' } },
-    },
-    shouldSwapThumbs: {
-      control: 'boolean',
-      description: 'A thumb passes its neighbour. Without it, it stops there.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: "The thumb's size and the rail's thickness - resolves against `theme.icon`.",
-      table: { category: 'Layout', defaultValue: { summary: 'md' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: "The track's and the thumbs' color - resolves to `theme.palette`.",
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    error: {
-      control: 'boolean',
-      description: 'The track and thumbs take the error color.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Dimmed, the inputs off and the pointer doing nothing.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    name: {
-      control: 'text',
-      description: 'What a form submits each thumb as.',
-      table: { category: 'Behavior' },
-    },
-    'aria-label': {
-      control: 'text',
-      description: 'Names the thumb - or its FormLabel does, in a FormControl.',
-      table: { category: 'Content' },
-    },
-    p,
-    m,
-    width,
-    height,
-    minWidth,
-    maxWidth,
-  },
+  argTypes: rangeInputArgTypes,
 }
 
 export default meta
@@ -358,16 +233,13 @@ export const WithAnInputField: Story = {
   render: (args) => ({
     setup() {
       const value = ref<number | null>(30)
+      const slide = (next: number | readonly number[]) => {
+        value.value = next as number
+      }
       return () =>
         h(Flex, { gap: 2, alignItems: 'center' }, () => [
           h(View, { width: '14rem' }, () =>
-            h(RangeInput, {
-              ...args,
-              modelValue: value.value ?? 0,
-              'onUpdate:modelValue': (next: number | readonly number[]) => {
-                value.value = next as number
-              },
-            })
+            h(RangeInput, { ...args, modelValue: value.value ?? 0, 'onUpdate:modelValue': slide })
           ),
           h(NumberInput, {
             'aria-label': 'Volume value',

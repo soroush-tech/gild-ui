@@ -1,28 +1,22 @@
 import type { Args, Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, type VNodeChild } from 'vue'
 import { tabCatalog } from '@gild-ui/core/catalog/entries'
+import { tabArgs, tabArgTypes, tabControls } from '@gild-ui/shared/stories/Tab'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
-import {
-  backgroundTokens,
-  borderRadiiTokens,
-  buttonColorTokens,
-  tabIconPositionTokens,
-  textColorTokens,
-  textInputSizeTokens,
-} from '../testing/stories/storiesOptions'
-import { Button } from '../Button'
+import { tabIconPositionTokens } from '../testing/stories/storiesOptions'
+import { tabMenu } from '../testing/stories/tabsStories'
 import { Flex } from '../Flex'
 import { Icon, icons, type IconName, type IconProps } from '../Icon'
-import { Menu, MenuDivider } from '../Menu'
+import { MenuDivider } from '../Menu'
 import { MenuItem } from '../MenuItem'
 import { Typography } from '../Typography'
 import { Tabs } from './Tabs'
 import { Tab } from './Tab'
 
 // The icon control picks one by name; the tab is given that icon, at the small size - its `icon`
-// slot.
+// slot. The args keep the name, plain data Storybook can serialise.
 const iconNames = Object.keys(icons) as IconName[]
-const iconMapping = {
+const iconMapping: Record<string, (() => VNodeChild) | undefined> = {
   none: undefined,
   ...Object.fromEntries(
     iconNames.map((name) => [name, () => h(Icon, { name, size: 'sm', color: 'inherit' })])
@@ -35,100 +29,20 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'label',
-        'icon',
-        'iconPosition',
-        'color',
-        'textColor',
-        'size',
-        'bg',
-        'selectedBg',
-        'borderRadius',
-        'disabled',
-        'isWrapped',
-        'closeLabel',
-        'title',
-      ],
-    },
+    controls: { include: tabControls },
   },
-  args: { ...exampleArgs(tabCatalog.example), disabled: false, isWrapped: false },
+  args: { ...exampleArgs(tabCatalog.example), ...tabArgs },
   argTypes: {
+    ...tabArgTypes,
     label: {
-      control: 'text',
+      ...tabArgTypes.label,
       description: "The tab's label - text here; the `label` slot takes anything else.",
-      table: { category: 'Content' },
     },
     icon: {
-      control: { type: 'select' },
+      ...tabArgTypes.icon,
       options: ['none', ...iconNames],
-      mapping: iconMapping,
       description:
         "The tab's icon - the `icon` slot, yours, at the size you give it; here one by name, small.",
-      table: { category: 'Content' },
-    },
-    iconPosition: {
-      control: { type: 'select' },
-      options: tabIconPositionTokens,
-      description: 'Where the icon sits around the label.',
-      table: { category: 'Layout', defaultValue: { summary: 'top' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: "The tab can't be chosen, and the arrow keys pass it.",
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    isWrapped: {
-      control: 'boolean',
-      description: 'The label may take two lines.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    closeLabel: {
-      control: 'text',
-      description: "Makes the tab closable: its close button's tooltip. Delete closes it.",
-      table: { category: 'Content' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: "The tab's accent - resolves to `theme.palette`. Its row's when unset.",
-      table: { category: 'Visual', defaultValue: { summary: "its Tabs'" } },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: "The label's color - resolves against `theme.text`. Its row's when unset.",
-      table: { category: 'Visual', defaultValue: { summary: "its Tabs'" } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: "Density - resolves against `theme.sizes`. Its row's when unset.",
-      table: { category: 'Layout', defaultValue: { summary: "its Tabs'" } },
-    },
-    selectedBg: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description: "The tab's ground while selected - resolves against `theme.background`.",
-      table: { category: 'Visual', defaultValue: { summary: "its Tabs' selectedBg" } },
-    },
-    bg: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description: "The tab's ground while unselected - resolves against `theme.background`.",
-      table: { category: 'Visual' },
-    },
-    borderRadius: {
-      control: { type: 'select' },
-      options: borderRadiiTokens,
-      description: 'Corner radius - resolves against `theme.radii`.',
-      table: { category: 'Visual' },
-    },
-    title: {
-      control: 'text',
-      description: 'Hover text.',
-      table: { category: 'Content' },
     },
   },
 }
@@ -139,9 +53,10 @@ type Story = StoryObj
 const icon = (name: IconName, size?: IconProps['size']) => () =>
   h(Icon, { name, size, color: 'inherit' })
 
-/** The story's tab: its args as props, and the icon the control picked as its `icon` slot. */
+/** The story's tab: its args as props, and the icon the control named as its `icon` slot. */
 const argsTab = (args: Args, slots: Record<string, () => VNodeChild> = {}) => {
-  const { icon: iconSlot, ...props } = args
+  const { icon: iconName, ...props } = args
+  const iconSlot = iconMapping[String(iconName)]
   return h(Tab, props, iconSlot === undefined ? slots : { ...slots, icon: iconSlot })
 }
 
@@ -181,7 +96,7 @@ export const WithIcon: Story = {
   render: (args: Args) => ({
     render: () =>
       h(Tabs, { 'aria-label': 'Views', defaultValue: 'canvas' }, () => [
-        argsTab({ ...args, icon: icon('folder', 'sm') }),
+        argsTab({ ...args, icon: 'folder' }),
         h(
           Tab,
           { value: 'code', label: 'Code', iconPosition: args.iconPosition },
@@ -191,6 +106,13 @@ export const WithIcon: Story = {
   }),
 }
 
+const canvasRows = () => [
+  h(MenuItem, { value: 'rename' }, () => 'Rename...'),
+  h(MenuItem, { value: 'duplicate' }, () => 'Duplicate'),
+  h(MenuDivider),
+  h(MenuItem, { value: 'close' }, () => 'Close'),
+]
+
 // The tab's own menu, opened from its secondary action - its keys stay the menu's.
 export const SecondaryAction: Story = {
   render: (args: Args) => ({
@@ -199,27 +121,7 @@ export const SecondaryAction: Story = {
         Tabs,
         { 'aria-label': 'Views', defaultValue: 'canvas', variant: 'boxed', size: 'sm' },
         () => [
-          argsTab(args, {
-            secondaryAction: () =>
-              h(
-                Menu,
-                { align: 'end' },
-                {
-                  trigger: () =>
-                    h(
-                      Button,
-                      { size: 'sm', variant: 'text', 'aria-label': 'Canvas options' },
-                      () => '⋮'
-                    ),
-                  default: () => [
-                    h(MenuItem, { value: 'rename' }, () => 'Rename...'),
-                    h(MenuItem, { value: 'duplicate' }, () => 'Duplicate'),
-                    h(MenuDivider),
-                    h(MenuItem, { value: 'close' }, () => 'Close'),
-                  ],
-                }
-              ),
-          }),
+          argsTab(args, { secondaryAction: tabMenu('Canvas options', canvasRows) }),
           h(Tab, { value: 'system', label: 'Design system' }),
         ]
       ),
@@ -242,22 +144,24 @@ const scenarios = (content: () => VNodeChild) =>
 
 const fixed = { controls: { include: [] } }
 
+const iconPositionTabs = () => [
+  h(Tab, { value: 'unset', label: 'unset' }, { icon: icon('table', 'sm') }),
+  ...tabIconPositionTokens.map((position) =>
+    h(
+      Tab,
+      { key: position, value: position, label: position, iconPosition: position },
+      { icon: icon('folder', 'sm') }
+    )
+  ),
+]
+
 export const IconPositions: Story = {
   parameters: fixed,
   render: () => ({
     render: () =>
       scenarios(() => [
         scenario('iconPosition - top when unset, then each side', () =>
-          h(Tabs, { 'aria-label': 'Icon positions', defaultValue: 'unset' }, () => [
-            h(Tab, { value: 'unset', label: 'unset' }, { icon: icon('table', 'sm') }),
-            ...tabIconPositionTokens.map((position) =>
-              h(
-                Tab,
-                { key: position, value: position, label: position, iconPosition: position },
-                { icon: icon('folder', 'sm') }
-              )
-            ),
-          ])
+          h(Tabs, { 'aria-label': 'Icon positions', defaultValue: 'unset' }, iconPositionTabs)
         ),
         scenario('Icon only - no label; title names it', () =>
           h(Tabs, { 'aria-label': 'Icon only', defaultValue: 'files' }, () => [
@@ -309,70 +213,86 @@ const tabSizes = ['sm', 'md', 'lg'] as const
 const iconSizes = [undefined, 'sm', 'md', 'lg'] as const
 const iconSizeName = (size: (typeof iconSizes)[number]) => size ?? 'unset'
 
+// One row of IconSizes: tabs of `tabSize`, with an icon of every size at `position`.
+const iconSizesRow = (position: 'start' | 'top', tabSize: (typeof tabSizes)[number]) =>
+  scenario(
+    `Tabs size="${tabSize}", iconPosition="${position}" - an icon of every size`,
+    () =>
+      h(
+        Tabs,
+        {
+          'aria-label': `${position} icons, ${tabSize} tabs`,
+          size: tabSize,
+          defaultValue: 'unset',
+        },
+        () =>
+          iconSizes.map((iconSize) =>
+            h(
+              Tab,
+              {
+                key: iconSizeName(iconSize),
+                value: iconSizeName(iconSize),
+                label: `icon ${iconSizeName(iconSize)}`,
+                iconPosition: position,
+              },
+              { icon: icon(position === 'top' ? 'table' : 'folder', iconSize) }
+            )
+          )
+      ),
+    `${position}-${tabSize}`
+  )
+
 export const IconSizes: Story = {
   parameters: fixed,
   render: () => ({
     render: () =>
       scenarios(() =>
         (['start', 'top'] as const).flatMap((position) =>
-          tabSizes.map((tabSize) =>
-            scenario(
-              `Tabs size="${tabSize}", iconPosition="${position}" - an icon of every size`,
-              () =>
-                h(
-                  Tabs,
-                  {
-                    'aria-label': `${position} icons, ${tabSize} tabs`,
-                    size: tabSize,
-                    defaultValue: 'unset',
-                  },
-                  () =>
-                    iconSizes.map((iconSize) =>
-                      h(
-                        Tab,
-                        {
-                          key: iconSizeName(iconSize),
-                          value: iconSizeName(iconSize),
-                          label: `icon ${iconSizeName(iconSize)}`,
-                          iconPosition: position,
-                        },
-                        { icon: icon(position === 'top' ? 'table' : 'folder', iconSize) }
-                      )
-                    )
-                ),
-              `${position}-${tabSize}`
-            )
-          )
+          tabSizes.map((tabSize) => iconSizesRow(position, tabSize))
         )
       ),
   }),
 }
+
+// A row of IconsInEveryLook in the `variant` look.
+const lookRow = (variant: 'underline' | 'boxed') =>
+  scenario(
+    `variant="${variant}"`,
+    () =>
+      h(Tabs, { 'aria-label': `${variant} with icons`, variant, defaultValue: 'start' }, () => [
+        h(
+          Tab,
+          { value: 'start', label: 'Start', iconPosition: 'start' },
+          { icon: icon('folder', 'sm') }
+        ),
+        h(Tab, { value: 'top', label: 'Top' }, { icon: icon('table', 'sm') }),
+        h(Tab, { value: 'plain', label: 'Plain' }),
+      ]),
+    variant
+  )
+
+const verticalStartTabs = () => [
+  h(Tab, { value: 'files', label: 'Files', iconPosition: 'start' }, { icon: icon('folder', 'sm') }),
+  h(Tab, { value: 'code', label: 'Code', iconPosition: 'start' }, { icon: icon('code', 'sm') }),
+  h(
+    Tab,
+    { value: 'history', label: 'History', iconPosition: 'start' },
+    { icon: icon('history', 'sm') }
+  ),
+]
+
+const verticalTopTabs = () => [
+  h(Tab, { value: 'files', label: 'Files' }, { icon: icon('folder', 'sm') }),
+  h(Tab, { value: 'code', label: 'Code' }, { icon: icon('code', 'sm') }),
+  h(Tab, { value: 'history', label: 'History' }, { icon: icon('history', 'sm') }),
+]
 
 export const IconsInEveryLook: Story = {
   parameters: fixed,
   render: () => ({
     render: () =>
       scenarios(() => [
-        ...(['underline', 'boxed'] as const).map((variant) =>
-          scenario(
-            `variant="${variant}"`,
-            () =>
-              h(
-                Tabs,
-                { 'aria-label': `${variant} with icons`, variant, defaultValue: 'start' },
-                () => [
-                  h(
-                    Tab,
-                    { value: 'start', label: 'Start', iconPosition: 'start' },
-                    { icon: icon('folder', 'sm') }
-                  ),
-                  h(Tab, { value: 'top', label: 'Top' }, { icon: icon('table', 'sm') }),
-                  h(Tab, { value: 'plain', label: 'Plain' }),
-                ]
-              ),
-            variant
-          )
-        ),
+        ...(['underline', 'boxed'] as const).map((variant) => lookRow(variant)),
         scenario('fullWidth - the tabs share the row', () =>
           h(
             Tabs,
@@ -401,23 +321,7 @@ export const IconsInEveryLook: Story = {
                 orientation: 'vertical',
                 defaultValue: 'files',
               },
-              () => [
-                h(
-                  Tab,
-                  { value: 'files', label: 'Files', iconPosition: 'start' },
-                  { icon: icon('folder', 'sm') }
-                ),
-                h(
-                  Tab,
-                  { value: 'code', label: 'Code', iconPosition: 'start' },
-                  { icon: icon('code', 'sm') }
-                ),
-                h(
-                  Tab,
-                  { value: 'history', label: 'History', iconPosition: 'start' },
-                  { icon: icon('history', 'sm') }
-                ),
-              ]
+              verticalStartTabs
             ),
             h(
               Tabs,
@@ -426,11 +330,7 @@ export const IconsInEveryLook: Story = {
                 orientation: 'vertical',
                 defaultValue: 'files',
               },
-              () => [
-                h(Tab, { value: 'files', label: 'Files' }, { icon: icon('folder', 'sm') }),
-                h(Tab, { value: 'code', label: 'Code' }, { icon: icon('code', 'sm') }),
-                h(Tab, { value: 'history', label: 'History' }, { icon: icon('history', 'sm') }),
-              ]
+              verticalTopTabs
             ),
           ])
         ),
@@ -456,6 +356,26 @@ export const IconsInEveryLook: Story = {
   }),
 }
 
+const wrappedTabs = () => [
+  h(
+    Tab,
+    {
+      value: 'long',
+      label: 'A label long enough to wrap',
+      iconPosition: 'start',
+      isWrapped: true,
+    },
+    { icon: icon('folder', 'sm') }
+  ),
+  h(
+    Tab,
+    { value: 'top', label: 'Another long label here', isWrapped: true },
+    { icon: icon('table', 'sm') }
+  ),
+]
+
+const renameRow = () => h(MenuItem, { value: 'rename' }, () => 'Rename...')
+
 export const IconsWithEveryState: Story = {
   parameters: fixed,
   render: () => ({
@@ -480,23 +400,7 @@ export const IconsWithEveryState: Story = {
             h(
               Tabs,
               { 'aria-label': 'Wrapped with icons', fullWidth: true, defaultValue: 'long' },
-              () => [
-                h(
-                  Tab,
-                  {
-                    value: 'long',
-                    label: 'A label long enough to wrap',
-                    iconPosition: 'start',
-                    isWrapped: true,
-                  },
-                  { icon: icon('folder', 'sm') }
-                ),
-                h(
-                  Tab,
-                  { value: 'top', label: 'Another long label here', isWrapped: true },
-                  { icon: icon('table', 'sm') }
-                ),
-              ]
+              wrappedTabs
             )
           )
         ),
@@ -537,20 +441,7 @@ export const IconsWithEveryState: Story = {
                 { value: 'light', label: 'Light', iconPosition: 'start' },
                 {
                   icon: icon('visibility', 'sm'),
-                  secondaryAction: () =>
-                    h(
-                      Menu,
-                      { align: 'end' },
-                      {
-                        trigger: () =>
-                          h(
-                            Button,
-                            { size: 'sm', variant: 'text', 'aria-label': 'Light options' },
-                            () => '⋮'
-                          ),
-                        default: () => h(MenuItem, { value: 'rename' }, () => 'Rename...'),
-                      }
-                    ),
+                  secondaryAction: tabMenu('Light options', renameRow),
                 }
               ),
               h(Tab, { value: 'dark', label: 'Dark' }, { icon: icon('visibility', 'sm') }),

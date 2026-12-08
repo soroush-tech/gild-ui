@@ -2,18 +2,12 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { defineComponent, h } from 'vue'
 import { tablePaginationCatalog } from '@gild-ui/core/catalog/entries'
 import {
-  bg,
-  p,
-  m,
-  paginationCount,
-  shouldShowFirstButton,
-  shouldShowLastButton,
-} from '../testing/stories/storiesArgs'
-import {
-  tableSizeTokens,
-  tableCellPaddingTokens,
-  textColorTokens,
-} from '../testing/stories/storiesOptions'
+  tablePaginationArgTypes,
+  tablePaginationCellArgTypes,
+  tablePaginationCellControls,
+  tablePaginationColspan,
+  tablePaginationControls,
+} from '@gild-ui/shared/stories/Table'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
 import { Table } from './Table'
 import { TableHead } from './TableHead'
@@ -32,84 +26,18 @@ const meta: Meta = {
   parameters: {
     layout: 'padded',
     controls: {
-      include: [
-        // component
-        'count',
-        'page',
-        'rowsPerPage',
-        'rowsPerPageOptions',
-        'disabled',
-        'shouldShowFirstButton',
-        'shouldShowLastButton',
-        'rowsPerPageLabel',
-        'colspan',
-        // inherited TableCell styling
-        'size',
-        'cellPadding',
-        'color',
-        'bg',
-        'p',
-        'm',
-      ],
+      include: [...tablePaginationControls, 'colspan', ...tablePaginationCellControls],
     },
   },
   args: exampleArgs(tablePaginationCatalog.example),
   argTypes: {
-    count: paginationCount,
-    page: {
-      control: { type: 'number', min: 0 },
-      description: 'Zero-based current page (controlled).',
-      table: { category: 'Behavior' },
-    },
-    rowsPerPage: {
-      control: { type: 'number', min: -1 },
-      description: 'Rows per page; `-1` shows all rows (controlled).',
-      table: { category: 'Behavior' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables all controls.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    shouldShowFirstButton,
-    shouldShowLastButton,
+    ...tablePaginationArgTypes,
     rowsPerPageLabel: {
-      control: 'text',
+      ...tablePaginationArgTypes.rowsPerPageLabel,
       description: 'Label for the rows-per-page selector - the `rowsPerPageLabel` slot.',
-      table: { category: 'Content', defaultValue: { summary: 'Rows per page:' } },
     },
-    rowsPerPageOptions: {
-      control: 'object',
-      description:
-        'Selector options - numbers or `{ label, value }`; fewer than two hides the selector.',
-      table: { category: 'Content', defaultValue: { summary: '[10, 25, 50, 100]' } },
-    },
-    colspan: {
-      control: { type: 'number', min: 1 },
-      description: 'Spans the footer row.',
-      table: { category: 'Layout', defaultValue: { summary: '1000' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: tableSizeTokens,
-      description: 'Cell density - inherited from the `Table`, overridable here.',
-      table: { category: 'Layout' },
-    },
-    cellPadding: {
-      control: { type: 'select' },
-      options: tableCellPaddingTokens,
-      description: 'Padding mode - inherited from the `Table`. `none` zeroes padding.',
-      table: { category: 'Layout' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Text color - resolves against `theme.text`.',
-      table: { category: 'Visual' },
-    },
-    bg,
-    p,
-    m,
+    colspan: tablePaginationColspan,
+    ...tablePaginationCellArgTypes,
   },
 }
 
@@ -147,6 +75,10 @@ const headRow = () =>
     h(TableCell, { align: 'right' }, () => 'Latency (ms)'),
   ])
 
+// The `rowsPerPageLabel` slot, when the control gives a label.
+const rowsPerPageLabelSlot = (label: string | undefined) =>
+  label === undefined ? undefined : { rowsPerPageLabel: () => label }
+
 // The body slices the 57-row dataset by the page/rowsPerPage controls, so
 // paging through the args shows real data changing.
 export const Default: Story = {
@@ -163,15 +95,7 @@ export const Default: Story = {
         h(TableHead, null, headRow),
         h(TableBody, null, () => sliceForPage(props.page, props.rowsPerPage).map(serviceRow)),
         h(TableFooter, null, () =>
-          h(TableRow, null, () =>
-            h(
-              TablePagination,
-              props,
-              rowsPerPageLabel === undefined
-                ? undefined
-                : { rowsPerPageLabel: () => rowsPerPageLabel }
-            )
-          )
+          h(TableRow, null, () => h(TablePagination, props, rowsPerPageLabelSlot(rowsPerPageLabel)))
         ),
       ])
     },

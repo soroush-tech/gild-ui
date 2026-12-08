@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { textColorTokens } from '../utils/test/storiesOptions'
+import { iconArgTypes, iconControls } from '@gild-ui/shared/stories/Icon'
 import { exampleArgs } from '../utils/test/renderExample'
 import { Icon } from './Icon'
 import { iconCatalog } from '@gild-ui/core/catalog/entries'
@@ -13,30 +13,10 @@ const meta: Meta<typeof Icon> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'centered',
-    controls: {
-      include: ['name', 'color', 'size'],
-    },
+    controls: { include: iconControls },
   },
   args: exampleArgs(iconCatalog.example),
-  argTypes: {
-    name: {
-      control: { type: 'select' },
-      options: iconNames,
-      description: 'Registry key of the icon to render.',
-      table: { category: 'Content' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Icon color - resolves from `theme.text` and fills the SVG via `currentColor`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    size: {
-      control: 'text',
-      description: 'Sets both width and height - any valid CSS length.',
-      table: { category: 'Layout', defaultValue: { summary: '1.5rem' } },
-    },
-  },
+  argTypes: iconArgTypes,
 }
 
 export default meta

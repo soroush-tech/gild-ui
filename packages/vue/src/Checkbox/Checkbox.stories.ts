@@ -1,9 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { h, ref } from 'vue'
+import { h, ref, type Ref } from 'vue'
 import { StyleSheet } from '..'
 import { m } from '../testing/stories/storiesArgs'
-import { checkboxColorTokens, checkboxSizeTokens } from '../testing/stories/storiesOptions'
+import { checkboxArgTypes, checkboxControls } from '@gild-ui/shared/stories/Checkbox'
 import { colorSwatchRows } from '../testing/stories/storiesToggle'
+import { captionRow, sizeColumn } from '../testing/stories/formStories'
 import { renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
@@ -16,53 +17,10 @@ const meta: Meta = {
   render: renderChildren(Checkbox),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'checked',
-        'disabled',
-        'indeterminate',
-        'color',
-        'size',
-        'fullWidth',
-        'children',
-        'm',
-      ],
-    },
+    controls: { include: checkboxControls },
   },
   argTypes: {
-    checked: {
-      control: 'boolean',
-      description: 'Controlled checked state.',
-      table: { category: 'State' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the checkbox.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    indeterminate: {
-      control: 'boolean',
-      description: 'Shows the indeterminate (dash) state. Takes priority over `checked`.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: checkboxColorTokens,
-      description:
-        'Stroke/fill color. `"default"` resolves to `theme.text.secondary`; others to `theme.palette[color].main`.',
-      table: { category: 'Visual', defaultValue: { summary: 'default' } },
-    },
-    size: {
-      control: { type: 'inline-radio' },
-      options: checkboxSizeTokens,
-      description: 'Icon size.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Stretches the root to `width: 100%`.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
+    ...checkboxArgTypes,
     children: {
       control: 'text',
       description: 'Label text rendered next to the checkbox - the default slot.',
@@ -91,6 +49,10 @@ export const WithLabel: Story = {
   args: { children: 'Accept terms and conditions', color: 'primary' },
 }
 
+// One state: its caption, then a checkbox in that state, labelled the same.
+const stateRow = ({ label, props }: { label: string; props: object }) =>
+  captionRow(label, '10rem', 2, () => [h(Checkbox, { color: 'primary', ...props }, () => label)])
+
 export const States: Story = {
   render: () => ({
     render: () =>
@@ -104,16 +66,7 @@ export const States: Story = {
             { label: 'Disabled checked', props: { disabled: true, checked: true } },
             { label: 'Disabled indeterminate', props: { disabled: true, indeterminate: true } },
           ] as const
-        ).map(({ label, props }) =>
-          h(Flex, { key: label, flexDirection: 'row', alignItems: 'center', gap: 2 }, () => [
-            h(
-              Typography,
-              { variant: 'caption', color: 'secondary', width: '10rem', flexShrink: 0, m: 0 },
-              () => label
-            ),
-            h(Checkbox, { color: 'primary', ...props }, () => label),
-          ])
-        )
+        ).map(stateRow)
       ),
   }),
 }
@@ -134,10 +87,9 @@ export const Sizes: Story = {
     render: () =>
       h(Flex, { flexDirection: 'row', gap: 4, alignItems: 'center' }, () =>
         (['sm', 'md', 'lg'] as const).map((size) =>
-          h(Flex, { key: size, flexDirection: 'column', alignItems: 'center', gap: 1 }, () => [
-            h(Checkbox, { size, color: 'primary', checked: true, 'aria-label': size }),
-            h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => size),
-          ])
+          sizeColumn(size, () =>
+            h(Checkbox, { size, color: 'primary', checked: true, 'aria-label': size })
+          )
         )
       ),
   }),
@@ -172,6 +124,26 @@ export const CustomIcons: Story = {
 
 const FRUITS = ['Apple', 'Banana', 'Cherry', 'Mango', 'Strawberry']
 
+// The label of a checkbox of the list.
+const body2 = (text: string) => h(Typography, { variant: 'body2', m: 0 }, () => text)
+
+// A checkbox per fruit, each bound with v-model to its entry of the checked map.
+const fruitCheckboxes = (checked: Ref<Record<string, boolean>>) =>
+  FRUITS.map((fruit) =>
+    h(
+      Checkbox,
+      {
+        key: fruit,
+        color: 'primary',
+        modelValue: checked.value[fruit],
+        'onUpdate:modelValue': (next: boolean) => {
+          checked.value = { ...checked.value, [fruit]: next }
+        },
+      },
+      () => body2(fruit)
+    )
+  )
+
 // Owns the per-item checked map in a ref, each checkbox bound with v-model.
 export const SelectAll: Story = {
   render: () => ({
@@ -198,24 +170,9 @@ export const SelectAll: Story = {
               indeterminate: someChecked,
               'onUpdate:modelValue': toggleAll,
             },
-            () => h(Typography, { variant: 'body2', m: 0 }, () => 'Select all')
+            () => body2('Select all')
           ),
-          h(Flex, { flexDirection: 'column', gap: 1, ml: 4 }, () =>
-            FRUITS.map((fruit) =>
-              h(
-                Checkbox,
-                {
-                  key: fruit,
-                  color: 'primary',
-                  modelValue: checked.value[fruit],
-                  'onUpdate:modelValue': (next: boolean) => {
-                    checked.value = { ...checked.value, [fruit]: next }
-                  },
-                },
-                () => h(Typography, { variant: 'body2', m: 0 }, () => fruit)
-              )
-            )
-          ),
+          h(Flex, { flexDirection: 'column', gap: 1, ml: 4 }, () => fruitCheckboxes(checked)),
           h(
             Typography,
             { variant: 'caption', color: 'secondary', mt: 1, mb: 0 },

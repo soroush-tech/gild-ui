@@ -3,20 +3,13 @@ import { h } from 'vue'
 import { fn } from 'storybook/test'
 import { darkTheme } from '@gild-ui/core/theme'
 import { buttonCatalog } from '@gild-ui/core/catalog/entries'
+import { buttonArgTypes, buttonControls } from '@gild-ui/shared/stories/Button'
 import { keyframes, StyleSheet } from '..'
-import { m, p } from '../testing/stories/storiesArgs'
-import {
-  borderRadiiTokens,
-  buttonColorTokens,
-  buttonLoadingPositionTokens,
-  buttonShapeTokens,
-  buttonSizeTokens,
-  buttonVariantTokens,
-} from '../testing/stories/storiesOptions'
 import { exampleArgs, renderChildren, storyComponent } from '../testing/stories/renderExample'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
 import { Button } from './Button'
+import type { ButtonColor, ButtonLoadingPosition, ButtonShape } from './Button.types'
 
 const meta: Meta = {
   title: 'Theme/Button',
@@ -25,23 +18,7 @@ const meta: Meta = {
   render: renderChildren(Button),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'children',
-        'variant',
-        'color',
-        'size',
-        'shape',
-        'borderRadius',
-        'fullWidth',
-        'disabled',
-        'loading',
-        'loadingPosition',
-        'href',
-        'm',
-        'p',
-      ],
-    },
+    controls: { include: buttonControls },
   },
   args: {
     ...exampleArgs(buttonCatalog.example),
@@ -53,66 +30,7 @@ const meta: Meta = {
       description: 'Button label text - the default slot.',
       table: { category: 'Content' },
     },
-    variant: {
-      control: { type: 'inline-radio' },
-      options: buttonVariantTokens,
-      description: 'Visual style - filled, stroked, or ghost.',
-      table: { category: 'Visual', defaultValue: { summary: 'contained' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: 'Color palette - resolves from `theme.palette[color]`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    size: {
-      control: { type: 'inline-radio' },
-      options: buttonSizeTokens,
-      description: 'Controls padding and font size.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Stretch button to full container width.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the button.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    loading: {
-      control: 'boolean',
-      description: 'Shows loading indicator and disables the button.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    shape: {
-      control: { type: 'inline-radio' },
-      options: buttonShapeTokens,
-      description:
-        'Corner shape - sets the default `borderRadius`. `borderRadius` prop always overrides.',
-      table: { category: 'Visual', defaultValue: { summary: 'rounded' } },
-    },
-    borderRadius: {
-      control: { type: 'inline-radio' },
-      options: borderRadiiTokens,
-      description:
-        'Border radius token from `theme.radii`. Overrides `shape`. Only meaningful when `shape="rounded"`.',
-      table: { category: 'Visual' },
-    },
-    loadingPosition: {
-      control: { type: 'inline-radio' },
-      options: buttonLoadingPositionTokens,
-      description: 'Where the loading indicator appears relative to the label.',
-      table: { category: 'Visual', defaultValue: { summary: 'center' } },
-    },
-    href: {
-      control: 'text',
-      description: 'URL to link to. If defined, the root renders as an `a` element.',
-      table: { category: 'Content' },
-    },
-    m,
-    p,
+    ...buttonArgTypes,
   },
 }
 
@@ -120,6 +38,60 @@ export default meta
 type Story = StoryObj
 
 const span = (text: string) => () => h('span', text)
+
+// The rows of the colors, the loading positions and the shapes: a caption, then the buttons.
+const caption = (text: string, width: string) =>
+  h(Typography, { variant: 'caption', color: 'secondary', width, flexShrink: 0, m: 0 }, () => text)
+
+const colorRow = (color: ButtonColor) =>
+  h(
+    Flex,
+    { key: color, flexDirection: 'row', gap: 2, alignItems: 'center', flexWrap: 'wrap' },
+    () => [
+      caption(color, '6rem'),
+      h(Button, { variant: 'contained', color }, () => 'Contained'),
+      h(Button, { variant: 'outlined', color }, () => 'Outlined'),
+      h(Button, { variant: 'text', color }, () => 'Text'),
+    ]
+  )
+
+const loadingRow = (pos: ButtonLoadingPosition) =>
+  h(Flex, { key: pos, flexDirection: 'row', gap: 2, alignItems: 'center' }, () => [
+    caption(pos, '4rem'),
+    h(
+      Button,
+      { loading: true, loadingPosition: pos },
+      { startIcon: span('▶'), default: () => 'Deploy' }
+    ),
+    h(Button, { loading: true, loadingPosition: pos, variant: 'outlined' }, () => 'Deploy'),
+    h(Button, { loading: true, loadingPosition: pos, variant: 'text' }, () => 'Deploy'),
+  ])
+
+const shapeRow = (shape: ButtonShape) =>
+  h(
+    Flex,
+    { key: shape, flexDirection: 'row', gap: 2, alignItems: 'center', flexWrap: 'wrap' },
+    () => [
+      caption(shape, '5rem'),
+      h(Button, { shape }, () => 'Contained'),
+      h(Button, { shape, variant: 'outlined' }, () => 'Outlined'),
+      h(Button, { shape, variant: 'text' }, () => 'Text'),
+    ]
+  )
+
+const radiusOverrides = () =>
+  h(Flex, { flexDirection: 'column', gap: 2 }, () => [
+    h(
+      Typography,
+      { variant: 'caption', color: 'secondary', m: 0 },
+      () => 'rounded - borderRadius override'
+    ),
+    h(Flex, { flexDirection: 'row', gap: 2, flexWrap: 'wrap' }, () => [
+      h(Button, { shape: 'rounded', borderRadius: 'sm' }, () => 'sm (4px)'),
+      h(Button, { shape: 'rounded', borderRadius: 'md' }, () => 'md (8px)'),
+      h(Button, { shape: 'rounded', borderRadius: 'lg' }, () => 'lg (16px)'),
+    ]),
+  ])
 
 export const Default: Story = {
   args: {
@@ -146,20 +118,7 @@ export const Colors: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
         (['primary', 'secondary', 'success', 'error', 'info', 'warning'] as const).map((color) =>
-          h(
-            Flex,
-            { key: color, flexDirection: 'row', gap: 2, alignItems: 'center', flexWrap: 'wrap' },
-            () => [
-              h(
-                Typography,
-                { variant: 'caption', color: 'secondary', width: '6rem', flexShrink: 0, m: 0 },
-                () => color
-              ),
-              h(Button, { variant: 'contained', color }, () => 'Contained'),
-              h(Button, { variant: 'outlined', color }, () => 'Outlined'),
-              h(Button, { variant: 'text', color }, () => 'Text'),
-            ]
-          )
+          colorRow(color)
         )
       ),
   }),
@@ -201,22 +160,7 @@ export const Loading: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
-        (['start', 'center', 'end'] as const).map((pos) =>
-          h(Flex, { key: pos, flexDirection: 'row', gap: 2, alignItems: 'center' }, () => [
-            h(
-              Typography,
-              { variant: 'caption', color: 'secondary', width: '4rem', flexShrink: 0, m: 0 },
-              () => pos
-            ),
-            h(
-              Button,
-              { loading: true, loadingPosition: pos },
-              { startIcon: span('▶'), default: () => 'Deploy' }
-            ),
-            h(Button, { loading: true, loadingPosition: pos, variant: 'outlined' }, () => 'Deploy'),
-            h(Button, { loading: true, loadingPosition: pos, variant: 'text' }, () => 'Deploy'),
-          ])
-        )
+        (['start', 'center', 'end'] as const).map((pos) => loadingRow(pos))
       ),
   }),
 }
@@ -262,34 +206,8 @@ export const Shapes: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () => [
-        ...(['square', 'rounded', 'pill'] as const).map((shape) =>
-          h(
-            Flex,
-            { key: shape, flexDirection: 'row', gap: 2, alignItems: 'center', flexWrap: 'wrap' },
-            () => [
-              h(
-                Typography,
-                { variant: 'caption', color: 'secondary', width: '5rem', flexShrink: 0, m: 0 },
-                () => shape
-              ),
-              h(Button, { shape }, () => 'Contained'),
-              h(Button, { shape, variant: 'outlined' }, () => 'Outlined'),
-              h(Button, { shape, variant: 'text' }, () => 'Text'),
-            ]
-          )
-        ),
-        h(Flex, { flexDirection: 'column', gap: 2 }, () => [
-          h(
-            Typography,
-            { variant: 'caption', color: 'secondary', m: 0 },
-            () => 'rounded - borderRadius override'
-          ),
-          h(Flex, { flexDirection: 'row', gap: 2, flexWrap: 'wrap' }, () => [
-            h(Button, { shape: 'rounded', borderRadius: 'sm' }, () => 'sm (4px)'),
-            h(Button, { shape: 'rounded', borderRadius: 'md' }, () => 'md (8px)'),
-            h(Button, { shape: 'rounded', borderRadius: 'lg' }, () => 'lg (16px)'),
-          ]),
-        ]),
+        ...(['square', 'rounded', 'pill'] as const).map((shape) => shapeRow(shape)),
+        radiusOverrides(),
       ]),
   }),
 }

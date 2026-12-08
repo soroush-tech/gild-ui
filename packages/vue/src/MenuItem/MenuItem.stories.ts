@@ -3,20 +3,21 @@ import { h, type Component, type VNodeChild } from 'vue'
 import { menuItemCatalog } from '@gild-ui/core/catalog/entries'
 import { StyleSheet } from '..'
 import {
-  asTokens,
-  buttonColorTokens,
-  menuItemRoleTokens,
-  textColorTokens,
-  textInputSizeTokens,
-} from '../testing/stories/storiesOptions'
+  menuItemArgs,
+  menuItemArgTypes,
+  menuItemControls,
+  menuRowArgs,
+  menuRowControls,
+} from '@gild-ui/shared/stories/MenuItem'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
 import { Icon, icons, type IconName } from '../Icon'
 import { MenuList } from '../Menu'
 import { Paper } from '../Paper'
 import { MenuItem } from './MenuItem'
 
-// A menu row's controls pick by name: an icon, and a submenu of rows, an empty one, or none.
-const iconMapping = {
+// A menu row's controls pick by name: an icon, and a submenu of rows, an empty one, or none. The
+// args keep the name - plain data Storybook can serialise - and the row is drawn with what it names.
+const iconMapping: Record<string, VNodeChild> = {
   none: undefined,
   ...Object.fromEntries(
     (Object.keys(icons) as IconName[]).map((name) => [
@@ -25,7 +26,7 @@ const iconMapping = {
     ])
   ),
 }
-const submenuMapping = {
+const submenuMapping: Record<string, VNodeChild> = {
   none: undefined,
   rows: [
     h(MenuItem, { key: 'main', role: 'menuitemradio', selected: true }, () => 'main'),
@@ -40,15 +41,17 @@ const sheet = StyleSheet.create({
 })
 
 /**
- * A row of the args: `children` its default slot, and `startIcon` and `submenu` (the mapped
- * vnodes) its slots of the same names.
+ * A row of the args: `children` its default slot, and what `startIcon` and `submenu` name its
+ * slots of the same names.
  */
 const renderMenuItem = (args: Record<string, unknown>) => {
   const { children, startIcon, submenu, ...props } = args
+  const icon = iconMapping[String(startIcon)]
+  const rows = submenuMapping[String(submenu)]
   const slots: Record<string, () => VNodeChild> = {}
   if (children !== undefined) slots.default = () => children as VNodeChild
-  if (startIcon !== undefined) slots.startIcon = () => startIcon as VNodeChild
-  if (submenu !== undefined) slots.submenu = () => submenu as VNodeChild
+  if (icon !== undefined) slots.startIcon = () => icon
+  if (rows !== undefined) slots.submenu = () => rows
   return h(MenuItem, props, slots)
 }
 
@@ -59,141 +62,27 @@ const meta: Meta = {
   render: (args) => ({ render: () => renderMenuItem(args) }),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'value',
-        'children',
-        'disabled',
-        'selected',
-        'highlighted',
-        'multiple',
-        'color',
-        'textColor',
-        'size',
-        'dense',
-        'disableGutters',
-        'divider',
-        'autoFocus',
-        'as',
-      ],
-    },
+    controls: { include: menuItemControls },
   },
-  args: {
-    ...exampleArgs(menuItemCatalog.example),
-    color: 'primary',
-    size: 'md',
-  },
+  args: { ...exampleArgs(menuItemCatalog.example), ...menuItemArgs },
   argTypes: {
+    ...menuItemArgTypes,
     value: {
-      control: 'text',
+      ...menuItemArgTypes.value,
       description: "The value this option represents - reported to Select's change.",
-      table: { category: 'Content' },
     },
-    children: {
-      control: 'text',
-      description: 'The option label - the default slot.',
-      table: { category: 'Content' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the option.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    selected: {
-      control: 'boolean',
-      description: 'Marks the option as selected. Injected by Select.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    highlighted: {
-      control: 'boolean',
-      description: 'Marks the option as keyboard-highlighted. Injected by Select.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    multiple: {
-      control: 'boolean',
-      description: 'Reserves a leading checkmark slot. Injected by Select.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: 'Accent color - resolves to `theme.palette[color]`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Base text color of the row - resolves against `theme.text`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: 'Density - resolves against `theme.sizes`.',
-      table: { category: 'Layout', defaultValue: { summary: 'md' } },
-    },
-    dense: {
-      control: 'boolean',
-      description: 'Compact vertical padding, independent of `size`.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    disableGutters: {
-      control: 'boolean',
-      description: 'Remove the left and right padding.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    divider: {
-      control: 'boolean',
-      description: 'Add a 1px bottom border to separate the row.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    autoFocus: {
-      control: 'boolean',
-      description: 'Focus the row on first mount (and when it flips false -> true).',
-      table: { category: 'Focus', defaultValue: { summary: 'false' } },
-    },
-    role: {
-      control: { type: 'select' },
-      options: menuItemRoleTokens,
-      description: 'In a menu: a command, one of a set (radio), or on and off (checkbox).',
-      table: { category: 'Behavior', defaultValue: { summary: 'menuitem' } },
-    },
+    children: { ...menuItemArgTypes.children, description: 'The option label - the default slot.' },
     startIcon: {
-      control: { type: 'select' },
+      ...menuItemArgTypes.startIcon,
       options: Object.keys(iconMapping),
-      mapping: iconMapping,
       description:
         "In a menu: the row's leading icon - a checked row shows its tick there. The `startIcon` slot.",
-      table: { category: 'Content' },
-    },
-    shortcut: {
-      control: 'text',
-      description: "In a menu: the keys that run it, at the row's end - also `aria-keyshortcuts`.",
-      table: { category: 'Content' },
-    },
-    note: {
-      control: 'text',
-      description: 'In a menu: why a disabled row is off - its tooltip and description.',
-      table: { category: 'Content' },
     },
     submenu: {
-      control: { type: 'select' },
+      ...menuItemArgTypes.submenu,
       options: Object.keys(submenuMapping),
-      mapping: submenuMapping,
       description:
         'In a menu: rows that open beside this one; none or an empty list. The `submenu` slot.',
-      table: { category: 'Content' },
-    },
-    emptyLabel: {
-      control: 'text',
-      description: 'In a menu: the one disabled row an empty submenu shows.',
-      table: { category: 'Content' },
-    },
-    as: {
-      control: { type: 'select' },
-      options: asTokens,
-      description: 'The element used for the root node.',
-      table: { category: 'Layout', defaultValue: { summary: 'li' } },
     },
   },
   decorators: [
@@ -217,31 +106,9 @@ export const Default: Story = {}
 export const MenuRow: Story = {
   parameters: {
     isInMenu: true,
-    controls: {
-      include: [
-        'children',
-        'role',
-        'selected',
-        'disabled',
-        'startIcon',
-        'shortcut',
-        'note',
-        'submenu',
-        'emptyLabel',
-        'color',
-        'textColor',
-        'size',
-        'dense',
-      ],
-    },
+    controls: { include: menuRowControls },
   },
-  args: {
-    value: undefined,
-    children: 'Rename...',
-    role: 'menuitem',
-    startIcon: 'edit_note',
-    shortcut: 'F2',
-  },
+  args: menuRowArgs,
   render: (args) => ({
     render: () =>
       h(MenuList, { 'aria-label': 'File' }, () => [

@@ -4,7 +4,7 @@ import { navTreeCatalog } from '@gild-ui/core/catalog/entries'
 import { StyleSheet } from '..'
 import { Sidebar, SidebarItem } from '../Sidebar'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
-import { buttonColorTokens } from '../testing/stories/storiesOptions'
+import { navTreeArgTypes, navTreeControls } from '@gild-ui/shared/stories/NavTree'
 import { NavGroup } from './NavGroup'
 import { NavLink } from './NavLink'
 import { NavTree } from './NavTree'
@@ -25,18 +25,10 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: ['color'] },
+    controls: { include: navTreeControls },
   },
   args: exampleArgs(navTreeCatalog.example),
-  argTypes: {
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description:
-        "Color of the current page's pill, a hovered link and the focus ring - resolves to `theme.palette`.",
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-  },
+  argTypes: navTreeArgTypes,
   render: (args) => ({
     render: () =>
       h('nav', { 'aria-label': 'Documentation', class: styles.nav.className }, [
@@ -127,6 +119,16 @@ export const Folding: Story = {
   }),
 }
 
+// The one group of the rail's panel.
+const railGroup = () =>
+  h(NavGroup, null, {
+    label: () => 'Components',
+    default: () => [
+      h(NavLink, { href: '#button', isCurrent: true }, () => 'Button'),
+      h(NavLink, { href: '#tabs' }, () => 'Tabs'),
+    ],
+  })
+
 /**
  * The tree in the panel of a navigation rail: a `Sidebar` with `layout="stacked"` and a `panel` slot -
  * rendered in place, so it is in the server-rendered page.
@@ -143,16 +145,7 @@ export const InANavigationRail: Story = {
           panelProps: { 'aria-label': 'Components', bg: 'secondary', p: 2 },
         },
         {
-          panel: () =>
-            h(NavTree, propsOf(args), () =>
-              h(NavGroup, null, {
-                label: () => 'Components',
-                default: () => [
-                  h(NavLink, { href: '#button', isCurrent: true }, () => 'Button'),
-                  h(NavLink, { href: '#tabs' }, () => 'Tabs'),
-                ],
-              })
-            ),
+          panel: () => h(NavTree, propsOf(args), railGroup),
           default: () => [
             h(SidebarItem, {
               icon: 'home',

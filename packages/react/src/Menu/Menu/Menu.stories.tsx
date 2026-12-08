@@ -1,14 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
-import {
-  buttonColorTokens,
-  menuAlignTokens,
-  spaceTokens,
-  textColorTokens,
-  textInputSizeTokens,
-  zOrderTokens,
-} from '../../utils/test/storiesOptions'
 import { Button } from '../../Button'
 import { Flex } from '../../Flex'
 import { Icon } from '../../Icon'
@@ -18,6 +10,7 @@ import { Typography } from '../../Typography'
 import { View } from '../../View'
 import { exampleArgs } from '../../utils/test/renderExample'
 import { menuCatalog } from '@gild-ui/core/catalog/entries'
+import { menuArgs, menuArgTypes, menuControls } from '@gild-ui/shared/stories/Menu'
 import { Menu, type MenuProps, type MenuStep } from './Menu'
 
 const meta: Meta<typeof Menu> = {
@@ -26,102 +19,10 @@ const meta: Meta<typeof Menu> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'align',
-        'defaultOpen',
-        'marginThreshold',
-        'elevation',
-        'borderRadius',
-        'layer',
-        'emptyLabel',
-        'color',
-        'textColor',
-        'size',
-        'dense',
-        'aria-label',
-      ],
-    },
+    controls: { include: menuControls },
   },
-  args: {
-    ...exampleArgs(menuCatalog.example),
-    align: 'start',
-    defaultOpen: false,
-    marginThreshold: 2,
-    elevation: 8,
-    layer: 'modal',
-    color: 'primary',
-    size: 'md',
-  },
-  argTypes: {
-    align: {
-      control: { type: 'select' },
-      options: menuAlignTokens,
-      description: 'Which edge of the trigger the list lines up with.',
-      table: { category: 'Layout', defaultValue: { summary: 'start' } },
-    },
-    defaultOpen: {
-      control: 'boolean',
-      description: 'Uncontrolled initial open state.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    marginThreshold: {
-      control: { type: 'select' },
-      options: spaceTokens,
-      description: "The least room between the list and the window's edge - a `theme.space` key.",
-      table: { category: 'Layout', defaultValue: { summary: '2' } },
-    },
-    elevation: {
-      control: { type: 'range', min: 0, max: 24, step: 1 },
-      description: 'Shadow depth of the surface - resolves against `theme.shadows`.',
-      table: { category: 'Visual', defaultValue: { summary: '8' } },
-    },
-    borderRadius: {
-      control: { type: 'select' },
-      options: ['sq', 'sm', 'md', 'lg'],
-      description: 'Corner radius of the list - resolves against `theme.radii`.',
-      table: { category: 'Visual' },
-    },
-    layer: {
-      control: { type: 'select' },
-      options: zOrderTokens,
-      description: 'Stacking layer from `theme.zOrder`.',
-      table: { category: 'Behavior', defaultValue: { summary: 'modal' } },
-    },
-    emptyLabel: {
-      control: 'text',
-      description: 'Shown as one disabled row when the menu has no rows.',
-      table: { category: 'Content' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: 'Accent color for every row - resolves to `theme.palette`.',
-      table: { category: 'Visual' },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: "Every row's text color - resolves against `theme.text`.",
-      table: { category: 'Visual' },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: 'Density for every row - resolves against `theme.sizes`.',
-      table: { category: 'Layout' },
-    },
-    dense: {
-      control: 'boolean',
-      description: 'Compact vertical padding for every row.',
-      table: { category: 'Layout' },
-    },
-    'aria-label': {
-      control: 'text',
-      description: 'Names the list. Without it the trigger names it.',
-      table: { category: 'Content' },
-    },
-  },
+  args: { ...exampleArgs(menuCatalog.example), ...menuArgs },
+  argTypes: menuArgTypes,
 }
 
 export default meta

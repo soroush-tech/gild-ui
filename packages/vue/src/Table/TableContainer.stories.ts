@@ -1,25 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
-import {
-  bg,
-  opacity,
-  cursor,
-  p,
-  m,
-  width,
-  height,
-  minWidth,
-  minHeight,
-  maxWidth,
-  maxHeight,
-  display,
-  position,
-  border,
-  borderWidth,
-  borderStyle,
-  borderColor,
-  borderRadius,
-} from '../testing/stories/storiesArgs'
+import { tableContainerArgTypes, tableContainerControls } from '@gild-ui/shared/stories/Table'
 import { storyComponent } from '../testing/stories/renderExample'
 import { StyleSheet } from '..'
 import { Table } from './Table'
@@ -39,57 +20,27 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        // visual
-        'bg',
-        'opacity',
-        'cursor',
-        // space
-        'p',
-        'm',
-        // layout
-        'width',
-        'height',
-        'minWidth',
-        'minHeight',
-        'maxWidth',
-        'maxHeight',
-        'display',
-        'position',
-        // border
-        'border',
-        'borderWidth',
-        'borderStyle',
-        'borderColor',
-        'borderRadius',
-      ],
-    },
+    controls: { include: tableContainerControls },
   },
-  argTypes: {
-    bg,
-    opacity,
-    cursor,
-    p,
-    m,
-    width,
-    height,
-    minWidth,
-    minHeight,
-    maxWidth,
-    maxHeight,
-    display,
-    position,
-    border,
-    borderWidth,
-    borderStyle,
-    borderColor,
-    borderRadius,
-  },
+  argTypes: tableContainerArgTypes,
 }
 
 export default meta
 type Story = StoryObj
+
+// The head row: a cell for each column, its name kept on one line.
+const metricsHeadRow = () =>
+  h(TableRow, null, () =>
+    columns.map((column) =>
+      h(TableCell, { key: column, style: cellOverrides.noWrap }, () => column)
+    )
+  )
+
+// The body row: a number for each column.
+const metricsRow = () =>
+  h(TableRow, null, () =>
+    columns.map((column) => h(TableCell, { key: column, align: 'right' }, () => column.length))
+  )
 
 export const WideTableScrolls: Story = {
   args: { maxWidth: '480px' },
@@ -97,20 +48,8 @@ export const WideTableScrolls: Story = {
     render: () =>
       h(TableContainer, args, () =>
         h(Table, null, () => [
-          h(TableHead, null, () =>
-            h(TableRow, null, () =>
-              columns.map((column) =>
-                h(TableCell, { key: column, style: cellOverrides.noWrap }, () => column)
-              )
-            )
-          ),
-          h(TableBody, null, () =>
-            h(TableRow, null, () =>
-              columns.map((column) =>
-                h(TableCell, { key: column, align: 'right' }, () => column.length)
-              )
-            )
-          ),
+          h(TableHead, null, () => metricsHeadRow()),
+          h(TableBody, null, () => metricsRow()),
         ])
       ),
   }),

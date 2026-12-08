@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
-import { p, m } from '../testing/stories/storiesArgs'
-import { formSizeTokens, formColorTokens, textColorTokens } from '../testing/stories/storiesOptions'
+import { formControlArgTypes, formControlControls } from '@gild-ui/shared/stories/FormControl'
 import { storyComponent } from '../testing/stories/renderExample'
 import { FormLabel } from '../FormLabel'
 import { FormHelperText } from '../FormHelperText'
@@ -15,62 +14,9 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'error',
-        'disabled',
-        'required',
-        'size',
-        'fullWidth',
-        'color',
-        'textColor',
-        'p',
-        'm',
-      ],
-    },
+    controls: { include: formControlControls },
   },
-  argTypes: {
-    error: {
-      control: 'boolean',
-      description: 'Marks the field invalid - trickles to the control and helper text.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the field - trickles to the control.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    required: {
-      control: 'boolean',
-      description: 'Marks the field required - trickles to the label indicator and control.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: formSizeTokens,
-      description: 'Control size - trickles to the control.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Stretches the field and control to fill the container.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: formColorTokens,
-      description: 'Accent color - trickles to the control.',
-      table: { category: 'Visual' },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Text color for the label/helper/input - resolves against `theme.text`.',
-      table: { category: 'Visual' },
-    },
-    p,
-    m,
-  },
+  argTypes: formControlArgTypes,
 }
 
 export default meta

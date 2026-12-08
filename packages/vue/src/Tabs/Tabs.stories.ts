@@ -1,34 +1,15 @@
 import type { Args, Meta, StoryObj } from '@storybook/vue3-vite'
-import { h, ref, type FunctionalComponent, type VNode } from 'vue'
+import { h, ref, type FunctionalComponent, type Ref, type VNode } from 'vue'
 import { darkTheme } from '@gild-ui/core/theme'
 import { tabsCatalog } from '@gild-ui/core/catalog/entries'
 import { StyleSheet, type ThemeComponents } from '..'
-import {
-  p,
-  tabsVariant,
-  tabsOrientation,
-  tabsColor,
-  tabsTextColor,
-  tabsSize,
-  tabsFullWidth,
-  tabsIsCentered,
-  tabsShouldSelectOnFocus,
-  tabsOverflowBehavior,
-  tabsOverflowLabel,
-  tabsScrollButtons,
-  tabsShouldShowScrollButtonsOnMobile,
-  tabsHasVisibleScrollbar,
-  tabsBg,
-  tabsSelectedBg,
-  tabsHasDivider,
-  tabsAriaLabel,
-  tabsAs,
-} from '../testing/stories/storiesArgs'
+import { tabsArgs, tabsArgTypes, tabsControls } from '@gild-ui/shared/stories/Tabs'
 import { tabsVariantTokens } from '../testing/stories/storiesOptions'
-import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
+import { exampleArgs, exampleChildren, storyComponent } from '../testing/stories/renderExample'
+import { tabMenu } from '../testing/stories/tabsStories'
 import { Button } from '../Button'
 import { Icon, type IconName } from '../Icon'
-import { Menu, MenuDivider } from '../Menu'
+import { MenuDivider } from '../Menu'
 import { MenuItem } from '../MenuItem'
 import { Typography } from '../Typography'
 import { Flex } from '../Flex'
@@ -40,7 +21,7 @@ import { TabList } from './TabList'
 import { TabPanel } from './TabPanel'
 import { TabScrollButton } from './TabScrollButton'
 import type { TabScrollButtonProps } from './TabScrollButton.types'
-import type { TabValue } from './Tabs.types'
+import type { TabsVariant, TabValue } from './Tabs.types'
 import { Tabs } from './Tabs'
 
 const resizable = StyleSheet.create({
@@ -54,68 +35,41 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'variant',
-        'orientation',
-        'color',
-        'textColor',
-        'size',
-        'fullWidth',
-        'isCentered',
-        'shouldSelectOnFocus',
-        'overflowBehavior',
-        'overflowLabel',
-        'scrollButtons',
-        'shouldShowScrollButtonsOnMobile',
-        'hasVisibleScrollbar',
-        'hasDivider',
-        'bg',
-        'selectedBg',
-        'aria-label',
-        'as',
-        'p',
-      ],
-    },
+    controls: { include: tabsControls },
   },
-  args: {
-    ...exampleArgs(tabsCatalog.example),
-    variant: 'underline',
-    orientation: 'horizontal',
-    color: 'primary',
-    size: 'md',
-    fullWidth: false,
-    isCentered: false,
-    shouldSelectOnFocus: false,
-  },
-  argTypes: {
-    variant: tabsVariant,
-    orientation: tabsOrientation,
-    color: tabsColor,
-    textColor: tabsTextColor,
-    size: tabsSize,
-    fullWidth: tabsFullWidth,
-    isCentered: tabsIsCentered,
-    shouldSelectOnFocus: tabsShouldSelectOnFocus,
-    overflowBehavior: tabsOverflowBehavior,
-    overflowLabel: tabsOverflowLabel,
-    scrollButtons: tabsScrollButtons,
-    shouldShowScrollButtonsOnMobile: tabsShouldShowScrollButtonsOnMobile,
-    hasVisibleScrollbar: tabsHasVisibleScrollbar,
-    bg: tabsBg,
-    selectedBg: tabsSelectedBg,
-    hasDivider: tabsHasDivider,
-    'aria-label': tabsAriaLabel,
-    as: tabsAs,
-    p,
-  },
+  args: { ...exampleArgs(tabsCatalog.example), ...tabsArgs },
+  argTypes: tabsArgTypes,
 }
 
 export default meta
 type Story = StoryObj
 
 /** The tabs of a story's args: the catalog's example, or the story's own. */
-const tabsOf = (args: Args) => () => args.children as VNode[]
+const tabsOf = (args: Args) => () => exampleChildren(args.children) as VNode[]
+
+// The content area of the chosen tab, by its label.
+const contentArea = (label: string) =>
+  // Grows from nothing, so the tabs keep their own width and the content takes what is left.
+  h(
+    Flex,
+    {
+      role: 'region',
+      'aria-label': 'Content',
+      flexGrow: 1,
+      flexBasis: 0,
+      minWidth: 0,
+      gap: 1,
+      p: 2,
+    },
+    () => [
+      h(Typography, { variant: 'h6' }, () => label),
+      h(
+        Typography,
+        { color: 'secondary' },
+        () => `The content of ${label}. Choose another tab and this changes with it.`
+      ),
+    ]
+  )
 
 /**
  * The tabs with a content area for the chosen one - under a row, beside a column - so a story
@@ -148,27 +102,7 @@ const withContent = (args: Args, tabs: () => VNode[] = tabsOf(args), extra: Args
             },
             { default: tabs, startContent, endContent }
           ),
-          // Grows from nothing, so the tabs keep their own width and the content takes what is left.
-          h(
-            Flex,
-            {
-              role: 'region',
-              'aria-label': 'Content',
-              flexGrow: 1,
-              flexBasis: 0,
-              minWidth: 0,
-              gap: 1,
-              p: 2,
-            },
-            () => [
-              h(Typography, { variant: 'h6' }, () => label),
-              h(
-                Typography,
-                { color: 'secondary' },
-                () => `The content of ${label}. Choose another tab and this changes with it.`
-              ),
-            ]
-          ),
+          contentArea(label),
         ]
       )
     }
@@ -228,6 +162,24 @@ export const EnclosedWithContentBeforeAndAfter: Story = {
     }),
 }
 
+// One row of Divider: the args' tabs in the `variant` look, with or without a divider.
+const dividerRow = (props: Args, children: unknown, variant: TabsVariant, hasDivider: boolean) =>
+  h(
+    Tabs,
+    {
+      key: `${variant}-${hasDivider}`,
+      ...props,
+      'aria-label': `${variant}, ${hasDivider ? 'with' : 'without'} a divider`,
+      variant,
+      hasDivider,
+    },
+    {
+      default: () => exampleChildren(children),
+      startContent: searchIcon,
+      endContent: addButton('Add a view'),
+    }
+  )
+
 // The divider is the same switch in every look: a line under the row, round the selected tab
 // when enclosed - or none.
 export const Divider: Story = {
@@ -236,23 +188,7 @@ export const Divider: Story = {
       const { children, ...props } = args
       return h(Flex, { flexDirection: 'column', gap: 4 }, () =>
         tabsVariantTokens.flatMap((variant) =>
-          [true, false].map((hasDivider) =>
-            h(
-              Tabs,
-              {
-                key: `${variant}-${hasDivider}`,
-                ...props,
-                'aria-label': `${variant}, ${hasDivider ? 'with' : 'without'} a divider`,
-                variant,
-                hasDivider,
-              },
-              {
-                default: () => children as VNode[],
-                startContent: searchIcon,
-                endContent: addButton('Add a view'),
-              }
-            )
-          )
+          [true, false].map((hasDivider) => dividerRow(props, children, variant, hasDivider))
         )
       )
     },
@@ -358,7 +294,7 @@ export const WithPanels: Story = {
     render: () => {
       const { value: _value, defaultValue: _defaultValue, children, ...props } = args
       return h(TabContext, { defaultValue: 'canvas' }, () => [
-        h(TabList, props, () => children as VNode[]),
+        h(TabList, props, () => exampleChildren(children)),
         h(TabPanel, { value: 'canvas', p: 2 }, () => h(Typography, null, () => 'The canvas.')),
         h(TabPanel, { value: 'system', p: 2 }, () =>
           h(Typography, null, () => 'The design system.')
@@ -409,26 +345,15 @@ export const Closable: Story = {
   render: (args) => editorTabs(args),
 }
 
+const themeRows = () => [
+  h(MenuItem, { value: 'rename' }, () => 'Rename...'),
+  h(MenuItem, { value: 'duplicate' }, () => 'Duplicate'),
+  h(MenuDivider),
+  h(MenuItem, { value: 'delete' }, () => 'Delete'),
+]
+
 // A tab's own menu, opened from its secondary action.
-const themeMenu = (name: string) => () =>
-  h(
-    Menu,
-    { align: 'end' },
-    {
-      trigger: () =>
-        h(
-          Button,
-          { size: 'sm', variant: 'text', 'aria-label': `${name} theme options` },
-          () => '⋮'
-        ),
-      default: () => [
-        h(MenuItem, { value: 'rename' }, () => 'Rename...'),
-        h(MenuItem, { value: 'duplicate' }, () => 'Duplicate'),
-        h(MenuDivider),
-        h(MenuItem, { value: 'delete' }, () => 'Delete'),
-      ],
-    }
-  )
+const themeMenu = (name: string) => tabMenu(`${name} theme options`, themeRows)
 
 export const SecondaryAction: Story = {
   args: { variant: 'boxed', size: 'sm', defaultValue: 'light' },
@@ -483,6 +408,31 @@ export const VisibleScrollbar: Story = {
   }),
 }
 
+// The tabs of overflowRow: the `open` ones, each closable.
+const overflowTabs = (open: Ref<number[]>, props: Args, endContent: unknown) =>
+  h(
+    Tabs,
+    {
+      ...props,
+      'aria-label': 'Components',
+      onTabClose: (value: TabValue) => {
+        open.value = open.value.filter((index) => index !== value)
+      },
+    },
+    {
+      default: () =>
+        open.value.map((index) =>
+          h(Tab, {
+            key: index,
+            value: index,
+            label: `Component ${index + 1}`,
+            closeLabel: `Close Component ${index + 1}`,
+          })
+        ),
+      endContent,
+    }
+  )
+
 // A row whose tabs don't fit: the ones that do are drawn whole, the rest are listed behind the
 // button at its end - closable there too. Drag the box's corner to give it more or less room.
 const overflowRow = (args: Args, extra: Args = {}) => ({
@@ -499,29 +449,7 @@ const overflowRow = (args: Args, extra: Args = {}) => ({
           overflow: 'hidden',
           style: isVertical ? resizable.vertical : resizable.horizontal,
         },
-        () =>
-          h(
-            Tabs,
-            {
-              ...props,
-              'aria-label': 'Components',
-              onTabClose: (value: TabValue) => {
-                open.value = open.value.filter((index) => index !== value)
-              },
-            },
-            {
-              default: () =>
-                open.value.map((index) =>
-                  h(Tab, {
-                    key: index,
-                    value: index,
-                    label: `Component ${index + 1}`,
-                    closeLabel: `Close Component ${index + 1}`,
-                  })
-                ),
-              endContent,
-            }
-          )
+        () => overflowTabs(open, props, endContent)
       )
     }
   },
@@ -607,6 +535,11 @@ const ArrowButton: FunctionalComponent<TabScrollButtonProps> = (props, { attrs }
     props.direction === 'start' ? '‹' : '›'
   )
 
+const customizedTabs = () =>
+  Array.from({ length: 10 }, (_, index) =>
+    h(Tab, { key: index, value: index, label: `Item ${index + 1}` })
+  )
+
 export const Customized: Story = {
   render: () => ({
     render: () =>
@@ -621,15 +554,17 @@ export const Customized: Story = {
               shouldShowScrollButtonsOnMobile: true,
               slots: { scrollButton: ArrowButton },
             },
-            () =>
-              Array.from({ length: 10 }, (_, index) =>
-                h(Tab, { key: index, value: index, label: `Item ${index + 1}` })
-              )
+            customizedTabs
           )
         )
       ),
   }),
 }
+
+const enclosedPanel = (value: string) =>
+  h(TabPanel, { key: value, value, bg: 'paper', p: 3 }, () =>
+    h(Typography, null, () => `The ${value} view - its tab shares this ground.`)
+  )
 
 // No divider, no border: the strip is one ground, the selected tab another - its panel's.
 export const EnclosedWithoutDivider: Story = {
@@ -647,11 +582,7 @@ export const EnclosedWithoutDivider: Story = {
           },
           enclosedTabs
         ),
-        ...['images', 'classic', 'videos'].map((value) =>
-          h(TabPanel, { key: value, value, bg: 'paper', p: 3 }, () =>
-            h(Typography, null, () => `The ${value} view - its tab shares this ground.`)
-          )
-        ),
+        ...['images', 'classic', 'videos'].map((value) => enclosedPanel(value)),
       ]),
   }),
 }

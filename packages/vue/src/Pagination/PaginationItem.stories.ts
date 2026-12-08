@@ -2,17 +2,15 @@ import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h } from 'vue'
 import { paginationItemCatalog } from '@gild-ui/core/catalog/entries'
 import {
-  paginationColor,
-  paginationVariant,
-  paginationShape,
-  paginationSize,
-} from '../testing/stories/storiesArgs'
+  paginationItemArgTypes,
+  paginationItemControls,
+} from '@gild-ui/shared/stories/PaginationItem'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
 import { Flex } from '../Flex'
 import { PaginationItem } from './PaginationItem'
 
 /** A page item of the story's args: the `page` arg is its `page` slot, as the web's `page` prop. */
-const pageItem = (args: Record<string, unknown>) => {
+const pageItem = (args: { page?: number | null } & Record<string, unknown>) => {
   const { page, ...props } = args
   return h(
     PaginationItem,
@@ -28,52 +26,14 @@ const meta: Meta = {
   render: (args) => ({ render: () => pageItem(args) }),
   parameters: {
     layout: 'centered',
-    controls: {
-      include: [
-        'type',
-        'page',
-        'isSelected',
-        'color',
-        'variant',
-        'shape',
-        'size',
-        'disabled',
-        'as',
-      ],
-    },
+    controls: { include: paginationItemControls },
   },
   args: exampleArgs(paginationItemCatalog.example),
   argTypes: {
-    as: {
-      control: { type: 'select' },
-      options: ['button', 'a'],
-      description: "Overrides the root element - `'a'` for an item that is a link.",
-      table: { category: 'Layout', defaultValue: { summary: 'button' } },
-    },
-    type: {
-      control: { type: 'select' },
-      options: ['page', 'first', 'previous', 'next', 'last', 'start-ellipsis', 'end-ellipsis'],
-      description: 'What the item renders - page number, nav control, or ellipsis.',
-      table: { category: 'Content', defaultValue: { summary: 'page' } },
-    },
+    ...paginationItemArgTypes,
     page: {
-      control: { type: 'number', min: 1 },
+      ...paginationItemArgTypes.page,
       description: 'The page number/content for `type="page"` - the `page` slot.',
-      table: { category: 'Content' },
-    },
-    isSelected: {
-      control: 'boolean',
-      description: 'Active styling for the current page - also sets `aria-current="page"`.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    color: paginationColor,
-    variant: paginationVariant,
-    shape: paginationShape,
-    size: paginationSize,
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the item.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
     },
   },
 }

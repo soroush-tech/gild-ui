@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { bg } from '../../utils/test/storiesArgs'
+import { sidebarArgTypes, sidebarControls, sidebarStoryArgs } from '@gild-ui/shared/stories/Sidebar'
 import { Flex } from '../../Flex'
 import { Typography } from '../../Typography'
 import { exampleArgs } from '../../utils/test/renderExample'
@@ -14,92 +14,15 @@ const meta: Meta<typeof Sidebar> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'isOpen',
-        'anchor',
-        'variant',
-        'layout',
-        'expandedWidth',
-        'collapsedWidth',
-        'stackedWidth',
-        'hasPanel',
-        'panelWidth',
-        'bg',
-        'aria-label',
-      ],
-    },
+    controls: { include: sidebarControls },
   },
   args: exampleArgs(sidebarCatalog.example),
   argTypes: {
-    isOpen: {
-      control: 'boolean',
-      description:
-        'Whether item labels are shown. Controlled by the consumer (e.g. an app-bar menu button).',
-      table: { category: 'Layout' },
-    },
-    anchor: {
-      control: 'radio',
-      options: ['left', 'right'],
-      description: 'Screen edge the rail hugs - labels render away from it.',
-      table: { category: 'Layout' },
-    },
-    variant: {
-      control: 'radio',
-      options: ['text', 'outlined', 'plain'],
-      description: "Default variant for every item - an item's own `variant` wins.",
-      table: { category: 'Visual', defaultValue: { summary: 'text' } },
-    },
-    layout: {
-      control: 'radio',
-      options: ['inline', 'stacked'],
-      description:
-        'How the items are laid out: `inline` is the collapsible icon rail, a label beside its icon while open; `stacked` is a navigation rail - each label under its icon, always shown.',
-      table: { category: 'Layout', defaultValue: { summary: 'inline' } },
-    },
-    stackedWidth: {
-      control: 'text',
-      description: 'Rail width of a `stacked` layout.',
-      table: { category: 'Layout', defaultValue: { summary: '5.5rem' } },
-    },
-    panel: {
-      control: false,
-      description:
-        "The panel column's content, rendered in place - in the server-rendered markup. Takes the place of `hasPanel`.",
-      table: { category: 'Content' },
-    },
-    expandedWidth: {
-      control: 'text',
-      description: 'Rail width while open.',
-      table: { category: 'Layout' },
-    },
-    collapsedWidth: {
-      control: 'text',
-      description: 'Rail width while collapsed (icons only).',
-      table: { category: 'Layout' },
-    },
+    ...sidebarArgTypes,
     hasPanel: {
-      control: 'boolean',
+      ...sidebarArgTypes.hasPanel,
       description:
         "Render a second column holding the selected item's `children`. Off by default, where children render inline in the item row instead.",
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    panelWidth: {
-      control: 'text',
-      description: 'Width of the panel column. Only meaningful with `hasPanel`.',
-      table: { category: 'Layout', defaultValue: { summary: '18rem' } },
-    },
-    panelProps: {
-      control: false,
-      description:
-        'Props for the panel column - any `Flex` prop, plus `as`. Overrides `panelWidth` and the derived `aria-label`.',
-      table: { category: 'Layout' },
-    },
-    bg,
-    'aria-label': {
-      control: 'text',
-      description: 'Accessible name of the navigation landmark.',
-      table: { category: 'Content' },
     },
   },
   render: (args) => (
@@ -193,24 +116,19 @@ export const WithPanel: Story = {
 // open panel - and a right-anchored rail keeps the panel on its inner side.
 export const PanelOpenRail: Story = {
   ...WithPanel,
-  args: { isOpen: true, hasPanel: true },
+  args: sidebarStoryArgs.panelOpenRail,
 }
 
 export const PanelRightAnchored: Story = {
   ...WithPanel,
-  args: { isOpen: true, hasPanel: true, anchor: 'right' },
+  args: sidebarStoryArgs.panelRightAnchored,
 }
 
 // `panelProps` restyles or re-tags the column - here an `<aside>` on its own
 // surface, wider than the default, separated from the rail by a rule.
 export const PanelStyled: Story = {
   ...WithPanel,
-  args: {
-    isOpen: true,
-    hasPanel: true,
-    bg: 'grid',
-    panelProps: { as: 'aside', bg: 'paper', width: '22rem', borderLeft: 'thin' },
-  },
+  args: sidebarStoryArgs.panelStyled,
 }
 
 /**
@@ -219,7 +137,7 @@ export const PanelStyled: Story = {
  * `aria-current` in place of `aria-pressed`.
  */
 export const NavigationRail: Story = {
-  args: { layout: 'stacked', bg: 'paper' },
+  args: sidebarStoryArgs.navigationRail,
   render: (args) => (
     <Sidebar {...args} aria-label="Primary">
       <SidebarItem

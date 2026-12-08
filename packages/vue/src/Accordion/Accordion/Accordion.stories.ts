@@ -182,16 +182,16 @@ export const ControlledState: Story = {
 
 const titles = ['Shipping', 'Returns', 'Warranty']
 
+/** An accordion of a group, keyed by `title`, its summary saying `label`. */
+const groupItem = (title: string, props: Record<string, unknown> = {}, label = title) =>
+  h(Accordion, { key: title, ...props }, () => [h(AccordionSummary, null, () => label), details()])
+
 // A column that moves by the keys - the arrows, Home and End - and keeps one open at a time.
 export const Group: Story = {
   parameters: { controls: { include: [] } },
   render: () => ({
     render: () =>
-      h(AccordionGroup, { isExclusive: true }, () =>
-        titles.map((title) =>
-          h(Accordion, { key: title }, () => [h(AccordionSummary, null, () => title), details()])
-        )
-      ),
+      h(AccordionGroup, { isExclusive: true }, () => titles.map((title) => groupItem(title))),
   }),
 }
 
@@ -201,9 +201,7 @@ export const Attached: Story = {
   render: () => ({
     render: () =>
       h(AccordionGroup, { variant: 'attached', isExclusive: true }, () =>
-        titles.map((title) =>
-          h(Accordion, { key: title }, () => [h(AccordionSummary, null, () => title), details()])
-        )
+        titles.map((title) => groupItem(title))
       ),
   }),
 }
@@ -214,10 +212,7 @@ export const GroupOfSeveral: Story = {
     render: () =>
       h(AccordionGroup, null, () =>
         titles.map((title, index) =>
-          h(Accordion, { key: title, disabled: index === 1 }, () => [
-            h(AccordionSummary, null, () => (index === 1 ? `${title} (off)` : title)),
-            details(),
-          ])
+          groupItem(title, { disabled: index === 1 }, index === 1 ? `${title} (off)` : title)
         )
       ),
   }),

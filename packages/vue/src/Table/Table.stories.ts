@@ -1,27 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { defineComponent, h } from 'vue'
-import {
-  m,
-  p,
-  bg,
-  width,
-  height,
-  minWidth,
-  minHeight,
-  maxWidth,
-  maxHeight,
-  display,
-  border,
-  borderWidth,
-  borderStyle,
-  borderColor,
-  borderRadius,
-} from '../testing/stories/storiesArgs'
-import {
-  tableSizeTokens,
-  tableCellPaddingTokens,
-  buttonColorTokens,
-} from '../testing/stories/storiesOptions'
+import { defineComponent, h, type ComputedRef } from 'vue'
+import { tableArgTypes, tableControls } from '@gild-ui/shared/stories/Table'
 import { storyComponent } from '../testing/stories/renderExample'
 import { TableContainer } from './TableContainer'
 import { TableHead } from './TableHead'
@@ -32,7 +11,7 @@ import { TableCell } from './TableCell'
 import { TableSortLabel } from './TableSortLabel'
 import { TableControl } from './TableControl'
 import { useTablePagination } from './useTablePagination'
-import { useTableSelection } from './useTableSelection'
+import { useTableSelection, type TableSelection } from './useTableSelection'
 import { useTableSort, type TableSortMap } from './useTableSort'
 import { TablePagination } from './TablePagination'
 import { Checkbox } from '../Checkbox'
@@ -72,6 +51,22 @@ const serviceHeadCells = (sort: TableSortMap<'service' | 'latency'>) => [
   ),
 ]
 
+// The four cells of a deployment.
+const deploymentCells = ({ service, region, status, latency }: Deployment) => [
+  h(TableCell, null, () => service),
+  h(TableCell, null, () => region),
+  h(TableCell, null, () => status),
+  h(TableCell, { align: 'right' }, () => latency),
+]
+
+// The default slot of `TableControl` draws one row, given `{ row, index }`.
+const deploymentRow = ({ row }: { row: unknown }) => {
+  const deployment = row as Deployment
+  return h(TableRow, { key: deployment.service, isHoverable: true }, () =>
+    deploymentCells(deployment)
+  )
+}
+
 /**
  * Sortable deployments table - its attributes are the `Table`'s props; its default slot (e.g. a
  * TableFooter) renders after the body.
@@ -84,21 +79,7 @@ const DeploymentsTable = defineComponent(
       h(Table, attrs as TableProps, () => [
         h(TableHead, null, () => h(TableRow, null, () => serviceHeadCells(sort.value))),
         h(TableBody, null, () =>
-          h(
-            TableControl,
-            { data: deployments, sort: sort.value },
-            {
-              default: ({ row }: { row: unknown }) => {
-                const { service, region, status, latency } = row as Deployment
-                return h(TableRow, { key: service, isHoverable: true }, () => [
-                  h(TableCell, null, () => service),
-                  h(TableCell, null, () => region),
-                  h(TableCell, null, () => status),
-                  h(TableCell, { align: 'right' }, () => latency),
-                ])
-              },
-            }
-          )
+          h(TableControl, { data: deployments, sort: sort.value }, { default: deploymentRow })
         ),
         slots.default?.(),
       ])
@@ -112,99 +93,9 @@ const meta: Meta = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        // component
-        'size',
-        'cellPadding',
-        'hasStickyHeader',
-        'shouldHideSortIcon',
-        'hasEllipsis',
-        'align',
-        // color
-        'color',
-        'bg',
-        // space
-        'p',
-        'm',
-        // layout
-        'width',
-        'height',
-        'minWidth',
-        'minHeight',
-        'maxWidth',
-        'maxHeight',
-        'display',
-        // border
-        'border',
-        'borderWidth',
-        'borderStyle',
-        'borderColor',
-        'borderRadius',
-      ],
-    },
+    controls: { include: tableControls },
   },
-  argTypes: {
-    align: {
-      control: { type: 'select' },
-      options: ['left', 'right', 'center', 'justify'],
-      description:
-        'Default text alignment for every cell - cells with `align="inherit"` follow it.',
-      table: { category: 'Layout' },
-    },
-    size: {
-      control: { type: 'select' },
-      options: tableSizeTokens,
-      description: 'Cell density - broadcast to descendant `TableCell`s via `TableContext`.',
-      table: { category: 'Layout', defaultValue: { summary: 'md' } },
-    },
-    cellPadding: {
-      control: { type: 'select' },
-      options: tableCellPaddingTokens,
-      description: 'Cell padding mode - `none` zeroes cell padding.',
-      table: { category: 'Layout', defaultValue: { summary: 'normal' } },
-    },
-    hasStickyHeader: {
-      control: 'boolean',
-      description:
-        'Makes header cells stick to the top of a scrolling `TableContainer` with a bounded height.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    shouldHideSortIcon: {
-      control: 'boolean',
-      description:
-        'Hides inactive sort icons (revealed on hover/focus) - broadcast to `TableSortLabel`s via `TableContext`. Set `false` to keep them always visible (dimmed).',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    hasEllipsis: {
-      control: 'boolean',
-      description:
-        'Truncates overflowing cell text with an ellipsis - broadcast to `TableCell`s via `TableContext`. Cells need a constrained width for the truncation to kick in.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description:
-        "Palette color for descendant rows' hover/selected shading - broadcast to `TableRow`s via `TableContext`; a row's own `color` wins.",
-      table: { category: 'Visual' },
-    },
-    bg,
-    p,
-    m,
-    width,
-    height,
-    minWidth,
-    minHeight,
-    maxWidth,
-    maxHeight,
-    display,
-    border,
-    borderWidth,
-    borderStyle,
-    borderColor,
-    borderRadius,
-  },
+  argTypes: tableArgTypes,
 }
 
 export default meta
@@ -214,21 +105,22 @@ export const Default: Story = {
   render: (args) => ({ render: () => h(DeploymentsTable, args) }),
 }
 
+// The footer of the composed table: the count of services.
+const totalServicesFooter = () =>
+  h(TableFooter, null, () =>
+    h(TableRow, null, () => [
+      h(TableCell, { colspan: 3 }, () => 'Total services'),
+      h(TableCell, { align: 'right' }, () => deployments.length),
+    ])
+  )
+
 export const Composed: Story = {
   render: (args) => ({
     render: () =>
       h(
         TableContainer,
         { maxHeight: '320px', borderColor: 'light', borderWidth: 'thin', borderStyle: 'solid' },
-        () =>
-          h(DeploymentsTable, { hasStickyHeader: true, ...args }, () =>
-            h(TableFooter, null, () =>
-              h(TableRow, null, () => [
-                h(TableCell, { colspan: 3 }, () => 'Total services'),
-                h(TableCell, { align: 'right' }, () => deployments.length),
-              ])
-            )
-          )
+        () => h(DeploymentsTable, { hasStickyHeader: true, ...args }, () => totalServicesFooter())
       ),
   }),
 }
@@ -236,6 +128,39 @@ export const Composed: Story = {
 export const Dense: Story = {
   render: () => ({ render: () => h(DeploymentsTable, { size: 'sm', bg: 'paper' }) }),
 }
+
+type Selection = ComputedRef<TableSelection<string>>
+
+// A checkbox of the selection, in a cell: `props` are the selection's props for it.
+const selectCell = (props: object, label: string) =>
+  h(TableCell, null, () =>
+    h(Checkbox, { size: 'sm', color: 'primary', ...props, 'aria-label': label })
+  )
+
+// A selectable row: its checkbox, then the deployment's cells.
+const selectableRow = (selection: Selection, deployment: Deployment) =>
+  h(
+    TableRow,
+    {
+      key: deployment.service,
+      isHoverable: true,
+      isSelected: selection.value.isSelected(deployment.service),
+    },
+    () => [
+      selectCell(selection.value.row(deployment.service), `Select ${deployment.service}`),
+      ...deploymentCells(deployment),
+    ]
+  )
+
+// The count of the selected rows, in a cell of the footer.
+const selectedCountCell = (selection: Selection) =>
+  h(TableCell, { colspan: 2 }, () =>
+    h(
+      Typography,
+      { variant: 'caption', color: 'secondary', as: 'span' },
+      () => `${selection.value.selected.length} of ${deployments.length} selected`
+    )
+  )
 
 /**
  * Row selection - `useTableSelection` keeps the selection keyed by row identity,
@@ -252,14 +177,7 @@ const SelectableTable = defineComponent(
       h(Table, { size: 'sm', shouldHideSortIcon: false }, () => [
         h(TableHead, null, () =>
           h(TableRow, null, () => [
-            h(TableCell, null, () =>
-              h(Checkbox, {
-                size: 'sm',
-                color: 'primary',
-                ...selection.value.all,
-                'aria-label': 'Select all deployments',
-              })
-            ),
+            selectCell(selection.value.all, 'Select all deployments'),
             ...serviceHeadCells(sort.value),
           ])
         ),
@@ -267,44 +185,12 @@ const SelectableTable = defineComponent(
           h(
             TableControl,
             { data: deployments, sort: sort.value, pagination: pagination.value },
-            {
-              default: ({ row }: { row: unknown }) => {
-                const { service, region, status, latency } = row as Deployment
-                return h(
-                  TableRow,
-                  {
-                    key: service,
-                    isHoverable: true,
-                    isSelected: selection.value.isSelected(service),
-                  },
-                  () => [
-                    h(TableCell, null, () =>
-                      h(Checkbox, {
-                        size: 'sm',
-                        color: 'primary',
-                        ...selection.value.row(service),
-                        'aria-label': `Select ${service}`,
-                      })
-                    ),
-                    h(TableCell, null, () => service),
-                    h(TableCell, null, () => region),
-                    h(TableCell, null, () => status),
-                    h(TableCell, { align: 'right' }, () => latency),
-                  ]
-                )
-              },
-            }
+            { default: ({ row }: { row: unknown }) => selectableRow(selection, row as Deployment) }
           )
         ),
         h(TableFooter, null, () =>
           h(TableRow, null, () => [
-            h(TableCell, { colspan: 2 }, () =>
-              h(
-                Typography,
-                { variant: 'caption', color: 'secondary', as: 'span' },
-                () => `${selection.value.selected.length} of ${deployments.length} selected`
-              )
-            ),
+            selectedCountCell(selection),
             h(TablePagination, {
               count: deployments.length,
               ...pagination.value,
