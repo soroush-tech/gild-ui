@@ -45,6 +45,7 @@
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
+    "./Fab": "./src/Fab/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
     "./Form": "./src/Form/index.ts",
@@ -214,6 +215,16 @@
         "require": {
           "types": "./dist/Direction.d.cts",
           "default": "./dist/Direction.cjs"
+        }
+      },
+      "./Fab": {
+        "import": {
+          "types": "./dist/Fab.d.mts",
+          "default": "./dist/Fab.mjs"
+        },
+        "require": {
+          "types": "./dist/Fab.d.cts",
+          "default": "./dist/Fab.cjs"
         }
       },
       "./Flex": {

@@ -198,6 +198,10 @@
       "values": ["Direction"],
       "types": ["DirectionProps"]
     },
+    "./Fab": {
+      "values": ["Fab"],
+      "types": ["FabOwnerState", "FabProps", "FabSlot", "FabThemeConfig", "FabVariant"]
+    },
     "./Flex": {
       "values": ["Flex"],
       "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]

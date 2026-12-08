@@ -93,6 +93,8 @@ import type { FocusTrapProps as WebFocusTrap } from '@gild-ui/react/FocusTrap'
 import type { FocusTrapProps as VueFocusTrap, FocusTrapSlots } from '@gild-ui/vue/FocusTrap'
 import type { ButtonGroupProps as WebButtonGroup } from '@gild-ui/react/ButtonGroup'
 import type { ButtonGroupProps as VueButtonGroup, ButtonGroupSlots } from '@gild-ui/vue/ButtonGroup'
+import type { FabProps as WebFab } from '@gild-ui/react/Fab'
+import type { FabProps as VueFab, FabSlots } from '@gild-ui/vue/Fab'
 import type { FormProps as WebForm } from '@gild-ui/react/Form'
 import type { FormProps as VueForm, FormSlots } from '@gild-ui/vue/Form'
 import type {
@@ -314,6 +316,8 @@ type TransitionEmitNames = 'enter' | 'entering' | 'entered' | 'exit' | 'exiting'
 interface OwnForms {
   /** A prop in Vue too, read for `max`; React types it a node, which Vue's `default` slot draws. */
   Badge: 'badgeContent'
+  /** React 19's `ref` prop: in Vue the template ref is the component, its `$el` the element. */
+  Fab: 'ref'
   /** A component that runs the opening and closing, or the showing and hiding: a Vue component. */
   Accordion: 'transition'
   /** The elements of its parts: the button's icon is the `collapsedIcon` slot in Vue. */
@@ -476,6 +480,20 @@ export const buttonGroup: [
   SameThemeSlots<WebButtonGroup, VueButtonGroup>,
   SameSlotAttributes<WebButtonGroup, VueButtonGroup>,
   SameStyle<WebButtonGroup, VueButtonGroup>,
+] = [true, true, true, true, true, true]
+
+export const fab: [
+  SameProps<
+    WebFab,
+    VueFab,
+    keyof FabSlots | OwnForm<'Fab'>,
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  OnlyAdds<WebFab, VueFab, VueAdd<'Fab'>, VueButtonAttributes>,
+  SameSlots<WebFab, FabSlots, NotSlot<'Fab'>>,
+  SameThemeSlots<WebFab, VueFab>,
+  SameSlotAttributes<WebFab, VueFab>,
+  SameStyle<WebFab, VueFab>,
 ] = [true, true, true, true, true, true]
 
 export const form: [

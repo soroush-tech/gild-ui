@@ -42,6 +42,7 @@ import { AppBar as ReactAppBar } from '@gild-ui/react/AppBar'
 import { Avatar as ReactAvatar } from '@gild-ui/react/Avatar'
 import { Badge as ReactBadge } from '@gild-ui/react/Badge'
 import { ButtonGroup as ReactButtonGroup } from '@gild-ui/react/ButtonGroup'
+import { Fab as ReactFab } from '@gild-ui/react/Fab'
 import { Icon } from '@gild-ui/vue/Icon'
 import { CircularProgress } from '@gild-ui/vue/CircularProgress'
 import { Paper } from '@gild-ui/vue/Paper'
@@ -49,6 +50,7 @@ import { AppBar } from '@gild-ui/vue/AppBar'
 import { Avatar } from '@gild-ui/vue/Avatar'
 import { Badge } from '@gild-ui/vue/Badge'
 import { ButtonGroup } from '@gild-ui/vue/ButtonGroup'
+import { Fab } from '@gild-ui/vue/Fab'
 import {
   Accordion as ReactAccordion,
   AccordionActions as ReactAccordionActions,
@@ -839,6 +841,57 @@ const cases: ReadonlyArray<{
         ButtonGroup,
         { disabled: true, as: 'nav', class: 'mine', style: vueSheet.mark, 'data-x': '1' },
         () => [h(Button, null, () => 'One'), h(Button, null, () => 'Two')]
+      ),
+  },
+  {
+    name: 'Fab',
+    web: () => createElement(ReactFab, { 'aria-label': 'add' }, 'a'),
+    vue: () => h(Fab, { 'aria-label': 'add' }, () => 'a'),
+  },
+  {
+    name: 'Fab extended with an icon, of a size and a color',
+    web: () =>
+      createElement(
+        ReactFab,
+        { variant: 'extended', startIcon: 'i', size: 'lg', color: 'secondary' },
+        'Add'
+      ),
+    vue: () =>
+      h(
+        Fab,
+        { variant: 'extended', size: 'lg', color: 'secondary' },
+        { default: () => 'Add', startIcon: () => 'i' }
+      ),
+  },
+  {
+    name: 'Fab extended, collapsed, with its slots, a class, a style and attributes',
+    web: () =>
+      createElement(
+        ReactFab,
+        {
+          variant: 'extended',
+          isCollapsed: true,
+          disabled: true,
+          className: 'mine',
+          style: webSheet.mark,
+          ...dataX,
+          slotProps: { root: slot('root'), label: slot('label'), labelText: slot('labelText') },
+        },
+        'Add'
+      ),
+    vue: () =>
+      h(
+        Fab,
+        {
+          variant: 'extended',
+          isCollapsed: true,
+          disabled: true,
+          class: 'mine',
+          style: vueSheet.mark,
+          'data-x': '1',
+          slotProps: { root: slot('root'), label: slot('label'), labelText: slot('labelText') },
+        },
+        () => 'Add'
       ),
   },
   {

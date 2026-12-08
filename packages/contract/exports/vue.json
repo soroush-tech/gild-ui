@@ -227,6 +227,10 @@
       "values": ["Direction"],
       "types": []
     },
+    "./Fab": {
+      "values": ["Fab"],
+      "types": ["FabOwnerState", "FabProps", "FabSlot", "FabSlots", "FabThemeConfig", "FabVariant"]
+    },
     "./Flex": {
       "values": ["Flex"],
       "types": [
