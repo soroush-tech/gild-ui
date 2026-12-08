@@ -33,6 +33,8 @@ import type * as WebGrow from '@gild-ui/react/Grow'
 import type * as HybridGrow from '@gild-ui/react-hybrid/Grow'
 import type * as WebIcon from '@gild-ui/react/Icon'
 import type * as HybridIcon from '@gild-ui/react-hybrid/Icon'
+import type * as WebImage from '@gild-ui/react/Image'
+import type * as HybridImage from '@gild-ui/react-hybrid/Image'
 import type * as WebLinearProgress from '@gild-ui/react/LinearProgress'
 import type * as HybridLinearProgress from '@gild-ui/react-hybrid/LinearProgress'
 import type * as WebPortal from '@gild-ui/react/Portal'
@@ -64,6 +66,7 @@ type Components = {
   FocusTrap: [WebFocusTrap.FocusTrapProps, HybridFocusTrap.FocusTrapProps]
   Grow: [WebGrow.GrowProps, HybridGrow.GrowProps]
   Icon: [WebIcon.IconProps, HybridIcon.IconProps]
+  Image: [WebImage.ImageProps, HybridImage.ImageProps]
   LinearProgress: [WebLinearProgress.LinearProgressProps, HybridLinearProgress.LinearProgressProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
@@ -85,6 +88,7 @@ type Exported = {
   FocusTrap: [typeof WebFocusTrap.FocusTrap, typeof HybridFocusTrap.FocusTrap]
   Grow: [typeof WebGrow.Grow, typeof HybridGrow.Grow]
   Icon: [typeof WebIcon.Icon, typeof HybridIcon.Icon]
+  Image: [typeof WebImage.Image, typeof HybridImage.Image]
   LinearProgress: [
     typeof WebLinearProgress.LinearProgress,
     typeof HybridLinearProgress.LinearProgress,

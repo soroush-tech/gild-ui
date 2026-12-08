@@ -84,6 +84,10 @@
       "values": ["Icon", "icons"],
       "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]
     },
+    "./Image": {
+      "values": ["Image"],
+      "types": ["ImageOwnerState", "ImageProps", "ImageSlot", "ImageThemeConfig"]
+    },
     "./LinearProgress": {
       "values": ["LinearProgress"],
       "types": [
