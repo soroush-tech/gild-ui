@@ -604,6 +604,19 @@
       "values": ["Quote"],
       "types": ["QuoteOwnerState", "QuoteProps", "QuoteSlot", "QuoteSlots", "QuoteThemeConfig"]
     },
+    "./Radio": {
+      "values": ["Radio"],
+      "types": [
+        "RadioColor",
+        "RadioEmits",
+        "RadioOwnerState",
+        "RadioProps",
+        "RadioSize",
+        "RadioSlot",
+        "RadioSlots",
+        "RadioThemeConfig"
+      ]
+    },
     "./RangeInput": {
       "values": ["RangeInput"],
       "types": [

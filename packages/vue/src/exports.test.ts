@@ -44,6 +44,7 @@ import * as Pagination from './Pagination'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
+import * as Radio from './Radio'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as NativeSelect from './NativeSelect'
@@ -108,6 +109,7 @@ const entries = {
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
+  './Radio': Radio,
   './FormLabel': FormLabel,
   './Popover': Popover,
   './NativeSelect': NativeSelect,
@@ -192,6 +194,7 @@ const added: Record<string, Names> = {
   './Portal': { values: [], types: ['PortalSlots'] },
   './Pressable': { values: [], types: ['PressableEmits', 'PressableSlots'] },
   './Quote': { values: [], types: ['QuoteSlots'] },
+  './Radio': { values: [], types: ['RadioEmits', 'RadioSlots'] },
   './RangeInput': { values: [], types: ['RangeInputEmits', 'RangeInputSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },

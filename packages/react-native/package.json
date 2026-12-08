@@ -73,6 +73,7 @@
     "./Portal": "./src/Portal/index.ts",
     "./Pressable": "./src/Pressable/index.ts",
     "./Quote": "./src/Quote/index.ts",
+    "./Radio": "./src/Radio/index.ts",
     "./RangeInput": "./src/RangeInput/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -517,6 +518,16 @@
         "require": {
           "types": "./dist/Quote.d.cts",
           "default": "./dist/Quote.cjs"
+        }
+      },
+      "./Radio": {
+        "import": {
+          "types": "./dist/Radio.d.mts",
+          "default": "./dist/Radio.mjs"
+        },
+        "require": {
+          "types": "./dist/Radio.d.cts",
+          "default": "./dist/Radio.cjs"
         }
       },
       "./RangeInput": {

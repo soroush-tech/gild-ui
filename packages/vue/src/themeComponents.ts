@@ -47,6 +47,7 @@ import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
 import type { PopoverThemeConfig } from '@gild-ui/shared/props/Popover'
 import type { PressableThemeConfig } from '@gild-ui/shared/props/Pressable'
 import type { QuoteThemeConfig } from '@gild-ui/shared/props/Quote'
+import type { RadioThemeConfig } from '@gild-ui/shared/props/Radio'
 import type { RangeInputThemeConfig } from '@gild-ui/shared/props/RangeInput'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
@@ -113,6 +114,7 @@ export interface ThemeComponents {
   Popover?: PopoverThemeConfig
   Pressable?: PressableThemeConfig
   Quote?: QuoteThemeConfig
+  Radio?: RadioThemeConfig
   RangeInput?: RangeInputThemeConfig
   TextInput?: TextInputThemeConfig
   Tooltip?: TooltipThemeConfig

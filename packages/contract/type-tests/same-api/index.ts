@@ -207,6 +207,8 @@ import type {
   CheckboxProps as VueCheckbox,
   CheckboxSlots,
 } from '@gild-ui/vue/Checkbox'
+import type { RadioProps as WebRadio } from '@gild-ui/react/Radio'
+import type { RadioEmits, RadioProps as VueRadio, RadioSlots } from '@gild-ui/vue/Radio'
 import type { NativeSelectProps as WebNativeSelect } from '@gild-ui/react/NativeSelect'
 import type {
   NativeSelectEmits,
@@ -486,6 +488,7 @@ type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name]
 /** What Vue adds: the `as` of a router link, and `modelValue` for `v-model`. */
 interface VueAdds {
   Checkbox: 'modelValue'
+  Radio: 'modelValue'
   Link: 'as'
   NavLink: 'as'
   Pagination: 'modelValue'
@@ -1081,6 +1084,16 @@ export const checkbox: [
   SameSlotAttributes<WebCheckbox, VueCheckbox>,
   SameStyle<WebCheckbox, VueCheckbox>,
   Equal<keyof CheckboxEmits, 'change' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+export const radio: [
+  SameProps<WebRadio, VueRadio, keyof RadioSlots | OwnForm<'Radio'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebRadio, VueRadio, VueAdd<'Radio'>, VueAttributes>,
+  SameSlots<WebRadio, RadioSlots, NotSlot<'Radio'>>,
+  SameThemeSlots<WebRadio, VueRadio>,
+  SameSlotAttributes<WebRadio, VueRadio>,
+  SameStyle<WebRadio, VueRadio>,
+  Equal<keyof RadioEmits, 'change' | 'update:modelValue'>,
 ] = [true, true, true, true, true, true, true]
 
 // --- The inputs, the tooltip and the menus ------------------------------------------

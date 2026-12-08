@@ -96,6 +96,8 @@ import type * as WebPressable from '@gild-ui/react/Pressable'
 import type * as PhonePressable from '@gild-ui/react-native/Pressable'
 import type * as WebQuote from '@gild-ui/react/Quote'
 import type * as PhoneQuote from '@gild-ui/react-native/Quote'
+import type * as WebRadio from '@gild-ui/react/Radio'
+import type * as PhoneRadio from '@gild-ui/react-native/Radio'
 import type * as WebRangeInput from '@gild-ui/react/RangeInput'
 import type * as PhoneRangeInput from '@gild-ui/react-native/RangeInput'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
@@ -169,6 +171,7 @@ type Components = {
   Portal: [WebPortal.PortalProps, PhonePortal.PortalProps]
   Pressable: [WebPressable.PressableProps, PhonePressable.PressableProps]
   Quote: [WebQuote.QuoteProps, PhoneQuote.QuoteProps]
+  Radio: [WebRadio.RadioProps, PhoneRadio.RadioProps]
   RangeInput: [WebRangeInput.RangeInputProps, PhoneRangeInput.RangeInputProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]

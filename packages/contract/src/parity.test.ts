@@ -111,7 +111,9 @@ import { FormControl } from '@gild-ui/vue/FormControl'
 import { FormLabel } from '@gild-ui/vue/FormLabel'
 import { FormHelperText } from '@gild-ui/vue/FormHelperText'
 import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
+import { Radio as ReactRadio } from '@gild-ui/react/Radio'
 import { Checkbox } from '@gild-ui/vue/Checkbox'
+import { Radio } from '@gild-ui/vue/Radio'
 import { NativeSelect as ReactNativeSelect } from '@gild-ui/react/NativeSelect'
 import { NumberInput as ReactNumberInput } from '@gild-ui/react/NumberInput'
 import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
@@ -2493,6 +2495,69 @@ const cases: ReadonlyArray<{
           'data-x': '1',
         },
         () => 'Accept'
+      ),
+  },
+  {
+    name: 'Radio with a label',
+    web: () => createElement(ReactRadio, { id: 'r', name: 'n', value: 'a' }, 'A'),
+    vue: () => h(Radio, { id: 'r', name: 'n', value: 'a' }, () => 'A'),
+  },
+  {
+    name: 'Radio checked, colored, sized and disabled, with its own icons',
+    web: () =>
+      createElement(ReactRadio, {
+        id: 'r',
+        checked: true,
+        color: 'secondary',
+        size: 'sm',
+        disabled: true,
+        icon: 'o',
+        checkedIcon: 'x',
+      }),
+    vue: () =>
+      h(
+        Radio,
+        { id: 'r', checked: true, color: 'secondary', size: 'sm', disabled: true },
+        { icon: () => 'o', checkedIcon: () => 'x' }
+      ),
+  },
+  {
+    name: 'Radio with a class, a style, attributes and slotProps',
+    web: () =>
+      createElement(
+        ReactRadio,
+        {
+          id: 'r',
+          className: 'mine',
+          style: webSheet.mark,
+          required: true,
+          slotProps: {
+            root: slot('root'),
+            input: slot('input'),
+            icon: slot('icon'),
+            label: slot('label'),
+          },
+          ...dataX,
+        },
+        'A'
+      ),
+    vue: () =>
+      h(
+        Radio,
+        {
+          id: 'r',
+          class: 'mine',
+          style: vueSheet.mark,
+          required: true,
+          slotProps: {
+            root: slot('root'),
+            input: slot('input'),
+            icon: slot('icon'),
+            label: slot('label'),
+          },
+          'data-x': '1',
+        },
+        () => 'A'
       ),
   },
   {
