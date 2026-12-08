@@ -92,7 +92,7 @@ describe('styled', () => {
   })
 
   it('hands a component only what its shouldForwardProp lets through, as on the web', () => {
-    // The engine hands a component every attribute: `disabled` and `title` would reach the button.
+    // The engine applies the filter to a component (umber-style#184): `disabled` and `title` stay off the button.
     const Wrapped = styled(Button, {
       shouldForwardProp: (prop) => prop !== 'disabled' && prop !== 'title',
     })<{ disabled?: boolean }>(({ disabled }) => ({ opacity: disabled ? 0.5 : 1 }))

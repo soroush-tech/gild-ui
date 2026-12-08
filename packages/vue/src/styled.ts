@@ -1,4 +1,4 @@
-import { h, type Component, type FunctionalComponent } from 'vue'
+import type { Component } from 'vue'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { styled as engineStyled } from '@umber-style/vue'
 import { isPropValid } from '@umber-style/is-prop-valid/vue'
@@ -75,30 +75,9 @@ const themeStyles = (name: string, slot: string) => (props: Attributes) => {
 }
 
 /**
- * `component` given only the attributes that `filter` lets through, and its class. The engine's Vue
- * `styled` filters the attributes of a tag by `shouldForwardProp` and hands a component all of them,
- * where the web's applies the filter to both: a root's own prop (`size` of `SidebarItem`) would reach
- * the component, which may read it as one of its own or render it as an attribute.
- */
-const filtering = (component: Component, filter: (prop: string) => boolean) => {
-  const Filtered: FunctionalComponent = (_props, { attrs, slots }) =>
-    h(
-      component,
-      Object.fromEntries(Object.entries(attrs).filter(([key]) => key === 'class' || filter(key))),
-      slots
-    )
-  Filtered.inheritAttrs = false
-  return Filtered
-}
-
-/** Whether `tag` is a component that `styled` did not make (one it made is flattened by the engine). */
-const isPlainComponent = (tag: string | Component): tag is Component =>
-  typeof tag !== 'string' && !('_styles' in tag)
-
-/**
  * The design system's `styled`: the engine's styled plus theme-level component customization
- * (`theme.components[name].styleOverrides` / `.variants`). A `shouldForwardProp` filters what reaches a
- * component as it does a tag's attributes, as on the web.
+ * (`theme.components[name].styleOverrides` / `.variants`). The engine applies a `shouldForwardProp` to a
+ * component's attributes as it does to a tag's, as on the web.
  */
 export function styled(
   tag: string | Component,
@@ -116,7 +95,7 @@ export function styled(
         prop,
         isPropValid
       ))
-  const create = engineStyled(filter && isPlainComponent(tag) ? filtering(tag, filter) : tag, {
+  const create = engineStyled(tag, {
     ...engineOptions,
     ...(filter && { shouldForwardProp: filter }),
   })

@@ -101,7 +101,7 @@
     "@gild-ui/vue": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@types/node": "^26.6.11",
-    "@umber-style/vue": "0.15.1-alpha.0",
+    "@umber-style/vue": "0.16.0-alpha.0",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.0.1",

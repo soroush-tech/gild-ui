@@ -809,9 +809,9 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/is-prop-valid": "0.15.1-alpha.0",
-    "@umber-style/rtl": "0.15.1-alpha.0",
-    "umber-style": "0.15.1-alpha.0"
+    "@umber-style/is-prop-valid": "0.16.0-alpha.0",
+    "@umber-style/rtl": "0.16.0-alpha.0",
+    "umber-style": "0.16.0-alpha.0"
   },
   "peerDependencies": {
     "react": "^19.2.8",
