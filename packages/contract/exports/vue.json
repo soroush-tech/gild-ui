@@ -107,6 +107,20 @@
         "BackdropThemeConfig"
       ]
     },
+    "./Badge": {
+      "values": ["Badge"],
+      "types": [
+        "BadgeAnchorOrigin",
+        "BadgeColor",
+        "BadgeOverlap",
+        "BadgeOwnerState",
+        "BadgeProps",
+        "BadgeSlot",
+        "BadgeSlots",
+        "BadgeThemeConfig",
+        "BadgeVariant"
+      ]
+    },
     "./Button": {
       "values": ["Button"],
       "types": [

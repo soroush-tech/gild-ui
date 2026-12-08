@@ -34,6 +34,7 @@
     "./Alert": "./src/Alert/index.ts",
     "./Avatar": "./src/Avatar/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
+    "./Badge": "./src/Badge/index.ts",
     "./Button": "./src/Button/index.ts",
     "./Chip": "./src/Chip/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
@@ -103,6 +104,16 @@
         "require": {
           "types": "./dist/Backdrop.d.cts",
           "default": "./dist/Backdrop.cjs"
+        }
+      },
+      "./Badge": {
+        "import": {
+          "types": "./dist/Badge.d.mts",
+          "default": "./dist/Badge.mjs"
+        },
+        "require": {
+          "types": "./dist/Badge.d.cts",
+          "default": "./dist/Badge.cjs"
         }
       },
       "./Button": {

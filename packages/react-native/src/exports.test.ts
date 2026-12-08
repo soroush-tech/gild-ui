@@ -15,6 +15,7 @@ import * as styled from './styled'
 import * as animated from './animated'
 import * as Avatar from './Avatar'
 import * as Backdrop from './Backdrop'
+import * as Badge from './Badge'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
@@ -52,6 +53,7 @@ const entries = {
   './animated': animated,
   './Avatar': Avatar,
   './Backdrop': Backdrop,
+  './Badge': Badge,
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,
