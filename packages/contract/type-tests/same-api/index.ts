@@ -83,6 +83,11 @@ import type {
   CircularProgressProps as VueCircularProgress,
   CircularProgressSlots,
 } from '@gild-ui/vue/CircularProgress'
+import type { LinearProgressProps as WebLinearProgress } from '@gild-ui/react/LinearProgress'
+import type {
+  LinearProgressProps as VueLinearProgress,
+  LinearProgressSlots,
+} from '@gild-ui/vue/LinearProgress'
 import type { ImageProps as WebImage } from '@gild-ui/react/Image'
 import type { ImageProps as VueImage, ImageSlots, ImageEmits } from '@gild-ui/vue/Image'
 import type { PaperProps as WebPaper } from '@gild-ui/react/Paper'
@@ -400,6 +405,7 @@ interface NotSlots {
   CircularProgress: 'children'
   Icon: 'children'
   Image: 'children'
+  LinearProgress: 'children'
 }
 type NotSlot<Name extends string> = Name extends keyof NotSlots ? NotSlots[Name] : never
 
@@ -469,6 +475,20 @@ export const circularProgress: [
   SameThemeSlots<WebCircularProgress, VueCircularProgress>,
   SameSlotAttributes<WebCircularProgress, VueCircularProgress>,
   SameStyle<WebCircularProgress, VueCircularProgress>,
+] = [true, true, true, true, true, true]
+
+export const linearProgress: [
+  SameProps<
+    WebLinearProgress,
+    VueLinearProgress,
+    keyof LinearProgressSlots | OwnForm<'LinearProgress'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebLinearProgress, VueLinearProgress, VueAdd<'LinearProgress'>, VueAttributes>,
+  SameSlots<WebLinearProgress, LinearProgressSlots, NotSlot<'LinearProgress'>>,
+  SameThemeSlots<WebLinearProgress, VueLinearProgress>,
+  SameSlotAttributes<WebLinearProgress, VueLinearProgress>,
+  SameStyle<WebLinearProgress, VueLinearProgress>,
 ] = [true, true, true, true, true, true]
 
 export const image: [

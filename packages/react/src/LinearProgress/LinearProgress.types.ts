@@ -1,20 +1,25 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { HTMLAttributes } from 'react'
+import type { SlotProps, StyleOverride } from '#overrides'
+import type {
+  LinearProgressOwnProps,
+  LinearProgressSlot,
+} from '@gild-ui/shared/props/LinearProgress'
 
-/** The resolved props LinearProgress's styled elements receive - what `ownerState` exposes. */
-export type LinearProgressOwnerState = Record<string, unknown>
-
-/** The slots of LinearProgress a theme can style with `styleOverrides`. */
-export type LinearProgressSlot =
-  | 'root'
-  | 'track'
-  | 'dash'
-  | 'bar'
-  | 'traveler'
-  | 'segment'
-  | 'secondaryBar'
-
-/** What `theme.components.LinearProgress` takes. */
-export type LinearProgressThemeConfig = ComponentConfig<
+export type {
+  LinearProgressColor,
+  LinearProgressEasing,
   LinearProgressOwnerState,
-  LinearProgressSlot
->
+  LinearProgressSlot,
+  LinearProgressThemeConfig,
+  LinearProgressVariant,
+} from '@gild-ui/shared/props/LinearProgress'
+
+export interface LinearProgressProps
+  extends
+    Omit<HTMLAttributes<HTMLSpanElement>, keyof LinearProgressOwnProps | 'style'>,
+    LinearProgressOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  style?: StyleOverride
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
+  slotProps?: SlotProps<LinearProgressSlot>
+}

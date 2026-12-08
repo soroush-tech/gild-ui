@@ -59,6 +59,7 @@
     "./Grow": "./src/Grow/index.ts",
     "./Icon": "./src/Icon/index.ts",
     "./Image": "./src/Image/index.ts",
+    "./LinearProgress": "./src/LinearProgress/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./NavTree": "./src/NavTree/index.ts",
     "./Paper": "./src/Paper/index.ts",
@@ -366,6 +367,16 @@
         "require": {
           "types": "./dist/Image.d.cts",
           "default": "./dist/Image.cjs"
+        }
+      },
+      "./LinearProgress": {
+        "import": {
+          "types": "./dist/LinearProgress.d.mts",
+          "default": "./dist/LinearProgress.mjs"
+        },
+        "require": {
+          "types": "./dist/LinearProgress.d.cts",
+          "default": "./dist/LinearProgress.cjs"
         }
       },
       "./Modal": {

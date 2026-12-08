@@ -68,6 +68,8 @@ import type * as WebIcon from '@gild-ui/react/Icon'
 import type * as PhoneIcon from '@gild-ui/react-native/Icon'
 import type * as WebImage from '@gild-ui/react/Image'
 import type * as PhoneImage from '@gild-ui/react-native/Image'
+import type * as WebLinearProgress from '@gild-ui/react/LinearProgress'
+import type * as PhoneLinearProgress from '@gild-ui/react-native/LinearProgress'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as PhoneModal from '@gild-ui/react-native/Modal'
 import type * as WebNavTree from '@gild-ui/react/NavTree'
@@ -126,6 +128,7 @@ type Components = {
   Grow: [WebGrow.GrowProps, PhoneGrow.GrowProps]
   Icon: [WebIcon.IconProps, PhoneIcon.IconProps]
   Image: [WebImage.ImageProps, PhoneImage.ImageProps]
+  LinearProgress: [WebLinearProgress.LinearProgressProps, PhoneLinearProgress.LinearProgressProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
   NavGroup: [WebNavTree.NavGroupProps, PhoneNavTree.NavGroupProps]
   NavLink: [WebNavTree.NavLinkProps, PhoneNavTree.NavLinkProps]

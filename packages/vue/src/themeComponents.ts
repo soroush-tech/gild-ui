@@ -27,6 +27,7 @@ import type { FormLabelThemeConfig } from '@gild-ui/shared/props/FormLabel'
 import type { GridThemeConfig } from '@gild-ui/shared/props/Grid'
 import type { IconThemeConfig } from '@gild-ui/shared/props/Icon'
 import type { ImageThemeConfig } from '@gild-ui/shared/props/Image'
+import type { LinearProgressThemeConfig } from '@gild-ui/shared/props/LinearProgress'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
 import type { NavGroupThemeConfig } from '@gild-ui/shared/props/NavGroup'
 import type { NavLinkThemeConfig } from '@gild-ui/shared/props/NavLink'
@@ -77,6 +78,7 @@ export interface ThemeComponents {
   Grid?: GridThemeConfig
   Icon?: IconThemeConfig
   Image?: ImageThemeConfig
+  LinearProgress?: LinearProgressThemeConfig
   Modal?: ModalThemeConfig
   NavGroup?: NavGroupThemeConfig
   NavLink?: NavLinkThemeConfig

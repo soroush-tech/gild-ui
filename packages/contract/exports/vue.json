@@ -365,6 +365,19 @@
         "ImageThemeConfig"
       ]
     },
+    "./LinearProgress": {
+      "values": ["LinearProgress"],
+      "types": [
+        "LinearProgressColor",
+        "LinearProgressEasing",
+        "LinearProgressOwnerState",
+        "LinearProgressProps",
+        "LinearProgressSlot",
+        "LinearProgressSlots",
+        "LinearProgressThemeConfig",
+        "LinearProgressVariant"
+      ]
+    },
     "./Modal": {
       "values": ["Modal"],
       "types": [

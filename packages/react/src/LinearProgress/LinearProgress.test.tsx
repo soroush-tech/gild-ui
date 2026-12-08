@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { LinearProgress } from '../LinearProgress'
 import { toPx } from '../utils/test/toPx'
 import { describeRootSlot } from '../utils/test/describeRootSlot'

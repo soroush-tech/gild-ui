@@ -26,6 +26,7 @@ import * as Grid from './Grid'
 import * as Grow from './Grow'
 import * as Icon from './Icon'
 import * as Image from './Image'
+import * as LinearProgress from './LinearProgress'
 import * as Paper from './Paper'
 import * as Portal from './Portal'
 import * as Zoom from './Zoom'
@@ -78,6 +79,7 @@ const entries = {
   './Grow': Grow,
   './Icon': Icon,
   './Image': Image,
+  './LinearProgress': LinearProgress,
   './Paper': Paper,
   './Portal': Portal,
   './Zoom': Zoom,
@@ -136,6 +138,7 @@ const added: Record<string, Names> = {
   './Grow': { values: [], types: ['GrowEmits', 'GrowSlots'] },
   './Icon': { values: [], types: ['IconSlots'] },
   './Image': { values: [], types: ['ImageEmits', 'ImageSlots'] },
+  './LinearProgress': { values: [], types: ['LinearProgressSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './NavTree': { values: [], types: ['NavGroupSlots', 'NavLinkSlots', 'NavTreeSlots'] },
   './Paper': { values: [], types: ['PaperSlots'] },

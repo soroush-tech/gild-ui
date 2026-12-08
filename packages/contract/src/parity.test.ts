@@ -45,6 +45,7 @@ import { Grow } from '@gild-ui/vue/Grow'
 import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
+import { LinearProgress as ReactLinearProgress } from '@gild-ui/react/LinearProgress'
 import { Image as ReactImage } from '@gild-ui/react/Image'
 import { Paper as ReactPaper } from '@gild-ui/react/Paper'
 import { AppBar as ReactAppBar } from '@gild-ui/react/AppBar'
@@ -54,6 +55,7 @@ import { ButtonGroup as ReactButtonGroup } from '@gild-ui/react/ButtonGroup'
 import { Fab as ReactFab } from '@gild-ui/react/Fab'
 import { Icon } from '@gild-ui/vue/Icon'
 import { CircularProgress } from '@gild-ui/vue/CircularProgress'
+import { LinearProgress } from '@gild-ui/vue/LinearProgress'
 import { Image } from '@gild-ui/vue/Image'
 import { Paper } from '@gild-ui/vue/Paper'
 import { AppBar } from '@gild-ui/vue/AppBar'
@@ -753,6 +755,84 @@ const cases: ReadonlyArray<{
         'aria-label': 'Saving',
         'data-x': '1',
         slotProps: { root: slot('root'), track: slot('track'), circle: slot('circle') },
+      }),
+  },
+  {
+    name: 'LinearProgress',
+    web: () => createElement(ReactLinearProgress),
+    vue: () => h(LinearProgress),
+  },
+  {
+    name: 'LinearProgress determinate, rounded, with a track',
+    web: () =>
+      createElement(ReactLinearProgress, {
+        variant: 'determinate',
+        value: 30,
+        color: 'secondary',
+        thickness: 6,
+        round: true,
+        showTrack: true,
+      }),
+    vue: () =>
+      h(LinearProgress, {
+        variant: 'determinate',
+        value: 30,
+        color: 'secondary',
+        thickness: 6,
+        round: true,
+        showTrack: true,
+      }),
+  },
+  {
+    name: 'LinearProgress with a buffer',
+    web: () =>
+      createElement(ReactLinearProgress, {
+        variant: 'determinate',
+        value: 30,
+        buffer: true,
+        valueBuffer: 60,
+      }),
+    vue: () =>
+      h(LinearProgress, { variant: 'determinate', value: 30, buffer: true, valueBuffer: 60 }),
+  },
+  {
+    name: 'LinearProgress query',
+    web: () => createElement(ReactLinearProgress, { variant: 'query', spinning: true }),
+    vue: () => h(LinearProgress, { variant: 'query', spinning: true }),
+  },
+  {
+    name: 'LinearProgress with its slots, a class, a style and attributes',
+    web: () =>
+      createElement(ReactLinearProgress, {
+        className: 'mine',
+        style: webSheet.mark,
+        'aria-label': 'Saving',
+        ...dataX,
+        slotProps: {
+          root: slot('root'),
+          track: slot('track'),
+          dash: slot('dash'),
+          bar: slot('bar'),
+          traveler: slot('traveler'),
+          segment: slot('segment'),
+          secondaryBar: slot('secondaryBar'),
+        },
+      }),
+    vue: () =>
+      h(LinearProgress, {
+        class: 'mine',
+        style: vueSheet.mark,
+        'aria-label': 'Saving',
+        'data-x': '1',
+        slotProps: {
+          root: slot('root'),
+          track: slot('track'),
+          dash: slot('dash'),
+          bar: slot('bar'),
+          traveler: slot('traveler'),
+          segment: slot('segment'),
+          secondaryBar: slot('secondaryBar'),
+        },
       }),
   },
   {

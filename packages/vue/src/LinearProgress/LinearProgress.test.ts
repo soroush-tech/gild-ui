@@ -1,0 +1,140 @@
+import { StyleSheet } from '..'
+import { mountComponent, rulesOf } from '../testing/css'
+import { LinearProgress } from '.'
+
+const sheet = StyleSheet.create({ own: { opacity: 0.5 } })
+
+const parts = (props: Record<string, unknown> = {}) => {
+  const root = mountComponent(LinearProgress, props).find('span')
+  return { root, children: root.findAll(':scope > span') }
+}
+
+describe('LinearProgress', () => {
+  it('is an indeterminate progressbar named Loading: a track and two moving bars', () => {
+    const { root, children } = parts()
+    expect(root.attributes()).toMatchObject({ role: 'progressbar', 'aria-label': 'Loading' })
+    expect(root.attributes('aria-valuenow')).toBeUndefined()
+    expect(children).toHaveLength(3)
+    expect(rulesOf(children[0].element)).toContain('opacity:0.2')
+    expect(rulesOf(children[1].element)).toMatch(/animation:keyframes-\w+ 2\.1s .* 1\.15s infinite/)
+    expect(rulesOf(children[2].element)).toMatch(/animation:keyframes-\w+ 2\.1s/)
+  })
+
+  it('shows its value as a shifted bar, and says it, while determinate', () => {
+    const { root, children } = parts({ variant: 'determinate', value: 150, min: 0, max: 200 })
+    expect(root.attributes()).toMatchObject({
+      'aria-valuenow': '150',
+      'aria-valuemin': '0',
+      'aria-valuemax': '200',
+    })
+    expect(children).toHaveLength(2)
+    const bar = rulesOf(children[1].element)
+    expect(bar).toContain('transform:translateX(-25%)')
+    expect(bar).toContain('transition:transform 0.4s linear')
+  })
+
+  it('draws the buffer behind the value, with a dotted edge for the track', () => {
+    const { children } = parts({
+      variant: 'determinate',
+      buffer: true,
+      value: 30,
+      valueBuffer: 60,
+      easing: 'ease',
+    })
+    expect(children).toHaveLength(3)
+    expect(rulesOf(children[0].element)).toContain('radial-gradient')
+    const buffer = rulesOf(children[1].element)
+    expect(buffer).toContain('transform:translateX(-40%)')
+    expect(buffer).toContain('transition:transform 0.4s ease')
+    expect(rulesOf(children[2].element)).toContain('transform:translateX(-70%)')
+  })
+
+  it('carries two segments of the value along the track while spinning', () => {
+    const { children } = parts({ variant: 'determinate', spinning: true, value: 40 })
+    const traveler = children[1]
+    expect(rulesOf(traveler.element)).toMatch(/animation:keyframes-\w+ 1\.4s linear infinite/)
+    const [lead, copy] = traveler.findAll('span')
+    expect(rulesOf(lead.element)).toContain('width:40%')
+    expect(rulesOf(lead.element)).toContain('left:0')
+    expect(rulesOf(copy.element)).toContain('left:-100%')
+  })
+
+  it('leaves the track out, turns over for a query, and rounds its ends', () => {
+    expect(parts({ showTrack: false }).children).toHaveLength(2)
+    const rules = rulesOf(parts({ variant: 'query', round: true, thickness: 8 }).root.element)
+    expect(rules).toContain('transform:rotate(180deg)')
+    expect(rules).toContain('border-radius:9999px')
+    expect(rules).toContain('height:8px')
+  })
+
+  it('takes its color, primary by default', () => {
+    expect(rulesOf(parts().root.element)).toContain('color:var(--gild-palette-primary-main)')
+    expect(rulesOf(parts({ color: 'success' }).root.element)).toContain(
+      'color:var(--gild-palette-success-main)'
+    )
+  })
+
+  it('keeps its own props off the elements and passes the attributes', () => {
+    const { root, children } = parts({
+      variant: 'determinate',
+      value: 10,
+      buffer: true,
+      m: 1,
+      'data-x': '1',
+    })
+    const attributes = root.attributes()
+    expect(attributes['data-x']).toBe('1')
+    for (const name of ['variant', 'value', 'buffer', 'thickness', 'round', 'color', 'm']) {
+      expect(attributes).not.toHaveProperty(name)
+    }
+    for (const child of children) {
+      expect(child.attributes()).not.toHaveProperty('buffer')
+      expect(child.attributes()).not.toHaveProperty('easing')
+    }
+    expect(rulesOf(root.element)).toContain('margin:var(--gild-space-1)')
+  })
+
+  it("puts the slots' overrides on their parts, the bar's style after its transform", () => {
+    const { root, children } = parts({
+      variant: 'determinate',
+      value: 50,
+      class: 'mine',
+      style: sheet.own,
+      slotProps: {
+        track: { className: 'track' },
+        bar: { className: 'bar', style: sheet.own, 'data-slot': 'bar' },
+      },
+    })
+    expect(root.classes()).toContain('mine')
+    expect(rulesOf(root.element)).toContain('opacity:0.5')
+    expect(children[0].classes()).toContain('track')
+    expect(children[1].classes()).toContain('bar')
+    expect(children[1].attributes('data-slot')).toBe('bar')
+    const bar = rulesOf(children[1].element)
+    expect(bar).toContain('transform:translateX(-50%)')
+    expect(bar).toContain('opacity:0.5')
+  })
+
+  it('styles the buffer, its dash, the secondary bar and the spinning parts through their slots', () => {
+    const buffered = parts({
+      variant: 'determinate',
+      buffer: true,
+      slotProps: {
+        dash: { className: 'dash' },
+        secondaryBar: { className: 'secondary', style: sheet.own },
+      },
+    }).children
+    expect(buffered[0].classes()).toContain('dash')
+    expect(buffered[1].classes()).toContain('secondary')
+    expect(rulesOf(buffered[1].element)).toContain('opacity:0.5')
+    const indeterminate = parts({ slotProps: { secondaryBar: { style: sheet.own } } }).children
+    expect(rulesOf(indeterminate[1].element)).toContain('opacity:0.5')
+    const spinning = parts({
+      variant: 'determinate',
+      spinning: true,
+      slotProps: { traveler: { className: 'traveler' }, segment: { className: 'segment' } },
+    }).children[1]
+    expect(spinning.classes()).toContain('traveler')
+    expect(spinning.findAll('.segment')).toHaveLength(2)
+  })
+})

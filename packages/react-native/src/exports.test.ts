@@ -28,6 +28,7 @@ import * as Grid from './Grid'
 import * as Grow from './Grow'
 import * as Icon from './Icon'
 import * as Image from './Image'
+import * as LinearProgress from './LinearProgress'
 import * as Paper from './Paper'
 import * as Portal from './Portal'
 import * as Zoom from './Zoom'
@@ -85,6 +86,7 @@ const entries = {
   './Grow': Grow,
   './Icon': Icon,
   './Image': Image,
+  './LinearProgress': LinearProgress,
   './Paper': Paper,
   './Portal': Portal,
   './Zoom': Zoom,
