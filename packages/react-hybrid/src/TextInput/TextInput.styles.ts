@@ -46,7 +46,7 @@ const points = (length: string) => Number.parseFloat(length) * (length.endsWith(
 const focusedState: SharedStyleObject = at(state('focused'), {})
 
 /** The borders of each variant, written so both platforms draw them: every side, then the bottom. */
-const variantBorders = (theme: StyleTheme, variant: TextInputVariant): SharedStyleObject => {
+export const variantBorders = (theme: StyleTheme, variant: TextInputVariant): SharedStyleObject => {
   if (variant === 'outlined') return { borderWidth: theme.borderWidths.thin, borderStyle: 'solid' }
   if (variant === 'underline')
     return { borderWidth: 0, borderBottomWidth: theme.borderWidths.thin, borderStyle: 'solid' }

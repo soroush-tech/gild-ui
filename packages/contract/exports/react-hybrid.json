@@ -299,6 +299,18 @@
       "values": ["Link"],
       "types": ["LinkOwnerState", "LinkProps", "LinkSlot", "LinkThemeConfig", "LinkUnderline"]
     },
+    "./NumberInput": {
+      "values": ["NumberInput", "useHoldRepeat"],
+      "types": [
+        "NumberInputOwnerState",
+        "NumberInputProps",
+        "NumberInputSlot",
+        "NumberInputSpinButtons",
+        "NumberInputThemeConfig",
+        "NumberInputVariant",
+        "UseHoldRepeatOptions"
+      ]
+    },
     "./Pagination": {
       "values": ["Pagination", "PaginationItem", "usePagination"],
       "types": [

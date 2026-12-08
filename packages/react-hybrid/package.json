@@ -61,6 +61,7 @@
     "./Image": "./src/Image/index.ts",
     "./LinearProgress": "./src/LinearProgress/index.ts",
     "./Link": "./src/Link/index.ts",
+    "./NumberInput": "./src/NumberInput/index.ts",
     "./Pagination": "./src/Pagination/index.ts",
     "./Paper": "./src/Paper/index.ts",
     "./Portal": "./src/Portal/index.ts",
@@ -688,6 +689,26 @@
         "require": {
           "types": "./dist/web/Link.d.cts",
           "default": "./dist/web/Link.cjs"
+        }
+      },
+      "./NumberInput": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/NumberInput.d.mts",
+            "default": "./dist/native/NumberInput.mjs"
+          },
+          "require": {
+            "types": "./dist/web/NumberInput.d.cts",
+            "default": "./dist/native/NumberInput.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/NumberInput.d.mts",
+          "default": "./dist/web/NumberInput.mjs"
+        },
+        "require": {
+          "types": "./dist/web/NumberInput.d.cts",
+          "default": "./dist/web/NumberInput.cjs"
         }
       },
       "./Pagination": {
