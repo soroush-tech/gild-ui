@@ -35,6 +35,7 @@
     "./Avatar": "./src/Avatar/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
     "./Badge": "./src/Badge/index.ts",
+    "./Breadcrumbs": "./src/Breadcrumbs/index.ts",
     "./Button": "./src/Button/index.ts",
     "./Chip": "./src/Chip/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
@@ -114,6 +115,16 @@
         "require": {
           "types": "./dist/Badge.d.cts",
           "default": "./dist/Badge.cjs"
+        }
+      },
+      "./Breadcrumbs": {
+        "import": {
+          "types": "./dist/Breadcrumbs.d.mts",
+          "default": "./dist/Breadcrumbs.mjs"
+        },
+        "require": {
+          "types": "./dist/Breadcrumbs.d.cts",
+          "default": "./dist/Breadcrumbs.cjs"
         }
       },
       "./Button": {

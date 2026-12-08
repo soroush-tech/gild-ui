@@ -19,7 +19,8 @@ import {
 } from '../utils/test/storiesOptions'
 import { exampleArgs } from '../utils/test/renderExample'
 import { breadcrumbsCatalog } from '@gild-ui/core/catalog/entries'
-import { Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs'
+import { Breadcrumbs } from './Breadcrumbs'
+import type { BreadcrumbsProps } from './Breadcrumbs.types'
 
 // The separator control picks a character, or the chevron icon.
 const chevron = <Icon name="chevron_right" size="sm" color="inherit" />

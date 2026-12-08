@@ -22,6 +22,7 @@ import * as Icon from './Icon'
 import * as Portal from './Portal'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
+import * as Breadcrumbs from './Breadcrumbs'
 import * as Chip from './Chip'
 import * as FormControl from './FormControl'
 
@@ -60,6 +61,7 @@ const entries = {
   './Portal': Portal,
   './Accordion': Accordion,
   './Alert': Alert,
+  './Breadcrumbs': Breadcrumbs,
   './Chip': Chip,
   './FormControl': FormControl,
 }

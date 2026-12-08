@@ -22,6 +22,8 @@ import type * as WebBackdrop from '@gild-ui/react/Backdrop'
 import type * as PhoneBackdrop from '@gild-ui/react-native/Backdrop'
 import type * as WebBadge from '@gild-ui/react/Badge'
 import type * as PhoneBadge from '@gild-ui/react-native/Badge'
+import type * as WebBreadcrumbs from '@gild-ui/react/Breadcrumbs'
+import type * as PhoneBreadcrumbs from '@gild-ui/react-native/Breadcrumbs'
 import type * as WebButton from '@gild-ui/react/Button'
 import type * as PhoneButton from '@gild-ui/react-native/Button'
 import type * as WebChip from '@gild-ui/react/Chip'
@@ -61,6 +63,7 @@ type Components = {
   Avatar: [WebAvatar.AvatarProps, PhoneAvatar.AvatarProps]
   Backdrop: [WebBackdrop.BackdropProps, PhoneBackdrop.BackdropProps]
   Badge: [WebBadge.BadgeProps, PhoneBadge.BadgeProps]
+  Breadcrumbs: [WebBreadcrumbs.BreadcrumbsProps, PhoneBreadcrumbs.BreadcrumbsProps]
   Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
   Chip: [WebChip.ChipProps, PhoneChip.ChipProps]
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]

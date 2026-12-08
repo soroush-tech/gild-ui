@@ -19,6 +19,7 @@ import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
 import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
+import type { BreadcrumbsThemeConfig } from './Breadcrumbs/Breadcrumbs.types'
 
 /**
  * Per-component theme customization, keyed by the name a styled element of this package gives the
@@ -39,6 +40,7 @@ export interface ThemeComponents {
   Avatar?: AvatarThemeConfig
   Backdrop?: BackdropThemeConfig
   Badge?: BadgeThemeConfig
+  Breadcrumbs?: BreadcrumbsThemeConfig
   Button?: ButtonThemeConfig
   Chip?: ChipThemeConfig
   Collapse?: CollapseThemeConfig

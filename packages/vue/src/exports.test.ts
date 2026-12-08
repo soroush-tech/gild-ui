@@ -20,6 +20,7 @@ import * as Icon from './Icon'
 import * as Portal from './Portal'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
+import * as Breadcrumbs from './Breadcrumbs'
 import * as Chip from './Chip'
 import * as FormControl from './FormControl'
 
@@ -53,6 +54,7 @@ const entries = {
   './Portal': Portal,
   './Accordion': Accordion,
   './Alert': Alert,
+  './Breadcrumbs': Breadcrumbs,
   './Chip': Chip,
   './FormControl': FormControl,
 }
@@ -76,6 +78,7 @@ const added: Record<string, Names> = {
   './Avatar': { values: [], types: ['AvatarSlots'] },
   './Backdrop': { values: [], types: ['BackdropSlots'] },
   './Badge': { values: [], types: ['BadgeSlots'] },
+  './Breadcrumbs': { values: [], types: ['BreadcrumbsSlots'] },
   './Button': { values: [], types: ['ButtonSlots'] },
   './Chip': { values: [], types: ['ChipSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
