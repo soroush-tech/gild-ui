@@ -21,6 +21,7 @@ import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
 import type { FocusTrapThemeConfig } from '@gild-ui/shared/props/FocusTrap'
 import type { FormThemeConfig } from '@gild-ui/shared/props/Form'
 import type { FormControlThemeConfig } from '@gild-ui/shared/props/FormControl'
+import type { FormHelperTextThemeConfig } from '@gild-ui/shared/props/FormHelperText'
 import type { IconThemeConfig } from '@gild-ui/shared/props/Icon'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
 import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
@@ -62,6 +63,7 @@ export interface ThemeComponents {
   FocusTrap?: FocusTrapThemeConfig
   Form?: FormThemeConfig
   FormControl?: FormControlThemeConfig
+  FormHelperText?: FormHelperTextThemeConfig
   Icon?: IconThemeConfig
   Modal?: ModalThemeConfig
   Paper?: PaperThemeConfig

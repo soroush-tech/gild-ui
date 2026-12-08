@@ -147,6 +147,11 @@ import type {
 } from '@gild-ui/vue/FabMenu'
 import type { FormControlProps as WebFormControl } from '@gild-ui/react/FormControl'
 import type { FormControlProps as VueFormControl, FormControlSlots } from '@gild-ui/vue/FormControl'
+import type { FormHelperTextProps as WebFormHelperText } from '@gild-ui/react/FormHelperText'
+import type {
+  FormHelperTextProps as VueFormHelperText,
+  FormHelperTextSlots,
+} from '@gild-ui/vue/FormHelperText'
 import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
@@ -713,4 +718,18 @@ export const formControl: [
   SameThemeSlots<WebFormControl, VueFormControl>,
   SameSlotAttributes<WebFormControl, VueFormControl>,
   SameStyle<WebFormControl, VueFormControl>,
+] = [true, true, true, true, true, true]
+
+export const formHelperText: [
+  SameProps<
+    WebFormHelperText,
+    VueFormHelperText,
+    keyof FormHelperTextSlots | OwnForm<'FormHelperText'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebFormHelperText, VueFormHelperText, VueAdd<'FormHelperText'>, VueAttributes>,
+  SameSlots<WebFormHelperText, FormHelperTextSlots, NotSlot<'FormHelperText'>>,
+  SameThemeSlots<WebFormHelperText, VueFormHelperText>,
+  SameSlotAttributes<WebFormHelperText, VueFormHelperText>,
+  SameStyle<WebFormHelperText, VueFormHelperText>,
 ] = [true, true, true, true, true, true]

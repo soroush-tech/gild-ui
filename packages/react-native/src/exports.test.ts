@@ -35,6 +35,7 @@ import * as Card from './Card'
 import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
 import * as FormControl from './FormControl'
+import * as FormHelperText from './FormHelperText'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
 vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))
@@ -84,6 +85,7 @@ const entries = {
   './Chip': Chip,
   './FabMenu': FabMenu,
   './FormControl': FormControl,
+  './FormHelperText': FormHelperText,
 }
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria

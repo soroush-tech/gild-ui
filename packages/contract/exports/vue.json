@@ -295,6 +295,16 @@
         "ResolvedFormControl"
       ]
     },
+    "./FormHelperText": {
+      "values": ["FormHelperText"],
+      "types": [
+        "FormHelperTextOwnerState",
+        "FormHelperTextProps",
+        "FormHelperTextSlot",
+        "FormHelperTextSlots",
+        "FormHelperTextThemeConfig"
+      ]
+    },
     "./Icon": {
       "values": ["Icon", "icons"],
       "types": [

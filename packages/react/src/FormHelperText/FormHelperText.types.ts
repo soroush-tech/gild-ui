@@ -1,13 +1,13 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { ReactNode } from 'react'
+import type { FormHelperTextOwnProps } from '@gild-ui/shared/props/FormHelperText'
+import type { TypographyProps } from '../Typography'
 
-/** The resolved props FormHelperText's styled elements receive - what `ownerState` exposes. */
-export type FormHelperTextOwnerState = Record<string, unknown>
-
-/** The slots of FormHelperText a theme can style with `styleOverrides`. */
-export type FormHelperTextSlot = 'root'
-
-/** What `theme.components.FormHelperText` takes. */
-export type FormHelperTextThemeConfig = ComponentConfig<
+export type {
   FormHelperTextOwnerState,
-  FormHelperTextSlot
->
+  FormHelperTextSlot,
+  FormHelperTextThemeConfig,
+} from '@gild-ui/shared/props/FormHelperText'
+
+export interface FormHelperTextProps extends TypographyProps, FormHelperTextOwnProps {
+  children: ReactNode
+}

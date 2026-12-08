@@ -51,6 +51,7 @@
     "./FocusTrap": "./src/FocusTrap/index.ts",
     "./Form": "./src/Form/index.ts",
     "./FormControl": "./src/FormControl/index.ts",
+    "./FormHelperText": "./src/FormHelperText/index.ts",
     "./Icon": "./src/Icon/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./Paper": "./src/Paper/index.ts",
@@ -285,6 +286,16 @@
         "require": {
           "types": "./dist/FormControl.d.cts",
           "default": "./dist/FormControl.cjs"
+        }
+      },
+      "./FormHelperText": {
+        "import": {
+          "types": "./dist/FormHelperText.d.mts",
+          "default": "./dist/FormHelperText.mjs"
+        },
+        "require": {
+          "types": "./dist/FormHelperText.d.cts",
+          "default": "./dist/FormHelperText.cjs"
         }
       },
       "./Icon": {

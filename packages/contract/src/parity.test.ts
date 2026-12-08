@@ -80,7 +80,9 @@ import { Chip } from '@gild-ui/vue/Chip'
 import { FabMenu as ReactFabMenu, FabMenuItem as ReactFabMenuItem } from '@gild-ui/react/FabMenu'
 import { FabMenu, FabMenuItem } from '@gild-ui/vue/FabMenu'
 import { FormControl as ReactFormControl } from '@gild-ui/react/FormControl'
+import { FormHelperText as ReactFormHelperText } from '@gild-ui/react/FormHelperText'
 import { FormControl } from '@gild-ui/vue/FormControl'
+import { FormHelperText } from '@gild-ui/vue/FormHelperText'
 
 configureReact({ serverTheme: darkTheme })
 configureVue({ serverTheme: darkTheme })
@@ -1654,6 +1656,45 @@ const cases: ReadonlyArray<{
         },
         () => h(TextInput)
       ),
+  },
+  {
+    name: 'FormHelperText on its own',
+    web: () => createElement(ReactFormHelperText, null, 'Help'),
+    vue: () => h(FormHelperText, null, () => 'Help'),
+  },
+  {
+    name: 'FormHelperText in error, with a class, style and attributes',
+    web: () =>
+      createElement(
+        ReactFormHelperText,
+        {
+          id: 'h',
+          error: true,
+          className: 'mine',
+          style: webSheet.mark,
+          'aria-details': 'd',
+          ...dataX,
+        },
+        'Wrong'
+      ),
+    vue: () =>
+      h(
+        FormHelperText,
+        {
+          id: 'h',
+          error: true,
+          class: 'mine',
+          style: vueSheet.mark,
+          'aria-details': 'd',
+          'data-x': '1',
+        },
+        () => 'Wrong'
+      ),
+  },
+  {
+    name: 'FormHelperText colored',
+    web: () => createElement(ReactFormHelperText, { color: 'primary', role: 'note' }, 'Help'),
+    vue: () => h(FormHelperText, { color: 'primary', role: 'note' }, () => 'Help'),
   },
 ]
 
