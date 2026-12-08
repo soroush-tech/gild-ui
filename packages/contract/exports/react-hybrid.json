@@ -72,6 +72,10 @@
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]
     },
+    "./Slide": {
+      "values": ["Slide"],
+      "types": ["SlideDirection", "SlideProps"]
+    },
     "./ThemeProvider": {
       "values": ["ThemeProvider"],
       "types": []
