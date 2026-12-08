@@ -1,0 +1,633 @@
+// The props of every component of `@gild-ui/vue` are the props of `@gild-ui/react`, read from the built
+// declarations of both: a component's own props are one declaration, in `@gild-ui/shared`, which both
+// packages' `<Name>.types.ts` take. A line here fails to compile when a prop of a component is missing
+// from the other package or its value type differs.
+//
+// What React has and Vue has another form of is listed, once, below; nothing else may differ:
+//   - `children` and the props that are `ReactNode` are slots of the same name (`children` is `default`);
+//   - `className` is `class`, and the listeners (`onClick`, ...) are Vue's own, typed from its attributes;
+//   - `style` and `slotProps` are typed by each engine's sheet entries, so what is checked for them is the
+//     rest of their shape: the same slots, each with the same attributes but its `style`;
+//   - `as`, `components`, `inputComponent` and `inputProps` name an element or its attributes, and take a
+//     tag or a Vue component, and Vue's attributes;
+//   - `TextInput` has `modelValue` for `v-model`, and `Modal` has `update:isOpen` for `v-model:isOpen`;
+//   - the attributes of the element (`HTMLAttributes`, `ButtonHTMLAttributes`) are each framework's own, in
+//     its own form (`tabIndex` and `tabindex`, `disabled` a `boolean` and a `Booleanish`): what a component
+//     takes from them is not compared, and its own props, typed by the component (`color`), are;
+//   - `theme.components` of the built-in theme is typed by each package's own components, so the types
+//     that default to that theme (`ConfigureOptions`, as the provider) are compared for the same theme.
+import type {
+  AnchorHTMLAttributes as WebAnchorAttributes,
+  ButtonHTMLAttributes as WebButtonAttributes,
+  FormHTMLAttributes as WebFormAttributes,
+  HTMLAttributes as WebAttributes,
+  ImgHTMLAttributes as WebImgAttributes,
+  ReactNode,
+  SVGProps as WebSvgAttributes,
+  TableHTMLAttributes as WebTableAttributes,
+  ThHTMLAttributes as WebThAttributes,
+} from 'react'
+import type {
+  AnchorHTMLAttributes as VueAnchorAttributes,
+  ButtonHTMLAttributes as VueButtonAttributes,
+  FormHTMLAttributes as VueFormAttributes,
+  HTMLAttributes as VueAttributes,
+  ImgHTMLAttributes as VueImgAttributes,
+  SVGAttributes as VueSvgAttributes,
+  TableHTMLAttributes as VueTableAttributes,
+  ThHTMLAttributes as VueThAttributes,
+} from 'vue'
+import type { ButtonProps as WebButton } from '@gild-ui/react/Button'
+import type { FlexProps as WebFlex } from '@gild-ui/react/Flex'
+import type { ModalProps as WebModal } from '@gild-ui/react/Modal'
+import type { TextInputProps as WebTextInput } from '@gild-ui/react/TextInput'
+import type { TypographyProps as WebTypography } from '@gild-ui/react/Typography'
+import type {
+  ViewColorToken as WebViewColorToken,
+  ViewOwnerState as WebViewOwnerState,
+  ViewProps as WebView,
+  ViewSlot as WebViewSlot,
+} from '@gild-ui/react/View'
+import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/engine'
+import type { ThemeProvider as WebThemeProvider } from '@gild-ui/react/ThemeProvider'
+import type { ButtonProps as VueButton, ButtonSlots } from '@gild-ui/vue/Button'
+import type { FlexProps as VueFlex, FlexSlots } from '@gild-ui/vue/Flex'
+import type { ModalEmits, ModalProps as VueModal, ModalSlots } from '@gild-ui/vue/Modal'
+import type { TextInputEmits, TextInputProps as VueTextInput } from '@gild-ui/vue/TextInput'
+import type { TypographyProps as VueTypography, TypographySlots } from '@gild-ui/vue/Typography'
+import type {
+  ViewColorToken as VueViewColorToken,
+  ViewOwnerState as VueViewOwnerState,
+  ViewProps as VueView,
+  ViewSlot as VueViewSlot,
+  ViewSlots,
+} from '@gild-ui/vue/View'
+import type { ConfigureOptions as VueConfigureOptions } from '@gild-ui/vue/engine'
+import type { ThemeProviderProps as VueThemeProviderProps } from '@gild-ui/vue/ThemeProvider'
+import type { CollapseProps as WebCollapse } from '@gild-ui/react/Collapse'
+import type {
+  CollapseProps as VueCollapse,
+  CollapseSlots,
+  CollapseEmits,
+} from '@gild-ui/vue/Collapse'
+import type { IconProps as WebIcon } from '@gild-ui/react/Icon'
+import type { IconProps as VueIcon, IconSlots } from '@gild-ui/vue/Icon'
+import type { CircularProgressProps as WebCircularProgress } from '@gild-ui/react/CircularProgress'
+import type {
+  CircularProgressProps as VueCircularProgress,
+  CircularProgressSlots,
+} from '@gild-ui/vue/CircularProgress'
+import type { PaperProps as WebPaper } from '@gild-ui/react/Paper'
+import type { PaperProps as VuePaper, PaperSlots } from '@gild-ui/vue/Paper'
+import type { AppBarProps as WebAppBar } from '@gild-ui/react/AppBar'
+import type { AppBarProps as VueAppBar, AppBarSlots } from '@gild-ui/vue/AppBar'
+import type { AvatarProps as WebAvatar } from '@gild-ui/react/Avatar'
+import type { AvatarProps as VueAvatar, AvatarSlots } from '@gild-ui/vue/Avatar'
+import type { BadgeProps as WebBadge } from '@gild-ui/react/Badge'
+import type { BadgeProps as VueBadge, BadgeSlots } from '@gild-ui/vue/Badge'
+import type { BackdropProps as WebBackdrop } from '@gild-ui/react/Backdrop'
+import type { BackdropProps as VueBackdrop, BackdropSlots } from '@gild-ui/vue/Backdrop'
+import type { PortalProps as WebPortal } from '@gild-ui/react/Portal'
+import type { PortalProps as VuePortal, PortalSlots } from '@gild-ui/vue/Portal'
+import type { FocusTrapProps as WebFocusTrap } from '@gild-ui/react/FocusTrap'
+import type { FocusTrapProps as VueFocusTrap, FocusTrapSlots } from '@gild-ui/vue/FocusTrap'
+import type { ButtonGroupProps as WebButtonGroup } from '@gild-ui/react/ButtonGroup'
+import type { ButtonGroupProps as VueButtonGroup, ButtonGroupSlots } from '@gild-ui/vue/ButtonGroup'
+import type { FormProps as WebForm } from '@gild-ui/react/Form'
+import type { FormProps as VueForm, FormSlots } from '@gild-ui/vue/Form'
+import type {
+  AccordionProps as WebAccordion,
+  AccordionGroupProps as WebAccordionGroup,
+  AccordionSummaryProps as WebAccordionSummary,
+  AccordionDetailsProps as WebAccordionDetails,
+  AccordionActionsProps as WebAccordionActions,
+} from '@gild-ui/react/Accordion'
+import type {
+  AccordionProps as VueAccordion,
+  AccordionSlots,
+  AccordionEmits,
+  AccordionGroupProps as VueAccordionGroup,
+  AccordionGroupSlots,
+  AccordionSummaryProps as VueAccordionSummary,
+  AccordionSummarySlots,
+  AccordionDetailsProps as VueAccordionDetails,
+  AccordionDetailsSlots,
+  AccordionActionsProps as VueAccordionActions,
+  AccordionActionsSlots,
+} from '@gild-ui/vue/Accordion'
+import type { AlertProps as WebAlert, AlertTitleProps as WebAlertTitle } from '@gild-ui/react/Alert'
+import type {
+  AlertProps as VueAlert,
+  AlertSlots,
+  AlertTitleProps as VueAlertTitle,
+  AlertTitleSlots,
+} from '@gild-ui/vue/Alert'
+import type { BreadcrumbsProps as WebBreadcrumbs } from '@gild-ui/react/Breadcrumbs'
+import type { BreadcrumbsProps as VueBreadcrumbs, BreadcrumbsSlots } from '@gild-ui/vue/Breadcrumbs'
+import type { CardProps as WebCard } from '@gild-ui/react/Card'
+import type { CardProps as VueCard, CardSlots } from '@gild-ui/vue/Card'
+import type { ChipProps as WebChip } from '@gild-ui/react/Chip'
+import type { ChipProps as VueChip, ChipSlots } from '@gild-ui/vue/Chip'
+import type { FormControlProps as WebFormControl } from '@gild-ui/react/FormControl'
+import type { FormControlProps as VueFormControl, FormControlSlots } from '@gild-ui/vue/FormControl'
+import type { Theme } from '@gild-ui/core/theme'
+
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
+
+// --- The exceptions -----------------------------------------------------------
+
+type Listener = `on${Capitalize<string>}`
+/** What React has with no member of the same name in Vue. */
+type ReactOnly =
+  | 'children'
+  | 'className'
+  | 'dangerouslySetInnerHTML'
+  | 'suppressContentEditableWarning'
+  | 'suppressHydrationWarning'
+  | 'defaultChecked'
+  | 'defaultValue'
+  | Listener
+/** The members each engine types by its own sheet entries. */
+type EngineTyped = 'style' | 'slotProps'
+/** The members that name an element, a component or the attributes of the native element. */
+type ElementTyped = 'as' | 'components' | 'inputComponent' | 'inputProps'
+
+/**
+ * The members `Web` takes from React's attributes of its element, as React types them: they are not
+ * compared. A member of the same name that the component types itself (`color`) is its own prop.
+ */
+type Inherited<Web, Attributes> = {
+  [K in keyof Web & keyof Attributes]-?: Equal<Web[K], Attributes[K]> extends true ? K : never
+}[keyof Web & keyof Attributes]
+
+/** The props of `Web` that are `ReactNode`: they are slots in Vue. */
+type NodeProps<Web> = {
+  // `any` is not a node: `inlist` of RDFa is typed `any`.
+  [K in keyof Web]-?: 0 extends 1 & Web[K] ? never : ReactNode extends Web[K] ? K : never
+}[keyof Web]
+
+// --- The checks ---------------------------------------------------------------
+
+type Kept<Web, Slots extends PropertyKey> = Omit<
+  Web,
+  ReactOnly | EngineTyped | ElementTyped | Slots
+>
+
+/**
+ * Every prop of `Web` that has a Vue form of the same name has it with the same value type, but what it
+ * takes from React's `Attributes` of its element.
+ */
+type SameProps<Web, Vue, Slots extends PropertyKey, Attributes = object> = Equal<
+  Kept<Web, Slots | Inherited<Web, Attributes>>,
+  Pick<Vue, keyof Kept<Web, Slots | Inherited<Web, Attributes>> & keyof Vue>
+>
+
+/** The Vue props have nothing that React lacks but the listeners, `class`, Vue's `Attributes` of the element and what is listed. */
+type OnlyAdds<Web, Vue, Listed extends PropertyKey, Attributes = object> = [
+  Exclude<keyof Vue, keyof Web | Listener | 'class' | Listed | keyof Attributes>,
+] extends [never]
+  ? true
+  : false
+
+/**
+ * The slots are `default` for `children` (when the component takes any), and a slot for each other
+ * `ReactNode` prop, but the members of `Omitted` (no slot in Vue) and with those of `Added`.
+ */
+type SlotNames<Web, Omitted extends PropertyKey = never> =
+  | Exclude<NodeProps<Web>, 'children' | Omitted>
+  | ('children' extends Exclude<keyof Web, Omitted> ? 'default' : never)
+type SameSlots<
+  Web,
+  Slots extends object,
+  Omitted extends PropertyKey = never,
+  Added extends PropertyKey = never,
+> = Equal<SlotNames<Web, Omitted> | Added, keyof Slots>
+
+/** The slots of `slotProps`: none for a component whose only slot is its root (it takes no `slotProps`). */
+type SlotKeys<Props> = Props extends { slotProps?: infer Slot } ? keyof NonNullable<Slot> : never
+/** The slots a theme styles are the same. */
+type SameThemeSlots<Web, Vue> = Equal<SlotKeys<Web>, SlotKeys<Vue>>
+/** The attributes of a slot other than its style are the same: `className`, `data-*` and `aria-*`. */
+type SlotAttributes<Props> = Props extends { slotProps?: infer Slots }
+  ? { [S in keyof NonNullable<Slots>]: Omit<NonNullable<NonNullable<Slots>[S]>, 'style'> }
+  : never
+type SameSlotAttributes<Web, Vue> = Equal<SlotAttributes<Web>, SlotAttributes<Vue>>
+
+/** `style` is an optional member in both. */
+type OptionalStyle<Props extends { style?: unknown }> = undefined extends Props['style']
+  ? true
+  : false
+/** Vue takes an optional `style` when React takes one, and none when React takes none. */
+type SameStyle<Web, Vue> = 'style' extends keyof Web
+  ? 'style' extends keyof Vue
+    ? undefined extends Vue[keyof Vue & 'style']
+      ? true
+      : false
+    : false
+  : 'style' extends keyof Vue
+    ? false
+    : true
+
+// Every prop, with the members that are slots in Vue named in the third argument.
+export const sameProps: [
+  SameProps<WebView, VueView, never, WebAttributes<HTMLElement>>,
+  SameProps<WebFlex, VueFlex, never, WebAttributes<HTMLElement>>,
+  SameProps<WebTypography, VueTypography, never, WebAttributes<HTMLElement>>,
+  SameProps<
+    WebButton,
+    VueButton,
+    'startIcon' | 'endIcon' | 'loadingIndicator',
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  SameProps<WebTextInput, VueTextInput, never>,
+  SameProps<WebModal, VueModal, never>,
+] = [true, true, true, true, true, true]
+
+// Vue adds nothing but its listeners, `class` and the attributes of the element, and `modelValue`.
+export const onlyAdds: [
+  OnlyAdds<WebView, VueView, never, VueAttributes>,
+  OnlyAdds<WebFlex, VueFlex, never, VueAttributes>,
+  OnlyAdds<WebTypography, VueTypography, never, VueAttributes>,
+  OnlyAdds<WebButton, VueButton, never, VueButtonAttributes>,
+  OnlyAdds<WebTextInput, VueTextInput, 'modelValue'>,
+  OnlyAdds<WebModal, VueModal, never>,
+] = [true, true, true, true, true, true]
+
+// The `ReactNode` props are the slots, and the slots are all of them.
+export const sameSlots: [
+  SameSlots<WebView, ViewSlots>,
+  SameSlots<WebFlex, FlexSlots>,
+  SameSlots<WebTypography, TypographySlots>,
+  SameSlots<WebButton, ButtonSlots>,
+  SameSlots<WebModal, ModalSlots>,
+] = [true, true, true, true, true]
+
+// What a theme styles: the same slots with the same attributes, and `style` optional.
+export const sameThemeSlots: [
+  SameThemeSlots<WebView, VueView>,
+  SameThemeSlots<WebFlex, VueFlex>,
+  SameThemeSlots<WebTypography, VueTypography>,
+  SameThemeSlots<WebButton, VueButton>,
+  SameThemeSlots<WebTextInput, VueTextInput>,
+  SameThemeSlots<WebModal, VueModal>,
+  SameSlotAttributes<WebButton, VueButton>,
+  SameSlotAttributes<WebTextInput, VueTextInput>,
+  OptionalStyle<VueView>,
+  OptionalStyle<VueFlex>,
+  OptionalStyle<VueTypography>,
+  OptionalStyle<VueButton>,
+  OptionalStyle<VueTextInput>,
+  SameStyle<WebModal, VueModal>,
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+
+// The events: `onChange` and `onClose` of React are the emits of Vue, with the same names.
+export const emits: [
+  Equal<keyof TextInputEmits, 'change' | 'update:modelValue'>,
+  Equal<keyof ModalEmits, 'close' | 'update:isOpen'>,
+] = [true, true]
+
+// The types that name a component's parts for the theme, the options of `configure` and the props of
+// the provider are the same declarations, given the same theme.
+export const sameThemeTypes: [
+  Equal<WebViewOwnerState, VueViewOwnerState>,
+  Equal<WebViewSlot, VueViewSlot>,
+  Equal<WebViewColorToken, VueViewColorToken>,
+  Equal<WebConfigureOptions<Theme>, VueConfigureOptions<Theme>>,
+  // The provider is generic in its theme on both: the same theme, checked the same way.
+  Equal<
+    Parameters<typeof WebThemeProvider<Theme>>[0]['theme'],
+    VueThemeProviderProps<Theme>['theme']
+  >,
+  Equal<Parameters<typeof WebThemeProvider>[0]['defaults'], VueThemeProviderProps['defaults']>,
+] = [true, true, true, true, true, true]
+
+// --- The components of the second round ------------------------------------------
+
+/** The callbacks of a transition, Vue's emits of the same names. */
+type TransitionEmitNames = 'enter' | 'entering' | 'entered' | 'exit' | 'exiting' | 'exited'
+
+/**
+ * The members of a component that have a Vue form of their own beyond the rules above, each written once
+ * with its reason. Any other difference of an own prop fails.
+ */
+interface OwnForms {
+  /** A prop in Vue too, read for `max`; React types it a node, which Vue's `default` slot draws. */
+  Badge: 'badgeContent'
+  /** A component that runs the opening and closing, or the showing and hiding: a Vue component. */
+  Accordion: 'transition'
+  /** The elements of its parts: the button's icon is the `collapsedIcon` slot in Vue. */
+  Breadcrumbs: 'slots'
+  /** The props of an inner component, in each framework's form. */
+  Card: 'captionProps' | 'iconProps' | 'titleProps'
+}
+type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
+
+/** What Vue adds: the `as` of a router link, and `modelValue` for `v-model`. */
+interface VueAdds {}
+type VueAdd<Name extends string> = Name extends keyof VueAdds ? VueAdds[Name] : never
+
+/**
+ * The React members that are no Vue slot: `children` that a component takes with its element's
+ * attributes and draws nothing of (Vue has no `default` slot for it), and Badge's `badgeContent`.
+ */
+interface NotSlots {
+  Badge: 'badgeContent'
+  CircularProgress: 'children'
+  Icon: 'children'
+}
+type NotSlot<Name extends string> = Name extends keyof NotSlots ? NotSlots[Name] : never
+
+export const collapse: [
+  SameProps<
+    WebCollapse,
+    VueCollapse,
+    keyof CollapseSlots | OwnForm<'Collapse'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebCollapse, VueCollapse, VueAdd<'Collapse'>, VueAttributes>,
+  SameSlots<WebCollapse, CollapseSlots, NotSlot<'Collapse'>>,
+  SameThemeSlots<WebCollapse, VueCollapse>,
+  SameSlotAttributes<WebCollapse, VueCollapse>,
+  SameStyle<WebCollapse, VueCollapse>,
+  Equal<keyof CollapseEmits, TransitionEmitNames>,
+] = [true, true, true, true, true, true, true]
+
+export const icon: [
+  SameProps<WebIcon, VueIcon, keyof IconSlots | OwnForm<'Icon'>, WebSvgAttributes<SVGSVGElement>>,
+  OnlyAdds<WebIcon, VueIcon, VueAdd<'Icon'>, VueSvgAttributes>,
+  SameSlots<WebIcon, IconSlots, NotSlot<'Icon'>>,
+  SameThemeSlots<WebIcon, VueIcon>,
+  SameSlotAttributes<WebIcon, VueIcon>,
+  SameStyle<WebIcon, VueIcon>,
+] = [true, true, true, true, true, true]
+
+export const circularProgress: [
+  SameProps<
+    WebCircularProgress,
+    VueCircularProgress,
+    keyof CircularProgressSlots | OwnForm<'CircularProgress'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebCircularProgress, VueCircularProgress, VueAdd<'CircularProgress'>, VueAttributes>,
+  SameSlots<WebCircularProgress, CircularProgressSlots, NotSlot<'CircularProgress'>>,
+  SameThemeSlots<WebCircularProgress, VueCircularProgress>,
+  SameSlotAttributes<WebCircularProgress, VueCircularProgress>,
+  SameStyle<WebCircularProgress, VueCircularProgress>,
+] = [true, true, true, true, true, true]
+
+export const paper: [
+  SameProps<WebPaper, VuePaper, keyof PaperSlots | OwnForm<'Paper'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebPaper, VuePaper, VueAdd<'Paper'>, VueAttributes>,
+  SameSlots<WebPaper, PaperSlots, NotSlot<'Paper'>>,
+  SameThemeSlots<WebPaper, VuePaper>,
+  SameSlotAttributes<WebPaper, VuePaper>,
+  SameStyle<WebPaper, VuePaper>,
+] = [true, true, true, true, true, true]
+
+export const appBar: [
+  SameProps<
+    WebAppBar,
+    VueAppBar,
+    keyof AppBarSlots | OwnForm<'AppBar'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebAppBar, VueAppBar, VueAdd<'AppBar'>, VueAttributes>,
+  SameSlots<WebAppBar, AppBarSlots, NotSlot<'AppBar'>>,
+  SameThemeSlots<WebAppBar, VueAppBar>,
+  SameSlotAttributes<WebAppBar, VueAppBar>,
+  SameStyle<WebAppBar, VueAppBar>,
+] = [true, true, true, true, true, true]
+
+export const avatar: [
+  SameProps<
+    WebAvatar,
+    VueAvatar,
+    keyof AvatarSlots | OwnForm<'Avatar'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebAvatar, VueAvatar, VueAdd<'Avatar'>, VueAttributes>,
+  SameSlots<WebAvatar, AvatarSlots, NotSlot<'Avatar'>>,
+  SameThemeSlots<WebAvatar, VueAvatar>,
+  SameSlotAttributes<WebAvatar, VueAvatar>,
+  SameStyle<WebAvatar, VueAvatar>,
+] = [true, true, true, true, true, true]
+
+export const badge: [
+  SameProps<WebBadge, VueBadge, keyof BadgeSlots | OwnForm<'Badge'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebBadge, VueBadge, VueAdd<'Badge'>, VueAttributes>,
+  SameSlots<WebBadge, BadgeSlots, NotSlot<'Badge'>>,
+  SameThemeSlots<WebBadge, VueBadge>,
+  SameSlotAttributes<WebBadge, VueBadge>,
+  SameStyle<WebBadge, VueBadge>,
+] = [true, true, true, true, true, true]
+
+export const backdrop: [
+  SameProps<
+    WebBackdrop,
+    VueBackdrop,
+    keyof BackdropSlots | OwnForm<'Backdrop'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebBackdrop, VueBackdrop, VueAdd<'Backdrop'>, VueAttributes>,
+  SameSlots<WebBackdrop, BackdropSlots, NotSlot<'Backdrop'>>,
+  SameThemeSlots<WebBackdrop, VueBackdrop>,
+  SameSlotAttributes<WebBackdrop, VueBackdrop>,
+  SameStyle<WebBackdrop, VueBackdrop>,
+] = [true, true, true, true, true, true]
+
+export const portal: [
+  SameProps<
+    WebPortal,
+    VuePortal,
+    keyof PortalSlots | OwnForm<'Portal'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebPortal, VuePortal, VueAdd<'Portal'>, VueAttributes>,
+  SameSlots<WebPortal, PortalSlots, NotSlot<'Portal'>>,
+  SameThemeSlots<WebPortal, VuePortal>,
+  SameSlotAttributes<WebPortal, VuePortal>,
+  SameStyle<WebPortal, VuePortal>,
+] = [true, true, true, true, true, true]
+
+export const focusTrap: [
+  SameProps<
+    WebFocusTrap,
+    VueFocusTrap,
+    keyof FocusTrapSlots | OwnForm<'FocusTrap'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebFocusTrap, VueFocusTrap, VueAdd<'FocusTrap'>, VueAttributes>,
+  SameSlots<WebFocusTrap, FocusTrapSlots, NotSlot<'FocusTrap'>>,
+  SameThemeSlots<WebFocusTrap, VueFocusTrap>,
+  SameSlotAttributes<WebFocusTrap, VueFocusTrap>,
+  SameStyle<WebFocusTrap, VueFocusTrap>,
+] = [true, true, true, true, true, true]
+
+export const buttonGroup: [
+  SameProps<
+    WebButtonGroup,
+    VueButtonGroup,
+    keyof ButtonGroupSlots | OwnForm<'ButtonGroup'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebButtonGroup, VueButtonGroup, VueAdd<'ButtonGroup'>, VueAttributes>,
+  SameSlots<WebButtonGroup, ButtonGroupSlots, NotSlot<'ButtonGroup'>>,
+  SameThemeSlots<WebButtonGroup, VueButtonGroup>,
+  SameSlotAttributes<WebButtonGroup, VueButtonGroup>,
+  SameStyle<WebButtonGroup, VueButtonGroup>,
+] = [true, true, true, true, true, true]
+
+export const form: [
+  SameProps<
+    WebForm,
+    VueForm,
+    keyof FormSlots | OwnForm<'Form'>,
+    WebFormAttributes<HTMLFormElement>
+  >,
+  OnlyAdds<WebForm, VueForm, VueAdd<'Form'>, VueFormAttributes>,
+  SameSlots<WebForm, FormSlots, NotSlot<'Form'>>,
+  SameThemeSlots<WebForm, VueForm>,
+  SameSlotAttributes<WebForm, VueForm>,
+  SameStyle<WebForm, VueForm>,
+] = [true, true, true, true, true, true]
+
+export const accordion: [
+  SameProps<
+    WebAccordion,
+    VueAccordion,
+    keyof AccordionSlots | OwnForm<'Accordion'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebAccordion, VueAccordion, VueAdd<'Accordion'>, VueAttributes>,
+  SameSlots<WebAccordion, AccordionSlots, NotSlot<'Accordion'>>,
+  SameThemeSlots<WebAccordion, VueAccordion>,
+  SameSlotAttributes<WebAccordion, VueAccordion>,
+  SameStyle<WebAccordion, VueAccordion>,
+  Equal<keyof AccordionEmits, 'change' | 'update:isExpanded'>,
+] = [true, true, true, true, true, true, true]
+
+export const accordionGroup: [
+  SameProps<
+    WebAccordionGroup,
+    VueAccordionGroup,
+    keyof AccordionGroupSlots | OwnForm<'AccordionGroup'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebAccordionGroup, VueAccordionGroup, VueAdd<'AccordionGroup'>, VueAttributes>,
+  SameSlots<WebAccordionGroup, AccordionGroupSlots, NotSlot<'AccordionGroup'>>,
+  SameThemeSlots<WebAccordionGroup, VueAccordionGroup>,
+  SameSlotAttributes<WebAccordionGroup, VueAccordionGroup>,
+  SameStyle<WebAccordionGroup, VueAccordionGroup>,
+] = [true, true, true, true, true, true]
+
+export const accordionSummary: [
+  SameProps<
+    WebAccordionSummary,
+    VueAccordionSummary,
+    keyof AccordionSummarySlots | OwnForm<'AccordionSummary'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebAccordionSummary, VueAccordionSummary, VueAdd<'AccordionSummary'>, VueAttributes>,
+  SameSlots<WebAccordionSummary, AccordionSummarySlots, NotSlot<'AccordionSummary'>>,
+  SameThemeSlots<WebAccordionSummary, VueAccordionSummary>,
+  SameSlotAttributes<WebAccordionSummary, VueAccordionSummary>,
+  SameStyle<WebAccordionSummary, VueAccordionSummary>,
+] = [true, true, true, true, true, true]
+
+export const accordionDetails: [
+  SameProps<
+    WebAccordionDetails,
+    VueAccordionDetails,
+    keyof AccordionDetailsSlots | OwnForm<'AccordionDetails'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebAccordionDetails, VueAccordionDetails, VueAdd<'AccordionDetails'>, VueAttributes>,
+  SameSlots<WebAccordionDetails, AccordionDetailsSlots, NotSlot<'AccordionDetails'>>,
+  SameThemeSlots<WebAccordionDetails, VueAccordionDetails>,
+  SameSlotAttributes<WebAccordionDetails, VueAccordionDetails>,
+  SameStyle<WebAccordionDetails, VueAccordionDetails>,
+] = [true, true, true, true, true, true]
+
+export const accordionActions: [
+  SameProps<
+    WebAccordionActions,
+    VueAccordionActions,
+    keyof AccordionActionsSlots | OwnForm<'AccordionActions'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebAccordionActions, VueAccordionActions, VueAdd<'AccordionActions'>, VueAttributes>,
+  SameSlots<WebAccordionActions, AccordionActionsSlots, NotSlot<'AccordionActions'>>,
+  SameThemeSlots<WebAccordionActions, VueAccordionActions>,
+  SameSlotAttributes<WebAccordionActions, VueAccordionActions>,
+  SameStyle<WebAccordionActions, VueAccordionActions>,
+] = [true, true, true, true, true, true]
+
+export const alert: [
+  SameProps<WebAlert, VueAlert, keyof AlertSlots | OwnForm<'Alert'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebAlert, VueAlert, VueAdd<'Alert'>, VueAttributes>,
+  SameSlots<WebAlert, AlertSlots, NotSlot<'Alert'>>,
+  SameThemeSlots<WebAlert, VueAlert>,
+  SameSlotAttributes<WebAlert, VueAlert>,
+  SameStyle<WebAlert, VueAlert>,
+] = [true, true, true, true, true, true]
+
+export const alertTitle: [
+  SameProps<
+    WebAlertTitle,
+    VueAlertTitle,
+    keyof AlertTitleSlots | OwnForm<'AlertTitle'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebAlertTitle, VueAlertTitle, VueAdd<'AlertTitle'>, VueAttributes>,
+  SameSlots<WebAlertTitle, AlertTitleSlots, NotSlot<'AlertTitle'>>,
+  SameThemeSlots<WebAlertTitle, VueAlertTitle>,
+  SameSlotAttributes<WebAlertTitle, VueAlertTitle>,
+  SameStyle<WebAlertTitle, VueAlertTitle>,
+] = [true, true, true, true, true, true]
+
+export const breadcrumbs: [
+  SameProps<
+    WebBreadcrumbs,
+    VueBreadcrumbs,
+    keyof BreadcrumbsSlots | OwnForm<'Breadcrumbs'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebBreadcrumbs, VueBreadcrumbs, VueAdd<'Breadcrumbs'>, VueAttributes>,
+  SameSlots<WebBreadcrumbs, BreadcrumbsSlots, NotSlot<'Breadcrumbs'>, 'collapsedIcon'>,
+  SameThemeSlots<WebBreadcrumbs, VueBreadcrumbs>,
+  SameSlotAttributes<WebBreadcrumbs, VueBreadcrumbs>,
+  SameStyle<WebBreadcrumbs, VueBreadcrumbs>,
+] = [true, true, true, true, true, true]
+
+export const card: [
+  SameProps<WebCard, VueCard, keyof CardSlots | OwnForm<'Card'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebCard, VueCard, VueAdd<'Card'>, VueAttributes>,
+  SameSlots<WebCard, CardSlots, NotSlot<'Card'>>,
+  SameThemeSlots<WebCard, VueCard>,
+  SameSlotAttributes<WebCard, VueCard>,
+  SameStyle<WebCard, VueCard>,
+] = [true, true, true, true, true, true]
+
+export const chip: [
+  SameProps<WebChip, VueChip, keyof ChipSlots | OwnForm<'Chip'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebChip, VueChip, VueAdd<'Chip'>, VueAttributes>,
+  SameSlots<WebChip, ChipSlots, NotSlot<'Chip'>>,
+  SameThemeSlots<WebChip, VueChip>,
+  SameSlotAttributes<WebChip, VueChip>,
+  SameStyle<WebChip, VueChip>,
+] = [true, true, true, true, true, true]
+
+export const formControl: [
+  SameProps<
+    WebFormControl,
+    VueFormControl,
+    keyof FormControlSlots | OwnForm<'FormControl'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebFormControl, VueFormControl, VueAdd<'FormControl'>, VueAttributes>,
+  SameSlots<WebFormControl, FormControlSlots, NotSlot<'FormControl'>>,
+  SameThemeSlots<WebFormControl, VueFormControl>,
+  SameSlotAttributes<WebFormControl, VueFormControl>,
+  SameStyle<WebFormControl, VueFormControl>,
+] = [true, true, true, true, true, true]

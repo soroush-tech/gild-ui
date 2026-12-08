@@ -17,7 +17,7 @@ describe('isGuarded', () => {
     'packages/react/src/Paper/Paper.mdx',
     'packages/react/src/Button/Button.stories.tsx',
     'packages/mcp/README.md',
-    'plugins/soroush-design-system/skills/soroush-design-system/references/setup.md',
+    'plugins/gild-ui/skills/gild-ui/references/setup.md',
   ])('guards %s', (path) => expect(isGuarded(path)).toBe(true))
 
   it.each([

@@ -35,6 +35,31 @@ describe('isStale', () => {
   })
 })
 
+describe('isStale, with the shared sources beside it', () => {
+  it('is stale when the sources of @gild-ui/shared are newer than the output', () => {
+    const workspace = mkdtempSync(join(tmpdir(), 'contract-shared-'))
+    try {
+      const dir = join(workspace, 'fresh')
+      mkdirSync(join(dir, 'src'), { recursive: true })
+      mkdirSync(join(dir, 'dist'), { recursive: true })
+      mkdirSync(join(workspace, 'shared', 'src'), { recursive: true })
+      writeFileSync(join(dir, 'package.json'), '{}')
+      writeFileSync(join(dir, 'src', 'a.ts'), '')
+      writeFileSync(join(dir, 'dist', 'index.mjs'), '')
+      writeFileSync(join(workspace, 'shared', 'src', 'b.ts'), '')
+      at(join(dir, 'package.json'), 100)
+      at(join(dir, 'src', 'a.ts'), 100)
+      at(join(dir, 'dist', 'index.mjs'), 200)
+      at(join(workspace, 'shared', 'src', 'b.ts'), 150)
+      expect(isStale(dir)).toBe(false)
+      at(join(workspace, 'shared', 'src', 'b.ts'), 300)
+      expect(isStale(dir)).toBe(true)
+    } finally {
+      rmSync(workspace, { recursive: true, force: true })
+    }
+  })
+})
+
 describe('ensureBuilt', () => {
   it('builds only the stale packages, in the order given', () => {
     pkg('a', 100, 200)

@@ -9,13 +9,19 @@ const newest = (dir: string, recursive: boolean): number =>
     return Math.max(latest, statSync(path).mtimeMs)
   }, 0)
 
-/** A package needs a build when it has none, or when its sources or manifest are newer than its output. */
+/**
+ * A package needs a build when it has none, or when its sources or manifest are newer than its output.
+ * The sources of `@gild-ui/shared` (`packages/shared/src`, beside it) are compiled into each package
+ * that uses it, so they count as its sources too.
+ */
 export const isStale = (packageDir: string): boolean => {
   const dist = join(packageDir, 'dist')
   if (!existsSync(dist)) return true
+  const shared = join(packageDir, '..', 'shared', 'src')
   const sources = Math.max(
     newest(join(packageDir, 'src'), true),
-    statSync(join(packageDir, 'package.json')).mtimeMs
+    statSync(join(packageDir, 'package.json')).mtimeMs,
+    existsSync(shared) ? newest(shared, true) : 0
   )
   return sources > newest(dist, false)
 }

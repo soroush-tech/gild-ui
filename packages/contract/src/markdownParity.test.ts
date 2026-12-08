@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The markup of `Preview` is the markup of `@gild-ui/react-markdown` for the same document. Both are
-// rendered on a server, `@gild-ui/react-markdown` with `react-dom/server` and this package with
+// The markup of `Preview` of `@gild-ui/vue-markdown` is the markup of `@gild-ui/react-markdown` for the same
+// document. Both are rendered on a server, `@gild-ui/react-markdown` with `react-dom/server` and `@gild-ui/vue-markdown` with
 // `vue/server-renderer`, and the two documents are compared as trees.
 //
 // What is compared, and what is not:
@@ -12,7 +12,7 @@
 //     and of the style on it in Vue, and one class of both in React; and the parts `@gild-ui/vue` has no
 //     component for yet (link, checkbox, table, image) are drawn with their own CSS;
 //   - not the `fill` attribute of the copy icon: the asset of `@gild-ui/react` writes a hex value,
-//     which the CSS of the icon overrides (`fill: currentColor`) and which no code of this package may hold;
+//     which the CSS of the icon overrides (`fill: currentColor`) and which no code of `@gild-ui/vue-markdown` may hold;
 //   - not the `<link rel="preload">` React hoists for an image.
 import { createElement } from 'react'
 import { renderToString as renderReact } from 'react-dom/server'
@@ -23,11 +23,13 @@ import { configure as configureReact } from '@gild-ui/react/engine'
 import { ThemeProvider as ReactThemeProvider } from '@gild-ui/react/ThemeProvider'
 import { Preview as ReactPreview } from '@gild-ui/react-markdown/Preview'
 import { syntaxLight } from '@gild-ui/react-markdown/CodeBlock'
+import { configure as configureVue } from '@gild-ui/vue/engine'
 import { ThemeProvider } from '@gild-ui/vue/ThemeProvider'
-import { Preview } from './Preview'
+import { Preview } from '@gild-ui/vue-markdown/Preview'
 
 const theme = createTheme(darkTheme, { syntax: syntaxLight })
 configureReact({ serverTheme: theme })
+configureVue({ serverTheme: theme })
 
 // The elements whose engine classes are compared.
 const COMPARED = new Set([

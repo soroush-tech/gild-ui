@@ -364,13 +364,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm --filter @gild-ui/react build && pnpm build && tsc -p type-tests/tsconfig.json",
+    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && tsc -p type-tests/tsconfig.json",
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@types/react": "^19.3.3",
     "@umber-style/cache": "0.15.0",
     "@umber-style/core": "0.15.0",
     "@umber-style/is-prop-valid": "0.15.0",
@@ -381,17 +380,13 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@gild-ui/react": "workspace:*",
     "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@types/node": "^26.6.11",
-    "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.96.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "tsdown": "^0.23.7",
     "typescript": "~7.0.2",
     "vitest": "^5.1.2",

@@ -1,0 +1,1507 @@
+// @vitest-environment jsdom
+// The markup of each component of `@gild-ui/vue` is the markup of `@gild-ui/react` for the same props:
+// the same elements, attributes and classes (a class name is made from the CSS it holds, so equal
+// classes are equal styles). Both are rendered on a server, `@gild-ui/react` with `react-dom/server` and
+// `@gild-ui/vue` with `vue/server-renderer`, and the two documents are compared as trees.
+import { act, createElement, type ReactNode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { renderToString as renderReact } from 'react-dom/server'
+import { createApp, createSSRApp, h, nextTick, type VNodeChild } from 'vue'
+import { renderToString as renderVue } from 'vue/server-renderer'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
+import { configure as configureReact } from '@gild-ui/react/engine'
+import { ThemeProvider as ReactThemeProvider } from '@gild-ui/react/ThemeProvider'
+import { Button as ReactButton } from '@gild-ui/react/Button'
+import { Flex as ReactFlex } from '@gild-ui/react/Flex'
+import { Modal as ReactModal } from '@gild-ui/react/Modal'
+import { TextInput as ReactTextInput } from '@gild-ui/react/TextInput'
+import { Typography as ReactTypography } from '@gild-ui/react/Typography'
+import { View as ReactView } from '@gild-ui/react/View'
+import { configure as configureVue } from '@gild-ui/vue/engine'
+import { ThemeProvider } from '@gild-ui/vue/ThemeProvider'
+import { Button } from '@gild-ui/vue/Button'
+import { Flex } from '@gild-ui/vue/Flex'
+import { Modal } from '@gild-ui/vue/Modal'
+import { TextInput } from '@gild-ui/vue/TextInput'
+import { Typography } from '@gild-ui/vue/Typography'
+import { View } from '@gild-ui/vue/View'
+import { StyleSheet as ReactStyleSheet } from '@gild-ui/react'
+import { Backdrop as ReactBackdrop } from '@gild-ui/react/Backdrop'
+import { Collapse as ReactCollapse } from '@gild-ui/react/Collapse'
+import { FocusTrap as ReactFocusTrap } from '@gild-ui/react/FocusTrap'
+import { Form as ReactForm } from '@gild-ui/react/Form'
+import { StyleSheet as VueStyleSheet } from '@gild-ui/vue'
+import { Backdrop } from '@gild-ui/vue/Backdrop'
+import { Collapse } from '@gild-ui/vue/Collapse'
+import { FocusTrap } from '@gild-ui/vue/FocusTrap'
+import { Form } from '@gild-ui/vue/Form'
+import { Icon as ReactIcon } from '@gild-ui/react/Icon'
+import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
+import { Paper as ReactPaper } from '@gild-ui/react/Paper'
+import { AppBar as ReactAppBar } from '@gild-ui/react/AppBar'
+import { Avatar as ReactAvatar } from '@gild-ui/react/Avatar'
+import { Badge as ReactBadge } from '@gild-ui/react/Badge'
+import { ButtonGroup as ReactButtonGroup } from '@gild-ui/react/ButtonGroup'
+import { Icon } from '@gild-ui/vue/Icon'
+import { CircularProgress } from '@gild-ui/vue/CircularProgress'
+import { Paper } from '@gild-ui/vue/Paper'
+import { AppBar } from '@gild-ui/vue/AppBar'
+import { Avatar } from '@gild-ui/vue/Avatar'
+import { Badge } from '@gild-ui/vue/Badge'
+import { ButtonGroup } from '@gild-ui/vue/ButtonGroup'
+import {
+  Accordion as ReactAccordion,
+  AccordionActions as ReactAccordionActions,
+  AccordionDetails as ReactAccordionDetails,
+  AccordionGroup as ReactAccordionGroup,
+  AccordionSummary as ReactAccordionSummary,
+} from '@gild-ui/react/Accordion'
+import {
+  Accordion,
+  AccordionActions,
+  AccordionDetails,
+  AccordionGroup,
+  AccordionSummary,
+} from '@gild-ui/vue/Accordion'
+import { Alert as ReactAlert, AlertTitle as ReactAlertTitle } from '@gild-ui/react/Alert'
+import { Alert, AlertTitle } from '@gild-ui/vue/Alert'
+import { Breadcrumbs as ReactBreadcrumbs } from '@gild-ui/react/Breadcrumbs'
+import { Card as ReactCard } from '@gild-ui/react/Card'
+import { Chip as ReactChip } from '@gild-ui/react/Chip'
+import { Breadcrumbs } from '@gild-ui/vue/Breadcrumbs'
+import { Card } from '@gild-ui/vue/Card'
+import { Chip } from '@gild-ui/vue/Chip'
+import { FormControl as ReactFormControl } from '@gild-ui/react/FormControl'
+import { FormControl } from '@gild-ui/vue/FormControl'
+
+configureReact({ serverTheme: darkTheme })
+configureVue({ serverTheme: darkTheme })
+
+// A document as a string that does not depend on how it was written: comments dropped, attributes and
+// classes sorted. What one renderer writes and the other does not is dropped: the
+// `<link rel="preload" as="image">` React writes on a server before an image, the empty `class` Vue
+// writes on an element that has no styles, and the `;` Vue's renderer ends an inline `style` with. The
+// ids each renderer makes (`useId`) are its own: each id is named by the order it appears in, and so
+// is each reference to it (`aria-controls`, `aria-labelledby`, `for`), so a reference still has to
+// name the element it names in the other. So are the variables of the live values (a thumb's place,
+// an arrow's offset): a class whose rules read one is named by its rules, each such variable named
+// by the order it appears in, so the rules are still compared.
+const liveVariable = /--gild-value-[\w-]+/g
+const hashOf = (text: string): string =>
+  Array.from(text)
+    .reduce((hash, character) => (Math.imul(hash, 31) + character.charCodeAt(0)) | 0, 0)
+    .toString(36)
+
+const normalized = (html: string): string => {
+  const root = document.createElement('div')
+  root.innerHTML = html
+  const ids = new Map(
+    Array.from(root.querySelectorAll('[id]'), (element, index) => [element.id, `id-${index}`])
+  )
+  const rules = Array.from(document.styleSheets).flatMap((sheet) =>
+    Array.from(sheet.cssRules, (rule) => rule.cssText)
+  )
+  const liveRules = rules.filter((rule) => rule.search(liveVariable) !== -1)
+  const variables = new Map<string, string>()
+  const liveClass = (className: string): string => {
+    const selector = new RegExp(String.raw`\.${className}(?![\w-])`)
+    if (!liveRules.some((rule) => selector.test(rule))) return className
+    const named = rules
+      .filter((rule) => selector.test(rule))
+      .join('\n')
+      .replaceAll(liveVariable, (variable) => {
+        if (!variables.has(variable)) variables.set(variable, `--live-${variables.size}`)
+        return variables.get(variable)!
+      })
+      .replaceAll(className, 'live')
+    return `${className.replace(/-[^-]+$/, '')}-live-${hashOf(named)}`
+  }
+  const write = (node: Node): string => {
+    if (node instanceof Text) return node.data
+    if (!(node instanceof Element)) return ''
+    if (node.localName === 'link' && node.getAttribute('rel') === 'preload') return ''
+    const attributes = Array.from(node.attributes)
+      .filter(({ name, value }) => name !== 'class' || value.trim() !== '')
+      .map(({ name, value }) => {
+        if (name === 'class') return `class="${value.split(/\s+/).map(liveClass).sort().join(' ')}"`
+        if (name === 'style') return `style="${value.replace(/;\s*$/, '')}"`
+        return `${name}="${value
+          .split(' ')
+          .map((token) => ids.get(token) ?? token)
+          .join(' ')}"`
+      })
+      .sort()
+      .join(' ')
+    const children = Array.from(node.childNodes).map(write).join('')
+    return `<${node.localName} ${attributes}>${children}</${node.localName}>`
+  }
+  return Array.from(root.childNodes).map(write).join('')
+}
+
+const web = (element: ReactNode) =>
+  normalized(renderReact(createElement(ReactThemeProvider, { theme: darkTheme }, element)))
+
+const vue = async (content: () => VNodeChild) =>
+  normalized(
+    await renderVue(createSSRApp({ render: () => h(ThemeProvider, { theme: darkTheme }, content) }))
+  )
+
+// The pairs of the same component with the same props: `props` for both, and the content as text.
+// An attribute the props of a component do not name: spread, so that it is not an excess property.
+const dataX = { 'data-x': '1' }
+// One style entry of each engine: the same CSS, so the same class name.
+const webSheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+const vueSheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+// The attributes of a slot: a class name and `data-*` and `aria-*` attributes.
+const slot = (name: string) => ({ className: name, 'data-slot': name, 'aria-details': name })
+// A table's rows, and a sort map and a page of them, as the hooks of each package make them.
+const people = [
+  { name: 'Ann', age: 31 },
+  { name: 'Bob', age: 25 },
+  { name: 'Cyd', age: 47 },
+  { name: 'Dee', age: 38 },
+  { name: 'Eve', age: 19 },
+]
+const peopleSort = {
+  name: { isActive: false, direction: 'asc' as const, onClick: () => {} },
+  age: { isActive: true, direction: 'desc' as const, onClick: () => {} },
+}
+const noPageChange = () => {}
+// The items of a transfer list, one of them disabled.
+const transferItems = [
+  { value: 'a', label: 'Ann' },
+  { value: 'b', label: 'Bob' },
+  { value: 'c', label: 'Cyd', disabled: true },
+]
+
+const cases: ReadonlyArray<{
+  name: string
+  web: () => ReactNode
+  vue: () => VNodeChild
+}> = [
+  {
+    name: 'View',
+    web: () => createElement(ReactView, { m: 2, bg: 'paper', ...dataX }, 'content'),
+    vue: () => h(View, { m: 2, bg: 'paper', 'data-x': '1' }, () => 'content'),
+  },
+  {
+    name: 'View with a shorthand after its longhand, and before it',
+    web: () =>
+      createElement(
+        ReactFlex,
+        { mx: 1, m: 2 },
+        createElement(ReactView, { m: 2, mx: 1 }, 'content')
+      ),
+    vue: () => h(Flex, { mx: 1, m: 2 }, () => h(View, { m: 2, mx: 1 }, () => 'content')),
+  },
+  {
+    name: 'Flex',
+    web: () => createElement(ReactFlex, { flexDirection: 'row', gap: 2, p: 1 }, 'content'),
+    vue: () => h(Flex, { flexDirection: 'row', gap: 2, p: 1 }, () => 'content'),
+  },
+  {
+    name: 'Typography',
+    web: () =>
+      createElement(
+        ReactTypography,
+        { variant: 'h2', color: 'primary', gutterBottom: true },
+        'content'
+      ),
+    vue: () =>
+      h(Typography, { variant: 'h2', color: 'primary', gutterBottom: true }, () => 'content'),
+  },
+  {
+    name: 'Typography as',
+    web: () =>
+      createElement(ReactTypography, { as: 'span', noWrap: true, align: 'center' }, 'content'),
+    vue: () => h(Typography, { as: 'span', noWrap: true, align: 'center' }, () => 'content'),
+  },
+  {
+    name: 'Button',
+    web: () => createElement(ReactButton, { 'aria-label': 'go' }, 'Go'),
+    vue: () => h(Button, { 'aria-label': 'go' }, () => 'Go'),
+  },
+  {
+    name: 'Button with style props',
+    web: () =>
+      createElement(ReactButton, { m: 3, width: '50%', fontWeight: 'normal', minWidth: 10 }, 'Go'),
+    vue: () => h(Button, { m: 3, width: '50%', fontWeight: 'normal', minWidth: 10 }, () => 'Go'),
+  },
+  {
+    name: 'Button outlined with icons',
+    web: () =>
+      createElement(
+        ReactButton,
+        {
+          variant: 'outlined',
+          color: 'secondary',
+          size: 'lg',
+          shape: 'pill',
+          fullWidth: true,
+          startIcon: 'a',
+          endIcon: 'b',
+        },
+        'Go'
+      ),
+    vue: () =>
+      h(
+        Button,
+        { variant: 'outlined', color: 'secondary', size: 'lg', shape: 'pill', fullWidth: true },
+        { default: () => 'Go', startIcon: () => 'a', endIcon: () => 'b' }
+      ),
+  },
+  {
+    name: 'Button as a link',
+    web: () => createElement(ReactButton, { variant: 'text', href: '/x', target: '_blank' }, 'Go'),
+    vue: () => h(Button, { variant: 'text', href: '/x', target: '_blank' }, () => 'Go'),
+  },
+  {
+    name: 'Button loading',
+    web: () => createElement(ReactButton, { loading: true }, 'Go'),
+    vue: () => h(Button, { loading: true }, () => 'Go'),
+  },
+  {
+    name: 'Button loading at the start',
+    web: () => createElement(ReactButton, { loading: true, loadingPosition: 'start' }, 'Go'),
+    vue: () => h(Button, { loading: true, loadingPosition: 'start' }, () => 'Go'),
+  },
+  {
+    name: 'TextInput',
+    web: () => createElement(ReactTextInput, { placeholder: 'p', name: 'n', 'data-testid': 't' }),
+    vue: () => h(TextInput, { placeholder: 'p', name: 'n', 'data-testid': 't' }),
+  },
+  {
+    name: 'TextInput outlined with a value',
+    web: () =>
+      createElement(ReactTextInput, {
+        variant: 'outlined',
+        value: 'v',
+        readOnly: true,
+        error: true,
+        fullWidth: true,
+        required: true,
+        size: 'sm',
+        id: 'i',
+      }),
+    vue: () =>
+      h(TextInput, {
+        variant: 'outlined',
+        value: 'v',
+        readOnly: true,
+        error: true,
+        fullWidth: true,
+        required: true,
+        size: 'sm',
+        id: 'i',
+      }),
+  },
+  {
+    name: 'TextInput multiline',
+    web: () => createElement(ReactTextInput, { rows: 3, value: 'v', disabled: true }),
+    vue: () => h(TextInput, { rows: 3, value: 'v', disabled: true }),
+  },
+  {
+    name: 'Modal',
+    web: () =>
+      createElement(ReactModal, {
+        isOpen: true,
+        shouldUsePortal: false,
+        children: createElement('p', null, 'content'),
+      }),
+    vue: () => h(Modal, { isOpen: true, shouldUsePortal: false }, () => h('p', 'content')),
+  },
+  {
+    name: 'Modal without a backdrop, scrolling the body',
+    web: () =>
+      createElement(ReactModal, {
+        isOpen: true,
+        shouldUsePortal: false,
+        hasBackdrop: false,
+        scroll: 'body',
+        children: createElement('p', null, 'content'),
+      }),
+    vue: () =>
+      h(Modal, { isOpen: true, shouldUsePortal: false, hasBackdrop: false, scroll: 'body' }, () =>
+        h('p', 'content')
+      ),
+  },
+  {
+    name: 'Modal with a class and attributes on its root',
+    web: () =>
+      createElement(ReactModal, {
+        isOpen: true,
+        shouldUsePortal: false,
+        className: 'mine',
+        'data-mark': 'm',
+        'aria-description': 'd',
+        children: createElement('p', null, 'content'),
+      } as Parameters<typeof ReactModal>[0]),
+    vue: () =>
+      h(
+        Modal,
+        {
+          isOpen: true,
+          shouldUsePortal: false,
+          class: 'mine',
+          'data-mark': 'm',
+          'aria-description': 'd',
+        },
+        () => h('p', 'content')
+      ),
+  },
+  {
+    name: 'Collapse closed',
+    web: () => createElement(ReactCollapse, null, createElement('p', null, 'content')),
+    vue: () => h(Collapse, null, () => h('p', 'content')),
+  },
+  {
+    name: 'Collapse shown',
+    web: () => createElement(ReactCollapse, { isShown: true }, createElement('p', null, 'content')),
+    vue: () => h(Collapse, { isShown: true }, () => h('p', 'content')),
+  },
+  {
+    name: 'Collapse shown at once',
+    web: () =>
+      createElement(
+        ReactCollapse,
+        { isShown: true, shouldAppear: false },
+        createElement('p', null, 'content')
+      ),
+    vue: () => h(Collapse, { isShown: true, shouldAppear: false }, () => h('p', 'content')),
+  },
+  {
+    name: 'Collapse unmounted until shown',
+    web: () =>
+      createElement(
+        ReactCollapse,
+        { shouldMountOnEnter: true },
+        createElement('p', null, 'content')
+      ),
+    vue: () => h(Collapse, { shouldMountOnEnter: true }, () => h('p', 'content')),
+  },
+  {
+    name: 'Collapse horizontal with a collapsed size',
+    web: () =>
+      createElement(
+        ReactCollapse,
+        { orientation: 'horizontal', collapsedSize: 40 },
+        createElement('p', null, 'content')
+      ),
+    vue: () =>
+      h(Collapse, { orientation: 'horizontal', collapsedSize: 40 }, () => h('p', 'content')),
+  },
+  {
+    name: 'Collapse with slotProps, a class, a style and attributes',
+    web: () =>
+      createElement(
+        ReactCollapse,
+        {
+          isShown: true,
+          className: 'mine',
+          style: webSheet.mark,
+          'aria-label': 'more',
+          ...dataX,
+          slotProps: {
+            wrapper: { className: 'w', 'data-w': '1' },
+            inner: { className: 'i', 'aria-describedby': 'd' },
+          },
+        },
+        createElement('p', null, 'content')
+      ),
+    vue: () =>
+      h(
+        Collapse,
+        {
+          isShown: true,
+          class: 'mine',
+          style: vueSheet.mark,
+          'aria-label': 'more',
+          'data-x': '1',
+          slotProps: {
+            wrapper: { className: 'w', 'data-w': '1' },
+            inner: { className: 'i', 'aria-describedby': 'd' },
+          },
+        },
+        () => h('p', 'content')
+      ),
+  },
+  {
+    name: 'FocusTrap',
+    web: () => createElement(ReactFocusTrap, null, createElement('button', null, 'go')),
+    vue: () => h(FocusTrap, null, () => h('button', 'go')),
+  },
+  {
+    name: 'FocusTrap off, with a class and attributes',
+    web: () =>
+      createElement(
+        ReactFocusTrap,
+        { isEnabled: false, className: 'mine', 'aria-label': 'trap', ...dataX },
+        createElement('button', null, 'go')
+      ),
+    vue: () =>
+      h(FocusTrap, { isEnabled: false, class: 'mine', 'aria-label': 'trap', 'data-x': '1' }, () =>
+        h('button', 'go')
+      ),
+  },
+  {
+    name: 'Backdrop',
+    web: () => createElement(ReactBackdrop, { 'aria-hidden': true }),
+    vue: () => h(Backdrop, { 'aria-hidden': 'true' }),
+  },
+  {
+    name: 'Backdrop with a background, a class, a style and content',
+    web: () =>
+      createElement(
+        ReactBackdrop,
+        { bg: 'paper', className: 'mine', style: webSheet.mark, ...dataX },
+        'content'
+      ),
+    vue: () =>
+      h(
+        Backdrop,
+        { bg: 'paper', class: 'mine', style: vueSheet.mark, 'data-x': '1' },
+        () => 'content'
+      ),
+  },
+  {
+    name: 'Form',
+    web: () => createElement(ReactForm, null, createElement('input', { name: 'n' })),
+    vue: () => h(Form, null, () => h('input', { name: 'n' })),
+  },
+  {
+    name: 'Form with its defaults, attributes, a class and a style',
+    web: () =>
+      createElement(
+        ReactForm,
+        {
+          size: 'sm',
+          color: 'secondary',
+          disabled: true,
+          fullWidth: true,
+          noValidate: true,
+          id: 'f',
+          className: 'mine',
+          style: webSheet.mark,
+          'aria-label': 'form',
+          ...dataX,
+        },
+        createElement('input', { name: 'n' })
+      ),
+    vue: () =>
+      h(
+        Form,
+        {
+          size: 'sm',
+          color: 'secondary',
+          disabled: true,
+          fullWidth: true,
+          noValidate: true,
+          id: 'f',
+          class: 'mine',
+          style: vueSheet.mark,
+          'aria-label': 'form',
+          'data-x': '1',
+        },
+        () => h('input', { name: 'n' })
+      ),
+  },
+  {
+    name: 'Icon',
+    web: () => createElement(ReactIcon, { name: 'hub' }),
+    vue: () => h(Icon, { name: 'hub' }),
+  },
+  {
+    name: 'Icon with a color, a size, style props and attributes',
+    web: () =>
+      createElement(ReactIcon, {
+        name: 'close',
+        color: 'primary',
+        size: 'lg',
+        m: 1,
+        className: 'mine',
+        style: webSheet.mark,
+        'aria-label': 'Close',
+        ...dataX,
+      }),
+    vue: () =>
+      h(Icon, {
+        name: 'close',
+        color: 'primary',
+        size: 'lg',
+        m: 1,
+        class: 'mine',
+        style: vueSheet.mark,
+        'aria-label': 'Close',
+        'data-x': '1',
+      }),
+  },
+  {
+    name: 'Icon of a length',
+    web: () => createElement(ReactIcon, { name: 'hub', size: 20 }),
+    vue: () => h(Icon, { name: 'hub', size: 20 }),
+  },
+  {
+    name: 'CircularProgress',
+    web: () => createElement(ReactCircularProgress),
+    vue: () => h(CircularProgress),
+  },
+  {
+    name: 'CircularProgress determinate with a track',
+    web: () =>
+      createElement(ReactCircularProgress, {
+        variant: 'determinate',
+        value: 60,
+        color: 'secondary',
+        size: 48,
+        thickness: 4,
+        showTrack: true,
+        spinning: true,
+        easing: 'ease-in-out',
+      }),
+    vue: () =>
+      h(CircularProgress, {
+        variant: 'determinate',
+        value: 60,
+        color: 'secondary',
+        size: 48,
+        thickness: 4,
+        showTrack: true,
+        spinning: true,
+        easing: 'ease-in-out',
+      }),
+  },
+  {
+    name: 'CircularProgress with its slots, a class, a style and attributes',
+    web: () =>
+      createElement(ReactCircularProgress, {
+        disableShrink: true,
+        showTrack: true,
+        color: 'inherit',
+        className: 'mine',
+        style: webSheet.mark,
+        'aria-label': 'Saving',
+        ...dataX,
+        slotProps: { root: slot('root'), track: slot('track'), circle: slot('circle') },
+      }),
+    vue: () =>
+      h(CircularProgress, {
+        disableShrink: true,
+        showTrack: true,
+        color: 'inherit',
+        class: 'mine',
+        style: vueSheet.mark,
+        'aria-label': 'Saving',
+        'data-x': '1',
+        slotProps: { root: slot('root'), track: slot('track'), circle: slot('circle') },
+      }),
+  },
+  {
+    name: 'Paper',
+    web: () => createElement(ReactPaper, null, 'content'),
+    vue: () => h(Paper, null, () => 'content'),
+  },
+  {
+    name: 'Paper with an elevation, a border, style props and attributes',
+    web: () =>
+      createElement(
+        ReactPaper,
+        {
+          elevation: 3,
+          borderColor: 'default',
+          borderWidth: 'thin',
+          p: 2,
+          as: 'section',
+          className: 'mine',
+          style: webSheet.mark,
+          ...dataX,
+        },
+        'content'
+      ),
+    vue: () =>
+      h(
+        Paper,
+        {
+          elevation: 3,
+          borderColor: 'default',
+          borderWidth: 'thin',
+          p: 2,
+          as: 'section',
+          class: 'mine',
+          style: vueSheet.mark,
+          'data-x': '1',
+        },
+        () => 'content'
+      ),
+  },
+  {
+    name: 'AppBar',
+    web: () => createElement(ReactAppBar, null, 'content'),
+    vue: () => h(AppBar, null, () => 'content'),
+  },
+  {
+    name: 'AppBar of a size, sticky, blurred, with a color',
+    web: () =>
+      createElement(
+        ReactAppBar,
+        { size: 'lg', position: 'sticky', blur: true, color: 'paper', elevation: 2 },
+        'content'
+      ),
+    vue: () =>
+      h(
+        AppBar,
+        { size: 'lg', position: 'sticky', blur: true, color: 'paper', elevation: 2 },
+        () => 'content'
+      ),
+  },
+  {
+    name: 'AppBar with a class, a style and attributes',
+    web: () =>
+      createElement(
+        ReactAppBar,
+        { size: 'sm', className: 'mine', style: webSheet.mark, 'aria-label': 'Top', ...dataX },
+        'content'
+      ),
+    vue: () =>
+      h(
+        AppBar,
+        { size: 'sm', class: 'mine', style: vueSheet.mark, 'aria-label': 'Top', 'data-x': '1' },
+        () => 'content'
+      ),
+  },
+  {
+    name: 'Avatar',
+    web: () => createElement(ReactAvatar, null, 'AB'),
+    vue: () => h(Avatar, null, () => 'AB'),
+  },
+  {
+    name: 'Avatar with an image, a ring and its slots',
+    web: () =>
+      createElement(ReactAvatar, {
+        src: '/a.png',
+        srcSet: '/a.png 1x, /a2.png 2x',
+        alt: 'A',
+        variant: 'rounded',
+        size: 'lg',
+        ring: true,
+        ringColor: 'default',
+        ringWidth: 'thick',
+        className: 'mine',
+        style: webSheet.mark,
+        ...dataX,
+        slotProps: { root: slot('root'), img: slot('img') },
+      }),
+    vue: () =>
+      h(Avatar, {
+        src: '/a.png',
+        srcSet: '/a.png 1x, /a2.png 2x',
+        alt: 'A',
+        variant: 'rounded',
+        size: 'lg',
+        ring: true,
+        ringColor: 'default',
+        ringWidth: 'thick',
+        class: 'mine',
+        style: vueSheet.mark,
+        'data-x': '1',
+        slotProps: { root: slot('root'), img: slot('img') },
+      }),
+  },
+  {
+    name: 'Avatar square, small',
+    web: () => createElement(ReactAvatar, { variant: 'square', size: 'sm' }, 'C'),
+    vue: () => h(Avatar, { variant: 'square', size: 'sm' }, () => 'C'),
+  },
+  {
+    name: 'Badge',
+    web: () => createElement(ReactBadge, { badgeContent: 4 }, 'content'),
+    vue: () => h(Badge, { badgeContent: 4 }, () => 'content'),
+  },
+  {
+    name: 'Badge past its max, of a color, at the bottom start',
+    web: () =>
+      createElement(
+        ReactBadge,
+        {
+          badgeContent: 120,
+          max: 99,
+          color: 'secondary',
+          anchorOrigin: { vertical: 'bottom', horizontal: 'start' },
+          overlap: 'circular',
+        },
+        'content'
+      ),
+    vue: () =>
+      h(
+        Badge,
+        {
+          badgeContent: 120,
+          max: 99,
+          color: 'secondary',
+          anchorOrigin: { vertical: 'bottom', horizontal: 'start' },
+          overlap: 'circular',
+        },
+        () => 'content'
+      ),
+  },
+  {
+    name: 'Badge dot, and a zero shown',
+    web: () => createElement(ReactBadge, { variant: 'dot', badgeContent: 0, shouldShowZero: true }),
+    vue: () => h(Badge, { variant: 'dot', badgeContent: 0, shouldShowZero: true }),
+  },
+  {
+    name: 'Badge hidden',
+    web: () => createElement(ReactBadge, { badgeContent: 3, isHidden: true }, 'content'),
+    vue: () => h(Badge, { badgeContent: 3, isHidden: true }, () => 'content'),
+  },
+  {
+    name: 'Badge with its slots, a class, a style and attributes',
+    web: () =>
+      createElement(
+        ReactBadge,
+        {
+          badgeContent: 2,
+          className: 'mine',
+          style: webSheet.mark,
+          'data-testid': 't',
+          slotProps: { root: slot('root'), badge: slot('badge'), label: slot('label') },
+        },
+        createElement('span', null, 'content')
+      ),
+    vue: () =>
+      h(
+        Badge,
+        {
+          badgeContent: 2,
+          class: 'mine',
+          style: vueSheet.mark,
+          'data-testid': 't',
+          slotProps: { root: slot('root'), badge: slot('badge'), label: slot('label') },
+        },
+        () => h('span', 'content')
+      ),
+  },
+  {
+    name: 'ButtonGroup',
+    web: () =>
+      createElement(
+        ReactButtonGroup,
+        { 'aria-label': 'group' },
+        createElement(ReactButton, null, 'One'),
+        createElement(ReactButton, null, 'Two')
+      ),
+    vue: () =>
+      h(ButtonGroup, { 'aria-label': 'group' }, () => [
+        h(Button, null, () => 'One'),
+        h(Button, null, () => 'Two'),
+      ]),
+  },
+  {
+    name: 'ButtonGroup vertical, outlined, of a size and a color',
+    web: () =>
+      createElement(
+        ReactButtonGroup,
+        {
+          orientation: 'vertical',
+          variant: 'outlined',
+          color: 'secondary',
+          size: 'lg',
+          borderRadius: 'md',
+          fullWidth: true,
+        },
+        createElement(ReactButton, null, 'One'),
+        createElement(ReactButton, null, 'Two')
+      ),
+    vue: () =>
+      h(
+        ButtonGroup,
+        {
+          orientation: 'vertical',
+          variant: 'outlined',
+          color: 'secondary',
+          size: 'lg',
+          borderRadius: 'md',
+          fullWidth: true,
+        },
+        () => [h(Button, null, () => 'One'), h(Button, null, () => 'Two')]
+      ),
+  },
+  {
+    name: 'ButtonGroup disabled, with a class, a style and attributes',
+    web: () =>
+      createElement(
+        ReactButtonGroup,
+        { disabled: true, as: 'nav', className: 'mine', style: webSheet.mark, ...dataX },
+        createElement(ReactButton, null, 'One'),
+        createElement(ReactButton, null, 'Two')
+      ),
+    vue: () =>
+      h(
+        ButtonGroup,
+        { disabled: true, as: 'nav', class: 'mine', style: vueSheet.mark, 'data-x': '1' },
+        () => [h(Button, null, () => 'One'), h(Button, null, () => 'Two')]
+      ),
+  },
+  {
+    name: 'Accordion with its summary, details and actions',
+    web: () =>
+      createElement(
+        ReactAccordion,
+        null,
+        createElement(ReactAccordionSummary, null, 'Title'),
+        createElement(ReactAccordionDetails, null, 'Body'),
+        createElement(ReactAccordionActions, null, 'Act')
+      ),
+    vue: () =>
+      h(Accordion, null, () => [
+        h(AccordionSummary, null, () => 'Title'),
+        h(AccordionDetails, null, () => 'Body'),
+        h(AccordionActions, null, () => 'Act'),
+      ]),
+  },
+  {
+    name: 'Accordion expanded, disabled, with gutters and its looks',
+    web: () =>
+      createElement(
+        ReactAccordion,
+        {
+          defaultExpanded: true,
+          disabled: true,
+          hasGutters: true,
+          borderRadius: 'md',
+          bg: 'paper',
+          textColor: 'secondary',
+          m: 2,
+        },
+        createElement(ReactAccordionSummary, { headingLevel: 2 }, 'Title'),
+        createElement(ReactAccordionDetails, null, 'Body')
+      ),
+    vue: () =>
+      h(
+        Accordion,
+        {
+          defaultExpanded: true,
+          disabled: true,
+          hasGutters: true,
+          borderRadius: 'md',
+          bg: 'paper',
+          textColor: 'secondary',
+          m: 2,
+        },
+        () => [
+          h(AccordionSummary, { headingLevel: 2 }, () => 'Title'),
+          h(AccordionDetails, null, () => 'Body'),
+        ]
+      ),
+  },
+  {
+    name: 'Accordion with classes, attributes and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactAccordion,
+        {
+          className: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          isExpanded: true,
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            region: { className: 'region', 'aria-description': 'd' },
+          },
+        },
+        createElement(
+          ReactAccordionSummary,
+          {
+            className: 'summary',
+            expandIcon: '+',
+            slotProps: {
+              button: { className: 'button', 'data-b': 'b' },
+              content: { className: 'content' },
+              icon: { className: 'icon', 'aria-description': 'i' },
+            },
+            ...dataX,
+          },
+          'Title'
+        ),
+        createElement(ReactAccordionDetails, { className: 'details', ...dataX }, 'Body'),
+        createElement(ReactAccordionActions, { className: 'actions', ...dataX }, 'Act')
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        Accordion,
+        {
+          class: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          isExpanded: true,
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            region: { className: 'region', 'aria-description': 'd' },
+          },
+        },
+        () => [
+          h(
+            AccordionSummary,
+            {
+              class: 'summary',
+              slotProps: {
+                button: { className: 'button', 'data-b': 'b' },
+                content: { className: 'content' },
+                icon: { className: 'icon', 'aria-description': 'i' },
+              },
+              'data-x': '1',
+            },
+            { default: () => 'Title', expandIcon: () => '+' }
+          ),
+          h(AccordionDetails, { class: 'details', 'data-x': '1' }, () => 'Body'),
+          h(AccordionActions, { class: 'actions', 'data-x': '1' }, () => 'Act'),
+        ]
+      )
+    },
+  },
+  {
+    name: 'AccordionGroup attached and exclusive',
+    web: () =>
+      createElement(
+        ReactAccordionGroup,
+        { variant: 'attached', isExclusive: true, className: 'group', p: 1, ...dataX },
+        createElement(
+          ReactAccordion,
+          null,
+          createElement(ReactAccordionSummary, null, 'One'),
+          createElement(ReactAccordionDetails, null, 'Body one')
+        ),
+        createElement(
+          ReactAccordion,
+          { defaultExpanded: true },
+          createElement(ReactAccordionSummary, null, 'Two'),
+          createElement(ReactAccordionDetails, null, 'Body two')
+        )
+      ),
+    vue: () =>
+      h(
+        AccordionGroup,
+        { variant: 'attached', isExclusive: true, class: 'group', p: 1, 'data-x': '1' },
+        () => [
+          h(Accordion, null, () => [
+            h(AccordionSummary, null, () => 'One'),
+            h(AccordionDetails, null, () => 'Body one'),
+          ]),
+          h(Accordion, { defaultExpanded: true }, () => [
+            h(AccordionSummary, null, () => 'Two'),
+            h(AccordionDetails, null, () => 'Body two'),
+          ]),
+        ]
+      ),
+  },
+  {
+    name: 'AccordionGroup separated',
+    web: () =>
+      createElement(
+        ReactAccordionGroup,
+        null,
+        createElement(ReactAccordion, null, createElement(ReactAccordionSummary, null, 'One'))
+      ),
+    vue: () =>
+      h(AccordionGroup, null, () =>
+        h(Accordion, null, () => h(AccordionSummary, null, () => 'One'))
+      ),
+  },
+  {
+    name: 'Alert',
+    web: () => createElement(ReactAlert, null, 'Saved'),
+    vue: () => h(Alert, null, () => 'Saved'),
+  },
+  {
+    name: 'Alert with a title, contained, as a status, with its looks',
+    web: () =>
+      createElement(
+        ReactAlert,
+        { severity: 'success', variant: 'contained', role: 'status', borderRadius: 'lg', m: 1 },
+        createElement(ReactAlertTitle, { className: 'title', ...dataX }, 'Done'),
+        'Saved'
+      ),
+    vue: () =>
+      h(
+        Alert,
+        { severity: 'success', variant: 'contained', role: 'status', borderRadius: 'lg', m: 1 },
+        () => [h(AlertTitle, { class: 'title', 'data-x': '1' }, () => 'Done'), 'Saved']
+      ),
+  },
+  {
+    name: 'Alert outlined, with no icon, and an action',
+    web: () =>
+      createElement(
+        ReactAlert,
+        { severity: 'warning', variant: 'outlined', icon: false, action: 'Undo' },
+        'Careful'
+      ),
+    vue: () =>
+      h(
+        Alert,
+        { severity: 'warning', variant: 'outlined', icon: false },
+        { default: () => 'Careful', action: () => 'Undo' }
+      ),
+  },
+  {
+    name: 'Alert with its own icon and a close control',
+    web: () =>
+      createElement(
+        ReactAlert,
+        { severity: 'error', icon: '!', onClose: () => {}, closeLabel: 'Dismiss' },
+        'Failed'
+      ),
+    vue: () =>
+      h(
+        Alert,
+        { severity: 'error', onClose: () => {}, closeLabel: 'Dismiss' },
+        { default: () => 'Failed', icon: () => '!' }
+      ),
+  },
+  {
+    name: 'Alert with classes, attributes and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactAlert,
+        {
+          className: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          onClose: () => {},
+          action: 'Undo',
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            icon: { className: 'icon', 'aria-description': 'i' },
+            message: { className: 'message', 'data-m': 'm' },
+            action: { className: 'action' },
+            closeButton: { className: 'close', 'data-c': 'c' },
+          },
+          ...dataX,
+        },
+        'Saved'
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        Alert,
+        {
+          class: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          onClose: () => {},
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            icon: { className: 'icon', 'aria-description': 'i' },
+            message: { className: 'message', 'data-m': 'm' },
+            action: { className: 'action' },
+            closeButton: { className: 'close', 'data-c': 'c' },
+          },
+          'data-x': '1',
+        },
+        { default: () => 'Saved', action: () => 'Undo' }
+      )
+    },
+  },
+  {
+    name: 'Breadcrumbs',
+    web: () =>
+      createElement(
+        ReactBreadcrumbs,
+        null,
+        createElement('a', { href: '/' }, 'Home'),
+        createElement('a', { href: '/docs' }, 'Docs'),
+        createElement('span', { 'aria-current': 'page' }, 'Here')
+      ),
+    vue: () =>
+      h(Breadcrumbs, null, () => [
+        h('a', { href: '/' }, 'Home'),
+        h('a', { href: '/docs' }, 'Docs'),
+        h('span', { 'aria-current': 'page' }, 'Here'),
+      ]),
+  },
+  {
+    name: 'Breadcrumbs collapsed, with a separator of text, a type and a color',
+    web: () =>
+      createElement(
+        ReactBreadcrumbs,
+        {
+          separator: '>',
+          maxItems: 2,
+          itemsBeforeCollapse: 1,
+          itemsAfterCollapse: 1,
+          expandLabel: 'Show path',
+          typography: 'body2',
+          color: 'secondary',
+        },
+        createElement('a', { href: '/' }, 'Home'),
+        createElement('a', { href: '/a' }, 'A'),
+        createElement('a', { href: '/b' }, 'B'),
+        createElement('span', null, 'Here')
+      ),
+    vue: () =>
+      h(
+        Breadcrumbs,
+        {
+          separator: '>',
+          maxItems: 2,
+          itemsBeforeCollapse: 1,
+          itemsAfterCollapse: 1,
+          expandLabel: 'Show path',
+          typography: 'body2',
+          color: 'secondary',
+        },
+        () => [
+          h('a', { href: '/' }, 'Home'),
+          h('a', { href: '/a' }, 'A'),
+          h('a', { href: '/b' }, 'B'),
+          h('span', 'Here'),
+        ]
+      ),
+  },
+  {
+    name: 'Breadcrumbs with a separator of content, classes, attributes and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactBreadcrumbs,
+        {
+          separator: createElement('b', null, '|'),
+          maxItems: 2,
+          className: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          'aria-label': 'Trail',
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            list: { className: 'list' },
+            item: { className: 'item', 'data-i': 'i' },
+            separator: { className: 'separator', 'aria-description': 's' },
+            collapsed: { className: 'collapsed' },
+            collapsedIcon: { className: 'collapsedIcon' },
+          },
+        },
+        createElement('a', { href: '/' }, 'Home'),
+        createElement('a', { href: '/a' }, 'A'),
+        createElement('span', null, 'Here')
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        Breadcrumbs,
+        {
+          maxItems: 2,
+          class: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          'aria-label': 'Trail',
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            list: { className: 'list' },
+            item: { className: 'item', 'data-i': 'i' },
+            separator: { className: 'separator', 'aria-description': 's' },
+            collapsed: { className: 'collapsed' },
+            collapsedIcon: { className: 'collapsedIcon' },
+          },
+        },
+        {
+          default: () => [
+            h('a', { href: '/' }, 'Home'),
+            h('a', { href: '/a' }, 'A'),
+            h('span', 'Here'),
+          ],
+          separator: () => h('b', '|'),
+        }
+      )
+    },
+  },
+  {
+    name: 'Card',
+    web: () => createElement(ReactCard, null, 'Body'),
+    vue: () => h(Card, null, () => 'Body'),
+  },
+  {
+    name: 'Card with an icon, a title of text and a caption, each variant',
+    web: () =>
+      createElement(
+        ReactCard,
+        { variant: 'bracketBox', icon: 'hub', title: 'Title', caption: 'Caption', p: 3 },
+        'Body'
+      ),
+    vue: () =>
+      h(
+        Card,
+        { variant: 'bracketBox', icon: 'hub', title: 'Title', caption: 'Caption', p: 3 },
+        () => 'Body'
+      ),
+  },
+  {
+    name: 'Card interactive, with a title of content and the props of its parts',
+    web: () =>
+      createElement(
+        ReactCard,
+        {
+          variant: 'interactive',
+          icon: 'hub',
+          title: createElement('h2', null, 'Title'),
+          caption: 'Caption',
+          iconProps: { color: 'secondary', size: 20 },
+          captionProps: { variant: 'body2', className: 'captioned' },
+          elevation: 2,
+        },
+        'Body'
+      ),
+    vue: () =>
+      h(
+        Card,
+        {
+          variant: 'interactive',
+          icon: 'hub',
+          caption: 'Caption',
+          iconProps: { color: 'secondary', size: 20 },
+          captionProps: { variant: 'body2', class: 'captioned' },
+          elevation: 2,
+        },
+        { default: () => 'Body', title: () => h('h2', 'Title') }
+      ),
+  },
+  {
+    name: 'Card with classes, attributes and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactCard,
+        {
+          icon: 'hub',
+          title: 'Title',
+          caption: 'Caption',
+          titleProps: { color: 'secondary' },
+          className: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            title: { className: 'title', 'aria-description': 't' },
+            caption: { className: 'caption' },
+            icon: { className: 'icon', 'data-i': 'i' },
+          },
+          ...dataX,
+        },
+        'Body'
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        Card,
+        {
+          icon: 'hub',
+          title: 'Title',
+          caption: 'Caption',
+          titleProps: { color: 'secondary' },
+          class: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            title: { className: 'title', 'aria-description': 't' },
+            caption: { className: 'caption' },
+            icon: { className: 'icon', 'data-i': 'i' },
+          },
+          'data-x': '1',
+        },
+        () => 'Body'
+      )
+    },
+  },
+  {
+    name: 'Chip',
+    web: () => createElement(ReactChip, { label: 'Tag' }),
+    vue: () => h(Chip, { label: 'Tag' }),
+  },
+  {
+    name: 'Chip outlined, small, pill, of a color, with an icon',
+    web: () =>
+      createElement(ReactChip, {
+        label: 'Tag',
+        variant: 'outlined',
+        size: 'sm',
+        shape: 'pill',
+        color: 'secondary',
+        icon: '*',
+        m: 1,
+      }),
+    vue: () =>
+      h(
+        Chip,
+        { label: 'Tag', variant: 'outlined', size: 'sm', shape: 'pill', color: 'secondary', m: 1 },
+        { icon: () => '*' }
+      ),
+  },
+  {
+    name: 'Chip that is pressed and deleted, with an avatar',
+    web: () =>
+      createElement(ReactChip, {
+        label: 'Tag',
+        variant: 'text',
+        size: 'lg',
+        borderRadius: 'md',
+        avatar: 'A',
+        deleteLabel: 'Remove',
+        onClick: () => {},
+        onDelete: () => {},
+      }),
+    vue: () =>
+      h(
+        Chip,
+        {
+          label: 'Tag',
+          variant: 'text',
+          size: 'lg',
+          borderRadius: 'md',
+          deleteLabel: 'Remove',
+          onClick: () => {},
+          onDelete: () => {},
+        },
+        { avatar: () => 'A' }
+      ),
+  },
+  {
+    name: 'Chip disabled, with a label of content, classes, attributes and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(ReactChip, {
+        label: createElement('b', null, 'Tag'),
+        icon: '*',
+        disabled: true,
+        onDelete: () => {},
+        className: 'mine',
+        style: sheet.mark,
+        'data-testid': 't',
+        'aria-description': 'd',
+        slotProps: {
+          root: { className: 'root', 'data-root': 'r' },
+          body: { className: 'body', 'data-b': 'b' },
+          label: { className: 'label' },
+          icon: { className: 'icon', 'aria-description': 'i' },
+          deleteIcon: { className: 'delete' },
+        },
+      } as Parameters<typeof ReactChip>[0])
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        Chip,
+        {
+          disabled: true,
+          onDelete: () => {},
+          class: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          'aria-description': 'd',
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            body: { className: 'body', 'data-b': 'b' },
+            label: { className: 'label' },
+            icon: { className: 'icon', 'aria-description': 'i' },
+            deleteIcon: { className: 'delete' },
+          },
+        },
+        { label: () => h('b', 'Tag'), icon: () => '*' }
+      )
+    },
+  },
+  {
+    name: 'FormControl disabled, with a class, style, style props and attributes',
+    web: () =>
+      createElement(
+        ReactFormControl,
+        {
+          id: 'g',
+          disabled: true,
+          m: 2,
+          className: 'mine',
+          style: webSheet.mark,
+          'aria-label': 'field',
+          ...dataX,
+        },
+        createElement(ReactTextInput, null)
+      ),
+    vue: () =>
+      h(
+        FormControl,
+        {
+          id: 'g',
+          disabled: true,
+          m: 2,
+          class: 'mine',
+          style: vueSheet.mark,
+          'aria-label': 'field',
+          'data-x': '1',
+        },
+        () => h(TextInput)
+      ),
+  },
+]
+
+describe('the markup of @gild-ui/react', () => {
+  it.each(cases)('$name', async ({ web: webCase, vue: vueCase }) => {
+    expect(await vue(vueCase)).toBe(web(webCase()))
+  })
+})
+
+// What a server cannot draw - a portal's content: an open menu, tooltip or list - is compared as a
+// browser draws it: each mounted in the document, with what it put in the body beside its own
+// element, after `interact` (a key on the field) and the updates it makes.
+const mounted = async (mount: (container: HTMLElement) => Promise<() => Promise<void>>) => {
+  const before = new Set(Array.from(document.body.children))
+  const container = document.body.appendChild(document.createElement('div'))
+  const unmount = await mount(container)
+  const html = Array.from(document.body.children, (element) => {
+    if (before.has(element)) return ''
+    return element === container ? element.innerHTML : element.outerHTML
+  }).join('')
+  await unmount()
+  container.remove()
+  return normalized(html)
+}
+
+const mountedWeb = (element: ReactNode, interact?: (container: HTMLElement) => void) =>
+  mounted(async (container) => {
+    const root = createRoot(container)
+    await act(async () =>
+      root.render(createElement(ReactThemeProvider, { theme: darkTheme }, element))
+    )
+    if (interact) await act(async () => interact(container))
+    return async () => act(async () => root.unmount())
+  })
+
+const mountedVue = (content: () => VNodeChild, interact?: (container: HTMLElement) => void) =>
+  mounted(async (container) => {
+    const app = createApp({ render: () => h(ThemeProvider, { theme: darkTheme }, content) })
+    app.mount(container)
+    await nextTick()
+    if (interact) {
+      interact(container)
+      await nextTick()
+    }
+    return async () => app.unmount()
+  })
+
+// A key pressed on the `role="combobox"` field.
+const pressOnField = (key: string) => (container: HTMLElement) => {
+  container
+    .querySelector('[role="combobox"]')!
+    .dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+}
+
+const mountedCases: ReadonlyArray<{
+  name: string
+  web: () => ReactNode
+  vue: () => VNodeChild
+  interact?: (container: HTMLElement) => void
+}> = []
