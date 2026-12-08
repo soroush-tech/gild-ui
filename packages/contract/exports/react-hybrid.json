@@ -132,6 +132,15 @@
         "BadgeVariant"
       ]
     },
+    "./Breadcrumbs": {
+      "values": ["Breadcrumbs"],
+      "types": [
+        "BreadcrumbsOwnerState",
+        "BreadcrumbsProps",
+        "BreadcrumbsSlot",
+        "BreadcrumbsThemeConfig"
+      ]
+    },
     "./Button": {
       "values": ["Button"],
       "types": [

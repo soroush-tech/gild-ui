@@ -27,6 +27,8 @@ import type * as WebBackdrop from '@gild-ui/react/Backdrop'
 import type * as HybridBackdrop from '@gild-ui/react-hybrid/Backdrop'
 import type * as WebBadge from '@gild-ui/react/Badge'
 import type * as HybridBadge from '@gild-ui/react-hybrid/Badge'
+import type * as WebBreadcrumbs from '@gild-ui/react/Breadcrumbs'
+import type * as HybridBreadcrumbs from '@gild-ui/react-hybrid/Breadcrumbs'
 import type * as WebButton from '@gild-ui/react/Button'
 import type * as HybridButton from '@gild-ui/react-hybrid/Button'
 import type * as WebButtonGroup from '@gild-ui/react/ButtonGroup'
@@ -109,6 +111,7 @@ type Components = {
   Avatar: [WebAvatar.AvatarProps, HybridAvatar.AvatarProps]
   Backdrop: [WebBackdrop.BackdropProps, HybridBackdrop.BackdropProps]
   Badge: [WebBadge.BadgeProps, HybridBadge.BadgeProps]
+  Breadcrumbs: [WebBreadcrumbs.BreadcrumbsProps, HybridBreadcrumbs.BreadcrumbsProps]
   Button: [WebButton.ButtonProps, HybridButton.ButtonProps]
   ButtonGroup: [WebButtonGroup.ButtonGroupProps, HybridButtonGroup.ButtonGroupProps]
   Card: [WebCard.CardProps, HybridCard.CardProps]
@@ -162,6 +165,7 @@ type Exported = {
   Avatar: [typeof WebAvatar.Avatar, typeof HybridAvatar.Avatar]
   Backdrop: [typeof WebBackdrop.Backdrop, typeof HybridBackdrop.Backdrop]
   Badge: [typeof WebBadge.Badge, typeof HybridBadge.Badge]
+  Breadcrumbs: [typeof WebBreadcrumbs.Breadcrumbs, typeof HybridBreadcrumbs.Breadcrumbs]
   Button: [typeof WebButton.Button, typeof HybridButton.Button]
   ButtonGroup: [typeof WebButtonGroup.ButtonGroup, typeof HybridButtonGroup.ButtonGroup]
   Card: [typeof WebCard.Card, typeof HybridCard.Card]

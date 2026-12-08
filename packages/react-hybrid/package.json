@@ -38,6 +38,7 @@
     "./Avatar": "./src/Avatar/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
     "./Badge": "./src/Badge/index.ts",
+    "./Breadcrumbs": "./src/Breadcrumbs/index.ts",
     "./Button": "./src/Button/index.ts",
     "./ButtonGroup": "./src/ButtonGroup/index.ts",
     "./Card": "./src/Card/index.ts",
@@ -221,6 +222,26 @@
         "require": {
           "types": "./dist/web/Badge.d.cts",
           "default": "./dist/web/Badge.cjs"
+        }
+      },
+      "./Breadcrumbs": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Breadcrumbs.d.mts",
+            "default": "./dist/native/Breadcrumbs.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Breadcrumbs.d.cts",
+            "default": "./dist/native/Breadcrumbs.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Breadcrumbs.d.mts",
+          "default": "./dist/web/Breadcrumbs.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Breadcrumbs.d.cts",
+          "default": "./dist/web/Breadcrumbs.cjs"
         }
       },
       "./Button": {
