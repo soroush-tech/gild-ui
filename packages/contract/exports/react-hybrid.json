@@ -110,6 +110,10 @@
         "ButtonGroupThemeConfig"
       ]
     },
+    "./Card": {
+      "values": ["Card"],
+      "types": ["CardOwnerState", "CardProps", "CardSlot", "CardThemeConfig", "CardVariant"]
+    },
     "./CircularProgress": {
       "values": ["CircularProgress"],
       "types": [

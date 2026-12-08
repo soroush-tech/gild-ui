@@ -38,6 +38,7 @@
     "./Badge": "./src/Badge/index.ts",
     "./Button": "./src/Button/index.ts",
     "./ButtonGroup": "./src/ButtonGroup/index.ts",
+    "./Card": "./src/Card/index.ts",
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
@@ -217,6 +218,26 @@
         "require": {
           "types": "./dist/web/ButtonGroup.d.cts",
           "default": "./dist/web/ButtonGroup.cjs"
+        }
+      },
+      "./Card": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Card.d.mts",
+            "default": "./dist/native/Card.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Card.d.cts",
+            "default": "./dist/native/Card.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Card.d.mts",
+          "default": "./dist/web/Card.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Card.d.cts",
+          "default": "./dist/web/Card.cjs"
         }
       },
       "./CircularProgress": {
