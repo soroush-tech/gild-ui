@@ -734,6 +734,21 @@
       "values": ["ThemeProvider"],
       "types": []
     },
+    "./ToggleButton": {
+      "values": ["ToggleButton", "ToggleButtonGroup", "ToggleButtonGroupContext"],
+      "types": [
+        "ToggleButtonGroupContextValue",
+        "ToggleButtonGroupOwnerState",
+        "ToggleButtonGroupProps",
+        "ToggleButtonGroupSlot",
+        "ToggleButtonGroupThemeConfig",
+        "ToggleButtonOwnerState",
+        "ToggleButtonProps",
+        "ToggleButtonSlot",
+        "ToggleButtonThemeConfig",
+        "ToggleButtonValue"
+      ]
+    },
     "./Tooltip": {
       "values": ["Tooltip", "TooltipGroup"],
       "types": [

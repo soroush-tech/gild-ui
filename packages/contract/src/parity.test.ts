@@ -110,8 +110,13 @@ import {
   NavTree as ReactNavTree,
 } from '@gild-ui/react/NavTree'
 import { Sidebar as ReactSidebar, SidebarItem as ReactSidebarItem } from '@gild-ui/react/Sidebar'
+import {
+  ToggleButton as ReactToggleButton,
+  ToggleButtonGroup as ReactToggleButtonGroup,
+} from '@gild-ui/react/ToggleButton'
 import { NavGroup, NavLink, NavTree } from '@gild-ui/vue/NavTree'
 import { Sidebar, SidebarItem } from '@gild-ui/vue/Sidebar'
+import { ToggleButton, ToggleButtonGroup } from '@gild-ui/vue/ToggleButton'
 import { FormControl as ReactFormControl } from '@gild-ui/react/FormControl'
 import { FormLabel as ReactFormLabel } from '@gild-ui/react/FormLabel'
 import { FormHelperText as ReactFormHelperText } from '@gild-ui/react/FormHelperText'
@@ -2595,6 +2600,116 @@ const cases: ReadonlyArray<{
       h(Sidebar, { 'aria-label': 'Main', hasPanel: true }, () =>
         h(SidebarItem, { icon: 'hub', label: 'Home', isSelected: true }, () => 'Home page')
       ),
+  },
+  {
+    name: 'ToggleButton',
+    web: () => createElement(ReactToggleButton, { value: 'a' }, 'A'),
+    vue: () => h(ToggleButton, { value: 'a' }, () => 'A'),
+  },
+  {
+    name: 'ToggleButton selected, of a color and size, with icons, classes and attributes',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactToggleButton,
+        {
+          value: 1,
+          isSelected: true,
+          color: 'secondary',
+          size: 'sm',
+          startIcon: '<',
+          endIcon: '>',
+          className: 'mine',
+          style: sheet.mark,
+          id: 'b',
+          'aria-label': 'One',
+          ...dataX,
+        },
+        'One'
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        ToggleButton,
+        {
+          value: 1,
+          isSelected: true,
+          color: 'secondary',
+          size: 'sm',
+          class: 'mine',
+          style: sheet.mark,
+          id: 'b',
+          'aria-label': 'One',
+          'data-x': '1',
+        },
+        { default: () => 'One', startIcon: () => '<', endIcon: () => '>' }
+      )
+    },
+  },
+  {
+    name: 'ToggleButtonGroup exclusive, with its value',
+    web: () =>
+      createElement(
+        ReactToggleButtonGroup,
+        { value: 'b', isExclusive: true, 'aria-label': 'Align' },
+        createElement(ReactToggleButton, { value: 'a' }, 'A'),
+        createElement(ReactToggleButton, { value: 'b' }, 'B')
+      ),
+    vue: () =>
+      h(ToggleButtonGroup, { value: 'b', isExclusive: true, 'aria-label': 'Align' }, () => [
+        h(ToggleButton, { value: 'a' }, () => 'A'),
+        h(ToggleButton, { value: 'b' }, () => 'B'),
+      ]),
+  },
+  {
+    name: 'ToggleButtonGroup of many, vertical, of a color and size, disabled, full width',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactToggleButtonGroup,
+        {
+          value: ['a', 'c'],
+          orientation: 'vertical',
+          color: 'secondary',
+          size: 'lg',
+          borderRadius: 'md',
+          disabled: true,
+          fullWidth: true,
+          className: 'mine',
+          style: sheet.mark,
+          'aria-label': 'Styles',
+          ...dataX,
+        },
+        createElement(ReactToggleButton, { value: 'a' }, 'A'),
+        createElement(ReactToggleButton, { value: 'b', isSelected: true }, 'B'),
+        createElement(ReactToggleButton, { value: 'c' }, 'C')
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        ToggleButtonGroup,
+        {
+          value: ['a', 'c'],
+          orientation: 'vertical',
+          color: 'secondary',
+          size: 'lg',
+          borderRadius: 'md',
+          disabled: true,
+          fullWidth: true,
+          class: 'mine',
+          style: sheet.mark,
+          'aria-label': 'Styles',
+          'data-x': '1',
+        },
+        () => [
+          h(ToggleButton, { value: 'a' }, () => 'A'),
+          h(ToggleButton, { value: 'b', isSelected: true }, () => 'B'),
+          h(ToggleButton, { value: 'c' }, () => 'C'),
+        ]
+      )
+    },
   },
   {
     name: 'FormControl around a label, a text input and a helper text',

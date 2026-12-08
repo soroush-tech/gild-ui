@@ -73,6 +73,8 @@ import type { TableRowThemeConfig } from '@gild-ui/shared/props/TableRow'
 import type { TableSortLabelThemeConfig } from '@gild-ui/shared/props/TableSortLabel'
 import type { TabsThemeConfig } from '@gild-ui/shared/props/Tabs'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
+import type { ToggleButtonThemeConfig } from '@gild-ui/shared/props/ToggleButton'
+import type { ToggleButtonGroupThemeConfig } from '@gild-ui/shared/props/ToggleButtonGroup'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
 import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
@@ -163,6 +165,8 @@ export interface ThemeComponents {
   TableSortLabel?: TableSortLabelThemeConfig
   Tabs?: TabsThemeConfig
   TextInput?: TextInputThemeConfig
+  ToggleButton?: ToggleButtonThemeConfig
+  ToggleButtonGroup?: ToggleButtonGroupThemeConfig
   Tooltip?: TooltipThemeConfig
   Typography?: TypographyThemeConfig
   View?: ViewThemeConfig

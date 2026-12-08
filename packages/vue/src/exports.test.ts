@@ -45,6 +45,7 @@ import * as FabMenu from './FabMenu'
 import * as NavTree from './NavTree'
 import * as Pagination from './Pagination'
 import * as Sidebar from './Sidebar'
+import * as ToggleButton from './ToggleButton'
 import * as Drawer from './Drawer'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
@@ -121,6 +122,7 @@ const entries = {
   './NavTree': NavTree,
   './Pagination': Pagination,
   './Sidebar': Sidebar,
+  './ToggleButton': ToggleButton,
   './Drawer': Drawer,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
@@ -265,6 +267,15 @@ const added: Record<string, Names> = {
   },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
+  './ToggleButton': {
+    values: [],
+    types: [
+      'ToggleButtonEmits',
+      'ToggleButtonGroupEmits',
+      'ToggleButtonGroupSlots',
+      'ToggleButtonSlots',
+    ],
+  },
   './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },
   './Typography': { values: [], types: ['TypographySlots'] },
   './View': { values: [], types: ['ViewSlots'] },

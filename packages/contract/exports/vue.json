@@ -927,6 +927,25 @@
       "values": ["ThemeProvider"],
       "types": ["ThemeProviderProps"]
     },
+    "./ToggleButton": {
+      "values": ["ToggleButton", "ToggleButtonGroup", "ToggleButtonGroupContext"],
+      "types": [
+        "ToggleButtonEmits",
+        "ToggleButtonGroupContextValue",
+        "ToggleButtonGroupEmits",
+        "ToggleButtonGroupOwnerState",
+        "ToggleButtonGroupProps",
+        "ToggleButtonGroupSlot",
+        "ToggleButtonGroupSlots",
+        "ToggleButtonGroupThemeConfig",
+        "ToggleButtonOwnerState",
+        "ToggleButtonProps",
+        "ToggleButtonSlot",
+        "ToggleButtonSlots",
+        "ToggleButtonThemeConfig",
+        "ToggleButtonValue"
+      ]
+    },
     "./Tooltip": {
       "values": ["Tooltip", "TooltipGroup"],
       "types": [

@@ -207,6 +207,18 @@ import type {
   SidebarItemSlots,
   SidebarItemEmits,
 } from '@gild-ui/vue/Sidebar'
+import type {
+  ToggleButtonProps as WebToggleButton,
+  ToggleButtonGroupProps as WebToggleButtonGroup,
+} from '@gild-ui/react/ToggleButton'
+import type {
+  ToggleButtonProps as VueToggleButton,
+  ToggleButtonSlots,
+  ToggleButtonEmits,
+  ToggleButtonGroupProps as VueToggleButtonGroup,
+  ToggleButtonGroupSlots,
+  ToggleButtonGroupEmits,
+} from '@gild-ui/vue/ToggleButton'
 import type { FormControlProps as WebFormControl } from '@gild-ui/react/FormControl'
 import type { FormControlProps as VueFormControl, FormControlSlots } from '@gild-ui/vue/FormControl'
 import type { FormLabelProps as WebFormLabel } from '@gild-ui/react/FormLabel'
@@ -611,6 +623,7 @@ interface VueAdds {
   Link: 'as'
   NavLink: 'as'
   Pagination: 'modelValue'
+  ToggleButtonGroup: 'modelValue'
   NativeSelect: 'modelValue'
   NumberInput: 'modelValue'
   Rating: 'modelValue'
@@ -1202,6 +1215,36 @@ export const sidebarItem: [
   SameSlotAttributes<WebSidebarItem, VueSidebarItem>,
   SameStyle<WebSidebarItem, VueSidebarItem>,
   Equal<keyof SidebarItemEmits, 'click' | 'select'>,
+] = [true, true, true, true, true, true, true]
+
+export const toggleButton: [
+  SameProps<
+    WebToggleButton,
+    VueToggleButton,
+    keyof ToggleButtonSlots | OwnForm<'ToggleButton'>,
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  OnlyAdds<WebToggleButton, VueToggleButton, VueAdd<'ToggleButton'>, VueButtonAttributes>,
+  SameSlots<WebToggleButton, ToggleButtonSlots, NotSlot<'ToggleButton'>>,
+  SameThemeSlots<WebToggleButton, VueToggleButton>,
+  SameSlotAttributes<WebToggleButton, VueToggleButton>,
+  SameStyle<WebToggleButton, VueToggleButton>,
+  Equal<keyof ToggleButtonEmits, 'change'>,
+] = [true, true, true, true, true, true, true]
+
+export const toggleButtonGroup: [
+  SameProps<
+    WebToggleButtonGroup,
+    VueToggleButtonGroup,
+    keyof ToggleButtonGroupSlots | OwnForm<'ToggleButtonGroup'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebToggleButtonGroup, VueToggleButtonGroup, VueAdd<'ToggleButtonGroup'>, VueAttributes>,
+  SameSlots<WebToggleButtonGroup, ToggleButtonGroupSlots, NotSlot<'ToggleButtonGroup'>>,
+  SameThemeSlots<WebToggleButtonGroup, VueToggleButtonGroup>,
+  SameSlotAttributes<WebToggleButtonGroup, VueToggleButtonGroup>,
+  SameStyle<WebToggleButtonGroup, VueToggleButtonGroup>,
+  Equal<keyof ToggleButtonGroupEmits, 'change' | 'update:modelValue'>,
 ] = [true, true, true, true, true, true, true]
 
 export const formControl: [

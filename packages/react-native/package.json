@@ -88,6 +88,7 @@
     "./Tabs": "./src/Tabs/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
+    "./ToggleButton": "./src/ToggleButton/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
@@ -679,6 +680,16 @@
         "require": {
           "types": "./dist/ThemeProvider.d.cts",
           "default": "./dist/ThemeProvider.cjs"
+        }
+      },
+      "./ToggleButton": {
+        "import": {
+          "types": "./dist/ToggleButton.d.mts",
+          "default": "./dist/ToggleButton.mjs"
+        },
+        "require": {
+          "types": "./dist/ToggleButton.d.cts",
+          "default": "./dist/ToggleButton.cjs"
         }
       },
       "./Tooltip": {

@@ -124,6 +124,8 @@ import type * as WebTabs from '@gild-ui/react/Tabs'
 import type * as PhoneTabs from '@gild-ui/react-native/Tabs'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
+import type * as WebToggleButton from '@gild-ui/react/ToggleButton'
+import type * as PhoneToggleButton from '@gild-ui/react-native/ToggleButton'
 import type * as WebTooltip from '@gild-ui/react/Tooltip'
 import type * as PhoneTooltip from '@gild-ui/react-native/Tooltip'
 import type * as WebTypography from '@gild-ui/react/Typography'
@@ -228,6 +230,11 @@ type Components = {
   TabScrollButton: [WebTabs.TabScrollButtonProps, PhoneTabs.TabScrollButtonProps]
   Tabs: [WebTabs.TabsProps, PhoneTabs.TabsProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
+  ToggleButton: [WebToggleButton.ToggleButtonProps, PhoneToggleButton.ToggleButtonProps]
+  ToggleButtonGroup: [
+    WebToggleButton.ToggleButtonGroupProps,
+    PhoneToggleButton.ToggleButtonGroupProps,
+  ]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]
   TooltipGroup: [WebTooltip.TooltipGroupProps, PhoneTooltip.TooltipGroupProps]
   Typography: [WebTypography.TypographyProps, PhoneTypography.TypographyProps]

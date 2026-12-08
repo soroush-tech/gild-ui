@@ -1,55 +1,31 @@
 'use client'
 
 import { useMemo } from 'react'
-import { ToggleButtonGroupContext, type ToggleButtonValue } from '../ToggleButtonGroupContext'
-import { ButtonGroup, type ButtonGroupProps } from '../../ButtonGroup'
+import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
+import { ButtonGroup } from '../../ButtonGroup'
 import { styled } from '../../style/styled'
-import { type StyleTheme } from '../../theme/themes'
 import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
-import type { StyleOverride } from '#overrides'
+import type { ButtonColor } from '@gild-ui/shared/props/Button'
+import type { ButtonGroupOrientation } from '@gild-ui/shared/props/ButtonGroup'
+import type { ToggleButtonValue } from '@gild-ui/shared/props/ToggleButton'
+import {
+  nextToggleGroupValue,
+  toggleButtonGroupStyles,
+} from '@gild-ui/shared/styles/ToggleButtonGroup'
+import type { ToggleButtonGroupProps } from './ToggleButtonGroup.types'
 
-export interface ToggleButtonGroupProps extends Omit<
-  ButtonGroupProps,
-  'variant' | 'onChange' | 'style'
-> {
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-  /** Selected value(s) - single when `isExclusive`, array otherwise. Controlled. */
-  value?: ToggleButtonValue | ToggleButtonValue[] | null
-  /**
-   * Fired with the next selection: a single value or `null` when `isExclusive`,
-   * an array (possibly empty) otherwise.
-   */
-  onChange?: (value: ToggleButtonValue | ToggleButtonValue[] | null) => void
-  /** Only one child value can be selected at a time. Default: `false`. */
-  isExclusive?: boolean
-}
+export type { ToggleButtonGroupProps } from './ToggleButtonGroup.types'
 
 interface GroupRootProps {
-  orientation?: NonNullable<ButtonGroupProps['orientation']>
-  color?: NonNullable<ButtonGroupProps['color']>
-}
-
-// ButtonGroup's outlined divider logic clears each trailing child's leading border
-// edge; restore it on selected children so their active-color outline stays closed.
-const selectedEdgeStyles = ({
-  theme,
-  orientation = 'horizontal',
-  color = themeDefault(theme, 'neutralColor', 'default'),
-}: GroupRootProps & { theme: StyleTheme }) => {
-  const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderLeftColor'
-  return {
-    '& > [aria-pressed="true"]:not(:first-of-type)': {
-      [edge]: theme.palette[color].main,
-    },
-  }
+  orientation?: ButtonGroupOrientation
+  color?: ButtonColor
 }
 
 const ToggleButtonGroupRoot = styled(ButtonGroup, {
   name: 'ToggleButtonGroup',
   label: 'ToggleButtonGroup',
-})<GroupRootProps>(selectedEdgeStyles)
+})<GroupRootProps>(toggleButtonGroupStyles)
 
 /**
  * A `ButtonGroup` of `ToggleButton`s with single (exclusive) or multiple selection,
@@ -71,16 +47,7 @@ export function ToggleButtonGroup({
   const color = colorProp ?? themeDefault(theme, 'neutralColor', 'default')
   const context = useMemo(() => {
     const handleToggle = (buttonValue: ToggleButtonValue) => {
-      if (isExclusive) {
-        onChange?.(value === buttonValue ? null : buttonValue)
-        return
-      }
-      const current = Array.isArray(value) ? value : []
-      onChange?.(
-        current.includes(buttonValue)
-          ? current.filter((v) => v !== buttonValue)
-          : [...current, buttonValue]
-      )
+      onChange?.(nextToggleGroupValue(value, buttonValue, isExclusive))
     }
     return { value, onToggle: handleToggle }
   }, [value, onChange, isExclusive])

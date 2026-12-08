@@ -1,10 +1,22 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { StyleOverride } from '#overrides'
+import type { ToggleButtonOwnProps, ToggleButtonValue } from '@gild-ui/shared/props/ToggleButton'
+import type { ButtonProps } from '../../Button/Button.types'
 
-/** The resolved props ToggleButton's styled elements receive - what `ownerState` exposes. */
-export type ToggleButtonOwnerState = Record<string, unknown>
+export type {
+  ToggleButtonOwnerState,
+  ToggleButtonSlot,
+  ToggleButtonThemeConfig,
+} from '@gild-ui/shared/props/ToggleButton'
 
-/** The slots of ToggleButton a theme can style with `styleOverrides`. */
-export type ToggleButtonSlot = 'root'
-
-/** What `theme.components.ToggleButton` takes. */
-export type ToggleButtonThemeConfig = ComponentConfig<ToggleButtonOwnerState, ToggleButtonSlot>
+export interface ToggleButtonProps
+  extends
+    Omit<
+      ButtonProps,
+      'variant' | 'href' | 'target' | 'rel' | 'value' | 'onChange' | 'style' | 'slotProps'
+    >,
+    ToggleButtonOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  /** Fired with the button's `value` when toggled. */
+  onChange?: (value: ToggleButtonValue) => void
+}
