@@ -1,6 +1,8 @@
-import { APP_PACKAGE, CORE_PACKAGE } from '../designSystemPackage'
+import { APP_PACKAGE, CORE_PACKAGE, HYBRID_PACKAGE } from '../designSystemPackage'
 import { posix } from 'node:path'
 import {
+  createHybridProvidersSource,
+  createHybridSetupSource,
   createProvidersSource,
   createSetupSource,
   createThemesSource,
@@ -51,17 +53,25 @@ export interface InitFacts {
   scheme: Scheme
   /** A file's content, by its path from the app's root, or `undefined` when there is none. */
   readFile: (path: string) => string | undefined
+  /**
+   * For an app of React Native that runs on the web too, which init sets up with
+   * `@gild-ui/react-hybrid` (`hasDesignSystem` then says whether it has that package): whether it has
+   * `react-native-svg`, which draws the vector shapes on a phone. `undefined` for a React app.
+   */
+  hybrid?: { hasSvg: boolean }
 }
 
 const SETUP_DOCS = 'https://gild-ui.soroush.design/react/installation/'
+const HYBRID_DOCS = 'https://gild-ui.soroush.design/react-hybrid/'
 
 /** The command that adds Gild UI with the app's own package manager, running no scripts. */
 export function createInstallCommand(
   { name, isYarnBerry }: PackageManager,
-  version: string
+  version: string,
+  appPackage = APP_PACKAGE
 ): InstallCommand {
   const range = version.includes('-') ? version : `^${version}`
-  const specs = [`${APP_PACKAGE}@${range}`, `${CORE_PACKAGE}@${range}`]
+  const specs = [`${appPackage}@${range}`, `${CORE_PACKAGE}@${range}`]
   if (name === 'yarn' && isYarnBerry) {
     return { command: 'yarn', args: ['add', ...specs], env: { YARN_ENABLE_SCRIPTS: 'false' } }
   }
@@ -86,6 +96,7 @@ function describeRootProblem(facts: InitFacts): string {
 
 /** Works out the changes, reading files through `facts.readFile` and writing nothing. */
 export function planInit(facts: InitFacts): Plan {
+  if (facts.hybrid) return planHybridInit(facts, facts.hybrid)
   const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
   const extension = facts.isTypeScript ? 'ts' : 'js'
   const themeDir =
@@ -96,8 +107,14 @@ export function planInit(facts: InitFacts): Plan {
   const providersPath = `${themeDir}/Providers.${extension}`
   const setupPath = `${themeDir}/setup.${extension}`
   const style = facts.root ? readExtensionStyle(facts.root.source) : ''
+  const templates: ThemeTemplates = {
+    themes: createThemesSource(facts),
+    providers: (themesImport) => createProvidersSource({ ...facts, themesImport }),
+    setup: (themesImport) =>
+      createSetupSource({ ...facts, themesImport, theme: `themes.${facts.scheme}` }),
+  }
 
-  if (planThemeFiles(plan, facts, { themesPath, providersPath, setupPath, style })) {
+  if (planThemeFiles(plan, facts, { themesPath, providersPath, setupPath, style }, templates)) {
     const hasSetup =
       getOwnership(facts, setupPath) === 'ours' ||
       plan.creates.some((file) => file.path === setupPath)
@@ -115,11 +132,67 @@ export function planInit(facts: InitFacts): Plan {
   return plan
 }
 
+/**
+ * Sets up an app of React Native that runs on the web too with `@gild-ui/react-hybrid`: the themes,
+ * the providers and the setup, in `src/theme` (`theme` in an app with no `src`), and the install. Its
+ * entry is not one standard shape (`registerRootComponent`, `AppRegistry`, Expo Router's root layout),
+ * so init edits none: the lines to add are left to the developer, once, when it writes the files.
+ */
+function planHybridInit(facts: InitFacts, { hasSvg }: { hasSvg: boolean }): Plan {
+  const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
+  const extension = facts.isTypeScript ? 'ts' : 'js'
+  const themeDir = facts.hasSrcFolder ? 'src/theme' : 'theme'
+  const paths: ThemePaths = {
+    themesPath: `${themeDir}/themes.${extension}`,
+    providersPath: `${themeDir}/Providers.${extension}`,
+    setupPath: `${themeDir}/setup.${extension}`,
+    style: '',
+  }
+  const templates: ThemeTemplates = {
+    themes: createThemesSource({ ...facts, appPackage: HYBRID_PACKAGE }),
+    providers: (themesImport) => createHybridProvidersSource({ ...facts, themesImport }),
+    setup: (themesImport) =>
+      createHybridSetupSource({ ...facts, themesImport, theme: `themes.${facts.scheme}` }),
+  }
+  const isCreated = (path: string) => plan.creates.some((file) => file.path === path)
+
+  if (planThemeFiles(plan, facts, paths, templates)) {
+    if (isCreated(paths.setupPath)) {
+      plan.manual.push(
+        `Call setup() before anything renders, first thing in the entry of the app (the file that calls registerRootComponent or AppRegistry.registerComponent, or app/_layout of Expo Router): import { setup } from ${paths.setupPath}.`
+      )
+    }
+    if (isCreated(paths.providersPath)) {
+      plan.manual.push(
+        `Wrap what the root component renders in <Providers> (import { Providers } from ${paths.providersPath}): the App given to registerRootComponent or AppRegistry, or the root layout of Expo Router.`
+      )
+    }
+  } else {
+    plan.manual.push(`Set up the theme by hand: ${HYBRID_DOCS}`)
+  }
+  if (!hasSvg) {
+    plan.manual.push(
+      'On a phone, the vector shapes (Icon, Checkbox, Radio, the progress circles) are drawn with react-native-svg, which this app does not have: add it with the tool that picks the version of your React Native (npx expo install react-native-svg in an Expo app).'
+    )
+  }
+  if (!facts.hasDesignSystem) {
+    plan.install = createInstallCommand(facts.packageManager, facts.version, HYBRID_PACKAGE)
+  }
+  return plan
+}
+
 interface ThemePaths {
   themesPath: string
   providersPath: string
   setupPath: string
   style: ExtensionStyle
+}
+
+/** What init writes into the three files: the themes, and the providers and setup, given their import of the themes. */
+interface ThemeTemplates {
+  themes: string
+  providers: (themesImport: string) => string
+  setup: (themesImport: string) => string
 }
 
 /** Whether a file is missing, was written by init, or by someone else. */
@@ -136,14 +209,15 @@ function getOwnership(facts: InitFacts, path: string): 'missing' | 'ours' | 'the
 function planThemeFiles(
   plan: Plan,
   facts: InitFacts,
-  { themesPath, providersPath, setupPath, style }: ThemePaths
+  { themesPath, providersPath, setupPath, style }: ThemePaths,
+  templates: ThemeTemplates
 ): boolean {
   const themes = getOwnership(facts, themesPath)
   const providers = getOwnership(facts, providersPath)
   const setup = getOwnership(facts, setupPath)
 
   if (themes === 'missing') {
-    plan.creates.push({ path: themesPath, content: createThemesSource(facts) })
+    plan.creates.push({ path: themesPath, content: templates.themes })
   } else if (themes === 'theirs') {
     plan.skips.push({ path: themesPath, reason: 'exists, and init did not write it' })
   }
@@ -156,10 +230,9 @@ function planThemeFiles(
       reason: `would read ${themesPath}, which init did not write`,
     })
   } else if (providers === 'missing') {
-    const themesImport = toImportSpecifier(providersPath, themesPath, style)
     plan.creates.push({
       path: providersPath,
-      content: createProvidersSource({ ...facts, themesImport }),
+      content: templates.providers(toImportSpecifier(providersPath, themesPath, style)),
     })
   }
 
@@ -173,11 +246,7 @@ function planThemeFiles(
   } else if (setup === 'missing') {
     plan.creates.push({
       path: setupPath,
-      content: createSetupSource({
-        ...facts,
-        themesImport: toImportSpecifier(setupPath, themesPath, style),
-        theme: `themes.${facts.scheme}`,
-      }),
+      content: templates.setup(toImportSpecifier(setupPath, themesPath, style)),
     })
   }
 

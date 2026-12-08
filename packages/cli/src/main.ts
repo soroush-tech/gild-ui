@@ -34,7 +34,9 @@ export const HELP: Readonly<Record<string, string>> = {
   init: `Usage: ${BIN} init [options]
 
 Sets Gild UI up in the React app in this folder, or in a workspace's root that holds
-one app. It shows every change first, and writes nothing until you say yes.
+one app: @gild-ui/react, or in an app of React Native that runs on the web too
+(react-dom), @gild-ui/react-hybrid. It shows every change first, and writes nothing until
+you say yes.
 
 Options:
   -y, --yes               apply without asking

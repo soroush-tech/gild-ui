@@ -267,6 +267,27 @@ It is careful with your app:
 Next.js, Vike and React Router apps are refused for now, with a pointer to the
 [setup guide](https://gild-ui.soroush.design/react/installation/).
 
+### An app of React Native that runs on the web too
+
+An app of React Native or Expo with `react-dom` in its dependencies (Expo's web build) runs on the web
+and on a phone, so `init` sets it up with
+[`@gild-ui/react-hybrid`](https://gild-ui.soroush.design/react-hybrid/), the components written once for
+both, and checks your React against that package's range:
+
+- It writes `src/theme/` (`theme/` in an app with no `src`): `themes`, as for React; `Providers`, with
+  every theme, `ThemeScript` and the base page styles for the web, and the `PortalHost` a phone's
+  overlays open in; and `setup`, which configures the engine once.
+- It installs `@gild-ui/react-hybrid` and `@gild-ui/core` with your own package manager.
+- An app of React Native is started by `registerRootComponent`, `AppRegistry` or Expo Router's root
+  layout, no one standard shape, so it edits none: it prints the lines to add - `setup()` first in the
+  entry, and `<Providers>` around what the root component renders.
+- A phone draws the vector shapes (`Icon`, `Checkbox`, `Radio`, the progress circles) with
+  `react-native-svg`; an app that does not have it is told to add it with the tool that picks the
+  version of its React Native (`npx expo install react-native-svg`).
+
+An app of React Native with no web build is refused, with a pointer to the docs of the hybrid
+package. `create` has no starter of React Native.
+
 ## Move an app forward: `migrate`
 
 Run it in your app's folder:

@@ -1,0 +1,27 @@
+{
+  // An app of the web and React Native as init sets it up: src/theme is init's own output, kept in
+  // sync by src/fixture.test.ts, and App.tsx is the entry the developer wires by hand. It reads the
+  // hybrid package's built types next to this package, as an app reads the published ones; its
+  // imports carry no extension, as an app of React Native writes them.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "types": [],
+    "paths": {
+      "@gild-ui/react-hybrid": ["../../../react-hybrid/dist/web/index.d.mts"],
+      "@gild-ui/react-hybrid/*": ["../../../react-hybrid/dist/web/*.d.mts"],
+      "@gild-ui/core/*": ["../../../core/dist/*.d.mts"]
+    }
+  },
+  "include": ["src"]
+}

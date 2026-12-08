@@ -24,6 +24,20 @@ and publish the React package before this one, so the version it bundles exists 
 
 An app counts as set up when it has `@gild-ui/react` as a dependency.
 
+**An app of React Native that runs on the web too** (`isHybridApp`: `react-native` or Expo, with
+`react-dom`) is set up with `@gild-ui/react-hybrid` instead, the components written once for both; it
+counts as set up when it has that package. The pick is made from the dependencies, with no option: such
+an app has one package that fits it, and an app of React Native with no web build is refused, as
+`@gild-ui/react-native` is not `init`'s. The hybrid package is in the lockstep family, so it is installed
+at the React package's version; its React range is read from `packages/react-hybrid/package.json` at
+build time (`HYBRID_REACT_RANGE`). `planInit` writes its own `themes`, `Providers` (every theme,
+`ThemeScript` and `Global` for the web, `PortalHost` for a phone) and `setup` into `src/theme`
+(`theme` with no `src`), and edits no file: an app of React Native starts in no one standard shape
+(`registerRootComponent`, `AppRegistry`, Expo Router's root layout), so the lines to add are printed,
+once, when the files are written. `react-native-svg` is never installed - only the app's own tool
+(`npx expo install`) picks a version its React Native takes - and a closing line says to add it when
+the app has none. `create` has no starter of React Native. Its fixture is `type-tests/init-hybrid`.
+
 Publish this package first: Gild UI's release names its exact version. CD orders an
 `all` run dependencies-first.
 
@@ -310,7 +324,8 @@ install, and the registry read of `--tag`; no path outside the app, and no symbo
 
 - `pnpm test:coverage`: unit tests in Node, 100% coverage.
 - `pnpm test:types`: builds Gild UI, then typechecks `type-tests/init`, the strictest app
-  `init` writes into, and `type-tests/create-vike`, the TypeScript app the Vike starter writes,
+  `init` writes into, `type-tests/init-hybrid`, the files it writes in an app of the web and React
+  Native, and `type-tests/create-vike`, the TypeScript app the Vike starter writes,
   sample data pages included, under its own `tsconfig.json`. `src/fixture.test.ts` and `src/create/vike/vike.test.ts` keep
   them equal to what the commands write; after a template change, update them with `vitest run -u`.
 - `pnpm smoke:create [--lang ts|js] [--pm npm|pnpm] [--sample-data]`, from the repo's root: packs

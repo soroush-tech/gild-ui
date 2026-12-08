@@ -1,6 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import {
+  createHybridProvidersSource,
+  createHybridSetupSource,
   createProvidersSource,
   createSetupSource,
   createThemesSource,
@@ -120,6 +122,72 @@ describe('createProvidersSource', () => {
     expect(source).toContain('createElement(\n    ThemeProvider,\n    { themes, defaultTheme },')
     expect(source).not.toContain('ThemeSetProviderProps')
     expect(source).toContain("import themes from './themes.js'")
+  })
+})
+
+describe('the files of an app of the web and React Native', () => {
+  it('types the components of the themes by the hybrid package', () => {
+    expect(
+      createThemesSource({ isTypeScript: true, appPackage: '@gild-ui/react-hybrid' })
+    ).toContain("import type { ThemeComponents } from '@gild-ui/react-hybrid'")
+  })
+
+  it('renders every theme, the script of the stored one, the base styles and the host of the portals', () => {
+    const source = createHybridProvidersSource({
+      isTypeScript: true,
+      scheme: 'dark',
+      themesImport: './themes',
+    })
+    expect(source.startsWith(MARKER)).toBe(true)
+    expect(source).toContain("import type { ReactNode } from 'react'")
+    expect(source).toContain("} from '@gild-ui/react-hybrid'")
+    expect(source).toContain("import { globalStyles } from '@gild-ui/react-hybrid/engine'")
+    expect(source).toContain("defaultTheme = 'dark'")
+    expect(source).toContain(
+      'createElement<ThemeSetProviderProps<typeof themes>>(\n    ThemeProvider,\n    { themes, defaultTheme },'
+    )
+    expect(source).toContain(
+      'createElement(ThemeScript, { names: Object.keys(themes), defaultTheme })'
+    )
+    expect(source).toContain('createElement(Global, { styles: globalStyles })')
+    expect(source).toContain('createElement(PortalHost, null, children)')
+    expect(source).not.toMatch(/<\/\w|\/>/)
+  })
+
+  it('has no types in a JavaScript app', () => {
+    const source = createHybridProvidersSource({
+      isTypeScript: false,
+      scheme: 'light',
+      themesImport: './themes.js',
+    })
+    expect(source).not.toContain('ReactNode')
+    expect(source).not.toContain('ThemeSetProviderProps')
+    expect(source).toContain(
+      "import { Global, PortalHost, ThemeProvider, ThemeScript } from '@gild-ui/react-hybrid'"
+    )
+    expect(source).toContain("export function Providers({ children, defaultTheme = 'light' }) {")
+  })
+
+  it('configures the engine of the hybrid package with the theme the app starts in', () => {
+    const ts = createHybridSetupSource({
+      isTypeScript: true,
+      themesImport: './themes',
+      theme: 'themes.light',
+    })
+    expect(ts.startsWith(`${MARKER} Configures the engine once, on the web and on a phone.`)).toBe(
+      true
+    )
+    expect(ts).toContain("import { configure } from '@gild-ui/react-hybrid/engine'")
+    expect(ts).toContain(
+      'export function setup(): void {\n  configure({ serverTheme: themes.light })\n}'
+    )
+    const js = createHybridSetupSource({
+      isTypeScript: false,
+      themesImport: './themes.js',
+      theme: 'themes.dark',
+    })
+    expect(js).toContain('export function setup() {')
+    expect(js).toContain("import themes from './themes.js'")
   })
 })
 
