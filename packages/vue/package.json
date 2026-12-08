@@ -69,6 +69,7 @@
     "./RangeInput": "./src/RangeInput/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
+    "./Tooltip": "./src/Tooltip/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
     "./Zoom": "./src/Zoom/index.ts",
@@ -477,6 +478,16 @@
         "require": {
           "types": "./dist/ThemeProvider.d.cts",
           "default": "./dist/ThemeProvider.cjs"
+        }
+      },
+      "./Tooltip": {
+        "import": {
+          "types": "./dist/Tooltip.d.mts",
+          "default": "./dist/Tooltip.mjs"
+        },
+        "require": {
+          "types": "./dist/Tooltip.d.cts",
+          "default": "./dist/Tooltip.cjs"
         }
       },
       "./Typography": {

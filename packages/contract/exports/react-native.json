@@ -391,6 +391,19 @@
       "values": ["ThemeProvider"],
       "types": []
     },
+    "./Tooltip": {
+      "values": ["Tooltip", "TooltipGroup"],
+      "types": [
+        "TooltipForwardedProps",
+        "TooltipGroupProps",
+        "TooltipOwnerState",
+        "TooltipPlacement",
+        "TooltipProps",
+        "TooltipSlot",
+        "TooltipSlots",
+        "TooltipThemeConfig"
+      ]
+    },
     "./Typography": {
       "values": ["Typography"],
       "types": [

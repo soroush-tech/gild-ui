@@ -38,6 +38,7 @@ import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
 import type { PopoverThemeConfig } from '@gild-ui/shared/props/Popover'
 import type { RangeInputThemeConfig } from '@gild-ui/shared/props/RangeInput'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
+import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
 import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
 import type { BreadcrumbsThemeConfig } from './Breadcrumbs/Breadcrumbs.types'
@@ -92,6 +93,7 @@ export interface ThemeComponents {
   Popover?: PopoverThemeConfig
   RangeInput?: RangeInputThemeConfig
   TextInput?: TextInputThemeConfig
+  Tooltip?: TooltipThemeConfig
   Typography?: TypographyThemeConfig
   View?: ViewThemeConfig
 }

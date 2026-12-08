@@ -45,6 +45,7 @@ import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as RangeInput from './RangeInput'
 import * as Autocomplete from './Autocomplete'
+import * as Tooltip from './Tooltip'
 
 interface Names {
   values: string[]
@@ -101,6 +102,7 @@ const entries = {
   './Popover': Popover,
   './RangeInput': RangeInput,
   './Autocomplete': Autocomplete,
+  './Tooltip': Tooltip,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -158,6 +160,7 @@ const added: Record<string, Names> = {
   './RangeInput': { values: [], types: ['RangeInputEmits', 'RangeInputSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
+  './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },
   './Typography': { values: [], types: ['TypographySlots'] },
   './View': { values: [], types: ['ViewSlots'] },
   './Zoom': { values: [], types: ['ZoomEmits', 'ZoomSlots'] },
@@ -182,6 +185,8 @@ const left: Record<string, Names> = {
   },
   './Direction': { values: [], types: ['DirectionProps'] },
   './engine': { values: ['CacheProvider'], types: [] },
+  // React's `TooltipForwardedProps` types the props its child is cloned with; a Vue child is a slot.
+  './Tooltip': { values: [], types: ['TooltipForwardedProps'] },
   './Modal': {
     values: ['ModalManager', 'exposeToAria', 'hideFromAria', 'useModal'],
     types: [

@@ -502,6 +502,21 @@
       "values": ["ThemeProvider"],
       "types": ["ThemeProviderProps"]
     },
+    "./Tooltip": {
+      "values": ["Tooltip", "TooltipGroup"],
+      "types": [
+        "TooltipElements",
+        "TooltipEmits",
+        "TooltipGroupProps",
+        "TooltipGroupSlots",
+        "TooltipOwnerState",
+        "TooltipPlacement",
+        "TooltipProps",
+        "TooltipSlot",
+        "TooltipSlots",
+        "TooltipThemeConfig"
+      ]
+    },
     "./Typography": {
       "values": ["Typography"],
       "types": [

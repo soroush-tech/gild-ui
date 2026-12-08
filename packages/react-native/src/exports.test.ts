@@ -47,6 +47,7 @@ import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as RangeInput from './RangeInput'
 import * as Autocomplete from './Autocomplete'
+import * as Tooltip from './Tooltip'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
 vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))
@@ -108,6 +109,7 @@ const entries = {
   './Popover': Popover,
   './RangeInput': RangeInput,
   './Autocomplete': Autocomplete,
+  './Tooltip': Tooltip,
 }
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria

@@ -38,6 +38,7 @@
     "Portal",
     "RangeInput",
     "TextInput",
+    "Tooltip",
     "Typography",
     "View",
     "Zoom"
@@ -81,6 +82,7 @@
     "Portal",
     "RangeInput",
     "TextInput",
+    "Tooltip",
     "Typography",
     "View",
     "Zoom"

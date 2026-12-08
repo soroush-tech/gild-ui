@@ -88,6 +88,8 @@ import type * as WebRangeInput from '@gild-ui/react/RangeInput'
 import type * as PhoneRangeInput from '@gild-ui/react-native/RangeInput'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
+import type * as WebTooltip from '@gild-ui/react/Tooltip'
+import type * as PhoneTooltip from '@gild-ui/react-native/Tooltip'
 import type * as WebTypography from '@gild-ui/react/Typography'
 import type * as PhoneTypography from '@gild-ui/react-native/Typography'
 import type * as WebView from '@gild-ui/react/View'
@@ -146,6 +148,8 @@ type Components = {
   Portal: [WebPortal.PortalProps, PhonePortal.PortalProps]
   RangeInput: [WebRangeInput.RangeInputProps, PhoneRangeInput.RangeInputProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
+  Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]
+  TooltipGroup: [WebTooltip.TooltipGroupProps, PhoneTooltip.TooltipGroupProps]
   Typography: [WebTypography.TypographyProps, PhoneTypography.TypographyProps]
   View: [WebView.ViewProps, PhoneView.ViewProps]
   Zoom: [WebZoom.ZoomProps, PhoneZoom.ZoomProps]

@@ -9,6 +9,11 @@ import {
   type SyntheticEvent,
 } from 'react'
 import { useControlled } from '@gild-ui/hooks/useControlled'
+import {
+  createTooltipDelays,
+  isTooltipKeyboardFocus,
+  type TooltipDelays,
+} from '@gild-ui/shared/dom/tooltip'
 import { useTheme } from '../../styleEngine'
 import { TooltipGroupContext, getThemeTooltipGroup } from '../TooltipGroupContext'
 
@@ -37,16 +42,6 @@ export interface UseTooltipParams {
 
 type Handler = (event: SyntheticEvent) => void
 
-// Keyboard focus - not a press with the pointer - is what a tooltip answers.
-const isKeyboardFocus = (event: SyntheticEvent) => {
-  try {
-    return (event.target as Element).matches(':focus-visible')
-  } catch {
-    // A browser with no :focus-visible takes every focus as keyboard focus.
-    return true
-  }
-}
-
 /**
  * The state of a tooltip: whether it is open (its own, or its owner's), the timers that open and
  * close it, and the handlers its child and the tooltip itself take. Opening and closing are
@@ -69,60 +64,43 @@ export function useTooltip({
   skipDelayDuration = 0,
 }: Readonly<UseTooltipParams>) {
   const [isOpen, setIsOpen] = useControlled({ controlled: isOpenProp, default: defaultOpen })
-  const timer = useRef<number | undefined>(undefined)
   // In a group, one that opens just after another closed - or while one is open - needs no
   // delay, and the one still showing closes. A tooltip the app controls is left out of it.
   const theme = useTheme()
   const nearestGroup = useContext(TooltipGroupContext)
   const group =
-    nearestGroup ?? (skipDelayDuration > 0 ? getThemeTooltipGroup(theme, skipDelayDuration) : null)
+    nearestGroup ??
+    (skipDelayDuration > 0
+      ? getThemeTooltipGroup<Event | SyntheticEvent>(theme, skipDelayDuration)
+      : null)
   const latest = useRef({ isOpen, isOpenProp, isAtPoint, onOpen, onClose, group })
   useEffect(() => {
     latest.current = { isOpen, isOpenProp, isAtPoint, onOpen, onClose, group }
   })
 
-  const clear = useCallback(() => window.clearTimeout(timer.current), [])
-
-  // Closes it now, for the group when another tooltip of it opens.
-  const closeNow = useCallback(
-    (event: Event | SyntheticEvent) => {
-      clear()
-      const current = latest.current
-      setIsOpen(false)
-      current.onClose?.(event)
-    },
-    [clear, setIsOpen]
+  // The timers are `@gild-ui/shared`'s, made once, as they are first needed: they read the tooltip
+  // as it is when they run.
+  const delays = useRef<TooltipDelays<Event | SyntheticEvent> | null>(null)
+  const getDelays = useCallback(() => {
+    delays.current ??= createTooltipDelays(() => latest.current, setIsOpen)
+    return delays.current
+  }, [setIsOpen])
+  const ask = useCallback(
+    (next: boolean, event: Event | SyntheticEvent, delay: number) =>
+      getDelays().ask(next, event, delay),
+    [getDelays]
   )
+
   const isInGroup = group !== null && isOpenProp === undefined
   useEffect(() => {
     if (!isInGroup || !isOpen) return undefined
+    const { closeNow } = getDelays()
     group.open(closeNow)
     return () => group.release(closeNow)
-  }, [group, isInGroup, isOpen, closeNow])
+  }, [group, isInGroup, isOpen, getDelays])
   const getEnterDelay = () => (isInGroup && group.shouldSkipDelay() ? 0 : enterDelay)
 
-  // Asks to open or close after a delay; the last ask wins.
-  const ask = useCallback(
-    (next: boolean, event: Event | SyntheticEvent, delay: number) => {
-      clear()
-      timer.current = window.setTimeout(() => {
-        const current = latest.current
-        if (current.isOpen === next) return
-        // An open asked for before the tooltip was put at a point is dropped; a close is not.
-        if (next && current.isAtPoint) return
-        if (current.isOpenProp === undefined) {
-          if (next) current.group?.closeActive(event)
-          else current.group?.release(closeNow)
-          setIsOpen(next)
-        }
-        const notify = next ? current.onOpen : current.onClose
-        notify?.(event)
-      }, delay)
-    },
-    [clear, setIsOpen, closeNow]
-  )
-
-  useEffect(() => clear, [clear])
+  useEffect(() => () => delays.current?.clear(), [])
 
   useEffect(() => {
     if (!isOpen) return undefined
@@ -151,7 +129,8 @@ export function useTooltip({
       if (shouldOpenOnHover) ask(false, event, leaveDelay)
     },
     onFocus: (event) => {
-      if (shouldOpenOnFocus && isKeyboardFocus(event)) ask(true, event, getEnterDelay())
+      if (shouldOpenOnFocus && isTooltipKeyboardFocus(event.target))
+        ask(true, event, getEnterDelay())
     },
     onBlur: (event) => {
       if (shouldOpenOnFocus) ask(false, event, leaveDelay)
@@ -175,7 +154,7 @@ export function useTooltip({
   // On the tooltip: a pointer that has moved onto it keeps it open, and closes it as it leaves.
   const surfaceHandlers = {
     onMouseEnter: () => {
-      if (shouldOpenOnHover) clear()
+      if (shouldOpenOnHover) getDelays().clear()
     },
     onMouseLeave: (event: SyntheticEvent) => {
       if (shouldOpenOnHover) ask(false, event, leaveDelay)

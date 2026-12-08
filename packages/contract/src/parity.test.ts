@@ -105,8 +105,10 @@ import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
 import { Checkbox } from '@gild-ui/vue/Checkbox'
 import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
 import { Autocomplete as ReactAutocomplete } from '@gild-ui/react/Autocomplete'
+import { Tooltip as ReactTooltip } from '@gild-ui/react/Tooltip'
 import { RangeInput } from '@gild-ui/vue/RangeInput'
 import { Autocomplete } from '@gild-ui/vue/Autocomplete'
+import { Tooltip } from '@gild-ui/vue/Tooltip'
 
 configureReact({ serverTheme: darkTheme })
 configureVue({ serverTheme: darkTheme })
@@ -2497,6 +2499,48 @@ const mountedCases: ReadonlyArray<{
       }),
     vue: () => h(Autocomplete, { id: 'a', options: [], isLoading: true, loadingText: 'Wait' }),
     interact: pressOnField('ArrowDown'),
+  },
+  {
+    name: 'Tooltip open with an arrow, describing its child, its description kept',
+    web: () =>
+      createElement(
+        ReactTooltip,
+        {
+          title: 'Saves the file',
+          defaultOpen: true,
+          shouldDescribeChild: true,
+          isDescriptionPersistent: true,
+          hasArrow: true,
+          'data-testid': 'tip',
+        },
+        createElement('button', { type: 'button' }, 'Save')
+      ),
+    vue: () =>
+      h(
+        Tooltip,
+        {
+          title: 'Saves the file',
+          defaultOpen: true,
+          shouldDescribeChild: true,
+          isDescriptionPersistent: true,
+          hasArrow: true,
+          'data-testid': 'tip',
+        },
+        () => h('button', { type: 'button' }, 'Save')
+      ),
+  },
+  {
+    name: 'Tooltip open at the start, without an arrow',
+    web: () =>
+      createElement(
+        ReactTooltip,
+        { title: 'Back', defaultOpen: true, placement: 'left', hasArrow: false },
+        createElement('button', { type: 'button' }, '<')
+      ),
+    vue: () =>
+      h(Tooltip, { title: 'Back', defaultOpen: true, placement: 'left', hasArrow: false }, () =>
+        h('button', { type: 'button' }, '<')
+      ),
   },
 ]
 

@@ -1,50 +1,53 @@
-import type { ThemeBackground, ThemeRadii, ThemeText, ThemeZOrder } from '@gild-ui/core/theme'
-import type { ComponentConfig } from '../theme/themes'
+import type {
+  ElementType,
+  HTMLAttributes,
+  ReactElement,
+  ReactNode,
+  Ref,
+  SyntheticEvent,
+} from 'react'
+import type { SlotProps, StyleOverride } from '#overrides'
+import type { TooltipOwnProps, TooltipSlot } from '@gild-ui/shared/props/Tooltip'
 
-/** The defaults a theme may set for every `Tooltip`. */
-export interface TooltipOwnerState {
-  borderRadius?: keyof ThemeRadii
-  bg?: keyof ThemeBackground
-  textColor?: keyof ThemeText
-  placement?:
-    | 'top'
-    | 'top-start'
-    | 'top-end'
-    | 'bottom'
-    | 'bottom-start'
-    | 'bottom-end'
-    | 'left'
-    | 'left-start'
-    | 'left-end'
-    | 'right'
-    | 'right-start'
-    | 'right-end'
-    | 'auto'
-    | 'auto-start'
-    | 'auto-end'
-  hasArrow?: boolean
-  enterDelay?: number
-  leaveDelay?: number
-  enterTouchDelay?: number
-  leaveTouchDelay?: number
-  shouldDescribeChild?: boolean
-  isDescriptionPersistent?: boolean
-  isInteractive?: boolean
-  shouldWrapDisabledChild?: boolean
-  /**
-   * Theme only. With a value above 0, every tooltip under the theme shares one delay window, as in a
-   * `TooltipGroup` of that duration: no enter delay while another is open or within this many
-   * milliseconds of the last close. A `TooltipGroup` around a tooltip wins.
-   */
-  skipDelayDuration?: number
-  shouldOpenOnHover?: boolean
-  shouldOpenOnFocus?: boolean
-  shouldOpenOnTouch?: boolean
-  layer?: keyof ThemeZOrder
+export type {
+  TooltipOwnerState,
+  TooltipPlacement,
+  TooltipSlot,
+  TooltipThemeConfig,
+} from '@gild-ui/shared/props/Tooltip'
+
+export interface TooltipSlots {
+  root?: ElementType
+  arrow?: ElementType
 }
 
-/** The slots of Tooltip a theme can style with `styleOverrides`. */
-export type TooltipSlot = 'root' | 'arrow'
+/**
+ * What a parent that clones its child (a `Menu` with a `Tooltip` for a trigger) hands the tooltip
+ * instead: it is not the tooltip's, so it goes on to the child. The tooltip's own props are left out.
+ */
+export type TooltipForwardedProps = Omit<
+  HTMLAttributes<HTMLElement>,
+  'title' | 'children' | 'className' | 'color' | 'style'
+> & { ref?: Ref<HTMLElement> }
 
-/** What `theme.components.Tooltip` takes. */
-export type TooltipThemeConfig = ComponentConfig<TooltipOwnerState, TooltipSlot>
+export interface TooltipProps extends TooltipForwardedProps, TooltipOwnProps {
+  /**
+   * The one element the tooltip is about - it holds a `ref` and takes the handlers. Without it, the
+   * tooltip is at `anchorPosition`, and open when `isOpen` says so.
+   */
+  children?: ReactElement
+  /** What the tooltip says. Nothing says no tooltip. */
+  title?: ReactNode
+  /** Swaps the element a part is drawn as - it keeps its styles. `root` is the surface. */
+  slots?: TooltipSlots
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is the surface. The arrow's position is the tooltip's. */
+  slotProps?: SlotProps<TooltipSlot>
+  /** Overrides the CSS of the surface: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  style?: StyleOverride
+  /** Fired when it asks to open. */
+  onOpen?: (event: Event | SyntheticEvent) => void
+  /** Fired when it asks to close. */
+  onClose?: (event: Event | SyntheticEvent) => void
+  className?: string
+  'data-testid'?: string
+}

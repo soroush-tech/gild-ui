@@ -200,6 +200,17 @@ import type {
   AutocompleteProps as VueAutocomplete,
   AutocompleteSlots,
 } from '@gild-ui/vue/Autocomplete'
+import type {
+  TooltipProps as WebTooltip,
+  TooltipGroupProps as WebTooltipGroup,
+} from '@gild-ui/react/Tooltip'
+import type {
+  TooltipEmits,
+  TooltipProps as VueTooltip,
+  TooltipSlots,
+  TooltipGroupProps as VueTooltipGroup,
+  TooltipGroupSlots,
+} from '@gild-ui/vue/Tooltip'
 import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
@@ -399,6 +410,12 @@ interface OwnForms {
   RangeInput: 'marks' | 'formatValueLabel'
   /** What an option's row draws: a function that returns a node in React, the `option` scoped slot in Vue. */
   Autocomplete: 'renderOption'
+  /**
+   * The element swap takes a component or a tag in Vue (its type is `TooltipElements`: Vue's
+   * `TooltipSlots` is its slots), and React 19's `ref` prop is in Vue what the template ref exposes,
+   * the `element` the tooltip is about.
+   */
+  Tooltip: 'slots' | 'ref'
 }
 type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
 
@@ -980,3 +997,27 @@ export const autocomplete: [
     'change' | 'inputChange' | 'update:modelValue' | 'update:inputValue'
   >,
 ] = [true, true, true, true, true, true, true]
+
+export const tooltip: [
+  SameProps<
+    WebTooltip,
+    VueTooltip,
+    keyof TooltipSlots | OwnForm<'Tooltip'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebTooltip, VueTooltip, VueAdd<'Tooltip'>, VueAttributes>,
+  SameSlots<WebTooltip, TooltipSlots, NotSlot<'Tooltip'>>,
+  SameThemeSlots<WebTooltip, VueTooltip>,
+  SameSlotAttributes<WebTooltip, VueTooltip>,
+  SameStyle<WebTooltip, VueTooltip>,
+  Equal<keyof TooltipEmits, 'open' | 'close' | 'update:isOpen'>,
+] = [true, true, true, true, true, true, true]
+
+// It renders nothing of its own: it has no element, so no attributes.
+export const tooltipGroup: [
+  SameProps<WebTooltipGroup, VueTooltipGroup, keyof TooltipGroupSlots | OwnForm<'TooltipGroup'>>,
+  OnlyAdds<WebTooltipGroup, VueTooltipGroup, VueAdd<'TooltipGroup'>>,
+  SameSlots<WebTooltipGroup, TooltipGroupSlots, NotSlot<'TooltipGroup'>>,
+  SameThemeSlots<WebTooltipGroup, VueTooltipGroup>,
+  SameStyle<WebTooltipGroup, VueTooltipGroup>,
+] = [true, true, true, true, true]
