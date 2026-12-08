@@ -11,8 +11,7 @@ import type {
   NativeSelectVariant,
 } from '../props/NativeSelect'
 import type { StyleTheme, Theme } from '../theme/themes'
-import { getFocusRing, getInputMinWidth } from './inputStyles'
-import { inputVariantStyles } from './inputVariantStyles'
+import { inputFrameStyles } from './inputFrame'
 
 // --- Root ---------------------------------------------------------------------
 
@@ -70,63 +69,8 @@ const backgroundStyle = ({
   }
 }
 
-const colorBorder = ({
-  theme,
-  color = themeDefault(theme, 'color', 'primary'),
-  error,
-}: RootStyleProps) => {
-  return {
-    borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.light`),
-  }
-}
-
-const focusWithinColor = ({
-  theme,
-  color = themeDefault(theme, 'color', 'primary'),
-  error,
-}: RootStyleProps) => {
-  return {
-    '&:focus-within': {
-      borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.main`),
-    },
-  }
-}
-
-// Keyboard-only focus ring on the wrapper (the inner select keeps `outline: none`).
-const focusVisibleRing = ({
-  theme,
-  color = themeDefault(theme, 'color', 'primary'),
-  error,
-}: RootStyleProps) => ({
-  '&:has(:focus-visible)': getFocusRing(theme, color, error),
-})
-
-const borderRadiusStyle = ({
-  variant: v = 'default',
-  borderRadius,
-  theme,
-}: NativeSelectRootProps & { theme?: StyleTheme }) => {
-  if (v === 'underline' || v === 'text' || !borderRadius) return {}
-  return { borderRadius: get(theme, `radii.${borderRadius}`) }
-}
-
-const layoutStyles = ({ theme, fullWidth, disabled }: RootStyleProps) => ({
-  minWidth: getInputMinWidth(theme),
-  ...(fullWidth ? ({ display: 'flex', width: '100%' } as const) : {}),
-  ...(disabled ? ({ opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'none' } as const) : {}),
-})
-
 /** The root, in order: its base, the variant's border, its radius, colors, focus, surface and layout. */
-export const nativeSelectStyles = [
-  baseStyle,
-  inputVariantStyles,
-  borderRadiusStyle,
-  colorBorder,
-  focusWithinColor,
-  focusVisibleRing,
-  backgroundStyle,
-  layoutStyles,
-] as const
+export const nativeSelectStyles = inputFrameStyles(baseStyle, backgroundStyle)
 
 // --- Native select ------------------------------------------------------------
 

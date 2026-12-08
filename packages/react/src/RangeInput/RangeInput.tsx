@@ -8,7 +8,6 @@ import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useFormControl } from '../FormControl'
 import { useRangeInput } from './hooks/useRangeInput'
 import {
-  getMarks,
   isRangeMarkActive,
   rangeInputCenteredTranslate,
   rangeInputInputShouldForwardProp,
@@ -40,6 +39,7 @@ import type { RangeInputOrientation as Orientation } from '@gild-ui/shared/props
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '#overrides'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
+import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/RangeInput'
 import type { RangeInputProps } from './RangeInput.types'
 
 export type { RangeInputProps } from './RangeInput.types'
@@ -162,9 +162,7 @@ export function RangeInput({
   // The `aria-*` attributes go to every thumb's input, each a slider; the `data-*` ones, as `id`, to the
   // first, so a test id names one element. The style props and `style` and `className` stay on the root.
   const [attributes, rest] = splitAttributes(others)
-  const ariaAttributes = Object.fromEntries(
-    Object.entries(attributes).filter(([key]) => key.startsWith('aria-'))
-  )
+  const ariaAttributes = ariaAttributesOf(attributes)
   const dp = useDefaultProps('RangeInput')
   const fc = useFormControl({
     id: idProp,
@@ -173,12 +171,22 @@ export function RangeInput({
     size: sizeProp ?? dp.size,
     color: colorProp ?? dp.color,
   })
-  const color = fc.error ? 'error' : (fc.color ?? 'primary')
-  const step = stepProp === undefined ? (dp.step ?? 1) : stepProp
-  const orientation = orientationProp ?? dp.orientation ?? 'horizontal'
-  const track = trackProp ?? dp.track ?? 'normal'
-  const valueLabel = valueLabelProp ?? dp.valueLabel ?? 'off'
-  const marks = getMarks(marksProp ?? false, step, min, max)
+  const { color, step, shiftStep, orientation, track, valueLabel, shouldSwapThumbs, marks } =
+    resolveRangeInput(
+      {
+        step: stepProp,
+        shiftStep: shiftStepProp,
+        orientation: orientationProp,
+        track: trackProp,
+        valueLabel: valueLabelProp,
+        shouldSwapThumbs: shouldSwapProp,
+        marks: marksProp,
+        min,
+        max,
+      },
+      dp,
+      fc
+    )
 
   const rootRef = useRef<HTMLSpanElement>(null)
   const baseId = useId()
@@ -188,10 +196,10 @@ export function RangeInput({
     min,
     max,
     step,
-    shiftStep: shiftStepProp ?? dp.shiftStep ?? 10,
+    shiftStep,
     marks,
     orientation,
-    shouldSwapThumbs: shouldSwapProp ?? dp.shouldSwapThumbs ?? true,
+    shouldSwapThumbs,
     isDisabled: fc.disabled,
     name,
     rootRef,

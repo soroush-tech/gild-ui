@@ -21,7 +21,7 @@ import type { AlertProps, AlertSeverity, AlertVariant } from './Alert.types'
 interface RootStyle {
   severity: AlertSeverity
   variant: AlertVariant
-  borderRadius?: AlertProps['borderRadius']
+  borderRadius?: NonNullable<AlertProps['borderRadius']>
 }
 
 const AlertRoot = styled('div', {

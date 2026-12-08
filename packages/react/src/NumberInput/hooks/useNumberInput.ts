@@ -51,15 +51,15 @@ export function useNumberInput({
 }: UseNumberInputParams) {
   // Its own number until its owner takes it over. Written here, not with the hooks package: the
   // phone's NumberInput compiles this hook in, and that package depends on no hooks package.
-  const [state, setValue] = useState<number | null>(defaultValue ?? null)
-  const value = valueProp === undefined ? state : valueProp
+  const [ownValue, setOwnValue] = useState<number | null>(defaultValue ?? null)
+  const value = valueProp === undefined ? ownValue : valueProp
   const [draft, setDraft] = useState<string | null>(null)
   const syntax = useMemo(() => getNumberSyntax(locale, format), [locale, format])
   const text = draft ?? (value === null ? '' : formatNumber(value, locale, format))
 
   const update = (next: number | null) => {
     if (next === value) return
-    setValue(next)
+    setOwnValue(next)
     onChange?.(next)
   }
 

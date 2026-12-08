@@ -24,19 +24,18 @@ import {
   menuItemBaseStyles,
   menuItemCheckStyles,
   menuItemDividerStyles,
-  menuItemEntryShouldForwardProp,
   menuItemEntryStyles,
   menuItemInteractionStyles,
   menuItemLabelStyles,
   menuItemSecondaryActionStyles,
   menuItemShortcutStyles,
-  menuItemShouldForwardProp,
   menuItemSizeStyles,
   menuItemStartIconStyles,
   menuItemSubmenuIconStyles,
   menuItemSubmenuIconTransform,
   type MenuItemRootStyleProps,
 } from '@gild-ui/shared/styles/MenuItem'
+import { menuItemElements } from '@gild-ui/shared/elements/MenuItem'
 import { useMenuListContext, type MenuListContextValue } from '../Menu/MenuListContext'
 import { mergeOverrides } from '#overrides'
 import type { MenuItemProps, MenuItemRole } from './MenuItem.types'
@@ -51,11 +50,7 @@ export type {
   MenuItemTextColor,
 } from './MenuItem.types'
 
-const MenuItemRoot = styled('li', {
-  name: 'MenuItem',
-  label: 'MenuItem',
-  shouldForwardProp: menuItemShouldForwardProp,
-})<MenuItemRootStyleProps>(
+const MenuItemRoot = styled('li', menuItemElements.root)<MenuItemRootStyleProps>(
   menuItemBaseStyles,
   menuItemSizeStyles,
   menuItemDividerStyles,
@@ -63,48 +58,32 @@ const MenuItemRoot = styled('li', {
 )
 
 // A fixed-width slot keeps labels aligned whether or not the checkmark is shown.
-const CheckSlot = styled('span', { name: 'MenuItem', slot: 'check', label: 'MenuItemCheck' })(
-  menuItemCheckStyles
-)
+const CheckSlot = styled('span', menuItemElements.check)(menuItemCheckStyles)
 
 // The menu row's leading column - kept on every row, empty or not, so labels line up.
-const StartIconSlot = styled('span', {
-  name: 'MenuItem',
-  slot: 'startIcon',
-  label: 'MenuItemStartIcon',
-})(menuItemStartIconStyles)
+const StartIconSlot = styled('span', menuItemElements.startIcon)(menuItemStartIconStyles)
 
-const LabelSlot = styled('span', { name: 'MenuItem', slot: 'label', label: 'MenuItemLabel' })(
-  menuItemLabelStyles
-)
+const LabelSlot = styled('span', menuItemElements.label)(menuItemLabelStyles)
 
-const ShortcutSlot = styled('span', {
-  name: 'MenuItem',
-  slot: 'shortcut',
-  label: 'MenuItemShortcut',
-})(menuItemShortcutStyles)
+const ShortcutSlot = styled('span', menuItemElements.shortcut)(menuItemShortcutStyles)
 
 // The chevron points the way the submenu opens.
-const SubmenuIconSlot = styled('span', {
-  name: 'MenuItem',
-  slot: 'submenuIcon',
-  label: 'MenuItemSubmenuIcon',
-})(menuItemSubmenuIconStyles(dir(menuItemSubmenuIconTransform)))
+const SubmenuIconSlot = styled(
+  'span',
+  menuItemElements.submenuIcon
+)(menuItemSubmenuIconStyles(dir(menuItemSubmenuIconTransform)))
 
 // A row and its submenu sit side by side in a `role="none"` entry - a row can't hold rows - and
 // so do a row and its own control, the row taking the room the control leaves.
-const EntrySlot = styled('li', {
-  name: 'MenuItem',
-  slot: 'entry',
-  label: 'MenuItemEntry',
-  shouldForwardProp: menuItemEntryShouldForwardProp,
-})<{ hasSecondaryAction: boolean }>(menuItemEntryStyles)
+const EntrySlot = styled(
+  'li',
+  menuItemElements.entry
+)<{ hasSecondaryAction: boolean }>(menuItemEntryStyles)
 
-const SecondaryActionSlot = styled('span', {
-  name: 'MenuItem',
-  slot: 'secondaryAction',
-  label: 'MenuItemSecondaryAction',
-})(menuItemSecondaryActionStyles)
+const SecondaryActionSlot = styled(
+  'span',
+  menuItemElements.secondaryAction
+)(menuItemSecondaryActionStyles)
 
 // `:focus-visible` isn't universally supported by `matches()` (older jsdom throws),
 // so treat an unsupported environment as "not keyboard focus".

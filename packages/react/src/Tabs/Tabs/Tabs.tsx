@@ -22,7 +22,6 @@ import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { useTheme } from '../../styleEngine'
 import type { TabsProps } from './Tabs.types'
 import { mergeOverrides } from '#overrides'
-import { themeDefault } from '@gild-ui/core/theme'
 import { dir, keep } from '@umber-style/rtl'
 import { Icon } from '../../Icon'
 import { Tooltip } from '../../Tooltip'
@@ -32,24 +31,17 @@ import { MenuItem } from '../../MenuItem'
 import { TabScrollButton } from '../TabScrollButton'
 import { useTabsOverflow } from '../hooks/useTabsOverflow'
 import { useTabsScroll } from '../hooks/useTabsScroll'
-import {
-  TabIndexContext,
-  TabsContext,
-  type TabRowProps,
-  type TabValue,
-  type TabsContextValue,
-} from '../TabsContext'
+import { TabIndexContext, TabsContext, type TabRowProps, type TabValue } from '../TabsContext'
 import { useTabList } from '../TabListContext'
 import {
   getFocusableValue,
-  getLargestSpace,
-  getPanelId,
-  getTabId,
   moveTabFocus,
   placeTabsIndicator,
   scrollSelectedTabIntoView,
   type TabEntry,
 } from '@gild-ui/shared/dom/tabs'
+import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
+import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
 import {
   tabsEndContentStyles,
   tabsIndicatorStyles,
@@ -191,14 +183,17 @@ export function Tabs({
   // navigation. The look - `style`, `className` and the space props - stays on the root.
   const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
-  const dp = useDefaultProps('Tabs')
-  const variant = variantProp ?? dp.variant ?? 'underline'
-  const color = colorProp ?? dp.color ?? themeDefault(theme, 'color', 'primary')
-  const size = sizeProp ?? dp.size ?? themeDefault(theme, 'size', 'md')
-  const hasDivider = hasDividerProp ?? dp.hasDivider ?? (variant !== 'boxed' && variant !== 'tonal')
-  // A boxed tab, and an enclosed one with no divider to outline it, stands out by its ground.
-  const isFilled = variant === 'boxed' || (variant === 'enclosed' && !hasDivider)
-  const selectedBg = selectedBgProp ?? dp.selectedBg ?? (isFilled ? 'paper' : undefined)
+  const { variant, color, size, hasDivider, selectedBg } = resolveTabs(
+    theme,
+    {
+      variant: variantProp,
+      color: colorProp,
+      size: sizeProp,
+      hasDivider: hasDividerProp,
+      selectedBg: selectedBgProp,
+    },
+    useDefaultProps('Tabs')
+  )
 
   // Rendered by a TabList, these tabs share its TabContext's ids - and so link to its panels.
   const tabList = useTabList()
@@ -222,79 +217,50 @@ export function Tabs({
   )
 
   const focusableValue = getFocusableValue(readTabs(children), selectedValue)
-  // The row's line - the indicator, the enclosed divider and every piece that draws it - is in
-  // the selected tab's color, so it stays one line when that tab has a color of its own.
-  const tabDp = useDefaultProps('Tab')
-  const selectedTab = readTabs(children).find((tab) => tab.value === selectedValue)
-  const selectedColor = selectedTab?.color ?? colorProp ?? tabDp.color ?? color
-  // A row's tabs share its tallest top and bottom padding - a tab's own size sets its type and
-  // its sides - so a smaller tab, stretched to the row's height, keeps its label on the others'
-  // line. Down a column each tab keeps its own.
-  const tabSizes = readTabs(children).map(
-    (tab) => theme.sizes[tab.size ?? sizeProp ?? tabDp.size ?? size]
+  // Down a column each tab keeps its own padding.
+  const { selectedColor, rowPaddingTop, rowPaddingBottom } = tabsRowLook(
+    theme,
+    readTabs(children),
+    {
+      selectedValue,
+      own: { color: colorProp, size: sizeProp },
+      color,
+      size,
+      tabDp: useDefaultProps('Tab'),
+    }
   )
-  const rowPaddingTop =
-    getLargestSpace(tabSizes.map((tabSize) => tabSize.paddingTop)) ?? theme.sizes[size].paddingTop
-  const rowPaddingBottom =
-    getLargestSpace(tabSizes.map((tabSize) => tabSize.paddingBottom)) ??
-    theme.sizes[size].paddingBottom
   // What was set on the row itself, for its tabs - it beats the theme's defaults for every tab.
   const rowProps = useMemo<TabRowProps>(
     () => ({ color: colorProp, textColor, size: sizeProp, selectedBg: selectedBgProp }),
     [colorProp, textColor, sizeProp, selectedBgProp]
   )
 
-  const context = useMemo<TabsContextValue>(
-    () => ({
-      selectedValue,
-      focusableValue,
-      select,
-      onTabClose,
-      shouldAnnounceClose,
-      getTabId: (value) => getTabId(baseId, value),
-      // Only a TabList's TabContext holds TabPanels: without one, there is no panel to point at.
-      getPanelId: (value) => (tabList ? getPanelId(baseId, value) : undefined),
-      isNavigation,
-      isVertical,
-      variant,
-      color,
-      textColor,
-      size,
-      fullWidth,
-      hasDivider,
-      selectedBg,
-      selectedColor,
-      rowPaddingTop,
-      rowPaddingBottom,
-      rowProps,
-      shouldSelectOnFocus,
-      shouldShowScrollButtonsOnMobile,
-    }),
-    [
-      selectedValue,
-      focusableValue,
-      select,
-      onTabClose,
-      shouldAnnounceClose,
-      baseId,
-      tabList,
-      isNavigation,
-      isVertical,
-      variant,
-      color,
-      textColor,
-      size,
-      fullWidth,
-      hasDivider,
-      selectedBg,
-      selectedColor,
-      rowPaddingTop,
-      rowPaddingBottom,
-      rowProps,
-      shouldSelectOnFocus,
-      shouldShowScrollButtonsOnMobile,
-    ]
-  )
+  // The context keeps its identity until one of its parts changes.
+  const [contextOf] = useState(() => shallowMemo(tabsContextValue))
+  const context = contextOf({
+    selectedValue,
+    focusableValue,
+    select,
+    onTabClose,
+    shouldAnnounceClose,
+    baseId,
+    isLinked: tabList !== null,
+    isNavigation,
+    isVertical,
+    variant,
+    color,
+    textColor,
+    size,
+    fullWidth,
+    hasDivider,
+    selectedBg,
+    selectedColor,
+    rowPaddingTop,
+    rowPaddingBottom,
+    rowProps,
+    shouldSelectOnFocus,
+    shouldShowScrollButtonsOnMobile,
+  })
 
   // The indicator sits under (or beside) the selected tab, measured after layout.
   const updateIndicator = useCallback(() => {

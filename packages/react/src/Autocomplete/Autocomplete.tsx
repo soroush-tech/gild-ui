@@ -14,7 +14,6 @@ import { styled } from '../style/styled'
 import { keep } from '@umber-style/rtl'
 import { mergeOverrides, type SlotProps } from '#overrides'
 import type { AutocompleteProps, AutocompleteSlot } from './Autocomplete.types'
-import { space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useTheme } from '../styleEngine'
 import { useFormControl } from '../FormControl'
@@ -31,22 +30,17 @@ import {
   autocompleteHasStatus,
   autocompleteIndicatorLabel,
   autocompleteIndicatorStyles,
-  autocompleteInputShouldForwardProp,
   autocompleteInputStyles,
   autocompleteListAria,
   autocompleteListStyles,
   autocompleteMargin,
   autocompleteOptionLabel,
-  autocompleteOptionShouldForwardProp,
   autocompleteOptionStyles,
   autocompleteOrigins,
-  autocompletePopupShouldForwardProp,
   autocompletePopupStyles,
-  autocompleteRootShouldForwardProp,
   autocompleteRootStyles,
   autocompleteStatusStyles,
   autocompleteTagsStyles,
-  autocompleteWidthStyles,
   filterAutocompleteOptions,
   groupAutocompleteOptions,
   isAutocompleteOptionEqual,
@@ -54,88 +48,58 @@ import {
   type AutocompletePopupStyleProps,
   type AutocompleteRootStyleProps,
 } from '@gild-ui/shared/styles/Autocomplete'
+import { autocompleteElements } from '@gild-ui/shared/elements/Autocomplete'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { useAutocomplete } from './hooks/useAutocomplete'
 
 // ─── Frame ────────────────────────────────────────────────────────────────────
 
-const AutocompleteRoot = styled('div', {
-  name: 'Autocomplete',
-  label: 'Autocomplete',
-  shouldForwardProp: autocompleteRootShouldForwardProp,
-  systemProps: [space, autocompleteWidthStyles],
-})<AutocompleteRootStyleProps>(inputVariantStyles, autocompleteRootStyles)
+const AutocompleteRoot = styled('div', autocompleteElements.root)<AutocompleteRootStyleProps>(
+  inputVariantStyles,
+  autocompleteRootStyles
+)
 
-const AutocompleteTags = styled('span', {
-  name: 'Autocomplete',
-  slot: 'tags',
-  label: 'AutocompleteTags',
-})(autocompleteTagsStyles)
+const AutocompleteTags = styled('span', autocompleteElements.tags)(autocompleteTagsStyles)
 
-const AutocompleteInput = styled('input', {
-  name: 'Autocomplete',
-  slot: 'input',
-  label: 'AutocompleteInput',
-  shouldForwardProp: autocompleteInputShouldForwardProp,
-})<{ sizeToken: keyof Theme['sizes'] }>(autocompleteInputStyles)
+const AutocompleteInput = styled(
+  'input',
+  autocompleteElements.input
+)<{ sizeToken: keyof Theme['sizes'] }>(autocompleteInputStyles)
 
-const AutocompleteClear = styled('button', {
-  name: 'Autocomplete',
-  slot: 'clearIndicator',
-  label: 'AutocompleteClearIndicator',
-})(autocompleteIndicatorStyles)
+const AutocompleteClear = styled(
+  'button',
+  autocompleteElements.clearIndicator
+)(autocompleteIndicatorStyles)
 
-const AutocompletePopupIndicator = styled('button', {
-  name: 'Autocomplete',
-  slot: 'popupIndicator',
-  label: 'AutocompletePopupIndicator',
-})(autocompleteIndicatorStyles)
+const AutocompletePopupIndicator = styled(
+  'button',
+  autocompleteElements.popupIndicator
+)(autocompleteIndicatorStyles)
 
 // ─── The list ─────────────────────────────────────────────────────────────────
 
-const AutocompletePopup = styled('div', {
-  name: 'Autocomplete',
-  slot: 'popup',
-  label: 'AutocompletePopup',
-  shouldForwardProp: autocompletePopupShouldForwardProp,
-})<AutocompletePopupStyleProps>(autocompletePopupStyles(keep(0)))
+const AutocompletePopup = styled(
+  'div',
+  autocompleteElements.popup
+)<AutocompletePopupStyleProps>(autocompletePopupStyles(keep(0)))
 
-const AutocompleteListbox = styled('ul', {
-  name: 'Autocomplete',
-  slot: 'listbox',
-  label: 'AutocompleteListbox',
-})(autocompleteListStyles)
+const AutocompleteListbox = styled('ul', autocompleteElements.listbox)(autocompleteListStyles)
 
-const AutocompleteGroup = styled('li', {
-  name: 'Autocomplete',
-  slot: 'group',
-  label: 'AutocompleteGroup',
-})(autocompleteListStyles)
+const AutocompleteGroup = styled('li', autocompleteElements.group)(autocompleteListStyles)
 
-const AutocompleteGroupLabel = styled('div', {
-  name: 'Autocomplete',
-  slot: 'groupLabel',
-  label: 'AutocompleteGroupLabel',
-})(autocompleteGroupLabelStyles)
+const AutocompleteGroupLabel = styled(
+  'div',
+  autocompleteElements.groupLabel
+)(autocompleteGroupLabelStyles)
 
-const AutocompleteGroupItems = styled('ul', {
-  name: 'Autocomplete',
-  slot: 'groupItems',
-  label: 'AutocompleteGroupItems',
-})(autocompleteListStyles)
+const AutocompleteGroupItems = styled('ul', autocompleteElements.groupItems)(autocompleteListStyles)
 
-const AutocompleteOption = styled('li', {
-  name: 'Autocomplete',
-  slot: 'option',
-  label: 'AutocompleteOption',
-  shouldForwardProp: autocompleteOptionShouldForwardProp,
-})<{ isHighlighted: boolean; isSelected: boolean }>(autocompleteOptionStyles)
+const AutocompleteOption = styled(
+  'li',
+  autocompleteElements.option
+)<{ isHighlighted: boolean; isSelected: boolean }>(autocompleteOptionStyles)
 
-const AutocompleteStatus = styled('li', {
-  name: 'Autocomplete',
-  slot: 'status',
-  label: 'AutocompleteStatus',
-})(autocompleteStatusStyles)
+const AutocompleteStatus = styled('li', autocompleteElements.status)(autocompleteStatusStyles)
 
 // The highlighted option is kept in view as the keys walk the list.
 const useScrollHighlightIntoView = (

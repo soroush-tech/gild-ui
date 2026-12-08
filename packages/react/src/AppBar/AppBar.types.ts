@@ -11,4 +11,5 @@ export type {
 } from '@gild-ui/shared/props/AppBar'
 
 /** Flex's props, with the bar's own in place of Flex's `size` and `position`, and no `bg` (`color` is the bar's). */
-export interface AppBarProps extends Omit<FlexProps, keyof AppBarOwnProps | 'bg'>, AppBarOwnProps {}
+export interface AppBarProps
+  extends Omit<Omit<FlexProps, 'bg'>, keyof AppBarOwnProps>, AppBarOwnProps {}

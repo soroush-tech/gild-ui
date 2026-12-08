@@ -9,8 +9,7 @@ import type {
   TextInputVariant,
 } from '../props/TextInput'
 import type { StyleTheme, Theme } from '../theme/themes'
-import { getFocusRing, getInputMinWidth } from './inputStyles'
-import { inputVariantStyles } from './inputVariantStyles'
+import { inputFrameStyles } from './inputFrame'
 
 // --- Root ---------------------------------------------------------------------
 
@@ -63,61 +62,8 @@ const backgroundStyle = ({
   }
 }
 
-// Plain functions avoid the SSR crash: system() transformers returning nested CSS objects
-// (e.g. '&:focus-within') cause stylis to throw in the server renderer.
-const colorBorder = ({
-  theme,
-  color = themeDefault(theme, 'color', 'primary'),
-  error,
-}: RootStyleProps) => {
-  return {
-    borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.light`),
-  }
-}
-
-// Keyboard-only focus ring on the wrapper (the inner input keeps `outline: none`).
-// Covers every variant, including the borderless `default` / `text` that the
-// `:focus-within` border-color change alone can't show.
-const focusVisibleRing = ({
-  theme,
-  color = themeDefault(theme, 'color', 'primary'),
-  error,
-}: RootStyleProps) => ({
-  '&:has(:focus-visible)': getFocusRing(theme, color, error),
-})
-
-const focusWithinColor = ({
-  theme,
-  color = themeDefault(theme, 'color', 'primary'),
-  error,
-}: RootStyleProps) => ({
-  '&:focus-within': {
-    borderColor: error ? get(theme, 'palette.error.main') : get(theme, `palette.${color}.main`),
-  },
-})
-
-const borderRadiusStyle = ({ variant: v = 'default', borderRadius, theme }: RootStyleProps) => {
-  if (v === 'underline' || v === 'text' || !borderRadius) return {}
-  return { borderRadius: get(theme, `radii.${borderRadius}`) }
-}
-
-const layoutStyles = ({ theme, fullWidth, disabled }: RootStyleProps) => ({
-  minWidth: getInputMinWidth(theme),
-  ...(fullWidth ? ({ display: 'flex', width: '100%' } as const) : {}),
-  ...(disabled ? ({ opacity: 0.5, cursor: 'not-allowed', pointerEvents: 'none' } as const) : {}),
-})
-
 /** The styles of the root, the frame around the native element, in the order they are written. */
-export const textInputStyles = [
-  baseStyle,
-  inputVariantStyles,
-  borderRadiusStyle,
-  colorBorder,
-  focusWithinColor,
-  focusVisibleRing,
-  backgroundStyle,
-  layoutStyles,
-] as const
+export const textInputStyles = inputFrameStyles(baseStyle, backgroundStyle)
 
 /** The style props of the root. */
 export const textInputSystemProps = [space, system({ width: true, minWidth: true, maxWidth: true })]

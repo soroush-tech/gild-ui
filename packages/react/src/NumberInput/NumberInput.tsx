@@ -31,6 +31,7 @@ import {
 } from '@gild-ui/shared/styles/NumberInput'
 import { useHoldRepeat } from './hooks/useHoldRepeat'
 import { useNumberInput } from './hooks/useNumberInput'
+import { resolveNumberInput } from '@gild-ui/shared/logic/NumberInput'
 import { useWheelStep } from './hooks/useWheelStep'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import type { NumberInputProps } from './NumberInput.types'
@@ -201,9 +202,18 @@ export function NumberInput({
   const color = fc.color ?? themeDefault(theme, 'color', 'primary')
   // Left undefined so the value falls back to the accent color's `main`.
   const textColor = fc.textColor
-  const variant = variantProp ?? dp.variant ?? themeDefault(theme, 'inputVariant', 'default')
-  const spinButtons = spinButtonsProp ?? dp.spinButtons ?? 'stacked'
-  const step = stepProp ?? dp.step ?? 1
+  const { variant, spinButtons, step, smallStep, largeStep, shouldSnapOnStep } = resolveNumberInput(
+    theme,
+    {
+      variant: variantProp,
+      spinButtons: spinButtonsProp,
+      step: stepProp,
+      smallStep: smallStepProp,
+      largeStep: largeStepProp,
+      shouldSnapOnStep: shouldSnapProp,
+    },
+    dp
+  )
   const isFrozen = fc.disabled || readOnly
 
   const field = useNumberInput({
@@ -214,11 +224,11 @@ export function NumberInput({
     min,
     max,
     step,
-    smallStep: smallStepProp ?? dp.smallStep ?? 0.1,
-    largeStep: largeStepProp ?? dp.largeStep ?? 10,
+    smallStep,
+    largeStep,
     format,
     locale,
-    shouldSnapOnStep: shouldSnapProp ?? dp.shouldSnapOnStep ?? false,
+    shouldSnapOnStep,
     isFrozen,
   })
   const inputRef = useRef<HTMLInputElement>(null)

@@ -6,9 +6,10 @@ import {
   imageShouldForwardProp,
   imageSources,
   imageSystemProps,
-  nextImagePhase,
   type ImagePhase,
 } from '@gild-ui/shared/styles/Image'
+import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
+import { imageErrorHandler } from '@gild-ui/shared/logic/Image'
 import type { ImageProps } from './Image.types'
 
 const StyledImg = styled('img', {
@@ -18,37 +19,20 @@ const StyledImg = styled('img', {
   systemProps: imageSystemProps,
 })() as ComponentType<Omit<ImageProps, 'onError'> & { onError?: () => void }>
 
-export function Image({
-  src,
-  srcSet,
-  fallback,
-  alt,
-  onError,
-  style,
-  className,
-  ...rest
-}: Readonly<ImageProps>) {
-  const [prevSrc, setPrevSrc] = useState(src)
-  const [prevSrcSet, setPrevSrcSet] = useState(srcSet)
-  const [prevFallback, setPrevFallback] = useState(fallback)
+export function Image({ src, srcSet, fallback, alt, onError, ...rest }: Readonly<ImageProps>) {
+  const given = { src, srcSet, fallback }
+  const [prevGiven, setPrevGiven] = useState(given)
   const [phase, setPhase] = useState<ImagePhase>('initial')
 
-  if (prevSrc !== src || prevSrcSet !== srcSet || prevFallback !== fallback) {
-    setPrevSrc(src)
-    setPrevSrcSet(srcSet)
-    setPrevFallback(fallback)
+  // New sources start over from the first.
+  if (haveSourcesChanged(prevGiven, given)) {
+    setPrevGiven(given)
     setPhase('initial')
   }
 
-  const handleError = () => {
-    // Every source failed already: nothing is left to try.
-    if (phase === 'failed') return
-    const next = nextImagePhase(phase, { src, srcSet, fallback })
-    setPhase(next)
-    if (next === 'failed') onError?.()
-  }
+  const handleError = imageErrorHandler(phase, given, setPhase, onError)
 
-  const sources = imageSources(phase, { src, srcSet, fallback })
+  const sources = imageSources(phase, given)
 
   return (
     <StyledImg
@@ -56,8 +40,6 @@ export function Image({
       srcSet={sources.srcSet}
       alt={alt}
       onError={handleError}
-      style={style}
-      className={className}
       {...rest}
     />
   )

@@ -11,9 +11,10 @@ import {
   avatarStyles,
   type AvatarStep,
 } from '@gild-ui/shared/styles/Avatar'
+import { resolveAvatar } from '@gild-ui/shared/logic/Avatar'
+import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
 import { useTheme } from '../styleEngine'
 import { Flex } from '../Flex'
-import { themeDefault } from '@gild-ui/core/theme'
 import type { AvatarProps } from './Avatar.types'
 
 const AvatarRoot = styled(Flex, {
@@ -44,20 +45,18 @@ export function Avatar({
   ...rest
 }: Readonly<AvatarProps>) {
   const theme = useTheme()
-  const variant = variantProp ?? themeDefault(theme, 'avatarVariant', 'circular')
-  const size = sizeProp ?? themeDefault(theme, 'avatarSize', 'md')
-  const ringColor = ringColorProp ?? themeDefault(theme, 'borderColor', 'primary')
-  const ringWidth = ringWidthProp ?? themeDefault(theme, 'borderWidth', 'thin')
+  const { variant, size, ringColor, ringWidth } = resolveAvatar(theme, {
+    variant: variantProp,
+    size: sizeProp,
+    ringColor: ringColorProp,
+    ringWidth: ringWidthProp,
+  })
   const sources = { src, srcSet, fallback }
   const [prevSources, setPrevSources] = useState(sources)
   const [step, setStep] = useState<AvatarStep>('primary')
 
   // New sources start over from the primary one.
-  if (
-    prevSources.src !== src ||
-    prevSources.srcSet !== srcSet ||
-    prevSources.fallback !== fallback
-  ) {
+  if (haveSourcesChanged(prevSources, sources)) {
     setPrevSources(sources)
     setStep('primary')
   }

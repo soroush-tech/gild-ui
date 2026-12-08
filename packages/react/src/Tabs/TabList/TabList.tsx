@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { Tabs } from '../Tabs'
 import { TabListContext } from '../TabListContext'
-import type { TabValue } from '../TabsContext'
+import { assertTabContext, selectThenTell } from '@gild-ui/shared/logic/Tabs'
 import { useTabsValue } from '../TabsValueContext'
 import type { TabListProps } from './TabList.types'
 
@@ -16,16 +16,12 @@ export type { TabListProps } from './TabList.types'
  */
 export function TabList({ onChange, ...rest }: Readonly<TabListProps>) {
   const context = useTabsValue()
-  if (!context) throw new Error('A TabList must be inside a TabContext.')
+  assertTabContext(context)
   const { baseId, value, select } = context
   const link = useMemo(() => ({ baseId }), [baseId])
-  const handleChange = (next: TabValue) => {
-    select(next)
-    onChange?.(next)
-  }
   return (
     <TabListContext.Provider value={link}>
-      <Tabs {...rest} value={value} onChange={handleChange} />
+      <Tabs {...rest} value={value} onChange={selectThenTell(select, onChange)} />
     </TabListContext.Provider>
   )
 }

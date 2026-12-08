@@ -1,3 +1,4 @@
+import { selectionRootStyles } from './selectionRoot'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import type { CheckboxColor, CheckboxSize } from '../props/Checkbox'
 import type { StyleTheme } from '../theme/themes'
@@ -35,29 +36,22 @@ export const checkboxIconClasses = {
   indeterminate: 'cb-indeterminate',
 } as const
 
-export const checkboxBaseStyles = ({ disabled, theme }: CheckboxStyleProps) => ({
-  display: 'inline-flex',
-  alignItems: 'center',
-  position: 'relative' as const,
-  cursor: disabled ? 'not-allowed' : 'pointer',
-  gap: theme.space[1],
-  userSelect: 'none' as const,
-  ...(disabled && { opacity: 0.5 }),
-  // All three icon spans are always in the DOM. CSS toggles visibility via
-  // native :checked / :indeterminate - no JS re-renders needed. Indeterminate
-  // selectors come last so they override the :checked rules via cascade.
-  '& input:not(:checked):not(:indeterminate) ~ span > .cb-checked': { display: 'none' },
-  '& input:not(:checked):not(:indeterminate) ~ span > .cb-indeterminate': { display: 'none' },
-  '& input:checked:not(:indeterminate) ~ span > .cb-unchecked': { display: 'none' },
-  '& input:checked:not(:indeterminate) ~ span > .cb-indeterminate': { display: 'none' },
-  '& input:indeterminate ~ span > .cb-unchecked': { display: 'none' },
-  '& input:indeterminate ~ span > .cb-checked': { display: 'none' },
-  '&:has(input:focus-visible) > span:first-of-type': {
-    outline: `2px solid ${theme.palette.primary.main}`,
-    outlineOffset: '2px',
-    borderRadius: '3px',
-  },
-})
+export const checkboxBaseStyles = (props: CheckboxStyleProps) =>
+  selectionRootStyles(
+    props,
+    {
+      // All three icon spans are always in the DOM. CSS toggles visibility via
+      // native :checked / :indeterminate - no JS re-renders needed. Indeterminate
+      // selectors come last so they override the :checked rules via cascade.
+      '& input:not(:checked):not(:indeterminate) ~ span > .cb-checked': { display: 'none' },
+      '& input:not(:checked):not(:indeterminate) ~ span > .cb-indeterminate': { display: 'none' },
+      '& input:checked:not(:indeterminate) ~ span > .cb-unchecked': { display: 'none' },
+      '& input:checked:not(:indeterminate) ~ span > .cb-indeterminate': { display: 'none' },
+      '& input:indeterminate ~ span > .cb-unchecked': { display: 'none' },
+      '& input:indeterminate ~ span > .cb-checked': { display: 'none' },
+    },
+    '3px'
+  )
 
 export const checkboxFullWidthStyles = ({ fullWidth }: Pick<CheckboxStyleProps, 'fullWidth'>) =>
   fullWidth ? ({ display: 'flex', width: '100%' } as const) : {}

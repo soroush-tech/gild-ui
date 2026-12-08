@@ -4,7 +4,6 @@ import { useId } from 'react'
 import { styled } from '../style/styled'
 import { dir } from '@umber-style/rtl'
 import { type Theme } from '@gild-ui/shared/theme/themes'
-import { space } from '@soroush.tech/styled-system'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useFormControl } from '../FormControl'
 import { Button } from '../Button'
@@ -27,72 +26,45 @@ import {
   transferListItemIds,
   transferListItemsStyles,
   transferListItemStyles,
-  transferListListShouldForwardProp,
   transferListListStyles,
-  transferListRootShouldForwardProp,
   transferListRootStyles,
   transferListTitleStyles,
   type TransferListState,
 } from '@gild-ui/shared/styles/TransferList'
+import { transferListElements } from '@gild-ui/shared/elements/TransferList'
 import type { TransferSide } from '@gild-ui/shared/props/TransferList'
 import { useTransferList } from './hooks/useTransferList'
 
-const TransferListRoot = styled('div', {
-  name: 'TransferList',
-  label: 'TransferList',
-  shouldForwardProp: transferListRootShouldForwardProp,
-  systemProps: [space],
-})<{ isDisabled: boolean }>(transferListRootStyles)
+const TransferListRoot = styled(
+  'div',
+  transferListElements.root
+)<{ isDisabled: boolean }>(transferListRootStyles)
 
-const TransferListList = styled(Paper, {
-  name: 'TransferList',
-  slot: 'list',
-  label: 'TransferListList',
-  shouldForwardProp: transferListListShouldForwardProp,
-})<{ isError: boolean }>(transferListListStyles)
+const TransferListList = styled(
+  Paper,
+  transferListElements.list
+)<{ isError: boolean }>(transferListListStyles)
 
-const TransferListHeader = styled('div', {
-  name: 'TransferList',
-  slot: 'header',
-  label: 'TransferListHeader',
-})(transferListHeaderStyles)
+const TransferListHeader = styled('div', transferListElements.header)(transferListHeaderStyles)
 
-const TransferListTitle = styled('span', {
-  name: 'TransferList',
-  slot: 'title',
-  label: 'TransferListTitle',
-})(transferListTitleStyles)
+const TransferListTitle = styled('span', transferListElements.title)(transferListTitleStyles)
 
-const TransferListCount = styled('span', {
-  name: 'TransferList',
-  slot: 'count',
-  label: 'TransferListCount',
-})(transferListCountStyles)
+const TransferListCount = styled('span', transferListElements.count)(transferListCountStyles)
 
-const TransferListItems = styled('div', {
-  name: 'TransferList',
-  slot: 'items',
-  label: 'TransferListItems',
-})(transferListItemsStyles)
+const TransferListItems = styled('div', transferListElements.items)(transferListItemsStyles)
 
-const TransferListRow = styled('div', {
-  name: 'TransferList',
-  slot: 'item',
-  label: 'TransferListItem',
-})(transferListItemStyles)
+const TransferListRow = styled('div', transferListElements.item)(transferListItemStyles)
 
-const TransferListControls = styled('div', {
-  name: 'TransferList',
-  slot: 'controls',
-  label: 'TransferListControls',
-})(transferListControlsStyles)
+const TransferListControls = styled(
+  'div',
+  transferListElements.controls
+)(transferListControlsStyles)
 
 // A move's chevrons point the way the items go, so right to left they turn around.
-const TransferListIcon = styled('span', {
-  name: 'TransferList',
-  slot: 'icon',
-  label: 'TransferListIcon',
-})(transferListIconStyles(dir(transferListIconTransform)))
+const TransferListIcon = styled(
+  'span',
+  transferListElements.icon
+)(transferListIconStyles(dir(transferListIconTransform)))
 
 interface ListProps {
   side: TransferSide
