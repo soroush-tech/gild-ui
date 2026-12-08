@@ -75,6 +75,7 @@
     "./ScrollArea": "./src/ScrollArea/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
+    "./Snackbar": "./src/Snackbar/index.ts",
     "./Switch": "./src/Switch/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -972,6 +973,26 @@
         "require": {
           "types": "./dist/web/Slide.d.cts",
           "default": "./dist/web/Slide.cjs"
+        }
+      },
+      "./Snackbar": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Snackbar.d.mts",
+            "default": "./dist/native/Snackbar.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Snackbar.d.cts",
+            "default": "./dist/native/Snackbar.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Snackbar.d.mts",
+          "default": "./dist/web/Snackbar.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Snackbar.d.cts",
+          "default": "./dist/web/Snackbar.cjs"
         }
       },
       "./Switch": {
