@@ -35,6 +35,7 @@ import { Grid as ReactGrid } from '@gild-ui/react/Grid'
 import { Grow as ReactGrow } from '@gild-ui/react/Grow'
 import { Link as ReactLink } from '@gild-ui/react/Link'
 import { Pressable as ReactPressable } from '@gild-ui/react/Pressable'
+import { Slide as ReactSlide } from '@gild-ui/react/Slide'
 import { Zoom as ReactZoom } from '@gild-ui/react/Zoom'
 import { StyleSheet as VueStyleSheet } from '@gild-ui/vue'
 import { Backdrop } from '@gild-ui/vue/Backdrop'
@@ -46,6 +47,7 @@ import { Grid } from '@gild-ui/vue/Grid'
 import { Grow } from '@gild-ui/vue/Grow'
 import { Link } from '@gild-ui/vue/Link'
 import { Pressable } from '@gild-ui/vue/Pressable'
+import { Slide } from '@gild-ui/vue/Slide'
 import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
@@ -547,6 +549,42 @@ const cases: ReadonlyArray<{
         createElement('div', null, 'content')
       ),
     vue: () => h(Grow, { isShown: true, shouldAppear: false }, () => h('div', 'content')),
+  },
+  {
+    name: 'Slide hidden',
+    web: () => createElement(ReactSlide, null, createElement('div', null, 'content')),
+    vue: () => h(Slide, null, () => h('div', 'content')),
+  },
+  {
+    name: 'Slide shown',
+    web: () => createElement(ReactSlide, { isShown: true }, createElement('div', null, 'content')),
+    vue: () => h(Slide, { isShown: true }, () => h('div', 'content')),
+  },
+  {
+    name: 'Slide hidden, from the left',
+    web: () =>
+      createElement(ReactSlide, { direction: 'left' }, createElement('div', null, 'content')),
+    vue: () => h(Slide, { direction: 'left' }, () => h('div', 'content')),
+  },
+  {
+    name: 'Slide shown at once',
+    web: () =>
+      createElement(
+        ReactSlide,
+        { isShown: true, shouldAppear: false },
+        createElement('div', null, 'content')
+      ),
+    vue: () => h(Slide, { isShown: true, shouldAppear: false }, () => h('div', 'content')),
+  },
+  {
+    name: 'Slide shown, up',
+    web: () =>
+      createElement(
+        ReactSlide,
+        { isShown: true, direction: 'up' },
+        createElement('div', null, 'content')
+      ),
+    vue: () => h(Slide, { isShown: true, direction: 'up' }, () => h('div', 'content')),
   },
   {
     name: 'Zoom hidden',

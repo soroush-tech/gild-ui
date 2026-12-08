@@ -704,6 +704,10 @@
         "SkeletonVariant"
       ]
     },
+    "./Slide": {
+      "values": ["Slide"],
+      "types": ["SlideDirection", "SlideEmits", "SlideProps", "SlideSlots"]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

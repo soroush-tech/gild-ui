@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { describeTransition } from '../utils/test/describeTransition'
 import { View } from '../View'

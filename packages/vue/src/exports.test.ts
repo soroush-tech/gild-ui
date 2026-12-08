@@ -34,6 +34,7 @@ import * as Pressable from './Pressable'
 import * as Quote from './Quote'
 import * as ScrollArea from './ScrollArea'
 import * as Skeleton from './Skeleton'
+import * as Slide from './Slide'
 import * as Zoom from './Zoom'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
@@ -104,6 +105,7 @@ const entries = {
   './Quote': Quote,
   './ScrollArea': ScrollArea,
   './Skeleton': Skeleton,
+  './Slide': Slide,
   './Zoom': Zoom,
   './Accordion': Accordion,
   './Alert': Alert,
@@ -211,6 +213,7 @@ const added: Record<string, Names> = {
   './Select': { values: [], types: ['SelectEmits', 'SelectSlots'] },
   './Sidebar': { values: [], types: ['SidebarItemEmits', 'SidebarItemSlots', 'SidebarSlots'] },
   './Skeleton': { values: [], types: ['SkeletonSlots'] },
+  './Slide': { values: [], types: ['SlideEmits', 'SlideSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },

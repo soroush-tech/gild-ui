@@ -73,6 +73,7 @@ export const REACT_NATIVE_IMPORTS: readonly string[] = [
   'Pagination/hooks/usePagination',
   'Select/hooks/useSelectPopover',
   'Select/utils/getOptionsFromChildren',
+  'Slide/Slide',
   'Typography',
   'View',
   'Zoom/Zoom',

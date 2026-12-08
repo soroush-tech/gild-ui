@@ -74,6 +74,8 @@ import type { FadeProps as WebFade } from '@gild-ui/react/Fade'
 import type { FadeProps as VueFade, FadeSlots, FadeEmits } from '@gild-ui/vue/Fade'
 import type { GrowProps as WebGrow } from '@gild-ui/react/Grow'
 import type { GrowProps as VueGrow, GrowSlots, GrowEmits } from '@gild-ui/vue/Grow'
+import type { SlideProps as WebSlide } from '@gild-ui/react/Slide'
+import type { SlideProps as VueSlide, SlideSlots, SlideEmits } from '@gild-ui/vue/Slide'
 import type { ZoomProps as WebZoom } from '@gild-ui/react/Zoom'
 import type { ZoomProps as VueZoom, ZoomSlots, ZoomEmits } from '@gild-ui/vue/Zoom'
 import type { IconProps as WebIcon } from '@gild-ui/react/Icon'
@@ -568,6 +570,16 @@ export const grow: [
   SameSlotAttributes<WebGrow, VueGrow>,
   SameStyle<WebGrow, VueGrow>,
   Equal<keyof GrowEmits, TransitionEmitNames>,
+] = [true, true, true, true, true, true, true]
+
+export const slide: [
+  SameProps<WebSlide, VueSlide, keyof SlideSlots | OwnForm<'Slide'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebSlide, VueSlide, VueAdd<'Slide'>, VueAttributes>,
+  SameSlots<WebSlide, SlideSlots, NotSlot<'Slide'>>,
+  SameThemeSlots<WebSlide, VueSlide>,
+  SameSlotAttributes<WebSlide, VueSlide>,
+  SameStyle<WebSlide, VueSlide>,
+  Equal<keyof SlideEmits, TransitionEmitNames>,
 ] = [true, true, true, true, true, true, true]
 
 export const zoom: [

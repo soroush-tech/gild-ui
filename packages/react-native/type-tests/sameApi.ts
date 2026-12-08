@@ -110,6 +110,8 @@ import type * as WebSidebar from '@gild-ui/react/Sidebar'
 import type * as PhoneSidebar from '@gild-ui/react-native/Sidebar'
 import type * as WebSkeleton from '@gild-ui/react/Skeleton'
 import type * as PhoneSkeleton from '@gild-ui/react-native/Skeleton'
+import type * as WebSlide from '@gild-ui/react/Slide'
+import type * as PhoneSlide from '@gild-ui/react-native/Slide'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
 import type * as WebTooltip from '@gild-ui/react/Tooltip'
@@ -189,6 +191,7 @@ type Components = {
   Sidebar: [WebSidebar.SidebarProps, PhoneSidebar.SidebarProps]
   SidebarItem: [WebSidebar.SidebarItemProps, PhoneSidebar.SidebarItemProps]
   Skeleton: [WebSkeleton.SkeletonProps, PhoneSkeleton.SkeletonProps]
+  Slide: [WebSlide.SlideProps, PhoneSlide.SlideProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]
   TooltipGroup: [WebTooltip.TooltipGroupProps, PhoneTooltip.TooltipGroupProps]

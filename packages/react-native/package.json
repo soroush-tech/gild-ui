@@ -80,6 +80,7 @@
     "./Select": "./src/Select/index.ts",
     "./Sidebar": "./src/Sidebar/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
+    "./Slide": "./src/Slide/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -593,6 +594,16 @@
         "require": {
           "types": "./dist/Skeleton.d.cts",
           "default": "./dist/Skeleton.cjs"
+        }
+      },
+      "./Slide": {
+        "import": {
+          "types": "./dist/Slide.d.mts",
+          "default": "./dist/Slide.mjs"
+        },
+        "require": {
+          "types": "./dist/Slide.d.cts",
+          "default": "./dist/Slide.cjs"
         }
       },
       "./TextInput": {
