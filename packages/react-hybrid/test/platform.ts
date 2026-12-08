@@ -1,7 +1,32 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
+import { setReducedMotion } from './matchMedia'
 import { resize } from './resizeObserver'
 import type { PlatformTest } from './platform.types'
+
+// The addresses of the links a click followed, which jsdom does not open: a click that nothing
+// prevented on an anchor with `href` is held back here, after every handler of the page.
+const followed: string[] = []
+// A test of a server render runs where there is no document.
+globalThis.document?.addEventListener('click', (event) => {
+  const anchor = (event.target as Element).closest('a[href]')
+  if (anchor === null || event.defaultPrevented) return
+  followed.push(anchor.getAttribute('href') ?? '')
+  event.preventDefault()
+})
+
+/** A block of a cascade layer, `@layer name { ... }`. */
+const isLayer = (rule: CSSRule): rule is CSSLayerBlockRule => rule instanceof CSSLayerBlockRule
+
+/** Gives `element` a value of a property jsdom computes as 0. */
+const define = (element: HTMLElement, name: string, value: number) =>
+  Object.defineProperty(element, name, { configurable: true, writable: true, value })
+
+// The size of jsdom's window, which a test that resizes it gives back (a test of a server has none).
+const startingWindow = {
+  width: globalThis.window?.innerWidth,
+  height: globalThis.window?.innerHeight,
+}
 
 /** `rgb(1, 2, 3)` as `#010203`; any other value as it is. */
 const hex = (value: string) => {
@@ -68,4 +93,75 @@ export const platform: PlatformTest = {
     act(() => resize(screen.getByTestId(testId), size))
   },
   renderToString,
+  blur: (testId) => {
+    act(() => screen.getByTestId(testId).blur())
+  },
+  keyDown: (testId, key) => {
+    fireEvent.keyDown(screen.getByTestId(testId), { key })
+  },
+  submitEditing: (testId) => {
+    fireEvent.keyDown(screen.getByTestId(testId), { key: 'Enter' })
+  },
+  screenReaderAction: () => {},
+  wheel: (testId, deltaY) => {
+    fireEvent.wheel(screen.getByTestId(testId), { deltaY })
+  },
+  pressIn: (testId) => {
+    fireEvent.pointerDown(screen.getByTestId(testId), { button: 0, pointerId: 1 })
+  },
+  pressOut: (testId) => {
+    fireEvent.pointerUp(screen.getByTestId(testId), { button: 0, pointerId: 1 })
+  },
+  focus: (testId) => {
+    act(() => screen.getByTestId(testId).focus())
+  },
+  key: (testId, key) => {
+    fireEvent.keyDown(screen.getByTestId(testId), { key })
+    fireEvent.keyUp(screen.getByTestId(testId), { key })
+  },
+  opened: () => followed.splice(0),
+  scroll: (testId, { x = 0, y = 0, content, view }) => {
+    const element = screen.getByTestId(testId)
+    define(element, 'scrollWidth', content.width)
+    define(element, 'scrollHeight', content.height)
+    define(element, 'clientWidth', view.width)
+    define(element, 'clientHeight', view.height)
+    act(() => resize(element, view))
+    define(element, 'scrollLeft', x)
+    define(element, 'scrollTop', y)
+    act(() => {
+      element.dispatchEvent(new Event('scroll'))
+    })
+  },
+  resizeWindow: ({ width, height } = startingWindow) => {
+    act(() => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width })
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: height })
+      window.dispatchEvent(new Event('resize'))
+    })
+  },
+  reduceMotion: (isReduced) => {
+    act(() => setReducedMotion(isReduced))
+  },
+  screenReaderFocus: () => [],
+  layersOf: (testId) => {
+    const classes = [...screen.getByTestId(testId).classList].map((name) => `.${name}`)
+    const layers = [...document.styleSheets].flatMap((sheet) =>
+      [...sheet.cssRules]
+        .filter(isLayer)
+        .flatMap((layer) =>
+          [...layer.cssRules].some(
+            (rule) => rule instanceof CSSStyleRule && classes.includes(rule.selectorText)
+          )
+            ? [layer.name]
+            : []
+        )
+    )
+    return [...new Set(layers)]
+  },
+  mover: (testId) => ({
+    props: platform.hostProps(testId),
+    painted: platform.painted(testId),
+    node: screen.getByTestId(testId),
+  }),
 }

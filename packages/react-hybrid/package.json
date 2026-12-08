@@ -272,6 +272,7 @@
     "react-dom": "^19.2.8",
     "react-native": ">=0.79.0",
     "react-native-reanimated": "~4.7.0 || ~4.8.0",
+    "react-native-svg": ">=15",
     "react-native-worklets": "~0.13.0 || ~0.14.0"
   },
   "peerDependenciesMeta": {
@@ -279,6 +280,9 @@
       "optional": true
     },
     "react-native-reanimated": {
+      "optional": true
+    },
+    "react-native-svg": {
       "optional": true
     },
     "react-native-worklets": {
@@ -300,6 +304,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-native": "0.88.1",
+    "react-native-svg": "^15.16.2",
     "tsdown": "^0.23.7",
     "typescript": "~7.0.2",
     "vitest": "^5.1.2"

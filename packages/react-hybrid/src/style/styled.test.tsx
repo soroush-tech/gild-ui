@@ -3,7 +3,14 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { layout } from '@soroush.tech/styled-system'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
-import { BaseView } from '../base'
+import {
+  BaseInline,
+  BasePressable,
+  BaseScrollView,
+  BaseText,
+  BaseTextInput,
+  BaseView,
+} from '../base'
 import { View } from '../View'
 import { styled } from './styled'
 import { systemParsers } from './systemProps'
@@ -99,4 +106,34 @@ describe('styled', () => {
     renderThemed(<Quiet data-testid="quiet" aria-label="hidden" />)
     expect(platform.hostProps('quiet')).not.toHaveProperty('aria-label')
   })
+
+  // A base of the web renders its element unstyled: a class of the engine given to a styled element is
+  // written again in the layer of overrides, where an app's own looks would no longer win over it.
+  it.each([
+    ['BaseView', BaseView],
+    ['BaseInline', BaseInline],
+    ['BaseText', BaseText],
+    ['BasePressable', BasePressable],
+    ['BaseScrollView', BaseScrollView],
+    ['BaseTextInput', BaseTextInput],
+  ] as const)(
+    "writes the rule of a component over %s once, among the components, under the theme's looks",
+    (_, base) => {
+      const Part = styled(base as ComponentType<Props>, { name: 'Card', label: 'Part' })({
+        opacity: 0.9,
+      })
+      renderThemed(
+        <>
+          <Part data-testid="own" />
+          <Card data-testid="themed" />
+        </>,
+        themeWith({ styleOverrides: { root: { opacity: 0.5 } } })
+      )
+      expect(platform.layersOf('own')).toEqual(
+        platform.select({ web: ['gild-components'], native: [] })
+      )
+      expect(platform.painted('own').opacity).toBe(0.5)
+      expect(platform.painted('themed').opacity).toBe(0.5)
+    }
+  )
 })

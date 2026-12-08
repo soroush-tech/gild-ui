@@ -1,7 +1,43 @@
 import { act } from '@testing-library/react'
+import { isValidElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { call, finger, hostProps, painted } from '../../react-native/vitest.react-native'
+import {
+  AccessibilityInfo,
+  call,
+  Dimensions,
+  finger,
+  hostProps,
+  Linking,
+  hostsOf,
+  painted,
+} from '../../react-native/vitest.react-native'
 import type { PlatformTest } from './platform.types'
+
+// The size of the stand-in's window, which a test that resizes it gives back.
+const startingWindow = Dimensions.get()
+
+/** Each handler the stand-in was given for the system's event `name`, as the platform calls them. */
+const handlersOf = (subscribe: { mock: { calls: unknown[][] } }, name: string) =>
+  subscribe.mock.calls
+    .filter(([event]) => event === name)
+    .map(([, handler]) => handler as (...args: unknown[]) => void)
+
+/** A press event as a phone's is: `preventDefault()` keeps a link from opening, and says so. */
+const pressEvent = () => {
+  let isPrevented = false
+  return {
+    nativeEvent: { locationX: 0, locationY: 0, pageX: 0, pageY: 0 },
+    preventDefault: () => {
+      isPrevented = true
+    },
+    isDefaultPrevented: () => isPrevented,
+  }
+}
+
+/** Calls the handler `name` of a host, when it has one. */
+const callIfAny = (testId: string, name: string, ...args: unknown[]) => {
+  if (typeof hostProps(testId)[name] === 'function') call(testId, name, ...args)
+}
 
 /** The host the stand-in rendered for a test id: its element, which names it. */
 const hostOf = (testId: string) => {
@@ -13,20 +49,21 @@ const hostOf = (testId: string) => {
 /** A colour as lower-case hex, as the web's run reports one; any other value as it is. */
 const drawn = (value: unknown) => (typeof value === 'string' ? value.toLowerCase() : value)
 
+/** A style as drawn, its colours as the web's run reports them. */
+const drawnStyle = (style: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(style).map(([name, value]) => [name, drawn(value)]))
+
 export const platform: PlatformTest = {
   platform: 'native',
   select: (choices) => choices.native,
   hostName: (testId) => hostOf(testId).getAttribute('data-host') ?? '',
   hostProps: (testId) => hostProps(testId),
-  painted: (testId) =>
-    Object.fromEntries(
-      Object.entries(painted(testId)).map(([name, value]) => [name, drawn(value)])
-    ),
+  painted: (testId) => drawnStyle(painted(testId)),
   textOf: (testId) => hostOf(testId).textContent ?? '',
   press: (testId) => {
     act(() => {
       finger.down(testId)
-      call(testId, 'onPress', { nativeEvent: {} })
+      call(testId, 'onPress', pressEvent())
       finger.up(testId)
     })
   },
@@ -43,4 +80,93 @@ export const platform: PlatformTest = {
     })
   },
   renderToString,
+  blur: (testId) => {
+    act(() => {
+      callIfAny(testId, 'onBlur', { nativeEvent: {} })
+    })
+  },
+  keyDown: (testId, key) => {
+    act(() => {
+      callIfAny(testId, 'onKeyPress', { nativeEvent: { key } })
+    })
+  },
+  submitEditing: (testId) => {
+    act(() => {
+      callIfAny(testId, 'onSubmitEditing', { nativeEvent: { text: '' } })
+    })
+  },
+  screenReaderAction: (testId, actionName) => {
+    act(() => {
+      call(testId, 'onAccessibilityAction', { nativeEvent: { actionName } })
+    })
+  },
+  wheel: () => {},
+  pressIn: (testId) => {
+    act(() => {
+      finger.down(testId)
+      callIfAny(testId, 'onPressIn', pressEvent())
+    })
+  },
+  pressOut: (testId) => {
+    act(() => {
+      finger.up(testId)
+      callIfAny(testId, 'onPressOut', pressEvent())
+    })
+  },
+  focus: (testId) => {
+    act(() => callIfAny(testId, 'onFocus', { nativeEvent: {} }))
+  },
+  key: (testId, key) => {
+    act(() => {
+      callIfAny(testId, 'onKeyDown', { key, nativeEvent: { key } })
+      callIfAny(testId, 'onKeyUp', { key, nativeEvent: { key } })
+    })
+  },
+  opened: () => {
+    const addresses = (Linking.openURL.mock.calls as unknown[][]).map(([address]) =>
+      String(address)
+    )
+    Linking.openURL.mockClear()
+    return addresses
+  },
+  scroll: (testId, { x = 0, y = 0, content, view }) => {
+    act(() => {
+      callIfAny(testId, 'onLayout', { nativeEvent: { layout: { x: 0, y: 0, ...view } } })
+      callIfAny(testId, 'onContentSizeChange', content.width, content.height)
+      callIfAny(testId, 'onScroll', {
+        nativeEvent: { contentOffset: { x, y }, contentSize: content, layoutMeasurement: view },
+      })
+    })
+  },
+  resizeWindow: (size = startingWindow) => {
+    act(() => {
+      Dimensions.get.mockImplementation(() => ({ ...startingWindow, ...size }))
+      for (const handler of handlersOf(Dimensions.addEventListener, 'change')) handler()
+    })
+  },
+  reduceMotion: (isReduced) => {
+    act(() => {
+      AccessibilityInfo.isReduceMotionEnabled.mockImplementation(() => Promise.resolve(isReduced))
+      for (const handler of handlersOf(AccessibilityInfo.addEventListener, 'reduceMotionChanged'))
+        handler(isReduced)
+    })
+  },
+  screenReaderFocus: () => {
+    const { mock } = AccessibilityInfo.sendAccessibilityEvent
+    const nodes = mock.calls.filter(([, event]) => event === 'focus').map(([node]) => node)
+    AccessibilityInfo.sendAccessibilityEvent.mockClear()
+    return nodes
+  },
+  layersOf: () => [],
+  mover: (testId) => {
+    const props = hostsOf('View').findLast(
+      ({ children }) =>
+        isValidElement(children) &&
+        (children.props as Record<string, unknown>)['data-testid'] === testId
+    )
+    if (props === undefined) throw new Error(`No view moves the element "${testId}".`)
+    const ref = props.ref as { current: unknown }
+    ref.current ??= { view: testId }
+    return { props, painted: drawnStyle(painted(props)), node: ref.current }
+  },
 }

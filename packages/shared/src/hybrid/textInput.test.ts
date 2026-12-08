@@ -1,4 +1,4 @@
-import { nativeTextInputProps } from './textInput'
+import { nativeTextInputProps, phoneAutoComplete } from './textInput'
 
 describe('hybrid/textInput', () => {
   it('is editable with nothing else when nothing is said', () => {
@@ -28,5 +28,14 @@ describe('hybrid/textInput', () => {
       multiline: true,
       numberOfLines: 3,
     })
+  })
+})
+
+describe('phoneAutoComplete', () => {
+  it('keeps a hint a phone knows and leaves out the others', () => {
+    expect(phoneAutoComplete('email')).toBe('email')
+    expect(phoneAutoComplete('off')).toBe('off')
+    expect(phoneAutoComplete('on')).toBeUndefined()
+    expect(phoneAutoComplete(undefined)).toBeUndefined()
   })
 })

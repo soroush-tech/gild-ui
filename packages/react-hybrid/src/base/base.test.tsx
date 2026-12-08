@@ -246,7 +246,10 @@ describe('the base elements', () => {
     expect(
       platform.select({ web: platform.painted('down'), native: platform.hostProps('down') })
     ).toMatchObject(
-      platform.select<Record<string, unknown>>({ web: { overflow: 'auto' }, native: {} })
+      platform.select<Record<string, unknown>>({
+        web: { overflowX: 'hidden', overflowY: 'auto' },
+        native: {},
+      })
     )
     expect(
       platform.select({
@@ -392,12 +395,38 @@ describe('the portal', () => {
     )
   })
 
-  it('renders in place where there is no document, as a server does', () => {
+  it('renders nothing where there is no document, as a server does, and in place on a phone', () => {
     vi.stubGlobal('document', undefined)
     try {
-      expect(platform.renderToString(<BasePortal>Served</BasePortal>)).toBe('Served')
+      expect(platform.renderToString(<BasePortal>Served</BasePortal>)).toBe(
+        platform.select({ web: '', native: 'Served' })
+      )
     } finally {
       vi.unstubAllGlobals()
+    }
+  })
+
+  it('renders into the container it is given on the web, which a phone ignores', () => {
+    const box = document.body.appendChild(document.createElement('section'))
+    try {
+      render(
+        <>
+          <BasePortal container={box}>
+            <Label data-testid="given">Given</Label>
+          </BasePortal>
+          <BasePortal container={() => box}>
+            <Label data-testid="found">Found</Label>
+          </BasePortal>
+        </>
+      )
+      expect(within(box).queryByTestId('given') !== null).toBe(
+        platform.select({ web: true, native: false })
+      )
+      expect(within(box).queryByTestId('found') !== null).toBe(
+        platform.select({ web: true, native: false })
+      )
+    } finally {
+      box.remove()
     }
   })
 })

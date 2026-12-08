@@ -1,3 +1,4 @@
+import type { ComponentProps, ElementType, FunctionComponent } from 'react'
 import type { SheetStyleProp } from '../engine/styleEngine'
 
 // The hybrid form of `overrides.ts` of `@gild-ui/react`, which the shared `<Name>.types.ts` of the web
@@ -39,3 +40,11 @@ export function mergeOverrides(...parts: (SlotOverride | undefined)[]): Record<s
     style: styles.length > 1 ? styles : styles[0],
   }
 }
+
+/**
+ * A component made by `styled` with its `style` narrowed to `StyleOverride`: the name the web's
+ * `View.tsx` imports from `#overrides`, which a `.types.ts` of the web reaches through its `ViewProps`.
+ */
+export type StrictStyled<C extends ElementType> = FunctionComponent<
+  Omit<ComponentProps<C>, 'style'> & { style?: StyleOverride }
+>

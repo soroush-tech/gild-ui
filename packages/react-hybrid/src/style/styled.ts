@@ -134,8 +134,11 @@ const made = new WeakMap<object, Made>()
 
 /**
  * Gild UI's `styled`. Styling a component it made (`styled(View)` in `Flex`) styles that component's
- * base again, as one element on both platforms: the inner styles and looks, then the outer ones, then the
- * style props of every level, inner first; a prop reaches the element when every filter lets it through.
+ * base again, as one element on both platforms: the base's own styles, the inner styles and looks, then
+ * the outer ones, then the style props of every level, inner first; a prop reaches the element when every
+ * filter lets it through. On the web this is one rule, in the engine's layer of components: a base renders
+ * its element unstyled, since a class of the engine given to a styled element is written again, as an
+ * override.
  */
 export const styled: HybridStyled = (target, options = {}) => {
   const {
@@ -162,14 +165,14 @@ export const styled: HybridStyled = (target, options = {}) => {
       systemProps: [...(inner?.systemProps ?? []), ...systemProps],
       ownProps: [...(inner?.ownProps ?? []), ...ownProps],
     }
-    const { target: element, isAttribute, mapProps } = platformOptions(all.base)
+    const { target: element, isAttribute, mapProps, styles: own = [] } = platformOptions(all.base)
     const component = engineStyled(element, {
       ...engineOptions,
       label: all.label,
       shouldForwardProp: (prop: string) =>
         isAttribute(prop) && all.filters.every((filter) => filter(prop, isAttribute)),
       mapProps,
-    })(...([...all.styles, ...readingAround(all.systemProps, all.ownProps)] as never[]))
+    })(...([...own, ...all.styles, ...readingAround(all.systemProps, all.ownProps)] as never[]))
     made.set(component, all)
     return component as never
   }
