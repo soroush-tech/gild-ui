@@ -90,6 +90,10 @@
         "AvatarVariant"
       ]
     },
+    "./Backdrop": {
+      "values": ["Backdrop"],
+      "types": ["BackdropOwnerState", "BackdropProps", "BackdropSlot", "BackdropThemeConfig"]
+    },
     "./Button": {
       "values": ["Button"],
       "types": [

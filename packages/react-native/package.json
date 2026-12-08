@@ -34,6 +34,7 @@
     "./Accordion": "./src/Accordion/index.ts",
     "./Alert": "./src/Alert/index.ts",
     "./Avatar": "./src/Avatar/index.ts",
+    "./Backdrop": "./src/Backdrop/index.ts",
     "./Button": "./src/Button/index.ts",
     "./Chip": "./src/Chip/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
@@ -95,6 +96,16 @@
         "require": {
           "types": "./dist/Avatar.d.cts",
           "default": "./dist/Avatar.cjs"
+        }
+      },
+      "./Backdrop": {
+        "import": {
+          "types": "./dist/Backdrop.d.mts",
+          "default": "./dist/Backdrop.mjs"
+        },
+        "require": {
+          "types": "./dist/Backdrop.d.cts",
+          "default": "./dist/Backdrop.cjs"
         }
       },
       "./Button": {

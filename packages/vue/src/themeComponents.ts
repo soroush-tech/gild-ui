@@ -6,6 +6,7 @@ import type { AccordionSummaryThemeConfig } from '@gild-ui/shared/props/Accordio
 import type { AlertThemeConfig } from '@gild-ui/shared/props/Alert'
 import type { AlertTitleThemeConfig } from '@gild-ui/shared/props/AlertTitle'
 import type { AvatarThemeConfig } from '@gild-ui/shared/props/Avatar'
+import type { BackdropThemeConfig } from '@gild-ui/shared/props/Backdrop'
 import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
 import type { ChipThemeConfig } from '@gild-ui/shared/props/Chip'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
@@ -35,6 +36,7 @@ export interface ThemeComponents {
   Alert?: AlertThemeConfig
   AlertTitle?: AlertTitleThemeConfig
   Avatar?: AvatarThemeConfig
+  Backdrop?: BackdropThemeConfig
   Button?: ButtonThemeConfig
   Chip?: ChipThemeConfig
   Collapse?: CollapseThemeConfig

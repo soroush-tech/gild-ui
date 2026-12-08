@@ -18,6 +18,8 @@ import type * as WebAlert from '@gild-ui/react/Alert'
 import type * as PhoneAlert from '@gild-ui/react-native/Alert'
 import type * as WebAvatar from '@gild-ui/react/Avatar'
 import type * as PhoneAvatar from '@gild-ui/react-native/Avatar'
+import type * as WebBackdrop from '@gild-ui/react/Backdrop'
+import type * as PhoneBackdrop from '@gild-ui/react-native/Backdrop'
 import type * as WebButton from '@gild-ui/react/Button'
 import type * as PhoneButton from '@gild-ui/react-native/Button'
 import type * as WebChip from '@gild-ui/react/Chip'
@@ -55,6 +57,7 @@ type Components = {
   Alert: [WebAlert.AlertProps, PhoneAlert.AlertProps]
   AlertTitle: [WebAlert.AlertTitleProps, PhoneAlert.AlertTitleProps]
   Avatar: [WebAvatar.AvatarProps, PhoneAvatar.AvatarProps]
+  Backdrop: [WebBackdrop.BackdropProps, PhoneBackdrop.BackdropProps]
   Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
   Chip: [WebChip.ChipProps, PhoneChip.ChipProps]
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
