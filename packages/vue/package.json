@@ -78,6 +78,7 @@
     "./Rating": "./src/Rating/index.ts",
     "./ScrollArea": "./src/ScrollArea/index.ts",
     "./Select": "./src/Select/index.ts",
+    "./Sidebar": "./src/Sidebar/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -579,6 +580,16 @@
         "require": {
           "types": "./dist/Select.d.cts",
           "default": "./dist/Select.cjs"
+        }
+      },
+      "./Sidebar": {
+        "import": {
+          "types": "./dist/Sidebar.d.mts",
+          "default": "./dist/Sidebar.mjs"
+        },
+        "require": {
+          "types": "./dist/Sidebar.d.cts",
+          "default": "./dist/Sidebar.cjs"
         }
       },
       "./TextInput": {

@@ -105,7 +105,9 @@ import {
   NavLink as ReactNavLink,
   NavTree as ReactNavTree,
 } from '@gild-ui/react/NavTree'
+import { Sidebar as ReactSidebar, SidebarItem as ReactSidebarItem } from '@gild-ui/react/Sidebar'
 import { NavGroup, NavLink, NavTree } from '@gild-ui/vue/NavTree'
+import { Sidebar, SidebarItem } from '@gild-ui/vue/Sidebar'
 import { FormControl as ReactFormControl } from '@gild-ui/react/FormControl'
 import { FormLabel as ReactFormLabel } from '@gild-ui/react/FormLabel'
 import { FormHelperText as ReactFormHelperText } from '@gild-ui/react/FormHelperText'
@@ -2311,6 +2313,148 @@ const cases: ReadonlyArray<{
         )
       )
     },
+  },
+  {
+    name: 'Sidebar with its items',
+    web: () =>
+      createElement(
+        ReactSidebar,
+        { 'aria-label': 'Main' },
+        createElement(ReactSidebarItem, { icon: 'hub', label: 'Home', isSelected: true }),
+        createElement(ReactSidebarItem, { icon: 'hub', label: 'Docs', href: '/docs' })
+      ),
+    vue: () =>
+      h(Sidebar, { 'aria-label': 'Main' }, () => [
+        h(SidebarItem, { icon: 'hub', label: 'Home', isSelected: true }),
+        h(SidebarItem, { icon: 'hub', label: 'Docs', href: '/docs' }),
+      ]),
+  },
+  {
+    name: 'Sidebar open, stacked, at the right, of a variant and widths',
+    web: () =>
+      createElement(
+        ReactSidebar,
+        {
+          'aria-label': 'Main',
+          isOpen: true,
+          layout: 'stacked',
+          stackedWidth: '20rem',
+          anchor: 'right',
+          variant: 'outlined',
+          expandedWidth: '16rem',
+          collapsedWidth: '4rem',
+        },
+        createElement(ReactSidebarItem, { icon: 'hub', label: 'Home', size: 'lg' }, 'Home page'),
+        createElement(ReactSidebarItem, {
+          icon: 'hub',
+          label: 'Off',
+          variant: 'plain',
+          disabled: true,
+        })
+      ),
+    vue: () =>
+      h(
+        Sidebar,
+        {
+          'aria-label': 'Main',
+          isOpen: true,
+          layout: 'stacked',
+          stackedWidth: '20rem',
+          anchor: 'right',
+          variant: 'outlined',
+          expandedWidth: '16rem',
+          collapsedWidth: '4rem',
+        },
+        () => [
+          h(SidebarItem, { icon: 'hub', label: 'Home', size: 'lg' }, () => 'Home page'),
+          h(SidebarItem, { icon: 'hub', label: 'Off', variant: 'plain', disabled: true }),
+        ]
+      ),
+  },
+  {
+    name: 'Sidebar with a panel in place, the props of the panel, and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactSidebar,
+        {
+          'aria-label': 'Main',
+          panel: createElement('p', null, 'Panel'),
+          panelWidth: '12rem',
+          panelProps: { className: 'panelled', p: 2 },
+          className: 'mine',
+          style: sheet.mark,
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            rail: { className: 'rail', 'aria-description': 'r' },
+            panel: { className: 'panel', 'data-p': 'p' },
+          },
+          ...dataX,
+        },
+        createElement(ReactSidebarItem, {
+          icon: 'hub',
+          label: 'Home',
+          isSelected: true,
+          className: 'item',
+          style: sheet.mark,
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            pill: { className: 'pill', 'data-pill': 'p' },
+          },
+        })
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        Sidebar,
+        {
+          'aria-label': 'Main',
+          panelWidth: '12rem',
+          panelProps: { class: 'panelled', p: 2 },
+          class: 'mine',
+          style: sheet.mark,
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            rail: { className: 'rail', 'aria-description': 'r' },
+            panel: { className: 'panel', 'data-p': 'p' },
+          },
+          'data-x': '1',
+        },
+        {
+          default: () =>
+            h(SidebarItem, {
+              icon: 'hub',
+              label: 'Home',
+              isSelected: true,
+              class: 'item',
+              style: sheet.mark,
+              slotProps: {
+                root: { className: 'root', 'data-root': 'r' },
+                pill: { className: 'pill', 'data-pill': 'p' },
+              },
+            }),
+          panel: () => h('p', 'Panel'),
+        }
+      )
+    },
+  },
+  {
+    name: 'Sidebar with a panel its items port into',
+    web: () =>
+      createElement(
+        ReactSidebar,
+        { 'aria-label': 'Main', hasPanel: true },
+        createElement(
+          ReactSidebarItem,
+          { icon: 'hub', label: 'Home', isSelected: true },
+          'Home page'
+        )
+      ),
+    vue: () =>
+      h(Sidebar, { 'aria-label': 'Main', hasPanel: true }, () =>
+        h(SidebarItem, { icon: 'hub', label: 'Home', isSelected: true }, () => 'Home page')
+      ),
   },
   {
     name: 'FormControl around a label, a text input and a helper text',

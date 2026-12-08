@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { darkTheme } from '../../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { Typography } from '../../Typography'
 import { Sidebar } from './Sidebar'
 import { SidebarItem } from '../SidebarItem'

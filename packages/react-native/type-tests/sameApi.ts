@@ -106,6 +106,8 @@ import type * as WebScrollArea from '@gild-ui/react/ScrollArea'
 import type * as PhoneScrollArea from '@gild-ui/react-native/ScrollArea'
 import type * as WebSelect from '@gild-ui/react/Select'
 import type * as PhoneSelect from '@gild-ui/react-native/Select'
+import type * as WebSidebar from '@gild-ui/react/Sidebar'
+import type * as PhoneSidebar from '@gild-ui/react-native/Sidebar'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
 import type * as WebTooltip from '@gild-ui/react/Tooltip'
@@ -182,6 +184,8 @@ type Components = {
   Rating: [WebRating.RatingProps, PhoneRating.RatingProps]
   ScrollArea: [WebScrollArea.ScrollAreaProps, PhoneScrollArea.ScrollAreaProps]
   Select: [WebSelect.SelectProps, PhoneSelect.SelectProps]
+  Sidebar: [WebSidebar.SidebarProps, PhoneSidebar.SidebarProps]
+  SidebarItem: [WebSidebar.SidebarItemProps, PhoneSidebar.SidebarItemProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]
   TooltipGroup: [WebTooltip.TooltipGroupProps, PhoneTooltip.TooltipGroupProps]

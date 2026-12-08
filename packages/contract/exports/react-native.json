@@ -515,6 +515,24 @@
         "SelectVariant"
       ]
     },
+    "./Sidebar": {
+      "values": ["Sidebar", "SidebarContext", "SidebarItem"],
+      "types": [
+        "SidebarAnchor",
+        "SidebarContextValue",
+        "SidebarItemOwnerState",
+        "SidebarItemProps",
+        "SidebarItemSize",
+        "SidebarItemSlot",
+        "SidebarItemThemeConfig",
+        "SidebarItemVariant",
+        "SidebarLayout",
+        "SidebarOwnerState",
+        "SidebarProps",
+        "SidebarSlot",
+        "SidebarThemeConfig"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

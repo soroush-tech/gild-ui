@@ -42,6 +42,7 @@ import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
 import * as NavTree from './NavTree'
 import * as Pagination from './Pagination'
+import * as Sidebar from './Sidebar'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
@@ -110,6 +111,7 @@ const entries = {
   './FabMenu': FabMenu,
   './NavTree': NavTree,
   './Pagination': Pagination,
+  './Sidebar': Sidebar,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
@@ -205,6 +207,7 @@ const added: Record<string, Names> = {
   './Rating': { values: [], types: ['RatingEmits', 'RatingSlots'] },
   './ScrollArea': { values: [], types: ['ScrollAreaSlots'] },
   './Select': { values: [], types: ['SelectEmits', 'SelectSlots'] },
+  './Sidebar': { values: [], types: ['SidebarItemEmits', 'SidebarItemSlots', 'SidebarSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },

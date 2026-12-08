@@ -192,6 +192,17 @@ import type {
   NavLinkProps as VueNavLink,
   NavLinkSlots,
 } from '@gild-ui/vue/NavTree'
+import type {
+  SidebarProps as WebSidebar,
+  SidebarItemProps as WebSidebarItem,
+} from '@gild-ui/react/Sidebar'
+import type {
+  SidebarProps as VueSidebar,
+  SidebarSlots,
+  SidebarItemProps as VueSidebarItem,
+  SidebarItemSlots,
+  SidebarItemEmits,
+} from '@gild-ui/vue/Sidebar'
 import type { FormControlProps as WebFormControl } from '@gild-ui/react/FormControl'
 import type { FormControlProps as VueFormControl, FormControlSlots } from '@gild-ui/vue/FormControl'
 import type { FormLabelProps as WebFormLabel } from '@gild-ui/react/FormLabel'
@@ -472,6 +483,7 @@ interface OwnForms {
   Breadcrumbs: 'slots'
   /** The props of an inner component, in each framework's form. */
   Card: 'captionProps' | 'iconProps' | 'titleProps'
+  Sidebar: 'panelProps'
   /** The props of its icon and the attributes of its `<select>`, in each framework's form. */
   NativeSelect: 'iconProps' | 'selectProps'
   /** A mark's label and what the value label says are each framework's nodes. */
@@ -1034,6 +1046,35 @@ export const navLink: [
   SameSlotAttributes<WebNavLink, VueNavLink>,
   SameStyle<WebNavLink, VueNavLink>,
 ] = [true, true, true, true, true, true]
+
+export const sidebar: [
+  SameProps<
+    WebSidebar,
+    VueSidebar,
+    keyof SidebarSlots | OwnForm<'Sidebar'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebSidebar, VueSidebar, VueAdd<'Sidebar'>, VueAttributes>,
+  SameSlots<WebSidebar, SidebarSlots, NotSlot<'Sidebar'>>,
+  SameThemeSlots<WebSidebar, VueSidebar>,
+  SameSlotAttributes<WebSidebar, VueSidebar>,
+  SameStyle<WebSidebar, VueSidebar>,
+] = [true, true, true, true, true, true]
+
+export const sidebarItem: [
+  SameProps<
+    WebSidebarItem,
+    VueSidebarItem,
+    keyof SidebarItemSlots | OwnForm<'SidebarItem'>,
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  OnlyAdds<WebSidebarItem, VueSidebarItem, VueAdd<'SidebarItem'>, VueButtonAttributes>,
+  SameSlots<WebSidebarItem, SidebarItemSlots, NotSlot<'SidebarItem'>>,
+  SameThemeSlots<WebSidebarItem, VueSidebarItem>,
+  SameSlotAttributes<WebSidebarItem, VueSidebarItem>,
+  SameStyle<WebSidebarItem, VueSidebarItem>,
+  Equal<keyof SidebarItemEmits, 'click' | 'select'>,
+] = [true, true, true, true, true, true, true]
 
 export const formControl: [
   SameProps<

@@ -670,6 +670,27 @@
         "SelectVariant"
       ]
     },
+    "./Sidebar": {
+      "values": ["Sidebar", "SidebarContext", "SidebarItem"],
+      "types": [
+        "SidebarAnchor",
+        "SidebarContextValue",
+        "SidebarItemEmits",
+        "SidebarItemOwnerState",
+        "SidebarItemProps",
+        "SidebarItemSize",
+        "SidebarItemSlot",
+        "SidebarItemSlots",
+        "SidebarItemThemeConfig",
+        "SidebarItemVariant",
+        "SidebarLayout",
+        "SidebarOwnerState",
+        "SidebarProps",
+        "SidebarSlot",
+        "SidebarSlots",
+        "SidebarThemeConfig"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

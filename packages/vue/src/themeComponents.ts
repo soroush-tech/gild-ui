@@ -52,6 +52,8 @@ import type { RangeInputThemeConfig } from '@gild-ui/shared/props/RangeInput'
 import type { RatingThemeConfig } from '@gild-ui/shared/props/Rating'
 import type { ScrollAreaThemeConfig } from '@gild-ui/shared/props/ScrollArea'
 import type { SelectThemeConfig } from '@gild-ui/shared/props/Select'
+import type { SidebarThemeConfig } from '@gild-ui/shared/props/Sidebar'
+import type { SidebarItemThemeConfig } from '@gild-ui/shared/props/SidebarItem'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
@@ -122,6 +124,8 @@ export interface ThemeComponents {
   Rating?: RatingThemeConfig
   ScrollArea?: ScrollAreaThemeConfig
   Select?: SelectThemeConfig
+  Sidebar?: SidebarThemeConfig
+  SidebarItem?: SidebarItemThemeConfig
   TextInput?: TextInputThemeConfig
   Tooltip?: TooltipThemeConfig
   Typography?: TypographyThemeConfig

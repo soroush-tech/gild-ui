@@ -44,6 +44,7 @@ import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
 import * as NavTree from './NavTree'
 import * as Pagination from './Pagination'
+import * as Sidebar from './Sidebar'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
@@ -116,6 +117,7 @@ const entries = {
   './FabMenu': FabMenu,
   './NavTree': NavTree,
   './Pagination': Pagination,
+  './Sidebar': Sidebar,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
