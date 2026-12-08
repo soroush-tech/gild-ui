@@ -17,6 +17,7 @@ import * as Icon from './Icon'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
 import * as Chip from './Chip'
+import * as FormControl from './FormControl'
 
 interface Names {
   values: string[]
@@ -45,6 +46,7 @@ const entries = {
   './Accordion': Accordion,
   './Alert': Alert,
   './Chip': Chip,
+  './FormControl': FormControl,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -68,6 +70,7 @@ const added: Record<string, Names> = {
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
   './Form': { values: [], types: ['FormSlots'] },
+  './FormControl': { values: [], types: ['FormControlSlots'] },
   './Icon': { values: [], types: ['IconSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },

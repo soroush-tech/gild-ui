@@ -151,6 +151,19 @@
         "FormThemeConfig"
       ]
     },
+    "./FormControl": {
+      "values": ["FormControl", "FormControlContext", "useFormControl"],
+      "types": [
+        "FormControlContextValue",
+        "FormControlOverrides",
+        "FormControlOwnerState",
+        "FormControlProps",
+        "FormControlSlot",
+        "FormControlSlots",
+        "FormControlThemeConfig",
+        "ResolvedFormControl"
+      ]
+    },
     "./Icon": {
       "values": ["Icon", "icons"],
       "types": [

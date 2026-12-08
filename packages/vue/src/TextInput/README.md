@@ -1,6 +1,6 @@
 # TextInput
 
-A text field with the variants of the theme, as in `@gild-ui/react`: `variant`, `color`, `textColor`, `size`, `error`, `disabled`, `fullWidth`, `multiline`, `rows`, `resize`, `type`. Slots `root` and `input`.
+A text field with the variants of the theme, as in `@gild-ui/react`: `variant`, `color`, `textColor`, `size`, `error`, `disabled`, `fullWidth`, `multiline`, `rows`, `resize`, `type`, and inside a `FormControl` it takes the field state. Slots `root` and `input`.
 
 ```vue
 <script setup lang="ts">
@@ -25,4 +25,4 @@ Same props, slots and owner state as the [web's](../../../react/src/TextInput/RE
 - `class` is the class of the root, with `classes.root`; `classes.input` and `slotProps.input` are the input's.
 - The `data-*` and `aria-*` attributes go to the input, as on the web; `slotProps.root` puts one on the root.
 - The style props of the space and the width are attributes on the root, in camelCase.
-- Not in this round: the field state a `FormControl` or a `Form` gives, which comes with those components.
+- In a `FormControl` (and a `Form`) it reads the field state with `useFormControl`, as the web reads its context: the id, `error`, `disabled`, `required`, `size`, `fullWidth` and the colors, an own prop winning, and `aria-describedby` names the `FormHelperText` while one is rendered.

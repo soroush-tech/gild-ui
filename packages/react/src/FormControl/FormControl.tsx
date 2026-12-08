@@ -1,29 +1,18 @@
 'use client'
 
-import { useId, useMemo, useState, type ReactNode } from 'react'
-import { type Theme } from '../theme/themes'
+import { useId, useMemo, useState } from 'react'
+import { formControlIds, formControlLayout } from '@gild-ui/shared/styles/FormControl'
 import { styled } from '../style/styled'
 import { mergeOverrides } from '#overrides'
-import type { ViewProps } from '../View'
 import { Flex, type FlexProps } from '../Flex'
 import { FormControlContext } from './FormControlContext'
+import type { FormControlProps } from './FormControl.types'
+
+export type { FormControlProps } from './FormControl.types'
 
 // Named styled root - theme-customizable via
 // `theme.components.FormControl.styleOverrides.root`.
 const FormControlRoot = styled(Flex, { name: 'FormControl', label: 'FormControl' })<FlexProps>()
-
-export interface FormControlProps extends Omit<ViewProps, 'color'> {
-  children: ReactNode
-  /** Field id - auto-generated via `useId()` when omitted. Links FormLabel, control, and helper text. */
-  id?: string
-  error?: boolean
-  disabled?: boolean
-  required?: boolean
-  size?: keyof Theme['sizes']
-  fullWidth?: boolean
-  color?: keyof Theme['palette']
-  textColor?: keyof Theme['text']
-}
 
 /**
  * Groups a label, control, and helper text and shares their state via context.
@@ -46,8 +35,7 @@ export function FormControl({
 }: Readonly<FormControlProps>) {
   const generatedId = useId()
   const resolvedId = id ?? generatedId
-  const helperId = `${resolvedId}-helper`
-  const labelId = `${resolvedId}-label`
+  const { helperId, labelId } = formControlIds(resolvedId)
   const [hasHelperText, setHasHelperText] = useState(false)
   const [registeredLabelId, setRegisteredLabelId] = useState<string | null>(null)
 
@@ -87,11 +75,8 @@ export function FormControl({
   return (
     <FormControlContext.Provider value={value}>
       <FormControlRoot
-        width={fullWidth ? '100%' : undefined}
-        // The label, the control and the helper text in a column: each control keeps its own width
-        // unless the field fills its row, so they all sit under their label alike.
-        flexDirection="column"
-        alignItems={fullWidth ? 'stretch' : 'flex-start'}
+        // The label, the control and the helper text in a column (see `formControlLayout`).
+        {...formControlLayout(fullWidth)}
         // Merged, not passed as they are: `@gild-ui/react-native` shares this source, and its `#overrides`
         // types the record as an open one, which an element typed over the web engine takes.
         {...mergeOverrides({ style, className })}

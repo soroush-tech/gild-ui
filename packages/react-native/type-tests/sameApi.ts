@@ -28,6 +28,8 @@ import type * as WebFlex from '@gild-ui/react/Flex'
 import type * as PhoneFlex from '@gild-ui/react-native/Flex'
 import type * as WebForm from '@gild-ui/react/Form'
 import type * as PhoneForm from '@gild-ui/react-native/Form'
+import type * as WebFormControl from '@gild-ui/react/FormControl'
+import type * as PhoneFormControl from '@gild-ui/react-native/FormControl'
 import type * as WebIcon from '@gild-ui/react/Icon'
 import type * as PhoneIcon from '@gild-ui/react-native/Icon'
 import type * as WebModal from '@gild-ui/react/Modal'
@@ -54,6 +56,7 @@ type Components = {
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]
   Flex: [WebFlex.FlexProps, PhoneFlex.FlexProps]
   Form: [WebForm.FormProps, PhoneForm.FormProps]
+  FormControl: [WebFormControl.FormControlProps, PhoneFormControl.FormControlProps]
   Icon: [WebIcon.IconProps, PhoneIcon.IconProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
