@@ -107,6 +107,10 @@
         "ViewThemeConfig"
       ]
     },
+    "./Zoom": {
+      "values": ["Zoom"],
+      "types": ["ZoomProps"]
+    },
     "./animated": {
       "values": ["animated"],
       "types": ["AnimatedDriver"]

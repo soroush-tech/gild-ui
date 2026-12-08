@@ -39,6 +39,8 @@ import type * as WebTypography from '@gild-ui/react/Typography'
 import type * as HybridTypography from '@gild-ui/react-hybrid/Typography'
 import type * as WebView from '@gild-ui/react/View'
 import type * as HybridView from '@gild-ui/react-hybrid/View'
+import type * as WebZoom from '@gild-ui/react/Zoom'
+import type * as HybridZoom from '@gild-ui/react-hybrid/Zoom'
 
 // A component: its props, and the component, on the web and in the hybrid package.
 type Components = {
@@ -53,6 +55,7 @@ type Components = {
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
   View: [WebView.ViewProps, HybridView.ViewProps]
+  Zoom: [WebZoom.ZoomProps, HybridZoom.ZoomProps]
 }
 type Exported = {
   Backdrop: [typeof WebBackdrop.Backdrop, typeof HybridBackdrop.Backdrop]
@@ -67,6 +70,7 @@ type Exported = {
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
   Typography: [typeof WebTypography.Typography, typeof HybridTypography.Typography]
   View: [typeof WebView.View, typeof HybridView.View]
+  Zoom: [typeof WebZoom.Zoom, typeof HybridZoom.Zoom]
 }
 
 type Equal<A, B> =

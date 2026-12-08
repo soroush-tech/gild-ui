@@ -44,6 +44,7 @@
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
+    "./Zoom": "./src/Zoom/index.ts",
     "./animated": "./src/animated/index.ts",
     "./engine": "./src/engine/index.ts",
     "./styled": "./src/styled/index.ts",
@@ -311,6 +312,26 @@
         "require": {
           "types": "./dist/web/View.d.cts",
           "default": "./dist/web/View.cjs"
+        }
+      },
+      "./Zoom": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Zoom.d.mts",
+            "default": "./dist/native/Zoom.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Zoom.d.cts",
+            "default": "./dist/native/Zoom.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Zoom.d.mts",
+          "default": "./dist/web/Zoom.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Zoom.d.cts",
+          "default": "./dist/web/Zoom.cjs"
         }
       },
       "./animated": {
