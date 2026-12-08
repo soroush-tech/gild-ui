@@ -1,0 +1,207 @@
+'use client'
+
+import { useState, type ChangeEvent } from 'react'
+import { space } from '@soroush.tech/styled-system'
+import { themeDefault } from '@gild-ui/core/theme'
+import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
+import { createShouldForwardProp } from '@gild-ui/shared/styles/shouldForwardProp'
+import {
+  switchClasses,
+  switchMarks,
+  switchMetrics,
+  switchShouldForwardProp,
+} from '@gild-ui/shared/styles/Switch'
+import { BaseInline, BaseText, ControlRoot } from '../base'
+import { controlLabelStyles, type ControlLabelStyleProps } from '../Checkbox/Checkbox.styles'
+import { CheckMark, CrossMark, Mark } from '../Checkbox/marks'
+import { useTheme, type StyleTheme } from '../engine/styleEngine'
+import { useFormControl } from '../FormControl/useFormControl'
+import { mergeOverrides } from '../style/overrides'
+import { styled } from '../style/styled'
+import { systemParsers } from '../style/systemProps'
+import {
+  switchColorsOf,
+  switchPillStyles,
+  switchRootStyles,
+  switchThumbShadow,
+  switchThumbStyles,
+  switchTrackMarkStyles,
+  switchTrackStyles,
+  type SwitchPartProps,
+  type SwitchRootStyleProps,
+} from './Switch.styles'
+import type { SwitchProps } from '../../../react/src/Switch/Switch.types'
+
+// The parts read their props to draw, and give them no element.
+const isPart = createShouldForwardProp(['size', 'variant', 'color', 'bg', 'isChecked', 'side'])
+
+// The root keeps its look props off the element, but `disabled`, which the control reads.
+const SwitchRoot = styled(ControlRoot, {
+  name: 'Switch',
+  label: 'Switch',
+  shouldForwardProp: (prop, isAttribute) =>
+    prop === 'disabled' || switchShouldForwardProp(prop, isAttribute),
+  systemProps: systemParsers([space]),
+})<SwitchRootStyleProps>(switchRootStyles)
+
+const SwitchTrack = styled(BaseInline, {
+  name: 'Switch',
+  slot: 'track',
+  label: 'SwitchTrack',
+  shouldForwardProp: isPart,
+})<SwitchPartProps>(switchTrackStyles)
+
+const SwitchPill = styled(BaseInline, {
+  label: 'SwitchPill',
+  shouldForwardProp: isPart,
+})<SwitchPartProps>(switchPillStyles)
+
+const SwitchThumb = styled(BaseInline, {
+  name: 'Switch',
+  slot: 'thumb',
+  label: 'SwitchThumb',
+  shouldForwardProp: isPart,
+})<SwitchPartProps>(switchThumbStyles, switchThumbShadow)
+
+const TrackMark = styled(BaseInline, { label: 'SwitchTrackMark', shouldForwardProp: isPart })<{
+  side: 'start' | 'end'
+}>(switchTrackMarkStyles)
+
+const SwitchLabel = styled(BaseText, {
+  name: 'Switch',
+  slot: 'label',
+  label: 'SwitchLabel',
+  shouldForwardProp: createShouldForwardProp(['color', 'textColor']),
+})<ControlLabelStyleProps>(controlLabelStyles)
+
+/** The side of a mark of the track, in pixels: the web's `0.6em` of its text. */
+const TRACK_MARK = 10
+
+/**
+ * A switch: its track and thumb, on or off, and its label. On the web a label around a hidden native
+ * checkbox with the role of a switch, which holds the state; on a phone the platform's pressable with
+ * the role of a switch. Inside a FormControl it takes the field's state. Its props are
+ * `@gild-ui/react`'s.
+ */
+export function Switch({
+  checked,
+  defaultChecked,
+  disabled: disabledProp,
+  disableRipple: _disableRipple,
+  color: colorProp,
+  textColor: textColorProp,
+  size: sizeProp,
+  variant: variantProp,
+  marked = false,
+  bg,
+  edge = false,
+  icon,
+  checkedIcon,
+  onChange,
+  id: idProp,
+  required: requiredProp,
+  children,
+  className,
+  style,
+  slotProps,
+  'aria-describedby': ariaDescribedby,
+  ...rest
+}: Readonly<SwitchProps>) {
+  const theme = useTheme() as unknown as StyleTheme
+  // The `data-*` and `aria-*` attributes go to the element with the role (the input on the web, the
+  // pressable on a phone); the style props place the root.
+  const [attributes, spaceProps] = splitAttributes(rest)
+  const fc = useFormControl({
+    id: idProp,
+    disabled: disabledProp,
+    required: requiredProp,
+    size: sizeProp,
+    textColor: textColorProp,
+  })
+  const { id, disabled, required, size } = fc
+  const color = colorProp ?? fc.color
+  const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
+  // The state a phone draws and tells; the web's input keeps its own, which its selectors draw.
+  const [own, setOwn] = useState(defaultChecked ?? false)
+  const isChecked = checked ?? own
+  const marks = switchMarks(marked, variant)
+  // The colours of the marks, as functions of the theme of the styles: the web's follow a switch of themes.
+  const paint =
+    (part: 'icon' | 'checkedIcon' | 'trackMark' | 'trackX') => (styleTheme: StyleTheme) =>
+      String(switchColorsOf(styleTheme, color, bg)[part])
+  const mark = switchMetrics(size, variant).thumb * 0.6
+  const part = { size, variant, color, bg, isChecked }
+  // outside + marked: the default marks in the thumb, unless the app gives its own icons.
+  const thumbIcon = icon ?? (marks.thumb ? <CrossMark tone={paint('icon')} side={mark} /> : null)
+  const thumbCheckedIcon =
+    checkedIcon ?? (marks.thumb ? <CheckMark tone={paint('checkedIcon')} side={mark} /> : null)
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setOwn(event.target.checked)
+    onChange?.(event)
+  }
+
+  return (
+    <SwitchRoot
+      type="checkbox"
+      themeName="Switch"
+      role="switch"
+      checked={checked}
+      defaultChecked={defaultChecked}
+      isChecked={isChecked}
+      disabled={disabled}
+      required={required}
+      id={id}
+      color={color}
+      size={size}
+      variant={variant}
+      edge={edge}
+      labelledBy={children == null ? fc.labelId : undefined}
+      inputProps={{
+        ...slotProps?.input,
+        ...attributes,
+        'aria-describedby': ariaDescribedby ?? fc['aria-describedby'],
+      }}
+      onChange={handleChange}
+      {...mergeOverrides(slotProps?.root, { style, className })}
+      {...spaceProps}
+    >
+      <SwitchTrack
+        {...part}
+        {...mergeOverrides({ className: switchClasses.track }, slotProps?.track)}
+      >
+        {variant === 'outside' && <SwitchPill {...part} className="sw-pill" />}
+        {marks.track && (
+          <>
+            <TrackMark side="start" className={switchClasses.trackCheck}>
+              <CheckMark tone={paint('trackMark')} side={TRACK_MARK} />
+            </TrackMark>
+            <TrackMark side="end" className={switchClasses.trackX}>
+              <CrossMark tone={paint('trackX')} side={TRACK_MARK} />
+            </TrackMark>
+          </>
+        )}
+        <SwitchThumb
+          {...part}
+          {...mergeOverrides({ className: switchClasses.thumb }, slotProps?.thumb)}
+        >
+          {thumbIcon != null && (
+            <Mark className={switchClasses.icon} isShown={!isChecked}>
+              {thumbIcon}
+            </Mark>
+          )}
+          {thumbCheckedIcon != null && (
+            <Mark className={switchClasses.checkedIcon} isShown={isChecked}>
+              {thumbCheckedIcon}
+            </Mark>
+          )}
+        </SwitchThumb>
+      </SwitchTrack>
+      {children != null && (
+        <SwitchLabel color={color} textColor={fc.textColor} {...mergeOverrides(slotProps?.label)}>
+          {children}
+        </SwitchLabel>
+      )}
+    </SwitchRoot>
+  )
+}

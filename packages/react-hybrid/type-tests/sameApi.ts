@@ -89,6 +89,8 @@ import type * as WebSkeleton from '@gild-ui/react/Skeleton'
 import type * as HybridSkeleton from '@gild-ui/react-hybrid/Skeleton'
 import type * as WebSlide from '@gild-ui/react/Slide'
 import type * as HybridSlide from '@gild-ui/react-hybrid/Slide'
+import type * as WebSwitch from '@gild-ui/react/Switch'
+import type * as HybridSwitch from '@gild-ui/react-hybrid/Switch'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as HybridTextInput from '@gild-ui/react-hybrid/TextInput'
 import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
@@ -149,6 +151,7 @@ type Components = {
   ScrollArea: [WebScrollArea.ScrollAreaProps, HybridScrollArea.ScrollAreaProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
+  Switch: [WebSwitch.SwitchProps, HybridSwitch.SwitchProps]
   TextInput: [WebTextInput.TextInputProps, HybridTextInput.TextInputProps]
   ToggleButton: [WebToggleButton.ToggleButtonProps, HybridToggleButton.ToggleButtonProps]
   ToggleButtonGroup: [
@@ -211,6 +214,7 @@ type Exported = {
   ScrollArea: [typeof WebScrollArea.ScrollArea, typeof HybridScrollArea.ScrollArea]
   Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
+  Switch: [typeof WebSwitch.Switch, typeof HybridSwitch.Switch]
   TextInput: [typeof WebTextInput.TextInput, typeof HybridTextInput.TextInput]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
   ToggleButton: [typeof WebToggleButton.ToggleButton, typeof HybridToggleButton.ToggleButton]

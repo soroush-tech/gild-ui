@@ -69,6 +69,7 @@
     "./ScrollArea": "./src/ScrollArea/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
+    "./Switch": "./src/Switch/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./ToggleButton": "./src/ToggleButton/index.ts",
@@ -844,6 +845,26 @@
         "require": {
           "types": "./dist/web/Slide.d.cts",
           "default": "./dist/web/Slide.cjs"
+        }
+      },
+      "./Switch": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Switch.d.mts",
+            "default": "./dist/native/Switch.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Switch.d.cts",
+            "default": "./dist/native/Switch.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Switch.d.mts",
+          "default": "./dist/web/Switch.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Switch.d.cts",
+          "default": "./dist/web/Switch.cjs"
         }
       },
       "./TextInput": {

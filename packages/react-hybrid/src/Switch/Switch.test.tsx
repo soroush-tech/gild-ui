@@ -1,0 +1,227 @@
+import { createElement } from 'react'
+import { createTheme, darkTheme } from '@gild-ui/core/theme'
+import { switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
+import type { StyleTheme as SharedStyleTheme } from '@gild-ui/shared/theme/themes'
+import { controls } from '../../test/controls'
+import { platform } from '../../test/platform'
+import { renderThemed } from '../../test/render'
+import { alpha } from '../engine/styleEngine'
+import { FormControl } from '../FormControl'
+import { FormLabel } from '../FormLabel'
+import { View } from '../View'
+import { Switch } from '.'
+
+const { palette, text } = darkTheme
+const hex = (color: string | undefined) => String(color).toLowerCase()
+const colors = (color: 'primary' | 'default' = 'default', bg?: 'paper') =>
+  switchColors(darkTheme as unknown as SharedStyleTheme, color, bg, (tone, opacity) =>
+    String(alpha(tone, opacity))
+  )
+
+/** The test ids of the slots. */
+const slots = {
+  root: { 'data-testid': 'root' },
+  track: { 'data-testid': 'track' },
+  thumb: { 'data-testid': 'thumb' },
+  label: { 'data-testid': 'label' },
+}
+
+/** The web's rules, as text: the drawing of the input's state is a rule, not a computed style. */
+const webRules = () =>
+  [...document.styleSheets]
+    .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
+    .join('\n')
+
+/** The state a screen reader is told: the input's on the web, `aria-checked` on a phone. */
+const told = () =>
+  platform.select({
+    web: () => (document.querySelector('[data-testid="sw"]') as HTMLInputElement).checked,
+    native: () => platform.hostProps('sw')['aria-checked'],
+  })()
+
+/** Whether the custom icon of this test id is shown: its box, by the root's selectors on the web, its own style on a phone. */
+const isShown = (testId: string) => controls.around(testId).display !== 'none'
+
+describe('Switch', () => {
+  it('is a hidden checkbox with the role of a switch on the web, and a pressable switch on a phone', () => {
+    renderThemed(
+      <Switch data-testid="sw" slotProps={slots}>
+        Wi-Fi
+      </Switch>
+    )
+    expect(platform.hostName('sw')).toBe(platform.select({ web: 'input', native: 'Pressable' }))
+    expect(platform.hostProps('sw')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { type: 'checkbox', role: 'switch' },
+        native: { role: 'switch', 'aria-checked': false },
+      })
+    )
+    expect(platform.textOf('label')).toBe('Wi-Fi')
+  })
+
+  it('toggles on a press, from `defaultChecked`, and tells its change', () => {
+    const onChange = vi.fn()
+    renderThemed(<Switch data-testid="sw" id="wifi" defaultChecked onChange={onChange} />)
+    expect(told()).toBe(true)
+    platform.press('sw')
+    expect(told()).toBe(false)
+    expect(onChange.mock.calls[0][0].target).toMatchObject({ checked: false, id: 'wifi' })
+  })
+
+  it('follows `checked`, and toggles on Enter on the web', () => {
+    const onChange = vi.fn()
+    const { rerender } = renderThemed(
+      <Switch data-testid="sw" checked={false} onChange={onChange} />
+    )
+    platform.keyDown('sw', 'Enter')
+    expect(onChange).toHaveBeenCalledTimes(platform.select({ web: 1, native: 0 }))
+    expect(told()).toBe(false)
+    rerender(<Switch data-testid="sw" checked onChange={onChange} />)
+    expect(told()).toBe(true)
+  })
+
+  it('lays the thumb out at the start of its track, and moves it to the end when checked', () => {
+    const { thumb, translate } = switchMetrics('md', 'outside')
+    renderThemed(<Switch data-testid="sw" slotProps={slots} />)
+    expect(platform.painted('thumb')).toMatchObject({ width: thumb, height: thumb })
+    platform.press('sw')
+    expect(
+      platform.select({
+        web: () => webRules().includes(`translateX(${translate}px)`),
+        native: () => platform.painted('track').justifyContent === 'flex-end',
+      })()
+    ).toBe(true)
+  })
+
+  it('draws the colors of its state: a veiled track off, the color on', () => {
+    renderThemed(<Switch data-testid="sw" color="primary" slotProps={slots} variant="inside" />)
+    const { track, checkedTrack } = colors('primary')
+    // The veil is the engine's `alpha`: a colour mix on the web, `rgba()` on a phone.
+    expect(platform.painted('track').backgroundColor).toEqual(
+      platform.select<unknown>({ web: expect.stringContaining('color('), native: hex(track) })
+    )
+    platform.press('sw')
+    expect(
+      platform.select({
+        web: () => webRules().includes('input:checked ~ .sw-track'),
+        native: () => platform.painted('track').backgroundColor === hex(checkedTrack),
+      })()
+    ).toBe(true)
+  })
+
+  it('takes a surface for its track with `bg`, and the sizes of its variant', () => {
+    renderThemed(<Switch slotProps={slots} variant="inside" size="lg" bg="paper" />)
+    const { trackWidth, trackHeight } = switchMetrics('lg', 'inside')
+    expect(platform.painted('track')).toMatchObject({
+      width: trackWidth,
+      height: trackHeight,
+      backgroundColor: hex(colors('default', 'paper').track),
+    })
+  })
+
+  it('draws marks in the thumb outside, and on the track inside, with `marked`', () => {
+    const { rerender } = renderThemed(<Switch slotProps={slots} marked />)
+    expect(platform.painted('thumb')).toBeDefined()
+    rerender(<Switch slotProps={slots} marked variant="inside" />)
+    expect(platform.painted('track')).toMatchObject({ borderRadius: 9999 })
+  })
+
+  it('shows its custom icon of the state in the thumb', () => {
+    renderThemed(
+      <Switch
+        data-testid="sw"
+        icon={<View data-testid="off" />}
+        checkedIcon={<View data-testid="on" />}
+      />
+    )
+    expect([isShown('off'), isShown('on')]).toEqual([true, false])
+    platform.press('sw')
+    expect([isShown('off'), isShown('on')]).toEqual([false, true])
+  })
+
+  it('pulls itself to its start or its end with `edge`', () => {
+    renderThemed(
+      <>
+        <Switch
+          data-testid="start"
+          edge="start"
+          slotProps={{ root: { 'data-testid': 'start-root' } }}
+        />
+        <Switch data-testid="end" edge="end" slotProps={{ root: { 'data-testid': 'end-root' } }} />
+      </>
+    )
+    const root = (name: string) => platform.select({ web: `${name}-root`, native: name })
+    expect(platform.painted(root('start'))).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { marginLeft: -8 },
+        native: { marginInlineStart: -8 },
+      })
+    )
+    expect(platform.painted(root('end'))).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { marginRight: -8 },
+        native: { marginInlineEnd: -8 },
+      })
+    )
+  })
+
+  it("takes the theme's variant, its field's state, and is named by its FormLabel", () => {
+    const theme = createTheme(darkTheme, { defaults: { switchVariant: 'inside' } })
+    renderThemed(
+      <FormControl id="wifi" disabled textColor="info">
+        <FormLabel>Wi-Fi</FormLabel>
+        <Switch data-testid="sw" slotProps={slots} />
+      </FormControl>,
+      theme
+    )
+    expect(platform.painted('track').height).toBe(switchMetrics('md', 'inside').trackHeight)
+    expect(platform.hostProps('sw')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { id: 'wifi', disabled: '' },
+        native: { disabled: true, 'aria-labelledby': 'wifi-label' },
+      })
+    )
+  })
+
+  it('draws its label in the field text color, else its own, and casts a shadow under its thumb', () => {
+    renderThemed(
+      <>
+        <Switch color="secondary" slotProps={{ ...slots, label: { 'data-testid': 'own' } }}>
+          Own
+        </Switch>
+        <Switch textColor="error" slotProps={{ label: { 'data-testid': 'text' } }}>
+          Text
+        </Switch>
+      </>
+    )
+    expect(platform.painted('own').color).toBe(hex(palette.secondary.main))
+    expect(platform.painted('text').color).toBe(hex(text.error))
+    expect(platform.painted('thumb')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        // jsdom computes no `box-shadow`: the web's is the theme's `shadows[1]`.
+        web: {},
+        native: { elevation: 1, shadowRadius: 1 },
+      })
+    )
+  })
+
+  it('takes the looks of `theme.components.Switch`: its input too on the web, which a phone has not', () => {
+    const theme = {
+      ...darkTheme,
+      components: {
+        Switch: { styleOverrides: { root: { opacity: 0.5 }, input: { cursor: 'wait' } } },
+      },
+    }
+    renderThemed(<Switch data-testid="sw" slotProps={{ root: { 'data-testid': 'root' } }} />, theme)
+    expect(platform.painted(platform.select({ web: 'root', native: 'sw' }))).toMatchObject({
+      opacity: 0.5,
+    })
+    expect(
+      platform.select({ web: () => platform.painted('sw').cursor, native: () => 'none' })()
+    ).toBe(platform.select({ web: 'wait', native: 'none' }))
+  })
+
+  it('renders on a server', () => {
+    expect(platform.renderToString(createElement(Switch, { children: 'On' }))).toContain('On')
+  })
+})
