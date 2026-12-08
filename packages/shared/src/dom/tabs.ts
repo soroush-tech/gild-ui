@@ -101,6 +101,43 @@ export function moveTabFocus(list: HTMLElement, event: KeyboardEvent, isVertical
   return true
 }
 
+// --- Closing a tab -----------------------------------------------------------------
+
+/** The part of a mouse event a tab's close reads. */
+interface MouseButtonEvent {
+  button: number
+  preventDefault: () => void
+}
+
+/**
+ * The middle button closes a closable tab, as an editor's does: its press is held back (no autoscroll)
+ * and its click closes the tab. The handlers of the tab's element; none for a tab that does not close.
+ */
+export const middleClickClose = (close: (() => void) | undefined) =>
+  close === undefined
+    ? {}
+    : {
+        onMouseDown: (event: MouseButtonEvent) => {
+          if (event.button === 1) event.preventDefault()
+        },
+        onAuxClick: (event: MouseButtonEvent) => {
+          if (event.button === 1) close()
+        },
+      }
+
+/**
+ * Delete on a row of a row's menu of the tabs that don't fit: the row's tab (its `data-value`) closes
+ * when it is closable. `false` for a row whose tab is not, which leaves the key to the browser.
+ */
+export const deleteOverflowRow =
+  <Node>(hidden: readonly TabEntry<Node>[], close: ((value: TabValue) => void) | undefined) =>
+  (event: { target: unknown }): false | void => {
+    const row = (event.target as HTMLElement).dataset.value
+    const tab = hidden.find((entry) => String(entry.value) === row)
+    if (tab?.closeLabel === undefined) return false
+    close?.(tab.value)
+  }
+
 // --- The tabs that fit ------------------------------------------------------------
 
 /**

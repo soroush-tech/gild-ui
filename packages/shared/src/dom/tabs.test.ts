@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   TABS_AT_REST,
+  deleteOverflowRow,
   fitTabs,
   getFocusableValue,
   getLargestSpace,
@@ -12,6 +13,7 @@ import {
   isSameTabs,
   isTabEnabled,
   measureTabsOverflow,
+  middleClickClose,
   moveTabFocus,
   overshoot,
   placeTabsIndicator,
@@ -162,6 +164,56 @@ describe('moveTabFocus', () => {
 // Four tabs, 100px each.
 const values = ['a', 'b', 'c', 'd']
 const sizes = new Map(values.map((value) => [value, 100]))
+
+describe('middleClickClose', () => {
+  it('holds back the press of the middle button and closes on its click', () => {
+    const close = vi.fn()
+    const { onMouseDown, onAuxClick } = middleClickClose(close) as Required<
+      ReturnType<typeof middleClickClose>
+    >
+    const middle = { button: 1, preventDefault: vi.fn() }
+    const right = { button: 2, preventDefault: vi.fn() }
+    onMouseDown(middle)
+    onMouseDown(right)
+    expect(middle.preventDefault).toHaveBeenCalledOnce()
+    expect(right.preventDefault).not.toHaveBeenCalled()
+    onAuxClick(right)
+    expect(close).not.toHaveBeenCalled()
+    onAuxClick(middle)
+    expect(close).toHaveBeenCalledOnce()
+  })
+
+  it('gives a tab that does not close no handlers', () => {
+    expect(middleClickClose(undefined)).toEqual({})
+  })
+})
+
+describe('deleteOverflowRow', () => {
+  const hidden = [
+    { value: 'a', disabled: false, closeLabel: 'Close A' },
+    { value: 2, disabled: false },
+  ]
+  const rowOf = (value: string) => {
+    const row = document.createElement('li')
+    row.dataset.value = value
+    return { target: row }
+  }
+
+  it('closes the closable tab of the row the key was pressed on', () => {
+    const close = vi.fn()
+    expect(deleteOverflowRow(hidden, close)(rowOf('a'))).toBeUndefined()
+    expect(close).toHaveBeenCalledWith('a')
+  })
+
+  it('leaves the key to the browser on a row whose tab does not close, or none', () => {
+    const close = vi.fn()
+    expect(deleteOverflowRow(hidden, close)(rowOf('2'))).toBe(false)
+    expect(deleteOverflowRow(hidden, close)(rowOf('z'))).toBe(false)
+    expect(close).not.toHaveBeenCalled()
+    // With no one to tell, it does nothing.
+    expect(deleteOverflowRow(hidden, undefined)(rowOf('a'))).toBeUndefined()
+  })
+})
 
 describe('fitTabs', () => {
   it('keeps the tabs that fit whole, in order, and lists the rest', () => {

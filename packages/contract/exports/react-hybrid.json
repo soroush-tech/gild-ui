@@ -718,6 +718,37 @@
         "UseTablePaginationOptions"
       ]
     },
+    "./Tabs": {
+      "values": ["Tab", "TabContext", "TabList", "TabPanel", "TabScrollButton", "Tabs"],
+      "types": [
+        "TabContextProps",
+        "TabIconPosition",
+        "TabListProps",
+        "TabOwnerState",
+        "TabPanelOwnerState",
+        "TabPanelProps",
+        "TabPanelSlot",
+        "TabPanelThemeConfig",
+        "TabProps",
+        "TabScrollButtonOwnerState",
+        "TabScrollButtonProps",
+        "TabScrollButtonSlot",
+        "TabScrollButtonThemeConfig",
+        "TabScrollDirection",
+        "TabSlot",
+        "TabThemeConfig",
+        "TabValue",
+        "TabsActions",
+        "TabsOrientation",
+        "TabsOverflowBehavior",
+        "TabsOwnerState",
+        "TabsProps",
+        "TabsScrollButtons",
+        "TabsSlot",
+        "TabsThemeConfig",
+        "TabsVariant"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

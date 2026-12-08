@@ -87,6 +87,7 @@
     "./Snackbar": "./src/Snackbar/index.ts",
     "./Switch": "./src/Switch/index.ts",
     "./Table": "./src/Table/index.ts",
+    "./Tabs": "./src/Tabs/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./ToggleButton": "./src/ToggleButton/index.ts",
@@ -1224,6 +1225,26 @@
         "require": {
           "types": "./dist/web/Table.d.cts",
           "default": "./dist/web/Table.cjs"
+        }
+      },
+      "./Tabs": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Tabs.d.mts",
+            "default": "./dist/native/Tabs.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Tabs.d.cts",
+            "default": "./dist/native/Tabs.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Tabs.d.mts",
+          "default": "./dist/web/Tabs.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Tabs.d.cts",
+          "default": "./dist/web/Tabs.cjs"
         }
       },
       "./TextInput": {

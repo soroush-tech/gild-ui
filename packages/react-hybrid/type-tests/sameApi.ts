@@ -125,6 +125,8 @@ import type * as WebSwitch from '@gild-ui/react/Switch'
 import type * as HybridSwitch from '@gild-ui/react-hybrid/Switch'
 import type * as WebTable from '@gild-ui/react/Table'
 import type * as HybridTable from '@gild-ui/react-hybrid/Table'
+import type * as WebTabs from '@gild-ui/react/Tabs'
+import type * as HybridTabs from '@gild-ui/react-hybrid/Tabs'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as HybridTextInput from '@gild-ui/react-hybrid/TextInput'
 import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
@@ -216,6 +218,11 @@ type Components = {
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Snackbar: [WebSnackbar.SnackbarProps, HybridSnackbar.SnackbarProps]
   Switch: [WebSwitch.SwitchProps, HybridSwitch.SwitchProps]
+  Tab: [WebTabs.TabProps, HybridTabs.TabProps]
+  TabContext: [WebTabs.TabContextProps, HybridTabs.TabContextProps]
+  TabList: [WebTabs.TabListProps, HybridTabs.TabListProps]
+  TabPanel: [WebTabs.TabPanelProps, HybridTabs.TabPanelProps]
+  TabScrollButton: [WebTabs.TabScrollButtonProps, HybridTabs.TabScrollButtonProps]
   Table: [WebTable.TableProps, HybridTable.TableProps]
   TableBody: [WebTable.TableBodyProps, HybridTable.TableBodyProps]
   TableCell: [WebTable.TableCellProps, HybridTable.TableCellProps]
@@ -229,6 +236,7 @@ type Components = {
   ]
   TableRow: [WebTable.TableRowProps, HybridTable.TableRowProps]
   TableSortLabel: [WebTable.TableSortLabelProps, HybridTable.TableSortLabelProps]
+  Tabs: [WebTabs.TabsProps, HybridTabs.TabsProps]
   TextInput: [WebTextInput.TextInputProps, HybridTextInput.TextInputProps]
   ToggleButton: [WebToggleButton.ToggleButtonProps, HybridToggleButton.ToggleButtonProps]
   ToggleButtonGroup: [
@@ -321,6 +329,11 @@ type Exported = {
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   Snackbar: [typeof WebSnackbar.Snackbar, typeof HybridSnackbar.Snackbar]
   Switch: [typeof WebSwitch.Switch, typeof HybridSwitch.Switch]
+  Tab: [typeof WebTabs.Tab, typeof HybridTabs.Tab]
+  TabContext: [typeof WebTabs.TabContext, typeof HybridTabs.TabContext]
+  TabList: [typeof WebTabs.TabList, typeof HybridTabs.TabList]
+  TabPanel: [typeof WebTabs.TabPanel, typeof HybridTabs.TabPanel]
+  TabScrollButton: [typeof WebTabs.TabScrollButton, typeof HybridTabs.TabScrollButton]
   Table: [typeof WebTable.Table, typeof HybridTable.Table]
   TableBody: [typeof WebTable.TableBody, typeof HybridTable.TableBody]
   TableCell: [typeof WebTable.TableCell, typeof HybridTable.TableCell]
@@ -334,6 +347,7 @@ type Exported = {
   ]
   TableRow: [typeof WebTable.TableRow, typeof HybridTable.TableRow]
   TableSortLabel: [typeof WebTable.TableSortLabel, typeof HybridTable.TableSortLabel]
+  Tabs: [typeof WebTabs.Tabs, typeof HybridTabs.Tabs]
   TextInput: [typeof WebTextInput.TextInput, typeof HybridTextInput.TextInput]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
   ToggleButton: [typeof WebToggleButton.ToggleButton, typeof HybridToggleButton.ToggleButton]

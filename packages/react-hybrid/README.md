@@ -77,13 +77,38 @@ provider renders again with the theme, and `ThemeScript` renders nothing. See
 
 ## What is in it
 
-`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `when`, `whenScheme`, `useDefaultProps`, `useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`),
-`StyleSheet`, `css`, `keyframes`, `Global`, `Direction`, `configure` and `globalStyles`
-(`@gild-ui/react-hybrid/engine`), `animated` (`@gild-ui/react-hybrid/animated`), and the components, each an
-entry point of its own with the props of `@gild-ui/react`: [`View`](src/View/README.md),
-[`Flex`](src/Flex/README.md) and [`Typography`](src/Typography/README.md). The others of `@gild-ui/react` join
-one by one ([#266](https://github.com/soroush-tech/gild-ui/issues/266)). Each README has a section **On a
-phone**: what a phone does with each prop.
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `when`, `whenScheme`, `useDefaultProps`,
+`useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`), `StyleSheet`, `css`, `keyframes`, `Global`,
+`Direction`, `configure` and `globalStyles` (`@gild-ui/react-hybrid/engine`), `animated`
+(`@gild-ui/react-hybrid/animated`), and the components, each an entry point of its own with the props of
+`@gild-ui/react` ([#266](https://github.com/soroush-tech/gild-ui/issues/266)):
+[`Accordion`](src/Accordion/Accordion/README.md), [`Alert`](src/Alert/Alert/README.md),
+[`AppBar`](src/AppBar/README.md), [`Autocomplete`](src/Autocomplete/README.md),
+[`Avatar`](src/Avatar/README.md), [`Backdrop`](src/Backdrop/README.md), [`Badge`](src/Badge/README.md),
+[`Breadcrumbs`](src/Breadcrumbs/README.md), [`Button`](src/Button/README.md),
+[`ButtonGroup`](src/ButtonGroup/README.md), [`Card`](src/Card/README.md),
+[`Checkbox`](src/Checkbox/README.md), [`Chip`](src/Chip/README.md),
+[`CircularProgress`](src/CircularProgress/README.md), [`Collapse`](src/Collapse/README.md),
+[`Drawer`](src/Drawer/README.md), [`Fab`](src/Fab/README.md), [`FabMenu`](src/FabMenu/FabMenu/README.md),
+[`Fade`](src/Fade/README.md), [`Flex`](src/Flex/README.md), [`FocusTrap`](src/FocusTrap/README.md),
+[`Form`](src/Form/README.md), [`FormControl`](src/FormControl/README.md),
+[`FormHelperText`](src/FormHelperText/README.md), [`FormLabel`](src/FormLabel/README.md),
+[`Grid`](src/Grid/README.md), [`Grow`](src/Grow/README.md), [`Icon`](src/Icon/README.md),
+[`Image`](src/Image/README.md), [`LinearProgress`](src/LinearProgress/README.md),
+[`Link`](src/Link/README.md), [`Menu`](src/Menu/Menu/README.md), [`MenuItem`](src/MenuItem/README.md),
+[`Modal`](src/Modal/README.md), [`NativeSelect`](src/NativeSelect/README.md),
+[`NavTree`](src/NavTree/README.md), [`NumberInput`](src/NumberInput/README.md),
+[`Pagination`](src/Pagination/README.md), [`Paper`](src/Paper/README.md), [`Popover`](src/Popover/README.md),
+[`Portal`](src/Portal/README.md), [`Pressable`](src/Pressable/README.md), [`Quote`](src/Quote/README.md),
+[`Radio`](src/Radio/README.md), [`RangeInput`](src/RangeInput/README.md), [`Rating`](src/Rating/README.md),
+[`ScrollArea`](src/ScrollArea/README.md), [`Select`](src/Select/README.md),
+[`Sidebar`](src/Sidebar/README.md), [`Skeleton`](src/Skeleton/README.md), [`Slide`](src/Slide/README.md),
+[`Snackbar`](src/Snackbar/README.md), [`Switch`](src/Switch/README.md), [`Table`](src/Table/README.md),
+[`Tabs`](src/Tabs/Tabs/README.md), [`TextInput`](src/TextInput/README.md),
+[`ToggleButton`](src/ToggleButton/README.md), [`Tooltip`](src/Tooltip/README.md),
+[`TransferList`](src/TransferList/README.md), [`Typography`](src/Typography/README.md),
+[`View`](src/View/README.md) and [`Zoom`](src/Zoom/README.md). Each README has a section **On a phone**: what
+a phone does with each prop.
 
 ## Styles for both platforms
 
