@@ -15,6 +15,8 @@ import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/eng
 import type { ConfigureOptions as HybridConfigureOptions } from '@gild-ui/react-hybrid/engine'
 import type * as WebRoot from '@gild-ui/react'
 import type * as HybridRoot from '@gild-ui/react-hybrid'
+import type * as WebAlert from '@gild-ui/react/Alert'
+import type * as HybridAlert from '@gild-ui/react-hybrid/Alert'
 import type * as WebAppBar from '@gild-ui/react/AppBar'
 import type * as HybridAppBar from '@gild-ui/react-hybrid/AppBar'
 import type * as WebAvatar from '@gild-ui/react/Avatar'
@@ -94,6 +96,8 @@ import type * as HybridZoom from '@gild-ui/react-hybrid/Zoom'
 
 // A component: its props, and the component, on the web and in the hybrid package.
 type Components = {
+  Alert: [WebAlert.AlertProps, HybridAlert.AlertProps]
+  AlertTitle: [WebAlert.AlertTitleProps, HybridAlert.AlertTitleProps]
   AppBar: [WebAppBar.AppBarProps, HybridAppBar.AppBarProps]
   Avatar: [WebAvatar.AvatarProps, HybridAvatar.AvatarProps]
   Backdrop: [WebBackdrop.BackdropProps, HybridBackdrop.BackdropProps]
@@ -140,6 +144,8 @@ type Components = {
   Zoom: [WebZoom.ZoomProps, HybridZoom.ZoomProps]
 }
 type Exported = {
+  Alert: [typeof WebAlert.Alert, typeof HybridAlert.Alert]
+  AlertTitle: [typeof WebAlert.AlertTitle, typeof HybridAlert.AlertTitle]
   AppBar: [typeof WebAppBar.AppBar, typeof HybridAppBar.AppBar]
   Avatar: [typeof WebAvatar.Avatar, typeof HybridAvatar.Avatar]
   Backdrop: [typeof WebBackdrop.Backdrop, typeof HybridBackdrop.Backdrop]

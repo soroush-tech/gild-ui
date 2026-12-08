@@ -32,6 +32,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./Alert": "./src/Alert/index.ts",
     "./AppBar": "./src/AppBar/index.ts",
     "./Avatar": "./src/Avatar/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
@@ -99,6 +100,26 @@
         "require": {
           "types": "./dist/web/index.d.cts",
           "default": "./dist/web/index.cjs"
+        }
+      },
+      "./Alert": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Alert.d.mts",
+            "default": "./dist/native/Alert.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Alert.d.cts",
+            "default": "./dist/native/Alert.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Alert.d.mts",
+          "default": "./dist/web/Alert.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Alert.d.cts",
+          "default": "./dist/web/Alert.cjs"
         }
       },
       "./AppBar": {
