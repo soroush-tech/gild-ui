@@ -49,6 +49,7 @@
     "./Direction": "./src/Direction/index.ts",
     "./Drawer": "./src/Drawer/index.ts",
     "./Fab": "./src/Fab/index.ts",
+    "./FabMenu": "./src/FabMenu/index.ts",
     "./Fade": "./src/Fade/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
@@ -458,6 +459,26 @@
         "require": {
           "types": "./dist/web/Fab.d.cts",
           "default": "./dist/web/Fab.cjs"
+        }
+      },
+      "./FabMenu": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FabMenu.d.mts",
+            "default": "./dist/native/FabMenu.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FabMenu.d.cts",
+            "default": "./dist/native/FabMenu.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FabMenu.d.mts",
+          "default": "./dist/web/FabMenu.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FabMenu.d.cts",
+          "default": "./dist/web/FabMenu.cjs"
         }
       },
       "./Fade": {

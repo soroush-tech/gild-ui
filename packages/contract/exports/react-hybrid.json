@@ -238,6 +238,18 @@
       "values": ["Fab"],
       "types": ["FabOwnerState", "FabProps", "FabSlot", "FabThemeConfig", "FabVariant"]
     },
+    "./FabMenu": {
+      "values": ["FabMenu", "FabMenuItem"],
+      "types": [
+        "FabMenuAlign",
+        "FabMenuDirection",
+        "FabMenuItemProps",
+        "FabMenuOwnerState",
+        "FabMenuProps",
+        "FabMenuSlot",
+        "FabMenuThemeConfig"
+      ]
+    },
     "./Fade": {
       "values": ["Fade"],
       "types": ["FadeProps"]

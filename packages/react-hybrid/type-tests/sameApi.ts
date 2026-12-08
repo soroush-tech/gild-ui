@@ -49,6 +49,8 @@ import type * as WebDrawer from '@gild-ui/react/Drawer'
 import type * as HybridDrawer from '@gild-ui/react-hybrid/Drawer'
 import type * as WebFab from '@gild-ui/react/Fab'
 import type * as HybridFab from '@gild-ui/react-hybrid/Fab'
+import type * as WebFabMenu from '@gild-ui/react/FabMenu'
+import type * as HybridFabMenu from '@gild-ui/react-hybrid/FabMenu'
 import type * as WebFade from '@gild-ui/react/Fade'
 import type * as HybridFade from '@gild-ui/react-hybrid/Fade'
 import type * as WebFlex from '@gild-ui/react/Flex'
@@ -159,6 +161,8 @@ type Components = {
   Drawer: [WebDrawer.DrawerProps, HybridDrawer.DrawerProps]
   DrawerToggle: [WebDrawer.DrawerToggleProps, HybridDrawer.DrawerToggleProps]
   Fab: [WebFab.FabProps, HybridFab.FabProps]
+  FabMenu: [WebFabMenu.FabMenuProps, HybridFabMenu.FabMenuProps]
+  FabMenuItem: [WebFabMenu.FabMenuItemProps, HybridFabMenu.FabMenuItemProps]
   Fade: [WebFade.FadeProps, HybridFade.FadeProps]
   Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
   FocusTrap: [WebFocusTrap.FocusTrapProps, HybridFocusTrap.FocusTrapProps]
@@ -239,6 +243,8 @@ type Exported = {
   Drawer: [typeof WebDrawer.Drawer, typeof HybridDrawer.Drawer]
   DrawerToggle: [typeof WebDrawer.DrawerToggle, typeof HybridDrawer.DrawerToggle]
   Fab: [typeof WebFab.Fab, typeof HybridFab.Fab]
+  FabMenu: [typeof WebFabMenu.FabMenu, typeof HybridFabMenu.FabMenu]
+  FabMenuItem: [typeof WebFabMenu.FabMenuItem, typeof HybridFabMenu.FabMenuItem]
   Fade: [typeof WebFade.Fade, typeof HybridFade.Fade]
   Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]
   FocusTrap: [typeof WebFocusTrap.FocusTrap, typeof HybridFocusTrap.FocusTrap]
