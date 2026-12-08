@@ -78,10 +78,10 @@ const platformLinks = ([section, title]: [PlatformSection, string]): string[] =>
   `## ${title}`,
   '',
   `- [Overview](${SITE_URL}${sitePath(section, '/')}): install and set up ${sections[section].npm}.`,
-  ...platformSections[section].components.map(
-    (name) =>
-      `- [${name}](${SITE_URL}${sitePath(section, `/${name}/`)}): ${firstLine(platformReadme(section, name))}`
-  ),
+  ...platformSections[section].components.map((name) => {
+    const page = sitePath(section, `/${name}/`)
+    return `- [${name}](${SITE_URL}${page}): ${firstLine(platformReadme(section, name))}`
+  }),
   '',
 ]
 

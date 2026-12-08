@@ -65,7 +65,7 @@ const componentTarget = (section: string, name: string, hash: string): LinkTarge
       : undefined
   }
   const item = componentByName.get(name)
-  return item && item.pkg === section
+  return item?.pkg === section
     ? { section: item.pkg, path: componentLinkPath(item, hash) }
     : undefined
 }

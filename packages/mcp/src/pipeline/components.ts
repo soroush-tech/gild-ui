@@ -147,7 +147,8 @@ export const platformReadmeLinks = (
   markdown.replace(/\]\(([^)\s]+)\)/g, (link, href: string) => {
     const sibling = SIBLING.exec(href)
     if (sibling && names.includes(sibling[1])) {
-      return `](${DOCS_URL}${sitePath(section, `/${sibling[1]}/`)}${sibling[2] ?? ''})`
+      const page = sitePath(section, `/${sibling[1]}/`)
+      return `](${DOCS_URL}${page}${sibling[2] ?? ''})`
     }
     const dir = PACKAGE.exec(href)?.[1]
     const other = sectionIds.find((id) => sections[id].dir === dir)
@@ -191,6 +192,7 @@ const buildPlatformComponents = (
   return names.map((name) => {
     const readme = loadPackageFile(section, `src/${name}/README.md`)
     const { intro, api, examples } = splitReadme(platformReadmeLinks(readme, section, names))
+    const page = sitePath(section, `/${name}/`)
     return {
       name,
       slug: kebabCase(name),
@@ -201,7 +203,7 @@ const buildPlatformComponents = (
       intro: stripReadmeChrome(intro),
       api: api || reactProps(name, section, reactComponents),
       examples,
-      url: `${DOCS_URL}${sitePath(section, `/${name}/`)}`,
+      url: `${DOCS_URL}${page}`,
     }
   })
 }

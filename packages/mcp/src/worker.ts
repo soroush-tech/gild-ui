@@ -20,7 +20,7 @@ const LANDING = [
   'Gild UI - MCP server',
   '',
   `Serving ${content.components.length} components and ${content.docs.length} guides of`,
-  `${PACKAGES.map((pkg) => `@gild-ui/${pkg}`).join(', ')}`,
+  PACKAGES.map((pkg) => `@gild-ui/${pkg}`).join(', '),
   `(@gild-ui/react ${content.version}).`,
   '',
   'Connect (Claude Code):',

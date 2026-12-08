@@ -23,7 +23,7 @@ if (process.env.DOCS_SECTION) {
   const pages = sitePages(
     docsPages((item) => splitAccessibility(loadReadme(item)).accessibility !== '')
   )
-  const paths = pages.map(({ path }) => path).sort()
+  const paths = pages.map(({ path }) => path).sort((a, b) => a.localeCompare(b))
   const problems: string[] = []
 
   const htmlFiles = (dir = ''): string[] =>

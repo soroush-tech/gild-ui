@@ -20,78 +20,54 @@ export interface PackageInfo {
 const npmOf = (id: DocsSection) => `https://www.npmjs.com/package/${sections[id].npm}`
 const githubOf = (id: DocsSection) => `${GITHUB_TREE}/packages/${sections[id].dir}`
 
+/** A package with a docs section: its version and links are looked up from its id. */
+const packageOf = (id: DocsSection, name: string, description: string): PackageInfo => ({
+  id,
+  name,
+  description,
+  version: PACKAGE_VERSIONS[id],
+  npm: npmOf(id),
+  github: githubOf(id),
+  docs: id,
+})
+
 /** The packages the docs are about, the ones with a docs section first. */
 export const PACKAGES: PackageInfo[] = [
-  {
-    id: 'react',
-    name: 'Gild UI for React',
-    description:
-      'The components: layout, inputs, feedback, navigation and overlays, with a theme to match your brand.',
-    version: PACKAGE_VERSIONS.react,
-    npm: npmOf('react'),
-    github: githubOf('react'),
-    docs: 'react',
-  },
-  {
-    id: 'markdown',
-    name: 'Markdown',
-    description:
-      'The companion library: render markdown, edit it live, highlight code and draw diagrams with the same tokens.',
-    version: PACKAGE_VERSIONS.markdown,
-    npm: npmOf('markdown'),
-    github: githubOf('markdown'),
-    docs: 'markdown',
-  },
-  {
-    id: 'vue',
-    name: 'Gild UI for Vue',
-    description:
-      'The components of Gild UI for React with the same names, props, slots and themes, as Vue 3 components.',
-    version: PACKAGE_VERSIONS.vue,
-    npm: npmOf('vue'),
-    github: githubOf('vue'),
-    docs: 'vue',
-  },
-  {
-    id: 'vue-markdown',
-    name: 'Markdown for Vue',
-    description:
-      'The Preview and CodeBlock of Markdown as Vue components, with the same markup and tokens.',
-    version: PACKAGE_VERSIONS['vue-markdown'],
-    npm: npmOf('vue-markdown'),
-    github: githubOf('vue-markdown'),
-    docs: 'vue-markdown',
-  },
-  {
-    id: 'react-native',
-    name: 'Gild UI for React Native',
-    description:
-      'The components of Gild UI for React with the same names, props, slots and themes, drawn with the views of a phone.',
-    version: PACKAGE_VERSIONS['react-native'],
-    npm: npmOf('react-native'),
-    github: githubOf('react-native'),
-    docs: 'react-native',
-  },
-  {
-    id: 'react-native-markdown',
-    name: 'Markdown for React Native',
-    description:
-      'The Preview and CodeBlock of Markdown as native views and texts, colored by the same theme.',
-    version: PACKAGE_VERSIONS['react-native-markdown'],
-    npm: npmOf('react-native-markdown'),
-    github: githubOf('react-native-markdown'),
-    docs: 'react-native-markdown',
-  },
-  {
-    id: 'cli',
-    name: 'Command line',
-    description:
-      'Sets Gild UI up in an existing React app with one command, showing every change first.',
-    version: PACKAGE_VERSIONS.cli,
-    npm: npmOf('cli'),
-    github: githubOf('cli'),
-    docs: 'cli',
-  },
+  packageOf(
+    'react',
+    'Gild UI for React',
+    'The components: layout, inputs, feedback, navigation and overlays, with a theme to match your brand.'
+  ),
+  packageOf(
+    'markdown',
+    'Markdown',
+    'The companion library: render markdown, edit it live, highlight code and draw diagrams with the same tokens.'
+  ),
+  packageOf(
+    'vue',
+    'Gild UI for Vue',
+    'The components of Gild UI for React with the same names, props, slots and themes, as Vue 3 components.'
+  ),
+  packageOf(
+    'vue-markdown',
+    'Markdown for Vue',
+    'The Preview and CodeBlock of Markdown as Vue components, with the same markup and tokens.'
+  ),
+  packageOf(
+    'react-native',
+    'Gild UI for React Native',
+    'The components of Gild UI for React with the same names, props, slots and themes, drawn with the views of a phone.'
+  ),
+  packageOf(
+    'react-native-markdown',
+    'Markdown for React Native',
+    'The Preview and CodeBlock of Markdown as native views and texts, colored by the same theme.'
+  ),
+  packageOf(
+    'cli',
+    'Command line',
+    'Sets Gild UI up in an existing React app with one command, showing every change first.'
+  ),
 ]
 
 /** A component's source folder on GitHub - the one its README is in. */
