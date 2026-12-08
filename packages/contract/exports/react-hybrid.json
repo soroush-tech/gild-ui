@@ -124,6 +124,10 @@
       "values": ["Direction"],
       "types": ["DirectionProps"]
     },
+    "./Fab": {
+      "values": ["Fab"],
+      "types": ["FabOwnerState", "FabProps", "FabSlot", "FabThemeConfig", "FabVariant"]
+    },
     "./Fade": {
       "values": ["Fade"],
       "types": ["FadeProps"]

@@ -40,6 +40,7 @@
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
+    "./Fab": "./src/Fab/index.ts",
     "./Fade": "./src/Fade/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
@@ -255,6 +256,26 @@
         "require": {
           "types": "./dist/web/Direction.d.cts",
           "default": "./dist/web/Direction.cjs"
+        }
+      },
+      "./Fab": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Fab.d.mts",
+            "default": "./dist/native/Fab.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Fab.d.cts",
+            "default": "./dist/native/Fab.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Fab.d.mts",
+          "default": "./dist/web/Fab.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Fab.d.cts",
+          "default": "./dist/web/Fab.cjs"
         }
       },
       "./Fade": {

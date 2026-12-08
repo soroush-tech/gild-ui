@@ -31,6 +31,8 @@ import type * as WebCollapse from '@gild-ui/react/Collapse'
 import type * as HybridCollapse from '@gild-ui/react-hybrid/Collapse'
 import type * as WebDirection from '@gild-ui/react/Direction'
 import type * as HybridDirection from '@gild-ui/react-hybrid/Direction'
+import type * as WebFab from '@gild-ui/react/Fab'
+import type * as HybridFab from '@gild-ui/react-hybrid/Fab'
 import type * as WebFade from '@gild-ui/react/Fade'
 import type * as HybridFade from '@gild-ui/react-hybrid/Fade'
 import type * as WebFlex from '@gild-ui/react/Flex'
@@ -97,6 +99,7 @@ type Components = {
   ]
   Collapse: [WebCollapse.CollapseProps, HybridCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, HybridDirection.DirectionProps]
+  Fab: [WebFab.FabProps, HybridFab.FabProps]
   Fade: [WebFade.FadeProps, HybridFade.FadeProps]
   Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
   FocusTrap: [WebFocusTrap.FocusTrapProps, HybridFocusTrap.FocusTrapProps]
@@ -139,6 +142,7 @@ type Exported = {
   ]
   Collapse: [typeof WebCollapse.Collapse, typeof HybridCollapse.Collapse]
   Direction: [typeof WebDirection.Direction, typeof HybridDirection.Direction]
+  Fab: [typeof WebFab.Fab, typeof HybridFab.Fab]
   Fade: [typeof WebFade.Fade, typeof HybridFade.Fade]
   Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]
   FocusTrap: [typeof WebFocusTrap.FocusTrap, typeof HybridFocusTrap.FocusTrap]
