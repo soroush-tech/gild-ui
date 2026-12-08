@@ -134,6 +134,17 @@
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]
     },
+    "./Pressable": {
+      "values": ["Pressable"],
+      "types": [
+        "PressableColor",
+        "PressableFeedback",
+        "PressableOwnerState",
+        "PressableProps",
+        "PressableSlot",
+        "PressableThemeConfig"
+      ]
+    },
     "./Skeleton": {
       "values": ["Skeleton"],
       "types": [

@@ -45,6 +45,8 @@ import type * as WebPaper from '@gild-ui/react/Paper'
 import type * as HybridPaper from '@gild-ui/react-hybrid/Paper'
 import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as HybridPortal from '@gild-ui/react-hybrid/Portal'
+import type * as WebPressable from '@gild-ui/react/Pressable'
+import type * as HybridPressable from '@gild-ui/react-hybrid/Pressable'
 import type * as WebSkeleton from '@gild-ui/react/Skeleton'
 import type * as HybridSkeleton from '@gild-ui/react-hybrid/Skeleton'
 import type * as WebSlide from '@gild-ui/react/Slide'
@@ -78,6 +80,7 @@ type Components = {
   LinearProgress: [WebLinearProgress.LinearProgressProps, HybridLinearProgress.LinearProgressProps]
   Paper: [WebPaper.PaperProps, HybridPaper.PaperProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
+  Pressable: [WebPressable.PressableProps, HybridPressable.PressableProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
@@ -106,6 +109,7 @@ type Exported = {
   ]
   Paper: [typeof WebPaper.Paper, typeof HybridPaper.Paper]
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
+  Pressable: [typeof WebPressable.Pressable, typeof HybridPressable.Pressable]
   Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
