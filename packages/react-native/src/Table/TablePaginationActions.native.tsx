@@ -2,7 +2,7 @@ import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
-import { tablePaginationActionsState } from '@gild-ui/shared/styles/TablePagination'
+import { tablePaginationButtons } from '@gild-ui/shared/logic/TablePaginationActions'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { TablePaginationActionsProps } from '../../../react/src/Table/TablePaginationActions/TablePaginationActions.types'
 import { PaginationItem } from '../Pagination/PaginationItem.native'
@@ -38,42 +38,26 @@ export function TablePaginationActions({
 }: Readonly<TablePaginationActionsProps>) {
   const theme = useTheme()
   const size = sizeProp ?? themeDefault(theme, 'compactSize', 'sm')
-  const { lastPage, isBackwardDisabled, isNextDisabled, isLastDisabled } =
-    tablePaginationActionsState({ count, page, rowsPerPage, disabled })
+  const buttons = tablePaginationButtons({
+    count,
+    page,
+    rowsPerPage,
+    disabled,
+    shouldShowFirstButton,
+    shouldShowLastButton,
+  })
   return (
     <ActionsRoot {...rest} {...mergeOverrides({ style, className })}>
-      {shouldShowFirstButton && (
+      {buttons.map((button) => (
         <PaginationItem
-          type="first"
+          key={button.type}
+          type={button.type}
           size={size}
-          disabled={isBackwardDisabled}
-          onClick={() => onPageChange(0)}
-          aria-label={getItemAriaLabel('first')}
+          disabled={button.disabled}
+          onClick={() => onPageChange(button.page)}
+          aria-label={getItemAriaLabel(button.type)}
         />
-      )}
-      <PaginationItem
-        type="previous"
-        size={size}
-        disabled={isBackwardDisabled}
-        onClick={() => onPageChange(page - 1)}
-        aria-label={getItemAriaLabel('previous')}
-      />
-      <PaginationItem
-        type="next"
-        size={size}
-        disabled={isNextDisabled}
-        onClick={() => onPageChange(page + 1)}
-        aria-label={getItemAriaLabel('next')}
-      />
-      {shouldShowLastButton && (
-        <PaginationItem
-          type="last"
-          size={size}
-          disabled={isLastDisabled}
-          onClick={() => onPageChange(lastPage)}
-          aria-label={getItemAriaLabel('last')}
-        />
-      )}
+      ))}
     </ActionsRoot>
   )
 }

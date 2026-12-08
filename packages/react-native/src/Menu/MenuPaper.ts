@@ -24,7 +24,7 @@ export const MenuPaper = styled('div', {
 })<Omit<PaperProps, 'theme'> & { onLayout: (event: LayoutChangeEvent) => void }>(
   ({ theme, elevation, borderRadius, placement }: PaperProps) => ({
     position: 'absolute' as const,
-    ...(placement === null ? { opacity: 0 } : placement),
+    ...(placement ?? { opacity: 0 }),
     minWidth: 160,
     backgroundColor: get(theme, `background.${themeDefault(theme, 'surfaceBg', 'paper')}`),
     borderRadius: getSurfaceRadius(theme, borderRadius),

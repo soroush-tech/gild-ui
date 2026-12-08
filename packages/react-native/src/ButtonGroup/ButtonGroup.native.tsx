@@ -1,4 +1,4 @@
-import { Children, useMemo } from 'react'
+import { Children, useMemo, type ReactNode } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
@@ -32,6 +32,23 @@ const positionOf = (index: number, count: number): ButtonGroupItem['position'] =
   if (count === 1) return 'only'
   if (index === 0) return 'first'
   return index === count - 1 ? 'last' : 'middle'
+}
+
+/** A child of the group, told where it sits and what of the group's look it draws. */
+function GroupItem({
+  children,
+  position,
+  orientation,
+  borderRadius,
+  variant,
+  color,
+  fullWidth,
+}: Readonly<ButtonGroupItem & { children: ReactNode }>) {
+  const item = useMemo(
+    () => ({ position, orientation, borderRadius, variant, color, fullWidth }),
+    [position, orientation, borderRadius, variant, color, fullWidth]
+  )
+  return <ButtonGroupItemContext.Provider value={item}>{children}</ButtonGroupItemContext.Provider>
 }
 
 /**
@@ -70,20 +87,18 @@ export function ButtonGroup({
         {...mergeOverrides({ style, className })}
       >
         {items.map((child, index) => (
-          <ButtonGroupItemContext.Provider
+          <GroupItem
             // `Children.toArray` gives each child a key of its own.
             key={(child as { key?: string }).key ?? index}
-            value={{
-              position: positionOf(index, items.length),
-              orientation,
-              borderRadius,
-              variant,
-              color,
-              fullWidth,
-            }}
+            position={positionOf(index, items.length)}
+            orientation={orientation}
+            borderRadius={borderRadius}
+            variant={variant}
+            color={color}
+            fullWidth={fullWidth}
           >
             {child}
-          </ButtonGroupItemContext.Provider>
+          </GroupItem>
         ))}
       </GroupRoot>
     </ButtonGroupContext.Provider>

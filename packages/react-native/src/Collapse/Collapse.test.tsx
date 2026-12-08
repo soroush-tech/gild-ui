@@ -3,7 +3,13 @@ import { AccessibilityInfo } from 'react-native'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { configureWithMotion, mountTransition, tick } from '../transition/describeTransition'
+import {
+  configureWithMotion,
+  expectCallbacksTold,
+  expectInTreeWhileShown,
+  mountTransition,
+  tick,
+} from '../transition/describeTransition'
 import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
 import type { CollapseProps } from '../../../react/src/Collapse/Collapse.types'
 import { Collapse } from '.'
@@ -85,33 +91,11 @@ describe('Collapse', () => {
     })
   })
 
-  it('tells each callback the native view of its root', () => {
-    const names = ['onEnter', 'onEntering', 'onEntered', 'onExit', 'onExiting', 'onExited']
-    const node = {}
-    const calls: [string, unknown][] = []
-    const callbacks = Object.fromEntries(
-      names.map((name) => [name, (target: unknown) => calls.push([name, target])])
-    )
-    const { rerender } = mountTransition(ui(callbacks))
-    // The stand-in views hold no ref: the test gives the root its native node.
-    ;(hostProps('collapse').ref as { current: unknown }).current = node
-    rerender(ui({ ...callbacks, isShown: true }))
-    tick(standard)
-    rerender(ui({ ...callbacks, isShown: false }))
-    tick(standard)
-    expect(calls).toEqual(names.map((name) => [name, node]))
-  })
+  it('tells each callback the native view of its root', () =>
+    expectCallbacksTold(ui, () => hostProps('collapse')))
 
-  it('leaves the tree until opened and once closed, when asked', () => {
-    const props = { shouldMountOnEnter: true, shouldUnmountOnExit: true }
-    const { container, rerender } = mountTransition(ui(props))
-    expect(container.textContent).toBe('')
-    rerender(ui({ ...props, isShown: true }))
-    expect(container.textContent).toBe('Content')
-    rerender(ui({ ...props, isShown: false }))
-    tick(standard)
-    expect(container.textContent).toBe('')
-  })
+  it('leaves the tree until opened and once closed, when asked', () =>
+    expectInTreeWhileShown(ui, 'Content'))
 
   it('takes its defaults from the theme, an own prop winning', () => {
     const theme = defineThemes(

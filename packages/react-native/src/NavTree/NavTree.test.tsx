@@ -157,7 +157,10 @@ describe('NavLink', () => {
         Docs
       </NavLink>
     )
-    expect(hostProps('link')).toMatchObject({ role: 'link', 'aria-selected': false })
+    expect(hostProps('link')).toMatchObject({
+      role: 'link',
+      accessibilityState: { selected: false },
+    })
     expect(painted('link')).toMatchObject({
       flexDirection: 'row',
       backgroundColor: 'transparent',
@@ -202,7 +205,7 @@ describe('NavLink', () => {
         Here
       </NavLink>
     )
-    expect(hostProps('link')['aria-selected']).toBe(true)
+    expect(hostProps('link').accessibilityState).toEqual({ selected: true })
     expect(painted('link').backgroundColor).toBe(alpha(primary.main, 0.28))
     expect(painted('name')).toMatchObject({ fontWeight: '600', flexGrow: 1 })
   })

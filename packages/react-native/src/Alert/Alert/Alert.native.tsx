@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from 'react'
+import { Children, useMemo, type ReactNode } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { space } from '@soroush.tech/styled-system'
 import { getSurfaceRadius } from '@gild-ui/core/utils'
@@ -156,11 +156,14 @@ export function Alert({
   )
   const palette = theme.palette[severity]
   const fontSize = theme.fontSizes[1]
-  const tone: AlertTone = {
-    color: variant === 'contained' ? palette.contrastText : theme.text.initial,
-    fontSize,
-    lineHeight: fontSize * theme.lineHeights.base,
-  }
+  const tone = useMemo<AlertTone>(
+    () => ({
+      color: variant === 'contained' ? palette.contrastText : theme.text.initial,
+      fontSize,
+      lineHeight: fontSize * theme.lineHeights.base,
+    }),
+    [variant, palette, fontSize, theme]
+  )
   const hasAction = action !== undefined || onClose !== undefined
 
   return (

@@ -1,10 +1,9 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import type { ViewProps } from 'react-native'
 import { alpha } from '@umber-style/react-native'
 import {
   findClosest,
   getKeyValue,
-  getMarks,
   getValueAtPoint,
   isRangeMarkActive,
   moveThumb,
@@ -17,6 +16,7 @@ import {
 } from '@gild-ui/shared/styles/RangeInput'
 import type { RangeInputOrientation } from '@gild-ui/shared/props/RangeInput'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
+import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/RangeInput'
 import { clamp } from '@gild-ui/core/utils'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
@@ -58,7 +58,7 @@ interface AxisStyle extends NativeProps {
   orientation: Orientation
 }
 
-const axisProps = [
+const axisProps = new Set([
   'sizeToken',
   'orientation',
   'color',
@@ -68,8 +68,8 @@ const axisProps = [
   'from',
   'span',
   'isLifted',
-]
-const isViewProp = (prop: string) => !axisProps.includes(prop)
+])
+const isViewProp = (prop: string) => !axisProps.has(prop)
 
 const RangeInputRoot = styled('div', {
   name: 'RangeInput',
@@ -300,8 +300,8 @@ export function RangeInput({
   defaultValue,
   onChange,
   onChangeCommitted,
-  min = 0,
-  max = 100,
+  min: minProp,
+  max: maxProp,
   step: stepProp,
   shiftStep: shiftStepProp,
   marks: marksProp,
@@ -327,12 +327,6 @@ export function RangeInput({
   'aria-describedby': ariaDescribedby,
   ...others
 }: Readonly<RangeInputProps>) {
-  // The `aria-*` attributes go to every thumb, each adjustable; the `data-*` ones (`data-testid` is its
-  // `testID`) to the first. The style props and `style` stay on the root.
-  const [attributes, rest] = splitAttributes(others)
-  const ariaAttributes = Object.fromEntries(
-    Object.entries(attributes).filter(([key]) => key.startsWith('aria-'))
-  )
   const dp = useDefaultProps('RangeInput')
   const fc = useFormControl({
     id: idProp,
@@ -341,14 +335,36 @@ export function RangeInput({
     size: sizeProp ?? dp.size,
     color: colorProp ?? dp.color,
   })
-  const color = fc.error ? 'error' : (fc.color ?? 'primary')
-  const step = stepProp === undefined ? (dp.step ?? 1) : stepProp
-  const shiftStep = shiftStepProp ?? dp.shiftStep ?? 10
-  const orientation = orientationProp ?? dp.orientation ?? 'horizontal'
-  const track = trackProp ?? dp.track ?? 'normal'
-  const valueLabel = valueLabelProp ?? dp.valueLabel ?? 'off'
-  const shouldSwapThumbs = shouldSwapProp ?? dp.shouldSwapThumbs ?? true
-  const marks = getMarks(marksProp ?? false, step, min, max)
+  // The `aria-*` attributes go to every thumb, each adjustable; the `data-*` ones (`data-testid` is its
+  // `testID`) to the first. The style props and `style` stay on the root.
+  const [attributes, rest] = splitAttributes(others)
+  const ariaAttributes = ariaAttributesOf(attributes)
+  const {
+    min,
+    max,
+    color,
+    step,
+    shiftStep,
+    orientation,
+    track,
+    valueLabel,
+    shouldSwapThumbs,
+    marks,
+  } = resolveRangeInput(
+    {
+      step: stepProp,
+      shiftStep: shiftStepProp,
+      orientation: orientationProp,
+      track: trackProp,
+      valueLabel: valueLabelProp,
+      shouldSwapThumbs: shouldSwapProp,
+      marks: marksProp,
+      min: minProp,
+      max: maxProp,
+    },
+    dp,
+    fc
+  )
 
   const [state, setState] = useState<number | readonly number[]>(defaultValue ?? min)
   const value = valueProp ?? state
@@ -436,6 +452,9 @@ export function RangeInput({
   const trackStart = valueToPercent(isRange ? values[0] : min, min, max)
   const trackEnd = valueToPercent(values.at(-1)!, min, max)
   const isInverted = track === 'inverted'
+  // A thumb has no identity but its place among the thumbs: its key is its place under this slider's id.
+  const baseId = useId()
+  const thumbKeys = values.map((_, position) => `${baseId}-${position}`)
 
   return (
     <RangeInputRoot
@@ -515,8 +534,7 @@ export function RangeInput({
         const label = formatValueLabel ? formatValueLabel(scaled, index) : scaled
         return (
           <RangeInputThumb
-            // A thumb has no identity but its place among the thumbs.
-            key={index}
+            key={thumbKeys[index]}
             color={color}
             percent={valueToPercent(thumbValue, min, max)}
             isActive={active === index}

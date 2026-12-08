@@ -7,7 +7,11 @@ import { icons } from '../Icon/icons'
  * the web (`color="inherit"`), which a phone has no form of: the text's color is given instead, as a
  * value (a palette's `main` or `contrastText`). `Icon` takes a color of `theme.text` only.
  */
-export function Glyph({ name, size, color }: { name: IconName; size: number; color: string }) {
+export function Glyph({
+  name,
+  size,
+  color,
+}: Readonly<{ name: IconName; size: number; color: string }>) {
   const Drawing = icons[name]
   return (
     <Drawing

@@ -177,15 +177,15 @@ export function Rating({
   const precision = precisionProp ?? dp.precision ?? 1
   const highlightSelectedOnly = highlightSelectedOnlyProp ?? dp.highlightSelectedOnly ?? false
 
-  const [state, setValue] = useState<number | null>(defaultValue ?? null)
-  const value = valueProp === undefined ? state : valueProp
+  const [ownValue, setOwnValue] = useState<number | null>(defaultValue ?? null)
+  const value = valueProp === undefined ? ownValue : valueProp
   const rounded = roundToPrecision(value, precision)
   const [active, setActive] = useState(NONE)
   const shown = getRatingDisplayValue(active, rounded) ?? 0
   const isInput = !readOnly && !fc.disabled
 
   const choose = (event: unknown, next: number | null) => {
-    setValue(next)
+    setOwnValue(next)
     onChange?.(event as Parameters<NonNullable<RatingProps['onChange']>>[0], next)
   }
   const tellActive = (event: unknown, next: number) => {

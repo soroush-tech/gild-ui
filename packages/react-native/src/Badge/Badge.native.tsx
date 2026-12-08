@@ -91,8 +91,9 @@ export function Badge({
   max: maxProp,
   variant: variantProp,
   color: colorProp,
-  isHidden = false,
-  shouldShowZero = false,
+  // Not given, each is false: `isBadgeShown` reads them so.
+  isHidden,
+  shouldShowZero,
   anchorOrigin: anchorOriginProp,
   overlap: overlapProp,
   badgeLabel,

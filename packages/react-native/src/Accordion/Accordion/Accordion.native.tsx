@@ -33,6 +33,12 @@ const jointStyles = (joint: AccordionJoint | null) => ({
   ...(joint && !joint.isLast && { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }),
 })
 
+const AccordionRegion = styled('div', {
+  name: 'Accordion',
+  slot: 'region',
+  label: 'AccordionRegion',
+})({})
+
 const AccordionRoot = styled('div', {
   name: 'Accordion',
   label: 'Accordion',
@@ -47,12 +53,6 @@ const AccordionRoot = styled('div', {
   borderRadius: getSurfaceRadius(theme, borderRadius),
   ...jointStyles(joint),
 }))
-
-const AccordionRegion = styled('div', {
-  name: 'Accordion',
-  slot: 'region',
-  label: 'AccordionRegion',
-})({})
 
 /**
  * @description A heading that opens and closes a region. The first child is the
@@ -78,6 +78,8 @@ export function Accordion({
   ...spaceProps
 }: Readonly<AccordionProps>) {
   const dp = useDefaultProps('Accordion')
+  // A phone's text takes no color from around it: the parts are given the accordion's.
+  const textColor = textColorProp ?? dp.textColor ?? 'initial'
   const hasGutters = hasGuttersProp ?? dp.hasGutters ?? true
   const borderRadius = borderRadiusProp ?? dp.borderRadius
   const bg = bgProp ?? dp.bg
@@ -96,7 +98,7 @@ export function Accordion({
       isExpanded,
       disabled,
       hasGutters,
-      textColor: textColorProp ?? dp.textColor ?? 'initial',
+      textColor,
       toggle: (event: SyntheticEvent) => {
         const next = !isExpanded
         setOwnExpanded(next)
@@ -104,7 +106,7 @@ export function Accordion({
         onChange?.(event, next)
       },
     }),
-    [baseId, isExpanded, disabled, hasGutters, textColorProp, dp, setOwnExpanded, group, onChange]
+    [baseId, isExpanded, disabled, hasGutters, textColor, setOwnExpanded, group, onChange]
   )
 
   const [summary, ...region] = Children.toArray(children)

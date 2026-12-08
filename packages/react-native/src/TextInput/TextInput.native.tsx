@@ -17,6 +17,7 @@ import type {
   TextInputVariant,
 } from '@gild-ui/shared/props/TextInput'
 import type { TextInputProps } from '../../../react/src/TextInput/TextInput.types'
+import { fieldBorderColor, fieldSurface } from './fieldSurface'
 
 // The phone's TextInput, over the same props as the web's: a `View` for the field (its border, its
 // background, its focus color) around the platform's `TextInput`. `className`, `classes`,
@@ -45,35 +46,18 @@ const shouldForwardProp = createShouldForwardProp([
   'focused',
 ])
 
-const borderColor = (
-  { theme, color, error }: RootProps & { theme: StyleTheme },
-  key: 'light' | 'main'
-) => (error ? theme.palette.error.main : theme.palette[color][key])
-
 const rootStyles = (root: RootProps & { theme: StyleTheme }) => {
-  const { theme, variant = 'default', borderRadius, fullWidth, disabled } = root
-  const outline = { borderStyle: 'solid', borderColor: borderColor(root, 'light') } as const
-  const borders = {
-    outlined: { borderWidth: theme.borderWidths.thin, ...outline },
-    underline: { borderBottomWidth: theme.borderWidths.thin, ...outline },
-    default: {},
-    text: {},
-  }
+  const { theme, color, error, variant = 'default', borderRadius, fullWidth, disabled } = root
   return {
     flexDirection: 'row',
     alignItems: 'center',
-    minWidth: themeDefault(theme, 'inputMinWidth', '12rem'),
-    backgroundColor:
-      variant === 'text'
-        ? 'transparent'
-        : theme.background[themeDefault(theme, 'inputBg', 'terminal')],
-    ...borders[variant],
+    ...fieldSurface(theme, variant, fieldBorderColor(theme, color, error, 'light')),
     ...((variant === 'default' || variant === 'outlined') && borderRadius
       ? { borderRadius: theme.radii[borderRadius] }
       : {}),
     ...(fullWidth ? { width: '100%' } : {}),
     ...(disabled ? { opacity: 0.5 } : {}),
-    ...at(state('focused'), { borderColor: borderColor(root, 'main') }),
+    ...at(state('focused'), { borderColor: fieldBorderColor(theme, color, error, 'main') }),
   } as const
 }
 

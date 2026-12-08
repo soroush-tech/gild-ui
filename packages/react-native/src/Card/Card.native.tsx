@@ -82,9 +82,8 @@ export function Card({
   slotProps,
   ...rest
 }: Readonly<CardProps>) {
-  const theme = useTheme()
   const dp = useDefaultProps('Card')
-  const variant = resolveCardVariant(theme, variantProp, dp)
+  const variant = resolveCardVariant(useTheme(), variantProp, dp)
   return (
     <CardSurface
       variant={variant}

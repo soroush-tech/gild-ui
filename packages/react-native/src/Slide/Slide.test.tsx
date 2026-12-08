@@ -1,11 +1,13 @@
-import { describeTransition, mountTransition, view } from '../transition/describeTransition'
+import { mountTransition, transitionCases, view } from '../transition/describeTransition'
 import { painted } from '../../vitest.react-native'
 import { Slide } from '.'
 
-// The stand-in window is 400 wide and 800 tall.
-describeTransition('Slide', Slide, {
-  out: { transform: [{ translateY: 800 }] },
-  shown: { transform: [{ translateY: 0 }] },
+describe('Slide (a transition of a phone)', () => {
+  // The stand-in window is 400 wide and 800 tall.
+  transitionCases(Slide, {
+    out: { transform: [{ translateY: 800 }] },
+    shown: { transform: [{ translateY: 0 }] },
+  })
 })
 
 describe('Slide', () => {

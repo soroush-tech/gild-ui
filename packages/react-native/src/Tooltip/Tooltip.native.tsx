@@ -33,6 +33,7 @@ import {
   type TooltipDelayState,
 } from '@gild-ui/shared/dom/tooltip'
 import { tooltipArrowShouldForwardProp, tooltipArrowStyles } from '@gild-ui/shared/styles/Tooltip'
+import type { TooltipOwnerState } from '@gild-ui/shared/props/Tooltip'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
@@ -118,7 +119,7 @@ const TooltipArrow = styled('div', {
   slot: 'arrow',
   label: 'TooltipArrow',
   shouldForwardProp: (prop: string) => tooltipArrowShouldForwardProp(prop) && prop !== 'bg',
-})((props: TooltipArrowState & { theme: StyleTheme; bg?: SurfaceProps['bg'] }) => ({
+})((props: TooltipArrowState & { theme: StyleTheme; bg?: NonNullable<SurfaceProps['bg']> }) => ({
   ...tooltipArrowStyles()(props),
   backgroundColor: surfaceColor(props.theme, props.bg),
 }))
@@ -137,6 +138,42 @@ const TooltipTarget = styled('button', { label: 'TooltipTarget' })<{
 
 const isInteractiveChild = (own: ChildProps) =>
   typeof own.onClick === 'function' || typeof own.onPress === 'function'
+
+type TooltipDefaulted = Pick<
+  TooltipOwnerState,
+  | 'placement'
+  | 'hasArrow'
+  | 'shouldDescribeChild'
+  | 'shouldWrapDisabledChild'
+  | 'shouldOpenOnTouch'
+  | 'enterTouchDelay'
+  | 'leaveTouchDelay'
+  | 'layer'
+  | 'bg'
+>
+
+/** What a tooltip reads: its own prop, else the theme's default prop, else the default. */
+const resolveTooltip = (own: TooltipDefaulted, dp: Partial<TooltipOwnerState>) => ({
+  placement: own.placement ?? dp.placement ?? 'top',
+  hasArrow: own.hasArrow ?? dp.hasArrow ?? false,
+  shouldDescribeChild: own.shouldDescribeChild ?? dp.shouldDescribeChild ?? false,
+  shouldWrapDisabledChild: own.shouldWrapDisabledChild ?? dp.shouldWrapDisabledChild ?? true,
+  shouldOpenOnTouch: own.shouldOpenOnTouch ?? dp.shouldOpenOnTouch ?? true,
+  enterTouchDelay: own.enterTouchDelay ?? dp.enterTouchDelay ?? 700,
+  leaveTouchDelay: own.leaveTouchDelay ?? dp.leaveTouchDelay ?? 1500,
+  layer: own.layer ?? dp.layer ?? 'tooltip',
+  bg: own.bg ?? dp.bg,
+  skipDelayDuration: dp.skipDelayDuration ?? 0,
+})
+
+/**
+ * How a title that is text names the child to a screen reader: as its hint when it describes it, else
+ * as its label - and not at all over a child named or hidden already.
+ */
+const titleAccessibility = (title: unknown, own: ChildProps, shouldDescribeChild: boolean) => {
+  if (typeof title !== 'string' || own['aria-label'] || own['aria-hidden'] === true) return {}
+  return shouldDescribeChild ? { accessibilityHint: title } : { 'aria-label': title }
+}
 
 /**
  * @description A short description of one child, shown on a long press of it - or a press of a child
@@ -181,16 +218,31 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(function Tooltip(
 ) {
   const theme = useTheme()
   const dp = useDefaultProps('Tooltip')
-  const placement = placementProp ?? dp.placement ?? 'top'
-  const hasArrow = hasArrowProp ?? dp.hasArrow ?? false
-  const shouldDescribeChild = shouldDescribeChildProp ?? dp.shouldDescribeChild ?? false
-  const shouldWrapDisabledChild = shouldWrapDisabledChildProp ?? dp.shouldWrapDisabledChild ?? true
-  const shouldOpenOnTouch = shouldOpenOnTouchProp ?? dp.shouldOpenOnTouch ?? true
-  const enterTouchDelay = enterTouchDelayProp ?? dp.enterTouchDelay ?? 700
-  const leaveTouchDelay = leaveTouchDelayProp ?? dp.leaveTouchDelay ?? 1500
-  const layer = layerProp ?? dp.layer ?? 'tooltip'
-  const bg = bgProp ?? dp.bg
-  const skipDelayDuration = dp.skipDelayDuration ?? 0
+  const {
+    placement,
+    hasArrow,
+    shouldDescribeChild,
+    shouldWrapDisabledChild,
+    shouldOpenOnTouch,
+    enterTouchDelay,
+    leaveTouchDelay,
+    layer,
+    bg,
+    skipDelayDuration,
+  } = resolveTooltip(
+    {
+      placement: placementProp,
+      hasArrow: hasArrowProp,
+      shouldDescribeChild: shouldDescribeChildProp,
+      shouldWrapDisabledChild: shouldWrapDisabledChildProp,
+      shouldOpenOnTouch: shouldOpenOnTouchProp,
+      enterTouchDelay: enterTouchDelayProp,
+      leaveTouchDelay: leaveTouchDelayProp,
+      layer: layerProp,
+      bg: bgProp,
+    },
+    dp
+  )
 
   const [ownOpen, setOwnOpen] = useState(defaultOpen)
   const isOpen = isOpenProp ?? ownOpen
@@ -303,12 +355,7 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(function Tooltip(
   const own: ChildProps = { ...child?.props, ...forwarded }
   const isTarget = !isInteractiveChild(own) || (shouldWrapDisabledChild && own.disabled === true)
   const isTitleText = typeof title === 'string'
-  const accessibility =
-    isTitleText && !own['aria-label'] && own['aria-hidden'] !== true
-      ? shouldDescribeChild
-        ? { accessibilityHint: title }
-        : { 'aria-label': title }
-      : {}
+  const accessibility = titleAccessibility(title, own, shouldDescribeChild)
   const listens = shouldOpenOnTouch && !isAtPoint
   // A child that takes no press is pressed through the target, which is then the element a screen
   // reader reaches, and is named; otherwise the target is a plain view round the child.

@@ -17,7 +17,7 @@ import type { SkeletonProps } from '../../../react/src/Skeleton/Skeleton.types'
 // fixed to the page on the web, is a band of the theme's highlight that sweeps across the skeleton.
 // With reduced motion asked for, nothing moves. A content is drawn invisible, and sizes the skeleton.
 
-type Size = number | string | undefined
+type Size = number | string
 
 interface SkeletonStyleProps {
   animation?: SkeletonAnimation
@@ -83,7 +83,7 @@ const SkeletonWave = styled('div', { label: 'SkeletonWave' })(
 )
 
 /** A space that is a line of text, and shows nothing. */
-const NO_BREAK_SPACE = String.fromCharCode(0xa0)
+const NO_BREAK_SPACE = String.fromCodePoint(0xa0)
 
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 

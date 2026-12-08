@@ -14,7 +14,7 @@ import { Icon } from '../Icon'
 // reader - with its name, its note and, for an external page, an arrow. A press opens its `href` in
 // the system (`Linking.openURL`), as the phone's `Link` does; an app's own navigation takes the press
 // in `onClick` and calls `event.preventDefault()`, and the address is then not opened. The current
-// page is filled and `aria-selected` (a phone has no `aria-current`); a hover has no phone form, so
+// page is filled and selected in its `accessibilityState` (a phone has no `aria-current`); a hover has no phone form, so
 // its wash is drawn while a finger holds the row. `target` and `rel` have no phone form either.
 
 interface RootStyle {
@@ -23,11 +23,14 @@ interface RootStyle {
   accent: NavTreeColor
 }
 
+// The current page is told to the screen reader in the platform's state of the element.
+type RootProps = Omit<RootStyle, 'theme'> & { accessibilityState?: { selected: boolean } }
+
 const NavLinkRoot = styled('button', {
   name: 'NavLink',
   label: 'NavLink',
   shouldForwardProp: navLinkShouldForwardProp,
-})(({ theme, isCurrent, accent }: RootStyle) => {
+})<RootProps>(({ theme, isCurrent, accent }: RootStyle) => {
   const { main } = theme.palette[accent]
   return {
     flexDirection: 'row',
@@ -89,7 +92,7 @@ export function NavLink({
       role="link"
       isCurrent={isCurrent}
       accent={color ?? tree.color}
-      aria-selected={isCurrent}
+      accessibilityState={{ selected: isCurrent }}
       // The anchor's attributes, given to the row.
       {...(rest as Record<string, unknown>)}
       {...mergeOverrides(slotProps?.root, { style, className })}

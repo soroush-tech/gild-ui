@@ -29,13 +29,13 @@ const shapes: Record<IconShape[0], ComponentType<ShapeProps>> = {
 const draw = ({ svg, shapes: drawing }: IconData) => {
   // `xmlns` names the language of a document of the web; a phone draws without it.
   const { xmlns: _xmlns, ...attributes } = camelCased(svg)
-  return (props: SvgProps): ReactNode => (
-    <Svg {...attributes} {...props}>
-      {drawing.map(([tag, shape], index) =>
-        createElement(shapes[tag], { key: index, ...camelCased(shape) })
-      )}
-    </Svg>
-  )
+  // The shapes are fixed children of the drawing, given one by one: they need no keys.
+  return (props: SvgProps): ReactNode =>
+    createElement(
+      Svg,
+      { ...attributes, ...props },
+      ...drawing.map(([tag, shape]) => createElement(shapes[tag], camelCased(shape)))
+    )
 }
 
 /** Registry of available icons, keyed by name: each draws its icon with the props it is given. */

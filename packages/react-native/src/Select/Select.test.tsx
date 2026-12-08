@@ -117,7 +117,8 @@ describe('Select', () => {
     const onChange = vi.fn()
     renderThemed(field({ multiple: true, onChange }))
     press('field')
-    expect(hostProps('listbox')['aria-multiselectable']).toBe(true)
+    // A phone's list has no word for several chosen: each option says it is selected.
+    expect(hostProps('listbox')).not.toHaveProperty('aria-multiselectable')
     pressOption('iOS')
     pressOption('Web')
     expect(isOpen()).toBe(true)

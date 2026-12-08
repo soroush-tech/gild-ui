@@ -1,5 +1,11 @@
-import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react'
-import type { SyntheticEvent } from 'react'
+import {
+  Children,
+  createContext,
+  isValidElement,
+  useContext,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { styled } from '../../../react/src/style/styled'
 

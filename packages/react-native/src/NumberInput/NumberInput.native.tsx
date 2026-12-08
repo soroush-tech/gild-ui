@@ -18,7 +18,9 @@ import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
 import { useFormControl } from '../../../react/src/FormControl/useFormControl'
 import { useHoldRepeat } from '../../../react/src/NumberInput/hooks/useHoldRepeat'
 import { useNumberInput } from '../../../react/src/NumberInput/hooks/useNumberInput'
+import { resolveNumberInput } from '@gild-ui/shared/logic/NumberInput'
 import { Icon } from '../Icon'
+import { fieldBorderColor, fieldSurface } from '../TextInput/fieldSurface'
 import type { NumberInputProps } from '../../../react/src/NumberInput/NumberInput.types'
 
 // The phone's NumberInput, over the same props as the web's: a `View` for the frame (its border, its
@@ -39,34 +41,22 @@ interface RootProps {
   focused: boolean
 }
 
-const borderColor = (
-  { theme, color, isError }: RootProps & { theme: StyleTheme },
-  key: 'light' | 'main'
-) => (isError ? theme.palette.error.main : theme.palette[color][key])
-
-const rootStyles = (root: RootProps & { theme: StyleTheme }) => {
-  const { theme, variant, isFullWidth, isDisabled } = root
-  const outline = { borderStyle: 'solid', borderColor: borderColor(root, 'light') } as const
-  const borders = {
-    outlined: { borderWidth: theme.borderWidths.thin, ...outline },
-    underline: { borderBottomWidth: theme.borderWidths.thin, ...outline },
-    default: {},
-    text: {},
-  }
-  return {
+const rootStyles = ({
+  theme,
+  color,
+  variant,
+  isError,
+  isFullWidth,
+  isDisabled,
+}: RootProps & { theme: StyleTheme }) =>
+  ({
     flexDirection: 'row',
     alignItems: 'stretch',
-    minWidth: themeDefault(theme, 'inputMinWidth', '12rem'),
-    backgroundColor:
-      variant === 'text'
-        ? 'transparent'
-        : theme.background[themeDefault(theme, 'inputBg', 'terminal')],
-    ...borders[variant],
+    ...fieldSurface(theme, variant, fieldBorderColor(theme, color, isError, 'light')),
     ...(isFullWidth ? { width: '100%' } : {}),
     ...(isDisabled ? { opacity: 0.5 } : {}),
-    ...at(state('focused'), { borderColor: borderColor(root, 'main') }),
-  } as const
-}
+    ...at(state('focused'), { borderColor: fieldBorderColor(theme, color, isError, 'main') }),
+  }) as const
 
 const NumberInputRoot = styled('div', {
   name: 'NumberInput',
@@ -301,9 +291,18 @@ export function NumberInput({
   })
   const color = fc.color ?? themeDefault(theme, 'color', 'primary')
   const tone = fc.textColor ? theme.text[fc.textColor] : theme.palette[color].main
-  const variant = variantProp ?? dp.variant ?? themeDefault(theme, 'inputVariant', 'default')
-  const spinButtons = spinButtonsProp ?? dp.spinButtons ?? 'stacked'
-  const step = stepProp ?? dp.step ?? 1
+  const { variant, spinButtons, step, smallStep, largeStep, shouldSnapOnStep } = resolveNumberInput(
+    theme,
+    {
+      variant: variantProp,
+      spinButtons: spinButtonsProp,
+      step: stepProp,
+      smallStep: smallStepProp,
+      largeStep: largeStepProp,
+      shouldSnapOnStep: shouldSnapProp,
+    },
+    dp
+  )
   const isFrozen = fc.disabled || readOnly
   const field = useNumberInput({
     value,
@@ -313,11 +312,11 @@ export function NumberInput({
     min,
     max,
     step,
-    smallStep: smallStepProp ?? dp.smallStep ?? 0.1,
-    largeStep: largeStepProp ?? dp.largeStep ?? 10,
+    smallStep,
+    largeStep,
     format,
     locale,
-    shouldSnapOnStep: shouldSnapProp ?? dp.shouldSnapOnStep ?? false,
+    shouldSnapOnStep,
     isFrozen,
   })
   const [isFocused, setFocused] = useState(false)

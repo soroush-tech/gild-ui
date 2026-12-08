@@ -13,27 +13,16 @@ import {
 } from 'react'
 import { ScrollView } from 'react-native'
 import { get, space, type SpaceProps } from '@soroush.tech/styled-system'
-import { themeDefault } from '@gild-ui/core/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
-import {
-  getFocusableValue,
-  getLargestSpace,
-  getPanelId,
-  getTabId,
-  overshoot,
-  type TabEntry,
-} from '@gild-ui/shared/dom/tabs'
+import { getFocusableValue, overshoot, type TabEntry } from '@gild-ui/shared/dom/tabs'
+import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
+import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
 import {
   getDividerColor,
   tabsShouldForwardProp,
   tabsSurfaceSystem,
 } from '@gild-ui/shared/styles/Tabs'
-import type {
-  TabRowProps,
-  TabValue,
-  TabsContextValue,
-  TabsVariant,
-} from '@gild-ui/shared/props/Tabs'
+import type { TabRowProps, TabValue, TabsVariant } from '@gild-ui/shared/props/Tabs'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
@@ -268,23 +257,28 @@ export function Tabs({
   // `id`, `data-*` and `aria-*` go to the main element: the `tablist`, or the root in a navigation.
   // The look - `style`, `className` and the space props - stays on the root.
   const [attributes, spaceProps] = splitAttributes(rest)
-  const theme = useTheme()
-  const dp = useDefaultProps('Tabs')
-  const variant = variantProp ?? dp.variant ?? 'underline'
-  const color = colorProp ?? dp.color ?? themeDefault(theme, 'color', 'primary')
-  const size = sizeProp ?? dp.size ?? themeDefault(theme, 'size', 'md')
-  const hasDivider = hasDividerProp ?? dp.hasDivider ?? (variant !== 'boxed' && variant !== 'tonal')
-  const isFilled = variant === 'boxed' || (variant === 'enclosed' && !hasDivider)
-  const selectedBg = selectedBgProp ?? dp.selectedBg ?? (isFilled ? 'paper' : undefined)
-
+  const isNavigation = as === 'nav'
+  const isVertical = orientation === 'vertical'
+  // Rendered by a TabList, these tabs share its TabContext's ids - and so link to its panels.
   const tabList = useTabList()
+  const theme = useTheme()
+  const { variant, color, size, hasDivider, selectedBg } = resolveTabs(
+    theme,
+    {
+      variant: variantProp,
+      color: colorProp,
+      size: sizeProp,
+      hasDivider: hasDividerProp,
+      selectedBg: selectedBgProp,
+    },
+    useDefaultProps('Tabs')
+  )
+
   const isControlled = valueProp !== undefined
   const [ownValue, setOwnValue] = useState<TabValue | null>(defaultValue ?? null)
   const selectedValue = isControlled ? valueProp : ownValue
   const ownId = useId()
   const baseId = tabList?.baseId ?? ownId
-  const isNavigation = as === 'nav'
-  const isVertical = orientation === 'vertical'
 
   const select = useCallback(
     (next: TabValue) => {
@@ -294,72 +288,46 @@ export function Tabs({
     [isControlled, onChange]
   )
 
-  const tabs = readTabs(children)
-  const focusableValue = getFocusableValue(tabs, selectedValue)
-  const tabDp = useDefaultProps('Tab')
-  const selectedTab = tabs.find((tab) => tab.value === selectedValue)
-  const selectedColor = selectedTab?.color ?? colorProp ?? tabDp.color ?? color
-  const tabSizes = tabs.map((tab) => theme.sizes[tab.size ?? sizeProp ?? tabDp.size ?? size])
-  const rowPaddingTop =
-    getLargestSpace(tabSizes.map((tabSize) => tabSize.paddingTop)) ?? theme.sizes[size].paddingTop
-  const rowPaddingBottom =
-    getLargestSpace(tabSizes.map((tabSize) => tabSize.paddingBottom)) ??
-    theme.sizes[size].paddingBottom
   const rowProps = useMemo<TabRowProps>(
     () => ({ color: colorProp, textColor, size: sizeProp, selectedBg: selectedBgProp }),
     [colorProp, textColor, sizeProp, selectedBgProp]
   )
+  const tabs = readTabs(children)
+  const focusableValue = getFocusableValue(tabs, selectedValue)
+  const { selectedColor, rowPaddingTop, rowPaddingBottom } = tabsRowLook(theme, tabs, {
+    selectedValue,
+    own: { color: colorProp, size: sizeProp },
+    color,
+    size,
+    tabDp: useDefaultProps('Tab'),
+  })
 
-  const context = useMemo<TabsContextValue>(
-    () => ({
-      selectedValue,
-      focusableValue,
-      select,
-      onTabClose,
-      shouldAnnounceClose,
-      getTabId: (value) => getTabId(baseId, value),
-      getPanelId: (value) => (tabList ? getPanelId(baseId, value) : undefined),
-      isNavigation,
-      isVertical,
-      variant,
-      color,
-      textColor,
-      size,
-      fullWidth,
-      hasDivider,
-      selectedBg,
-      selectedColor,
-      rowPaddingTop,
-      rowPaddingBottom,
-      rowProps,
-      shouldSelectOnFocus,
-      shouldShowScrollButtonsOnMobile,
-    }),
-    [
-      selectedValue,
-      focusableValue,
-      select,
-      onTabClose,
-      shouldAnnounceClose,
-      baseId,
-      tabList,
-      isNavigation,
-      isVertical,
-      variant,
-      color,
-      textColor,
-      size,
-      fullWidth,
-      hasDivider,
-      selectedBg,
-      selectedColor,
-      rowPaddingTop,
-      rowPaddingBottom,
-      rowProps,
-      shouldSelectOnFocus,
-      shouldShowScrollButtonsOnMobile,
-    ]
-  )
+  // The context keeps its identity until one of its parts changes.
+  const [contextOf] = useState(() => shallowMemo(tabsContextValue))
+  const context = contextOf({
+    selectedValue,
+    focusableValue,
+    select,
+    onTabClose,
+    shouldAnnounceClose,
+    baseId,
+    isLinked: tabList !== null,
+    isNavigation,
+    isVertical,
+    variant,
+    color,
+    textColor,
+    size,
+    fullWidth,
+    hasDivider,
+    selectedBg,
+    selectedColor,
+    rowPaddingTop,
+    rowPaddingBottom,
+    rowProps,
+    shouldSelectOnFocus,
+    shouldShowScrollButtonsOnMobile,
+  })
 
   // Where each tab was laid out in the list: the indicator and the scrolling read the selected one's.
   const [layouts, setLayouts] = useState<ReadonlyMap<TabValue, TabLayout>>(new Map())

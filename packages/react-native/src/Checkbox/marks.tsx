@@ -17,7 +17,10 @@ const CheckStroke = styled('div', { label: 'CheckMark' })<{ tone: string; side: 
 )
 
 /** A check mark in `tone`: of `side` points, or of its box when no side is given. */
-export function CheckMark({ tone, side = '100%' }: { tone: string; side?: number | string }) {
+export function CheckMark({
+  tone,
+  side = '100%',
+}: Readonly<{ tone: string; side?: number | string }>) {
   return <CheckStroke tone={tone} side={side} aria-hidden />
 }
 
@@ -44,7 +47,7 @@ const CrossStroke = styled('div', { label: 'CrossStroke' })<{
 }))
 
 /** A cross in `tone`, `side` points across. */
-export function CrossMark({ tone, side }: { tone: string; side: number }) {
+export function CrossMark({ tone, side }: Readonly<{ tone: string; side: number }>) {
   return (
     <CrossBox side={side} aria-hidden>
       <CrossStroke tone={tone} side={side} turn="45deg" />

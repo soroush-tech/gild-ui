@@ -78,7 +78,7 @@ describe('Pagination', () => {
     expect(onChange).toHaveBeenCalledWith(3)
     const selected = hostsOf('Pressable')
       .slice(-7)
-      .filter((props) => props['aria-selected'] === true)
+      .filter((props) => (props.accessibilityState as { selected?: boolean })?.selected === true)
     expect(selected.map((props) => props['aria-label'])).toEqual(['page 3'])
   })
 
@@ -117,7 +117,7 @@ describe('PaginationItem', () => {
     expect(hostProps('item')).toMatchObject({
       role: 'button',
       disabled: false,
-      'aria-selected': false,
+      accessibilityState: { selected: false },
     })
     expect(painted('item')).toMatchObject({
       minWidth: 32,
@@ -136,7 +136,7 @@ describe('PaginationItem', () => {
     renderThemed(
       <PaginationItem data-testid="item" page={2} isSelected color="secondary" variant="outlined" />
     )
-    expect(hostProps('item')['aria-selected']).toBe(true)
+    expect(hostProps('item').accessibilityState).toEqual({ selected: true })
     expect(painted('item')).toMatchObject({
       backgroundColor: secondary.main,
       borderColor: secondary.main,

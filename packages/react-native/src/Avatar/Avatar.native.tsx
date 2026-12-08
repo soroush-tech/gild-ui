@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { themeDefault } from '@gild-ui/core/theme'
 import { flexStyles } from '@gild-ui/shared/styles/Flex'
 import {
   avatarImage,
@@ -8,6 +7,8 @@ import {
   avatarStyles,
   type AvatarStep,
 } from '@gild-ui/shared/styles/Avatar'
+import { resolveAvatar } from '@gild-ui/shared/logic/Avatar'
+import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { AvatarProps, AvatarVariant } from '../../../react/src/Avatar/Avatar.types'
 import { mergeOverrides } from '../platform/overrides'
@@ -59,25 +60,23 @@ export function Avatar({
   slotProps,
   ...rest
 }: Readonly<AvatarProps>) {
-  const theme = useTheme()
-  const variant = variantProp ?? themeDefault(theme, 'avatarVariant', 'circular')
-  const size = sizeProp ?? themeDefault(theme, 'avatarSize', 'md')
-  const ringColor = ringColorProp ?? themeDefault(theme, 'borderColor', 'primary')
-  const ringWidth = ringWidthProp ?? themeDefault(theme, 'borderWidth', 'thin')
   const sources = { src, srcSet, fallback }
   const [prevSources, setPrevSources] = useState(sources)
   const [step, setStep] = useState<AvatarStep>('primary')
 
   // New sources start over from the primary one.
-  if (
-    prevSources.src !== src ||
-    prevSources.srcSet !== srcSet ||
-    prevSources.fallback !== fallback
-  ) {
+  if (haveSourcesChanged(prevSources, sources)) {
     setPrevSources(sources)
     setStep('primary')
   }
 
+  const theme = useTheme()
+  const { variant, size, ringColor, ringWidth } = resolveAvatar(theme, {
+    variant: variantProp,
+    size: sizeProp,
+    ringColor: ringColorProp,
+    ringWidth: ringWidthProp,
+  })
   const image = avatarImage(sources, step)
   const isText = typeof children === 'string' || typeof children === 'number'
 

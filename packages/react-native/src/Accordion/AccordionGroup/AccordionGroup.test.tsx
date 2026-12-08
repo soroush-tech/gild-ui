@@ -86,6 +86,18 @@ describe('AccordionGroup', () => {
     expect(painted('three').borderBottomLeftRadius).toBeUndefined()
   })
 
+  it('keeps a child that is no element in its place in an attached group', () => {
+    const { container } = renderThemed(
+      <AccordionGroup variant="attached">
+        {item('one')}
+        {7}
+        {item('two')}
+      </AccordionGroup>
+    )
+    expect(container.textContent).toBe('one7two')
+    expect(painted('two').borderTopWidth).toBe(0)
+  })
+
   it('takes isExclusive and variant from the theme, and a style and space props', () => {
     const sheet = StyleSheet.create({ own: { opacity: 0.5 } })
     const themes = defineThemes(

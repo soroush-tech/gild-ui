@@ -1,4 +1,6 @@
-import { describeTransition } from '../transition/describeTransition'
+import { transitionCases } from '../transition/describeTransition'
 import { Fade } from '.'
 
-describeTransition('Fade', Fade, { out: { opacity: 0 }, shown: { opacity: 1 } })
+describe('Fade (a transition of a phone)', () => {
+  transitionCases(Fade, { out: { opacity: 0 }, shown: { opacity: 1 } })
+})

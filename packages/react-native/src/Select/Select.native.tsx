@@ -328,9 +328,9 @@ export function Select({
         <ListBox
           {...mergeOverrides(slotProps?.listbox)}
           id={listboxId}
-          // A phone has no listbox role: its options are a list.
+          // A phone has no listbox role, nor a list several of whose options are chosen: its options
+          // are a list, each saying whether it is selected.
           role="list"
-          aria-multiselectable={multiple || undefined}
           aria-labelledby={labelId}
           aria-label={ariaLabel}
         >

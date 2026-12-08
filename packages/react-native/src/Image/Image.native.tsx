@@ -5,9 +5,10 @@ import {
   imageShouldForwardProp,
   imageSources,
   imageSystemProps,
-  nextImagePhase,
   type ImagePhase,
 } from '@gild-ui/shared/styles/Image'
+import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
+import { imageErrorHandler } from '@gild-ui/shared/logic/Image'
 import type { ImageProps } from '../../../react/src/Image/Image.types'
 
 // The phone's Image, over the same props as the web's: the platform `Image` (the base element of
@@ -31,27 +32,19 @@ export function Image({
   className,
   ...rest
 }: Readonly<ImageProps>) {
-  const [prevSrc, setPrevSrc] = useState(src)
-  const [prevSrcSet, setPrevSrcSet] = useState(srcSet)
-  const [prevFallback, setPrevFallback] = useState(fallback)
+  const given = { src, srcSet, fallback }
+  const [prevGiven, setPrevGiven] = useState(given)
   const [phase, setPhase] = useState<ImagePhase>('initial')
 
-  if (prevSrc !== src || prevSrcSet !== srcSet || prevFallback !== fallback) {
-    setPrevSrc(src)
-    setPrevSrcSet(srcSet)
-    setPrevFallback(fallback)
+  // New sources start over from the first.
+  if (haveSourcesChanged(prevGiven, given)) {
+    setPrevGiven(given)
     setPhase('initial')
   }
 
-  const handleError = () => {
-    // Every source failed already: nothing is left to try.
-    if (phase === 'failed') return
-    const next = nextImagePhase(phase, { src, srcSet, fallback })
-    setPhase(next)
-    if (next === 'failed') onError?.()
-  }
+  const handleError = imageErrorHandler(phase, given, setPhase, onError)
 
-  const sources = imageSources(phase, { src, srcSet, fallback })
+  const sources = imageSources(phase, given)
 
   return (
     <ImageRoot

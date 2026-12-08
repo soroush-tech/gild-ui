@@ -1,7 +1,9 @@
-import { describeTransition } from '../transition/describeTransition'
+import { transitionCases } from '../transition/describeTransition'
 import { Zoom } from '.'
 
-describeTransition('Zoom', Zoom, {
-  out: { transform: [{ scale: 0 }] },
-  shown: { transform: [{ scale: 1 }] },
+describe('Zoom (a transition of a phone)', () => {
+  transitionCases(Zoom, {
+    out: { transform: [{ scale: 0 }] },
+    shown: { transform: [{ scale: 1 }] },
+  })
 })

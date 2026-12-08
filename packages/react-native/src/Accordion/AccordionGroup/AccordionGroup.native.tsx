@@ -46,6 +46,16 @@ export function AccordionGroup({
   const [openId, setOpenId] = useState<string | null | undefined>(undefined)
   const context = useMemo(() => ({ isExclusive, openId, setOpenId }), [isExclusive, openId])
   const accordions = Children.toArray(children)
+  // Where each accordion sits, one value per place, kept while the count is the same.
+  const count = accordions.length
+  const joints = useMemo(
+    () =>
+      Array.from({ length: count }, (_, index) => ({
+        isFirst: index === 0,
+        isLast: index === count - 1,
+      })),
+    [count]
+  )
 
   return (
     <AccordionGroupContext.Provider value={context}>
@@ -53,8 +63,9 @@ export function AccordionGroup({
         {variant === 'attached'
           ? accordions.map((accordion, index) => (
               <AccordionJointContext.Provider
-                key={index}
-                value={{ isFirst: index === 0, isLast: index === accordions.length - 1 }}
+                // `Children.toArray` gives each child a key of its own.
+                key={(accordion as { key?: string }).key ?? index}
+                value={joints[index]}
               >
                 {accordion}
               </AccordionJointContext.Provider>

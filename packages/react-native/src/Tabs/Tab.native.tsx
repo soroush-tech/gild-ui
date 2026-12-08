@@ -241,6 +241,9 @@ export function Tab({
       </IconSlot>
     )
   const isLinked = isNavigation && href !== undefined
+  // In a navigation a tab is a link with `href`, else a button; in a tab list, a tab.
+  let role = 'tab'
+  if (isNavigation) role = isLinked ? 'link' : 'button'
   return (
     <TabRoot
       {...look}
@@ -253,7 +256,7 @@ export function Tab({
         {...look}
         as={as}
         id={tabs.getTabId(value)}
-        role={isNavigation ? (isLinked ? 'link' : 'button') : 'tab'}
+        role={role}
         aria-selected={isSelected}
         aria-disabled={disabled || undefined}
         disabled={disabled}

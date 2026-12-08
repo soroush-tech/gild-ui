@@ -58,6 +58,11 @@ const rootStyles = ({
   // A stacked item's fill is its pill's; plain shows selection in its text alone.
   const isFilled = isSelected && !isStacked && itemVariant !== 'plain'
   const hasFeedback = !isDisabled && !isStacked && itemVariant !== 'plain'
+  // Outlined, a selected item's stroke is its color.
+  let borderColor = 'transparent'
+  if (itemVariant === 'outlined' && !isStacked) {
+    borderColor = isSelected ? main : get(theme, 'border.light')
+  }
   return {
     width: '100%',
     flexDirection: 'row',
@@ -68,12 +73,7 @@ const rootStyles = ({
     paddingLeft: isStacked ? 0 : theme.space[s.paddingLeft],
     paddingRight: isStacked ? 0 : theme.space[s.paddingRight],
     borderWidth: theme.borderWidths.thin,
-    borderColor:
-      itemVariant === 'outlined' && !isStacked
-        ? isSelected
-          ? main
-          : get(theme, 'border.light')
-        : 'transparent',
+    borderColor,
     borderRadius: theme.radii.sq,
     backgroundColor: isFilled ? alpha(main, 0.16) : 'transparent',
     opacity: isDisabled ? 0.5 : 1,

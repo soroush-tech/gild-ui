@@ -19,8 +19,8 @@ import type { PaginationItemProps } from '../../../react/src/Pagination/Paginati
 // The phone's PaginationItem, over the same props as the web's: a platform `Pressable`, a button to
 // the screen reader, with the page's text in it or the glyph of a control, and an ellipsis as a text
 // no one presses. The web's sides are in `rem`, which a phone has not: here they are the points they
-// measure at the default size of text. The current page is `aria-selected` (a phone's screen reader
-// has no `aria-current`); the hover is its pressed look; the focus ring and the transitions have no
+// measure at the default size of text. The current page is selected in its `accessibilityState` (a
+// phone's screen reader has no `aria-current`); the hover is its pressed look; the focus ring and the transitions have no
 // phone form.
 
 /** The side of an item for each density token, in points; a size a theme adds takes the `md` side. */
@@ -45,12 +45,15 @@ const sideOf = (size: PaginationItemSize) => SIDES[size] ?? SIDES.md
 // The look props stay off the platform view, which knows `color` as a prop of its own.
 const isViewProp = (prop: string) => paginationItemShouldForwardProp(prop) && prop !== 'color'
 
+// The selected page is told to the screen reader in the platform's state of the element.
+type ItemRootProps = Omit<ItemStyleProps, 'theme'> & { accessibilityState?: { selected: boolean } }
+
 const ItemRoot = styled('button', {
   name: 'PaginationItem',
   label: 'PaginationItem',
   shouldForwardProp: isViewProp,
   systemProps: [space],
-})<Omit<ItemStyleProps, 'theme'>>((props: ItemStyleProps) => {
+})<ItemRootProps>((props: ItemStyleProps) => {
   const { theme, isSelected } = props
   const { size, palette, isOutlined, isRounded } = resolve(props)
   const side = sideOf(size)
@@ -158,7 +161,7 @@ export function PaginationItem({
       role="button"
       {...look}
       disabled={disabled}
-      aria-selected={isSelected}
+      accessibilityState={{ selected: isSelected }}
       {...rest}
       {...mergeOverrides(slotProps?.root, { style, className })}
     >

@@ -140,8 +140,9 @@ export function Grid({
       {...rest}
       {...mergeOverrides({ style, className })}
     >
-      {rows.map((row, at) => (
-        <GridRow key={at} gutter={gutter} alignItems={alignItems}>
+      {rows.map((row) => (
+        // A row is known by the first child it holds.
+        <GridRow key={row[0].index} gutter={gutter} alignItems={alignItems}>
           {row.map(({ index, span }) => (
             <GridCell key={index ?? 'rest'} span={span} gutter={gutter}>
               {index === null ? null : items[index]}
