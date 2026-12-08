@@ -122,6 +122,8 @@ import type { FormProps as WebForm } from '@gild-ui/react/Form'
 import type { FormProps as VueForm, FormSlots } from '@gild-ui/vue/Form'
 import type { GridProps as WebGrid } from '@gild-ui/react/Grid'
 import type { GridProps as VueGrid, GridSlots } from '@gild-ui/vue/Grid'
+import type { ScrollAreaProps as WebScrollArea } from '@gild-ui/react/ScrollArea'
+import type { ScrollAreaProps as VueScrollArea, ScrollAreaSlots } from '@gild-ui/vue/ScrollArea'
 import type {
   AccordionProps as WebAccordion,
   AccordionGroupProps as WebAccordionGroup,
@@ -460,6 +462,8 @@ interface OwnForms {
   /** React 19's `ref` prop: in Vue the template ref is the component, its `$el` the element. */
   Fab: 'ref'
   FabMenuItem: 'ref'
+  /** The viewport's ref: a Vue `Ref` or a function, as React's takes a React ref. */
+  ScrollArea: 'viewportRef'
   /** A component that runs the opening and closing, or the showing and hiding: a Vue component. */
   Accordion: 'transition'
   /** An imperative handle (`updatePosition`): in Vue, what the component's template ref exposes. */
@@ -789,6 +793,20 @@ export const grid: [
   SameThemeSlots<WebGrid, VueGrid>,
   SameSlotAttributes<WebGrid, VueGrid>,
   SameStyle<WebGrid, VueGrid>,
+] = [true, true, true, true, true, true]
+
+export const scrollArea: [
+  SameProps<
+    WebScrollArea,
+    VueScrollArea,
+    keyof ScrollAreaSlots | OwnForm<'ScrollArea'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebScrollArea, VueScrollArea, VueAdd<'ScrollArea'>, VueAttributes>,
+  SameSlots<WebScrollArea, ScrollAreaSlots, NotSlot<'ScrollArea'>>,
+  SameThemeSlots<WebScrollArea, VueScrollArea>,
+  SameSlotAttributes<WebScrollArea, VueScrollArea>,
+  SameStyle<WebScrollArea, VueScrollArea>,
 ] = [true, true, true, true, true, true]
 
 export const accordion: [

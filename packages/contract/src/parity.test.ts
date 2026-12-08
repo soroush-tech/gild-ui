@@ -58,6 +58,7 @@ import { Badge as ReactBadge } from '@gild-ui/react/Badge'
 import { Quote as ReactQuote } from '@gild-ui/react/Quote'
 import { ButtonGroup as ReactButtonGroup } from '@gild-ui/react/ButtonGroup'
 import { Fab as ReactFab } from '@gild-ui/react/Fab'
+import { ScrollArea as ReactScrollArea } from '@gild-ui/react/ScrollArea'
 import { Icon } from '@gild-ui/vue/Icon'
 import { CircularProgress } from '@gild-ui/vue/CircularProgress'
 import { LinearProgress } from '@gild-ui/vue/LinearProgress'
@@ -69,6 +70,7 @@ import { Badge } from '@gild-ui/vue/Badge'
 import { Quote } from '@gild-ui/vue/Quote'
 import { ButtonGroup } from '@gild-ui/vue/ButtonGroup'
 import { Fab } from '@gild-ui/vue/Fab'
+import { ScrollArea } from '@gild-ui/vue/ScrollArea'
 import {
   Accordion as ReactAccordion,
   AccordionActions as ReactAccordionActions,
@@ -1307,6 +1309,61 @@ const cases: ReadonlyArray<{
           slotProps: { root: slot('root'), label: slot('label'), labelText: slot('labelText') },
         },
         () => 'Add'
+      ),
+  },
+  {
+    name: 'ScrollArea',
+    web: () => createElement(ReactScrollArea, null, 'content'),
+    vue: () => h(ScrollArea, null, () => 'content'),
+  },
+  {
+    name: 'ScrollArea on both axes, named, in the tab order',
+    web: () =>
+      createElement(
+        ReactScrollArea,
+        { axes: 'both', tabIndex: 0, 'aria-label': 'list', 'data-testid': 't' },
+        'content'
+      ),
+    vue: () =>
+      h(
+        ScrollArea,
+        { axes: 'both', tabIndex: 0, 'aria-label': 'list', 'data-testid': 't' },
+        () => 'content'
+      ),
+  },
+  {
+    name: 'ScrollArea with its slots, a class and a style',
+    web: () =>
+      createElement(
+        ReactScrollArea,
+        {
+          axes: 'x',
+          className: 'mine',
+          style: webSheet.mark,
+          slotProps: {
+            root: slot('root'),
+            viewport: slot('viewport'),
+            track: slot('track'),
+            thumb: slot('thumb'),
+          },
+        },
+        'content'
+      ),
+    vue: () =>
+      h(
+        ScrollArea,
+        {
+          axes: 'x',
+          class: 'mine',
+          style: vueSheet.mark,
+          slotProps: {
+            root: slot('root'),
+            viewport: slot('viewport'),
+            track: slot('track'),
+            thumb: slot('thumb'),
+          },
+        },
+        () => 'content'
       ),
   },
   {

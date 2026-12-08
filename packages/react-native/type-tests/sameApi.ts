@@ -102,6 +102,8 @@ import type * as WebRangeInput from '@gild-ui/react/RangeInput'
 import type * as PhoneRangeInput from '@gild-ui/react-native/RangeInput'
 import type * as WebRating from '@gild-ui/react/Rating'
 import type * as PhoneRating from '@gild-ui/react-native/Rating'
+import type * as WebScrollArea from '@gild-ui/react/ScrollArea'
+import type * as PhoneScrollArea from '@gild-ui/react-native/ScrollArea'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
 import type * as WebTooltip from '@gild-ui/react/Tooltip'
@@ -176,6 +178,7 @@ type Components = {
   Radio: [WebRadio.RadioProps, PhoneRadio.RadioProps]
   RangeInput: [WebRangeInput.RangeInputProps, PhoneRangeInput.RangeInputProps]
   Rating: [WebRating.RatingProps, PhoneRating.RatingProps]
+  ScrollArea: [WebScrollArea.ScrollAreaProps, PhoneScrollArea.ScrollAreaProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]
   TooltipGroup: [WebTooltip.TooltipGroupProps, PhoneTooltip.TooltipGroupProps]

@@ -642,6 +642,17 @@
         "RatingThemeConfig"
       ]
     },
+    "./ScrollArea": {
+      "values": ["ScrollArea"],
+      "types": [
+        "ScrollAreaOwnerState",
+        "ScrollAreaProps",
+        "ScrollAreaSlot",
+        "ScrollAreaSlots",
+        "ScrollAreaThemeConfig",
+        "ScrollAxes"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

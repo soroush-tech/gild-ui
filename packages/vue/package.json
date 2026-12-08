@@ -76,6 +76,7 @@
     "./Radio": "./src/Radio/index.ts",
     "./RangeInput": "./src/RangeInput/index.ts",
     "./Rating": "./src/Rating/index.ts",
+    "./ScrollArea": "./src/ScrollArea/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -557,6 +558,16 @@
         "require": {
           "types": "./dist/Rating.d.cts",
           "default": "./dist/Rating.cjs"
+        }
+      },
+      "./ScrollArea": {
+        "import": {
+          "types": "./dist/ScrollArea.d.mts",
+          "default": "./dist/ScrollArea.mjs"
+        },
+        "require": {
+          "types": "./dist/ScrollArea.d.cts",
+          "default": "./dist/ScrollArea.cjs"
         }
       },
       "./TextInput": {

@@ -34,6 +34,7 @@ import * as Paper from './Paper'
 import * as Portal from './Portal'
 import * as Pressable from './Pressable'
 import * as Quote from './Quote'
+import * as ScrollArea from './ScrollArea'
 import * as Zoom from './Zoom'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
@@ -104,6 +105,7 @@ const entries = {
   './Portal': Portal,
   './Pressable': Pressable,
   './Quote': Quote,
+  './ScrollArea': ScrollArea,
   './Zoom': Zoom,
   './Accordion': Accordion,
   './Alert': Alert,
