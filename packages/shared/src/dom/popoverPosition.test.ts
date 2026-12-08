@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { computePopoverPosition, type ComputePopoverPositionParams } from './computePopoverPosition'
+import {
+  computePopoverPosition,
+  getOffsetLeft,
+  getOffsetTop,
+  getTransformOriginValue,
+  resolveAnchorEl,
+  type ComputePopoverPositionParams,
+} from './popoverPosition'
 
 const base: ComputePopoverPositionParams = {
   anchorReference: 'anchorEl',
@@ -128,7 +135,7 @@ describe('computePopoverPosition', () => {
       transformOrigin: { vertical: 'top', horizontal: 'left' },
       anchorRect: { top: 770, left: 970, width: 10, height: 10 },
     })
-    // Both axes overflow, so both flip: vertical → 725, horizontal → 875.
+    // Both axes overflow, so both flip: vertical -> 725, horizontal -> 875.
     expect(result).toMatchObject({ top: 725, left: 875 })
   })
 
@@ -179,5 +186,48 @@ describe('computePopoverPosition', () => {
         computePopoverPosition({ ...rtl, anchorReference: 'none', anchorRect: null })
       ).toMatchObject({ transformOrigin: '100px 0px' })
     })
+  })
+})
+
+describe('getOffsetTop', () => {
+  it('returns an explicit numeric offset as-is', () => {
+    expect(getOffsetTop({ height: 100 }, 24)).toBe(24)
+  })
+  it('resolves keyword origins against the rect height', () => {
+    expect(getOffsetTop({ height: 100 }, 'top')).toBe(0)
+    expect(getOffsetTop({ height: 100 }, 'center')).toBe(50)
+    expect(getOffsetTop({ height: 100 }, 'bottom')).toBe(100)
+  })
+})
+
+describe('getOffsetLeft', () => {
+  it('returns an explicit numeric offset as-is', () => {
+    expect(getOffsetLeft({ width: 80 }, 12)).toBe(12)
+  })
+  it('resolves keyword origins against the rect width', () => {
+    expect(getOffsetLeft({ width: 80 }, 'left')).toBe(0)
+    expect(getOffsetLeft({ width: 80 }, 'center')).toBe(40)
+    expect(getOffsetLeft({ width: 80 }, 'right')).toBe(80)
+  })
+})
+
+describe('getTransformOriginValue', () => {
+  it('serializes the resolved origin as a horizontal/vertical px pair', () => {
+    expect(getTransformOriginValue({ vertical: 5, horizontal: 10 })).toBe('10px 5px')
+  })
+})
+
+describe('resolveAnchorEl', () => {
+  it('returns an element directly', () => {
+    const el = document.createElement('div')
+    expect(resolveAnchorEl(el)).toBe(el)
+  })
+  it('calls a function anchor and returns its result', () => {
+    const el = document.createElement('div')
+    expect(resolveAnchorEl(() => el)).toBe(el)
+  })
+  it('normalizes null / nullish results to null', () => {
+    expect(resolveAnchorEl(null)).toBeNull()
+    expect(resolveAnchorEl(() => null)).toBeNull()
   })
 })

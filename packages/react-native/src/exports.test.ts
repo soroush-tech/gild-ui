@@ -44,6 +44,7 @@ import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
+import * as Popover from './Popover'
 import * as RangeInput from './RangeInput'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
@@ -103,6 +104,7 @@ const entries = {
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
   './FormLabel': FormLabel,
+  './Popover': Popover,
   './RangeInput': RangeInput,
 }
 

@@ -180,6 +180,8 @@ import type {
   FormHelperTextProps as VueFormHelperText,
   FormHelperTextSlots,
 } from '@gild-ui/vue/FormHelperText'
+import type { PopoverProps as WebPopover } from '@gild-ui/react/Popover'
+import type { PopoverProps as VuePopover, PopoverSlots, PopoverEmits } from '@gild-ui/vue/Popover'
 import type { CheckboxProps as WebCheckbox } from '@gild-ui/react/Checkbox'
 import type {
   CheckboxEmits,
@@ -381,6 +383,8 @@ interface OwnForms {
   FabMenuItem: 'ref'
   /** A component that runs the opening and closing, or the showing and hiding: a Vue component. */
   Accordion: 'transition'
+  /** An imperative handle (`updatePosition`): in Vue, what the component's template ref exposes. */
+  Popover: 'action'
   /** The elements of its parts: the button's icon is the `collapsedIcon` slot in Vue. */
   Breadcrumbs: 'slots'
   /** The props of an inner component, in each framework's form. */
@@ -900,6 +904,21 @@ export const formHelperText: [
   SameSlotAttributes<WebFormHelperText, VueFormHelperText>,
   SameStyle<WebFormHelperText, VueFormHelperText>,
 ] = [true, true, true, true, true, true]
+
+export const popover: [
+  SameProps<
+    WebPopover,
+    VuePopover,
+    keyof PopoverSlots | OwnForm<'Popover'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebPopover, VuePopover, VueAdd<'Popover'>, VueAttributes>,
+  SameSlots<WebPopover, PopoverSlots, NotSlot<'Popover'>>,
+  SameThemeSlots<WebPopover, VuePopover>,
+  SameSlotAttributes<WebPopover, VuePopover>,
+  SameStyle<WebPopover, VuePopover>,
+  Equal<keyof PopoverEmits, 'close' | 'update:open'>,
+] = [true, true, true, true, true, true, true]
 
 export const checkbox: [
   SameProps<

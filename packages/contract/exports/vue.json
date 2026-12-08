@@ -433,6 +433,22 @@
         "PaperThemeConfig"
       ]
     },
+    "./Popover": {
+      "values": ["Popover"],
+      "types": [
+        "PopoverActions",
+        "PopoverAnchorEl",
+        "PopoverEmits",
+        "PopoverOrigin",
+        "PopoverOwnerState",
+        "PopoverPosition",
+        "PopoverProps",
+        "PopoverReference",
+        "PopoverSlot",
+        "PopoverSlots",
+        "PopoverThemeConfig"
+      ]
+    },
     "./Portal": {
       "values": ["Portal"],
       "types": ["PortalProps", "PortalSlots"]

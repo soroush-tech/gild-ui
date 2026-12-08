@@ -63,7 +63,7 @@ The popover is drawn in a `Portal`, which renders nothing on the server: it is a
 
 ## Notes
 
-- Positioning is a pure function (`utils/computePopoverPosition`): it places the paper so its
+- Positioning is a pure function (`computePopoverPosition`, shared with Vue and React Native): it places the paper so its
   `transformOrigin` meets the anchor's `anchorOrigin`, **flips to the opposite side** when the
   preferred side would overflow the viewport (e.g. opens above the anchor near the bottom edge),
   and clamps within `marginThreshold` as a fallback. This makes the geometry fully unit-testable.

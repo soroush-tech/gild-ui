@@ -42,6 +42,7 @@ import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
+import * as Popover from './Popover'
 import * as RangeInput from './RangeInput'
 
 interface Names {
@@ -96,6 +97,7 @@ const entries = {
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
   './FormLabel': FormLabel,
+  './Popover': Popover,
   './RangeInput': RangeInput,
 }
 
@@ -145,6 +147,7 @@ const added: Record<string, Names> = {
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './NavTree': { values: [], types: ['NavGroupSlots', 'NavLinkSlots', 'NavTreeSlots'] },
   './Paper': { values: [], types: ['PaperSlots'] },
+  './Popover': { values: [], types: ['PopoverEmits', 'PopoverSlots'] },
   './Portal': { values: [], types: ['PortalSlots'] },
   './RangeInput': { values: [], types: ['RangeInputEmits', 'RangeInputSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },

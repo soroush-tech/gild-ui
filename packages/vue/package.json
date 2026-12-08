@@ -63,6 +63,7 @@
     "./Modal": "./src/Modal/index.ts",
     "./NavTree": "./src/NavTree/index.ts",
     "./Paper": "./src/Paper/index.ts",
+    "./Popover": "./src/Popover/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./RangeInput": "./src/RangeInput/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
@@ -415,6 +416,16 @@
         "require": {
           "types": "./dist/Paper.d.cts",
           "default": "./dist/Paper.cjs"
+        }
+      },
+      "./Popover": {
+        "import": {
+          "types": "./dist/Popover.d.mts",
+          "default": "./dist/Popover.mjs"
+        },
+        "require": {
+          "types": "./dist/Popover.d.cts",
+          "default": "./dist/Popover.cjs"
         }
       },
       "./Portal": {

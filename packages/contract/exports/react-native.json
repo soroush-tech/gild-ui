@@ -330,6 +330,20 @@
       "values": ["Paper"],
       "types": ["PaperElevation", "PaperOwnerState", "PaperProps", "PaperSlot", "PaperThemeConfig"]
     },
+    "./Popover": {
+      "values": ["Popover"],
+      "types": [
+        "PopoverActions",
+        "PopoverAnchorEl",
+        "PopoverOrigin",
+        "PopoverOwnerState",
+        "PopoverPosition",
+        "PopoverProps",
+        "PopoverReference",
+        "PopoverSlot",
+        "PopoverThemeConfig"
+      ]
+    },
     "./Portal": {
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]
