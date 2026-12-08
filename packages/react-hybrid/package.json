@@ -33,6 +33,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
+    "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Fade": "./src/Fade/index.ts",
@@ -93,6 +94,26 @@
         "require": {
           "types": "./dist/web/Backdrop.d.cts",
           "default": "./dist/web/Backdrop.cjs"
+        }
+      },
+      "./CircularProgress": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/CircularProgress.d.mts",
+            "default": "./dist/native/CircularProgress.mjs"
+          },
+          "require": {
+            "types": "./dist/web/CircularProgress.d.cts",
+            "default": "./dist/native/CircularProgress.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/CircularProgress.d.mts",
+          "default": "./dist/web/CircularProgress.mjs"
+        },
+        "require": {
+          "types": "./dist/web/CircularProgress.d.cts",
+          "default": "./dist/web/CircularProgress.cjs"
         }
       },
       "./Collapse": {

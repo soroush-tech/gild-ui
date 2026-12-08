@@ -17,6 +17,8 @@ import type * as WebRoot from '@gild-ui/react'
 import type * as HybridRoot from '@gild-ui/react-hybrid'
 import type * as WebBackdrop from '@gild-ui/react/Backdrop'
 import type * as HybridBackdrop from '@gild-ui/react-hybrid/Backdrop'
+import type * as WebCircularProgress from '@gild-ui/react/CircularProgress'
+import type * as HybridCircularProgress from '@gild-ui/react-hybrid/CircularProgress'
 import type * as WebCollapse from '@gild-ui/react/Collapse'
 import type * as HybridCollapse from '@gild-ui/react-hybrid/Collapse'
 import type * as WebDirection from '@gild-ui/react/Direction'
@@ -47,6 +49,10 @@ import type * as HybridZoom from '@gild-ui/react-hybrid/Zoom'
 // A component: its props, and the component, on the web and in the hybrid package.
 type Components = {
   Backdrop: [WebBackdrop.BackdropProps, HybridBackdrop.BackdropProps]
+  CircularProgress: [
+    WebCircularProgress.CircularProgressProps,
+    HybridCircularProgress.CircularProgressProps,
+  ]
   Collapse: [WebCollapse.CollapseProps, HybridCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, HybridDirection.DirectionProps]
   Fade: [WebFade.FadeProps, HybridFade.FadeProps]
@@ -62,6 +68,10 @@ type Components = {
 }
 type Exported = {
   Backdrop: [typeof WebBackdrop.Backdrop, typeof HybridBackdrop.Backdrop]
+  CircularProgress: [
+    typeof WebCircularProgress.CircularProgress,
+    typeof HybridCircularProgress.CircularProgress,
+  ]
   Collapse: [typeof WebCollapse.Collapse, typeof HybridCollapse.Collapse]
   Direction: [typeof WebDirection.Direction, typeof HybridDirection.Direction]
   Fade: [typeof WebFade.Fade, typeof HybridFade.Fade]
