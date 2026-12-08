@@ -32,6 +32,8 @@ import type * as WebButtonGroup from '@gild-ui/react/ButtonGroup'
 import type * as PhoneButtonGroup from '@gild-ui/react-native/ButtonGroup'
 import type * as WebCard from '@gild-ui/react/Card'
 import type * as PhoneCard from '@gild-ui/react-native/Card'
+import type * as WebCheckbox from '@gild-ui/react/Checkbox'
+import type * as PhoneCheckbox from '@gild-ui/react-native/Checkbox'
 import type * as WebChip from '@gild-ui/react/Chip'
 import type * as PhoneChip from '@gild-ui/react-native/Chip'
 import type * as WebCircularProgress from '@gild-ui/react/CircularProgress'
@@ -92,6 +94,7 @@ type Components = {
   Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
   ButtonGroup: [WebButtonGroup.ButtonGroupProps, PhoneButtonGroup.ButtonGroupProps]
   Card: [WebCard.CardProps, PhoneCard.CardProps]
+  Checkbox: [WebCheckbox.CheckboxProps, PhoneCheckbox.CheckboxProps]
   Chip: [WebChip.ChipProps, PhoneChip.ChipProps]
   CircularProgress: [
     WebCircularProgress.CircularProgressProps,

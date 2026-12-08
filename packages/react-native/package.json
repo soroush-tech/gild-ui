@@ -41,6 +41,7 @@
     "./Button": "./src/Button/index.ts",
     "./ButtonGroup": "./src/ButtonGroup/index.ts",
     "./Card": "./src/Card/index.ts",
+    "./Checkbox": "./src/Checkbox/index.ts",
     "./Chip": "./src/Chip/index.ts",
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
@@ -180,6 +181,16 @@
         "require": {
           "types": "./dist/Card.d.cts",
           "default": "./dist/Card.cjs"
+        }
+      },
+      "./Checkbox": {
+        "import": {
+          "types": "./dist/Checkbox.d.mts",
+          "default": "./dist/Checkbox.mjs"
+        },
+        "require": {
+          "types": "./dist/Checkbox.d.cts",
+          "default": "./dist/Checkbox.cjs"
         }
       },
       "./Chip": {

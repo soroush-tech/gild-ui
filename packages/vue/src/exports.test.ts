@@ -34,6 +34,7 @@ import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
+import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
 
 interface Names {
@@ -80,6 +81,7 @@ const entries = {
   './FabMenu': FabMenu,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
+  './Checkbox': Checkbox,
   './FormLabel': FormLabel,
 }
 
@@ -107,6 +109,7 @@ const added: Record<string, Names> = {
   './Button': { values: [], types: ['ButtonSlots'] },
   './ButtonGroup': { values: [], types: ['ButtonGroupSlots'] },
   './Card': { values: [], types: ['CardSlots'] },
+  './Checkbox': { values: [], types: ['CheckboxEmits', 'CheckboxSlots'] },
   './Chip': { values: [], types: ['ChipSlots'] },
   './CircularProgress': { values: [], types: ['CircularProgressSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },

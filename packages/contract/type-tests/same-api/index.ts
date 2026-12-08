@@ -154,6 +154,12 @@ import type {
   FormHelperTextProps as VueFormHelperText,
   FormHelperTextSlots,
 } from '@gild-ui/vue/FormHelperText'
+import type { CheckboxProps as WebCheckbox } from '@gild-ui/react/Checkbox'
+import type {
+  CheckboxEmits,
+  CheckboxProps as VueCheckbox,
+  CheckboxSlots,
+} from '@gild-ui/vue/Checkbox'
 import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
@@ -351,7 +357,9 @@ interface OwnForms {
 type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
 
 /** What Vue adds: the `as` of a router link, and `modelValue` for `v-model`. */
-interface VueAdds {}
+interface VueAdds {
+  Checkbox: 'modelValue'
+}
 type VueAdd<Name extends string> = Name extends keyof VueAdds ? VueAdds[Name] : never
 
 /**
@@ -749,3 +757,18 @@ export const formHelperText: [
   SameSlotAttributes<WebFormHelperText, VueFormHelperText>,
   SameStyle<WebFormHelperText, VueFormHelperText>,
 ] = [true, true, true, true, true, true]
+
+export const checkbox: [
+  SameProps<
+    WebCheckbox,
+    VueCheckbox,
+    keyof CheckboxSlots | OwnForm<'Checkbox'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebCheckbox, VueCheckbox, VueAdd<'Checkbox'>, VueAttributes>,
+  SameSlots<WebCheckbox, CheckboxSlots, NotSlot<'Checkbox'>>,
+  SameThemeSlots<WebCheckbox, VueCheckbox>,
+  SameSlotAttributes<WebCheckbox, VueCheckbox>,
+  SameStyle<WebCheckbox, VueCheckbox>,
+  Equal<keyof CheckboxEmits, 'change' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]

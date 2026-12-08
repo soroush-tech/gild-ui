@@ -12,6 +12,7 @@ import type { BadgeThemeConfig } from '@gild-ui/shared/props/Badge'
 import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
 import type { ButtonGroupThemeConfig } from '@gild-ui/shared/props/ButtonGroup'
 import type { CardThemeConfig } from '@gild-ui/shared/props/Card'
+import type { CheckboxThemeConfig } from '@gild-ui/shared/props/Checkbox'
 import type { ChipThemeConfig } from '@gild-ui/shared/props/Chip'
 import type { CircularProgressThemeConfig } from '@gild-ui/shared/props/CircularProgress'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
@@ -55,6 +56,7 @@ export interface ThemeComponents {
   Button?: ButtonThemeConfig
   ButtonGroup?: ButtonGroupThemeConfig
   Card?: CardThemeConfig
+  Checkbox?: CheckboxThemeConfig
   Chip?: ChipThemeConfig
   CircularProgress?: CircularProgressThemeConfig
   Collapse?: CollapseThemeConfig

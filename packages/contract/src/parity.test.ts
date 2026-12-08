@@ -85,6 +85,8 @@ import { FormHelperText as ReactFormHelperText } from '@gild-ui/react/FormHelper
 import { FormControl } from '@gild-ui/vue/FormControl'
 import { FormLabel } from '@gild-ui/vue/FormLabel'
 import { FormHelperText } from '@gild-ui/vue/FormHelperText'
+import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
+import { Checkbox } from '@gild-ui/vue/Checkbox'
 
 configureReact({ serverTheme: darkTheme })
 configureVue({ serverTheme: darkTheme })
@@ -1785,6 +1787,92 @@ const cases: ReadonlyArray<{
     name: 'FormHelperText colored',
     web: () => createElement(ReactFormHelperText, { color: 'primary', role: 'note' }, 'Help'),
     vue: () => h(FormHelperText, { color: 'primary', role: 'note' }, () => 'Help'),
+  },
+  {
+    name: 'Checkbox with a label',
+    web: () => createElement(ReactCheckbox, { id: 'c', name: 'n', value: 'v' }, 'Accept'),
+    vue: () => h(Checkbox, { id: 'c', name: 'n', value: 'v' }, () => 'Accept'),
+  },
+  {
+    name: 'Checkbox checked, colored, sized and full width',
+    web: () =>
+      createElement(ReactCheckbox, {
+        id: 'c',
+        checked: true,
+        color: 'secondary',
+        size: 'lg',
+        fullWidth: true,
+        required: true,
+        readOnly: true,
+      } as Parameters<typeof ReactCheckbox>[0]),
+    vue: () =>
+      h(Checkbox, {
+        id: 'c',
+        checked: true,
+        color: 'secondary',
+        size: 'lg',
+        fullWidth: true,
+        required: true,
+        readonly: true,
+      }),
+  },
+  {
+    name: 'Checkbox indeterminate and disabled, with its own icons',
+    web: () =>
+      createElement(ReactCheckbox, {
+        id: 'c',
+        indeterminate: true,
+        disabled: true,
+        icon: 'o',
+        checkedIcon: 'x',
+      }),
+    vue: () =>
+      h(
+        Checkbox,
+        { id: 'c', indeterminate: true, disabled: true },
+        { icon: () => 'o', checkedIcon: () => 'x' }
+      ),
+  },
+  {
+    name: 'Checkbox with a class, a style, attributes and slotProps',
+    web: () =>
+      createElement(
+        ReactCheckbox,
+        {
+          id: 'c',
+          className: 'mine',
+          style: webSheet.mark,
+          m: 2,
+          textColor: 'secondary',
+          slotProps: {
+            root: slot('root'),
+            input: slot('input'),
+            icon: slot('icon'),
+            label: slot('label'),
+          },
+          ...dataX,
+        },
+        'Accept'
+      ),
+    vue: () =>
+      h(
+        Checkbox,
+        {
+          id: 'c',
+          class: 'mine',
+          style: vueSheet.mark,
+          m: 2,
+          textColor: 'secondary',
+          slotProps: {
+            root: slot('root'),
+            input: slot('input'),
+            icon: slot('icon'),
+            label: slot('label'),
+          },
+          'data-x': '1',
+        },
+        () => 'Accept'
+      ),
   },
   {
     name: 'TextInput in a disabled, required FormControl, with a label and a helper text',

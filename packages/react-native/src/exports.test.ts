@@ -36,6 +36,7 @@ import * as Chip from './Chip'
 import * as FabMenu from './FabMenu'
 import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
+import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
@@ -87,6 +88,7 @@ const entries = {
   './FabMenu': FabMenu,
   './FormControl': FormControl,
   './FormHelperText': FormHelperText,
+  './Checkbox': Checkbox,
   './FormLabel': FormLabel,
 }
 

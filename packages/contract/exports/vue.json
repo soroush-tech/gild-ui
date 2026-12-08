@@ -184,6 +184,19 @@
         "CardVariant"
       ]
     },
+    "./Checkbox": {
+      "values": ["Checkbox"],
+      "types": [
+        "CheckboxColor",
+        "CheckboxEmits",
+        "CheckboxOwnerState",
+        "CheckboxProps",
+        "CheckboxSize",
+        "CheckboxSlot",
+        "CheckboxSlots",
+        "CheckboxThemeConfig"
+      ]
+    },
     "./Chip": {
       "values": ["Chip"],
       "types": [
