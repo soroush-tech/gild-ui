@@ -574,6 +574,19 @@
         "UseAutoHideParams"
       ]
     },
+    "./Switch": {
+      "values": ["Switch"],
+      "types": [
+        "SwitchColor",
+        "SwitchEdge",
+        "SwitchOwnerState",
+        "SwitchProps",
+        "SwitchSize",
+        "SwitchSlot",
+        "SwitchThemeConfig",
+        "SwitchVariant"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

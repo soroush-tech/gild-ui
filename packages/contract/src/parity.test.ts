@@ -122,8 +122,10 @@ import { FormHelperText } from '@gild-ui/vue/FormHelperText'
 import { Drawer, DrawerToggle } from '@gild-ui/vue/Drawer'
 import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
 import { Radio as ReactRadio } from '@gild-ui/react/Radio'
+import { Switch as ReactSwitch } from '@gild-ui/react/Switch'
 import { Checkbox } from '@gild-ui/vue/Checkbox'
 import { Radio } from '@gild-ui/vue/Radio'
+import { Switch } from '@gild-ui/vue/Switch'
 import { NativeSelect as ReactNativeSelect } from '@gild-ui/react/NativeSelect'
 import { NumberInput as ReactNumberInput } from '@gild-ui/react/NumberInput'
 import { Rating as ReactRating } from '@gild-ui/react/Rating'
@@ -2945,6 +2947,79 @@ const cases: ReadonlyArray<{
           'data-x': '1',
         },
         () => 'A'
+      ),
+  },
+  {
+    name: 'Switch with a label',
+    web: () => createElement(ReactSwitch, { id: 's' }, 'On'),
+    vue: () => h(Switch, { id: 's' }, () => 'On'),
+  },
+  {
+    name: 'Switch checked, colored, sized, of a variant and an edge',
+    web: () =>
+      createElement(ReactSwitch, {
+        id: 's',
+        checked: true,
+        color: 'secondary',
+        size: 'lg',
+        variant: 'inside',
+        edge: 'end',
+        marked: true,
+        disableRipple: true,
+      } as Parameters<typeof ReactSwitch>[0]),
+    vue: () =>
+      h(Switch, {
+        id: 's',
+        checked: true,
+        color: 'secondary',
+        size: 'lg',
+        variant: 'inside',
+        edge: 'end',
+        marked: true,
+        disableRipple: true,
+      }),
+  },
+  {
+    name: 'Switch disabled with its own icons, a class, a style, attributes and slotProps',
+    web: () =>
+      createElement(
+        ReactSwitch,
+        {
+          id: 's',
+          disabled: true,
+          icon: 'o',
+          checkedIcon: 'x',
+          className: 'mine',
+          style: webSheet.mark,
+          slotProps: {
+            root: slot('root'),
+            input: slot('input'),
+            track: slot('track'),
+            thumb: slot('thumb'),
+            label: slot('label'),
+          },
+          ...dataX,
+        },
+        'On'
+      ),
+    vue: () =>
+      h(
+        Switch,
+        {
+          id: 's',
+          disabled: true,
+          class: 'mine',
+          style: vueSheet.mark,
+          slotProps: {
+            root: slot('root'),
+            input: slot('input'),
+            track: slot('track'),
+            thumb: slot('thumb'),
+            label: slot('label'),
+          },
+          'data-x': '1',
+        },
+        { default: () => 'On', icon: () => 'o', checkedIcon: () => 'x' }
       ),
   },
   {

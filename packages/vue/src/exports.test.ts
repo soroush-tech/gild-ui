@@ -50,6 +50,7 @@ import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
 import * as Radio from './Radio'
+import * as Switch from './Switch'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as Snackbar from './Snackbar'
@@ -123,6 +124,7 @@ const entries = {
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
   './Radio': Radio,
+  './Switch': Switch,
   './FormLabel': FormLabel,
   './Popover': Popover,
   './Snackbar': Snackbar,
@@ -220,6 +222,7 @@ const added: Record<string, Names> = {
   './Skeleton': { values: [], types: ['SkeletonSlots'] },
   './Slide': { values: [], types: ['SlideEmits', 'SlideSlots'] },
   './Snackbar': { values: [], types: ['SnackbarEmits', 'SnackbarSlots'] },
+  './Switch': { values: [], types: ['SwitchEmits', 'SwitchSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },

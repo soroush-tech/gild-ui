@@ -1,0 +1,239 @@
+import { useState } from 'react'
+import { act, render } from '@testing-library/react'
+import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
+import { alpha } from '@umber-style/react-native'
+import { StyleSheet } from '..'
+import { ThemeProvider } from '../ThemeProvider'
+import { Form } from '../Form'
+import { FormControl } from '../FormControl'
+import { FormLabel } from '../FormLabel'
+import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { Switch } from '.'
+
+/** A length of the theme in points, as the binding reads it. */
+const points = (length: string | number) => Number.parseFloat(String(length))
+const press = (testID: string, event: object = {}) => act(() => call(testID, 'onPress', event))
+
+const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
+  render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
+
+const parts = {
+  track: { 'data-testid': 'track' },
+  thumb: { 'data-testid': 'thumb' },
+  label: { 'data-testid': 'label' },
+}
+
+const { palette, text } = darkTheme
+/** The views drawn so far, the latest last; the pill of an outside track, and the marks of an inside one. */
+const views = () => hostsOf('View')
+const pill = () =>
+  views().findLast((view) => painted(view).position === 'absolute' && painted(view).left === 0)
+const marksOf = () =>
+  views().filter((view) => painted(view).position === 'absolute' && painted(view).top === 0)
+
+describe('Switch', () => {
+  it('is a pressable switch to the screen reader: an outside track, its thumb at the start, its label', () => {
+    renderThemed(
+      <Switch data-testid="switch" slotProps={parts}>
+        Wi-Fi
+      </Switch>
+    )
+    const root = hostProps('switch')
+    expect(root.role).toBe('switch')
+    expect(root['aria-checked']).toBe(false)
+    expect(root.disabled).toBe(false)
+    expect(painted('switch')).toMatchObject({
+      flexDirection: 'row',
+      paddingLeft: 8,
+      paddingTop: 4,
+      gap: points(darkTheme.space[1]),
+    })
+    expect(painted('track')).toMatchObject({ width: 44, height: 24, justifyContent: 'flex-start' })
+    expect(painted('track')).not.toHaveProperty('backgroundColor')
+    expect(painted(pill()!)).toMatchObject({
+      top: 3,
+      height: 18,
+      borderRadius: 9999,
+      backgroundColor: alpha(text.primary, 0.5),
+    })
+    expect(painted('thumb')).toMatchObject({
+      width: 24,
+      marginHorizontal: -2,
+      backgroundColor: darkTheme.switch.thumb,
+      shadowColor: darkTheme.shadow.color,
+    })
+    expect(painted('label').color).toBe(text.secondary)
+  })
+
+  it('keeps its own state from defaultChecked, the thumb at the end, and gives onChange the state', () => {
+    const onChange = vi.fn()
+    renderThemed(
+      <Switch
+        data-testid="switch"
+        id="wifi"
+        defaultChecked
+        color="primary"
+        onChange={onChange}
+        slotProps={parts}
+      />
+    )
+    expect(hostProps('switch')['aria-checked']).toBe(true)
+    expect(painted('track').justifyContent).toBe('flex-end')
+    expect(painted(pill()!).backgroundColor).toBe(palette.primary.dark)
+    expect(painted('thumb').backgroundColor).toBe(palette.primary.main)
+    press('switch', { nativeEvent: {} })
+    expect(hostProps('switch')['aria-checked']).toBe(false)
+    expect(onChange.mock.calls[0][0].target).toEqual({ checked: false, id: 'wifi' })
+  })
+
+  it('stays as checked says, and toggles without a listener', () => {
+    function Controlled() {
+      const [on, setOn] = useState(false)
+      return (
+        <Switch
+          data-testid="model"
+          checked={on}
+          onChange={(event) => setOn(event.target.checked)}
+        />
+      )
+    }
+    renderThemed(
+      <>
+        <Controlled />
+        <Switch data-testid="fixed" checked />
+        <Switch data-testid="free" />
+      </>
+    )
+    press('model')
+    press('fixed')
+    press('free')
+    expect(hostProps('model')['aria-checked']).toBe(true)
+    expect(hostProps('fixed')['aria-checked']).toBe(true)
+    expect(hostProps('free')['aria-checked']).toBe(true)
+  })
+
+  it('draws its marks in the thumb outside, in the colors of its state', () => {
+    renderThemed(<Switch data-testid="switch" marked color="success" slotProps={parts} />)
+    const cross = views().filter((view) => painted(view).height === 2)
+    expect(cross).toHaveLength(2)
+    expect(painted(cross[0])).toMatchObject({
+      backgroundColor: palette.default.contrastText,
+      width: 24 * 0.6 * 0.7,
+    })
+    press('switch')
+    const check = views().findLast((view) => painted(view).borderBottomWidth === 2)!
+    expect(painted(check)).toMatchObject({
+      borderColor: palette.success.contrastText,
+      width: 24 * 0.6 * 0.35,
+    })
+  })
+
+  it('draws an inside track as the pill, its marks on it, the variant of the theme', () => {
+    const theme = createTheme(darkTheme, { defaults: { switchVariant: 'inside', bg: 'paper' } })
+    renderThemed(<Switch data-testid="switch" marked size="sm" slotProps={parts} />, theme)
+    expect(painted('switch')).not.toHaveProperty('paddingLeft')
+    expect(painted('track')).toMatchObject({
+      width: 36,
+      height: 20,
+      borderRadius: 9999,
+      backgroundColor: darkTheme.background.paper,
+    })
+    expect(pill()).toBeUndefined()
+    expect(painted('thumb')).toMatchObject({ width: 16, marginHorizontal: 2 })
+    const [start, end] = marksOf()
+    expect(painted(start)).toMatchObject({ start: 8 })
+    expect(painted(end)).toMatchObject({ end: 8 })
+    press('switch')
+    expect(painted('track').backgroundColor).toBe(text.secondary)
+  })
+
+  it('takes its icons in the thumb, for their state', () => {
+    renderThemed(
+      <>
+        <Switch icon={<output data-testid="off" />} checkedIcon={<output data-testid="no" />} />
+        <Switch
+          checked
+          icon={<output data-testid="nor" />}
+          checkedIcon={<output data-testid="on" />}
+        />
+        <Switch checked />
+      </>
+    )
+    expect(document.querySelector('[data-testid="off"]')).not.toBeNull()
+    expect(document.querySelector('[data-testid="on"]')).not.toBeNull()
+    expect(document.querySelector('[data-testid="no"]')).toBeNull()
+    expect(document.querySelector('[data-testid="nor"]')).toBeNull()
+  })
+
+  it('takes its field from the FormControl and the Form around it, and is named by its label', () => {
+    renderThemed(
+      <Form textColor="primary" size="lg">
+        <FormControl id="wifi" disabled color="error">
+          <FormLabel>Wi-Fi</FormLabel>
+          <Switch data-testid="switch" slotProps={parts} />
+          <Switch
+            data-testid="named"
+            aria-labelledby="own"
+            aria-describedby="help"
+            slotProps={parts}
+          >
+            On
+          </Switch>
+        </FormControl>
+      </Form>
+    )
+    expect(hostProps('switch').disabled).toBe(true)
+    expect(hostProps('switch')['aria-labelledby']).toBe('wifi-label')
+    expect(painted('switch').opacity).toBe(0.5)
+    expect(painted('track').width).toBe(54)
+    expect(hostProps('named')['aria-labelledby']).toBe('own')
+    expect(hostProps('named')).not.toHaveProperty('aria-describedby')
+    expect(painted('label').color).toBe(text.primary)
+  })
+
+  it('takes edge, bg, style, the space props, the slots and the theme', () => {
+    const sheet = StyleSheet.create({ own: { opacity: 0.25 }, thumb: { margin: 0 } })
+    const themes = defineThemes(
+      { light: darkTheme },
+      { Switch: { styleOverrides: { track: { padding: 1 } } } }
+    )
+    renderThemed(
+      <>
+        <Switch
+          data-testid="switch"
+          aria-label="Wi-Fi"
+          edge="end"
+          bg="default"
+          disableRipple
+          style={sheet.own}
+          className="ignored"
+          mt={1}
+          slotProps={{
+            ...parts,
+            input: { 'aria-hint': 'input', style: sheet.thumb, className: 'ignored' },
+            thumb: { 'data-testid': 'thumb', style: sheet.thumb },
+          }}
+        />
+        <Switch data-testid="start" edge="start" />
+      </>,
+      themes.light
+    )
+    const root = hostProps('switch')
+    expect(root['aria-label']).toBe('Wi-Fi')
+    expect(root['aria-hint']).toBe('input')
+    expect(painted('switch')).toMatchObject({
+      opacity: 0.25,
+      marginEnd: -8,
+      marginTop: points(darkTheme.space[1]),
+    })
+    expect(painted('start')).toMatchObject({ marginStart: -8 })
+    expect(painted('track')).toMatchObject({ padding: 1 })
+    expect(painted('thumb')).toMatchObject({ margin: 0 })
+    expect(
+      views().some(
+        (view) =>
+          painted(view).left === 0 && painted(view).backgroundColor === darkTheme.background.default
+      )
+    ).toBe(true)
+  })
+})

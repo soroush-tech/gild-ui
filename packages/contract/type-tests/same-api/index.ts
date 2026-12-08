@@ -243,6 +243,8 @@ import type {
 } from '@gild-ui/vue/Checkbox'
 import type { RadioProps as WebRadio } from '@gild-ui/react/Radio'
 import type { RadioEmits, RadioProps as VueRadio, RadioSlots } from '@gild-ui/vue/Radio'
+import type { SwitchProps as WebSwitch } from '@gild-ui/react/Switch'
+import type { SwitchEmits, SwitchProps as VueSwitch, SwitchSlots } from '@gild-ui/vue/Switch'
 import type { NativeSelectProps as WebNativeSelect } from '@gild-ui/react/NativeSelect'
 import type {
   NativeSelectEmits,
@@ -529,6 +531,7 @@ type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name]
 interface VueAdds {
   Checkbox: 'modelValue'
   Radio: 'modelValue'
+  Switch: 'modelValue'
   Link: 'as'
   NavLink: 'as'
   Pagination: 'modelValue'
@@ -1246,6 +1249,21 @@ export const radio: [
   SameSlotAttributes<WebRadio, VueRadio>,
   SameStyle<WebRadio, VueRadio>,
   Equal<keyof RadioEmits, 'change' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+export const switchControl: [
+  SameProps<
+    WebSwitch,
+    VueSwitch,
+    keyof SwitchSlots | OwnForm<'Switch'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebSwitch, VueSwitch, VueAdd<'Switch'>, VueAttributes>,
+  SameSlots<WebSwitch, SwitchSlots, NotSlot<'Switch'>>,
+  SameThemeSlots<WebSwitch, VueSwitch>,
+  SameSlotAttributes<WebSwitch, VueSwitch>,
+  SameStyle<WebSwitch, VueSwitch>,
+  Equal<keyof SwitchEmits, 'change' | 'update:modelValue'>,
 ] = [true, true, true, true, true, true, true]
 
 // --- The inputs, the tooltip and the menus ------------------------------------------

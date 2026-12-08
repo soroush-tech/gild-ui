@@ -83,6 +83,7 @@
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
     "./Snackbar": "./src/Snackbar/index.ts",
+    "./Switch": "./src/Switch/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -626,6 +627,16 @@
         "require": {
           "types": "./dist/Snackbar.d.cts",
           "default": "./dist/Snackbar.cjs"
+        }
+      },
+      "./Switch": {
+        "import": {
+          "types": "./dist/Switch.d.mts",
+          "default": "./dist/Switch.mjs"
+        },
+        "require": {
+          "types": "./dist/Switch.d.cts",
+          "default": "./dist/Switch.cjs"
         }
       },
       "./TextInput": {

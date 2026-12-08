@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest'
+import { alpha } from '@umber-style/core'
+import { createTheme } from '@gild-ui/core/theme'
+import { darkTheme, type StyleTheme } from '../theme/themes'
+import {
+  isSwitchToggleKey,
+  switchBaseStyles,
+  switchClasses,
+  switchColors,
+  switchEdgeStyles,
+  switchMarks,
+  switchMetrics,
+  switchShouldForwardProp,
+  switchThumbShouldForwardProp,
+  switchThumbStyles,
+  switchTrackShouldForwardProp,
+  switchTrackStyles,
+} from './Switch'
+
+const theme = darkTheme as unknown as StyleTheme
+const { palette, text } = darkTheme
+
+describe('the styles of Switch', () => {
+  it('measures each size and variant, an added size as md', () => {
+    expect(switchMetrics('sm')).toEqual({
+      trackWidth: 34,
+      trackHeight: 14,
+      thumb: 20,
+      thumbStart: -2,
+      translate: 18,
+    })
+    expect(switchMetrics('lg', 'inside')).toMatchObject({
+      trackWidth: 56,
+      thumb: 28,
+      translate: 24,
+    })
+    expect(switchMetrics('xl' as 'md', 'inside')).toEqual(switchMetrics('md', 'inside'))
+  })
+
+  it('keeps its own props off the elements', () => {
+    expect(switchShouldForwardProp('edge')).toBe(false)
+    expect(switchShouldForwardProp('htmlFor')).toBe(true)
+    expect(switchTrackShouldForwardProp('bg')).toBe(false)
+    expect(switchThumbShouldForwardProp('variant')).toBe(false)
+    expect(switchThumbShouldForwardProp('className')).toBe(true)
+  })
+
+  it('colors the track, the thumb and the marks; a neutral checked track is the label grey', () => {
+    expect(switchColors(theme, 'primary', undefined, alpha)).toEqual({
+      track: alpha(text.primary, 0.5),
+      checkedTrack: palette.primary.dark,
+      trackMark: palette.primary.contrastText,
+      trackX: palette.default.contrastText,
+      thumb: darkTheme.switch.thumb,
+      checkedThumb: palette.primary.main,
+      icon: palette.default.contrastText,
+      checkedIcon: palette.primary.contrastText,
+    })
+    expect(switchColors(theme, 'default', 'paper', alpha)).toMatchObject({
+      track: darkTheme.background.paper,
+      checkedTrack: text.secondary,
+      trackMark: palette.default.main,
+    })
+  })
+
+  it('draws an outside track as a pill behind a wrapper of the thumb height', () => {
+    const track = switchTrackStyles({ theme, size: 'md' })
+    expect(track).toMatchObject({ width: '44px', height: '24px' })
+    expect(track['&::before']).toMatchObject({
+      height: '18px',
+      backgroundColor: alpha(text.primary, 0.5),
+    })
+    const themed = createTheme(darkTheme, { defaults: { bg: 'paper' } }) as unknown as StyleTheme
+    expect(switchTrackStyles({ theme: themed, size: 'md' })['&::before']).toMatchObject({
+      backgroundColor: darkTheme.background.paper,
+    })
+  })
+
+  it('draws an inside track as the pill itself', () => {
+    expect(
+      switchTrackStyles({ theme, size: 'sm', variant: 'inside', bg: 'default' })
+    ).toMatchObject({
+      width: '36px',
+      height: '20px',
+      borderRadius: '999px',
+      backgroundColor: darkTheme.background.default,
+    })
+  })
+
+  it('places the thumb at its start, in the thumb color', () => {
+    expect(switchThumbStyles({ theme, size: 'md' })).toMatchObject({
+      left: '-2px',
+      width: '24px',
+      backgroundColor: darkTheme.switch.thumb,
+      transition: 'transform 0.15s ease, background-color 0.15s ease',
+    })
+    expect(switchThumbStyles({ theme, size: 'md', variant: 'inside' })).toMatchObject({
+      left: '2px',
+      width: '22px',
+      transition: 'transform 0.3s ease, background-color 0.3s ease',
+    })
+  })
+
+  it('moves and colors a checked thumb, and rings the focused track', () => {
+    const outside = switchBaseStyles({ theme, size: 'md', color: 'primary' })
+    expect(outside).toMatchObject({ paddingLeft: 8, cursor: 'pointer' })
+    expect(outside['& input:checked ~ .sw-track .sw-thumb']).toEqual({
+      transform: 'translateX(24px) translateY(-50%)',
+      backgroundColor: palette.primary.main,
+    })
+    expect(outside['& input:checked ~ .sw-track::before']).toEqual({
+      backgroundColor: palette.primary.dark,
+    })
+    const inside = switchBaseStyles({ theme, size: 'md', variant: 'inside', disabled: true })
+    expect(inside).not.toHaveProperty('paddingLeft')
+    expect(inside).toMatchObject({ cursor: 'not-allowed', opacity: 0.5 })
+    expect(inside['& input:checked ~ .sw-track']).toEqual({ backgroundColor: text.secondary })
+    expect(inside['&:has(input:focus-visible) .sw-track']).toMatchObject({ borderRadius: '999px' })
+    expect(switchClasses.track).toBe('sw-track')
+  })
+
+  it('pulls an edge switch to its edge', () => {
+    expect(switchEdgeStyles({ edge: 'start' })).toEqual({ marginLeft: -8 })
+    expect(switchEdgeStyles({ edge: 'end' })).toEqual({ marginRight: -8 })
+    expect(switchEdgeStyles({ edge: false })).toEqual({})
+  })
+
+  it('puts the marks in the thumb outside and on the track inside, and toggles on Enter', () => {
+    expect(switchMarks(true, 'outside')).toEqual({ thumb: true, track: false })
+    expect(switchMarks(true, 'inside')).toEqual({ thumb: false, track: true })
+    expect(switchMarks(false, 'inside')).toEqual({ thumb: false, track: false })
+    expect(isSwitchToggleKey('Enter')).toBe(true)
+    expect(isSwitchToggleKey(' ')).toBe(false)
+  })
+})

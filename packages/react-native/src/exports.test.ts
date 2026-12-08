@@ -52,6 +52,7 @@ import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
 import * as Radio from './Radio'
+import * as Switch from './Switch'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as Snackbar from './Snackbar'
@@ -129,6 +130,7 @@ const entries = {
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
   './Radio': Radio,
+  './Switch': Switch,
   './FormLabel': FormLabel,
   './Popover': Popover,
   './Snackbar': Snackbar,
