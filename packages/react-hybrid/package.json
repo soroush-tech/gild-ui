@@ -32,6 +32,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./Accordion": "./src/Accordion/index.ts",
     "./Alert": "./src/Alert/index.ts",
     "./AppBar": "./src/AppBar/index.ts",
     "./Avatar": "./src/Avatar/index.ts",
@@ -100,6 +101,26 @@
         "require": {
           "types": "./dist/web/index.d.cts",
           "default": "./dist/web/index.cjs"
+        }
+      },
+      "./Accordion": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Accordion.d.mts",
+            "default": "./dist/native/Accordion.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Accordion.d.cts",
+            "default": "./dist/native/Accordion.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Accordion.d.mts",
+          "default": "./dist/web/Accordion.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Accordion.d.cts",
+          "default": "./dist/web/Accordion.cjs"
         }
       },
       "./Alert": {

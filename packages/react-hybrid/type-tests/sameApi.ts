@@ -15,6 +15,8 @@ import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/eng
 import type { ConfigureOptions as HybridConfigureOptions } from '@gild-ui/react-hybrid/engine'
 import type * as WebRoot from '@gild-ui/react'
 import type * as HybridRoot from '@gild-ui/react-hybrid'
+import type * as WebAccordion from '@gild-ui/react/Accordion'
+import type * as HybridAccordion from '@gild-ui/react-hybrid/Accordion'
 import type * as WebAlert from '@gild-ui/react/Alert'
 import type * as HybridAlert from '@gild-ui/react-hybrid/Alert'
 import type * as WebAppBar from '@gild-ui/react/AppBar'
@@ -96,6 +98,11 @@ import type * as HybridZoom from '@gild-ui/react-hybrid/Zoom'
 
 // A component: its props, and the component, on the web and in the hybrid package.
 type Components = {
+  Accordion: [WebAccordion.AccordionProps, HybridAccordion.AccordionProps]
+  AccordionActions: [WebAccordion.AccordionActionsProps, HybridAccordion.AccordionActionsProps]
+  AccordionDetails: [WebAccordion.AccordionDetailsProps, HybridAccordion.AccordionDetailsProps]
+  AccordionGroup: [WebAccordion.AccordionGroupProps, HybridAccordion.AccordionGroupProps]
+  AccordionSummary: [WebAccordion.AccordionSummaryProps, HybridAccordion.AccordionSummaryProps]
   Alert: [WebAlert.AlertProps, HybridAlert.AlertProps]
   AlertTitle: [WebAlert.AlertTitleProps, HybridAlert.AlertTitleProps]
   AppBar: [WebAppBar.AppBarProps, HybridAppBar.AppBarProps]
@@ -144,6 +151,11 @@ type Components = {
   Zoom: [WebZoom.ZoomProps, HybridZoom.ZoomProps]
 }
 type Exported = {
+  Accordion: [typeof WebAccordion.Accordion, typeof HybridAccordion.Accordion]
+  AccordionActions: [typeof WebAccordion.AccordionActions, typeof HybridAccordion.AccordionActions]
+  AccordionDetails: [typeof WebAccordion.AccordionDetails, typeof HybridAccordion.AccordionDetails]
+  AccordionGroup: [typeof WebAccordion.AccordionGroup, typeof HybridAccordion.AccordionGroup]
+  AccordionSummary: [typeof WebAccordion.AccordionSummary, typeof HybridAccordion.AccordionSummary]
   Alert: [typeof WebAlert.Alert, typeof HybridAlert.Alert]
   AlertTitle: [typeof WebAlert.AlertTitle, typeof HybridAlert.AlertTitle]
   AppBar: [typeof WebAppBar.AppBar, typeof HybridAppBar.AppBar]
