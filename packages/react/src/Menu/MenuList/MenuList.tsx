@@ -67,8 +67,9 @@ export function MenuList({
   useEffect(() => {
     const list = listRef.current
     if (!shouldAutoFocus || !list) return
+    const target = getMenuAutoFocusRow(list) ?? list
     // A menu open on mount (open by default, or from code) must not scroll the page to itself.
-    ;(getMenuAutoFocusRow(list) ?? list).focus({ preventScroll: true })
+    target.focus({ preventScroll: true })
   }, [shouldAutoFocus])
 
   const context = useMemo<MenuListContextValue>(

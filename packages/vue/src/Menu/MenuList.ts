@@ -79,8 +79,9 @@ export const MenuList = defineComponent<
       nextTick(() => {
         const element = elementOf(list.value)
         if (!props.shouldAutoFocus || !element) return
+        const target = getMenuAutoFocusRow(element) ?? element
         // A menu open on mount must not scroll the page to itself.
-        ;(getMenuAutoFocusRow(element) ?? element).focus({ preventScroll: true })
+        target.focus({ preventScroll: true })
       })
     )
 
