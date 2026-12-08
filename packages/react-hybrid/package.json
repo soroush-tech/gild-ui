@@ -32,6 +32,7 @@
   ],
   "exports": {
     ".": "./src/index.ts",
+    "./Avatar": "./src/Avatar/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
@@ -77,6 +78,26 @@
         "require": {
           "types": "./dist/web/index.d.cts",
           "default": "./dist/web/index.cjs"
+        }
+      },
+      "./Avatar": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Avatar.d.mts",
+            "default": "./dist/native/Avatar.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Avatar.d.cts",
+            "default": "./dist/native/Avatar.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Avatar.d.mts",
+          "default": "./dist/web/Avatar.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Avatar.d.cts",
+          "default": "./dist/web/Avatar.cjs"
         }
       },
       "./Backdrop": {

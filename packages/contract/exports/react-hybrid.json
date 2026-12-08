@@ -34,6 +34,19 @@
         "ThemeComponents"
       ]
     },
+    "./Avatar": {
+      "values": ["Avatar"],
+      "types": [
+        "AvatarOwnerState",
+        "AvatarProps",
+        "AvatarRingColor",
+        "AvatarRingWidth",
+        "AvatarSize",
+        "AvatarSlot",
+        "AvatarThemeConfig",
+        "AvatarVariant"
+      ]
+    },
     "./Backdrop": {
       "values": ["Backdrop"],
       "types": ["BackdropOwnerState", "BackdropProps", "BackdropSlot", "BackdropThemeConfig"]
