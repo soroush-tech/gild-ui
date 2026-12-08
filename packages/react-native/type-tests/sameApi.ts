@@ -26,6 +26,8 @@ import type * as WebBreadcrumbs from '@gild-ui/react/Breadcrumbs'
 import type * as PhoneBreadcrumbs from '@gild-ui/react-native/Breadcrumbs'
 import type * as WebButton from '@gild-ui/react/Button'
 import type * as PhoneButton from '@gild-ui/react-native/Button'
+import type * as WebButtonGroup from '@gild-ui/react/ButtonGroup'
+import type * as PhoneButtonGroup from '@gild-ui/react-native/ButtonGroup'
 import type * as WebChip from '@gild-ui/react/Chip'
 import type * as PhoneChip from '@gild-ui/react-native/Chip'
 import type * as WebCollapse from '@gild-ui/react/Collapse'
@@ -65,6 +67,7 @@ type Components = {
   Badge: [WebBadge.BadgeProps, PhoneBadge.BadgeProps]
   Breadcrumbs: [WebBreadcrumbs.BreadcrumbsProps, PhoneBreadcrumbs.BreadcrumbsProps]
   Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
+  ButtonGroup: [WebButtonGroup.ButtonGroupProps, PhoneButtonGroup.ButtonGroupProps]
   Chip: [WebChip.ChipProps, PhoneChip.ChipProps]
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]

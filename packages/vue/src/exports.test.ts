@@ -14,6 +14,7 @@ import * as Modal from './Modal'
 import * as Avatar from './Avatar'
 import * as Backdrop from './Backdrop'
 import * as Badge from './Badge'
+import * as ButtonGroup from './ButtonGroup'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
@@ -48,6 +49,7 @@ const entries = {
   './Avatar': Avatar,
   './Backdrop': Backdrop,
   './Badge': Badge,
+  './ButtonGroup': ButtonGroup,
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,
@@ -80,6 +82,7 @@ const added: Record<string, Names> = {
   './Badge': { values: [], types: ['BadgeSlots'] },
   './Breadcrumbs': { values: [], types: ['BreadcrumbsSlots'] },
   './Button': { values: [], types: ['ButtonSlots'] },
+  './ButtonGroup': { values: [], types: ['ButtonGroupSlots'] },
   './Chip': { values: [], types: ['ChipSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },

@@ -147,6 +147,19 @@
         "GapToken"
       ]
     },
+    "./ButtonGroup": {
+      "values": ["ButtonGroup", "ButtonGroupContext"],
+      "types": [
+        "ButtonGroupContextValue",
+        "ButtonGroupOrientation",
+        "ButtonGroupOwnerState",
+        "ButtonGroupProps",
+        "ButtonGroupRadius",
+        "ButtonGroupSlot",
+        "ButtonGroupSlots",
+        "ButtonGroupThemeConfig"
+      ]
+    },
     "./Chip": {
       "values": ["Chip"],
       "types": [

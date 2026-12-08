@@ -38,6 +38,7 @@
     "./Badge": "./src/Badge/index.ts",
     "./Breadcrumbs": "./src/Breadcrumbs/index.ts",
     "./Button": "./src/Button/index.ts",
+    "./ButtonGroup": "./src/ButtonGroup/index.ts",
     "./Chip": "./src/Chip/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
@@ -138,6 +139,16 @@
         "require": {
           "types": "./dist/Button.d.cts",
           "default": "./dist/Button.cjs"
+        }
+      },
+      "./ButtonGroup": {
+        "import": {
+          "types": "./dist/ButtonGroup.d.mts",
+          "default": "./dist/ButtonGroup.mjs"
+        },
+        "require": {
+          "types": "./dist/ButtonGroup.d.cts",
+          "default": "./dist/ButtonGroup.cjs"
         }
       },
       "./Chip": {
