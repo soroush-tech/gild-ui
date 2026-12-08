@@ -1,31 +1,18 @@
 'use client'
 
-import type { ReactNode } from 'react'
 import { styled } from '../../style/styled'
-import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
-import type { StyleOverride } from '#overrides'
+import {
+  accordionActionsShouldForwardProp,
+  accordionActionsStyles,
+} from '@gild-ui/shared/styles/AccordionActions'
 import { useAccordion } from '../AccordionContext'
-
-export interface AccordionActionsProps {
-  /** The buttons at the foot of the region. */
-  children?: ReactNode
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-  'data-testid'?: string
-}
+import type { AccordionActionsProps } from './AccordionActions.types'
 
 const ActionsRoot = styled('div', {
   name: 'AccordionActions',
   label: 'AccordionActions',
-  shouldForwardProp: createShouldForwardProp(['hasGutters']),
-})<{ hasGutters: boolean }>(({ theme, hasGutters }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  gap: theme.space[1],
-  padding: `${theme.space[1]} ${hasGutters ? theme.space[2] : '0'}`,
-}))
+  shouldForwardProp: accordionActionsShouldForwardProp,
+})<{ hasGutters: boolean }>(accordionActionsStyles)
 
 /** @description The foot of an `Accordion` region: its buttons, at the end of a row. */
 export function AccordionActions({

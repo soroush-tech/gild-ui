@@ -28,6 +28,40 @@
         "ThemeComponents"
       ]
     },
+    "./Accordion": {
+      "values": [
+        "Accordion",
+        "AccordionActions",
+        "AccordionDetails",
+        "AccordionGroup",
+        "AccordionSummary"
+      ],
+      "types": [
+        "AccordionActionsOwnerState",
+        "AccordionActionsProps",
+        "AccordionActionsSlot",
+        "AccordionActionsThemeConfig",
+        "AccordionDetailsOwnerState",
+        "AccordionDetailsProps",
+        "AccordionDetailsSlot",
+        "AccordionDetailsThemeConfig",
+        "AccordionGroupOwnerState",
+        "AccordionGroupProps",
+        "AccordionGroupSlot",
+        "AccordionGroupThemeConfig",
+        "AccordionGroupVariant",
+        "AccordionHeadingLevel",
+        "AccordionOwnerState",
+        "AccordionProps",
+        "AccordionSlot",
+        "AccordionSummaryOwnerState",
+        "AccordionSummaryProps",
+        "AccordionSummarySlot",
+        "AccordionSummaryThemeConfig",
+        "AccordionThemeConfig",
+        "AccordionTransitionProps"
+      ]
+    },
     "./Button": {
       "values": ["Button"],
       "types": [

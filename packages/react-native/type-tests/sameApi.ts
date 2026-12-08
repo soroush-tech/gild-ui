@@ -12,6 +12,8 @@
 import type { ComponentType } from 'react'
 import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/engine'
 import type { ConfigureOptions as PhoneConfigureOptions } from '@gild-ui/react-native/engine'
+import type * as WebAccordion from '@gild-ui/react/Accordion'
+import type * as PhoneAccordion from '@gild-ui/react-native/Accordion'
 import type * as WebButton from '@gild-ui/react/Button'
 import type * as PhoneButton from '@gild-ui/react-native/Button'
 import type * as WebCollapse from '@gild-ui/react/Collapse'
@@ -33,6 +35,11 @@ import type * as PhoneView from '@gild-ui/react-native/View'
 
 // A component: its props on the web, and on a phone.
 type Components = {
+  Accordion: [WebAccordion.AccordionProps, PhoneAccordion.AccordionProps]
+  AccordionActions: [WebAccordion.AccordionActionsProps, PhoneAccordion.AccordionActionsProps]
+  AccordionDetails: [WebAccordion.AccordionDetailsProps, PhoneAccordion.AccordionDetailsProps]
+  AccordionGroup: [WebAccordion.AccordionGroupProps, PhoneAccordion.AccordionGroupProps]
+  AccordionSummary: [WebAccordion.AccordionSummaryProps, PhoneAccordion.AccordionSummaryProps]
   Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]

@@ -1,3 +1,8 @@
+import type { AccordionThemeConfig } from '@gild-ui/shared/props/Accordion'
+import type { AccordionActionsThemeConfig } from '@gild-ui/shared/props/AccordionActions'
+import type { AccordionDetailsThemeConfig } from '@gild-ui/shared/props/AccordionDetails'
+import type { AccordionGroupThemeConfig } from '@gild-ui/shared/props/AccordionGroup'
+import type { AccordionSummaryThemeConfig } from '@gild-ui/shared/props/AccordionSummary'
 import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
@@ -16,6 +21,11 @@ import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
  * `satisfies ThemeComponents`.
  */
 export interface ThemeComponents {
+  Accordion?: AccordionThemeConfig
+  AccordionActions?: AccordionActionsThemeConfig
+  AccordionDetails?: AccordionDetailsThemeConfig
+  AccordionGroup?: AccordionGroupThemeConfig
+  AccordionSummary?: AccordionSummaryThemeConfig
   Button?: ButtonThemeConfig
   Collapse?: CollapseThemeConfig
   Flex?: FlexThemeConfig

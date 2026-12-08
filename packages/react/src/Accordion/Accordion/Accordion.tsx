@@ -1,92 +1,28 @@
 'use client'
 
-import {
-  Children,
-  useContext,
-  useId,
-  useMemo,
-  type ComponentType,
-  type ReactNode,
-  type SyntheticEvent,
-} from 'react'
-import type { SpaceProps } from '@soroush.tech/styled-system'
+import { Children, useContext, useId, useMemo, type SyntheticEvent } from 'react'
+import { space } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { AccordionSlot } from './Accordion.types'
-import { type Theme } from '../../theme/themes'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { get, space } from '@soroush.tech/styled-system'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { themeDefault } from '@gild-ui/core/theme'
-import { getSurfaceRadius } from '@gild-ui/core/utils'
-import { Collapse, type CollapseProps } from '../../Collapse'
-import { useControlled } from '@gild-ui/hooks/useControlled'
+import { mergeOverrides } from '#overrides'
 import {
-  AccordionContext,
-  AccordionGroupContext,
+  accordionRootStyles,
+  accordionShouldForwardProp,
   getRegionId,
   getSummaryId,
-} from '../AccordionContext'
-
-/** What an `Accordion` hands the transition that opens and closes its region. */
-export type AccordionTransitionProps = Pick<
-  CollapseProps,
-  | 'isShown'
-  | 'children'
-  | 'shouldAppear'
-  | 'shouldMountOnEnter'
-  | 'shouldUnmountOnExit'
-  | 'timeout'
-  | 'easing'
->
-
-export interface AccordionProps extends SpaceProps {
-  /** An `AccordionSummary`, then what it opens - `AccordionDetails`, `AccordionActions`. */
-  children: ReactNode
-  /** Whether it is open. Controlled with `onChange`. */
-  isExpanded?: boolean
-  /** Whether it is open at first, when uncontrolled. Default: `false`. */
-  defaultExpanded?: boolean
-  /** Fired when the summary is pressed, with the state it asks for. */
-  onChange?: (event: SyntheticEvent, isExpanded: boolean) => void
-  /** Stays as it is, and its summary is off. Default: `false`. */
-  disabled?: boolean
-  /** Side padding on the summary, the details and the actions. Default: `true`. */
-  hasGutters?: boolean
-  /** Corner radius, resolves against `theme.radii`. Default: `theme.defaults.surfaceRadius`, else square. */
-  borderRadius?: keyof Theme['radii']
-  /** Background, resolves against `theme.background`. Default: `'paper'`. */
-  bg?: keyof Theme['background']
-  /** Text color, resolves against `theme.text`. Default: `theme.defaults.textColor`, else `'initial'`. */
-  textColor?: keyof Theme['text']
-  /** The transition that opens and closes the region. Default: `Collapse`. */
-  transition?: ComponentType<AccordionTransitionProps>
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
-  style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<AccordionSlot>
-  'data-testid'?: string
-}
-
-interface SurfaceStyle {
-  borderRadius?: keyof Theme['radii']
-  bg?: keyof Theme['background']
-  textColor?: keyof Theme['text']
-}
+  type AccordionStyleProps,
+} from '@gild-ui/shared/styles/Accordion'
+import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
+import { Collapse } from '../../Collapse'
+import { useControlled } from '@gild-ui/hooks/useControlled'
+import { AccordionContext, AccordionGroupContext } from '../AccordionContext'
+import type { AccordionProps } from './Accordion.types'
 
 const AccordionRoot = styled('div', {
   name: 'Accordion',
   label: 'Accordion',
-  shouldForwardProp: createShouldForwardProp([...props, 'borderRadius', 'bg', 'textColor']),
+  shouldForwardProp: accordionShouldForwardProp,
   systemProps: [space],
-})<SurfaceStyle>(({ theme, borderRadius, bg, textColor }) => ({
-  overflow: 'hidden',
-  backgroundColor: get(theme, `background.${bg ?? themeDefault(theme, 'surfaceBg', 'paper')}`),
-  color: get(theme, `text.${textColor ?? themeDefault(theme, 'textColor', 'initial')}`),
-  border: `${theme.borderWidths.thin} solid ${get(theme, 'border.default')}`,
-  borderRadius: getSurfaceRadius(theme, borderRadius),
-}))
+})<Omit<AccordionStyleProps, 'theme'>>(accordionRootStyles)
 
 const AccordionRegion = styled('div', {
   name: 'Accordion',

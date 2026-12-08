@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { darkTheme } from '../../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from '../AccordionSummary'
-import { AccordionGroup, type AccordionGroupProps } from './AccordionGroup'
+import { AccordionGroup } from './AccordionGroup'
+import type { AccordionGroupProps } from './AccordionGroup.types'
 
 // Real cascade: the joints are rules on the group that beat the accordions' own borders, which
 // jsdom's computed style does not settle by specificity.

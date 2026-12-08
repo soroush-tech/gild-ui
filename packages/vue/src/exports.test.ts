@@ -13,6 +13,7 @@ import * as TextInput from './TextInput'
 import * as Modal from './Modal'
 import * as Collapse from './Collapse'
 import * as Icon from './Icon'
+import * as Accordion from './Accordion'
 
 interface Names {
   values: string[]
@@ -37,12 +38,24 @@ const entries = {
   './Modal': Modal,
   './Collapse': Collapse,
   './Icon': Icon,
+  './Accordion': Accordion,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
 // (slots, emits, the props of the provider) and the one engine call that Vue's server render needs.
 const added: Record<string, Names> = {
   '.': { values: [], types: ['ThemeProviderProps'] },
+  './Accordion': {
+    values: [],
+    types: [
+      'AccordionActionsSlots',
+      'AccordionDetailsSlots',
+      'AccordionEmits',
+      'AccordionGroupSlots',
+      'AccordionSlots',
+      'AccordionSummarySlots',
+    ],
+  },
   './Button': { values: [], types: ['ButtonSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
