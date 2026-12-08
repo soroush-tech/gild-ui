@@ -1,4 +1,4 @@
-import { defineComponent, h, ref, type PropType, type VNodeChild } from 'vue'
+import { defineComponent, h, ref, type Component, type PropType, type VNodeChild } from 'vue'
 import { Button } from '../../Button'
 import { Flex } from '../../Flex'
 
@@ -22,43 +22,30 @@ export const TransitionToggle = defineComponent({
   },
 })
 
-/** The argTypes every transition around one child shares. */
-export const transitionArgTypes = {
-  isShown: {
-    control: 'boolean',
-    description: 'Whether the child is shown.',
-    table: { category: 'State', defaultValue: { summary: 'false' } },
-  },
-  shouldAppear: {
-    control: 'boolean',
-    description: 'Moves on the first render too, when shown.',
-    table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-  },
-  shouldMountOnEnter: {
-    control: 'boolean',
-    description: 'Keeps the child out of the tree until it is first shown.',
-    table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-  },
-  shouldUnmountOnExit: {
-    control: 'boolean',
-    description: 'Takes the child out of the tree once it is out.',
-    table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-  },
-  timeout: {
-    control: 'number',
-    description: 'How long it takes, in milliseconds. Empty takes the theme standard.',
-    table: {
-      category: 'Behavior',
-      defaultValue: { summary: 'theme.transitions.duration.standard' },
-    },
-  },
-} as const
+/** The args without the example's `children`: the story's own content is the default slot. */
+export const transitionProps = (args: Record<string, unknown>) => {
+  const { children: _children, ...props } = args
+  return props
+}
 
-export const transitionControls = [
-  'isShown',
-  'shouldAppear',
-  'shouldMountOnEnter',
-  'shouldUnmountOnExit',
-  'timeout',
-  'easing',
-] as const
+/** A story's render: `transition` with the args, around `content`. */
+export const renderTransition =
+  (transition: Component, content: () => VNodeChild) => (args: Record<string, unknown>) => ({
+    render: () => h(transition, transitionProps(args), content),
+  })
+
+/**
+ * A story's render: `transition` around `content`, moved by a `TransitionToggle`, with the args and
+ * then `props`.
+ */
+export const renderToggledTransition =
+  (transition: Component, content: () => VNodeChild, props: Record<string, unknown> = {}) =>
+  (args: Record<string, unknown>) => ({
+    render: () =>
+      h(TransitionToggle, {
+        content: (isShown: boolean) =>
+          h(transition, { ...transitionProps(args), isShown, ...props }, content),
+      }),
+  })
+
+export { transitionArgTypes, transitionControls } from '@gild-ui/shared/stories/storiesTransition'
