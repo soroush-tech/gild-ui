@@ -1,44 +1,21 @@
 'use client'
 
-import { type HTMLAttributes } from 'react'
-import { PaginationItem, type PaginationItemSize } from '../../Pagination'
+import { PaginationItem } from '../../Pagination'
 import { styled } from '../../style/styled'
-import type { StyleOverride } from '#overrides'
 import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
+import {
+  tablePaginationActionsState,
+  tablePaginationActionsStyles,
+} from '@gild-ui/shared/styles/TablePagination'
+import type { TablePaginationActionsProps } from './TablePaginationActions.types'
 
-export type TablePaginationActionType = 'first' | 'previous' | 'next' | 'last'
-
-export interface TablePaginationActionsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'style'> {
-  /** Total number of rows; `-1` = unknown (server-side pagination). */
-  count: number
-  /** Zero-based current page. */
-  page: number
-  /** Rows per page; `-1` = all rows. */
-  rowsPerPage: number
-  /** Fired with the target zero-based page. */
-  onPageChange: (page: number) => void
-  /** Accessible name per nav button - important for screen readers. */
-  getItemAriaLabel: (type: TablePaginationActionType) => string
-  /** Disables all buttons. Default: `false`. */
-  disabled?: boolean
-  shouldShowFirstButton?: boolean
-  shouldShowLastButton?: boolean
-  /** Button density - resolves against `theme.sizes`. Default: `'sm'`. */
-  size?: PaginationItemSize
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-}
+export type { TablePaginationActionsProps } from './TablePaginationActions.types'
 
 const ActionsRoot = styled('div', {
   name: 'TablePaginationActions',
   label: 'TablePaginationActions',
-})({
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '0.25rem',
-  flexShrink: 0,
-})
+})(tablePaginationActionsStyles)
 
 /**
  * The first / previous / next / last button cluster inside `TablePagination`.
@@ -61,11 +38,8 @@ export function TablePaginationActions({
 }: Readonly<TablePaginationActionsProps>) {
   const theme = useTheme()
   const size = sizeProp ?? themeDefault(theme, 'compactSize', 'sm')
-  // rowsPerPage -1 shows every row on one page; count -1 means the last page is unknown.
-  const lastPage = rowsPerPage === -1 ? 0 : Math.max(0, Math.ceil(count / rowsPerPage) - 1)
-  const isBackwardDisabled = disabled || page <= 0
-  const isNextDisabled = disabled || (count !== -1 && page >= lastPage)
-  const isLastDisabled = disabled || count === -1 || page >= lastPage
+  const { lastPage, isBackwardDisabled, isNextDisabled, isLastDisabled } =
+    tablePaginationActionsState({ count, page, rowsPerPage, disabled })
 
   return (
     <ActionsRoot style={style} className={className} {...rest}>

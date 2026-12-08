@@ -63,6 +63,7 @@ import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
 import * as Menu from './Menu'
 import * as MenuItem from './MenuItem'
+import * as Table from './Table'
 import * as Select from './Select'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
@@ -141,6 +142,7 @@ const entries = {
   './Tooltip': Tooltip,
   './Menu': Menu,
   './MenuItem': MenuItem,
+  './Table': Table,
   './Select': Select,
 }
 

@@ -118,6 +118,8 @@ import type * as WebSnackbar from '@gild-ui/react/Snackbar'
 import type * as PhoneSnackbar from '@gild-ui/react-native/Snackbar'
 import type * as WebSwitch from '@gild-ui/react/Switch'
 import type * as PhoneSwitch from '@gild-ui/react-native/Switch'
+import type * as WebTable from '@gild-ui/react/Table'
+import type * as PhoneTable from '@gild-ui/react-native/Table'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
 import type * as WebTooltip from '@gild-ui/react/Tooltip'
@@ -202,6 +204,21 @@ type Components = {
   Slide: [WebSlide.SlideProps, PhoneSlide.SlideProps]
   Snackbar: [WebSnackbar.SnackbarProps, PhoneSnackbar.SnackbarProps]
   Switch: [WebSwitch.SwitchProps, PhoneSwitch.SwitchProps]
+  Table: [WebTable.TableProps, PhoneTable.TableProps]
+  TableBody: [WebTable.TableBodyProps, PhoneTable.TableBodyProps]
+  TableCell: [WebTable.TableCellProps, PhoneTable.TableCellProps]
+  TableContainer: [WebTable.TableContainerProps, PhoneTable.TableContainerProps]
+  // Generic over its rows: compared for a row of any shape.
+  TableControl: [WebTable.TableControlProps<object>, PhoneTable.TableControlProps<object>]
+  TableFooter: [WebTable.TableFooterProps, PhoneTable.TableFooterProps]
+  TableHead: [WebTable.TableHeadProps, PhoneTable.TableHeadProps]
+  TablePagination: [WebTable.TablePaginationProps, PhoneTable.TablePaginationProps]
+  TablePaginationActions: [
+    WebTable.TablePaginationActionsProps,
+    PhoneTable.TablePaginationActionsProps,
+  ]
+  TableRow: [WebTable.TableRowProps, PhoneTable.TableRowProps]
+  TableSortLabel: [WebTable.TableSortLabelProps, PhoneTable.TableSortLabelProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]
   TooltipGroup: [WebTooltip.TooltipGroupProps, PhoneTooltip.TooltipGroupProps]

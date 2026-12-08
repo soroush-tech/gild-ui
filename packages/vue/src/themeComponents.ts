@@ -58,6 +58,16 @@ import type { SidebarItemThemeConfig } from '@gild-ui/shared/props/SidebarItem'
 import type { SkeletonThemeConfig } from '@gild-ui/shared/props/Skeleton'
 import type { SnackbarThemeConfig } from '@gild-ui/shared/props/Snackbar'
 import type { SwitchThemeConfig } from '@gild-ui/shared/props/Switch'
+import type { TableThemeConfig } from '@gild-ui/shared/props/Table'
+import type { TableBodyThemeConfig } from '@gild-ui/shared/props/TableBody'
+import type { TableCellThemeConfig } from '@gild-ui/shared/props/TableCell'
+import type { TableContainerThemeConfig } from '@gild-ui/shared/props/TableContainer'
+import type { TableFooterThemeConfig } from '@gild-ui/shared/props/TableFooter'
+import type { TableHeadThemeConfig } from '@gild-ui/shared/props/TableHead'
+import type { TablePaginationThemeConfig } from '@gild-ui/shared/props/TablePagination'
+import type { TablePaginationActionsThemeConfig } from '@gild-ui/shared/props/TablePaginationActions'
+import type { TableRowThemeConfig } from '@gild-ui/shared/props/TableRow'
+import type { TableSortLabelThemeConfig } from '@gild-ui/shared/props/TableSortLabel'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
@@ -134,6 +144,16 @@ export interface ThemeComponents {
   Skeleton?: SkeletonThemeConfig
   Snackbar?: SnackbarThemeConfig
   Switch?: SwitchThemeConfig
+  Table?: TableThemeConfig
+  TableBody?: TableBodyThemeConfig
+  TableCell?: TableCellThemeConfig
+  TableContainer?: TableContainerThemeConfig
+  TableFooter?: TableFooterThemeConfig
+  TableHead?: TableHeadThemeConfig
+  TablePagination?: TablePaginationThemeConfig
+  TablePaginationActions?: TablePaginationActionsThemeConfig
+  TableRow?: TableRowThemeConfig
+  TableSortLabel?: TableSortLabelThemeConfig
   TextInput?: TextInputThemeConfig
   Tooltip?: TooltipThemeConfig
   Typography?: TypographyThemeConfig

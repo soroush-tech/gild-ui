@@ -1,10 +1,19 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ElementType, HTMLAttributes } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { TableFooterOwnProps } from '@gild-ui/shared/props/TableFooter'
 
-/** The resolved props TableFooter's styled elements receive - what `ownerState` exposes. */
-export type TableFooterOwnerState = Record<string, unknown>
+export type {
+  TableFooterBackgroundToken,
+  TableFooterBorderColorToken,
+  TableFooterColorToken,
+  TableFooterOwnerState,
+  TableFooterSlot,
+  TableFooterThemeConfig,
+} from '@gild-ui/shared/props/TableFooter'
 
-/** The slots of TableFooter a theme can style with `styleOverrides`. */
-export type TableFooterSlot = 'root'
-
-/** What `theme.components.TableFooter` takes. */
-export type TableFooterThemeConfig = ComponentConfig<TableFooterOwnerState, TableFooterSlot>
+export interface TableFooterProps
+  extends Omit<HTMLAttributes<HTMLTableSectionElement>, 'color' | 'style'>, TableFooterOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  as?: ElementType
+}

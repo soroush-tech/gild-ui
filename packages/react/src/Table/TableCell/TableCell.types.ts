@@ -1,10 +1,24 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ElementType, ThHTMLAttributes } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { TableCellOwnProps } from '@gild-ui/shared/props/TableCell'
 
-/** The resolved props TableCell's styled elements receive - what `ownerState` exposes. */
-export type TableCellOwnerState = Record<string, unknown>
+export type {
+  TableCellAlign,
+  TableCellBackgroundToken,
+  TableCellBorderColorToken,
+  TableCellColorToken,
+  TableCellOwnerState,
+  TableCellSlot,
+  TableCellSortDirection,
+  TableCellThemeConfig,
+  TableCellVariant,
+} from '@gild-ui/shared/props/TableCell'
 
-/** The slots of TableCell a theme can style with `styleOverrides`. */
-export type TableCellSlot = 'root'
-
-/** What `theme.components.TableCell` takes. */
-export type TableCellThemeConfig = ComponentConfig<TableCellOwnerState, TableCellSlot>
+export interface TableCellProps
+  extends
+    Omit<ThHTMLAttributes<HTMLTableCellElement>, 'color' | 'align' | 'style'>,
+    TableCellOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  as?: ElementType
+}

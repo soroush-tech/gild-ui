@@ -62,6 +62,7 @@ import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
 import * as Menu from './Menu'
 import * as MenuItem from './MenuItem'
+import * as Table from './Table'
 import * as Select from './Select'
 
 interface Names {
@@ -136,6 +137,7 @@ const entries = {
   './Tooltip': Tooltip,
   './Menu': Menu,
   './MenuItem': MenuItem,
+  './Table': Table,
   './Select': Select,
 }
 
@@ -223,6 +225,25 @@ const added: Record<string, Names> = {
   './Slide': { values: [], types: ['SlideEmits', 'SlideSlots'] },
   './Snackbar': { values: [], types: ['SnackbarEmits', 'SnackbarSlots'] },
   './Switch': { values: [], types: ['SwitchEmits', 'SwitchSlots'] },
+  './Table': {
+    values: [],
+    types: [
+      'TableBodySlots',
+      'TableCellSlots',
+      'TableContainerSlots',
+      'TableControlSlotProps',
+      'TableControlSlots',
+      'TableFooterSlots',
+      'TableHeadSlots',
+      'TablePaginationActionsEmits',
+      'TablePaginationActionsSlots',
+      'TablePaginationEmits',
+      'TablePaginationSlots',
+      'TableRowSlots',
+      'TableSlots',
+      'TableSortLabelSlots',
+    ],
+  },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },

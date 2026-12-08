@@ -147,6 +147,30 @@ import { Autocomplete } from '@gild-ui/vue/Autocomplete'
 import { Tooltip } from '@gild-ui/vue/Tooltip'
 import { ContextMenu, Menu, MenuDivider, MenuList } from '@gild-ui/vue/Menu'
 import { MenuItem } from '@gild-ui/vue/MenuItem'
+import {
+  Table as ReactTable,
+  TableBody as ReactTableBody,
+  TableCell as ReactTableCell,
+  TableContainer as ReactTableContainer,
+  TableControl as ReactTableControl,
+  TableFooter as ReactTableFooter,
+  TableHead as ReactTableHead,
+  TablePagination as ReactTablePagination,
+  TableRow as ReactTableRow,
+  TableSortLabel as ReactTableSortLabel,
+} from '@gild-ui/react/Table'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableControl,
+  TableFooter,
+  TableHead,
+  TablePagination,
+  TableRow,
+  TableSortLabel,
+} from '@gild-ui/vue/Table'
 
 configureReact({ serverTheme: darkTheme })
 configureVue({ serverTheme: darkTheme })
@@ -241,6 +265,16 @@ const peopleSort = {
   age: { isActive: true, direction: 'desc' as const, onClick: () => {} },
 }
 const noPageChange = () => {}
+// The looks a theme gives the table and its sections.
+const tableTheme = createTheme(darkTheme, {
+  components: {
+    Table: { styleOverrides: { root: { letterSpacing: '1px' } }, defaultProps: { size: 'sm' } },
+    TableHead: { styleOverrides: { root: { opacity: 0.9 } } },
+    TableBody: { styleOverrides: { root: { opacity: 0.8 } } },
+    TableRow: { styleOverrides: { root: { opacity: 0.7 } } },
+    TableCell: { styleOverrides: { root: { opacity: 0.6 } } },
+  },
+})
 // The items of a transfer list, one of them disabled.
 const transferItems = [
   { value: 'a', label: 'Ann' },
@@ -3243,6 +3277,311 @@ const cases: ReadonlyArray<{
         'B'
       ),
     vue: () => h(MenuItem, { value: 'b', selected: true, multiple: true, dense: true }, () => 'B'),
+  },
+  {
+    name: 'Table with a sticky header, a sorted column, a chosen row, ellipsis cells and a footer that pages',
+    web: () =>
+      createElement(
+        ReactTable,
+        {
+          size: 'sm',
+          hasStickyHeader: true,
+          align: 'center',
+          color: 'secondary',
+          borderRadius: 'md',
+          'aria-label': 'People',
+        },
+        createElement(
+          ReactTableHead,
+          null,
+          createElement(
+            ReactTableRow,
+            null,
+            createElement(ReactTableCell, null, 'Name'),
+            createElement(
+              ReactTableCell,
+              { sortDirection: 'desc', align: 'right' },
+              createElement(ReactTableSortLabel, { isActive: true, direction: 'desc' }, 'Age')
+            )
+          )
+        ),
+        createElement(
+          ReactTableBody,
+          null,
+          createElement(
+            ReactTableRow,
+            { isSelected: true, isHoverable: true },
+            createElement(ReactTableCell, { hasEllipsis: true }, 'Ann'),
+            createElement(ReactTableCell, { align: 'right' }, '31')
+          ),
+          createElement(
+            ReactTableRow,
+            { isHoverable: true },
+            createElement(ReactTableCell, { hasEllipsis: true }, 'Bob'),
+            createElement(ReactTableCell, { align: 'right' }, '25')
+          )
+        ),
+        createElement(
+          ReactTableFooter,
+          null,
+          createElement(
+            ReactTableRow,
+            null,
+            createElement(ReactTablePagination, {
+              count: 57,
+              page: 1,
+              rowsPerPage: 10,
+              onPageChange: noPageChange,
+              shouldShowFirstButton: true,
+              shouldShowLastButton: true,
+            })
+          )
+        )
+      ),
+    vue: () =>
+      h(
+        Table,
+        {
+          size: 'sm',
+          hasStickyHeader: true,
+          align: 'center',
+          color: 'secondary',
+          borderRadius: 'md',
+          'aria-label': 'People',
+        },
+        () => [
+          h(TableHead, null, () =>
+            h(TableRow, null, () => [
+              h(TableCell, null, () => 'Name'),
+              h(TableCell, { sortDirection: 'desc', align: 'right' }, () =>
+                h(TableSortLabel, { isActive: true, direction: 'desc' }, () => 'Age')
+              ),
+            ])
+          ),
+          h(TableBody, null, () => [
+            h(TableRow, { isSelected: true, isHoverable: true }, () => [
+              h(TableCell, { hasEllipsis: true }, () => 'Ann'),
+              h(TableCell, { align: 'right' }, () => '31'),
+            ]),
+            h(TableRow, { isHoverable: true }, () => [
+              h(TableCell, { hasEllipsis: true }, () => 'Bob'),
+              h(TableCell, { align: 'right' }, () => '25'),
+            ]),
+          ]),
+          h(TableFooter, null, () =>
+            h(TableRow, null, () =>
+              h(TablePagination, {
+                count: 57,
+                page: 1,
+                rowsPerPage: 10,
+                shouldShowFirstButton: true,
+                shouldShowLastButton: true,
+              })
+            )
+          ),
+        ]
+      ),
+  },
+  {
+    name: 'TableContainer with a most height',
+    web: () =>
+      createElement(
+        ReactTableContainer,
+        { maxHeight: 200 },
+        createElement(ReactTable, null, createElement(ReactTableBody, null))
+      ),
+    vue: () => h(TableContainer, { maxHeight: 200 }, () => h(Table, null, () => h(TableBody))),
+  },
+  {
+    name: 'TablePagination of an unknown count',
+    web: () =>
+      createElement(ReactTablePagination, {
+        count: -1,
+        page: 2,
+        rowsPerPage: 5,
+        onPageChange: noPageChange,
+      }),
+    vue: () => h(TablePagination, { count: -1, page: 2, rowsPerPage: 5 }),
+  },
+  {
+    name: 'TablePagination with one size, its own labels, disabled, over three columns, with a class and style',
+    web: () =>
+      createElement(ReactTablePagination, {
+        count: 30,
+        page: 0,
+        rowsPerPage: 10,
+        onPageChange: noPageChange,
+        rowsPerPageOptions: [10],
+        displayedRowsLabel: ({ from, to, count }) => `${from}-${to} in ${count}`,
+        getItemAriaLabel: (type) => `Go ${type}`,
+        disabled: true,
+        colSpan: 3,
+        className: 'mine',
+        style: webSheet.mark,
+        ...dataX,
+      }),
+    vue: () =>
+      h(TablePagination, {
+        count: 30,
+        page: 0,
+        rowsPerPage: 10,
+        rowsPerPageOptions: [10],
+        displayedRowsLabel: ({ from, to, count }: { from: number; to: number; count: number }) =>
+          `${from}-${to} in ${count}`,
+        getItemAriaLabel: (type: string) => `Go ${type}`,
+        disabled: true,
+        colSpan: 3,
+        class: 'mine',
+        style: vueSheet.mark,
+        'data-x': '1',
+      }),
+  },
+  {
+    name: 'TablePagination with sizes to choose and its own label for them',
+    web: () =>
+      createElement(ReactTablePagination, {
+        count: 100,
+        page: 0,
+        rowsPerPage: 25,
+        onPageChange: noPageChange,
+        rowsPerPageOptions: [10, 25, { label: 'All', value: -1 }],
+        rowsPerPageLabel: 'Rows',
+      }),
+    vue: () =>
+      h(
+        TablePagination,
+        {
+          count: 100,
+          page: 0,
+          rowsPerPage: 25,
+          rowsPerPageOptions: [10, 25, { label: 'All', value: -1 }],
+        },
+        { rowsPerPageLabel: () => 'Rows' }
+      ),
+  },
+  {
+    name: 'TableSortLabel with a class, a style, attributes and slotProps',
+    web: () =>
+      createElement(
+        ReactTableSortLabel,
+        {
+          isActive: true,
+          direction: 'asc',
+          className: 'mine',
+          style: webSheet.mark,
+          slotProps: { root: slot('root'), icon: slot('icon') },
+          iconProps: { size: 'sm' },
+          ...dataX,
+        },
+        'Name'
+      ),
+    vue: () =>
+      h(
+        TableSortLabel,
+        {
+          isActive: true,
+          direction: 'asc',
+          class: 'mine',
+          style: vueSheet.mark,
+          slotProps: { root: slot('root'), icon: slot('icon') },
+          iconProps: { size: 'sm' },
+          'data-x': '1',
+        },
+        () => 'Name'
+      ),
+  },
+  {
+    name: 'TableSortLabel inactive, its icon hidden',
+    web: () => createElement(ReactTableSortLabel, { shouldHideSortIcon: true }, 'Name'),
+    vue: () => h(TableSortLabel, { shouldHideSortIcon: true }, () => 'Name'),
+  },
+  {
+    name: 'TableCell alone: a head cell outside a table',
+    web: () => createElement(ReactTableCell, { variant: 'head' }, 'H'),
+    vue: () => h(TableCell, { variant: 'head' }, () => 'H'),
+  },
+  {
+    name: 'TableCell alone: a row header without padding, and as another element',
+    web: () =>
+      createElement(
+        ReactFlex,
+        null,
+        createElement(ReactTableCell, { scope: 'row', cellPadding: 'none' }, 'R'),
+        createElement(ReactTableCell, { as: 'div' }, 'D')
+      ),
+    vue: () =>
+      h(Flex, null, () => [
+        h(TableCell, { scope: 'row', cellPadding: 'none' }, () => 'R'),
+        h(TableCell, { as: 'div' }, () => 'D'),
+      ]),
+  },
+  {
+    name: 'TableControl sorting and paging its rows',
+    web: () =>
+      createElement(
+        ReactTable,
+        null,
+        createElement(
+          ReactTableBody,
+          null,
+          createElement(
+            ReactTableControl<(typeof people)[number], 'name' | 'age'>,
+            { data: people, sort: peopleSort, pagination: { page: 1, rowsPerPage: 2 } },
+            (row, index) =>
+              createElement(
+                ReactTableRow,
+                { key: row.name, 'data-index': index },
+                createElement(ReactTableCell, null, row.name),
+                createElement(ReactTableCell, null, String(row.age))
+              )
+          )
+        )
+      ),
+    vue: () =>
+      h(Table, null, () =>
+        h(TableBody, null, () =>
+          h(
+            TableControl,
+            { data: people, sort: peopleSort, pagination: { page: 1, rowsPerPage: 2 } },
+            {
+              default: ({ row, index }: { row: (typeof people)[number]; index: number }) =>
+                h(TableRow, { key: row.name, 'data-index': index }, () => [
+                  h(TableCell, null, () => row.name),
+                  h(TableCell, null, () => String(row.age)),
+                ]),
+            }
+          )
+        )
+      ),
+  },
+  {
+    name: 'Table and its sections styled by the theme',
+    web: () =>
+      createElement(
+        ReactThemeProvider,
+        { theme: tableTheme },
+        createElement(
+          ReactTable,
+          null,
+          createElement(
+            ReactTableHead,
+            null,
+            createElement(ReactTableRow, null, createElement(ReactTableCell, null, 'H'))
+          ),
+          createElement(
+            ReactTableBody,
+            null,
+            createElement(ReactTableRow, null, createElement(ReactTableCell, null, 'B'))
+          )
+        )
+      ),
+    vue: () =>
+      h(ThemeProvider, { theme: tableTheme }, () =>
+        h(Table, null, () => [
+          h(TableHead, null, () => h(TableRow, null, () => h(TableCell, null, () => 'H'))),
+          h(TableBody, null, () => h(TableRow, null, () => h(TableCell, null, () => 'B'))),
+        ])
+      ),
   },
 ]
 

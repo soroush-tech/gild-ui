@@ -84,6 +84,7 @@
     "./Slide": "./src/Slide/index.ts",
     "./Snackbar": "./src/Snackbar/index.ts",
     "./Switch": "./src/Switch/index.ts",
+    "./Table": "./src/Table/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -645,6 +646,16 @@
         "require": {
           "types": "./dist/Switch.d.cts",
           "default": "./dist/Switch.cjs"
+        }
+      },
+      "./Table": {
+        "import": {
+          "types": "./dist/Table.d.mts",
+          "default": "./dist/Table.mjs"
+        },
+        "require": {
+          "types": "./dist/Table.d.cts",
+          "default": "./dist/Table.cjs"
         }
       },
       "./TextInput": {

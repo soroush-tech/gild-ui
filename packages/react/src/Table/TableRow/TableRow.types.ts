@@ -1,10 +1,19 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ElementType, HTMLAttributes } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { TableRowOwnProps } from '@gild-ui/shared/props/TableRow'
 
-/** The resolved props TableRow's styled elements receive - what `ownerState` exposes. */
-export type TableRowOwnerState = Record<string, unknown>
+export type {
+  TableRowBackgroundToken,
+  TableRowBorderColorToken,
+  TableRowColor,
+  TableRowOwnerState,
+  TableRowSlot,
+  TableRowThemeConfig,
+} from '@gild-ui/shared/props/TableRow'
 
-/** The slots of TableRow a theme can style with `styleOverrides`. */
-export type TableRowSlot = 'root'
-
-/** What `theme.components.TableRow` takes. */
-export type TableRowThemeConfig = ComponentConfig<TableRowOwnerState, TableRowSlot>
+export interface TableRowProps
+  extends Omit<HTMLAttributes<HTMLTableRowElement>, 'color' | 'style'>, TableRowOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  as?: ElementType
+}

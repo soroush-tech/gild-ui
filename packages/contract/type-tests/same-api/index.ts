@@ -309,6 +309,45 @@ import type {
   MenuItemProps as VueMenuItem,
   MenuItemSlots,
 } from '@gild-ui/vue/MenuItem'
+import type {
+  TableBodyProps as WebTableBody,
+  TableCellProps as WebTableCell,
+  TableContainerProps as WebTableContainer,
+  TableControlProps as WebTableControl,
+  TableFooterProps as WebTableFooter,
+  TableHeadProps as WebTableHead,
+  TablePaginationActionsProps as WebTablePaginationActions,
+  TablePaginationProps as WebTablePagination,
+  TableProps as WebTable,
+  TableRowProps as WebTableRow,
+  TableSortLabelProps as WebTableSortLabel,
+} from '@gild-ui/react/Table'
+import type {
+  TableBodyProps as VueTableBody,
+  TableBodySlots,
+  TableCellProps as VueTableCell,
+  TableCellSlots,
+  TableContainerProps as VueTableContainer,
+  TableContainerSlots,
+  TableControlProps as VueTableControl,
+  TableControlSlots,
+  TableFooterProps as VueTableFooter,
+  TableFooterSlots,
+  TableHeadProps as VueTableHead,
+  TableHeadSlots,
+  TablePaginationActionsEmits,
+  TablePaginationActionsProps as VueTablePaginationActions,
+  TablePaginationActionsSlots,
+  TablePaginationEmits,
+  TablePaginationProps as VueTablePagination,
+  TablePaginationSlots,
+  TableProps as VueTable,
+  TableRowProps as VueTableRow,
+  TableRowSlots,
+  TableSlots,
+  TableSortLabelProps as VueTableSortLabel,
+  TableSortLabelSlots,
+} from '@gild-ui/vue/Table'
 import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
@@ -524,6 +563,9 @@ interface OwnForms {
   Menu: 'items'
   ContextMenu: 'items'
   MenuItems: 'items'
+  /** What the rows label says: a function that returns each framework's node. */
+  TablePagination: 'displayedRowsLabel'
+  TableSortLabel: 'iconProps'
 }
 type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
 
@@ -555,6 +597,7 @@ interface NotSlots {
   LinearProgress: 'children'
   Pagination: 'children'
   PaginationItem: 'children'
+  TablePaginationActions: 'children'
 }
 type NotSlot<Name extends string> = Name extends keyof NotSlots ? NotSlots[Name] : never
 
@@ -1458,3 +1501,176 @@ export const menuItem: [
   SameStyle<WebMenuItem, VueMenuItem>,
   Equal<keyof MenuItemEmits, 'click' | 'select'>,
 ] = [true, true, true, true, true, true, true]
+
+// --- The table -------------------------------------------------------------------
+
+export const table: [
+  SameProps<
+    WebTable,
+    VueTable,
+    keyof TableSlots | OwnForm<'Table'>,
+    WebTableAttributes<HTMLTableElement>
+  >,
+  OnlyAdds<WebTable, VueTable, VueAdd<'Table'>, VueTableAttributes>,
+  SameSlots<WebTable, TableSlots, NotSlot<'Table'>>,
+  SameThemeSlots<WebTable, VueTable>,
+  SameSlotAttributes<WebTable, VueTable>,
+  SameStyle<WebTable, VueTable>,
+] = [true, true, true, true, true, true]
+
+export const tableHead: [
+  SameProps<
+    WebTableHead,
+    VueTableHead,
+    keyof TableHeadSlots | OwnForm<'TableHead'>,
+    WebAttributes<HTMLTableSectionElement>
+  >,
+  OnlyAdds<WebTableHead, VueTableHead, VueAdd<'TableHead'>, VueAttributes>,
+  SameSlots<WebTableHead, TableHeadSlots, NotSlot<'TableHead'>>,
+  SameThemeSlots<WebTableHead, VueTableHead>,
+  SameSlotAttributes<WebTableHead, VueTableHead>,
+  SameStyle<WebTableHead, VueTableHead>,
+] = [true, true, true, true, true, true]
+
+export const tableBody: [
+  SameProps<
+    WebTableBody,
+    VueTableBody,
+    keyof TableBodySlots | OwnForm<'TableBody'>,
+    WebAttributes<HTMLTableSectionElement>
+  >,
+  OnlyAdds<WebTableBody, VueTableBody, VueAdd<'TableBody'>, VueAttributes>,
+  SameSlots<WebTableBody, TableBodySlots, NotSlot<'TableBody'>>,
+  SameThemeSlots<WebTableBody, VueTableBody>,
+  SameSlotAttributes<WebTableBody, VueTableBody>,
+  SameStyle<WebTableBody, VueTableBody>,
+] = [true, true, true, true, true, true]
+
+export const tableFooter: [
+  SameProps<
+    WebTableFooter,
+    VueTableFooter,
+    keyof TableFooterSlots | OwnForm<'TableFooter'>,
+    WebAttributes<HTMLTableSectionElement>
+  >,
+  OnlyAdds<WebTableFooter, VueTableFooter, VueAdd<'TableFooter'>, VueAttributes>,
+  SameSlots<WebTableFooter, TableFooterSlots, NotSlot<'TableFooter'>>,
+  SameThemeSlots<WebTableFooter, VueTableFooter>,
+  SameSlotAttributes<WebTableFooter, VueTableFooter>,
+  SameStyle<WebTableFooter, VueTableFooter>,
+] = [true, true, true, true, true, true]
+
+export const tableRow: [
+  SameProps<
+    WebTableRow,
+    VueTableRow,
+    keyof TableRowSlots | OwnForm<'TableRow'>,
+    WebAttributes<HTMLTableRowElement>
+  >,
+  OnlyAdds<WebTableRow, VueTableRow, VueAdd<'TableRow'>, VueAttributes>,
+  SameSlots<WebTableRow, TableRowSlots, NotSlot<'TableRow'>>,
+  SameThemeSlots<WebTableRow, VueTableRow>,
+  SameSlotAttributes<WebTableRow, VueTableRow>,
+  SameStyle<WebTableRow, VueTableRow>,
+] = [true, true, true, true, true, true]
+
+export const tableCell: [
+  SameProps<
+    WebTableCell,
+    VueTableCell,
+    keyof TableCellSlots | OwnForm<'TableCell'>,
+    WebThAttributes<HTMLTableCellElement>
+  >,
+  OnlyAdds<WebTableCell, VueTableCell, VueAdd<'TableCell'>, VueThAttributes>,
+  SameSlots<WebTableCell, TableCellSlots, NotSlot<'TableCell'>>,
+  SameThemeSlots<WebTableCell, VueTableCell>,
+  SameSlotAttributes<WebTableCell, VueTableCell>,
+  SameStyle<WebTableCell, VueTableCell>,
+] = [true, true, true, true, true, true]
+
+export const tableContainer: [
+  SameProps<
+    WebTableContainer,
+    VueTableContainer,
+    keyof TableContainerSlots | OwnForm<'TableContainer'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebTableContainer, VueTableContainer, VueAdd<'TableContainer'>, VueAttributes>,
+  SameSlots<WebTableContainer, TableContainerSlots, NotSlot<'TableContainer'>>,
+  SameThemeSlots<WebTableContainer, VueTableContainer>,
+  SameSlotAttributes<WebTableContainer, VueTableContainer>,
+  SameStyle<WebTableContainer, VueTableContainer>,
+] = [true, true, true, true, true, true]
+
+export const tablePagination: [
+  SameProps<
+    WebTablePagination,
+    VueTablePagination,
+    keyof TablePaginationSlots | OwnForm<'TablePagination'>,
+    WebThAttributes<HTMLTableCellElement>
+  >,
+  OnlyAdds<WebTablePagination, VueTablePagination, VueAdd<'TablePagination'>, VueThAttributes>,
+  SameSlots<WebTablePagination, TablePaginationSlots, NotSlot<'TablePagination'>>,
+  SameThemeSlots<WebTablePagination, VueTablePagination>,
+  SameSlotAttributes<WebTablePagination, VueTablePagination>,
+  SameStyle<WebTablePagination, VueTablePagination>,
+  Equal<
+    keyof TablePaginationEmits,
+    'pageChange' | 'rowsPerPageChange' | 'update:page' | 'update:rowsPerPage'
+  >,
+] = [true, true, true, true, true, true, true]
+
+export const tablePaginationActions: [
+  SameProps<
+    WebTablePaginationActions,
+    VueTablePaginationActions,
+    keyof TablePaginationActionsSlots | OwnForm<'TablePaginationActions'>,
+    WebAttributes<HTMLDivElement>
+  >,
+  OnlyAdds<
+    WebTablePaginationActions,
+    VueTablePaginationActions,
+    VueAdd<'TablePaginationActions'>,
+    VueAttributes
+  >,
+  SameSlots<
+    WebTablePaginationActions,
+    TablePaginationActionsSlots,
+    NotSlot<'TablePaginationActions'>
+  >,
+  SameThemeSlots<WebTablePaginationActions, VueTablePaginationActions>,
+  SameSlotAttributes<WebTablePaginationActions, VueTablePaginationActions>,
+  SameStyle<WebTablePaginationActions, VueTablePaginationActions>,
+  Equal<keyof TablePaginationActionsEmits, 'pageChange' | 'update:page'>,
+] = [true, true, true, true, true, true, true]
+
+export const tableSortLabel: [
+  SameProps<
+    WebTableSortLabel,
+    VueTableSortLabel,
+    keyof TableSortLabelSlots | OwnForm<'TableSortLabel'>,
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  OnlyAdds<WebTableSortLabel, VueTableSortLabel, VueAdd<'TableSortLabel'>, VueButtonAttributes>,
+  SameSlots<WebTableSortLabel, TableSortLabelSlots, NotSlot<'TableSortLabel'>>,
+  SameThemeSlots<WebTableSortLabel, VueTableSortLabel>,
+  SameSlotAttributes<WebTableSortLabel, VueTableSortLabel>,
+  SameStyle<WebTableSortLabel, VueTableSortLabel>,
+] = [true, true, true, true, true, true]
+
+// Generic in its rows: compared for rows of any type, as Vue types the component. It renders its
+// rows only, so it has no attributes; React's `children`, a function of a row, is Vue's `default`
+// scoped slot (`{ row, index }`).
+type WebAnyTableControl = WebTableControl<unknown>
+type VueAnyTableControl = VueTableControl<unknown>
+export const tableControl: [
+  SameProps<
+    WebAnyTableControl,
+    VueAnyTableControl,
+    keyof TableControlSlots | OwnForm<'TableControl'>
+  >,
+  OnlyAdds<WebAnyTableControl, VueAnyTableControl, VueAdd<'TableControl'>>,
+  SameSlots<WebAnyTableControl, TableControlSlots, NotSlot<'TableControl'>>,
+  SameThemeSlots<WebAnyTableControl, VueAnyTableControl>,
+  SameStyle<WebAnyTableControl, VueAnyTableControl>,
+] = [true, true, true, true, true]
