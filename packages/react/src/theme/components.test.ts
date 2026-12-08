@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error -- a plain script of the package, with no declarations
-import { generate, generateData } from '../../scripts/gen-theme-components.mjs'
+import { generate, generateData, generateShared } from '../../scripts/gen-theme-components.mjs'
 
 // `ThemeComponents` is generated from the component folders. Every root a component styles with a
 // `name` must be one of its keys, and every `slot` it names must be in that key's `Slot` union.
@@ -34,19 +34,37 @@ for (const file of [...all.filter((name) => name.endsWith('.types.ts')), ...shar
 }
 
 const STYLED = /styled\(\s*[^,]+,\s*\{\s*name:\s*'(\w+)'(?:,\s*slot:\s*'(\w+)')?/g
-const roots = all
-  .filter((file) => !/\.(test|spec|stories)\./.test(file))
-  .flatMap((file) =>
-    [...readFileSync(file, 'utf8').matchAll(STYLED)].map(([, name, slot]) => ({
-      file: file.slice(src.length + 1),
+// The options a component's styled elements take from `@gild-ui/shared` (`elements/<Name>`).
+const ELEMENT = /\{\s*name:\s*'(\w+)'(?:,\s*slot:\s*'(\w+)')?/g
+const sharedElements = files(join(process.cwd(), '..', 'shared', 'src', 'elements')).filter(
+  (file) => !file.endsWith('.test.ts')
+)
+const rootsOf = (fileList: string[], pattern: RegExp, from: string) =>
+  fileList.flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(pattern)].map(([, name, slot]) => ({
+      file: file.slice(from.length + 1),
       name,
       slot: slot ?? 'root',
     }))
   )
+const roots = [
+  ...rootsOf(
+    all.filter((file) => !/\.(test|spec|stories)\./.test(file)),
+    STYLED,
+    src
+  ),
+  ...rootsOf(sharedElements, ELEMENT, join(process.cwd(), '..', 'shared', 'src')),
+]
 
 describe('ThemeComponents', () => {
   it('is the file the component folders generate', () => {
     expect(readFileSync(join(src, 'theme', 'components.ts'), 'utf8')).toBe(generate())
+    expect(
+      readFileSync(
+        join(process.cwd(), '..', 'shared', 'src', 'theme', 'platformComponents.ts'),
+        'utf8'
+      )
+    ).toBe(generateShared())
   })
 
   it('lists a component for every name a styled root takes', () => {
