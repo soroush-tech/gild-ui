@@ -7,13 +7,16 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
+    "rootDir": "..",
     "strict": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
     "types": ["node", "vitest/globals"],
     "paths": {
       "@umber-style/react-native": ["./node_modules/@umber-style/react-native"],
-      "#overrides": ["./src/platform/overrides.ts"]
+      "#overrides": ["./src/platform/overrides.ts"],
+      "@gild-ui/shared/*": ["../shared/src/*"],
+      "#theme-components": ["../react/src/theme/components.ts"]
     }
   },
   "include": ["src", "vitest.setup.ts", "vitest.react-native.ts"]

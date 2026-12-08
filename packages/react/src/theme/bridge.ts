@@ -1,4 +1,8 @@
-import type { GildEngineRegister, GildFallback, GildStyleRegister } from './themes'
+import type {
+  GildEngineRegister,
+  GildFallback,
+  GildStyleRegister,
+} from '@gild-ui/shared/theme/themes'
 
 // The one bridge to the engine: this package fills the engine's two registries (an augmentation of the React binding, which exports them), here and nowhere else.
 // `Register` is the themes an app registers once, in Gild UI (`Register` of `@gild-ui/core/theme`),

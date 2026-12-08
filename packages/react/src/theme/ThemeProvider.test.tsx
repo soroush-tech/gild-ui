@@ -3,7 +3,7 @@ import { useTheme } from '../styleEngine'
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { createTheme } from '@gild-ui/core/theme'
-import { darkTheme } from './themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { ThemeProvider } from './ThemeProvider'
 
 // A second theme with a distinct name - proves the theme prop replaces the default.

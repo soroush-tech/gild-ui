@@ -961,6 +961,9 @@ importers:
       '@soroush.tech/styled-system':
         specifier: 6.1.0
         version: 6.1.0(prop-types@15.8.1)
+      '@umber-style/core':
+        specifier: 0.15.0
+        version: 0.15.0
     devDependencies:
       '@soroush.tech/eslint-config':
         specifier: workspace:*

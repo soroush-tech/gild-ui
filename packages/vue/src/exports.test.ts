@@ -39,7 +39,6 @@ const entries = {
 // (slots, emits, the props of the provider) and the one engine call that Vue's server render needs.
 const added: Record<string, Names> = {
   '.': { values: [], types: ['ThemeProviderProps'] },
-  './engine': { values: ['extractPageStyles'], types: [] },
   './Button': { values: [], types: ['ButtonSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
@@ -47,6 +46,7 @@ const added: Record<string, Names> = {
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Typography': { values: [], types: ['TypographySlots'] },
   './View': { values: [], types: ['ViewSlots'] },
+  './engine': { values: ['extractPageStyles'], types: [] },
 }
 
 // What an entry of `@gild-ui/react` has and this one leaves out. The web's own: the engine's server

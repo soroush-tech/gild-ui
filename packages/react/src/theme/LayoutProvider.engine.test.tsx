@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { LayoutProvider } from './LayoutProvider'
-import { darkTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { type ThemeLayout } from '@gild-ui/core/theme'
 
 type Derive = (outer: Theme) => Theme

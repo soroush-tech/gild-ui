@@ -2,10 +2,10 @@
 
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
-import { derivedBy } from './derivedTheme'
-import type { Exact, ProviderTheme } from './exact'
+import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
+import type { Exact, ProviderTheme } from '@gild-ui/shared/theme/exact'
 import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
-import { darkTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'

@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import { darkTheme } from '../theme/themes'
+import { withDefaults } from './configureOptions'
+
+describe('withDefaults', () => {
+  const styleCache = { key: 'gild' }
+
+  it("gives the library's own cache and the built-in dark theme where none is given", () => {
+    expect(withDefaults({}, styleCache)).toEqual({
+      cache: styleCache,
+      plugins: undefined,
+      serverTheme: darkTheme,
+    })
+  })
+
+  it('keeps what the app gives', () => {
+    const cache = { key: 'gild-admin' }
+    const serverTheme = { name: 'light' }
+    const plugins = ['rtl']
+    expect(withDefaults({ cache, plugins, serverTheme }, styleCache)).toEqual({
+      cache,
+      plugins,
+      serverTheme,
+    })
+  })
+
+  it('refuses a cache Gild UI did not make', () => {
+    expect(() => withDefaults({ cache: { key: 'own' } }, styleCache)).toThrow(/"own"/)
+  })
+})

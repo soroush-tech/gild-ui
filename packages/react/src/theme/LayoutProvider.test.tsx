@@ -5,7 +5,7 @@ import { render, renderHook, screen } from '@testing-library/react'
 import { useTheme } from '../styleEngine'
 import { LayoutProvider } from './LayoutProvider'
 import { ThemeProvider } from './ThemeProvider'
-import { darkTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { createTheme, type ThemeLayout } from '@gild-ui/core/theme'
 import { styled } from '../style/styled'
 

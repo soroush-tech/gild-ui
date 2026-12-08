@@ -7,6 +7,9 @@
   "exports": {
     "./*": "./src/*.ts"
   },
+  "imports": {
+    "#theme-components": "./src/theme/components.ts"
+  },
   "scripts": {
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
@@ -15,7 +18,8 @@
   },
   "dependencies": {
     "@gild-ui/core": "workspace:*",
-    "@soroush.tech/styled-system": "6.1.0"
+    "@soroush.tech/styled-system": "6.1.0",
+    "@umber-style/core": "0.15.0"
   },
   "devDependencies": {
     "@soroush.tech/eslint-config": "workspace:*",

@@ -1,5 +1,5 @@
 import { css, type SerializedStyles } from '@umber-style/react'
-import type { StyleTheme } from '../theme/themes'
+import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 
 /**
  * The base reset this package owns - box-sizing, margin/table resets, and

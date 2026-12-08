@@ -3,9 +3,9 @@ import { defineComponent, h, type DefineSetupFnComponent, type PublicProps } fro
 import { ThemeProvider as EngineThemeProvider } from '@umber-style/vue'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
-import { derivedBy } from '../../../react/src/theme/derivedTheme'
-import type { Exact, ProviderTheme } from '../../../react/src/theme/exact'
-import { darkTheme, type Theme } from '../../../react/src/theme/themes'
+import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
+import type { Exact, ProviderTheme } from '@gild-ui/shared/theme/exact'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 
 /**
  * What the provider takes: `theme` is optional until the app registers its themes, which have no
@@ -55,17 +55,11 @@ export const ThemeProvider = defineComponent(
     () => {
       // Development only: a theme that lacks a palette colour is warned about once.
       if (props.theme) warnAboutMissingColors(props.theme)
-      return h(
-        EngineThemeProvider,
-        {
-          ...attrs,
-          theme: withDefaults(
-            props.theme ?? darkTheme,
-            props.defaults ? sameDefaults(props.defaults) : noDefaults
-          ),
-        },
-        slots
+      const theme: Theme = withDefaults(
+        props.theme ?? darkTheme,
+        props.defaults ? sameDefaults(props.defaults) : noDefaults
       )
+      return h(EngineThemeProvider, { ...attrs, theme }, slots)
     },
   { name: 'ThemeProvider', inheritAttrs: false, props: { theme: null, defaults: null } }
 ) as unknown as ThemeProviderComponent

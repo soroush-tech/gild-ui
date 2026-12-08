@@ -17,20 +17,14 @@ export default defineConfig({
   ),
   format: ['esm', 'cjs'],
   dts: true,
-  // The tests import `@gild-ui/react` to compare it with this package; the build must not see them,
-  // or its sources count as a library and get no declarations.
+  // The build reads the sources, not the tests.
   tsconfig: 'tsconfig.build.json',
   clean: true,
-  // The shared `*.types.ts` files of `@gild-ui/react` are compiled in; they name the slot overrides by
-  // the subpath import `#overrides`, which is this package's own form of them.
-  // The sources of `@gild-ui/react` that are compiled in start with `'use client'`, which a Vue build has
-  // no use for: it does not warn about each of them.
-  inputOptions: {
-    onLog(level, log, handler) {
-      if (log.code !== 'MODULE_LEVEL_DIRECTIVE') handler(level, log)
-    },
-  },
+  // `@gild-ui/shared` is never installed by an app: its sources are compiled in.
+  deps: { alwaysBundle: [/^@gild-ui\/shared/] },
+  // The theme types of `@gild-ui/shared` type `theme.components` by the map `#theme-components`: in
+  // this build, the components of this package (as `paths` of `tsconfig.json` says for the checker).
   alias: {
-    '#overrides': fileURLToPath(new URL('src/overrides.ts', import.meta.url)),
+    '#theme-components': fileURLToPath(new URL('src/themeComponents.ts', import.meta.url)),
   },
 })

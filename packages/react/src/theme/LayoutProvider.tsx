@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 import type { ReactNode } from 'react'
-import { derivedBy } from './derivedTheme'
+import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
 import { getEngine, ThemeProvider } from '../styleEngine'
-import { darkTheme, type Theme } from './themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { createTheme, type ThemeLayout } from '@gild-ui/core/theme'
 import { deepMerge } from '@gild-ui/core/utils'
 

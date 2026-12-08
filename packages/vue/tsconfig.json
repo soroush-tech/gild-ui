@@ -13,7 +13,9 @@
     "jsx": "react-jsx",
     "types": ["node", "vitest/globals"],
     "paths": {
-      "#overrides": ["./src/overrides.ts"]
+      "#overrides": ["./src/overrides.ts"],
+      "@gild-ui/shared/*": ["../shared/src/*"],
+      "#theme-components": ["./src/themeComponents.ts"]
     }
   },
   "include": ["src", "vitest.setup.ts"]

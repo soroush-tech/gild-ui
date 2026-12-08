@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from 'react'
 import { StyleSheet, css, useStyle, useStyleValue } from './styled'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 
 const sheet = StyleSheet.create((theme) => ({

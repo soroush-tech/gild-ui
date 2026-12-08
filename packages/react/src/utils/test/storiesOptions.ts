@@ -8,7 +8,7 @@ import type { TextInputColor, TextInputSize } from '../../TextInput'
 import type { SelectColor, SelectSize } from '../../Select'
 import type { FormControlProps } from '../../FormControl'
 import type { AppBarSize } from '../../AppBar'
-import { darkTheme, type CSSObject } from '../../theme/themes'
+import { darkTheme, type CSSObject } from '@gild-ui/shared/theme/themes'
 import {
   space,
   typography,

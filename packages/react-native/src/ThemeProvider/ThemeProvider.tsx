@@ -3,11 +3,11 @@ import type { ReactElement, ReactNode } from 'react'
 import { ThemeProvider as NativeThemeProvider } from '@umber-style/react-native'
 import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
-import { derivedBy } from '../../../react/src/theme/derivedTheme'
-import { darkTheme, type Theme } from '../../../react/src/theme/themes'
+import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { phoneTheme } from '../phoneTheme'
 import type { ThemeProviderProps } from '../../../react/src/theme/ThemeProvider'
-import type { ProviderTheme } from '../../../react/src/theme/exact'
+import type { ProviderTheme } from '@gild-ui/shared/theme/exact'
 
 const noDefaults: ThemeDefaults = {}
 
