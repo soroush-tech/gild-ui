@@ -40,6 +40,7 @@ import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
+import * as RangeInput from './RangeInput'
 
 interface Names {
   values: string[]
@@ -91,6 +92,7 @@ const entries = {
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
   './FormLabel': FormLabel,
+  './RangeInput': RangeInput,
 }
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
@@ -138,6 +140,7 @@ const added: Record<string, Names> = {
   './NavTree': { values: [], types: ['NavGroupSlots', 'NavLinkSlots', 'NavTreeSlots'] },
   './Paper': { values: [], types: ['PaperSlots'] },
   './Portal': { values: [], types: ['PortalSlots'] },
+  './RangeInput': { values: [], types: ['RangeInputEmits', 'RangeInputSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Typography': { values: [], types: ['TypographySlots'] },

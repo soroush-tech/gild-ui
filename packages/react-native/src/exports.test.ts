@@ -42,6 +42,7 @@ import * as FormControl from './FormControl'
 import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
+import * as RangeInput from './RangeInput'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
 vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))
@@ -98,6 +99,7 @@ const entries = {
   './FormHelperText': FormHelperText,
   './Checkbox': Checkbox,
   './FormLabel': FormLabel,
+  './RangeInput': RangeInput,
 }
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria

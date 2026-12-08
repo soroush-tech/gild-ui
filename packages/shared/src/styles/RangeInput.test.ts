@@ -10,8 +10,28 @@ import {
   moveThumb,
   normalizeValues,
   valueToPercent,
+  isRangeMarkActive,
+  rangeInputCenteredTranslate,
+  rangeInputInputShouldForwardProp,
+  rangeInputInputStyles,
+  rangeInputMarkLabelShouldForwardProp,
+  rangeInputMarkLabelStyles,
+  rangeInputMarkShouldForwardProp,
+  rangeInputMarkStyles,
+  rangeInputRailShouldForwardProp,
+  rangeInputRailStyles,
+  rangeInputRailThickness,
+  rangeInputRootStyles,
+  rangeInputShouldForwardProp,
+  rangeInputThumbShouldForwardProp,
+  rangeInputThumbStyles,
+  rangeInputTrackShouldForwardProp,
+  rangeInputTrackStyles,
+  rangeInputValueLabelShouldForwardProp,
+  rangeInputValueLabelStyles,
   type KeyParams,
-} from './range'
+} from './RangeInput'
+import { darkTheme, type StyleTheme } from '../theme/themes'
 
 describe('valueToPercent and fractionToValue', () => {
   it('map a value along the range, and back', () => {
@@ -229,5 +249,156 @@ describe('getValueAtPoint', () => {
   it('has no value for a box with no size', () => {
     expect(at(150, 0, { rect: { ...rect, width: 0 } })).toBeNull()
     expect(at(0, 150, { rect: { ...rect, height: 0 }, orientation: 'vertical' })).toBeNull()
+  })
+})
+
+describe('isRangeMarkActive', () => {
+  it('lights the marks the track covers, from the start for one thumb, between thumbs for a range', () => {
+    expect(isRangeMarkActive(20, [50], { track: 'normal', isRange: false })).toBe(true)
+    expect(isRangeMarkActive(60, [50], { track: 'normal', isRange: false })).toBe(false)
+    expect(isRangeMarkActive(40, [20, 60], { track: 'normal', isRange: true })).toBe(true)
+    expect(isRangeMarkActive(10, [20, 60], { track: 'normal', isRange: true })).toBe(false)
+  })
+
+  it('lights the gap inverted, and none with no track', () => {
+    expect(isRangeMarkActive(70, [50], { track: 'inverted', isRange: false })).toBe(true)
+    expect(isRangeMarkActive(50, [50], { track: 'inverted', isRange: false })).toBe(false)
+    expect(isRangeMarkActive(20, [50], { track: false, isRange: false })).toBe(false)
+  })
+})
+
+describe('the styles of RangeInput', () => {
+  const theme = darkTheme as unknown as StyleTheme
+  const axis = { theme, size: 'md' as const, orientation: 'horizontal' as const }
+  const vertical = { ...axis, orientation: 'vertical' as const }
+
+  it('keeps its own props off the elements', () => {
+    expect(rangeInputShouldForwardProp('isDisabled')).toBe(false)
+    expect(rangeInputShouldForwardProp('m')).toBe(false)
+    expect(rangeInputShouldForwardProp('role')).toBe(true)
+    for (const filter of [
+      rangeInputRailShouldForwardProp,
+      rangeInputTrackShouldForwardProp,
+      rangeInputMarkShouldForwardProp,
+      rangeInputMarkLabelShouldForwardProp,
+      rangeInputThumbShouldForwardProp,
+      rangeInputInputShouldForwardProp,
+      rangeInputValueLabelShouldForwardProp,
+    ]) {
+      expect(filter('orientation')).toBe(false)
+    }
+  })
+
+  it('takes the room of its thumbs along its axis, and is off when disabled', () => {
+    expect(rangeInputRootStyles({ ...axis, isDisabled: false })).toMatchObject({
+      alignSelf: 'stretch',
+      height: darkTheme.icon.md,
+      touchAction: 'none',
+    })
+    expect(rangeInputRootStyles({ ...vertical, isDisabled: true })).toMatchObject({
+      width: darkTheme.icon.md,
+      height: '12rem',
+      opacity: 0.5,
+      pointerEvents: 'none',
+    })
+  })
+
+  it('draws a rail and a track of the thickness of its size, inverted or not', () => {
+    expect(rangeInputRailThickness(theme, 'lg')).toBe(darkTheme.space[0.75])
+    expect(rangeInputRailThickness(theme, 'xl')).toBe(darkTheme.space[0.5])
+    const rail = { ...axis, color: 'primary' as const, isInverted: false }
+    expect(rangeInputRailStyles(rail)).toMatchObject({
+      backgroundColor: darkTheme.border.light,
+      height: darkTheme.space[0.5],
+    })
+    expect(rangeInputRailStyles({ ...rail, ...vertical, isInverted: true })).toMatchObject({
+      backgroundColor: darkTheme.palette.primary.main,
+      width: darkTheme.space[0.5],
+    })
+    const track = { ...rail, isDragging: false, from: '10%', span: '20%' }
+    expect(rangeInputTrackStyles(track)).toMatchObject({
+      backgroundColor: darkTheme.palette.primary.main,
+      insetInlineStart: '10%',
+      width: '20%',
+    })
+    expect(
+      rangeInputTrackStyles({ ...track, ...vertical, isInverted: true, isDragging: true })
+    ).toMatchObject({
+      backgroundColor: darkTheme.border.light,
+      transition: 'none',
+      bottom: '10%',
+      height: '20%',
+    })
+  })
+
+  it('places the marks and their labels along the rail, lit or not', () => {
+    const mark = { ...axis, color: 'primary' as const, isActive: false, percent: 25 }
+    expect(rangeInputMarkStyles(mark)).toMatchObject({
+      insetInlineStart: '25%',
+      backgroundColor: darkTheme.text.disabled,
+      width: 2,
+    })
+    expect(rangeInputMarkStyles({ ...mark, ...vertical, isActive: true })).toMatchObject({
+      bottom: '25%',
+      opacity: 0.5,
+      height: 2,
+    })
+    expect(rangeInputMarkLabelStyles({ ...axis, percent: 25 })).not.toHaveProperty('transform')
+    expect(rangeInputMarkLabelStyles({ ...vertical, percent: 25 })).toMatchObject({
+      transform: 'translateY(50%)',
+    })
+    expect(rangeInputCenteredTranslate).toEqual({
+      ltr: 'translateX(-50%)',
+      rtl: 'translateX(50%)',
+    })
+  })
+
+  it('draws a thumb at its place, ringed while active, over the others when used last', () => {
+    const thumb = {
+      ...axis,
+      color: 'primary' as const,
+      isActive: false,
+      isPassive: false,
+      place: '30%',
+      isLastUsed: false,
+    }
+    expect(rangeInputThumbStyles(thumb)).toMatchObject({
+      insetInlineStart: '30%',
+      boxShadow: 'none',
+    })
+    expect(rangeInputThumbStyles(thumb)).not.toHaveProperty('zIndex')
+    expect(
+      rangeInputThumbStyles({
+        ...thumb,
+        ...vertical,
+        isActive: true,
+        isPassive: true,
+        isLastUsed: true,
+      })
+    ).toMatchObject({ bottom: '30%', pointerEvents: 'none', zIndex: 1 })
+  })
+
+  it('lays the input over its thumb, written vertically on a vertical slider', () => {
+    expect(rangeInputInputStyles({ orientation: 'horizontal' })).not.toHaveProperty('writingMode')
+    expect(rangeInputInputStyles({ orientation: 'vertical' }).writingMode).toBe('vertical-lr')
+  })
+
+  it('shows a value label over a thumb, or beside it', () => {
+    const label = {
+      theme,
+      color: 'primary' as const,
+      orientation: 'horizontal' as const,
+      isOpen: true,
+    }
+    expect(rangeInputValueLabelStyles(label)).toMatchObject({
+      visibility: 'visible',
+      bottom: '100%',
+    })
+    expect(
+      rangeInputValueLabelStyles({ ...label, orientation: 'vertical', isOpen: false })
+    ).toMatchObject({
+      visibility: 'hidden',
+      transform: 'translateY(-50%)',
+    })
   })
 })

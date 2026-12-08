@@ -99,6 +99,8 @@ import { FormLabel } from '@gild-ui/vue/FormLabel'
 import { FormHelperText } from '@gild-ui/vue/FormHelperText'
 import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
 import { Checkbox } from '@gild-ui/vue/Checkbox'
+import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
+import { RangeInput } from '@gild-ui/vue/RangeInput'
 
 configureReact({ serverTheme: darkTheme })
 configureVue({ serverTheme: darkTheme })
@@ -2136,6 +2138,46 @@ const cases: ReadonlyArray<{
         },
         () => 'Accept'
       ),
+  },
+  {
+    name: 'RangeInput with two thumbs and marks',
+    web: () =>
+      createElement(ReactRangeInput, {
+        id: 'r',
+        value: [20, 60],
+        marks: [{ value: 0, label: 'Low' }, { value: 50 }, { value: 100, label: 'High' }],
+        valueLabel: 'on',
+        getAriaLabel: (index: number) => `Thumb ${index}`,
+      }),
+    vue: () =>
+      h(RangeInput, {
+        id: 'r',
+        value: [20, 60],
+        marks: [{ value: 0, label: 'Low' }, { value: 50 }, { value: 100, label: 'High' }],
+        valueLabel: 'on',
+        getAriaLabel: (index: number) => `Thumb ${index}`,
+      }),
+  },
+  {
+    name: 'RangeInput vertical',
+    web: () =>
+      createElement(ReactRangeInput, {
+        id: 'r',
+        defaultValue: 30,
+        orientation: 'vertical',
+        step: 10,
+        marks: true,
+        'aria-label': 'Volume',
+      } as Parameters<typeof ReactRangeInput>[0]),
+    vue: () =>
+      h(RangeInput, {
+        id: 'r',
+        defaultValue: 30,
+        orientation: 'vertical',
+        step: 10,
+        marks: true,
+        'aria-label': 'Volume',
+      }),
   },
   {
     name: 'TextInput in a disabled, required FormControl, with a label and a helper text',

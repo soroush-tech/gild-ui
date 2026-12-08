@@ -63,6 +63,7 @@
     "./NavTree": "./src/NavTree/index.ts",
     "./Paper": "./src/Paper/index.ts",
     "./Portal": "./src/Portal/index.ts",
+    "./RangeInput": "./src/RangeInput/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Typography": "./src/Typography/index.ts",
@@ -405,6 +406,16 @@
         "require": {
           "types": "./dist/Portal.d.cts",
           "default": "./dist/Portal.cjs"
+        }
+      },
+      "./RangeInput": {
+        "import": {
+          "types": "./dist/RangeInput.d.mts",
+          "default": "./dist/RangeInput.mjs"
+        },
+        "require": {
+          "types": "./dist/RangeInput.d.cts",
+          "default": "./dist/RangeInput.cjs"
         }
       },
       "./TextInput": {

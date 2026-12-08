@@ -32,6 +32,7 @@ import type { NavGroupThemeConfig } from '@gild-ui/shared/props/NavGroup'
 import type { NavLinkThemeConfig } from '@gild-ui/shared/props/NavLink'
 import type { NavTreeThemeConfig } from '@gild-ui/shared/props/NavTree'
 import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
+import type { RangeInputThemeConfig } from '@gild-ui/shared/props/RangeInput'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
 import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
@@ -81,6 +82,7 @@ export interface ThemeComponents {
   NavLink?: NavLinkThemeConfig
   NavTree?: NavTreeThemeConfig
   Paper?: PaperThemeConfig
+  RangeInput?: RangeInputThemeConfig
   TextInput?: TextInputThemeConfig
   Typography?: TypographyThemeConfig
   View?: ViewThemeConfig

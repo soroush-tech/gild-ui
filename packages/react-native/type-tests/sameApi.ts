@@ -76,6 +76,8 @@ import type * as WebPaper from '@gild-ui/react/Paper'
 import type * as PhonePaper from '@gild-ui/react-native/Paper'
 import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as PhonePortal from '@gild-ui/react-native/Portal'
+import type * as WebRangeInput from '@gild-ui/react/RangeInput'
+import type * as PhoneRangeInput from '@gild-ui/react-native/RangeInput'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
 import type * as PhoneTextInput from '@gild-ui/react-native/TextInput'
 import type * as WebTypography from '@gild-ui/react/Typography'
@@ -130,6 +132,7 @@ type Components = {
   NavTree: [WebNavTree.NavTreeProps, PhoneNavTree.NavTreeProps]
   Paper: [WebPaper.PaperProps, PhonePaper.PaperProps]
   Portal: [WebPortal.PortalProps, PhonePortal.PortalProps]
+  RangeInput: [WebRangeInput.RangeInputProps, PhoneRangeInput.RangeInputProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Typography: [WebTypography.TypographyProps, PhoneTypography.TypographyProps]
   View: [WebView.ViewProps, PhoneView.ViewProps]

@@ -413,6 +413,20 @@
       "values": ["Portal"],
       "types": ["PortalProps", "PortalSlots"]
     },
+    "./RangeInput": {
+      "values": ["RangeInput"],
+      "types": [
+        "RangeInputEmits",
+        "RangeInputMark",
+        "RangeInputOwnerState",
+        "RangeInputProps",
+        "RangeInputSlot",
+        "RangeInputSlots",
+        "RangeInputThemeConfig",
+        "RangeInputTrack",
+        "RangeInputValueLabel"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

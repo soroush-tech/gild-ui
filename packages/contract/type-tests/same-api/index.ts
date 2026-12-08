@@ -179,6 +179,12 @@ import type {
   CheckboxProps as VueCheckbox,
   CheckboxSlots,
 } from '@gild-ui/vue/Checkbox'
+import type { RangeInputProps as WebRangeInput } from '@gild-ui/react/RangeInput'
+import type {
+  RangeInputEmits,
+  RangeInputProps as VueRangeInput,
+  RangeInputSlots,
+} from '@gild-ui/vue/RangeInput'
 import type { Theme } from '@gild-ui/core/theme'
 
 type Equal<A, B> =
@@ -372,6 +378,8 @@ interface OwnForms {
   Breadcrumbs: 'slots'
   /** The props of an inner component, in each framework's form. */
   Card: 'captionProps' | 'iconProps' | 'titleProps'
+  /** A mark's label and what the value label says are each framework's nodes. */
+  RangeInput: 'marks' | 'formatValueLabel'
 }
 type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
 
@@ -379,6 +387,7 @@ type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name]
 interface VueAdds {
   Checkbox: 'modelValue'
   NavLink: 'as'
+  RangeInput: 'modelValue'
 }
 type VueAdd<Name extends string> = Name extends keyof VueAdds ? VueAdds[Name] : never
 
@@ -868,4 +877,19 @@ export const checkbox: [
   SameSlotAttributes<WebCheckbox, VueCheckbox>,
   SameStyle<WebCheckbox, VueCheckbox>,
   Equal<keyof CheckboxEmits, 'change' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+export const rangeInput: [
+  SameProps<
+    WebRangeInput,
+    VueRangeInput,
+    keyof RangeInputSlots | OwnForm<'RangeInput'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebRangeInput, VueRangeInput, VueAdd<'RangeInput'>, VueAttributes>,
+  SameSlots<WebRangeInput, RangeInputSlots, NotSlot<'RangeInput'>>,
+  SameThemeSlots<WebRangeInput, VueRangeInput>,
+  SameSlotAttributes<WebRangeInput, VueRangeInput>,
+  SameStyle<WebRangeInput, VueRangeInput>,
+  Equal<keyof RangeInputEmits, 'change' | 'changeCommitted' | 'update:modelValue'>,
 ] = [true, true, true, true, true, true, true]

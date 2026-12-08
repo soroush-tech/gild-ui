@@ -318,6 +318,18 @@
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]
     },
+    "./RangeInput": {
+      "values": ["RangeInput"],
+      "types": [
+        "RangeInputMark",
+        "RangeInputOwnerState",
+        "RangeInputProps",
+        "RangeInputSlot",
+        "RangeInputThemeConfig",
+        "RangeInputTrack",
+        "RangeInputValueLabel"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [
