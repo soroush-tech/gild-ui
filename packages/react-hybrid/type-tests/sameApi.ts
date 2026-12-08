@@ -29,6 +29,8 @@ import type * as WebFocusTrap from '@gild-ui/react/FocusTrap'
 import type * as HybridFocusTrap from '@gild-ui/react-hybrid/FocusTrap'
 import type * as WebGrow from '@gild-ui/react/Grow'
 import type * as HybridGrow from '@gild-ui/react-hybrid/Grow'
+import type * as WebIcon from '@gild-ui/react/Icon'
+import type * as HybridIcon from '@gild-ui/react-hybrid/Icon'
 import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as HybridPortal from '@gild-ui/react-hybrid/Portal'
 import type * as WebSlide from '@gild-ui/react/Slide'
@@ -51,6 +53,7 @@ type Components = {
   Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
   FocusTrap: [WebFocusTrap.FocusTrapProps, HybridFocusTrap.FocusTrapProps]
   Grow: [WebGrow.GrowProps, HybridGrow.GrowProps]
+  Icon: [WebIcon.IconProps, HybridIcon.IconProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
@@ -65,6 +68,7 @@ type Exported = {
   Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]
   FocusTrap: [typeof WebFocusTrap.FocusTrap, typeof HybridFocusTrap.FocusTrap]
   Grow: [typeof WebGrow.Grow, typeof HybridGrow.Grow]
+  Icon: [typeof WebIcon.Icon, typeof HybridIcon.Icon]
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]

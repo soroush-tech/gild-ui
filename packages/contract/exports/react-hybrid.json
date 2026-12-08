@@ -68,6 +68,10 @@
       "values": ["Grow"],
       "types": ["GrowProps"]
     },
+    "./Icon": {
+      "values": ["Icon", "icons"],
+      "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]
+    },
     "./Portal": {
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]

@@ -39,6 +39,7 @@
     "./Flex": "./src/Flex/index.ts",
     "./FocusTrap": "./src/FocusTrap/index.ts",
     "./Grow": "./src/Grow/index.ts",
+    "./Icon": "./src/Icon/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./Slide": "./src/Slide/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -212,6 +213,26 @@
         "require": {
           "types": "./dist/web/Grow.d.cts",
           "default": "./dist/web/Grow.cjs"
+        }
+      },
+      "./Icon": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Icon.d.mts",
+            "default": "./dist/native/Icon.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Icon.d.cts",
+            "default": "./dist/native/Icon.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Icon.d.mts",
+          "default": "./dist/web/Icon.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Icon.d.cts",
+          "default": "./dist/web/Icon.cjs"
         }
       },
       "./Portal": {
