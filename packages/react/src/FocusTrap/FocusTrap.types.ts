@@ -1,10 +1,17 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { ReactNode } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { FocusTrapOwnProps } from '@gild-ui/shared/props/FocusTrap'
 
-/** The resolved props FocusTrap's styled elements receive - what `ownerState` exposes. */
-export type FocusTrapOwnerState = Record<string, unknown>
+export type {
+  FocusTrapOwnerState,
+  FocusTrapSlot,
+  FocusTrapThemeConfig,
+} from '@gild-ui/shared/props/FocusTrap'
 
-/** The slots of FocusTrap a theme can style with `styleOverrides`. */
-export type FocusTrapSlot = 'root'
-
-/** What `theme.components.FocusTrap` takes. */
-export type FocusTrapThemeConfig = ComponentConfig<FocusTrapOwnerState, FocusTrapSlot>
+export interface FocusTrapProps extends FocusTrapOwnProps {
+  /** The content whose focusable descendants are trapped. */
+  children: ReactNode
+  className?: string
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+}

@@ -20,6 +20,7 @@ import * as Badge from './Badge'
 import * as ButtonGroup from './ButtonGroup'
 import * as CircularProgress from './CircularProgress'
 import * as Collapse from './Collapse'
+import * as FocusTrap from './FocusTrap'
 import * as Form from './Form'
 import * as Icon from './Icon'
 import * as Paper from './Paper'
@@ -64,6 +65,7 @@ const entries = {
   './ButtonGroup': ButtonGroup,
   './CircularProgress': CircularProgress,
   './Collapse': Collapse,
+  './FocusTrap': FocusTrap,
   './Form': Form,
   './Icon': Icon,
   './Paper': Paper,

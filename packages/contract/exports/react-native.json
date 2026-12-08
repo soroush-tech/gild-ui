@@ -202,6 +202,10 @@
       "values": ["Flex"],
       "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]
     },
+    "./FocusTrap": {
+      "values": ["FocusTrap"],
+      "types": ["FocusTrapOwnerState", "FocusTrapProps", "FocusTrapSlot", "FocusTrapThemeConfig"]
+    },
     "./Form": {
       "values": ["Form", "FormContext"],
       "types": ["FormContextValue", "FormOwnerState", "FormProps", "FormSlot", "FormThemeConfig"]

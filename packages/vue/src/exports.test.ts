@@ -18,6 +18,7 @@ import * as Badge from './Badge'
 import * as ButtonGroup from './ButtonGroup'
 import * as CircularProgress from './CircularProgress'
 import * as Collapse from './Collapse'
+import * as FocusTrap from './FocusTrap'
 import * as Form from './Form'
 import * as Icon from './Icon'
 import * as Paper from './Paper'
@@ -57,6 +58,7 @@ const entries = {
   './ButtonGroup': ButtonGroup,
   './CircularProgress': CircularProgress,
   './Collapse': Collapse,
+  './FocusTrap': FocusTrap,
   './Form': Form,
   './Icon': Icon,
   './Paper': Paper,
@@ -97,6 +99,7 @@ const added: Record<string, Names> = {
   './CircularProgress': { values: [], types: ['CircularProgressSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
+  './FocusTrap': { values: [], types: ['FocusTrapSlots'] },
   './Form': { values: [], types: ['FormSlots'] },
   './FormControl': { values: [], types: ['FormControlSlots'] },
   './Icon': { values: [], types: ['IconSlots'] },

@@ -1,3 +1,5 @@
+import type { FocusTrapOwnProps } from '../props/FocusTrap'
+
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
@@ -21,21 +23,13 @@ function focusFirst(node: HTMLElement) {
   ;(first ?? node).focus()
 }
 
-export interface FocusTrapOptions {
-  /** Move focus into the trap when it activates. Default: true. */
-  shouldAutoFocus?: boolean
-  /** Keep Tab / Shift+Tab cycling within the trap. Default: true. */
-  shouldTrapFocus?: boolean
-  /** Pull focus back inside whenever it escapes the trap (e.g. a click outside). Default: true. */
-  shouldEnforceFocus?: boolean
-  /** Restore focus to the previously focused element when the trap deactivates. Default: true. */
-  shouldRestoreFocus?: boolean
-}
+/** How a trap behaves: the props of `FocusTrap` but `isEnabled`, each `true` when it is not given. */
+export type FocusTrapOptions = Omit<FocusTrapOwnProps, 'isEnabled'>
 
 /**
  * Keeps keyboard focus within `node` until the returned function is called: moves focus in, cycles Tab
  * and Shift+Tab at the boundaries, pulls focus back when it escapes, and gives focus back to the element
- * that had it before. It is the behavior of `FocusTrap` of `@gild-ui/react`.
+ * that had it before. It is the behavior of `FocusTrap` on every platform that has a document.
  */
 export function trapFocus(node: HTMLElement, options: FocusTrapOptions): () => void {
   const {

@@ -42,6 +42,8 @@ import type * as WebDirection from '@gild-ui/react/Direction'
 import type * as PhoneDirection from '@gild-ui/react-native/Direction'
 import type * as WebFlex from '@gild-ui/react/Flex'
 import type * as PhoneFlex from '@gild-ui/react-native/Flex'
+import type * as WebFocusTrap from '@gild-ui/react/FocusTrap'
+import type * as PhoneFocusTrap from '@gild-ui/react-native/FocusTrap'
 import type * as WebForm from '@gild-ui/react/Form'
 import type * as PhoneForm from '@gild-ui/react-native/Form'
 import type * as WebFormControl from '@gild-ui/react/FormControl'
@@ -86,6 +88,7 @@ type Components = {
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]
   Flex: [WebFlex.FlexProps, PhoneFlex.FlexProps]
+  FocusTrap: [WebFocusTrap.FocusTrapProps, PhoneFocusTrap.FocusTrapProps]
   Form: [WebForm.FormProps, PhoneForm.FormProps]
   FormControl: [WebFormControl.FormControlProps, PhoneFormControl.FormControlProps]
   Icon: [WebIcon.IconProps, PhoneIcon.IconProps]

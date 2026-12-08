@@ -238,6 +238,16 @@
         "GapToken"
       ]
     },
+    "./FocusTrap": {
+      "values": ["FocusTrap"],
+      "types": [
+        "FocusTrapOwnerState",
+        "FocusTrapProps",
+        "FocusTrapSlot",
+        "FocusTrapSlots",
+        "FocusTrapThemeConfig"
+      ]
+    },
     "./Form": {
       "values": ["Form", "FormContext"],
       "types": [

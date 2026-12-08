@@ -16,6 +16,7 @@ import type { ChipThemeConfig } from '@gild-ui/shared/props/Chip'
 import type { CircularProgressThemeConfig } from '@gild-ui/shared/props/CircularProgress'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
+import type { FocusTrapThemeConfig } from '@gild-ui/shared/props/FocusTrap'
 import type { FormThemeConfig } from '@gild-ui/shared/props/Form'
 import type { FormControlThemeConfig } from '@gild-ui/shared/props/FormControl'
 import type { IconThemeConfig } from '@gild-ui/shared/props/Icon'
@@ -54,6 +55,7 @@ export interface ThemeComponents {
   CircularProgress?: CircularProgressThemeConfig
   Collapse?: CollapseThemeConfig
   Flex?: FlexThemeConfig
+  FocusTrap?: FocusTrapThemeConfig
   Form?: FormThemeConfig
   FormControl?: FormControlThemeConfig
   Icon?: IconThemeConfig

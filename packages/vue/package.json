@@ -45,6 +45,7 @@
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
+    "./FocusTrap": "./src/FocusTrap/index.ts",
     "./Form": "./src/Form/index.ts",
     "./FormControl": "./src/FormControl/index.ts",
     "./Icon": "./src/Icon/index.ts",
@@ -220,6 +221,16 @@
         "require": {
           "types": "./dist/Flex.d.cts",
           "default": "./dist/Flex.cjs"
+        }
+      },
+      "./FocusTrap": {
+        "import": {
+          "types": "./dist/FocusTrap.d.mts",
+          "default": "./dist/FocusTrap.mjs"
+        },
+        "require": {
+          "types": "./dist/FocusTrap.d.cts",
+          "default": "./dist/FocusTrap.cjs"
         }
       },
       "./Form": {
