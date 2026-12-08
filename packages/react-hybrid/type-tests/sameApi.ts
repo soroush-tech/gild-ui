@@ -45,6 +45,8 @@ import type * as WebCollapse from '@gild-ui/react/Collapse'
 import type * as HybridCollapse from '@gild-ui/react-hybrid/Collapse'
 import type * as WebDirection from '@gild-ui/react/Direction'
 import type * as HybridDirection from '@gild-ui/react-hybrid/Direction'
+import type * as WebDrawer from '@gild-ui/react/Drawer'
+import type * as HybridDrawer from '@gild-ui/react-hybrid/Drawer'
 import type * as WebFab from '@gild-ui/react/Fab'
 import type * as HybridFab from '@gild-ui/react-hybrid/Fab'
 import type * as WebFade from '@gild-ui/react/Fade'
@@ -145,6 +147,8 @@ type Components = {
   ]
   Collapse: [WebCollapse.CollapseProps, HybridCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, HybridDirection.DirectionProps]
+  Drawer: [WebDrawer.DrawerProps, HybridDrawer.DrawerProps]
+  DrawerToggle: [WebDrawer.DrawerToggleProps, HybridDrawer.DrawerToggleProps]
   Fab: [WebFab.FabProps, HybridFab.FabProps]
   Fade: [WebFade.FadeProps, HybridFade.FadeProps]
   Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
@@ -212,6 +216,8 @@ type Exported = {
   ]
   Collapse: [typeof WebCollapse.Collapse, typeof HybridCollapse.Collapse]
   Direction: [typeof WebDirection.Direction, typeof HybridDirection.Direction]
+  Drawer: [typeof WebDrawer.Drawer, typeof HybridDrawer.Drawer]
+  DrawerToggle: [typeof WebDrawer.DrawerToggle, typeof HybridDrawer.DrawerToggle]
   Fab: [typeof WebFab.Fab, typeof HybridFab.Fab]
   Fade: [typeof WebFade.Fade, typeof HybridFade.Fade]
   Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]

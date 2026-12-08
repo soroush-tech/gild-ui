@@ -2,6 +2,8 @@
 // file and a `.native` file, with one declared type in `types.ts`; the bundler picks the file. The drawing
 // elements (`./Svg`) are imported from their file by the components that draw, so that only those load
 // the drawing library, an optional peer, on a phone.
+// The panel of the Popover API (`./popoverPanel`, `usePopoverPanel` and `panelToggleProps`, with
+// `./PanelLayer`) is imported from its file too: its phone twin slides with `Slide`.
 export * from './anchoredLayout'
 export type * from './anchoredLayout.types'
 export * from './AnchorLayer'

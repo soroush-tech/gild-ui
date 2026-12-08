@@ -222,6 +222,18 @@
       "values": ["Direction"],
       "types": ["DirectionProps"]
     },
+    "./Drawer": {
+      "values": ["Drawer", "DrawerToggle"],
+      "types": [
+        "DrawerAnchor",
+        "DrawerCloseReason",
+        "DrawerOwnerState",
+        "DrawerProps",
+        "DrawerSlot",
+        "DrawerThemeConfig",
+        "DrawerToggleProps"
+      ]
+    },
     "./Fab": {
       "values": ["Fab"],
       "types": ["FabOwnerState", "FabProps", "FabSlot", "FabThemeConfig", "FabVariant"]
