@@ -91,7 +91,7 @@ describe('createSetupSource', () => {
 })
 
 describe('createProvidersSource', () => {
-  it('renders ThemeProvider and the base styles, with no JSX', () => {
+  it('renders ThemeProvider with every theme and the base styles, with no JSX', () => {
     const source = createProvidersSource({
       isTypeScript: true,
       scheme: 'dark',
@@ -100,9 +100,13 @@ describe('createProvidersSource', () => {
     expect(source.startsWith(MARKER)).toBe(true)
     expect(source).toContain("import type { ReactNode } from 'react'")
     expect(source).toContain("import themes from './themes'")
-    expect(source).toContain("scheme = 'dark'")
+    expect(source).toContain("defaultTheme = 'dark'")
+    expect(source).toContain(
+      'createElement<ThemeSetProviderProps<typeof themes>>(\n    ThemeProvider,\n    { themes, defaultTheme },'
+    )
     expect(source).toContain('createElement(Global, { styles: globalStyles })')
-    expect(source).not.toMatch(/<\w/)
+    // No element is written as markup: no closing tag and no self-closing one.
+    expect(source).not.toMatch(/<\/\w|\/>/)
   })
 
   it('has no types in a JavaScript app', () => {
@@ -112,10 +116,10 @@ describe('createProvidersSource', () => {
       themesImport: './themes.js',
     })
     expect(source).not.toContain('ReactNode')
-    expect(source).toContain("export function Providers({ children, scheme = 'light' }) {")
-    expect(source).toContain('{ theme: themes[scheme] }')
+    expect(source).toContain("export function Providers({ children, defaultTheme = 'light' }) {")
+    expect(source).toContain('createElement(\n    ThemeProvider,\n    { themes, defaultTheme },')
+    expect(source).not.toContain('ThemeSetProviderProps')
     expect(source).toContain("import themes from './themes.js'")
-    expect(source).toContain("scheme = 'light'")
   })
 })
 

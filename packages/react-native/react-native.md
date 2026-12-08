@@ -27,11 +27,11 @@ Three kinds of file, and nothing is written twice that need not be:
   mean something else on a phone, and the build (`tsdown.config.ts`), the tests (`vitest.config.ts`) and
   the compiler (`tsconfig.json`, `paths`) resolve each to a module of `src/platform`:
 
-  | Imported by the shared source                | Answered by             | What it is                                                                                       |
-  | -------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------ |
-  | `@umber-style/styled`                        | `platform/styled.ts`    | `styled` over the base elements, with `as`, `data-testid`, `onClick` and text input props mapped |
-  | `@umber-style/react`                         | `platform/engine.ts`    | the binding for phones (`useTheme`, `alpha`, ...); `getEngine` and `useStyleValue` throw         |
-  | `#overrides` (`imports` of `@gild-ui/react`) | `platform/overrides.ts` | `style` and `slotProps`: the same shapes, with the binding's own style entries                   |
+  | Imported by the shared source                | Answered by             | What it is                                                                                              |
+  | -------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------- |
+  | `@umber-style/styled`                        | `platform/styled.ts`    | `styled` over the base elements, with `as`, `data-testid`, `onClick` and text input props mapped        |
+  | `@umber-style/react`                         | `platform/engine.ts`    | the binding for phones (`useTheme`, `alpha`, ...); `getEngine`, `useStyleValue` and `ThemeScript` throw |
+  | `#overrides` (`imports` of `@gild-ui/react`) | `platform/overrides.ts` | `style` and `slotProps`: the same shapes, with the binding's own style entries                          |
 
   `#overrides` is the one module whose _types_ differ between platforms, so a shared file takes it by a
   subpath import. A new shared file imports `mergeOverrides` and the override types from `#overrides`,

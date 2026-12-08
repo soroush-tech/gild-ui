@@ -34,7 +34,7 @@ describe('runInit', () => {
     expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
 
     expect(read(root, 'src/theme/themes.ts').startsWith(MARKER)).toBe(true)
-    expect(read(root, 'src/theme/Providers.ts')).toContain("scheme = 'light',")
+    expect(read(root, 'src/theme/Providers.ts')).toContain("defaultTheme = 'light',")
     expect(read(root, 'src/main.tsx')).toContain("import { Providers } from './theme/Providers.ts'")
     expect(commands.map(({ command, args, options }) => [command, args, options])).toEqual([
       [
@@ -168,7 +168,7 @@ describe('runInit', () => {
     expect(await runInit(ASK, io, DESIGN_SYSTEM)).toBe(0)
     expect(getOutput()).toContain('? Default color scheme\n')
     expect(getOutput()).toContain('Apply these changes? (y/N) ')
-    expect(read(root, 'src/theme/Providers.ts')).toContain("scheme = 'dark',")
+    expect(read(root, 'src/theme/Providers.ts')).toContain("defaultTheme = 'dark',")
   })
 
   it('writes nothing without a yes', async () => {
@@ -186,7 +186,7 @@ describe('runInit', () => {
     const { io, getOutput } = createTestIo(root, { isInteractive: true, answers: ['yes'] })
     expect(await runInit({ ...ASK, scheme: 'dark' }, io, DESIGN_SYSTEM)).toBe(0)
     expect(getOutput()).not.toContain('Default color scheme')
-    expect(read(root, 'src/theme/Providers.ts')).toContain("scheme = 'dark',")
+    expect(read(root, 'src/theme/Providers.ts')).toContain("defaultTheme = 'dark',")
   })
 
   it('runs no git, whatever state the folder is in', async () => {

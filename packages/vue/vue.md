@@ -85,7 +85,10 @@ Decided once; every component follows it.
 
 - **`ThemeProvider`** takes `theme` and `defaults` as the web's, and the content as the default slot. The
   outermost provider renders no element and declares its theme on `:root`; a nested one renders a wrapper
-  (`as`, `class`, `id`). `Modal` repeats the wrapper around its teleported content (`ThemeScope`).
+  (`as`, `class`, `id`). `Modal` repeats the wrapper around its teleported content (`ThemeScope`). Given
+  `themes` (and `defaultTheme`, `switchKey`, `colorSchemes`, `system`, `attribute`, `storageKey`), it holds
+  every theme of the app, keyed by an attribute: `useSwitchTheme()` (a composable, its name a ref) switches
+  it and `ThemeScript` applies the stored choice before the first paint, as the web's do.
 - **`configure`** (`@gild-ui/vue/engine`) takes `serverTheme`, `cache` and `plugins`, as the web's, once, before
   the first render. A theme the app registers (`Register` of `@gild-ui/core/theme`) types `useTheme`,
   `ThemeProvider` and `configure` through `src/bridge.ts`, which is the one place this package fills the
@@ -129,6 +132,8 @@ web provider (an unconfigured engine, a theme's `components` checked against the
 
 - `vitest` with `@vue/test-utils` in jsdom; `src/server.test.ts` runs in Node. The setup file configures the
   engine for each test, as an app's setup module does, and removes what a test left in the document.
+- `*.browser.test.ts` runs in Chromium (the `browser` project), for what jsdom cannot show: the frames a
+  browser paints (the theme switch's first paint).
 - `src/testing/css.ts` has `rulesOf(element)`, the CSS rules of an element's classes as the engine wrote
   them, and the `mountComponent` helpers. A test asserts what reached the element: attributes, classes, rules.
 - 100% coverage of `src`. The shared files are covered by `@gild-ui/shared`'s own tests.

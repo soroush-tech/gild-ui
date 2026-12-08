@@ -14,9 +14,6 @@ import { getQueryClient } from '../data/queryClient'
 // @if redux-toolkit
 import { store } from '../state/store'
 // @endif
-// @if !ssg
-import { useScheme } from './scheme'
-// @endif
 import themes from './themes'
 
 /**
@@ -47,7 +44,9 @@ function Island({ children }: { readonly children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <StoreProvider store={store}>
-        <ThemeProvider theme={themes[useScheme()]}>{children}</ThemeProvider>
+        <ThemeProvider themes={themes} defaultTheme="__SCHEME__">
+          {children}
+        </ThemeProvider>
       </StoreProvider>
     </QueryClientProvider>
   )
@@ -57,7 +56,9 @@ function Island({ children }: { readonly children: ReactNode }) {
   const [queryClient] = useState(getQueryClient)
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={themes[useScheme()]}>{children}</ThemeProvider>
+      <ThemeProvider themes={themes} defaultTheme="__SCHEME__">
+        {children}
+      </ThemeProvider>
     </QueryClientProvider>
   )
 }
@@ -65,13 +66,19 @@ function Island({ children }: { readonly children: ReactNode }) {
 function Island({ children }: { readonly children: ReactNode }) {
   return (
     <StoreProvider store={store}>
-      <ThemeProvider theme={themes[useScheme()]}>{children}</ThemeProvider>
+      <ThemeProvider themes={themes} defaultTheme="__SCHEME__">
+        {children}
+      </ThemeProvider>
     </StoreProvider>
   )
 }
 // @else
 function Island({ children }: { readonly children: ReactNode }) {
-  return <ThemeProvider theme={themes[useScheme()]}>{children}</ThemeProvider>
+  return (
+    <ThemeProvider themes={themes} defaultTheme="__SCHEME__">
+      {children}
+    </ThemeProvider>
+  )
 }
 // @endif
 

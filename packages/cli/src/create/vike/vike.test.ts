@@ -100,19 +100,31 @@ describe('the Vike starter', () => {
     )
   })
 
-  it('draws an app bar on every page, with the switch between the schemes', () => {
+  it('draws an app bar on every page, with the switch between the themes, applied before the first paint', () => {
     const files = createFiles()
     const header = files.get('src/components/Header.tsx')!
     expect(header).toContain('<AppBar\n      position="sticky"')
     expect(header).toContain('<Link href="/about" underline="hover">')
     expect(files.get('src/pages/+Layout.tsx')).toContain(
-      '<Header>\n        <SchemeSwitch scheme={scheme} onSchemeChange={setScheme} />\n      </Header>'
+      '<Header>\n        <SchemeSwitch />\n      </Header>'
     )
     const schemeSwitch = files.get('src/components/SchemeSwitch.tsx')!
+    expect(schemeSwitch).toContain('const [scheme, setTheme] = useSwitchTheme()')
+    expect(schemeSwitch).toContain("const isDark = (scheme ?? 'light') === 'dark'")
     expect(schemeSwitch).toContain('checked={isDark}')
     expect(schemeSwitch).toContain('variant="inside"')
     expect(schemeSwitch).toContain('aria-label="Toggle theme"')
     expect(schemeSwitch).toContain("name={isDark ? 'dark_mode' : 'light_mode'}")
+    // The head of every page that runs in the browser holds the script of the stored theme.
+    for (const rendering of ['isomorphic', 'ssr'] as const) {
+      const onRenderHtml = createFiles({ rendering }).get('src/pages/+onRenderHtml.tsx')!
+      expect(onRenderHtml).toContain(
+        `<ThemeScript names={['light', 'dark']} defaultTheme="light" />`
+      )
+      expect(onRenderHtml).toContain(
+        '    ${dangerouslySkipEscape(script)}\n    ${dangerouslySkipEscape(styles)}\n  </head>'
+      )
+    }
   })
 
   it('renders each page on its own server, on each request, when SSR', () => {
@@ -137,12 +149,12 @@ describe('the Vike starter', () => {
     [
       `${FIXTURE}-libraries`,
       { libraries: ['tanstack-query', 'msw', 'zustand'] },
-      ['src/state/scheme.ts', 'src/mocks/handlers.ts', 'src/data/api.ts', '.env'],
+      ['src/state/counter.ts', 'src/mocks/handlers.ts', 'src/data/api.ts', '.env'],
     ],
     [
       `${FIXTURE}-jotai`,
       { hasSampleData: false, libraries: ['jotai', 'tanstack-query'] },
-      ['src/state/scheme.ts'],
+      ['src/state/counter.ts'],
     ],
     [
       `${FIXTURE}-more`,
@@ -175,19 +187,18 @@ describe('the Vike starter', () => {
     expect(JSON.parse(files.get('package.json')!).dependencies.swr).toBe(devDependencies.swr)
   })
 
-  it('provides the Redux store in PageShell, and keeps the scheme in a slice of it', () => {
+  it('provides the Redux store in PageShell, and keeps the count in a slice of it', () => {
     const files = createFiles({ libraries: ['redux-toolkit'] })
     const pageShell = files.get('src/pages/PageShell.tsx')!
     expect(pageShell).toContain("import { Provider as StoreProvider } from 'react-redux'")
     expect(pageShell).toContain(
       '        <StoreProvider store={store}>\n          <PageContextProvider'
     )
-    expect(files.get('src/pages/+Layout.tsx')).toContain(
-      "const setScheme = (next: 'light' | 'dark') => dispatch(schemeChanged(next))"
-    )
-    expect(
-      createFiles({ libraries: ['redux-toolkit'], isTypeScript: false }).get('src/state/store.js')
-    ).toContain('schemeChanged: (_scheme, action) => action.payload,')
+    const store = createFiles({ libraries: ['redux-toolkit'], isTypeScript: false }).get(
+      'src/state/store.js'
+    )!
+    expect(store).toContain('incremented: (count) => count + 1,')
+    expect(store).not.toContain('scheme')
   })
 
   it('adds a validated form page and its link, and a test every app runs', () => {
@@ -234,15 +245,16 @@ describe('the Vike starter', () => {
     expect(createFiles().get('vite.config.ts')).not.toContain('msw')
   })
 
-  it('holds the scheme where the state library says, and the query client in +Layout', () => {
-    const zustand = createFiles({ libraries: ['zustand'] }).get('src/pages/+Layout.tsx')!
-    expect(zustand).toContain('const { scheme, setScheme } = useScheme()')
-    expect(zustand).toMatch(/^import type \{ ReactNode \} from 'react'/)
-    const jotai = createFiles({ libraries: ['jotai'], isTypeScript: false })
-    expect(jotai.get('src/pages/+Layout.jsx')).toContain(
-      'const [scheme, setScheme] = useAtom(schemeAtom)'
+  it('leaves the theme to the switch, whatever the state library, and the query client in +Layout', () => {
+    const zustand = createFiles({ libraries: ['zustand'] })
+    expect(zustand.get('src/pages/+Layout.tsx')).toMatch(
+      /^import type \{ ReactNode \} from 'react'/
     )
-    expect(jotai.get('src/state/scheme.js')).toContain("export const schemeAtom = atom('light')")
+    expect(zustand.get('src/pages/+Layout.tsx')).not.toContain('scheme')
+    expect(zustand.has('src/state/scheme.ts')).toBe(false)
+    const jotai = createFiles({ libraries: ['jotai'], isTypeScript: false })
+    expect(jotai.get('src/pages/+Layout.jsx')).not.toContain('useAtom')
+    expect(jotai.has('src/state/scheme.js')).toBe(false)
     const query = createFiles({ libraries: ['tanstack-query'] }).get('src/pages/+Layout.tsx')!
     expect(query).toContain('const [queryClient] = useState(() => new QueryClient())')
     expect(query).toContain('    <QueryClientProvider client={queryClient}>\n      <Providers')
@@ -472,15 +484,17 @@ describe('the Vike starter', () => {
     expect(prerelease.dependencies['@gild-ui/core']).toBe('0.1.0-alpha.1')
   })
 
-  it('renders <Providers> in +Layout only, starting on the scheme it was given', () => {
+  it('renders <Providers> in +Layout only, with the scheme it was given as the default theme', () => {
     const files = createFiles({ scheme: 'dark' })
     // The app's own code; its test renders the page inside them, as the app does.
     const withProviders = [...files].filter(
       ([path, content]) => content.includes('<Providers') && !path.includes('.test.')
     )
     expect(withProviders.map(([path]) => path)).toEqual(['src/pages/+Layout.tsx'])
-    expect(files.get('src/pages/+Layout.tsx')).toContain("useState<'light' | 'dark'>('dark')")
-    expect(files.get('src/theme/Providers.ts')).toContain("scheme = 'dark'")
+    expect(files.get('src/pages/+Layout.tsx')).not.toContain('useState')
+    expect(files.get('src/components/SchemeSwitch.tsx')).toContain("(scheme ?? 'dark') === 'dark'")
+    expect(files.get('src/pages/+onRenderHtml.tsx')).toContain('defaultTheme="dark"')
+    expect(files.get('src/theme/Providers.ts')).toContain("defaultTheme = 'dark'")
     expect(files.get('src/theme/themes.ts')!.startsWith(MARKER)).toBe(true)
   })
 

@@ -1,5 +1,6 @@
 ---
 // @if !ssg
+import { ThemeScript } from '@gild-ui/react/ThemeScript'
 import { ClientRouter } from 'astro:transitions'
 // @endif
 import Header from '../components/Header'
@@ -11,6 +12,7 @@ import Header from '../components/Header'
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>__TITLE__</title>
     {/* @if !ssg */}
+    <ThemeScript names={['light', 'dark']} defaultTheme="__SCHEME__" />
     <ClientRouter />
     {/* @endif */}
   </head>
@@ -33,11 +35,14 @@ import Header from '../components/Header'
       // each gets an id the router keeps. The next page's own styles, which its HTML holds next to
       // each island, move into its head, where the cache reads each element as it arrives and the
       // islands expect them as they hydrate - but not its base styles (the global rules and the
-      // root theme): the header, which the router keeps, draws those in the scheme picked.
+      // root theme): the header, which the router keeps, draws those. The theme the visitor chose,
+      // on <html>, goes to the next page too, whose <html> the router puts in place of this one.
       const engineElements =
         'style[data-style], style[data-umber], style[data-precedence], meta[name$="-global"], meta[name$="-options"]'
       const nameAttributes = ['data-umber', 'data-href', 'data-style', 'name']
       document.addEventListener('astro:before-swap', ({ newDocument }) => {
+        const { theme } = document.documentElement.dataset
+        if (theme) newDocument.documentElement.dataset.theme = theme
         const kept = new Set()
         document.head.querySelectorAll(engineElements).forEach((element, index) => {
           const id = `gild-styles-${index}`

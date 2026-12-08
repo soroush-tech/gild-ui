@@ -12,6 +12,8 @@ between them with no reload.
   inside the app's providers. `src/components/RouterLink.tsx` is Gild UI's `Link`, moving
   to a page with no reload.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+- `src/components/SchemeSwitch.tsx` switches the theme with `useSwitchTheme`; the browser keeps the
+  choice, and the app shows it as it starts.
 - `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/main.tsx` runs it first.
 <!-- @if sample-data && (tanstack-query || swr) -->
 - `src/pages/items/` lists the sample items of `src/data/items.ts`, and `src/pages/item/` shows one: both read them through `src/data/api.ts`.
@@ -49,11 +51,11 @@ between them with no reload.
 - [msw](https://mswjs.io): `src/mocks/handlers.ts` is a mock API, which answers the greeting in the browser while `VITE_MSW` in `.env` is true.
 <!-- @endif -->
 <!-- @if zustand -->
-- [zustand](https://zustand.docs.pmnd.rs): `src/state/scheme.ts` holds the color scheme and `src/state/counter.ts` the home page's count, in stores.
+- [zustand](https://zustand.docs.pmnd.rs): `src/state/counter.ts` holds the home page's count, in a store.
 <!-- @elif jotai -->
-- [Jotai](https://jotai.org): `src/state/scheme.ts` holds the color scheme and `src/state/counter.ts` the home page's count, in atoms.
+- [Jotai](https://jotai.org): `src/state/counter.ts` holds the home page's count, in an atom.
 <!-- @elif redux-toolkit -->
-- [Redux Toolkit](https://redux-toolkit.js.org): `src/state/store.ts` holds the color scheme and the home page's count, in slices of the store `src/main.tsx` provides.
+- [Redux Toolkit](https://redux-toolkit.js.org): `src/state/store.ts` holds the home page's count, in a slice of the store `src/main.tsx` provides.
 <!-- @endif -->
 <!-- @if react-hook-form -->
 - [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.dev): `/form` is a form whose values a Zod schema checks.

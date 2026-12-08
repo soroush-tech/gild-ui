@@ -119,10 +119,10 @@ with plain `react-dom/server`, not as a server component, so Gild UI needs no
 extraction. Each island is its own React root: each is exported inside `withIsland` (`src/theme/Island`), which
 renders it inside the theme - and the query client and the Redux store, one of each in the
 browser for every island - so its hooks find them; the header's
-`<Providers>` draws the base styles once a page, and the scheme is a small shared store
-(`useSyncExternalStore`, with the default as the server snapshot, so an island hydrates on the
-HTML it got). With islands (SSR), the layout has Astro's `<ClientRouter />` and a
-script on `astro:before-swap` that keeps the engine's style elements and markers (the very ones its
+`<Providers>` draws the base styles once a page, and every island's provider holds all the themes,
+so the switch in the header (`useSwitchTheme`) changes the theme of every island at once, and
+`ThemeScript` in the layout's head puts the stored choice on `<html>` before the first paint. With islands (SSR), the layout has Astro's `<ClientRouter />` and a
+script on `astro:before-swap` that carries the theme on `<html>` to the next page, keeps the engine's style elements and markers (the very ones its
 cache writes into) in the head, which the router would otherwise replace, and moves the next page's inline styles there, except its base styles, which
 the header draws. SSR adds `output: 'server'` with `@astrojs/node` standalone, and an item route
 that reads its id on each request (`Astro.rewrite('/404')` for an unknown one).
@@ -151,9 +151,10 @@ TypeScript 6 at most, so the starter's TypeScript is this package's `typescript-
 
 `+onRenderHtml` renders the page with `styleServer` from `@gild-ui/react/server` (Gild UI's
 `styleCache`; no `@umber-style/*` dependency in the app), and
-puts the styles it used in the head; `+onRenderClient` hydrates it with the same cache. Both
-render `PageShell`, the page inside `+Layout`, which renders `<Providers>`: the providers live in
-the app, so the scheme it holds can switch the theme.
+puts the styles it used in the head, after `ThemeScript`, which puts the stored theme on `<html>`
+before the first paint; `+onRenderClient` hydrates it with the same cache. Both render `PageShell`,
+the page inside `+Layout`, which renders `<Providers>` (every theme of the app) and the header's
+`SchemeSwitch`, which switches the theme with `useSwitchTheme`.
 
 The libraries are asked by job (`src/create/libraries.ts`: a library's `group` is its question),
 and every choice shows in the app: the home page's `Counter` keeps its count in the state library
@@ -170,7 +171,8 @@ React Router's data mode on Vite, with `index.html` loading `src/main`, which cr
 from `src/routes` with `createBrowserRouter`. Every page is a child of a pathless route with an
 `errorElement`, inside `src/pages/Layout`, so a path with no page (`*`), a loader's 404 and a
 render error all show `ErrorPage` in the layout. The layout renders `<Providers>` and the query
-client, as Vike's `+Layout` does; the Redux store is provided in `src/main`, above the router.
+client, as Vike's `+Layout` does; the Redux store is provided in `src/main`, above the router. An SPA
+has no server HTML for `ThemeScript` to run in: the provider applies the stored theme as it mounts.
 Gild UI's `Link` always renders an `<a>`, so `src/components/RouterLink` gives it
 `useHref` and `useLinkClickHandler` to move with no reload. With the sample data and no data
 library, `items/loader` and `item/loader` read `src/data/items` (`data(..., { status: 404 })` for

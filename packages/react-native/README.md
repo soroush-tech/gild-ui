@@ -48,7 +48,7 @@ configure({ serverTheme: themes.light })
 
 export default function App() {
   return (
-    <ThemeProvider theme={themes.light}>
+    <ThemeProvider themes={themes} defaultTheme="system">
       <Flex p={3} gap={2}>
         <Typography variant="h1">Hello</Typography>
         <Button onClick={() => console.log('pressed')}>Press</Button>
@@ -58,9 +58,19 @@ export default function App() {
 }
 ```
 
+## Several themes and a switch
+
+`ThemeProvider` takes one theme (`theme`), or every theme of the app (`themes`, with `defaultTheme`), as
+`@gild-ui/react`'s does. `useSwitchTheme()` returns `[name, setTheme]`; `setTheme('dark')` shows that theme,
+and every component below the provider renders again with it. A phone keeps the choice in memory, so the
+app starts on `defaultTheme` (`'system'` follows the platform's colour scheme while nothing is chosen), and
+there is no page to paint before the app runs, so there is no `ThemeScript`. `when(name)` and
+`whenScheme(scheme)` (from the root) are style keys for the theme or the colour scheme the provider shows.
+The props are those of the web's: [Several themes and a switch](../react/docs/theming.md#several-themes-and-a-switch).
+
 ## What is in it
 
-`ThemeProvider`, `useTheme`, `styled` (`@gild-ui/react-native/styled`), `configure`
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `styled` (`@gild-ui/react-native/styled`), `configure`
 (`@gild-ui/react-native/engine`), `animated` (`@gild-ui/react-native/animated`), and every component of
 `@gild-ui/react`, with the same names, each an entry point of its own (`@gild-ui/react-native/Button`;
 the `exports` of `package.json` list them), but `NativeSelect`, which has no phone form: its README

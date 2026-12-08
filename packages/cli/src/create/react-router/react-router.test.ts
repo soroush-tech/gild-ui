@@ -130,13 +130,12 @@ describe('the React Router starter', () => {
     expect(routes).toContain("{ path: '*', element: <ErrorPage /> },")
     const layout = files.get('src/pages/Layout.tsx')!
     expect(layout).toContain('<Outlet />')
-    expect(layout).toContain(
-      '<Header>\n        <SchemeSwitch scheme={scheme} onSchemeChange={setScheme} />\n      </Header>'
-    )
+    expect(layout).toContain('<Header>\n        <SchemeSwitch />\n      </Header>')
     const header = files.get('src/components/Header.tsx')!
     expect(header).toContain('<AppBar\n      position="sticky"')
     expect(header).toContain('<RouterLink to="/about" underline="hover">')
     expect(files.get('src/components/SchemeSwitch.tsx')).toContain('aria-label="Toggle theme"')
+    expect(files.get('src/components/SchemeSwitch.tsx')).toContain('useSwitchTheme()')
     expect(files.get('src/components/RouterLink.tsx')).toContain('useLinkClickHandler(to)')
   })
 
@@ -187,7 +186,7 @@ describe('the React Router starter', () => {
     expect(createFiles().get('src/main.tsx')).not.toContain('startMocks')
   })
 
-  it('keeps the count and the scheme in the state library picked', () => {
+  it('keeps the count in the state library picked, and the theme in the switch', () => {
     const counter = (libraries: StarterFacts['libraries']) =>
       createFiles({ libraries }).get('src/pages/index/Counter.tsx')!
     expect(counter([])).toContain('const [count, setCount] = useState(0)')
@@ -196,9 +195,9 @@ describe('the React Router starter', () => {
     expect(counter(['redux-toolkit'])).toContain('dispatch(incremented())')
     const redux = createFiles({ libraries: ['redux-toolkit'] })
     expect(redux.get('src/main.tsx')).toContain('<StoreProvider store={store}>')
-    expect(redux.get('src/pages/Layout.tsx')).toContain(
-      'const scheme = useSelector((state: RootState) => state.scheme)'
-    )
+    expect(redux.get('src/pages/Layout.tsx')).not.toContain('scheme')
+    expect(redux.get('src/state/store.ts')).not.toContain('scheme')
+    expect(createFiles({ libraries: ['zustand'] }).has('src/state/scheme.ts')).toBe(false)
     expect(createFiles().get('src/main.tsx')).not.toContain('StoreProvider')
   })
 
@@ -257,7 +256,7 @@ describe('the React Router starter', () => {
   it("writes init's themes and Providers, which tools find by their marker", () => {
     const files = createFiles({ scheme: 'dark' })
     expect(files.get('src/theme/themes.ts')!.startsWith(MARKER)).toBe(true)
-    expect(files.get('src/theme/Providers.ts')).toContain("scheme = 'dark'")
-    expect(files.get('src/pages/Layout.tsx')).toContain("useState<'light' | 'dark'>('dark')")
+    expect(files.get('src/theme/Providers.ts')).toContain("defaultTheme = 'dark'")
+    expect(files.get('src/components/SchemeSwitch.tsx')).toContain("(scheme ?? 'dark') === 'dark'")
   })
 })

@@ -224,7 +224,7 @@ The theme belongs to you - the package only ships defaults. This section is the 
 
 ### One theme, yours
 
-`ThemeProvider` provides exactly one theme - the built-in `darkTheme` when you pass nothing. Bring one theme, or as many as you like: switching between them is your state, not the provider's. `@gild-ui/core/theme` ships `lightTheme` and `darkTheme`, complete and neutral, for an app to set its brand on, and `baseTheme`, the structure with no color, on which `createTheme` asks for every color group.
+`ThemeProvider` provides one theme (`theme`) - the built-in `darkTheme` when you pass nothing - or all of your themes and a switch between them (`themes`, `useSwitchTheme`, `ThemeScript`; see [Several themes and a switch](./docs/theming.md#several-themes-and-a-switch)). `@gild-ui/core/theme` ships `lightTheme` and `darkTheme`, complete and neutral, for an app to set its brand on, and `baseTheme`, the structure with no color, on which `createTheme` asks for every color group.
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
@@ -242,9 +242,11 @@ export const themes = defineThemes(
 // Once, in your setup module (`setup()`, which each entry of the app calls first): the theme server
 // components read, which have no provider above them: `configure({ serverTheme: themes.dark })`.
 
-// Mode switching is app policy - own the state and pass the active theme:
-const [isDark, setIsDark] = useState(true)
-<ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
+// Every theme on the page, the visitor's choice shown before the first paint: `ThemeScript` in the
+// head of the page, the provider around the app, and `useSwitchTheme()` to switch.
+<ThemeScript names={['light', 'dark']} defaultTheme="system" />
+<ThemeProvider themes={themes} defaultTheme="system">{app}</ThemeProvider>
+const [name, setTheme] = useSwitchTheme() // setTheme('dark')
 ```
 
 With no theme, `ThemeProvider` provides the built-in dark theme. Themes are not annotated with `Theme`: their own type is what the registration (below) hands to every component, and `Theme` is that registered type, so the annotation would read the theme it annotates.

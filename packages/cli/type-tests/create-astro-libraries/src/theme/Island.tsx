@@ -2,7 +2,6 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ThemeProvider } from '@gild-ui/react'
 import { getQueryClient } from '../data/queryClient'
-import { useScheme } from './scheme'
 import themes from './themes'
 
 /**
@@ -14,7 +13,9 @@ function Island({ children }: { readonly children: ReactNode }) {
   const [queryClient] = useState(getQueryClient)
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={themes[useScheme()]}>{children}</ThemeProvider>
+      <ThemeProvider themes={themes} defaultTheme="light">
+        {children}
+      </ThemeProvider>
     </QueryClientProvider>
   )
 }

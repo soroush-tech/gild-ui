@@ -2,7 +2,6 @@ import type { ComponentType, ReactNode } from 'react'
 import { Provider as StoreProvider } from 'react-redux'
 import { ThemeProvider } from '@gild-ui/react'
 import { store } from '../state/store'
-import { useScheme } from './scheme'
 import themes from './themes'
 
 /**
@@ -13,7 +12,9 @@ import themes from './themes'
 function Island({ children }: { readonly children: ReactNode }) {
   return (
     <StoreProvider store={store}>
-      <ThemeProvider theme={themes[useScheme()]}>{children}</ThemeProvider>
+      <ThemeProvider themes={themes} defaultTheme="light">
+        {children}
+      </ThemeProvider>
     </StoreProvider>
   )
 }

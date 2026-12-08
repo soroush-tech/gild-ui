@@ -67,9 +67,9 @@ export default themes
 }
 
 /**
- * The providers the app's root renders inside: the theme, and the package's base page styles.
- * `scheme` picks the theme, `scheme` by default, so an app can switch it. It holds no JSX, so it
- * needs none of the app's JSX settings.
+ * The providers the app's root renders inside: every theme of the app, and the package's base page
+ * styles. The page shows the theme `useSwitchTheme` chooses, `scheme` until then (the provider's
+ * `defaultTheme`, which an app can change). It holds no JSX, so it needs none of the app's JSX settings.
  */
 export function createProvidersSource({
   isTypeScript,
@@ -87,24 +87,33 @@ export function createProvidersSource({
   const props = isTypeScript
     ? `{
   children,
-  scheme = '${scheme}',
+  defaultTheme = '${scheme}',
 }: {
   readonly children?: ReactNode
-  /** The theme to draw with, by its name in themes. */
-  readonly scheme?: keyof typeof themes
+  /** The theme shown while none is chosen: its name in themes, or 'system' to follow the system. */
+  readonly defaultTheme?: keyof typeof themes | 'system'
 }`
-    : `{ children, scheme = '${scheme}' }`
+    : `{ children, defaultTheme = '${scheme}' }`
+  const provider = isTypeScript
+    ? 'createElement<ThemeSetProviderProps<typeof themes>>'
+    : 'createElement'
+  const names = isTypeScript
+    ? 'Global, ThemeProvider, type ThemeSetProviderProps'
+    : 'Global, ThemeProvider'
   return `${MARKER} The app's root renders inside Providers.
 import { createElement } from 'react'
-${typeImport}import { Global, ThemeProvider } from '${APP_PACKAGE}'
+${typeImport}import { ${names} } from '${APP_PACKAGE}'
 import { globalStyles } from '${APP_PACKAGE}/engine'
 import themes from '${themesImport}'
 
-/** Gives every component its theme, and draws the page's base styles. */
+/**
+ * Gives every component its theme, and draws the page's base styles. Every theme is on the page:
+ * useSwitchTheme() chooses one, and the browser keeps the choice.
+ */
 export function Providers(${props}) {
-  return createElement(
+  return ${provider}(
     ThemeProvider,
-    { theme: themes[scheme] },
+    { themes, defaultTheme },
     createElement(Global, { styles: globalStyles }),
     children
   )

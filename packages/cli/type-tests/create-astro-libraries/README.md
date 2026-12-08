@@ -13,8 +13,9 @@ reload: it fetches the next page's HTML from the server and swaps it in.
 - `src/components/Header.tsx` draws the header, inside the app's providers, which draw the base
   styles once a page.
 - Each React part of a page is an island, a React root of its own: it renders inside
-  `Island` (`src/theme/Island.tsx`), and the islands share the color scheme through
-  `src/theme/scheme.ts`, not context.
+  `Island` (`src/theme/Island.tsx`). The islands share the theme the switch in the header
+  chooses, which the browser keeps; `ThemeScript` in `src/layouts/Layout.astro` puts it on the
+  page before its first paint.
 - The home page's counter is an island of its own, which renders in the browser only
   (`client:only`), so the count it shows is the one in memory, not the build's.
 - `src/layouts/Layout.astro` keeps Gild UI's styles as the client router moves

@@ -53,7 +53,7 @@ import { themes } from './theme/themes'
 
 export function Screen() {
   return (
-    <ThemeProvider theme={themes.light}>
+    <ThemeProvider themes={themes} defaultTheme="system">
       <Flex p={3} gap={2}>
         <Typography variant="h1">Hello</Typography>
         <View bg="paper" p={2} borderRadius="md">
@@ -65,9 +65,19 @@ export function Screen() {
 }
 ```
 
+## Several themes and a switch
+
+`ThemeProvider` takes one theme (`theme`), or every theme of the app (`themes`, with `defaultTheme`), and
+`useSwitchTheme()` returns `[name, setTheme]`, as in `@gild-ui/react`. On the web the switch changes CSS
+variables only, keeps the choice in `localStorage`, and `ThemeScript` in the head of a served page puts it
+on `<html>` before the first paint; on a phone the choice is kept in memory, every component below the
+provider renders again with the theme, and `ThemeScript` renders nothing. See
+[`useSwitchTheme`](src/useSwitchTheme/README.md), [`ThemeScript`](src/ThemeScript/README.md) and
+[Several themes and a switch](../react/docs/theming.md#several-themes-and-a-switch).
+
 ## What is in it
 
-`ThemeProvider`, `useTheme`, `useDefaultProps`, `useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`),
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `when`, `whenScheme`, `useDefaultProps`, `useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`),
 `StyleSheet`, `css`, `keyframes`, `Global`, `Direction`, `configure` and `globalStyles`
 (`@gild-ui/react-hybrid/engine`), `animated` (`@gild-ui/react-hybrid/animated`), and the components, each an
 entry point of its own with the props of `@gild-ui/react`: [`View`](src/View/README.md),

@@ -59,7 +59,7 @@ const name = ref('')
 </script>
 
 <template>
-  <ThemeProvider :theme="themes.light">
+  <ThemeProvider :themes="themes" default-theme="system">
     <Flex :p="3" :gap="2">
       <Typography variant="h1">Hello {{ name }}</Typography>
       <TextInput v-model="name" placeholder="Name" />
@@ -69,9 +69,38 @@ const name = ref('')
 </template>
 ```
 
+## Several themes and a switch
+
+`ThemeProvider` takes one theme (`:theme`), or every theme of the app (`:themes`, with `default-theme`), of
+which the page shows the one the visitor chose: `useSwitchTheme()`, called in `setup`, returns
+`[name, setTheme]` (`name` a ref, `undefined` on a server and until mount), and `setTheme('dark')` stores the
+choice and switches the page through CSS, with no styled component rendered again. In a server-rendered
+page, `ThemeScript` in the head puts the stored choice on `<html>` before the first paint:
+
+```vue
+<!-- the head of the page, rendered on the server -->
+<ThemeScript :names="['light', 'dark']" default-theme="system" :nonce="nonce" />
+```
+
+```vue
+<script setup lang="ts">
+import { useSwitchTheme } from '@gild-ui/vue/useSwitchTheme'
+
+const [name, setTheme] = useSwitchTheme()
+</script>
+
+<template>
+  <Switch :checked="name === 'dark'" @change="setTheme(name === 'dark' ? 'light' : 'dark')" />
+</template>
+```
+
+`when(name)` and `whenScheme(scheme)` (from the root) are style keys for the theme or the colour scheme the
+switch shows. The props, and what is right at the first paint, are those of the web's:
+[Several themes and a switch](../react/docs/theming.md#several-themes-and-a-switch).
+
 ## What is in it
 
-`ThemeProvider`, `useTheme`, `useDefaultProps`, `styled` and `configure` (`@gild-ui/vue/engine`), and
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `useDefaultProps`, `styled` and `configure` (`@gild-ui/vue/engine`), and
 every component of `@gild-ui/react`, with the same names, each an entry point of its own
 (`@gild-ui/vue/Button`, `@gild-ui/vue/Table`; the `exports` of `package.json` list them). Each
 component's README says how its props map to Vue; [`vue.md`](./vue.md) has the rules.
