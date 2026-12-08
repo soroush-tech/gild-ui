@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const src = join(root, 'src')
+const sharedSrc = join(root, '..', 'shared', 'src')
 const target = join(src, 'theme', 'components.ts')
 const dataTarget = join(root, '..', 'core', 'src', 'catalog', 'themeComponents.ts')
 const slotsTarget = join(root, 'type-tests', 'slots.ts')
@@ -59,16 +60,34 @@ const literalsOf = (text, name) => {
   return [...text.slice(start, end < 0 ? undefined : end).matchAll(/'([^']+)'/g)].map((m) => m[1])
 }
 
+/**
+ * The text a component's types are read from: its `<Name>.types.ts`, and the `props/<Name>` module of
+ * `@gild-ui/shared` it takes its own props, owner state and slots from, when it has one.
+ */
+const typesText = (file) => {
+  const own = readFileSync(file, 'utf8')
+  const shared = [...own.matchAll(/from '@gild-ui\/shared\/(props\/\w+)'/g)].map(([, path]) =>
+    readFileSync(join(sharedSrc, `${path}.ts`), 'utf8')
+  )
+  return [own, ...new Set(shared)].join('\n')
+}
+
 const components = typesFiles(src)
   .map((file) => {
-    const text = readFileSync(file, 'utf8')
+    const text = typesText(file)
     const config =
-      /export type (\w+)ThemeConfig\s*=\s*ComponentConfig<\s*(\w+)(?:,\s*(\w+))?[\s,]*>/.exec(text)
+      // A config generic in the platform's node (`<Node = unknown>`, `ComponentConfig<Owner<Node>, ...>`) too.
+      /export type (\w+)ThemeConfig(?:<[^>]*>)?\s*=\s*ComponentConfig<\s*(\w+)(?:<\w+>)?(?:,\s*(\w+))?[\s,]*>/.exec(
+        text
+      )
     if (!config) return null
     const [, key, owner, slot] = config
-    const fields = fieldsOf(
-      block(text, text.search(new RegExp(String.raw`(?:interface|type) ${owner}\b`)))
-    )
+    // The first declaration of the owner state with a body of its own: a component's alias of the
+    // shared one (`type BreadcrumbsOwnerState = SharedOwnerState<ReactNode>`) has none.
+    const declaration = new RegExp(
+      String.raw`(?:interface ${owner}\b[^{]*|type ${owner}\b[^=]*=\s*)\{`
+    ).exec(text)
+    const fields = declaration ? fieldsOf(block(text, declaration.index)) : []
     return {
       file,
       key,

@@ -2,37 +2,22 @@
 
 import { styled } from '../style/styled'
 import type { ModalProps, ModalScroll } from './Modal.types'
-import { type Theme } from '../theme/themes'
-import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
+import type { Theme } from '@gild-ui/shared/theme/themes'
+import { modalRootStyles, modalShouldForwardProp } from '@gild-ui/shared/styles/Modal'
 import { View } from '../View'
 import { Portal } from '../Portal'
 import { Backdrop } from '../Backdrop'
 import { FocusTrap } from '../FocusTrap'
 import { useModal } from './useModal'
 
-const shouldForwardProp = createShouldForwardProp(['scroll', 'layer'])
-
-const ModalRoot = styled(View, { name: 'Modal', label: 'Modal', shouldForwardProp })<{
+const ModalRoot = styled(View, {
+  name: 'Modal',
+  label: 'Modal',
+  shouldForwardProp: modalShouldForwardProp,
+})<{
   scroll: ModalScroll
   layer: keyof Theme['zOrder']
-}>(({ theme, scroll, layer }) => ({
-  position: 'fixed',
-  inset: 0,
-  zIndex: theme.zOrder[layer],
-  display: 'flex',
-  // The Backdrop is `position: fixed`, so it stays a full-viewport scrim and is
-  // unaffected by this flex layout regardless of scroll mode.
-  ...(scroll === 'paper'
-    ? // Centre the content; it scrolls within the consumer's surface.
-      { alignItems: 'center', justifyContent: 'center' }
-    : // The root itself scrolls. `margin: auto` centres short content but collapses
-      // instead of clipping when the content is taller than the viewport.
-      {
-        flexDirection: 'column',
-        overflowY: 'auto',
-        '& > :not([aria-hidden="true"])': { margin: 'auto' },
-      }),
-}))
+}>(modalRootStyles)
 
 /**
  * @description Accessible overlay primitive: portals its content, dims the page,

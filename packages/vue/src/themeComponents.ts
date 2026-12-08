@@ -1,3 +1,10 @@
+import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
+import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
+import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
+import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
+import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
+import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
+
 /**
  * Per-component theme customization, keyed by the name a styled element of this package gives the
  * theme: each key takes the component's `<Name>ThemeConfig` - its owner state, its slots, its default
@@ -6,4 +13,11 @@
  * library adds its own components by declaration merging; an app checks its looks against it with
  * `satisfies ThemeComponents`.
  */
-export interface ThemeComponents {}
+export interface ThemeComponents {
+  Button?: ButtonThemeConfig
+  Flex?: FlexThemeConfig
+  Modal?: ModalThemeConfig
+  TextInput?: TextInputThemeConfig
+  Typography?: TypographyThemeConfig
+  View?: ViewThemeConfig
+}

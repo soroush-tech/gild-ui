@@ -612,6 +612,9 @@ importers:
       '@umber-style/cache':
         specifier: 0.15.0
         version: 0.15.0
+      '@umber-style/is-prop-valid':
+        specifier: 0.15.0
+        version: 0.15.0
       '@umber-style/react':
         specifier: 0.15.0
         version: 0.15.0(next@16.4.6(@playwright/test@1.65.1)(@types/node@26.6.11)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -1103,6 +1106,9 @@ importers:
         specifier: 0.15.0
         version: 0.15.0
       '@umber-style/core':
+        specifier: 0.15.0
+        version: 0.15.0
+      '@umber-style/is-prop-valid':
         specifier: 0.15.0
         version: 0.15.0
       '@umber-style/rtl':

@@ -6,17 +6,17 @@ import { createShouldForwardProp, props } from '@soroush.tech/styled-system/shou
 import { themeDefault } from '@gild-ui/core/theme'
 import { useFormControl } from '../../../react/src/FormControl/useFormControl'
 import { mergeOverrides } from '../platform/overrides'
-import { splitAttributes } from '../../../react/src/utils/splitAttributes'
+import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { alpha, styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
-import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
+import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import type {
   TextInputColor,
-  TextInputProps,
   TextInputSize,
   TextInputTextColor,
   TextInputVariant,
-} from '../../../react/src/TextInput/TextInput.types'
+} from '@gild-ui/shared/props/TextInput'
+import type { TextInputProps } from '../../../react/src/TextInput/TextInput.types'
 
 // The phone's TextInput, over the same props as the web's: a `View` for the field (its border, its
 // background, its focus color) around the platform's `TextInput`. `className`, `classes`,
@@ -135,7 +135,7 @@ export function TextInput({
   required: requiredProp,
   rows,
   size: sizeProp,
-  type = 'text',
+  type,
   value,
   variant: variantProp,
   style,
@@ -194,9 +194,10 @@ export function TextInput({
         disabled={fc.disabled}
         autoComplete={autoComplete}
         autoFocus={autoFocus}
-        placeholder={placeholder}
+        // An own `type` or `placeholder` wins only when it is given: one left out keeps that of `inputProps`.
+        placeholder={placeholder ?? inputProps?.placeholder}
         readOnly={readOnly}
-        type={type}
+        type={type ?? inputProps?.type ?? 'text'}
         rows={isMultiline && rows !== undefined ? Number(rows) : undefined}
         value={value === undefined ? undefined : String(value)}
         onChange={onChange}
@@ -208,6 +209,10 @@ export function TextInput({
           0.5
         )}
         {...mergeOverrides(slotProps?.input)}
+        // A phone has no `<label for>`: the field names itself by its FormLabel, and is described by
+        // its FormHelperText, while each is rendered. An own `aria-*` attribute wins.
+        aria-labelledby={fc.labelId}
+        aria-describedby={fc['aria-describedby']}
         {...attributes}
         onFocus={(event: FocusEvent<HTMLInputElement>) => {
           setFocused(true)

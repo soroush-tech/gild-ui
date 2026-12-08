@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error -- a plain script of the package, with no declarations
-import { generate } from '../../scripts/gen-theme-components.mjs'
+import { generate, generateData } from '../../scripts/gen-theme-components.mjs'
 
 // `ThemeComponents` is generated from the component folders. Every root a component styles with a
 // `name` must be one of its keys, and every `slot` it names must be in that key's `Slot` union.
@@ -20,9 +20,12 @@ const files = (folder: string): string[] =>
 
 const all = files(src)
 
-/** Per key, the slots of its `<Key>Slot` union, from the `*.types.ts` files. */
+/** The own props, owner states and slots some components take from `@gild-ui/shared`. */
+const sharedProps = files(join(process.cwd(), '..', 'shared', 'src', 'props'))
+
+/** Per key, the slots of its `<Key>Slot` union, from the `*.types.ts` files and the shared props. */
 const slotsOf = new Map<string, Set<string>>()
-for (const file of all.filter((name) => name.endsWith('.types.ts'))) {
+for (const file of [...all.filter((name) => name.endsWith('.types.ts')), ...sharedProps]) {
   for (const [, key, union] of readFileSync(file, 'utf8').matchAll(
     /export type (\w+)Slot =([^;]*?)\r?\n\r?\n/g
   )) {
@@ -57,5 +60,13 @@ describe('ThemeComponents', () => {
     for (const { file, name, slot } of roots) {
       expect(slotsOf.get(name), `${file}: ${name} has no slot '${slot}'`).toContain(slot)
     }
+  })
+
+  it('reads the owner state that a component aliases from @gild-ui/shared, not the props after it', () => {
+    // `Breadcrumbs.types.ts` has `type BreadcrumbsOwnerState = SharedOwnerState<ReactNode>`: the fields
+    // are those of the shared interface.
+    expect(generateData()).toContain(
+      "Breadcrumbs: { slots: ['root', 'list', 'item', 'separator', 'collapsed', 'collapsedIcon'], ownerState: ['separator', 'maxItems', 'itemsBeforeCollapse', 'itemsAfterCollapse', 'expandLabel', 'color'] },"
+    )
   })
 })
