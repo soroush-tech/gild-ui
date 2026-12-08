@@ -75,6 +75,7 @@
     "./RangeInput": "./src/RangeInput/index.ts",
     "./Rating": "./src/Rating/index.ts",
     "./ScrollArea": "./src/ScrollArea/index.ts",
+    "./Sidebar": "./src/Sidebar/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
     "./Snackbar": "./src/Snackbar/index.ts",
@@ -975,6 +976,26 @@
         "require": {
           "types": "./dist/web/ScrollArea.d.cts",
           "default": "./dist/web/ScrollArea.cjs"
+        }
+      },
+      "./Sidebar": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Sidebar.d.mts",
+            "default": "./dist/native/Sidebar.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Sidebar.d.cts",
+            "default": "./dist/native/Sidebar.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Sidebar.d.mts",
+          "default": "./dist/web/Sidebar.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Sidebar.d.cts",
+          "default": "./dist/web/Sidebar.cjs"
         }
       },
       "./Skeleton": {

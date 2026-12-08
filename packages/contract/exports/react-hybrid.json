@@ -454,6 +454,24 @@
         "ScrollAxes"
       ]
     },
+    "./Sidebar": {
+      "values": ["Sidebar", "SidebarContext", "SidebarItem"],
+      "types": [
+        "SidebarAnchor",
+        "SidebarContextValue",
+        "SidebarItemOwnerState",
+        "SidebarItemProps",
+        "SidebarItemSize",
+        "SidebarItemSlot",
+        "SidebarItemThemeConfig",
+        "SidebarItemVariant",
+        "SidebarLayout",
+        "SidebarOwnerState",
+        "SidebarProps",
+        "SidebarSlot",
+        "SidebarThemeConfig"
+      ]
+    },
     "./Skeleton": {
       "values": ["Skeleton"],
       "types": [

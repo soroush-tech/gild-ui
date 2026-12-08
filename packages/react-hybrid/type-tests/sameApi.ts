@@ -101,6 +101,8 @@ import type * as WebRating from '@gild-ui/react/Rating'
 import type * as HybridRating from '@gild-ui/react-hybrid/Rating'
 import type * as WebScrollArea from '@gild-ui/react/ScrollArea'
 import type * as HybridScrollArea from '@gild-ui/react-hybrid/ScrollArea'
+import type * as WebSidebar from '@gild-ui/react/Sidebar'
+import type * as HybridSidebar from '@gild-ui/react-hybrid/Sidebar'
 import type * as WebSkeleton from '@gild-ui/react/Skeleton'
 import type * as HybridSkeleton from '@gild-ui/react-hybrid/Skeleton'
 import type * as WebSlide from '@gild-ui/react/Slide'
@@ -181,6 +183,8 @@ type Components = {
   RangeInput: [WebRangeInput.RangeInputProps, HybridRangeInput.RangeInputProps]
   Rating: [WebRating.RatingProps, HybridRating.RatingProps]
   ScrollArea: [WebScrollArea.ScrollAreaProps, HybridScrollArea.ScrollAreaProps]
+  Sidebar: [WebSidebar.SidebarProps, HybridSidebar.SidebarProps]
+  SidebarItem: [WebSidebar.SidebarItemProps, HybridSidebar.SidebarItemProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Snackbar: [WebSnackbar.SnackbarProps, HybridSnackbar.SnackbarProps]
@@ -259,6 +263,8 @@ type Exported = {
   RangeInput: [typeof WebRangeInput.RangeInput, typeof HybridRangeInput.RangeInput]
   Rating: [typeof WebRating.Rating, typeof HybridRating.Rating]
   ScrollArea: [typeof WebScrollArea.ScrollArea, typeof HybridScrollArea.ScrollArea]
+  Sidebar: [typeof WebSidebar.Sidebar, typeof HybridSidebar.Sidebar]
+  SidebarItem: [typeof WebSidebar.SidebarItem, typeof HybridSidebar.SidebarItem]
   Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   Snackbar: [typeof WebSnackbar.Snackbar, typeof HybridSnackbar.Snackbar]
