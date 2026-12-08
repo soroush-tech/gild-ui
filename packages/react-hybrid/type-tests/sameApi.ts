@@ -41,6 +41,8 @@ import type * as WebImage from '@gild-ui/react/Image'
 import type * as HybridImage from '@gild-ui/react-hybrid/Image'
 import type * as WebLinearProgress from '@gild-ui/react/LinearProgress'
 import type * as HybridLinearProgress from '@gild-ui/react-hybrid/LinearProgress'
+import type * as WebLink from '@gild-ui/react/Link'
+import type * as HybridLink from '@gild-ui/react-hybrid/Link'
 import type * as WebPaper from '@gild-ui/react/Paper'
 import type * as HybridPaper from '@gild-ui/react-hybrid/Paper'
 import type * as WebPortal from '@gild-ui/react/Portal'
@@ -78,6 +80,7 @@ type Components = {
   Icon: [WebIcon.IconProps, HybridIcon.IconProps]
   Image: [WebImage.ImageProps, HybridImage.ImageProps]
   LinearProgress: [WebLinearProgress.LinearProgressProps, HybridLinearProgress.LinearProgressProps]
+  Link: [WebLink.LinkProps, HybridLink.LinkProps]
   Paper: [WebPaper.PaperProps, HybridPaper.PaperProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Pressable: [WebPressable.PressableProps, HybridPressable.PressableProps]
@@ -107,6 +110,7 @@ type Exported = {
     typeof WebLinearProgress.LinearProgress,
     typeof HybridLinearProgress.LinearProgress,
   ]
+  Link: [typeof WebLink.Link, typeof HybridLink.Link]
   Paper: [typeof WebPaper.Paper, typeof HybridPaper.Paper]
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
   Pressable: [typeof WebPressable.Pressable, typeof HybridPressable.Pressable]

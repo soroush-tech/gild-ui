@@ -126,6 +126,10 @@
         "LinearProgressVariant"
       ]
     },
+    "./Link": {
+      "values": ["Link"],
+      "types": ["LinkOwnerState", "LinkProps", "LinkSlot", "LinkThemeConfig", "LinkUnderline"]
+    },
     "./Paper": {
       "values": ["Paper"],
       "types": ["PaperElevation", "PaperOwnerState", "PaperProps", "PaperSlot", "PaperThemeConfig"]
