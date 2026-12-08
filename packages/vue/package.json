@@ -57,6 +57,7 @@
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
+    "./Zoom": "./src/Zoom/index.ts",
     "./engine": "./src/engine/index.ts",
     "./useTheme": "./src/useTheme/index.ts"
   },
@@ -342,6 +343,16 @@
         "require": {
           "types": "./dist/View.d.cts",
           "default": "./dist/View.cjs"
+        }
+      },
+      "./Zoom": {
+        "import": {
+          "types": "./dist/Zoom.d.mts",
+          "default": "./dist/Zoom.mjs"
+        },
+        "require": {
+          "types": "./dist/Zoom.d.cts",
+          "default": "./dist/Zoom.cjs"
         }
       },
       "./engine": {

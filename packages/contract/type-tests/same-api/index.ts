@@ -70,6 +70,8 @@ import type {
   CollapseSlots,
   CollapseEmits,
 } from '@gild-ui/vue/Collapse'
+import type { ZoomProps as WebZoom } from '@gild-ui/react/Zoom'
+import type { ZoomProps as VueZoom, ZoomSlots, ZoomEmits } from '@gild-ui/vue/Zoom'
 import type { IconProps as WebIcon } from '@gild-ui/react/Icon'
 import type { IconProps as VueIcon, IconSlots } from '@gild-ui/vue/Icon'
 import type { CircularProgressProps as WebCircularProgress } from '@gild-ui/react/CircularProgress'
@@ -355,6 +357,16 @@ export const collapse: [
   SameSlotAttributes<WebCollapse, VueCollapse>,
   SameStyle<WebCollapse, VueCollapse>,
   Equal<keyof CollapseEmits, TransitionEmitNames>,
+] = [true, true, true, true, true, true, true]
+
+export const zoom: [
+  SameProps<WebZoom, VueZoom, keyof ZoomSlots | OwnForm<'Zoom'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebZoom, VueZoom, VueAdd<'Zoom'>, VueAttributes>,
+  SameSlots<WebZoom, ZoomSlots, NotSlot<'Zoom'>>,
+  SameThemeSlots<WebZoom, VueZoom>,
+  SameSlotAttributes<WebZoom, VueZoom>,
+  SameStyle<WebZoom, VueZoom>,
+  Equal<keyof ZoomEmits, TransitionEmitNames>,
 ] = [true, true, true, true, true, true, true]
 
 export const icon: [

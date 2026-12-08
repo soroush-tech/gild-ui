@@ -24,6 +24,7 @@ import * as Form from './Form'
 import * as Icon from './Icon'
 import * as Paper from './Paper'
 import * as Portal from './Portal'
+import * as Zoom from './Zoom'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
 import * as Breadcrumbs from './Breadcrumbs'
@@ -65,6 +66,7 @@ const entries = {
   './Icon': Icon,
   './Paper': Paper,
   './Portal': Portal,
+  './Zoom': Zoom,
   './Accordion': Accordion,
   './Alert': Alert,
   './Breadcrumbs': Breadcrumbs,
@@ -113,6 +115,7 @@ const added: Record<string, Names> = {
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Typography': { values: [], types: ['TypographySlots'] },
   './View': { values: [], types: ['ViewSlots'] },
+  './Zoom': { values: [], types: ['ZoomEmits', 'ZoomSlots'] },
   './engine': { values: ['extractPageStyles'], types: [] },
 }
 

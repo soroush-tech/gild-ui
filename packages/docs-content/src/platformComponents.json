@@ -25,7 +25,8 @@
     "Portal",
     "TextInput",
     "Typography",
-    "View"
+    "View",
+    "Zoom"
   ],
   "react-native": [
     "Accordion",
@@ -53,6 +54,7 @@
     "Portal",
     "TextInput",
     "Typography",
-    "View"
+    "View",
+    "Zoom"
   ]
 }

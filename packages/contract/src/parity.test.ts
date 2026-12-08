@@ -30,11 +30,13 @@ import { Backdrop as ReactBackdrop } from '@gild-ui/react/Backdrop'
 import { Collapse as ReactCollapse } from '@gild-ui/react/Collapse'
 import { FocusTrap as ReactFocusTrap } from '@gild-ui/react/FocusTrap'
 import { Form as ReactForm } from '@gild-ui/react/Form'
+import { Zoom as ReactZoom } from '@gild-ui/react/Zoom'
 import { StyleSheet as VueStyleSheet } from '@gild-ui/vue'
 import { Backdrop } from '@gild-ui/vue/Backdrop'
 import { Collapse } from '@gild-ui/vue/Collapse'
 import { FocusTrap } from '@gild-ui/vue/FocusTrap'
 import { Form } from '@gild-ui/vue/Form'
+import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
 import { Paper as ReactPaper } from '@gild-ui/react/Paper'
@@ -426,6 +428,26 @@ const cases: ReadonlyArray<{
         },
         () => h('p', 'content')
       ),
+  },
+  {
+    name: 'Zoom hidden',
+    web: () => createElement(ReactZoom, null, createElement('div', null, 'content')),
+    vue: () => h(Zoom, null, () => h('div', 'content')),
+  },
+  {
+    name: 'Zoom shown',
+    web: () => createElement(ReactZoom, { isShown: true }, createElement('div', null, 'content')),
+    vue: () => h(Zoom, { isShown: true }, () => h('div', 'content')),
+  },
+  {
+    name: 'Zoom shown at once',
+    web: () =>
+      createElement(
+        ReactZoom,
+        { isShown: true, shouldAppear: false },
+        createElement('div', null, 'content')
+      ),
+    vue: () => h(Zoom, { isShown: true, shouldAppear: false }, () => h('div', 'content')),
   },
   {
     name: 'FocusTrap',

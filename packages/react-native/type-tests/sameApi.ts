@@ -64,6 +64,8 @@ import type * as WebTypography from '@gild-ui/react/Typography'
 import type * as PhoneTypography from '@gild-ui/react-native/Typography'
 import type * as WebView from '@gild-ui/react/View'
 import type * as PhoneView from '@gild-ui/react-native/View'
+import type * as WebZoom from '@gild-ui/react/Zoom'
+import type * as PhoneZoom from '@gild-ui/react-native/Zoom'
 
 // A component: its props on the web, and on a phone.
 type Components = {
@@ -101,6 +103,7 @@ type Components = {
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Typography: [WebTypography.TypographyProps, PhoneTypography.TypographyProps]
   View: [WebView.ViewProps, PhoneView.ViewProps]
+  Zoom: [WebZoom.ZoomProps, PhoneZoom.ZoomProps]
 }
 
 type Equal<A, B> =

@@ -363,6 +363,10 @@
         "ViewThemeConfig"
       ]
     },
+    "./Zoom": {
+      "values": ["Zoom"],
+      "types": ["ZoomEmits", "ZoomProps", "ZoomSlots"]
+    },
     "./engine": {
       "values": [
         "asIs",
