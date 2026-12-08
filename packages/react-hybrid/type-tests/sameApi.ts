@@ -85,6 +85,8 @@ import type * as WebQuote from '@gild-ui/react/Quote'
 import type * as HybridQuote from '@gild-ui/react-hybrid/Quote'
 import type * as WebRadio from '@gild-ui/react/Radio'
 import type * as HybridRadio from '@gild-ui/react-hybrid/Radio'
+import type * as WebRangeInput from '@gild-ui/react/RangeInput'
+import type * as HybridRangeInput from '@gild-ui/react-hybrid/RangeInput'
 import type * as WebRating from '@gild-ui/react/Rating'
 import type * as HybridRating from '@gild-ui/react-hybrid/Rating'
 import type * as WebScrollArea from '@gild-ui/react/ScrollArea'
@@ -154,6 +156,7 @@ type Components = {
   Pressable: [WebPressable.PressableProps, HybridPressable.PressableProps]
   Quote: [WebQuote.QuoteProps, HybridQuote.QuoteProps]
   Radio: [WebRadio.RadioProps, HybridRadio.RadioProps]
+  RangeInput: [WebRangeInput.RangeInputProps, HybridRangeInput.RangeInputProps]
   Rating: [WebRating.RatingProps, HybridRating.RatingProps]
   ScrollArea: [WebScrollArea.ScrollAreaProps, HybridScrollArea.ScrollAreaProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
@@ -220,6 +223,7 @@ type Exported = {
   Pressable: [typeof WebPressable.Pressable, typeof HybridPressable.Pressable]
   Quote: [typeof WebQuote.Quote, typeof HybridQuote.Quote]
   Radio: [typeof WebRadio.Radio, typeof HybridRadio.Radio]
+  RangeInput: [typeof WebRangeInput.RangeInput, typeof HybridRangeInput.RangeInput]
   Rating: [typeof WebRating.Rating, typeof HybridRating.Rating]
   ScrollArea: [typeof WebScrollArea.ScrollArea, typeof HybridScrollArea.ScrollArea]
   Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]

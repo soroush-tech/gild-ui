@@ -357,6 +357,18 @@
         "RadioThemeConfig"
       ]
     },
+    "./RangeInput": {
+      "values": ["RangeInput"],
+      "types": [
+        "RangeInputMark",
+        "RangeInputOwnerState",
+        "RangeInputProps",
+        "RangeInputSlot",
+        "RangeInputThemeConfig",
+        "RangeInputTrack",
+        "RangeInputValueLabel"
+      ]
+    },
     "./Rating": {
       "values": ["Rating"],
       "types": ["RatingOwnerState", "RatingProps", "RatingSlot", "RatingThemeConfig"]
