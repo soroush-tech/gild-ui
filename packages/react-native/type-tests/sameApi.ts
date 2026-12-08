@@ -14,6 +14,8 @@ import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/eng
 import type { ConfigureOptions as PhoneConfigureOptions } from '@gild-ui/react-native/engine'
 import type * as WebAccordion from '@gild-ui/react/Accordion'
 import type * as PhoneAccordion from '@gild-ui/react-native/Accordion'
+import type * as WebAlert from '@gild-ui/react/Alert'
+import type * as PhoneAlert from '@gild-ui/react-native/Alert'
 import type * as WebButton from '@gild-ui/react/Button'
 import type * as PhoneButton from '@gild-ui/react-native/Button'
 import type * as WebCollapse from '@gild-ui/react/Collapse'
@@ -40,6 +42,8 @@ type Components = {
   AccordionDetails: [WebAccordion.AccordionDetailsProps, PhoneAccordion.AccordionDetailsProps]
   AccordionGroup: [WebAccordion.AccordionGroupProps, PhoneAccordion.AccordionGroupProps]
   AccordionSummary: [WebAccordion.AccordionSummaryProps, PhoneAccordion.AccordionSummaryProps]
+  Alert: [WebAlert.AlertProps, PhoneAlert.AlertProps]
+  AlertTitle: [WebAlert.AlertTitleProps, PhoneAlert.AlertTitleProps]
   Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]

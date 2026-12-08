@@ -32,6 +32,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./Accordion": "./src/Accordion/index.ts",
+    "./Alert": "./src/Alert/index.ts",
     "./Button": "./src/Button/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
@@ -69,6 +70,16 @@
         "require": {
           "types": "./dist/Accordion.d.cts",
           "default": "./dist/Accordion.cjs"
+        }
+      },
+      "./Alert": {
+        "import": {
+          "types": "./dist/Alert.d.mts",
+          "default": "./dist/Alert.mjs"
+        },
+        "require": {
+          "types": "./dist/Alert.d.cts",
+          "default": "./dist/Alert.cjs"
         }
       },
       "./Button": {

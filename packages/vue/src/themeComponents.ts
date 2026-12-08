@@ -3,6 +3,8 @@ import type { AccordionActionsThemeConfig } from '@gild-ui/shared/props/Accordio
 import type { AccordionDetailsThemeConfig } from '@gild-ui/shared/props/AccordionDetails'
 import type { AccordionGroupThemeConfig } from '@gild-ui/shared/props/AccordionGroup'
 import type { AccordionSummaryThemeConfig } from '@gild-ui/shared/props/AccordionSummary'
+import type { AlertThemeConfig } from '@gild-ui/shared/props/Alert'
+import type { AlertTitleThemeConfig } from '@gild-ui/shared/props/AlertTitle'
 import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
@@ -26,6 +28,8 @@ export interface ThemeComponents {
   AccordionDetails?: AccordionDetailsThemeConfig
   AccordionGroup?: AccordionGroupThemeConfig
   AccordionSummary?: AccordionSummaryThemeConfig
+  Alert?: AlertThemeConfig
+  AlertTitle?: AlertTitleThemeConfig
   Button?: ButtonThemeConfig
   Collapse?: CollapseThemeConfig
   Flex?: FlexThemeConfig

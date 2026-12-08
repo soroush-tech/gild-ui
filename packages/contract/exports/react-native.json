@@ -62,6 +62,21 @@
         "AccordionTransitionProps"
       ]
     },
+    "./Alert": {
+      "values": ["Alert", "AlertTitle"],
+      "types": [
+        "AlertOwnerState",
+        "AlertProps",
+        "AlertSeverity",
+        "AlertSlot",
+        "AlertThemeConfig",
+        "AlertTitleOwnerState",
+        "AlertTitleProps",
+        "AlertTitleSlot",
+        "AlertTitleThemeConfig",
+        "AlertVariant"
+      ]
+    },
     "./Button": {
       "values": ["Button"],
       "types": [
