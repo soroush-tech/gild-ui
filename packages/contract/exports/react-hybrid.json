@@ -126,6 +126,10 @@
         "LinearProgressVariant"
       ]
     },
+    "./Paper": {
+      "values": ["Paper"],
+      "types": ["PaperElevation", "PaperOwnerState", "PaperProps", "PaperSlot", "PaperThemeConfig"]
+    },
     "./Portal": {
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]

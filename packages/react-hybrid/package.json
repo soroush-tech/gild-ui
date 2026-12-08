@@ -45,6 +45,7 @@
     "./Icon": "./src/Icon/index.ts",
     "./Image": "./src/Image/index.ts",
     "./LinearProgress": "./src/LinearProgress/index.ts",
+    "./Paper": "./src/Paper/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
@@ -339,6 +340,26 @@
         "require": {
           "types": "./dist/web/LinearProgress.d.cts",
           "default": "./dist/web/LinearProgress.cjs"
+        }
+      },
+      "./Paper": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Paper.d.mts",
+            "default": "./dist/native/Paper.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Paper.d.cts",
+            "default": "./dist/native/Paper.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Paper.d.mts",
+          "default": "./dist/web/Paper.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Paper.d.cts",
+          "default": "./dist/web/Paper.cjs"
         }
       },
       "./Portal": {
