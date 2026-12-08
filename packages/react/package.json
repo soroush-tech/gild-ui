@@ -103,6 +103,8 @@
     "./ThemeProvider": "./src/entries/ThemeProvider.ts",
     "./LayoutProvider": "./src/entries/LayoutProvider.ts",
     "./useTheme": "./src/entries/useTheme.ts",
+    "./useSwitchTheme": "./src/entries/useSwitchTheme.ts",
+    "./ThemeScript": "./src/entries/ThemeScript.ts",
     "./useDefaultProps": "./src/entries/useDefaultProps.ts",
     "./useMediaQuery": "./src/entries/useMediaQuery.ts",
     "./withTheme": "./src/entries/withTheme.ts",
@@ -831,6 +833,26 @@
         "require": {
           "types": "./dist/useTheme.d.cts",
           "default": "./dist/useTheme.cjs"
+        }
+      },
+      "./useSwitchTheme": {
+        "import": {
+          "types": "./dist/useSwitchTheme.d.mts",
+          "default": "./dist/useSwitchTheme.mjs"
+        },
+        "require": {
+          "types": "./dist/useSwitchTheme.d.cts",
+          "default": "./dist/useSwitchTheme.cjs"
+        }
+      },
+      "./ThemeScript": {
+        "import": {
+          "types": "./dist/ThemeScript.d.mts",
+          "default": "./dist/ThemeScript.mjs"
+        },
+        "require": {
+          "types": "./dist/ThemeScript.d.cts",
+          "default": "./dist/ThemeScript.cjs"
         }
       },
       "./useDefaultProps": {

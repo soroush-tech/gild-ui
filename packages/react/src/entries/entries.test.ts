@@ -25,8 +25,8 @@ describe('each entry of the styling system', () => {
     configure.mockClear()
   })
 
-  it('is the 14 names of the contract', () => {
-    expect(names).toHaveLength(14)
+  it('is the 16 names of the contract', () => {
+    expect(names).toHaveLength(16)
   })
 
   it.each(names)(

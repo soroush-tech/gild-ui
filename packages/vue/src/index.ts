@@ -2,10 +2,22 @@
 // point of its own where `@gild-ui/react` has one (`@gild-ui/vue/useTheme`).
 export * from './ThemeProvider'
 export * from './useTheme'
+export * from './useSwitchTheme'
+export * from './ThemeScript'
 export * from './useDefaultProps'
 export * from './Direction'
 export { styled } from './styled'
-export { alpha, css, Global, keyframes, negate, StyleSheet, useStyle } from '@umber-style/vue'
+export {
+  alpha,
+  css,
+  Global,
+  keyframes,
+  negate,
+  StyleSheet,
+  useStyle,
+  when,
+  whenScheme,
+} from '@umber-style/vue'
 export type { SlotOverride, SlotProps, StyleOverride } from './overrides'
 export type { ComponentConfig, StyleTheme } from '@gild-ui/shared/theme/themes'
 export type { ThemeComponents } from './themeComponents'

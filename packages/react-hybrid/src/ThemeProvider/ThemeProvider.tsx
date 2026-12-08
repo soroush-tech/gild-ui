@@ -1,16 +1,21 @@
 'use client'
 
-import { createContext, createElement, useContext, type ReactElement } from 'react'
+import { createContext, createElement, useContext, type ReactElement, type ReactNode } from 'react'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
 import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
 import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
 import type { ProviderTheme } from '@gild-ui/shared/theme/exact'
+import {
+  colorSchemesOf,
+  type NamedThemes,
+  type ThemeSetOptions,
+} from '@gild-ui/shared/theme/themeSet'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { platformTheme } from '../engine/platformTheme'
 import { useServedTheme, warnIfUnconfigured } from '../engine/servedTheme'
 import { EngineThemeProvider } from '../engine/styleEngine'
-import type { ThemeProviderOwnProps, ThemeProviderProps } from './ThemeProvider.types'
+import type { ThemeProviderProps, ThemeSetProviderProps } from './ThemeProvider.types'
 
 const noDefaults: ThemeDefaults = {}
 
@@ -37,6 +42,14 @@ const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) =>
   )
 )
 
+// The same for each theme of a set: one record for each record of themes and `defaults`.
+const allWithDefaults = derivedBy(
+  (themes: Readonly<Record<string, Theme>>, defaults: ThemeDefaults): Record<string, Theme> =>
+    Object.fromEntries(
+      Object.entries(themes).map(([name, theme]) => [name, withDefaults(theme, defaults)])
+    )
+)
+
 // The build tool of the app replaces this, so a production build drops the checks below; a program
 // that compiles this source without Node's types still knows the name.
 declare const process: { env: { NODE_ENV?: string } }
@@ -59,36 +72,52 @@ const warnAboutComponents = (components: object | undefined) => {
 const Nesting = createContext(false)
 
 /**
- * The theme of the subtree, on the web and on a phone: one of the app's themes, with `defaults` merged
- * in. The outermost provider of a served page renders the theme given to `configure` until the browser
- * has hydrated it.
+ * The theme of the subtree, on the web and on a phone: one of the app's themes (`theme`), or several named
+ * ones (`themes`) of which the switch shows one, with `defaults` merged in. The outermost provider of a
+ * served page given one theme renders the theme given to `configure` until the browser has hydrated it.
  */
+export function ThemeProvider<Themes extends NamedThemes>(
+  props: Readonly<ThemeSetProviderProps<Themes>>
+): ReactElement
 export function ThemeProvider<T extends ProviderTheme = Theme>(
   props: Readonly<ThemeProviderProps<T>>
 ): ReactElement
-export function ThemeProvider<T extends ProviderTheme = Theme>({
+export function ThemeProvider({
   children,
   theme,
+  themes,
   defaults,
-}: Readonly<ThemeProviderOwnProps<T>>) {
+  colorSchemes,
+  ...set
+}: Readonly<
+  Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
+    children?: ReactNode
+    theme?: Theme | string
+    themes?: Readonly<Record<string, Theme>>
+  }
+>) {
+  const given = typeof theme === 'object' ? theme : undefined
   if (process.env.NODE_ENV !== 'production') {
-    warnAboutComponents(theme?.components)
+    for (const each of themes ? Object.values(themes) : [given]) {
+      warnAboutComponents(each?.components)
+      if (each) warnAboutMissingColors(each)
+    }
     warnIfUnconfigured()
-    if (theme) warnAboutMissingColors(theme)
   }
   const served = useServedTheme(useContext(Nesting))
+  const derivedDefaults = defaults ? sameDefaults(defaults) : noDefaults
+  // With themes every theme is on the page (on a phone, in memory) and the engine shows the chosen one.
+  const props = themes
+    ? {
+        ...set,
+        themes: allWithDefaults(themes, derivedDefaults),
+        theme,
+        colorSchemes: colorSchemesOf(themes, colorSchemes),
+      }
+    : { theme: withDefaults(served ?? given ?? darkTheme, derivedDefaults) }
   return createElement(
     Nesting.Provider,
     { value: true },
-    createElement(
-      EngineThemeProvider,
-      {
-        theme: withDefaults(
-          served ?? theme ?? darkTheme,
-          defaults ? sameDefaults(defaults) : noDefaults
-        ) as never,
-      },
-      children
-    )
+    createElement(EngineThemeProvider, props as never, children)
   )
 }

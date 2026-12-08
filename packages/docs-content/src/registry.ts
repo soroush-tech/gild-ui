@@ -277,8 +277,10 @@ export const entryGuides: Record<string, string> = {
  */
 export const stylingEntries: Record<string, 'theme' | 'style'> = {
   ThemeProvider: 'theme',
+  ThemeScript: 'theme',
   LayoutProvider: 'theme',
   useTheme: 'theme',
+  useSwitchTheme: 'theme',
   useDefaultProps: 'theme',
   useMediaQuery: 'theme',
   withTheme: 'theme',

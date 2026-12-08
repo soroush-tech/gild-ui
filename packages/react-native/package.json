@@ -97,7 +97,8 @@
     "./animated": "./src/animated/index.ts",
     "./engine": "./src/engine/index.ts",
     "./styled": "./src/styled/index.ts",
-    "./useTheme": "./src/useTheme/index.ts"
+    "./useTheme": "./src/useTheme/index.ts",
+    "./useSwitchTheme": "./src/useSwitchTheme/index.ts"
   },
   "types": "./src/index.ts",
   "publishConfig": {
@@ -781,6 +782,16 @@
         "require": {
           "types": "./dist/useTheme.d.cts",
           "default": "./dist/useTheme.cjs"
+        }
+      },
+      "./useSwitchTheme": {
+        "import": {
+          "types": "./dist/useSwitchTheme.d.mts",
+          "default": "./dist/useSwitchTheme.mjs"
+        },
+        "require": {
+          "types": "./dist/useSwitchTheme.d.cts",
+          "default": "./dist/useSwitchTheme.cjs"
         }
       }
     },

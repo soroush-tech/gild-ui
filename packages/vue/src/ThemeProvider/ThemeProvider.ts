@@ -5,6 +5,11 @@ import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/th
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
 import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
 import type { Exact, ProviderTheme } from '@gild-ui/shared/theme/exact'
+import {
+  colorSchemesOf,
+  type NamedThemes,
+  type ThemeSetOptions,
+} from '@gild-ui/shared/theme/themeSet'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 
 /**
@@ -14,6 +19,13 @@ import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
   ? { theme: T & Exact<T, Theme>; defaults?: ThemeDefaults }
   : { theme?: T & Exact<T, Theme>; defaults?: ThemeDefaults }
+
+/**
+ * What the provider takes given several named themes, as `@gild-ui/react`'s: `themes` (`defineThemes`'s
+ * result), `defaultTheme`, the name to show as `theme`, `switchKey`, `colorSchemes`, `system`, `attribute`,
+ * `storageKey` and `defaults`.
+ */
+export type ThemeSetProviderProps<Themes extends NamedThemes> = ThemeSetOptions<Themes>
 
 const noDefaults: ThemeDefaults = {}
 
@@ -35,31 +47,83 @@ const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
   return 'up' in theme.breakpoints ? theme : createTheme(theme, {})
 })
 
-/**
- * The component, generic as the web's: `theme` is inferred and checked (`Exact`). It is written out with
- * `ThemeProviderProps` by name - `defineComponent` keeps no type parameter, and the type it infers would
- * hold the props as this package is built, with no themes registered, out of reach of an app's
- * registration.
- */
-type ThemeProviderComponent = new <T extends ProviderTheme = Theme>(
-  props: ThemeProviderProps<T> & PublicProps
-) => InstanceType<DefineSetupFnComponent<ThemeProviderProps<T>>>
+// The same for each theme of a set: one record for each record of themes and `defaults`.
+const allWithDefaults = derivedBy(
+  (themes: Readonly<Record<string, Theme>>, defaults: ThemeDefaults): Record<string, Theme> =>
+    Object.fromEntries(
+      Object.entries(themes).map(([name, theme]) => [name, withDefaults(theme, defaults)])
+    )
+)
 
 /**
- * The theme of the subtree, with the props of `ThemeProvider` of `@gild-ui/react`: `theme`, `defaults`
- * and the content as the default slot. A provider inside another one renders a wrapper element, which
- * takes `class` and `as`; the outermost one renders none and declares its theme on `:root`.
+ * The component, generic as the web's: `theme` (or `themes`) is inferred and checked (`Exact`). It is
+ * written out with `ThemeProviderProps` by name - `defineComponent` keeps no type parameter, and the type
+ * it infers would hold the props as this package is built, with no themes registered, out of reach of an
+ * app's registration.
+ */
+type ThemeProviderComponent = {
+  new <Themes extends NamedThemes>(
+    props: ThemeSetProviderProps<Themes> & PublicProps
+  ): InstanceType<DefineSetupFnComponent<ThemeSetProviderProps<Themes>>>
+  new <T extends ProviderTheme = Theme>(
+    props: ThemeProviderProps<T> & PublicProps
+  ): InstanceType<DefineSetupFnComponent<ThemeProviderProps<T>>>
+}
+
+/** What the component reads of its props, for either form. */
+type GivenProps = Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
+  theme?: Theme | string
+  themes?: Readonly<Record<string, Theme>>
+}
+
+/**
+ * The theme of the subtree, with the props of `ThemeProvider` of `@gild-ui/react`: `theme`, or `themes`
+ * and the props of a set, `defaults` and the content as the default slot. A provider inside another one
+ * renders a wrapper element, which takes `class` and `as`; the outermost one renders none and declares its
+ * theme on `:root` (with `themes`, every theme of the set, keyed by the attribute `ThemeScript` sets).
  */
 export const ThemeProvider = defineComponent(
-  (props: ThemeProviderProps, { attrs, slots }) =>
+  (props: GivenProps, { attrs, slots }) =>
     () => {
+      const { theme, themes, defaults, colorSchemes, ...set } = props
+      const given = typeof theme === 'object' ? theme : undefined
       // Development only: a theme that lacks a palette colour is warned about once.
-      if (props.theme) warnAboutMissingColors(props.theme)
-      const theme: Theme = withDefaults(
-        props.theme ?? darkTheme,
-        props.defaults ? sameDefaults(props.defaults) : noDefaults
+      for (const each of themes ? Object.values(themes) : [given]) {
+        if (each) warnAboutMissingColors(each)
+      }
+      const derivedDefaults = defaults ? sameDefaults(defaults) : noDefaults
+      if (themes) {
+        return h(
+          EngineThemeProvider,
+          {
+            ...attrs,
+            ...set,
+            theme: theme as string | undefined,
+            themes: allWithDefaults(themes, derivedDefaults),
+            colorSchemes: colorSchemesOf(themes, colorSchemes),
+          },
+          slots
+        )
+      }
+      return h(
+        EngineThemeProvider,
+        { ...attrs, theme: withDefaults(given ?? darkTheme, derivedDefaults) },
+        slots
       )
-      return h(EngineThemeProvider, { ...attrs, theme }, slots)
     },
-  { name: 'ThemeProvider', inheritAttrs: false, props: { theme: null, defaults: null } }
+  {
+    name: 'ThemeProvider',
+    inheritAttrs: false,
+    props: {
+      theme: null,
+      themes: null,
+      defaults: null,
+      defaultTheme: null,
+      switchKey: null,
+      colorSchemes: null,
+      system: null,
+      attribute: null,
+      storageKey: null,
+    },
+  }
 ) as unknown as ThemeProviderComponent

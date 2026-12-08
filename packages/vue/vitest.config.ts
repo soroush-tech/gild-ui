@@ -24,6 +24,26 @@ export default defineConfig({
           environment: 'jsdom',
           setupFiles: ['./vitest.setup.ts'],
           include: ['src/**/*.{test,spec}.{ts,tsx}'],
+          exclude: ['**/*.browser.test.*', '**/node_modules/**'],
+        },
+      },
+      {
+        // Real-browser tier: what jsdom cannot show (the frames a browser paints). Only
+        // *.browser.test.* files run here. The server renderer is bundled up front: found in the
+        // middle of a run, it would reload the browser.
+        optimizeDeps: { include: ['vue/server-renderer'] },
+        test: {
+          name: 'browser',
+          globals: true,
+          setupFiles: ['./vitest.setup.ts'],
+          include: ['src/**/*.browser.test.ts'],
+          api: { port: 51330 },
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+          },
         },
       },
       {

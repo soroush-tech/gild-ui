@@ -1,3 +1,5 @@
+import type { ReactElement } from 'react'
+import type { ThemeScriptOptions } from 'umber-style'
 import type { Register } from '@gild-ui/core/theme'
 import type { ConfigureOptionsOf } from '@gild-ui/shared/engine/configureOptions'
 import type { Theme } from '@gild-ui/shared/theme/themes'
@@ -45,3 +47,15 @@ export type UseServedTheme = (isNested: boolean) => Theme | undefined
 
 /** Warns once, in development, when a provider renders and `configure` never gave the engine a theme. */
 export type WarnIfUnconfigured = () => void
+
+/** The props of `ThemeScript`: the names of the page's themes, its default, and the nonce of its policy. */
+export interface ThemeScriptProps extends ThemeScriptOptions {
+  /** The nonce of the request, when the policy allows scripts by nonce. */
+  readonly nonce?: string
+}
+
+/**
+ * The inline script that puts the stored theme name on `<html>` before the first paint, rendered in the
+ * head of a served page on the web; nothing on a phone, which has no page to paint.
+ */
+export type ThemeScriptComponent = (props: ThemeScriptProps) => ReactElement | null

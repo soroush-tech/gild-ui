@@ -47,6 +47,7 @@ describe('the root entry', () => {
         'LayoutProvider',
         'StyleSheet',
         'ThemeProvider',
+        'ThemeScript',
         'alpha',
         'css',
         'keyframes',
@@ -56,7 +57,10 @@ describe('the root entry', () => {
         'useMediaQuery',
         'useStyle',
         'useStyleValue',
+        'useSwitchTheme',
         'useTheme',
+        'when',
+        'whenScheme',
         'withStyle',
         'withTheme',
       ].sort()

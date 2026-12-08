@@ -4,6 +4,8 @@
 // `./Portal`.
 export * from './ThemeProvider'
 export * from './useTheme'
+export * from './useSwitchTheme'
+export * from './ThemeScript'
 export * from './Direction'
 export * from './styled'
 export { useDefaultProps } from './hooks/useDefaultProps'
@@ -19,6 +21,8 @@ export {
   useMediaQuery,
   useStyle,
   useStyleValue,
+  when,
+  whenScheme,
   withStyle,
   withTheme,
 } from './engine/styleEngine'

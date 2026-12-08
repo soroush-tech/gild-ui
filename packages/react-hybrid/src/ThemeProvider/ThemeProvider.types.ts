@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Register, ThemeDefaults } from '@gild-ui/core/theme'
 import type { Exact } from '@gild-ui/shared/theme/exact'
+import type { NamedThemes, ThemeSetOptions } from '@gild-ui/shared/theme/themeSet'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 
 // The props of `@gild-ui/react`'s provider, declared again: the web declares them in its component file,
@@ -40,3 +41,11 @@ export interface RegisteredThemeProviderProps<T> {
 export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
   ? RegisteredThemeProviderProps<T>
   : ThemeProviderOwnProps<T>
+
+/**
+ * The props given several named themes (`themes`, `defineThemes`'s result): the page shows one of them,
+ * `useSwitchTheme` switches it and `ThemeScript` applies the stored choice before the first paint.
+ */
+export interface ThemeSetProviderProps<Themes extends NamedThemes> extends ThemeSetOptions<Themes> {
+  children?: ReactNode
+}

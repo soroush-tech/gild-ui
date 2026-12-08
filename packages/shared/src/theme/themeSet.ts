@@ -1,0 +1,96 @@
+import type { Register, ThemeDefaults } from '@gild-ui/core/theme'
+import type { Exact, ProviderTheme } from './exact'
+import type { Theme } from './themes'
+
+/**
+ * The themes of a provider that has several, one for each name: what `defineThemes` returns. The type
+ * parameter of the provider's form given `themes` only asks for an object (each theme is checked by
+ * `ThemeSetOptions`), so `typeof ThemeProvider<T>` names its form given one theme, as before.
+ */
+export type NamedThemes = object
+
+/** The names of a set of themes. */
+export type ThemeName<Themes> = keyof Themes & string
+
+/**
+ * The themes `useSwitchTheme` names by default: the registered ones (`Register`'s `themes`), so `setTheme`
+ * takes their names; any name while the app registers none.
+ */
+export type RegisteredThemes = Register extends { themes: infer Themes extends object }
+  ? Themes
+  : Record<string, unknown>
+
+/**
+ * What `useSwitchTheme` returns in React: the chosen name (undefined on a server and while the page
+ * hydrates) and the function that chooses another.
+ */
+export type SwitchTheme<Themes = RegisteredThemes> = readonly [
+  name: ThemeName<Themes> | undefined,
+  setTheme: (name: ThemeName<Themes>) => void,
+]
+
+/** The colour scheme of a theme. */
+type Scheme = 'light' | 'dark'
+
+/**
+ * The props of `ThemeProvider` given several named themes, shared by every platform package (React adds
+ * `children`, Vue has a default slot). `Themes` is inferred from `themes`; `defaultTheme`, `theme`,
+ * `colorSchemes` and `system` take its names only.
+ */
+export interface ThemeSetOptions<Themes extends NamedThemes> {
+  /**
+   * One theme for each name (`defineThemes({ light, dark }, components)`), each checked as `theme` is. A
+   * name is letters, digits, underscores and hyphens, and none is `system`.
+   */
+  themes: Themes & {
+    readonly [K in keyof Themes]: K extends 'system'
+      ? never
+      : ProviderTheme & Exact<Themes[K], Theme>
+  }
+  /**
+   * The name shown while nothing is chosen, or `'system'` to follow the system's colour scheme. Required on
+   * the outermost provider and on one with a `switchKey`; a provider inside another one with themes takes
+   * the default of the switch above.
+   */
+  defaultTheme?: NoInfer<ThemeName<Themes>> | 'system'
+  /** The name to show: the provider then follows this prop, not its switch. */
+  theme?: NoInfer<ThemeName<Themes>>
+  /**
+   * A provider inside another one only: a key, unique in the app, that gives it a switch of its own, which
+   * `useSwitchTheme(switchKey)` reads and sets. Without one it follows the switch above.
+   */
+  switchKey?: string
+  /**
+   * The colour scheme of each name. Each theme's own `colorScheme` by default: give it where a name shows
+   * another scheme than its theme says.
+   */
+  colorSchemes?: { readonly [K in NoInfer<ThemeName<Themes>>]?: Scheme }
+  /** The names that `'system'` picks for a light and a dark preference. Default `light` and `dark`. */
+  system?: { readonly light: NoInfer<ThemeName<Themes>>; readonly dark: NoInfer<ThemeName<Themes>> }
+  /** The attribute of `<html>` (or of the provider's element, with a `switchKey`) that holds the name. Default `data-theme`. */
+  attribute?: `data-${string}`
+  /** The `localStorage` key of the stored choice. Default `umber-theme` (`umber-theme:<switchKey>` with a `switchKey`). */
+  storageKey?: string
+  /**
+   * Optional component default token/variant keys, merged into every theme of the set
+   * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
+   */
+  defaults?: ThemeDefaults
+}
+
+/**
+ * The colour scheme of each name of a set: what each theme says (`colorScheme`), the given ones winning. A
+ * nested provider that swaps the names (`{ light: dark, dark: light }`) so declares the scheme of what it
+ * shows, and `whenScheme` matches a name of the app's own (`brand`) by its theme.
+ */
+export function colorSchemesOf(
+  themes: Readonly<Record<string, object>>,
+  given: Readonly<Record<string, Scheme | undefined>> | undefined
+): Record<string, Scheme> {
+  const schemes: Record<string, Scheme> = {}
+  for (const [name, theme] of Object.entries(themes)) {
+    const scheme = given?.[name] ?? Reflect.get(theme, 'colorScheme')
+    if (scheme === 'light' || scheme === 'dark') schemes[name] = scheme
+  }
+  return schemes
+}

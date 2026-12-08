@@ -9,11 +9,12 @@ const phone = exportList('react-native')
 const modules = await loadEntries(phone, (file) => import(file))
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria
-// bookkeeping of its modal, its engine's style sheet and the cache that writes it.
+// bookkeeping of its modal, its engine's style sheet and the cache that writes it, and the script that
+// applies the stored theme before a page's first paint (a phone has no page to paint).
 const left: Record<string, Names> = {
   '.': {
-    values: ['Global', 'LayoutProvider', 'useStyleValue'],
-    types: ['CSSObject', 'LayoutProviderProps', 'LiveValue'],
+    values: ['Global', 'LayoutProvider', 'ThemeScript', 'useStyleValue'],
+    types: ['CSSObject', 'LayoutProviderProps', 'LiveValue', 'ThemeScriptProps'],
   },
   './engine': {
     values: ['CacheProvider', 'createCache', 'globalStyles', 'setNonceSource', 'styleCache'],

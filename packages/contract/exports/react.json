@@ -8,6 +8,7 @@
         "LayoutProvider",
         "StyleSheet",
         "ThemeProvider",
+        "ThemeScript",
         "alpha",
         "css",
         "keyframes",
@@ -17,7 +18,10 @@
         "useMediaQuery",
         "useStyle",
         "useStyleValue",
+        "useSwitchTheme",
         "useTheme",
+        "when",
+        "whenScheme",
         "withStyle",
         "withTheme"
       ],
@@ -31,7 +35,10 @@
         "SlotProps",
         "StyleOverride",
         "StyleTheme",
-        "ThemeComponents"
+        "SwitchTheme",
+        "ThemeComponents",
+        "ThemeScriptProps",
+        "ThemeSetProviderProps"
       ]
     },
     "./Accordion": {
@@ -770,7 +777,11 @@
     },
     "./ThemeProvider": {
       "values": ["ThemeProvider"],
-      "types": []
+      "types": ["ThemeSetProviderProps"]
+    },
+    "./ThemeScript": {
+      "values": ["ThemeScript"],
+      "types": ["ThemeScriptProps"]
     },
     "./ToggleButton": {
       "values": ["ToggleButton", "ToggleButtonGroup", "ToggleButtonGroupContext"],
@@ -857,7 +868,7 @@
       ]
     },
     "./css": {
-      "values": ["alpha", "css", "negate"],
+      "values": ["alpha", "css", "negate", "when", "whenScheme"],
       "types": []
     },
     "./engine": {
@@ -910,6 +921,10 @@
     "./useStyle": {
       "values": ["useStyle", "useStyleValue"],
       "types": ["LiveValue"]
+    },
+    "./useSwitchTheme": {
+      "values": ["useSwitchTheme"],
+      "types": ["SwitchTheme"]
     },
     "./useTheme": {
       "values": ["useTheme"],

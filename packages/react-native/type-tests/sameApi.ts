@@ -12,6 +12,8 @@
 import type { ComponentType } from 'react'
 import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/engine'
 import type { ConfigureOptions as PhoneConfigureOptions } from '@gild-ui/react-native/engine'
+import type * as WebRoot from '@gild-ui/react'
+import type * as PhoneRoot from '@gild-ui/react-native'
 import type * as WebAccordion from '@gild-ui/react/Accordion'
 import type * as PhoneAccordion from '@gild-ui/react-native/Accordion'
 import type * as WebAlert from '@gild-ui/react/Alert'
@@ -308,4 +310,15 @@ export const sameThemeTypes: [
   Equal<WebView.ViewSlot, PhoneView.ViewSlot>,
   Equal<WebView.ViewColorToken, PhoneView.ViewColorToken>,
   Equal<Omit<WebConfigureOptions, 'plugins'>, Omit<PhoneConfigureOptions, 'plugins' | 'animated'>>,
-] = [true, true, true, true]
+  // The theme switch: the provider given `themes`, and the hook.
+  Equal<SetForm<typeof WebRoot.ThemeProvider>, SetForm<typeof PhoneRoot.ThemeProvider>>,
+  Equal<typeof WebRoot.useSwitchTheme, typeof PhoneRoot.useSwitchTheme>,
+] = [true, true, true, true, true, true]
+
+/** The props of the provider's first form, the one given `themes`. */
+type SetForm<Provider> = Provider extends {
+  (props: infer Props): unknown
+  (props: never): unknown
+}
+  ? Props
+  : never

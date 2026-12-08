@@ -66,7 +66,9 @@
     "./animated": "./src/animated/index.ts",
     "./engine": "./src/engine/index.ts",
     "./styled": "./src/styled/index.ts",
-    "./useTheme": "./src/useTheme/index.ts"
+    "./useTheme": "./src/useTheme/index.ts",
+    "./useSwitchTheme": "./src/useSwitchTheme/index.ts",
+    "./ThemeScript": "./src/ThemeScript/index.ts"
   },
   "types": "./src/index.ts",
   "publishConfig": {
@@ -790,6 +792,46 @@
         "require": {
           "types": "./dist/web/useTheme.d.cts",
           "default": "./dist/web/useTheme.cjs"
+        }
+      },
+      "./useSwitchTheme": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/useSwitchTheme.d.mts",
+            "default": "./dist/native/useSwitchTheme.mjs"
+          },
+          "require": {
+            "types": "./dist/web/useSwitchTheme.d.cts",
+            "default": "./dist/native/useSwitchTheme.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/useSwitchTheme.d.mts",
+          "default": "./dist/web/useSwitchTheme.mjs"
+        },
+        "require": {
+          "types": "./dist/web/useSwitchTheme.d.cts",
+          "default": "./dist/web/useSwitchTheme.cjs"
+        }
+      },
+      "./ThemeScript": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/ThemeScript.d.mts",
+            "default": "./dist/native/ThemeScript.mjs"
+          },
+          "require": {
+            "types": "./dist/web/ThemeScript.d.cts",
+            "default": "./dist/native/ThemeScript.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/ThemeScript.d.mts",
+          "default": "./dist/web/ThemeScript.mjs"
+        },
+        "require": {
+          "types": "./dist/web/ThemeScript.d.cts",
+          "default": "./dist/web/ThemeScript.cjs"
         }
       }
     },

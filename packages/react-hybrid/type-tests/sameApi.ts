@@ -163,6 +163,14 @@ type Equal<A, B> =
 // provider's props name the theme types each package compiles in).
 type Mutual<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
 
+// The props of the provider's first form, the one given `themes`.
+type SetProps<Provider> = Provider extends {
+  (props: infer Props): unknown
+  (props: never): unknown
+}
+  ? Props
+  : never
+
 type PlatformMembers = 'style' | 'slotProps'
 // The props a component passes to a part of it have a `style` too, as have those of a component it is
 // given to draw a part with.
@@ -246,4 +254,8 @@ export const sameThemeTypes: [
     Omit<NonNullable<WebRoot.SlotProps<'root'>['root']>, 'style'>,
     Omit<NonNullable<HybridRoot.SlotProps<'root'>['root']>, 'style'>
   >,
-] = [true, true, true, true, true, true, true, true, true]
+  // The theme switch: a provider given `themes`, the hook and the script of the head.
+  Mutual<SetProps<typeof WebRoot.ThemeProvider>, SetProps<typeof HybridRoot.ThemeProvider>>,
+  Equal<typeof WebRoot.useSwitchTheme, typeof HybridRoot.useSwitchTheme>,
+  Equal<WebRoot.ThemeScriptProps, HybridRoot.ThemeScriptProps>,
+] = [true, true, true, true, true, true, true, true, true, true, true, true]

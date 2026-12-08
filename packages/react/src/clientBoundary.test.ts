@@ -48,6 +48,7 @@ const serverEntries = [
     'next',
     'server',
     'LayoutProvider',
+    'ThemeScript',
     'css',
     'keyframes',
     'styled',

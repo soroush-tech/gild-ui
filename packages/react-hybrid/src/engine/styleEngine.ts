@@ -32,9 +32,12 @@ export {
   useMediaQuery,
   useStyle,
   useStyleValue,
+  useSwitchTheme as engineUseSwitchTheme,
   useTheme,
   val,
   variable,
+  when,
+  whenScheme,
   withStyle,
   withTheme,
 } from 'umber-style/react-hybrid'

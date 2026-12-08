@@ -4,6 +4,11 @@ import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
 import type { Exact, ProviderTheme } from '@gild-ui/shared/theme/exact'
+import {
+  colorSchemesOf,
+  type NamedThemes,
+  type ThemeSetOptions,
+} from '@gild-ui/shared/theme/themeSet'
 import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
@@ -43,6 +48,14 @@ export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
   ? RegisteredThemeProviderProps<T>
   : ThemeProviderOwnProps<T>
 
+/**
+ * The props given several named themes (`themes`, `defineThemes`'s result): the page shows one of them,
+ * `useSwitchTheme` switches it and `ThemeScript` applies the stored choice before the first paint.
+ */
+export interface ThemeSetProviderProps<Themes extends NamedThemes> extends ThemeSetOptions<Themes> {
+  children?: ReactNode
+}
+
 const noDefaults: ThemeDefaults = {}
 
 // The first `defaults` object of each content stands for every object of that content: a literal
@@ -65,6 +78,14 @@ const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
   if (defaults !== noDefaults) return createTheme(theme, { defaults })
   return 'up' in theme.breakpoints ? theme : createTheme(theme, {})
 })
+
+// The same for each theme of a set: one record for each record of themes and `defaults`.
+const allWithDefaults = derivedBy(
+  (themes: Readonly<Record<string, Theme>>, defaults: ThemeDefaults): Record<string, Theme> =>
+    Object.fromEntries(
+      Object.entries(themes).map(([name, theme]) => [name, withDefaults(theme, defaults)])
+    )
+)
 
 // The build tool of the app replaces this, so a production build drops the check below; a program
 // that compiles this source without Node's types still knows the name.
@@ -113,27 +134,54 @@ const useServedTheme = () => {
   return nested || hydrated ? undefined : getEngine().givenTheme
 }
 
+/**
+ * The theme of the subtree: one theme (`theme`), or several named ones (`themes`), of which the page shows
+ * the one chosen. With `themes` the outermost provider is the switch of the page (`useSwitchTheme()`); every
+ * theme is on the page as CSS, so a switch renders no styled component again.
+ */
+export function ThemeProvider<Themes extends NamedThemes>(
+  props: Readonly<ThemeSetProviderProps<Themes>>
+): ReactElement
 export function ThemeProvider<T extends ProviderTheme = Theme>(
   props: Readonly<ThemeProviderProps<T>>
 ): ReactElement
-export function ThemeProvider<T extends ProviderTheme = Theme>({
+export function ThemeProvider({
   children,
   theme,
+  themes,
   defaults,
-}: Readonly<ThemeProviderOwnProps<T>>) {
+  colorSchemes,
+  ...set
+}: Readonly<
+  Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
+    children?: ReactNode
+    theme?: Theme | string
+    themes?: Readonly<Record<string, Theme>>
+  }
+>) {
+  const given = typeof theme === 'object' ? theme : undefined
   if (process.env.NODE_ENV !== 'production') {
-    warnAboutComponents(theme?.components)
+    for (const each of themes ? Object.values(themes) : [given]) {
+      warnAboutComponents(each?.components)
+      if (each) warnAboutMissingColors(each)
+    }
     warnAboutUnconfigured()
-    if (theme) warnAboutMissingColors(theme)
   }
   const served = useServedTheme()
-  const provider = (
+  const derivedDefaults = defaults ? sameDefaults(defaults) : noDefaults
+  // With themes, every theme is on the page and the engine shows the chosen one: the served theme is
+  // its default, which the server renders and the browser hydrates on.
+  const provider = themes ? (
     <DefaultThemeProvider
-      theme={withDefaults(
-        served ?? theme ?? darkTheme,
-        defaults ? sameDefaults(defaults) : noDefaults
-      )}
+      {...set}
+      themes={allWithDefaults(themes, derivedDefaults)}
+      theme={theme as string | undefined}
+      colorSchemes={colorSchemesOf(themes, colorSchemes)}
     >
+      {children}
+    </DefaultThemeProvider>
+  ) : (
+    <DefaultThemeProvider theme={withDefaults(served ?? given ?? darkTheme, derivedDefaults)}>
       {children}
     </DefaultThemeProvider>
   )

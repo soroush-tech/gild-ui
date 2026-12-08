@@ -76,5 +76,12 @@ export const providers = (
     <ThemeProvider theme={pill.light}>pill</ThemeProvider>
     {/* @ts-expect-error -- `OtherWidget` is no component of the built-in theme */}
     <ThemeProvider theme={other.light}>other</ThemeProvider>
+    <ThemeProvider themes={{ light, dark: darkTheme }} defaultTheme="light">
+      a set
+    </ThemeProvider>
+    {/* @ts-expect-error -- `palette.ocean` is a key the built-in theme lacks, in a set too */}
+    <ThemeProvider themes={{ light, ocean }} defaultTheme="light">
+      ocean
+    </ThemeProvider>
   </>
 )

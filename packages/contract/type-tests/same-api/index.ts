@@ -63,7 +63,10 @@ import type {
   ViewSlots,
 } from '@gild-ui/vue/View'
 import type { ConfigureOptions as VueConfigureOptions } from '@gild-ui/vue/engine'
-import type { ThemeProviderProps as VueThemeProviderProps } from '@gild-ui/vue/ThemeProvider'
+import type {
+  ThemeProviderProps as VueThemeProviderProps,
+  ThemeSetProviderProps as VueThemeSetProviderProps,
+} from '@gild-ui/vue/ThemeProvider'
 import type { CollapseProps as WebCollapse } from '@gild-ui/react/Collapse'
 import type {
   CollapseProps as VueCollapse,
@@ -541,7 +544,20 @@ export const sameThemeTypes: [
     VueThemeProviderProps<Theme>['theme']
   >,
   Equal<Parameters<typeof WebThemeProvider>[0]['defaults'], VueThemeProviderProps['defaults']>,
-] = [true, true, true, true, true, true]
+  // The provider given `themes`: the same props on both, but React's `children` (Vue's default slot).
+  Equal<
+    Omit<SetForm<typeof WebThemeProvider>, 'children'>,
+    Readonly<VueThemeSetProviderProps<object>>
+  >,
+] = [true, true, true, true, true, true, true]
+
+/** The props of the provider's first form, the one given `themes`. */
+type SetForm<Provider> = Provider extends {
+  (props: infer Props): unknown
+  (props: never): unknown
+}
+  ? Props
+  : never
 
 // --- The components of the second round ------------------------------------------
 
