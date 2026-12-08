@@ -128,6 +128,8 @@ import type * as WebToggleButton from '@gild-ui/react/ToggleButton'
 import type * as PhoneToggleButton from '@gild-ui/react-native/ToggleButton'
 import type * as WebTooltip from '@gild-ui/react/Tooltip'
 import type * as PhoneTooltip from '@gild-ui/react-native/Tooltip'
+import type * as WebTransferList from '@gild-ui/react/TransferList'
+import type * as PhoneTransferList from '@gild-ui/react-native/TransferList'
 import type * as WebTypography from '@gild-ui/react/Typography'
 import type * as PhoneTypography from '@gild-ui/react-native/Typography'
 import type * as WebView from '@gild-ui/react/View'
@@ -237,6 +239,7 @@ type Components = {
   ]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]
   TooltipGroup: [WebTooltip.TooltipGroupProps, PhoneTooltip.TooltipGroupProps]
+  TransferList: [WebTransferList.TransferListProps, PhoneTransferList.TransferListProps]
   Typography: [WebTypography.TypographyProps, PhoneTypography.TypographyProps]
   View: [WebView.ViewProps, PhoneView.ViewProps]
   Zoom: [WebZoom.ZoomProps, PhoneZoom.ZoomProps]

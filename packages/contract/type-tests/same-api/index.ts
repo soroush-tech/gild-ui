@@ -283,6 +283,12 @@ import type {
   AutocompleteProps as VueAutocomplete,
   AutocompleteSlots,
 } from '@gild-ui/vue/Autocomplete'
+import type { TransferListProps as WebTransferList } from '@gild-ui/react/TransferList'
+import type {
+  TransferListEmits,
+  TransferListProps as VueTransferList,
+  TransferListSlots,
+} from '@gild-ui/vue/TransferList'
 import type {
   TooltipProps as WebTooltip,
   TooltipGroupProps as WebTooltipGroup,
@@ -629,6 +635,7 @@ interface VueAdds {
   Rating: 'modelValue'
   RangeInput: 'modelValue'
   Autocomplete: 'modelValue'
+  TransferList: 'modelValue'
   Tabs: 'modelValue'
   TabContext: 'modelValue'
 }
@@ -1476,6 +1483,21 @@ export const autocomplete: [
     keyof AutocompleteEmits<string, false>,
     'change' | 'inputChange' | 'update:modelValue' | 'update:inputValue'
   >,
+] = [true, true, true, true, true, true, true]
+
+export const transferList: [
+  SameProps<
+    WebTransferList,
+    VueTransferList,
+    keyof TransferListSlots | OwnForm<'TransferList'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebTransferList, VueTransferList, VueAdd<'TransferList'>, VueAttributes>,
+  SameSlots<WebTransferList, TransferListSlots, NotSlot<'TransferList'>>,
+  SameThemeSlots<WebTransferList, VueTransferList>,
+  SameSlotAttributes<WebTransferList, VueTransferList>,
+  SameStyle<WebTransferList, VueTransferList>,
+  Equal<keyof TransferListEmits, 'change' | 'update:modelValue'>,
 ] = [true, true, true, true, true, true, true]
 
 export const tooltip: [

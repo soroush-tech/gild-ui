@@ -136,6 +136,7 @@ import { NumberInput as ReactNumberInput } from '@gild-ui/react/NumberInput'
 import { Rating as ReactRating } from '@gild-ui/react/Rating'
 import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
 import { Autocomplete as ReactAutocomplete } from '@gild-ui/react/Autocomplete'
+import { TransferList as ReactTransferList } from '@gild-ui/react/TransferList'
 import { Tooltip as ReactTooltip } from '@gild-ui/react/Tooltip'
 import {
   ContextMenu as ReactContextMenu,
@@ -149,6 +150,7 @@ import { NumberInput } from '@gild-ui/vue/NumberInput'
 import { Rating } from '@gild-ui/vue/Rating'
 import { RangeInput } from '@gild-ui/vue/RangeInput'
 import { Autocomplete } from '@gild-ui/vue/Autocomplete'
+import { TransferList } from '@gild-ui/vue/TransferList'
 import { Tooltip } from '@gild-ui/vue/Tooltip'
 import { ContextMenu, Menu, MenuDivider, MenuList } from '@gild-ui/vue/Menu'
 import { MenuItem } from '@gild-ui/vue/MenuItem'
@@ -3386,6 +3388,58 @@ const cases: ReadonlyArray<{
         h(Autocomplete, { options: ['Oslo', 'Rome'] }),
         h(FormHelperText, null, () => 'Pick one'),
       ]),
+  },
+  {
+    name: 'TransferList',
+    web: () =>
+      createElement(ReactTransferList, {
+        id: 't',
+        items: transferItems,
+        'aria-label': 'People',
+      }),
+    vue: () => h(TransferList, { id: 't', items: transferItems, 'aria-label': 'People' }),
+  },
+  {
+    name: 'TransferList with select-all boxes, the move-all buttons and a value',
+    web: () =>
+      createElement(ReactTransferList, {
+        id: 't',
+        items: transferItems,
+        hasSelectAll: true,
+        shouldShowMoveAll: true,
+        defaultValue: ['b'],
+        leftLabel: 'Out',
+        rightLabel: 'In',
+      }),
+    vue: () =>
+      h(TransferList, {
+        id: 't',
+        items: transferItems,
+        hasSelectAll: true,
+        shouldShowMoveAll: true,
+        defaultValue: ['b'],
+        leftLabel: 'Out',
+        rightLabel: 'In',
+      }),
+  },
+  {
+    name: 'TransferList disabled and in error',
+    web: () =>
+      createElement(ReactTransferList, {
+        id: 't',
+        items: transferItems,
+        disabled: true,
+        error: true,
+        color: 'secondary',
+      }),
+    vue: () =>
+      h(TransferList, {
+        id: 't',
+        items: transferItems,
+        disabled: true,
+        error: true,
+        color: 'secondary',
+      }),
   },
   {
     name: 'MenuList with a radio row, a shortcut, an icon, a disabled row with a note and an action',

@@ -90,6 +90,7 @@
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./ToggleButton": "./src/ToggleButton/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
+    "./TransferList": "./src/TransferList/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
     "./Zoom": "./src/Zoom/index.ts",
@@ -708,6 +709,16 @@
         "require": {
           "types": "./dist/Tooltip.d.cts",
           "default": "./dist/Tooltip.cjs"
+        }
+      },
+      "./TransferList": {
+        "import": {
+          "types": "./dist/TransferList.d.mts",
+          "default": "./dist/TransferList.mjs"
+        },
+        "require": {
+          "types": "./dist/TransferList.d.cts",
+          "default": "./dist/TransferList.cjs"
         }
       },
       "./Typography": {

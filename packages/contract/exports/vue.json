@@ -961,6 +961,19 @@
         "TooltipThemeConfig"
       ]
     },
+    "./TransferList": {
+      "values": ["TransferList"],
+      "types": [
+        "TransferListEmits",
+        "TransferListItem",
+        "TransferListOwnerState",
+        "TransferListProps",
+        "TransferListSlot",
+        "TransferListSlots",
+        "TransferListThemeConfig",
+        "TransferListValue"
+      ]
+    },
     "./Typography": {
       "values": ["Typography"],
       "types": [

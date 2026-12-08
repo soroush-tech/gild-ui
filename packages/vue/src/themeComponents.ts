@@ -76,6 +76,7 @@ import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { ToggleButtonThemeConfig } from '@gild-ui/shared/props/ToggleButton'
 import type { ToggleButtonGroupThemeConfig } from '@gild-ui/shared/props/ToggleButtonGroup'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
+import type { TransferListThemeConfig } from '@gild-ui/shared/props/TransferList'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
 import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
 import type { BreadcrumbsThemeConfig } from './Breadcrumbs/Breadcrumbs.types'
@@ -168,6 +169,7 @@ export interface ThemeComponents {
   ToggleButton?: ToggleButtonThemeConfig
   ToggleButtonGroup?: ToggleButtonGroupThemeConfig
   Tooltip?: TooltipThemeConfig
+  TransferList?: TransferListThemeConfig
   Typography?: TypographyThemeConfig
   View?: ViewThemeConfig
 }

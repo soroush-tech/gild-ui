@@ -59,6 +59,7 @@
     "TextInput",
     "ToggleButton",
     "Tooltip",
+    "TransferList",
     "Typography",
     "View",
     "Zoom"
@@ -122,6 +123,7 @@
     "TextInput",
     "ToggleButton",
     "Tooltip",
+    "TransferList",
     "Typography",
     "View",
     "Zoom"

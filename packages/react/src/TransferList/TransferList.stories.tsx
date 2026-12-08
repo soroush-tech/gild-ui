@@ -13,7 +13,8 @@ import { m, p } from '../utils/test/storiesArgs'
 import { buttonColorTokens, textInputSizeTokens } from '../utils/test/storiesOptions'
 import { exampleArgs } from '../utils/test/renderExample'
 import { transferListCatalog } from '@gild-ui/core/catalog/entries'
-import { TransferList, type TransferListProps, type TransferListValue } from './TransferList'
+import { TransferList } from './TransferList'
+import type { TransferListProps, TransferListValue } from './TransferList.types'
 
 const meta: Meta<typeof TransferList> = {
   title: 'Theme/TransferList',

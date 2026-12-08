@@ -61,6 +61,7 @@ import * as NumberInput from './NumberInput'
 import * as Rating from './Rating'
 import * as RangeInput from './RangeInput'
 import * as Autocomplete from './Autocomplete'
+import * as TransferList from './TransferList'
 import * as Tooltip from './Tooltip'
 import * as Menu from './Menu'
 import * as MenuItem from './MenuItem'
@@ -142,6 +143,7 @@ const entries = {
   './Rating': Rating,
   './RangeInput': RangeInput,
   './Autocomplete': Autocomplete,
+  './TransferList': TransferList,
   './Tooltip': Tooltip,
   './Menu': Menu,
   './MenuItem': MenuItem,
