@@ -16,6 +16,7 @@ import * as Avatar from './Avatar'
 import * as Backdrop from './Backdrop'
 import * as Badge from './Badge'
 import * as ButtonGroup from './ButtonGroup'
+import * as CircularProgress from './CircularProgress'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
@@ -54,6 +55,7 @@ const entries = {
   './Backdrop': Backdrop,
   './Badge': Badge,
   './ButtonGroup': ButtonGroup,
+  './CircularProgress': CircularProgress,
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,
@@ -92,6 +94,7 @@ const added: Record<string, Names> = {
   './ButtonGroup': { values: [], types: ['ButtonGroupSlots'] },
   './Card': { values: [], types: ['CardSlots'] },
   './Chip': { values: [], types: ['ChipSlots'] },
+  './CircularProgress': { values: [], types: ['CircularProgressSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
   './Form': { values: [], types: ['FormSlots'] },

@@ -18,6 +18,7 @@ import * as Avatar from './Avatar'
 import * as Backdrop from './Backdrop'
 import * as Badge from './Badge'
 import * as ButtonGroup from './ButtonGroup'
+import * as CircularProgress from './CircularProgress'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
@@ -61,6 +62,7 @@ const entries = {
   './Backdrop': Backdrop,
   './Badge': Badge,
   './ButtonGroup': ButtonGroup,
+  './CircularProgress': CircularProgress,
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,

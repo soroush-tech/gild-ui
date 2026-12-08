@@ -13,6 +13,7 @@ import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
 import type { ButtonGroupThemeConfig } from '@gild-ui/shared/props/ButtonGroup'
 import type { CardThemeConfig } from '@gild-ui/shared/props/Card'
 import type { ChipThemeConfig } from '@gild-ui/shared/props/Chip'
+import type { CircularProgressThemeConfig } from '@gild-ui/shared/props/CircularProgress'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
 import type { FormThemeConfig } from '@gild-ui/shared/props/Form'
@@ -50,6 +51,7 @@ export interface ThemeComponents {
   ButtonGroup?: ButtonGroupThemeConfig
   Card?: CardThemeConfig
   Chip?: ChipThemeConfig
+  CircularProgress?: CircularProgressThemeConfig
   Collapse?: CollapseThemeConfig
   Flex?: FlexThemeConfig
   Form?: FormThemeConfig

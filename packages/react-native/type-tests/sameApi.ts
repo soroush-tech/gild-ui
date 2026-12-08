@@ -34,6 +34,8 @@ import type * as WebCard from '@gild-ui/react/Card'
 import type * as PhoneCard from '@gild-ui/react-native/Card'
 import type * as WebChip from '@gild-ui/react/Chip'
 import type * as PhoneChip from '@gild-ui/react-native/Chip'
+import type * as WebCircularProgress from '@gild-ui/react/CircularProgress'
+import type * as PhoneCircularProgress from '@gild-ui/react-native/CircularProgress'
 import type * as WebCollapse from '@gild-ui/react/Collapse'
 import type * as PhoneCollapse from '@gild-ui/react-native/Collapse'
 import type * as WebDirection from '@gild-ui/react/Direction'
@@ -77,6 +79,10 @@ type Components = {
   ButtonGroup: [WebButtonGroup.ButtonGroupProps, PhoneButtonGroup.ButtonGroupProps]
   Card: [WebCard.CardProps, PhoneCard.CardProps]
   Chip: [WebChip.ChipProps, PhoneChip.ChipProps]
+  CircularProgress: [
+    WebCircularProgress.CircularProgressProps,
+    PhoneCircularProgress.CircularProgressProps,
+  ]
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]
   Flex: [WebFlex.FlexProps, PhoneFlex.FlexProps]

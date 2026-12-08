@@ -172,6 +172,18 @@
         "ChipVariant"
       ]
     },
+    "./CircularProgress": {
+      "values": ["CircularProgress"],
+      "types": [
+        "CircularProgressColor",
+        "CircularProgressEasing",
+        "CircularProgressOwnerState",
+        "CircularProgressProps",
+        "CircularProgressSlot",
+        "CircularProgressThemeConfig",
+        "CircularProgressVariant"
+      ]
+    },
     "./Collapse": {
       "values": ["Collapse"],
       "types": [

@@ -41,6 +41,7 @@
     "./ButtonGroup": "./src/ButtonGroup/index.ts",
     "./Card": "./src/Card/index.ts",
     "./Chip": "./src/Chip/index.ts",
+    "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
@@ -179,6 +180,16 @@
         "require": {
           "types": "./dist/Chip.d.cts",
           "default": "./dist/Chip.cjs"
+        }
+      },
+      "./CircularProgress": {
+        "import": {
+          "types": "./dist/CircularProgress.d.mts",
+          "default": "./dist/CircularProgress.mjs"
+        },
+        "require": {
+          "types": "./dist/CircularProgress.d.cts",
+          "default": "./dist/CircularProgress.cjs"
         }
       },
       "./Collapse": {
