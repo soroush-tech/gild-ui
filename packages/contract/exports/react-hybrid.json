@@ -51,6 +51,19 @@
       "values": ["Backdrop"],
       "types": ["BackdropOwnerState", "BackdropProps", "BackdropSlot", "BackdropThemeConfig"]
     },
+    "./Badge": {
+      "values": ["Badge"],
+      "types": [
+        "BadgeAnchorOrigin",
+        "BadgeColor",
+        "BadgeOverlap",
+        "BadgeOwnerState",
+        "BadgeProps",
+        "BadgeSlot",
+        "BadgeThemeConfig",
+        "BadgeVariant"
+      ]
+    },
     "./CircularProgress": {
       "values": ["CircularProgress"],
       "types": [

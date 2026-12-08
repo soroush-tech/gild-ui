@@ -19,6 +19,8 @@ import type * as WebAvatar from '@gild-ui/react/Avatar'
 import type * as HybridAvatar from '@gild-ui/react-hybrid/Avatar'
 import type * as WebBackdrop from '@gild-ui/react/Backdrop'
 import type * as HybridBackdrop from '@gild-ui/react-hybrid/Backdrop'
+import type * as WebBadge from '@gild-ui/react/Badge'
+import type * as HybridBadge from '@gild-ui/react-hybrid/Badge'
 import type * as WebCircularProgress from '@gild-ui/react/CircularProgress'
 import type * as HybridCircularProgress from '@gild-ui/react-hybrid/CircularProgress'
 import type * as WebCollapse from '@gild-ui/react/Collapse'
@@ -58,6 +60,7 @@ import type * as HybridZoom from '@gild-ui/react-hybrid/Zoom'
 type Components = {
   Avatar: [WebAvatar.AvatarProps, HybridAvatar.AvatarProps]
   Backdrop: [WebBackdrop.BackdropProps, HybridBackdrop.BackdropProps]
+  Badge: [WebBadge.BadgeProps, HybridBadge.BadgeProps]
   CircularProgress: [
     WebCircularProgress.CircularProgressProps,
     HybridCircularProgress.CircularProgressProps,
@@ -81,6 +84,7 @@ type Components = {
 type Exported = {
   Avatar: [typeof WebAvatar.Avatar, typeof HybridAvatar.Avatar]
   Backdrop: [typeof WebBackdrop.Backdrop, typeof HybridBackdrop.Backdrop]
+  Badge: [typeof WebBadge.Badge, typeof HybridBadge.Badge]
   CircularProgress: [
     typeof WebCircularProgress.CircularProgress,
     typeof HybridCircularProgress.CircularProgress,

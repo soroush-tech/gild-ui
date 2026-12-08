@@ -34,6 +34,7 @@
     ".": "./src/index.ts",
     "./Avatar": "./src/Avatar/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
+    "./Badge": "./src/Badge/index.ts",
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
@@ -118,6 +119,26 @@
         "require": {
           "types": "./dist/web/Backdrop.d.cts",
           "default": "./dist/web/Backdrop.cjs"
+        }
+      },
+      "./Badge": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Badge.d.mts",
+            "default": "./dist/native/Badge.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Badge.d.cts",
+            "default": "./dist/native/Badge.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Badge.d.mts",
+          "default": "./dist/web/Badge.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Badge.d.cts",
+          "default": "./dist/web/Badge.cjs"
         }
       },
       "./CircularProgress": {
