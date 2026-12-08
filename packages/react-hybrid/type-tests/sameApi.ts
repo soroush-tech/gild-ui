@@ -77,6 +77,8 @@ import type * as WebLink from '@gild-ui/react/Link'
 import type * as HybridLink from '@gild-ui/react-hybrid/Link'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as HybridModal from '@gild-ui/react-hybrid/Modal'
+import type * as WebNavTree from '@gild-ui/react/NavTree'
+import type * as HybridNavTree from '@gild-ui/react-hybrid/NavTree'
 import type * as WebNumberInput from '@gild-ui/react/NumberInput'
 import type * as HybridNumberInput from '@gild-ui/react-hybrid/NumberInput'
 import type * as WebPagination from '@gild-ui/react/Pagination'
@@ -164,6 +166,9 @@ type Components = {
   LinearProgress: [WebLinearProgress.LinearProgressProps, HybridLinearProgress.LinearProgressProps]
   Link: [WebLink.LinkProps, HybridLink.LinkProps]
   Modal: [WebModal.ModalProps, HybridModal.ModalProps]
+  NavGroup: [WebNavTree.NavGroupProps, HybridNavTree.NavGroupProps]
+  NavLink: [WebNavTree.NavLinkProps, HybridNavTree.NavLinkProps]
+  NavTree: [WebNavTree.NavTreeProps, HybridNavTree.NavTreeProps]
   NumberInput: [WebNumberInput.NumberInputProps, HybridNumberInput.NumberInputProps]
   Pagination: [WebPagination.PaginationProps, HybridPagination.PaginationProps]
   PaginationItem: [WebPagination.PaginationItemProps, HybridPagination.PaginationItemProps]
@@ -239,6 +244,9 @@ type Exported = {
   ]
   Link: [typeof WebLink.Link, typeof HybridLink.Link]
   Modal: [typeof WebModal.Modal, typeof HybridModal.Modal]
+  NavGroup: [typeof WebNavTree.NavGroup, typeof HybridNavTree.NavGroup]
+  NavLink: [typeof WebNavTree.NavLink, typeof HybridNavTree.NavLink]
+  NavTree: [typeof WebNavTree.NavTree, typeof HybridNavTree.NavTree]
   NumberInput: [typeof WebNumberInput.NumberInput, typeof HybridNumberInput.NumberInput]
   Pagination: [typeof WebPagination.Pagination, typeof HybridPagination.Pagination]
   PaginationItem: [typeof WebPagination.PaginationItem, typeof HybridPagination.PaginationItem]

@@ -327,6 +327,23 @@
         "UseModalReturnValue"
       ]
     },
+    "./NavTree": {
+      "values": ["NavGroup", "NavLink", "NavTree"],
+      "types": [
+        "NavGroupOwnerState",
+        "NavGroupProps",
+        "NavGroupSlot",
+        "NavGroupThemeConfig",
+        "NavLinkOwnerState",
+        "NavLinkProps",
+        "NavLinkSlot",
+        "NavLinkThemeConfig",
+        "NavTreeOwnerState",
+        "NavTreeProps",
+        "NavTreeSlot",
+        "NavTreeThemeConfig"
+      ]
+    },
     "./NumberInput": {
       "values": ["NumberInput", "useHoldRepeat"],
       "types": [

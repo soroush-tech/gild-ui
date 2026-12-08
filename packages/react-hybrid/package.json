@@ -63,6 +63,7 @@
     "./LinearProgress": "./src/LinearProgress/index.ts",
     "./Link": "./src/Link/index.ts",
     "./Modal": "./src/Modal/index.ts",
+    "./NavTree": "./src/NavTree/index.ts",
     "./NumberInput": "./src/NumberInput/index.ts",
     "./Pagination": "./src/Pagination/index.ts",
     "./Paper": "./src/Paper/index.ts",
@@ -734,6 +735,26 @@
         "require": {
           "types": "./dist/web/Modal.d.cts",
           "default": "./dist/web/Modal.cjs"
+        }
+      },
+      "./NavTree": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/NavTree.d.mts",
+            "default": "./dist/native/NavTree.mjs"
+          },
+          "require": {
+            "types": "./dist/web/NavTree.d.cts",
+            "default": "./dist/native/NavTree.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/NavTree.d.mts",
+          "default": "./dist/web/NavTree.mjs"
+        },
+        "require": {
+          "types": "./dist/web/NavTree.d.cts",
+          "default": "./dist/web/NavTree.cjs"
         }
       },
       "./NumberInput": {
