@@ -44,6 +44,7 @@ import {
   measureFabMenuLayout,
   type FabMenuLayout,
 } from '@gild-ui/shared/styles/FabMenu'
+import type { FabMenuAlign, FabMenuDirection } from '@gild-ui/shared/props/FabMenu'
 import { FabMenuContext } from './FabMenuContext'
 import type { FabMenuEmits, FabMenuProps, FabMenuSlots } from './FabMenu.types'
 
@@ -140,10 +141,24 @@ export const FabMenu = defineComponent<FabMenuProps, FabMenuEmits, string, Slots
 
     // Where they go once measured, as the menu opens and as the window or the page moves under it:
     // a row that is wider than the room beside the trigger is a column.
-    const measured = ref<FabMenuLayout>(fabMenuAskedLayout(asked.value, align.value))
-    const layout = computed(() =>
-      isOpen.value ? measured.value : fabMenuAskedLayout(asked.value, align.value)
-    )
+    // The last layout measured, and the direction and align it was measured for. Closing, the
+    // actions keep their side until they are gone; opening measures again, before it is painted.
+    const measured = ref<{
+      layout: FabMenuLayout
+      direction: FabMenuDirection
+      align?: FabMenuAlign
+    }>({
+      layout: fabMenuAskedLayout(asked.value, align.value),
+      direction: asked.value,
+      align: align.value,
+    })
+    const layout = computed(() => {
+      const isAsked =
+        measured.value.direction === asked.value && measured.value.align === align.value
+      return isOpen.value || isAsked
+        ? measured.value.layout
+        : fabMenuAskedLayout(asked.value, align.value)
+    })
     let stopMeasuring = () => {}
     const follow = () => {
       stopMeasuring()
@@ -155,7 +170,9 @@ export const FabMenu = defineComponent<FabMenuProps, FabMenuEmits, string, Slots
           align: align.value,
           ...fabMenuSpacing(theme.value.space),
         })
-        if (!isSameFabMenuLayout(measured.value, next)) measured.value = next
+        const { layout: last, direction, align: edge } = measured.value
+        if (!isSameFabMenuLayout(last, next) || direction !== asked.value || edge !== align.value)
+          measured.value = { layout: next, direction: asked.value, align: align.value }
       }
       measure()
       window.addEventListener('resize', measure)
@@ -207,6 +224,18 @@ export const FabMenu = defineComponent<FabMenuProps, FabMenuEmits, string, Slots
           ? (slots.closeIcon?.() ?? h(Icon, { name: 'close', color: 'inherit' }))
           : (slots.icon?.() ?? h(Icon, { name: 'add', color: 'inherit' }))
       const isExtended = slots.label !== undefined
+      const zoomed = (item: (typeof items)[number], index: number) =>
+        h(
+          Zoom,
+          {
+            key: item.key ?? index,
+            isShown: isOpen.value,
+            shouldAppear: false,
+            // The action next to the trigger comes quickest, the farthest last: a stack that unfolds.
+            timeout: fabMenuItemTimeout(index, items.length, direction),
+          },
+          () => item
+        )
       return h(
         FabMenuRoot,
         {
@@ -227,21 +256,7 @@ export const FabMenu = defineComponent<FabMenuProps, FabMenuEmits, string, Slots
               maxHeight,
               ...mergeOverrides(slotProps?.list),
             },
-            () =>
-              items.map((item, index) =>
-                h(
-                  Zoom,
-                  {
-                    key: item.key ?? index,
-                    isShown: isOpen.value,
-                    shouldAppear: false,
-                    // The action next to the trigger comes quickest, the farthest last: a stack
-                    // that unfolds.
-                    timeout: fabMenuItemTimeout(index, items.length, direction),
-                  },
-                  () => item
-                )
-              )
+            () => items.map(zoomed)
           ),
           h(
             Fab,

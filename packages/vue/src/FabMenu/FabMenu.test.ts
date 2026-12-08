@@ -5,6 +5,7 @@ import { StyleSheet, type ThemeComponents } from '..'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
 import { FabMenu } from './FabMenu'
 import { FabMenuItem } from './FabMenuItem'
+import type { FabMenuDirection } from './FabMenu.types'
 
 const actions = () => [
   h(FabMenuItem, { key: 'a' }, () => 'Copy'),
@@ -270,6 +271,26 @@ describe('FabMenu', () => {
       wrapper.unmount()
       expect(remove).not.toHaveBeenCalledWith('resize', expect.any(Function))
       remove.mockRestore()
+    })
+
+    it('keeps the measured side as it closes, until another layout is asked for', async () => {
+      const direction = ref<FabMenuDirection>('left')
+      const wrapper = mountThemed(() =>
+        h(FabMenu, { 'aria-label': 'Actions', direction: direction.value }, { default: actions })
+      )
+      trigger(wrapper).element.getBoundingClientRect = () =>
+        ({ left: 0, right: 40, top: 500, bottom: 540 }) as DOMRect
+      await trigger(wrapper).trigger('click')
+      await nextTick()
+      expect(rulesOf(list(wrapper).element)).toContain('flex-direction:column')
+      // Closing, the actions leave from where they were, not from the side asked for.
+      await trigger(wrapper).trigger('click')
+      await nextTick()
+      expect(trigger(wrapper).attributes('aria-expanded')).toBe('false')
+      expect(rulesOf(list(wrapper).element)).toContain('flex-direction:column')
+      direction.value = 'right'
+      await nextTick()
+      expect(rulesOf(list(wrapper).element)).toContain('flex-direction:row')
     })
   })
 

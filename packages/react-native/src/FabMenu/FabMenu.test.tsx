@@ -230,9 +230,34 @@ describe('FabMenu', () => {
       // The same place again changes nothing.
       act(() => (Dimensions.addEventListener as ReturnType<typeof vi.fn>).mock.calls.at(-1)?.[1]())
       expect(painted(list())).toMatchObject({ end: 0 })
-      // Closed, it is as it is asked to be.
+      // Closed, it keeps where it was, so its actions leave from there.
       act(() => call('menu', 'onPress', {}))
+      expect(painted(list())).toMatchObject({ end: 0, maxWidth: 380 - space(2) })
+      // Opened again, it is measured again.
+      placeTrigger(20)
+      act(() => call('menu', 'onPress', {}))
+      expect(painted(list())).toMatchObject({ start: 0, maxWidth: 400 - 20 - space(2) })
+    })
+
+    it('takes a new direction as it is asked while closed, and measures it while open', () => {
+      const menu = (direction: 'up' | 'down') => (
+        <ThemeProvider theme={darkTheme}>
+          <FabMenu data-testid="menu" direction={direction}>
+            {actions}
+          </FabMenu>
+        </ThemeProvider>
+      )
+      const { rerender } = render(menu('up'))
+      placeTrigger(20)
+      act(() => call('menu', 'onPress', {}))
+      act(() => call('menu', 'onPress', {}))
+      expect(painted(list())).toMatchObject({ bottom: '100%', maxWidth: 400 - 20 - space(2) })
+      rerender(menu('down'))
+      expect(painted(list())).toMatchObject({ top: '100%' })
       expect(painted(list())).not.toHaveProperty('maxWidth')
+      act(() => call('menu', 'onPress', {}))
+      rerender(menu('up'))
+      expect(painted(list())).toMatchObject({ bottom: '100%', maxWidth: 400 - 20 - space(2) })
     })
 
     it('keeps the align of the theme, and an own prop wins', () => {

@@ -77,4 +77,20 @@ describe('useFabMenuLayout', () => {
     expect(closed()).toEqual({ direction: 'up', align: 'end' })
     expect(closed('start')).toEqual({ direction: 'up', align: 'start' })
   })
+
+  it('keeps the measured side as it closes, until another layout is asked for', () => {
+    const refs = layOut(0)
+    const { result, rerender } = renderHook(
+      ({ isOpen, direction }: { isOpen: boolean; direction: 'left' | 'right' }) =>
+        useFabMenuLayout({ isOpen, direction, itemCount: 2, ...refs }),
+      { wrapper: ThemeProvider, initialProps: { isOpen: true, direction: 'left' } }
+    )
+    // No room on the left of the trigger: a column.
+    expect(result.current.direction).toBe('up')
+    // Closing, the actions leave from where they were, not from the side asked for.
+    rerender({ isOpen: false, direction: 'left' })
+    expect(result.current.direction).toBe('up')
+    rerender({ isOpen: false, direction: 'right' })
+    expect(result.current).toEqual({ direction: 'right', align: 'end' })
+  })
 })

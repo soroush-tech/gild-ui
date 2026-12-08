@@ -19,8 +19,9 @@ export type { FabMenuLayout } from '@gild-ui/shared/styles/FabMenu'
  * where there is more room above, else below - and a column is no wider or taller than the room it
  * has, so a long label is cut with an ellipsis and a long column scrolls. A column with no `align`
  * asked for goes toward the side of the window with more room, from the trigger's end edge when
- * the rooms are equal. Nothing is measured while the menu is closed, and the layout is the one
- * asked for until it opens, its end edge when no `align` is. The room kept from the window's edge
+ * the rooms are equal. Nothing is measured while the menu is closed: the layout is the one asked
+ * for until it opens, its end edge when no `align` is, and once it closes it keeps the last one
+ * measured - the actions leave from where they were - until another is asked for. The room kept from the window's edge
  * is `theme.space[2]`, the step between the actions `theme.space[1]`.
  */
 export function useFabMenuLayout({
@@ -42,7 +43,12 @@ export function useFabMenuLayout({
 }): FabMenuLayout {
   const theme = useTheme()
   const { margin, gap } = fabMenuSpacing(theme.space)
-  const [layout, setLayout] = useState<FabMenuLayout>(() => fabMenuAskedLayout(direction, align))
+  // The last layout measured, and the direction and align it was measured for.
+  const [measured, setMeasured] = useState(() => ({
+    layout: fabMenuAskedLayout(direction, align),
+    direction,
+    align,
+  }))
 
   useLayoutEffect(() => {
     if (!isOpen) return undefined
@@ -53,7 +59,13 @@ export function useFabMenuLayout({
         margin,
         gap,
       })
-      setLayout((current) => (isSameFabMenuLayout(current, next) ? current : next))
+      setMeasured((current) =>
+        isSameFabMenuLayout(current.layout, next) &&
+        current.direction === direction &&
+        current.align === align
+          ? current
+          : { layout: next, direction, align }
+      )
     }
     measure()
     window.addEventListener('resize', measure)
@@ -65,6 +77,8 @@ export function useFabMenuLayout({
     }
   }, [isOpen, direction, align, itemCount, margin, gap, listRef, triggerRef])
 
-  // Closed, it is as it is asked to be; opening measures again, before it is painted.
-  return isOpen ? layout : fabMenuAskedLayout(direction, align)
+  // Closing, the actions keep their side until they are gone; opening measures again, before it is
+  // painted.
+  const isAsked = measured.direction === direction && measured.align === align
+  return isOpen || isAsked ? measured.layout : fabMenuAskedLayout(direction, align)
 }

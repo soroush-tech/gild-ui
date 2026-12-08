@@ -135,7 +135,10 @@ const getItems = (children: ReactNode): ReactElement[] =>
     )
   })
 
-const asked = (direction: FabMenuProps['direction'] & {}, align: FabMenuProps['align']) => ({
+const asked = (
+  direction: NonNullable<FabMenuProps['direction']>,
+  align: FabMenuProps['align']
+) => ({
   ltr: fabMenuAskedLayout(direction, align),
   rtl: fabMenuAskedLayout(direction, align),
 })
@@ -195,6 +198,13 @@ export function FabMenu({
 
   const items = getItems(children)
   const [measured, setMeasured] = useState<Layouts>(() => asked(direction, align))
+  // Closing keeps the layout last measured, so the actions leave from where they were; a closed menu
+  // asked for another direction or align takes it as asked, and an open one is measured again.
+  const [measuredFor, setMeasuredFor] = useState({ direction, align })
+  if (measuredFor.direction !== direction || measuredFor.align !== align) {
+    setMeasuredFor({ direction, align })
+    if (!isOpen) setMeasured(asked(direction, align))
+  }
   // Measured as it opens and as the window changes: the trigger in the window, for each direction.
   useEffect(() => {
     if (!isOpen) return undefined
@@ -225,7 +235,7 @@ export function FabMenu({
     const subscription = Dimensions.addEventListener('change', measure)
     return () => subscription.remove()
   }, [isOpen, direction, align, items.length, margin, gap])
-  const layouts = isOpen ? measured : asked(direction, align)
+  const layouts = measured
 
   // The trigger's icon turns to a close one while the menu is open.
   const triggerIcon = isOpen
