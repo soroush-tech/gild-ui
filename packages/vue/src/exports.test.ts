@@ -14,6 +14,7 @@ import * as Modal from './Modal'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
+import * as Portal from './Portal'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
 import * as Chip from './Chip'
@@ -43,6 +44,7 @@ const entries = {
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,
+  './Portal': Portal,
   './Accordion': Accordion,
   './Alert': Alert,
   './Chip': Chip,
@@ -73,6 +75,7 @@ const added: Record<string, Names> = {
   './FormControl': { values: [], types: ['FormControlSlots'] },
   './Icon': { values: [], types: ['IconSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
+  './Portal': { values: [], types: ['PortalSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Typography': { values: [], types: ['TypographySlots'] },

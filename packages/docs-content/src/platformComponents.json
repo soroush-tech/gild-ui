@@ -11,6 +11,7 @@
     "FormControl",
     "Icon",
     "Modal",
+    "Portal",
     "TextInput",
     "Typography",
     "View"
@@ -27,6 +28,7 @@
     "FormControl",
     "Icon",
     "Modal",
+    "Portal",
     "TextInput",
     "Typography",
     "View"

@@ -16,6 +16,7 @@ import * as animated from './animated'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
+import * as Portal from './Portal'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
 import * as Chip from './Chip'
@@ -50,6 +51,7 @@ const entries = {
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,
+  './Portal': Portal,
   './Accordion': Accordion,
   './Alert': Alert,
   './Chip': Chip,
@@ -81,6 +83,7 @@ const left: Record<string, Names> = {
 // What an entry of this package has and the web does not: the plugin types of a phone, the motion
 // driver of the animation library, an entry of its own, and the host a phone's portals render into.
 const added: Record<string, Names> = {
+  './Portal': { values: ['PortalHost'], types: ['PortalHostProps'] },
   './engine': { values: [], types: ['NativeDirection', 'NativePlugin', 'NativePluginContext'] },
   './animated': { values: ['animated'], types: ['AnimatedDriver'] },
 }

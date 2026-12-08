@@ -154,6 +154,10 @@
         "ModalThemeConfig"
       ]
     },
+    "./Portal": {
+      "values": ["Portal", "PortalHost"],
+      "types": ["PortalHostProps", "PortalProps"]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [
