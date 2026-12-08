@@ -62,6 +62,8 @@
     "./Image": "./src/Image/index.ts",
     "./LinearProgress": "./src/LinearProgress/index.ts",
     "./Link": "./src/Link/index.ts",
+    "./Menu": "./src/Menu/index.ts",
+    "./MenuItem": "./src/MenuItem/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./NavTree": "./src/NavTree/index.ts",
     "./NumberInput": "./src/NumberInput/index.ts",
@@ -716,6 +718,46 @@
         "require": {
           "types": "./dist/web/Link.d.cts",
           "default": "./dist/web/Link.cjs"
+        }
+      },
+      "./Menu": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Menu.d.mts",
+            "default": "./dist/native/Menu.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Menu.d.cts",
+            "default": "./dist/native/Menu.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Menu.d.mts",
+          "default": "./dist/web/Menu.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Menu.d.cts",
+          "default": "./dist/web/Menu.cjs"
+        }
+      },
+      "./MenuItem": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/MenuItem.d.mts",
+            "default": "./dist/native/MenuItem.mjs"
+          },
+          "require": {
+            "types": "./dist/web/MenuItem.d.cts",
+            "default": "./dist/native/MenuItem.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/MenuItem.d.mts",
+          "default": "./dist/web/MenuItem.mjs"
+        },
+        "require": {
+          "types": "./dist/web/MenuItem.d.cts",
+          "default": "./dist/web/MenuItem.cjs"
         }
       },
       "./Modal": {

@@ -75,6 +75,10 @@ import type * as WebLinearProgress from '@gild-ui/react/LinearProgress'
 import type * as HybridLinearProgress from '@gild-ui/react-hybrid/LinearProgress'
 import type * as WebLink from '@gild-ui/react/Link'
 import type * as HybridLink from '@gild-ui/react-hybrid/Link'
+import type * as WebMenu from '@gild-ui/react/Menu'
+import type * as HybridMenu from '@gild-ui/react-hybrid/Menu'
+import type * as WebMenuItem from '@gild-ui/react/MenuItem'
+import type * as HybridMenuItem from '@gild-ui/react-hybrid/MenuItem'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as HybridModal from '@gild-ui/react-hybrid/Modal'
 import type * as WebNavTree from '@gild-ui/react/NavTree'
@@ -150,6 +154,7 @@ type Components = {
     HybridCircularProgress.CircularProgressProps,
   ]
   Collapse: [WebCollapse.CollapseProps, HybridCollapse.CollapseProps]
+  ContextMenu: [WebMenu.ContextMenuProps, HybridMenu.ContextMenuProps]
   Direction: [WebDirection.DirectionProps, HybridDirection.DirectionProps]
   Drawer: [WebDrawer.DrawerProps, HybridDrawer.DrawerProps]
   DrawerToggle: [WebDrawer.DrawerToggleProps, HybridDrawer.DrawerToggleProps]
@@ -167,6 +172,11 @@ type Components = {
   Image: [WebImage.ImageProps, HybridImage.ImageProps]
   LinearProgress: [WebLinearProgress.LinearProgressProps, HybridLinearProgress.LinearProgressProps]
   Link: [WebLink.LinkProps, HybridLink.LinkProps]
+  Menu: [WebMenu.MenuProps, HybridMenu.MenuProps]
+  MenuDivider: [WebMenu.MenuDividerProps, HybridMenu.MenuDividerProps]
+  MenuItem: [WebMenuItem.MenuItemProps, HybridMenuItem.MenuItemProps]
+  MenuItems: [WebMenu.MenuItemsProps, HybridMenu.MenuItemsProps]
+  MenuList: [WebMenu.MenuListProps, HybridMenu.MenuListProps]
   Modal: [WebModal.ModalProps, HybridModal.ModalProps]
   NavGroup: [WebNavTree.NavGroupProps, HybridNavTree.NavGroupProps]
   NavLink: [WebNavTree.NavLinkProps, HybridNavTree.NavLinkProps]
@@ -224,6 +234,7 @@ type Exported = {
     typeof HybridCircularProgress.CircularProgress,
   ]
   Collapse: [typeof WebCollapse.Collapse, typeof HybridCollapse.Collapse]
+  ContextMenu: [typeof WebMenu.ContextMenu, typeof HybridMenu.ContextMenu]
   Direction: [typeof WebDirection.Direction, typeof HybridDirection.Direction]
   Drawer: [typeof WebDrawer.Drawer, typeof HybridDrawer.Drawer]
   DrawerToggle: [typeof WebDrawer.DrawerToggle, typeof HybridDrawer.DrawerToggle]
@@ -247,6 +258,11 @@ type Exported = {
     typeof HybridLinearProgress.LinearProgress,
   ]
   Link: [typeof WebLink.Link, typeof HybridLink.Link]
+  Menu: [typeof WebMenu.Menu, typeof HybridMenu.Menu]
+  MenuDivider: [typeof WebMenu.MenuDivider, typeof HybridMenu.MenuDivider]
+  MenuItem: [typeof WebMenuItem.MenuItem, typeof HybridMenuItem.MenuItem]
+  MenuItems: [typeof WebMenu.MenuItems, typeof HybridMenu.MenuItems]
+  MenuList: [typeof WebMenu.MenuList, typeof HybridMenu.MenuList]
   Modal: [typeof WebModal.Modal, typeof HybridModal.Modal]
   NavGroup: [typeof WebNavTree.NavGroup, typeof HybridNavTree.NavGroup]
   NavLink: [typeof WebNavTree.NavLink, typeof HybridNavTree.NavLink]
