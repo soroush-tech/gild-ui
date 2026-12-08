@@ -33,6 +33,14 @@ import type * as WebFlex from '@gild-ui/react/Flex'
 import type * as HybridFlex from '@gild-ui/react-hybrid/Flex'
 import type * as WebFocusTrap from '@gild-ui/react/FocusTrap'
 import type * as HybridFocusTrap from '@gild-ui/react-hybrid/FocusTrap'
+import type * as WebForm from '@gild-ui/react/Form'
+import type * as HybridForm from '@gild-ui/react-hybrid/Form'
+import type * as WebFormControl from '@gild-ui/react/FormControl'
+import type * as HybridFormControl from '@gild-ui/react-hybrid/FormControl'
+import type * as WebFormHelperText from '@gild-ui/react/FormHelperText'
+import type * as HybridFormHelperText from '@gild-ui/react-hybrid/FormHelperText'
+import type * as WebFormLabel from '@gild-ui/react/FormLabel'
+import type * as HybridFormLabel from '@gild-ui/react-hybrid/FormLabel'
 import type * as WebGrid from '@gild-ui/react/Grid'
 import type * as HybridGrid from '@gild-ui/react-hybrid/Grid'
 import type * as WebGrow from '@gild-ui/react/Grow'
@@ -59,6 +67,8 @@ import type * as WebSkeleton from '@gild-ui/react/Skeleton'
 import type * as HybridSkeleton from '@gild-ui/react-hybrid/Skeleton'
 import type * as WebSlide from '@gild-ui/react/Slide'
 import type * as HybridSlide from '@gild-ui/react-hybrid/Slide'
+import type * as WebTextInput from '@gild-ui/react/TextInput'
+import type * as HybridTextInput from '@gild-ui/react-hybrid/TextInput'
 import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
 import type * as HybridThemeProvider from '@gild-ui/react-hybrid/ThemeProvider'
 import type * as WebTypography from '@gild-ui/react/Typography'
@@ -82,6 +92,10 @@ type Components = {
   Fade: [WebFade.FadeProps, HybridFade.FadeProps]
   Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
   FocusTrap: [WebFocusTrap.FocusTrapProps, HybridFocusTrap.FocusTrapProps]
+  Form: [WebForm.FormProps, HybridForm.FormProps]
+  FormControl: [WebFormControl.FormControlProps, HybridFormControl.FormControlProps]
+  FormHelperText: [WebFormHelperText.FormHelperTextProps, HybridFormHelperText.FormHelperTextProps]
+  FormLabel: [WebFormLabel.FormLabelProps, HybridFormLabel.FormLabelProps]
   Grid: [WebGrid.GridProps, HybridGrid.GridProps]
   Grow: [WebGrow.GrowProps, HybridGrow.GrowProps]
   Icon: [WebIcon.IconProps, HybridIcon.IconProps]
@@ -95,6 +109,7 @@ type Components = {
   ScrollArea: [WebScrollArea.ScrollAreaProps, HybridScrollArea.ScrollAreaProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
+  TextInput: [WebTextInput.TextInputProps, HybridTextInput.TextInputProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
   View: [WebView.ViewProps, HybridView.ViewProps]
   Zoom: [WebZoom.ZoomProps, HybridZoom.ZoomProps]
@@ -112,6 +127,13 @@ type Exported = {
   Fade: [typeof WebFade.Fade, typeof HybridFade.Fade]
   Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]
   FocusTrap: [typeof WebFocusTrap.FocusTrap, typeof HybridFocusTrap.FocusTrap]
+  Form: [typeof WebForm.Form, typeof HybridForm.Form]
+  FormControl: [typeof WebFormControl.FormControl, typeof HybridFormControl.FormControl]
+  FormHelperText: [
+    typeof WebFormHelperText.FormHelperText,
+    typeof HybridFormHelperText.FormHelperText,
+  ]
+  FormLabel: [typeof WebFormLabel.FormLabel, typeof HybridFormLabel.FormLabel]
   Grid: [typeof WebGrid.Grid, typeof HybridGrid.Grid]
   Grow: [typeof WebGrow.Grow, typeof HybridGrow.Grow]
   Icon: [typeof WebIcon.Icon, typeof HybridIcon.Icon]
@@ -128,6 +150,7 @@ type Exported = {
   ScrollArea: [typeof WebScrollArea.ScrollArea, typeof HybridScrollArea.ScrollArea]
   Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
+  TextInput: [typeof WebTextInput.TextInput, typeof HybridTextInput.TextInput]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
   Typography: [typeof WebTypography.Typography, typeof HybridTypography.Typography]
   View: [typeof WebView.View, typeof HybridView.View]

@@ -47,6 +47,20 @@ export interface FormControlContextValue {
   hasHelperText: boolean
   /** Stable setter FormHelperText calls to register/unregister its presence. */
   setHasHelperText: (present: boolean) => void
+  /**
+   * The text of the FormLabel now rendered, when it is plain text: a phone's screen reader names the
+   * control by it, as it has no `<label for>`. A platform whose FormControl does not keep it leaves it out.
+   */
+  labelText?: string
+  /** Stable setter FormLabel calls to register its text, and to clear it when it goes. */
+  setLabelText?: (text: string | undefined) => void
+  /**
+   * The text of the FormHelperText now rendered, when it is plain text: a phone's screen reader reads it
+   * as the control's hint, as it has no `aria-describedby`. Left out where the platform does not keep it.
+   */
+  helperText?: string
+  /** Stable setter FormHelperText calls to register its text, and to clear it when it goes. */
+  setHelperText?: (text: string | undefined) => void
 }
 
 /** Explicit props a control passes in - always win over context when defined. */

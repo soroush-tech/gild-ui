@@ -102,6 +102,35 @@
       "values": ["FocusTrap"],
       "types": ["FocusTrapOwnerState", "FocusTrapProps", "FocusTrapSlot", "FocusTrapThemeConfig"]
     },
+    "./Form": {
+      "values": ["Form", "FormContext"],
+      "types": ["FormContextValue", "FormOwnerState", "FormProps", "FormSlot", "FormThemeConfig"]
+    },
+    "./FormControl": {
+      "values": ["FormControl", "FormControlContext", "useFormControl"],
+      "types": [
+        "FormControlContextValue",
+        "FormControlOverrides",
+        "FormControlOwnerState",
+        "FormControlProps",
+        "FormControlSlot",
+        "FormControlThemeConfig",
+        "ResolvedFormControl"
+      ]
+    },
+    "./FormHelperText": {
+      "values": ["FormHelperText"],
+      "types": [
+        "FormHelperTextOwnerState",
+        "FormHelperTextProps",
+        "FormHelperTextSlot",
+        "FormHelperTextThemeConfig"
+      ]
+    },
+    "./FormLabel": {
+      "values": ["FormLabel"],
+      "types": ["FormLabelOwnerState", "FormLabelProps", "FormLabelSlot", "FormLabelThemeConfig"]
+    },
     "./Grid": {
       "values": ["Grid"],
       "types": ["GapToken", "GridOwnerState", "GridProps", "GridSlot", "GridThemeConfig"]
@@ -182,6 +211,20 @@
     "./Slide": {
       "values": ["Slide"],
       "types": ["SlideDirection", "SlideProps"]
+    },
+    "./TextInput": {
+      "values": ["TextInput"],
+      "types": [
+        "TextInputClasses",
+        "TextInputColor",
+        "TextInputOwnerState",
+        "TextInputProps",
+        "TextInputSize",
+        "TextInputSlot",
+        "TextInputTextColor",
+        "TextInputThemeConfig",
+        "TextInputVariant"
+      ]
     },
     "./ThemeProvider": {
       "values": ["ThemeProvider"],
