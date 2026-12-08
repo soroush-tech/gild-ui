@@ -21,6 +21,8 @@ import type * as WebAlert from '@gild-ui/react/Alert'
 import type * as HybridAlert from '@gild-ui/react-hybrid/Alert'
 import type * as WebAppBar from '@gild-ui/react/AppBar'
 import type * as HybridAppBar from '@gild-ui/react-hybrid/AppBar'
+import type * as WebAutocomplete from '@gild-ui/react/Autocomplete'
+import type * as HybridAutocomplete from '@gild-ui/react-hybrid/Autocomplete'
 import type * as WebAvatar from '@gild-ui/react/Avatar'
 import type * as HybridAvatar from '@gild-ui/react-hybrid/Avatar'
 import type * as WebBackdrop from '@gild-ui/react/Backdrop'
@@ -142,6 +144,7 @@ type Components = {
   Alert: [WebAlert.AlertProps, HybridAlert.AlertProps]
   AlertTitle: [WebAlert.AlertTitleProps, HybridAlert.AlertTitleProps]
   AppBar: [WebAppBar.AppBarProps, HybridAppBar.AppBarProps]
+  Autocomplete: [WebAutocomplete.AutocompleteProps, HybridAutocomplete.AutocompleteProps]
   Avatar: [WebAvatar.AvatarProps, HybridAvatar.AvatarProps]
   Backdrop: [WebBackdrop.BackdropProps, HybridBackdrop.BackdropProps]
   Badge: [WebBadge.BadgeProps, HybridBadge.BadgeProps]
@@ -224,6 +227,7 @@ type Exported = {
   Alert: [typeof WebAlert.Alert, typeof HybridAlert.Alert]
   AlertTitle: [typeof WebAlert.AlertTitle, typeof HybridAlert.AlertTitle]
   AppBar: [typeof WebAppBar.AppBar, typeof HybridAppBar.AppBar]
+  Autocomplete: [typeof WebAutocomplete.Autocomplete, typeof HybridAutocomplete.Autocomplete]
   Avatar: [typeof WebAvatar.Avatar, typeof HybridAvatar.Avatar]
   Backdrop: [typeof WebBackdrop.Backdrop, typeof HybridBackdrop.Backdrop]
   Badge: [typeof WebBadge.Badge, typeof HybridBadge.Badge]
