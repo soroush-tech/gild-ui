@@ -89,8 +89,11 @@ export const platform: PlatformTest = {
   type: (testId, text) => {
     fireEvent.change(screen.getByTestId(testId), { target: { value: text } })
   },
-  layout: (testId, size) => {
-    act(() => resize(screen.getByTestId(testId), size))
+  layout: (testId, { x = 0, y = 0, ...size }) => {
+    const element = screen.getByTestId(testId)
+    define(element, 'offsetLeft', x)
+    define(element, 'offsetTop', y)
+    act(() => resize(element, size))
   },
   renderToString,
   blur: (testId) => {

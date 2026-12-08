@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   type ComponentType,
+  type ElementType,
   type Ref,
   type UIEvent,
 } from 'react'
@@ -11,9 +12,14 @@ import { withLayout } from './layout'
 import type { Base, BaseScrollViewProps, ScrollEvent } from './types'
 
 // The box, unstyled: its overflow is a style of the web's `platformOptions`, which `styled` writes first.
+// A `div`, or the tag `as` names (a list that scrolls is its `ul`).
 const Box = withLayout(
-  ({ axes: _axes, hidesScrollbar: _hidesScrollbar, ...props }: Record<string, unknown>) =>
-    createElement('div', props)
+  ({
+    as = 'div',
+    axes: _axes,
+    hidesScrollbar: _hidesScrollbar,
+    ...props
+  }: Record<string, unknown> & { as?: ElementType }) => createElement(as, props)
 ) as ComponentType<Record<string, unknown>>
 
 /** What the box reports of its scroll, as a phone's scroll view does: `x` from the start edge. */
@@ -32,10 +38,10 @@ const assign = <T,>(ref: Ref<T> | undefined, node: T | null) => {
 }
 
 /**
- * A box that scrolls what overflows it, on the web: down (`axes="y"`, the default), sideways (`"x"`,
- * or `horizontal`) or both. `onScroll` and `onContentSizeChange` are called as a phone's scroll view
- * calls them: the size of what scrolls once it is laid out, and again when it changes (a render, or a
- * resize of the box).
+ * A box that scrolls what overflows it, on the web (a `div`, or the tag `as` names): down (`axes="y"`,
+ * the default), sideways (`"x"`, or `horizontal`) or both. `onScroll` and `onContentSizeChange` are
+ * called as a phone's scroll view calls them: the size of what scrolls once it is laid out, and again
+ * when it changes (a render, or a resize of the box).
  */
 function WebScrollView({
   horizontal,

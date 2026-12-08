@@ -75,6 +75,26 @@ describe('useRovingFocus', () => {
     expect(focused()).toBe(onWeb('a'))
   })
 
+  it('swaps the arrows of a mirrored row right to left', () => {
+    const row = { next: ['ArrowRight'], previous: ['ArrowLeft'], isMirrored: true }
+    const { unmount } = render(
+      <Box dir="rtl">
+        <Group keys={row} />
+      </Box>
+    )
+    platform.focus('a')
+    platform.key('a', 'ArrowLeft')
+    expect(focused()).toBe(onWeb('c'))
+    platform.key('c', 'ArrowRight')
+    expect(focused()).toBe(onWeb('a'))
+    unmount()
+    // Left to right, they are as given.
+    render(<Group keys={row} />)
+    platform.focus('a')
+    platform.key('a', 'ArrowRight')
+    expect(focused()).toBe(onWeb('c'))
+  })
+
   it('gives the view of a phone no key handler', () => {
     render(<Group />)
     expect(platform.hostProps('group').onKeyDown).toBeUndefined()

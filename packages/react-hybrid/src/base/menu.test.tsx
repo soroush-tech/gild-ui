@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentType } from 'react'
 import { overlay } from '../../test/overlay'
 import { platform } from '../../test/platform'
@@ -79,6 +79,31 @@ describe('the seam of a menu', () => {
     )
     expect(row.className).toBe('own')
     expect(Object.keys(row.rowProps).length > 0).toBe(platform.select({ web: true, native: false }))
+  })
+
+  it("leaves the focus on an option's field as the pointer moves over the option", () => {
+    function Option() {
+      const { rowProps } = useMenuRow({
+        rowRef: { current: null },
+        isMenu: false,
+        disabled: false,
+        autoFocus: false,
+        submenu: { isEnabled: false, isOpen: false, listId: 'list', onOpen() {}, onClose() {} },
+      })
+      return <Item data-testid="option" {...rowProps} />
+    }
+    render(
+      <>
+        <Item data-testid="field" />
+        <Option />
+      </>
+    )
+    platform.focus('field')
+    platform.select({
+      web: () => fireEvent.pointerMove(screen.getByTestId('option')),
+      native: () => {},
+    })()
+    expect(focusedNode()).toBe(platform.select({ web: screen.getByTestId('field'), native: null }))
   })
 
   it('draws the list in place on the web, and over the screens on a phone, where a press beside it or the back button closes it', () => {

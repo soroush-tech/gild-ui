@@ -198,16 +198,21 @@ const selectedOf = (current: unknown) =>
  * The props of a base element of the kind `own` as a phone takes them: `as` is the host of its tag (a
  * heading a text with `role="heading"`, a `button` a pressable) or the component it names,
  * `data-testid` is `testID`, `onClick` is `onPress` (and makes a plain view pressable; with `href` it opens the address), a
- * pressable is always the platform's, `aria-pressed` is a toggle's `aria-checked`, `aria-current` is
- * `aria-selected`, and the host's own props are mapped (`forHost`).
+ * pressable is always the platform's (and a scroll view given the tag of a box), `aria-pressed` is a
+ * toggle's `aria-checked`, `aria-current` is `aria-selected`, and the host's own props are mapped
+ * (`forHost`).
  */
 const mapPropsOf =
   (own: HybridHost) =>
   ({ as, 'data-testid': dataTestId, onClick, 'aria-current': current, ...props }: Props): Props => {
     const tag = typeof as === 'string' ? as : undefined
     const isPressed = as === undefined && own === 'view' && onClick !== undefined
-    // A pressable is the platform's own, whatever tag the web renders: the tag is the web's alone.
-    const isTagged = tag !== undefined && own !== 'pressable'
+    // A pressable is the platform's own, whatever tag the web renders: the tag is the web's alone. So
+    // is a scroll view given the tag of a box (a list that scrolls, `ul`): it keeps scrolling.
+    const isTagged =
+      tag !== undefined &&
+      own !== 'pressable' &&
+      !(own === 'scrollView' && hostOfTag(tag) === 'view')
     const host = isTagged ? hostOfTag(tag) : isPressed ? 'pressable' : own
     const element = as !== undefined && tag === undefined ? as : hosts[host]
     const pressed = props['aria-pressed']

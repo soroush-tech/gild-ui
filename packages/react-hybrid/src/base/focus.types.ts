@@ -14,6 +14,11 @@ export interface RovingKeys {
   first?: readonly string[]
   /** To the last item. Default: `['End']`. */
   last?: readonly string[]
+  /**
+   * `next` and `previous` swap where the group lays out right to left (its nearest `dir`), as the
+   * arrows along a row do. Default: `false`.
+   */
+  isMirrored?: boolean
 }
 
 /** What the element that takes the keys is given: its key handler on the web, nothing on a phone. */

@@ -5,7 +5,7 @@ import { probe } from '../../test/probe'
 import { renderThemed } from '../../test/render'
 import { StyleSheet } from '../engine/styleEngine'
 import { styled } from '../style/styled'
-import { BaseText, BaseView, TextScope, useTextScopeStyle } from '.'
+import { BaseText, BaseView, TextScope, useTextScopeLines, useTextScopeStyle } from '.'
 
 type Props = Record<string, unknown>
 const Box = styled(BaseView)() as unknown as ComponentType<Props>
@@ -69,6 +69,40 @@ describe('TextScope', () => {
     const painted = platform.painted('label')
     expect(painted).toMatchObject(onPhone({ color: '#123456', fontWeight: 700 }))
     expect(painted.lineHeight).toBe(platform.select({ web: 'normal', native: undefined }))
+  })
+
+  it('aligns the texts inside and clips them to its lines on a phone, where their own lines win', () => {
+    const { Probe, last } = probe(useTextScopeLines)
+    renderThemed(
+      <TextScope textAlign="right" lines={1}>
+        <Box>
+          <Label data-testid="label">Clipped</Label>
+          <Label data-testid="own" lines={2}>
+            Own
+          </Label>
+        </Box>
+        <Probe />
+      </TextScope>
+    )
+    expect(platform.painted('label')).toMatchObject(onPhone({ textAlign: 'right' }))
+    expect(
+      ['label', 'own'].map((testId) => {
+        const { numberOfLines, ellipsizeMode } = platform.hostProps(testId)
+        return [numberOfLines, ellipsizeMode]
+      })
+    ).toEqual(
+      platform.select<unknown[]>({
+        web: [
+          [undefined, undefined],
+          [undefined, undefined],
+        ],
+        native: [
+          [1, 'tail'],
+          [2, 'tail'],
+        ],
+      })
+    )
+    expect(last()).toBe(platform.select({ web: undefined, native: 1 }))
   })
 
   it('leaves a text outside any scope in the theme text colour', () => {

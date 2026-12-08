@@ -311,6 +311,42 @@ describe('onLayout', () => {
     })
   })
 
+  it('tells where the element sits in its parent', () => {
+    const onLayout = vi.fn()
+    renderThemed(<Box data-testid="box" onLayout={onLayout} />)
+    platform.layout('box', { x: 12, y: 4, width: 10, height: 20 })
+    expect(onLayout).toHaveBeenLastCalledWith({
+      nativeEvent: { layout: { x: 12, y: 4, width: 10, height: 20 } },
+    })
+  })
+
+  it('is told again after a render that moved the element, which no resize of its own tells', () => {
+    const onLayout = vi.fn()
+    const { rerender } = render(<Box data-testid="box" onLayout={onLayout} />)
+    const calls = onLayout.mock.calls.length
+    // A render that moved nothing tells nothing.
+    rerender(<Box data-testid="box" onLayout={onLayout} />)
+    expect(onLayout).toHaveBeenCalledTimes(calls)
+    // A sibling before it grew: the web reads its place again after a render; a phone's platform view
+    // tells a move itself.
+    platform.select({
+      web: () => {
+        const box = document.querySelector<HTMLElement>('[data-testid="box"]')!
+        Object.defineProperty(box, 'offsetLeft', { configurable: true, value: 30 })
+      },
+      native: () => {},
+    })()
+    rerender(<Box data-testid="box" onLayout={onLayout} />)
+    expect(onLayout).toHaveBeenCalledTimes(calls + platform.select({ web: 1, native: 0 }))
+    platform.select({
+      web: () =>
+        expect(onLayout).toHaveBeenLastCalledWith({
+          nativeEvent: { layout: { x: 30, y: 0, width: 0, height: 0 } },
+        }),
+      native: () => {},
+    })()
+  })
+
   it('stops when the element goes, and when the handler does', () => {
     const onLayout = vi.fn()
     const { rerender, unmount } = renderThemed(<Box data-testid="box" onLayout={onLayout} />)

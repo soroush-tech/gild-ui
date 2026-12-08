@@ -19,8 +19,16 @@ export interface TextScopeFont {
   letterSpacing?: keyof Theme['letterSpacings']
 }
 
+/** How the texts inside a frame are laid: their alignment, and the most lines each shows. */
+export interface TextScopeLayout {
+  /** The alignment of the lines of each text: the web's inherited `text-align`. */
+  textAlign?: 'left' | 'center' | 'right' | 'justify'
+  /** The most lines each text shows, the rest ending in an ellipsis, on a phone; the web's frame clips its own (`text-overflow`). */
+  lines?: number
+}
+
 /** The props of `TextScope`. */
-export interface TextScopeProps extends TextScopeFont {
+export interface TextScopeProps extends TextScopeFont, TextScopeLayout {
   /** The colour the texts take: a colour value, as `ColorScope`'s. None keeps the scope around it. */
   color?: string
   /** The content: its texts take the colour and the type unless they have their own. */
@@ -36,3 +44,6 @@ export type TextScopeComponent = Base<TextScopeProps>
  * inherits it by CSS.
  */
 export type UseTextScopeStyle = (style: unknown) => Record<string, unknown> | undefined
+
+/** The most lines a phone's text shows, from the scopes around it. Nothing on the web, whose frame clips its text by CSS. */
+export type UseTextScopeLines = () => number | undefined

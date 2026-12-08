@@ -9,6 +9,9 @@ import { BasePressable, BaseText } from '.'
 const Press = styled(BasePressable)() as unknown as ComponentType<Record<string, unknown>>
 const Label = styled(BaseText)() as unknown as ComponentType<Record<string, unknown>>
 
+/** Holds a key back: the web's key event; a phone's hardware key event has nothing to hold back. */
+const prevent = (event: { preventDefault?: () => void }) => event.preventDefault?.()
+
 beforeEach(() => {
   platform.opened()
 })
@@ -63,6 +66,14 @@ describe('BasePressable', () => {
     expect(onClick).toHaveBeenCalledTimes(platform.select({ web: 2, native: 0 }))
     expect(onKeyDown).toHaveBeenCalledTimes(3)
     expect(onKeyUp).toHaveBeenCalledTimes(3)
+  })
+
+  it('leaves a key its own handler prevented, as a button does', () => {
+    const onClick = vi.fn()
+    renderThemed(<Press data-testid="box" as="div" onClick={onClick} onKeyDown={prevent} />)
+    platform.key('box', 'Enter')
+    platform.key('box', ' ')
+    expect(onClick).not.toHaveBeenCalled()
   })
 
   it('keeps a role and a tab stop of its own', () => {

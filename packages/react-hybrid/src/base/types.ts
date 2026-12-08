@@ -187,6 +187,13 @@ export interface BaseScrollViewProps extends Omit<BaseViewProps, 'onScroll'> {
    * (`'never'`) takes the first press to put the keyboard away. The web has no such keyboard.
    */
   keyboardShouldPersistTaps?: 'always' | 'never' | 'handled'
+  /**
+   * The indices of the children that stick to the top as a phone's scroll view scrolls down (a table's
+   * head). The web sticks an element by its style (`position: sticky`), and does not read these.
+   */
+  stickyHeaderIndices?: number[]
+  /** Scrolls inside a scroll view of its own way (Android's nested scrolling), on a phone. The web's always does. */
+  nestedScrollEnabled?: boolean
 }
 
 /** Where to scroll a scroll view to: down (`y`) and from the start edge (`x`), at once or `animated`. */

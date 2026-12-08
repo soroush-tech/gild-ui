@@ -180,6 +180,7 @@ describe('BaseScrollView', () => {
     platform.select({
       web: () => {
         scrollTo(ref.current, { y: 50 })
+        // A document that cannot scroll smoothly (jsdom's) scrolls at once.
         scrollTo(ref.current, { x: 20, animated: true })
         const box = ref.current as HTMLElement
         expect([box.scrollTop, box.scrollLeft]).toEqual([50, 20])
@@ -193,6 +194,57 @@ describe('BaseScrollView', () => {
           [{ x: 20, y: undefined, animated: true }],
         ])
       },
+    })()
+  })
+
+  it('scrolls smoothly when `animated` on the web, but at once when the user asks for less motion', () => {
+    const ref = createRef<unknown>()
+    renderThemed(
+      <Box dir="rtl">
+        <Scroller data-testid="scroller" ref={ref} />
+      </Box>
+    )
+    const box = ref.current as HTMLElement
+    const smooth = vi.fn()
+    // The stand-in's scroll view holds no instance: the platform's is given to `scrollTo`.
+    const target = platform.select<unknown>({ web: box, native: { scrollTo: smooth } })
+    platform.select({
+      web: () => {
+        box.scrollTo = smooth
+      },
+      native: () => {},
+    })()
+    scrollTo(target, { y: 30, animated: true })
+    scrollTo(target, { x: 20, animated: true })
+    platform.reduceMotion(true)
+    scrollTo(target, { y: 40, x: 10, animated: true })
+    // No media queries at all: nothing asks for less motion.
+    const { matchMedia } = globalThis
+    Reflect.deleteProperty(globalThis, 'matchMedia')
+    scrollTo(target, { y: 60, animated: true })
+    globalThis.matchMedia = matchMedia
+    platform.reduceMotion(false)
+    expect(smooth.mock.calls).toEqual(
+      platform.select<unknown[]>({
+        // Right to left the start edge is the right: the offset runs negative.
+        web: [
+          [{ top: 30, behavior: 'smooth' }],
+          [{ left: -20, behavior: 'smooth' }],
+          [{ top: 60, behavior: 'smooth' }],
+        ],
+        // A phone's platform scrolls as it is told (its own setting slows its motion).
+        native: [
+          [{ x: undefined, y: 30, animated: true }],
+          [{ x: 20, y: undefined, animated: true }],
+          [{ x: 10, y: 40, animated: true }],
+          [{ x: undefined, y: 60, animated: true }],
+        ],
+      })
+    )
+    // Less motion asked for: the web's box scrolled at once.
+    platform.select({
+      web: () => expect([box.scrollTop, box.scrollLeft]).toEqual([40, -10]),
+      native: () => {},
     })()
   })
 
@@ -215,10 +267,34 @@ describe('BaseScrollView', () => {
     })()
   })
 
+  it('scrolls as the tag of a box `as` names, a list that scrolls, which a phone tells as a list', () => {
+    renderThemed(<Scroller data-testid="scroller" as="ul" />)
+    expect(platform.hostName('scroller')).toBe(platform.select({ web: 'ul', native: 'ScrollView' }))
+    expect(platform.hostProps('scroller').role).toBe(
+      platform.select({ web: undefined, native: 'list' })
+    )
+    expect(
+      platform.select({ web: platform.painted('scroller'), native: platform.hostProps('scroller') })
+    ).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { overflowY: 'auto' },
+        native: { horizontal: undefined },
+      })
+    )
+  })
+
   it("lets a press through while a phone's keyboard is up, when told; the web's box takes no such prop", () => {
     renderThemed(<Scroller data-testid="scroller" keyboardShouldPersistTaps="handled" />)
     expect(platform.hostProps('scroller').keyboardShouldPersistTaps).toBe(
       platform.select({ web: undefined, native: 'handled' })
+    )
+  })
+
+  it("keeps a phone's sticky headers and nests on a phone; the web's box takes neither", () => {
+    renderThemed(<Scroller data-testid="scroller" stickyHeaderIndices={[0]} nestedScrollEnabled />)
+    const { stickyHeaderIndices, nestedScrollEnabled } = platform.hostProps('scroller')
+    expect([stickyHeaderIndices, nestedScrollEnabled]).toEqual(
+      platform.select<unknown[]>({ web: [undefined, undefined], native: [[0], true] })
     )
   })
 })

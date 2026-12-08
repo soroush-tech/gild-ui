@@ -1,5 +1,5 @@
 import { createElement, useCallback, useLayoutEffect, useRef, type Ref } from 'react'
-import type { LayoutEvent, WithLayout } from './types'
+import type { LayoutEvent, LayoutRectangle, WithLayout } from './types'
 
 /** Gives `node` to a ref of any kind. */
 const assign = <T,>(ref: Ref<T> | undefined, node: T | null) => {
@@ -7,9 +7,24 @@ const assign = <T,>(ref: Ref<T> | undefined, node: T | null) => {
   else if (ref) ref.current = node
 }
 
+/** The element's box, transforms aside, from its offset parent. */
+const layoutOf = (element: HTMLElement): LayoutRectangle => ({
+  x: element.offsetLeft,
+  y: element.offsetTop,
+  width: element.offsetWidth,
+  height: element.offsetHeight,
+})
+
+/** What a view that is not listening reads again after a render: nothing. */
+const doNothing = () => {}
+
+const isSameLayout = (a: LayoutRectangle, b: LayoutRectangle) =>
+  a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height
+
 /**
  * `onLayout` on the web, as React Native calls it: once from a layout effect, then whenever the element
- * changes size. The layout is the element's box, transforms aside, from its offset parent.
+ * changes size, and after a render that moved it (a sibling before it grew, which no resize of its own
+ * tells). The layout is the element's box, transforms aside, from its offset parent.
  */
 export const withLayout: WithLayout = (component) => {
   function Laid({
@@ -22,6 +37,8 @@ export const withLayout: WithLayout = (component) => {
   }) {
     const node = useRef<HTMLElement | null>(null)
     const latest = useRef(onLayout)
+    // Read again after each render while listening: the layout is told again when it moved.
+    const recheck = useRef(doNothing)
     const isListening = onLayout !== undefined
     useLayoutEffect(() => {
       latest.current = onLayout
@@ -29,15 +46,23 @@ export const withLayout: WithLayout = (component) => {
     useLayoutEffect(() => {
       const element = node.current
       if (!isListening || !element) return
+      let last = layoutOf(element)
       const report = () => {
-        const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = element
-        latest.current?.({ nativeEvent: { layout: { x, y, width, height } } })
+        last = layoutOf(element)
+        latest.current?.({ nativeEvent: { layout: last } })
       }
       report()
+      recheck.current = () => {
+        if (!isSameLayout(layoutOf(element), last)) report()
+      }
       const observer = new ResizeObserver(report)
       observer.observe(element)
-      return () => observer.disconnect()
+      return () => {
+        observer.disconnect()
+        recheck.current = doNothing
+      }
     }, [isListening])
+    useLayoutEffect(() => recheck.current())
     const merged = useCallback(
       (element: HTMLElement | null) => {
         node.current = element

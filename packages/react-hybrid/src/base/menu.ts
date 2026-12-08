@@ -171,9 +171,10 @@ export const useMenuRow: UseMenuRow = ({
       onMouseDown: (event: MouseEvent<HTMLElement>) => {
         if (!isMenu) event.preventDefault()
       },
+      // A menu's row takes the focus under the pointer; an option leaves it on its field.
       onPointerMove: (event: MouseEvent<HTMLElement>) => {
         const target = event.currentTarget
-        if (!disabled && target.ownerDocument.activeElement !== target) target.focus()
+        if (isMenu && !disabled && target.ownerDocument.activeElement !== target) target.focus()
       },
       onFocus: (event: FocusEvent<HTMLElement>) => {
         if (submenu.isEnabled) submenu.onOpen()

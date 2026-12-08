@@ -4,7 +4,9 @@ import { ColorScope } from './ColorScope'
 import type {
   TextScopeComponent,
   TextScopeFont,
+  TextScopeLayout,
   TextScopeProps,
+  UseTextScopeLines,
   UseTextScopeStyle,
 } from './TextScope.types'
 
@@ -12,7 +14,7 @@ import type {
 // draws its content in a type of its own (an alert, a trail of crumbs) says it with a scope, which the
 // outermost text of its content reads (`BaseText`), under its own style, as the web's text inherits its
 // frame's CSS. The scopes nest: an inner one changes what it names, and keeps the rest.
-const ScopeFont = createContext<TextScopeFont>({})
+const ScopeFont = createContext<TextScopeFont & TextScopeLayout>({})
 
 /** The theme's scales, as a phone's theme holds them: lengths in points. */
 interface PhoneScales {
@@ -56,10 +58,10 @@ const sizeOf = (style: unknown): number | undefined => {
 
 /**
  * The type of the scopes around a text, in points: its size, family, weight and spacing from the theme,
- * and its line height a ratio of the text's own size (`style`), else of the scope's.
+ * its line height a ratio of the text's own size (`style`), else of the scope's, and its alignment.
  */
 export const useTextScopeStyle: UseTextScopeStyle = (style) => {
-  const { lineHeight, ...font } = useContext(ScopeFont)
+  const { lineHeight, textAlign, lines: _lines, ...font } = useContext(ScopeFont)
   const theme = useTheme() as unknown as PhoneScales
   const resolved: Record<string, unknown> = Object.fromEntries(
     Object.entries(font).map(([key, token]) => [
@@ -70,5 +72,9 @@ export const useTextScopeStyle: UseTextScopeStyle = (style) => {
   const size = sizeOf(style) ?? (resolved.fontSize as number | undefined)
   if (lineHeight !== undefined && size !== undefined)
     resolved.lineHeight = theme.lineHeights[lineHeight] * size
+  if (textAlign !== undefined) resolved.textAlign = textAlign
   return resolved
 }
+
+/** The most lines a text shows, from the scopes around it: the innermost that names them. */
+export const useTextScopeLines: UseTextScopeLines = () => useContext(ScopeFont).lines

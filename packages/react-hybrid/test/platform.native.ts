@@ -74,9 +74,9 @@ export const platform: PlatformTest = {
       if (typeof onChange === 'function') onChange({ nativeEvent: { text } })
     })
   },
-  layout: (testId, size) => {
+  layout: (testId, { x = 0, y = 0, ...size }) => {
     act(() => {
-      call(testId, 'onLayout', { nativeEvent: { layout: { x: 0, y: 0, ...size } } })
+      call(testId, 'onLayout', { nativeEvent: { layout: { x, y, ...size } } })
     })
   },
   renderToString,

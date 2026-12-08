@@ -22,8 +22,11 @@ export interface PlatformTest {
   press(testId: string): void
   /** Typing into a field: its value changes to `text`. */
   type(testId: string, text: string): void
-  /** The element is laid out at this size: a resize on the web, `onLayout` on a phone. */
-  layout(testId: string, size: { width: number; height: number }): void
+  /**
+   * The element is laid out at this size, at `x` and `y` in its parent (`0` by default): a resize on the
+   * web, `onLayout` on a phone.
+   */
+  layout(testId: string, size: { width: number; height: number; x?: number; y?: number }): void
   /** The markup of a server render (the phone's tests render the same tree to text). */
   renderToString(element: ReactElement): string
   /** The field loses the focus: a blur event on the web, `onBlur` on a phone. */

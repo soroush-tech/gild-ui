@@ -34,7 +34,8 @@ const activate = (event: KeyboardEvent<HTMLElement>) => {
 /**
  * What can be pressed, on the web: the element `as` names, else an anchor with `href`, else a `button`.
  * A button and an anchor are pressed by the browser's own keys; any other element is made a button to
- * the keyboard (`role`, a tab stop, Enter on the way down and Space on the way up, `aria-disabled`).
+ * the keyboard (`role`, a tab stop, Enter on the way down and Space on the way up unless its own handler
+ * prevented the key, `aria-disabled`).
  * `disabled` reaches only a button, and stops the click of any other element; `onPressIn` and
  * `onPressOut` follow the primary button.
  */
@@ -60,6 +61,8 @@ function WebPressable({
   ...props
 }: BasePressableProps) {
   const isPressing = useRef(false)
+  // Space went down held back by the own handler: its way up is no press either.
+  const isSpaceHeldBack = useRef(false)
   const element: ElementType = as ?? (href === undefined ? 'button' : 'a')
   const isButton = element === 'button'
   const needsShim = !isButton && element !== 'a'
@@ -73,16 +76,20 @@ function WebPressable({
     }
     onClick?.(event)
   }
+  // A key its own handler held back (`preventDefault()`) is not the press's, as a button's own is not.
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(event)
-    if (disabled) return
+    if (event.key === ' ') isSpaceHeldBack.current = event.defaultPrevented
+    if (disabled || event.defaultPrevented) return
     if (event.key === 'Enter') activate(event)
     // Space scrolls the page: it is held back here, and presses on the way up, as a button's does.
     else if (event.key === ' ') event.preventDefault()
   }
   const handleKeyUp = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyUp?.(event)
-    if (!disabled && event.key === ' ') activate(event)
+    if (disabled || event.key !== ' ') return
+    if (isSpaceHeldBack.current) isSpaceHeldBack.current = false
+    else activate(event)
   }
   const handlePointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     onPointerDown?.(event)
