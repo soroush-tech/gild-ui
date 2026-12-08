@@ -60,41 +60,40 @@ export const Pagination = defineComponent<
       // undefined color/variant/shape/size flow through to PaginationItem's theme-default resolution.
       const { color, variant, shape, size, slotProps, style } = props
       const getItemAriaLabel = props.getItemAriaLabel ?? defaultPaginationItemAriaLabel
+      // A page, an ellipsis, or one of the first, previous, next and last controls.
+      const pageItem = (item: (typeof items.value)[number], index: number) => {
+        const isEllipsis = isPaginationEllipsis(item.type)
+        return h(
+          'li',
+          {
+            key: `${item.type}-${item.page ?? index}`,
+            'aria-hidden': isEllipsis ? 'true' : undefined,
+          },
+          [
+            h(
+              PaginationItem,
+              {
+                type: item.type,
+                isSelected: item.isSelected,
+                disabled: item.isDisabled,
+                onClick: item.onClick,
+                color,
+                variant,
+                shape,
+                size,
+                'aria-label': isEllipsis
+                  ? undefined
+                  : getItemAriaLabel(item.type, item.page, item.isSelected),
+              },
+              { page: () => String(item.page) }
+            ),
+          ]
+        )
+      }
       return h(
         PaginationNav,
         { 'aria-label': PAGINATION_ARIA_LABEL, ...rootProps({ slotProps, style }, attrs) },
-        () =>
-          h(PaginationList, mergeOverrides(slotProps?.list), () =>
-            items.value.map((item, index) => {
-              const isEllipsis = isPaginationEllipsis(item.type)
-              return h(
-                'li',
-                {
-                  key: `${item.type}-${item.page ?? index}`,
-                  'aria-hidden': isEllipsis ? 'true' : undefined,
-                },
-                [
-                  h(
-                    PaginationItem,
-                    {
-                      type: item.type,
-                      isSelected: item.isSelected,
-                      disabled: item.isDisabled,
-                      onClick: item.onClick,
-                      color,
-                      variant,
-                      shape,
-                      size,
-                      'aria-label': isEllipsis
-                        ? undefined
-                        : getItemAriaLabel(item.type, item.page, item.isSelected),
-                    },
-                    { page: () => String(item.page) }
-                  ),
-                ]
-              )
-            })
-          )
+        () => h(PaginationList, mergeOverrides(slotProps?.list), () => items.value.map(pageItem))
       )
     }
   },

@@ -14,7 +14,7 @@ export type {
 
 /** The props of `TableFooter`: its own props, and the attributes and listeners of the `tfoot` in Vue's form. */
 export type TableFooterProps = TableFooterOwnProps &
-  Omit<HTMLAttributes, keyof TableFooterOwnProps | 'style'> & {
+  Omit<Omit<HTMLAttributes, 'style'>, keyof TableFooterOwnProps> & {
     /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
     style?: StyleOverride
     /** The element it renders as: a tag name or a Vue component. Default: `'tfoot'`. */

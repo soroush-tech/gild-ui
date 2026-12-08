@@ -419,6 +419,17 @@ describe('MenuList', () => {
     expect(document.activeElement).toBe(document.querySelector('#empty'))
   })
 
+  it('moves no focus as it mounts without shouldAutoFocus', async () => {
+    mountThemed(() =>
+      h(MenuList, null, () => [
+        h(MenuItem, { role: 'menuitemradio' }, () => 'One'),
+        h(MenuItem, { role: 'menuitemradio', selected: true }, () => 'Two'),
+      ])
+    )
+    await settle()
+    expect(document.activeElement).toBe(document.body)
+  })
+
   it('tells select of a chosen row with a value, and gives its rows its look', () => {
     const onSelect = vi.fn()
     mountThemed(() =>

@@ -12,12 +12,7 @@ import { useTheme } from '@umber-style/vue'
 import type { TransitionOwnProps } from '@gild-ui/shared/props/Transition'
 import type { TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
 import { declare, flag, type Slot } from './props'
-import {
-  transitionEmits,
-  useTransition,
-  type TransitionEmits,
-  type TransitionEvent,
-} from './useTransition'
+import { useTransition, type TransitionEmits, type TransitionEvent } from './useTransition'
 
 /** The runtime declaration of the own props every transition around one child takes. */
 export const transitionProps = {
@@ -28,7 +23,7 @@ export const transitionProps = {
   shouldUnmountOnExit: flag,
 }
 
-export { transitionEmits, type TransitionEmits }
+export { transitionEmits, type TransitionEmits } from './useTransition'
 
 /** The slots of a transition around one child: the one element that moves. */
 export interface TransitionSlots {

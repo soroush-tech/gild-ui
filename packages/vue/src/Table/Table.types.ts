@@ -18,7 +18,7 @@ export type {
  * (but `cellpadding` and `width`, which the own props replace).
  */
 export type TableProps = TableOwnProps &
-  Omit<TableHTMLAttributes, keyof TableOwnProps | 'style' | 'cellpadding'> & {
+  Omit<Omit<TableHTMLAttributes, 'style' | 'cellpadding'>, keyof TableOwnProps> & {
     /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
     style?: StyleOverride
     /** The element it renders as: a tag name or a Vue component. Default: `'table'`. */

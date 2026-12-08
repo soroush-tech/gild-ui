@@ -1,7 +1,6 @@
 import {
   defineComponent,
   h,
-  inject,
   onBeforeUnmount,
   onMounted,
   onUpdated,
@@ -15,7 +14,6 @@ import {
 } from 'vue'
 import { useTheme } from '@umber-style/vue'
 import { keep } from '@umber-style/rtl'
-import { space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { placeAnchoredSurface } from '@gild-ui/shared/dom/anchoredPlacement'
 import { inputVariantStyles } from '@gild-ui/shared/styles/inputVariantStyles'
@@ -25,22 +23,17 @@ import {
   autocompleteHasStatus,
   autocompleteIndicatorLabel,
   autocompleteIndicatorStyles,
-  autocompleteInputShouldForwardProp,
   autocompleteInputStyles,
   autocompleteListAria,
   autocompleteListStyles,
   autocompleteMargin,
   autocompleteOptionLabel,
-  autocompleteOptionShouldForwardProp,
   autocompleteOptionStyles,
   autocompleteOrigins,
-  autocompletePopupShouldForwardProp,
   autocompletePopupStyles,
-  autocompleteRootShouldForwardProp,
   autocompleteRootStyles,
   autocompleteStatusStyles,
   autocompleteTagsStyles,
-  autocompleteWidthStyles,
   createAutocomplete,
   filterAutocompleteOptions,
   groupAutocompleteOptions,
@@ -48,13 +41,13 @@ import {
   resolveAutocomplete,
   type AutocompleteState,
 } from '@gild-ui/shared/styles/Autocomplete'
+import { autocompleteElements } from '@gild-ui/shared/elements/Autocomplete'
 import type { AutocompleteValue } from '@gild-ui/shared/props/Autocomplete'
 import { styled } from '../styled'
 import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
 import { useDefaultProps } from '../useDefaultProps'
-import { useFormControl } from '../FormControl/useFormControl'
-import { FormControlContext } from '../FormControl/FormControlContext'
+import { useFieldControl } from '../FormControl/useFieldControl'
 import { splitControlAttributes } from '../Checkbox/selectionControl'
 import { Chip } from '../Chip'
 import { Icon } from '../Icon'
@@ -63,83 +56,46 @@ import type { AutocompleteEmits, AutocompleteProps, AutocompleteSlots } from './
 
 // ─── Frame ────────────────────────────────────────────────────────────────────
 
-const AutocompleteRoot = styled('div', {
-  name: 'Autocomplete',
-  label: 'Autocomplete',
-  shouldForwardProp: autocompleteRootShouldForwardProp,
-  systemProps: [space, autocompleteWidthStyles],
-})(inputVariantStyles, autocompleteRootStyles)
+const AutocompleteRoot = styled('div', autocompleteElements.root)(
+  inputVariantStyles,
+  autocompleteRootStyles
+)
 
-const AutocompleteTags = styled('span', {
-  name: 'Autocomplete',
-  slot: 'tags',
-  label: 'AutocompleteTags',
-})(autocompleteTagsStyles)
+const AutocompleteTags = styled('span', autocompleteElements.tags)(autocompleteTagsStyles)
 
-const AutocompleteInput = styled('input', {
-  name: 'Autocomplete',
-  slot: 'input',
-  label: 'AutocompleteInput',
-  shouldForwardProp: autocompleteInputShouldForwardProp,
-})(autocompleteInputStyles)
+const AutocompleteInput = styled('input', autocompleteElements.input)(autocompleteInputStyles)
 
-const AutocompleteClear = styled('button', {
-  name: 'Autocomplete',
-  slot: 'clearIndicator',
-  label: 'AutocompleteClearIndicator',
-})(autocompleteIndicatorStyles)
+const AutocompleteClear = styled(
+  'button',
+  autocompleteElements.clearIndicator
+)(autocompleteIndicatorStyles)
 
-const AutocompletePopupIndicator = styled('button', {
-  name: 'Autocomplete',
-  slot: 'popupIndicator',
-  label: 'AutocompletePopupIndicator',
-})(autocompleteIndicatorStyles)
+const AutocompletePopupIndicator = styled(
+  'button',
+  autocompleteElements.popupIndicator
+)(autocompleteIndicatorStyles)
 
 // ─── The list ─────────────────────────────────────────────────────────────────
 
-const AutocompletePopup = styled('div', {
-  name: 'Autocomplete',
-  slot: 'popup',
-  label: 'AutocompletePopup',
-  shouldForwardProp: autocompletePopupShouldForwardProp,
-})(autocompletePopupStyles(keep(0)))
+const AutocompletePopup = styled(
+  'div',
+  autocompleteElements.popup
+)(autocompletePopupStyles(keep(0)))
 
-const AutocompleteListbox = styled('ul', {
-  name: 'Autocomplete',
-  slot: 'listbox',
-  label: 'AutocompleteListbox',
-})(autocompleteListStyles)
+const AutocompleteListbox = styled('ul', autocompleteElements.listbox)(autocompleteListStyles)
 
-const AutocompleteGroup = styled('li', {
-  name: 'Autocomplete',
-  slot: 'group',
-  label: 'AutocompleteGroup',
-})(autocompleteListStyles)
+const AutocompleteGroup = styled('li', autocompleteElements.group)(autocompleteListStyles)
 
-const AutocompleteGroupLabel = styled('div', {
-  name: 'Autocomplete',
-  slot: 'groupLabel',
-  label: 'AutocompleteGroupLabel',
-})(autocompleteGroupLabelStyles)
+const AutocompleteGroupLabel = styled(
+  'div',
+  autocompleteElements.groupLabel
+)(autocompleteGroupLabelStyles)
 
-const AutocompleteGroupItems = styled('ul', {
-  name: 'Autocomplete',
-  slot: 'groupItems',
-  label: 'AutocompleteGroupItems',
-})(autocompleteListStyles)
+const AutocompleteGroupItems = styled('ul', autocompleteElements.groupItems)(autocompleteListStyles)
 
-const AutocompleteOption = styled('li', {
-  name: 'Autocomplete',
-  slot: 'option',
-  label: 'AutocompleteOption',
-  shouldForwardProp: autocompleteOptionShouldForwardProp,
-})(autocompleteOptionStyles)
+const AutocompleteOption = styled('li', autocompleteElements.option)(autocompleteOptionStyles)
 
-const AutocompleteStatus = styled('li', {
-  name: 'Autocomplete',
-  slot: 'status',
-  label: 'AutocompleteStatus',
-})(autocompleteStatusStyles)
+const AutocompleteStatus = styled('li', autocompleteElements.status)(autocompleteStatusStyles)
 
 /** The value of the field an event came from. */
 const textOf = (event: Event) => (event.target as HTMLInputElement).value
@@ -193,9 +149,34 @@ function usePopupPlacement(
   onBeforeUnmount(() => listen(false))
 }
 
-/** An option of the implementation: what a field is given, of any type its labels say. */
-type Option = unknown
-/** Whether the implementation chooses one or several: `multiple` says, at run time. */
+// A group of options: a heading, and the options of the group under it - each counted in the whole list.
+const optionGroup = (
+  slotProps: AutocompleteProps<unknown, Several>['slotProps'],
+  groupId: string,
+  group: ReturnType<typeof groupAutocompleteOptions<unknown>>[number],
+  row: (option: unknown, index: number) => VNode
+) =>
+  h(
+    AutocompleteGroup,
+    { ...mergeOverrides(slotProps?.group), key: groupId, role: 'presentation' },
+    () => [
+      h(
+        AutocompleteGroupLabel,
+        { ...mergeOverrides(slotProps?.groupLabel), id: groupId },
+        () => group.label
+      ),
+      h(
+        AutocompleteGroupItems,
+        { ...mergeOverrides(slotProps?.groupItems), role: 'group', 'aria-labelledby': groupId },
+        () => group.rows.map(({ option, index }) => row(option, index))
+      ),
+    ]
+  )
+
+/**
+ * Whether the implementation chooses one or several: `multiple` says, at run time. Its options are
+ * `unknown`: what a field is given, of any type its labels say.
+ */
 type Several = boolean | undefined
 
 /**
@@ -222,30 +203,20 @@ type AutocompleteComponent = new <T = string, Multiple extends boolean | undefin
  * `v-model` holds the value and `v-model:inputValue` the text; the `option` slot draws a row.
  */
 export const Autocomplete = defineComponent<
-  AutocompleteProps<Option, Several>,
-  AutocompleteEmits<Option, Several>,
+  AutocompleteProps<unknown, Several>,
+  AutocompleteEmits<unknown, Several>,
   string,
-  SlotsType<AutocompleteSlots<Option>>
+  SlotsType<AutocompleteSlots<unknown>>
 >(
   (props, { attrs, emit, slots }) => {
     const theme = useTheme()
     const defaults = useDefaultProps('Autocomplete')
-    const isInField = inject(FormControlContext, undefined) !== undefined
-    const field = useFormControl(() => ({
-      id: props.id,
-      error: props.error,
-      disabled: props.disabled,
-      required: props.required,
-      size: props.size ?? defaults.value.size,
-      fullWidth: props.fullWidth,
-      color: props.color ?? defaults.value.color,
-      textColor: props.textColor ?? defaults.value.textColor,
-    }))
+    const { isInField, field } = useFieldControl(props, () => defaults.value)
     const baseId = useId()
     const listboxId = `${baseId}-listbox`
     const optionId = (index: number) => `${baseId}-option-${index}`
 
-    const own = ref(props.defaultValue ?? autocompleteEmptyValue<Option, Several>(props.multiple))
+    const own = ref(props.defaultValue ?? autocompleteEmptyValue<unknown, Several>(props.multiple))
     const typed = ref<string | null>(null)
     const isOpen = ref(false)
     const highlight = ref(-1)
@@ -263,8 +234,8 @@ export const Autocomplete = defineComponent<
       const getOptionLabel = props.getOptionLabel ?? autocompleteOptionLabel
       const settings = resolveAutocomplete(props, defaults.value, theme.value)
       const color = fc.color ?? themeDefault(theme.value, 'color', 'primary')
-      const state: AutocompleteState<Option, Several, Event> = createAutocomplete<
-        Option,
+      const state: AutocompleteState<unknown, Several, Event> = createAutocomplete<
+        unknown,
         Several,
         Event
       >(
@@ -286,7 +257,7 @@ export const Autocomplete = defineComponent<
           disabled: fc.disabled,
         },
         {
-          value: (ownerValue() ?? own.value) as AutocompleteValue<Option, Several>,
+          value: (ownerValue() ?? own.value) as AutocompleteValue<unknown, Several>,
           setValue: (value) => {
             own.value = value
             emit('update:modelValue', value)
@@ -320,7 +291,7 @@ export const Autocomplete = defineComponent<
       const ariaLabel = attrs['aria-label']
       const ariaLabelledby = attrs['aria-labelledby']
 
-      const row = (option: Option, index: number) => {
+      const row = (option: unknown, index: number) => {
         const isSelected = state.isSelected(option)
         const isHighlighted = index === state.highlight
         return h(
@@ -343,52 +314,31 @@ export const Autocomplete = defineComponent<
         )
       }
 
-      // Grouped: a heading, and the options of the group under it - each counted in the whole list.
+      // The options, one after another or, grouped, under their groups' headings.
       const rows = (): VNode[] => {
         const { groupBy } = props
         if (!groupBy) return filtered.map((option, index) => row(option, index))
-        return groupAutocompleteOptions(filtered, groupBy).map((group, position) => {
-          const groupId = `${baseId}-group-${position}`
-          return h(
-            AutocompleteGroup,
-            { ...mergeOverrides(slotProps?.group), key: groupId, role: 'presentation' },
-            () => [
-              h(
-                AutocompleteGroupLabel,
-                { ...mergeOverrides(slotProps?.groupLabel), id: groupId },
-                () => group.label
-              ),
-              h(
-                AutocompleteGroupItems,
-                {
-                  ...mergeOverrides(slotProps?.groupItems),
-                  role: 'group',
-                  'aria-labelledby': groupId,
-                },
-                () => group.rows.map(({ option, index }) => row(option, index))
-              ),
-            ]
-          )
-        })
+        return groupAutocompleteOptions(filtered, groupBy).map((group, position) =>
+          optionGroup(slotProps, `${baseId}-group-${position}`, group, row)
+        )
       }
 
+      const tag = (option: unknown, index: number) => {
+        const label = getOptionLabel(option)
+        const { getRemoveLabel } = props
+        return h(Chip, {
+          key: `${label}-${index}`,
+          label,
+          size: 'sm',
+          disabled: fc.disabled,
+          onDelete: getRemoveLabel
+            ? (event: Event) => state.removeOption(event, option)
+            : undefined,
+          deleteLabel: getRemoveLabel?.(label),
+        })
+      }
       const tags = () =>
-        h(AutocompleteTags, mergeOverrides(slotProps?.tags), () =>
-          state.selected.map((option, index) => {
-            const label = getOptionLabel(option)
-            const { getRemoveLabel } = props
-            return h(Chip, {
-              key: `${label}-${index}`,
-              label,
-              size: 'sm',
-              disabled: fc.disabled,
-              onDelete: getRemoveLabel
-                ? (event: Event) => state.removeOption(event, option)
-                : undefined,
-              deleteLabel: getRemoveLabel?.(label),
-            })
-          })
-        )
+        h(AutocompleteTags, mergeOverrides(slotProps?.tags), () => state.selected.map(tag))
 
       const frameChildren = [
         props.multiple === true && state.selected.length > 0 ? tags() : null,
@@ -479,6 +429,16 @@ export const Autocomplete = defineComponent<
         () => frameChildren.filter(Boolean)
       )
 
+      // The options, or a word that there is nothing, or that it is coming.
+      const listContent = () =>
+        filtered.length > 0
+          ? rows()
+          : h(
+              AutocompleteStatus,
+              { ...mergeOverrides(slotProps?.status), role: 'presentation' },
+              () => (props.isLoading ? settings.loadingText : settings.noOptionsText)
+            )
+
       // Always two children, so the frame is never mounted again as the list opens and closes.
       return [
         frameNode,
@@ -506,14 +466,7 @@ export const Autocomplete = defineComponent<
                     'aria-label': ariaLabel,
                     'aria-labelledby': ariaLabelledby,
                   },
-                  () =>
-                    filtered.length > 0
-                      ? rows()
-                      : h(
-                          AutocompleteStatus,
-                          { ...mergeOverrides(slotProps?.status), role: 'presentation' },
-                          () => (props.isLoading ? settings.loadingText : settings.noOptionsText)
-                        )
+                  listContent
                 )
             )
           ),

@@ -3,9 +3,9 @@ import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { styleCache } from '../engine'
 import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
-import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
+import { expectFieldOfFormControl } from '../testing/selectionControl'
 import { Switch } from './Switch'
 
 const input = () => must(document.querySelector('input'))
@@ -110,20 +110,10 @@ describe('Switch', () => {
   })
 
   it('takes its field from the FormControl and the Form around it, its own props first', async () => {
-    mountThemed(() =>
-      h(Form, { textColor: 'primary', size: 'lg' }, () =>
-        h(FormControl, { id: 'wifi', disabled: true, required: true, color: 'error' }, () => [
-          h(Switch, null, () => 'Wi-Fi'),
-          h(FormHelperText, null, () => 'Help'),
-        ])
-      )
-    )
-    await nextTick()
-    expect(input().id).toBe('wifi')
-    expect(input().disabled).toBe(true)
-    expect(input().required).toBe(true)
-    expect(input().getAttribute('aria-describedby')).toBe('wifi-helper')
-    expect(rulesOf(root())).toContain('opacity:0.5')
+    await expectFieldOfFormControl(() => h(Switch, null, () => 'Wi-Fi'), {
+      id: 'wifi',
+      color: 'error',
+    })
     expect(rulesOf(root())).toContain('color:var(--gild-palette-error-main)')
     expect(rulesOf(track())).toContain('width:54px')
     expect(rulesOf(must(label()))).toContain('color:var(--gild-text-primary)')

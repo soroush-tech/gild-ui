@@ -21,6 +21,7 @@ import {
   isBreadcrumbsCollapsed,
   resolveBreadcrumbs,
 } from '@gild-ui/shared/styles/Breadcrumbs'
+import { breadcrumbsElements } from '@gild-ui/shared/elements/Breadcrumbs'
 import { styled } from '../styled'
 import { declare } from '../props'
 import { mergeOverrides } from '../overrides'
@@ -29,39 +30,28 @@ import { Typography } from '../Typography'
 import { Icon } from '../Icon'
 import type { BreadcrumbsProps, BreadcrumbsSlots } from './Breadcrumbs.types'
 
-const BreadcrumbsRoot = styled(Typography, { name: 'Breadcrumbs', label: 'Breadcrumbs' })({})
+const BreadcrumbsRoot = styled(Typography, breadcrumbsElements.root)({})
 
-const BreadcrumbsList = styled('ol', {
-  name: 'Breadcrumbs',
-  slot: 'list',
-  label: 'BreadcrumbsList',
-})(breadcrumbsListStyles)
+const BreadcrumbsList = styled('ol', breadcrumbsElements.list)(breadcrumbsListStyles)
 
-const BreadcrumbsItem = styled('li', {
-  name: 'Breadcrumbs',
-  slot: 'item',
-  label: 'BreadcrumbsItem',
-})(breadcrumbsItemStyles)
+const BreadcrumbsItem = styled('li', breadcrumbsElements.item)(breadcrumbsItemStyles)
 
 // Decoration between two crumbs, out of the accessibility tree. An icon separator points the way
 // the trail reads, so it mirrors right to left; a character stays as it is.
-const BreadcrumbsSeparator = styled('li', {
-  name: 'Breadcrumbs',
-  slot: 'separator',
-  label: 'BreadcrumbsSeparator',
-})(breadcrumbsSeparatorStyles(dir({ rtl: 'scaleX(-1)' })))
+const BreadcrumbsSeparator = styled(
+  'li',
+  breadcrumbsElements.separator
+)(breadcrumbsSeparatorStyles(dir({ rtl: 'scaleX(-1)' })))
 
-const BreadcrumbsCollapsed = styled('button', {
-  name: 'Breadcrumbs',
-  slot: 'collapsed',
-  label: 'BreadcrumbsCollapsed',
-})(breadcrumbsCollapsedStyles)
+const BreadcrumbsCollapsed = styled(
+  'button',
+  breadcrumbsElements.collapsed
+)(breadcrumbsCollapsedStyles)
 
-const BreadcrumbsCollapsedIcon = styled('span', {
-  name: 'Breadcrumbs',
-  slot: 'collapsedIcon',
-  label: 'BreadcrumbsCollapsedIcon',
-})(breadcrumbsCollapsedIconStyles)
+const BreadcrumbsCollapsedIcon = styled(
+  'span',
+  breadcrumbsElements.collapsedIcon
+)(breadcrumbsCollapsedIconStyles)
 
 /** The crumbs of the default slot: its elements and components, fragments opened; text and comments are left out, as on the web. */
 const crumbsOf = (content: VNodeChild): VNode[] =>

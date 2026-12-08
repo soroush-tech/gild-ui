@@ -6,6 +6,7 @@ import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
+import { expectControlOverrides } from '../testing/selectionControl'
 import { Radio } from './Radio'
 
 const inputs = () => Array.from(document.querySelectorAll('input'))
@@ -152,15 +153,7 @@ describe('Radio', () => {
       { default: () => 'Apple' },
       themes.light
     )
-    expect(root().classList).toContain('mine')
-    expect(root().classList).toContain('slot')
-    expect(rulesOf(root())).toContain('opacity:0.25')
+    expectControlOverrides('radio', onFocus)
     expect(rulesOf(root())).toContain('margin-left:var(--gild-space-1)')
-    expect(input().getAttribute('data-testid')).toBe('radio')
-    expect(input().getAttribute('data-slot')).toBe('input')
-    input().dispatchEvent(new FocusEvent('focus'))
-    expect(onFocus).toHaveBeenCalled()
-    expect(rulesOf(icon())).toContain('margin:0')
-    expect(label()?.getAttribute('aria-hidden')).toBe('true')
   })
 })

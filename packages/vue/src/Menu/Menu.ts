@@ -10,7 +10,6 @@ import {
   type ComponentPublicInstance,
   type SlotsType,
 } from 'vue'
-import { useTheme } from '@umber-style/vue'
 import { isRtl } from '@gild-ui/shared/dom/isRtl'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { getMenuStep, isMenuOpenKey } from '@gild-ui/shared/dom/menu'
@@ -21,12 +20,11 @@ import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
 import { useDefaultProps } from '../useDefaultProps'
 import { elementOf, firstElement } from '../Tooltip/element'
-import { MenuItem } from '../MenuItem/MenuItem'
-import { MenuActivationContext, MenuContext, type MenuContextValue } from './MenuContext'
-import { MenuItems } from './MenuItems'
+import { MenuActivationContext } from './MenuContext'
 import { MenuListSlot } from './MenuListSlot'
 import { MenuPaper } from './MenuPaper'
 import { useMenuPlacement } from './placement'
+import { menuRows, useMenuSurface } from './useMenuSurface'
 import type { MenuEmits, MenuProps, MenuSlots } from './Menu.types'
 
 // Shrink-wraps the trigger, so its box is the trigger's - the list is placed against it.
@@ -44,7 +42,6 @@ type Reference = Element | ComponentPublicInstance | null
 export const Menu = defineComponent<MenuProps, MenuEmits, string, SlotsType<MenuSlots>>(
   (props, { attrs, emit, slots }) => {
     const defaults = useDefaultProps('Menu')
-    const theme = useTheme()
     const instance = getCurrentInstance()
     const generatedListId = useId()
     const fallbackTriggerId = useId()
@@ -55,24 +52,7 @@ export const Menu = defineComponent<MenuProps, MenuEmits, string, SlotsType<Menu
     const own = ref(props.defaultOpen ?? false)
     const isOpen = computed(() => props.isOpen ?? own.value)
     const align = computed(() => props.align ?? defaults.value.align ?? 'start')
-    const margin = computed(() =>
-      Number.parseFloat(
-        String(theme.value.space[props.marginThreshold ?? defaults.value.marginThreshold ?? 2])
-      )
-    )
-    const elevation = computed(() => props.elevation ?? defaults.value.elevation ?? 8)
-    const layer = computed(() => props.layer ?? defaults.value.layer ?? 'modal')
-
-    provide(
-      MenuContext,
-      computed<MenuContextValue>(() => ({
-        align: align.value,
-        margin: margin.value,
-        elevation: elevation.value,
-        layer: layer.value,
-        listProps: props.slotProps?.list,
-      }))
-    )
+    const { margin, renderSurface } = useMenuSurface(props, defaults, () => align.value)
     useMenuPlacement({
       isOpen: () => isOpen.value,
       anchor: () => elementOf(root.value),
@@ -140,12 +120,7 @@ export const Menu = defineComponent<MenuProps, MenuEmits, string, SlotsType<Menu
       const listId = props.id ?? generatedListId
       const triggerNode = firstElement(slots.trigger?.())
       const triggerId = (triggerNode?.props?.id as string | undefined) ?? fallbackTriggerId
-      const rows = props.items ? h(MenuItems, { items: props.items }) : slots.default?.()
-      const hasRows = props.items ? props.items.length > 0 : firstElement(rows) !== undefined
-      const emptyLabel =
-        slots.emptyLabel !== undefined || props.emptyLabel != null
-          ? h(MenuItem, { disabled: true }, () => slots.emptyLabel?.() ?? props.emptyLabel)
-          : null
+      const content = menuRows(props, slots)
       return h(
         MenuRoot,
         {
@@ -169,38 +144,19 @@ export const Menu = defineComponent<MenuProps, MenuEmits, string, SlotsType<Menu
               true
             ),
           isListShown
-            ? h(
-                MenuPaper,
-                {
-                  ...mergeOverrides(slotProps?.paper),
-                  ref: surface,
-                  elevation: elevation.value,
-                  layer: layer.value,
-                  margin: margin.value,
-                  borderRadius: props.borderRadius ?? defaults.value.borderRadius,
-                  onKeydown: handleSurfaceKeyDown,
+            ? renderSurface({
+                paper: MenuPaper,
+                list: MenuListSlot,
+                surface,
+                onKeydown: handleSurfaceKeyDown,
+                onSelect: (value: string | number) => emit('select', value),
+                listAttributes: {
+                  id: listId,
+                  ...(ariaLabel ? { 'aria-label': ariaLabel } : { 'aria-labelledby': triggerId }),
+                  ...attributes,
                 },
-                () =>
-                  h(
-                    MenuListSlot,
-                    {
-                      ...mergeOverrides(slotProps?.list),
-                      id: listId,
-                      ...(ariaLabel
-                        ? { 'aria-label': ariaLabel }
-                        : { 'aria-labelledby': triggerId }),
-                      ...attributes,
-                      shouldAutoFocus: true,
-                      onSelect: (value: string | number) => emit('select', value),
-                      color: props.color ?? defaults.value.color,
-                      textColor: props.textColor ?? defaults.value.textColor,
-                      size: props.size ?? defaults.value.size,
-                      dense: props.dense ?? defaults.value.dense,
-                      width: '100%',
-                    },
-                    () => (hasRows ? rows : emptyLabel)
-                  )
-              )
+                content,
+              })
             : null,
         ]
       )

@@ -1,6 +1,5 @@
 import { defineComponent, h, ref, useId, type SlotsType } from 'vue'
 import { dir } from '@umber-style/rtl'
-import { space } from '@soroush.tech/styled-system'
 import type {
   TransferListItem,
   TransferListValue,
@@ -20,17 +19,16 @@ import {
   transferListItemIds,
   transferListItemsStyles,
   transferListItemStyles,
-  transferListListShouldForwardProp,
   transferListListStyles,
-  transferListRootShouldForwardProp,
   transferListRootStyles,
   transferListTitleStyles,
 } from '@gild-ui/shared/styles/TransferList'
+import { transferListElements } from '@gild-ui/shared/elements/TransferList'
 import { styled } from '../styled'
 import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
 import { useDefaultProps } from '../useDefaultProps'
-import { useFormControl } from '../FormControl/useFormControl'
+import { useFormControl, type ResolvedFormControl } from '../FormControl/useFormControl'
 import { Button } from '../Button'
 import { Checkbox } from '../Checkbox'
 import { Icon } from '../Icon'
@@ -38,62 +36,156 @@ import { Paper } from '../Paper'
 import { Typography } from '../Typography'
 import type { TransferListEmits, TransferListProps, TransferListSlots } from './TransferList.types'
 
-const TransferListRoot = styled('div', {
-  name: 'TransferList',
-  label: 'TransferList',
-  shouldForwardProp: transferListRootShouldForwardProp,
-  systemProps: [space],
-})(transferListRootStyles)
+const TransferListRoot = styled('div', transferListElements.root)(transferListRootStyles)
 
-const TransferListList = styled(Paper, {
-  name: 'TransferList',
-  slot: 'list',
-  label: 'TransferListList',
-  shouldForwardProp: transferListListShouldForwardProp,
-})(transferListListStyles)
+const TransferListList = styled(Paper, transferListElements.list)(transferListListStyles)
 
-const TransferListHeader = styled('div', {
-  name: 'TransferList',
-  slot: 'header',
-  label: 'TransferListHeader',
-})(transferListHeaderStyles)
+const TransferListHeader = styled('div', transferListElements.header)(transferListHeaderStyles)
 
-const TransferListTitle = styled('span', {
-  name: 'TransferList',
-  slot: 'title',
-  label: 'TransferListTitle',
-})(transferListTitleStyles)
+const TransferListTitle = styled('span', transferListElements.title)(transferListTitleStyles)
 
-const TransferListCount = styled('span', {
-  name: 'TransferList',
-  slot: 'count',
-  label: 'TransferListCount',
-})(transferListCountStyles)
+const TransferListCount = styled('span', transferListElements.count)(transferListCountStyles)
 
-const TransferListItems = styled('div', {
-  name: 'TransferList',
-  slot: 'items',
-  label: 'TransferListItems',
-})(transferListItemsStyles)
+const TransferListItems = styled('div', transferListElements.items)(transferListItemsStyles)
 
-const TransferListRow = styled('div', {
-  name: 'TransferList',
-  slot: 'item',
-  label: 'TransferListItem',
-})(transferListItemStyles)
+const TransferListRow = styled('div', transferListElements.item)(transferListItemStyles)
 
-const TransferListControls = styled('div', {
-  name: 'TransferList',
-  slot: 'controls',
-  label: 'TransferListControls',
-})(transferListControlsStyles)
+const TransferListControls = styled(
+  'div',
+  transferListElements.controls
+)(transferListControlsStyles)
 
 // A move's chevrons point the way the items go, so right to left they turn around.
-const TransferListIcon = styled('span', {
-  name: 'TransferList',
-  slot: 'icon',
-  label: 'TransferListIcon',
-})(transferListIconStyles(dir(transferListIconTransform)))
+const TransferListIcon = styled(
+  'span',
+  transferListElements.icon
+)(transferListIconStyles(dir(transferListIconTransform)))
+
+/** What one render of a `TransferList` draws its parts with. */
+interface TransferListParts {
+  fc: ResolvedFormControl
+  slotProps: TransferListProps['slotProps']
+  state: ReturnType<typeof createTransferList>
+  settings: ReturnType<typeof resolveTransferList>
+  getCountLabel: (checked: number, total: number) => string
+  baseId: string
+}
+
+// A row: its checkbox is the row, and its label names it.
+const row = ({ fc, slotProps, state, baseId }: TransferListParts, item: TransferListItem) => {
+  const ids = transferListItemIds(baseId, state.items.indexOf(item))
+  return h(
+    TransferListRow,
+    { key: item.value, role: 'listitem', ...mergeOverrides(slotProps?.item) },
+    () =>
+      h(
+        Checkbox,
+        {
+          id: ids.checkbox,
+          'aria-labelledby': ids.label,
+          size: fc.size,
+          color: fc.color,
+          disabled: fc.disabled || item.disabled,
+          checked: state.isChecked(item),
+          onChange: () => state.toggle(item),
+        },
+        () =>
+          h(
+            Typography,
+            { variant: 'body2', as: 'span', id: ids.label, color: fc.textColor },
+            () => item.label
+          )
+      )
+  )
+}
+
+// A list's header: its select-all checkbox, its title and its count.
+const header = (parts: TransferListParts, side: TransferSide, title: string | undefined) => {
+  const { fc, slotProps, state, settings, getCountLabel, baseId } = parts
+  const ids = transferListIds(baseId, side)
+  const counts = transferListHeaderState(state, side)
+  return h(TransferListHeader, mergeOverrides(slotProps?.header), () =>
+    [
+      settings.hasSelectAll &&
+        h(Checkbox, {
+          id: ids.all,
+          'aria-labelledby': ids.title,
+          size: fc.size,
+          color: fc.color,
+          disabled: fc.disabled || counts.enabledCount === 0,
+          checked: counts.isAll,
+          indeterminate: counts.isSome,
+          onChange: () => state.toggleAll(side),
+        }),
+      h(TransferListTitle, { id: ids.title, ...mergeOverrides(slotProps?.title) }, () =>
+        h(Typography, { variant: 'subtitle2', as: 'span', color: fc.textColor }, () => title)
+      ),
+      settings.hasSelectAll &&
+        h(TransferListCount, mergeOverrides(slotProps?.count), () =>
+          h(Typography, { variant: 'caption', color: fc.textColor }, () =>
+            getCountLabel(counts.checkedCount, counts.total)
+          )
+        ),
+    ].filter(Boolean)
+  )
+}
+
+// One side: its header over its rows.
+const list = (parts: TransferListParts, side: TransferSide, title: string | undefined) => {
+  const { fc, slotProps, state, baseId } = parts
+  const ids = transferListIds(baseId, side)
+  return h(
+    TransferListList,
+    {
+      elevation: 0,
+      p: 0,
+      isError: fc.error,
+      'data-side': side,
+      ...mergeOverrides(slotProps?.list),
+    },
+    () => [
+      header(parts, side, title),
+      h(
+        TransferListItems,
+        {
+          role: 'list',
+          'aria-labelledby': title ? ids.title : undefined,
+          ...mergeOverrides(slotProps?.items),
+        },
+        () => state[side].map((item) => row(parts, item))
+      ),
+    ]
+  )
+}
+
+const chevrons = (
+  { slotProps }: TransferListParts,
+  name: 'chevron_right' | 'chevron_left',
+  count: 1 | 2
+) =>
+  h(TransferListIcon, mergeOverrides(slotProps?.icon), () =>
+    Array.from({ length: count }, () => h(Icon, { name, size: '1em', color: 'inherit' }))
+  )
+
+const move = (
+  { fc }: TransferListParts,
+  label: string | undefined,
+  isOff: boolean,
+  onClick: () => void,
+  icon: ReturnType<typeof chevrons>
+) =>
+  h(
+    Button,
+    {
+      variant: 'outlined',
+      size: fc.size,
+      color: fc.color,
+      'aria-label': label,
+      disabled: fc.disabled || isOff,
+      onClick,
+    },
+    () => icon
+  )
 
 /**
  * @description A transfer list: two lists, and the buttons that move the checked items from one
@@ -142,110 +234,7 @@ export const TransferList = defineComponent<
         },
         (value) => emit('change', value)
       )
-
-      const row = (item: TransferListItem) => {
-        const ids = transferListItemIds(baseId, state.items.indexOf(item))
-        return h(
-          TransferListRow,
-          { key: item.value, role: 'listitem', ...mergeOverrides(slotProps?.item) },
-          () =>
-            h(
-              Checkbox,
-              {
-                id: ids.checkbox,
-                'aria-labelledby': ids.label,
-                size: fc.size,
-                color: fc.color,
-                disabled: fc.disabled || item.disabled,
-                checked: state.isChecked(item),
-                onChange: () => state.toggle(item),
-              },
-              () =>
-                h(
-                  Typography,
-                  { variant: 'body2', as: 'span', id: ids.label, color: fc.textColor },
-                  () => item.label
-                )
-            )
-        )
-      }
-
-      const list = (side: TransferSide, title: string | undefined) => {
-        const ids = transferListIds(baseId, side)
-        const header = transferListHeaderState(state, side)
-        return h(
-          TransferListList,
-          {
-            elevation: 0,
-            p: 0,
-            isError: fc.error,
-            'data-side': side,
-            ...mergeOverrides(slotProps?.list),
-          },
-          () => [
-            h(TransferListHeader, mergeOverrides(slotProps?.header), () =>
-              [
-                settings.hasSelectAll &&
-                  h(Checkbox, {
-                    id: ids.all,
-                    'aria-labelledby': ids.title,
-                    size: fc.size,
-                    color: fc.color,
-                    disabled: fc.disabled || header.enabledCount === 0,
-                    checked: header.isAll,
-                    indeterminate: header.isSome,
-                    onChange: () => state.toggleAll(side),
-                  }),
-                h(TransferListTitle, { id: ids.title, ...mergeOverrides(slotProps?.title) }, () =>
-                  h(
-                    Typography,
-                    { variant: 'subtitle2', as: 'span', color: fc.textColor },
-                    () => title
-                  )
-                ),
-                settings.hasSelectAll &&
-                  h(TransferListCount, mergeOverrides(slotProps?.count), () =>
-                    h(Typography, { variant: 'caption', color: fc.textColor }, () =>
-                      getCountLabel(header.checkedCount, header.total)
-                    )
-                  ),
-              ].filter(Boolean)
-            ),
-            h(
-              TransferListItems,
-              {
-                role: 'list',
-                'aria-labelledby': title ? ids.title : undefined,
-                ...mergeOverrides(slotProps?.items),
-              },
-              () => state[side].map(row)
-            ),
-          ]
-        )
-      }
-
-      const chevrons = (name: 'chevron_right' | 'chevron_left', count: 1 | 2) =>
-        h(TransferListIcon, mergeOverrides(slotProps?.icon), () =>
-          Array.from({ length: count }, () => h(Icon, { name, size: '1em', color: 'inherit' }))
-        )
-      const move = (
-        label: string | undefined,
-        isOff: boolean,
-        onClick: () => void,
-        icon: ReturnType<typeof chevrons>
-      ) =>
-        h(
-          Button,
-          {
-            variant: 'outlined',
-            size: fc.size,
-            color: fc.color,
-            'aria-label': label,
-            disabled: fc.disabled || isOff,
-            onClick,
-          },
-          () => icon
-        )
+      const parts: TransferListParts = { fc, slotProps, state, settings, getCountLabel, baseId }
 
       const { class: className, style: _style, ...rest } = attrs
       return h(
@@ -260,38 +249,42 @@ export const TransferList = defineComponent<
           'aria-describedby': attrs['aria-describedby'] ?? fc['aria-describedby'],
         },
         () => [
-          list('left', props.leftLabel),
+          list(parts, 'left', props.leftLabel),
           h(TransferListControls, mergeOverrides(slotProps?.controls), () =>
             [
               settings.shouldShowMoveAll &&
                 move(
+                  parts,
                   settings.moveAllRightLabel,
                   state.isMoveOff('left', false),
                   state.moveAllRight,
-                  chevrons('chevron_right', 2)
+                  chevrons(parts, 'chevron_right', 2)
                 ),
               move(
+                parts,
                 settings.moveRightLabel,
                 state.isMoveOff('left', true),
                 state.moveRight,
-                chevrons('chevron_right', 1)
+                chevrons(parts, 'chevron_right', 1)
               ),
               move(
+                parts,
                 settings.moveLeftLabel,
                 state.isMoveOff('right', true),
                 state.moveLeft,
-                chevrons('chevron_left', 1)
+                chevrons(parts, 'chevron_left', 1)
               ),
               settings.shouldShowMoveAll &&
                 move(
+                  parts,
                   settings.moveAllLeftLabel,
                   state.isMoveOff('right', false),
                   state.moveAllLeft,
-                  chevrons('chevron_left', 2)
+                  chevrons(parts, 'chevron_left', 2)
                 ),
             ].filter(Boolean)
           ),
-          list('right', props.rightLabel),
+          list(parts, 'right', props.rightLabel),
         ]
       )
     }

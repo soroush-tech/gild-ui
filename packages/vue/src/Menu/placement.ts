@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, onUpdated, ref, watch, type Ref } from 'vue'
+import { onMounted, onUpdated, ref, watch, type Ref } from 'vue'
 import { placeAnchoredSurface } from '@gild-ui/shared/dom/anchoredPlacement'
 import { getMenuPlacementOrigins, isMenuFlipped } from '@gild-ui/shared/dom/menu'
 import type { MenuAlign, MenuPlacement } from '@gild-ui/shared/props/Menu'
@@ -48,16 +48,19 @@ export function useMenuPlacement({
   }
   onMounted(place)
   onUpdated(place)
-  const listen = (open: boolean) => {
-    if (open) {
+  // Listens while open; the cleanup runs as it closes and as the component unmounts.
+  watch(
+    isOpen,
+    (open, _, onCleanup) => {
+      if (!open) return
       window.addEventListener('resize', place)
       window.addEventListener('scroll', place, true)
-    } else {
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
-    }
-  }
-  watch(isOpen, listen, { immediate: true })
-  onBeforeUnmount(() => listen(false))
+      onCleanup(() => {
+        window.removeEventListener('resize', place)
+        window.removeEventListener('scroll', place, true)
+      })
+    },
+    { immediate: true }
+  )
   return isFlipped
 }

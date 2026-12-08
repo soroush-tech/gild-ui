@@ -11,6 +11,7 @@ import {
   tick,
 } from '../testing/transition'
 import { Slide } from '.'
+import { slideBox, slideOffsets } from '@gild-ui/shared/testing/slide'
 
 describeTransition('Slide', Slide, {
   out: {},
@@ -18,27 +19,13 @@ describeTransition('Slide', Slide, {
   properties: ['transform'],
 })
 
-// jsdom lays nothing out: the node sits at 100, 50 and is 200 wide and 80 tall.
-const rect = { left: 100, top: 50, width: 200, height: 80 }
-const offsets = {
-  down: `translateY(${window.innerHeight - rect.top}px)`,
-  up: `translateY(${-(rect.top + rect.height)}px)`,
-  right: `translateX(${window.innerWidth - rect.left}px)`,
-  left: `translateX(${-(rect.left + rect.width)}px)`,
-}
+const offsets = slideOffsets()
 const standard = darkTheme.transitions.duration.standard
 
 describe('Slide', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      ...rect,
-      right: rect.left + rect.width,
-      bottom: rect.top + rect.height,
-      x: rect.left,
-      y: rect.top,
-      toJSON: () => ({}),
-    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(slideBox)
   })
   afterEach(() => {
     vi.useRealTimers()

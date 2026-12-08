@@ -19,7 +19,7 @@ export type ToggleButtonGroupProps = Omit<
   'variant' | 'onChange' | 'style' | keyof ToggleButtonGroupOwnProps
 > &
   ToggleButtonGroupOwnProps & {
-    modelValue?: ToggleButtonGroupOwnProps['value']
+    modelValue?: ToggleButtonValue | ToggleButtonValue[] | null
     /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
     style?: StyleOverride
   }

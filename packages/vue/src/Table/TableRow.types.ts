@@ -14,7 +14,7 @@ export type {
 
 /** The props of `TableRow`: its own props, and the attributes and listeners of the `tr` in Vue's form. */
 export type TableRowProps = TableRowOwnProps &
-  Omit<HTMLAttributes, keyof TableRowOwnProps | 'style'> & {
+  Omit<Omit<HTMLAttributes, 'style'>, keyof TableRowOwnProps> & {
     /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
     style?: StyleOverride
     /** The element it renders as: a tag name or a Vue component. Default: `'tr'`. */

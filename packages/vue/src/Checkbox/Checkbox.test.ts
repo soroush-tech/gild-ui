@@ -3,9 +3,9 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { styleCache } from '../engine'
 import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
-import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
+import { expectControlOverrides, expectFieldOfFormControl } from '../testing/selectionControl'
 import { Checkbox } from './Checkbox'
 
 const input = () => must(document.querySelector('input'))
@@ -118,20 +118,10 @@ describe('Checkbox', () => {
   })
 
   it('takes its field from the FormControl and the Form around it', async () => {
-    mountThemed(() =>
-      h(Form, { textColor: 'primary', size: 'lg' }, () =>
-        h(FormControl, { id: 'terms', disabled: true, required: true, fullWidth: true }, () => [
-          h(Checkbox, null, () => 'Accept'),
-          h(FormHelperText, null, () => 'Needed'),
-        ])
-      )
-    )
-    await nextTick()
-    expect(input().id).toBe('terms')
-    expect(input().disabled).toBe(true)
-    expect(input().required).toBe(true)
-    expect(input().getAttribute('aria-describedby')).toBe('terms-helper')
-    expect(rulesOf(root())).toContain('opacity:0.5')
+    await expectFieldOfFormControl(() => h(Checkbox, null, () => 'Accept'), {
+      id: 'terms',
+      fullWidth: true,
+    })
     expect(rulesOf(root())).toContain('width:100%')
     expect(rulesOf(icon())).toContain('font-size:var(--gild-icon-lg)')
     expect(rulesOf(must(label()))).toContain('color:var(--gild-text-primary)')
@@ -183,16 +173,8 @@ describe('Checkbox', () => {
       { default: () => 'Accept' },
       themes.light
     )
-    expect(root().classList).toContain('mine')
-    expect(root().classList).toContain('slot')
-    expect(rulesOf(root())).toContain('opacity:0.25')
+    expectControlOverrides('box', onFocus)
     expect(rulesOf(root())).toContain('margin-top:var(--gild-space-2)')
-    expect(input().getAttribute('data-testid')).toBe('box')
-    expect(input().getAttribute('data-slot')).toBe('input')
-    input().dispatchEvent(new FocusEvent('focus'))
-    expect(onFocus).toHaveBeenCalled()
-    expect(rulesOf(icon())).toContain('margin:0')
-    expect(label()?.getAttribute('aria-hidden')).toBe('true')
     expect(rulesOf(must(label()))).toContain('letter-spacing:0')
   })
 })

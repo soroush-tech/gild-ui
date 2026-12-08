@@ -18,7 +18,7 @@ export type {
  * and `as`, a tag or a component.
  */
 export type TypographyProps = TypographyOwnProps &
-  Omit<HTMLAttributes, keyof TypographyOwnProps | 'style'> & {
+  Omit<Omit<HTMLAttributes, 'style'>, keyof TypographyOwnProps> & {
     /** Overrides the CSS of the element: an entry of `StyleSheet.create`, or a list of them. */
     style?: StyleOverride
     textTransform?: CSSProperties['textTransform']

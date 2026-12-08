@@ -71,6 +71,7 @@ export const Snackbar = defineComponent<
     watch(isOpen, (open) => {
       if (open) isMounted.value = true
     })
+    const onExited = () => (isMounted.value = false)
 
     const close = (event: Event, reason: SnackbarCloseReason) => {
       emit('close', event, reason)
@@ -121,6 +122,26 @@ export const Snackbar = defineComponent<
             h(SnackbarMessage, mergeOverrides(slotProps?.message), () => slots.message?.()),
             slots.action && h(SnackbarAction, mergeOverrides(slotProps?.action), slots.action),
           ].filter(Boolean)
+      // The card that moves in and out.
+      const card = () =>
+        h(
+          SnackbarContent,
+          {
+            ...mergeOverrides(slotProps?.content),
+            ...attributes,
+            ref: content,
+            role: 'status',
+            shape: props.shape ?? dp.shape ?? 'rounded',
+            borderRadius: props.borderRadius ?? dp.borderRadius,
+            bg: props.bg ?? dp.bg,
+            textColor: props.textColor ?? dp.textColor,
+            onMouseenter: pause,
+            onMouseleave: resume,
+            onFocusin: pause,
+            onFocusout: resume,
+          },
+          () => inside
+        )
       return h(Portal, { container: props.container }, () =>
         h(
           SnackbarRoot,
@@ -129,30 +150,7 @@ export const Snackbar = defineComponent<
             layer: props.layer ?? dp.layer ?? 'snackbar',
             ...mergeOverrides(slotProps?.root, { style: props.style, class: className }),
           },
-          () =>
-            h(
-              Transition,
-              { isShown: isOpen.value, onExited: () => (isMounted.value = false) },
-              () =>
-                h(
-                  SnackbarContent,
-                  {
-                    ...mergeOverrides(slotProps?.content),
-                    ...attributes,
-                    ref: content,
-                    role: 'status',
-                    shape: props.shape ?? dp.shape ?? 'rounded',
-                    borderRadius: props.borderRadius ?? dp.borderRadius,
-                    bg: props.bg ?? dp.bg,
-                    textColor: props.textColor ?? dp.textColor,
-                    onMouseenter: pause,
-                    onMouseleave: resume,
-                    onFocusin: pause,
-                    onFocusout: resume,
-                  },
-                  () => inside
-                )
-            )
+          () => h(Transition, { isShown: isOpen.value, onExited }, card)
         )
       )
     }

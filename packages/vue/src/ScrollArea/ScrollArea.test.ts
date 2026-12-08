@@ -3,26 +3,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '..'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
 import { ScrollArea } from './ScrollArea'
-
-/**
- * Gives jsdom's boxes the sizes a browser would measure: `content` long and `view` in view on both
- * axes, with every track as long as the view.
- */
-const sized = (content: number, view: number) => {
-  for (const name of ['scrollHeight', 'scrollWidth'] as const) {
-    vi.spyOn(HTMLElement.prototype, name, 'get').mockReturnValue(content)
-  }
-  for (const name of ['clientHeight', 'clientWidth'] as const) {
-    vi.spyOn(HTMLElement.prototype, name, 'get').mockReturnValue(view)
-  }
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-    top: 0,
-    left: 0,
-    right: view,
-    height: view,
-    width: view,
-  } as DOMRect)
-}
+import { sizeScrollArea as sized } from '@gild-ui/shared/testing/scrollArea'
 
 // jsdom has no ResizeObserver: a stub that watches nothing.
 beforeEach(() =>

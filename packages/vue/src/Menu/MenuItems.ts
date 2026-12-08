@@ -1,4 +1,4 @@
-import { defineComponent, h, type SlotsType, type VNode } from 'vue'
+import { defineComponent, h, type PropType, type SlotsType, type VNode } from 'vue'
 import { MenuItem } from '../MenuItem/MenuItem'
 import { MenuDivider } from './MenuDivider'
 import type { MenuDividerData, MenuItemData, MenuItemsProps } from './MenuItems.types'
@@ -47,4 +47,8 @@ export const MenuItems = defineComponent<
   Record<never, never>,
   string,
   SlotsType<Record<never, never>>
->((props) => () => rowsOf(props.items), { name: 'MenuItems', props: ['items'], slots: {} })
+>((props) => () => rowsOf(props.items), {
+  name: 'MenuItems',
+  props: { items: { type: Array as PropType<MenuItemsProps['items']>, required: true } },
+  slots: {},
+})

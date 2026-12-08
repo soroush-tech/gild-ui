@@ -14,7 +14,7 @@ export type {
 } from '@gild-ui/shared/props/Avatar'
 
 /** The props of `Avatar`: Flex's but the padding, its image and its look. What shows when no image loads is the default slot. */
-export type AvatarProps = Omit<FlexProps, AvatarOmittedProps | keyof AvatarOwnProps> &
+export type AvatarProps = Omit<Omit<FlexProps, AvatarOmittedProps>, keyof AvatarOwnProps> &
   AvatarOwnProps & {
     /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
     slotProps?: SlotProps<AvatarSlot>

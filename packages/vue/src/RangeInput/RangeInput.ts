@@ -98,7 +98,12 @@ const PlacedThumb = defineComponent(
       return h(RangeInputThumb, { ...rest, style: props.style, place }, slots)
     }
   },
-  { name: 'RangeInputPlacedThumb', inheritAttrs: false, props: ['percent', 'style'] }
+  {
+    name: 'RangeInputPlacedThumb',
+    inheritAttrs: false,
+    // A style is any form `StyleSheet.create` gives (an entry, a list, `false`): Vue checks no type of it.
+    props: { percent: { type: Number, required: true }, style: { type: null } },
+  }
 )
 
 const RangeInputInput = styled('input', {

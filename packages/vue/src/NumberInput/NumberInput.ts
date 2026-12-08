@@ -1,4 +1,4 @@
-import { defineComponent, h, inject, ref, watch, type SlotsType } from 'vue'
+import { defineComponent, h, ref, watch, type PropType, type SlotsType } from 'vue'
 import { useTheme } from '@umber-style/vue'
 import { themeDefault } from '@gild-ui/core/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
@@ -23,8 +23,7 @@ import { declare, flag } from '../props'
 import { mergeOverrides, type SlotOverride } from '../overrides'
 import { useDefaultProps } from '../useDefaultProps'
 import { Icon } from '../Icon'
-import { FormControlContext } from '../FormControl/FormControlContext'
-import { useFormControl } from '../FormControl/useFormControl'
+import { useFieldControl } from '../FormControl/useFieldControl'
 import { useHoldRepeat } from './useHoldRepeat'
 import { useNumberInput } from './useNumberInput'
 import { useWheelStep } from './useWheelStep'
@@ -131,7 +130,16 @@ const SpinButton = defineComponent(
   },
   {
     name: 'NumberInputSpinButton',
-    props: ['direction', 'label', 'isSide', 'isDisabled', 'color', 'size', 'onStep', 'slot'],
+    props: {
+      direction: { type: Number as PropType<1 | -1>, required: true },
+      label: String,
+      isSide: { type: Boolean, required: true },
+      isDisabled: { type: Boolean, required: true },
+      color: { type: String as PropType<keyof Theme['palette']>, required: true },
+      size: { type: String as PropType<keyof Theme['sizes']>, required: true },
+      onStep: { type: Function as PropType<(direction: 1 | -1) => void>, required: true },
+      slot: Object as PropType<SlotOverride>,
+    },
   }
 )
 
@@ -152,16 +160,10 @@ export const NumberInput = defineComponent<
   (props, { attrs, emit, slots }) => {
     const theme = useTheme()
     const defaults = useDefaultProps('NumberInput')
-    const isInField = inject(FormControlContext, undefined) !== undefined
-    const field = useFormControl(() => ({
-      id: props.id,
-      error: props.error,
-      disabled: props.disabled,
-      required: props.required,
-      size: props.size ?? defaults.value.size,
-      fullWidth: props.fullWidth,
-      color: props.color ?? defaults.value.color,
-      textColor: props.textColor,
+    // As in `@gild-ui/react`, the theme's default text color is not read.
+    const { isInField, field } = useFieldControl(props, () => ({
+      size: defaults.value.size,
+      color: defaults.value.color,
     }))
     const step = () => props.step ?? defaults.value.step ?? 1
     const number = useNumberInput(() => ({

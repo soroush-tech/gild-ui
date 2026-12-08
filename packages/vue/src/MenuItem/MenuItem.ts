@@ -23,18 +23,17 @@ import {
   menuItemBaseStyles,
   menuItemCheckStyles,
   menuItemDividerStyles,
-  menuItemEntryShouldForwardProp,
   menuItemEntryStyles,
   menuItemInteractionStyles,
   menuItemLabelStyles,
   menuItemSecondaryActionStyles,
   menuItemShortcutStyles,
-  menuItemShouldForwardProp,
   menuItemSizeStyles,
   menuItemStartIconStyles,
   menuItemSubmenuIconStyles,
   menuItemSubmenuIconTransform,
 } from '@gild-ui/shared/styles/MenuItem'
+import { menuItemElements } from '@gild-ui/shared/elements/MenuItem'
 import { styled } from '../styled'
 import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
@@ -45,57 +44,40 @@ import { elementOf, firstElement } from '../Tooltip/element'
 import { useMenuListContext } from '../Menu/MenuListContext'
 import { Submenu } from './Submenu'
 import { useSubmenu } from './useSubmenu'
+import type { MenuItemRole } from '@gild-ui/shared/props/MenuItem'
 import type { MenuItemEmits, MenuItemProps, MenuItemSlots } from './MenuItem.types'
 
-const MenuItemRoot = styled('li', {
-  name: 'MenuItem',
-  label: 'MenuItem',
-  shouldForwardProp: menuItemShouldForwardProp,
-})(menuItemBaseStyles, menuItemSizeStyles, menuItemDividerStyles, menuItemInteractionStyles)
+const MenuItemRoot = styled('li', menuItemElements.root)(
+  menuItemBaseStyles,
+  menuItemSizeStyles,
+  menuItemDividerStyles,
+  menuItemInteractionStyles
+)
 
 // A fixed-width slot keeps labels aligned whether or not the checkmark is shown.
-const CheckSlot = styled('span', { name: 'MenuItem', slot: 'check', label: 'MenuItemCheck' })(
-  menuItemCheckStyles
-)
+const CheckSlot = styled('span', menuItemElements.check)(menuItemCheckStyles)
 
 // The menu row's leading column - kept on every row, empty or not, so labels line up.
-const StartIconSlot = styled('span', {
-  name: 'MenuItem',
-  slot: 'startIcon',
-  label: 'MenuItemStartIcon',
-})(menuItemStartIconStyles)
+const StartIconSlot = styled('span', menuItemElements.startIcon)(menuItemStartIconStyles)
 
-const LabelSlot = styled('span', { name: 'MenuItem', slot: 'label', label: 'MenuItemLabel' })(
-  menuItemLabelStyles
-)
+const LabelSlot = styled('span', menuItemElements.label)(menuItemLabelStyles)
 
-const ShortcutSlot = styled('span', {
-  name: 'MenuItem',
-  slot: 'shortcut',
-  label: 'MenuItemShortcut',
-})(menuItemShortcutStyles)
+const ShortcutSlot = styled('span', menuItemElements.shortcut)(menuItemShortcutStyles)
 
 // The chevron points the way the submenu opens.
-const SubmenuIconSlot = styled('span', {
-  name: 'MenuItem',
-  slot: 'submenuIcon',
-  label: 'MenuItemSubmenuIcon',
-})(menuItemSubmenuIconStyles(dir(menuItemSubmenuIconTransform)))
+const SubmenuIconSlot = styled(
+  'span',
+  menuItemElements.submenuIcon
+)(menuItemSubmenuIconStyles(dir(menuItemSubmenuIconTransform)))
 
 // A row and its submenu sit side by side in a `role="none"` entry - a row can't hold rows - and so do
 // a row and its own control, the row taking the room the control leaves.
-const EntrySlot = styled('li', {
-  name: 'MenuItem',
-  slot: 'entry',
-  label: 'MenuItemEntry',
-  shouldForwardProp: menuItemEntryShouldForwardProp,
-})(menuItemEntryStyles)
+const EntrySlot = styled('li', menuItemElements.entry)(menuItemEntryStyles)
 
-const SecondaryActionSlot = styled('span', {
-  name: 'MenuItem',
-  slot: 'secondaryAction',
-  label: 'MenuItemSecondaryAction',
-})(menuItemSecondaryActionStyles)
+const SecondaryActionSlot = styled(
+  'span',
+  menuItemElements.secondaryAction
+)(menuItemSecondaryActionStyles)
 
 // `:focus-visible` isn't supported by every `matches()`, so an environment without it is taken as
 // "not keyboard focus".
@@ -108,6 +90,10 @@ function isKeyboardFocus(element: Element): boolean {
 }
 
 type Reference = Element | ComponentPublicInstance | null
+
+// A checked radio or checkbox row shows a tick in the icon column.
+const getTick = (role: MenuItemRole, selected: boolean) =>
+  hasMenuItemTick(role, selected) ? h(Icon, { name: 'check', size: 'sm', color: 'inherit' }) : null
 
 /**
  * @description A row of a list. Inside a `MenuList` it is a menu row - a `menuitem` (or
@@ -282,11 +268,7 @@ export const MenuItem = defineComponent<
         },
         () => [
           h(StartIconSlot, { ...mergeOverrides(slotProps?.startIcon), 'aria-hidden': true }, () =>
-            slots.startIcon
-              ? slots.startIcon()
-              : hasMenuItemTick(role, selected)
-                ? h(Icon, { name: 'check', size: 'sm', color: 'inherit' })
-                : null
+            slots.startIcon ? slots.startIcon() : getTick(role, selected)
           ),
           h(LabelSlot, { ...mergeOverrides(slotProps?.label), 'data-menu-label': true }, () =>
             slots.default?.()

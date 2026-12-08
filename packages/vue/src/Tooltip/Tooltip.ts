@@ -247,17 +247,20 @@ export const Tooltip = defineComponent<TooltipProps, TooltipEmits, string, Slots
     // on resize and on any scroll.
     onMounted(place)
     onUpdated(place)
-    const listen = (shown: boolean) => {
-      if (shown) {
+    // Listens while shown; the cleanup runs as it hides and as the component unmounts.
+    watch(
+      isShown,
+      (shown, _, onCleanup) => {
+        if (!shown) return
         window.addEventListener('resize', place)
         window.addEventListener('scroll', place, true)
-      } else {
-        window.removeEventListener('resize', place)
-        window.removeEventListener('scroll', place, true)
-      }
-    }
-    watch(isShown, listen, { immediate: true })
-    onBeforeUnmount(() => listen(false))
+        onCleanup(() => {
+          window.removeEventListener('resize', place)
+          window.removeEventListener('scroll', place, true)
+        })
+      },
+      { immediate: true }
+    )
 
     return () => {
       // The surface takes `class` and `data-testid`; every other attribute goes on to the child.

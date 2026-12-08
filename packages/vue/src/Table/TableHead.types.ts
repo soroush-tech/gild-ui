@@ -14,7 +14,7 @@ export type {
 
 /** The props of `TableHead`: its own props, and the attributes and listeners of the `thead` in Vue's form. */
 export type TableHeadProps = TableHeadOwnProps &
-  Omit<HTMLAttributes, keyof TableHeadOwnProps | 'style'> & {
+  Omit<Omit<HTMLAttributes, 'style'>, keyof TableHeadOwnProps> & {
     /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
     style?: StyleOverride
     /** The element it renders as: a tag name or a Vue component. Default: `'thead'`. */

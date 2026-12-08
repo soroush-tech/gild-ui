@@ -148,6 +148,16 @@ const optionsOf = (nodes: VNode[]): SlotOption[] =>
     ]
   })
 
+/** The trigger's text for a value: the label of its option, or the labels of its options and commas. */
+const displayOf = (label: ReturnType<typeof getSelectDisplayLabel<() => VNodeChild>>): VNodeChild =>
+  Array.isArray(label) ? label.map((part) => (typeof part === 'string' ? part : part())) : label?.()
+
+/** What the ghost holds, unseen: every label and the placeholder, so the trigger fits the widest. */
+const ghostOf = (options: readonly SlotOption[], placeholder: string | undefined) => [
+  ...options.map((option) => h('span', { key: String(option.value) }, [option.label()])),
+  placeholder === undefined ? null : h('span', placeholder),
+]
+
 type Reference = Element | ComponentPublicInstance | null
 
 /**
@@ -303,9 +313,7 @@ export const Select = defineComponent<SelectProps, SelectEmits, string, SlotsTyp
       const label = getSelectDisplayLabel(options, value)
       const display: VNodeChild = slots.renderValue
         ? slots.renderValue({ value })
-        : Array.isArray(label)
-          ? label.map((part) => (typeof part === 'string' ? part : part()))
-          : label?.()
+        : displayOf(label)
       const showPlaceholder = !slots.renderValue && label === null
 
       // Select's color/textColor are defaults - an item's own props override them.
@@ -370,12 +378,7 @@ export const Select = defineComponent<SelectProps, SelectEmits, string, SlotsTyp
                   : h(
                       ValueGhost,
                       { 'aria-hidden': 'true', ...mergeOverrides(slotProps?.valueGhost) },
-                      () => [
-                        ...options.map((option) =>
-                          h('span', { key: String(option.value) }, [option.label()])
-                        ),
-                        placeholder === undefined ? null : h('span', placeholder),
-                      ]
+                      () => ghostOf(options, placeholder)
                     ),
                 h(TriggerValue, mergeOverrides(slotProps?.value), () =>
                   showPlaceholder ? (placeholder ?? SELECT_EMPTY_TEXT) : display

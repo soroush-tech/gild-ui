@@ -16,7 +16,7 @@ export type {
 
 /** The props of `View`: its own props, and the attributes and listeners of the element in Vue's form. */
 export type ViewProps = ViewOwnProps &
-  Omit<HTMLAttributes, keyof ViewOwnProps | 'style'> & {
+  Omit<Omit<HTMLAttributes, 'style'>, keyof ViewOwnProps> & {
     /** Overrides the CSS of the element: an entry of `StyleSheet.create`, or a list of them. */
     style?: StyleOverride
     cursor?: CSSProperties['cursor']

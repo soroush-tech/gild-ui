@@ -1,4 +1,12 @@
-import { computed, defineComponent, h, provide, ref, type ComponentPublicInstance } from 'vue'
+import {
+  computed,
+  defineComponent,
+  h,
+  provide,
+  ref,
+  type ComponentPublicInstance,
+  type PropType,
+} from 'vue'
 import { flipMenuAlign } from '@gild-ui/shared/dom/menu'
 import { mergeOverrides } from '../overrides'
 import { elementOf } from '../Tooltip/element'
@@ -54,5 +62,12 @@ export const Submenu = defineComponent<{
       )
     }
   },
-  { name: 'Submenu', props: ['anchor', 'listId', 'labelledBy'] }
+  {
+    name: 'Submenu',
+    props: {
+      anchor: { type: Function as PropType<() => HTMLElement | null>, required: true },
+      listId: { type: String, required: true },
+      labelledBy: { type: String, required: true },
+    },
+  }
 )

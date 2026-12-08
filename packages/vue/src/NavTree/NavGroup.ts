@@ -5,36 +5,25 @@ import {
   navGroupListStyles,
   navGroupSummaryStyles,
 } from '@gild-ui/shared/styles/NavGroup'
+import { navGroupElements } from '@gild-ui/shared/elements/NavGroup'
 import { styled } from '../styled'
 import { declare, flag, rootProps } from '../props'
 import { mergeOverrides } from '../overrides'
 import { Typography } from '../Typography'
 import type { NavGroupProps, NavGroupSlots } from './NavGroup.types'
 
-const NavGroupRoot = styled('section', { name: 'NavGroup', label: 'NavGroup' })({})
+const NavGroupRoot = styled('section', navGroupElements.root)({})
 
 // The root of a group that folds: the same slot, on the element that folds.
-const NavGroupDetails = styled('details', { name: 'NavGroup', label: 'NavGroup' })({})
+const NavGroupDetails = styled('details', navGroupElements.root)({})
 
 // The name of a group that does not fold.
-const NavGroupHeading = styled(Typography, {
-  name: 'NavGroup',
-  slot: 'label',
-  label: 'NavGroupLabel',
-})(navGroupHeadingStyles)
+const NavGroupHeading = styled(Typography, navGroupElements.label)(navGroupHeadingStyles)
 
 // The name of a group that folds: a row, with an arrow that turns as it opens.
-const NavGroupSummary = styled('summary', {
-  name: 'NavGroup',
-  slot: 'label',
-  label: 'NavGroupLabel',
-})(navGroupSummaryStyles(keep))
+const NavGroupSummary = styled('summary', navGroupElements.label)(navGroupSummaryStyles(keep))
 
-const NavGroupList = styled('ul', {
-  name: 'NavGroup',
-  slot: 'list',
-  label: 'NavGroupList',
-})(navGroupListStyles)
+const NavGroupList = styled('ul', navGroupElements.list)(navGroupListStyles)
 
 /** The links of the default slot, one by one: a `v-for` is opened, comments and empty text left out. */
 const linksOf = (nodes: VNode[]): VNode[] =>

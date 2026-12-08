@@ -168,6 +168,62 @@ const readTabs = (children: VNodeChild[]): TabEntry<Content>[] =>
 
 const draw = (content: Content) => (typeof content === 'function' ? content() : content)
 
+// A tab of the row, told its place among the tabs.
+const indexedTab = (child: VNodeChild, index: number) =>
+  h(TabIndexProvider, { key: (isVNode(child) ? child.key : null) ?? index, index }, () => child)
+
+/** What the overflow menu's close button of a closable tab is drawn with. */
+interface OverflowCloseOptions {
+  label: string
+  slotProps: TabsProps['slotProps']
+  color: TabEntry['color']
+  shouldAnnounceClose: boolean
+  onClose: () => void
+}
+
+// The pointer's, as a tab's is: a menu owns rows alone, and Delete closes it.
+const overflowClose = ({
+  label,
+  slotProps,
+  color,
+  shouldAnnounceClose,
+  onClose,
+}: OverflowCloseOptions) =>
+  h(Tooltip, { title: label, isInteractive: false }, () =>
+    h(
+      OverflowClose,
+      {
+        ...mergeOverrides(slotProps?.overflowClose),
+        type: 'button',
+        color,
+        'aria-hidden': shouldAnnounceClose ? undefined : true,
+        'aria-label': shouldAnnounceClose ? label : undefined,
+        tabindex: -1,
+        onClick: onClose,
+      },
+      () => h(Icon, { name: 'close', size: '0.75rem', color: 'inherit' })
+    )
+  )
+
+// The overflow menu's trigger. The label is shown as a hint by a tooltip, not a native `title`.
+const overflowTrigger = (
+  label: string | undefined,
+  slotProps: TabsProps['slotProps'],
+  styleProps: Record<string, unknown>
+) =>
+  h(Tooltip, { title: label, isInteractive: false }, () =>
+    h(
+      OverflowButton,
+      {
+        ...mergeOverrides(slotProps?.overflowButton),
+        type: 'button',
+        ...styleProps,
+        'aria-label': label,
+      },
+      () => h(Icon, { name: 'expand_more', size: 'sm', color: 'inherit' })
+    )
+  )
+
 /**
  * @description A row of tabs. By default a `tablist`: one tab in the page's tab order, the
  * arrow keys of its orientation moving between tabs, Enter or Space selecting (or moving
@@ -361,23 +417,14 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
           {
             default: () => draw(tab.label) ?? draw(tab.icon),
             ...(tab.closeLabel !== undefined && {
-              // The pointer's, as a tab's is: a menu owns rows alone, and Delete closes it.
               secondaryAction: () =>
-                h(Tooltip, { title: tab.closeLabel, isInteractive: false }, () =>
-                  h(
-                    OverflowClose,
-                    {
-                      ...mergeOverrides(slotProps?.overflowClose),
-                      type: 'button',
-                      color: selectedColor,
-                      'aria-hidden': shouldAnnounceClose ? undefined : true,
-                      'aria-label': shouldAnnounceClose ? tab.closeLabel : undefined,
-                      tabindex: -1,
-                      onClick: () => emit('tabClose', tab.value),
-                    },
-                    () => h(Icon, { name: 'close', size: '0.75rem', color: 'inherit' })
-                  )
-                ),
+                overflowClose({
+                  label: tab.closeLabel as string,
+                  slotProps,
+                  color: selectedColor,
+                  shouldAnnounceClose,
+                  onClose: () => emit('tabClose', tab.value),
+                }),
             }),
           }
         )
@@ -420,11 +467,7 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
               ...children.map((child, index) =>
                 overflow.hidden.value.includes(valueOf(child, index))
                   ? null
-                  : h(
-                      TabIndexProvider,
-                      { key: (isVNode(child) ? child.key : null) ?? index, index },
-                      () => child
-                    )
+                  : indexedTab(child, index)
               ),
               variant === 'underline'
                 ? h(TabsIndicator, {
@@ -443,20 +486,7 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
                   Menu,
                   { align: 'end', onSelect: select },
                   {
-                    trigger: () =>
-                      // The label is shown as a hint by a tooltip, not a native `title`.
-                      h(Tooltip, { title: props.overflowLabel, isInteractive: false }, () =>
-                        h(
-                          OverflowButton,
-                          {
-                            ...mergeOverrides(slotProps?.overflowButton),
-                            type: 'button',
-                            ...styleProps,
-                            'aria-label': props.overflowLabel,
-                          },
-                          () => h(Icon, { name: 'expand_more', size: 'sm', color: 'inherit' })
-                        )
-                      ),
+                    trigger: () => overflowTrigger(props.overflowLabel, slotProps, styleProps),
                     default: () => hiddenTabs.map(overflowRow),
                   }
                 )

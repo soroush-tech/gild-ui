@@ -1,4 +1,13 @@
-import { defineComponent, h, isRef, ref, watchEffect, type Ref, type SlotsType } from 'vue'
+import {
+  defineComponent,
+  h,
+  isRef,
+  ref,
+  watchEffect,
+  type PropType,
+  type Ref,
+  type SlotsType,
+} from 'vue'
 import { useStyleValue } from '@umber-style/vue'
 import { styled } from '../styled'
 import { declare } from '../props'
@@ -92,7 +101,14 @@ const ScrollBar = defineComponent(
       )
     }
   },
-  { name: 'ScrollBar', props: ['box', 'axis', 'slotProps'] }
+  {
+    name: 'ScrollBar',
+    props: {
+      box: { type: Object as PropType<Ref<HTMLElement | null>>, required: true },
+      axis: { type: String as PropType<ScrollAxis>, required: true },
+      slotProps: Object as PropType<SlotProps<ScrollAreaSlot>>,
+    },
+  }
 )
 
 const isListener = (key: string) => /^on[A-Z]/.test(key)

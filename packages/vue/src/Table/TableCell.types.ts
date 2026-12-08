@@ -17,7 +17,7 @@ export type {
 
 /** The props of `TableCell`: its own props, and the attributes and listeners of the `td`/`th` in Vue's form. */
 export type TableCellProps = TableCellOwnProps &
-  Omit<ThHTMLAttributes, keyof TableCellOwnProps | 'style'> & {
+  Omit<Omit<ThHTMLAttributes, 'style'>, keyof TableCellOwnProps> & {
     /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
     style?: StyleOverride
     /** The element it renders as: a tag name or a Vue component. Default: `'th'` in a head, else `'td'`. */

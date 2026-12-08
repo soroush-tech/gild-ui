@@ -10,7 +10,6 @@ import {
   type ComponentPublicInstance,
   type SlotsType,
 } from 'vue'
-import { useTheme } from '@umber-style/vue'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { isContextMenuKey } from '@gild-ui/shared/dom/menu'
 import type { MenuCloseReason } from '@gild-ui/shared/props/Menu'
@@ -21,12 +20,11 @@ import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
 import { useDefaultProps } from '../useDefaultProps'
 import { elementOf, firstElement } from '../Tooltip/element'
-import { MenuItem } from '../MenuItem/MenuItem'
-import { MenuActivationContext, MenuContext, type MenuContextValue } from './MenuContext'
-import { MenuItems } from './MenuItems'
+import { MenuActivationContext } from './MenuContext'
 import { MenuListSlot } from './MenuListSlot'
 import { MenuPaper } from './MenuPaper'
 import { useMenuPlacement } from './placement'
+import { menuRows, useMenuSurface } from './useMenuSurface'
 import type { ContextMenuEmits, ContextMenuProps, ContextMenuSlots } from './ContextMenu.types'
 
 // The menu surface, under a slot of its own: `theme.components.Menu.styleOverrides.paper` styles every
@@ -65,7 +63,6 @@ export const ContextMenu = defineComponent<
 >(
   (props, { attrs, emit, slots }) => {
     const defaults = useDefaultProps('ContextMenu')
-    const theme = useTheme()
     const generatedListId = useId()
     const root = ref<Reference>(null)
     const surface = ref<Reference>(null)
@@ -79,23 +76,7 @@ export const ContextMenu = defineComponent<
     // Where focus was when the menu opened - it goes back there.
     let returnFocus: HTMLElement | null = null
 
-    const margin = computed(() =>
-      Number.parseFloat(
-        String(theme.value.space[props.marginThreshold ?? defaults.value.marginThreshold ?? 2])
-      )
-    )
-    const elevation = computed(() => props.elevation ?? defaults.value.elevation ?? 8)
-    const layer = computed(() => props.layer ?? defaults.value.layer ?? 'modal')
-    provide(
-      MenuContext,
-      computed<MenuContextValue>(() => ({
-        align: 'start',
-        margin: margin.value,
-        elevation: elevation.value,
-        layer: layer.value,
-        listProps: props.slotProps?.list,
-      }))
-    )
+    const { margin, renderSurface } = useMenuSurface(props, defaults, () => 'start')
     useMenuPlacement({
       isOpen: () => isOpen.value,
       anchor: () => elementOf(root.value),
@@ -166,12 +147,7 @@ export const ContextMenu = defineComponent<
       }: Readonly<Record<string, unknown>> = attrs
       const [attributes] = splitAttributes(others)
       const target = firstElement(slots.target?.())
-      const rows = props.items ? h(MenuItems, { items: props.items }) : slots.default?.()
-      const hasRows = props.items ? props.items.length > 0 : firstElement(rows) !== undefined
-      const emptyLabel =
-        slots.emptyLabel !== undefined || props.emptyLabel != null
-          ? h(MenuItem, { disabled: true }, () => slots.emptyLabel?.() ?? props.emptyLabel)
-          : null
+      const content = menuRows(props, slots)
       return h(
         ContextMenuRoot,
         {
@@ -183,36 +159,19 @@ export const ContextMenu = defineComponent<
           target &&
             cloneVNode(target, { onContextmenu: handleContextMenu, onKeydown: handleKeyDown }),
           isListShown
-            ? h(
-                ContextMenuPaper,
-                {
-                  ...mergeOverrides(slotProps?.paper),
-                  ref: surface,
-                  elevation: elevation.value,
-                  layer: layer.value,
-                  margin: margin.value,
-                  borderRadius: props.borderRadius ?? defaults.value.borderRadius,
-                  onKeydown: handleSurfaceKeyDown,
+            ? renderSurface({
+                paper: ContextMenuPaper,
+                list: ContextMenuList,
+                surface,
+                onKeydown: handleSurfaceKeyDown,
+                onSelect: (value: string | number) => emit('select', value),
+                listAttributes: {
+                  id: props.id ?? generatedListId,
+                  ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
+                  ...attributes,
                 },
-                () =>
-                  h(
-                    ContextMenuList,
-                    {
-                      ...mergeOverrides(slotProps?.list),
-                      id: props.id ?? generatedListId,
-                      ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
-                      ...attributes,
-                      shouldAutoFocus: true,
-                      onSelect: (value: string | number) => emit('select', value),
-                      color: props.color ?? defaults.value.color,
-                      textColor: props.textColor ?? defaults.value.textColor,
-                      size: props.size ?? defaults.value.size,
-                      dense: props.dense ?? defaults.value.dense,
-                      width: '100%',
-                    },
-                    () => (hasRows ? rows : emptyLabel)
-                  )
-              )
+                content,
+              })
             : null,
         ]
       )
