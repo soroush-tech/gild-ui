@@ -30,6 +30,7 @@ import * as LinearProgress from './LinearProgress'
 import * as Link from './Link'
 import * as Paper from './Paper'
 import * as Portal from './Portal'
+import * as Pressable from './Pressable'
 import * as Zoom from './Zoom'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
@@ -92,6 +93,7 @@ const entries = {
   './Link': Link,
   './Paper': Paper,
   './Portal': Portal,
+  './Pressable': Pressable,
   './Zoom': Zoom,
   './Accordion': Accordion,
   './Alert': Alert,
@@ -186,6 +188,7 @@ const added: Record<string, Names> = {
   './Paper': { values: [], types: ['PaperSlots'] },
   './Popover': { values: [], types: ['PopoverEmits', 'PopoverSlots'] },
   './Portal': { values: [], types: ['PortalSlots'] },
+  './Pressable': { values: [], types: ['PressableEmits', 'PressableSlots'] },
   './RangeInput': { values: [], types: ['RangeInputEmits', 'RangeInputSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },

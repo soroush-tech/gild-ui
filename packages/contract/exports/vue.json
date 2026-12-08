@@ -587,6 +587,19 @@
       "values": ["Portal"],
       "types": ["PortalProps", "PortalSlots"]
     },
+    "./Pressable": {
+      "values": ["Pressable"],
+      "types": [
+        "PressableColor",
+        "PressableEmits",
+        "PressableFeedback",
+        "PressableOwnerState",
+        "PressableProps",
+        "PressableSlot",
+        "PressableSlots",
+        "PressableThemeConfig"
+      ]
+    },
     "./RangeInput": {
       "values": ["RangeInput"],
       "types": [

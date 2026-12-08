@@ -34,6 +34,7 @@ import { Form as ReactForm } from '@gild-ui/react/Form'
 import { Grid as ReactGrid } from '@gild-ui/react/Grid'
 import { Grow as ReactGrow } from '@gild-ui/react/Grow'
 import { Link as ReactLink } from '@gild-ui/react/Link'
+import { Pressable as ReactPressable } from '@gild-ui/react/Pressable'
 import { Zoom as ReactZoom } from '@gild-ui/react/Zoom'
 import { StyleSheet as VueStyleSheet } from '@gild-ui/vue'
 import { Backdrop } from '@gild-ui/vue/Backdrop'
@@ -44,6 +45,7 @@ import { Form } from '@gild-ui/vue/Form'
 import { Grid } from '@gild-ui/vue/Grid'
 import { Grow } from '@gild-ui/vue/Grow'
 import { Link } from '@gild-ui/vue/Link'
+import { Pressable } from '@gild-ui/vue/Pressable'
 import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
@@ -591,6 +593,53 @@ const cases: ReadonlyArray<{
         { bg: 'paper', class: 'mine', style: vueSheet.mark, 'data-x': '1' },
         () => 'content'
       ),
+  },
+  {
+    name: 'Pressable',
+    web: () => createElement(ReactPressable, { 'aria-label': 'open' }, 'content'),
+    vue: () => h(Pressable, { 'aria-label': 'open' }, () => 'content'),
+  },
+  {
+    name: 'Pressable as a button',
+    web: () => createElement(ReactPressable, { as: 'button' }, 'content'),
+    vue: () => h(Pressable, { as: 'button' }, () => 'content'),
+  },
+  {
+    name: 'Pressable as a link in a new tab',
+    web: () => createElement(ReactPressable, { href: '/x', target: '_blank' }, 'content'),
+    vue: () => h(Pressable, { href: '/x', target: '_blank' }, () => 'content'),
+  },
+  {
+    name: 'Pressable disabled',
+    web: () => createElement(ReactPressable, { disabled: true }, 'content'),
+    vue: () => h(Pressable, { disabled: true }, () => 'content'),
+  },
+  {
+    name: 'Pressable with highlight feedback, a color, style props and a class',
+    web: () =>
+      createElement(
+        ReactPressable,
+        {
+          feedback: 'highlight',
+          color: 'secondary',
+          p: 2,
+          className: 'mine',
+          style: webSheet.mark,
+        },
+        'content'
+      ),
+    vue: () =>
+      h(
+        Pressable,
+        { feedback: 'highlight', color: 'secondary', p: 2, class: 'mine', style: vueSheet.mark },
+        () => 'content'
+      ),
+  },
+  {
+    name: 'Pressable with opacity feedback',
+    web: () =>
+      createElement(ReactPressable, { feedback: 'opacity', activeOpacity: 0.4 }, 'content'),
+    vue: () => h(Pressable, { feedback: 'opacity', activeOpacity: 0.4 }, () => 'content'),
   },
   {
     name: 'Link',

@@ -45,6 +45,7 @@ import type { PaginationThemeConfig } from '@gild-ui/shared/props/Pagination'
 import type { PaginationItemThemeConfig } from '@gild-ui/shared/props/PaginationItem'
 import type { PaperThemeConfig } from '@gild-ui/shared/props/Paper'
 import type { PopoverThemeConfig } from '@gild-ui/shared/props/Popover'
+import type { PressableThemeConfig } from '@gild-ui/shared/props/Pressable'
 import type { RangeInputThemeConfig } from '@gild-ui/shared/props/RangeInput'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
@@ -109,6 +110,7 @@ export interface ThemeComponents {
   PaginationItem?: PaginationItemThemeConfig
   Paper?: PaperThemeConfig
   Popover?: PopoverThemeConfig
+  Pressable?: PressableThemeConfig
   RangeInput?: RangeInputThemeConfig
   TextInput?: TextInputThemeConfig
   Tooltip?: TooltipThemeConfig

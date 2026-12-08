@@ -104,6 +104,12 @@ import type { PortalProps as WebPortal } from '@gild-ui/react/Portal'
 import type { PortalProps as VuePortal, PortalSlots } from '@gild-ui/vue/Portal'
 import type { FocusTrapProps as WebFocusTrap } from '@gild-ui/react/FocusTrap'
 import type { FocusTrapProps as VueFocusTrap, FocusTrapSlots } from '@gild-ui/vue/FocusTrap'
+import type { PressableProps as WebPressable } from '@gild-ui/react/Pressable'
+import type {
+  PressableProps as VuePressable,
+  PressableSlots,
+  PressableEmits,
+} from '@gild-ui/vue/Pressable'
 import type { LinkProps as WebLink } from '@gild-ui/react/Link'
 import type { LinkProps as VueLink, LinkSlots } from '@gild-ui/vue/Link'
 import type { ButtonGroupProps as WebButtonGroup } from '@gild-ui/react/ButtonGroup'
@@ -687,6 +693,21 @@ export const focusTrap: [
   SameSlotAttributes<WebFocusTrap, VueFocusTrap>,
   SameStyle<WebFocusTrap, VueFocusTrap>,
 ] = [true, true, true, true, true, true]
+
+export const pressable: [
+  SameProps<
+    WebPressable,
+    VuePressable,
+    keyof PressableSlots | OwnForm<'Pressable'>,
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  OnlyAdds<WebPressable, VuePressable, VueAdd<'Pressable'>, VueButtonAttributes>,
+  SameSlots<WebPressable, PressableSlots, NotSlot<'Pressable'>>,
+  SameThemeSlots<WebPressable, VuePressable>,
+  SameSlotAttributes<WebPressable, VuePressable>,
+  SameStyle<WebPressable, VuePressable>,
+  Equal<keyof PressableEmits, 'click' | 'keydown' | 'keyup'>,
+] = [true, true, true, true, true, true, true]
 
 export const link: [
   SameProps<

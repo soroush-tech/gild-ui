@@ -92,6 +92,8 @@ import type * as WebPopover from '@gild-ui/react/Popover'
 import type * as PhonePopover from '@gild-ui/react-native/Popover'
 import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as PhonePortal from '@gild-ui/react-native/Portal'
+import type * as WebPressable from '@gild-ui/react/Pressable'
+import type * as PhonePressable from '@gild-ui/react-native/Pressable'
 import type * as WebRangeInput from '@gild-ui/react/RangeInput'
 import type * as PhoneRangeInput from '@gild-ui/react-native/RangeInput'
 import type * as WebTextInput from '@gild-ui/react/TextInput'
@@ -163,6 +165,7 @@ type Components = {
   Paper: [WebPaper.PaperProps, PhonePaper.PaperProps]
   Popover: [WebPopover.PopoverProps, PhonePopover.PopoverProps]
   Portal: [WebPortal.PortalProps, PhonePortal.PortalProps]
+  Pressable: [WebPressable.PressableProps, PhonePressable.PressableProps]
   RangeInput: [WebRangeInput.RangeInputProps, PhoneRangeInput.RangeInputProps]
   TextInput: [WebTextInput.TextInputProps, PhoneTextInput.TextInputProps]
   Tooltip: [WebTooltip.TooltipProps, PhoneTooltip.TooltipProps]

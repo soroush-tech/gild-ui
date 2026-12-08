@@ -71,6 +71,7 @@
     "./Paper": "./src/Paper/index.ts",
     "./Popover": "./src/Popover/index.ts",
     "./Portal": "./src/Portal/index.ts",
+    "./Pressable": "./src/Pressable/index.ts",
     "./RangeInput": "./src/RangeInput/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -503,6 +504,16 @@
         "require": {
           "types": "./dist/Portal.d.cts",
           "default": "./dist/Portal.cjs"
+        }
+      },
+      "./Pressable": {
+        "import": {
+          "types": "./dist/Pressable.d.mts",
+          "default": "./dist/Pressable.mjs"
+        },
+        "require": {
+          "types": "./dist/Pressable.d.cts",
+          "default": "./dist/Pressable.cjs"
         }
       },
       "./RangeInput": {
