@@ -41,3 +41,20 @@ export type ButtonGroupSlot = 'root'
 
 /** What `theme.components.ButtonGroup` takes. */
 export type ButtonGroupThemeConfig = ComponentConfig<ButtonGroupOwnerState, ButtonGroupSlot>
+
+/** Where a button sits in its group: the first, one between, the last, or the only one. */
+export type ButtonGroupItemPosition = 'first' | 'middle' | 'last' | 'only'
+
+/**
+ * Where a button sits in its group, and what of the group's look it draws: the group's radius on its
+ * outer corners, the seam on its start (or top) edge, and its share of a full width. A platform with no
+ * child selectors (a phone, a hybrid package) tells each button this, and the button draws it.
+ */
+export interface ButtonGroupItem {
+  position: ButtonGroupItemPosition
+  orientation: ButtonGroupOrientation
+  borderRadius?: ButtonGroupRadius
+  variant: ButtonVariant
+  color?: ButtonColor
+  fullWidth: boolean
+}

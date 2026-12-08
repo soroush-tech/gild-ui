@@ -3,6 +3,7 @@ import { alpha, negate } from '@umber-style/core'
 import { darkTheme, type StyleTheme } from '../theme/themes'
 import {
   buttonGroupDividerColor,
+  buttonGroupItemPosition,
   buttonGroupRadius,
   buttonGroupShouldForwardProp,
   buttonGroupStyles,
@@ -103,5 +104,16 @@ describe('the styles of ButtonGroup', () => {
     }
     expect(buttonGroupShouldForwardProp('id')).toBe(true)
     expect(buttonGroupSystemProps[0]({ theme, m: 1 })).toEqual({ margin: darkTheme.space[1] })
+  })
+})
+
+describe('buttonGroupItemPosition', () => {
+  it('places a lone child, the first, the ones between and the last', () => {
+    expect(buttonGroupItemPosition(0, 1)).toBe('only')
+    expect([0, 1, 2].map((index) => buttonGroupItemPosition(index, 3))).toEqual([
+      'first',
+      'middle',
+      'last',
+    ])
   })
 })

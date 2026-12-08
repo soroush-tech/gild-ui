@@ -35,6 +35,8 @@
     "./Avatar": "./src/Avatar/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
     "./Badge": "./src/Badge/index.ts",
+    "./Button": "./src/Button/index.ts",
+    "./ButtonGroup": "./src/ButtonGroup/index.ts",
     "./CircularProgress": "./src/CircularProgress/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
@@ -152,6 +154,46 @@
         "require": {
           "types": "./dist/web/Badge.d.cts",
           "default": "./dist/web/Badge.cjs"
+        }
+      },
+      "./Button": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Button.d.mts",
+            "default": "./dist/native/Button.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Button.d.cts",
+            "default": "./dist/native/Button.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Button.d.mts",
+          "default": "./dist/web/Button.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Button.d.cts",
+          "default": "./dist/web/Button.cjs"
+        }
+      },
+      "./ButtonGroup": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/ButtonGroup.d.mts",
+            "default": "./dist/native/ButtonGroup.mjs"
+          },
+          "require": {
+            "types": "./dist/web/ButtonGroup.d.cts",
+            "default": "./dist/native/ButtonGroup.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/ButtonGroup.d.mts",
+          "default": "./dist/web/ButtonGroup.mjs"
+        },
+        "require": {
+          "types": "./dist/web/ButtonGroup.d.cts",
+          "default": "./dist/web/ButtonGroup.cjs"
         }
       },
       "./CircularProgress": {

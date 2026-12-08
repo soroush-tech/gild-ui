@@ -71,6 +71,33 @@
         "BadgeVariant"
       ]
     },
+    "./Button": {
+      "values": ["Button"],
+      "types": [
+        "ButtonColor",
+        "ButtonLoadingPosition",
+        "ButtonOwnerState",
+        "ButtonProps",
+        "ButtonShape",
+        "ButtonSize",
+        "ButtonSlot",
+        "ButtonThemeConfig",
+        "ButtonVariant",
+        "GapToken"
+      ]
+    },
+    "./ButtonGroup": {
+      "values": ["ButtonGroup", "ButtonGroupContext"],
+      "types": [
+        "ButtonGroupContextValue",
+        "ButtonGroupOrientation",
+        "ButtonGroupOwnerState",
+        "ButtonGroupProps",
+        "ButtonGroupRadius",
+        "ButtonGroupSlot",
+        "ButtonGroupThemeConfig"
+      ]
+    },
     "./CircularProgress": {
       "values": ["CircularProgress"],
       "types": [

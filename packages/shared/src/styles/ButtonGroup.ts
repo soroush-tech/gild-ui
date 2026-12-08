@@ -3,7 +3,11 @@ import { createShouldForwardProp, props } from './shouldForwardProp'
 import { get, space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import type { ButtonColor, ButtonVariant } from '../props/Button'
-import type { ButtonGroupOrientation, ButtonGroupRadius } from '../props/ButtonGroup'
+import type {
+  ButtonGroupItemPosition,
+  ButtonGroupOrientation,
+  ButtonGroupRadius,
+} from '../props/ButtonGroup'
 import type { StyleTheme } from '../theme/themes'
 
 export const buttonGroupShouldForwardProp = createShouldForwardProp([
@@ -20,6 +24,13 @@ export interface ButtonGroupStyleProps {
   variant?: ButtonVariant
   color?: ButtonColor
   fullWidth?: boolean
+}
+
+/** Where the child at `index` of `count` sits in its group. */
+export const buttonGroupItemPosition = (index: number, count: number): ButtonGroupItemPosition => {
+  if (count === 1) return 'only'
+  if (index === 0) return 'first'
+  return index === count - 1 ? 'last' : 'middle'
 }
 
 /** The radius of the group's outer corners: its own, or the theme's default (`md`). */
