@@ -85,6 +85,8 @@ import type * as WebMenuItem from '@gild-ui/react/MenuItem'
 import type * as HybridMenuItem from '@gild-ui/react-hybrid/MenuItem'
 import type * as WebModal from '@gild-ui/react/Modal'
 import type * as HybridModal from '@gild-ui/react-hybrid/Modal'
+import type * as WebNativeSelect from '@gild-ui/react/NativeSelect'
+import type * as HybridNativeSelect from '@gild-ui/react-hybrid/NativeSelect'
 import type * as WebNavTree from '@gild-ui/react/NavTree'
 import type * as HybridNavTree from '@gild-ui/react-hybrid/NavTree'
 import type * as WebNumberInput from '@gild-ui/react/NumberInput'
@@ -109,6 +111,8 @@ import type * as WebRating from '@gild-ui/react/Rating'
 import type * as HybridRating from '@gild-ui/react-hybrid/Rating'
 import type * as WebScrollArea from '@gild-ui/react/ScrollArea'
 import type * as HybridScrollArea from '@gild-ui/react-hybrid/ScrollArea'
+import type * as WebSelect from '@gild-ui/react/Select'
+import type * as HybridSelect from '@gild-ui/react-hybrid/Select'
 import type * as WebSidebar from '@gild-ui/react/Sidebar'
 import type * as HybridSidebar from '@gild-ui/react-hybrid/Sidebar'
 import type * as WebSkeleton from '@gild-ui/react/Skeleton'
@@ -187,6 +191,7 @@ type Components = {
   MenuItems: [WebMenu.MenuItemsProps, HybridMenu.MenuItemsProps]
   MenuList: [WebMenu.MenuListProps, HybridMenu.MenuListProps]
   Modal: [WebModal.ModalProps, HybridModal.ModalProps]
+  NativeSelect: [WebNativeSelect.NativeSelectProps, HybridNativeSelect.NativeSelectProps]
   NavGroup: [WebNavTree.NavGroupProps, HybridNavTree.NavGroupProps]
   NavLink: [WebNavTree.NavLinkProps, HybridNavTree.NavLinkProps]
   NavTree: [WebNavTree.NavTreeProps, HybridNavTree.NavTreeProps]
@@ -202,6 +207,7 @@ type Components = {
   RangeInput: [WebRangeInput.RangeInputProps, HybridRangeInput.RangeInputProps]
   Rating: [WebRating.RatingProps, HybridRating.RatingProps]
   ScrollArea: [WebScrollArea.ScrollAreaProps, HybridScrollArea.ScrollAreaProps]
+  Select: [WebSelect.SelectProps, HybridSelect.SelectProps]
   Sidebar: [WebSidebar.SidebarProps, HybridSidebar.SidebarProps]
   SidebarItem: [WebSidebar.SidebarItemProps, HybridSidebar.SidebarItemProps]
   Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
@@ -277,6 +283,7 @@ type Exported = {
   MenuItems: [typeof WebMenu.MenuItems, typeof HybridMenu.MenuItems]
   MenuList: [typeof WebMenu.MenuList, typeof HybridMenu.MenuList]
   Modal: [typeof WebModal.Modal, typeof HybridModal.Modal]
+  NativeSelect: [typeof WebNativeSelect.NativeSelect, typeof HybridNativeSelect.NativeSelect]
   NavGroup: [typeof WebNavTree.NavGroup, typeof HybridNavTree.NavGroup]
   NavLink: [typeof WebNavTree.NavLink, typeof HybridNavTree.NavLink]
   NavTree: [typeof WebNavTree.NavTree, typeof HybridNavTree.NavTree]
@@ -292,6 +299,7 @@ type Exported = {
   RangeInput: [typeof WebRangeInput.RangeInput, typeof HybridRangeInput.RangeInput]
   Rating: [typeof WebRating.Rating, typeof HybridRating.Rating]
   ScrollArea: [typeof WebScrollArea.ScrollArea, typeof HybridScrollArea.ScrollArea]
+  Select: [typeof WebSelect.Select, typeof HybridSelect.Select]
   Sidebar: [typeof WebSidebar.Sidebar, typeof HybridSidebar.Sidebar]
   SidebarItem: [typeof WebSidebar.SidebarItem, typeof HybridSidebar.SidebarItem]
   Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]

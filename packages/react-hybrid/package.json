@@ -67,6 +67,7 @@
     "./Menu": "./src/Menu/index.ts",
     "./MenuItem": "./src/MenuItem/index.ts",
     "./Modal": "./src/Modal/index.ts",
+    "./NativeSelect": "./src/NativeSelect/index.ts",
     "./NavTree": "./src/NavTree/index.ts",
     "./NumberInput": "./src/NumberInput/index.ts",
     "./Pagination": "./src/Pagination/index.ts",
@@ -79,6 +80,7 @@
     "./RangeInput": "./src/RangeInput/index.ts",
     "./Rating": "./src/Rating/index.ts",
     "./ScrollArea": "./src/ScrollArea/index.ts",
+    "./Select": "./src/Select/index.ts",
     "./Sidebar": "./src/Sidebar/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
@@ -823,6 +825,26 @@
           "default": "./dist/web/Modal.cjs"
         }
       },
+      "./NativeSelect": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/NativeSelect.d.mts",
+            "default": "./dist/native/NativeSelect.mjs"
+          },
+          "require": {
+            "types": "./dist/web/NativeSelect.d.cts",
+            "default": "./dist/native/NativeSelect.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/NativeSelect.d.mts",
+          "default": "./dist/web/NativeSelect.mjs"
+        },
+        "require": {
+          "types": "./dist/web/NativeSelect.d.cts",
+          "default": "./dist/web/NativeSelect.cjs"
+        }
+      },
       "./NavTree": {
         "react-native": {
           "import": {
@@ -1061,6 +1083,26 @@
         "require": {
           "types": "./dist/web/ScrollArea.d.cts",
           "default": "./dist/web/ScrollArea.cjs"
+        }
+      },
+      "./Select": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Select.d.mts",
+            "default": "./dist/native/Select.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Select.d.cts",
+            "default": "./dist/native/Select.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Select.d.mts",
+          "default": "./dist/web/Select.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Select.d.cts",
+          "default": "./dist/web/Select.cjs"
         }
       },
       "./Sidebar": {

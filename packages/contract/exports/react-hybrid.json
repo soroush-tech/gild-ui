@@ -403,6 +403,21 @@
         "UseModalReturnValue"
       ]
     },
+    "./NativeSelect": {
+      "values": ["NativeSelect"],
+      "types": [
+        "NativeSelectBackgroundToken",
+        "NativeSelectColor",
+        "NativeSelectOption",
+        "NativeSelectOwnerState",
+        "NativeSelectProps",
+        "NativeSelectSize",
+        "NativeSelectSlot",
+        "NativeSelectTextColor",
+        "NativeSelectThemeConfig",
+        "NativeSelectVariant"
+      ]
+    },
     "./NavTree": {
       "values": ["NavGroup", "NavLink", "NavTree"],
       "types": [
@@ -528,6 +543,21 @@
         "ScrollAreaSlot",
         "ScrollAreaThemeConfig",
         "ScrollAxes"
+      ]
+    },
+    "./Select": {
+      "values": ["Select"],
+      "types": [
+        "SelectBackgroundToken",
+        "SelectColor",
+        "SelectOwnerState",
+        "SelectProps",
+        "SelectSize",
+        "SelectSlot",
+        "SelectTextColor",
+        "SelectThemeConfig",
+        "SelectValue",
+        "SelectVariant"
       ]
     },
     "./Sidebar": {
