@@ -7,7 +7,8 @@ import { m } from '../utils/test/storiesArgs'
 import { exampleArgs } from '../utils/test/renderExample'
 import { buttonColorTokens, textInputSizeTokens } from '../utils/test/storiesOptions'
 import { chipCatalog, chipVariantValues } from '@gild-ui/core/catalog/entries'
-import { Chip, type ChipProps } from './Chip'
+import { Chip } from './Chip'
+import type { ChipProps } from './Chip.types'
 
 const meta: Meta<typeof Chip> = {
   title: 'Theme/Chip',

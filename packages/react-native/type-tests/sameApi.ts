@@ -18,6 +18,8 @@ import type * as WebAlert from '@gild-ui/react/Alert'
 import type * as PhoneAlert from '@gild-ui/react-native/Alert'
 import type * as WebButton from '@gild-ui/react/Button'
 import type * as PhoneButton from '@gild-ui/react-native/Button'
+import type * as WebChip from '@gild-ui/react/Chip'
+import type * as PhoneChip from '@gild-ui/react-native/Chip'
 import type * as WebCollapse from '@gild-ui/react/Collapse'
 import type * as PhoneCollapse from '@gild-ui/react-native/Collapse'
 import type * as WebDirection from '@gild-ui/react/Direction'
@@ -45,6 +47,7 @@ type Components = {
   Alert: [WebAlert.AlertProps, PhoneAlert.AlertProps]
   AlertTitle: [WebAlert.AlertTitleProps, PhoneAlert.AlertTitleProps]
   Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
+  Chip: [WebChip.ChipProps, PhoneChip.ChipProps]
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]
   Flex: [WebFlex.FlexProps, PhoneFlex.FlexProps]

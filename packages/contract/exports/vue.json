@@ -99,6 +99,20 @@
         "GapToken"
       ]
     },
+    "./Chip": {
+      "values": ["Chip"],
+      "types": [
+        "ChipColor",
+        "ChipOwnerState",
+        "ChipProps",
+        "ChipShape",
+        "ChipSize",
+        "ChipSlot",
+        "ChipSlots",
+        "ChipThemeConfig",
+        "ChipVariant"
+      ]
+    },
     "./Collapse": {
       "values": ["Collapse"],
       "types": [
