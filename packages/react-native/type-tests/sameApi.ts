@@ -14,6 +14,8 @@ import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react/eng
 import type { ConfigureOptions as PhoneConfigureOptions } from '@gild-ui/react-native/engine'
 import type * as WebButton from '@gild-ui/react/Button'
 import type * as PhoneButton from '@gild-ui/react-native/Button'
+import type * as WebCollapse from '@gild-ui/react/Collapse'
+import type * as PhoneCollapse from '@gild-ui/react-native/Collapse'
 import type * as WebDirection from '@gild-ui/react/Direction'
 import type * as PhoneDirection from '@gild-ui/react-native/Direction'
 import type * as WebFlex from '@gild-ui/react/Flex'
@@ -30,6 +32,7 @@ import type * as PhoneView from '@gild-ui/react-native/View'
 // A component: its props on the web, and on a phone.
 type Components = {
   Button: [WebButton.ButtonProps, PhoneButton.ButtonProps]
+  Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]
   Flex: [WebFlex.FlexProps, PhoneFlex.FlexProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]

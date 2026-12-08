@@ -8,29 +8,22 @@ import {
   type ReactElement,
   type RefObject,
 } from 'react'
-import type { Theme } from '../theme/themes'
+import type {
+  TransitionCallbacks,
+  TransitionOwnProps,
+  TransitionTimeout,
+} from '@gild-ui/shared/props/Transition'
+import {
+  getInitialTransitionStatus,
+  getTransitionDuration as getDuration,
+  REDUCED_MOTION_QUERY as REDUCED_MOTION,
+} from '@gild-ui/shared/styles/Transition'
 
-/** Where a transition is: out, going in, in, or going out - or not in the tree at all. */
-export type TransitionStatus = 'unmounted' | 'exited' | 'entering' | 'entered' | 'exiting'
-
-/** How long a transition takes in milliseconds - one for both ways, or one for each. */
-export type TransitionTimeout = number | { enter: number; exit: number }
-
-/** The lifecycle callbacks every transition component takes, each told the node it moves. */
-export interface TransitionCallbacks {
-  /** Fired before it starts to enter - the node is still in its out state. */
-  onEnter?: (node: HTMLElement) => void
-  /** Fired as it starts to enter. */
-  onEntering?: (node: HTMLElement) => void
-  /** Fired when it is in. */
-  onEntered?: (node: HTMLElement) => void
-  /** Fired before it starts to exit - the node is still in its in state. */
-  onExit?: (node: HTMLElement) => void
-  /** Fired as it starts to exit. */
-  onExiting?: (node: HTMLElement) => void
-  /** Fired when it is out. */
-  onExited?: (node: HTMLElement) => void
-}
+export type {
+  TransitionCallbacks,
+  TransitionStatus,
+  TransitionTimeout,
+} from '@gild-ui/shared/props/Transition'
 
 export interface UseTransitionParams extends TransitionCallbacks {
   isShown: boolean
@@ -42,18 +35,7 @@ export interface UseTransitionParams extends TransitionCallbacks {
   nodeRef: RefObject<HTMLElement | null>
 }
 
-const getInitialStatus = ({
-  isShown,
-  shouldAppear,
-  shouldMountOnEnter,
-  shouldUnmountOnExit,
-}: UseTransitionParams): TransitionStatus => {
-  if (isShown) return shouldAppear ? 'exited' : 'entered'
-  return shouldMountOnEnter || shouldUnmountOnExit ? 'unmounted' : 'exited'
-}
-
 // A user who asked for less motion gets none: the transition ends at once.
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const prefersReducedMotion = () =>
   typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION).matches
 
@@ -67,11 +49,6 @@ const subscribeToReducedMotion = (notify: () => void) => {
 // What a server renders, and the first client render with it, is motion; the query follows.
 const getServerReducedMotion = () => false
 
-const getDuration = (timeout: TransitionTimeout, isEntering: boolean) => {
-  if (typeof timeout === 'number') return timeout
-  return isEntering ? timeout.enter : timeout.exit
-}
-
 /**
  * The state of a show-and-hide transition. `isShown` asks for it in or out and the status follows:
  * out (`exited`) to `entering` to `entered`, and back through `exiting`. The component draws each
@@ -80,7 +57,7 @@ const getDuration = (timeout: TransitionTimeout, isEntering: boolean) => {
  */
 export function useTransition(params: UseTransitionParams) {
   const { isShown, shouldUnmountOnExit, nodeRef } = params
-  const [state, setState] = useState(() => getInitialStatus(params))
+  const [state, setState] = useState(() => getInitialTransitionStatus(params))
   // A node asked in is in the tree, out, before it moves: derived, so no effect has to mount it.
   const status = isShown && state === 'unmounted' ? 'exited' : state
   const isReduced = useSyncExternalStore(
@@ -138,19 +115,7 @@ export function useTransition(params: UseTransitionParams) {
 }
 
 /** The props every transition takes: one child, and when and how it moves. */
-export interface TransitionProps extends TransitionCallbacks {
+export interface TransitionProps extends TransitionCallbacks, TransitionOwnProps {
   /** The one element that moves - it holds a `ref` and takes a `style`. */
   children: ReactElement
-  /** Whether the child is shown. Default: `false`. */
-  isShown?: boolean
-  /** Moves on the first render too, when shown. Default: `true`. */
-  shouldAppear?: boolean
-  /** Keeps the child out of the tree until it is first shown. Default: `false`. */
-  shouldMountOnEnter?: boolean
-  /** Takes the child out of the tree once it is out. Default: `false`. */
-  shouldUnmountOnExit?: boolean
-  /** How long it takes in milliseconds, in or out. Default: `theme.transitions.duration.standard`. */
-  timeout?: TransitionTimeout
-  /** Which of `theme.transitions.easing` it moves by. Default: `'standard'`. */
-  easing?: keyof Theme['transitions']['easing']
 }

@@ -32,6 +32,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./Button": "./src/Button/index.ts",
+    "./Collapse": "./src/Collapse/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
     "./Modal": "./src/Modal/index.ts",
@@ -66,6 +67,16 @@
         "require": {
           "types": "./dist/Button.d.cts",
           "default": "./dist/Button.cjs"
+        }
+      },
+      "./Collapse": {
+        "import": {
+          "types": "./dist/Collapse.d.mts",
+          "default": "./dist/Collapse.mjs"
+        },
+        "require": {
+          "types": "./dist/Collapse.d.cts",
+          "default": "./dist/Collapse.cjs"
         }
       },
       "./Direction": {

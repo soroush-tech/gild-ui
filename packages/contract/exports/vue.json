@@ -42,6 +42,18 @@
         "GapToken"
       ]
     },
+    "./Collapse": {
+      "values": ["Collapse"],
+      "types": [
+        "CollapseEmits",
+        "CollapseOrientation",
+        "CollapseOwnerState",
+        "CollapseProps",
+        "CollapseSlot",
+        "CollapseSlots",
+        "CollapseThemeConfig"
+      ]
+    },
     "./Direction": {
       "values": ["Direction"],
       "types": []

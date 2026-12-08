@@ -1,4 +1,5 @@
 import type { ButtonThemeConfig } from '@gild-ui/shared/props/Button'
+import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
 import type { ModalThemeConfig } from '@gild-ui/shared/props/Modal'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
@@ -15,6 +16,7 @@ import type { ViewThemeConfig } from '@gild-ui/shared/props/View'
  */
 export interface ThemeComponents {
   Button?: ButtonThemeConfig
+  Collapse?: CollapseThemeConfig
   Flex?: FlexThemeConfig
   Modal?: ModalThemeConfig
   TextInput?: TextInputThemeConfig
