@@ -226,7 +226,7 @@ are no part of the API.
    `release-notes/0.2.0.md`. No `umber-style` anywhere in it.
 8. **Story: `src/<Name>/<Name>.stories.tsx`**, from `@gild-ui/shared/stories/<Name>` (its docs, controls
    and argTypes), typed with `@storybook/react-vite` as `src/View/View.stories.tsx` is; type-checked and
-   linted, excluded from coverage. The Storybook that runs them comes with #327.
+   linted, excluded from coverage, and run by the package's Storybook (below) in both themes.
 9. **Register**: the entry in `exports` and in `publishConfig.exports` (the shape of the other entries:
    `react-native` first, then `import` and `require`), the names in
    `packages/contract/exports/react-hybrid.json`, an entry of `left` or `added` in `src/exports.test.ts` if it
@@ -250,6 +250,26 @@ are no part of the API.
   `// @vitest-environment node`.
 - **The type tests**: `pnpm test:types` builds the family and checks `type-tests/sameApi.ts` against the
   built declarations of both packages.
+
+## Storybook
+
+The web build has a Storybook of its own, set up as `@gild-ui/react`'s
+([`../react/design-system.md`](../react/design-system.md), "Storybook"), with the same framework
+(`@storybook/react-vite`). A phone's build has none: the stories are the web's.
+
+- `pnpm storybook` serves it on port 6009 (React's is on 6007, Vue's on 6008), `pnpm build:storybook` builds
+  it to `storybook-static/`.
+- **The same toolbar**: the Theme (`lightTheme`, `darkTheme`; dark by default), the Direction (left to right,
+  right to left, the `dir` of `<html>`) and the `rtl()` plugin, on or off (the engine is configured once, so
+  switching it reloads the preview). The decorator wraps each story in this package's `ThemeProvider`, draws
+  `globalStyles` with `Global`, and paints each story's frame in the theme's `background.default`; the docs
+  pages keep Storybook's look. `.storybook/preview.tsx`.
+- `pnpm test:storybook` runs every story's play function and accessibility check (`a11y.test: 'error'`) in
+  Chromium, twice: the `storybook` project of `vitest.storybook.config.ts` in `darkTheme`, `storybook-light`
+  in `lightTheme`. It is a config of its own, so `pnpm test` (and the pre-commit hook) runs the two platform
+  runs alone; `pnpm test:coverage` ends with it, as CI runs it.
+- **Chromatic**: `.github/workflows/chromatic.yml` publishes it to a project of its own (the secret
+  `CHROMATIC_HYBRID_PROJECT_TOKEN` of the `chromatic` environment), in the modes the preview names.
 
 ## Known limits
 
