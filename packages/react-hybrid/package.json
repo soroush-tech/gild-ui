@@ -65,6 +65,7 @@
     "./NumberInput": "./src/NumberInput/index.ts",
     "./Pagination": "./src/Pagination/index.ts",
     "./Paper": "./src/Paper/index.ts",
+    "./Popover": "./src/Popover/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./Pressable": "./src/Pressable/index.ts",
     "./Quote": "./src/Quote/index.ts",
@@ -770,6 +771,26 @@
         "require": {
           "types": "./dist/web/Paper.d.cts",
           "default": "./dist/web/Paper.cjs"
+        }
+      },
+      "./Popover": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Popover.d.mts",
+            "default": "./dist/native/Popover.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Popover.d.cts",
+            "default": "./dist/native/Popover.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Popover.d.mts",
+          "default": "./dist/web/Popover.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Popover.d.cts",
+          "default": "./dist/web/Popover.cjs"
         }
       },
       "./Portal": {

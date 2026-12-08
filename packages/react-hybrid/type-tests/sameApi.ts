@@ -81,6 +81,8 @@ import type * as WebPagination from '@gild-ui/react/Pagination'
 import type * as HybridPagination from '@gild-ui/react-hybrid/Pagination'
 import type * as WebPaper from '@gild-ui/react/Paper'
 import type * as HybridPaper from '@gild-ui/react-hybrid/Paper'
+import type * as WebPopover from '@gild-ui/react/Popover'
+import type * as HybridPopover from '@gild-ui/react-hybrid/Popover'
 import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as HybridPortal from '@gild-ui/react-hybrid/Portal'
 import type * as WebPressable from '@gild-ui/react/Pressable'
@@ -158,6 +160,7 @@ type Components = {
   Pagination: [WebPagination.PaginationProps, HybridPagination.PaginationProps]
   PaginationItem: [WebPagination.PaginationItemProps, HybridPagination.PaginationItemProps]
   Paper: [WebPaper.PaperProps, HybridPaper.PaperProps]
+  Popover: [WebPopover.PopoverProps, HybridPopover.PopoverProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Pressable: [WebPressable.PressableProps, HybridPressable.PressableProps]
   Quote: [WebQuote.QuoteProps, HybridQuote.QuoteProps]
@@ -227,6 +230,7 @@ type Exported = {
   Pagination: [typeof WebPagination.Pagination, typeof HybridPagination.Pagination]
   PaginationItem: [typeof WebPagination.PaginationItem, typeof HybridPagination.PaginationItem]
   Paper: [typeof WebPaper.Paper, typeof HybridPaper.Paper]
+  Popover: [typeof WebPopover.Popover, typeof HybridPopover.Popover]
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
   Pressable: [typeof WebPressable.Pressable, typeof HybridPressable.Pressable]
   Quote: [typeof WebQuote.Quote, typeof HybridQuote.Quote]
