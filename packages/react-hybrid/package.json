@@ -41,6 +41,7 @@
     "./FocusTrap": "./src/FocusTrap/index.ts",
     "./Grow": "./src/Grow/index.ts",
     "./Icon": "./src/Icon/index.ts",
+    "./LinearProgress": "./src/LinearProgress/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./Slide": "./src/Slide/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -254,6 +255,26 @@
         "require": {
           "types": "./dist/web/Icon.d.cts",
           "default": "./dist/web/Icon.cjs"
+        }
+      },
+      "./LinearProgress": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/LinearProgress.d.mts",
+            "default": "./dist/native/LinearProgress.mjs"
+          },
+          "require": {
+            "types": "./dist/web/LinearProgress.d.cts",
+            "default": "./dist/native/LinearProgress.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/LinearProgress.d.mts",
+          "default": "./dist/web/LinearProgress.mjs"
+        },
+        "require": {
+          "types": "./dist/web/LinearProgress.d.cts",
+          "default": "./dist/web/LinearProgress.cjs"
         }
       },
       "./Portal": {

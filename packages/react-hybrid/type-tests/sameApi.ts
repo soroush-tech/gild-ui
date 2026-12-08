@@ -33,6 +33,8 @@ import type * as WebGrow from '@gild-ui/react/Grow'
 import type * as HybridGrow from '@gild-ui/react-hybrid/Grow'
 import type * as WebIcon from '@gild-ui/react/Icon'
 import type * as HybridIcon from '@gild-ui/react-hybrid/Icon'
+import type * as WebLinearProgress from '@gild-ui/react/LinearProgress'
+import type * as HybridLinearProgress from '@gild-ui/react-hybrid/LinearProgress'
 import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as HybridPortal from '@gild-ui/react-hybrid/Portal'
 import type * as WebSlide from '@gild-ui/react/Slide'
@@ -60,6 +62,7 @@ type Components = {
   FocusTrap: [WebFocusTrap.FocusTrapProps, HybridFocusTrap.FocusTrapProps]
   Grow: [WebGrow.GrowProps, HybridGrow.GrowProps]
   Icon: [WebIcon.IconProps, HybridIcon.IconProps]
+  LinearProgress: [WebLinearProgress.LinearProgressProps, HybridLinearProgress.LinearProgressProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
@@ -79,6 +82,10 @@ type Exported = {
   FocusTrap: [typeof WebFocusTrap.FocusTrap, typeof HybridFocusTrap.FocusTrap]
   Grow: [typeof WebGrow.Grow, typeof HybridGrow.Grow]
   Icon: [typeof WebIcon.Icon, typeof HybridIcon.Icon]
+  LinearProgress: [
+    typeof WebLinearProgress.LinearProgress,
+    typeof HybridLinearProgress.LinearProgress,
+  ]
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]

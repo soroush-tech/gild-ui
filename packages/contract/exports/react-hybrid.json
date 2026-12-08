@@ -84,6 +84,18 @@
       "values": ["Icon", "icons"],
       "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]
     },
+    "./LinearProgress": {
+      "values": ["LinearProgress"],
+      "types": [
+        "LinearProgressColor",
+        "LinearProgressEasing",
+        "LinearProgressOwnerState",
+        "LinearProgressProps",
+        "LinearProgressSlot",
+        "LinearProgressThemeConfig",
+        "LinearProgressVariant"
+      ]
+    },
     "./Portal": {
       "values": ["Portal", "PortalHost"],
       "types": ["PortalHostProps", "PortalProps"]
