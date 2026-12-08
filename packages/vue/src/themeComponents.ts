@@ -49,6 +49,7 @@ import type { PressableThemeConfig } from '@gild-ui/shared/props/Pressable'
 import type { QuoteThemeConfig } from '@gild-ui/shared/props/Quote'
 import type { RadioThemeConfig } from '@gild-ui/shared/props/Radio'
 import type { RangeInputThemeConfig } from '@gild-ui/shared/props/RangeInput'
+import type { RatingThemeConfig } from '@gild-ui/shared/props/Rating'
 import type { TextInputThemeConfig } from '@gild-ui/shared/props/TextInput'
 import type { TooltipThemeConfig } from '@gild-ui/shared/props/Tooltip'
 import type { TypographyThemeConfig } from '@gild-ui/shared/props/Typography'
@@ -116,6 +117,7 @@ export interface ThemeComponents {
   Quote?: QuoteThemeConfig
   Radio?: RadioThemeConfig
   RangeInput?: RangeInputThemeConfig
+  Rating?: RatingThemeConfig
   TextInput?: TextInputThemeConfig
   Tooltip?: TooltipThemeConfig
   Typography?: TypographyThemeConfig

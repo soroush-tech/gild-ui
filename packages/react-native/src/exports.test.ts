@@ -50,6 +50,7 @@ import * as Radio from './Radio'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as NumberInput from './NumberInput'
+import * as Rating from './Rating'
 import * as RangeInput from './RangeInput'
 import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
@@ -119,6 +120,7 @@ const entries = {
   './FormLabel': FormLabel,
   './Popover': Popover,
   './NumberInput': NumberInput,
+  './Rating': Rating,
   './RangeInput': RangeInput,
   './Autocomplete': Autocomplete,
   './Tooltip': Tooltip,

@@ -49,6 +49,7 @@ import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as NativeSelect from './NativeSelect'
 import * as NumberInput from './NumberInput'
+import * as Rating from './Rating'
 import * as RangeInput from './RangeInput'
 import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
@@ -114,6 +115,7 @@ const entries = {
   './Popover': Popover,
   './NativeSelect': NativeSelect,
   './NumberInput': NumberInput,
+  './Rating': Rating,
   './RangeInput': RangeInput,
   './Autocomplete': Autocomplete,
   './Tooltip': Tooltip,
@@ -196,6 +198,7 @@ const added: Record<string, Names> = {
   './Quote': { values: [], types: ['QuoteSlots'] },
   './Radio': { values: [], types: ['RadioEmits', 'RadioSlots'] },
   './RangeInput': { values: [], types: ['RangeInputEmits', 'RangeInputSlots'] },
+  './Rating': { values: [], types: ['RatingEmits', 'RatingSlots'] },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
   './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },

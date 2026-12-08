@@ -221,6 +221,8 @@ import type {
   NumberInputProps as VueNumberInput,
   NumberInputSlots,
 } from '@gild-ui/vue/NumberInput'
+import type { RatingProps as WebRating } from '@gild-ui/react/Rating'
+import type { RatingEmits, RatingProps as VueRating, RatingSlots } from '@gild-ui/vue/Rating'
 import type { RangeInputProps as WebRangeInput } from '@gild-ui/react/RangeInput'
 import type {
   RangeInputEmits,
@@ -494,6 +496,7 @@ interface VueAdds {
   Pagination: 'modelValue'
   NativeSelect: 'modelValue'
   NumberInput: 'modelValue'
+  Rating: 'modelValue'
   RangeInput: 'modelValue'
   Autocomplete: 'modelValue'
 }
@@ -1132,6 +1135,21 @@ export const numberInput: [
   SameSlotAttributes<WebNumberInput, VueNumberInput>,
   SameStyle<WebNumberInput, VueNumberInput>,
   Equal<keyof NumberInputEmits, 'change' | 'changeCommitted' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+export const rating: [
+  SameProps<
+    WebRating,
+    VueRating,
+    keyof RatingSlots | OwnForm<'Rating'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebRating, VueRating, VueAdd<'Rating'>, VueAttributes>,
+  SameSlots<WebRating, RatingSlots, NotSlot<'Rating'>>,
+  SameThemeSlots<WebRating, VueRating>,
+  SameSlotAttributes<WebRating, VueRating>,
+  SameStyle<WebRating, VueRating>,
+  Equal<keyof RatingEmits, 'change' | 'changeActive' | 'update:modelValue'>,
 ] = [true, true, true, true, true, true, true]
 
 export const rangeInput: [

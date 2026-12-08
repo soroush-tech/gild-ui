@@ -116,6 +116,7 @@ import { Checkbox } from '@gild-ui/vue/Checkbox'
 import { Radio } from '@gild-ui/vue/Radio'
 import { NativeSelect as ReactNativeSelect } from '@gild-ui/react/NativeSelect'
 import { NumberInput as ReactNumberInput } from '@gild-ui/react/NumberInput'
+import { Rating as ReactRating } from '@gild-ui/react/Rating'
 import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
 import { Autocomplete as ReactAutocomplete } from '@gild-ui/react/Autocomplete'
 import { Tooltip as ReactTooltip } from '@gild-ui/react/Tooltip'
@@ -128,6 +129,7 @@ import {
 import { MenuItem as ReactMenuItem } from '@gild-ui/react/MenuItem'
 import { NativeSelect } from '@gild-ui/vue/NativeSelect'
 import { NumberInput } from '@gild-ui/vue/NumberInput'
+import { Rating } from '@gild-ui/vue/Rating'
 import { RangeInput } from '@gild-ui/vue/RangeInput'
 import { Autocomplete } from '@gild-ui/vue/Autocomplete'
 import { Tooltip } from '@gild-ui/vue/Tooltip'
@@ -2587,6 +2589,21 @@ const cases: ReadonlyArray<{
         incrementLabel: 'More',
         decrementLabel: 'Less',
       }),
+  },
+  {
+    name: 'Rating with a name',
+    web: () => createElement(ReactRating, { name: 'stars', defaultValue: 2 }),
+    vue: () => h(Rating, { name: 'stars', defaultValue: 2 }),
+  },
+  {
+    name: 'Rating in halves',
+    web: () => createElement(ReactRating, { name: 'half', value: 2.5, precision: 0.5, max: 3 }),
+    vue: () => h(Rating, { name: 'half', value: 2.5, precision: 0.5, max: 3 }),
+  },
+  {
+    name: 'Rating read-only',
+    web: () => createElement(ReactRating, { value: 4, readOnly: true, color: 'secondary' }),
+    vue: () => h(Rating, { value: 4, readOnly: true, color: 'secondary' }),
   },
   {
     name: 'RangeInput with two thumbs and marks',

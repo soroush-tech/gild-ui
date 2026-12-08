@@ -486,6 +486,10 @@
         "RangeInputValueLabel"
       ]
     },
+    "./Rating": {
+      "values": ["Rating"],
+      "types": ["RatingOwnerState", "RatingProps", "RatingSlot", "RatingThemeConfig"]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

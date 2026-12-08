@@ -75,6 +75,7 @@
     "./Quote": "./src/Quote/index.ts",
     "./Radio": "./src/Radio/index.ts",
     "./RangeInput": "./src/RangeInput/index.ts",
+    "./Rating": "./src/Rating/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -538,6 +539,16 @@
         "require": {
           "types": "./dist/RangeInput.d.cts",
           "default": "./dist/RangeInput.cjs"
+        }
+      },
+      "./Rating": {
+        "import": {
+          "types": "./dist/Rating.d.mts",
+          "default": "./dist/Rating.mjs"
+        },
+        "require": {
+          "types": "./dist/Rating.d.cts",
+          "default": "./dist/Rating.cjs"
         }
       },
       "./TextInput": {

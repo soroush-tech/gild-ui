@@ -10,7 +10,12 @@ import {
 import { isRtl } from '../../utils/isRtl'
 import { useControlled } from '@gild-ui/hooks/useControlled'
 import { roundToPrecision } from '@gild-ui/core/utils'
-import { getHoverValue } from '../utils/precision'
+import {
+  getHoverValue,
+  getRatingDisplayValue,
+  parseRating,
+  RATING_NONE as NONE,
+} from '@gild-ui/shared/styles/Rating'
 
 export interface UseRatingParams {
   /** The controlled rating - `null` for none, `undefined` leaves it uncontrolled. */
@@ -22,17 +27,6 @@ export interface UseRatingParams {
   onChange?: (event: SyntheticEvent<HTMLInputElement>, value: number | null) => void
   onChangeActive?: (event: MouseEvent<HTMLElement>, value: number) => void
 }
-
-// Nothing hovered or focused.
-const NONE = -1
-
-// The rating a radio stands for: none for the "no rating" radio, whose value is empty.
-const parseRating = (raw: string) => (raw === '' ? null : Number.parseFloat(raw))
-
-// What shows: the focused item, else the rating. A hover moves the focus to its value too, so
-// the pointer's item is the one shown while it is on the rating.
-const getDisplayValue = (focus: number, rounded: number | null) =>
-  focus === NONE ? rounded : focus
 
 /**
  * A rating's state: the rating itself (controlled or not, rounded to its precision), what the
@@ -97,7 +91,7 @@ export function useRating({
 
   return {
     rounded,
-    displayValue: getDisplayValue(focus, rounded),
+    displayValue: getRatingDisplayValue(focus, rounded),
     isActive: hover !== NONE || focus !== NONE,
     handleMouseMove,
     handleMouseLeave,
