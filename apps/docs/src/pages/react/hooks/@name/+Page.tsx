@@ -5,5 +5,11 @@ import { usePageContext } from 'src/hooks/usePageContext'
 
 export default function Page() {
   const { name } = usePageContext().routeParams
-  return <DocPage source={hookSection(readme, name)} importLine={hookImportLine(name)} />
+  return (
+    <DocPage
+      source={hookSection(readme, name)}
+      file="packages/hooks/README.md"
+      importLine={hookImportLine(name)}
+    />
+  )
 }

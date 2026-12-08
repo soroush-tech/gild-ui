@@ -7,11 +7,11 @@ import {
   importPackageOf,
   importSubpathOf,
   kebabCase,
-  platformLinkTarget,
+  platformReadmeFile,
   platformSectionIds,
   platformSections,
   reactDocsOf,
-  sectionIds,
+  readmeFileOf,
   sections,
   sitePath,
   splitReadme,
@@ -20,7 +20,7 @@ import {
   type DocsPackage,
   type PlatformSection,
 } from '@gild-ui/docs-content'
-import { loadPackageFile, loadReadme } from '@gild-ui/docs-content/node'
+import { loadReadme, loadRepoFile } from '@gild-ui/docs-content/node'
 import type { ComponentRecord } from '../types'
 
 export { DOCS_URL }
@@ -104,7 +104,9 @@ const buildReactComponents = (): ComponentRecord[] =>
   allDocComponents.map((item) => {
     // Links are rewritten to site URLs: a README's `../View/` means nothing to a
     // caller reading this outside the repo.
-    const { intro, api, examples } = splitReadme(absoluteReadmeLinks(loadReadme(item)))
+    const { intro, api, examples } = splitReadme(
+      absoluteReadmeLinks(loadReadme(item), readmeFileOf(item))
+    )
     return {
       name: item.name,
       slug: item.slug,
@@ -128,34 +130,6 @@ const buildReactComponents = (): ComponentRecord[] =>
  */
 export const platformComponentNames = (section: PlatformSection): readonly string[] =>
   platformSections[section].components
-
-// `../View/README.md`, from a README of the same package.
-const SIBLING = /^\.\.\/([A-Z]\w*)\/(?:README\.md)?(#[\w-]+)?$/
-// `../react`, from the README of a package: another package, by its folder.
-const PACKAGE = /^\.\.\/([a-z][\w-]*)\/?$/
-
-/**
- * Rewrites the links of a README of a package of the other platforms to site URLs: a component of
- * the same package (`names`), another package by its folder, or what `platformLinkTarget`
- * resolves - a component or a doc of the React packages. Any other link is left as it is.
- */
-export const platformReadmeLinks = (
-  markdown: string,
-  section: PlatformSection,
-  names: readonly string[]
-): string =>
-  markdown.replace(/\]\(([^)\s]+)\)/g, (link, href: string) => {
-    const sibling = SIBLING.exec(href)
-    if (sibling && names.includes(sibling[1])) {
-      const page = sitePath(section, `/${sibling[1]}/`)
-      return `](${DOCS_URL}${page}${sibling[2] ?? ''})`
-    }
-    const dir = PACKAGE.exec(href)?.[1]
-    const other = sectionIds.find((id) => sections[id].dir === dir)
-    if (other) return `](${DOCS_URL}${sitePath(other, '/')})`
-    const target = platformLinkTarget(href, section)
-    return target ? `](${DOCS_URL}${sitePath(target.section, target.path)})` : link
-  })
 
 /**
  * The props of a component of the other platforms whose README has no props reference of its own:
@@ -190,8 +164,8 @@ const buildPlatformComponents = (
   const names = platformComponentNames(section)
   const packageName = sections[section].npm
   return names.map((name) => {
-    const readme = loadPackageFile(section, `src/${name}/README.md`)
-    const { intro, api, examples } = splitReadme(platformReadmeLinks(readme, section, names))
+    const file = platformReadmeFile(section, name)
+    const { intro, api, examples } = splitReadme(absoluteReadmeLinks(loadRepoFile(file), file))
     const page = sitePath(section, `/${name}/`)
     return {
       name,

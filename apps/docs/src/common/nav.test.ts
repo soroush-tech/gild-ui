@@ -165,6 +165,7 @@ describe('the packages in the rail', () => {
     expect(labels).toEqual([...platformSections['react-hybrid'].components])
     expect(labels).toEqual(expect.arrayContaining(['Tabs', 'NativeSelect', 'useSwitchTheme']))
     expect(railItemFor(section, '/react-hybrid/Tabs/').id).toBe('components')
+    expect(railItemFor(section, '/react-hybrid/Tabs/TabList/').id).toBe('components')
   })
 
   it('is the part the packages page belongs to', () => {

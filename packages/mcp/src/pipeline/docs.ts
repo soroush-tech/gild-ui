@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  absoluteReadmeLinks,
   platformSectionIds,
   sections,
   sitePath,
@@ -10,7 +11,7 @@ import {
 } from '@gild-ui/docs-content'
 import { loadPackageFile, loadRepoFile, packageDir } from '@gild-ui/docs-content/node'
 import type { DocRecord } from '../types'
-import { DOCS_URL, packageIdOf, platformComponentNames, platformReadmeLinks } from './components'
+import { DOCS_URL, packageIdOf } from './components'
 
 interface DocSource {
   id: string
@@ -21,6 +22,12 @@ interface DocSource {
   url?: string
 }
 
+/**
+ * A markdown file of the repo, by its path from the repo's root, its relative links made URLs: of
+ * the site for a file that is a page of it, of GitHub for any other.
+ */
+const readDoc = (file: string): string => absoluteReadmeLinks(loadRepoFile(file), file)
+
 /** Wraps a source file in a fenced block so it reads as copy-this, not prose. */
 const asCode = (source: string, lang: string, note: string): string =>
   `${note}\n\n\`\`\`${lang}\n${source.trimEnd()}\n\`\`\`\n`
@@ -30,28 +37,28 @@ const GUIDES: DocSource[] = [
     id: 'installation',
     title: 'Installation',
     summary: 'Install the packages and their peer dependencies.',
-    read: () => loadRepoFile('apps/docs/content/docs/installation.md'),
+    read: () => readDoc('apps/docs/content/docs/installation.md'),
     url: `${DOCS_URL}${sitePath('react', '/installation/')}`,
   },
   {
     id: 'usage',
     title: 'Usage',
     summary: 'Wrap the app in ThemeProvider and render the first component.',
-    read: () => loadRepoFile('apps/docs/content/docs/usage.md'),
+    read: () => readDoc('apps/docs/content/docs/usage.md'),
     url: `${DOCS_URL}${sitePath('react', '/usage/')}`,
   },
   {
     id: 'theming',
     title: 'Theming',
     summary: 'The Theme type, the scales it carries, and how createTheme composes one.',
-    read: () => loadPackageFile('react', 'docs/theming.md'),
+    read: () => readDoc('packages/react/docs/theming.md'),
     url: `${DOCS_URL}${sitePath('react', '/theme/')}`,
   },
   {
     id: 'customization',
     title: 'How to customize',
     summary: 'Override component styles through theme.components and style props.',
-    read: () => loadPackageFile('react', 'docs/customization.md'),
+    read: () => readDoc('packages/react/docs/customization.md'),
     url: `${DOCS_URL}${sitePath('react', '/customization/')}`,
   },
   {
@@ -61,7 +68,7 @@ const GUIDES: DocSource[] = [
       'End-to-end checklist for a new app: fonts, global reset, providers, theme - then the setup of Vue, React Native and React Hybrid: install, the themes file and its registration, configure.',
     read: () =>
       [
-        loadPackageFile('react', 'docs/consumer/setup.md').trimEnd(),
+        readDoc('packages/react/docs/consumer/setup.md').trimEnd(),
         ...PLATFORM_SETUPS.map(
           ([section, title]) =>
             `## ${title} (\`${sections[section].npm}\`)\n\n${platformSetup(section)}`
@@ -73,7 +80,7 @@ const GUIDES: DocSource[] = [
     title: 'App layout kit',
     summary:
       'App-level components to copy verbatim - PageCard, PageHeader, Pill, StatusBadge, TabNav and friends.',
-    read: () => loadPackageFile('react', 'docs/consumer/layout-kit.md'),
+    read: () => readDoc('packages/react/docs/consumer/layout-kit.md'),
   },
   {
     id: 'brand-theme',
@@ -102,14 +109,14 @@ const GUIDES: DocSource[] = [
     id: 'gild-ui-overview',
     title: 'Gild UI overview (@gild-ui/react)',
     summary: 'The package README: what ships, the import contract, and the component inventory.',
-    read: () => stripReadmeChrome(loadPackageFile('react', 'README.md')),
+    read: () => stripReadmeChrome(readDoc('packages/react/README.md')),
     url: `${DOCS_URL}${sitePath('react', '/')}`,
   },
   {
     id: 'markdown-overview',
     title: 'Markdown package overview',
     summary: 'The headless markdown editor and renderer built on Gild UI.',
-    read: () => stripReadmeChrome(loadPackageFile('markdown', 'README.md')),
+    read: () => stripReadmeChrome(readDoc('packages/react-markdown/README.md')),
     url: `${DOCS_URL}${sitePath('markdown', '/')}`,
   },
   {
@@ -117,18 +124,14 @@ const GUIDES: DocSource[] = [
     title: 'Hooks',
     summary:
       'The React hooks that belong to no component and no theme, and which of them need a browser.',
-    read: () => stripReadmeChrome(loadRepoFile('packages/hooks/README.md')),
+    read: () => stripReadmeChrome(readDoc('packages/hooks/README.md')),
     url: `${DOCS_URL}${sitePath('react', '/hooks/')}`,
   },
 ]
 
 /** The README of a package of the other platforms, its links made site URLs. */
 const platformReadme = (section: PlatformSection): string =>
-  platformReadmeLinks(
-    stripReadmeChrome(loadPackageFile(section, 'README.md')),
-    section,
-    platformComponentNames(section)
-  )
+  stripReadmeChrome(readDoc(`packages/${sections[section].dir}/README.md`))
 
 /** The opening section of a README: what is under its first `## ` heading, up to the next one. */
 export const openingSection = (markdown: string): string => {

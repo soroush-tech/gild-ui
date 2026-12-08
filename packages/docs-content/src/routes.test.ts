@@ -158,6 +158,16 @@ describe('docsPages', () => {
     expect(caseRedirects(pages)).toContainEqual(['/vue/button/', '/vue/Button/'])
   })
 
+  it('gives each member of a family of the other platforms a page under its family', () => {
+    expect(pages).toContainEqual({ path: '/vue/Accordion/AccordionSummary/', kind: 'member' })
+    expect(pages).toContainEqual({ path: '/vue/Accordion/Accordion/', kind: 'member' })
+    expect(pages).toContainEqual({ path: '/react-native/Alert/AlertTitle/', kind: 'member' })
+    expect(pages).toContainEqual({ path: '/react-hybrid/Tabs/TabList/', kind: 'member' })
+    expect(paths.filter((path) => path.startsWith('/vue/markdown/Preview/'))).toEqual([
+      '/vue/markdown/Preview/',
+    ])
+  })
+
   it('lists an accessibility page only for what the caller says has notes', () => {
     const withNotes = (name: string) =>
       docsPages((item) => item.name === name).map(({ path }) => path)

@@ -23,3 +23,20 @@ export const platformComponentsOf = (section: PlatformSection): string[] => {
     .filter((parts) => parts.length === 2 && entries.includes(parts[0]))
     .map(([name]) => name)
 }
+
+/**
+ * The members of each family of a section of another platform: the READMEs in the folder of a
+ * component that has a page (`src/Accordion/AccordionSummary/README.md`), its primary's
+ * (`src/Accordion/Accordion/README.md`) among them. Each has a page under its family's, as a member
+ * of a React family has.
+ */
+export const platformMembersOf = (section: PlatformSection): Record<string, string[]> => {
+  const components = platformComponentsOf(section)
+  const members: Record<string, string[]> = {}
+  for (const [family, member] of listComponentReadmes(section).map((path) => path.split('/'))) {
+    if (member !== 'README.md' && components.includes(family)) {
+      members[family] = [...(members[family] ?? []), member]
+    }
+  }
+  return members
+}

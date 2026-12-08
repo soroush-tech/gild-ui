@@ -313,12 +313,11 @@ export const reactHooks = [
 export const reactGuides = ['installation', 'usage', 'customization', 'components'] as const
 
 /**
- * Where a file of the component library's package is on the site, for a link to it from a README
- * or another doc: the README is the overview, `customization.md` its guide, and the others the
- * entry points they document. Undefined for a file that has no page.
+ * Where a file of the component library's `docs/` is on the site, for a link to it from a README
+ * or another doc: `customization.md` is its guide, and the others the entry points they document.
+ * Undefined for a file that has no page.
  */
 export const docPagePath = (file: string): string | undefined => {
-  if (file === 'README.md') return '/'
   if (file === 'customization.md') return '/customization/'
   const entry = Object.keys(entryGuides).find((key) => entryGuides[key] === file)
   return entry && `/${entry}/`

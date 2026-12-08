@@ -69,9 +69,14 @@ export const docsPages = (hasAccessibility: (item: ComponentNavItem) => boolean)
     ...reactHooks.map((hook) => page(sitePath('react', `/hooks/${hook}/`), 'hook')),
     ...components(allComponents),
     ...components(markdownComponents),
-    ...platformSectionIds.flatMap((id) =>
-      platformSections[id].components.map((name) => page(sitePath(id, `/${name}/`), 'component'))
-    ),
+    ...platformSectionIds.flatMap((id) => [
+      ...platformSections[id].components.map((name) =>
+        page(sitePath(id, `/${name}/`), 'component')
+      ),
+      ...Object.entries(platformSections[id].members).flatMap(([family, members]) =>
+        members.map((member) => page(sitePath(id, `/${family}/${member}/`), 'member'))
+      ),
+    ]),
   ]
 }
 

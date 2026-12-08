@@ -3,7 +3,6 @@ import { Typography } from '@gild-ui/react/Typography'
 import { DocsNav } from 'src/common/DocsNav/DocsNav'
 import { Layout } from 'src/common/Layout'
 import { Readme } from 'src/common/Readme/Readme'
-import { githubReadmeLinks } from 'src/common/Readme/utils/githubReadmeLinks'
 
 export default function Page() {
   return (
@@ -12,8 +11,8 @@ export default function Page() {
         Markdown for React Native
       </Typography>
       <Readme
-        source={githubReadmeLinks(readme, 'react-native-markdown')}
-        section="react-native-markdown"
+        source={readme}
+        file="packages/react-native-markdown/README.md"
         stripChrome
         stripTitle
       />

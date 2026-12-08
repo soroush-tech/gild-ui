@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { platformComponentsOf } from './node/platformComponents'
+import { platformComponentsOf, platformMembersOf } from './node/platformComponents'
 import {
   isPlatformSection,
-  platformLinkTarget,
   platformSectionIds,
   platformSections,
   platformOnly,
@@ -29,6 +28,21 @@ describe('platformSections', () => {
         platformComponentsOf(id).sort()
       )
     }
+  })
+
+  it('gives a page to each member of a family: the READMEs in the folder of a component', () => {
+    for (const id of platformSectionIds) {
+      const { components, members } = platformSections[id]
+      expect(members, id).toEqual(id.endsWith('-markdown') ? {} : platformMembersOf(id))
+      for (const family of Object.keys(members)) expect(components, id).toContain(family)
+    }
+    expect(platformSections.vue.members.Accordion).toEqual([
+      'Accordion',
+      'AccordionActions',
+      'AccordionDetails',
+      'AccordionGroup',
+      'AccordionSummary',
+    ])
   })
 
   it('names, for each component, the React section that has the same one', () => {
@@ -69,95 +83,5 @@ describe('platformSections', () => {
     expect(isPlatformSection('react-hybrid')).toBe(true)
     expect(isPlatformSection('react')).toBe(false)
     expect(isPlatformSection('markdown')).toBe(false)
-  })
-})
-
-describe('platformLinkTarget', () => {
-  it('sends a link to a component of the same package to its page in the section', () => {
-    expect(platformLinkTarget('../View/README.md', 'vue')).toEqual({
-      section: 'vue',
-      path: '/View/',
-    })
-    expect(platformLinkTarget('../View/#props', 'react-native')).toEqual({
-      section: 'react-native',
-      path: '/View/#props',
-    })
-    // No page: an entry React has and Vue does not, and a README-only folder of no entry point.
-    expect(platformLinkTarget('../LayoutProvider/README.md', 'vue')).toBeUndefined()
-    expect(platformLinkTarget('../NativeSelect/README.md', 'react-native')).toBeUndefined()
-    // An entry point that is no component, by its own name.
-    expect(platformLinkTarget('../useTheme/README.md', 'react-hybrid')).toEqual({
-      section: 'react-hybrid',
-      path: '/useTheme/',
-    })
-  })
-
-  it("sends a link of the package's README to a component of its own to the component's page", () => {
-    expect(platformLinkTarget('src/Button/README.md', 'react-hybrid')).toEqual({
-      section: 'react-hybrid',
-      path: '/Button/',
-    })
-    expect(platformLinkTarget('./src/useSwitchTheme/README.md#on-the-web', 'react-hybrid')).toEqual(
-      {
-        section: 'react-hybrid',
-        path: '/useSwitchTheme/#on-the-web',
-      }
-    )
-    // A member of a family is on its family's page.
-    expect(platformLinkTarget('src/Tabs/Tab/README.md', 'react-hybrid')).toEqual({
-      section: 'react-hybrid',
-      path: '/Tabs/',
-    })
-    expect(platformLinkTarget('src/base/README.md', 'react-hybrid')).toBeUndefined()
-  })
-
-  it('sends a link to a component of another package to its page there', () => {
-    expect(platformLinkTarget('../../../react/src/Button/README.md', 'vue')).toEqual({
-      section: 'react',
-      path: '/Button/',
-    })
-    expect(platformLinkTarget('../../../react/src/Button/README.md#props', 'vue')).toEqual({
-      section: 'react',
-      path: '/Button/specs/#props',
-    })
-    expect(platformLinkTarget('../../../react-markdown/src/Preview/', 'vue-markdown')).toEqual({
-      section: 'markdown',
-      path: '/Preview/',
-    })
-    expect(platformLinkTarget('../../../vue/src/Flex/README.md', 'vue-markdown')).toEqual({
-      section: 'vue',
-      path: '/Flex/',
-    })
-    expect(
-      platformLinkTarget('../../../vue/src/LayoutProvider/README.md', 'vue-markdown')
-    ).toBeUndefined()
-    expect(platformLinkTarget('../../../react/src/Preview/README.md', 'vue')).toBeUndefined()
-    // A member of a family of the React package, from the README of a member of the same family.
-    expect(
-      platformLinkTarget('../../../../react/src/Tabs/TabList/README.md', 'react-hybrid')
-    ).toEqual({ section: 'react', path: '/Tabs/TabList/' })
-    expect(
-      platformLinkTarget('../../../../react/src/Accordion/Accordion/README.md', 'react-hybrid')
-    ).toEqual({ section: 'react', path: '/Accordion/' })
-  })
-
-  it('sends a link to a doc of the React package to its page', () => {
-    expect(platformLinkTarget('../react/docs/engine.md#right-to-left', 'vue')).toEqual({
-      section: 'react',
-      path: '/engine/#right-to-left',
-    })
-    expect(platformLinkTarget('../react/docs/theming.md', 'react-native')).toEqual({
-      section: 'react',
-      path: '/theme/',
-    })
-    expect(platformLinkTarget('../react/docs/unknown.md', 'vue')).toBeUndefined()
-    expect(platformLinkTarget('../vue/docs/engine.md', 'vue-markdown')).toBeUndefined()
-  })
-
-  it('leaves any other link alone', () => {
-    expect(platformLinkTarget('../react', 'vue')).toBeUndefined()
-    expect(platformLinkTarget('../hooks/src/Button/README.md', 'vue')).toBeUndefined()
-    expect(platformLinkTarget('./vue.md', 'vue')).toBeUndefined()
-    expect(platformLinkTarget('https://example.com', 'vue')).toBeUndefined()
   })
 })

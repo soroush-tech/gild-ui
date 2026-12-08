@@ -94,9 +94,11 @@ Two consequences worth knowing:
   `darkTheme` holds, and a test compares the serialized scale names against the live
   object, so a dropped scale fails rather than disappearing quietly.
 
-Relative links in READMEs (`../View/`) are rewritten to absolute docs URLs by
-`absoluteReadmeLinks`, because a caller reading them outside the repo cannot resolve
-`../`.
+Relative links in READMEs and docs (`../View/`, `./Accordion/README.md`) are rewritten to
+absolute URLs by `absoluteReadmeLinks` of `@gild-ui/docs-content`, the rewriting the docs site
+does, because a caller reading them outside the repo cannot resolve `../`: each is resolved from
+the file it is in, to the page of the site that file is, or to the file on GitHub when the site has
+none. A path of the site (`/react/theme/`) becomes a URL of it too.
 
 ## Generated files, and which are committed
 

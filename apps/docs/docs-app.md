@@ -25,11 +25,10 @@ overview (the package README), the release notes, and a page per component - its
 that links the React page of the same component (`ReactCounterpart`). The site is a React app that
 does not run their code: no live demos, and the props are the React page's, the same by design.
 `platformSections` in `@gild-ui/docs-content` lists their components (the entry points whose folder has
-a README: a family, such as React Hybrid's `Tabs`, by the README at the top of its folder), and
-`platformLinkTarget` resolves their READMEs' links to a sibling (`../View/README.md`), to a component
-from the package's README (`src/View/README.md`) and to the React package's files
-(`../../../react/src/Button/README.md`, a member of a family as `.../react/src/Tabs/Tab/README.md`).
-An entry point that is no component (React Hybrid's `ThemeProvider`, `useTheme`, `styled`) links the
+a README: a family, such as React Hybrid's `Tabs`, by the README at the top of its folder) and the
+members of each family (the READMEs in its folder, `Accordion/AccordionSummary/README.md`, its
+primary's among them), a page each under the family's: `/vue/Accordion/AccordionSummary/`, as a
+member of a React family has. An entry point that is no component (React Hybrid's `ThemeProvider`, `useTheme`, `styled`) links the
 React docs page that describes it (`reactDocsOf`), and one React has no counterpart of (`animated`)
 links nothing (`platformOnly`).
 
@@ -49,6 +48,7 @@ frozen from the first publish of the site, so no route is renamed after it.
 | `@gild-ui/hooks/useDebounce`                                        | `/react/hooks/useDebounce/`             | its section of the hooks README                   |
 | `@gild-ui/vue/Button`, `@gild-ui/react-native/Button`               | `/vue/Button/`, `/react-native/Button/` | the component's README                            |
 | `@gild-ui/react-hybrid/Button`, `@gild-ui/react-hybrid/useTheme`    | `/react-hybrid/Button/`                 | the component's or the entry point's README       |
+| `@gild-ui/vue/Accordion` and its `AccordionSummary`                 | `/vue/Accordion/AccordionSummary/`      | the member's README                               |
 | `@gild-ui/vue-markdown/Preview`                                     | `/vue/markdown/Preview/`                | the component's README                            |
 | a package of no platform: `@soroush.design/cli`                     | `/cli/`                                 | its README and release notes                      |
 
@@ -142,6 +142,14 @@ from the section's release tag (`<npm name>@<version>`, found per section from `
 - Design-system imports use per-component subpaths (`@gild-ui/react/Button`).
 - All prose content - MDX included - must use ASCII punctuation (the repo-wide `aiwg`
   guard scans it).
+- A README's links are resolved from its file. `<Readme file>` (and `DocPage`'s) is the file the
+  source is, from the repo's root; `readmeLinkTarget` of `@gild-ui/docs-content` resolves each
+  relative link against it, as GitHub does, and sends it to the page that file is (`pageOfFile`: a
+  component's or a member's README, a package's README, a doc of the React package, the folder of
+  an entry point a doc documents), a folder by the README in it or, for a family's folder, by its
+  primary's; a file the site has no page of goes to GitHub. The MCP server and `llms.txt` make the
+  same links absolute (`absoluteReadmeLinks`). `checkRoutes.ts` fails the build on a link of a
+  built page that leads nowhere, a relative one resolved against its page (`brokenLinksOf`).
 - Never hardcode a section URL - build links with `sectionPath()` (and the path of a component with `componentPagePath()` and its kin) so snapshots stay
   self-contained.
 

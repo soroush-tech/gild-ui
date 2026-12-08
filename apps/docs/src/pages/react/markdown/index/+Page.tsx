@@ -10,7 +10,7 @@ export default function Page() {
       <Typography variant="h1" gutterBottom>
         Markdown
       </Typography>
-      <Readme source={readme} stripChrome />
+      <Readme source={readme} file="packages/react-markdown/README.md" stripChrome />
     </Layout>
   )
 }

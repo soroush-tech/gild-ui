@@ -8,6 +8,8 @@ import { Readme } from 'src/common/Readme/Readme'
 export interface DocPageProps {
   /** Raw markdown source for the page body. */
   source: string
+  /** The file of the repo the source is, from the repo's root: its links are resolved from there. */
+  file: string
   /** Page heading - implies stripping the source's own H1/badge chrome. */
   title?: string
   /** The install and import of what the page documents, shown at its top. */
@@ -15,7 +17,7 @@ export interface DocPageProps {
 }
 
 /** A docs page: the section sidebar plus a rendered in-repo markdown file. */
-export function DocPage({ source, title, importLine }: Readonly<DocPageProps>) {
+export function DocPage({ source, file, title, importLine }: Readonly<DocPageProps>) {
   return (
     <Layout sidebar={<DocsNav />} hasToc>
       {title && (
@@ -24,7 +26,7 @@ export function DocPage({ source, title, importLine }: Readonly<DocPageProps>) {
         </Typography>
       )}
       {importLine && <ImportLines line={importLine} />}
-      <Readme source={source} stripChrome={Boolean(title)} />
+      <Readme source={source} file={file} stripChrome={Boolean(title)} />
     </Layout>
   )
 }

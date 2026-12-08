@@ -160,6 +160,30 @@ test.describe('the links of the READMEs of Vue, React Native and React Hybrid', 
       page.locator('main').getByRole('link', { name: 'useSwitchTheme', exact: true })
     ).toHaveAttribute('href', '/react-hybrid/useSwitchTheme/')
   })
+
+  test("lead a family's page to the pages of its members, each its README", async ({ page }) => {
+    await page.goto('/vue/Accordion/')
+    await page.locator('main').getByRole('link', { name: 'AccordionSummary', exact: true }).click()
+    await expect(page).toHaveURL('/vue/Accordion/AccordionSummary/')
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'AccordionSummary', exact: true })
+    ).toBeVisible()
+    await expect(
+      page.locator('main').getByRole('link', { name: 'the React page of AccordionSummary' })
+    ).toHaveAttribute('href', '/react/Accordion/AccordionSummary/')
+    await page.goto('/react-hybrid/Tabs/')
+    await expect(
+      page.locator('main').getByRole('link', { name: 'TabList', exact: true })
+    ).toHaveAttribute('href', '/react-hybrid/Tabs/TabList/')
+    // A file of the React package the site has no page of is the file on GitHub.
+    await page.goto('/react-hybrid/Table/')
+    await expect(
+      page.locator('main').getByRole('link', { name: 'hooks', exact: true })
+    ).toHaveAttribute(
+      'href',
+      'https://github.com/soroush-tech/gild-ui/blob/main/packages/react/src/Table/hooks/README.md'
+    )
+  })
 })
 
 test.describe('cross-section chrome', () => {

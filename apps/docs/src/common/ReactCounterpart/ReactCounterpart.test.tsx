@@ -15,6 +15,14 @@ describe('ReactCounterpart', () => {
     )
   })
 
+  it('sends a member of a family to its React page, under its family', () => {
+    renderWithTheme(<ReactCounterpart section="react-hybrid" name="TabList" />)
+    expect(screen.getByRole('link', { name: 'the React page of TabList' })).toHaveAttribute(
+      'href',
+      '/react/Tabs/TabList/'
+    )
+  })
+
   it('sends a markdown component to the page of the React markdown package', () => {
     const { container } = renderWithTheme(
       <ReactCounterpart section="react-native-markdown" name="Preview" />

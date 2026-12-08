@@ -3,7 +3,6 @@ import { Typography } from '@gild-ui/react/Typography'
 import { DocsNav } from 'src/common/DocsNav/DocsNav'
 import { Layout } from 'src/common/Layout'
 import { Readme } from 'src/common/Readme/Readme'
-import { githubReadmeLinks } from 'src/common/Readme/utils/githubReadmeLinks'
 
 export default function Page() {
   return (
@@ -11,7 +10,7 @@ export default function Page() {
       <Typography variant="h1" gutterBottom>
         Gild UI for Vue
       </Typography>
-      <Readme source={githubReadmeLinks(readme, 'vue')} section="vue" stripChrome stripTitle />
+      <Readme source={readme} file="packages/vue/README.md" stripChrome stripTitle />
     </Layout>
   )
 }

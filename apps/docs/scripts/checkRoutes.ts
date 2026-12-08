@@ -10,6 +10,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { REDIRECT_LIMIT, docsPages } from '@gild-ui/docs-content'
 import { loadReadme } from '@gild-ui/docs-content/node'
+import { brokenLinksOf } from '../src/common/pageLinks'
 import { splitAccessibility } from '../src/common/readmeText'
 import { sitePages } from '../src/common/siteSections'
 
@@ -61,19 +62,12 @@ if (process.env.DOCS_SECTION) {
     [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc.replace(ORIGIN, ''))
   )
 
-  // Every link of a page, to a page of the site, is to one that is there - and not to the former
-  // site's `/design-system/` paths.
+  // Every link of a page to the site - absolute, or relative and resolved against the page - leads
+  // to a page or a file that is there, and not to the former site's `/design-system/` paths.
   for (const file of htmlFiles()) {
     const html = readFileSync(join(out, file), 'utf8')
-    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-      const target = href.replace(ORIGIN, '').split('#')[0].split('?')[0]
-      const isPage = target.startsWith('/') && !target.startsWith('//')
-      // A file of the site (an icon, a script) is not a page, and the 404 page names itself.
-      if (!isPage || /\.\w+$/.test(target) || target.startsWith('/assets/')) continue
-      if (file === '404.html' && target === '/404/') continue
-      if (target.startsWith('/design-system/') || !existsExactly(target)) {
-        problems.push(`${file} links to ${href}, which is not a page`)
-      }
+    for (const href of brokenLinksOf(html, file, ORIGIN, existsExactly)) {
+      problems.push(`${file} links to ${href}, which is not a page`)
     }
   }
 
@@ -88,5 +82,7 @@ if (process.env.DOCS_SECTION) {
   if (problems.length) {
     throw new Error(`The built routes are not the docs' routes:\n- ${problems.join('\n- ')}`)
   }
-  console.log(`routes: ${paths.length} pages, ${rules.length} redirects, no broken link`)
+  console.log(
+    `routes: ${paths.length} pages, ${rules.length} redirects, no broken link, relative or absolute`
+  )
 }

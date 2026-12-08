@@ -4,7 +4,6 @@ import {
   buildComponents,
   importPathFor,
   platformComponentNames,
-  platformReadmeLinks,
   reactProps,
   summarize,
 } from './components'
@@ -272,36 +271,32 @@ describe('the components of Vue and React Native', () => {
   })
 })
 
-describe('platformReadmeLinks', () => {
-  const rewrite = (href: string) => platformReadmeLinks(`[x](${href})`, 'vue', ['Button'])
+describe('the links of what is served', () => {
+  const components = buildComponents()
+  const docs = buildDocs()
 
-  it('sends a component of the same package to its page in the section', () => {
-    expect(rewrite('../Button/README.md#props')).toBe(
-      '[x](https://gild-ui.soroush.design/vue/Button/#props)'
+  it('are URLs: of the site for a file that is a page of it, of GitHub for any other', () => {
+    const served = [
+      ...components.flatMap(({ intro, api, examples }) => [intro, api, examples]),
+      ...docs.map(({ body }) => body),
+    ]
+    const relative = served.flatMap((markdown) =>
+      [...markdown.matchAll(/\]\(([^)\s]+)\)/g)]
+        .map(([, href]) => href)
+        .filter((href) => !/^(?:https?:|mailto:|#)/.test(href))
     )
-    expect(rewrite('../Button/')).toBe('[x](https://gild-ui.soroush.design/vue/Button/)')
+    expect(relative).toEqual([])
   })
 
-  it('sends another package, by its folder, to its section', () => {
-    expect(rewrite('../react')).toBe('[x](https://gild-ui.soroush.design/react/)')
-    expect(rewrite('../react-markdown/')).toBe(
-      '[x](https://gild-ui.soroush.design/react/markdown/)'
+  it("leads a family's README to the pages of its members", () => {
+    const accordion = components.find((c) => c.pkg === 'vue' && c.name === 'Accordion')!
+    expect(accordion.intro).toContain(
+      '[AccordionSummary](https://gild-ui.soroush.design/vue/Accordion/AccordionSummary/)'
     )
-  })
-
-  it('sends a component or a doc of the React package to its page', () => {
-    expect(rewrite('../../../react/src/Button/README.md')).toBe(
-      '[x](https://gild-ui.soroush.design/react/Button/)'
+    const table = components.find((c) => c.pkg === 'react-hybrid' && c.name === 'Table')!
+    expect(`${table.intro}${table.api}`).toContain(
+      'https://github.com/soroush-tech/gild-ui/blob/main/packages/react/src/Table/hooks/README.md'
     )
-    expect(rewrite('../react/docs/engine.md#right-to-left')).toBe(
-      '[x](https://gild-ui.soroush.design/react/engine/#right-to-left)'
-    )
-  })
-
-  it('leaves any other link as it is', () => {
-    expect(rewrite('../Nope/README.md')).toBe('[x](../Nope/README.md)')
-    expect(rewrite('./vue.md')).toBe('[x](./vue.md)')
-    expect(rewrite('../nowhere')).toBe('[x](../nowhere)')
   })
 })
 

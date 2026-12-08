@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { Preview } from '@gild-ui/react-markdown/Preview'
 import { View } from '@gild-ui/react/View'
-import type { DocsSection } from 'src/common/nav'
 import { rewriteReadmeLinks } from './utils/rewriteReadmeLinks'
 import { stripReadmeChrome } from '@gild-ui/docs-content'
 
@@ -12,8 +11,11 @@ export interface ReadmeProps {
   stripChrome?: boolean
   /** Drop the heading the README starts with, after its chrome: a package README's own title, which the page already shows. */
   stripTitle?: boolean
-  /** The section the page is in, for the links of a README of Vue or React Native. */
-  section?: DocsSection
+  /**
+   * The file of the repo the source is (`packages/vue/src/Button/README.md`, from the repo's root):
+   * its relative links are resolved from there.
+   */
+  file: string
 }
 
 /** The markdown without the heading it starts with. */
@@ -24,12 +26,12 @@ export function Readme({
   source,
   stripChrome = false,
   stripTitle = false,
-  section,
+  file,
 }: Readonly<ReadmeProps>) {
   const markdown = useMemo(() => {
     const body = stripChrome ? stripReadmeChrome(source) : source
-    return rewriteReadmeLinks(stripTitle ? withoutTitle(body) : body, section)
-  }, [source, stripChrome, stripTitle, section])
+    return rewriteReadmeLinks(stripTitle ? withoutTitle(body) : body, file)
+  }, [source, stripChrome, stripTitle, file])
   return (
     <View>
       <Preview>{markdown}</Preview>

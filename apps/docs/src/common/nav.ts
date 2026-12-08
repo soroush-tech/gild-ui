@@ -264,7 +264,7 @@ const overviewRail = (pkg: 'cli' | PlatformSection): RailItem[] => [
 // Vue, React Native, their markdown packages and React Hybrid: the overview, the releases, and a
 // page per component - its README; the live example is on the React page of the same component.
 const platformRail = (pkg: PlatformSection): RailItem[] => {
-  const { components } = platformSections[pkg]
+  const { components, members } = platformSections[pkg]
   const href = (name: string) => sectionPath(pkg, `/${name}/`)
   return [
     ...overviewRail(pkg),
@@ -274,7 +274,8 @@ const platformRail = (pkg: PlatformSection): RailItem[] => {
       icon: 'add_circle',
       // There is no page of the list: the rail opens the first component, the sidebar lists the rest.
       href: href(components[0]),
-      matches: [],
+      // The pages of a family's members are under its page, and in no list.
+      matches: Object.keys(members).map(href),
       groups: [
         {
           label: 'Components',

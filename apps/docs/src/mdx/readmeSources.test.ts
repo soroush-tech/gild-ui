@@ -22,6 +22,19 @@ describe('readmeSources', () => {
     expect(platformReadme('react-native', 'Button')).toContain('@gild-ui/react-native/Button')
   })
 
+  it('resolves the README of each member of a family of those packages', () => {
+    for (const section of platformSectionIds) {
+      for (const [family, members] of Object.entries(platformSections[section].members)) {
+        for (const member of members) {
+          expect(platformReadme(section, family, member), `${section} ${member}`).toContain(
+            `# ${member}`
+          )
+        }
+      }
+    }
+    expect(platformReadme('vue', 'Accordion', 'AccordionSummary')).toContain('AccordionSummary')
+  })
+
   it('throws for a component the section has no page for', () => {
     // Web-only: no entry of React Native, so no page, though its folder has a README that says why.
     expect(() => platformReadme('react-native', 'NativeSelect')).toThrow(
@@ -29,6 +42,12 @@ describe('readmeSources', () => {
     )
     expect(() => platformReadme('vue-markdown', 'Button')).toThrow(
       'No README for Button of the "vue-markdown" section'
+    )
+    expect(() => platformReadme('vue', 'Button', 'Button')).toThrow(
+      'No README for Button/Button of the "vue" section'
+    )
+    expect(() => platformReadme('vue', 'Accordion', 'Nope')).toThrow(
+      'No README for Accordion/Nope of the "vue" section'
     )
   })
 })

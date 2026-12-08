@@ -3,6 +3,7 @@ import { DocsNav } from 'src/common/DocsNav/DocsNav'
 import { Layout } from 'src/common/Layout'
 import { ReactCounterpart } from 'src/common/ReactCounterpart/ReactCounterpart'
 import { Readme } from 'src/common/Readme/Readme'
+import { platformReadmeFile } from 'src/common/nav'
 import { platformReadme } from 'src/mdx/readmeSources'
 import { usePageContext } from 'src/hooks/usePageContext'
 
@@ -16,7 +17,11 @@ export default function Page() {
         {name}
       </Typography>
       <ReactCounterpart section="vue-markdown" name={name} />
-      <Readme source={platformReadme('vue-markdown', name)} section="vue-markdown" stripChrome />
+      <Readme
+        source={platformReadme('vue-markdown', name)}
+        file={platformReadmeFile('vue-markdown', name)}
+        stripChrome
+      />
     </Layout>
   )
 }

@@ -9,6 +9,7 @@
   "ignorePatterns": [
     "packages/ui-spec/vendor",
     "packages/core/src/catalog/themeComponents.ts",
+    "packages/docs-content/src/platformComponents.json",
     "packages/react/type-tests/slots.ts",
     "packages/cli/templates/*/js/**",
     "packages/cli/src/migrate/steps/*/fixtures/**",

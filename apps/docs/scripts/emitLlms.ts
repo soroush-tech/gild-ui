@@ -18,8 +18,9 @@ import {
   importSubpathOf,
   markdownComponents,
   membersOf,
-  platformLinkTarget,
+  platformReadmeFile,
   platformSections,
+  readmeFileOf,
   reactHooks,
   sections,
   splitReadme,
@@ -27,9 +28,15 @@ import {
   type ComponentNavItem,
   type PlatformSection,
 } from '@gild-ui/docs-content'
-import { loadPackageFile, loadReadme, loadRepoFile } from '@gild-ui/docs-content/node'
+import { loadRepoFile } from '@gild-ui/docs-content/node'
 
 const SITE_URL = process.env.VITE_SITE_URL ?? 'https://gild-ui.soroush.design'
+
+// A markdown file of the repo, by its path from the repo's root, its links made URLs of the site, or
+// of GitHub for a file the site has no page of: a relative path points nowhere outside the repo.
+const repoDoc = (file: string): string => absoluteReadmeLinks(loadRepoFile(file), file, SITE_URL)
+
+const readmeOf = (item: ComponentNavItem): string => repoDoc(readmeFileOf(item))
 
 const componentUrl = (item: ComponentNavItem): string =>
   `${SITE_URL}${sitePath(item.pkg, componentPagePath(item))}`
@@ -45,7 +52,7 @@ const firstLine = (markdown: string): string =>
     .trim() ?? ''
 
 const link = (item: ComponentNavItem): string =>
-  `- [${item.name}](${componentUrl(item)}): ${firstLine(splitReadme(absoluteReadmeLinks(loadReadme(item))).intro)}`
+  `- [${item.name}](${componentUrl(item)}): ${firstLine(splitReadme(readmeOf(item)).intro)}`
 
 const hooksReadme = (): string => loadRepoFile('packages/hooks/README.md')
 
@@ -66,15 +73,8 @@ const PLATFORMS: Array<[PlatformSection, string]> = [
   ['react-hybrid', 'Gild UI for React Hybrid'],
 ]
 
-// A README of those packages links its own components and the React package's by their folders.
 const platformReadme = (section: PlatformSection, name: string): string =>
-  loadPackageFile(section, `src/${name}/README.md`).replace(
-    /\]\(([^)\s]+)\)/g,
-    (link, href: string) => {
-      const target = platformLinkTarget(href, section)
-      return target ? `](${SITE_URL}${sitePath(target.section, target.path)})` : link
-    }
-  )
+  repoDoc(platformReadmeFile(section, name))
 
 const platformLinks = ([section, title]: [PlatformSection, string]): string[] => [
   `## ${title}`,
@@ -133,7 +133,7 @@ export const renderFull = (): string =>
     '# Component reference',
     '',
     ...[...designSystemComponents, ...markdownComponents].flatMap((item) => {
-      const { intro, api, examples } = splitReadme(absoluteReadmeLinks(loadReadme(item)))
+      const { intro, api, examples } = splitReadme(readmeOf(item))
       return [
         `## ${item.name}`,
         '',
@@ -169,11 +169,11 @@ export const renderFull = (): string =>
     '',
     '# Guides',
     '',
-    absoluteReadmeLinks(loadPackageFile('react', 'docs/theming.md')),
+    repoDoc('packages/react/docs/theming.md'),
     '',
-    absoluteReadmeLinks(loadPackageFile('react', 'docs/customization.md')),
+    repoDoc('packages/react/docs/customization.md'),
     '',
-    absoluteReadmeLinks(loadPackageFile('react', 'docs/consumer/setup.md')),
+    repoDoc('packages/react/docs/consumer/setup.md'),
     '',
   ].join('\n')
 
