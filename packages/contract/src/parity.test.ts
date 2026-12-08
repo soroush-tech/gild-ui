@@ -115,9 +115,11 @@ import { Sidebar, SidebarItem } from '@gild-ui/vue/Sidebar'
 import { FormControl as ReactFormControl } from '@gild-ui/react/FormControl'
 import { FormLabel as ReactFormLabel } from '@gild-ui/react/FormLabel'
 import { FormHelperText as ReactFormHelperText } from '@gild-ui/react/FormHelperText'
+import { Drawer as ReactDrawer, DrawerToggle as ReactDrawerToggle } from '@gild-ui/react/Drawer'
 import { FormControl } from '@gild-ui/vue/FormControl'
 import { FormLabel } from '@gild-ui/vue/FormLabel'
 import { FormHelperText } from '@gild-ui/vue/FormHelperText'
+import { Drawer, DrawerToggle } from '@gild-ui/vue/Drawer'
 import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
 import { Radio as ReactRadio } from '@gild-ui/react/Radio'
 import { Checkbox } from '@gild-ui/vue/Checkbox'
@@ -2706,6 +2708,95 @@ const cases: ReadonlyArray<{
     name: 'FormHelperText colored',
     web: () => createElement(ReactFormHelperText, { color: 'primary', role: 'note' }, 'Help'),
     vue: () => h(FormHelperText, { color: 'primary', role: 'note' }, () => 'Help'),
+  },
+  {
+    name: 'Drawer with its toggle',
+    web: () =>
+      createElement(
+        ReactFlex,
+        null,
+        createElement(ReactDrawerToggle, { drawer: 'nav' }, 'Menu'),
+        createElement(ReactDrawer, { id: 'nav' }, createElement('p', null, 'content'))
+      ),
+    vue: () =>
+      h(Flex, null, () => [
+        h(DrawerToggle, { drawer: 'nav' }, () => 'Menu'),
+        h(Drawer, { id: 'nav' }, () => h('p', 'content')),
+      ]),
+  },
+  {
+    name: 'Drawer from the right, without a backdrop, at an elevation, with a class, style and attributes',
+    web: () =>
+      createElement(
+        ReactDrawer,
+        {
+          id: 'side',
+          anchor: 'right',
+          hasBackdrop: false,
+          elevation: 8,
+          transitionDuration: 300,
+          className: 'mine',
+          style: webSheet.mark,
+          'aria-label': 'panel',
+          ...dataX,
+        } as Parameters<typeof ReactDrawer>[0],
+        createElement('p', null, 'content')
+      ),
+    vue: () =>
+      h(
+        Drawer,
+        {
+          id: 'side',
+          anchor: 'right',
+          hasBackdrop: false,
+          elevation: 8,
+          transitionDuration: 300,
+          class: 'mine',
+          style: vueSheet.mark,
+          'aria-label': 'panel',
+          'data-x': '1',
+        },
+        () => h('p', 'content')
+      ),
+  },
+  {
+    name: 'Drawer from the bottom, open',
+    web: () =>
+      createElement(
+        ReactDrawer,
+        { id: 'b', anchor: 'bottom', isOpen: true },
+        createElement('p', null, 'c')
+      ),
+    vue: () => h(Drawer, { id: 'b', anchor: 'bottom', isOpen: true }, () => h('p', 'c')),
+  },
+  {
+    name: 'DrawerToggle that hides, outlined, with a class and attributes',
+    web: () =>
+      createElement(
+        ReactDrawerToggle,
+        {
+          drawer: 'nav',
+          action: 'hide',
+          variant: 'outlined',
+          className: 'mine',
+          'aria-label': 'close',
+          ...dataX,
+        },
+        'Close'
+      ),
+    vue: () =>
+      h(
+        DrawerToggle,
+        {
+          drawer: 'nav',
+          action: 'hide',
+          variant: 'outlined',
+          class: 'mine',
+          'aria-label': 'close',
+          'data-x': '1',
+        },
+        () => 'Close'
+      ),
   },
   {
     name: 'Checkbox with a label',

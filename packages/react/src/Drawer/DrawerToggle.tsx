@@ -1,13 +1,9 @@
 'use client'
 
-import { Button, type ButtonProps } from '../Button'
+import { Button } from '../Button'
+import type { DrawerToggleProps } from './Drawer.types'
 
-export interface DrawerToggleProps extends Omit<ButtonProps, 'href'> {
-  /** The `id` of the `Drawer` this button opens and closes. */
-  drawer: string
-  /** What a click does to the drawer. Default: 'toggle'. */
-  action?: 'toggle' | 'show' | 'hide'
-}
+export type { DrawerToggleProps } from './Drawer.types'
 
 /**
  * @description The button that opens and closes a `Drawer`, through the HTML

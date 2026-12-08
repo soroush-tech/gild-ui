@@ -44,6 +44,8 @@ import type * as WebCollapse from '@gild-ui/react/Collapse'
 import type * as PhoneCollapse from '@gild-ui/react-native/Collapse'
 import type * as WebDirection from '@gild-ui/react/Direction'
 import type * as PhoneDirection from '@gild-ui/react-native/Direction'
+import type * as WebDrawer from '@gild-ui/react/Drawer'
+import type * as PhoneDrawer from '@gild-ui/react-native/Drawer'
 import type * as WebFab from '@gild-ui/react/Fab'
 import type * as PhoneFab from '@gild-ui/react-native/Fab'
 import type * as WebFabMenu from '@gild-ui/react/FabMenu'
@@ -149,6 +151,8 @@ type Components = {
   ]
   Collapse: [WebCollapse.CollapseProps, PhoneCollapse.CollapseProps]
   Direction: [WebDirection.DirectionProps, PhoneDirection.DirectionProps]
+  Drawer: [WebDrawer.DrawerProps, PhoneDrawer.DrawerProps]
+  DrawerToggle: [WebDrawer.DrawerToggleProps, PhoneDrawer.DrawerToggleProps]
   Fab: [WebFab.FabProps, PhoneFab.FabProps]
   FabMenu: [WebFabMenu.FabMenuProps, PhoneFabMenu.FabMenuProps]
   FabMenuItem: [WebFabMenu.FabMenuItemProps, PhoneFabMenu.FabMenuItemProps]

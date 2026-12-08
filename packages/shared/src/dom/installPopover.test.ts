@@ -1,6 +1,9 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { installPopover } from './installPopover'
 
+// What the browser shows: jsdom applies the stand-in's style sheet and the inline display.
+const isShown = (element: HTMLElement) => getComputedStyle(element).display !== 'none'
+
 let restore = () => {}
 afterEach(() => {
   restore()
@@ -50,9 +53,9 @@ describe('installPopover', () => {
   it('hides a closed popover the way the browser does', () => {
     restore = installPopover()
     const element = popover()
-    expect(element).not.toBeVisible()
+    expect(isShown(element)).toBe(false)
     element.showPopover()
-    expect(element).toBeVisible()
+    expect(isShown(element)).toBe(true)
   })
 
   it('closes open auto popovers on Escape, and leaves manual ones open', () => {
@@ -62,10 +65,10 @@ describe('installPopover', () => {
     auto.showPopover()
     manual.showPopover()
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
-    expect(auto).toBeVisible()
+    expect(isShown(auto)).toBe(true)
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    expect(auto).not.toBeVisible()
-    expect(manual).toBeVisible()
+    expect(isShown(auto)).toBe(false)
+    expect(isShown(manual)).toBe(true)
   })
 
   it.each([

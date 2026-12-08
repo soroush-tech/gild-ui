@@ -18,6 +18,7 @@ import type { ChipThemeConfig } from '@gild-ui/shared/props/Chip'
 import type { CircularProgressThemeConfig } from '@gild-ui/shared/props/CircularProgress'
 import type { CollapseThemeConfig } from '@gild-ui/shared/props/Collapse'
 import type { ContextMenuThemeConfig } from '@gild-ui/shared/props/ContextMenu'
+import type { DrawerThemeConfig } from '@gild-ui/shared/props/Drawer'
 import type { FabThemeConfig } from '@gild-ui/shared/props/Fab'
 import type { FabMenuThemeConfig } from '@gild-ui/shared/props/FabMenu'
 import type { FlexThemeConfig } from '@gild-ui/shared/props/Flex'
@@ -91,6 +92,7 @@ export interface ThemeComponents {
   CircularProgress?: CircularProgressThemeConfig
   Collapse?: CollapseThemeConfig
   ContextMenu?: ContextMenuThemeConfig
+  Drawer?: DrawerThemeConfig
   Fab?: FabThemeConfig
   FabMenu?: FabMenuThemeConfig
   Flex?: FlexThemeConfig

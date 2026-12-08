@@ -218,6 +218,17 @@ import type {
 } from '@gild-ui/vue/FormHelperText'
 import type { PopoverProps as WebPopover } from '@gild-ui/react/Popover'
 import type { PopoverProps as VuePopover, PopoverSlots, PopoverEmits } from '@gild-ui/vue/Popover'
+import type {
+  DrawerProps as WebDrawer,
+  DrawerToggleProps as WebDrawerToggle,
+} from '@gild-ui/react/Drawer'
+import type {
+  DrawerProps as VueDrawer,
+  DrawerSlots,
+  DrawerEmits,
+  DrawerToggleProps as VueDrawerToggle,
+  DrawerToggleSlots,
+} from '@gild-ui/vue/Drawer'
 import type { CheckboxProps as WebCheckbox } from '@gild-ui/react/Checkbox'
 import type {
   CheckboxEmits,
@@ -1160,6 +1171,35 @@ export const popover: [
   SameStyle<WebPopover, VuePopover>,
   Equal<keyof PopoverEmits, 'close' | 'update:open'>,
 ] = [true, true, true, true, true, true, true]
+
+export const drawer: [
+  SameProps<
+    WebDrawer,
+    VueDrawer,
+    keyof DrawerSlots | OwnForm<'Drawer'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebDrawer, VueDrawer, VueAdd<'Drawer'>, VueAttributes>,
+  SameSlots<WebDrawer, DrawerSlots, NotSlot<'Drawer'>>,
+  SameThemeSlots<WebDrawer, VueDrawer>,
+  SameSlotAttributes<WebDrawer, VueDrawer>,
+  SameStyle<WebDrawer, VueDrawer>,
+  Equal<keyof DrawerEmits, 'close' | 'update:isOpen'>,
+] = [true, true, true, true, true, true, true]
+
+export const drawerToggle: [
+  SameProps<
+    WebDrawerToggle,
+    VueDrawerToggle,
+    keyof DrawerToggleSlots | OwnForm<'DrawerToggle'>,
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  OnlyAdds<WebDrawerToggle, VueDrawerToggle, VueAdd<'DrawerToggle'>, VueButtonAttributes>,
+  SameSlots<WebDrawerToggle, DrawerToggleSlots, NotSlot<'DrawerToggle'>>,
+  SameThemeSlots<WebDrawerToggle, VueDrawerToggle>,
+  SameSlotAttributes<WebDrawerToggle, VueDrawerToggle>,
+  SameStyle<WebDrawerToggle, VueDrawerToggle>,
+] = [true, true, true, true, true, true]
 
 export const checkbox: [
   SameProps<
