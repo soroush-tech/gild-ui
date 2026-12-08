@@ -157,6 +157,16 @@
       "values": ["Quote"],
       "types": ["QuoteOwnerState", "QuoteProps", "QuoteSlot", "QuoteThemeConfig"]
     },
+    "./ScrollArea": {
+      "values": ["ScrollArea"],
+      "types": [
+        "ScrollAreaOwnerState",
+        "ScrollAreaProps",
+        "ScrollAreaSlot",
+        "ScrollAreaThemeConfig",
+        "ScrollAxes"
+      ]
+    },
     "./Skeleton": {
       "values": ["Skeleton"],
       "types": [

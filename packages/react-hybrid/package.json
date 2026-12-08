@@ -51,6 +51,7 @@
     "./Portal": "./src/Portal/index.ts",
     "./Pressable": "./src/Pressable/index.ts",
     "./Quote": "./src/Quote/index.ts",
+    "./ScrollArea": "./src/ScrollArea/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -464,6 +465,26 @@
         "require": {
           "types": "./dist/web/Quote.d.cts",
           "default": "./dist/web/Quote.cjs"
+        }
+      },
+      "./ScrollArea": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/ScrollArea.d.mts",
+            "default": "./dist/native/ScrollArea.mjs"
+          },
+          "require": {
+            "types": "./dist/web/ScrollArea.d.cts",
+            "default": "./dist/native/ScrollArea.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/ScrollArea.d.mts",
+          "default": "./dist/web/ScrollArea.mjs"
+        },
+        "require": {
+          "types": "./dist/web/ScrollArea.d.cts",
+          "default": "./dist/web/ScrollArea.cjs"
         }
       },
       "./Skeleton": {
