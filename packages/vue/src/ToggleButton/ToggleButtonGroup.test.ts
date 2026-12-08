@@ -112,7 +112,7 @@ describe('ToggleButtonGroup', () => {
   it('draws its edges in the neutral color of the theme by default', () => {
     const wrapper = mountComponent(ToggleButtonGroup, {}, { default: buttons })
     expect(childRulesOf(wrapper.find('[role="group"]').element)).toContain(
-      'border-left-color:var(--gild-palette-default-main)'
+      'border-inline-start-color:var(--gild-palette-default-main)'
     )
   })
 })

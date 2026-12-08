@@ -37,13 +37,15 @@ export interface ToggleButtonGroupStyleProps {
 }
 
 // ButtonGroup's outlined divider logic clears each trailing child's leading border
-// edge; restore it on selected children so their active-color outline stays closed.
+// edge; restore it on selected children so their active-color outline stays closed. A row's
+// leading edge is its start side, so it follows the buttons right to left - with or without the
+// plugin, which leaves logical properties as they are.
 export const toggleButtonGroupStyles = ({
   theme,
   orientation = 'horizontal',
   color = themeDefault(theme, 'neutralColor', 'default'),
 }: ToggleButtonGroupStyleProps) => {
-  const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderLeftColor'
+  const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderInlineStartColor'
   return {
     '& > [aria-pressed="true"]:not(:first-of-type)': {
       [edge]: theme.palette[color].main,

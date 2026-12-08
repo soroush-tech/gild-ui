@@ -36,7 +36,7 @@ describe('the styles of ToggleButtonGroup', () => {
   it('closes the leading edge of a selected button in the color of the group', () => {
     expect(toggleButtonGroupStyles({ theme, color: 'primary' })).toEqual({
       '& > [aria-pressed="true"]:not(:first-of-type)': {
-        borderLeftColor: darkTheme.palette.primary.main,
+        borderInlineStartColor: darkTheme.palette.primary.main,
       },
     })
     expect(toggleButtonGroupStyles({ theme, orientation: 'vertical' })).toEqual({
