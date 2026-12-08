@@ -1,9 +1,15 @@
 'use client'
 
 import { useMemo, useState, type ChangeEvent, type KeyboardEvent } from 'react'
-import { clamp, addExact, snapToStep } from '@gild-ui/core/utils'
-import { useControlled } from '@gild-ui/hooks/useControlled'
-import { formatNumber, getNumberSyntax, parseNumber } from '../utils/number'
+import {
+  formatNumber,
+  getNumberKeyAction,
+  getNumberStepState,
+  getNumberSyntax,
+  parseNumber,
+  settleNumber,
+  stepNumber,
+} from '@gild-ui/shared/styles/NumberInput'
 
 export interface UseNumberInputParams {
   /** The number - `null` for none, `undefined` leaves it uncontrolled. */
@@ -22,9 +28,6 @@ export interface UseNumberInputParams {
   /** A field that takes no change: read-only, or disabled. */
   isFrozen: boolean
 }
-
-const clampTo = (value: number, min?: number, max?: number) =>
-  clamp(value, min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY)
 
 /**
  * A number field's state: the number (controlled or not), the text the user is typing - which
@@ -46,10 +49,10 @@ export function useNumberInput({
   shouldSnapOnStep,
   isFrozen,
 }: UseNumberInputParams) {
-  const [value, setValue] = useControlled<number | null>({
-    controlled: valueProp,
-    default: defaultValue ?? null,
-  })
+  // Its own number until its owner takes it over. Written here, not with the hooks package: the
+  // phone's NumberInput compiles this hook in, and that package depends on no hooks package.
+  const [state, setValue] = useState<number | null>(defaultValue ?? null)
+  const value = valueProp === undefined ? state : valueProp
   const [draft, setDraft] = useState<string | null>(null)
   const syntax = useMemo(() => getNumberSyntax(locale, format), [locale, format])
   const text = draft ?? (value === null ? '' : formatNumber(value, locale, format))
@@ -70,12 +73,7 @@ export function useNumberInput({
   }
 
   // What the draft stands for: its number, none when empty, or - when it isn't one - the last number.
-  const settle = () => {
-    if (draft === null) return value
-    if (draft.trim() === '') return null
-    const parsed = parseNumber(draft, syntax)
-    return parsed === null ? value : clampTo(parsed, min, max)
-  }
+  const settle = () => settleNumber(draft, value, syntax, min, max)
 
   const commit = (next: number | null) => {
     setDraft(null)
@@ -89,35 +87,23 @@ export function useNumberInput({
 
   const stepBy = (direction: 1 | -1, size = step) => {
     if (isFrozen) return
-    const base = settle() ?? 0
-    let next = addExact(base, direction * size)
-    if (shouldSnapOnStep) next = snapToStep(next, step, min ?? 0)
-    commit(clampTo(next, min, max))
+    commit(stepNumber({ base: settle(), direction, size, step, min, max, shouldSnapOnStep }))
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (isFrozen) return
-    const { key, altKey, shiftKey } = event
-    if (key === 'Enter') return commit(settle())
-    if (key === 'ArrowUp' || key === 'ArrowDown') {
-      event.preventDefault()
-      let size = step
-      if (altKey) size = smallStep
-      if (shiftKey) size = largeStep
-      return stepBy(key === 'ArrowUp' ? 1 : -1, size)
-    }
-    const edge = key === 'Home' ? min : max
-    if ((key === 'Home' || key === 'End') && edge !== undefined) {
-      event.preventDefault()
-      commit(edge)
-    }
+    const action = getNumberKeyAction(event, { step, smallStep, largeStep, min, max })
+    if (action === null) return
+    if (action.type === 'commit') return commit(settle())
+    event.preventDefault()
+    if (action.type === 'step') return stepBy(action.direction, action.size)
+    commit(action.value)
   }
 
   return {
     text,
     value,
-    canIncrement: !isFrozen && (max === undefined || (value ?? Number.NEGATIVE_INFINITY) < max),
-    canDecrement: !isFrozen && (min === undefined || (value ?? Number.POSITIVE_INFINITY) > min),
+    ...getNumberStepState(value, isFrozen, min, max),
     handleChange,
     handleBlur,
     handleKeyDown,

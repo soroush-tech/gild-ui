@@ -104,6 +104,7 @@ import { FormHelperText } from '@gild-ui/vue/FormHelperText'
 import { Checkbox as ReactCheckbox } from '@gild-ui/react/Checkbox'
 import { Checkbox } from '@gild-ui/vue/Checkbox'
 import { NativeSelect as ReactNativeSelect } from '@gild-ui/react/NativeSelect'
+import { NumberInput as ReactNumberInput } from '@gild-ui/react/NumberInput'
 import { RangeInput as ReactRangeInput } from '@gild-ui/react/RangeInput'
 import { Autocomplete as ReactAutocomplete } from '@gild-ui/react/Autocomplete'
 import { Tooltip as ReactTooltip } from '@gild-ui/react/Tooltip'
@@ -115,6 +116,7 @@ import {
 } from '@gild-ui/react/Menu'
 import { MenuItem as ReactMenuItem } from '@gild-ui/react/MenuItem'
 import { NativeSelect } from '@gild-ui/vue/NativeSelect'
+import { NumberInput } from '@gild-ui/vue/NumberInput'
 import { RangeInput } from '@gild-ui/vue/RangeInput'
 import { Autocomplete } from '@gild-ui/vue/Autocomplete'
 import { Tooltip } from '@gild-ui/vue/Tooltip'
@@ -2281,6 +2283,34 @@ const cases: ReadonlyArray<{
         },
         () => 'Accept'
       ),
+  },
+  {
+    name: 'NumberInput',
+    web: () => createElement(ReactNumberInput, { id: 'n', defaultValue: 3, 'aria-label': 'Count' }),
+    vue: () => h(NumberInput, { id: 'n', defaultValue: 3, 'aria-label': 'Count' }),
+  },
+  {
+    name: 'NumberInput with its step buttons at the sides',
+    web: () =>
+      createElement(ReactNumberInput, {
+        id: 'n',
+        value: 5,
+        min: 0,
+        max: 10,
+        spinButtons: 'sides',
+        incrementLabel: 'More',
+        decrementLabel: 'Less',
+      }),
+    vue: () =>
+      h(NumberInput, {
+        id: 'n',
+        value: 5,
+        min: 0,
+        max: 10,
+        spinButtons: 'sides',
+        incrementLabel: 'More',
+        decrementLabel: 'Less',
+      }),
   },
   {
     name: 'RangeInput with two thumbs and marks',

@@ -82,6 +82,8 @@ import type * as WebModal from '@gild-ui/react/Modal'
 import type * as PhoneModal from '@gild-ui/react-native/Modal'
 import type * as WebNavTree from '@gild-ui/react/NavTree'
 import type * as PhoneNavTree from '@gild-ui/react-native/NavTree'
+import type * as WebNumberInput from '@gild-ui/react/NumberInput'
+import type * as PhoneNumberInput from '@gild-ui/react-native/NumberInput'
 import type * as WebPaper from '@gild-ui/react/Paper'
 import type * as PhonePaper from '@gild-ui/react-native/Paper'
 import type * as WebPopover from '@gild-ui/react/Popover'
@@ -153,6 +155,7 @@ type Components = {
   NavGroup: [WebNavTree.NavGroupProps, PhoneNavTree.NavGroupProps]
   NavLink: [WebNavTree.NavLinkProps, PhoneNavTree.NavLinkProps]
   NavTree: [WebNavTree.NavTreeProps, PhoneNavTree.NavTreeProps]
+  NumberInput: [WebNumberInput.NumberInputProps, PhoneNumberInput.NumberInputProps]
   Paper: [WebPaper.PaperProps, PhonePaper.PaperProps]
   Popover: [WebPopover.PopoverProps, PhonePopover.PopoverProps]
   Portal: [WebPortal.PortalProps, PhonePortal.PortalProps]

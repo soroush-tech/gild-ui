@@ -194,6 +194,12 @@ import type {
   NativeSelectProps as VueNativeSelect,
   NativeSelectSlots,
 } from '@gild-ui/vue/NativeSelect'
+import type { NumberInputProps as WebNumberInput } from '@gild-ui/react/NumberInput'
+import type {
+  NumberInputEmits,
+  NumberInputProps as VueNumberInput,
+  NumberInputSlots,
+} from '@gild-ui/vue/NumberInput'
 import type { RangeInputProps as WebRangeInput } from '@gild-ui/react/RangeInput'
 import type {
   RangeInputEmits,
@@ -464,6 +470,7 @@ interface VueAdds {
   Link: 'as'
   NavLink: 'as'
   NativeSelect: 'modelValue'
+  NumberInput: 'modelValue'
   RangeInput: 'modelValue'
   Autocomplete: 'modelValue'
 }
@@ -1022,6 +1029,21 @@ export const nativeSelect: [
   SameSlotAttributes<WebNativeSelect, VueNativeSelect>,
   SameStyle<WebNativeSelect, VueNativeSelect>,
   Equal<keyof NativeSelectEmits, 'change' | 'update:modelValue'>,
+] = [true, true, true, true, true, true, true]
+
+export const numberInput: [
+  SameProps<
+    WebNumberInput,
+    VueNumberInput,
+    keyof NumberInputSlots | OwnForm<'NumberInput'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebNumberInput, VueNumberInput, VueAdd<'NumberInput'>, VueAttributes>,
+  SameSlots<WebNumberInput, NumberInputSlots, NotSlot<'NumberInput'>>,
+  SameThemeSlots<WebNumberInput, VueNumberInput>,
+  SameSlotAttributes<WebNumberInput, VueNumberInput>,
+  SameStyle<WebNumberInput, VueNumberInput>,
+  Equal<keyof NumberInputEmits, 'change' | 'changeCommitted' | 'update:modelValue'>,
 ] = [true, true, true, true, true, true, true]
 
 export const rangeInput: [

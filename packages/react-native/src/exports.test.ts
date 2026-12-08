@@ -45,6 +45,7 @@ import * as FormHelperText from './FormHelperText'
 import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
+import * as NumberInput from './NumberInput'
 import * as RangeInput from './RangeInput'
 import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
@@ -109,6 +110,7 @@ const entries = {
   './Checkbox': Checkbox,
   './FormLabel': FormLabel,
   './Popover': Popover,
+  './NumberInput': NumberInput,
   './RangeInput': RangeInput,
   './Autocomplete': Autocomplete,
   './Tooltip': Tooltip,

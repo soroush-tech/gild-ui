@@ -515,6 +515,20 @@
         "NavTreeThemeConfig"
       ]
     },
+    "./NumberInput": {
+      "values": ["NumberInput", "useHoldRepeat"],
+      "types": [
+        "NumberInputEmits",
+        "NumberInputOwnerState",
+        "NumberInputProps",
+        "NumberInputSlot",
+        "NumberInputSlots",
+        "NumberInputSpinButtons",
+        "NumberInputThemeConfig",
+        "NumberInputVariant",
+        "UseHoldRepeatOptions"
+      ]
+    },
     "./Paper": {
       "values": ["Paper"],
       "types": [

@@ -68,6 +68,8 @@ export const REACT_NATIVE_IMPORTS: readonly string[] = [
   'FormHelperText',
   'Grow/Grow',
   'NavTree/NavTree/NavTree',
+  'NumberInput/hooks/useHoldRepeat',
+  'NumberInput/hooks/useNumberInput',
   'Typography',
   'View',
   'Zoom/Zoom',

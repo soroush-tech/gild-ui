@@ -44,6 +44,7 @@ import * as Checkbox from './Checkbox'
 import * as FormLabel from './FormLabel'
 import * as Popover from './Popover'
 import * as NativeSelect from './NativeSelect'
+import * as NumberInput from './NumberInput'
 import * as RangeInput from './RangeInput'
 import * as Autocomplete from './Autocomplete'
 import * as Tooltip from './Tooltip'
@@ -104,6 +105,7 @@ const entries = {
   './FormLabel': FormLabel,
   './Popover': Popover,
   './NativeSelect': NativeSelect,
+  './NumberInput': NumberInput,
   './RangeInput': RangeInput,
   './Autocomplete': Autocomplete,
   './Tooltip': Tooltip,
@@ -174,6 +176,7 @@ const added: Record<string, Names> = {
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './NativeSelect': { values: [], types: ['NativeSelectEmits', 'NativeSelectSlots'] },
   './NavTree': { values: [], types: ['NavGroupSlots', 'NavLinkSlots', 'NavTreeSlots'] },
+  './NumberInput': { values: [], types: ['NumberInputEmits', 'NumberInputSlots'] },
   './Paper': { values: [], types: ['PaperSlots'] },
   './Popover': { values: [], types: ['PopoverEmits', 'PopoverSlots'] },
   './Portal': { values: [], types: ['PortalSlots'] },
