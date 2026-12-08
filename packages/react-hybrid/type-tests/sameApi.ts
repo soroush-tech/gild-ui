@@ -109,6 +109,8 @@ import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
 import type * as HybridThemeProvider from '@gild-ui/react-hybrid/ThemeProvider'
 import type * as WebToggleButton from '@gild-ui/react/ToggleButton'
 import type * as HybridToggleButton from '@gild-ui/react-hybrid/ToggleButton'
+import type * as WebTooltip from '@gild-ui/react/Tooltip'
+import type * as HybridTooltip from '@gild-ui/react-hybrid/Tooltip'
 import type * as WebTypography from '@gild-ui/react/Typography'
 import type * as HybridTypography from '@gild-ui/react-hybrid/Typography'
 import type * as WebView from '@gild-ui/react/View'
@@ -177,6 +179,8 @@ type Components = {
     WebToggleButton.ToggleButtonGroupProps,
     HybridToggleButton.ToggleButtonGroupProps,
   ]
+  Tooltip: [WebTooltip.TooltipProps, HybridTooltip.TooltipProps]
+  TooltipGroup: [WebTooltip.TooltipGroupProps, HybridTooltip.TooltipGroupProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
   View: [WebView.ViewProps, HybridView.ViewProps]
   Zoom: [WebZoom.ZoomProps, HybridZoom.ZoomProps]
@@ -248,6 +252,8 @@ type Exported = {
     typeof WebToggleButton.ToggleButtonGroup,
     typeof HybridToggleButton.ToggleButtonGroup,
   ]
+  Tooltip: [typeof WebTooltip.Tooltip, typeof HybridTooltip.Tooltip]
+  TooltipGroup: [typeof WebTooltip.TooltipGroup, typeof HybridTooltip.TooltipGroup]
   Typography: [typeof WebTypography.Typography, typeof HybridTypography.Typography]
   View: [typeof WebView.View, typeof HybridView.View]
   Zoom: [typeof WebZoom.Zoom, typeof HybridZoom.Zoom]

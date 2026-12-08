@@ -79,6 +79,7 @@
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./ToggleButton": "./src/ToggleButton/index.ts",
+    "./Tooltip": "./src/Tooltip/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
     "./Zoom": "./src/Zoom/index.ts",
@@ -1051,6 +1052,26 @@
         "require": {
           "types": "./dist/web/ToggleButton.d.cts",
           "default": "./dist/web/ToggleButton.cjs"
+        }
+      },
+      "./Tooltip": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Tooltip.d.mts",
+            "default": "./dist/native/Tooltip.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Tooltip.d.cts",
+            "default": "./dist/native/Tooltip.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Tooltip.d.mts",
+          "default": "./dist/web/Tooltip.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Tooltip.d.cts",
+          "default": "./dist/web/Tooltip.cjs"
         }
       },
       "./Typography": {
