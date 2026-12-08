@@ -75,6 +75,8 @@ import { Chip as ReactChip } from '@gild-ui/react/Chip'
 import { Breadcrumbs } from '@gild-ui/vue/Breadcrumbs'
 import { Card } from '@gild-ui/vue/Card'
 import { Chip } from '@gild-ui/vue/Chip'
+import { FabMenu as ReactFabMenu, FabMenuItem as ReactFabMenuItem } from '@gild-ui/react/FabMenu'
+import { FabMenu, FabMenuItem } from '@gild-ui/vue/FabMenu'
 import { FormControl as ReactFormControl } from '@gild-ui/react/FormControl'
 import { FormControl } from '@gild-ui/vue/FormControl'
 
@@ -1487,6 +1489,101 @@ const cases: ReadonlyArray<{
           },
         },
         { label: () => h('b', 'Tag'), icon: () => '*' }
+      )
+    },
+  },
+  {
+    name: 'FabMenu closed',
+    web: () =>
+      createElement(
+        ReactFabMenu,
+        { 'aria-label': 'Actions' },
+        createElement(ReactFabMenuItem, { icon: '+' }, 'Add')
+      ),
+    vue: () =>
+      h(FabMenu, { 'aria-label': 'Actions' }, () =>
+        h(FabMenuItem, null, { default: () => 'Add', icon: () => '+' })
+      ),
+  },
+  {
+    name: 'FabMenu open, extended, down at the start, of a color and size, with its icons',
+    web: () =>
+      createElement(
+        ReactFabMenu,
+        {
+          defaultOpen: true,
+          direction: 'down',
+          align: 'start',
+          color: 'secondary',
+          size: 'sm',
+          label: 'Create',
+          icon: '+',
+          closeIcon: 'x',
+          m: 2,
+        },
+        createElement(ReactFabMenuItem, { icon: 'a' }, 'One'),
+        createElement(ReactFabMenuItem, { color: 'primary', disabled: true }, 'Two')
+      ),
+    vue: () =>
+      h(
+        FabMenu,
+        {
+          defaultOpen: true,
+          direction: 'down',
+          align: 'start',
+          color: 'secondary',
+          size: 'sm',
+          m: 2,
+        },
+        {
+          default: () => [
+            h(FabMenuItem, null, { default: () => 'One', icon: () => 'a' }),
+            h(FabMenuItem, { color: 'primary', disabled: true }, () => 'Two'),
+          ],
+          label: () => 'Create',
+          icon: () => '+',
+          closeIcon: () => 'x',
+        }
+      ),
+  },
+  {
+    name: 'FabMenu with classes, attributes and slot overrides',
+    web: () => {
+      const sheet = ReactStyleSheet.create({ mark: { opacity: 0.5 } })
+      return createElement(
+        ReactFabMenu,
+        {
+          isOpen: true,
+          'aria-label': 'Actions',
+          className: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            list: { className: 'list', 'aria-description': 'l' },
+          },
+          ...dataX,
+        },
+        createElement(ReactFabMenuItem, { className: 'item', ...dataX }, 'Add')
+      )
+    },
+    vue: () => {
+      const sheet = VueStyleSheet.create({ mark: { opacity: 0.5 } })
+      return h(
+        FabMenu,
+        {
+          isOpen: true,
+          'aria-label': 'Actions',
+          class: 'mine',
+          style: sheet.mark,
+          'data-testid': 't',
+          slotProps: {
+            root: { className: 'root', 'data-root': 'r' },
+            list: { className: 'list', 'aria-description': 'l' },
+          },
+          'data-x': '1',
+        },
+        () => h(FabMenuItem, { class: 'item', 'data-x': '1' }, () => 'Add')
       )
     },
   },

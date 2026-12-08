@@ -1,15 +1,10 @@
 'use client'
 
 import { createContext, useContext, type SyntheticEvent } from 'react'
-import type { Theme } from '../theme/themes'
+import type { FabMenuContextValue as SharedContextValue } from '@gild-ui/shared/props/FabMenu'
 
 /** What a `FabMenuItem` reads from the `FabMenu` it sits in. */
-export interface FabMenuContextValue {
-  /** Asks the menu to close - an item does, once it is chosen. */
-  close: (event: SyntheticEvent | Event) => void
-  /** The size of the trigger, which the items take. */
-  size: keyof Theme['sizes']
-}
+export type FabMenuContextValue = SharedContextValue<SyntheticEvent | Event>
 
 export const FabMenuContext = createContext<FabMenuContextValue | null>(null)
 

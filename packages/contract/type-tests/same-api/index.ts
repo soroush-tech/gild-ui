@@ -132,6 +132,17 @@ import type { CardProps as WebCard } from '@gild-ui/react/Card'
 import type { CardProps as VueCard, CardSlots } from '@gild-ui/vue/Card'
 import type { ChipProps as WebChip } from '@gild-ui/react/Chip'
 import type { ChipProps as VueChip, ChipSlots } from '@gild-ui/vue/Chip'
+import type {
+  FabMenuProps as WebFabMenu,
+  FabMenuItemProps as WebFabMenuItem,
+} from '@gild-ui/react/FabMenu'
+import type {
+  FabMenuProps as VueFabMenu,
+  FabMenuSlots,
+  FabMenuEmits,
+  FabMenuItemProps as VueFabMenuItem,
+  FabMenuItemSlots,
+} from '@gild-ui/vue/FabMenu'
 import type { FormControlProps as WebFormControl } from '@gild-ui/react/FormControl'
 import type { FormControlProps as VueFormControl, FormControlSlots } from '@gild-ui/vue/FormControl'
 import type { Theme } from '@gild-ui/core/theme'
@@ -320,6 +331,7 @@ interface OwnForms {
   Badge: 'badgeContent'
   /** React 19's `ref` prop: in Vue the template ref is the component, its `$el` the element. */
   Fab: 'ref'
+  FabMenuItem: 'ref'
   /** A component that runs the opening and closing, or the showing and hiding: a Vue component. */
   Accordion: 'transition'
   /** The elements of its parts: the button's icon is the `collapsedIcon` slot in Vue. */
@@ -646,6 +658,35 @@ export const chip: [
   SameThemeSlots<WebChip, VueChip>,
   SameSlotAttributes<WebChip, VueChip>,
   SameStyle<WebChip, VueChip>,
+] = [true, true, true, true, true, true]
+
+export const fabMenu: [
+  SameProps<
+    WebFabMenu,
+    VueFabMenu,
+    keyof FabMenuSlots | OwnForm<'FabMenu'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebFabMenu, VueFabMenu, VueAdd<'FabMenu'>, VueAttributes>,
+  SameSlots<WebFabMenu, FabMenuSlots, NotSlot<'FabMenu'>>,
+  SameThemeSlots<WebFabMenu, VueFabMenu>,
+  SameSlotAttributes<WebFabMenu, VueFabMenu>,
+  SameStyle<WebFabMenu, VueFabMenu>,
+  Equal<keyof FabMenuEmits, 'open' | 'close' | 'update:isOpen'>,
+] = [true, true, true, true, true, true, true]
+
+export const fabMenuItem: [
+  SameProps<
+    WebFabMenuItem,
+    VueFabMenuItem,
+    keyof FabMenuItemSlots | OwnForm<'FabMenuItem'>,
+    WebButtonAttributes<HTMLButtonElement>
+  >,
+  OnlyAdds<WebFabMenuItem, VueFabMenuItem, VueAdd<'FabMenuItem'>, VueButtonAttributes>,
+  SameSlots<WebFabMenuItem, FabMenuItemSlots, NotSlot<'FabMenuItem'>>,
+  SameThemeSlots<WebFabMenuItem, VueFabMenuItem>,
+  SameSlotAttributes<WebFabMenuItem, VueFabMenuItem>,
+  SameStyle<WebFabMenuItem, VueFabMenuItem>,
 ] = [true, true, true, true, true, true]
 
 export const formControl: [

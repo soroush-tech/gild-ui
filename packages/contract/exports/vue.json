@@ -231,6 +231,21 @@
       "values": ["Fab"],
       "types": ["FabOwnerState", "FabProps", "FabSlot", "FabSlots", "FabThemeConfig", "FabVariant"]
     },
+    "./FabMenu": {
+      "values": ["FabMenu", "FabMenuItem"],
+      "types": [
+        "FabMenuAlign",
+        "FabMenuDirection",
+        "FabMenuEmits",
+        "FabMenuItemProps",
+        "FabMenuItemSlots",
+        "FabMenuOwnerState",
+        "FabMenuProps",
+        "FabMenuSlot",
+        "FabMenuSlots",
+        "FabMenuThemeConfig"
+      ]
+    },
     "./Flex": {
       "values": ["Flex"],
       "types": [

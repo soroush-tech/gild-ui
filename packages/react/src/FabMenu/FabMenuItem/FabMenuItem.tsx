@@ -1,20 +1,12 @@
 'use client'
 
-import { forwardRef, type ForwardedRef, type MouseEvent, type ReactNode } from 'react'
-import { Fab, type FabProps } from '../../Fab'
+import { forwardRef, type ForwardedRef } from 'react'
+import { Fab } from '../../Fab'
 import { useFabMenu } from '../FabMenuContext'
+import { fabMenuItemDefaultColor } from '@gild-ui/shared/styles/FabMenu'
+import type { FabMenuItemProps } from './FabMenuItem.types'
 
-export interface FabMenuItemProps extends Omit<
-  FabProps,
-  'variant' | 'size' | 'isCollapsed' | 'startIcon' | 'children'
-> {
-  /** An icon before the label. */
-  icon?: ReactNode
-  /** What the item says, and does: its name. */
-  children: ReactNode
-  /** Fired when it is pressed - the menu closes after it. */
-  onClick?: (event: MouseEvent<HTMLButtonElement>) => void
-}
+export type { FabMenuItemProps } from './FabMenuItem.types'
 
 /**
  * @description One action of a `FabMenu`: an extended `Fab` of the menu's size - a pill with an
@@ -33,7 +25,7 @@ export const FabMenuItem = forwardRef<HTMLButtonElement, FabMenuItemProps>(funct
       data-fab-menu-item=""
       variant="extended"
       size={menu.size}
-      color={color ?? 'secondary'}
+      color={color ?? fabMenuItemDefaultColor}
       startIcon={icon}
       onClick={(event) => {
         onClick?.(event)

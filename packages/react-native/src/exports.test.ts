@@ -32,6 +32,7 @@ import * as Alert from './Alert'
 import * as Breadcrumbs from './Breadcrumbs'
 import * as Card from './Card'
 import * as Chip from './Chip'
+import * as FabMenu from './FabMenu'
 import * as FormControl from './FormControl'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
@@ -79,6 +80,7 @@ const entries = {
   './Breadcrumbs': Breadcrumbs,
   './Card': Card,
   './Chip': Chip,
+  './FabMenu': FabMenu,
   './FormControl': FormControl,
 }
 

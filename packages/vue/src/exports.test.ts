@@ -30,6 +30,7 @@ import * as Alert from './Alert'
 import * as Breadcrumbs from './Breadcrumbs'
 import * as Card from './Card'
 import * as Chip from './Chip'
+import * as FabMenu from './FabMenu'
 import * as FormControl from './FormControl'
 
 interface Names {
@@ -72,6 +73,7 @@ const entries = {
   './Breadcrumbs': Breadcrumbs,
   './Card': Card,
   './Chip': Chip,
+  './FabMenu': FabMenu,
   './FormControl': FormControl,
 }
 
@@ -103,6 +105,7 @@ const added: Record<string, Names> = {
   './CircularProgress': { values: [], types: ['CircularProgressSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
   './Fab': { values: [], types: ['FabSlots'] },
+  './FabMenu': { values: [], types: ['FabMenuEmits', 'FabMenuItemSlots', 'FabMenuSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
   './FocusTrap': { values: [], types: ['FocusTrapSlots'] },
   './Form': { values: [], types: ['FormSlots'] },

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import type { FabMenuAlign } from '../FabMenu/FabMenu'
+import type { FabMenuAlign } from '../FabMenu/FabMenu.types'
 import { useFabMenuLayout } from './useFabMenuLayout'
 
 // jsdom lays nothing out: the trigger is measured by hand, 40 wide, in a window 1600 by 900, in a
