@@ -55,6 +55,7 @@ import { Paper as ReactPaper } from '@gild-ui/react/Paper'
 import { AppBar as ReactAppBar } from '@gild-ui/react/AppBar'
 import { Avatar as ReactAvatar } from '@gild-ui/react/Avatar'
 import { Badge as ReactBadge } from '@gild-ui/react/Badge'
+import { Quote as ReactQuote } from '@gild-ui/react/Quote'
 import { ButtonGroup as ReactButtonGroup } from '@gild-ui/react/ButtonGroup'
 import { Fab as ReactFab } from '@gild-ui/react/Fab'
 import { Icon } from '@gild-ui/vue/Icon'
@@ -65,6 +66,7 @@ import { Paper } from '@gild-ui/vue/Paper'
 import { AppBar } from '@gild-ui/vue/AppBar'
 import { Avatar } from '@gild-ui/vue/Avatar'
 import { Badge } from '@gild-ui/vue/Badge'
+import { Quote } from '@gild-ui/vue/Quote'
 import { ButtonGroup } from '@gild-ui/vue/ButtonGroup'
 import { Fab } from '@gild-ui/vue/Fab'
 import {
@@ -1174,6 +1176,22 @@ const cases: ReadonlyArray<{
         },
         () => h('span', 'content')
       ),
+  },
+  {
+    name: 'Quote',
+    web: () => createElement(ReactQuote, null, 'content'),
+    vue: () => h(Quote, null, () => 'content'),
+  },
+  {
+    name: 'Quote with style props, a class, a style and attributes',
+    web: () =>
+      createElement(
+        ReactQuote,
+        { m: 2, className: 'mine', style: webSheet.mark, ...dataX },
+        'content'
+      ),
+    vue: () =>
+      h(Quote, { m: 2, class: 'mine', style: vueSheet.mark, 'data-x': '1' }, () => 'content'),
   },
   {
     name: 'ButtonGroup',

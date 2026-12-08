@@ -33,6 +33,7 @@ import * as Link from './Link'
 import * as Paper from './Paper'
 import * as Portal from './Portal'
 import * as Pressable from './Pressable'
+import * as Quote from './Quote'
 import * as Zoom from './Zoom'
 import * as Accordion from './Accordion'
 import * as Alert from './Alert'
@@ -100,6 +101,7 @@ const entries = {
   './Paper': Paper,
   './Portal': Portal,
   './Pressable': Pressable,
+  './Quote': Quote,
   './Zoom': Zoom,
   './Accordion': Accordion,
   './Alert': Alert,

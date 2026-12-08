@@ -600,6 +600,10 @@
         "PressableThemeConfig"
       ]
     },
+    "./Quote": {
+      "values": ["Quote"],
+      "types": ["QuoteOwnerState", "QuoteProps", "QuoteSlot", "QuoteSlots", "QuoteThemeConfig"]
+    },
     "./RangeInput": {
       "values": ["RangeInput"],
       "types": [

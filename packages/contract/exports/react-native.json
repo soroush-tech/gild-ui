@@ -459,6 +459,10 @@
         "PressableThemeConfig"
       ]
     },
+    "./Quote": {
+      "values": ["Quote"],
+      "types": ["QuoteOwnerState", "QuoteProps", "QuoteSlot", "QuoteThemeConfig"]
+    },
     "./RangeInput": {
       "values": ["RangeInput"],
       "types": [

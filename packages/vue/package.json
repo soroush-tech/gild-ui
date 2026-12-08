@@ -72,6 +72,7 @@
     "./Popover": "./src/Popover/index.ts",
     "./Portal": "./src/Portal/index.ts",
     "./Pressable": "./src/Pressable/index.ts",
+    "./Quote": "./src/Quote/index.ts",
     "./RangeInput": "./src/RangeInput/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
@@ -514,6 +515,16 @@
         "require": {
           "types": "./dist/Pressable.d.cts",
           "default": "./dist/Pressable.cjs"
+        }
+      },
+      "./Quote": {
+        "import": {
+          "types": "./dist/Quote.d.mts",
+          "default": "./dist/Quote.mjs"
+        },
+        "require": {
+          "types": "./dist/Quote.d.cts",
+          "default": "./dist/Quote.cjs"
         }
       },
       "./RangeInput": {

@@ -98,6 +98,8 @@ import type { AvatarProps as WebAvatar } from '@gild-ui/react/Avatar'
 import type { AvatarProps as VueAvatar, AvatarSlots } from '@gild-ui/vue/Avatar'
 import type { BadgeProps as WebBadge } from '@gild-ui/react/Badge'
 import type { BadgeProps as VueBadge, BadgeSlots } from '@gild-ui/vue/Badge'
+import type { QuoteProps as WebQuote } from '@gild-ui/react/Quote'
+import type { QuoteProps as VueQuote, QuoteSlots } from '@gild-ui/vue/Quote'
 import type { BackdropProps as WebBackdrop } from '@gild-ui/react/Backdrop'
 import type { BackdropProps as VueBackdrop, BackdropSlots } from '@gild-ui/vue/Backdrop'
 import type { PortalProps as WebPortal } from '@gild-ui/react/Portal'
@@ -650,6 +652,15 @@ export const badge: [
   SameThemeSlots<WebBadge, VueBadge>,
   SameSlotAttributes<WebBadge, VueBadge>,
   SameStyle<WebBadge, VueBadge>,
+] = [true, true, true, true, true, true]
+
+export const quote: [
+  SameProps<WebQuote, VueQuote, keyof QuoteSlots | OwnForm<'Quote'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebQuote, VueQuote, VueAdd<'Quote'>, VueAttributes>,
+  SameSlots<WebQuote, QuoteSlots, NotSlot<'Quote'>>,
+  SameThemeSlots<WebQuote, VueQuote>,
+  SameSlotAttributes<WebQuote, VueQuote>,
+  SameStyle<WebQuote, VueQuote>,
 ] = [true, true, true, true, true, true]
 
 export const backdrop: [
