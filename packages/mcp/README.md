@@ -4,7 +4,8 @@ MCP server for [Gild UI](https://gild-ui.soroush.design). It
 gives AI coding tools - Claude Code, Claude, Cursor, or anything else that speaks the
 [Model Context Protocol](https://modelcontextprotocol.io) - the component inventory,
 every component's README, and the theme token contract, so they write UI that matches
-the library instead of guessing at it.
+the library instead of guessing at it. It covers every library of Gild UI: `@gild-ui/react`,
+`@gild-ui/vue`, `@gild-ui/react-native`, and the markdown package of each.
 
 ## Use it
 
@@ -40,14 +41,19 @@ npx skills add soroush-tech/gild-ui
 
 ## Tools
 
-| Tool              | Arguments                                        | Returns                                                                     |
-| ----------------- | ------------------------------------------------ | --------------------------------------------------------------------------- |
-| `list_components` | `package?`                                       | Every component with its category, summary, and exact subpath import        |
-| `get_component`   | `name`, `part?` (`all`/`intro`/`api`/`examples`) | The component's README - `api` is its props with token values and defaults  |
-| `get_tokens`      | `scale?`                                         | The token contract from `darkTheme`: space, palette, radii, typography, ... |
-| `list_docs`       | -                                                | The guide index: installation, usage, theming, layout kit                   |
-| `get_doc`         | `id`                                             | One guide or reference in full                                              |
-| `search_docs`     | `query`                                          | Best matches across components and guides, with snippets                    |
+| Tool              | Arguments                                                    | Returns                                                                                                     |
+| ----------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `list_components` | `package?`                                                   | Every component with its category, summary, and exact subpath import                                        |
+| `get_component`   | `name`, `part?` (`all`/`intro`/`api`/`examples`), `package?` | The component's README - `api` is its props with token values and defaults                                  |
+| `get_tokens`      | `scale?`                                                     | The token contract from `darkTheme`: space, palette, radii, typography, ...                                 |
+| `list_docs`       | -                                                            | The guide index: installation, usage, theming, setup, layout kit, each package's overview and release notes |
+| `get_doc`         | `id`                                                         | One guide or reference in full                                                                              |
+| `search_docs`     | `query`                                                      | Best matches across components and guides, with snippets                                                    |
+
+`package` is the package's name without its scope: `react`, `react-markdown`, `vue`,
+`vue-markdown`, `react-native` or `react-native-markdown`. A component of Vue or React Native has
+the props of the React one of the same name, and its `api` is the React component's props reference
+unless its README has its own. Without `package`, `get_component` serves the React component.
 
 A typical run starts with `list_components`, then `get_component` with `part: "api"`
 before writing markup, and `get_tokens` instead of hardcoding a value.

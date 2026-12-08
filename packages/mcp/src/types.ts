@@ -2,16 +2,31 @@
 // from @gild-ui/docs-content so the published package's .d.ts stays self-contained
 // (docs-content is a private workspace package and never reaches npm).
 
+/** The packages the tools take, each the name of a Gild UI package without its scope. */
+export const PACKAGES = [
+  'react',
+  'react-markdown',
+  'vue',
+  'vue-markdown',
+  'react-native',
+  'react-native-markdown',
+] as const
+
+export type PackageId = (typeof PACKAGES)[number]
+
 export interface ComponentRecord {
   /** PascalCase component name, as exported. */
   name: string
   /** The component's name in kebab case, which a client may look it up by. */
   slug: string
-  /** The package the component ships from: `design-system` or `markdown`, as the tools take it. */
+  /** The package the component ships from, as the tools take it: one of `PACKAGES`. */
   pkg: string
   /** The npm package a consumer installs. */
   packageName: string
-  /** Category in the component taxonomy; markdown components are uncategorized. */
+  /**
+   * Category in the component taxonomy of `@gild-ui/react`; the components of the markdown
+   * packages, Vue and React Native are uncategorized.
+   */
   category?: string
   /** For a member of a family (`MenuList` of `Menu`), the family - its subpath is the family's. */
   family?: string
@@ -49,7 +64,7 @@ export interface TokenScale {
 }
 
 export interface ContentBundle {
-  /** The design-system version the bundle was generated from. */
+  /** The version of `@gild-ui/react` the bundle was generated from. */
   version: string
   components: ComponentRecord[]
   docs: DocRecord[]

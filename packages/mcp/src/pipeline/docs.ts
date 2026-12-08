@@ -1,7 +1,16 @@
-import { sitePath, stripReadmeChrome } from '@gild-ui/docs-content'
-import { loadPackageFile, loadRepoFile } from '@gild-ui/docs-content/node'
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  platformSectionIds,
+  sections,
+  sitePath,
+  stripReadmeChrome,
+  type DocsPackage,
+  type PlatformSection,
+} from '@gild-ui/docs-content'
+import { loadPackageFile, loadRepoFile, packageDir } from '@gild-ui/docs-content/node'
 import type { DocRecord } from '../types'
-import { DOCS_URL } from './components'
+import { DOCS_URL, packageIdOf, platformComponentNames, platformReadmeLinks } from './components'
 
 interface DocSource {
   id: string
@@ -48,8 +57,16 @@ const GUIDES: DocSource[] = [
   {
     id: 'setup',
     title: 'New app setup',
-    summary: 'End-to-end checklist for a new app: fonts, global reset, providers, theme.',
-    read: () => loadPackageFile('react', 'docs/consumer/setup.md'),
+    summary:
+      'End-to-end checklist for a new app: fonts, global reset, providers, theme - then the setup of Vue and React Native: install, the themes file and its registration, configure.',
+    read: () =>
+      [
+        loadPackageFile('react', 'docs/consumer/setup.md').trimEnd(),
+        ...PLATFORM_SETUPS.map(
+          ([section, title]) =>
+            `## ${title} (\`${sections[section].npm}\`)\n\n${platformSetup(section)}`
+        ),
+      ].join('\n\n') + '\n',
   },
   {
     id: 'layout-kit',
@@ -82,8 +99,8 @@ const GUIDES: DocSource[] = [
       ),
   },
   {
-    id: 'design-system-overview',
-    title: 'Design system overview',
+    id: 'gild-ui-overview',
+    title: 'Gild UI overview (@gild-ui/react)',
     summary: 'The package README: what ships, the import contract, and the component inventory.',
     read: () => stripReadmeChrome(loadPackageFile('react', 'README.md')),
     url: `${DOCS_URL}${sitePath('react', '/')}`,
@@ -105,9 +122,79 @@ const GUIDES: DocSource[] = [
   },
 ]
 
+/** The README of a package of Vue or React Native, its links made site URLs. */
+const platformReadme = (section: PlatformSection): string =>
+  platformReadmeLinks(
+    stripReadmeChrome(loadPackageFile(section, 'README.md')),
+    section,
+    platformComponentNames(section)
+  )
+
+/** The opening section of a README: what is under its first `## ` heading, up to the next one. */
+export const openingSection = (markdown: string): string => {
+  const lines = markdown.split('\n')
+  const start = lines.findIndex((line) => line.startsWith('## ')) + 1
+  const end = lines.findIndex((line, index) => index >= start && line.startsWith('## '))
+  return lines
+    .slice(start, end === -1 ? undefined : end)
+    .join('\n')
+    .trim()
+}
+
+/**
+ * How an app sets a package of Vue or React Native up: the opening section of its README, under its
+ * title - the install line, the themes file with its registration, and `configure`.
+ */
+const platformSetup = (section: PlatformSection): string => openingSection(platformReadme(section))
+
+/** The platforms whose setup follows React's in the setup guide. */
+const PLATFORM_SETUPS: Array<[PlatformSection, string]> = [
+  ['vue', 'Vue'],
+  ['react-native', 'React Native'],
+]
+
+const PLATFORM_TITLES: Record<PlatformSection, string> = {
+  vue: 'Gild UI for Vue',
+  'vue-markdown': 'Markdown for Vue',
+  'react-native': 'Gild UI for React Native',
+  'react-native-markdown': 'Markdown for React Native',
+}
+
+const PLATFORM_OVERVIEWS: DocSource[] = platformSectionIds.map((section) => ({
+  id: `${section}-overview`,
+  title: `${PLATFORM_TITLES[section]} overview`,
+  summary: `The README of ${sections[section].npm}: install, set up, and how it maps the props of the React package.`,
+  read: () => platformReadme(section),
+  url: `${DOCS_URL}${sitePath(section, '/')}`,
+}))
+
+/** Release notes are named by version: the newest first. */
+const byVersionDescending = (a: string, b: string): number =>
+  b.localeCompare(a, 'en', { numeric: true })
+
+/** Every release note of a package, the newest first. */
+export const releaseNotes = (section: DocsPackage | PlatformSection): string => {
+  const dir = join(packageDir(section), 'release-notes')
+  return readdirSync(dir)
+    .filter((file) => file.endsWith('.md'))
+    .sort(byVersionDescending)
+    .map((file) => loadPackageFile(section, `release-notes/${file}`).trim())
+    .join('\n\n')
+}
+
+const RELEASE_NOTES: DocSource[] = (['react', 'markdown', ...platformSectionIds] as const).map(
+  (section) => ({
+    id: `${packageIdOf(section)}-release-notes`,
+    title: `Release notes of ${sections[section].npm}`,
+    summary: `What changed in each version of ${sections[section].npm}, the newest first.`,
+    read: () => releaseNotes(section),
+    url: `${DOCS_URL}${sitePath(section, '/releases/')}`,
+  })
+)
+
 /** Every guide and reference document the server serves, read from disk. */
 export const buildDocs = (): DocRecord[] =>
-  GUIDES.map(({ id, title, summary, read, url }) => ({
+  [...GUIDES, ...PLATFORM_OVERVIEWS, ...RELEASE_NOTES].map(({ id, title, summary, read, url }) => ({
     id,
     title,
     summary,

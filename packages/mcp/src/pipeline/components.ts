@@ -6,22 +6,32 @@ import {
   componentPagePath,
   importPackageOf,
   importSubpathOf,
+  kebabCase,
+  platformLinkTarget,
+  platformSectionIds,
+  platformSections,
+  reactDocsOf,
+  sectionIds,
+  sections,
   sitePath,
   splitReadme,
   stripReadmeChrome,
   type ComponentNavItem,
+  type DocsPackage,
+  type PlatformSection,
 } from '@gild-ui/docs-content'
-import { loadReadme } from '@gild-ui/docs-content/node'
+import { loadPackageFile, loadReadme } from '@gild-ui/docs-content/node'
 import type { ComponentRecord } from '../types'
 
 export { DOCS_URL }
 
 /**
- * The `package` a tool takes and a record shows. The docs section of the component library is
- * `react` now, where its route is the import path; the tools keep the value clients already send.
+ * The `package` a tool takes and a record shows: the package's name without its scope
+ * (`react-markdown` for `@gild-ui/react-markdown`), which is also its folder. The docs section of
+ * the React markdown package is `markdown`; every other section has the package's name.
  */
-export const packageIdOf = (item: ComponentNavItem): string =>
-  item.pkg === 'react' ? 'design-system' : item.pkg
+export const packageIdOf = (section: DocsPackage | PlatformSection): string =>
+  section === 'markdown' ? 'react-markdown' : section
 
 /** The package a consumer imports a component from. */
 export const packageNameOf = importPackageOf
@@ -90,7 +100,7 @@ export const summarize = (intro: string): string => {
 }
 
 /** Reads every registered component's README and splits it into the served slices. */
-export const buildComponents = (): ComponentRecord[] =>
+const buildReactComponents = (): ComponentRecord[] =>
   allDocComponents.map((item) => {
     // Links are rewritten to site URLs: a README's `../View/` means nothing to a
     // caller reading this outside the repo.
@@ -98,7 +108,7 @@ export const buildComponents = (): ComponentRecord[] =>
     return {
       name: item.name,
       slug: item.slug,
-      pkg: packageIdOf(item),
+      pkg: packageIdOf(item.pkg),
       packageName: packageNameOf(item),
       category: categoryOf(item),
       family: item.family,
@@ -110,3 +120,100 @@ export const buildComponents = (): ComponentRecord[] =>
       url: `${DOCS_URL}${sitePath(item.pkg, componentPagePath(item))}`,
     }
   })
+
+/**
+ * The components of a package of Vue or React Native: the entry points whose folder has a README, the
+ * components the site has a page for. A README of a folder that is no entry (React Native's
+ * `NativeSelect`, which says why it is not there) is no component: it has no import and no page.
+ */
+export const platformComponentNames = (section: PlatformSection): readonly string[] =>
+  platformSections[section].components
+
+// `../View/README.md`, from a README of the same package.
+const SIBLING = /^\.\.\/([A-Z]\w*)\/(?:README\.md)?(#[\w-]+)?$/
+// `../react`, from the README of a package: another package, by its folder.
+const PACKAGE = /^\.\.\/([a-z][\w-]*)\/?$/
+
+/**
+ * Rewrites the links of a README of a package of Vue or React Native to site URLs: a component of
+ * the same package (`names`), another package by its folder, or what `platformLinkTarget`
+ * resolves - a component or a doc of the React packages. Any other link is left as it is.
+ */
+export const platformReadmeLinks = (
+  markdown: string,
+  section: PlatformSection,
+  names: readonly string[]
+): string =>
+  markdown.replace(/\]\(([^)\s]+)\)/g, (link, href: string) => {
+    const sibling = SIBLING.exec(href)
+    if (sibling && names.includes(sibling[1])) {
+      return `](${DOCS_URL}${sitePath(section, `/${sibling[1]}/`)}${sibling[2] ?? ''})`
+    }
+    const dir = PACKAGE.exec(href)?.[1]
+    const other = sectionIds.find((id) => sections[id].dir === dir)
+    if (other) return `](${DOCS_URL}${sitePath(other, '/')})`
+    const target = platformLinkTarget(href, section)
+    return target ? `](${DOCS_URL}${sitePath(target.section, target.path)})` : link
+  })
+
+/**
+ * The props of a component of Vue or React Native whose README has no props reference of its own:
+ * the same as the React component's, whose reference is served with a line that says so.
+ */
+export const reactProps = (
+  name: string,
+  section: PlatformSection,
+  reactComponents: ComponentRecord[]
+): string => {
+  const { react } = platformSections[section]
+  const counterpart = reactComponents.find(
+    (item) => item.name === name && item.pkg === packageIdOf(react)
+  )
+  if (counterpart) {
+    const same = `The props are those of \`${name}\` of \`${counterpart.packageName}\`: the same names, types and defaults (${counterpart.url}).`
+    // A README with no props reference (Backdrop's) documents its props in its prose.
+    return counterpart.api
+      ? `${same} Its props reference:\n\n${counterpart.api}`
+      : `${same} Its README documents them.`
+  }
+  const docPath = reactDocsOf[name]
+  return docPath
+    ? `The props are those of \`${name}\` of \`${sections[react].npm}\`, documented at ${DOCS_URL}${sitePath(react, docPath)}.`
+    : ''
+}
+
+const buildPlatformComponents = (
+  section: PlatformSection,
+  reactComponents: ComponentRecord[]
+): ComponentRecord[] => {
+  const names = platformComponentNames(section)
+  const packageName = sections[section].npm
+  return names.map((name) => {
+    const readme = loadPackageFile(section, `src/${name}/README.md`)
+    const { intro, api, examples } = splitReadme(platformReadmeLinks(readme, section, names))
+    return {
+      name,
+      slug: kebabCase(name),
+      pkg: packageIdOf(section),
+      packageName,
+      importPath: `import { ${name} } from '${packageName}/${name}'`,
+      summary: summarize(intro),
+      intro: stripReadmeChrome(intro),
+      api: api || reactProps(name, section, reactComponents),
+      examples,
+      url: `${DOCS_URL}${sitePath(section, `/${name}/`)}`,
+    }
+  })
+}
+
+/**
+ * Every component of the six packages: React's and its markdown package's from the registry, then
+ * those of Vue, React Native and their markdown packages from their READMEs.
+ */
+export const buildComponents = (): ComponentRecord[] => {
+  const reactComponents = buildReactComponents()
+  return [
+    ...reactComponents,
+    ...platformSectionIds.flatMap((section) => buildPlatformComponents(section, reactComponents)),
+  ]
+}

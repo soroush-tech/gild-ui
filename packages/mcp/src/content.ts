@@ -10,15 +10,20 @@ export const content: ContentBundle = bundle
 // built with `createMcpServer(customBundle)` resolves names against the same content its
 // listings render. They default to the shipped bundle for the ordinary case.
 
-/** Case-insensitive component lookup by name or slug. */
+/**
+ * Case-insensitive component lookup by name or slug, in one package when `pkg` is given. A name in
+ * more than one package resolves to the first: React's, which the others share their props with.
+ */
 export const findComponent = (
   query: string,
-  source: ContentBundle = content
+  source: ContentBundle = content,
+  pkg?: string
 ): ContentBundle['components'][number] | undefined => {
   const needle = query.trim().toLowerCase()
   return source.components.find(
     (component) =>
-      component.name.toLowerCase() === needle || component.slug.toLowerCase() === needle
+      (!pkg || component.pkg === pkg) &&
+      (component.name.toLowerCase() === needle || component.slug.toLowerCase() === needle)
   )
 }
 

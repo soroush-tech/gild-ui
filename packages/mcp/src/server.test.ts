@@ -46,9 +46,33 @@ describe('MCP protocol surface', () => {
     expect(all).toContain('Button')
     expect(all).toContain('Preview')
 
-    const markdown = await call(client, 'list_components', { package: 'markdown' })
+    const markdown = await call(client, 'list_components', { package: 'react-markdown' })
     expect(markdown).toContain('Preview')
     expect(markdown).not.toContain('**Button**')
+
+    const vue = await call(client, 'list_components', { package: 'vue' })
+    expect(vue).toContain('- **Button** (@gild-ui/vue) - ')
+    expect(vue).not.toContain('@gild-ui/react)')
+  })
+
+  it('takes every Gild UI package, and refuses a former value', async () => {
+    const client = await connect()
+    for (const pkg of ['react', 'vue-markdown', 'react-native', 'react-native-markdown']) {
+      expect(await call(client, 'list_components', { package: pkg })).toContain(`@gild-ui/${pkg}`)
+    }
+    expect(await call(client, 'list_components', { package: 'design-system' })).toContain(
+      'Input validation error'
+    )
+  })
+
+  it("serves the component of the package asked for, and React's by default", async () => {
+    const client = await connect()
+    expect(await call(client, 'get_component', { name: 'Button' })).toContain(
+      "import { Button } from '@gild-ui/react/Button'"
+    )
+    const vue = await call(client, 'get_component', { name: 'Button', package: 'vue', part: 'api' })
+    expect(vue).toContain("import { Button } from '@gild-ui/vue/Button'")
+    expect(vue).toContain('The props are those of `Button` of `@gild-ui/react`')
   })
 
   it('serves a component README, sliced by part', async () => {
@@ -64,6 +88,16 @@ describe('MCP protocol surface', () => {
   it('reports unknown components and docs with the valid options', async () => {
     const client = await connect()
     expect(await call(client, 'get_component', { name: 'Nope' })).toContain('Unknown component')
+    const onPhone = await call(client, 'get_component', {
+      name: 'NativeSelect',
+      package: 'react-native',
+    })
+    expect(onPhone).toContain(
+      'Unknown component "NativeSelect" in package "react-native". Available: '
+    )
+    const available = onPhone.split('Available: ')[1]
+    expect(available).toContain('Button')
+    expect(available).not.toContain('NativeSelect')
     expect(await call(client, 'get_doc', { id: 'nope' })).toContain('Unknown doc')
   })
 
@@ -85,6 +119,9 @@ describe('MCP protocol surface', () => {
     const client = await connect()
     const hits = await call(client, 'search_docs', { query: 'button variant' })
     expect(hits).toContain('Button')
+    expect(hits).toMatch(/\(component, ref `\w+`, package `[\w-]+`\)/)
+    const docs = await call(client, 'search_docs', { query: 'theming' })
+    expect(docs).toMatch(/\(doc, ref `[\w-]+`\)/)
     expect(await call(client, 'search_docs', { query: 'zzzznomatch' })).toContain('No matches')
   })
 })
@@ -97,7 +134,7 @@ describe('renderers', () => {
   })
 
   it("lists a family's members after it, each marked as part of it", () => {
-    const inventory = renderInventory(content, 'design-system')
+    const inventory = renderInventory(content, 'react')
     expect(inventory).toContain('- **MenuList** (@gild-ui/react, part of Menu) - ')
     expect(inventory.indexOf('**MenuList**')).toBeGreaterThan(inventory.indexOf('**Menu**'))
   })

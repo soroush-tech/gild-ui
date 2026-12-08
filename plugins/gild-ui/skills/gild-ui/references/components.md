@@ -2,7 +2,7 @@
 
 # Components
 
-The 99 components shipped by Gild UI, and when to reach for each.
+The 228 components shipped by Gild UI, and when to reach for each.
 Import every component from its own subpath.
 
 ## Layout & surfaces
@@ -127,3 +127,144 @@ Import every component from its own subpath.
 - **Toolbar** - The formatting toolbar of the `Markdown` compound.
 - **CodeBlock** - A fenced-code surface: a horizontally scrollable, terminal-styled block with a copy-to-clipboard button that stays pinned to the top-right while the block is in view.
 - **Mermaid** - Renders a fenced ` ```mermaid ` block as a diagram.
+
+## @gild-ui/vue
+
+- **Accordion** - Headings that open and close a region of content, as in `@gild-ui/react`: the entry `@gild-ui/vue/Accordion` has the whole family.
+- **Alert** - An inline message with a severity, as in `@gild-ui/react`: the entry `@gild-ui/vue/Alert` has the `Alert` - an icon, the message, an action and a close control - and the `AlertTitle`, the first line of its message in a heavier weight.
+- **AppBar** - The bar at the top of a page, as in `@gild-ui/react`: a `header` across the width, a `Flex` with the background of `color` (`theme.background`), the padding and font size of `size` (`theme.sizes`), the shadow of `elevation` (`4` by default), the stacking order of `theme.zOrder.appBar`, `position` and `blur`.
+- **Autocomplete** - A field whose text finds an option in a list, as in `@gild-ui/react`: a `role="combobox"` input with a `role="listbox"` below it (in a `Portal`, placed under the field and flipped for want of room), `aria-activedescendant` on the highlighted option.
+- **Avatar** - A person's picture, as in `@gild-ui/react`: its image (`src`, `srcSet`, `alt`), a `fallback` image when it fails, and the default slot (initials, an icon) when every image fails or none is given.
+- **Backdrop** - The dimmed, full-viewport scrim of `@gild-ui/react`, rendered behind a modal's content, as a Vue component.
+- **Badge** - A count or a dot anchored over another element, as in `@gild-ui/react`: `badgeContent`, `max`, `variant` (`standard`, `dot`), `color`, `isHidden`, `shouldShowZero`, `anchorOrigin` (mirrored right to left), `overlap`, `badgeLabel`, and the slots `root`, `badge` and `label`.
+- **Breadcrumbs** - The trail of links from a site's root to the current page, as in `@gild-ui/react`: a `nav` landmark named by `aria-label`, its crumbs an ordered list with a separator between two; past `maxItems` the trail collapses to its first and last crumbs and a button that shows them all, after which the focus moves to the trail's first link.
+- **Button** - A button with the looks of the theme, as in `@gild-ui/react`: `variant`, `color`, `size`, `shape`, `fullWidth`, `loading`, icons and the slots `root`, `label`, `icon` and `loader`.
+- **ButtonGroup** - Related buttons joined into one cluster, as in `@gild-ui/react`: adjacent borders collapse into one seam, and the group's `borderRadius` rounds only its outer corners - on the start and end sides of a row, so they follow the buttons right to left, or the top and bottom of a column (`orientation="vertical"`).
+- **Card** - A `Paper` surface with an optional icon, an overline title and a caption above its content, as in `@gild-ui/react`, in one of three variants: `paper`, `bracketBox` (square top-left and bottom-right corners with two brackets) and `interactive` (the `secondary` background on hover).
+- **Checkbox** - A checkbox, as in `@gild-ui/react`: a `<label>` around a hidden `<input type="checkbox">`, the icon of its state (unchecked, checked or indeterminate) and its label.
+- **Chip** - A compact tag, as in `@gild-ui/react`: a label, an optional icon or avatar, and - given a click listener - a button, and - given a delete listener - a delete control.
+- **CircularProgress** - A circular progress indicator, as in `@gild-ui/react`: indeterminate (it turns, and its dash grows and shrinks) or determinate (the arc of `value` between `min` and `max`), with the `progressbar` role, its values and the slots `root`, `track` and `circle`.
+- **Collapse** - Opens and closes its content by its height - or, horizontal, its width - as in `@gild-ui/react`.
+- **Direction** - An area in a direction of its own, as a Vue component: a canvas, a map or a code sample in a right-to-left page, or one quote in the other language.
+- **Drawer** - A panel that slides in from an edge of the window, as in `@gild-ui/react`.
+- **Fab** - A floating action button, as in `@gild-ui/react`: the one main action of a page, circular - its icon - or extended (`variant="extended"`), a pill with a label.
+- **FabMenu** - A `Fab` that opens a stack of actions - extended pills, each a `FabMenuItem` - from one corner of a page, as in `@gild-ui/react`.
+- **Fade** - Fades one child in and out by its opacity, as in `@gild-ui/react`.
+- **Flex** - A `View` that is a flex container, a column by default, as in `@gild-ui/react`.
+- **FocusTrap** - Keeps keyboard focus within its content while active, as `FocusTrap` of `@gild-ui/react` does: on activation it moves focus inside, cycles `Tab` / `Shift+Tab` at the boundaries, pulls focus back when it escapes, and restores focus to the previously focused element on deactivation.
+- **Form** - A `form` that gives every field in it its defaults, as in `@gild-ui/react`: `size`, `color`, `textColor`, `disabled` and `fullWidth`, the lowest priority in the chain (a `FormControl` and a field's own props win).
+- **FormControl** - Groups a label, a control and a helper text into one field and gives them its state, as in `@gild-ui/react`: `id`, `error`, `disabled`, `required`, `size`, `fullWidth`, `color` and `textColor`.
+- **FormHelperText** - The helper or error text of a field, as in `@gild-ui/react`: inside a [`FormControl`](https://gild-ui.soroush.design/vue/FormControl/) it takes the field's helper id, so the control points `aria-describedby` at it while it is rendered, and the field's `error` - then it is in the error color and announced (`role="alert"`).
+- **FormLabel** - The `<label>` of a field, as in `@gild-ui/react`: inside a [`FormControl`](https://gild-ui.soroush.design/vue/FormControl/) it names the field's control (`for`), takes the field's label id, ends in ` *` when the field is `required`, and takes the field's `textColor` (then the form's).
+- **Grid** - A `View` that is a CSS grid, as in `@gild-ui/react`: the grid props (`gridTemplateColumns`, `gridColumn`, ...), the flexbox alignment props, the gaps from `theme.space`, and `layout`, which lays it out on the theme's columns, gutter and margin per breakpoint (`layout`, `:layout="{ lg: { columns: 16 } }"`).
+- **Grow** - Grows one child in from three quarters of its size, fading as it does, and shrinks it out, as in `@gild-ui/react`.
+- **Icon** - A themeable SVG icon from the registry, as in `@gild-ui/react`: `name`, `color`, `size`.
+- **Image** - An `img` with a fallback, as in `@gild-ui/react`: it tries the candidates of `srcSet`, then `src` alone, then `fallback`, and says it failed once none loaded.
+- **LinearProgress** - A linear progress bar, as in `@gild-ui/react`: indeterminate, query (the same, reversed), determinate (the bar of `value` between `min` and `max`), with a buffer or a spinning segment, and the `progressbar` role and its values.
+- **Link** - A text link, as in `@gild-ui/react`: an `<a>` with the props of `Typography`, in the accent text color of the theme, with `underline` (`always`, `hover` or `none`).
+- **Menu** - A trigger and the `MenuList` it opens, as in `@gild-ui/react`, with `MenuList`, `MenuDivider`, `MenuItems` and `ContextMenu`.
+- **MenuItem** - A row of a list, as in `@gild-ui/react`, in one of two roles: an option of `Select`'s listbox (`<li role="option">`), whose selection, highlight and density `Select` gives it, or, inside a [`MenuList`](https://gild-ui.soroush.design/vue/Menu/), a menu row - a `menuitem` (or `menuitemradio` / `menuitemcheckbox`, ticked when `selected`) with a leading icon column, its label and a trailing shortcut, chosen by a click, Enter or Space.
+- **Modal** - The overlay of `@gild-ui/react`: its content moves to the body (`Teleport`), the page is dimmed, hidden from assistive technology and locked from scrolling, focus is trapped, and Escape or a click on the backdrop closes it.
+- **NativeSelect** - A styled native `<select>`, as in `@gild-ui/react`: its `options` as `<option>`s, a dropdown icon, and the field state of the `FormControl` and `Form` around it.
+- **NavTree** - A tree of links to the pages of a site, as in `@gild-ui/react`: its `NavGroup`s, each with its `NavLink`s, and any link of its own.
+- **NumberInput** - A field for a number, as in `@gild-ui/react`: a text input with `role="spinbutton"` that reads and writes the number in its locale, clamps it to `min` and `max`, and steps by the arrow keys, Home and End, the wheel and buttons that repeat while held.
+- **Pagination** - Page-number navigation, as in `@gild-ui/react`: a `nav` landmark with the pages, the ellipses, and the first, previous, next and last controls, drawn by `PaginationItem`s.
+- **Paper** - A surface of the theme, as in `@gild-ui/react`: a `Flex` column with the background (`theme.defaults.surfaceBg`), the corners (`theme.defaults.surfaceRadius`), a padding of `2` and the shadow of its `elevation` (`0` to `24`, `1` by default).
+- **Popover** - Places its content next to an anchor, teleported above the page, as in `@gild-ui/react`.
+- **Portal** - Renders its content into a DOM node outside the parent hierarchy - the document body by default - as `Portal` of `@gild-ui/react` does, with Vue's `Teleport`.
+- **Pressable** - An unstyled clickable surface, as in `@gild-ui/react`: button semantics - keyboard activation, focus ring, disabled state - with none of a button's looks, so it wraps any content without changing its layout.
+- **Quote** - A `View` with a 2px primary border on the side its text starts - the left, the right in a right-to-left page, with or without the plugin - as in `@gild-ui/react`.
+- **Radio** - A radio, as in `@gild-ui/react`: a `<label>` around a hidden `<input type="radio">`, the icon of its state and its label.
+- **RangeInput** - A slider, as in `@gild-ui/react`: one value on a range, or two or more thumbs for a range of values.
+- **Rating** - A rating, as in `@gild-ui/react`: a row of icons the user sets, or, `readOnly`, shows.
+- **ScrollArea** - A scrolling area whose scrollbars are drawn over its content, as in `@gild-ui/react`: they show while the pointer is over it or focus is inside, the thumb drags, the track pages, and the scrolling itself stays native.
+- **Select** - The select to use for every dropdown choice, as in `@gild-ui/react`: a `role="combobox"` trigger and a teleported `role="listbox"` placed under it, its options the [`MenuItem`](https://gild-ui.soroush.design/vue/MenuItem/)s of the default slot.
+- **Sidebar** - A collapsible vertical icon rail, as in `@gild-ui/react`: collapsed, it shows icon-only `SidebarItem`s; open, each item's label appears next to its icon, rendered away from the anchored edge.
+- **Skeleton** - A placeholder while content loads, as in `@gild-ui/react`: the `text`, `circular` and `rectangular` shapes, the `pulse` and `wave` animations (or none, and none under `prefers-reduced-motion: reduce`), a size given or the size of its content.
+- **Slide** - Slides one child in from an edge of the window and back out, as in `@gild-ui/react`.
+- **Snackbar** - A short message in a corner of the window, teleported, as in `@gild-ui/react`.
+- **Switch** - A switch, as in `@gild-ui/react`: a `<label>` around a hidden `<input type="checkbox" role="switch">`, a track with its thumb, and its label.
+- **Table** - A data table, as in `@gild-ui/react`: `Table` (a framed `<table>` that gives its cells their density, padding, ellipsis, sticky header, sort icons and row color through `TableContext`), its sections `TableHead`, `TableBody` and `TableFooter`, `TableRow`, `TableCell` (a `th` with `scope="col"` in a head, a `td` elsewhere, with `aria-sort`), `TableSortLabel`, `TablePagination` with its `TablePaginationActions`, the scroll wrapper `TableContainer`, and the data side: `TableControl` and the composables `useTableSort`, `useTableSelection` and `useTablePagination`.
+- **Tabs** - A row of tabs, as in `@gild-ui/react`, with `Tab`, `TabContext`, `TabList`, `TabPanel` and `TabScrollButton`.
+- **TextInput** - A text field with the variants of the theme, as in `@gild-ui/react`: `variant`, `color`, `textColor`, `size`, `error`, `disabled`, `fullWidth`, `multiline`, `rows`, `resize`, `type`, and inside a `FormControl` it takes the field state.
+- **ToggleButton** - Toggle buttons, as in `@gild-ui/react`: `ToggleButton`, an outlined `Button` that shows whether it is on (`aria-pressed`), alone or in a `ToggleButtonGroup`, a `ButtonGroup` with single (`isExclusive`) or multiple selection.
+- **Tooltip** - A short description of one child, as in `@gild-ui/react`: shown on hover, keyboard focus and a long touch, in a `role="tooltip"` surface teleported above the page, placed beside its child (`placement`, `auto` taking the side with the most room) and flipped for want of room.
+- **TransferList** - A transfer list, as in `@gild-ui/react`: two lists, and the buttons that move the checked items from one to the other.
+- **Typography** - Text with the variants of the theme, as in `@gild-ui/react`: `variant`, `color`, `align`, `gutterBottom`, `noWrap`, `as`.
+- **View** - The layout primitive of `@gild-ui/react`, as a Vue component.
+- **Zoom** - Zooms one child in from nothing and out to nothing, as in `@gild-ui/react`.
+
+## @gild-ui/vue-markdown
+
+- **Preview** - Renders a markdown **string** - the default slot - with every element drawn by a primitive of the design system: headings, paragraphs, links, lists, GFM task-list checkboxes, tables, blockquotes, images, and syntax-highlighted fenced code (`CodeBlock`).
+- **CodeBlock** - A fenced-code surface: a horizontally scrollable, syntax-highlighted block with a copy-to-clipboard button that stays at the top right while the block is in view.
+
+## @gild-ui/react-native
+
+- **Accordion** - Headings that open and close a region of content, as in `@gild-ui/react`: the entry `@gild-ui/react-native/Accordion` has the whole family.
+- **Alert** - An inline message with a severity, as in `@gild-ui/react`: the entry `@gild-ui/react-native/Alert` has the `Alert` - an icon, the message, an action and a close control - and the `AlertTitle`, the first line of its message in a heavier weight.
+- **AppBar** - The bar at the top of a screen, as in `@gild-ui/react`: a platform `View` across the width with the background of `color` (`theme.background`), the padding of `size` (`theme.sizes`), the shadow of `elevation` (`4` by default), the stacking order of `theme.zOrder.appBar` and `position`.
+- **Autocomplete** - A field whose text finds an option in a list, as in `@gild-ui/react`: typing narrows the list, a press chooses.
+- **Avatar** - A person's picture, as in `@gild-ui/react`: its image (`src`, `srcSet`, `alt`) drawn with the platform `Image`, a `fallback` image when it fails, and its content (initials, an icon) when every image fails or none is given.
+- **Backdrop** - The dimmed scrim of `@gild-ui/react`, drawn by the platform `Pressable`, laid over the view it is in.
+- **Badge** - A count or a dot anchored over another element, as in `@gild-ui/react`: `badgeContent`, `max`, `variant` (`standard`, `dot`), `color`, `isHidden`, `shouldShowZero`, `anchorOrigin` (mirrored right to left), `overlap`, `badgeLabel`, and the slots `root`, `badge` and `label`.
+- **Breadcrumbs** - The trail of screens from an app's root to the current one, as in `@gild-ui/react`: a navigation landmark named by `aria-label`, its crumbs in a row that wraps, with a separator between two; past `maxItems` the trail collapses to its first and last crumbs and a button that shows them all.
+- **Button** - A pressable with the looks of the theme, as in `@gild-ui/react`: `variant`, `color`, `size`, `shape`, `fullWidth`, `loading`, icons and the slots `root`, `label`, `icon` and `loader`.
+- **ButtonGroup** - Related buttons joined into one cluster, as in `@gild-ui/react`: a row (or a column, `orientation="vertical"`) of the platform `View`, as wide as its buttons (or its container, `fullWidth`), with `role="group"`.
+- **Card** - A `Paper` surface with an optional icon, an overline title and a caption above its content, as in `@gild-ui/react`, in one of three variants: `paper`, `bracketBox` (square top-left and bottom-right corners with two brackets) and `interactive`.
+- **Checkbox** - A checkbox, as in `@gild-ui/react`: its box, unchecked, checked or indeterminate, and its label; a press toggles it.
+- **Chip** - A compact tag, as in `@gild-ui/react`: a label, an optional icon or avatar, and - given `onClick` - a button, and - given `onDelete` - a delete control.
+- **CircularProgress** - A circular progress indicator, as in `@gild-ui/react`: indeterminate or determinate (the arc of `value` between `min` and `max`), with the `progressbar` role and its values.
+- **Collapse** - Opens and closes its content by its height - or, horizontal, its width - as in `@gild-ui/react`.
+- **Direction** - A subtree laid out in a direction of its own: a right-to-left screen in a left-to-right app, or one block in the other language.
+- **Drawer** - A panel that slides in from an edge of the screen, as in `@gild-ui/react`: a `DrawerToggle` opens and closes it, a press outside closes it, and it can be controlled with `isOpen` / `onClose`.
+- **Fab** - A floating action button, as in `@gild-ui/react`: the one main action of a screen, circular - its icon - or extended (`variant="extended"`), a pill with its `startIcon` and a label.
+- **FabMenu** - A `Fab` that opens a stack of actions - extended pills, each a `FabMenuItem` - from one corner of a screen, as in `@gild-ui/react`.
+- **Fade** - Fades one child in and out by its opacity, as in `@gild-ui/react`.
+- **Flex** - A column of the platform `View` with the flexbox props, as in `@gild-ui/react`: a column by default, a row with `flexDirection="row"`.
+- **FocusTrap** - Keeps the screen reader within its children while active, and the keyboard focus on the web target.
+- **Form** - Groups its fields and their submit, as in `@gild-ui/react`: it gives every field in it its defaults (`size`, `color`, `textColor`, `disabled`, `fullWidth`, through `FormContext`), the lowest priority in the chain (a `FormControl` and a field's own props win).
+- **FormControl** - Groups a label, a control and a helper text into one field and gives them its state through React context, as in `@gild-ui/react`: `id`, `error`, `disabled`, `required`, `size`, `fullWidth`, `color` and `textColor`.
+- **FormHelperText** - The helper or error text of a field, as in `@gild-ui/react`: inside a [`FormControl`](https://gild-ui.soroush.design/react-native/FormControl/) it takes the field's helper id, so the control is described by it (`useFormControl()['aria-describedby']`) while it is rendered, and the field's `error` - then it is in the error color and announced (`role="alert"`).
+- **FormLabel** - The label of a field, as in `@gild-ui/react`: inside a [`FormControl`](https://gild-ui.soroush.design/react-native/FormControl/) it takes the field's label id, ends in ` *` when the field is `required`, and takes the field's `textColor` (then the form's).
+- **Grid** - Items on columns, as in `@gild-ui/react`: the columns of `gridTemplateColumns`, or of `layout` (the theme's columns and gutter per breakpoint, `layout={{ lg: { columns: 16 } }}`), each item's `span` (`<View span={6}>`, `span="full"`), and the gaps from `theme.space`.
+- **Grow** - Grows one child in from three quarters of its size, fading as it does, and shrinks it out, as in `@gild-ui/react`.
+- **Icon** - A themeable icon from the registry, as in `@gild-ui/react`: `name`, `color`, `size`.
+- **Image** - An image with a fallback, as in `@gild-ui/react`: it tries the candidates of `srcSet`, then `src` alone, then `fallback`, and calls `onError` once none loaded.
+- **LinearProgress** - A linear progress bar, as in `@gild-ui/react`: indeterminate, query, determinate, with a buffer or a spinning segment, and the `progressbar` role and its values.
+- **Link** - A text link, drawn by the platform `Text`: the props of `Typography`, in the accent text color of the theme, underlined, a link to the screen reader.
+- **Menu** - A trigger and the `MenuList` it opens, as in `@gild-ui/react`, with `MenuList`, `MenuDivider`, `MenuItems` and `ContextMenu`.
+- **MenuItem** - A row of a list, as in `@gild-ui/react`: inside a [`MenuList`](https://gild-ui.soroush.design/react-native/Menu/) a menu row a finger presses, with a leading icon column, its label and its shortcut; anywhere else a `Select`'s option (`role="option"`, `aria-selected`).
+- **Modal** - The overlay of `@gild-ui/react`, drawn by the platform `Modal`, with a dimmed backdrop.
+- **NavTree** - A tree of links to the screens of an app, as in `@gild-ui/react`: its `NavGroup`s, each with its `NavLink`s, and any link of its own.
+- **NumberInput** - A field for a number, as in `@gild-ui/react`: what is typed is the user's until it is settled, read and written in its locale, clamped to `min` and `max`, and stepped by buttons that repeat while held.
+- **Pagination** - Page-number navigation, as in `@gild-ui/react`: the pages, the ellipses, and the first, previous, next and last controls, drawn by `PaginationItem`s, with the same range and the same names for the screen reader.
+- **Paper** - A surface of the theme, as in `@gild-ui/react`: a column of the platform `View` with the background (`theme.defaults.surfaceBg`), the corners (`theme.defaults.surfaceRadius`), a padding of `2` and the shadow of its `elevation` (`0` to `24`, `1` by default).
+- **Popover** - Places its content next to an anchor, over the screens, as in `@gild-ui/react`: the point of the anchor (`anchorOrigin`) meets the point of the surface (`transformOrigin`), flipped to the other side of the anchor when the first has no room, and kept `marginThreshold` from the edges.
+- **Portal** - Renders its children outside the component tree they are written in, over the screens.
+- **Pressable** - An unstyled pressable surface, drawn by the platform `Pressable`: a button to the screen reader, with the feedback of `feedback` while a finger holds it.
+- **Quote** - A `View` with a 2px primary border on the side its text starts, as in `@gild-ui/react`: the left, the right right to left.
+- **Radio** - A radio, as in `@gild-ui/react`: its ring, chosen or not, and its label; a press chooses it.
+- **RangeInput** - A slider, as in `@gild-ui/react`: one value on a range, or two or more thumbs for a range of values, pressed and dragged by a finger.
+- **Rating** - A rating, as in `@gild-ui/react`: a row of stars the user sets with a press, or, `readOnly`, shows.
+- **ScrollArea** - A scrolling area, as in `@gild-ui/react`: what is in it scrolls along `axes` (`'y'`, the default, `'x'` or `'both'`), in a frame that grows in its container and takes the space and size props (`maxHeight`, ...).
+- **Select** - The select to use for every choice from a list, as in `@gild-ui/react`: a field showing the chosen label, which opens the list of its [`MenuItem`](https://gild-ui.soroush.design/react-native/MenuItem/) children over the screens, under the field.
+- **Sidebar** - A collapsible vertical icon rail, as in `@gild-ui/react`: collapsed, it shows icon-only `SidebarItem`s; open, each item's label appears next to its icon, drawn away from the anchored edge.
+- **Skeleton** - A placeholder while content loads, as in `@gild-ui/react`: the `text`, `circular` and `rectangular` shapes, the `pulse` and `wave` animations (or none), a size given or the size of its content.
+- **Slide** - Slides one child in from an edge of the window and back out, as in `@gild-ui/react`.
+- **Snackbar** - A short message along an edge of the screen, as in `@gild-ui/react`.
+- **Switch** - A switch, as in `@gild-ui/react`: a track with its thumb, on or off, and its label; a press toggles it.
+- **Table** - A data table, as in `@gild-ui/react`: `Table`, its sections `TableHead`, `TableBody` and `TableFooter`, `TableRow`, `TableCell`, `TableSortLabel`, `TablePagination` with its `TablePaginationActions`, the scroll wrapper `TableContainer`, and the data side - `TableControl` and the hooks `useTableSort`, `useTableSelection` and `useTablePagination` - with the same props, theme slots and context (`TableContext`, `TableSectionContext`).
+- **Tabs** - A row of tabs, as in `@gild-ui/react`, with `Tab`, `TabList`, `TabPanel`, `TabContext` and `TabScrollButton`.
+- **TextInput** - A text field with the variants of the theme, as in `@gild-ui/react`: `variant`, `color`, `textColor`, `size`, `error`, `disabled`, `fullWidth`, `multiline`, `rows`, `type`, and inside a `FormControl` it takes the field state.
+- **ToggleButton** - Toggle buttons, as in `@gild-ui/react`: `ToggleButton`, an outlined `Button` that is on or off, alone or in a `ToggleButtonGroup`, a `ButtonGroup` with single (`isExclusive`) or multiple selection.
+- **Tooltip** - A short description of one child, as in `@gild-ui/react`, drawn over the screens through the app's [`PortalHost`](https://gild-ui.soroush.design/react-native/Portal/) and placed beside its child: the side of `placement` (`auto` takes the side with the most room), flipped for want of room, a gap from the child and a margin from the edges.
+- **TransferList** - A transfer list, as in `@gild-ui/react`: two lists, and the buttons that move the checked items from one to the other.
+- **Typography** - Text with the variants of the theme, drawn by the platform `Text`, as in `@gild-ui/react`.
+- **View** - The layout primitive of `@gild-ui/react`, drawn by the platform `View`.
+- **Zoom** - Zooms one child in from nothing and out to nothing, as in `@gild-ui/react`.
+
+## @gild-ui/react-native-markdown
+
+- **Preview** - Renders a markdown **string** as native views and texts: headings, paragraphs, emphasis, lists, task lists, links, blockquotes, tables, images and highlighted fenced code (`CodeBlock`), with the primitives of `@gild-ui/react-native` and the tokens of the theme.
+- **CodeBlock** - A fenced-code surface: the code in the monospace font of the platform, in a surface that scrolls sideways, coloured by the tokens of `theme.syntax`.

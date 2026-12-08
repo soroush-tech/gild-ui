@@ -9,7 +9,7 @@ const bundle: ContentBundle = {
     {
       name: 'Button',
       slug: 'button',
-      pkg: 'design-system',
+      pkg: 'react',
       packageName: '@gild-ui/react',
       category: 'Inputs & forms',
       importPath: "import { Button } from '@gild-ui/react/Button'",
@@ -37,10 +37,12 @@ describe('search', () => {
     const hits = search(bundle, 'button')
     expect(hits[0].ref).toBe('Button')
     expect(hits[0].kind).toBe('component')
+    expect(hits[0].pkg).toBe('react')
   })
 
-  it('finds docs by title', () => {
+  it('finds docs by title, with no package', () => {
     expect(search(bundle, 'theming')[0].ref).toBe('theming')
+    expect(search(bundle, 'theming')[0]).not.toHaveProperty('pkg')
   })
 
   it('returns nothing for an empty or too-short query', () => {
@@ -99,6 +101,16 @@ describe('content lookups', () => {
     expect(findComponent('TEXT-INPUT')?.name).toBe('TextInput')
     const mixed = { ...bundle, components: [{ ...bundle.components[0], slug: 'Text-Input' }] }
     expect(findComponent('text-input', mixed)?.slug).toBe('Text-Input')
+  })
+
+  it('finds the component of one package when it is given', () => {
+    expect(findComponent('Button')?.pkg).toBe('react')
+    expect(findComponent('Button', content, 'vue')?.importPath).toBe(
+      "import { Button } from '@gild-ui/vue/Button'"
+    )
+    expect(findComponent('text-input', content, 'react-native')?.pkg).toBe('react-native')
+    // Web-only: React Native's README of it says so, and it is no component of the package.
+    expect(findComponent('NativeSelect', content, 'react-native')).toBeUndefined()
   })
 
   it('returns undefined for unknown refs', () => {
