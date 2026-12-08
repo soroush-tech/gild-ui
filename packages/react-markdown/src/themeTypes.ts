@@ -1,4 +1,4 @@
-import type { ThemeSyntax } from './CodeBlock/CodeBlock.data'
+import type { ThemeSyntax } from '@gild-ui/shared/markdown/codeBlockData'
 
 /**
  * Per-theme overrides for the `Mermaid` renderer, merged over (and winning against) its default

@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { renderWithTheme } from '@gild-ui/react/utils/test/renderWithTheme'
 import { ThemeProvider } from '@gild-ui/react'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
-import { syntaxDark } from '../CodeBlock/CodeBlock.data'
+import { syntaxDark } from '@gild-ui/shared/markdown/codeBlockData'
 import { Preview } from './Preview'
 
 // mermaid is browser-only and lazily imported by <Mermaid>; stub it so a ```mermaid block

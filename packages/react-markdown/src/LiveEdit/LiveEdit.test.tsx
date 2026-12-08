@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
-import { syntaxDark } from '../CodeBlock/CodeBlock.data'
+import { syntaxDark } from '@gild-ui/shared/markdown/codeBlockData'
 import { Control } from '../Control'
 import { LiveEdit } from './LiveEdit'
 

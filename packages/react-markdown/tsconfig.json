@@ -7,10 +7,14 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
+    "rootDir": "..",
     "strict": true,
     "skipLibCheck": true,
     "jsx": "react-jsx",
-    "types": ["node", "vitest/globals", "@testing-library/jest-dom"]
+    "types": ["node", "vitest/globals", "@testing-library/jest-dom"],
+    "paths": {
+      "@gild-ui/shared/*": ["../shared/src/*"]
+    }
   },
   "include": ["src", "vitest.setup.ts"],
   "exclude": ["src/**/*.test.*"]

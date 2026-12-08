@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { syntaxDark, syntaxLight } from './CodeBlock.data'
+import { syntaxDark, syntaxLight } from './codeBlockData'
 
 describe('CodeBlock syntax presets', () => {
   it.each([

@@ -18,4 +18,6 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
+  // `@gild-ui/shared` is never installed by an app: its sources are compiled in.
+  deps: { alwaysBundle: [/^@gild-ui\/shared/] },
 })
