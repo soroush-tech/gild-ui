@@ -34,6 +34,7 @@
     ".": "./src/index.ts",
     "./Direction": "./src/Direction/index.ts",
     "./Flex": "./src/Flex/index.ts",
+    "./Portal": "./src/Portal/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
@@ -104,6 +105,26 @@
         "require": {
           "types": "./dist/web/Flex.d.cts",
           "default": "./dist/web/Flex.cjs"
+        }
+      },
+      "./Portal": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Portal.d.mts",
+            "default": "./dist/native/Portal.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Portal.d.cts",
+            "default": "./dist/native/Portal.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Portal.d.mts",
+          "default": "./dist/web/Portal.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Portal.d.cts",
+          "default": "./dist/web/Portal.cjs"
         }
       },
       "./ThemeProvider": {

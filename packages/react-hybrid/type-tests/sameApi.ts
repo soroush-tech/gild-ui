@@ -19,6 +19,8 @@ import type * as WebDirection from '@gild-ui/react/Direction'
 import type * as HybridDirection from '@gild-ui/react-hybrid/Direction'
 import type * as WebFlex from '@gild-ui/react/Flex'
 import type * as HybridFlex from '@gild-ui/react-hybrid/Flex'
+import type * as WebPortal from '@gild-ui/react/Portal'
+import type * as HybridPortal from '@gild-ui/react-hybrid/Portal'
 import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
 import type * as HybridThemeProvider from '@gild-ui/react-hybrid/ThemeProvider'
 import type * as WebTypography from '@gild-ui/react/Typography'
@@ -30,12 +32,14 @@ import type * as HybridView from '@gild-ui/react-hybrid/View'
 type Components = {
   Direction: [WebDirection.DirectionProps, HybridDirection.DirectionProps]
   Flex: [WebFlex.FlexProps, HybridFlex.FlexProps]
+  Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
   View: [WebView.ViewProps, HybridView.ViewProps]
 }
 type Exported = {
   Direction: [typeof WebDirection.Direction, typeof HybridDirection.Direction]
   Flex: [typeof WebFlex.Flex, typeof HybridFlex.Flex]
+  Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
   Typography: [typeof WebTypography.Typography, typeof HybridTypography.Typography]
   View: [typeof WebView.View, typeof HybridView.View]

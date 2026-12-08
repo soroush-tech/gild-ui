@@ -20,10 +20,14 @@ const left: Record<string, Names> = {
   },
 }
 
-// What an entry of this package has and the web's lacks: the style types of both platforms, and the
-// motion driver of a phone.
+// What an entry of this package has and the web's lacks: the style types of both platforms, the motion
+// driver of a phone, and the host a phone renders the portals into (on the root, and with `Portal`).
 const added: Record<string, Names> = {
-  '.': { values: [], types: ['SharedStyleObject', 'SharedStyleValue'] },
+  '.': {
+    values: ['PortalHost'],
+    types: ['PortalHostProps', 'SharedStyleObject', 'SharedStyleValue'],
+  },
+  './Portal': { values: ['PortalHost'], types: ['PortalHostProps'] },
   './animated': { values: ['animated'], types: ['AnimatedDriver'] },
 }
 

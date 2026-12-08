@@ -1,10 +1,14 @@
 // The root: the theme's provider and hooks, and the styling system's names. Each of `ThemeProvider`,
-// `useTheme`, `Direction` and `styled` is also an entry point of its own, as in `@gild-ui/react`.
+// `useTheme`, `Direction` and `styled` is also an entry point of its own, as in `@gild-ui/react`. A
+// phone's `PortalHost`, which an app renders once beside its `ThemeProvider`, is here too, and on
+// `./Portal`.
 export * from './ThemeProvider'
 export * from './useTheme'
 export * from './Direction'
 export * from './styled'
 export { useDefaultProps } from './hooks/useDefaultProps'
+export { PortalHost } from './Portal'
+export type { PortalHostProps } from './Portal'
 export {
   alpha,
   css,

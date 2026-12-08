@@ -5,6 +5,7 @@
       "values": [
         "Direction",
         "Global",
+        "PortalHost",
         "StyleSheet",
         "ThemeProvider",
         "alpha",
@@ -23,6 +24,7 @@
       "types": [
         "ComponentConfig",
         "DirectionProps",
+        "PortalHostProps",
         "SharedStyleObject",
         "SharedStyleValue",
         "SlotOverride",
@@ -39,6 +41,10 @@
     "./Flex": {
       "values": ["Flex"],
       "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]
+    },
+    "./Portal": {
+      "values": ["Portal", "PortalHost"],
+      "types": ["PortalHostProps", "PortalProps"]
     },
     "./ThemeProvider": {
       "values": ["ThemeProvider"],
