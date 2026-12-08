@@ -66,6 +66,7 @@
     "./Pressable": "./src/Pressable/index.ts",
     "./Quote": "./src/Quote/index.ts",
     "./Radio": "./src/Radio/index.ts",
+    "./Rating": "./src/Rating/index.ts",
     "./ScrollArea": "./src/ScrollArea/index.ts",
     "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
@@ -785,6 +786,26 @@
         "require": {
           "types": "./dist/web/Radio.d.cts",
           "default": "./dist/web/Radio.cjs"
+        }
+      },
+      "./Rating": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Rating.d.mts",
+            "default": "./dist/native/Rating.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Rating.d.cts",
+            "default": "./dist/native/Rating.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Rating.d.mts",
+          "default": "./dist/web/Rating.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Rating.d.cts",
+          "default": "./dist/web/Rating.cjs"
         }
       },
       "./ScrollArea": {

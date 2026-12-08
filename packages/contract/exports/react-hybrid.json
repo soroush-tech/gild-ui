@@ -333,6 +333,10 @@
         "RadioThemeConfig"
       ]
     },
+    "./Rating": {
+      "values": ["Rating"],
+      "types": ["RatingOwnerState", "RatingProps", "RatingSlot", "RatingThemeConfig"]
+    },
     "./ScrollArea": {
       "values": ["ScrollArea"],
       "types": [
