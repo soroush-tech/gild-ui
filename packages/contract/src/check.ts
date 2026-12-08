@@ -41,8 +41,8 @@ export const checkAll = async () => {
   })
   const programs = join(contractDir, 'type-tests')
   const typed = await Promise.all(listPrograms(programs).map((name) => runProgram(programs, name)))
-  results.push(...typed.map((r) => ({ ...r, name: `types/${r.name}` })))
   results.push(
+    ...typed.map((r) => ({ ...r, name: `types/${r.name}` })),
     ...checkLayers(packagesDir).map(({ name, problems }) => ({
       name: `guards/${name}`,
       ok: !problems.length,

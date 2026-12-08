@@ -44,6 +44,30 @@ describe('specifiersOf', () => {
     ].join('\n')
     expect(specifiersOf(text)).toEqual(['a', 'b', 'c', './d', 'e', 'f', 'g', 'h', 'i'])
   })
+
+  it('takes the spaces each form allows, in the order of the text', () => {
+    const text = [
+      '/// <reference types="a" />',
+      "export { b } from'b'",
+      "const c = import ( 'c' )",
+      "declare  module\t'd' {}",
+      "import  'e'",
+    ].join('\n')
+    expect(specifiersOf(text)).toEqual(['a', 'b', 'c', 'd', 'e'])
+  })
+
+  it('reads no form without its parenthesis or its spaces', () => {
+    const text = [
+      "const a = require 'a'",
+      "vi.mock 'b'",
+      "declare module'c'",
+      "declaremodule 'd'",
+      "<reference types= 'e'",
+      "const f = imported('f')",
+      "from ('g')",
+    ].join('\n')
+    expect(specifiersOf(text)).toEqual([])
+  })
 })
 
 describe('codeFiles', () => {

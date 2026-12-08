@@ -394,35 +394,17 @@ import type {
   TabsSlots,
 } from '@gild-ui/vue/Tabs'
 import type { Theme } from '@gild-ui/core/theme'
-
-type Equal<A, B> =
-  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
+import type {
+  ElementTyped,
+  EngineTyped,
+  Equal,
+  Inherited,
+  Listener,
+  OptionalStyle,
+  ReactOnly,
+} from '../shared/sameApi'
 
 // --- The exceptions -----------------------------------------------------------
-
-type Listener = `on${Capitalize<string>}`
-/** What React has with no member of the same name in Vue. */
-type ReactOnly =
-  | 'children'
-  | 'className'
-  | 'dangerouslySetInnerHTML'
-  | 'suppressContentEditableWarning'
-  | 'suppressHydrationWarning'
-  | 'defaultChecked'
-  | 'defaultValue'
-  | Listener
-/** The members each engine types by its own sheet entries. */
-type EngineTyped = 'style' | 'slotProps'
-/** The members that name an element, a component or the attributes of the native element. */
-type ElementTyped = 'as' | 'components' | 'inputComponent' | 'inputProps'
-
-/**
- * The members `Web` takes from React's attributes of its element, as React types them: they are not
- * compared. A member of the same name that the component types itself (`color`) is its own prop.
- */
-type Inherited<Web, Attributes> = {
-  [K in keyof Web & keyof Attributes]-?: Equal<Web[K], Attributes[K]> extends true ? K : never
-}[keyof Web & keyof Attributes]
 
 /** The props of `Web` that are `ReactNode`: they are slots in Vue. */
 type NodeProps<Web> = {
@@ -477,10 +459,6 @@ type SlotAttributes<Props> = Props extends { slotProps?: infer Slots }
   : never
 type SameSlotAttributes<Web, Vue> = Equal<SlotAttributes<Web>, SlotAttributes<Vue>>
 
-/** `style` is an optional member in both. */
-type OptionalStyle<Props extends { style?: unknown }> = undefined extends Props['style']
-  ? true
-  : false
 /** Vue takes an optional `style` when React takes one, and none when React takes none. */
 type SameStyle<Web, Vue> = 'style' extends keyof Web
   ? 'style' extends keyof Vue
@@ -620,6 +598,8 @@ interface OwnForms {
   TabList: 'action' | 'slots'
 }
 type OwnForm<Name extends string> = Name extends keyof OwnForms ? OwnForms[Name] : never
+/** The members of `Name` that are not compared as props: its Vue slots and its own forms. */
+type OtherForms<Name extends string, Slots> = keyof Slots | OwnForm<Name>
 
 /** What Vue adds: the `as` of a router link, and `modelValue` for `v-model`. */
 interface VueAdds {
@@ -661,7 +641,7 @@ export const collapse: [
   SameProps<
     WebCollapse,
     VueCollapse,
-    keyof CollapseSlots | OwnForm<'Collapse'>,
+    OtherForms<'Collapse', CollapseSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebCollapse, VueCollapse, VueAdd<'Collapse'>, VueAttributes>,
@@ -673,7 +653,7 @@ export const collapse: [
 ] = [true, true, true, true, true, true, true]
 
 export const fade: [
-  SameProps<WebFade, VueFade, keyof FadeSlots | OwnForm<'Fade'>, WebAttributes<HTMLElement>>,
+  SameProps<WebFade, VueFade, OtherForms<'Fade', FadeSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebFade, VueFade, VueAdd<'Fade'>, VueAttributes>,
   SameSlots<WebFade, FadeSlots, NotSlot<'Fade'>>,
   SameThemeSlots<WebFade, VueFade>,
@@ -683,7 +663,7 @@ export const fade: [
 ] = [true, true, true, true, true, true, true]
 
 export const grow: [
-  SameProps<WebGrow, VueGrow, keyof GrowSlots | OwnForm<'Grow'>, WebAttributes<HTMLElement>>,
+  SameProps<WebGrow, VueGrow, OtherForms<'Grow', GrowSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebGrow, VueGrow, VueAdd<'Grow'>, VueAttributes>,
   SameSlots<WebGrow, GrowSlots, NotSlot<'Grow'>>,
   SameThemeSlots<WebGrow, VueGrow>,
@@ -693,7 +673,7 @@ export const grow: [
 ] = [true, true, true, true, true, true, true]
 
 export const slide: [
-  SameProps<WebSlide, VueSlide, keyof SlideSlots | OwnForm<'Slide'>, WebAttributes<HTMLElement>>,
+  SameProps<WebSlide, VueSlide, OtherForms<'Slide', SlideSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebSlide, VueSlide, VueAdd<'Slide'>, VueAttributes>,
   SameSlots<WebSlide, SlideSlots, NotSlot<'Slide'>>,
   SameThemeSlots<WebSlide, VueSlide>,
@@ -703,7 +683,7 @@ export const slide: [
 ] = [true, true, true, true, true, true, true]
 
 export const zoom: [
-  SameProps<WebZoom, VueZoom, keyof ZoomSlots | OwnForm<'Zoom'>, WebAttributes<HTMLElement>>,
+  SameProps<WebZoom, VueZoom, OtherForms<'Zoom', ZoomSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebZoom, VueZoom, VueAdd<'Zoom'>, VueAttributes>,
   SameSlots<WebZoom, ZoomSlots, NotSlot<'Zoom'>>,
   SameThemeSlots<WebZoom, VueZoom>,
@@ -713,7 +693,7 @@ export const zoom: [
 ] = [true, true, true, true, true, true, true]
 
 export const icon: [
-  SameProps<WebIcon, VueIcon, keyof IconSlots | OwnForm<'Icon'>, WebSvgAttributes<SVGSVGElement>>,
+  SameProps<WebIcon, VueIcon, OtherForms<'Icon', IconSlots>, WebSvgAttributes<SVGSVGElement>>,
   OnlyAdds<WebIcon, VueIcon, VueAdd<'Icon'>, VueSvgAttributes>,
   SameSlots<WebIcon, IconSlots, NotSlot<'Icon'>>,
   SameThemeSlots<WebIcon, VueIcon>,
@@ -725,7 +705,7 @@ export const circularProgress: [
   SameProps<
     WebCircularProgress,
     VueCircularProgress,
-    keyof CircularProgressSlots | OwnForm<'CircularProgress'>,
+    OtherForms<'CircularProgress', CircularProgressSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebCircularProgress, VueCircularProgress, VueAdd<'CircularProgress'>, VueAttributes>,
@@ -739,7 +719,7 @@ export const linearProgress: [
   SameProps<
     WebLinearProgress,
     VueLinearProgress,
-    keyof LinearProgressSlots | OwnForm<'LinearProgress'>,
+    OtherForms<'LinearProgress', LinearProgressSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebLinearProgress, VueLinearProgress, VueAdd<'LinearProgress'>, VueAttributes>,
@@ -753,7 +733,7 @@ export const skeleton: [
   SameProps<
     WebSkeleton,
     VueSkeleton,
-    keyof SkeletonSlots | OwnForm<'Skeleton'>,
+    OtherForms<'Skeleton', SkeletonSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebSkeleton, VueSkeleton, VueAdd<'Skeleton'>, VueAttributes>,
@@ -767,7 +747,7 @@ export const image: [
   SameProps<
     WebImage,
     VueImage,
-    keyof ImageSlots | OwnForm<'Image'>,
+    OtherForms<'Image', ImageSlots>,
     WebImgAttributes<HTMLImageElement>
   >,
   OnlyAdds<WebImage, VueImage, VueAdd<'Image'>, VueImgAttributes>,
@@ -779,7 +759,7 @@ export const image: [
 ] = [true, true, true, true, true, true, true]
 
 export const paper: [
-  SameProps<WebPaper, VuePaper, keyof PaperSlots | OwnForm<'Paper'>, WebAttributes<HTMLElement>>,
+  SameProps<WebPaper, VuePaper, OtherForms<'Paper', PaperSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebPaper, VuePaper, VueAdd<'Paper'>, VueAttributes>,
   SameSlots<WebPaper, PaperSlots, NotSlot<'Paper'>>,
   SameThemeSlots<WebPaper, VuePaper>,
@@ -788,12 +768,7 @@ export const paper: [
 ] = [true, true, true, true, true, true]
 
 export const appBar: [
-  SameProps<
-    WebAppBar,
-    VueAppBar,
-    keyof AppBarSlots | OwnForm<'AppBar'>,
-    WebAttributes<HTMLElement>
-  >,
+  SameProps<WebAppBar, VueAppBar, OtherForms<'AppBar', AppBarSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebAppBar, VueAppBar, VueAdd<'AppBar'>, VueAttributes>,
   SameSlots<WebAppBar, AppBarSlots, NotSlot<'AppBar'>>,
   SameThemeSlots<WebAppBar, VueAppBar>,
@@ -802,12 +777,7 @@ export const appBar: [
 ] = [true, true, true, true, true, true]
 
 export const avatar: [
-  SameProps<
-    WebAvatar,
-    VueAvatar,
-    keyof AvatarSlots | OwnForm<'Avatar'>,
-    WebAttributes<HTMLElement>
-  >,
+  SameProps<WebAvatar, VueAvatar, OtherForms<'Avatar', AvatarSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebAvatar, VueAvatar, VueAdd<'Avatar'>, VueAttributes>,
   SameSlots<WebAvatar, AvatarSlots, NotSlot<'Avatar'>>,
   SameThemeSlots<WebAvatar, VueAvatar>,
@@ -816,7 +786,7 @@ export const avatar: [
 ] = [true, true, true, true, true, true]
 
 export const badge: [
-  SameProps<WebBadge, VueBadge, keyof BadgeSlots | OwnForm<'Badge'>, WebAttributes<HTMLElement>>,
+  SameProps<WebBadge, VueBadge, OtherForms<'Badge', BadgeSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebBadge, VueBadge, VueAdd<'Badge'>, VueAttributes>,
   SameSlots<WebBadge, BadgeSlots, NotSlot<'Badge'>>,
   SameThemeSlots<WebBadge, VueBadge>,
@@ -825,7 +795,7 @@ export const badge: [
 ] = [true, true, true, true, true, true]
 
 export const quote: [
-  SameProps<WebQuote, VueQuote, keyof QuoteSlots | OwnForm<'Quote'>, WebAttributes<HTMLElement>>,
+  SameProps<WebQuote, VueQuote, OtherForms<'Quote', QuoteSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebQuote, VueQuote, VueAdd<'Quote'>, VueAttributes>,
   SameSlots<WebQuote, QuoteSlots, NotSlot<'Quote'>>,
   SameThemeSlots<WebQuote, VueQuote>,
@@ -837,7 +807,7 @@ export const backdrop: [
   SameProps<
     WebBackdrop,
     VueBackdrop,
-    keyof BackdropSlots | OwnForm<'Backdrop'>,
+    OtherForms<'Backdrop', BackdropSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebBackdrop, VueBackdrop, VueAdd<'Backdrop'>, VueAttributes>,
@@ -848,12 +818,7 @@ export const backdrop: [
 ] = [true, true, true, true, true, true]
 
 export const portal: [
-  SameProps<
-    WebPortal,
-    VuePortal,
-    keyof PortalSlots | OwnForm<'Portal'>,
-    WebAttributes<HTMLElement>
-  >,
+  SameProps<WebPortal, VuePortal, OtherForms<'Portal', PortalSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebPortal, VuePortal, VueAdd<'Portal'>, VueAttributes>,
   SameSlots<WebPortal, PortalSlots, NotSlot<'Portal'>>,
   SameThemeSlots<WebPortal, VuePortal>,
@@ -865,7 +830,7 @@ export const focusTrap: [
   SameProps<
     WebFocusTrap,
     VueFocusTrap,
-    keyof FocusTrapSlots | OwnForm<'FocusTrap'>,
+    OtherForms<'FocusTrap', FocusTrapSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebFocusTrap, VueFocusTrap, VueAdd<'FocusTrap'>, VueAttributes>,
@@ -879,7 +844,7 @@ export const pressable: [
   SameProps<
     WebPressable,
     VuePressable,
-    keyof PressableSlots | OwnForm<'Pressable'>,
+    OtherForms<'Pressable', PressableSlots>,
     WebButtonAttributes<HTMLButtonElement>
   >,
   OnlyAdds<WebPressable, VuePressable, VueAdd<'Pressable'>, VueButtonAttributes>,
@@ -894,7 +859,7 @@ export const link: [
   SameProps<
     WebLink,
     VueLink,
-    keyof LinkSlots | OwnForm<'Link'>,
+    OtherForms<'Link', LinkSlots>,
     WebAnchorAttributes<HTMLAnchorElement>
   >,
   OnlyAdds<WebLink, VueLink, VueAdd<'Link'>, VueAnchorAttributes>,
@@ -908,7 +873,7 @@ export const buttonGroup: [
   SameProps<
     WebButtonGroup,
     VueButtonGroup,
-    keyof ButtonGroupSlots | OwnForm<'ButtonGroup'>,
+    OtherForms<'ButtonGroup', ButtonGroupSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebButtonGroup, VueButtonGroup, VueAdd<'ButtonGroup'>, VueAttributes>,
@@ -919,12 +884,7 @@ export const buttonGroup: [
 ] = [true, true, true, true, true, true]
 
 export const fab: [
-  SameProps<
-    WebFab,
-    VueFab,
-    keyof FabSlots | OwnForm<'Fab'>,
-    WebButtonAttributes<HTMLButtonElement>
-  >,
+  SameProps<WebFab, VueFab, OtherForms<'Fab', FabSlots>, WebButtonAttributes<HTMLButtonElement>>,
   OnlyAdds<WebFab, VueFab, VueAdd<'Fab'>, VueButtonAttributes>,
   SameSlots<WebFab, FabSlots, NotSlot<'Fab'>>,
   SameThemeSlots<WebFab, VueFab>,
@@ -933,12 +893,7 @@ export const fab: [
 ] = [true, true, true, true, true, true]
 
 export const form: [
-  SameProps<
-    WebForm,
-    VueForm,
-    keyof FormSlots | OwnForm<'Form'>,
-    WebFormAttributes<HTMLFormElement>
-  >,
+  SameProps<WebForm, VueForm, OtherForms<'Form', FormSlots>, WebFormAttributes<HTMLFormElement>>,
   OnlyAdds<WebForm, VueForm, VueAdd<'Form'>, VueFormAttributes>,
   SameSlots<WebForm, FormSlots, NotSlot<'Form'>>,
   SameThemeSlots<WebForm, VueForm>,
@@ -947,7 +902,7 @@ export const form: [
 ] = [true, true, true, true, true, true]
 
 export const grid: [
-  SameProps<WebGrid, VueGrid, keyof GridSlots | OwnForm<'Grid'>, WebAttributes<HTMLElement>>,
+  SameProps<WebGrid, VueGrid, OtherForms<'Grid', GridSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebGrid, VueGrid, VueAdd<'Grid'>, VueAttributes>,
   SameSlots<WebGrid, GridSlots, NotSlot<'Grid'>>,
   SameThemeSlots<WebGrid, VueGrid>,
@@ -959,7 +914,7 @@ export const scrollArea: [
   SameProps<
     WebScrollArea,
     VueScrollArea,
-    keyof ScrollAreaSlots | OwnForm<'ScrollArea'>,
+    OtherForms<'ScrollArea', ScrollAreaSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebScrollArea, VueScrollArea, VueAdd<'ScrollArea'>, VueAttributes>,
@@ -973,7 +928,7 @@ export const accordion: [
   SameProps<
     WebAccordion,
     VueAccordion,
-    keyof AccordionSlots | OwnForm<'Accordion'>,
+    OtherForms<'Accordion', AccordionSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebAccordion, VueAccordion, VueAdd<'Accordion'>, VueAttributes>,
@@ -988,7 +943,7 @@ export const accordionGroup: [
   SameProps<
     WebAccordionGroup,
     VueAccordionGroup,
-    keyof AccordionGroupSlots | OwnForm<'AccordionGroup'>,
+    OtherForms<'AccordionGroup', AccordionGroupSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebAccordionGroup, VueAccordionGroup, VueAdd<'AccordionGroup'>, VueAttributes>,
@@ -1002,7 +957,7 @@ export const accordionSummary: [
   SameProps<
     WebAccordionSummary,
     VueAccordionSummary,
-    keyof AccordionSummarySlots | OwnForm<'AccordionSummary'>,
+    OtherForms<'AccordionSummary', AccordionSummarySlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebAccordionSummary, VueAccordionSummary, VueAdd<'AccordionSummary'>, VueAttributes>,
@@ -1016,7 +971,7 @@ export const accordionDetails: [
   SameProps<
     WebAccordionDetails,
     VueAccordionDetails,
-    keyof AccordionDetailsSlots | OwnForm<'AccordionDetails'>,
+    OtherForms<'AccordionDetails', AccordionDetailsSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebAccordionDetails, VueAccordionDetails, VueAdd<'AccordionDetails'>, VueAttributes>,
@@ -1030,7 +985,7 @@ export const accordionActions: [
   SameProps<
     WebAccordionActions,
     VueAccordionActions,
-    keyof AccordionActionsSlots | OwnForm<'AccordionActions'>,
+    OtherForms<'AccordionActions', AccordionActionsSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebAccordionActions, VueAccordionActions, VueAdd<'AccordionActions'>, VueAttributes>,
@@ -1041,7 +996,7 @@ export const accordionActions: [
 ] = [true, true, true, true, true, true]
 
 export const alert: [
-  SameProps<WebAlert, VueAlert, keyof AlertSlots | OwnForm<'Alert'>, WebAttributes<HTMLElement>>,
+  SameProps<WebAlert, VueAlert, OtherForms<'Alert', AlertSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebAlert, VueAlert, VueAdd<'Alert'>, VueAttributes>,
   SameSlots<WebAlert, AlertSlots, NotSlot<'Alert'>>,
   SameThemeSlots<WebAlert, VueAlert>,
@@ -1053,7 +1008,7 @@ export const alertTitle: [
   SameProps<
     WebAlertTitle,
     VueAlertTitle,
-    keyof AlertTitleSlots | OwnForm<'AlertTitle'>,
+    OtherForms<'AlertTitle', AlertTitleSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebAlertTitle, VueAlertTitle, VueAdd<'AlertTitle'>, VueAttributes>,
@@ -1067,7 +1022,7 @@ export const breadcrumbs: [
   SameProps<
     WebBreadcrumbs,
     VueBreadcrumbs,
-    keyof BreadcrumbsSlots | OwnForm<'Breadcrumbs'>,
+    OtherForms<'Breadcrumbs', BreadcrumbsSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebBreadcrumbs, VueBreadcrumbs, VueAdd<'Breadcrumbs'>, VueAttributes>,
@@ -1078,7 +1033,7 @@ export const breadcrumbs: [
 ] = [true, true, true, true, true, true]
 
 export const card: [
-  SameProps<WebCard, VueCard, keyof CardSlots | OwnForm<'Card'>, WebAttributes<HTMLElement>>,
+  SameProps<WebCard, VueCard, OtherForms<'Card', CardSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebCard, VueCard, VueAdd<'Card'>, VueAttributes>,
   SameSlots<WebCard, CardSlots, NotSlot<'Card'>>,
   SameThemeSlots<WebCard, VueCard>,
@@ -1087,7 +1042,7 @@ export const card: [
 ] = [true, true, true, true, true, true]
 
 export const chip: [
-  SameProps<WebChip, VueChip, keyof ChipSlots | OwnForm<'Chip'>, WebAttributes<HTMLElement>>,
+  SameProps<WebChip, VueChip, OtherForms<'Chip', ChipSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebChip, VueChip, VueAdd<'Chip'>, VueAttributes>,
   SameSlots<WebChip, ChipSlots, NotSlot<'Chip'>>,
   SameThemeSlots<WebChip, VueChip>,
@@ -1099,7 +1054,7 @@ export const pagination: [
   SameProps<
     WebPagination,
     VuePagination,
-    keyof PaginationSlots | OwnForm<'Pagination'>,
+    OtherForms<'Pagination', PaginationSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebPagination, VuePagination, VueAdd<'Pagination'>, VueAttributes>,
@@ -1114,7 +1069,7 @@ export const paginationItem: [
   SameProps<
     WebPaginationItem,
     VuePaginationItem,
-    keyof PaginationItemSlots | OwnForm<'PaginationItem'>,
+    OtherForms<'PaginationItem', PaginationItemSlots>,
     WebButtonAttributes<HTMLButtonElement>
   >,
   OnlyAdds<WebPaginationItem, VuePaginationItem, VueAdd<'PaginationItem'>, VueButtonAttributes>,
@@ -1128,7 +1083,7 @@ export const fabMenu: [
   SameProps<
     WebFabMenu,
     VueFabMenu,
-    keyof FabMenuSlots | OwnForm<'FabMenu'>,
+    OtherForms<'FabMenu', FabMenuSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebFabMenu, VueFabMenu, VueAdd<'FabMenu'>, VueAttributes>,
@@ -1143,7 +1098,7 @@ export const fabMenuItem: [
   SameProps<
     WebFabMenuItem,
     VueFabMenuItem,
-    keyof FabMenuItemSlots | OwnForm<'FabMenuItem'>,
+    OtherForms<'FabMenuItem', FabMenuItemSlots>,
     WebButtonAttributes<HTMLButtonElement>
   >,
   OnlyAdds<WebFabMenuItem, VueFabMenuItem, VueAdd<'FabMenuItem'>, VueButtonAttributes>,
@@ -1157,7 +1112,7 @@ export const navTree: [
   SameProps<
     WebNavTree,
     VueNavTree,
-    keyof NavTreeSlots | OwnForm<'NavTree'>,
+    OtherForms<'NavTree', NavTreeSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebNavTree, VueNavTree, VueAdd<'NavTree'>, VueAttributes>,
@@ -1171,7 +1126,7 @@ export const navGroup: [
   SameProps<
     WebNavGroup,
     VueNavGroup,
-    keyof NavGroupSlots | OwnForm<'NavGroup'>,
+    OtherForms<'NavGroup', NavGroupSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebNavGroup, VueNavGroup, VueAdd<'NavGroup'>, VueAttributes>,
@@ -1185,7 +1140,7 @@ export const navLink: [
   SameProps<
     WebNavLink,
     VueNavLink,
-    keyof NavLinkSlots | OwnForm<'NavLink'>,
+    OtherForms<'NavLink', NavLinkSlots>,
     WebAnchorAttributes<HTMLAnchorElement>
   >,
   OnlyAdds<WebNavLink, VueNavLink, VueAdd<'NavLink'>, VueAnchorAttributes>,
@@ -1199,7 +1154,7 @@ export const sidebar: [
   SameProps<
     WebSidebar,
     VueSidebar,
-    keyof SidebarSlots | OwnForm<'Sidebar'>,
+    OtherForms<'Sidebar', SidebarSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebSidebar, VueSidebar, VueAdd<'Sidebar'>, VueAttributes>,
@@ -1213,7 +1168,7 @@ export const sidebarItem: [
   SameProps<
     WebSidebarItem,
     VueSidebarItem,
-    keyof SidebarItemSlots | OwnForm<'SidebarItem'>,
+    OtherForms<'SidebarItem', SidebarItemSlots>,
     WebButtonAttributes<HTMLButtonElement>
   >,
   OnlyAdds<WebSidebarItem, VueSidebarItem, VueAdd<'SidebarItem'>, VueButtonAttributes>,
@@ -1228,7 +1183,7 @@ export const toggleButton: [
   SameProps<
     WebToggleButton,
     VueToggleButton,
-    keyof ToggleButtonSlots | OwnForm<'ToggleButton'>,
+    OtherForms<'ToggleButton', ToggleButtonSlots>,
     WebButtonAttributes<HTMLButtonElement>
   >,
   OnlyAdds<WebToggleButton, VueToggleButton, VueAdd<'ToggleButton'>, VueButtonAttributes>,
@@ -1243,7 +1198,7 @@ export const toggleButtonGroup: [
   SameProps<
     WebToggleButtonGroup,
     VueToggleButtonGroup,
-    keyof ToggleButtonGroupSlots | OwnForm<'ToggleButtonGroup'>,
+    OtherForms<'ToggleButtonGroup', ToggleButtonGroupSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebToggleButtonGroup, VueToggleButtonGroup, VueAdd<'ToggleButtonGroup'>, VueAttributes>,
@@ -1258,7 +1213,7 @@ export const formControl: [
   SameProps<
     WebFormControl,
     VueFormControl,
-    keyof FormControlSlots | OwnForm<'FormControl'>,
+    OtherForms<'FormControl', FormControlSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebFormControl, VueFormControl, VueAdd<'FormControl'>, VueAttributes>,
@@ -1272,7 +1227,7 @@ export const formLabel: [
   SameProps<
     WebFormLabel,
     VueFormLabel,
-    keyof FormLabelSlots | OwnForm<'FormLabel'>,
+    OtherForms<'FormLabel', FormLabelSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebFormLabel, VueFormLabel, VueAdd<'FormLabel'>, VueAttributes>,
@@ -1286,7 +1241,7 @@ export const formHelperText: [
   SameProps<
     WebFormHelperText,
     VueFormHelperText,
-    keyof FormHelperTextSlots | OwnForm<'FormHelperText'>,
+    OtherForms<'FormHelperText', FormHelperTextSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebFormHelperText, VueFormHelperText, VueAdd<'FormHelperText'>, VueAttributes>,
@@ -1300,7 +1255,7 @@ export const popover: [
   SameProps<
     WebPopover,
     VuePopover,
-    keyof PopoverSlots | OwnForm<'Popover'>,
+    OtherForms<'Popover', PopoverSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebPopover, VuePopover, VueAdd<'Popover'>, VueAttributes>,
@@ -1312,12 +1267,7 @@ export const popover: [
 ] = [true, true, true, true, true, true, true]
 
 export const drawer: [
-  SameProps<
-    WebDrawer,
-    VueDrawer,
-    keyof DrawerSlots | OwnForm<'Drawer'>,
-    WebAttributes<HTMLElement>
-  >,
+  SameProps<WebDrawer, VueDrawer, OtherForms<'Drawer', DrawerSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebDrawer, VueDrawer, VueAdd<'Drawer'>, VueAttributes>,
   SameSlots<WebDrawer, DrawerSlots, NotSlot<'Drawer'>>,
   SameThemeSlots<WebDrawer, VueDrawer>,
@@ -1330,7 +1280,7 @@ export const drawerToggle: [
   SameProps<
     WebDrawerToggle,
     VueDrawerToggle,
-    keyof DrawerToggleSlots | OwnForm<'DrawerToggle'>,
+    OtherForms<'DrawerToggle', DrawerToggleSlots>,
     WebButtonAttributes<HTMLButtonElement>
   >,
   OnlyAdds<WebDrawerToggle, VueDrawerToggle, VueAdd<'DrawerToggle'>, VueButtonAttributes>,
@@ -1344,7 +1294,7 @@ export const snackbar: [
   SameProps<
     WebSnackbar,
     VueSnackbar,
-    keyof SnackbarSlots | OwnForm<'Snackbar'>,
+    OtherForms<'Snackbar', SnackbarSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebSnackbar, VueSnackbar, VueAdd<'Snackbar'>, VueAttributes>,
@@ -1359,7 +1309,7 @@ export const checkbox: [
   SameProps<
     WebCheckbox,
     VueCheckbox,
-    keyof CheckboxSlots | OwnForm<'Checkbox'>,
+    OtherForms<'Checkbox', CheckboxSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebCheckbox, VueCheckbox, VueAdd<'Checkbox'>, VueAttributes>,
@@ -1371,7 +1321,7 @@ export const checkbox: [
 ] = [true, true, true, true, true, true, true]
 
 export const radio: [
-  SameProps<WebRadio, VueRadio, keyof RadioSlots | OwnForm<'Radio'>, WebAttributes<HTMLElement>>,
+  SameProps<WebRadio, VueRadio, OtherForms<'Radio', RadioSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebRadio, VueRadio, VueAdd<'Radio'>, VueAttributes>,
   SameSlots<WebRadio, RadioSlots, NotSlot<'Radio'>>,
   SameThemeSlots<WebRadio, VueRadio>,
@@ -1381,12 +1331,7 @@ export const radio: [
 ] = [true, true, true, true, true, true, true]
 
 export const switchControl: [
-  SameProps<
-    WebSwitch,
-    VueSwitch,
-    keyof SwitchSlots | OwnForm<'Switch'>,
-    WebAttributes<HTMLElement>
-  >,
+  SameProps<WebSwitch, VueSwitch, OtherForms<'Switch', SwitchSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebSwitch, VueSwitch, VueAdd<'Switch'>, VueAttributes>,
   SameSlots<WebSwitch, SwitchSlots, NotSlot<'Switch'>>,
   SameThemeSlots<WebSwitch, VueSwitch>,
@@ -1407,7 +1352,7 @@ export const nativeSelect: [
   SameProps<
     WebNativeSelect,
     VueNativeSelect,
-    keyof NativeSelectSlots | OwnForm<'NativeSelect'>,
+    OtherForms<'NativeSelect', NativeSelectSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebNativeSelect, VueNativeSelect, VueAdd<'NativeSelect'>, VueAttributes>,
@@ -1422,7 +1367,7 @@ export const numberInput: [
   SameProps<
     WebNumberInput,
     VueNumberInput,
-    keyof NumberInputSlots | OwnForm<'NumberInput'>,
+    OtherForms<'NumberInput', NumberInputSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebNumberInput, VueNumberInput, VueAdd<'NumberInput'>, VueAttributes>,
@@ -1434,12 +1379,7 @@ export const numberInput: [
 ] = [true, true, true, true, true, true, true]
 
 export const rating: [
-  SameProps<
-    WebRating,
-    VueRating,
-    keyof RatingSlots | OwnForm<'Rating'>,
-    WebAttributes<HTMLElement>
-  >,
+  SameProps<WebRating, VueRating, OtherForms<'Rating', RatingSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebRating, VueRating, VueAdd<'Rating'>, VueAttributes>,
   SameSlots<WebRating, RatingSlots, NotSlot<'Rating'>>,
   SameThemeSlots<WebRating, VueRating>,
@@ -1452,7 +1392,7 @@ export const rangeInput: [
   SameProps<
     WebRangeInput,
     VueRangeInput,
-    keyof RangeInputSlots | OwnForm<'RangeInput'>,
+    OtherForms<'RangeInput', RangeInputSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebRangeInput, VueRangeInput, VueAdd<'RangeInput'>, VueAttributes>,
@@ -1471,7 +1411,7 @@ export const autocomplete: [
   SameProps<
     WebStringAutocomplete,
     VueStringAutocomplete,
-    keyof AutocompleteSlots<string> | OwnForm<'Autocomplete'>,
+    OtherForms<'Autocomplete', AutocompleteSlots<string>>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebStringAutocomplete, VueStringAutocomplete, VueAdd<'Autocomplete'>, VueAttributes>,
@@ -1489,7 +1429,7 @@ export const transferList: [
   SameProps<
     WebTransferList,
     VueTransferList,
-    keyof TransferListSlots | OwnForm<'TransferList'>,
+    OtherForms<'TransferList', TransferListSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebTransferList, VueTransferList, VueAdd<'TransferList'>, VueAttributes>,
@@ -1504,7 +1444,7 @@ export const tooltip: [
   SameProps<
     WebTooltip,
     VueTooltip,
-    keyof TooltipSlots | OwnForm<'Tooltip'>,
+    OtherForms<'Tooltip', TooltipSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebTooltip, VueTooltip, VueAdd<'Tooltip'>, VueAttributes>,
@@ -1517,7 +1457,7 @@ export const tooltip: [
 
 // It renders nothing of its own: it has no element, so no attributes.
 export const tooltipGroup: [
-  SameProps<WebTooltipGroup, VueTooltipGroup, keyof TooltipGroupSlots | OwnForm<'TooltipGroup'>>,
+  SameProps<WebTooltipGroup, VueTooltipGroup, OtherForms<'TooltipGroup', TooltipGroupSlots>>,
   OnlyAdds<WebTooltipGroup, VueTooltipGroup, VueAdd<'TooltipGroup'>>,
   SameSlots<WebTooltipGroup, TooltipGroupSlots, NotSlot<'TooltipGroup'>>,
   SameThemeSlots<WebTooltipGroup, VueTooltipGroup>,
@@ -1525,7 +1465,7 @@ export const tooltipGroup: [
 ] = [true, true, true, true, true]
 
 export const menu: [
-  SameProps<WebMenu, VueMenu, keyof MenuSlots | OwnForm<'Menu'>, WebAttributes<HTMLElement>>,
+  SameProps<WebMenu, VueMenu, OtherForms<'Menu', MenuSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebMenu, VueMenu, VueAdd<'Menu'>, VueAttributes>,
   SameSlots<WebMenu, MenuSlots, NotSlot<'Menu'>, 'trigger'>,
   SameThemeSlots<WebMenu, VueMenu>,
@@ -1538,7 +1478,7 @@ export const contextMenu: [
   SameProps<
     WebContextMenu,
     VueContextMenu,
-    keyof ContextMenuSlots | OwnForm<'ContextMenu'>,
+    OtherForms<'ContextMenu', ContextMenuSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebContextMenu, VueContextMenu, VueAdd<'ContextMenu'>, VueAttributes>,
@@ -1553,7 +1493,7 @@ export const menuList: [
   SameProps<
     WebMenuList,
     VueMenuList,
-    keyof MenuListSlots | OwnForm<'MenuList'>,
+    OtherForms<'MenuList', MenuListSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebMenuList, VueMenuList, VueAdd<'MenuList'>, VueAttributes>,
@@ -1578,7 +1518,7 @@ export const menuDivider: [
   SameProps<
     WebMenuDivider,
     VueMenuDivider,
-    keyof MenuDividerSlots | OwnForm<'MenuDivider'>,
+    OtherForms<'MenuDivider', MenuDividerSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebMenuDivider, VueMenuDivider, VueAdd<'MenuDivider'>, VueAttributes>,
@@ -1592,7 +1532,7 @@ export const menuItem: [
   SameProps<
     WebMenuItem,
     VueMenuItem,
-    keyof MenuItemSlots | OwnForm<'MenuItem'>,
+    OtherForms<'MenuItem', MenuItemSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebMenuItem, VueMenuItem, VueAdd<'MenuItem'>, VueAttributes>,
@@ -1609,7 +1549,7 @@ export const table: [
   SameProps<
     WebTable,
     VueTable,
-    keyof TableSlots | OwnForm<'Table'>,
+    OtherForms<'Table', TableSlots>,
     WebTableAttributes<HTMLTableElement>
   >,
   OnlyAdds<WebTable, VueTable, VueAdd<'Table'>, VueTableAttributes>,
@@ -1623,7 +1563,7 @@ export const tableHead: [
   SameProps<
     WebTableHead,
     VueTableHead,
-    keyof TableHeadSlots | OwnForm<'TableHead'>,
+    OtherForms<'TableHead', TableHeadSlots>,
     WebAttributes<HTMLTableSectionElement>
   >,
   OnlyAdds<WebTableHead, VueTableHead, VueAdd<'TableHead'>, VueAttributes>,
@@ -1637,7 +1577,7 @@ export const tableBody: [
   SameProps<
     WebTableBody,
     VueTableBody,
-    keyof TableBodySlots | OwnForm<'TableBody'>,
+    OtherForms<'TableBody', TableBodySlots>,
     WebAttributes<HTMLTableSectionElement>
   >,
   OnlyAdds<WebTableBody, VueTableBody, VueAdd<'TableBody'>, VueAttributes>,
@@ -1651,7 +1591,7 @@ export const tableFooter: [
   SameProps<
     WebTableFooter,
     VueTableFooter,
-    keyof TableFooterSlots | OwnForm<'TableFooter'>,
+    OtherForms<'TableFooter', TableFooterSlots>,
     WebAttributes<HTMLTableSectionElement>
   >,
   OnlyAdds<WebTableFooter, VueTableFooter, VueAdd<'TableFooter'>, VueAttributes>,
@@ -1665,7 +1605,7 @@ export const tableRow: [
   SameProps<
     WebTableRow,
     VueTableRow,
-    keyof TableRowSlots | OwnForm<'TableRow'>,
+    OtherForms<'TableRow', TableRowSlots>,
     WebAttributes<HTMLTableRowElement>
   >,
   OnlyAdds<WebTableRow, VueTableRow, VueAdd<'TableRow'>, VueAttributes>,
@@ -1679,7 +1619,7 @@ export const tableCell: [
   SameProps<
     WebTableCell,
     VueTableCell,
-    keyof TableCellSlots | OwnForm<'TableCell'>,
+    OtherForms<'TableCell', TableCellSlots>,
     WebThAttributes<HTMLTableCellElement>
   >,
   OnlyAdds<WebTableCell, VueTableCell, VueAdd<'TableCell'>, VueThAttributes>,
@@ -1693,7 +1633,7 @@ export const tableContainer: [
   SameProps<
     WebTableContainer,
     VueTableContainer,
-    keyof TableContainerSlots | OwnForm<'TableContainer'>,
+    OtherForms<'TableContainer', TableContainerSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebTableContainer, VueTableContainer, VueAdd<'TableContainer'>, VueAttributes>,
@@ -1707,7 +1647,7 @@ export const tablePagination: [
   SameProps<
     WebTablePagination,
     VueTablePagination,
-    keyof TablePaginationSlots | OwnForm<'TablePagination'>,
+    OtherForms<'TablePagination', TablePaginationSlots>,
     WebThAttributes<HTMLTableCellElement>
   >,
   OnlyAdds<WebTablePagination, VueTablePagination, VueAdd<'TablePagination'>, VueThAttributes>,
@@ -1725,7 +1665,7 @@ export const tablePaginationActions: [
   SameProps<
     WebTablePaginationActions,
     VueTablePaginationActions,
-    keyof TablePaginationActionsSlots | OwnForm<'TablePaginationActions'>,
+    OtherForms<'TablePaginationActions', TablePaginationActionsSlots>,
     WebAttributes<HTMLDivElement>
   >,
   OnlyAdds<
@@ -1749,7 +1689,7 @@ export const tableSortLabel: [
   SameProps<
     WebTableSortLabel,
     VueTableSortLabel,
-    keyof TableSortLabelSlots | OwnForm<'TableSortLabel'>,
+    OtherForms<'TableSortLabel', TableSortLabelSlots>,
     WebButtonAttributes<HTMLButtonElement>
   >,
   OnlyAdds<WebTableSortLabel, VueTableSortLabel, VueAdd<'TableSortLabel'>, VueButtonAttributes>,
@@ -1765,11 +1705,7 @@ export const tableSortLabel: [
 type WebAnyTableControl = WebTableControl<unknown>
 type VueAnyTableControl = VueTableControl<unknown>
 export const tableControl: [
-  SameProps<
-    WebAnyTableControl,
-    VueAnyTableControl,
-    keyof TableControlSlots | OwnForm<'TableControl'>
-  >,
+  SameProps<WebAnyTableControl, VueAnyTableControl, OtherForms<'TableControl', TableControlSlots>>,
   OnlyAdds<WebAnyTableControl, VueAnyTableControl, VueAdd<'TableControl'>>,
   SameSlots<WebAnyTableControl, TableControlSlots, NotSlot<'TableControl'>>,
   SameThemeSlots<WebAnyTableControl, VueAnyTableControl>,
@@ -1779,7 +1715,7 @@ export const tableControl: [
 // --- The tabs --------------------------------------------------------------------
 
 export const tabs: [
-  SameProps<WebTabs, VueTabs, keyof TabsSlots | OwnForm<'Tabs'>, WebAttributes<HTMLElement>>,
+  SameProps<WebTabs, VueTabs, OtherForms<'Tabs', TabsSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebTabs, VueTabs, VueAdd<'Tabs'>, VueAttributes>,
   SameSlots<WebTabs, TabsSlots, NotSlot<'Tabs'>>,
   SameThemeSlots<WebTabs, VueTabs>,
@@ -1792,7 +1728,7 @@ export const tabList: [
   SameProps<
     WebTabList,
     VueTabList,
-    keyof TabListSlots | OwnForm<'TabList'>,
+    OtherForms<'TabList', TabListSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebTabList, VueTabList, VueAdd<'TabList'>, VueAttributes>,
@@ -1805,7 +1741,7 @@ export const tabList: [
 
 // It provides the value to its tabs and panels and renders nothing of its own: no attributes.
 export const tabContext: [
-  SameProps<WebTabContext, VueTabContext, keyof TabContextSlots | OwnForm<'TabContext'>>,
+  SameProps<WebTabContext, VueTabContext, OtherForms<'TabContext', TabContextSlots>>,
   OnlyAdds<WebTabContext, VueTabContext, VueAdd<'TabContext'>>,
   SameSlots<WebTabContext, TabContextSlots, NotSlot<'TabContext'>>,
   SameThemeSlots<WebTabContext, VueTabContext>,
@@ -1815,7 +1751,7 @@ export const tabContext: [
 ] = [true, true, true, true, true, true, true]
 
 export const tab: [
-  SameProps<WebTab, VueTab, keyof TabSlots | OwnForm<'Tab'>, WebAttributes<HTMLElement>>,
+  SameProps<WebTab, VueTab, OtherForms<'Tab', TabSlots>, WebAttributes<HTMLElement>>,
   OnlyAdds<WebTab, VueTab, VueAdd<'Tab'>, VueAttributes>,
   SameSlots<WebTab, TabSlots, NotSlot<'Tab'>>,
   SameThemeSlots<WebTab, VueTab>,
@@ -1828,7 +1764,7 @@ export const tabPanel: [
   SameProps<
     WebTabPanel,
     VueTabPanel,
-    keyof TabPanelSlots | OwnForm<'TabPanel'>,
+    OtherForms<'TabPanel', TabPanelSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebTabPanel, VueTabPanel, VueAdd<'TabPanel'>, VueAttributes>,
@@ -1842,7 +1778,7 @@ export const tabScrollButton: [
   SameProps<
     WebTabScrollButton,
     VueTabScrollButton,
-    keyof TabScrollButtonSlots | OwnForm<'TabScrollButton'>,
+    OtherForms<'TabScrollButton', TabScrollButtonSlots>,
     WebAttributes<HTMLElement>
   >,
   OnlyAdds<WebTabScrollButton, VueTabScrollButton, VueAdd<'TabScrollButton'>, VueAttributes>,

@@ -10,13 +10,20 @@ export interface LayerCheck {
 /** The file names whose text is code: sources, tests, configuration and built files. */
 const CODE = /\.(?:[cm]?[jt]sx?|vue)$/
 
-/** What names a module in code: an import, an export, `import()`, `require()`, a mock, `declare module`, a type reference. */
-const SPECIFIER =
-  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|\bmock\(\s*|\bdeclare\s+module\s+|<reference\s+types=)['"]([^'"]+)['"]/g
+/**
+ * What names a module in code: an import, an export, `import()`, `require()` and a mock; and a
+ * declaration, `declare module` and a type reference. Two expressions, each simple enough to read.
+ */
+const SPECIFIERS = [
+  /\b(?:from|import(?:\s*\()?|require\(|mock\()\s*['"]([^'"]+)['"]/g,
+  /(?:\bdeclare\s+module\s+|<reference\s+types=)['"]([^'"]+)['"]/g,
+]
 
-/** The modules `text` names. */
+/** The modules `text` names, in the order they appear. */
 export const specifiersOf = (text: string): string[] =>
-  [...text.matchAll(SPECIFIER)].map(([, specifier]) => specifier)
+  SPECIFIERS.flatMap((form) => [...text.matchAll(form)])
+    .toSorted((a, b) => a.index - b.index)
+    .map(([, specifier]) => specifier)
 
 /** The code files under `dir`, at any depth, without `node_modules`, `coverage` and the folders in `skip`. */
 export const codeFiles = (dir: string, skip: readonly string[] = []): string[] =>

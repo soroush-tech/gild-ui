@@ -34,33 +34,18 @@ import type {
   PreviewSlotProps as VuePreviewSlots,
   PreviewSlots,
 } from '@gild-ui/vue-markdown/Preview'
-
-type Equal<A, B> =
-  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
-
-type Listener = `on${Capitalize<string>}`
-/** What React has with no member of the same name in Vue. */
-type ReactOnly =
-  | 'children'
-  | 'className'
-  | 'dangerouslySetInnerHTML'
-  | 'suppressContentEditableWarning'
-  | 'suppressHydrationWarning'
-  | 'defaultChecked'
-  | 'defaultValue'
-  | Listener
-/** The members each engine types by its own sheet entries. */
-type EngineTyped = 'style' | 'slotProps'
-/** The members that name an element, a component or the attributes of the native element. */
-type ElementTyped = 'as' | 'components' | 'inputComponent' | 'inputProps'
-
-/**
- * The members `Web` takes from React's attributes of its element, as React types them: they are not
- * compared. A member of the same name that the component types itself (`color`) is its own prop.
- */
-type Inherited<Web, Attributes> = {
-  [K in keyof Web & keyof Attributes]-?: Equal<Web[K], Attributes[K]> extends true ? K : never
-}[keyof Web & keyof Attributes]
+import type {
+  ElementTyped,
+  EngineTyped,
+  Equal,
+  Inherited,
+  Listener,
+  OptionalStyle,
+  ReactOnly,
+  RootAttributes,
+  SlotAttributes,
+  SlotKeys,
+} from '../shared/sameApi'
 
 type Kept<Web, Attributes> = Omit<
   Web,
@@ -80,22 +65,6 @@ type SameProps<Web, Vue, Attributes = object> = Equal<
 type OnlyAdds<Web, Vue, Attributes = object> = [
   Exclude<keyof Vue, keyof Web | Listener | 'class' | keyof Attributes>,
 ] extends [never]
-  ? true
-  : false
-
-type SlotKeys<Props extends { slotProps?: object }> = keyof NonNullable<Props['slotProps']>
-type SlotAttributes<Props extends { slotProps?: Record<string, object | undefined> }> = {
-  [S in keyof NonNullable<Props['slotProps']>]: Omit<
-    NonNullable<NonNullable<Props['slotProps']>[S]>,
-    'style'
-  >
-}
-/** The attributes of the `root` slot other than its style. */
-type RootAttributes<Props extends { slotProps?: { root?: object } }> = Omit<
-  NonNullable<NonNullable<Props['slotProps']>['root']>,
-  'style'
->
-type OptionalStyle<Props extends { style?: unknown }> = undefined extends Props['style']
   ? true
   : false
 
