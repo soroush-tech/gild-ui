@@ -88,6 +88,7 @@
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./ToggleButton": "./src/ToggleButton/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
+    "./TransferList": "./src/TransferList/index.ts",
     "./Typography": "./src/Typography/index.ts",
     "./View": "./src/View/index.ts",
     "./Zoom": "./src/Zoom/index.ts",
@@ -1240,6 +1241,26 @@
         "require": {
           "types": "./dist/web/Tooltip.d.cts",
           "default": "./dist/web/Tooltip.cjs"
+        }
+      },
+      "./TransferList": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/TransferList.d.mts",
+            "default": "./dist/native/TransferList.mjs"
+          },
+          "require": {
+            "types": "./dist/web/TransferList.d.cts",
+            "default": "./dist/native/TransferList.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/TransferList.d.mts",
+          "default": "./dist/web/TransferList.mjs"
+        },
+        "require": {
+          "types": "./dist/web/TransferList.d.cts",
+          "default": "./dist/web/TransferList.cjs"
         }
       },
       "./Typography": {

@@ -127,6 +127,8 @@ import type * as WebToggleButton from '@gild-ui/react/ToggleButton'
 import type * as HybridToggleButton from '@gild-ui/react-hybrid/ToggleButton'
 import type * as WebTooltip from '@gild-ui/react/Tooltip'
 import type * as HybridTooltip from '@gild-ui/react-hybrid/Tooltip'
+import type * as WebTransferList from '@gild-ui/react/TransferList'
+import type * as HybridTransferList from '@gild-ui/react-hybrid/TransferList'
 import type * as WebTypography from '@gild-ui/react/Typography'
 import type * as HybridTypography from '@gild-ui/react-hybrid/Typography'
 import type * as WebView from '@gild-ui/react/View'
@@ -214,6 +216,7 @@ type Components = {
   ]
   Tooltip: [WebTooltip.TooltipProps, HybridTooltip.TooltipProps]
   TooltipGroup: [WebTooltip.TooltipGroupProps, HybridTooltip.TooltipGroupProps]
+  TransferList: [WebTransferList.TransferListProps, HybridTransferList.TransferListProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
   View: [WebView.ViewProps, HybridView.ViewProps]
   Zoom: [WebZoom.ZoomProps, HybridZoom.ZoomProps]
@@ -304,6 +307,7 @@ type Exported = {
   ]
   Tooltip: [typeof WebTooltip.Tooltip, typeof HybridTooltip.Tooltip]
   TooltipGroup: [typeof WebTooltip.TooltipGroup, typeof HybridTooltip.TooltipGroup]
+  TransferList: [typeof WebTransferList.TransferList, typeof HybridTransferList.TransferList]
   Typography: [typeof WebTypography.Typography, typeof HybridTypography.Typography]
   View: [typeof WebView.View, typeof HybridView.View]
   Zoom: [typeof WebZoom.Zoom, typeof HybridZoom.Zoom]
