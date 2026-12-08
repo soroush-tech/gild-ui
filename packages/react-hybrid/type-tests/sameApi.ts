@@ -37,6 +37,8 @@ import type * as WebLinearProgress from '@gild-ui/react/LinearProgress'
 import type * as HybridLinearProgress from '@gild-ui/react-hybrid/LinearProgress'
 import type * as WebPortal from '@gild-ui/react/Portal'
 import type * as HybridPortal from '@gild-ui/react-hybrid/Portal'
+import type * as WebSkeleton from '@gild-ui/react/Skeleton'
+import type * as HybridSkeleton from '@gild-ui/react-hybrid/Skeleton'
 import type * as WebSlide from '@gild-ui/react/Slide'
 import type * as HybridSlide from '@gild-ui/react-hybrid/Slide'
 import type * as WebThemeProvider from '@gild-ui/react/ThemeProvider'
@@ -64,6 +66,7 @@ type Components = {
   Icon: [WebIcon.IconProps, HybridIcon.IconProps]
   LinearProgress: [WebLinearProgress.LinearProgressProps, HybridLinearProgress.LinearProgressProps]
   Portal: [WebPortal.PortalProps, HybridPortal.PortalProps]
+  Skeleton: [WebSkeleton.SkeletonProps, HybridSkeleton.SkeletonProps]
   Slide: [WebSlide.SlideProps, HybridSlide.SlideProps]
   Typography: [WebTypography.TypographyProps, HybridTypography.TypographyProps]
   View: [WebView.ViewProps, HybridView.ViewProps]
@@ -87,6 +90,7 @@ type Exported = {
     typeof HybridLinearProgress.LinearProgress,
   ]
   Portal: [typeof WebPortal.Portal, typeof HybridPortal.Portal]
+  Skeleton: [typeof WebSkeleton.Skeleton, typeof HybridSkeleton.Skeleton]
   Slide: [typeof WebSlide.Slide, typeof HybridSlide.Slide]
   ThemeProvider: [typeof WebThemeProvider.ThemeProvider, typeof HybridThemeProvider.ThemeProvider]
   Typography: [typeof WebTypography.Typography, typeof HybridTypography.Typography]

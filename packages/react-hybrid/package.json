@@ -43,6 +43,7 @@
     "./Icon": "./src/Icon/index.ts",
     "./LinearProgress": "./src/LinearProgress/index.ts",
     "./Portal": "./src/Portal/index.ts",
+    "./Skeleton": "./src/Skeleton/index.ts",
     "./Slide": "./src/Slide/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Typography": "./src/Typography/index.ts",
@@ -295,6 +296,26 @@
         "require": {
           "types": "./dist/web/Portal.d.cts",
           "default": "./dist/web/Portal.cjs"
+        }
+      },
+      "./Skeleton": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Skeleton.d.mts",
+            "default": "./dist/native/Skeleton.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Skeleton.d.cts",
+            "default": "./dist/native/Skeleton.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Skeleton.d.mts",
+          "default": "./dist/web/Skeleton.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Skeleton.d.cts",
+          "default": "./dist/web/Skeleton.cjs"
         }
       },
       "./Slide": {
