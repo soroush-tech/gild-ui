@@ -2,12 +2,13 @@
 // the step must make of it, and `reports.json` what it must leave to a person (nothing).
 // `UPDATE_FIXTURES=1 vitest run` writes `after` and `reports.json` from the step's output, to be read
 // in the diff.
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, posix } from 'node:path'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { planChain } from '../../simulate'
 import { runMigrate } from '../../migrate'
 import { STEPS } from '../index'
+import { expectSecondRunChangesNothing, readTree, writeTree, type Tree } from '../../testFixtures'
 import { createTestApp, createTestIo } from '../../../testApp'
 import { FAMILY, step } from './index'
 
@@ -15,26 +16,6 @@ const ROOT = join(import.meta.dirname, 'fixtures')
 const NAMES = ['family']
 const PM = { name: 'pnpm', isYarnBerry: false } as const
 const START = { package: '@gild-ui/react', version: '0.1.0' }
-
-type Tree = Record<string, string>
-
-function readTree(folder: string, prefix = ''): Tree {
-  const tree: Tree = {}
-  for (const entry of readdirSync(join(folder, prefix), { withFileTypes: true })) {
-    const path = posix.join(prefix, entry.name)
-    if (entry.isDirectory()) Object.assign(tree, readTree(folder, path))
-    else tree[path] = readFileSync(join(folder, path), 'utf8')
-  }
-  return tree
-}
-
-function writeTree(folder: string, tree: Tree): void {
-  rmSync(folder, { recursive: true, force: true })
-  for (const [path, text] of Object.entries(tree)) {
-    mkdirSync(dirname(join(folder, path)), { recursive: true })
-    writeFileSync(join(folder, path), text)
-  }
-}
 
 /** The step planned by the runner over `tree`: the files it leaves, and its reports. */
 function runOver(tree: Tree) {
@@ -109,15 +90,10 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
       await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io, [step])
     ).toBe(0)
     expect(readTree(root)).toMatchObject(outcome.tree)
-    const written = readTree(root)
-    const mtimes = Object.keys(written).map((path) => statSync(join(root, path)).mtimeMs)
-    const second = createTestIo(root)
-    expect(
-      await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, second.io, [step])
-    ).toBe(3)
-    expect(second.getOutput()).toBe('Already on @gild-ui/react 0.2.0: migrate has nothing to do.\n')
-    expect(second.commands).toEqual([])
-    expect(readTree(root)).toEqual(written)
-    expect(Object.keys(written).map((path) => statSync(join(root, path)).mtimeMs)).toEqual(mtimes)
+    await expectSecondRunChangesNothing(
+      root,
+      step,
+      'Already on @gild-ui/react 0.2.0: migrate has nothing to do.\n'
+    )
   })
 })

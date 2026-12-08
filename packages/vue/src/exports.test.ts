@@ -1,151 +1,8 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import * as root from '.'
-import * as engine from './engine'
-import * as useTheme from './useTheme'
-import * as ThemeProvider from './ThemeProvider'
-import * as View from './View'
-import * as Direction from './Direction'
-import * as Flex from './Flex'
-import * as Typography from './Typography'
-import * as Button from './Button'
-import * as TextInput from './TextInput'
-import * as Modal from './Modal'
-import * as AppBar from './AppBar'
-import * as Avatar from './Avatar'
-import * as Backdrop from './Backdrop'
-import * as Badge from './Badge'
-import * as ButtonGroup from './ButtonGroup'
-import * as CircularProgress from './CircularProgress'
-import * as Collapse from './Collapse'
-import * as Fab from './Fab'
-import * as Fade from './Fade'
-import * as FocusTrap from './FocusTrap'
-import * as Form from './Form'
-import * as Grid from './Grid'
-import * as Grow from './Grow'
-import * as Icon from './Icon'
-import * as Image from './Image'
-import * as LinearProgress from './LinearProgress'
-import * as Link from './Link'
-import * as Paper from './Paper'
-import * as Portal from './Portal'
-import * as Pressable from './Pressable'
-import * as Quote from './Quote'
-import * as ScrollArea from './ScrollArea'
-import * as Skeleton from './Skeleton'
-import * as Slide from './Slide'
-import * as Zoom from './Zoom'
-import * as Accordion from './Accordion'
-import * as Alert from './Alert'
-import * as Breadcrumbs from './Breadcrumbs'
-import * as Card from './Card'
-import * as Chip from './Chip'
-import * as FabMenu from './FabMenu'
-import * as NavTree from './NavTree'
-import * as Pagination from './Pagination'
-import * as Sidebar from './Sidebar'
-import * as ToggleButton from './ToggleButton'
-import * as Drawer from './Drawer'
-import * as FormControl from './FormControl'
-import * as FormHelperText from './FormHelperText'
-import * as Checkbox from './Checkbox'
-import * as Radio from './Radio'
-import * as Switch from './Switch'
-import * as FormLabel from './FormLabel'
-import * as Popover from './Popover'
-import * as Snackbar from './Snackbar'
-import * as NativeSelect from './NativeSelect'
-import * as NumberInput from './NumberInput'
-import * as Rating from './Rating'
-import * as RangeInput from './RangeInput'
-import * as Autocomplete from './Autocomplete'
-import * as TransferList from './TransferList'
-import * as Tooltip from './Tooltip'
-import * as Menu from './Menu'
-import * as MenuItem from './MenuItem'
-import * as Table from './Table'
-import * as Select from './Select'
-import * as Tabs from './Tabs'
+import { describeEntries, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
 
-interface Names {
-  values: string[]
-  types: string[]
-}
-const read = (file: string): { entries: Record<string, Names> } =>
-  JSON.parse(readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8'))
-const web = read('../../contract/exports/react.json').entries
-const vue = read('../../contract/exports/vue.json').entries
-
-const entries = {
-  '.': root,
-  './engine': engine,
-  './useTheme': useTheme,
-  './ThemeProvider': ThemeProvider,
-  './View': View,
-  './Direction': Direction,
-  './Flex': Flex,
-  './Typography': Typography,
-  './Button': Button,
-  './TextInput': TextInput,
-  './Modal': Modal,
-  './AppBar': AppBar,
-  './Avatar': Avatar,
-  './Backdrop': Backdrop,
-  './Badge': Badge,
-  './ButtonGroup': ButtonGroup,
-  './CircularProgress': CircularProgress,
-  './Collapse': Collapse,
-  './Fab': Fab,
-  './Fade': Fade,
-  './FocusTrap': FocusTrap,
-  './Form': Form,
-  './Grid': Grid,
-  './Grow': Grow,
-  './Icon': Icon,
-  './Image': Image,
-  './LinearProgress': LinearProgress,
-  './Link': Link,
-  './Paper': Paper,
-  './Portal': Portal,
-  './Pressable': Pressable,
-  './Quote': Quote,
-  './ScrollArea': ScrollArea,
-  './Skeleton': Skeleton,
-  './Slide': Slide,
-  './Zoom': Zoom,
-  './Accordion': Accordion,
-  './Alert': Alert,
-  './Breadcrumbs': Breadcrumbs,
-  './Card': Card,
-  './Chip': Chip,
-  './FabMenu': FabMenu,
-  './NavTree': NavTree,
-  './Pagination': Pagination,
-  './Sidebar': Sidebar,
-  './ToggleButton': ToggleButton,
-  './Drawer': Drawer,
-  './FormControl': FormControl,
-  './FormHelperText': FormHelperText,
-  './Checkbox': Checkbox,
-  './Radio': Radio,
-  './Switch': Switch,
-  './FormLabel': FormLabel,
-  './Popover': Popover,
-  './Snackbar': Snackbar,
-  './NativeSelect': NativeSelect,
-  './NumberInput': NumberInput,
-  './Rating': Rating,
-  './RangeInput': RangeInput,
-  './Autocomplete': Autocomplete,
-  './TransferList': TransferList,
-  './Tooltip': Tooltip,
-  './Menu': Menu,
-  './MenuItem': MenuItem,
-  './Table': Table,
-  './Select': Select,
-  './Tabs': Tabs,
-}
+const own = exportList('vue')
+// The module of each entry: `src/index.ts` and `src/<Name>/index.ts`.
+const modules = await loadEntries(own, (file) => import(file))
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
 // (slots, emits, the props of the provider) and the one engine call that Vue's server render needs.
@@ -318,27 +175,11 @@ const left: Record<string, Names> = {
   },
 }
 
-const none: Names = { values: [], types: [] }
-const without = (names: string[], removed: string[]) =>
-  names.filter((name) => !removed.includes(name))
-
-describe.each(Object.entries(entries))('%s', (entry, module) => {
-  const own = vue[entry]
-  const wanted = web[entry]
-  const extra = added[entry] ?? none
-  const absent = left[entry] ?? none
-
-  it('exports the values of the contract, and no other', () => {
-    expect(Object.keys(module).sort()).toEqual(own.values.toSorted())
-  })
-
-  it('has no name that the web entry lacks, but its own forms', () => {
-    expect(without(own.values, [...extra.values, ...wanted.values])).toEqual([])
-    expect(without(own.types, [...extra.types, ...wanted.types])).toEqual([])
-  })
-
-  it('has every name of the web entry, but those left for a later round', () => {
-    expect(without(wanted.values, [...absent.values, ...own.values])).toEqual([])
-    expect(without(wanted.types, [...absent.types, ...own.types])).toEqual([])
-  })
+describeEntries({
+  modules,
+  own,
+  web: exportList('react'),
+  added,
+  left,
+  leftOut: 'those left for a later round',
 })
