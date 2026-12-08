@@ -33,6 +33,7 @@
     ".": "./src/index.ts",
     "./Accordion": "./src/Accordion/index.ts",
     "./Alert": "./src/Alert/index.ts",
+    "./AppBar": "./src/AppBar/index.ts",
     "./Avatar": "./src/Avatar/index.ts",
     "./Backdrop": "./src/Backdrop/index.ts",
     "./Badge": "./src/Badge/index.ts",
@@ -90,6 +91,16 @@
         "require": {
           "types": "./dist/Alert.d.cts",
           "default": "./dist/Alert.cjs"
+        }
+      },
+      "./AppBar": {
+        "import": {
+          "types": "./dist/AppBar.d.mts",
+          "default": "./dist/AppBar.mjs"
+        },
+        "require": {
+          "types": "./dist/AppBar.d.cts",
+          "default": "./dist/AppBar.cjs"
         }
       },
       "./Avatar": {

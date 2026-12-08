@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 
 // A second theme with a different surface value - proves tokens resolve per-theme.
@@ -92,6 +92,14 @@ describe('AppBar', () => {
   // ─── size ───────────────────────────────────────────────────────────────────
 
   describe('size', () => {
+    it('is not the size of the layout props: the bar keeps its full width and its own height', () => {
+      renderWithTheme(<AppBar size="lg" data-testid="bar" />)
+      const bar = screen.getByTestId('bar')
+      expect(bar).toHaveStyle({ width: '100%' })
+      expect(bar.style.height).toBe('')
+      expect(getComputedStyle(bar).height).not.toBe('lg')
+    })
+
     it('size="sm" applies theme.sizes.sm padding', () => {
       renderWithTheme(<AppBar size="sm" data-testid="bar" />)
       expect(screen.getByTestId('bar')).toHaveStyle({

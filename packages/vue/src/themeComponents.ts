@@ -5,6 +5,7 @@ import type { AccordionGroupThemeConfig } from '@gild-ui/shared/props/AccordionG
 import type { AccordionSummaryThemeConfig } from '@gild-ui/shared/props/AccordionSummary'
 import type { AlertThemeConfig } from '@gild-ui/shared/props/Alert'
 import type { AlertTitleThemeConfig } from '@gild-ui/shared/props/AlertTitle'
+import type { AppBarThemeConfig } from '@gild-ui/shared/props/AppBar'
 import type { AvatarThemeConfig } from '@gild-ui/shared/props/Avatar'
 import type { BackdropThemeConfig } from '@gild-ui/shared/props/Backdrop'
 import type { BadgeThemeConfig } from '@gild-ui/shared/props/Badge'
@@ -39,6 +40,7 @@ export interface ThemeComponents {
   AccordionSummary?: AccordionSummaryThemeConfig
   Alert?: AlertThemeConfig
   AlertTitle?: AlertTitleThemeConfig
+  AppBar?: AppBarThemeConfig
   Avatar?: AvatarThemeConfig
   Backdrop?: BackdropThemeConfig
   Badge?: BadgeThemeConfig

@@ -2,6 +2,7 @@
   "vue": [
     "Accordion",
     "Alert",
+    "AppBar",
     "Avatar",
     "Backdrop",
     "Badge",
@@ -25,6 +26,7 @@
   "react-native": [
     "Accordion",
     "Alert",
+    "AppBar",
     "Avatar",
     "Backdrop",
     "Badge",

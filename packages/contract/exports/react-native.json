@@ -77,6 +77,18 @@
         "AlertVariant"
       ]
     },
+    "./AppBar": {
+      "values": ["AppBar"],
+      "types": [
+        "AppBarColor",
+        "AppBarOwnerState",
+        "AppBarPosition",
+        "AppBarProps",
+        "AppBarSize",
+        "AppBarSlot",
+        "AppBarThemeConfig"
+      ]
+    },
     "./Avatar": {
       "values": ["Avatar"],
       "types": [

@@ -13,6 +13,7 @@ import * as TextInput from './TextInput'
 import * as Modal from './Modal'
 import * as styled from './styled'
 import * as animated from './animated'
+import * as AppBar from './AppBar'
 import * as Avatar from './Avatar'
 import * as Backdrop from './Backdrop'
 import * as Badge from './Badge'
@@ -54,6 +55,7 @@ const entries = {
   './Modal': Modal,
   './styled': styled,
   './animated': animated,
+  './AppBar': AppBar,
   './Avatar': Avatar,
   './Backdrop': Backdrop,
   './Badge': Badge,

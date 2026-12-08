@@ -11,6 +11,7 @@ import * as Typography from './Typography'
 import * as Button from './Button'
 import * as TextInput from './TextInput'
 import * as Modal from './Modal'
+import * as AppBar from './AppBar'
 import * as Avatar from './Avatar'
 import * as Backdrop from './Backdrop'
 import * as Badge from './Badge'
@@ -47,6 +48,7 @@ const entries = {
   './Button': Button,
   './TextInput': TextInput,
   './Modal': Modal,
+  './AppBar': AppBar,
   './Avatar': Avatar,
   './Backdrop': Backdrop,
   './Badge': Badge,
@@ -79,6 +81,7 @@ const added: Record<string, Names> = {
     ],
   },
   './Alert': { values: [], types: ['AlertSlots', 'AlertTitleSlots'] },
+  './AppBar': { values: [], types: ['AppBarSlots'] },
   './Avatar': { values: [], types: ['AvatarSlots'] },
   './Backdrop': { values: [], types: ['BackdropSlots'] },
   './Badge': { values: [], types: ['BadgeSlots'] },
