@@ -33,6 +33,7 @@
     ".": "./src/index.ts",
     "./Accordion": "./src/Accordion/index.ts",
     "./Alert": "./src/Alert/index.ts",
+    "./Avatar": "./src/Avatar/index.ts",
     "./Button": "./src/Button/index.ts",
     "./Chip": "./src/Chip/index.ts",
     "./Collapse": "./src/Collapse/index.ts",
@@ -84,6 +85,16 @@
         "require": {
           "types": "./dist/Alert.d.cts",
           "default": "./dist/Alert.cjs"
+        }
+      },
+      "./Avatar": {
+        "import": {
+          "types": "./dist/Avatar.d.mts",
+          "default": "./dist/Avatar.mjs"
+        },
+        "require": {
+          "types": "./dist/Avatar.d.cts",
+          "default": "./dist/Avatar.cjs"
         }
       },
       "./Button": {

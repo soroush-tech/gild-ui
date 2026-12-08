@@ -11,6 +11,7 @@ import * as Typography from './Typography'
 import * as Button from './Button'
 import * as TextInput from './TextInput'
 import * as Modal from './Modal'
+import * as Avatar from './Avatar'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
@@ -41,6 +42,7 @@ const entries = {
   './Button': Button,
   './TextInput': TextInput,
   './Modal': Modal,
+  './Avatar': Avatar,
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,
@@ -67,6 +69,7 @@ const added: Record<string, Names> = {
     ],
   },
   './Alert': { values: [], types: ['AlertSlots', 'AlertTitleSlots'] },
+  './Avatar': { values: [], types: ['AvatarSlots'] },
   './Button': { values: [], types: ['ButtonSlots'] },
   './Chip': { values: [], types: ['ChipSlots'] },
   './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },

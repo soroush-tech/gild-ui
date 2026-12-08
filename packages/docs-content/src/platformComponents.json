@@ -2,6 +2,7 @@
   "vue": [
     "Accordion",
     "Alert",
+    "Avatar",
     "Button",
     "Chip",
     "Collapse",
@@ -19,6 +20,7 @@
   "react-native": [
     "Accordion",
     "Alert",
+    "Avatar",
     "Button",
     "Chip",
     "Collapse",

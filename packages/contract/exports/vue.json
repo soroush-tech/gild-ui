@@ -83,6 +83,20 @@
         "AlertVariant"
       ]
     },
+    "./Avatar": {
+      "values": ["Avatar"],
+      "types": [
+        "AvatarOwnerState",
+        "AvatarProps",
+        "AvatarRingColor",
+        "AvatarRingWidth",
+        "AvatarSize",
+        "AvatarSlot",
+        "AvatarSlots",
+        "AvatarThemeConfig",
+        "AvatarVariant"
+      ]
+    },
     "./Button": {
       "values": ["Button"],
       "types": [

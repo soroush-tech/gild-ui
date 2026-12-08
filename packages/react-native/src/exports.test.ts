@@ -13,6 +13,7 @@ import * as TextInput from './TextInput'
 import * as Modal from './Modal'
 import * as styled from './styled'
 import * as animated from './animated'
+import * as Avatar from './Avatar'
 import * as Collapse from './Collapse'
 import * as Form from './Form'
 import * as Icon from './Icon'
@@ -48,6 +49,7 @@ const entries = {
   './Modal': Modal,
   './styled': styled,
   './animated': animated,
+  './Avatar': Avatar,
   './Collapse': Collapse,
   './Form': Form,
   './Icon': Icon,

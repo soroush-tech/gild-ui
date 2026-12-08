@@ -1,7 +1,7 @@
 import { screen, fireEvent, act } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { Avatar } from '../Avatar'
 
 describe('Avatar', () => {
