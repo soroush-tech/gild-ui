@@ -79,6 +79,7 @@
     "./ScrollArea": "./src/ScrollArea/index.ts",
     "./Select": "./src/Select/index.ts",
     "./Sidebar": "./src/Sidebar/index.ts",
+    "./Skeleton": "./src/Skeleton/index.ts",
     "./TextInput": "./src/TextInput/index.ts",
     "./ThemeProvider": "./src/ThemeProvider/index.ts",
     "./Tooltip": "./src/Tooltip/index.ts",
@@ -590,6 +591,16 @@
         "require": {
           "types": "./dist/Sidebar.d.cts",
           "default": "./dist/Sidebar.cjs"
+        }
+      },
+      "./Skeleton": {
+        "import": {
+          "types": "./dist/Skeleton.d.mts",
+          "default": "./dist/Skeleton.mjs"
+        },
+        "require": {
+          "types": "./dist/Skeleton.d.cts",
+          "default": "./dist/Skeleton.cjs"
         }
       },
       "./TextInput": {

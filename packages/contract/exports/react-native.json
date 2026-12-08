@@ -533,6 +533,18 @@
         "SidebarThemeConfig"
       ]
     },
+    "./Skeleton": {
+      "values": ["Skeleton"],
+      "types": [
+        "SkeletonAnimation",
+        "SkeletonOwnerState",
+        "SkeletonProps",
+        "SkeletonRadius",
+        "SkeletonSlot",
+        "SkeletonThemeConfig",
+        "SkeletonVariant"
+      ]
+    },
     "./TextInput": {
       "values": ["TextInput"],
       "types": [

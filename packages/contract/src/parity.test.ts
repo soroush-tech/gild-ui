@@ -50,6 +50,7 @@ import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
 import { LinearProgress as ReactLinearProgress } from '@gild-ui/react/LinearProgress'
+import { Skeleton as ReactSkeleton } from '@gild-ui/react/Skeleton'
 import { Image as ReactImage } from '@gild-ui/react/Image'
 import { Paper as ReactPaper } from '@gild-ui/react/Paper'
 import { AppBar as ReactAppBar } from '@gild-ui/react/AppBar'
@@ -62,6 +63,7 @@ import { ScrollArea as ReactScrollArea } from '@gild-ui/react/ScrollArea'
 import { Icon } from '@gild-ui/vue/Icon'
 import { CircularProgress } from '@gild-ui/vue/CircularProgress'
 import { LinearProgress } from '@gild-ui/vue/LinearProgress'
+import { Skeleton } from '@gild-ui/vue/Skeleton'
 import { Image } from '@gild-ui/vue/Image'
 import { Paper } from '@gild-ui/vue/Paper'
 import { AppBar } from '@gild-ui/vue/AppBar'
@@ -963,6 +965,59 @@ const cases: ReadonlyArray<{
           secondaryBar: slot('secondaryBar'),
         },
       }),
+  },
+  {
+    name: 'Skeleton',
+    web: () => createElement(ReactSkeleton),
+    vue: () => h(Skeleton),
+  },
+  {
+    name: 'Skeleton circular, sized, without animation',
+    web: () =>
+      createElement(ReactSkeleton, {
+        variant: 'circular',
+        width: 40,
+        height: 40,
+        animation: false,
+      }),
+    vue: () => h(Skeleton, { variant: 'circular', width: 40, height: 40, animation: false }),
+  },
+  {
+    name: 'Skeleton rectangular with a wave and a radius',
+    web: () =>
+      createElement(ReactSkeleton, {
+        variant: 'rectangular',
+        animation: 'wave',
+        borderRadius: 'md',
+        width: '50%',
+      }),
+    vue: () =>
+      h(Skeleton, { variant: 'rectangular', animation: 'wave', borderRadius: 'md', width: '50%' }),
+  },
+  {
+    name: 'Skeleton with content, its slots, a class, a style and attributes',
+    web: () =>
+      createElement(
+        ReactSkeleton,
+        {
+          className: 'mine',
+          style: webSheet.mark,
+          ...dataX,
+          slotProps: { root: slot('root'), content: slot('content') },
+        },
+        'content'
+      ),
+    vue: () =>
+      h(
+        Skeleton,
+        {
+          class: 'mine',
+          style: vueSheet.mark,
+          'data-x': '1',
+          slotProps: { root: slot('root'), content: slot('content') },
+        },
+        () => 'content'
+      ),
   },
   {
     name: 'Image',

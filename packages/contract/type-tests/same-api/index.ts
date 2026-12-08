@@ -88,6 +88,8 @@ import type {
   LinearProgressProps as VueLinearProgress,
   LinearProgressSlots,
 } from '@gild-ui/vue/LinearProgress'
+import type { SkeletonProps as WebSkeleton } from '@gild-ui/react/Skeleton'
+import type { SkeletonProps as VueSkeleton, SkeletonSlots } from '@gild-ui/vue/Skeleton'
 import type { ImageProps as WebImage } from '@gild-ui/react/Image'
 import type { ImageProps as VueImage, ImageSlots, ImageEmits } from '@gild-ui/vue/Image'
 import type { PaperProps as WebPaper } from '@gild-ui/react/Paper'
@@ -613,6 +615,20 @@ export const linearProgress: [
   SameThemeSlots<WebLinearProgress, VueLinearProgress>,
   SameSlotAttributes<WebLinearProgress, VueLinearProgress>,
   SameStyle<WebLinearProgress, VueLinearProgress>,
+] = [true, true, true, true, true, true]
+
+export const skeleton: [
+  SameProps<
+    WebSkeleton,
+    VueSkeleton,
+    keyof SkeletonSlots | OwnForm<'Skeleton'>,
+    WebAttributes<HTMLElement>
+  >,
+  OnlyAdds<WebSkeleton, VueSkeleton, VueAdd<'Skeleton'>, VueAttributes>,
+  SameSlots<WebSkeleton, SkeletonSlots, NotSlot<'Skeleton'>>,
+  SameThemeSlots<WebSkeleton, VueSkeleton>,
+  SameSlotAttributes<WebSkeleton, VueSkeleton>,
+  SameStyle<WebSkeleton, VueSkeleton>,
 ] = [true, true, true, true, true, true]
 
 export const image: [
