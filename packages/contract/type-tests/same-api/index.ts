@@ -72,6 +72,8 @@ import type {
 } from '@gild-ui/vue/Collapse'
 import type { FadeProps as WebFade } from '@gild-ui/react/Fade'
 import type { FadeProps as VueFade, FadeSlots, FadeEmits } from '@gild-ui/vue/Fade'
+import type { GrowProps as WebGrow } from '@gild-ui/react/Grow'
+import type { GrowProps as VueGrow, GrowSlots, GrowEmits } from '@gild-ui/vue/Grow'
 import type { ZoomProps as WebZoom } from '@gild-ui/react/Zoom'
 import type { ZoomProps as VueZoom, ZoomSlots, ZoomEmits } from '@gild-ui/vue/Zoom'
 import type { IconProps as WebIcon } from '@gild-ui/react/Icon'
@@ -398,6 +400,16 @@ export const fade: [
   SameSlotAttributes<WebFade, VueFade>,
   SameStyle<WebFade, VueFade>,
   Equal<keyof FadeEmits, TransitionEmitNames>,
+] = [true, true, true, true, true, true, true]
+
+export const grow: [
+  SameProps<WebGrow, VueGrow, keyof GrowSlots | OwnForm<'Grow'>, WebAttributes<HTMLElement>>,
+  OnlyAdds<WebGrow, VueGrow, VueAdd<'Grow'>, VueAttributes>,
+  SameSlots<WebGrow, GrowSlots, NotSlot<'Grow'>>,
+  SameThemeSlots<WebGrow, VueGrow>,
+  SameSlotAttributes<WebGrow, VueGrow>,
+  SameStyle<WebGrow, VueGrow>,
+  Equal<keyof GrowEmits, TransitionEmitNames>,
 ] = [true, true, true, true, true, true, true]
 
 export const zoom: [

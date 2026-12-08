@@ -25,6 +25,7 @@ import * as Fade from './Fade'
 import * as FocusTrap from './FocusTrap'
 import * as Form from './Form'
 import * as Grid from './Grid'
+import * as Grow from './Grow'
 import * as Icon from './Icon'
 import * as Paper from './Paper'
 import * as Portal from './Portal'
@@ -78,6 +79,7 @@ const entries = {
   './FocusTrap': FocusTrap,
   './Form': Form,
   './Grid': Grid,
+  './Grow': Grow,
   './Icon': Icon,
   './Paper': Paper,
   './Portal': Portal,

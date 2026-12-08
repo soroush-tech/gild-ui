@@ -62,6 +62,8 @@ import type * as WebFormLabel from '@gild-ui/react/FormLabel'
 import type * as PhoneFormLabel from '@gild-ui/react-native/FormLabel'
 import type * as WebGrid from '@gild-ui/react/Grid'
 import type * as PhoneGrid from '@gild-ui/react-native/Grid'
+import type * as WebGrow from '@gild-ui/react/Grow'
+import type * as PhoneGrow from '@gild-ui/react-native/Grow'
 import type * as WebIcon from '@gild-ui/react/Icon'
 import type * as PhoneIcon from '@gild-ui/react-native/Icon'
 import type * as WebModal from '@gild-ui/react/Modal'
@@ -115,6 +117,7 @@ type Components = {
   FormHelperText: [WebFormHelperText.FormHelperTextProps, PhoneFormHelperText.FormHelperTextProps]
   FormLabel: [WebFormLabel.FormLabelProps, PhoneFormLabel.FormLabelProps]
   Grid: [WebGrid.GridProps, PhoneGrid.GridProps]
+  Grow: [WebGrow.GrowProps, PhoneGrow.GrowProps]
   Icon: [WebIcon.IconProps, PhoneIcon.IconProps]
   Modal: [WebModal.ModalProps, PhoneModal.ModalProps]
   Paper: [WebPaper.PaperProps, PhonePaper.PaperProps]

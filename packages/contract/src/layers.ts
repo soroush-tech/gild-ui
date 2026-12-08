@@ -66,6 +66,7 @@ export const REACT_NATIVE_IMPORTS: readonly string[] = [
   'FormControl',
   'FormControl/useFormControl',
   'FormHelperText',
+  'Grow/Grow',
   'Typography',
   'View',
   'Zoom/Zoom',

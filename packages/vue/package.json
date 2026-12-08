@@ -55,6 +55,7 @@
     "./FormHelperText": "./src/FormHelperText/index.ts",
     "./FormLabel": "./src/FormLabel/index.ts",
     "./Grid": "./src/Grid/index.ts",
+    "./Grow": "./src/Grow/index.ts",
     "./Icon": "./src/Icon/index.ts",
     "./Modal": "./src/Modal/index.ts",
     "./Paper": "./src/Paper/index.ts",
@@ -329,6 +330,16 @@
         "require": {
           "types": "./dist/Grid.d.cts",
           "default": "./dist/Grid.cjs"
+        }
+      },
+      "./Grow": {
+        "import": {
+          "types": "./dist/Grow.d.mts",
+          "default": "./dist/Grow.mjs"
+        },
+        "require": {
+          "types": "./dist/Grow.d.cts",
+          "default": "./dist/Grow.cjs"
         }
       },
       "./Icon": {

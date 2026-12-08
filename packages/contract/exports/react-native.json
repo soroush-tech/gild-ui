@@ -270,6 +270,10 @@
       "values": ["Grid"],
       "types": ["GapToken", "GridOwnerState", "GridProps", "GridSlot", "GridThemeConfig"]
     },
+    "./Grow": {
+      "values": ["Grow"],
+      "types": ["GrowProps"]
+    },
     "./Icon": {
       "values": ["Icon", "icons"],
       "types": ["IconName", "IconOwnerState", "IconProps", "IconSlot", "IconThemeConfig"]

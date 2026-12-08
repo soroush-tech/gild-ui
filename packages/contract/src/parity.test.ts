@@ -32,6 +32,7 @@ import { Fade as ReactFade } from '@gild-ui/react/Fade'
 import { FocusTrap as ReactFocusTrap } from '@gild-ui/react/FocusTrap'
 import { Form as ReactForm } from '@gild-ui/react/Form'
 import { Grid as ReactGrid } from '@gild-ui/react/Grid'
+import { Grow as ReactGrow } from '@gild-ui/react/Grow'
 import { Zoom as ReactZoom } from '@gild-ui/react/Zoom'
 import { StyleSheet as VueStyleSheet } from '@gild-ui/vue'
 import { Backdrop } from '@gild-ui/vue/Backdrop'
@@ -40,6 +41,7 @@ import { Fade } from '@gild-ui/vue/Fade'
 import { FocusTrap } from '@gild-ui/vue/FocusTrap'
 import { Form } from '@gild-ui/vue/Form'
 import { Grid } from '@gild-ui/vue/Grid'
+import { Grow } from '@gild-ui/vue/Grow'
 import { Zoom } from '@gild-ui/vue/Zoom'
 import { Icon as ReactIcon } from '@gild-ui/react/Icon'
 import { CircularProgress as ReactCircularProgress } from '@gild-ui/react/CircularProgress'
@@ -475,6 +477,26 @@ const cases: ReadonlyArray<{
     web: () =>
       createElement(ReactFade, { isShown: true }, createElement(ReactView, { p: 2 }, 'content')),
     vue: () => h(Fade, { isShown: true }, () => h(View, { p: 2 }, () => 'content')),
+  },
+  {
+    name: 'Grow hidden',
+    web: () => createElement(ReactGrow, null, createElement('div', null, 'content')),
+    vue: () => h(Grow, null, () => h('div', 'content')),
+  },
+  {
+    name: 'Grow shown',
+    web: () => createElement(ReactGrow, { isShown: true }, createElement('div', null, 'content')),
+    vue: () => h(Grow, { isShown: true }, () => h('div', 'content')),
+  },
+  {
+    name: 'Grow shown at once',
+    web: () =>
+      createElement(
+        ReactGrow,
+        { isShown: true, shouldAppear: false },
+        createElement('div', null, 'content')
+      ),
+    vue: () => h(Grow, { isShown: true, shouldAppear: false }, () => h('div', 'content')),
   },
   {
     name: 'Zoom hidden',

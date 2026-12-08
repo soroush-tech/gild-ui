@@ -23,6 +23,7 @@ import * as Fade from './Fade'
 import * as FocusTrap from './FocusTrap'
 import * as Form from './Form'
 import * as Grid from './Grid'
+import * as Grow from './Grow'
 import * as Icon from './Icon'
 import * as Paper from './Paper'
 import * as Portal from './Portal'
@@ -71,6 +72,7 @@ const entries = {
   './FocusTrap': FocusTrap,
   './Form': Form,
   './Grid': Grid,
+  './Grow': Grow,
   './Icon': Icon,
   './Paper': Paper,
   './Portal': Portal,
@@ -125,6 +127,7 @@ const added: Record<string, Names> = {
   './FormHelperText': { values: [], types: ['FormHelperTextSlots'] },
   './FormLabel': { values: [], types: ['FormLabelSlots'] },
   './Grid': { values: [], types: ['GridSlots'] },
+  './Grow': { values: [], types: ['GrowEmits', 'GrowSlots'] },
   './Icon': { values: [], types: ['IconSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
   './Paper': { values: [], types: ['PaperSlots'] },

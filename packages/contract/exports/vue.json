@@ -339,6 +339,10 @@
         "GridThemeConfig"
       ]
     },
+    "./Grow": {
+      "values": ["Grow"],
+      "types": ["GrowEmits", "GrowProps", "GrowSlots"]
+    },
     "./Icon": {
       "values": ["Icon", "icons"],
       "types": [
