@@ -8,7 +8,11 @@ import { nameOf } from './imports'
 import { isSourceFile, parseSource, walk } from './source'
 
 /** A file read by path, not a module: one with a query (`?raw`), or a file name (`package.json`). */
-const FILE_READ = /\?|\/[^/]*\.[^/]*$/
+const isFileRead = (specifier: string): boolean => {
+  if (specifier.includes('?')) return true
+  const slash = specifier.lastIndexOf('/')
+  return slash !== -1 && specifier.slice(slash + 1).includes('.')
+}
 
 /** The module a node imports, and the names it takes: `undefined` for the whole module. */
 interface Import {
@@ -60,7 +64,7 @@ function importOf(node: Node): Import | undefined {
  * (IMP-SPLIT) and a file read by path stay as they are, for a person.
  */
 function isMoved({ specifier, names }: Import): boolean {
-  if (FILE_READ.test(specifier)) return false
+  if (isFileRead(specifier)) return false
   const rule = ruleOfPath(specifier)
   if (rule?.kind === 'uniform') return true
   return (

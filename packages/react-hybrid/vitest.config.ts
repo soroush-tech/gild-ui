@@ -25,7 +25,7 @@ const phone: Plugin = {
         ...options,
         skipSelf: true,
       })
-      return binding && binding.id.replace(/react-native(\.[cm]?js)$/, 'react-hybrid-native$1')
+      return binding?.id.replace(/react-native(\.[cm]?js)$/, 'react-hybrid-native$1') ?? null
     }
     return null
   },

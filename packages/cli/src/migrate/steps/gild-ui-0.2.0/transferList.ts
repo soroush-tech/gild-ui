@@ -2,7 +2,7 @@
 // the shadow a filter of attribute names had given them by mistake. Every place an app uses it is
 // reported. A source file is read with the parser of the first step; a Vue single-file component has
 // its scripts read the same way and its template searched for the tags of what they import.
-import type { File, Identifier, Node, StringLiteral } from '@babel/types'
+import type { File, Identifier, ImportDeclaration, Node, StringLiteral } from '@babel/types'
 import type { Change } from '../../step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { isSourceFile, lineAt, parseSource, walk } from '../gild-ui-0.1.0/source'
@@ -70,6 +70,21 @@ function isExported(statement: Node): boolean {
   )
 }
 
+/** One name an import of a TransferList module takes: the component, or the whole entry. */
+function readSpecifier(
+  specifier: ImportDeclaration['specifiers'][number],
+  module: string,
+  offset: number,
+  found: Found
+): void {
+  if (specifier.type !== 'ImportSpecifier') {
+    // A default or namespace import of the entry: what it is read as is not followed.
+    if (ENTRIES.has(module)) found.places.set(lineOf(specifier, offset), 'import')
+  } else if (specifier.importKind !== 'type' && nameOf(specifier.imported) === NAME) {
+    found.locals.set(specifier.local.name, lineOf(specifier, offset))
+  }
+}
+
 /** The imports and exports of TransferList at the top of a script; a type is none. */
 function readModuleStatements(ast: File, offset: number, found: Found): void {
   for (const statement of ast.program.body) {
@@ -77,14 +92,7 @@ function readModuleStatements(ast: File, offset: number, found: Found): void {
     if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type') continue
     const module = statement.source.value
     if (!MODULES.has(module)) continue
-    for (const specifier of statement.specifiers) {
-      if (specifier.type !== 'ImportSpecifier') {
-        // A default or namespace import of the entry: what it is read as is not followed.
-        if (ENTRIES.has(module)) found.places.set(lineOf(specifier, offset), 'import')
-      } else if (specifier.importKind !== 'type' && nameOf(specifier.imported) === NAME) {
-        found.locals.set(specifier.local.name, lineOf(specifier, offset))
-      }
-    }
+    for (const specifier of statement.specifiers) readSpecifier(specifier, module, offset, found)
   }
 }
 
@@ -134,7 +142,7 @@ function readTemplate(text: string, found: Found): void {
       [kebab(name), name],
     ])
   )
-  const tags = new RegExp(`<(${[...spellings.keys()].join('|')})(?=[\\s/>])`, 'g')
+  const tags = new RegExp(String.raw`<(${[...spellings.keys()].join('|')})(?=[\s/>])`, 'g')
   tags.lastIndex = start
   for (let match = tags.exec(template); match; match = tags.exec(template)) {
     found.used.add(spellings.get(match[1])!)
