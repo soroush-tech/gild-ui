@@ -75,9 +75,9 @@ const name = ref('')
 which the page shows the one the visitor chose: `useSwitchTheme()`, called in `setup`, returns
 `[name, setTheme]` (`name` a ref, `undefined` on a server and until mount), and `setTheme('dark')` stores the
 choice and switches the page through CSS, with no styled component rendered again. Given `themes`, the
-provider reads them and `theme`, the name to show, once, when it is set up: under a `theme`, `name` is that
-name after mount. In a server-rendered
-page, `ThemeScript` in the head puts the stored choice on `<html>` before the first paint:
+provider reads them once, when it is set up, but follows `theme`, the name to show, as it changes: under a
+`theme`, `name` is that name after mount, and with `theme` removed the page shows the stored choice. In a
+server-rendered page, `ThemeScript` in the head puts the stored choice on `<html>` before the first paint:
 
 ```vue
 <!-- the head of the page, rendered on the server -->

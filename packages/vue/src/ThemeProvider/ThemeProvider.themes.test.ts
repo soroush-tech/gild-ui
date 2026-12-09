@@ -83,8 +83,8 @@ describe('ThemeProvider given themes', () => {
     expect(document.documentElement.dataset.theme).toBe('night')
   })
 
-  it('gives useSwitchTheme the name a controlled provider shows after mount, read when it is set up', async () => {
-    const shown = ref<'light' | 'dark'>('dark')
+  it('follows a changed theme prop when controlled, and shows the stored choice when the prop goes', async () => {
+    const shown = ref<'light' | 'dark' | undefined>('dark')
     const props = (): Record<string, unknown> => ({
       themes,
       defaultTheme: 'light',
@@ -93,13 +93,54 @@ describe('ThemeProvider given themes', () => {
     const wrapper = mount({ render: () => h(ThemeProvider, props(), () => h(Probe)) })
     await nextTick()
     expect(wrapper.find('button').text()).toBe(`dark ${darkTheme.name} -`)
+    expect(document.documentElement.dataset.theme).toBe('dark')
 
     shown.value = 'light'
     await nextTick()
 
-    // With themes the provider reads its set once, in setup: neither it nor the switch follows the prop.
+    // useTheme, the attribute on <html> and useSwitchTheme all show the new name.
+    expect(wrapper.find('button').text()).toBe(`light ${lightTheme.name} -`)
+    expect(document.documentElement.dataset.theme).toBe('light')
+
+    localStorage.setItem('umber-theme', 'dark')
+    shown.value = undefined
+    await nextTick()
+    await nextTick()
+
+    // With no prop the provider is uncontrolled again: it shows the stored choice.
     expect(wrapper.find('button').text()).toBe(`dark ${darkTheme.name} -`)
     expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+
+  it('follows a changed theme prop on the wrapper of a provider with a switchKey', async () => {
+    const PanelProbe = defineComponent(() => {
+      const theme = useTheme()
+      const [name] = useSwitchTheme<typeof themes>('panel')
+      return () => h('output', `${name.value ?? '-'} ${theme.value.name}`)
+    })
+    const shown = ref<'light' | 'dark'>('dark')
+    const props = (): Record<string, unknown> => ({
+      themes,
+      defaultTheme: 'light',
+      switchKey: 'panel',
+      theme: shown.value,
+    })
+    const wrapper = mount({
+      render: () =>
+        h(ThemeProvider, { themes, defaultTheme: 'light' }, () =>
+          h(ThemeProvider, props(), () => h(PanelProbe))
+        ),
+    })
+    const panel = () => wrapper.find('output').element.parentElement!
+    await nextTick()
+    expect(panel().dataset.theme).toBe('dark')
+    expect(wrapper.find('output').text()).toBe(`dark ${darkTheme.name}`)
+
+    shown.value = 'light'
+    await nextTick()
+
+    expect(panel().dataset.theme).toBe('light')
+    expect(wrapper.find('output').text()).toBe(`light ${lightTheme.name}`)
   })
 
   it('gives the text of the script ThemeScript renders, for the index.html of a client-only page', async () => {
