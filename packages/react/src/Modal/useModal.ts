@@ -9,9 +9,9 @@ import {
   type RefCallback,
   type SyntheticEvent,
 } from 'react'
-import { ModalManager, type ManagedModal } from './ModalManager'
+import { ModalManager, type ManagedModal } from '@gild-ui/shared/dom/ModalManager'
 import type { ModalCloseReason } from './Modal.types'
-import { ownerDocument } from '../utils/ownerDocument'
+import { ownerDocument } from '@gild-ui/shared/dom/ownerDocument'
 import { useEventCallback } from '@gild-ui/hooks/useEventCallback'
 import { useMergedRefs } from '@gild-ui/hooks/useMergedRefs'
 

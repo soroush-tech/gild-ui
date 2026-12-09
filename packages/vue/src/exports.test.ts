@@ -1,52 +1,146 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import * as root from '.'
-import * as engine from './engine'
-import * as useTheme from './useTheme'
-import * as ThemeProvider from './ThemeProvider'
-import * as View from './View'
-import * as Direction from './Direction'
-import * as Flex from './Flex'
-import * as Typography from './Typography'
-import * as Button from './Button'
-import * as TextInput from './TextInput'
-import * as Modal from './Modal'
+import { entryCases, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
 
-interface Names {
-  values: string[]
-  types: string[]
-}
-const read = (file: string): { entries: Record<string, Names> } =>
-  JSON.parse(readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8'))
-const web = read('../../contract/exports/react.json').entries
-const vue = read('../../contract/exports/vue.json').entries
-
-const entries = {
-  '.': root,
-  './engine': engine,
-  './useTheme': useTheme,
-  './ThemeProvider': ThemeProvider,
-  './View': View,
-  './Direction': Direction,
-  './Flex': Flex,
-  './Typography': Typography,
-  './Button': Button,
-  './TextInput': TextInput,
-  './Modal': Modal,
-}
+const own = exportList('vue')
+// The module of each entry: `src/index.ts` and `src/<Name>/index.ts`.
+const modules = await loadEntries(own, (file) => import(file))
 
 // What an entry of this package has and `@gild-ui/react` does not: the Vue form of what is React's
 // (slots, emits, the props of the provider) and the one engine call that Vue's server render needs.
 const added: Record<string, Names> = {
   '.': { values: [], types: ['ThemeProviderProps'] },
-  './engine': { values: ['extractPageStyles'], types: [] },
+  './Accordion': {
+    values: [],
+    types: [
+      'AccordionActionsSlots',
+      'AccordionDetailsSlots',
+      'AccordionEmits',
+      'AccordionGroupSlots',
+      'AccordionSlots',
+      'AccordionSummarySlots',
+    ],
+  },
+  './Alert': { values: [], types: ['AlertSlots', 'AlertTitleSlots'] },
+  './AppBar': { values: [], types: ['AppBarSlots'] },
+  './Autocomplete': {
+    values: [],
+    types: ['AutocompleteEmits', 'AutocompleteOptionSlotProps', 'AutocompleteSlots'],
+  },
+  './Avatar': { values: [], types: ['AvatarSlots'] },
+  './Backdrop': { values: [], types: ['BackdropSlots'] },
+  './Badge': { values: [], types: ['BadgeSlots'] },
+  './Breadcrumbs': { values: [], types: ['BreadcrumbsSlots'] },
   './Button': { values: [], types: ['ButtonSlots'] },
+  './ButtonGroup': { values: [], types: ['ButtonGroupSlots'] },
+  './Card': { values: [], types: ['CardSlots'] },
+  './Checkbox': { values: [], types: ['CheckboxEmits', 'CheckboxSlots'] },
+  './Chip': { values: [], types: ['ChipSlots'] },
+  './CircularProgress': { values: [], types: ['CircularProgressSlots'] },
+  './Collapse': { values: [], types: ['CollapseEmits', 'CollapseSlots'] },
+  './Drawer': { values: [], types: ['DrawerEmits', 'DrawerSlots', 'DrawerToggleSlots'] },
+  './Fab': { values: [], types: ['FabSlots'] },
+  './FabMenu': { values: [], types: ['FabMenuEmits', 'FabMenuItemSlots', 'FabMenuSlots'] },
+  './Fade': { values: [], types: ['FadeEmits', 'FadeSlots'] },
   './Flex': { values: [], types: ['FlexSlots'] },
+  './FocusTrap': { values: [], types: ['FocusTrapSlots'] },
+  './Form': { values: [], types: ['FormSlots'] },
+  './FormControl': { values: [], types: ['FormControlSlots'] },
+  './FormHelperText': { values: [], types: ['FormHelperTextSlots'] },
+  './FormLabel': { values: [], types: ['FormLabelSlots'] },
+  './Grid': { values: [], types: ['GridSlots'] },
+  './Grow': { values: [], types: ['GrowEmits', 'GrowSlots'] },
+  './Icon': { values: [], types: ['IconSlots'] },
+  './Image': { values: [], types: ['ImageEmits', 'ImageSlots'] },
+  './LinearProgress': { values: [], types: ['LinearProgressSlots'] },
+  './Link': { values: [], types: ['LinkSlots'] },
+  './Menu': {
+    values: [],
+    types: [
+      'ContextMenuEmits',
+      'ContextMenuSlots',
+      'MenuDividerSlots',
+      'MenuEmits',
+      'MenuListEmits',
+      'MenuListSlots',
+      'MenuSlots',
+    ],
+  },
+  './MenuItem': { values: [], types: ['MenuItemEmits', 'MenuItemSlots'] },
   './Modal': { values: [], types: ['ModalEmits', 'ModalSlots'] },
+  './NativeSelect': { values: [], types: ['NativeSelectEmits', 'NativeSelectSlots'] },
+  './NavTree': { values: [], types: ['NavGroupSlots', 'NavLinkSlots', 'NavTreeSlots'] },
+  './NumberInput': { values: [], types: ['NumberInputEmits', 'NumberInputSlots'] },
+  './Pagination': {
+    values: [],
+    types: ['PaginationEmits', 'PaginationItemSlots', 'PaginationSlots'],
+  },
+  './Paper': { values: [], types: ['PaperSlots'] },
+  './Popover': { values: [], types: ['PopoverEmits', 'PopoverSlots'] },
+  './Portal': { values: [], types: ['PortalSlots'] },
+  './Pressable': { values: [], types: ['PressableEmits', 'PressableSlots'] },
+  './Quote': { values: [], types: ['QuoteSlots'] },
+  './Radio': { values: [], types: ['RadioEmits', 'RadioSlots'] },
+  './RangeInput': { values: [], types: ['RangeInputEmits', 'RangeInputSlots'] },
+  './Rating': { values: [], types: ['RatingEmits', 'RatingSlots'] },
+  './ScrollArea': { values: [], types: ['ScrollAreaSlots'] },
+  './Select': { values: [], types: ['SelectEmits', 'SelectSlots'] },
+  './Sidebar': { values: [], types: ['SidebarItemEmits', 'SidebarItemSlots', 'SidebarSlots'] },
+  './Skeleton': { values: [], types: ['SkeletonSlots'] },
+  './Slide': { values: [], types: ['SlideEmits', 'SlideSlots'] },
+  './Snackbar': { values: [], types: ['SnackbarEmits', 'SnackbarSlots'] },
+  './Switch': { values: [], types: ['SwitchEmits', 'SwitchSlots'] },
+  './Table': {
+    values: [],
+    types: [
+      'TableBodySlots',
+      'TableCellSlots',
+      'TableContainerSlots',
+      'TableControlSlotProps',
+      'TableControlSlots',
+      'TableFooterSlots',
+      'TableHeadSlots',
+      'TablePaginationActionsEmits',
+      'TablePaginationActionsSlots',
+      'TablePaginationEmits',
+      'TablePaginationSlots',
+      'TableRowSlots',
+      'TableSlots',
+      'TableSortLabelSlots',
+    ],
+  },
+  './Tabs': {
+    values: [],
+    types: [
+      'TabContextEmits',
+      'TabContextSlots',
+      'TabEmits',
+      'TabListEmits',
+      'TabListSlots',
+      'TabPanelSlots',
+      'TabScrollButtonEmits',
+      'TabScrollButtonSlots',
+      'TabSlots',
+      'TabsElements',
+      'TabsEmits',
+      'TabsSlots',
+    ],
+  },
   './TextInput': { values: [], types: ['TextInputEmits'] },
   './ThemeProvider': { values: [], types: ['ThemeProviderProps'] },
+  './ToggleButton': {
+    values: [],
+    types: [
+      'ToggleButtonEmits',
+      'ToggleButtonGroupEmits',
+      'ToggleButtonGroupSlots',
+      'ToggleButtonSlots',
+    ],
+  },
+  './Tooltip': { values: [], types: ['TooltipElements', 'TooltipEmits', 'TooltipGroupSlots'] },
+  './TransferList': { values: [], types: ['TransferListEmits', 'TransferListSlots'] },
   './Typography': { values: [], types: ['TypographySlots'] },
   './View': { values: [], types: ['ViewSlots'] },
+  './Zoom': { values: [], types: ['ZoomEmits', 'ZoomSlots'] },
+  './engine': { values: ['extractPageStyles'], types: [] },
 }
 
 // What an entry of `@gild-ui/react` has and this one leaves out. The web's own: the engine's server
@@ -67,6 +161,8 @@ const left: Record<string, Names> = {
   },
   './Direction': { values: [], types: ['DirectionProps'] },
   './engine': { values: ['CacheProvider'], types: [] },
+  // React's `TooltipForwardedProps` types the props its child is cloned with; a Vue child is a slot.
+  './Tooltip': { values: [], types: ['TooltipForwardedProps'] },
   './Modal': {
     values: ['ModalManager', 'exposeToAria', 'hideFromAria', 'useModal'],
     types: [
@@ -79,27 +175,13 @@ const left: Record<string, Names> = {
   },
 }
 
-const none: Names = { values: [], types: [] }
-const without = (names: string[], removed: string[]) =>
-  names.filter((name) => !removed.includes(name))
-
-describe.each(Object.entries(entries))('%s', (entry, module) => {
-  const own = vue[entry]
-  const wanted = web[entry]
-  const extra = added[entry] ?? none
-  const absent = left[entry] ?? none
-
-  it('exports the values of the contract, and no other', () => {
-    expect(Object.keys(module).sort()).toEqual(own.values.toSorted())
+it.each(
+  entryCases({
+    modules,
+    own,
+    web: exportList('react'),
+    added,
+    left,
+    leftOut: 'those left for a later round',
   })
-
-  it('has no name that the web entry lacks, but its own forms', () => {
-    expect(without(own.values, [...extra.values, ...wanted.values])).toEqual([])
-    expect(without(own.types, [...extra.types, ...wanted.types])).toEqual([])
-  })
-
-  it('has every name of the web entry, but those left for a later round', () => {
-    expect(without(wanted.values, [...absent.values, ...own.values])).toEqual([])
-    expect(without(wanted.types, [...absent.types, ...own.types])).toEqual([])
-  })
-})
+)('%s %s', (_entry, _title, check) => check())

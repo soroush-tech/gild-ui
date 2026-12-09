@@ -1,214 +1,85 @@
 'use client'
 
-import {
-  useContext,
-  useId,
-  useRef,
-  type MouseEvent,
-  type ReactNode,
-  type SyntheticEvent,
-} from 'react'
-import type { SpaceProps } from '@soroush.tech/styled-system'
+import { useContext, useId, useRef, type ReactNode } from 'react'
 import { styled } from '../style/styled'
-import { type StyleTheme, type Theme } from '../theme/themes'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { get, space } from '@soroush.tech/styled-system'
+import type { Theme } from '@gild-ui/shared/theme/themes'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useFormControl } from '../FormControl'
 import { FormControlContext } from '../FormControl/FormControlContext'
 import { Icon } from '../Icon'
 import { useRating } from './hooks/useRating'
-import { roundToPrecision } from '@gild-ui/core/utils'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { RatingSlot } from './Rating.types'
+import { mergeOverrides, type SlotProps } from '#overrides'
+import {
+  getRatingSteps,
+  isRatingFilled,
+  ratingDecimalShouldForwardProp,
+  ratingDecimalStyles,
+  ratingEmptyLabelShouldForwardProp,
+  ratingEmptyLabelStyles,
+  ratingIconShouldForwardProp,
+  ratingIconStyles,
+  ratingItemShouldForwardProp,
+  ratingItemStyles,
+  ratingRootStyles,
+  ratingShouldForwardProp,
+  ratingSystemProps,
+  ratingVisuallyHidden,
+  type RatingIconStyleProps,
+  type RatingItemStyleProps,
+  type RatingRootStyleProps,
+} from '@gild-ui/shared/styles/Rating'
+import type { RatingProps, RatingSlot } from './Rating.types'
 
-export interface RatingProps extends SpaceProps {
-  /** The rating - `null` for none. Controlled with `onChange`. */
-  value?: number | null
-  /** The rating at first, when uncontrolled. */
-  defaultValue?: number | null
-  /** Fired when the rating changes - `null` when it is cleared. */
-  onChange?: (event: SyntheticEvent<HTMLInputElement>, value: number | null) => void
-  /** Fired as the hovered value changes - `-1` when the pointer leaves. */
-  onChangeActive?: (event: MouseEvent<HTMLElement>, value: number) => void
-  /** How many items. Default: `5`. */
-  max?: number
-  /** The least step - `0.5` for halves. Default: `1`. */
-  precision?: number
-  /** Only the chosen item is filled, not every one up to it. Default: `false`. */
-  highlightSelectedOnly?: boolean
-  /** The filled item. Default: the `star` icon. */
-  icon?: ReactNode
-  /** The empty item. Default: the `star_border` icon. */
-  emptyIcon?: ReactNode
-  /** The accessible name of an item (and of a read-only rating). Default: its number. */
-  getLabelText?: (value: number) => string
-  /** Names the "no rating" radio, which clears the rating from the keys - none is drawn without it. */
-  emptyLabelText?: string
-  /** A display: `role="img"` named by `getLabelText`, not focusable. Default: `false`. */
-  readOnly?: boolean
-  /** Resolves against `theme.sizes`. Default: its `FormControl`'s, else `'md'`. */
-  size?: keyof Theme['sizes']
-  /** The filled items' color - resolves to `theme.palette`. Default: its `FormControl`'s, else `'warning'`. */
-  color?: keyof Theme['palette']
-  disabled?: boolean
-  required?: boolean
-  /** The empty items take the error color. */
-  error?: boolean
-  /** Prefixes the radios' names, and submits the rating in a form. Default: generated. */
-  name?: string
-  /** On the rating's group, which a `FormLabel` names it by. Default: its `FormControl`'s. */
-  id?: string
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
-  style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<RatingSlot>
-  'aria-label'?: string
-  'aria-labelledby'?: string
-  'aria-describedby'?: string
-  'data-testid'?: string
-}
-
-const visuallyHidden = {
-  position: 'absolute' as const,
-  width: 1,
-  height: 1,
-  margin: -1,
-  padding: 0,
-  border: 0,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap' as const,
-}
-
-interface RatingRootStyle extends SpaceProps {
-  size: keyof Theme['sizes']
-  color: keyof Theme['palette']
-  isDisabled: boolean
-  isReadOnly: boolean
-  isInField: boolean
-}
+export type { RatingProps } from './Rating.types'
 
 const RatingRoot = styled('span', {
   name: 'Rating',
   label: 'Rating',
-  shouldForwardProp: createShouldForwardProp([
-    ...props,
-    'size',
-    'color',
-    'isDisabled',
-    'isReadOnly',
-    'isInField',
-  ]),
-  systemProps: [space],
-})<RatingRootStyle>(({ theme, size, isDisabled, isReadOnly, isInField }) => ({
-  // In a field it is a block, under its label; otherwise it sits in a line, among text or icons.
-  display: isInField ? 'flex' : 'inline-flex',
-  position: 'relative',
-  width: 'min-content',
-  fontSize: theme.icon[size],
-  lineHeight: 1,
-  cursor: isReadOnly ? 'default' : 'pointer',
-  ...(isDisabled && { opacity: 0.5, cursor: 'not-allowed' }),
-  // A display and a disabled rating take no pointer, so the hover never moves.
-  ...((isDisabled || isReadOnly) && { pointerEvents: 'none' as const }),
-}))
-
-const focusRing = (theme: StyleTheme, color: keyof Theme['palette']) => {
-  const main = get(theme, `palette.${color}.main`)
-  return {
-    outline: `${theme.borderWidths.base} solid ${main}`,
-    outlineOffset: theme.borderWidths.thin,
-  }
-}
+  shouldForwardProp: ratingShouldForwardProp,
+  systemProps: ratingSystemProps,
+})<RatingRootStyleProps>(ratingRootStyles)
 
 const RatingItem = styled('label', {
   name: 'Rating',
   slot: 'item',
   label: 'RatingItem',
-  shouldForwardProp: createShouldForwardProp(['color', 'partialWidth']),
-})<{ color: keyof Theme['palette']; partialWidth?: string }>(({ theme, color, partialWidth }) => ({
-  display: 'block',
-  position: 'relative',
-  cursor: 'inherit',
-  '&:has(input:focus-visible)': focusRing(theme, color),
-  // A step of a fractional item shows just its own part of the icon.
-  ...(partialWidth && { width: partialWidth, overflow: 'hidden', position: 'absolute' }),
-}))
+  shouldForwardProp: ratingItemShouldForwardProp,
+})<RatingItemStyleProps>(ratingItemStyles)
 
 // The "no rating" radio has no item of its own: its ring is drawn round the whole rating.
 const RatingEmptyLabel = styled('label', {
   name: 'Rating',
   slot: 'emptyLabel',
   label: 'RatingEmptyLabel',
-  shouldForwardProp: createShouldForwardProp(['color']),
-})<{ color: keyof Theme['palette'] }>(({ theme, color }) => ({
-  position: 'absolute',
-  inset: 0,
-  pointerEvents: 'none',
-  '&:has(input:focus-visible)': focusRing(theme, color),
-}))
+  shouldForwardProp: ratingEmptyLabelShouldForwardProp,
+})<{ color: keyof Theme['palette'] }>(ratingEmptyLabelStyles)
 
 const RatingInput = styled('input', {
   name: 'Rating',
   slot: 'input',
   label: 'RatingInput',
-})(visuallyHidden)
+})(ratingVisuallyHidden)
 
 const RatingText = styled('span', {
   name: 'Rating',
   slot: 'text',
   label: 'RatingText',
-})(visuallyHidden)
-
-interface RatingIconStyle {
-  color: keyof Theme['palette']
-  isFilled: boolean
-  isActive: boolean
-  isError: boolean
-}
-
-// A filled item is in the rating's color; an empty one is quiet, or in the error color.
-const getIconColor = (theme: StyleTheme, { color, isFilled, isError }: RatingIconStyle) => {
-  if (isFilled) return get(theme, `palette.${color}.main`)
-  if (isError) return get(theme, 'palette.error.main')
-  return get(theme, 'text.disabled')
-}
-
-const activeTransform = (isActive: boolean) => (isActive ? 'scale(1.2)' : 'none')
+})(ratingVisuallyHidden)
 
 const RatingIcon = styled('span', {
   name: 'Rating',
   slot: 'icon',
   label: 'RatingIcon',
-  shouldForwardProp: createShouldForwardProp(['color', 'isFilled', 'isActive', 'isError']),
-})<RatingIconStyle>(({ theme, ...style }) => ({
-  display: 'flex',
-  flexShrink: 0,
-  // As wide as its icon, whatever its label's room: a half-step's label clips it, not squeezes it.
-  width: 'max-content',
-  // The pointer is the rating's, not the icon's: it keeps hovering as it crosses an item.
-  pointerEvents: 'none',
-  color: getIconColor(theme, style),
-  transition: 'transform 0.2s',
-  transform: activeTransform(style.isActive),
-  '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-}))
+  shouldForwardProp: ratingIconShouldForwardProp,
+})<RatingIconStyleProps>(ratingIconStyles)
 
 // A fractional item: one icon's room shared by the steps in it, each labelling its own part.
 const RatingDecimal = styled('span', {
   name: 'Rating',
   slot: 'decimal',
   label: 'RatingDecimal',
-  shouldForwardProp: createShouldForwardProp(['isActive']),
-})<{ isActive: boolean }>(({ isActive }) => ({
-  position: 'relative',
-  display: 'flex',
-  transition: 'transform 0.2s',
-  transform: activeTransform(isActive),
-  '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-}))
+  shouldForwardProp: ratingDecimalShouldForwardProp,
+})<{ isActive: boolean }>(ratingDecimalStyles)
 
 type RatingState = ReturnType<typeof useRating>
 
@@ -361,7 +232,7 @@ export function Rating({
     <Item
       key={itemValue}
       itemValue={itemValue}
-      isFilled={highlightSelectedOnly ? itemValue === shown : itemValue <= shown}
+      isFilled={isRatingFilled(itemValue, shown, highlightSelectedOnly)}
       isActive={isActive}
       isChecked={itemValue === state.rounded}
       isInteractive={isInput}
@@ -384,15 +255,11 @@ export function Rating({
     const isActive = state.isActive && itemValue === Math.ceil(shown)
     if (precision >= 1) return renderItem(itemValue, undefined, isActive)
     // Below 1, an item holds the steps in it: each label spans just its own part of the icon.
-    const steps = Math.round(1 / precision)
     return (
       <RatingDecimal key={itemValue} isActive={isActive} {...slotProps?.decimal}>
-        {Array.from({ length: steps }, (__, step) => {
-          const stepValue = roundToPrecision(itemValue - 1 + (step + 1) * precision, precision)!
-          const isLast = step === steps - 1
-          const width = stepValue === state.displayValue ? `${(step + 1) * precision * 100}%` : '0%'
-          return renderItem(stepValue, isLast ? undefined : width)
-        })}
+        {getRatingSteps(itemValue, precision, state.displayValue).map((step) =>
+          renderItem(step.value, step.partialWidth)
+        )}
       </RatingDecimal>
     )
   })

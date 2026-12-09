@@ -1,7 +1,7 @@
 # @gild-ui/hooks
 
 [![npm version](https://img.shields.io/npm/v/@gild-ui/hooks.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/hooks)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=hooks)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=hooks)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=hooks)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=hooks)
 [![license](https://img.shields.io/npm/l/@gild-ui/hooks.svg?cacheSeconds=86400)](./LICENSE)
 
 React hooks that belong to no component and no theme: a stable event callback, merged refs, a

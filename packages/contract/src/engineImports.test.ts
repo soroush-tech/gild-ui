@@ -16,14 +16,17 @@ describe('isGuarded', () => {
     'packages/react/src/Paper/README.md',
     'packages/react/src/Paper/Paper.mdx',
     'packages/react/src/Button/Button.stories.tsx',
+    'packages/react-hybrid/src/View/View.stories.tsx',
+    'packages/react-hybrid/README.md',
     'packages/mcp/README.md',
-    'plugins/soroush-design-system/skills/soroush-design-system/references/setup.md',
+    'plugins/gild-ui/skills/gild-ui/references/setup.md',
   ])('guards %s', (path) => expect(isGuarded(path)).toBe(true))
 
   it.each([
     'packages/react/src/style/styled.ts',
     'packages/react/src/server/index.ts',
     'packages/react-markdown/src/Editor/Editor.tsx',
+    'packages/react-hybrid/src/engine/styleEngine.ts',
     'scripts/measure-app-cost/render-runner.mjs',
     'packages/react/package.json',
     'apps/docs/node_modules/x/index.js',
@@ -40,9 +43,13 @@ describe('findEngineImports', () => {
     "const m = await import('@umber-style/react')",
     "vi.mock('@umber-style/server/create-instance', () => ({}))",
     '  "@umber-style/server": "^0.8.0",',
+    "import { styled } from 'umber-style/react-hybrid'",
+    "import { css } from 'umber-style'",
+    "vi.mock('umber-style/react-native', () => ({}))",
+    '  "umber-style": "0.15.1",',
   ])('names a guarded file with %s', (text) => {
     expect(findEngineImports([file('apps/docs/a.ts', text)])).toEqual([
-      'apps/docs/a.ts imports @umber-style/*: use @gild-ui/react',
+      'apps/docs/a.ts imports the engine: use @gild-ui/react or @gild-ui/react-hybrid',
     ])
   })
 
@@ -51,6 +58,8 @@ describe('findEngineImports', () => {
       findEngineImports([
         file('packages/react/README.md', 'The engine (the `@umber-style/*` packages) is internal.'),
         file('packages/react/src/style/styled.ts', "import { css } from '@umber-style/react'"),
+        file('apps/docs/a.ts', "import { x } from 'umber-styles'"),
+        file('apps/docs/b.ts', "import { y } from 'my-umber-style'"),
       ])
     ).toEqual([])
   })
@@ -83,7 +92,7 @@ describe('checkEngineImports', () => {
     git('add', '-A')
     rmSync(join(root, 'apps', 'web', 'gone.ts'))
     expect(checkEngineImports(root)).toEqual([
-      'apps/web/bad.ts imports @umber-style/*: use @gild-ui/react',
+      'apps/web/bad.ts imports the engine: use @gild-ui/react or @gild-ui/react-hybrid',
     ])
   })
 })

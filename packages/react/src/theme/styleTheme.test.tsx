@@ -5,7 +5,7 @@ import { Global, keyframes, StyleSheet, useStyle } from '../styleEngine'
 import { styled } from '../style/styled'
 import { Paper } from '../Paper'
 import { ThemeProvider } from './ThemeProvider'
-import { darkTheme, type StyleTheme } from './themes'
+import { darkTheme, type StyleTheme } from '@gild-ui/shared/theme/themes'
 
 // What a style function of `Global`, `StyleSheet.create` and `keyframes` is given at run time, the
 // truth `StyleTheme` types (issue #196): each token is the CSS variable that holds it, and each part

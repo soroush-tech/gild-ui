@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
-  paginationCount,
-  shouldShowFirstButton,
-  shouldShowLastButton,
-} from '../../utils/test/storiesArgs'
+  tablePaginationActionsArgTypes,
+  tablePaginationActionsControls,
+} from '@gild-ui/shared/stories/Table'
 import { Flex } from '../../Flex'
 import { Typography } from '../../Typography'
 import { exampleArgs } from '../../utils/test/renderExample'
@@ -17,49 +16,14 @@ const meta: Meta<typeof TablePaginationActions> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'centered',
-    controls: {
-      include: [
-        'count',
-        'page',
-        'rowsPerPage',
-        'disabled',
-        'shouldShowFirstButton',
-        'shouldShowLastButton',
-        'size',
-      ],
-    },
+    controls: { include: tablePaginationActionsControls },
   },
   args: {
     ...exampleArgs(tablePaginationActionsCatalog.example),
     getItemAriaLabel: (type) => `Go to ${type} page`,
     onPageChange: () => {},
   },
-  argTypes: {
-    count: paginationCount,
-    page: {
-      control: { type: 'number', min: 0 },
-      description: 'Zero-based current page.',
-      table: { category: 'Behavior' },
-    },
-    rowsPerPage: {
-      control: { type: 'number', min: -1 },
-      description: 'Rows per page - used to derive the last page.',
-      table: { category: 'Behavior' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables all buttons.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    shouldShowFirstButton,
-    shouldShowLastButton,
-    size: {
-      control: { type: 'select' },
-      options: ['sm', 'md', 'lg'],
-      description: 'Button density - resolves against `theme.sizes`.',
-      table: { category: 'Layout', defaultValue: { summary: 'sm' } },
-    },
-  },
+  argTypes: tablePaginationActionsArgTypes,
 }
 
 export default meta

@@ -1,10 +1,17 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { ReactNode, SyntheticEvent } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { FormOwnProps } from '@gild-ui/shared/props/Form'
 
-/** The resolved props Form's styled elements receive - what `ownerState` exposes. */
-export type FormOwnerState = Record<string, unknown>
+export type { FormOwnerState, FormSlot, FormThemeConfig } from '@gild-ui/shared/props/Form'
 
-/** The slots of Form a theme can style with `styleOverrides`. */
-export type FormSlot = 'root'
-
-/** What `theme.components.Form` takes. */
-export type FormThemeConfig = ComponentConfig<FormOwnerState, FormSlot>
+export interface FormProps extends FormOwnProps {
+  children: ReactNode
+  onSubmit?: (event: SyntheticEvent<HTMLFormElement>) => void
+  id?: string
+  className?: string
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  /** Skips native browser validation so field-level validation owns the UX. */
+  noValidate?: boolean
+  'data-testid'?: string
+}

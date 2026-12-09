@@ -1,10 +1,19 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { CSSProperties, ElementType } from 'react'
+import type { PaperOwnProps } from '@gild-ui/shared/props/Paper'
+import type { FlexProps } from '../Flex/Flex.types'
 
-/** The resolved props Paper's styled elements receive - what `ownerState` exposes. */
-export type PaperOwnerState = Record<string, unknown>
+export type {
+  PaperElevation,
+  PaperOwnerState,
+  PaperSlot,
+  PaperThemeConfig,
+} from '@gild-ui/shared/props/Paper'
 
-/** The slots of Paper a theme can style with `styleOverrides`. */
-export type PaperSlot = 'root'
-
-/** What `theme.components.Paper` takes. */
-export type PaperThemeConfig = ComponentConfig<PaperOwnerState, PaperSlot>
+export interface PaperProps extends FlexProps, PaperOwnProps {
+  /** CSS transition for surface animations (e.g. hover elevation change). */
+  transition?: CSSProperties['transition']
+  /** CSS border-style value (e.g. 'solid', 'dashed'). */
+  borderStyle?: CSSProperties['borderStyle']
+  /** Renders the surface as a different element (e.g. 'section'). */
+  as?: ElementType
+}

@@ -22,4 +22,5 @@ Same props, slots and owner state as the [web's](../../../react/src/Button/READM
 - The label is the default slot. `startIcon`, `endIcon` and `loadingIndicator` (the `ReactNode` props of the web) are slots of the same name.
 - `onClick` and the other listeners are Vue listeners (`@click`), given to the element.
 - `fullWidth`, `disabled` and `loading` are booleans: `<Button loading>` is `loading="true"`. Props take kebab-case in a template (`full-width`, `loading-position`).
-- Not in this round: the context of a `ButtonGroup`, which comes with that component. The default spinner is the one of `CircularProgress`, drawn by Button until that component exists.
+- Inside a [`ButtonGroup`](../ButtonGroup/README.md) it takes the group's `variant`, `color`, `size`, `disabled` and `fullWidth` (injected), unless it sets its own.
+- The default spinner is the one of `CircularProgress`, drawn by Button until that component exists.

@@ -1,0 +1,44 @@
+import type { ComponentConfig, Theme } from '../theme/themes'
+
+export type ModalCloseReason = 'escapeKey' | 'backdropClick'
+
+export type ModalScroll = 'paper' | 'body'
+
+/** Modal's own props. Each platform adds the content, the close listener, `style` and `className`. */
+export interface ModalOwnProps {
+  /** If true, the modal is shown. */
+  isOpen: boolean
+  /** Render the dimmed backdrop. Default: true. */
+  hasBackdrop?: boolean
+  /** Keep the children mounted while closed. Default: false. */
+  shouldKeepMounted?: boolean
+  /** Portal the modal into `portalContainer`. Default: true. */
+  shouldUsePortal?: boolean
+  /** Portal target, or a function returning one. Defaults to the document body. */
+  portalContainer?: HTMLElement | (() => HTMLElement | null) | null
+  /** Lock body scroll while open. Default: true. */
+  shouldLockScroll?: boolean
+  /** Skip `aria-hidden` on background content - for non-modal popovers whose trigger stays focused. Default: false. */
+  disableAriaHidden?: boolean
+  /** Move focus into the modal on open. Default: true. */
+  shouldAutoFocus?: boolean
+  /** Trap Tab focus within the modal. Default: true. */
+  shouldTrapFocus?: boolean
+  /** Pull focus back into the modal whenever it escapes. Default: true. */
+  shouldEnforceFocus?: boolean
+  /** Restore focus to the trigger on close. Default: true. */
+  shouldRestoreFocus?: boolean
+  /** How long content scrolls: within the content (`'paper'`) or the whole root (`'body'`). Default: 'paper'. */
+  scroll?: ModalScroll
+  /** Stacking layer from `theme.zOrder`. Default: 'modal'. */
+  layer?: keyof Theme['zOrder']
+}
+
+/** The resolved props Modal's styled elements receive - what `ownerState` exposes. */
+export type ModalOwnerState = Record<string, unknown>
+
+/** The slots of Modal a theme can style with `styleOverrides`. */
+export type ModalSlot = 'root'
+
+/** What `theme.components.Modal` takes. */
+export type ModalThemeConfig = ComponentConfig<ModalOwnerState, ModalSlot>

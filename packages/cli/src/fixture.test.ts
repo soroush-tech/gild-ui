@@ -44,3 +44,32 @@ describe('the strict fixture app', () => {
     await expect(plan.edits[0].after).toMatchFileSnapshot(`${FIXTURE}/main.tsx`)
   })
 })
+
+describe('the fixture app of the web and React Native', () => {
+  // `pnpm test:types` typechecks these files against the hybrid package; this keeps them what init
+  // writes in an app of React Native that runs on the web too. Update them with `vitest run -u`.
+  it("holds init's own output", async () => {
+    const plan = planInit({
+      isTypeScript: true,
+      hasSrcFolder: true,
+      root: undefined,
+      rootCandidates: [],
+      hasDesignSystem: true,
+      needsParcelPackageExports: false,
+      packageManager: { name: 'npm', isYarnBerry: false },
+      version: '0.2.0',
+      scheme: 'light',
+      readFile: () => undefined,
+      hybrid: { hasSvg: true },
+    })
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/Providers.ts',
+      'src/theme/setup.ts',
+    ])
+    const fixture = '../type-tests/init-hybrid/src'
+    await expect(plan.creates[0].content).toMatchFileSnapshot(`${fixture}/theme/themes.ts`)
+    await expect(plan.creates[1].content).toMatchFileSnapshot(`${fixture}/theme/Providers.ts`)
+    await expect(plan.creates[2].content).toMatchFileSnapshot(`${fixture}/theme/setup.ts`)
+  })
+})

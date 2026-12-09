@@ -1,0 +1,9 @@
+{
+  // The same program as React Native's bundler reads it: a `.native` file wins over its web twin, and
+  // a package's `react-native` condition wins. Both checks pass, so the twins agree on their types.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "moduleSuffixes": [".native", ""],
+    "customConditions": ["react-native"]
+  }
+}

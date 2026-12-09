@@ -116,7 +116,7 @@ test.describe('with JavaScript', () => {
     await expect.poll(() => style(page, 'paper', 'background-color')).toBe(light.paper)
   })
 
-  test('a stored dark theme is shown after hydration, with no hydration warning', async ({
+  test('a stored dark theme is painted before the bundle runs, and hydrates with no warning', async ({
     page,
   }) => {
     const problems: string[] = []
@@ -125,13 +125,22 @@ test.describe('with JavaScript', () => {
         problems.push(message.text())
     })
     page.on('pageerror', (error) => problems.push(error.message))
-    await page.addInitScript(() => localStorage.setItem('scheme', 'dark'))
+    await page.addInitScript(() => localStorage.setItem('umber-theme', 'dark'))
+    // With the scripts of the bundle refused, only the inline script of the head runs: what the page
+    // shows is the first paint, before any hydration.
+    await page.route('**/_next/static/**/*.js', (route) => route.abort())
     await page.goto('/')
-    await page.waitForLoadState('networkidle')
-    await expect.poll(() => style(page, 'paper', 'background-color')).toBe(dark.paper)
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark')
     await expectStaticLook(page, dark)
+    await page.unroute('**/_next/static/**/*.js')
+    // The refused scripts are errors of the console; what counts is the page that loads them.
+    problems.length = 0
     await page.reload()
-    await expect.poll(() => style(page, 'paper', 'background-color')).toBe(dark.paper)
+    await page.waitForLoadState('networkidle')
+    await expectStaticLook(page, dark)
+    // The switch reads the name the script applied: one press goes to light.
+    await page.getByTestId('switch').click()
+    await expect.poll(() => style(page, 'paper', 'background-color')).toBe(light.paper)
     expect(problems).toEqual([])
   })
 })

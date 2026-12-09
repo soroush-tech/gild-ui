@@ -2,12 +2,13 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { darkTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { FormHelperText } from '../FormHelperText'
-import { TransferList, type TransferListProps } from './TransferList'
+import { TransferList } from './TransferList'
+import type { TransferListProps } from './TransferList.types'
 import { toPx } from '../utils/test/toPx'
 import { themeWith } from '../utils/test/themeWith'
 
@@ -315,6 +316,12 @@ describe('TransferList', () => {
       render(list(), { wrapper: withTheme(theme) })
       expect(lists()[0]).toHaveStyle({ height: toPx('5rem') })
     })
+  })
+
+  it('draws its lists with no padding of their own: its Paper takes `p`', () => {
+    renderWithTheme(list({ slotProps: { list: { 'data-testid': 'list' } } }))
+    const [left] = screen.getAllByTestId('list')
+    expect(left).toHaveStyle({ padding: '0px' })
   })
 
   it('takes space props, className and a test id on its root', () => {

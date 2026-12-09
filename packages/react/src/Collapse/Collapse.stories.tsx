@@ -2,13 +2,9 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Paper } from '../Paper'
 import { Typography } from '../Typography'
 import { exampleArgs } from '../utils/test/renderExample'
-import { collapseOrientationTokens, transitionEasingTokens } from '../utils/test/storiesOptions'
-import {
-  TransitionToggle,
-  transitionArgTypes,
-  transitionControls,
-} from '../utils/test/storiesTransition'
+import { TransitionToggle } from '../utils/test/storiesTransition'
 import { collapseCatalog } from '@gild-ui/core/catalog/entries'
+import { collapseArgTypes, collapseControls } from '@gild-ui/shared/stories/Collapse'
 import { Collapse } from './Collapse'
 
 const meta: Meta<typeof Collapse> = {
@@ -17,29 +13,10 @@ const meta: Meta<typeof Collapse> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: [...transitionControls, 'orientation', 'collapsedSize'] },
+    controls: { include: collapseControls },
   },
   args: exampleArgs(collapseCatalog.example),
-  argTypes: {
-    ...transitionArgTypes,
-    easing: {
-      control: { type: 'select' },
-      options: transitionEasingTokens,
-      description: 'Which easing of `theme.transitions.easing` it moves by.',
-      table: { category: 'Behavior', defaultValue: { summary: 'standard' } },
-    },
-    orientation: {
-      control: { type: 'inline-radio' },
-      options: collapseOrientationTokens,
-      description: 'Which way it opens - by its height, or its width.',
-      table: { category: 'Layout', defaultValue: { summary: 'vertical' } },
-    },
-    collapsedSize: {
-      control: 'text',
-      description: 'The height - or width - it keeps when closed. A number is pixels.',
-      table: { category: 'Layout', defaultValue: { summary: '0' } },
-    },
-  },
+  argTypes: collapseArgTypes,
 }
 
 export default meta

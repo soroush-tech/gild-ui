@@ -1,5 +1,5 @@
 [![npm version](https://img.shields.io/npm/v/@gild-ui/react-native.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react-native)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=react-native)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=react-native)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=react-native)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=react-native)
 [![license](https://img.shields.io/npm/l/@gild-ui/react-native.svg?cacheSeconds=86400)](./LICENSE)
 
 ## Gild UI for **React Native**
@@ -22,7 +22,18 @@ export const themes = defineThemes({
   light: createTheme(lightTheme, {}),
   dark: createTheme(darkTheme, {}),
 })
+
+// Needed once your themes add keys (a `brand` color, a size, component looks in `components`);
+// a theme that only changes values needs none. `init` and `create` write it for you.
+declare module '@gild-ui/core/theme' {
+  interface Register {
+    themes: typeof themes
+  }
+}
 ```
+
+The registration is the one of `@gild-ui/react`, on `@gild-ui/core/theme`:
+[when the themes need a registration](../react/docs/theming.md#when-the-themes-need-a-registration).
 
 ```tsx
 // App.tsx
@@ -37,7 +48,7 @@ configure({ serverTheme: themes.light })
 
 export default function App() {
   return (
-    <ThemeProvider theme={themes.light}>
+    <ThemeProvider themes={themes} defaultTheme="system">
       <Flex p={3} gap={2}>
         <Typography variant="h1">Hello</Typography>
         <Button onClick={() => console.log('pressed')}>Press</Button>
@@ -47,15 +58,67 @@ export default function App() {
 }
 ```
 
-## What is in the first round
+## Several themes and a switch
 
-`ThemeProvider`, `useTheme`, `configure` (`@gild-ui/react-native/engine`), `View`, `Flex`,
-`Typography`, `Button`, `TextInput` and `Modal`. Every other component of `@gild-ui/react` comes later.
-Each component's README says what a phone does with each prop.
+`ThemeProvider` takes one theme (`theme`), or every theme of the app (`themes`, with `defaultTheme`), as
+`@gild-ui/react`'s does. `useSwitchTheme()` returns `[name, setTheme]`; `setTheme('dark')` shows that theme,
+and every component below the provider renders again with it. A phone keeps the choice in memory, so the
+app starts on `defaultTheme` (`'system'` follows the platform's colour scheme while nothing is chosen), and
+there is no page to paint before the app runs, so there is no `ThemeScript`. `when(name)` and
+`whenScheme(scheme)` (from the root) are style keys for the theme or the colour scheme the provider shows.
+The props are those of the web's: [Several themes and a switch](../react/docs/theming.md#several-themes-and-a-switch).
+
+## What is in it
+
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `styled` (`@gild-ui/react-native/styled`), `configure`
+(`@gild-ui/react-native/engine`), `animated` (`@gild-ui/react-native/animated`), and every component of
+`@gild-ui/react`, with the same names, each an entry point of its own (`@gild-ui/react-native/Button`;
+the `exports` of `package.json` list them), but `NativeSelect`, which has no phone form: its README
+points at `Select`. Each component's README says what a phone does with each prop.
 
 ## Right to left
 
 Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/react-native/engine`. `Direction` (`@gild-ui/react-native/Direction`) lays a subtree out in its direction at once; with the plugin, what the platform does not mirror (a `translateX`, the width of a shadow offset, `textAlign`) flips as well, and `dir({ ltr, rtl })` picks its side from the nearest `Direction`; `keep(value)` is the value itself. The plugin never flips layout: the platform does that under `direction`.
+
+## Animation
+
+A transition or an animation in a style (`transition`, `animation`, the keys of `keyframes`) runs through
+`react-native-reanimated`. It is optional: install it and `react-native-worklets`, and give the driver to
+`configure`. Without them an app works, and a transition changes at once.
+
+```sh
+npm install react-native-reanimated react-native-worklets
+```
+
+```tsx
+import { configure } from '@gild-ui/react-native/engine'
+import { animated } from '@gild-ui/react-native/animated'
+
+configure({ serverTheme: themes.light, animated })
+```
+
+## Drawing
+
+`Icon` and `CircularProgress` draw with `react-native-svg`, an optional peer: an app that imports either
+installs it. An app that imports neither needs nothing.
+
+```sh
+npm install react-native-svg
+```
+
+## Your own styled components
+
+`styled` (from `@gild-ui/react-native`, or `@gild-ui/react-native/styled`) is the one of `@gild-ui/react`,
+over the platform views: `styled('div')` is a `View`, `styled('span')` a `Text`, and a component of this
+package keeps its own props. A root that passes `name` is styled by the theme's `components[name]`, its
+`styleOverrides` by `slot` and its `variants`, after its own styles:
+
+```tsx
+import { styled } from '@gild-ui/react-native'
+import { View } from '@gild-ui/react-native/View'
+
+const Card = styled(View, { name: 'Card' })({ borderRadius: 8 })
+```
 
 ## How it maps the web's props
 

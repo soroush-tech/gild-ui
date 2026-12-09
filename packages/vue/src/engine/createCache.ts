@@ -1,6 +1,6 @@
 import { createCache as createEngineCache } from '@umber-style/cache'
 import type { UmberCache, UmberCacheOptions } from '@umber-style/vue'
-import { PREFIX } from '../../../react/src/engine/prefix'
+import { PREFIX } from '@gild-ui/shared/engine/prefix'
 
 /**
  * Makes a cache of your own for `configure` - its styles in a shadow root or an iframe (`container`),

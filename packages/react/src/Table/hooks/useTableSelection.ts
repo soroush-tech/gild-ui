@@ -1,36 +1,14 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { tableSelectionOf } from '@gild-ui/shared/styles/TableControl'
+import type { TableSelection } from '@gild-ui/shared/props/TableControl'
 
-/** Header select-all state - spreads directly onto `Checkbox`. */
-export interface TableSelectionAllProps {
-  checked: boolean
-  indeterminate: boolean
-  /** All selected → clears; otherwise selects every key. */
-  onChange: () => void
-}
-
-/** One row's selection state - spreads directly onto `Checkbox`. */
-export interface TableSelectionRowProps {
-  checked: boolean
-  /** Toggles this key in and out of the selection. */
-  onChange: () => void
-}
-
-// Flips one key in/out of the selection; the set gives an O(1) membership check.
-const toggleKey = <K>(selected: K[], selectedSet: Set<K>, key: K): K[] =>
-  selectedSet.has(key) ? selected.filter((item) => item !== key) : [...selected, key]
-
-export interface TableSelection<K extends string | number> {
-  /** Currently selected keys. */
-  selected: K[]
-  isSelected: (key: K) => boolean
-  /** Spread onto the header select-all `Checkbox`. */
-  all: TableSelectionAllProps
-  /** Spread onto a row's `Checkbox`. */
-  row: (key: K) => TableSelectionRowProps
-  clear: () => void
-}
+export type {
+  TableSelection,
+  TableSelectionAllProps,
+  TableSelectionRowProps,
+} from '@gild-ui/shared/props/TableControl'
 
 /**
  * Key-based row selection that survives paging and re-sorting - selection is
@@ -54,32 +32,13 @@ export function useTableSelection<K extends string | number>(
   // the delimiter collisions a plain join would produce (e.g. ['1','23'] vs ['12','3']).
   const keysKey = JSON.stringify(keys)
 
-  return useMemo(() => {
-    const selectedSet = new Set(selected)
-    // Computed against `keys`, so selected keys no longer present don't
-    // distort the header state.
-    const isAllSelected = keys.length > 0 && keys.every((key) => selectedSet.has(key))
-    const isSomeSelected = !isAllSelected && keys.some((key) => selectedSet.has(key))
-
-    const update = (next: K[]) => {
-      setSelected(next)
-      onChange?.(next)
-    }
-
-    return {
-      selected,
-      isSelected: (key: K) => selectedSet.has(key),
-      all: {
-        checked: isAllSelected,
-        indeterminate: isSomeSelected,
-        onChange: () => update(isAllSelected ? [] : [...keys]),
-      },
-      row: (key: K) => ({
-        checked: selectedSet.has(key),
-        onChange: () => update(toggleKey(selected, selectedSet, key)),
+  return useMemo(
+    () =>
+      tableSelectionOf(keys, selected, (next) => {
+        setSelected(next)
+        onChange?.(next)
       }),
-      clear: () => update([]),
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keysKey stands in for the keys array identity
-  }, [selected, keysKey, onChange])
+    [selected, keysKey, onChange]
+  )
 }

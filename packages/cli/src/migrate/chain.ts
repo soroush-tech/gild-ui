@@ -4,6 +4,23 @@ import { compareVersions, matchesRange, toDeclaredRange } from './versions'
 /** The steps to run, in order; or why there are none, with the exit code that goes with it. */
 export type ChainResult = { chain: MigrationStep[] } | { message: string; code: number }
 
+/** The packages a step starts from: its one package, or its family. */
+export const startPackages = ({ from }: MigrationStep): readonly string[] =>
+  typeof from.package === 'string' ? [from.package] : from.package
+
+/** Whether `step` moves its packages in place: it ends on a package it starts from. */
+const isInPlace = (step: MigrationStep) => startPackages(step).includes(step.to.package)
+
+/**
+ * The package and version an app on `current` is on after `step`: its own package at the step's
+ * version when the step moves a family in place and the app is on one of it (an app of only
+ * `@gild-ui/vue` stays on it), else the step's `to`.
+ */
+export function endOf(step: MigrationStep, current: { package: string }): AppVersion {
+  const stays = isInPlace(step) && startPackages(step).includes(current.package)
+  return { package: stays ? current.package : step.to.package, version: step.to.version }
+}
+
 /** The steps by the version they end on, the earliest first. */
 export const orderSteps = (steps: readonly MigrationStep[]): MigrationStep[] =>
   [...steps].sort((a, b) => compareVersions(a.to.version, b.to.version))
@@ -62,14 +79,12 @@ export function buildChain(
       code: 1,
     }
   }
+  // The app is on the goal's package, or on one of the family the goal's step moves in place.
+  const isOnGoal = (name: string) => endOf(goalStep, { package: name }).package === name
   const isThere = (current: { package: string; version: string }) =>
-    current.package === goalStep.to.package && compareVersions(current.version, goal) >= 0
+    isOnGoal(current.package) && compareVersions(current.version, goal) >= 0
   const release = goal.split('-')[0]
-  if (
-    !isThere(from) &&
-    from.package === goalStep.to.package &&
-    from.version.split('-')[0] === release
-  ) {
+  if (!isThere(from) && isOnGoal(from.package) && from.version.split('-')[0] === release) {
     // A prerelease of the target: the step that ends there has run, and only the range moves.
     return {
       message: `Already on ${from.package} ${from.version}, a prerelease of ${release}: migrate has nothing to do. Set ${from.package}, and the packages released with it, to ${toDeclaredRange(goal)} and install.`,
@@ -83,7 +98,7 @@ export function buildChain(
     const next = ordered.find(
       (step) =>
         !chain.includes(step) &&
-        step.from.package === name &&
+        startPackages(step).includes(name) &&
         matchesRange(version, step.from.range) &&
         compareVersions(step.to.version, goal) <= 0
     )
@@ -91,7 +106,7 @@ export function buildChain(
       return { message: describeNoStep(ordered, current, chain.length > 0, goal), code: 1 }
     }
     chain.push(next)
-    current = next.to
+    current = endOf(next, current)
   }
   if (chain.length === 0) {
     return {
@@ -111,6 +126,8 @@ function describeNoStep(
   if (isMidChain) {
     return `migrate cannot reach ${goal}: no step moves on from ${name} ${version}.`
   }
-  const starts = ordered.map((step) => `${step.from.package} ${step.from.range}`).join(', ')
+  const starts = ordered
+    .flatMap((step) => startPackages(step).map((start) => `${start} ${step.from.range}`))
+    .join(', ')
   return `migrate has no step for ${name} ${version}. It moves apps on: ${starts}. Move the app to one of those by hand first, then run migrate again.`
 }

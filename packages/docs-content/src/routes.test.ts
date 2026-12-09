@@ -47,7 +47,7 @@ describe('the docs routes are the import paths', () => {
     expect(Object.keys(stylingEntries).sort()).toEqual(
       entries.filter((entry) => entry in stylingEntries).sort()
     )
-    expect(Object.keys(stylingEntries)).toHaveLength(14)
+    expect(Object.keys(stylingEntries)).toHaveLength(16)
   })
 
   it('has no capitalised page that is not an entry point or an export of one', () => {
@@ -138,6 +138,36 @@ describe('renderRedirects', () => {
 })
 
 describe('docsPages', () => {
+  it('gives each section of the other platforms an overview, its components and its releases', () => {
+    for (const route of [
+      'vue',
+      'vue/markdown',
+      'react-native',
+      'react-native/markdown',
+      'react-hybrid',
+    ]) {
+      expect(paths).toContain(`/${route}/`)
+      expect(paths).toContain(`/${route}/releases/`)
+    }
+    expect(paths).toContain('/vue/Button/')
+    expect(paths).toContain('/react-native/TextInput/')
+    expect(paths).toContain('/vue/markdown/Preview/')
+    expect(paths).toContain('/react-native/markdown/CodeBlock/')
+    expect(paths).toContain('/react-hybrid/Tabs/')
+    expect(paths).toContain('/react-hybrid/useSwitchTheme/')
+    expect(caseRedirects(pages)).toContainEqual(['/vue/button/', '/vue/Button/'])
+  })
+
+  it('gives each member of a family of the other platforms a page under its family', () => {
+    expect(pages).toContainEqual({ path: '/vue/Accordion/AccordionSummary/', kind: 'member' })
+    expect(pages).toContainEqual({ path: '/vue/Accordion/Accordion/', kind: 'member' })
+    expect(pages).toContainEqual({ path: '/react-native/Alert/AlertTitle/', kind: 'member' })
+    expect(pages).toContainEqual({ path: '/react-hybrid/Tabs/TabList/', kind: 'member' })
+    expect(paths.filter((path) => path.startsWith('/vue/markdown/Preview/'))).toEqual([
+      '/vue/markdown/Preview/',
+    ])
+  })
+
   it('lists an accessibility page only for what the caller says has notes', () => {
     const withNotes = (name: string) =>
       docsPages((item) => item.name === name).map(({ path }) => path)

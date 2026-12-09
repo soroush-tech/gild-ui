@@ -4,7 +4,7 @@ import { resetForTests } from '@umber-style/react/testing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { configure } from './engine/configure'
 import { ThemeProvider } from './theme/ThemeProvider'
-import { darkTheme } from './theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { styled } from './style/styled'
 

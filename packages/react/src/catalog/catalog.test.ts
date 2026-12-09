@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { catalog as core } from '@gild-ui/core/catalog'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { catalog } from './index'
 import { DESIGN_SYSTEM_SCALES, readStyleScales } from './styleScales'
 

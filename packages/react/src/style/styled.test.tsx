@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { darkTheme, type ComponentConfig } from '../theme/themes'
+import { darkTheme, type ComponentConfig } from '@gild-ui/shared/theme/themes'
 import { styled } from './styled'
 import { themeWith } from '../utils/test/themeWith'
 

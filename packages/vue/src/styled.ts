@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
-import type { StyleTheme } from '../../react/src/theme/themes'
+import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { styled as engineStyled } from '@umber-style/vue'
+import { isPropValid } from '@umber-style/is-prop-valid/vue'
 import type {
   Interpolation,
   InterpolationResult,
@@ -75,7 +76,8 @@ const themeStyles = (name: string, slot: string) => (props: Attributes) => {
 
 /**
  * The design system's `styled`: the engine's styled plus theme-level component customization
- * (`theme.components[name].styleOverrides` / `.variants`).
+ * (`theme.components[name].styleOverrides` / `.variants`). The engine applies a `shouldForwardProp` to a
+ * component's attributes as it does to a tag's, as on the web.
  */
 export function styled(
   tag: string | Component,
@@ -83,8 +85,20 @@ export function styled(
 ): <Props extends object = Record<string, unknown>>(
   ...styles: readonly Interpolation<Props, StyleTheme>[]
 ) => StyledComponent {
-  const { name, slot = 'root', systemProps = [], ...engineOptions } = options
-  const create = engineStyled(tag, engineOptions)
+  const { name, slot = 'root', systemProps = [], shouldForwardProp, ...engineOptions } = options
+  // A component's filter of `@gild-ui/shared` takes the platform's test of an attribute name as its
+  // second argument: here Vue's (`popovertarget`, `tabindex`, listeners). One of one argument ignores it.
+  const filter =
+    shouldForwardProp &&
+    ((prop: string) =>
+      (shouldForwardProp as (prop: string, isAttribute: typeof isPropValid) => boolean)(
+        prop,
+        isPropValid
+      ))
+  const create = engineStyled(tag, {
+    ...engineOptions,
+    ...(filter && { shouldForwardProp: filter }),
+  })
   // The engine hands a style the attributes of the element as `unknown` values; a component says what
   // it reads of them in the type of its style functions, as `styled(...)<Props>()` does in React.
   function make<Props extends object>(

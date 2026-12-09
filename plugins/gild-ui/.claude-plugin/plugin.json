@@ -1,0 +1,13 @@
+{
+  "name": "gild-ui",
+  "description": "Build UI with @gild-ui/react: a house-style skill, a UI review agent, and the MCP server that serves every component README and the token contract.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Masoud Soroush",
+    "url": "https://soroush.tech"
+  },
+  "homepage": "https://gild-ui.soroush.design",
+  "repository": "https://github.com/soroush-tech/gild-ui",
+  "license": "MIT",
+  "keywords": ["design-system", "react", "umberstyle", "ui", "mcp"]
+}

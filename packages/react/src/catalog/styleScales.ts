@@ -10,7 +10,7 @@ import {
   space,
   typography,
 } from '@soroush.tech/styled-system'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 
 // Reads the scales from the parsers; the catalog holds the same table as data in
 // `@gild-ui/core`, and catalog.test.ts holds the two equal. Not shipped.

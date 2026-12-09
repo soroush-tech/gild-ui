@@ -71,11 +71,14 @@ test.describe('react section', () => {
     await expect(page).toHaveURL(/\/react\/0\.1\.0\/$/)
   })
 
-  test('the releases hold the one note of 0.1.0', async ({ page }) => {
+  test('the releases hold the notes of each version, newest first', async ({ page }) => {
     await page.goto('/react/releases/')
     await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
     // The page's own headings: the sidebar has h2s too, none is a version.
-    await expect(page.getByRole('heading', { level: 2, name: /^v[0-9]/ })).toHaveText(['v0.1.0'])
+    await expect(page.getByRole('heading', { level: 2, name: /^v[0-9]/ })).toHaveText([
+      'v0.2.0',
+      'v0.1.0',
+    ])
   })
 
   test('sidebar navigates to installation', async ({ page }) => {

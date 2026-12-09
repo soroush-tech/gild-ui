@@ -4,6 +4,7 @@ import type { PackageJson } from '../detect/detect'
 import type { Plan, PackageManager } from '../plan/planInit'
 import type { AppVersion, Change, DependencySection, MigrationStep } from './step'
 import { compareText } from '../compareText'
+import { endOf } from './chain'
 import { toDeclaredRange } from './versions'
 
 /** A step asked for something it may not. */
@@ -154,37 +155,48 @@ function planFiles(touched: Map<string, string | undefined>, memory: Memory): Pl
 }
 
 /**
- * The dependency changes that move the app to the step's package and version. The former package
- * goes, unless the step's own changes add it: a step keeps it so (a file still reads one of its files).
+ * The dependency changes that move the app on `current` to the step's package and version. A step
+ * that moves a family in place sets its package and the app's where the app lists them (the step
+ * moves the rest of the family). Otherwise the step's package takes the section the former one
+ * was in, and the former one goes, unless the step's own changes add it: a step keeps it so (a
+ * file still reads one of its files).
  */
 function moveDependencies(
   step: MigrationStep,
+  current: AppVersion,
   packageJson: PackageJson,
   changes: readonly DependencyChange[]
 ): DependencyChange[] {
+  const range = toDeclaredRange(step.to.version)
+  if (endOf(step, current).package === current.package) {
+    return [...new Set([step.to.package, current.package])].map((name) => ({
+      kind: 'dependency',
+      action: 'update',
+      name,
+      range,
+    }))
+  }
   const moves: DependencyChange[] = [
     {
       kind: 'dependency',
       action: 'add',
       name: step.to.package,
-      range: toDeclaredRange(step.to.version),
-      section: findSection(packageJson, step.from.package),
+      range,
+      section: findSection(packageJson, current.package),
     },
   ]
   const isKept = changes.some(
-    (change) => change.action === 'add' && change.name === step.from.package
+    (change) => change.action === 'add' && change.name === current.package
   )
-  if (step.from.package !== step.to.package && !isKept) {
-    moves.push({ kind: 'dependency', action: 'remove', name: step.from.package })
-  }
+  if (!isKept) moves.push({ kind: 'dependency', action: 'remove', name: current.package })
   return moves
 }
 
 /**
  * Plans each step of `chain` on the app as the steps before it leave it: the files and
  * package.json are kept in memory over `disk`, and nothing is written. After a step's own changes
- * the app is moved to the step's `to`: its package takes the step's version in the section the
- * former package was in, and the former package goes, unless the step adds it itself.
+ * the app is moved to the step's version (`moveDependencies`): in place, for a step that moves a
+ * family, or to the step's package, which takes the section of the former one.
  */
 export function planChain(
   chain: readonly MigrationStep[],
@@ -230,14 +242,14 @@ export function planChain(
         applyFile(step, change, memory)
       }
     }
-    dependencyChanges.push(...moveDependencies(step, packageJson, dependencyChanges))
+    dependencyChanges.push(...moveDependencies(step, current, packageJson, dependencyChanges))
     memory.touch('package.json')
     const edited = editDependencies(read('package.json')!, dependencyChanges)
     overlay.set('package.json', edited.text)
 
     const plan = planFiles(touched, memory)
     plans.push({ step, from: current, plan, dependencies: edited.applied, reports })
-    current = { package: step.to.package, version: step.to.version }
+    current = endOf(step, current)
   }
   return plans
 }

@@ -1,47 +1,26 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import * as root from '.'
-import * as engine from './engine'
-import * as useTheme from './useTheme'
-import * as ThemeProvider from './ThemeProvider'
-import * as View from './View'
-import * as Direction from './Direction'
-import * as Flex from './Flex'
-import * as Typography from './Typography'
-import * as Button from './Button'
-import * as TextInput from './TextInput'
-import * as Modal from './Modal'
+import { exportList, loadEntries, type Names } from '../../contract/src/entryTests'
 
-interface Names {
-  values: string[]
-  types: string[]
-}
-const read = (file: string): { entries: Record<string, Names> } =>
-  JSON.parse(readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8'))
-const web = read('../../contract/exports/react.json')
-const phone = read('../../contract/exports/react-native.json')
+// The animation library is not loaded in the tests: the binding's entry that drives it stands in.
+vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))
 
-const entries = {
-  '.': root,
-  './engine': engine,
-  './useTheme': useTheme,
-  './ThemeProvider': ThemeProvider,
-  './View': View,
-  './Direction': Direction,
-  './Flex': Flex,
-  './Typography': Typography,
-  './Button': Button,
-  './TextInput': TextInput,
-  './Modal': Modal,
-}
+const web = exportList('react')
+const phone = exportList('react-native')
+// The module of each entry: `src/index.ts` and `src/<Name>/index.ts`.
+const modules = await loadEntries(phone, (file) => import(file))
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria
-// bookkeeping of its modal, its engine's style sheet and the cache that writes it. The rest comes in a
-// later round: `styled`, with the style props over the base elements.
+// bookkeeping of its modal, its engine's style sheet and the cache that writes it, and the script that
+// applies the stored theme before a page's first paint, and its text (a phone has no page to paint).
 const left: Record<string, Names> = {
   '.': {
-    values: ['Global', 'LayoutProvider', 'styled', 'useStyleValue'],
-    types: ['CSSObject', 'LayoutProviderProps', 'LiveValue'],
+    values: ['Global', 'LayoutProvider', 'ThemeScript', 'themeScript', 'useStyleValue'],
+    types: [
+      'CSSObject',
+      'LayoutProviderProps',
+      'LiveValue',
+      'ThemeScriptOptions',
+      'ThemeScriptProps',
+    ],
   },
   './engine': {
     values: ['CacheProvider', 'createCache', 'globalStyles', 'setNonceSource', 'styleCache'],
@@ -58,33 +37,39 @@ const left: Record<string, Names> = {
     ],
   },
 }
-// What an entry of this package has and the web does not: the plugin types of a phone.
+// What an entry of this package has and the web does not: the plugin types of a phone, the motion
+// driver of the animation library, an entry of its own, and the host a phone's portals render into.
 const added: Record<string, Names> = {
+  './Portal': { values: ['PortalHost'], types: ['PortalHostProps'] },
   './engine': { values: [], types: ['NativeDirection', 'NativePlugin', 'NativePluginContext'] },
+  './animated': { values: ['animated'], types: ['AnimatedDriver'] },
 }
 const without = (names: string[], removed: string[] = []) =>
   names.filter((name) => !removed.includes(name))
 
-describe('the exports of the first round', () => {
-  it.each(Object.entries(entries))('%s exports what the contract lists', (entry, module) => {
-    expect(Object.keys(module).sort()).toEqual(phone.entries[entry].values)
+describe('the exports', () => {
+  it.each(Object.keys(phone))('%s exports what the contract lists', (entry) => {
+    expect(Object.keys(modules[entry]).sort()).toEqual(phone[entry].values)
   })
 
-  it.each(Object.keys(entries))(
+  it.each(Object.keys(phone))(
     '%s has the values of the web entry, but the ones left out',
     (entry) => {
-      expect(phone.entries[entry].values).toEqual(
-        without(web.entries[entry].values, left[entry]?.values)
+      expect(phone[entry].values.toSorted()).toEqual(
+        [
+          ...without(web[entry]?.values ?? [], left[entry]?.values),
+          ...(added[entry]?.values ?? []),
+        ].toSorted()
       )
     }
   )
 
-  it.each(Object.keys(entries))(
+  it.each(Object.keys(phone))(
     '%s has the types of the web entry, but the ones left out',
     (entry) => {
-      expect(phone.entries[entry].types.toSorted()).toEqual(
+      expect(phone[entry].types.toSorted()).toEqual(
         [
-          ...without(web.entries[entry].types, left[entry]?.types),
+          ...without(web[entry]?.types ?? [], left[entry]?.types),
           ...(added[entry]?.types ?? []),
         ].toSorted()
       )

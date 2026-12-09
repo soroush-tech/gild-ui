@@ -16,7 +16,7 @@ import {
   isTask,
   languageOf,
   safeUrl,
-} from '../../../react-markdown/src/tree/elements'
+} from '@gild-ui/shared/markdown/elements'
 import { CodeBlock } from '../CodeBlock'
 import type { PreviewSlotProps } from './types'
 import {

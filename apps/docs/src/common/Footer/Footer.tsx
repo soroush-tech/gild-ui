@@ -14,8 +14,8 @@ import { sectionPath } from 'src/common/sectionPath'
 const SOROUSH = 'https://soroush.tech'
 
 const CONNECTIVITY = [
-  { href: 'https://github.com/soroush-tech', label: 'GitHub' },
-  { href: 'https://www.npmjs.com/org/soroush.tech', label: 'npm' },
+  { href: 'https://github.com/soroush-tech/gild-ui', label: 'GitHub' },
+  { href: 'https://www.npmjs.com/org/gild-ui', label: 'npm' },
   { href: SOROUSH, label: 'soroush.tech' },
 ]
 
@@ -69,15 +69,9 @@ function FooterLinks({
   )
 }
 
-/** Where the docs of every package are, the places the work lives, and who is behind it - as M3's, under the content. */
+/** Gild UI's docs, the places it lives, and who makes it - as M3's, under the content. */
 export function Footer() {
-  const docs = [
-    { href: '/packages/', label: 'All packages' },
-    ...PACKAGES.map((entry) => ({
-      href: sectionPath(entry.docs, '/'),
-      label: entry.name,
-    })),
-  ]
+  const docs = PACKAGES.map((entry) => ({ href: sectionPath(entry.docs, '/'), label: entry.name }))
   return (
     <FooterRoot>
       <View
@@ -96,8 +90,8 @@ export function Footer() {
               </Typography>
             </Flex>
             <Typography variant="caption" color="secondary" lineHeight="relaxed" maxWidth="22rem">
-              A proprietary system designed for the orchestration of high-performance digital
-              environments. Built for speed, scaled for eternity.
+              Gild UI: themeable components for React, Vue and React Native, with Markdown and a
+              command line to set them up.
             </Typography>
           </View>
           <FooterLinks label="Documentation" links={docs} />

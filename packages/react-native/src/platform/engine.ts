@@ -1,5 +1,5 @@
 // What the shared sources of `@gild-ui/react` read from `@umber-style/react`, answered by the
-// binding for phones: the build and the tests resolve that name to this module. The two names
+// binding for phones: the build and the tests resolve that name to this module. The three names
 // of the web engine that a phone has no use for are here too, so the shared module that
 // re-exports them builds; they throw if anything calls them.
 export * from '@umber-style/react-native'
@@ -10,3 +10,4 @@ const webOnly = (name: string) => () => {
 
 export const getEngine = webOnly('getEngine')
 export const useStyleValue = webOnly('useStyleValue')
+export const ThemeScript = webOnly('ThemeScript')

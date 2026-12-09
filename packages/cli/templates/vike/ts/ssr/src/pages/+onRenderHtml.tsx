@@ -1,8 +1,13 @@
 import { renderToString } from 'react-dom/server'
 import { styleServer } from '@gild-ui/react/server'
+import { ThemeScript } from '@gild-ui/react/ThemeScript'
 import { dangerouslySkipEscape, escapeInject } from 'vike/server'
 import type { OnRenderHtmlSync } from 'vike/types'
 import { PageShell } from './PageShell'
+
+// The script that puts the theme the visitor chose on <html> before the page is painted: the HTML
+// holds every theme, and the switch in the header stores the choice.
+const script = renderToString(<ThemeScript names={['light', 'dark']} defaultTheme="__SCHEME__" />)
 
 /**
  * Renders the page to HTML - on the server, on each request - with the styles it uses in the
@@ -18,6 +23,7 @@ export const onRenderHtml: OnRenderHtmlSync = (pageContext) => {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>__TITLE__</title>
+    ${dangerouslySkipEscape(script)}
     ${dangerouslySkipEscape(styles)}
   </head>
   <body>

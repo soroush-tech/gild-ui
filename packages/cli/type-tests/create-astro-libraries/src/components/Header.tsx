@@ -6,7 +6,6 @@ import { useTheme } from '@gild-ui/react'
 import { Typography } from '@gild-ui/react/Typography'
 import { alpha } from '@gild-ui/core/utils'
 import { Providers } from '../theme/Providers'
-import { setScheme, useScheme } from '../theme/scheme'
 import { SchemeSwitch } from './SchemeSwitch'
 
 /**
@@ -60,14 +59,14 @@ function Bar({ children }: { readonly children?: ReactNode }) {
 
 /**
  * The header of every page, an island of its own. Its Providers draw the base styles, once a
- * page, and its switch changes the scheme of every island.
+ * page, and its switch changes the theme of every island: the browser keeps the choice, and the
+ * page's head applies it before the first paint.
  */
 export default function Header() {
-  const scheme = useScheme()
   return (
-    <Providers scheme={scheme}>
+    <Providers>
       <Bar>
-        <SchemeSwitch scheme={scheme} onSchemeChange={setScheme} />
+        <SchemeSwitch />
       </Bar>
     </Providers>
   )

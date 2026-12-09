@@ -1,34 +1,22 @@
 'use client'
 
 import { useRef } from 'react'
+import type { SlideDirection, SlideOwnProps } from '@gild-ui/shared/props/Slide'
+import { getSlideOffset, slideStyles } from '@gild-ui/shared/styles/Slide'
 import { isRtl } from '../utils/isRtl'
 import { useTransitionChild } from '../utils/useTransitionChild'
 import type { TransitionProps } from '../utils/useTransition'
 
-/** The edge of the window the child slides in from. */
-export type SlideDirection = 'up' | 'down' | 'left' | 'right'
+export type { SlideDirection } from '@gild-ui/shared/props/Slide'
 
-export interface SlideProps extends TransitionProps {
-  /** The edge it slides in from - and out to. Mirrored in right-to-left pages. Default: `'down'`. */
-  direction?: SlideDirection
-}
-
-const mirrored: Record<SlideDirection, SlideDirection> = {
-  up: 'up',
-  down: 'down',
-  left: 'right',
-  right: 'left',
-}
+export interface SlideProps extends TransitionProps, SlideOwnProps {}
 
 // How far the node must move to be wholly outside the window, from where it is now.
-const getOffset = (node: HTMLElement, direction: SlideDirection) => {
-  const rect = node.getBoundingClientRect()
-  const toward = isRtl(node) ? mirrored[direction] : direction
-  if (toward === 'left') return `translateX(${-(rect.left + rect.width)}px)`
-  if (toward === 'right') return `translateX(${window.innerWidth - rect.left}px)`
-  if (toward === 'up') return `translateY(${-(rect.top + rect.height)}px)`
-  return `translateY(${window.innerHeight - rect.top}px)`
-}
+const getOffset = (node: HTMLElement, direction: SlideDirection) =>
+  getSlideOffset(node.getBoundingClientRect(), direction, isRtl(node), {
+    width: window.innerWidth,
+    height: window.innerHeight,
+  })
 
 /**
  * @description Slides one child in from an edge of the window and back out. The child holds a
@@ -47,12 +35,7 @@ export function Slide({ direction = 'down', ...props }: Readonly<SlideProps>) {
   }
   return useTransitionChild(
     props,
-    ({ status, duration, easing }) => ({
-      transform:
-        status === 'entering' || status === 'entered' ? 'none' : offset.current || undefined,
-      transition: `transform ${duration}ms ${easing}`,
-      visibility: status === 'exited' ? 'hidden' : undefined,
-    }),
+    (context) => slideStyles({ ...context, offset: offset.current }),
     {
       // Out of the window with no move, so it has somewhere to come from.
       onEnter: (node) => {

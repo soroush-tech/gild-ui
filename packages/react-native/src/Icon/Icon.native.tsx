@@ -1,0 +1,43 @@
+import { createElement, type ComponentType } from 'react'
+import { layout, space } from '@soroush.tech/styled-system'
+import { mergeOverrides } from '../platform/overrides'
+import { styled } from '../../../react/src/style/styled'
+import { useTheme } from '../../../react/src/styleEngine'
+import { iconData } from '@gild-ui/shared/icons/icons'
+import { iconColor, iconShouldForwardProp, iconSize } from '@gild-ui/shared/styles/Icon'
+import type { IconProps } from '../../../react/src/Icon/Icon.types'
+import { icons } from './icons'
+
+// The phone's Icon, over the same props and the same icons as the web's: a view of the icon's size,
+// hidden from the screen reader, and the icon's drawing in it, in the color of the theme. A phone has
+// no CSS to win over the fill an icon's asset bakes in: the drawing is given the color instead.
+
+const IconRoot = styled('div', {
+  name: 'Icon',
+  label: 'icon',
+  shouldForwardProp: iconShouldForwardProp,
+  systemProps: [layout, space],
+})({}) as ComponentType<Record<string, unknown>>
+
+export function Icon({ name, color, size, style, className, ...rest }: Readonly<IconProps>) {
+  const theme = useTheme()
+  const resolvedSize = iconSize(theme, size)
+  const tone = theme.text[iconColor(theme, color)]
+  return (
+    <IconRoot
+      width={resolvedSize}
+      height={resolvedSize}
+      aria-hidden
+      {...rest}
+      {...mergeOverrides({ style, className })}
+    >
+      {createElement(icons[name], {
+        // The drawing fills the view, whatever width its asset has.
+        width: '100%',
+        height: '100%',
+        color: tone,
+        fill: iconData[name].svg.fill === 'none' ? 'none' : tone,
+      })}
+    </IconRoot>
+  )
+}

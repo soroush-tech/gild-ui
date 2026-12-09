@@ -6,37 +6,54 @@ every input is an in-repo glob over `packages/` and `content/` - no remote fetch
 
 ## Sections
 
-Six per-package sections, independently versioned: `/react/`, `/react/markdown/`,
-`/styled-system/`, `/mcp/`, `/ui-spec/` and `/cli/`. A section has an id (`react`, `markdown`, ...: its route
+Eight per-package sections, independently versioned: `/react/`, `/react/markdown/`, `/vue/`,
+`/vue/markdown/`, `/react-native/`, `/react-native/markdown/`, `/react-hybrid/` and `/cli/`.
+The site is about Gild UI alone: `@gild-ui/docs-content` also describes `styled-system`, `mcp`
+and `ui-spec` (the MCP server reads them), and those packages get docs of their own elsewhere.
+`SITE_SECTIONS` in `src/common/siteSections.ts` names the site's sections - the app's
+`DocsSection` type is that list - and `sitePages()` keeps the pages of `docsPages()` that are on
+the site, for the redirects and the route checks. A section has an id (`react`, `markdown`, ...: its route
 folder, `DOCS_SECTION` and its key in `versions.json`) and a route, where it is on the site
 (`sectionRoutes.ts` in `@gild-ui/docs-content`). The registry in `src/common/nav.ts` drives the
 sidebars, the component pages, and the drift tests; `sectionFor(pathname)` picks the active section -
 the one with the longest route that holds the path, so `/react/markdown/Editor/` is the markdown
 section's and not React's.
 
-`/styled-system/` is the exception: the package lives in its own repository (`soroush-tech/styled-system`,
-`dir: null` in `sections.json`), so its section is one static page with the install line and the links to
-that repository and its docs - no docs folder, no releases page, and nothing generated from `packages/`.
+The sections of Vue, React Native, their markdown packages and React Hybrid (`@gild-ui/react-hybrid`,
+the components written once for the web and React Native) are built as the command line's is: an
+overview (the package README), the release notes, and a page per component - its README, under a line
+that links the React page of the same component (`ReactCounterpart`). The site is a React app that
+does not run their code: no live demos, and the props are the React page's, the same by design.
+`platformSections` in `@gild-ui/docs-content` lists their components (the entry points whose folder has
+a README: a family, such as React Hybrid's `Tabs`, by the README at the top of its folder) and the
+members of each family (the READMEs in its folder, `Accordion/AccordionSummary/README.md`, its
+primary's among them), a page each under the family's: `/vue/Accordion/AccordionSummary/`, as a
+member of a React family has. An entry point that is no component (React Hybrid's `ThemeProvider`, `useTheme`, `styled`) links the
+React docs page that describes it (`reactDocsOf`), and one React has no counterpart of (`animated`)
+links nothing (`platformOnly`).
 
 ## Routes
 
 **A page's route is the import path under its platform.** The route of a thing is the path an app imports it from, with the hooks and the markdown package grouped under `/react/`, and the page's content is that thing's own markdown file. The URLs are
 frozen from the first publish of the site, so no route is renamed after it.
 
-| An app imports                                                      | The docs page                    | Content                                           |
-| ------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------- |
-| `@gild-ui/react/Button`                                             | `/react/Button/`                 | the component's README and MDX page               |
-| `@gild-ui/react/Table` and its `TableCell`                          | `/react/Table/TableCell/`        | the member's README                               |
-| `@gild-ui/react/useTheme` and the other names of the styling system | `/react/theme/`, `/react/style/` | `docs/theming.md`, `docs/style.md` of the package |
-| `@gild-ui/react/engine`                                             | `/react/engine/`                 | `docs/engine.md` of the package                   |
-| `@gild-ui/react/server`, `@gild-ui/react/next`                      | `/react/server/`, `/react/next/` | `docs/server.md`, `docs/next.md` of the package   |
-| `@gild-ui/react-markdown/Editor`                                    | `/react/markdown/Editor/`        | the markdown package's README                     |
-| `@gild-ui/hooks/useDebounce`                                        | `/react/hooks/useDebounce/`      | its section of the hooks README                   |
-| later `@gild-ui/react-native/Button`                                | `/react-native/Button/`          |                                                   |
-| a package of no platform: `@soroush.design/cli`                     | `/cli/`                          | its README and release notes                      |
+| An app imports                                                      | The docs page                           | Content                                           |
+| ------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------- |
+| `@gild-ui/react/Button`                                             | `/react/Button/`                        | the component's README and MDX page               |
+| `@gild-ui/react/Table` and its `TableCell`                          | `/react/Table/TableCell/`               | the member's README                               |
+| `@gild-ui/react/useTheme` and the other names of the styling system | `/react/theme/`, `/react/style/`        | `docs/theming.md`, `docs/style.md` of the package |
+| `@gild-ui/react/engine`                                             | `/react/engine/`                        | `docs/engine.md` of the package                   |
+| `@gild-ui/react/server`, `@gild-ui/react/next`                      | `/react/server/`, `/react/next/`        | `docs/server.md`, `docs/next.md` of the package   |
+| `@gild-ui/react-markdown/Editor`                                    | `/react/markdown/Editor/`               | the markdown package's README                     |
+| `@gild-ui/hooks/useDebounce`                                        | `/react/hooks/useDebounce/`             | its section of the hooks README                   |
+| `@gild-ui/vue/Button`, `@gild-ui/react-native/Button`               | `/vue/Button/`, `/react-native/Button/` | the component's README                            |
+| `@gild-ui/react-hybrid/Button`, `@gild-ui/react-hybrid/useTheme`    | `/react-hybrid/Button/`                 | the component's or the entry point's README       |
+| `@gild-ui/vue/Accordion` and its `AccordionSummary`                 | `/vue/Accordion/AccordionSummary/`      | the member's README                               |
+| `@gild-ui/vue-markdown/Preview`                                     | `/vue/markdown/Preview/`                | the component's README                            |
+| a package of no platform: `@soroush.design/cli`                     | `/cli/`                                 | its README and release notes                      |
 
 - **The platform is the first segment.** A package that is not part of a platform keeps its
-  own name: `/styled-system/...`, `/cli/...`, `/mcp/...`, `/ui-spec/...`, later `/core/...`.
+  own name: `/cli/...`, later `/core/...`.
 - **A capitalised segment is a component, exactly as exported**: `/react/Button/`. A lowercase one is
   an entry point that is not a component (`/react/engine/`), a guide whose URL is indexed (`/react/theme/`, `/react/style/`, `/react/utils/`: the names they document are entry points of their own, or `@gild-ui/core`'s), a package grouped under the platform
   (`/react/markdown/`), or a page that is not an entry point at all: the guides
@@ -110,7 +127,9 @@ site, docs.soroush.tech, documents the former package and is frozen: nothing her
 `DOCS_BASE` (vite base) + `DOCS_SECTION` are the build hooks of a section snapshot
 (`DOCS_SECTION=<id> DOCS_BASE=/<route>/<version>/` prerenders that section alone, noindex). The
 `VersionMenu` reads `/versions.json` at the domain root (`{ "<section>": ["<version>", ...] }`,
-newest first); with none, or an empty list, it shows the live version alone.
+newest first); with none, or an empty list, it shows the live version alone. Until the deploy
+writes one, the build ships an empty manifest, `public/versions.json` (`{}`), so the menu's fetch
+is not a 404.
 
 What the deploy (#147) has to provide, as the former one did: the snapshot of each release, built
 from the section's release tag (`<npm name>@<version>`, found per section from `sections.json`'s
@@ -123,6 +142,14 @@ from the section's release tag (`<npm name>@<version>`, found per section from `
 - Design-system imports use per-component subpaths (`@gild-ui/react/Button`).
 - All prose content - MDX included - must use ASCII punctuation (the repo-wide `aiwg`
   guard scans it).
+- A README's links are resolved from its file. `<Readme file>` (and `DocPage`'s) is the file the
+  source is, from the repo's root; `readmeLinkTarget` of `@gild-ui/docs-content` resolves each
+  relative link against it, as GitHub does, and sends it to the page that file is (`pageOfFile`: a
+  component's or a member's README, a package's README, a doc of the React package, the folder of
+  an entry point a doc documents), a folder by the README in it or, for a family's folder, by its
+  primary's; a file the site has no page of goes to GitHub. The MCP server and `llms.txt` make the
+  same links absolute (`absoluteReadmeLinks`). `checkRoutes.ts` fails the build on a link of a
+  built page that leads nowhere, a relative one resolved against its page (`brokenLinksOf`).
 - Never hardcode a section URL - build links with `sectionPath()` (and the path of a component with `componentPagePath()` and its kin) so snapshots stay
   self-contained.
 

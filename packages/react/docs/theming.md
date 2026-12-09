@@ -12,11 +12,30 @@ The theme belongs to you - the package ships defaults, every part is replaceable
 4. **Extend the type system** - a key or a scale your themes add is typed by the one registration of your themes.
 5. **Customize single components** - `theme.components` (see [customization.md](./customization.md)).
 
+## When the themes need a registration
+
+The registration is one declaration next to your themes, the same for `@gild-ui/react`, `@gild-ui/vue` and `@gild-ui/react-native` (it is on `@gild-ui/core/theme`):
+
+```ts
+declare module '@gild-ui/core/theme' {
+  interface Register {
+    themes: typeof themes
+  }
+}
+```
+
+| Your themes                                                                                        | The registration |
+| -------------------------------------------------------------------------------------------------- | ---------------- |
+| Add keys: a palette color (`brand`), a size, a typography variant, component looks in `components` | Needed           |
+| Only change values: `palette.primary`, `radii.md`                                                  | Not needed       |
+
+Without it, a theme that adds keys is rejected by `ThemeProvider` (`Your themes add keys the built-in theme does not have. Register them once: ...`), `color="brand"` is a type error, and `useTheme().palette.brand` does not exist. One declaration covers every key the app adds. The command line's `init`, `create` and `migrate` write it for the app. The details are in [Defining and registering your themes](#defining-and-registering-your-themes).
+
 ---
 
 ## One theme, yours
 
-`ThemeProvider` provides exactly one theme; switching (dark/light, or ten brand modes) is your state. The package ships three, from `@gild-ui/core/theme`:
+`ThemeProvider` provides one theme (`theme`), or all of your themes and a switch between them (`themes`, see [Several themes and a switch](#several-themes-and-a-switch)). The package ships three, from `@gild-ui/core/theme`:
 
 - **`lightTheme` and `darkTheme`** - complete and neutral: grey `default`, `primary` and `secondary`, and status colors (`success`, `error`, `info`, `warning`) that keep their hues, since grey cannot say a status. Every text pair holds 4.5:1, and the focus line and a checked control's track 3:1, which a test holds for both. An app that sets no colors looks unbranded.
 - **`baseTheme`** - the structure of every theme with no color: space, sizes, breakpoints, layout, typography, fonts, radii, border widths, transitions, the stacking order and `defaults`, what an app rarely changes. `lightTheme` and `darkTheme` are `baseTheme` with their colors.
@@ -35,8 +54,7 @@ const light = createTheme(lightTheme, { palette: { primary: brand } })
 const dark = createTheme(darkTheme, { palette: { primary: brand } })
 export const themes = defineThemes({ light, dark }, {})
 
-const [isDark, setIsDark] = useState(true)
-<ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
+<ThemeProvider themes={themes} defaultTheme="system">{app}</ThemeProvider>
 ```
 
 ### A color of your own
@@ -203,9 +221,9 @@ Pass the themes to `ThemeProvider` as usual: the tokens are CSS variables, so th
 
 In development, the first `ThemeProvider` on an engine that `configure` never set up warns once: `[gild-ui] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` There is no warning in production.
 
-**The server renders the default theme; the browser corrects it.** The server never knows which theme the browser chose (no cookie, no request header carries it), so it always renders your default theme. The outermost `ThemeProvider` does the same while the browser hydrates, whatever its `theme` prop is, so the HTML matches and React warns of nothing; right after hydration it renders its `theme` prop, once. A provider inside another one renders its own theme at all times. When the prop is the default theme, nothing changes. Nested providers are not affected: they render their own theme at all times.
+**The server renders the default theme.** The server never knows which theme the browser chose (no cookie, no request header carries it), so it always renders your default theme. Given one `theme`, the outermost `ThemeProvider` does the same while the browser hydrates, whatever its `theme` prop is, so the HTML matches and React warns of nothing; right after hydration it renders its `theme` prop, once, and a visitor whose theme is not the default sees the default for a moment first. A page whose visitor chooses the theme gives the provider every theme instead (`themes`, below): the server's HTML holds them all, a script in the head shows the chosen one before the first paint, and nothing is corrected. A provider inside another one renders its own theme at all times.
 
-Two things follow. A visitor whose theme is not the default can see the default for a moment before the page is corrected (a flash); keep the choice in state your client code reads after hydration (`useSyncExternalStore` with the default as the server snapshot), never during the first render. And a server component is not corrected: only its HTML reaches the browser. Its colours, spacing and font sizes are CSS variables, so they follow the provider's theme; its raw tokens (breakpoints, sizes, typography, layout, transitions and `defaults`) are written into its classes with the default theme's values. Keep raw tokens the same in every theme: in development `defineThemes` compares every theme with the first (the one you pass to `configure` as `serverTheme`) and warns once when one differs (`[gild-ui] Theme "dark" and "light" differ at typography.h1.fontSize: ...`), and there is no warning in production.
+A server component is not corrected either: only its HTML reaches the browser. Its colours, spacing and font sizes are CSS variables, so they follow the provider's theme; its raw tokens (breakpoints, sizes, typography, layout, transitions and `defaults`) are written into its classes with the default theme's values. Keep raw tokens the same in every theme: in development `defineThemes` compares every theme with the first (the one you pass to `configure` as `serverTheme`) and warns once when one differs (`[gild-ui] Theme "dark" and "light" differ at typography.h1.fontSize: ...`), and there is no warning in production.
 
 **Raw parts: `$modes`.** A token is a CSS variable, except what is not a CSS value: breakpoints, transitions, sizes, typography, layout, `components` and `defaults` stay real values (`asIs`). That is data in the theme, under the reserved key `$modes`, which `baseTheme`, and so `lightTheme` and `darkTheme`, carries (the library marks those parts with `asIs()` through `defineTheme`). `$modes` is plain data, so it survives `createTheme`, `defineThemes`, a spread, `JSON.stringify` and a server sending its theme to the browser, and it is never a token: it is no variable, no scale, no entry of the token pages. An app adds its own raw parts with the same helpers in its own theme: mark the part where you write it (`asIs`, `val`, `fallback`, `variable`) and call `defineTheme` on the theme once:
 
@@ -244,6 +262,71 @@ declare module '@soroush.tech/styled-system' {
 ```
 
 An app that registers no themes keeps the loose types.
+
+## Several themes and a switch
+
+Give the outermost `ThemeProvider` all of your themes, `themes` (the record `defineThemes` returns), and the name to show while the visitor has chosen none, `defaultTheme` (`'system'` follows the system's colour scheme). Every theme is then in the page's CSS, keyed by an attribute on `<html>` (`data-theme="dark"`):
+
+- **`ThemeScript`**, in the head of the page, puts the stored choice on `<html>` before the first paint. The server's HTML is the same for every visitor and holds every theme, so a server-rendered page and a statically built one both show the chosen theme from their first frame, and the browser hydrates on that HTML with nothing to correct.
+- **`useSwitchTheme()`** returns `[name, setTheme]`. `setTheme('dark')` stores the choice in `localStorage` and writes the attribute: the whole page switches through CSS, and no styled component renders again (what reads `name` or `useTheme()` does).
+
+The page, in any framework that renders its HTML on a server or at build time (Vike, Next.js, Astro, ...):
+
+```tsx
+// src/theme/themes.ts - the module the server and the browser import
+export const themes = defineThemes({ light, dark }, components)
+
+// The head of the page, rendered on the server: a root layout, a +Head, a layout's <head>.
+// ThemeScript has no hook and no context, so a server component renders it.
+import { ThemeScript } from '@gild-ui/react/ThemeScript'
+
+;<html lang="en" suppressHydrationWarning>
+  <head>
+    <ThemeScript names={['light', 'dark']} defaultTheme="system" nonce={nonce} />
+  </head>
+  <body>
+    <Providers>{page}</Providers>
+  </body>
+</html>
+
+// The provider, once, around the app (a client component).
+import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <ThemeProvider themes={themes} defaultTheme="system">
+      {children}
+    </ThemeProvider>
+  )
+}
+
+// The switch, anywhere below it.
+import { useSwitchTheme } from '@gild-ui/react/useSwitchTheme'
+
+export function ThemeSwitch() {
+  const [name, setTheme] = useSwitchTheme()
+  const isDark = name === 'dark'
+  return (
+    <Switch
+      checked={isDark}
+      onChange={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label="Dark theme"
+    />
+  )
+}
+```
+
+- **The same names for both.** `ThemeScript` takes the names of `themes` and the same `defaultTheme`, and the same `attribute`, `storageKey` and `system` when the provider changes them. `nonce` is the nonce of a strict script policy.
+- **`suppressHydrationWarning` on `<html>`**: the script adds an attribute the server did not render. A page that renders `<html>` outside React (a string the server writes) needs nothing.
+- **`name` is `undefined` on the server and while the page hydrates**, then the name the script applied. A control that shows it (the switch above) shows the default for that moment. What CSS decides is right at the first paint (every token, `color-scheme`, a style under `when(name)`); what JavaScript decides follows the hydration (`name`, `useTheme()`, markup chosen from them). To draw one thing or another with no wait, draw both and show one with `when`: `styled('span')({ display: 'inline', [when('dark')]: { display: 'none' } })`.
+- **The names are the registered themes'**: `setTheme` takes `'light' | 'dark'` once `Register` holds `typeof themes`, and `useSwitchTheme<typeof otherThemes>()` names another set. `color="brand"` and every other key the themes add stay typed as with one theme.
+- **The colour scheme of a name** is its theme's `colorScheme`: `whenScheme('dark')` matches a name of your own (`brand`, `night`) by its theme. Give `colorSchemes` where a name shows another scheme than its theme says.
+- **Keep raw tokens the same in every theme.** A switch changes CSS variables only: a raw token (breakpoints, sizes, typography, layout, transitions, `defaults`, `components`) is written with the default theme's values. `defineThemes` warns in development when two themes differ in one, and so does the provider for themes that did not pass through it (anywhere but production, so a test run sees it too).
+- **The theme from your own state.** `theme="dark"` beside `themes` shows that name and ignores the switch: `useSwitchTheme()` gives that name after mount, and follows the prop when it changes; with the prop removed the provider shows the stored choice again.
+- **An area of its own.** A provider inside another one with `themes` follows the page (`{ light: dark, dark: light }` is an area in the opposite colours); with a `switchKey` it has a switch of its own, which `useSwitchTheme('panel')` reads and sets.
+- **A page rendered only in the browser** has no server HTML for the script to run in: the provider applies the stored choice as it mounts, before the first paint.
+
+The same holds for `@gild-ui/vue` (`useSwitchTheme` in `setup`, its `name` a ref), `@gild-ui/react-native` (the choice is kept in memory, and there is no page to paint before, so no `ThemeScript`) and `@gild-ui/react-hybrid` (`ThemeScript` renders nothing on a phone).
 
 ## Extending the type system
 

@@ -7,14 +7,19 @@
         "Global",
         "StyleSheet",
         "ThemeProvider",
+        "ThemeScript",
         "alpha",
         "css",
         "keyframes",
         "negate",
         "styled",
+        "themeScript",
         "useDefaultProps",
         "useStyle",
-        "useTheme"
+        "useSwitchTheme",
+        "useTheme",
+        "when",
+        "whenScheme"
       ],
       "types": [
         "ComponentConfig",
@@ -22,8 +27,146 @@
         "SlotProps",
         "StyleOverride",
         "StyleTheme",
+        "SwitchTheme",
         "ThemeComponents",
-        "ThemeProviderProps"
+        "ThemeProviderProps",
+        "ThemeScriptOptions",
+        "ThemeScriptProps",
+        "ThemeSetProviderProps"
+      ]
+    },
+    "./Accordion": {
+      "values": [
+        "Accordion",
+        "AccordionActions",
+        "AccordionDetails",
+        "AccordionGroup",
+        "AccordionSummary"
+      ],
+      "types": [
+        "AccordionActionsOwnerState",
+        "AccordionActionsProps",
+        "AccordionActionsSlot",
+        "AccordionActionsSlots",
+        "AccordionActionsThemeConfig",
+        "AccordionDetailsOwnerState",
+        "AccordionDetailsProps",
+        "AccordionDetailsSlot",
+        "AccordionDetailsSlots",
+        "AccordionDetailsThemeConfig",
+        "AccordionEmits",
+        "AccordionGroupOwnerState",
+        "AccordionGroupProps",
+        "AccordionGroupSlot",
+        "AccordionGroupSlots",
+        "AccordionGroupThemeConfig",
+        "AccordionGroupVariant",
+        "AccordionHeadingLevel",
+        "AccordionOwnerState",
+        "AccordionProps",
+        "AccordionSlot",
+        "AccordionSlots",
+        "AccordionSummaryOwnerState",
+        "AccordionSummaryProps",
+        "AccordionSummarySlot",
+        "AccordionSummarySlots",
+        "AccordionSummaryThemeConfig",
+        "AccordionThemeConfig",
+        "AccordionTransitionProps"
+      ]
+    },
+    "./Alert": {
+      "values": ["Alert", "AlertTitle"],
+      "types": [
+        "AlertOwnerState",
+        "AlertProps",
+        "AlertSeverity",
+        "AlertSlot",
+        "AlertSlots",
+        "AlertThemeConfig",
+        "AlertTitleOwnerState",
+        "AlertTitleProps",
+        "AlertTitleSlot",
+        "AlertTitleSlots",
+        "AlertTitleThemeConfig",
+        "AlertVariant"
+      ]
+    },
+    "./AppBar": {
+      "values": ["AppBar"],
+      "types": [
+        "AppBarColor",
+        "AppBarOwnerState",
+        "AppBarPosition",
+        "AppBarProps",
+        "AppBarSize",
+        "AppBarSlot",
+        "AppBarSlots",
+        "AppBarThemeConfig"
+      ]
+    },
+    "./Autocomplete": {
+      "values": ["Autocomplete"],
+      "types": [
+        "AutocompleteChangeReason",
+        "AutocompleteEmits",
+        "AutocompleteInputReason",
+        "AutocompleteOptionSlotProps",
+        "AutocompleteOwnerState",
+        "AutocompleteProps",
+        "AutocompleteSlot",
+        "AutocompleteSlots",
+        "AutocompleteThemeConfig",
+        "AutocompleteValue",
+        "AutocompleteVariant"
+      ]
+    },
+    "./Avatar": {
+      "values": ["Avatar"],
+      "types": [
+        "AvatarOwnerState",
+        "AvatarProps",
+        "AvatarRingColor",
+        "AvatarRingWidth",
+        "AvatarSize",
+        "AvatarSlot",
+        "AvatarSlots",
+        "AvatarThemeConfig",
+        "AvatarVariant"
+      ]
+    },
+    "./Backdrop": {
+      "values": ["Backdrop"],
+      "types": [
+        "BackdropOwnerState",
+        "BackdropProps",
+        "BackdropSlot",
+        "BackdropSlots",
+        "BackdropThemeConfig"
+      ]
+    },
+    "./Badge": {
+      "values": ["Badge"],
+      "types": [
+        "BadgeAnchorOrigin",
+        "BadgeColor",
+        "BadgeOverlap",
+        "BadgeOwnerState",
+        "BadgeProps",
+        "BadgeSlot",
+        "BadgeSlots",
+        "BadgeThemeConfig",
+        "BadgeVariant"
+      ]
+    },
+    "./Breadcrumbs": {
+      "values": ["Breadcrumbs"],
+      "types": [
+        "BreadcrumbsOwnerState",
+        "BreadcrumbsProps",
+        "BreadcrumbsSlot",
+        "BreadcrumbsSlots",
+        "BreadcrumbsThemeConfig"
       ]
     },
     "./Button": {
@@ -42,9 +185,123 @@
         "GapToken"
       ]
     },
+    "./ButtonGroup": {
+      "values": ["ButtonGroup", "ButtonGroupContext"],
+      "types": [
+        "ButtonGroupContextValue",
+        "ButtonGroupOrientation",
+        "ButtonGroupOwnerState",
+        "ButtonGroupProps",
+        "ButtonGroupRadius",
+        "ButtonGroupSlot",
+        "ButtonGroupSlots",
+        "ButtonGroupThemeConfig"
+      ]
+    },
+    "./Card": {
+      "values": ["Card"],
+      "types": [
+        "CardOwnerState",
+        "CardProps",
+        "CardSlot",
+        "CardSlots",
+        "CardThemeConfig",
+        "CardVariant"
+      ]
+    },
+    "./Checkbox": {
+      "values": ["Checkbox"],
+      "types": [
+        "CheckboxColor",
+        "CheckboxEmits",
+        "CheckboxOwnerState",
+        "CheckboxProps",
+        "CheckboxSize",
+        "CheckboxSlot",
+        "CheckboxSlots",
+        "CheckboxThemeConfig"
+      ]
+    },
+    "./Chip": {
+      "values": ["Chip"],
+      "types": [
+        "ChipColor",
+        "ChipOwnerState",
+        "ChipProps",
+        "ChipShape",
+        "ChipSize",
+        "ChipSlot",
+        "ChipSlots",
+        "ChipThemeConfig",
+        "ChipVariant"
+      ]
+    },
+    "./CircularProgress": {
+      "values": ["CircularProgress"],
+      "types": [
+        "CircularProgressColor",
+        "CircularProgressEasing",
+        "CircularProgressOwnerState",
+        "CircularProgressProps",
+        "CircularProgressSlot",
+        "CircularProgressSlots",
+        "CircularProgressThemeConfig",
+        "CircularProgressVariant"
+      ]
+    },
+    "./Collapse": {
+      "values": ["Collapse"],
+      "types": [
+        "CollapseEmits",
+        "CollapseOrientation",
+        "CollapseOwnerState",
+        "CollapseProps",
+        "CollapseSlot",
+        "CollapseSlots",
+        "CollapseThemeConfig"
+      ]
+    },
     "./Direction": {
       "values": ["Direction"],
       "types": []
+    },
+    "./Drawer": {
+      "values": ["Drawer", "DrawerToggle"],
+      "types": [
+        "DrawerAnchor",
+        "DrawerCloseReason",
+        "DrawerEmits",
+        "DrawerOwnerState",
+        "DrawerProps",
+        "DrawerSlot",
+        "DrawerSlots",
+        "DrawerThemeConfig",
+        "DrawerToggleProps",
+        "DrawerToggleSlots"
+      ]
+    },
+    "./Fab": {
+      "values": ["Fab"],
+      "types": ["FabOwnerState", "FabProps", "FabSlot", "FabSlots", "FabThemeConfig", "FabVariant"]
+    },
+    "./FabMenu": {
+      "values": ["FabMenu", "FabMenuItem"],
+      "types": [
+        "FabMenuAlign",
+        "FabMenuDirection",
+        "FabMenuEmits",
+        "FabMenuItemProps",
+        "FabMenuItemSlots",
+        "FabMenuOwnerState",
+        "FabMenuProps",
+        "FabMenuSlot",
+        "FabMenuSlots",
+        "FabMenuThemeConfig"
+      ]
+    },
+    "./Fade": {
+      "values": ["Fade"],
+      "types": ["FadeEmits", "FadeProps", "FadeSlots"]
     },
     "./Flex": {
       "values": ["Flex"],
@@ -55,6 +312,181 @@
         "FlexSlots",
         "FlexThemeConfig",
         "GapToken"
+      ]
+    },
+    "./FocusTrap": {
+      "values": ["FocusTrap"],
+      "types": [
+        "FocusTrapOwnerState",
+        "FocusTrapProps",
+        "FocusTrapSlot",
+        "FocusTrapSlots",
+        "FocusTrapThemeConfig"
+      ]
+    },
+    "./Form": {
+      "values": ["Form", "FormContext"],
+      "types": [
+        "FormContextValue",
+        "FormOwnerState",
+        "FormProps",
+        "FormSlot",
+        "FormSlots",
+        "FormThemeConfig"
+      ]
+    },
+    "./FormControl": {
+      "values": ["FormControl", "FormControlContext", "useFormControl"],
+      "types": [
+        "FormControlContextValue",
+        "FormControlOverrides",
+        "FormControlOwnerState",
+        "FormControlProps",
+        "FormControlSlot",
+        "FormControlSlots",
+        "FormControlThemeConfig",
+        "ResolvedFormControl"
+      ]
+    },
+    "./FormHelperText": {
+      "values": ["FormHelperText"],
+      "types": [
+        "FormHelperTextOwnerState",
+        "FormHelperTextProps",
+        "FormHelperTextSlot",
+        "FormHelperTextSlots",
+        "FormHelperTextThemeConfig"
+      ]
+    },
+    "./FormLabel": {
+      "values": ["FormLabel"],
+      "types": [
+        "FormLabelOwnerState",
+        "FormLabelProps",
+        "FormLabelSlot",
+        "FormLabelSlots",
+        "FormLabelThemeConfig"
+      ]
+    },
+    "./Grid": {
+      "values": ["Grid"],
+      "types": [
+        "GapToken",
+        "GridOwnerState",
+        "GridProps",
+        "GridSlot",
+        "GridSlots",
+        "GridThemeConfig"
+      ]
+    },
+    "./Grow": {
+      "values": ["Grow"],
+      "types": ["GrowEmits", "GrowProps", "GrowSlots"]
+    },
+    "./Icon": {
+      "values": ["Icon", "icons"],
+      "types": [
+        "IconName",
+        "IconOwnerState",
+        "IconProps",
+        "IconSlot",
+        "IconSlots",
+        "IconThemeConfig"
+      ]
+    },
+    "./Image": {
+      "values": ["Image"],
+      "types": [
+        "ImageEmits",
+        "ImageOwnerState",
+        "ImageProps",
+        "ImageSlot",
+        "ImageSlots",
+        "ImageThemeConfig"
+      ]
+    },
+    "./LinearProgress": {
+      "values": ["LinearProgress"],
+      "types": [
+        "LinearProgressColor",
+        "LinearProgressEasing",
+        "LinearProgressOwnerState",
+        "LinearProgressProps",
+        "LinearProgressSlot",
+        "LinearProgressSlots",
+        "LinearProgressThemeConfig",
+        "LinearProgressVariant"
+      ]
+    },
+    "./Link": {
+      "values": ["Link"],
+      "types": [
+        "LinkOwnerState",
+        "LinkProps",
+        "LinkSlot",
+        "LinkSlots",
+        "LinkThemeConfig",
+        "LinkUnderline"
+      ]
+    },
+    "./Menu": {
+      "values": [
+        "ContextMenu",
+        "Menu",
+        "MenuDivider",
+        "MenuItems",
+        "MenuList",
+        "MenuListContext",
+        "useMenuListContext"
+      ],
+      "types": [
+        "ContextMenuEmits",
+        "ContextMenuOwnerState",
+        "ContextMenuProps",
+        "ContextMenuSlot",
+        "ContextMenuSlots",
+        "ContextMenuThemeConfig",
+        "MenuAlign",
+        "MenuCloseReason",
+        "MenuDividerData",
+        "MenuDividerOwnerState",
+        "MenuDividerProps",
+        "MenuDividerSlot",
+        "MenuDividerSlots",
+        "MenuDividerThemeConfig",
+        "MenuEmits",
+        "MenuItemData",
+        "MenuItemRowData",
+        "MenuItemValue",
+        "MenuItemsProps",
+        "MenuListContextValue",
+        "MenuListEmits",
+        "MenuListOwnerState",
+        "MenuListProps",
+        "MenuListSlot",
+        "MenuListSlots",
+        "MenuListThemeConfig",
+        "MenuOwnerState",
+        "MenuProps",
+        "MenuSlot",
+        "MenuSlots",
+        "MenuStep",
+        "MenuThemeConfig"
+      ]
+    },
+    "./MenuItem": {
+      "values": ["MenuItem"],
+      "types": [
+        "MenuItemColor",
+        "MenuItemEmits",
+        "MenuItemOwnerState",
+        "MenuItemProps",
+        "MenuItemRole",
+        "MenuItemSize",
+        "MenuItemSlot",
+        "MenuItemSlots",
+        "MenuItemTextColor",
+        "MenuItemThemeConfig"
       ]
     },
     "./Modal": {
@@ -68,6 +500,421 @@
         "ModalSlot",
         "ModalSlots",
         "ModalThemeConfig"
+      ]
+    },
+    "./NativeSelect": {
+      "values": ["NativeSelect"],
+      "types": [
+        "NativeSelectBackgroundToken",
+        "NativeSelectColor",
+        "NativeSelectEmits",
+        "NativeSelectOption",
+        "NativeSelectOwnerState",
+        "NativeSelectProps",
+        "NativeSelectSize",
+        "NativeSelectSlot",
+        "NativeSelectSlots",
+        "NativeSelectTextColor",
+        "NativeSelectThemeConfig",
+        "NativeSelectVariant"
+      ]
+    },
+    "./NavTree": {
+      "values": ["NavGroup", "NavLink", "NavTree"],
+      "types": [
+        "NavGroupOwnerState",
+        "NavGroupProps",
+        "NavGroupSlot",
+        "NavGroupSlots",
+        "NavGroupThemeConfig",
+        "NavLinkOwnerState",
+        "NavLinkProps",
+        "NavLinkSlot",
+        "NavLinkSlots",
+        "NavLinkThemeConfig",
+        "NavTreeOwnerState",
+        "NavTreeProps",
+        "NavTreeSlot",
+        "NavTreeSlots",
+        "NavTreeThemeConfig"
+      ]
+    },
+    "./NumberInput": {
+      "values": ["NumberInput", "useHoldRepeat"],
+      "types": [
+        "NumberInputEmits",
+        "NumberInputOwnerState",
+        "NumberInputProps",
+        "NumberInputSlot",
+        "NumberInputSlots",
+        "NumberInputSpinButtons",
+        "NumberInputThemeConfig",
+        "NumberInputVariant",
+        "UseHoldRepeatOptions"
+      ]
+    },
+    "./Pagination": {
+      "values": ["Pagination", "PaginationItem", "usePagination"],
+      "types": [
+        "PaginationColor",
+        "PaginationEmits",
+        "PaginationItemColor",
+        "PaginationItemOwnerState",
+        "PaginationItemProps",
+        "PaginationItemShape",
+        "PaginationItemSize",
+        "PaginationItemSlot",
+        "PaginationItemSlots",
+        "PaginationItemThemeConfig",
+        "PaginationItemType",
+        "PaginationItemVariant",
+        "PaginationOwnerState",
+        "PaginationProps",
+        "PaginationShape",
+        "PaginationSize",
+        "PaginationSlot",
+        "PaginationSlots",
+        "PaginationThemeConfig",
+        "PaginationVariant",
+        "UsePaginationItem",
+        "UsePaginationProps"
+      ]
+    },
+    "./Paper": {
+      "values": ["Paper"],
+      "types": [
+        "PaperElevation",
+        "PaperOwnerState",
+        "PaperProps",
+        "PaperSlot",
+        "PaperSlots",
+        "PaperThemeConfig"
+      ]
+    },
+    "./Popover": {
+      "values": ["Popover"],
+      "types": [
+        "PopoverActions",
+        "PopoverAnchorEl",
+        "PopoverEmits",
+        "PopoverOrigin",
+        "PopoverOwnerState",
+        "PopoverPosition",
+        "PopoverProps",
+        "PopoverReference",
+        "PopoverSlot",
+        "PopoverSlots",
+        "PopoverThemeConfig"
+      ]
+    },
+    "./Portal": {
+      "values": ["Portal"],
+      "types": ["PortalProps", "PortalSlots"]
+    },
+    "./Pressable": {
+      "values": ["Pressable"],
+      "types": [
+        "PressableColor",
+        "PressableEmits",
+        "PressableFeedback",
+        "PressableOwnerState",
+        "PressableProps",
+        "PressableSlot",
+        "PressableSlots",
+        "PressableThemeConfig"
+      ]
+    },
+    "./Quote": {
+      "values": ["Quote"],
+      "types": ["QuoteOwnerState", "QuoteProps", "QuoteSlot", "QuoteSlots", "QuoteThemeConfig"]
+    },
+    "./Radio": {
+      "values": ["Radio"],
+      "types": [
+        "RadioColor",
+        "RadioEmits",
+        "RadioOwnerState",
+        "RadioProps",
+        "RadioSize",
+        "RadioSlot",
+        "RadioSlots",
+        "RadioThemeConfig"
+      ]
+    },
+    "./RangeInput": {
+      "values": ["RangeInput"],
+      "types": [
+        "RangeInputEmits",
+        "RangeInputMark",
+        "RangeInputOwnerState",
+        "RangeInputProps",
+        "RangeInputSlot",
+        "RangeInputSlots",
+        "RangeInputThemeConfig",
+        "RangeInputTrack",
+        "RangeInputValueLabel"
+      ]
+    },
+    "./Rating": {
+      "values": ["Rating"],
+      "types": [
+        "RatingEmits",
+        "RatingOwnerState",
+        "RatingProps",
+        "RatingSlot",
+        "RatingSlots",
+        "RatingThemeConfig"
+      ]
+    },
+    "./ScrollArea": {
+      "values": ["ScrollArea"],
+      "types": [
+        "ScrollAreaOwnerState",
+        "ScrollAreaProps",
+        "ScrollAreaSlot",
+        "ScrollAreaSlots",
+        "ScrollAreaThemeConfig",
+        "ScrollAxes"
+      ]
+    },
+    "./Select": {
+      "values": ["Select"],
+      "types": [
+        "SelectBackgroundToken",
+        "SelectColor",
+        "SelectEmits",
+        "SelectOwnerState",
+        "SelectProps",
+        "SelectSize",
+        "SelectSlot",
+        "SelectSlots",
+        "SelectTextColor",
+        "SelectThemeConfig",
+        "SelectValue",
+        "SelectVariant"
+      ]
+    },
+    "./Sidebar": {
+      "values": ["Sidebar", "SidebarContext", "SidebarItem"],
+      "types": [
+        "SidebarAnchor",
+        "SidebarContextValue",
+        "SidebarItemEmits",
+        "SidebarItemOwnerState",
+        "SidebarItemProps",
+        "SidebarItemSize",
+        "SidebarItemSlot",
+        "SidebarItemSlots",
+        "SidebarItemThemeConfig",
+        "SidebarItemVariant",
+        "SidebarLayout",
+        "SidebarOwnerState",
+        "SidebarProps",
+        "SidebarSlot",
+        "SidebarSlots",
+        "SidebarThemeConfig"
+      ]
+    },
+    "./Skeleton": {
+      "values": ["Skeleton"],
+      "types": [
+        "SkeletonAnimation",
+        "SkeletonOwnerState",
+        "SkeletonProps",
+        "SkeletonRadius",
+        "SkeletonSlot",
+        "SkeletonSlots",
+        "SkeletonThemeConfig",
+        "SkeletonVariant"
+      ]
+    },
+    "./Slide": {
+      "values": ["Slide"],
+      "types": ["SlideDirection", "SlideEmits", "SlideProps", "SlideSlots"]
+    },
+    "./Snackbar": {
+      "values": ["Snackbar", "useAutoHide"],
+      "types": [
+        "SnackbarAnchorOrigin",
+        "SnackbarCloseReason",
+        "SnackbarEmits",
+        "SnackbarOwnerState",
+        "SnackbarProps",
+        "SnackbarShape",
+        "SnackbarSlot",
+        "SnackbarSlots",
+        "SnackbarThemeConfig",
+        "UseAutoHideParams"
+      ]
+    },
+    "./Switch": {
+      "values": ["Switch"],
+      "types": [
+        "SwitchColor",
+        "SwitchEdge",
+        "SwitchEmits",
+        "SwitchOwnerState",
+        "SwitchProps",
+        "SwitchSize",
+        "SwitchSlot",
+        "SwitchSlots",
+        "SwitchThemeConfig",
+        "SwitchVariant"
+      ]
+    },
+    "./Table": {
+      "values": [
+        "Table",
+        "TableBody",
+        "TableCell",
+        "TableContainer",
+        "TableContext",
+        "TableControl",
+        "TableFooter",
+        "TableHead",
+        "TablePagination",
+        "TablePaginationActions",
+        "TableRow",
+        "TableSectionContext",
+        "TableSortLabel",
+        "useTablePagination",
+        "useTableSelection",
+        "useTableSort"
+      ],
+      "types": [
+        "TableAlign",
+        "TableBackgroundToken",
+        "TableBodyBackgroundToken",
+        "TableBodyBorderColorToken",
+        "TableBodyColorToken",
+        "TableBodyOwnerState",
+        "TableBodyProps",
+        "TableBodySlot",
+        "TableBodySlots",
+        "TableBodyThemeConfig",
+        "TableBorderColorToken",
+        "TableCellAlign",
+        "TableCellBackgroundToken",
+        "TableCellBorderColorToken",
+        "TableCellColorToken",
+        "TableCellOwnerState",
+        "TableCellPadding",
+        "TableCellProps",
+        "TableCellSlot",
+        "TableCellSlots",
+        "TableCellSortDirection",
+        "TableCellThemeConfig",
+        "TableCellVariant",
+        "TableContainerOwnerState",
+        "TableContainerProps",
+        "TableContainerSlot",
+        "TableContainerSlots",
+        "TableContainerThemeConfig",
+        "TableContextValue",
+        "TableControlProps",
+        "TableControlSlotProps",
+        "TableControlSlots",
+        "TableFooterBackgroundToken",
+        "TableFooterBorderColorToken",
+        "TableFooterColorToken",
+        "TableFooterOwnerState",
+        "TableFooterProps",
+        "TableFooterSlot",
+        "TableFooterSlots",
+        "TableFooterThemeConfig",
+        "TableHeadBackgroundToken",
+        "TableHeadBorderColorToken",
+        "TableHeadColorToken",
+        "TableHeadOwnerState",
+        "TableHeadProps",
+        "TableHeadSlot",
+        "TableHeadSlots",
+        "TableHeadThemeConfig",
+        "TableOwnerState",
+        "TablePaginationActionType",
+        "TablePaginationActionsEmits",
+        "TablePaginationActionsOwnerState",
+        "TablePaginationActionsProps",
+        "TablePaginationActionsSlot",
+        "TablePaginationActionsSlots",
+        "TablePaginationActionsThemeConfig",
+        "TablePaginationDisplayedRowsInfo",
+        "TablePaginationEmits",
+        "TablePaginationOwnerState",
+        "TablePaginationProps",
+        "TablePaginationSlot",
+        "TablePaginationSlots",
+        "TablePaginationState",
+        "TablePaginationThemeConfig",
+        "TableProps",
+        "TableRowBackgroundToken",
+        "TableRowBorderColorToken",
+        "TableRowColor",
+        "TableRowOwnerState",
+        "TableRowProps",
+        "TableRowSlot",
+        "TableRowSlots",
+        "TableRowThemeConfig",
+        "TableSection",
+        "TableSelection",
+        "TableSelectionAllProps",
+        "TableSelectionRowProps",
+        "TableSize",
+        "TableSlot",
+        "TableSlots",
+        "TableSortEntry",
+        "TableSortLabelDirection",
+        "TableSortLabelOwnerState",
+        "TableSortLabelProps",
+        "TableSortLabelSlot",
+        "TableSortLabelSlots",
+        "TableSortLabelThemeConfig",
+        "TableSortMap",
+        "TableThemeConfig",
+        "UseTablePaginationOptions"
+      ]
+    },
+    "./Tabs": {
+      "values": ["Tab", "TabContext", "TabList", "TabPanel", "TabScrollButton", "Tabs"],
+      "types": [
+        "TabContextEmits",
+        "TabContextProps",
+        "TabContextSlots",
+        "TabEmits",
+        "TabIconPosition",
+        "TabListEmits",
+        "TabListProps",
+        "TabListSlots",
+        "TabOwnerState",
+        "TabPanelOwnerState",
+        "TabPanelProps",
+        "TabPanelSlot",
+        "TabPanelSlots",
+        "TabPanelThemeConfig",
+        "TabProps",
+        "TabScrollButtonEmits",
+        "TabScrollButtonOwnerState",
+        "TabScrollButtonProps",
+        "TabScrollButtonSlot",
+        "TabScrollButtonSlots",
+        "TabScrollButtonThemeConfig",
+        "TabScrollDirection",
+        "TabSlot",
+        "TabSlots",
+        "TabThemeConfig",
+        "TabValue",
+        "TabsActions",
+        "TabsElements",
+        "TabsEmits",
+        "TabsOrientation",
+        "TabsOverflowBehavior",
+        "TabsOwnerState",
+        "TabsProps",
+        "TabsScrollButtons",
+        "TabsSlot",
+        "TabsSlots",
+        "TabsThemeConfig",
+        "TabsVariant"
       ]
     },
     "./TextInput": {
@@ -87,7 +934,58 @@
     },
     "./ThemeProvider": {
       "values": ["ThemeProvider"],
-      "types": ["ThemeProviderProps"]
+      "types": ["ThemeProviderProps", "ThemeSetProviderProps"]
+    },
+    "./ThemeScript": {
+      "values": ["ThemeScript", "themeScript"],
+      "types": ["ThemeScriptOptions", "ThemeScriptProps"]
+    },
+    "./ToggleButton": {
+      "values": ["ToggleButton", "ToggleButtonGroup", "ToggleButtonGroupContext"],
+      "types": [
+        "ToggleButtonEmits",
+        "ToggleButtonGroupContextValue",
+        "ToggleButtonGroupEmits",
+        "ToggleButtonGroupOwnerState",
+        "ToggleButtonGroupProps",
+        "ToggleButtonGroupSlot",
+        "ToggleButtonGroupSlots",
+        "ToggleButtonGroupThemeConfig",
+        "ToggleButtonOwnerState",
+        "ToggleButtonProps",
+        "ToggleButtonSlot",
+        "ToggleButtonSlots",
+        "ToggleButtonThemeConfig",
+        "ToggleButtonValue"
+      ]
+    },
+    "./Tooltip": {
+      "values": ["Tooltip", "TooltipGroup"],
+      "types": [
+        "TooltipElements",
+        "TooltipEmits",
+        "TooltipGroupProps",
+        "TooltipGroupSlots",
+        "TooltipOwnerState",
+        "TooltipPlacement",
+        "TooltipProps",
+        "TooltipSlot",
+        "TooltipSlots",
+        "TooltipThemeConfig"
+      ]
+    },
+    "./TransferList": {
+      "values": ["TransferList"],
+      "types": [
+        "TransferListEmits",
+        "TransferListItem",
+        "TransferListOwnerState",
+        "TransferListProps",
+        "TransferListSlot",
+        "TransferListSlots",
+        "TransferListThemeConfig",
+        "TransferListValue"
+      ]
     },
     "./Typography": {
       "values": ["Typography"],
@@ -118,6 +1016,10 @@
         "ViewThemeConfig"
       ]
     },
+    "./Zoom": {
+      "values": ["Zoom"],
+      "types": ["ZoomEmits", "ZoomProps", "ZoomSlots"]
+    },
     "./engine": {
       "values": [
         "asIs",
@@ -136,6 +1038,10 @@
         "variable"
       ],
       "types": ["CachePlugin", "ConfigureOptions", "DirValues", "RtlOptions", "ThemeRefs"]
+    },
+    "./useSwitchTheme": {
+      "values": ["useSwitchTheme"],
+      "types": ["SwitchTheme"]
     },
     "./useTheme": {
       "values": ["useTheme"],

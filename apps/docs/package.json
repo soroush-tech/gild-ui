@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Documentation and demo site for the @soroush.tech design-system packages, served at gild-ui.soroush.design.",
+  "description": "Documentation and demo site of Gild UI, served at gild-ui.soroush.design.",
   "scripts": {
     "dev": "vite",
     "build:deps": "pnpm --filter \"@soroush.design/docs^...\" build",

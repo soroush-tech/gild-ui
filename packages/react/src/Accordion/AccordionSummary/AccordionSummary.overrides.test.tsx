@@ -3,7 +3,8 @@ import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { getStyleRulesFor } from '../../utils/test/getStyleRulesFor'
 import { overrides } from '../../utils/test/overrides'
 import { Accordion } from '../Accordion'
-import { AccordionSummary, type AccordionSummaryProps } from './AccordionSummary'
+import { AccordionSummary } from './AccordionSummary'
+import type { AccordionSummaryProps } from './AccordionSummary.types'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,

@@ -7,112 +7,51 @@ import {
   useRef,
   useState,
   type ComponentType,
-  type ElementType,
   type ReactNode,
 } from 'react'
-import { alpha, styled } from '../style/styled'
+import { styled } from '../style/styled'
 import { dir } from '@umber-style/rtl'
-import { get } from '@soroush.tech/styled-system'
+import {
+  breadcrumbsCollapsedIconStyles,
+  breadcrumbsCollapsedStyles,
+  breadcrumbsItemStyles,
+  breadcrumbsListStyles,
+  breadcrumbsSeparatorStyles,
+  isBreadcrumbsCollapsed,
+  resolveBreadcrumbs,
+} from '@gild-ui/shared/styles/Breadcrumbs'
+import { breadcrumbsElements } from '@gild-ui/shared/elements/Breadcrumbs'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { themeDefault } from '@gild-ui/core/theme'
 import { Icon } from '../Icon'
-import { mergeOverrides, type SlotProps } from '#overrides'
-import type { BreadcrumbsSlot } from './Breadcrumbs.types'
-import { Typography, type TypographyProps, type TypographyVariant } from '../Typography'
+import { mergeOverrides } from '#overrides'
+import type { BreadcrumbsProps } from './Breadcrumbs.types'
+import { Typography, type TypographyProps } from '../Typography'
 
-export interface BreadcrumbsProps extends Omit<TypographyProps, 'children' | 'variant'> {
-  /** The crumbs - the app's `Link`s, and the current page as `Typography` or a `Link` with `aria-current="page"`. */
-  children?: ReactNode
-  /** The trail's type - a `theme.typography` variant, given to its root `Typography`. Default: `'body1'`. */
-  typography?: TypographyVariant
-  /** Between two crumbs. Default: `'/'`. */
-  separator?: ReactNode
-  /** Past this many crumbs the trail collapses, a button standing for the ones between. Default: `8`. */
-  maxItems?: number
-  /** Crumbs shown before the button when collapsed. Default: `1`. */
-  itemsBeforeCollapse?: number
-  /** Crumbs shown after the button when collapsed. Default: `1`. */
-  itemsAfterCollapse?: number
-  /** Names the button that shows the whole trail - no built-in text; a theme gives it through `defaultProps`. */
-  expandLabel?: string
-  /** An icon of your own in the button, in place of `more_horiz`. */
-  slots?: { collapsedIcon?: ElementType }
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is merged before `style` and `className`. */
-  slotProps?: SlotProps<BreadcrumbsSlot>
-  'data-testid'?: string
-}
+const BreadcrumbsRoot = styled(
+  Typography as ComponentType<TypographyProps>,
+  breadcrumbsElements.root
+)({})
 
-const BreadcrumbsRoot = styled(Typography as ComponentType<TypographyProps>, {
-  name: 'Breadcrumbs',
-  label: 'Breadcrumbs',
-})({})
+const BreadcrumbsList = styled('ol', breadcrumbsElements.list)(breadcrumbsListStyles)
 
-const BreadcrumbsList = styled('ol', {
-  name: 'Breadcrumbs',
-  slot: 'list',
-  label: 'BreadcrumbsList',
-})({
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  padding: 0,
-  margin: 0,
-  listStyle: 'none',
-})
-
-// A crumb is one line of the trail: a paragraph's spacing (a body1 Typography is a `p`) would lift
-// it off the others' line.
-const BreadcrumbsItem = styled('li', {
-  name: 'Breadcrumbs',
-  slot: 'item',
-  label: 'BreadcrumbsItem',
-})({ display: 'flex', alignItems: 'center', '& > *': { marginBlock: 0 } })
+const BreadcrumbsItem = styled('li', breadcrumbsElements.item)(breadcrumbsItemStyles)
 
 // Decoration between two crumbs, out of the accessibility tree. An icon separator points the way
 // the trail reads, so it mirrors right to left; a character stays as it is.
-const BreadcrumbsSeparator = styled('li', {
-  name: 'Breadcrumbs',
-  slot: 'separator',
-  label: 'BreadcrumbsSeparator',
-})(({ theme }) => ({
-  display: 'flex',
-  userSelect: 'none' as const,
-  marginInline: theme.space[1],
-  '& svg': { transform: dir({ rtl: 'scaleX(-1)' }) },
-}))
+const BreadcrumbsSeparator = styled(
+  'li',
+  breadcrumbsElements.separator
+)(breadcrumbsSeparatorStyles(dir({ rtl: 'scaleX(-1)' })))
 
-// The button standing for the crumbs between: a small raised pill, apart from the links.
-const BreadcrumbsCollapsed = styled('button', {
-  name: 'Breadcrumbs',
-  slot: 'collapsed',
-  label: 'BreadcrumbsCollapsed',
-})(({ theme }) => {
-  const main = get(theme, `palette.${themeDefault(theme, 'color', 'primary')}.main`)
-  return {
-    appearance: 'none' as const,
-    display: 'flex',
-    alignItems: 'center',
-    marginInline: theme.space[0.5],
-    padding: `0 ${theme.space[0.5]}`,
-    border: 'none',
-    borderRadius: theme.radii.sm,
-    backgroundColor: get(theme, 'background.paper'),
-    color: 'inherit',
-    cursor: 'pointer',
-    outline: 'none',
-    '&:hover': { backgroundColor: alpha(main, 0.12) },
-    '&:focus-visible': {
-      outline: `${theme.borderWidths.base} solid ${main}`,
-      outlineOffset: theme.borderWidths.thin,
-    },
-  }
-})
+const BreadcrumbsCollapsed = styled(
+  'button',
+  breadcrumbsElements.collapsed
+)(breadcrumbsCollapsedStyles)
 
-const BreadcrumbsCollapsedIcon = styled('span', {
-  name: 'Breadcrumbs',
-  slot: 'collapsedIcon',
-  label: 'BreadcrumbsCollapsedIcon',
-})({ display: 'inline-flex' })
+const BreadcrumbsCollapsedIcon = styled(
+  'span',
+  breadcrumbsElements.collapsedIcon
+)(breadcrumbsCollapsedIconStyles)
 
 /**
  * @description The trail of links from a site's root to the current page - a `nav` landmark named
@@ -136,12 +75,19 @@ export function Breadcrumbs({
   ...rest
 }: Readonly<BreadcrumbsProps>) {
   const dp = useDefaultProps('Breadcrumbs')
-  const separator = separatorProp ?? dp.separator ?? '/'
-  const maxItems = maxItemsProp ?? dp.maxItems ?? 8
-  const itemsBeforeCollapse = itemsBeforeCollapseProp ?? dp.itemsBeforeCollapse ?? 1
-  const itemsAfterCollapse = itemsAfterCollapseProp ?? dp.itemsAfterCollapse ?? 1
-  const expandLabel = expandLabelProp ?? dp.expandLabel
-  const color = colorProp ?? dp.color ?? 'secondary'
+  // The theme's separator is typed for every platform (`unknown`): a React theme gives a node.
+  const separator = separatorProp ?? (dp.separator as ReactNode) ?? '/'
+  const resolved = resolveBreadcrumbs(
+    {
+      maxItems: maxItemsProp,
+      itemsBeforeCollapse: itemsBeforeCollapseProp,
+      itemsAfterCollapse: itemsAfterCollapseProp,
+      expandLabel: expandLabelProp,
+      color: colorProp,
+    },
+    dp
+  )
+  const { itemsBeforeCollapse, itemsAfterCollapse, expandLabel, color } = resolved
 
   const [isExpanded, setIsExpanded] = useState(false)
   const listRef = useRef<HTMLOListElement>(null)
@@ -162,11 +108,7 @@ export function Breadcrumbs({
       </BreadcrumbsItem>
     ))
 
-  // Collapsed only when it hides something: before and after covering every crumb shows them all.
-  const isCollapsed =
-    !isExpanded &&
-    crumbs.length > maxItems &&
-    itemsBeforeCollapse + itemsAfterCollapse < crumbs.length
+  const isCollapsed = isBreadcrumbsCollapsed(crumbs.length, resolved, isExpanded)
   const CollapsedIcon = slots?.collapsedIcon
   const shown = isCollapsed
     ? [

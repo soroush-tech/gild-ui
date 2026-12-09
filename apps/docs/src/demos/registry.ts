@@ -7,7 +7,7 @@ import {
 } from 'src/common/packageVersions'
 import { requireMatches } from './requireMatches'
 
-// Every design-system stories module, resolved at build time - once as a namespace
+// Every Gild UI stories module, resolved at build time - once as a namespace
 // (rendered via portable stories) and once as raw text (parsed into the shown code),
 // so the code shown is the code run.
 const modules = requireMatches(

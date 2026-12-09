@@ -1,102 +1,25 @@
-import {
-  defineComponent,
-  h,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  Teleport,
-  watch,
-  type SlotsType,
-} from 'vue'
-import { ThemeScope } from '@umber-style/vue'
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, watch, type SlotsType } from 'vue'
 import { styled } from '../styled'
-import { declare, flag, type SharedProps, type Slot } from '../props'
+import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
 import { ViewRoot } from '../View/ViewRoot'
-import { trapFocus } from './FocusTrap'
-import { ModalManager, type ManagedModal } from '../../../react/src/Modal/ModalManager'
-import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
-import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
-import type {
-  ModalCloseReason,
-  ModalProps as SharedModalProps,
-  ModalScroll,
-} from '../../../react/src/Modal/Modal.types'
+import { Backdrop } from '../Backdrop'
+import { FocusTrap } from '../FocusTrap'
+import { Portal } from '../Portal'
+import { ModalManager, type ManagedModal } from '@gild-ui/shared/dom/ModalManager'
+import { resolveContainer } from '@gild-ui/shared/dom/resolveContainer'
+import { modalRootStyles, modalShouldForwardProp } from '@gild-ui/shared/styles/Modal'
+import type { ModalCloseReason } from '@gild-ui/shared/props/Modal'
+import type { ModalEmits, ModalProps, ModalSlots } from './Modal.types'
 
-export type {
-  ModalCloseReason,
-  ModalOwnerState,
-  ModalScroll,
-  ModalSlot,
-  ModalThemeConfig,
-} from '../../../react/src/Modal/Modal.types'
-
-/** The props of `Modal`: the shared props of `@gild-ui/react` without the content, which is the default slot. */
-export type ModalProps = SharedProps<SharedModalProps>
-
-/** The slots of the `Modal` component: the content. */
-export interface ModalSlots {
-  default?: Slot
-}
-
-/** What a `Modal` emits: `close` on Escape (top modal only) or a backdrop click, and `update:isOpen` for `v-model:isOpen`, with `false`. */
-export type ModalEmits = {
-  close: (event: Event, reason: ModalCloseReason) => true
-  'update:isOpen': (isOpen: boolean) => true
-}
-
-const shouldForwardProp = createShouldForwardProp(['scroll', 'layer'])
-
-const ModalRoot = styled(ViewRoot, { name: 'Modal', label: 'Modal', shouldForwardProp })(
-  ({
-    theme,
-    scroll,
-    layer,
-  }: {
-    theme: StyleTheme
-    scroll: ModalScroll
-    layer: keyof Theme['zOrder']
-  }) => ({
-    position: 'fixed',
-    inset: 0,
-    zIndex: theme.zOrder[layer],
-    display: 'flex',
-    // The Backdrop is `position: fixed`, so it stays a full-viewport scrim and is
-    // unaffected by this flex layout regardless of scroll mode.
-    ...(scroll === 'paper'
-      ? // Centre the content; it scrolls within the consumer's surface.
-        { alignItems: 'center', justifyContent: 'center' }
-      : // The root itself scrolls. `margin: auto` centres short content but collapses
-        // instead of clipping when the content is taller than the viewport.
-        {
-          flexDirection: 'column',
-          overflowY: 'auto',
-          '& > :not([aria-hidden="true"])': { margin: 'auto' },
-        }),
-  })
-)
-
-// Full-viewport scrim. Sits behind the modal content (z-index -1) and is purely
-// visual: `pointer-events: none` lets wheel and click pass through to the modal
-// root, so the root (the scroll container in `scroll="body"`) handles both.
-const BackdropRoot = styled(ViewRoot, { name: 'Backdrop', label: 'Backdrop' })({
-  position: 'fixed',
-  inset: 0,
-  zIndex: -1,
-  pointerEvents: 'none',
-})
-
-// The trap wrapper is theme-customizable: `theme.components.FocusTrap.styleOverrides.root`.
-// `outline: none` stays the base since the wrapper itself is focused only as a programmatic fallback.
-const FocusTrapRoot = styled('div', { name: 'FocusTrap', label: 'FocusTrap' })({
-  outline: 'none',
-})
+const ModalRoot = styled(ViewRoot, {
+  name: 'Modal',
+  label: 'Modal',
+  shouldForwardProp: modalShouldForwardProp,
+})(modalRootStyles)
 
 // Modals never open during SSR, so a single client-side instance is shared.
 const modalManager = new ModalManager()
-
-const resolveContainer = (container: ModalProps['portalContainer']): HTMLElement | null =>
-  (typeof container === 'function' ? container() : container) ?? null
 
 /**
  * @description Accessible overlay primitive: teleports its content, dims the page, traps focus, locks
@@ -105,7 +28,6 @@ const resolveContainer = (container: ModalProps['portalContainer']): HTMLElement
 export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<ModalSlots>>(
   (props, { attrs, emit, slots }) => {
     const root = ref<HTMLElement | null>(null)
-    const trap = ref<HTMLElement | null>(null)
     let modal: ManagedModal | undefined
     let release: (() => void) | undefined
 
@@ -118,8 +40,7 @@ export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<M
       release?.()
       release = undefined
       const element = root.value
-      const content = trap.value
-      if (!props.isOpen || !element || !content) {
+      if (!props.isOpen || !element) {
         return
       }
       const registered = { mount: element, modalRef: element }
@@ -127,24 +48,11 @@ export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<M
       const container = resolveContainer(props.portalContainer) ?? element.ownerDocument.body
       modalManager.add(registered, container, props.disableAriaHidden)
       modalManager.mount(registered, { disableScrollLock: !props.shouldLockScroll })
-      const releaseFocus = trapFocus(content, props)
-      release = () => {
-        releaseFocus()
-        modalManager.remove(registered)
-      }
+      release = () => modalManager.remove(registered)
     }
     onMounted(sync)
     watch(
-      () => [
-        props.isOpen,
-        props.portalContainer,
-        props.shouldLockScroll,
-        props.disableAriaHidden,
-        props.shouldAutoFocus,
-        props.shouldTrapFocus,
-        props.shouldEnforceFocus,
-        props.shouldRestoreFocus,
-      ],
+      () => [props.isOpen, props.portalContainer, props.shouldLockScroll, props.disableAriaHidden],
       sync,
       { flush: 'post' }
     )
@@ -197,21 +105,24 @@ export const Modal = defineComponent<ModalProps, ModalEmits, string, SlotsType<M
         },
         () =>
           [
-            props.hasBackdrop && h(BackdropRoot, { bg: 'backdrop', 'aria-hidden': true }),
-            h(FocusTrapRoot, { ref: trap, tabindex: -1 }, () => slots.default?.()),
+            props.hasBackdrop && h(Backdrop, { 'aria-hidden': true }),
+            h(
+              FocusTrap,
+              {
+                isEnabled: isOpen,
+                shouldAutoFocus: props.shouldAutoFocus,
+                shouldTrapFocus: props.shouldTrapFocus,
+                shouldEnforceFocus: props.shouldEnforceFocus,
+                shouldRestoreFocus: props.shouldRestoreFocus,
+              },
+              () => slots.default?.()
+            ),
           ].filter(Boolean)
       )
 
-      if (!props.shouldUsePortal) {
-        return content
-      }
-      return typeof document === 'undefined'
-        ? null
-        : h(
-            Teleport,
-            { to: resolveContainer(props.portalContainer) ?? document.body },
-            h(ThemeScope, null, () => content)
-          )
+      return props.shouldUsePortal
+        ? h(Portal, { container: props.portalContainer }, () => content)
+        : content
     }
   },
   {

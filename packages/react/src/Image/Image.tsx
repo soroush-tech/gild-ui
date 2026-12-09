@@ -1,133 +1,45 @@
 'use client'
 
-import { useState, type ComponentType, type ImgHTMLAttributes, type CSSProperties } from 'react'
-import type {
-  LayoutProps,
-  SpaceProps,
-  BackgroundProps,
-  PositionProps,
-} from '@soroush.tech/styled-system'
+import { useState, type ComponentType } from 'react'
 import { styled } from '../style/styled'
-import type { StyleOverride } from '#overrides'
-import { type Theme } from '../theme/themes'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { background, position, system, layout, space } from '@soroush.tech/styled-system'
-
-type Phase = 'initial' | 'without-srcset' | 'fallback' | 'failed'
-
-export interface ImageProps
-  extends
-    Omit<ImgHTMLAttributes<HTMLImageElement>, 'height' | 'width' | 'color' | 'style'>,
-    LayoutProps,
-    SpaceProps,
-    BackgroundProps,
-    PositionProps {
-  /** Fallback image URL tried when src (or srcSet) fails to load. */
-  fallback?: string
-  objectFit?: CSSProperties['objectFit']
-  objectPosition?: CSSProperties['objectPosition']
-  /** Corner radius - resolves against `theme.radii`. */
-  borderRadius?: keyof Theme['radii']
-  /** Called once when all image sources are exhausted. */
-  onError?: () => void
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-}
-
-const baseShouldForwardProp = createShouldForwardProp([
-  ...props,
-  'fallback',
-  'objectFit',
-  'objectPosition',
-  'borderRadius',
-])
-
-// fetchPriority is a valid <img> attribute, but @styled-system/should-forward-prop pins an
-const shouldForwardProp = (prop: string) => prop === 'fetchPriority' || baseShouldForwardProp(prop)
-
-const objectSystem = system({
-  objectFit: { property: 'objectFit' },
-  objectPosition: { property: 'objectPosition' },
-  borderRadius: { property: 'borderRadius', scale: 'radii' },
-})
+import {
+  imageShouldForwardProp,
+  imageSources,
+  imageSystemProps,
+  type ImagePhase,
+} from '@gild-ui/shared/styles/Image'
+import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
+import { imageErrorHandler } from '@gild-ui/shared/logic/Image'
+import type { ImageProps } from './Image.types'
 
 const StyledImg = styled('img', {
   name: 'Image',
   label: 'image',
-  shouldForwardProp,
-  systemProps: [layout, space, background, position, objectSystem],
+  shouldForwardProp: imageShouldForwardProp,
+  systemProps: imageSystemProps,
 })() as ComponentType<Omit<ImageProps, 'onError'> & { onError?: () => void }>
 
-export function Image({
-  src,
-  srcSet,
-  fallback,
-  alt,
-  onError,
-  style,
-  className,
-  ...rest
-}: Readonly<ImageProps>) {
-  const [prevSrc, setPrevSrc] = useState(src)
-  const [prevSrcSet, setPrevSrcSet] = useState(srcSet)
-  const [prevFallback, setPrevFallback] = useState(fallback)
-  const [phase, setPhase] = useState<Phase>('initial')
+export function Image({ src, srcSet, fallback, alt, onError, ...rest }: Readonly<ImageProps>) {
+  const given = { src, srcSet, fallback }
+  const [prevGiven, setPrevGiven] = useState(given)
+  const [phase, setPhase] = useState<ImagePhase>('initial')
 
-  if (prevSrc !== src || prevSrcSet !== srcSet || prevFallback !== fallback) {
-    setPrevSrc(src)
-    setPrevSrcSet(srcSet)
-    setPrevFallback(fallback)
+  // New sources start over from the first.
+  if (haveSourcesChanged(prevGiven, given)) {
+    setPrevGiven(given)
     setPhase('initial')
   }
 
-  const handleError = () => {
-    if (phase === 'initial') {
-      // srcset candidate failed
-      if (srcSet && src) {
-        setPhase('without-srcset')
-        return
-      }
+  const handleError = imageErrorHandler(phase, given, setPhase, onError)
 
-      if (fallback) {
-        setPhase('fallback')
-        return
-      }
-
-      setPhase('failed')
-      onError?.()
-      return
-    }
-
-    if (phase === 'without-srcset') {
-      // plain src failed
-      if (fallback) {
-        setPhase('fallback')
-        return
-      }
-
-      setPhase('failed')
-      onError?.()
-      return
-    }
-
-    if (phase === 'fallback') {
-      // fallback failed too
-      setPhase('failed')
-      onError?.()
-    }
-  }
-
-  const resolvedSrc = phase === 'fallback' || !src ? fallback : src
-  const resolvedSrcSet = phase === 'initial' ? srcSet : undefined
+  const sources = imageSources(phase, given)
 
   return (
     <StyledImg
-      src={resolvedSrc}
-      srcSet={resolvedSrcSet}
+      src={sources.src}
+      srcSet={sources.srcSet}
       alt={alt}
       onError={handleError}
-      style={style}
-      className={className}
       {...rest}
     />
   )

@@ -23,12 +23,22 @@ export {
   StyleSheet,
   subtract,
   ThemeProvider,
+  ThemeScript,
+  themeScript,
   useStyle,
   useStyleValue,
   useTheme,
   val,
   variable,
+  when,
+  whenScheme,
   withStyle,
   withTheme,
 } from '@umber-style/react'
-export type { AlphaColor, DirectionProps, LiveValue } from '@umber-style/react'
+export type {
+  AlphaColor,
+  DirectionProps,
+  LiveValue,
+  ThemeScriptOptions,
+  ThemeScriptProps,
+} from '@umber-style/react'

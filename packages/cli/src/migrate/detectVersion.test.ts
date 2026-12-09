@@ -1,7 +1,10 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { createTestApp } from '../testApp'
-import { detectAppVersion } from './detectVersion'
+import { buildChain } from './chain'
+import { detectAppVersion, detectStart, listPackages } from './detectVersion'
+import type { MigrationStep } from './step'
+import { STEP_FAMILY } from './testSteps'
 
 const PACKAGES = ['@test/a', '@test/b']
 const installed = (name: string, version: string) => ({
@@ -58,6 +61,97 @@ describe('detectAppVersion', () => {
     )
     expect(detectAppVersion(root, { dependencies: { '@test/a': 'workspace:*' } }, PACKAGES)).toBe(
       'migrate cannot tell which version of @test/a this app is on: package.json says "workspace:*". Install it, or give it a version, and run migrate again.'
+    )
+  })
+})
+
+// Two steps, as the family's: @test/z 1.x is renamed @test/a 3.0.0, then the family of @test/a,
+// @test/b and @test/c 3.x moves to 4.0.0 in place.
+const RENAME: MigrationStep = {
+  id: 'test-a-3.0.0',
+  from: { package: '@test/z', range: '1.x' },
+  to: { package: '@test/a', version: '3.0.0' },
+  summary: 'z is a',
+  plan: () => [],
+}
+const STEPS = [STEP_FAMILY, RENAME]
+
+describe('listPackages', () => {
+  it('lists the packages the steps start from or end on, the newest first, once each', () => {
+    expect(listPackages(STEPS)).toEqual(['@test/a', '@test/b', '@test/c', '@test/z'])
+  })
+})
+
+describe('detectStart', () => {
+  const start = (dependencies: Record<string, string>) =>
+    detectStart(createTestApp(), { dependencies }, STEPS)
+
+  it('starts from the oldest step an app on several versions matches, and takes every step from there', () => {
+    const detected = start({ '@test/b': '^3.1.0', '@test/z': '^1.2.0' })
+    expect(detected).toMatchObject({ package: '@test/z', version: '1.2.0' })
+    const chain = buildChain(STEPS, detected as { package: string; version: string })
+    expect('chain' in chain && chain.chain.map(({ id }) => id)).toEqual([
+      'test-a-3.0.0',
+      'test-family-4.0.0',
+    ])
+  })
+
+  it("tries a step's packages in its own order", () => {
+    expect(start({ '@test/c': '^3.0.0', '@test/b': '^3.2.0' })).toMatchObject({
+      package: '@test/b',
+      version: '3.2.0',
+    })
+  })
+
+  it('passes over a step the app took: it lists the package the step ends on, at its version or later', () => {
+    // The rename kept @test/z, which a file still reads.
+    expect(start({ '@test/z': '^1.2.0', '@test/a': '^3.0.0' })).toMatchObject({
+      package: '@test/a',
+      version: '3.0.0',
+    })
+    // An app on @test/a 2.x has not taken it.
+    expect(start({ '@test/z': '^1.2.0', '@test/a': '^2.0.0' })).toMatchObject({
+      package: '@test/z',
+    })
+  })
+
+  it("asks a step the app looks to have taken whether it is still to take, from the app's files", () => {
+    // The rename is still to take while a file imports @test/z, whatever package.json lists.
+    const pending: MigrationStep = {
+      ...RENAME,
+      isPending: (app) => app.listFiles().some((path) => app.readFile(path)!.includes('@test/z')),
+    }
+    const dependencies = { '@test/z': '^1.2.0', '@test/a': '^3.0.0' }
+    const startOver = (files: Record<string, string>) =>
+      detectStart(createTestApp(files), { dependencies }, [STEP_FAMILY, pending])
+    expect(startOver({ 'src/a.ts': "import { z } from '@test/z'\n" })).toMatchObject({
+      package: '@test/z',
+      version: '1.2.0',
+    })
+    expect(startOver({ 'src/a.ts': "import { a } from '@test/a'\n" })).toMatchObject({
+      package: '@test/a',
+      version: '3.0.0',
+    })
+    // Only the app's own files: none that git ignores.
+    expect(
+      startOver({ '.gitignore': 'old/\n', 'old/a.ts': "import { z } from '@test/z'\n" })
+    ).toMatchObject({ package: '@test/a' })
+  })
+
+  it('falls back to the newest package the app lists when no step starts from it', () => {
+    expect(start({ '@test/z': '^1.0.0', '@test/c': '^4.0.0', '@test/a': '^4.1.0' })).toMatchObject({
+      package: '@test/a',
+      version: '4.1.0',
+    })
+    expect(start({ '@test/z': '^0.5.0', '@test/c': '^2.0.0' })).toMatchObject({
+      package: '@test/c',
+      version: '2.0.0',
+    })
+    expect(start({ '@test/z': 'workspace:*', '@test/b': '^3.0.0' })).toMatchObject({
+      package: '@test/b',
+    })
+    expect(start({})).toBe(
+      'migrate found none of @test/a, @test/b, @test/c, @test/z in package.json. Run it in the folder of the app to move.'
     )
   })
 })

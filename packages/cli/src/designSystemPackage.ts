@@ -1,10 +1,21 @@
 import { dependencies, version } from '../../react/package.json'
+import { peerDependencies as hybridPeerDependencies } from '../../react-hybrid/package.json'
 
 /**
  * The npm name of the React package: what `init` and `create` install, and an app imports from. They
  * check an app's React against the range it declares.
  */
 export const APP_PACKAGE = '@gild-ui/react'
+
+/**
+ * The npm name of the package written once for the web and React Native: what `init` installs in an
+ * app of React Native that runs on the web too. It is in the lockstep family, so its version is the
+ * React package's.
+ */
+export const HYBRID_PACKAGE = '@gild-ui/react-hybrid'
+
+/** The React range the hybrid package supports, read from the workspace when this package is built. */
+export const HYBRID_REACT_RANGE: string = hybridPeerDependencies.react
 
 /**
  * The package an app takes its theme from (`createTheme`, `lightTheme`, `darkTheme`): the React

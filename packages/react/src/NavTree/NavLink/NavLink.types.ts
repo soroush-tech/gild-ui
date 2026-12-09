@@ -1,10 +1,23 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { AnchorHTMLAttributes, ReactNode } from 'react'
+import type { SlotProps, StyleOverride } from '#overrides'
+import type { NavLinkOwnProps, NavLinkSlot } from '@gild-ui/shared/props/NavLink'
 
-/** The resolved props NavLink's styled elements receive - what `ownerState` exposes. */
-export type NavLinkOwnerState = Record<string, unknown>
+export type {
+  NavLinkOwnerState,
+  NavLinkSlot,
+  NavLinkThemeConfig,
+} from '@gild-ui/shared/props/NavLink'
 
-/** The slots of NavLink a theme can style with `styleOverrides`. */
-export type NavLinkSlot = 'root' | 'label' | 'note'
-
-/** What `theme.components.NavLink` takes. */
-export type NavLinkThemeConfig = ComponentConfig<NavLinkOwnerState, NavLinkSlot>
+export interface NavLinkProps
+  extends
+    Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'color' | 'style' | 'href'>,
+    NavLinkOwnProps {
+  /** The name of the page. */
+  children: ReactNode
+  /** A short note beside the name - a version, a count. */
+  note?: ReactNode
+  /** Overrides the CSS of the link: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  style?: StyleOverride
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
+  slotProps?: SlotProps<NavLinkSlot>
+}

@@ -1,0 +1,41 @@
+{
+  "name": "@gild-ui/shared",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "The framework-neutral code of Gild UI, written once: the theme types, the engine options, each component's own props and styles, the DOM helpers and the markdown parsing. Sources only: each package that uses it bundles it, so an app never installs it.",
+  "sideEffects": false,
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "imports": {
+    "#theme-components": "./src/theme/components.ts"
+  },
+  "scripts": {
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@gild-ui/core": "workspace:*",
+    "@soroush.tech/styled-system": "6.1.0",
+    "@types/hast": "^3.0.4",
+    "@umber-style/core": "0.16.1",
+    "rehype-highlight": "^7.0.2",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "oxlint": "^1.96.0",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

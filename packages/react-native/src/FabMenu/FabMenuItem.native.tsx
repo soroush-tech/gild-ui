@@ -1,0 +1,33 @@
+import { forwardRef, type ForwardedRef } from 'react'
+import { useFabMenu } from '../../../react/src/FabMenu/FabMenuContext'
+import { fabMenuItemDefaultColor } from '@gild-ui/shared/styles/FabMenu'
+import type { FabMenuItemProps } from '../../../react/src/FabMenu/FabMenuItem/FabMenuItem.types'
+import { Fab } from '../Fab'
+
+/**
+ * @description One action of a `FabMenu`: an extended `Fab` of the menu's size - a pill with an
+ * icon and a label. Pressing it runs `onClick` and closes the menu. It takes any `Fab` prop but its
+ * shape.
+ */
+export const FabMenuItem = forwardRef<HTMLButtonElement, FabMenuItemProps>(function FabMenuItem(
+  { icon, children, color, onClick, ...rest }: Readonly<FabMenuItemProps>,
+  ref: ForwardedRef<HTMLButtonElement>
+) {
+  const menu = useFabMenu('FabMenuItem')
+  return (
+    <Fab
+      {...rest}
+      ref={ref}
+      variant="extended"
+      size={menu.size}
+      color={color ?? fabMenuItemDefaultColor}
+      startIcon={icon}
+      onClick={(event) => {
+        onClick?.(event)
+        menu.close(event)
+      }}
+    >
+      {children}
+    </Fab>
+  )
+})

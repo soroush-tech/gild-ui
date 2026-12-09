@@ -254,6 +254,89 @@ describe('createInstallCommand', () => {
   })
 })
 
+describe('planInit for an app of the web and React Native', () => {
+  const hybrid = (overrides: Partial<InitFacts> = {}, files: Record<string, string> = {}) =>
+    createFacts(
+      {
+        hasSrcFolder: false,
+        root: undefined,
+        rootCandidates: [],
+        hybrid: { hasSvg: false },
+        ...overrides,
+      },
+      files
+    )
+
+  it('writes the files of the hybrid package in theme/, leaves the entry to the developer, and installs it', () => {
+    const plan = planInit(hybrid())
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'theme/themes.ts',
+      'theme/Providers.ts',
+      'theme/setup.ts',
+    ])
+    expect(plan.creates[0].content).toContain(
+      "import type { ThemeComponents } from '@gild-ui/react-hybrid'"
+    )
+    expect(plan.creates[1].content).toContain('createElement(PortalHost, null, children)')
+    expect(plan.creates[1].content).toContain("import themes from './themes'")
+    expect(plan.creates[2].content).toContain(
+      "import { configure } from '@gild-ui/react-hybrid/engine'"
+    )
+    expect(plan.creates[2].content).toContain('configure({ serverTheme: themes.light })')
+    expect(plan.edits).toEqual([])
+    expect(plan.manual).toEqual([
+      expect.stringMatching(/^Call setup\(\) before anything renders, .*theme\/setup\.ts\.$/),
+      expect.stringMatching(
+        /^Wrap what the root component renders in <Providers> .*theme\/Providers\.ts/
+      ),
+      expect.stringMatching(/^On a phone, the vector shapes .*npx expo install react-native-svg/),
+    ])
+    expect(plan.install).toEqual({
+      command: 'pnpm',
+      args: ['add', '@gild-ui/react-hybrid@^0.1.0', '@gild-ui/core@^0.1.0', '--ignore-scripts'],
+      env: {},
+    })
+  })
+
+  it('writes in src/theme when the app has src, and leaves out what the app has', () => {
+    const plan = planInit(
+      hybrid({ hasSrcFolder: true, hasDesignSystem: true, hybrid: { hasSvg: true } })
+    )
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/Providers.ts',
+      'src/theme/setup.ts',
+    ])
+    expect(plan.manual).toHaveLength(2)
+    expect(plan.install).toBeUndefined()
+  })
+
+  it('names only the lines of the files it writes now, and nothing on a second run', () => {
+    const ours = `${MARKER} ours`
+    const setupOnly = planInit(
+      hybrid({ hybrid: { hasSvg: true } }, { 'theme/themes.ts': ours, 'theme/setup.ts': ours })
+    )
+    expect(setupOnly.creates.map((file) => file.path)).toEqual(['theme/Providers.ts'])
+    expect(setupOnly.manual).toEqual([expect.stringMatching(/^Wrap what the root component/)])
+    const done = planInit(
+      hybrid(
+        { hasDesignSystem: true, hybrid: { hasSvg: true } },
+        { 'theme/themes.ts': ours, 'theme/Providers.ts': ours, 'theme/setup.ts': ours }
+      )
+    )
+    expect(done.manual).toEqual([])
+    expect(isPlanEmpty(done)).toBe(true)
+  })
+
+  it('leaves the theme to the developer when the themes are theirs', () => {
+    const plan = planInit(hybrid({ hybrid: { hasSvg: true } }, { 'theme/themes.ts': 'export {}' }))
+    expect(plan.creates).toEqual([])
+    expect(plan.manual).toEqual([
+      'Set up the theme by hand: https://gild-ui.soroush.design/react-hybrid/',
+    ])
+  })
+})
+
 describe('createInstallAllCommand', () => {
   it("installs what package.json lists with the app's package manager, running no scripts", () => {
     expect(createInstallAllCommand({ name: 'npm', isYarnBerry: false })).toEqual({

@@ -1,0 +1,170 @@
+[![npm version](https://img.shields.io/npm/v/@gild-ui/react-hybrid.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react-hybrid)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=react-hybrid)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=react-hybrid)
+[![license](https://img.shields.io/npm/l/@gild-ui/react-hybrid.svg?cacheSeconds=86400)](./LICENSE)
+
+## Gild UI for **the web and React Native, from one source**
+
+The components of [`@gild-ui/react`](../react) with the same names, props, slots and themes, written once:
+an app imports `@gild-ui/react-hybrid/View` in a screen that runs on the web and on iOS and Android, and its
+bundler picks the build of the platform. On the web a component is the element `@gild-ui/react` renders; on
+a phone it is the platform's view, text or pressable.
+
+```sh
+npm install @gild-ui/react-hybrid @gild-ui/core
+```
+
+It needs `react` `^19.2.8` and `react-native` `>=0.79.0` (a phone's bundler then reads the `react-native`
+condition of a package's `exports`, which picks the build), and `react-dom` `^19.2.8` on the web. The types of
+`react-native` type the styles of both platforms, so an app installs it for its web build too: without
+them, a style one platform alone draws is no longer a type error.
+
+```tsx
+// theme/themes.ts - the same file as for @gild-ui/react
+import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
+
+export const themes = defineThemes({
+  light: createTheme(lightTheme, {}),
+  dark: createTheme(darkTheme, {}),
+})
+
+// Needed once your themes add keys (a `brand` color, a size, component looks in `components`).
+declare module '@gild-ui/core/theme' {
+  interface Register {
+    themes: typeof themes
+  }
+}
+```
+
+```tsx
+// setup.ts - run once, before the first render, on both platforms
+import { configure } from '@gild-ui/react-hybrid/engine'
+import { themes } from './theme/themes'
+
+export const setup = () => configure({ serverTheme: themes.light })
+```
+
+```tsx
+// Screen.tsx - one screen for the web and a phone
+import { ThemeProvider } from '@gild-ui/react-hybrid/ThemeProvider'
+import { Flex } from '@gild-ui/react-hybrid/Flex'
+import { Typography } from '@gild-ui/react-hybrid/Typography'
+import { View } from '@gild-ui/react-hybrid/View'
+import { themes } from './theme/themes'
+
+export function Screen() {
+  return (
+    <ThemeProvider themes={themes} defaultTheme="system">
+      <Flex p={3} gap={2}>
+        <Typography variant="h1">Hello</Typography>
+        <View bg="paper" p={2} borderRadius="md">
+          One source, two platforms.
+        </View>
+      </Flex>
+    </ThemeProvider>
+  )
+}
+```
+
+## Several themes and a switch
+
+`ThemeProvider` takes one theme (`theme`), or every theme of the app (`themes`, with `defaultTheme`), and
+`useSwitchTheme()` returns `[name, setTheme]`, as in `@gild-ui/react`. On the web the switch changes CSS
+variables only, keeps the choice in `localStorage`, and `ThemeScript` in the head of a served page puts it
+on `<html>` before the first paint; on a phone the choice is kept in memory, every component below the
+provider renders again with the theme, and `ThemeScript` renders nothing. See
+[`useSwitchTheme`](src/useSwitchTheme/README.md), [`ThemeScript`](src/ThemeScript/README.md) and
+[Several themes and a switch](../react/docs/theming.md#several-themes-and-a-switch).
+
+## What is in it
+
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `when`, `whenScheme`, `useDefaultProps`,
+`useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`), `StyleSheet`, `css`, `keyframes`, `Global`,
+`Direction`, `configure` and `globalStyles` (`@gild-ui/react-hybrid/engine`), `animated`
+(`@gild-ui/react-hybrid/animated`), and the components, each an entry point of its own with the props of
+`@gild-ui/react` ([#266](https://github.com/soroush-tech/gild-ui/issues/266)):
+[`Accordion`](src/Accordion/README.md), [`Alert`](src/Alert/README.md),
+[`AppBar`](src/AppBar/README.md), [`Autocomplete`](src/Autocomplete/README.md),
+[`Avatar`](src/Avatar/README.md), [`Backdrop`](src/Backdrop/README.md), [`Badge`](src/Badge/README.md),
+[`Breadcrumbs`](src/Breadcrumbs/README.md), [`Button`](src/Button/README.md),
+[`ButtonGroup`](src/ButtonGroup/README.md), [`Card`](src/Card/README.md),
+[`Checkbox`](src/Checkbox/README.md), [`Chip`](src/Chip/README.md),
+[`CircularProgress`](src/CircularProgress/README.md), [`Collapse`](src/Collapse/README.md),
+[`Drawer`](src/Drawer/README.md), [`Fab`](src/Fab/README.md), [`FabMenu`](src/FabMenu/README.md),
+[`Fade`](src/Fade/README.md), [`Flex`](src/Flex/README.md), [`FocusTrap`](src/FocusTrap/README.md),
+[`Form`](src/Form/README.md), [`FormControl`](src/FormControl/README.md),
+[`FormHelperText`](src/FormHelperText/README.md), [`FormLabel`](src/FormLabel/README.md),
+[`Grid`](src/Grid/README.md), [`Grow`](src/Grow/README.md), [`Icon`](src/Icon/README.md),
+[`Image`](src/Image/README.md), [`LinearProgress`](src/LinearProgress/README.md),
+[`Link`](src/Link/README.md), [`Menu`](src/Menu/README.md), [`MenuItem`](src/MenuItem/README.md),
+[`Modal`](src/Modal/README.md), [`NativeSelect`](src/NativeSelect/README.md),
+[`NavTree`](src/NavTree/README.md), [`NumberInput`](src/NumberInput/README.md),
+[`Pagination`](src/Pagination/README.md), [`Paper`](src/Paper/README.md), [`Popover`](src/Popover/README.md),
+[`Portal`](src/Portal/README.md), [`Pressable`](src/Pressable/README.md), [`Quote`](src/Quote/README.md),
+[`Radio`](src/Radio/README.md), [`RangeInput`](src/RangeInput/README.md), [`Rating`](src/Rating/README.md),
+[`ScrollArea`](src/ScrollArea/README.md), [`Select`](src/Select/README.md),
+[`Sidebar`](src/Sidebar/README.md), [`Skeleton`](src/Skeleton/README.md), [`Slide`](src/Slide/README.md),
+[`Snackbar`](src/Snackbar/README.md), [`Switch`](src/Switch/README.md), [`Table`](src/Table/README.md),
+[`Tabs`](src/Tabs/README.md), [`TextInput`](src/TextInput/README.md),
+[`ToggleButton`](src/ToggleButton/README.md), [`Tooltip`](src/Tooltip/README.md),
+[`TransferList`](src/TransferList/README.md), [`Typography`](src/Typography/README.md),
+[`View`](src/View/README.md) and [`Zoom`](src/Zoom/README.md). Each README has a section **On a phone**: what
+a phone does with each prop.
+
+## Styles for both platforms
+
+A style written for this package says what both platforms draw at its top level, and what one platform
+alone draws in its `web` or `native` part. Anything else is a type error: `display: 'grid'` or a selector
+(`'&:hover'`) belongs in `web`, `elevation` in `native`.
+
+```tsx
+import { StyleSheet } from '@gild-ui/react-hybrid'
+
+const styles = StyleSheet.create({
+  card: {
+    padding: 16,
+    borderRadius: 8,
+    web: { boxShadow: '0 1px 2px rgb(0 0 0 / 0.2)' },
+    native: { elevation: 2 },
+  },
+})
+```
+
+A style function gets the theme with its lengths as numbers (`StyleTheme`): a number on a phone, the
+CSS variable of the token on the web. Compute on a token with `multiply`, `add`, `subtract`, `divide` and
+`negate` of the engine, never with `*` or a string. `useTheme()` gives the real values of the nearest
+provider: `'8px'` on the web, `8` on a phone.
+
+## Right to left
+
+`configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from
+`@gild-ui/react-hybrid/engine`, mirrors the app on both platforms. `Direction`
+(`@gild-ui/react-hybrid/Direction`) lays a subtree out in its direction.
+
+## Animation
+
+On the web a transition runs with CSS. On a phone it runs through `react-native-reanimated`, which is
+optional: install it with `react-native-worklets`, and give the driver to `configure` in the setup module of
+the phone.
+
+```sh
+npm install react-native-reanimated react-native-worklets
+```
+
+```tsx
+import { animated } from '@gild-ui/react-hybrid/animated'
+import { configure } from '@gild-ui/react-hybrid/engine'
+
+configure({ serverTheme: themes.light, animated })
+```
+
+`animated` is `undefined` on the web, so the same setup module runs there and loads no library.
+
+## Not yet
+
+- Server rendering on the web: the components are client components, and the package has no style
+  extraction or cache provider for a server yet. `@gild-ui/react` has them.
+- `LayoutProvider` of `@gild-ui/react` has no hybrid form yet.
+
+## License
+
+MIT

@@ -42,7 +42,6 @@ describe('syncPluginReferences', () => {
       'layout-kit.md',
       'theme.ts',
       'providers.tsx',
-      'scheme.ts',
     ])
     expect(readFileSync(join(dir, 'tokens.md'), 'utf8')).toContain('# Token contract')
   })
@@ -95,7 +94,7 @@ describe('syncPluginReferences', () => {
 
   it('points at the plugin skill directory', () => {
     expect(pluginReferencesDir().replace(/\\/g, '/')).toMatch(
-      /plugins\/soroush-design-system\/skills\/soroush-design-system\/references$/
+      /plugins\/gild-ui\/skills\/gild-ui\/references$/
     )
   })
 })

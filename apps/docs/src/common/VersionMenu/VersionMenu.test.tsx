@@ -146,7 +146,7 @@ describe('VersionMenu', () => {
     expect(assign).toHaveBeenCalledWith('/react/')
   })
 
-  it.each(['mcp', 'ui-spec', 'cli'] as const)(
+  it.each(['cli'] as const)(
     'lists the released snapshots of the %s section and goes to one',
     async (pkg) => {
       stubManifest({ [pkg]: ['0.1.3'] })

@@ -1,16 +1,13 @@
 import { styled } from '../style/styled'
 import type { StrictStyled } from '#overrides'
-import { View, type ViewProps } from '../View'
-
-export type QuoteProps = ViewProps
+import { quoteStyles } from '@gild-ui/shared/styles/Quote'
+import { View } from '../View'
 
 /**
  * A View with a 2px primary border on the side its text starts - the left, the right in a
  * right-to-left page, with or without the plugin - used for terminal readouts and markdown
  * blockquotes.
  */
-const QuoteRoot = styled(View, { name: 'Quote', label: 'Quote' })(({ theme }) => ({
-  borderInlineStart: `2px solid ${theme.border.primary}`,
-}))
+const QuoteRoot = styled(View, { name: 'Quote', label: 'Quote' })(quoteStyles)
 
 export const Quote = QuoteRoot as StrictStyled<typeof QuoteRoot>

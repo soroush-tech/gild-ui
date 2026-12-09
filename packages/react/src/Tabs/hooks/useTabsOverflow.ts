@@ -2,9 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import type { TabValue } from '../TabsContext'
-import { fitTabs } from '../utils/fitTabs'
-
-const px = (value: string) => Number.parseFloat(value) || 0
+import { isSameTabs, measureTabsOverflow } from '@gild-ui/shared/dom/tabs'
 
 /**
  * The tabs of a row that don't fit whole in its list, for the row's menu - none unless
@@ -27,24 +25,11 @@ export function useTabsOverflow(
 
   const measure = () => {
     const list = listRef.current
-    let out: TabValue[] = []
-    if (isEnabled && list) {
-      // Every drawn tab is one of `values` - both come from the same children.
-      const valueOf = new Map(values.map((value) => [String(value), value]))
-      for (const tab of list.querySelectorAll<HTMLElement>('[data-tab-value]')) {
-        const box = tab.getBoundingClientRect()
-        sizes.current.set(valueOf.get(tab.dataset.tabValue!)!, isVertical ? box.height : box.width)
-      }
-      const style = getComputedStyle(list)
-      const room = isVertical
-        ? list.clientHeight - px(style.paddingTop) - px(style.paddingBottom)
-        : list.clientWidth - px(style.paddingLeft) - px(style.paddingRight)
-      const gap = px(isVertical ? style.rowGap : style.columnGap)
-      out = fitTabs(values, selected, sizes.current, room, gap)
-    }
-    setHidden((before) =>
-      before.length === out.length && before.every((value, at) => value === out[at]) ? before : out
-    )
+    const out =
+      isEnabled && list
+        ? measureTabsOverflow(list, values, selected, sizes.current, isVertical)
+        : []
+    setHidden((before) => (isSameTabs(before, out) ? before : out))
   }
   // The observer calls the latest measurement, so it needn't be re-made on every render.
   const measureRef = useRef(measure)

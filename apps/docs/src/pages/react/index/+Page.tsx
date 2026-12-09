@@ -10,7 +10,7 @@ export default function Page() {
       <Typography variant="h1" gutterBottom>
         Gild UI for React
       </Typography>
-      <Readme source={readme} stripChrome />
+      <Readme source={readme} file="packages/react/README.md" stripChrome />
     </Layout>
   )
 }

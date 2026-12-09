@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@gild-ui/react.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react)
 [![npm downloads](https://img.shields.io/npm/dm/@gild-ui/react.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=react)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=react)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=react)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=react)
 [![unpacked size](https://img.shields.io/npm/unpacked-size/@gild-ui/react.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react)
 [![types included](https://img.shields.io/npm/types/@gild-ui/react.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react)
 [![license](https://img.shields.io/npm/l/@gild-ui/react.svg?cacheSeconds=86400)](./LICENSE)
@@ -29,7 +29,7 @@ WCAG 2.2 AA skill for contrast, labels, landmarks and accessibility tests. Both 
 whichever agents you use:
 
 ```sh
-npx skills add soroush-tech/design-system
+npx skills add soroush-tech/gild-ui
 ```
 
 An MCP server serves this library's component inventory, every component's props
@@ -46,8 +46,8 @@ install the plugin instead, which brings the skills, the server and a UI review 
 one step:
 
 ```sh
-claude plugin marketplace add soroush-tech/design-system
-claude plugin install soroush-design-system@soroush-tech
+claude plugin marketplace add soroush-tech/gild-ui
+claude plugin install gild-ui@soroush-tech
 ```
 
 Any other tool can read [gild-ui.soroush.design/llms.txt](https://gild-ui.soroush.design/llms.txt).
@@ -224,7 +224,7 @@ The theme belongs to you - the package only ships defaults. This section is the 
 
 ### One theme, yours
 
-`ThemeProvider` provides exactly one theme - the built-in `darkTheme` when you pass nothing. Bring one theme, or as many as you like: switching between them is your state, not the provider's. `@gild-ui/core/theme` ships `lightTheme` and `darkTheme`, complete and neutral, for an app to set its brand on, and `baseTheme`, the structure with no color, on which `createTheme` asks for every color group.
+`ThemeProvider` provides one theme (`theme`) - the built-in `darkTheme` when you pass nothing - or all of your themes and a switch between them (`themes`, `useSwitchTheme`, `ThemeScript`; see [Several themes and a switch](./docs/theming.md#several-themes-and-a-switch)). `@gild-ui/core/theme` ships `lightTheme` and `darkTheme`, complete and neutral, for an app to set its brand on, and `baseTheme`, the structure with no color, on which `createTheme` asks for every color group.
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
@@ -242,9 +242,11 @@ export const themes = defineThemes(
 // Once, in your setup module (`setup()`, which each entry of the app calls first): the theme server
 // components read, which have no provider above them: `configure({ serverTheme: themes.dark })`.
 
-// Mode switching is app policy - own the state and pass the active theme:
-const [isDark, setIsDark] = useState(true)
-<ThemeProvider theme={isDark ? themes.dark : themes.light}>{app}</ThemeProvider>
+// Every theme on the page, the visitor's choice shown before the first paint: `ThemeScript` in the
+// head of the page, the provider around the app, and `useSwitchTheme()` to switch.
+<ThemeScript names={['light', 'dark']} defaultTheme="system" />
+<ThemeProvider themes={themes} defaultTheme="system">{app}</ThemeProvider>
+const [name, setTheme] = useSwitchTheme() // setTheme('dark')
 ```
 
 With no theme, `ThemeProvider` provides the built-in dark theme. Themes are not annotated with `Theme`: their own type is what the registration (below) hands to every component, and `Theme` is that registered type, so the annotation would read the theme it annotates.
@@ -331,12 +333,16 @@ export const themes = defineThemes({ brand }, {
   },
 } satisfies ThemeComponents)
 
+// Needed once your themes add keys (a `brand` color, a size, component looks in `components`);
+// a theme that only changes values needs none. `init` and `create` write it for you.
 declare module '@gild-ui/core/theme' {
   interface Register {
     themes: typeof themes
   }
 }
 ```
+
+The rule is in [when the themes need a registration](./docs/theming.md#when-the-themes-need-a-registration).
 
 Style callbacks receive `{ theme, ownerState }`, where `ownerState` is the styled root's **resolved** props (after group context, `defaultProps`, and `theme.defaults`). `defaultProps` sits in the standard precedence chain: explicit prop → group context → `defaultProps` → `theme.defaults.*` → the component's literal fallback.
 
@@ -380,4 +386,4 @@ Then work through the checklist at the bottom of [`design-system.md`](./design-s
 ## Release notes
 
 Per-version notes for every published release live in
-[`release-notes/`](https://github.com/soroush-tech/design-system/tree/main/packages/react/release-notes).
+[`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react/release-notes).

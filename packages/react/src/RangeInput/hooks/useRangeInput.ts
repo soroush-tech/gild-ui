@@ -20,10 +20,12 @@ import {
   isRangeKey,
   moveThumb,
   normalizeValues,
-  type Mark,
   type MovedThumb,
-  type Orientation,
-} from '../utils/range'
+} from '@gild-ui/shared/styles/RangeInput'
+import type {
+  RangeInputMark as Mark,
+  RangeInputOrientation as Orientation,
+} from '@gild-ui/shared/props/RangeInput'
 
 export type RangeInputValue = number | number[]
 

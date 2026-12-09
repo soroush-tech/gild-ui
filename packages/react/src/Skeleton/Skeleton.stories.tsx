@@ -1,7 +1,7 @@
 import { placeholderImage } from '@gild-ui/core/catalog'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { m, width, height, borderRadius } from '../utils/test/storiesArgs'
 import { skeletonVariantTokens, skeletonAnimationTokens } from '../utils/test/storiesOptions'
+import { skeletonArgTypes, skeletonControls } from '@gild-ui/shared/stories/Skeleton'
 import { Avatar } from '../Avatar'
 import { Card } from '../Card'
 import { Flex } from '../Flex'
@@ -11,7 +11,8 @@ import { Paper } from '../Paper'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { exampleArgs } from '../utils/test/renderExample'
-import { Skeleton, type SkeletonProps } from './Skeleton'
+import { Skeleton } from './Skeleton'
+import type { SkeletonProps } from './Skeleton.types'
 import { skeletonCatalog } from '@gild-ui/core/catalog/entries'
 const MEDIA_SIZES = '(min-width: 640px) min(30vw, 400px), 100vw'
 
@@ -26,33 +27,9 @@ const meta: Meta<typeof Skeleton> = {
   args: exampleArgs(skeletonCatalog.example),
   parameters: {
     layout: 'padded',
-    controls: {
-      include: ['variant', 'borderRadius', 'animation', 'width', 'height', 'children', 'm'],
-    },
+    controls: { include: skeletonControls },
   },
-  argTypes: {
-    variant: {
-      control: { type: 'select' },
-      options: skeletonVariantTokens,
-      description: 'Shape of the placeholder.',
-      table: { category: 'Layout', defaultValue: { summary: 'text' } },
-    },
-    animation: {
-      control: { type: 'select' },
-      options: skeletonAnimationTokens,
-      description: 'Loading animation - `false` disables it.',
-      table: { category: 'Behavior', defaultValue: { summary: 'pulse' } },
-    },
-    children: {
-      control: 'text',
-      description: 'Content to infer width and height from - rendered invisibly.',
-      table: { category: 'Content' },
-    },
-    borderRadius,
-    width,
-    height,
-    m,
-  },
+  argTypes: skeletonArgTypes,
 }
 
 export default meta

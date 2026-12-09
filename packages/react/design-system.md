@@ -79,7 +79,7 @@ Rules when converting a component:
 - Resolve `defaultProps` via `useDefaultProps(name)` in the wrapper, in the standard chain: explicit prop → group context → `defaultProps` → `theme.defaults.*` → literal fallback.
 - Type the component's entry in `ThemeComponents` (`ComponentConfig<OwnerState, Slots>`) and, if it has variants, expose them via an augmentable interface (see `ButtonVariants`).
 
-`Button` is the reference implementation; `Theme/Customization` in Storybook is the living contract, locked by Chromatic.
+`Button` is the reference implementation; `Theme/Customization` in Storybook is the living contract.
 
 **Every styled element is named** - every `styled(...)` call in the package carries a `name` (roots) or `name` + `slot` (sub-elements), including the layout primitives `View`/`Flex`/`Grid`. The full key/slot list is the `ThemeComponents` interface in `src/theme/themes.ts`, and `src/themeComponents.spec.tsx` locks each element's `styleOverrides` wiring. `pnpm audit:styled` regenerates `styled-audit.md` and reports any call that loses its `name` (`--check` exits non-zero); intentional omissions must carry `// audit-styled-ignore: <reason>` on the preceding line. Beware that an override on `View`/`Flex`/`Grid` cascades into the internals of every composed component - that reach is deliberate, so use those keys for app-wide policy only.
 
@@ -321,7 +321,7 @@ Two Storybooks render these same story files, for two different jobs.
 
 The package Storybook is the consumer's-eye view: the shipped `lightTheme` and `darkTheme` (the toolbar's Theme switch, dark by default; the story frame is painted in the theme's `background.default`), the package's own `globalStyles` reset, and no webfonts - so text falls back to the generic stack in `theme.fonts`, exactly as it does for a consumer who hasn't loaded them. Demo images resolve from `.storybook/public/`. It runs no brand code, so it stays usable if the app is broken or absent.
 
-The site Storybook globs these files too and decorates them with the brand themes and fonts. That build is the Chromatic surface - visual baselines come from there, not from here.
+The site Storybook globs these files too and decorates them with the brand themes and fonts.
 
 Story play functions and a11y checks run in both: `pnpm test:storybook` here (the `storybook` and `storybook-light` projects in `vitest.config.ts`, every story in `darkTheme` and again in `lightTheme`), and in the app's own `storybook` project against the brand themes.
 

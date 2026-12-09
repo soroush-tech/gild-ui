@@ -1,13 +1,17 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ReactNode } from 'react'
+import type { StyleOverride } from '#overrides'
 
-/** The resolved props AccordionActions's styled elements receive - what `ownerState` exposes. */
-export type AccordionActionsOwnerState = Record<string, unknown>
-
-/** The slots of AccordionActions a theme can style with `styleOverrides`. */
-export type AccordionActionsSlot = 'root'
-
-/** What `theme.components.AccordionActions` takes. */
-export type AccordionActionsThemeConfig = ComponentConfig<
+export type {
   AccordionActionsOwnerState,
-  AccordionActionsSlot
->
+  AccordionActionsSlot,
+  AccordionActionsThemeConfig,
+} from '@gild-ui/shared/props/AccordionActions'
+
+export interface AccordionActionsProps {
+  /** The buttons at the foot of the region. */
+  children?: ReactNode
+  className?: string
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  'data-testid'?: string
+}

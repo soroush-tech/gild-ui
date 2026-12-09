@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { darkTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { Tab } from '../Tab'
 import { TabList } from '../TabList'
 import { TabContext } from '../TabContext'

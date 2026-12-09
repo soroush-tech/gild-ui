@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { anchorTokens } from '../utils/test/storiesOptions'
+import { drawerArgTypes, drawerControls } from '@gild-ui/shared/stories/Drawer'
 import { Button } from '../Button'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
@@ -13,62 +13,9 @@ const meta: Meta<typeof Drawer> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'centered',
-    controls: {
-      include: [
-        'anchor',
-        'elevation',
-        'hasBackdrop',
-        'transitionDuration',
-        'shouldLockScroll',
-        'shouldAutoFocus',
-        'shouldTrapFocus',
-        'shouldRestoreFocus',
-      ],
-    },
+    controls: { include: drawerControls },
   },
-  argTypes: {
-    shouldLockScroll: {
-      control: 'boolean',
-      description: 'With JavaScript: lock body scroll while open.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    shouldAutoFocus: {
-      control: 'boolean',
-      description: 'With JavaScript: move focus into the drawer when it opens.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldTrapFocus: {
-      control: 'boolean',
-      description: 'With JavaScript: keep Tab cycling within the open drawer.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldRestoreFocus: {
-      control: 'boolean',
-      description: 'With JavaScript: return focus to where it was when it closes.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    anchor: {
-      control: { type: 'inline-radio' },
-      options: anchorTokens,
-      description: 'Edge the drawer slides in from.',
-      table: { category: 'Layout', defaultValue: { summary: 'left' } },
-    },
-    elevation: {
-      control: { type: 'range', min: 0, max: 24, step: 1 },
-      description: 'Shadow depth of the panel (0-24), forwarded to Paper.',
-      table: { category: 'Visual', defaultValue: { summary: '16' } },
-    },
-    hasBackdrop: {
-      control: 'boolean',
-      description: 'Render the dimmed backdrop behind the panel.',
-      table: { category: 'Visual', defaultValue: { summary: 'true' } },
-    },
-    transitionDuration: {
-      control: { type: 'number' },
-      description: 'Slide duration in milliseconds.',
-      table: { category: 'Visual', defaultValue: { summary: '225' } },
-    },
-  },
+  argTypes: drawerArgTypes,
 }
 
 export default meta

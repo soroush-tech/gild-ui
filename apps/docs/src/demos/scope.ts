@@ -11,7 +11,7 @@ import * as storiesToggle from '@gild-ui/react/utils/test/storiesToggle'
 import * as storiesTransition from 'packages/react/src/utils/test/storiesTransition'
 import { requireMatches } from './requireMatches'
 
-// Every design-system component's exports, flattened into one namespace. Live-edited
+// Every Gild UI component's exports, flattened into one namespace. Live-edited
 // code cannot import at runtime, so react-live resolves identifiers from this scope.
 const componentModules = requireMatches(
   'packages/react/src/*/index.ts',

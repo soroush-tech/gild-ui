@@ -2,8 +2,10 @@
 // name is also an entry point of its own where `@gild-ui/react` has one (`@gild-ui/react-native/useTheme`).
 export * from './ThemeProvider'
 export * from './useTheme'
+export * from './useSwitchTheme'
 export * from './Direction'
 export { useDefaultProps } from '../../react/src/theme/hooks/useDefaultProps'
+export { styled } from '../../react/src/style/styled'
 export {
   alpha,
   css,
@@ -12,8 +14,10 @@ export {
   StyleSheet,
   useMediaQuery,
   useStyle,
+  when,
+  whenScheme,
   withStyle,
   withTheme,
 } from '@umber-style/react-native'
 export type { SlotOverride, SlotProps, StyleOverride } from './platform/overrides'
-export type { ComponentConfig, StyleTheme, ThemeComponents } from '../../react/src/theme/themes'
+export type { ComponentConfig, StyleTheme, ThemeComponents } from '@gild-ui/shared/theme/themes'

@@ -1,7 +1,9 @@
 import { h, type Component } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { mountThemed, must, rulesOf } from './testing/css'
+import { mountComponent, mountThemed, must, rulesOf } from './testing/css'
 import { styled } from './styled'
+import { Button } from './Button'
+import { FlexRoot } from './Flex/FlexRoot'
 
 const Plain = styled('div')({ color: 'red' })
 const Named = styled('div', { name: 'Thing' })({ color: 'red' })
@@ -87,5 +89,38 @@ describe('styled', () => {
     const theme = themed({ Thing: { styleOverrides: { root: { margin: 9 } } } })
     expect(rules(WithSystem, { m: 3 }, theme)).toContain('margin:3px')
     expect(rules(WithSystem, {}, theme)).toContain('margin:9px')
+  })
+
+  it('hands a component only what its shouldForwardProp lets through, as on the web', () => {
+    // The engine applies the filter to a component (umber-style#184): `disabled` and `title` stay off the button.
+    const Wrapped = styled(Button, {
+      shouldForwardProp: (prop) => prop !== 'disabled' && prop !== 'title',
+    })<{ disabled?: boolean }>(({ disabled }) => ({ opacity: disabled ? 0.5 : 1 }))
+    const button = mountComponent(
+      Wrapped,
+      { disabled: true, title: 'Hint', 'aria-label': 'Go', class: 'mine' },
+      { default: () => 'Go' }
+    ).find('button')
+    expect(button.attributes('disabled')).toBeUndefined()
+    expect(button.attributes('title')).toBeUndefined()
+    expect(button.attributes('aria-label')).toBe('Go')
+    expect(button.classes()).toContain('mine')
+    // The style reads the prop the element did not get.
+    expect(rulesOf(button.element)).toContain('opacity:0.5')
+    expect(button.text()).toBe('Go')
+  })
+
+  it('gives a component all of its attributes without a shouldForwardProp', () => {
+    const Wrapped = styled(Button)({})
+    const button = mountComponent(Wrapped, { title: 'Hint' }, { default: () => 'Go' }).find(
+      'button'
+    )
+    expect(button.attributes('title')).toBe('Hint')
+  })
+
+  it('filters what reaches the tag of a component that styled made, which flattens into one element', () => {
+    const Wrapped = styled(FlexRoot, { shouldForwardProp: (prop) => prop !== 'title' })({})
+    const element = mountComponent(Wrapped, { title: 'Hint', id: 'one' }).find('#one')
+    expect(element.attributes('title')).toBeUndefined()
   })
 })

@@ -1,14 +1,14 @@
 'use client'
 
 import { useCallback, useState, type RefObject } from 'react'
-import type { PopoverPosition } from '../../Popover/utils/computePopoverPosition'
+import type { MenuAlign, MenuPlacement } from '@gild-ui/shared/props/Menu'
+import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
+import { getMenuPlacementOrigins, isMenuFlipped } from '@gild-ui/shared/dom/menu'
 import {
   useAnchoredPlacement,
   type AnchoredPlacement,
   type PlacementContext,
 } from '../../utils/useAnchoredPlacement'
-import { getMenuOrigins, type MenuAlign, type MenuPlacement } from '../utils/getMenuOrigins'
-import { hasRoomBeside } from '../utils/hasRoomBeside'
 
 export interface UseMenuPlacementParams {
   isOpen: boolean
@@ -41,28 +41,17 @@ export function useMenuPlacement({
 }: UseMenuPlacementParams): boolean {
   const [isFlipped, setIsFlipped] = useState(false)
 
-  const isCramped = useCallback(
-    ({ anchorRect, surfaceSize, viewport }: PlacementContext) =>
-      placement === 'beside' &&
-      !hasRoomBeside(anchorRect, surfaceSize.width, viewport.width, margin),
-    [placement, margin]
-  )
-
   const getOrigins = useCallback(
-    (context: PlacementContext) =>
-      getMenuOrigins(isCramped(context) ? 'below' : placement, align, context.isRtl),
-    [isCramped, placement, align]
+    (context: PlacementContext) => getMenuPlacementOrigins(placement, align, margin, context),
+    [placement, align, margin]
   )
 
   const onPlaced = useCallback(
     (placed: AnchoredPlacement) => {
       if (placement !== 'beside') return
-      const { anchorRect, surfaceSize, left, isRtl } = placed
-      const isOpeningRight = left + surfaceSize.width / 2 > anchorRect.left + anchorRect.width / 2
-      const isRightPreferred = (align === 'start') !== isRtl
-      setIsFlipped(!isCramped(placed) && isOpeningRight !== isRightPreferred)
+      setIsFlipped(isMenuFlipped(placement, align, margin, placed))
     },
-    [placement, align, isCramped]
+    [placement, align, margin]
   )
 
   useAnchoredPlacement({

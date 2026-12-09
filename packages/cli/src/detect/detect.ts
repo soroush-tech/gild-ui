@@ -198,6 +198,16 @@ export function findUnsupportedFramework(packageJson: PackageJson): string | und
 }
 
 /**
+ * Whether the app is one of React Native (`react-native`, or Expo) that runs on the web too, with
+ * `react-dom`: init sets it up with `@gild-ui/react-hybrid`, written once for both.
+ */
+export function isHybridApp(packageJson: PackageJson): boolean {
+  const framework = findFramework(packageJson)?.[0]
+  const isNative = framework === 'expo' || framework === 'react-native'
+  return isNative && getDependency(packageJson, 'react-dom') !== undefined
+}
+
+/**
  * Whether the app builds with Parcel and has not turned on its reading of package exports, which
  * every subpath of Gild UI (`/theme`, `/engine`, `/Button`, ...) needs.
  */

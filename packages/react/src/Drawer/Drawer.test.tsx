@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { installPopover } from '../testing'
 import { getCssVariable } from '../utils/test/getCssVariable'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'

@@ -1,6 +1,6 @@
 [![npm version](https://img.shields.io/npm/v/@gild-ui/react-markdown.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react-markdown)
 [![npm downloads](https://img.shields.io/npm/dm/@gild-ui/react-markdown.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react-markdown)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=react-markdown)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=react-markdown)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=react-markdown)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=react-markdown)
 [![unpacked size](https://img.shields.io/npm/unpacked-size/@gild-ui/react-markdown.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react-markdown)
 [![types included](https://img.shields.io/npm/types/@gild-ui/react-markdown.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react-markdown)
 [![license](https://img.shields.io/npm/l/@gild-ui/react-markdown.svg?cacheSeconds=86400)](./LICENSE)
@@ -9,7 +9,7 @@
 
 Compose a toolbar, a source editor, and a live preview however your UI needs - and every element is styled by your theme. The renderer works standalone too, turning any markdown string into themed components, with support for tables, task lists, strikethrough, autolinks, syntax-highlighted code, and mermaid diagrams.
 
-![The Preview renderer output - a heading, a formatted paragraph, a task list, a blockquote, a code block, a table, and a mermaid sequence diagram, all as themed components](https://raw.githubusercontent.com/soroush-tech/design-system/main/packages/react-markdown/src/assets/demo.png)
+![The Preview renderer output - a heading, a formatted paragraph, a task list, a blockquote, a code block, a table, and a mermaid sequence diagram, all as themed components](https://raw.githubusercontent.com/soroush-tech/gild-ui/main/packages/react-markdown/src/assets/demo.png)
 
 ## Why headless?
 

@@ -23,9 +23,11 @@ coverage:
           - lab
           - mcp
           - react
+          - react-hybrid
           - react-markdown
           - react-native
           - react-native-markdown
+          - shared
           - story-demo
           - ui-spec
           - vue
@@ -69,6 +71,9 @@ flag_management:
     - name: react
       paths:
         - packages/react/
+    - name: react-hybrid
+      paths:
+        - packages/react-hybrid/
     - name: react-markdown
       paths:
         - packages/react-markdown/
@@ -78,6 +83,9 @@ flag_management:
     - name: react-native-markdown
       paths:
         - packages/react-native-markdown/
+    - name: shared
+      paths:
+        - packages/shared/
     - name: story-demo
       paths:
         - packages/story-demo/
@@ -141,6 +149,10 @@ component_management:
       name: react
       paths:
         - packages/react/**
+    - component_id: react-hybrid
+      name: react-hybrid
+      paths:
+        - packages/react-hybrid/**
     - component_id: react-markdown
       name: react-markdown
       paths:
@@ -153,6 +165,10 @@ component_management:
       name: react-native-markdown
       paths:
         - packages/react-native-markdown/**
+    - component_id: shared
+      name: shared
+      paths:
+        - packages/shared/**
     - component_id: story-demo
       name: story-demo
       paths:

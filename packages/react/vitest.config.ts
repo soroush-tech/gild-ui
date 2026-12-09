@@ -51,7 +51,10 @@ export default defineConfig({
       },
       {
         // Real-browser tier: specs that need a layout engine jsdom can't provide
-        // (Modal scroll-lock metrics). Only *.browser.test.* files run here.
+        // (Modal scroll-lock metrics). Only *.browser.test.* files run here. The server renderer a
+        // test renders the HTML of a page with is bundled up front: found in the middle of a run, it
+        // would reload the browser under the other files.
+        optimizeDeps: { include: ['react-dom/server'] },
         test: {
           name: 'browser',
           globals: true,

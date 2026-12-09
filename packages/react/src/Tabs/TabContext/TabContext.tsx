@@ -1,18 +1,11 @@
 'use client'
 
-import { useCallback, useId, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import type { TabValue } from '../TabsContext'
 import { TabsValueContext } from '../TabsValueContext'
+import type { TabContextProps } from './TabContext.types'
 
-export interface TabContextProps {
-  children?: ReactNode
-  /** The selected tab's value - `null` for none. Controlled with `onChange`. */
-  value?: TabValue | null
-  /** The selected tab's value at first, when uncontrolled. */
-  defaultValue?: TabValue | null
-  /** Fired with a tab's value when it is chosen. */
-  onChange?: (value: TabValue) => void
-}
+export type { TabContextProps } from './TabContext.types'
 
 /**
  * @description Holds which tab is selected for a `Tabs` and the `TabPanel`s beside it, so

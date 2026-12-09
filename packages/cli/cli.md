@@ -24,6 +24,20 @@ and publish the React package before this one, so the version it bundles exists 
 
 An app counts as set up when it has `@gild-ui/react` as a dependency.
 
+**An app of React Native that runs on the web too** (`isHybridApp`: `react-native` or Expo, with
+`react-dom`) is set up with `@gild-ui/react-hybrid` instead, the components written once for both; it
+counts as set up when it has that package. The pick is made from the dependencies, with no option: such
+an app has one package that fits it, and an app of React Native with no web build is refused, as
+`@gild-ui/react-native` is not `init`'s. The hybrid package is in the lockstep family, so it is installed
+at the React package's version; its React range is read from `packages/react-hybrid/package.json` at
+build time (`HYBRID_REACT_RANGE`). `planInit` writes its own `themes`, `Providers` (every theme,
+`ThemeScript` and `Global` for the web, `PortalHost` for a phone) and `setup` into `src/theme`
+(`theme` with no `src`), and edits no file: an app of React Native starts in no one standard shape
+(`registerRootComponent`, `AppRegistry`, Expo Router's root layout), so the lines to add are printed,
+once, when the files are written. `react-native-svg` is never installed - only the app's own tool
+(`npx expo install`) picks a version its React Native takes - and a closing line says to add it when
+the app has none. `create` has no starter of React Native. Its fixture is `type-tests/init-hybrid`.
+
 Publish this package first: Gild UI's release names its exact version. CD orders an
 `all` run dependencies-first.
 
@@ -43,9 +57,9 @@ Publish this package first: Gild UI's release names its exact version. CD orders
   only in the standard shape and prints the lines to add for any other.
 - `src/apply/` writes the plan, taking every change back when a write fails.
 - `src/templates/` holds the files `init` writes. Each starts with `MARKER`
-  (`// Set up by @gild-ui/react init.`), which is how a second run tells its own files from the
-  app's. A file that starts with an earlier marker, the former library name or `@soroush.tech/design-system`,
-  is still init's own.
+  (`// Set up by Gild UI (@soroush.design/cli init).`), which is how a second run tells its own files
+  from the app's. A file that starts with an earlier marker, `// Set up by @gild-ui/react init.`, the
+  former library name or `@soroush.tech/design-system`, is still init's own.
 - `src/migrate/` runs `migrate`: `migrate.ts` is the runner, `steps/` holds the steps.
 - `src/closing.ts` holds the lines both commands end on: the fonts, and the agent suggestions.
 - `src/registry.ts` is `--tag` of `init` and `create`: the version of an npm tag (`alpha`, `rc`), or
@@ -119,10 +133,10 @@ with plain `react-dom/server`, not as a server component, so Gild UI needs no
 extraction. Each island is its own React root: each is exported inside `withIsland` (`src/theme/Island`), which
 renders it inside the theme - and the query client and the Redux store, one of each in the
 browser for every island - so its hooks find them; the header's
-`<Providers>` draws the base styles once a page, and the scheme is a small shared store
-(`useSyncExternalStore`, with the default as the server snapshot, so an island hydrates on the
-HTML it got). With islands (SSR), the layout has Astro's `<ClientRouter />` and a
-script on `astro:before-swap` that keeps the engine's style elements and markers (the very ones its
+`<Providers>` draws the base styles once a page, and every island's provider holds all the themes,
+so the switch in the header (`useSwitchTheme`) changes the theme of every island at once, and
+`ThemeScript` in the layout's head puts the stored choice on `<html>` before the first paint. With islands (SSR), the layout has Astro's `<ClientRouter />` and a
+script on `astro:before-swap` that carries the theme on `<html>` to the next page, keeps the engine's style elements and markers (the very ones its
 cache writes into) in the head, which the router would otherwise replace, and moves the next page's inline styles there, except its base styles, which
 the header draws. SSR adds `output: 'server'` with `@astrojs/node` standalone, and an item route
 that reads its id on each request (`Astro.rewrite('/404')` for an unknown one).
@@ -151,9 +165,10 @@ TypeScript 6 at most, so the starter's TypeScript is this package's `typescript-
 
 `+onRenderHtml` renders the page with `styleServer` from `@gild-ui/react/server` (Gild UI's
 `styleCache`; no `@umber-style/*` dependency in the app), and
-puts the styles it used in the head; `+onRenderClient` hydrates it with the same cache. Both
-render `PageShell`, the page inside `+Layout`, which renders `<Providers>`: the providers live in
-the app, so the scheme it holds can switch the theme.
+puts the styles it used in the head, after `ThemeScript`, which puts the stored theme on `<html>`
+before the first paint; `+onRenderClient` hydrates it with the same cache. Both render `PageShell`,
+the page inside `+Layout`, which renders `<Providers>` (every theme of the app) and the header's
+`SchemeSwitch`, which switches the theme with `useSwitchTheme`.
 
 The libraries are asked by job (`src/create/libraries.ts`: a library's `group` is its question),
 and every choice shows in the app: the home page's `Counter` keeps its count in the state library
@@ -170,7 +185,8 @@ React Router's data mode on Vite, with `index.html` loading `src/main`, which cr
 from `src/routes` with `createBrowserRouter`. Every page is a child of a pathless route with an
 `errorElement`, inside `src/pages/Layout`, so a path with no page (`*`), a loader's 404 and a
 render error all show `ErrorPage` in the layout. The layout renders `<Providers>` and the query
-client, as Vike's `+Layout` does; the Redux store is provided in `src/main`, above the router.
+client, as Vike's `+Layout` does; the Redux store is provided in `src/main`, above the router. An SPA
+has no server HTML for `ThemeScript` to run in: the provider applies the stored theme as it mounts.
 Gild UI's `Link` always renders an `<a>`, so `src/components/RouterLink` gives it
 `useHref` and `useLinkClickHandler` to move with no reload. With the sample data and no data
 library, `items/loader` and `item/loader` read `src/data/items` (`data(..., { status: 404 })` for
@@ -186,13 +202,26 @@ version, to the latest version the command line carries (or `--to <version>`). I
 safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`,
 `applyPlans` (`applyPlan` for several plans, with one undo list) and the install command.
 
-1. **Detect** (`detectVersion.ts`): the package the app is on, of those the steps start from or
-   end on, newest first, and its version: from `node_modules/<package>/package.json`, or the lowest
-   version of the range in `package.json`, whichever is higher (an install behind `package.json`
-   means the app was moved and not installed yet, which keeps a second run a no-op).
-2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from the app's package and version,
-   the step whose `from` matches, then from where it ends, until the target. No step for the
-   version is a message: already there (status `nothing`), a version no step starts from, or a
+1. **Detect** (`detectVersion.ts`, `detectStart`): the oldest version the app is on. A package's
+   version is the one in `node_modules/<package>/package.json`, or the lowest version of the range
+   in `package.json`, whichever is higher (an install behind `package.json` means the app was moved
+   and not installed yet, which keeps a second run a no-op). The steps are tried by `to.version`,
+   the earliest first, and a step's packages in its own order: the first step whose `from` matches a
+   package the app lists is where the run starts, so an app on `@soroush.tech/design-system` 2.x
+   and `@gild-ui/vue` 0.1 starts at 2.x, not 0.1. A step the app took is passed over: it lists the
+   step's `to.package` at `to.version` or later, and the step's `isPending`, when it has one, does
+   not say otherwise from the app's own files (`readAppFiles`, the files the steps are given). The
+   2.x step keeps the old package when a file reads one of its files by path, so the package list
+   cannot tell: its `isPending` (`pending.ts`) is whether a source file still imports a module of an
+   old package that the step moves - an `import`, `export ... from`, `import()` or `require` - and not
+   a file read by path (`?raw`, `package.json`, `npm/@soroush.tech/...`) nor an import the step leaves
+   to a person (`IMP-UNKNOWN`, `IMP-SPLIT`). With no step matching, the package the app lists of those
+   the steps start from or end on, newest first: it is on the target, or no step starts from it.
+2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from where the app starts, the step
+   whose `from` matches (`startPackages`: its package, or one of its family), then from where it
+   ends (`endOf`), until the target: every step from the oldest, none skipped, each on what the one
+   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> ...`).
+   No step for the version is a message: already there (status `nothing`), a version no step starts from, or a
    `--to` no step ends at (status `refused`). A `--to` that is a prerelease of a step's version
    (`0.1.0-alpha.4` of `0.1.0`, `targetSteps`) makes that step end on it: the app's package and the
    packages of its scope the step adds at its own version (`^0.1.0`) take the prerelease exactly,
@@ -202,7 +231,10 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
    it leave it, so step 2 reads step 1's edits; nothing is written between steps. After a step's
    own changes the runner moves the app to the step's `to`: its package takes `^to.version` in the
    section the former one was in, and the former one goes (unless the step adds it itself, to keep
-   it). The files a step is given are the app's own (`listAppFiles`, `detect/ignore.ts`): none in a
+   it). A step whose `from.package` is a list - a family released at one version, `to.package` among
+   them, as `gild-ui-0.2.0` - moves in place: the runner sets `to.package` and the app's own package
+   where the app lists them, the step the rest of the family, and the app is on its own package
+   after it, so an app of only `@gild-ui/vue` is moved, and a second run finds it there. The files a step is given are the app's own (`listAppFiles`, `detect/ignore.ts`): none in a
    folder of build output or dependencies, and none that a `.gitignore` ignores, read up to the root
    of the app's repository with no git command. The output (`formatMigration.ts`) is
    grouped by step: dependencies, creations and edits as diffs, and the report items to decide.
@@ -276,7 +308,8 @@ nothing to do. A wrong command line is `1`.
 
 A step is `src/migrate/steps/<id>/index.ts` exporting a `MigrationStep` (`step.ts`):
 `{ id, from: { package, range }, to: { package, version }, summary, followUp?, plan(app) => Change[] }`.
-`range` is a version with `x` (`2.x`, `0.1.x`). `plan` only reads `app` (`packageJson`,
+`range` is a version with `x` (`2.x`, `0.1.x`); `package` is one package, or the list of a family
+(see Plan above). `plan` only reads `app` (`packageJson`,
 `readFile`, `listFiles`) and answers with `Change`s: `create`, `edit` (the whole new text),
 `dependency` (`add`, `update`, `remove`; package.json is changed only this way) and `report` (a
 file and line that need a person, with a `code`: the stable id of its kind, which `--json` prints). To add one: write the folder (with `fixtures/before` and
@@ -308,7 +341,8 @@ install, and the registry read of `--tag`; no path outside the app, and no symbo
 
 - `pnpm test:coverage`: unit tests in Node, 100% coverage.
 - `pnpm test:types`: builds Gild UI, then typechecks `type-tests/init`, the strictest app
-  `init` writes into, and `type-tests/create-vike`, the TypeScript app the Vike starter writes,
+  `init` writes into, `type-tests/init-hybrid`, the files it writes in an app of the web and React
+  Native, and `type-tests/create-vike`, the TypeScript app the Vike starter writes,
   sample data pages included, under its own `tsconfig.json`. `src/fixture.test.ts` and `src/create/vike/vike.test.ts` keep
   them equal to what the commands write; after a template change, update them with `vitest run -u`.
 - `pnpm smoke:create [--lang ts|js] [--pm npm|pnpm] [--sample-data]`, from the repo's root: packs

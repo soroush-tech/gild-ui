@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { darkTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { MenuList } from '../Menu/MenuList'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import type { ReactNode } from 'react'

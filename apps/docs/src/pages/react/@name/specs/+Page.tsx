@@ -1,7 +1,7 @@
 import { Link } from '@gild-ui/react/Link'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { componentByName, componentPagePath } from 'src/common/nav'
+import { componentByName, componentPagePath, readmeFileOf } from 'src/common/nav'
 import { sectionPath } from 'src/common/sectionPath'
 import { DocsNav } from 'src/common/DocsNav/DocsNav'
 import { Layout } from 'src/common/Layout'
@@ -12,7 +12,7 @@ import { componentOfRoute, componentPageParts } from 'src/common/componentPage'
 import { ComponentHero } from 'src/common/ComponentHero/ComponentHero'
 import { usePageContext } from 'src/hooks/usePageContext'
 
-const REPO_SRC = `https://github.com/soroush-tech/design-system/tree/main/packages/${sections.react.dir}/src`
+const REPO_SRC = `https://github.com/soroush-tech/gild-ui/tree/main/packages/${sections.react.dir}/src`
 
 export default function Page() {
   const item = componentOfRoute(usePageContext().routeParams)
@@ -42,7 +42,7 @@ export default function Page() {
       }
     >
       {/* A family member has no page of its own, so what it is and how it composes is here. */}
-      {item.family && <Readme source={intro} stripChrome />}
+      {item.family && <Readme source={intro} file={readmeFileOf(item)} stripChrome />}
       <View as="section" my={4}>
         <Typography variant="h4" as="h2" id="demos" gutterBottom>
           Demos
@@ -54,7 +54,7 @@ export default function Page() {
           </Link>
         </Typography>
       </View>
-      <Readme source={api} />
+      <Readme source={api} file={readmeFileOf(item)} />
       <SlotsTable name={name} />
       <View as="section" my={4}>
         <Typography variant="h4" as="h2" id="source-code" gutterBottom>

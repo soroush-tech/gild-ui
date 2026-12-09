@@ -2,7 +2,7 @@ import type { VNodeChild } from 'vue'
 import type { SlotProps, StyleOverride } from '@gild-ui/vue'
 import type { TypographyProps } from '@gild-ui/vue/Typography'
 import type { ViewProps } from '@gild-ui/vue/View'
-import type { CellAlign } from '../../../react-markdown/src/tree/elements'
+import type { CellAlign } from '@gild-ui/shared/markdown/elements'
 import type { CodeBlockProps } from '../CodeBlock'
 import type { LinkUnderline } from './parts'
 

@@ -1,14 +1,9 @@
 'use client'
 
 import { createContext, useContext } from 'react'
-import type { TabValue } from './TabsContext'
+import type { TabsValueContextValue } from '@gild-ui/shared/props/Tabs'
 
-export interface TabsValueContextValue {
-  value: TabValue | null
-  select: (value: TabValue) => void
-  /** Ties a `Tabs`' tabs to the `TabPanel`s beside it. */
-  baseId: string
-}
+export type { TabsValueContextValue } from '@gild-ui/shared/props/Tabs'
 
 /** Set by a `TabContext`. */
 export const TabsValueContext = createContext<TabsValueContextValue | null>(null)

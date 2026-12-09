@@ -11,6 +11,7 @@ import {
   sitePath,
   type ComponentNavItem,
 } from './registry'
+import { platformSectionIds, platformSections } from './platforms'
 import { sectionIds, sections } from './sections'
 
 /** What a page of the site is, for the route map and the checks over it. */
@@ -68,6 +69,14 @@ export const docsPages = (hasAccessibility: (item: ComponentNavItem) => boolean)
     ...reactHooks.map((hook) => page(sitePath('react', `/hooks/${hook}/`), 'hook')),
     ...components(allComponents),
     ...components(markdownComponents),
+    ...platformSectionIds.flatMap((id) => [
+      ...platformSections[id].components.map((name) =>
+        page(sitePath(id, `/${name}/`), 'component')
+      ),
+      ...Object.entries(platformSections[id].members).flatMap(([family, members]) =>
+        members.map((member) => page(sitePath(id, `/${family}/${member}/`), 'member'))
+      ),
+    ]),
   ]
 }
 

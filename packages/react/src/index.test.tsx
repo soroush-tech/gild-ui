@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import * as root from './index'
 import * as engine from './engine'
 import { ThemeProvider } from './theme/ThemeProvider'
-import { darkTheme } from './theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { styled } from './style/styled'
 import { useTheme } from './styleEngine'
@@ -47,7 +47,9 @@ describe('the root entry', () => {
         'LayoutProvider',
         'StyleSheet',
         'ThemeProvider',
+        'ThemeScript',
         'alpha',
+        'themeScript',
         'css',
         'keyframes',
         'negate',
@@ -56,7 +58,10 @@ describe('the root entry', () => {
         'useMediaQuery',
         'useStyle',
         'useStyleValue',
+        'useSwitchTheme',
         'useTheme',
+        'when',
+        'whenScheme',
         'withStyle',
         'withTheme',
       ].sort()

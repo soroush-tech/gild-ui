@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { nodeFileSystem, type FileSystem } from '../apply/fileSystem'
+import { APP_PACKAGE_VERSION } from '../designSystemPackage'
 import type { RunOptions, RunResult } from '../io'
 import type { PackageVersions } from '../registry'
 import { createTestIo } from '../testApp'
@@ -106,7 +107,7 @@ describe('runCreate', () => {
       libraries: [],
       scheme: 'light',
       hasSampleData: false,
-      version: '0.1.0',
+      version: APP_PACKAGE_VERSION,
     })
     expect(listCommands()).toEqual(['npm install --ignore-scripts'])
     expect(test.commands[0].options).toEqual({ cwd: app, env: {}, showOutput: true })
@@ -119,7 +120,7 @@ describe('runCreate', () => {
     expect(output).toContain('Done: my-app is ready. Start it with:\n  cd my-app\n  npm run dev')
     expect(output).toContain('Make the themes your own in src/theme/themes.ts.')
     expect(output).toContain('installation/#fonts')
-    expect(output).toContain('npx skills add soroush-tech/design-system')
+    expect(output).toContain('npx skills add soroush-tech/gild-ui')
     expect(output).toContain('https://mcp.soroush.design/mcp')
   })
 

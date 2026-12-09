@@ -13,7 +13,7 @@ const renderNavbar = (props?: Parameters<typeof Navbar>[0]) =>
   )
 
 describe('Navbar', () => {
-  it('shows the wordmark and the current design-system version', () => {
+  it('shows the wordmark and the current Gild UI version', () => {
     renderNavbar()
     expect(screen.getByRole('link', { name: 'Gild UI' })).toHaveAttribute('href', '/')
     expect(screen.getByText(`v${PACKAGE_VERSIONS.react}`)).toBeInTheDocument()

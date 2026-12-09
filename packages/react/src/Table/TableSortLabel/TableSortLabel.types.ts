@@ -1,13 +1,24 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ButtonHTMLAttributes } from 'react'
+import type { SlotProps, StyleOverride } from '#overrides'
+import type { IconProps } from '../../Icon'
+import type {
+  TableSortLabelOwnProps,
+  TableSortLabelSlot,
+} from '@gild-ui/shared/props/TableSortLabel'
 
-/** The resolved props TableSortLabel's styled elements receive - what `ownerState` exposes. */
-export type TableSortLabelOwnerState = Record<string, unknown>
-
-/** The slots of TableSortLabel a theme can style with `styleOverrides`. */
-export type TableSortLabelSlot = 'root' | 'icon'
-
-/** What `theme.components.TableSortLabel` takes. */
-export type TableSortLabelThemeConfig = ComponentConfig<
+export type {
+  TableSortLabelDirection,
   TableSortLabelOwnerState,
-  TableSortLabelSlot
->
+  TableSortLabelSlot,
+  TableSortLabelThemeConfig,
+} from '@gild-ui/shared/props/TableSortLabel'
+
+export interface TableSortLabelProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color' | 'style'>, TableSortLabelOwnProps {
+  /** Extra props for the sort arrow icon. */
+  iconProps?: Omit<IconProps, 'name'>
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  style?: StyleOverride
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
+  slotProps?: SlotProps<TableSortLabelSlot>
+}

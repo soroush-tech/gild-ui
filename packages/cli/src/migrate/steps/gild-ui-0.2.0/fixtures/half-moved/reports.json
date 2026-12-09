@@ -1,0 +1,14 @@
+[
+  {
+    "step": "gild-ui-0.1.0",
+    "path": "package.json",
+    "line": 1,
+    "id": "SET-001"
+  },
+  {
+    "step": "gild-ui-0.2.0",
+    "path": "src/Teams.tsx",
+    "line": 11,
+    "id": "CMP-012"
+  }
+]

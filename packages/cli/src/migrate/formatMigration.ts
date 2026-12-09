@@ -1,4 +1,5 @@
 import { diffLines } from '../plan/diff'
+import { endOf } from './chain'
 import type { AppliedDependency, Report, StepPlan } from './simulate'
 
 const formatDependency = ({ action, name, range, previous }: AppliedDependency) => {
@@ -16,7 +17,8 @@ export const formatReport = ({ path, line, message }: Report): string => {
 /** One step of the plan, as the developer reads it before saying yes. Ends with a line break. */
 function formatStepPlan({ step, from, plan, dependencies, reports }: StepPlan, order: string) {
   const lines = [`Step ${order}: ${step.id} - ${step.summary}`]
-  lines.push(`  ${from.package} ${from.version} -> ${step.to.package} ${step.to.version}`)
+  const to = endOf(step, from)
+  lines.push(`  ${from.package} ${from.version} -> ${to.package} ${to.version}`)
   if (dependencies.length > 0) {
     lines.push(
       '',

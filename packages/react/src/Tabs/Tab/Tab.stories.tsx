@@ -8,16 +8,10 @@ import { Menu, MenuDivider } from '../../Menu'
 import { MenuItem } from '../../MenuItem'
 import { Typography } from '../../Typography'
 import { exampleArgs } from '../../utils/test/renderExample'
-import {
-  backgroundTokens,
-  borderRadiiTokens,
-  buttonColorTokens,
-  tabIconPositionTokens,
-  textColorTokens,
-  textInputSizeTokens,
-} from '../../utils/test/storiesOptions'
+import { tabIconPositionTokens } from '../../utils/test/storiesOptions'
 import { Tabs } from '../Tabs'
 import { tabCatalog } from '@gild-ui/core/catalog/entries'
+import { tabArgs, tabArgTypes, tabControls } from '@gild-ui/shared/stories/Tab'
 import { Tab } from './Tab'
 
 // The icon control picks one by name; the tab is given that icon, at the small size.
@@ -35,99 +29,17 @@ const meta: Meta<typeof Tab> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'label',
-        'icon',
-        'iconPosition',
-        'color',
-        'textColor',
-        'size',
-        'bg',
-        'selectedBg',
-        'borderRadius',
-        'disabled',
-        'isWrapped',
-        'closeLabel',
-        'title',
-      ],
-    },
+    controls: { include: tabControls },
   },
-  args: { ...exampleArgs(tabCatalog.example), disabled: false, isWrapped: false },
+  args: { ...exampleArgs(tabCatalog.example), ...tabArgs },
   argTypes: {
-    label: {
-      control: 'text',
-      description: "The tab's label.",
-      table: { category: 'Content' },
-    },
+    ...tabArgTypes,
+    label: { ...tabArgTypes.label, description: "The tab's label." },
     icon: {
-      control: { type: 'select' },
+      ...tabArgTypes.icon,
       options: ['none', ...iconNames],
       mapping: iconMapping,
       description: "The tab's icon - yours, at the size you give it; here one by name, small.",
-      table: { category: 'Content' },
-    },
-    iconPosition: {
-      control: { type: 'select' },
-      options: tabIconPositionTokens,
-      description: 'Where the icon sits around the label.',
-      table: { category: 'Layout', defaultValue: { summary: 'top' } },
-    },
-    disabled: {
-      control: 'boolean',
-      description: "The tab can't be chosen, and the arrow keys pass it.",
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    isWrapped: {
-      control: 'boolean',
-      description: 'The label may take two lines.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-    closeLabel: {
-      control: 'text',
-      description: "Makes the tab closable: its close button's tooltip. Delete closes it.",
-      table: { category: 'Content' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: "The tab's accent - resolves to `theme.palette`. Its row's when unset.",
-      table: { category: 'Visual', defaultValue: { summary: "its Tabs'" } },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: "The label's color - resolves against `theme.text`. Its row's when unset.",
-      table: { category: 'Visual', defaultValue: { summary: "its Tabs'" } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: "Density - resolves against `theme.sizes`. Its row's when unset.",
-      table: { category: 'Layout', defaultValue: { summary: "its Tabs'" } },
-    },
-    selectedBg: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description: "The tab's ground while selected - resolves against `theme.background`.",
-      table: { category: 'Visual', defaultValue: { summary: "its Tabs' selectedBg" } },
-    },
-    bg: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description: "The tab's ground while unselected - resolves against `theme.background`.",
-      table: { category: 'Visual' },
-    },
-    borderRadius: {
-      control: { type: 'select' },
-      options: borderRadiiTokens,
-      description: 'Corner radius - resolves against `theme.radii`.',
-      table: { category: 'Visual' },
-    },
-    title: {
-      control: 'text',
-      description: 'Hover text.',
-      table: { category: 'Content' },
     },
   },
 }

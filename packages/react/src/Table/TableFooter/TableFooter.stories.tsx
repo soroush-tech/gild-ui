@@ -1,14 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import {
-  bg,
-  p,
-  m,
-  border,
-  borderWidth,
-  borderStyle,
-  borderColor,
-} from '../../utils/test/storiesArgs'
-import { textColorTokens } from '../../utils/test/storiesOptions'
+import { tableSectionArgTypes, tableSectionControls } from '@gild-ui/shared/stories/Table'
 import { Table } from '../Table'
 import { TableHead } from '../TableHead'
 import { TableBody } from '../TableBody'
@@ -28,25 +19,9 @@ const meta: Meta<typeof TableFooter> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: ['color', 'bg', 'borderColor', 'p', 'm', 'border', 'borderWidth', 'borderStyle'],
-    },
+    controls: { include: tableSectionControls },
   },
-  argTypes: {
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Text color - resolves against `theme.text`.',
-      table: { category: 'Visual' },
-    },
-    bg,
-    borderColor,
-    p,
-    m,
-    border,
-    borderWidth,
-    borderStyle,
-  },
+  argTypes: tableSectionArgTypes,
 }
 
 export default meta

@@ -1,15 +1,32 @@
-import type { ThemeColor, ThemeSize } from '@gild-ui/core/theme'
-import type { ComponentConfig } from '../theme/themes'
+import type { ReactNode, Ref } from 'react'
+import type { SlotProps } from '#overrides'
+import type { FabOwnProps, FabSlot } from '@gild-ui/shared/props/Fab'
+import type { ButtonProps } from '../Button/Button.types'
 
-/** The defaults a theme may set for every `Fab`. */
-export interface FabOwnerState {
-  variant?: 'circular' | 'extended'
-  color?: ThemeColor
-  size?: ThemeSize
-}
+export type { FabOwnerState, FabSlot, FabThemeConfig, FabVariant } from '@gild-ui/shared/props/Fab'
 
-/** The slots of Fab a theme can style with `styleOverrides`. */
-export type FabSlot = 'root' | 'label' | 'labelText'
+type FabButtonProps = Omit<
+  ButtonProps,
+  | 'variant'
+  | 'shape'
+  | 'endIcon'
+  | 'loading'
+  | 'loadingIndicator'
+  | 'loadingPosition'
+  | 'fullWidth'
+  | 'href'
+  | 'target'
+  | 'rel'
+  | 'gap'
+  | 'slotProps'
+>
 
-/** What `theme.components.Fab` takes. */
-export type FabThemeConfig = ComponentConfig<FabOwnerState, FabSlot>
+export type FabProps = FabButtonProps &
+  FabOwnProps & {
+    /** An extended fab's icon, before the label. A circular one is its content. */
+    startIcon?: ReactNode
+    /** The button element, for a trigger that places something against it or moves its focus. */
+    ref?: Ref<HTMLButtonElement>
+    /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is merged before `style` and `className`. */
+    slotProps?: SlotProps<FabSlot>
+  }

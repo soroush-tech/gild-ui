@@ -4,7 +4,7 @@ import { ThemeProvider } from '@gild-ui/react'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { describeRootSlot, overrides, colorsOf } from '../utils/describeRootSlot'
 import { CodeBlock } from './CodeBlock'
-import { syntaxDark } from './CodeBlock.data'
+import { syntaxDark } from '@gild-ui/shared/markdown/codeBlockData'
 
 const theme = createTheme(darkTheme, { syntax: syntaxDark })
 const wrap = (ui: React.ReactNode) => <ThemeProvider theme={theme}>{ui}</ThemeProvider>

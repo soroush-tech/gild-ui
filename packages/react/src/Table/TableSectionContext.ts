@@ -1,8 +1,8 @@
 'use client'
 
 import { createContext } from 'react'
+import type { TableSection } from '@gild-ui/shared/props/Table'
 
-/** The table section a cell lives in - drives `TableCell`'s th/td element resolution. */
-export type TableSection = 'head' | 'body' | 'footer'
+export type { TableSection } from '@gild-ui/shared/props/Table'
 
 export const TableSectionContext = createContext<TableSection | undefined>(undefined)

@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { textColorTokens } from '../utils/test/storiesOptions'
+import {
+  formHelperTextArgTypes,
+  formHelperTextControls,
+} from '@gild-ui/shared/stories/FormHelperText'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from './FormHelperText'
 
@@ -9,7 +12,7 @@ const meta: Meta<typeof FormHelperText> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: ['children', 'error', 'color'] },
+    controls: { include: formHelperTextControls },
   },
   argTypes: {
     children: {
@@ -17,19 +20,7 @@ const meta: Meta<typeof FormHelperText> = {
       description: 'Helper or error text.',
       table: { category: 'Content' },
     },
-    error: {
-      control: 'boolean',
-      description:
-        'Renders in the error color and announces via `role="alert"`. Falls back to the FormControl `error` value.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description:
-        'Text color - resolves against `theme.text`. Inherits `textColor` from context when unset; ignored in the error state.',
-      table: { category: 'Visual', defaultValue: { summary: 'secondary' } },
-    },
+    ...formHelperTextArgTypes,
   },
 }
 

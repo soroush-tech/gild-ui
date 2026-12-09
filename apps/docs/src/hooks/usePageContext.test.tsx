@@ -7,12 +7,12 @@ import { usePageContext } from './usePageContext'
 
 describe('usePageContext', () => {
   it('returns the provided page context', () => {
-    const pageContext = { urlPathname: '/design-system/' } as VikePageContext
+    const pageContext = { urlPathname: '/react/' } as VikePageContext
     const wrapper = ({ children }: { children: ReactNode }) => (
       <PageContext.Provider value={pageContext}>{children}</PageContext.Provider>
     )
     const { result } = renderHook(() => usePageContext(), { wrapper })
-    expect(result.current.urlPathname).toBe('/design-system/')
+    expect(result.current.urlPathname).toBe('/react/')
   })
 
   it('throws outside the provider', () => {

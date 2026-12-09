@@ -1,10 +1,16 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { SVGProps } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { IconOwnProps } from '@gild-ui/shared/props/Icon'
 
-/** The resolved props Icon's styled elements receive - what `ownerState` exposes. */
-export type IconOwnerState = Record<string, unknown>
+export type { IconOwnerState, IconSlot, IconThemeConfig } from '@gild-ui/shared/props/Icon'
 
-/** The slots of Icon a theme can style with `styleOverrides`. */
-export type IconSlot = 'root'
-
-/** What `theme.components.Icon` takes. */
-export type IconThemeConfig = ComponentConfig<IconOwnerState, IconSlot>
+export interface IconProps
+  extends
+    Omit<
+      SVGProps<SVGSVGElement>,
+      'color' | 'ref' | 'width' | 'height' | 'display' | 'overflow' | 'style' | 'name'
+    >,
+    IconOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+}

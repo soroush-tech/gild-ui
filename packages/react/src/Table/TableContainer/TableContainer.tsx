@@ -1,19 +1,16 @@
 'use client'
 
-import type { ElementType } from 'react'
 import { styled } from '../../style/styled'
-import { View, type ViewProps } from '../../View'
+import { View } from '../../View'
+import { tableContainerStyles } from '@gild-ui/shared/styles/Table'
+import type { TableContainerProps } from './TableContainer.types'
 
-export interface TableContainerProps extends ViewProps {
-  as?: ElementType
-}
+export type { TableContainerProps } from './TableContainer.types'
 
 const TableContainerRoot = styled(View, {
   name: 'TableContainer',
   label: 'TableContainer',
-})({
-  overflowX: 'auto',
-})
+})(tableContainerStyles)
 
 /**
  * Scroll wrapper for `Table` - wide tables scroll horizontally inside it

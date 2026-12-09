@@ -23,4 +23,4 @@ This is its own implementation of the same props: a `View` (the border, the back
 - The border takes the focus color while the field has the focus.
 - `data-testid` (its `testID`) and the `aria-*` attributes go to the platform `TextInput`, the field the user types in, as on the web; `slotProps.root` puts one on the `View` around it.
 - Accepted and not used: `className`, `classes`, `components`, `inputComponent`, `inputSize`, `resize`, `minRows`, `maxRows`, `name`, `required`.
-- `aria-describedby` is not a native attribute.
+- In a `FormControl` it reads the field state through the web's `useFormControl`. A phone has no `<label for>`: the field takes `aria-labelledby` of its `FormLabel` and `aria-describedby` of its `FormHelperText` while each is rendered, so the screen reader links them; an own `aria-labelledby` or `aria-describedby` wins.

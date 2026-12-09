@@ -1,0 +1,127 @@
+import type {
+  SkeletonAnimation,
+  SkeletonRadius,
+  SkeletonVariant,
+} from '@gild-ui/shared/props/Skeleton'
+import {
+  alpha,
+  at,
+  keyframes,
+  type SharedStyleFunction,
+  type SharedStyleObject,
+  type StyleTheme,
+} from '../engine/styleEngine'
+
+// Opacity fade - size-independent, so every skeleton on the page reads identically.
+const pulse = keyframes({
+  '0%': { opacity: 1 },
+  '50%': { opacity: 0.4 },
+  '100%': { opacity: 1 },
+})
+
+// The web's wave sweeps the band across the viewport, not the element: see `animationStyle`.
+const wave = keyframes({
+  from: { backgroundPositionX: '100vw' },
+  to: { backgroundPositionX: '-100vw' },
+})
+
+// A phone's wave: a band that sweeps across the skeleton.
+const sweep = keyframes({ from: { left: '-50%' }, to: { left: '100%' } })
+
+/** What the styles of the root read. */
+export interface SkeletonStyleProps {
+  variant?: SkeletonVariant
+  borderRadius?: SkeletonRadius
+  animation?: SkeletonAnimation
+  width?: number | string
+  height?: number | string
+  /** Whether it holds a content, which sizes it. */
+  hasChildren?: boolean
+}
+
+type SkeletonStyle = SharedStyleFunction<StyleTheme, SkeletonStyleProps>
+
+/**
+ * The animations are styles of the props: naming a motion key in a style of the component lets a phone's
+ * binding make its view an animated one from the first render.
+ */
+export const skeletonMotion: SharedStyleObject = { native: { transitionProperty: 'none' } }
+
+/** With reduced motion asked for, nothing moves on the web; a phone's motion driver stops by itself. */
+export const skeletonReducedMotion: SharedStyleObject = {
+  web: at('@media (prefers-reduced-motion: reduce)', { animation: 'none' }),
+}
+
+// A veil of the text colour, not a surface colour: it shows on any surface it sits on, in a light theme
+// and a dark one. On a phone it clips the band of the wave.
+const baseStyle: SkeletonStyle = ({ theme }) => ({
+  backgroundColor: alpha(theme.text.primary, 0.11),
+  web: { display: 'block' },
+  native: { overflow: 'hidden' },
+})
+
+// The radius of the variant (`text` the theme's `sm`, `rectangular` its `sq`), or of `borderRadius`; a
+// circle stays a circle, whatever `borderRadius` says.
+const shapeStyle: SkeletonStyle = ({ variant, borderRadius, theme }) =>
+  variant === 'circular'
+    ? { borderRadius: '50%' }
+    : { borderRadius: theme.radii[borderRadius ?? (variant === 'text' ? 'sm' : 'sq')] }
+
+const animationStyle: SkeletonStyle = ({ animation, theme }) => {
+  if (animation === 'pulse') return { animation: `${pulse} 2s ease-in-out infinite` }
+  if (animation === 'wave')
+    // The gradient is anchored to the viewport (background-attachment: fixed), so one shimmer band
+    // sweeps across the whole page, each skeleton showing the slice under it. A phone has no such
+    // background: its band is an element (`skeletonWaveStyles`).
+    return {
+      web: {
+        backgroundImage: `linear-gradient(90deg, transparent, ${theme.skeleton.highlight}, transparent)`,
+        backgroundRepeat: 'no-repeat',
+        backgroundSize: '50vw 100%',
+        backgroundAttachment: 'fixed',
+        animation: `${wave} 1.6s linear infinite`,
+      },
+    }
+  return null
+}
+
+// The size given, a key not given left out (on a phone an undefined value replaces an earlier one); a
+// text one line high; with a content and no width, the width of the content.
+const dimensionStyle: SkeletonStyle = ({ width, height, variant, hasChildren }) => ({
+  ...(width !== undefined && { width }),
+  ...(height === undefined ? variant === 'text' && { height: 'auto' } : { height }),
+  ...(width === undefined &&
+    hasChildren && { web: { width: 'fit-content' }, native: { alignSelf: 'flex-start' } }),
+})
+
+/** The styles of the root, in the order they are written. */
+export const skeletonStyles = [
+  skeletonMotion,
+  baseStyle,
+  shapeStyle,
+  animationStyle,
+  dimensionStyle,
+  skeletonReducedMotion,
+] as const
+
+/** The content: it sizes the skeleton and is not seen. */
+export const skeletonContentStyles: SharedStyleObject = {
+  web: { visibility: 'hidden', display: 'block' },
+  native: { opacity: 0 },
+}
+
+/** The empty line of a text skeleton: a space that gives it the height of a line, not seen. */
+export const skeletonLineStyles: SharedStyleObject = { opacity: 0 }
+
+/** A phone's wave: a band of the theme's highlight, half the skeleton wide, that sweeps across it. */
+export const skeletonWaveStyles: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
+  web: { display: 'none' },
+  native: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: '50%',
+    backgroundColor: theme.skeleton.highlight,
+    animation: `${sweep} 1.6s linear infinite`,
+  },
+})

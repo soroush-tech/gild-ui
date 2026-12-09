@@ -2,7 +2,10 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
 import { mount } from '@vue/test-utils'
 import { StyleSheet, type ThemeComponents } from '..'
-import { mountComponent, mountThemed, rulesOf } from '../testing/css'
+import { mountComponent, mountThemed, must, rulesOf } from '../testing/css'
+import { Form } from '../Form'
+import { FormControl } from '../FormControl'
+import { FormHelperText } from '../FormHelperText'
 import { TextInput } from './TextInput'
 import { TextAreaAutoResize } from './TextAreaAutoResize'
 
@@ -113,6 +116,17 @@ describe('TextInput', () => {
       })
       meter.find('progress').element.dispatchEvent(new Event('input'))
       expect(onUpdate.mock.calls).toEqual([[''], ['']])
+    })
+
+    it('keeps the placeholder and type of inputProps when no own one is given, and lets an own one win', () => {
+      const attributesOf = (props: Record<string, unknown>) =>
+        mountComponent(TextInput, props).find('input').attributes()
+      const inputProps = { placeholder: 'Password', type: 'password' }
+      expect(attributesOf({ inputProps })).toMatchObject(inputProps)
+      expect(attributesOf({ inputProps, placeholder: 'Own', type: 'email' })).toMatchObject({
+        placeholder: 'Own',
+        type: 'email',
+      })
     })
 
     it('passes the listeners of inputProps to the input', async () => {
@@ -368,6 +382,48 @@ describe('TextInput', () => {
       const wrapper = mountComponent(TextInput, { rows: 2 }, {}, themes.light)
       expect(rulesOf(wrapper.find('div').element)).toContain('opacity:0.9')
       expect(rulesOf(wrapper.find('textarea').element)).toContain('opacity:0.8')
+    })
+  })
+
+  describe('in a FormControl', () => {
+    it('takes the id and the state of its field, and is described by its helper text', async () => {
+      const wrapper = mountThemed(() =>
+        h(
+          FormControl,
+          { id: 'email', error: true, disabled: true, required: true, fullWidth: true },
+          () => [h(TextInput), h(FormHelperText, null, () => 'Help')]
+        )
+      )
+      await nextTick()
+      const input = wrapper.find('input')
+      expect(input.attributes()).toMatchObject({
+        id: 'email',
+        'aria-describedby': 'email-helper',
+      })
+      expect(input.attributes('disabled')).toBeDefined()
+      expect(input.attributes('required')).toBeDefined()
+      const rules = rulesOf(must(input.element.parentElement))
+      expect(rules).toContain('width:100%')
+      expect(rules).toContain('border-color:var(--gild-palette-error-main)')
+    })
+
+    it('takes the size and colors of the form, and its own props win', () => {
+      const wrapper = mountThemed(() =>
+        h(Form, { size: 'lg', color: 'secondary', disabled: true }, () =>
+          h(FormControl, null, () =>
+            h(TextInput, { id: 'own', disabled: false, 'aria-describedby': 'mine' })
+          )
+        )
+      )
+      const input = wrapper.find('input')
+      expect(input.attributes('id')).toBe('own')
+      expect(input.attributes('disabled')).toBeUndefined()
+      expect(input.attributes('aria-describedby')).toBe('mine')
+      const large = mountComponent(TextInput, { size: 'lg' }).find('input')
+      expect(rulesOf(input.element)).toBe(rulesOf(large.element))
+      expect(rulesOf(must(input.element.parentElement))).toContain(
+        'border-color:var(--gild-palette-secondary-light)'
+      )
     })
   })
 })

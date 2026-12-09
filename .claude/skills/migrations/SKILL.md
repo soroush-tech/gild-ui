@@ -21,6 +21,22 @@ that ends on it, with fixtures. **The CLI is released with it**: `@soroush.desig
 the lockstep set, so it has a version and release notes of its own, and an app only gets the
 step when that release is on npm.
 
+**Every step joins the chain.** `migrate` goes step by step from the oldest version the app is on:
+`@soroush.tech/design-system` 2.x -> 0.1.0 -> 0.2.0 -> each later release, every step on what the
+one before left, so a new step starts from where the latest one ends (its `from.range`) and
+replaces none. Never skip an older start: an app that lists packages of two versions (2.x and a
+0.1 package) starts from the older (`detectStart`), and a step must stay right for an app that took
+the steps before it in the same run, not only for one installed at its `from`.
+
+**How a step is known as taken.** An app that lists the step's `to.package` at `to.version` or later
+took it, and `detectStart` passes over it. A step that can keep a package it moves away from says
+itself, with `isPending(app)`: from the app's own files on disk, whether it is still to take. The
+2.x step keeps `@soroush.tech/design-system` when a file reads one of its files by path, so its
+`isPending` (`gild-ui-0.1.0/pending.ts`) is whether a source file still imports a module of an old
+package that the step moves - not a file read by path (`?raw`, `package.json`), nor an import it
+leaves to a person (`IMP-UNKNOWN`, `IMP-SPLIT`). `isPending` must be `false` on the step's own
+`after`, or the second run is no no-op: the fixtures' second run checks it.
+
 Breaking, for the check, compares the family's shared version (the `lockstep` set) with npm's
 `latest` of `@gild-ui/react`:
 
@@ -51,8 +67,10 @@ without a step.
 ## Writing a step
 
 1. **The folder and the interface.** `steps/gild-ui-<version>/index.ts` exports
-   `step: MigrationStep` (`src/migrate/step.ts`): `{ id, from: { package, range }, to: { package, version }, summary, followUp?, plan(app) }`.
-   `id` is the folder name; `range` is a version with `x` (`2.x`, `0.1.x`); `plan` only reads
+   `step: MigrationStep` (`src/migrate/step.ts`): `{ id, from: { package, range }, to: { package, version }, summary, followUp?, isPending?, plan(app) }`.
+   `id` is the folder name; `range` is a version with `x` (`2.x`, `0.1.x`); `package` is one
+   package, or the packages of a family released at one version with `to.package` among them (an
+   app on any of them takes the step and stays on its own package, as in `gild-ui-0.2.0`); `plan` only reads
    `app` (`packageJson`, `readFile`, `listFiles`) and answers with `Change`s - `create`, `edit`
    (the whole new text), `dependency` (`add`, `update`, `remove`; package.json is changed only
    this way) and `report`. A step never writes.

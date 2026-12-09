@@ -1,6 +1,6 @@
 # Icon
 
-Renders a themeable SVG icon from the central registry. Consumers pass a `name`; `Icon` owns every `?react` import and maps the name to its component.
+Renders a themeable SVG icon from the central registry. Consumers pass a `name`; `Icon` maps the name to the icon's drawing, which is written once for React, Vue and React Native.
 
 Server component: it renders in a React Server Component, with no client code.
 
@@ -11,21 +11,16 @@ import { Icon } from '@gild-ui/react/Icon'
 
 ## How color works
 
-The styled `svg` sets `fill: currentColor` and maps the `color` prop to `theme.text`. Because a CSS `fill` rule overrides an SVG's baked `fill="#hex"` presentation attribute, filled icons recolour through the theme **without editing the asset files**. Stroke-based icons rely on their paths keeping an explicit `fill="none"` - otherwise they'd inherit `currentColor` and render as filled blobs (see the generation contract below).
+The styled `svg` sets `fill: currentColor` and maps the `color` prop to `theme.text`. Because a CSS `fill` rule overrides an SVG's baked `fill="#hex"` presentation attribute, filled icons recolour through the theme **without editing the asset files**. Stroke-based icons rely on their paths keeping an explicit `fill="none"` - otherwise they'd inherit `currentColor` and render as filled blobs (see below).
 
 ## Adding an icon
 
-Icons live as generated TSX components in `icons/` - the package has no bundler SVG pipeline, so consumers need no svgr/loader setup.
+The icons are data, in `packages/shared/src/icons/icons.ts`: each is the attributes of its `svg` and the shapes inside it, with the attribute names of the DOM (`stroke-width`). React, Vue and React Native draw the same entry, so the package has no bundler SVG pipeline and consumers need no loader setup.
 
-1. Generate the component from the `.svg` - **`--no-svgo` is mandatory** so stroke icons keep their per-path `fill="none"`:
+1. Add an entry to `iconData`, keyed by its name: `filled(viewBox, fill, d)` for an icon of one filled path, `stroked(...shapes)` for an icon of 2-unit strokes on the 24-unit grid, or the `svg` attributes and `shapes` of the asset as they are.
+2. Keep `fill="none"` on every shape of a stroked icon that has an area (a path, rect, circle or polyline) - otherwise it inherits `currentColor` and renders as a filled blob.
 
-   ```sh
-   npx @svgr/cli --typescript --jsx-runtime automatic --no-svgo --no-index --out-dir src/Icon/icons path/to/new_icon.svg
-   ```
-
-2. Import it in `icons.ts` (`import NewIconIcon from './icons/NewIcon'`) and add it to the `icons` map.
-
-The `name` prop is typed from the registry keys (`IconName`), so new icons get autocomplete and type-checking automatically. `Icon.test.tsx` renders every registry entry and asserts the `fill="none"` contract, so a bad generation fails the suite instead of shipping.
+The `name` prop is typed from the registry keys (`IconName`), so new icons get autocomplete and type-checking automatically. The tests of `icons.ts` check every entry and the `fill="none"` contract, and `Icon.test.tsx` renders every registry entry, so a bad entry fails the suite instead of shipping.
 
 ## Props
 

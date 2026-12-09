@@ -7,14 +7,12 @@ import { themes } from './theme'
 import { Global } from '@gild-ui/react/Global'
 import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
 import type { ReactNode } from 'react'
-import { useScheme } from './scheme'
 
-// `useScheme` is the default theme on the server and while the browser hydrates, then the stored
-// one: the provider renders the default theme first and the stored one after, so the browser
-// corrects the page once, with no hydration warning.
+// Every theme is on the page, keyed by `data-theme` on `<html>`, which `ThemeScript` in the head sets
+// to the stored choice before the first paint: the server's HTML and the hydration need no correction.
 export function Providers({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <ThemeProvider theme={themes[useScheme()]}>
+    <ThemeProvider themes={themes} defaultTheme="light">
       <Global styles={(theme) => ({ body: { margin: 0, background: theme.background.primary } })} />
       {children}
     </ThemeProvider>
