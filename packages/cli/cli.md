@@ -209,9 +209,14 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
    the earliest first, and a step's packages in its own order: the first step whose `from` matches a
    package the app lists is where the run starts, so an app on `@soroush.tech/design-system` 2.x
    and `@gild-ui/vue` 0.1 starts at 2.x, not 0.1. A step the app took is passed over: it lists the
-   step's `to.package` at `to.version` or later (the 2.x step keeps the old package when a file
-   still reads one of its files). With no step matching, the package the app lists of those the
-   steps start from or end on, newest first: it is on the target, or no step starts from it.
+   step's `to.package` at `to.version` or later, and the step's `isPending`, when it has one, does
+   not say otherwise from the app's own files (`readAppFiles`, the files the steps are given). The
+   2.x step keeps the old package when a file reads one of its files by path, so the package list
+   cannot tell: its `isPending` (`pending.ts`) is whether a source file still imports a module of an
+   old package that the step moves - an `import`, `export ... from`, `import()` or `require` - and not
+   a file read by path (`?raw`, `package.json`, `npm/@soroush.tech/...`) nor an import the step leaves
+   to a person (`IMP-UNKNOWN`, `IMP-SPLIT`). With no step matching, the package the app lists of those
+   the steps start from or end on, newest first: it is on the target, or no step starts from it.
 2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from where the app starts, the step
    whose `from` matches (`startPackages`: its package, or one of its family), then from where it
    ends (`endOf`), until the target: every step from the oldest, none skipped, each on what the one

@@ -1,5 +1,13 @@
-import { findInstalledVersion, getDependency, type PackageJson } from '../detect/detect'
+import { join } from 'node:path'
+import {
+  findInstalledVersion,
+  getDependency,
+  listAppFiles,
+  readText,
+  type PackageJson,
+} from '../detect/detect'
 import { orderSteps, startPackages } from './chain'
+import type { AppFiles } from './simulate'
 import type { AppVersion, MigrationStep } from './step'
 import { compareVersions, matchesRange, readRangeMinimum } from './versions'
 
@@ -32,6 +40,12 @@ export function detectAppVersion(
   return { package: name, version: isBehind ? declared : installed }
 }
 
+/** The app's own files in `root`, as the steps read them: none of build output or that git ignores. */
+export const readAppFiles = (root: string): AppFiles => ({
+  readFile: (path) => readText(join(root, path)),
+  listFiles: () => listAppFiles(root),
+})
+
 /** The packages the steps start from or end on, the newest first. */
 export function listPackages(steps: readonly MigrationStep[]): string[] {
   const names = orderSteps(steps)
@@ -45,10 +59,11 @@ export function listPackages(steps: readonly MigrationStep[]): string[] {
  * versions at once (`@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1) takes every step
  * from there. Steps are tried by the version they end on, the earliest first, and a step's packages
  * in its own order; a step starts from the app when the app lists one of them at a version in its
- * range, unless the app lists the package the step ends on at the step's version or later: it took
- * that step, which kept a package it moves away from (a file still reads one of its files). With no
- * such step, the package of `listPackages` the app lists, the newest first: it is on the target, or
- * the message says which version no step starts from.
+ * range, unless the app lists the package the step ends on at the step's version or later and the
+ * step's `isPending` does not say otherwise from the app's files: it took that step, which kept a
+ * package it moves away from (a file still reads one of its files by path). With no such step, the
+ * package of `listPackages` the app lists, the newest first: it is on the target, or the message
+ * says which version no step starts from.
  */
 export function detectStart(
   root: string,
@@ -59,9 +74,14 @@ export function detectStart(
     const found = detectAppVersion(root, packageJson, [name])
     return typeof found === 'string' ? undefined : found
   }
+  const files = readAppFiles(root)
   for (const step of orderSteps(steps)) {
     const end = versionOf(step.to.package)
-    if (end && compareVersions(end.version, step.to.version) >= 0) continue
+    const isTaken =
+      end !== undefined &&
+      compareVersions(end.version, step.to.version) >= 0 &&
+      !step.isPending?.(files)
+    if (isTaken) continue
     for (const name of startPackages(step)) {
       const start = versionOf(name)
       if (start && matchesRange(start.version, step.from.range)) return start

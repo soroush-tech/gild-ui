@@ -10,6 +10,7 @@ import { detectInSource, detectInText } from './detect'
 import { planGlobalStyles } from './globals'
 import { ImportEditor, type FileReport } from './imports'
 import { Names } from './names'
+import { isPending } from './pending'
 import { planSlotProps } from './slots'
 import { applyEdits, isSourceFile, parseSource, shiftLine } from './source'
 import { readStartTheme } from './start'
@@ -198,5 +199,6 @@ export const step: MigrationStep = {
   summary:
     'imports move to @gild-ui/*, css and style become StyleSheet entries, the theme gets defineThemes, and the previous engine goes',
   followUp: `Then run your type check and your tests, and look at the screens: some colours, layouts, types and test results changed, and the files it created have no tests. What to check: ${docsLink('packages/cli/docs/command-line.md#what-to-check-once-the-app-runs')}`,
+  isPending,
   plan,
 }

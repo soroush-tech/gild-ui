@@ -91,7 +91,7 @@ const NEW_PACKAGE_OF: Record<string, string> = {
 }
 const MODULE_CALLS = new Set(['mock', 'doMock', 'unmock', 'importActual', 'requireActual'])
 
-const nameOf = (node: Node): string =>
+export const nameOf = (node: Node): string =>
   node.type === 'StringLiteral' ? node.value : (node as { name: string }).name
 
 /** Whether a module specifier is a Gild UI package, or the style-prop package the step adds. */

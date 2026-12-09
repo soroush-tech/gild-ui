@@ -60,6 +60,12 @@ export interface MigrationStep {
    * line of the app shows (output and types that changed), with a link to the list.
    */
   followUp?: string
+  /**
+   * Whether an app that lists `to.package` at `to.version` or later has still to take the step,
+   * read from its files on disk. Without it, such an app took the step, which may have kept a
+   * package it moves away from: the 2.x step keeps one a file reads a file of by path.
+   */
+  isPending?: (app: Pick<MigrationApp, 'readFile' | 'listFiles'>) => boolean
   /** The changes the step asks for, working from `app`, writing nothing. */
   plan: (app: MigrationApp) => Change[]
 }

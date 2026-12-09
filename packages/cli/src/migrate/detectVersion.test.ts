@@ -115,6 +115,29 @@ describe('detectStart', () => {
     })
   })
 
+  it("asks a step the app looks to have taken whether it is still to take, from the app's files", () => {
+    // The rename is still to take while a file imports @test/z, whatever package.json lists.
+    const pending: MigrationStep = {
+      ...RENAME,
+      isPending: (app) => app.listFiles().some((path) => app.readFile(path)!.includes('@test/z')),
+    }
+    const dependencies = { '@test/z': '^1.2.0', '@test/a': '^3.0.0' }
+    const startOver = (files: Record<string, string>) =>
+      detectStart(createTestApp(files), { dependencies }, [STEP_FAMILY, pending])
+    expect(startOver({ 'src/a.ts': "import { z } from '@test/z'\n" })).toMatchObject({
+      package: '@test/z',
+      version: '1.2.0',
+    })
+    expect(startOver({ 'src/a.ts': "import { a } from '@test/a'\n" })).toMatchObject({
+      package: '@test/a',
+      version: '3.0.0',
+    })
+    // Only the app's own files: none that git ignores.
+    expect(
+      startOver({ '.gitignore': 'old/\n', 'old/a.ts': "import { z } from '@test/z'\n" })
+    ).toMatchObject({ package: '@test/a' })
+  })
+
   it('falls back to the newest package the app lists when no step starts from it', () => {
     expect(start({ '@test/z': '^1.0.0', '@test/c': '^4.0.0', '@test/a': '^4.1.0' })).toMatchObject({
       package: '@test/a',

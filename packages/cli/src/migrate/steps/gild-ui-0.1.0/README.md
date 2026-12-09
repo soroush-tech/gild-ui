@@ -177,7 +177,10 @@ things this step has to do.
   An old package a file still reads a file of by another path (`npm/@soroush.tech/design-system/package.json`,
   an alias of `node_modules`) stays, as a devDependency at the range the app had, so the import
   resolves; each such import is reported (`IMP-INSIDE`): change it, then remove the package. The
-  step keeps the design system by adding it itself, which the runner then does not remove.
+  step keeps the design system by adding it itself, which the runner then does not remove. So an app
+  that lists `@gild-ui/react` 0.1.0 or later and the design system has taken the step unless a source
+  file still imports a module of an old package that the step moves: the step's `isPending`
+  (`pending.ts`) reads that, and the runner starts from 2.x again only then.
 
 ## What it reports
 
@@ -211,7 +214,9 @@ Vite one; `fixtures/single-theme` is an app of one theme with its global styles 
 `.prettierrc.json`, so the runner formats the files the step changed (the test checks the command,
 before the install), and nothing is left to a person; `fixtures/synthetic` has every
 shape the others do not (the `css` prop, the pragma, `TabsVariants`, owner states, `/testing`,
-`/catalog`, `withTheme`, keyframes, the Tooltip arrow, a file that does not parse, ...).
+`/catalog`, `withTheme`, keyframes, the Tooltip arrow, a file that does not parse, ...);
+`fixtures/old-engine` lists the previous engine's packages (its server, its Babel plugin, its cache,
+its Jest serializer), removed where no file names them after the step.
 `docs-app` and `synthetic` carry a `storybook-static/` bundle that names the old packages: it is in
 `after` as it is in `before`, and reported nowhere (the repo's `.gitignore` lets these two folders in).
 `fixtures.test.ts` runs the step through the runner over each `before`, its files listed as the runner

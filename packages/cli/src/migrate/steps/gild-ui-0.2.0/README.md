@@ -53,5 +53,8 @@ compares the files and the reports with `after` and `reports.json`, and moves a 
 runner twice: the second run changes nothing. `half-moved` lists `@soroush.tech/design-system` 2.x
 and `@gild-ui/vue` 0.1: the runner starts from the oldest, so it takes the first step and then this
 one, which reports the `TransferList` the first moved to `@gild-ui/react`; its `reports.json` names
-each report's step. After a change of the step,
+each report's step. `half-moved-react` lists `@soroush.tech/design-system` 2.x and `@gild-ui/react`
+0.1, with a file that still imports the old package: the first step is still to take, though the app
+lists the package it ends on. Another file reads the old `package.json` by path, so the first step
+keeps the package, and the second run knows the step was taken from the imports. After a change of the step,
 `UPDATE_FIXTURES=1 pnpm vitest run` writes `after` and `reports.json`: read the diff.

@@ -302,6 +302,9 @@ each later release, as every breaking release adds its step. It reads the versio
 of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from
 `node_modules`, or from the range in `package.json` - and starts from the oldest: an app that
 lists `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1 takes the step to 0.1.0 first.
+An app that lists `@soroush.tech/design-system` 2.x and `@gild-ui/react` 0.1 or later has taken
+that step unless a file still imports a module of the old package: the step can keep the package,
+when a file reads one of its files by path, so it is the imports that tell.
 Each step runs on the app as the one before it left it, so an app several versions behind takes
 every step in turn, in one run.
 
@@ -427,7 +430,8 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `react-dom` are raised to `^19.2.8` where lower. An old package a file still reads a file of by
   another path (`npm/@soroush.tech/design-system/package.json`, an alias of `node_modules`) is kept, as a
   devDependency at the version you had, so the import still resolves: change the import, then remove
-  the package.
+  the package. A second `migrate` finds no file importing a module of it, so it knows the step was
+  taken.
 - **`alpha` in a style function.** The theme of a style function holds CSS variables, so a hex pair
   cannot be glued to it: the `alpha` the old utils exported becomes the styling system's, from
   `@gild-ui/react/css`, where a call reads the `theme` of a style function (`({ theme }) =>`, `(theme) =>`).
@@ -640,5 +644,7 @@ The fixes of 0.2 that change what an app shows, which no line of the code shows:
   component, as it does off a tag (UmberStyle 0.16).
 
 The step's folder, `src/migrate/steps/gild-ui-0.2.0/`, holds its fixtures: an app of the family, an
-app of only Vue, one of only React Native, one that uses `TransferList`, and one half moved, on
-`@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1, which takes both steps in one run.
+app of only Vue, one of only React Native, one that uses `TransferList`, and two half moved, which
+take both steps in one run: one on `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1, and one
+on `@soroush.tech/design-system` 2.x and `@gild-ui/react` 0.1 with a file that still imports the old
+package and one that reads its `package.json` by path.

@@ -62,6 +62,7 @@ const NAMES = [
   'astro',
   'single-theme',
   'start-theme',
+  'old-engine',
 ]
 const PM = { name: 'pnpm', isYarnBerry: false } as const
 const START = { package: '@soroush.tech/design-system', version: '2.2.0' }

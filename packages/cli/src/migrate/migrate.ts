@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import { applyPlans, type ApplyError } from '../apply/applyPlan'
 import { nodeFileSystem, type FileSystem } from '../apply/fileSystem'
 import { compareText } from '../compareText'
-import { detectPackageManager, listAppFiles, readPackageJson, readText } from '../detect/detect'
+import { detectPackageManager, readPackageJson } from '../detect/detect'
 import { isApproved } from '../init'
 import type { Io } from '../io'
 import { createInstallAllCommand, type PackageManager } from '../plan/planInit'
-import { detectStart } from './detectVersion'
+import { detectStart, readAppFiles } from './detectVersion'
 import { buildChain, endOf, orderSteps, targetSteps } from './chain'
 import { formatChecklist, formatStepPlans } from './formatMigration'
 import { createFormatCommand, findFormatter, type FormatterName } from './formatter'
@@ -68,12 +68,8 @@ function planOnDisk(
   packageManager: PackageManager,
   detected: AppVersion
 ): StepPlan[] | StepError {
-  const disk = {
-    readFile: (path: string) => readText(join(root, path)),
-    listFiles: () => listAppFiles(root),
-  }
   try {
-    return planChain(chain, disk, packageManager, detected)
+    return planChain(chain, readAppFiles(root), packageManager, detected)
   } catch (error) {
     if (!(error instanceof StepError)) throw error
     return error
