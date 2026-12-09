@@ -26,6 +26,8 @@ cov.txt
 # Build
 node_modules
 build
+# A source folder, not an output: the tsdown base the platform packages build with.
+!packages/shared/src/build/
 dist
 dist-ssr
 *.local
