@@ -202,14 +202,21 @@ version, to the latest version the command line carries (or `--to <version>`). I
 safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`,
 `applyPlans` (`applyPlan` for several plans, with one undo list) and the install command.
 
-1. **Detect** (`detectVersion.ts`): the package the app is on, of those the steps start from or
-   end on, newest first, and its version: from `node_modules/<package>/package.json`, or the lowest
-   version of the range in `package.json`, whichever is higher (an install behind `package.json`
-   means the app was moved and not installed yet, which keeps a second run a no-op).
-2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from the app's package and version,
-   the step whose `from` matches (`startPackages`: its package, or one of its family), then from
-   where it ends (`endOf`), until the target. No step for the
-   version is a message: already there (status `nothing`), a version no step starts from, or a
+1. **Detect** (`detectVersion.ts`, `detectStart`): the oldest version the app is on. A package's
+   version is the one in `node_modules/<package>/package.json`, or the lowest version of the range
+   in `package.json`, whichever is higher (an install behind `package.json` means the app was moved
+   and not installed yet, which keeps a second run a no-op). The steps are tried by `to.version`,
+   the earliest first, and a step's packages in its own order: the first step whose `from` matches a
+   package the app lists is where the run starts, so an app on `@soroush.tech/design-system` 2.x
+   and `@gild-ui/vue` 0.1 starts at 2.x, not 0.1. A step the app took is passed over: it lists the
+   step's `to.package` at `to.version` or later (the 2.x step keeps the old package when a file
+   still reads one of its files). With no step matching, the package the app lists of those the
+   steps start from or end on, newest first: it is on the target, or no step starts from it.
+2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from where the app starts, the step
+   whose `from` matches (`startPackages`: its package, or one of its family), then from where it
+   ends (`endOf`), until the target: every step from the oldest, none skipped, each on what the one
+   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> ...`).
+   No step for the version is a message: already there (status `nothing`), a version no step starts from, or a
    `--to` no step ends at (status `refused`). A `--to` that is a prerelease of a step's version
    (`0.1.0-alpha.4` of `0.1.0`, `targetSteps`) makes that step end on it: the app's package and the
    packages of its scope the step adds at its own version (`^0.1.0`) take the prerelease exactly,

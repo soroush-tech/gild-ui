@@ -5,7 +5,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { startPackages } from '../../chain'
+import { filterAppFiles } from '../../../detect/ignore'
+import { buildChain, startPackages } from '../../chain'
+import { detectStart } from '../../detectVersion'
 import { planChain } from '../../simulate'
 import { runMigrate } from '../../migrate'
 import { STEPS } from '../index'
@@ -139,8 +141,76 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
     expect(readTree(root)).toMatchObject(outcome.tree)
     await expectSecondRunChangesNothing(
       root,
-      step,
+      [step],
       `Already on ${start.package} 0.2.0: migrate has nothing to do.\n`
+    )
+  })
+})
+
+// An app half moved: on `@soroush.tech/design-system` 2.x and on `@gild-ui/vue` 0.1. The runner
+// starts from the oldest version it is on, so one run takes the first step, then this one over the
+// files the first left: `reports.json` holds the reports of both, each with its step.
+describe('the chain from 2.x over the fixture half-moved', () => {
+  const folder = join(ROOT, 'half-moved')
+  const before = readTree(join(folder, 'before'))
+  const listFiles = (tree: Tree) => () =>
+    filterAppFiles(Object.keys(tree).sort(), (path) => tree[path])
+  const start = detectStart(createTestApp(before), JSON.parse(before['package.json']), STEPS)
+  const result = buildChain(STEPS, start as { package: string; version: string })
+  const chain = 'chain' in result ? result.chain : []
+  const plans = planChain(
+    chain,
+    { readFile: (path) => before[path], listFiles: listFiles(before) },
+    PM,
+    start as { package: string; version: string }
+  )
+  const tree = { ...before }
+  for (const { plan } of plans) {
+    for (const edit of plan.edits) tree[edit.path] = edit.after
+    for (const file of plan.creates) tree[file.path] = file.content
+  }
+  const reports = plans.flatMap(({ step: { id }, reports: items }) =>
+    items.map(({ path, line, code }) => ({ step: id, path, line, id: code }))
+  )
+
+  if (process.env.UPDATE_FIXTURES) {
+    writeTree(join(folder, 'after'), tree)
+    writeFileSync(join(folder, 'reports.json'), `${JSON.stringify(reports, null, 2)}\n`)
+  }
+
+  it('starts from 2.x, not from the Gild UI package the app lists, and takes both steps', () => {
+    expect(start).toMatchObject({ package: '@soroush.tech/design-system', version: '2.2.0' })
+    expect(chain.map(({ id }) => id)).toEqual(['gild-ui-0.1.0', 'gild-ui-0.2.0'])
+    // The second step reads what the first wrote: the TransferList it moved to @gild-ui/react.
+    expect(plans[1].plan.edits.map(({ path }) => path)).toEqual(['package.json'])
+    expect(plans[1].reports.map(({ path, code }) => `${path} ${code}`)).toEqual([
+      'src/Teams.tsx CMP-012',
+    ])
+  })
+
+  it('makes exactly the files of after, and reports exactly reports.json', () => {
+    expect(tree).toEqual(readTree(join(folder, 'after')))
+    expect(reports).toEqual(JSON.parse(readFileSync(join(folder, 'reports.json'), 'utf8')))
+    const json = JSON.parse(tree['package.json'])
+    expect(json.dependencies['@soroush.tech/design-system']).toBeUndefined()
+    expect(json.dependencies['@gild-ui/react']).toBe('^0.2.0')
+    expect(json.dependencies['@gild-ui/vue']).toBe('^0.2.0')
+  })
+
+  it('moves a copy through the runner in one run, and a second run changes nothing', async () => {
+    const root = createTestApp(before)
+    const first = createTestIo(root)
+    expect(await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io)).toBe(
+      2
+    )
+    expect(first.getOutput()).toContain(
+      'from @soroush.tech/design-system 2.2.0 to @gild-ui/react 0.2.0 in 2 steps:'
+    )
+    expect(readTree(root)).toMatchObject(tree)
+    await expectSecondRunChangesNothing(
+      root,
+      STEPS,
+      'Already on @gild-ui/react 0.2.0: migrate has nothing to do.\n'
     )
   })
 })

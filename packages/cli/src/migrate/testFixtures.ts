@@ -34,19 +34,19 @@ const mtimesOf = (root: string, tree: Tree) =>
   Object.keys(tree).map((path) => statSync(join(root, path)).mtimeMs)
 
 /**
- * Runs `step` again over the app at `root`, which it has moved: it says `output` and nothing else,
- * runs nothing, and writes no file, not even the same text.
+ * Runs `steps` again over the app at `root`, which they have moved: it says `output` and nothing
+ * else, runs nothing, and writes no file, not even the same text.
  */
 export async function expectSecondRunChangesNothing(
   root: string,
-  step: MigrationStep,
+  steps: readonly MigrationStep[],
   output: string
 ): Promise<void> {
   const written = readTree(root)
   const mtimes = mtimesOf(root, written)
   const second = createTestIo(root)
   expect(
-    await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, second.io, [step])
+    await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, second.io, steps)
   ).toBe(3)
   expect(second.getOutput()).toBe(output)
   expect(second.commands).toEqual([])

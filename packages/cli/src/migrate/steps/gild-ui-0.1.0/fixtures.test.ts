@@ -165,7 +165,7 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
     }
     await expectSecondRunChangesNothing(
       root,
-      step,
+      [step],
       'Already on @gild-ui/react 0.1.0: migrate has nothing to do.\n'
     )
   })

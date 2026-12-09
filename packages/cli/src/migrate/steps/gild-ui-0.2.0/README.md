@@ -50,5 +50,8 @@ TextInput's `inputProps`, a ContextMenu's `onClose`, a ToggleButtonGroup right t
 list one platform package each and nothing of React; `transfer-list` is a React app that uses
 `TransferList` in each shape the report reads. `step.test.ts` runs the step over each `before`,
 compares the files and the reports with `after` and `reports.json`, and moves a copy through the
-runner twice: the second run changes nothing. After a change of the step,
+runner twice: the second run changes nothing. `half-moved` lists `@soroush.tech/design-system` 2.x
+and `@gild-ui/vue` 0.1: the runner starts from the oldest, so it takes the first step and then this
+one, which reports the `TransferList` the first moved to `@gild-ui/react`; its `reports.json` names
+each report's step. After a change of the step,
 `UPDATE_FIXTURES=1 pnpm vitest run` writes `after` and `reports.json`: read the diff.

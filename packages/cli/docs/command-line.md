@@ -297,11 +297,13 @@ npx @soroush.design/cli migrate
 ```
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
-the latest version the command line knows. It reads the version the app is on - of
-`@gild-ui/react`, or of any package of the family it lists, from `node_modules`, or from the range
-in `package.json` - and picks the migration steps from there to
-the target. Each step starts from the exact state it expects, so an app several versions behind
-takes each step in turn.
+the latest version the command line knows, step by step: 2.x to Gild UI 0.1.0, then 0.2.0, then
+each later release, as every breaking release adds its step. It reads the versions the app is on -
+of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from
+`node_modules`, or from the range in `package.json` - and starts from the oldest: an app that
+lists `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1 takes the step to 0.1.0 first.
+Each step runs on the app as the one before it left it, so an app several versions behind takes
+every step in turn, in one run.
 
 | Option           | What it does                                              |
 | ---------------- | --------------------------------------------------------- |
@@ -638,4 +640,5 @@ The fixes of 0.2 that change what an app shows, which no line of the code shows:
   component, as it does off a tag (UmberStyle 0.16).
 
 The step's folder, `src/migrate/steps/gild-ui-0.2.0/`, holds its fixtures: an app of the family, an
-app of only Vue, one of only React Native, and one that uses `TransferList`.
+app of only Vue, one of only React Native, one that uses `TransferList`, and one half moved, on
+`@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1, which takes both steps in one run.

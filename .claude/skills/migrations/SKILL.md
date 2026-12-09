@@ -21,6 +21,13 @@ that ends on it, with fixtures. **The CLI is released with it**: `@soroush.desig
 the lockstep set, so it has a version and release notes of its own, and an app only gets the
 step when that release is on npm.
 
+**Every step joins the chain.** `migrate` goes step by step from the oldest version the app is on:
+`@soroush.tech/design-system` 2.x -> 0.1.0 -> 0.2.0 -> each later release, every step on what the
+one before left, so a new step starts from where the latest one ends (its `from.range`) and
+replaces none. Never skip an older start: an app that lists packages of two versions (2.x and a
+0.1 package) starts from the older (`detectStart`), and a step must stay right for an app that took
+the steps before it in the same run, not only for one installed at its `from`.
+
 Breaking, for the check, compares the family's shared version (the `lockstep` set) with npm's
 `latest` of `@gild-ui/react`:
 

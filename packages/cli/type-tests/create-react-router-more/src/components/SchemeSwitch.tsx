@@ -6,8 +6,8 @@ import { useSwitchTheme } from '@gild-ui/react/useSwitchTheme'
 
 /**
  * The switch between the light and the dark theme, on when dark, with the scheme's icon. The browser
- * keeps the choice, and the page's head applies it before the first paint; the name is known once
- * the page has hydrated, so the switch shows the default until then.
+ * keeps the choice; the page renders only in the browser, so the provider restores it before the
+ * app's first paint, and the switch shows it from the first frame.
  */
 export function SchemeSwitch() {
   const [scheme, setTheme] = useSwitchTheme()

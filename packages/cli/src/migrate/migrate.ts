@@ -8,8 +8,8 @@ import { detectPackageManager, listAppFiles, readPackageJson, readText } from '.
 import { isApproved } from '../init'
 import type { Io } from '../io'
 import { createInstallAllCommand, type PackageManager } from '../plan/planInit'
-import { detectAppVersion } from './detectVersion'
-import { buildChain, endOf, orderSteps, startPackages, targetSteps } from './chain'
+import { detectStart } from './detectVersion'
+import { buildChain, endOf, orderSteps, targetSteps } from './chain'
 import { formatChecklist, formatStepPlans } from './formatMigration'
 import { createFormatCommand, findFormatter, type FormatterName } from './formatter'
 import { planChain, StepError, type StepPlan } from './simulate'
@@ -59,14 +59,6 @@ export interface MigrationReport {
   formatter: { name: FormatterName; formatted: boolean } | null
   /** Why it was refused or stopped: the step's id, or `null` when it is no step's. */
   error?: { step: string | null; message: string }
-}
-
-/** The packages the steps start from or end on, the newest first. */
-function listPackages(steps: readonly MigrationStep[]): string[] {
-  const names = orderSteps(steps)
-    .reverse()
-    .flatMap((step) => [step.to.package, ...startPackages(step)])
-  return [...new Set(names)]
 }
 
 /** Plans the chain on the app in `root`: the plans, or the step error that stopped it. */
@@ -168,9 +160,9 @@ function describePlan(
 }
 
 /**
- * Moves the app in `io.cwd` forward: finds the version it is on, builds the chain of `steps` to the
- * target, plans every step on the app as the steps before it leave it, shows the plan, and applies
- * it only after a yes - step by step, then one install. It runs no git. With `--json` it prints
+ * Moves the app in `io.cwd` forward: finds the oldest version it is on, builds the chain of `steps`
+ * to the target, plans every step on the app as the steps before it leave it, shows the plan, and
+ * applies it only after a yes - step by step, then one install. It runs no git. With `--json` it prints
  * the run as one JSON object and nothing else on stdout, and never asks. Returns the exit code.
  */
 export async function runMigrate(
@@ -215,7 +207,7 @@ async function migrate(
     io.write('This release of migrate has no steps yet, so it changes nothing.\n')
     return { ...report, status: 'nothing' }
   }
-  const detected = detectAppVersion(root, packageJson, listPackages(steps))
+  const detected = detectStart(root, packageJson, steps)
   if (typeof detected === 'string') return refuse(detected)
   report.from = { package: detected.package, version: detected.version }
   const targeted = targetSteps(steps, options.to)
