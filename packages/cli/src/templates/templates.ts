@@ -97,7 +97,7 @@ export function createProvidersSource({
 }: {
   readonly children?: ReactNode
   /** The theme shown while none is chosen: its name in themes, or 'system' to follow the system. */
-  readonly defaultTheme?: keyof typeof themes | 'system'
+  readonly defaultTheme?: ThemeSetProviderProps<typeof themes>['defaultTheme']
 }`
     : `{ children, defaultTheme = '${scheme}' }`
   const provider = isTypeScript
@@ -190,7 +190,7 @@ export function createHybridProvidersSource({
 }: {
   readonly children?: ReactNode
   /** The theme shown while none is chosen: its name in themes, or 'system' to follow the system. */
-  readonly defaultTheme?: keyof typeof themes | 'system'
+  readonly defaultTheme?: ThemeSetProviderProps<typeof themes>['defaultTheme']
 }`
     : `{ children, defaultTheme = '${scheme}' }`
   const provider = isTypeScript
