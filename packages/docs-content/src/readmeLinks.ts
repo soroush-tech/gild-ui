@@ -44,7 +44,10 @@ export const platformReadmeFile = (
   section: PlatformSection,
   name: string,
   member?: string
-): string => `packages/${sections[section].dir}/src/${name}/${member ? `${member}/` : ''}README.md`
+): string => {
+  const folder = member ? `${name}/${member}` : name
+  return `packages/${sections[section].dir}/src/${folder}/README.md`
+}
 
 const componentFiles = new Map(allDocComponents.map((item) => [readmeFileOf(item), item]))
 
