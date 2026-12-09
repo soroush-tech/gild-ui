@@ -32,8 +32,10 @@ export interface OverlayTest {
   escape(): void
   /** The screen reader's escape on the element of this test id: a phone's alone. */
   accessibilityEscape(testId: string): void
-  /** Lays the page (the web) or the app (a phone) out from right to left, or not. */
-  setRtl(isRtl: boolean): void
+  /** Lays the page (the web) or the app (a phone) out from right to left. */
+  setRtl(): void
+  /** Lays the page (the web) or the app (a phone) out from left to right again. */
+  setLtr(): void
   /** A pointer comes to rest on the element: the mouse on the web, a phone's pointer device (`onHoverIn`). */
   hover(testId: string): void
   /** The pointer leaves the element. */

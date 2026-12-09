@@ -11,9 +11,9 @@ type Props = Record<string, unknown>
 const slotStyles =
   (slot: string) =>
   (props: Props): WebStyleObject | null =>
-    props.themeName === undefined
-      ? null
-      : (themeStyles(String(props.themeName), slot, undefined)(props) as WebStyleObject)
+    typeof props.themeName === 'string'
+      ? (themeStyles(props.themeName, slot, undefined)(props) as WebStyleObject)
+      : null
 
 // The native input of a control: in the markup for the form, the keyboard and the screen reader, and
 // not seen. It takes a `style` of a sheet and a class, and the theme's looks of the slot `input`, as
@@ -68,7 +68,7 @@ function WebControlRoot({
   onPressOut: _onPressOut,
   children,
   ...props
-}: ControlRootProps) {
+}: Readonly<ControlRootProps>) {
   const inputRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
     inputRef.current!.indeterminate = indeterminate

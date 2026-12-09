@@ -41,7 +41,7 @@ const callIfAny = (testId: string, name: string, ...args: unknown[]) => {
 
 /** The host the stand-in rendered for a test id: its element, which names it. */
 const hostOf = (testId: string) => {
-  const element = document.querySelector(`[data-host][data-testid="${testId}"]`)
+  const element = document.querySelector<HTMLElement>(`[data-host][data-testid="${testId}"]`)
   if (element === null) throw new Error(`No host rendered with the testID "${testId}".`)
   return element
 }
@@ -56,7 +56,7 @@ const drawnStyle = (style: Record<string, unknown>) =>
 export const platform: PlatformTest = {
   platform: 'native',
   select: (choices) => choices.native,
-  hostName: (testId) => hostOf(testId).getAttribute('data-host') ?? '',
+  hostName: (testId) => hostOf(testId).dataset.host ?? '',
   hostProps: (testId) => hostProps(testId),
   painted: (testId) => drawnStyle(painted(testId)),
   textOf: (testId) => hostOf(testId).textContent ?? '',

@@ -128,10 +128,11 @@ const sidebarItemState: ItemStyle = ({
   const isOutlined = itemVariant === 'outlined' && !isStacked
   const isFilled = isSelected === true && !isStacked && itemVariant !== 'plain'
   const isWashed = !disabled && itemVariant !== 'plain'
+  const outline = isSelected ? main : theme.border.light
   return {
     borderWidth: theme.borderWidths.thin,
     borderStyle: 'solid',
-    borderColor: isOutlined ? (isSelected ? main : theme.border.light) : 'transparent',
+    borderColor: isOutlined ? outline : 'transparent',
     borderRadius: theme.radii.sq,
     ...(disabled && { opacity: 0.5 }),
     ...(isFilled && { backgroundColor: alpha(main, 0.16) }),

@@ -17,7 +17,7 @@ export interface CollapseRootStyleProps {
 type Size = 'height' | 'width'
 type Percent = `${number}%`
 
-const isPercent = (value: string): value is Percent => /^-?\d*\.?\d+%$/.test(value)
+const isPercent = (value: string): value is Percent => /^-?(?:\d+(?:\.\d+)?|\.\d+)%$/.test(value)
 
 /** Whether a collapsed size is nothing: closed, the root is then hidden. */
 export const isCollapsedToNothing = (collapsedSize: string | number) =>
@@ -41,6 +41,17 @@ const collapsedTo = (size: Size, collapsedSize: string | number): SharedStyleObj
   }
 }
 
+/** The size the root is drawn at: the collapsed size closed; open, the content's once it is laid out. */
+const drawnSize = (
+  size: Size,
+  isClosed: boolean,
+  collapsedSize: string | number,
+  contentSize: number | undefined
+): SharedStyleObject => {
+  if (isClosed) return collapsedTo(size, collapsedSize)
+  return contentSize === undefined ? {} : sized(size, contentSize)
+}
+
 /**
  * The root: it cuts off its content and moves its size, a number at both ends: the collapsed size closed,
  * the content's as it was laid out open, so content that grows while open is followed. Closed at nothing,
@@ -56,11 +67,7 @@ export const collapseRootStyles: readonly [
     const size = collapseSizeOf(orientation)
     const isClosed = status === 'exited' || status === 'exiting'
     const isHidden = status === 'exited' && isCollapsedToNothing(collapsedSize)
-    const { web, ...drawn } = isClosed
-      ? collapsedTo(size, collapsedSize)
-      : contentSize === undefined
-        ? {}
-        : sized(size, contentSize)
+    const { web, ...drawn } = drawnSize(size, isClosed, collapsedSize, contentSize)
     return {
       flexDirection: orientation === 'horizontal' ? 'row' : 'column',
       transitionProperty: size,

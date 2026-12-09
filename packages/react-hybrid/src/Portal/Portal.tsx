@@ -1,6 +1,6 @@
 'use client'
 
-import { BasePortal, PortalHost as BasePortalHost } from '../base'
+import { BasePortal } from '../base'
 import type { PortalProps } from '../../../react/src/Portal/Portal.types'
 
 /**
@@ -13,8 +13,7 @@ export function Portal({ children, container }: Readonly<PortalProps>) {
   return <BasePortal container={container}>{children}</BasePortal>
 }
 
-/**
- * The place the portals inside it render into, on a phone: render it once at the root of the app, inside
- * its `ThemeProvider`, around the screens. On the web it renders its children, so one app runs on both.
- */
-export const PortalHost = BasePortalHost
+// `PortalHost`: the place the portals inside it render into, on a phone. Render it once at the root of the
+// app, inside its `ThemeProvider`, around the screens. On the web it renders its children, so one app
+// runs on both.
+export { PortalHost } from '../base'

@@ -25,7 +25,7 @@ const scrollHeight = (height: number) =>
   })()
 
 afterEach(() => {
-  overlay.setRtl(false)
+  overlay.setLtr()
 })
 
 describe('measureInWindow', () => {
@@ -48,7 +48,7 @@ describe('measureInWindow', () => {
 
   it('reads right to left as the page (the web) or the app (a phone) lays out', () => {
     const onMeasure = vi.fn()
-    overlay.setRtl(true)
+    overlay.setRtl()
     render(<Measured onMeasure={onMeasure} />)
     overlay.placeHost('box', { top: 0, left: 0, width: 1, height: 1 })
     platform.press('box')

@@ -87,7 +87,7 @@ const keyEvent = (key: string, nativeEvent: unknown) => ({
  */
 const phoneField = (tag: string | undefined, props: Props): Props => {
   const { value, onKeyDown, onSubmitEditing, onAdjust, host, autoComplete } = props as {
-    value?: unknown
+    value?: string | number
     onKeyDown?: KeyHandler
     onSubmitEditing?: (event: unknown) => void
     onAdjust?: Step
@@ -213,7 +213,8 @@ const mapPropsOf =
       tag !== undefined &&
       own !== 'pressable' &&
       !(own === 'scrollView' && hostOfTag(tag) === 'view')
-    const host = isTagged ? hostOfTag(tag) : isPressed ? 'pressable' : own
+    const untagged = isPressed ? 'pressable' : own
+    const host = isTagged ? hostOfTag(tag) : untagged
     const element = as !== undefined && tag === undefined ? as : hosts[host]
     const pressed = props['aria-pressed']
     return {

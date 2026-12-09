@@ -102,7 +102,7 @@ const placeOf = () => {
 }
 
 afterEach(() => {
-  overlay.setRtl(false)
+  overlay.setLtr()
   platform.resizeWindow()
 })
 
@@ -475,7 +475,7 @@ describe('FabMenu', () => {
     const rtl = (props: Partial<FabMenuProps> = {}) => <Direction dir="rtl">{ui(props)}</Direction>
 
     it('draws the layout of its direction: the start edge is the right', () => {
-      overlay.setRtl(true)
+      overlay.setRtl()
       renderThemed(rtl({ defaultOpen: true }))
       lay({ trigger: { ...middle, left: 300 } })
       // Toward the end, the window's left, there is less room: the column lines up with the end edge.
@@ -485,7 +485,7 @@ describe('FabMenu', () => {
     })
 
     it('measures the side a row goes to by its direction: left is the start, the window right', () => {
-      overlay.setRtl(true)
+      overlay.setRtl()
       renderThemed(rtl({ direction: 'left', defaultOpen: true }))
       lay({ trigger: { ...middle, left: 60 } })
       expect(placeOf()).toMatchObject({ flexDirection: 'row' })
@@ -494,7 +494,7 @@ describe('FabMenu', () => {
     })
 
     it('walks a row with its arrows the other way, on the web', () => {
-      overlay.setRtl(true)
+      overlay.setRtl()
       renderThemed(rtl({ direction: 'left' }))
       lay()
       platform.press('trigger')

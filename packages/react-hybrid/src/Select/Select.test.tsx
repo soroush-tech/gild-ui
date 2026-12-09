@@ -62,7 +62,7 @@ const surface = { width: 200, height: 120 }
 const trigger = { top: 100, left: 50, width: 160, height: 30 }
 
 afterEach(() => {
-  overlay.setRtl(false)
+  overlay.setLtr()
 })
 
 describe('Select', () => {
@@ -303,7 +303,7 @@ describe('Select', () => {
   it('places the list along the right edge of the field, right to left', () => {
     mount(field())
     platform.press('field')
-    overlay.setRtl(true)
+    overlay.setRtl()
     overlay.placeHost('field', { ...trigger, left: 150 })
     overlay.layOutAround('listbox', { surface, layer: window })
     expect(overlay.placedAround('listbox')).toMatchObject({ top: 130, left: 110 })

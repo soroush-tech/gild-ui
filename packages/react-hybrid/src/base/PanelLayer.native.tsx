@@ -1,4 +1,4 @@
-import { createElement, type ReactElement } from 'react'
+import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { View } from 'react-native'
 import { styled } from 'umber-style/react-native'
 import type { DrawerAnchor } from '@gild-ui/shared/props/Drawer'
@@ -30,7 +30,7 @@ const Layer = styled(View, { label: 'PanelLayer' })(
     flexDirection: anchor === 'left' || anchor === 'right' ? 'row' : 'column',
     justifyContent: anchor === 'left' || anchor === 'top' ? 'flex-start' : 'flex-end',
   })
-)
+) as unknown as ComponentType<{ anchor: DrawerAnchor; children?: ReactNode }>
 
 // A backdrop that is pressed and not seen, with `hasBackdrop` off.
 const sheet = StyleSheet.create({ clear: { opacity: 0 } })
@@ -46,23 +46,13 @@ export const PanelLayer: PanelLayerComponent = ({
   duration,
   onDismiss,
   children,
-}) =>
-  createElement(
-    BasePortal,
-    null,
-    createElement(
-      Layer,
-      { anchor } as never,
-      isShown &&
-        createElement(Backdrop, {
-          onClick: onDismiss,
-          style: hasBackdrop ? undefined : sheet.clear,
-        }),
-      createElement(Slide, {
-        isShown,
-        direction: SLIDE[anchor],
-        timeout: duration,
-        children: children as ReactElement,
-      })
-    )
-  )
+}) => (
+  <BasePortal>
+    <Layer anchor={anchor}>
+      {isShown && <Backdrop onClick={onDismiss} style={hasBackdrop ? undefined : sheet.clear} />}
+      <Slide isShown={isShown} direction={SLIDE[anchor]} timeout={duration}>
+        {children as ReactElement}
+      </Slide>
+    </Layer>
+  </BasePortal>
+)

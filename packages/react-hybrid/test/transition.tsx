@@ -198,7 +198,7 @@ export function transitionCases(
     const onEntered = vi.fn()
     const { rerender } = mountTransition(ui({ onEntered }))
     // A phone's stand-in view is given its node, which the callbacks need.
-    void moved().node
+    moved()
     platform.reduceMotion(true)
     try {
       rerender(ui({ onEntered, isShown: true }))

@@ -71,9 +71,11 @@ export const overlay: OverlayTest = {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
   },
   accessibilityEscape: () => {},
-  setRtl: (isRtl) => {
-    if (isRtl) document.documentElement.setAttribute('dir', 'rtl')
-    else document.documentElement.removeAttribute('dir')
+  setRtl: () => {
+    document.documentElement.setAttribute('dir', 'rtl')
+  },
+  setLtr: () => {
+    document.documentElement.removeAttribute('dir')
   },
   hover: (testId) => {
     fireEvent.mouseEnter(screen.getByTestId(testId))

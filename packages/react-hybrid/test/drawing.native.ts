@@ -5,8 +5,8 @@ import type { Drawing } from './drawing.types'
 export const drawing: Drawing = (testId) => {
   const root = document.querySelector(`[data-host][data-testid="${testId}"]`)
   if (root === null) throw new Error(`No host rendered with the testID "${testId}".`)
-  return [...root.querySelectorAll('[data-drawing]')].map((element) => {
+  return [...root.querySelectorAll<HTMLElement>('[data-drawing]')].map((element) => {
     const { children: _children, ...props } = propsOfDrawing(element)
-    return { name: (element.getAttribute('data-drawing') ?? '').toLowerCase(), props }
+    return { name: (element.dataset.drawing ?? '').toLowerCase(), props }
   })
 }

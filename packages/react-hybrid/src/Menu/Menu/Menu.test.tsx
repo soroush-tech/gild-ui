@@ -59,7 +59,7 @@ const leave = () =>
   })()
 
 afterEach(() => {
-  overlay.setRtl(false)
+  overlay.setLtr()
 })
 
 describe('Menu', () => {
@@ -409,7 +409,7 @@ describe('Menu on the web', () => {
     renderThemed(ui({ defaultOpen: true, onStep, onKeyDown }))
     keyed('cut', 'ArrowRight')
     keyed('cut', 'ArrowLeft')
-    overlay.setRtl(true)
+    overlay.setRtl()
     keyed('cut', 'ArrowRight')
     expect(onStep.mock.calls).toEqual(platform.select({ web: [[1], [-1], [-1]], native: [] }))
     expect(onKeyDown).toHaveBeenCalledTimes(platform.select({ web: 3, native: 0 }))

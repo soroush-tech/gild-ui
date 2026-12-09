@@ -59,7 +59,7 @@ function WebPressable({
   onPointerLeave,
   onPointerCancel,
   ...props
-}: BasePressableProps) {
+}: Readonly<BasePressableProps>) {
   const isPressing = useRef(false)
   // Space went down held back by the own handler: its way up is no press either.
   const isSpaceHeldBack = useRef(false)

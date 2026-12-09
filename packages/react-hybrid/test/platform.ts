@@ -148,13 +148,13 @@ export const platform: PlatformTest = {
   },
   screenReaderFocus: () => [],
   layersOf: (testId) => {
-    const classes = [...screen.getByTestId(testId).classList].map((name) => `.${name}`)
+    const classes = new Set([...screen.getByTestId(testId).classList].map((name) => `.${name}`))
     const layers = [...document.styleSheets].flatMap((sheet) =>
       [...sheet.cssRules]
         .filter(isLayer)
         .flatMap((layer) =>
           [...layer.cssRules].some(
-            (rule) => rule instanceof CSSStyleRule && classes.includes(rule.selectorText)
+            (rule) => rule instanceof CSSStyleRule && classes.has(rule.selectorText)
           )
             ? [layer.name]
             : []

@@ -8,8 +8,8 @@ type Escape = (event: KeyboardEvent) => void
 const open: { current: Escape }[] = []
 
 const handleKeyDown = (event: KeyboardEvent) => {
-  // `keyCode` 229 is a key an input method is still composing with: it is not Escape yet.
-  if (event.key !== 'Escape' || event.keyCode === 229) return
+  // A key an input method is still composing with is not Escape yet.
+  if (event.key !== 'Escape' || event.isComposing) return
   open.at(-1)!.current(event)
 }
 

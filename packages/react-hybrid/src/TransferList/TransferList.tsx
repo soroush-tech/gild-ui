@@ -102,8 +102,8 @@ interface ListProps {
   hasSelectAll: boolean
   getCountLabel: (checked: number, total: number) => string
   size: TransferListChevronStyleProps['size']
-  color?: TransferListProps['color']
-  textColor?: TransferListProps['textColor']
+  color?: NonNullable<TransferListProps['color']>
+  textColor?: NonNullable<TransferListProps['textColor']>
   disabled: boolean
   isError: boolean
   slotProps?: SlotProps<TransferListSlot>

@@ -51,7 +51,7 @@ const window = { top: 0, left: 0, width: 400, height: 800 }
 const anchorRect = { top: 10, left: 20, width: 30, height: 40 }
 
 afterEach(() => {
-  overlay.setRtl(false)
+  overlay.setLtr()
   platform.resizeWindow()
 })
 
@@ -88,7 +88,7 @@ describe('useAnchoredLayout', () => {
   })
 
   it("reads right to left: the anchor's page on the web, the app on a phone", () => {
-    overlay.setRtl(true)
+    overlay.setRtl()
     render(<Placed anchor={overlay.anchorAt(anchorRect)} />)
     overlay.layOut('surface', { surface, layer: window })
     expect(latest()!.placement!.context!.isRtl).toBe(true)

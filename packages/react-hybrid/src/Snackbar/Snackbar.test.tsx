@@ -73,10 +73,10 @@ describe('Snackbar', () => {
     const { rerender } = mount(ui({ isOpen: true }))
     tick(0)
     // A phone's stand-in view is given its node, which the transition's end needs.
-    void platform.mover('status').node
+    platform.mover('status')
     rerender(ui({ isOpen: false }))
     tick(0)
-    expect(screen.queryByTestId('status')).not.toBeNull()
+    expect(screen.getByTestId('status')).toBeTruthy()
     tick(5000)
     expect(screen.queryByTestId('status')).toBeNull()
   })
@@ -84,7 +84,7 @@ describe('Snackbar', () => {
   it('hides itself after its time, and closes itself when it is not controlled', () => {
     const onClose = vi.fn()
     mount(ui({ defaultOpen: true, autoHideDuration: 1000, onClose }))
-    void platform.mover('status').node
+    platform.mover('status')
     tick(999)
     expect(onClose).not.toHaveBeenCalled()
     tick(1)
@@ -112,7 +112,7 @@ describe('Snackbar', () => {
     mount(ui({ defaultOpen: true, onClose }))
     overlay.pressOutside()
     expect(onClose).toHaveBeenCalledTimes(platform.select({ web: 1, native: 0 }))
-    expect(screen.queryByTestId('status')).not.toBeNull()
+    expect(screen.getByTestId('status')).toBeTruthy()
     overlay.escape()
     expect(onClose.mock.calls.map(([, reason]) => reason)).toEqual(
       platform.select({ web: ['clickaway', 'escapeKeyDown'], native: [] })

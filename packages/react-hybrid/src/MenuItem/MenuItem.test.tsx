@@ -482,7 +482,7 @@ describe('MenuItem on the web', () => {
     </MenuList>
   )
 
-  afterEach(() => overlay.setRtl(false))
+  afterEach(() => overlay.setLtr())
 
   it('chooses a row by Enter on the way down and Space on the way up', () => {
     const onSelect = vi.fn()
@@ -565,7 +565,7 @@ describe('MenuItem on the web', () => {
   })
 
   it('swaps the inward and outward keys right to left, and leaves the row own keys to its list', () => {
-    overlay.setRtl(true)
+    overlay.setRtl()
     renderThemed(menu)
     platform.focus('share')
     key('share', { key: 'ArrowLeft' })

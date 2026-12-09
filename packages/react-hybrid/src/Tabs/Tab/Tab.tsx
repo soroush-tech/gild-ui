@@ -19,7 +19,13 @@ import { Icon } from '../../Icon'
 import { mergeOverrides } from '../../style/overrides'
 import { styled } from '../../style/styled'
 import { Tooltip } from '../../Tooltip'
-import { TabIndexContext, useTabLayout, useTabsContext } from '../TabsContext'
+import {
+  TabIndexContext,
+  useTabLayout,
+  useTabsContext,
+  type TabsContextValue,
+  type TabValue,
+} from '../TabsContext'
 import {
   tabCloseStyles,
   tabIconStyles,
@@ -71,6 +77,43 @@ const TabClose = styled(BasePressable, {
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
 /**
+ * What a tab is to assistive technology: in a tablist a `tab`, the selected one alone in the web's tab
+ * order (the arrows move between them); in a navigation a button or a link, its current page marked.
+ */
+const tabSemantics = (tabs: TabsContextValue, value: TabValue, isSelected: boolean) =>
+  tabs.isNavigation
+    ? { 'aria-current': isSelected ? 'page' : undefined }
+    : {
+        role: 'tab',
+        'aria-selected': isSelected,
+        'aria-controls': tabs.getPanelId(value),
+        tabIndex: select({ web: value === tabs.focusableValue ? 0 : -1, native: undefined }),
+      }
+
+/**
+ * The close button: the pointer's alone on the web, hidden from assistive technology (Delete closes the
+ * focused tab), or when it `isAnnounced` a button named by `closeLabel`; on a phone, which has no Delete
+ * key, always a named button, on the selected tab alone.
+ */
+const closeButtonProps = (
+  isAnnounced: boolean | undefined,
+  closeLabel: TabProps['closeLabel'],
+  isSelected: boolean
+) =>
+  select({
+    web: {
+      'aria-hidden': isAnnounced ? undefined : true,
+      'aria-label': isAnnounced ? closeLabel : undefined,
+      tabIndex: -1,
+    },
+    native: {
+      'aria-label': closeLabel,
+      'aria-hidden': isSelected ? undefined : true,
+      disabled: !isSelected,
+    },
+  })
+
+/**
  * One tab of a `Tabs`. In a `tablist` it is a `tab` with `aria-selected` and `aria-controls`, the
  * selected one alone in the page's tab order on the web; in a navigation (`Tabs as="nav"`) a button or
  * a link marked `aria-current="page"` when it is the current one (`aria-selected` to a phone's screen
@@ -109,7 +152,7 @@ export function Tab({
   const index = useContext(TabIndexContext)
   const value = valueProp ?? index
   const isSelected = tabs.selectedValue === value
-  const { isNavigation, select: choose, rowProps } = tabs
+  const { select: choose, rowProps } = tabs
   // As a table cell's: the tab's own value, then its row's, then the theme's for every tab, then the
   // row's resolved one.
   const color = colorProp ?? rowProps.color ?? dp.color ?? tabs.color
@@ -158,33 +201,9 @@ export function Tab({
     rowPaddingBottom: tabs.rowPaddingBottom,
   }
 
-  // A tab of a tablist is a `tab`, the selected one alone in the web's tab order (the arrows move
-  // between them); a navigation's is a button or a link, its current page marked.
-  const semantics = isNavigation
-    ? { 'aria-current': isSelected ? 'page' : undefined }
-    : {
-        role: 'tab',
-        'aria-selected': isSelected,
-        'aria-controls': tabs.getPanelId(value),
-        tabIndex: select({ web: value === tabs.focusableValue ? 0 : -1, native: undefined }),
-      }
-
-  // The close button: the pointer's alone on the web, hidden from assistive technology (Delete closes
-  // the focused tab), or with `shouldAnnounceClose` a button named by `closeLabel`; on a phone, which
-  // has no Delete key, always a named button, on the selected tab alone.
+  const semantics = tabSemantics(tabs, value, isSelected)
   const isAnnounced = tabs.shouldAnnounceClose
-  const closeProps = select({
-    web: {
-      'aria-hidden': isAnnounced ? undefined : true,
-      'aria-label': isAnnounced ? closeLabel : undefined,
-      tabIndex: -1,
-    },
-    native: {
-      'aria-label': closeLabel,
-      'aria-hidden': isSelected ? undefined : true,
-      disabled: !isSelected,
-    },
-  })
+  const closeProps = closeButtonProps(isAnnounced, closeLabel, isSelected)
 
   const iconSlot =
     icon == null ? null : (

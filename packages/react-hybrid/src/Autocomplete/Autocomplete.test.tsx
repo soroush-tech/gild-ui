@@ -73,7 +73,7 @@ const pressNamed = (label: string) =>
 const hex = (color: string) => color.toLowerCase()
 
 afterEach(() => {
-  overlay.setRtl(false)
+  overlay.setLtr()
 })
 
 describe('Autocomplete', () => {
@@ -330,7 +330,7 @@ describe('Autocomplete', () => {
       zIndex: darkTheme.zOrder.modal,
       backgroundColor: hex(darkTheme.background.modal),
     })
-    overlay.setRtl(true)
+    overlay.setRtl()
     overlay.layOut('popup', sizes)
     expect(overlay.placedAt('popup')).toMatchObject({ top: 132, left: 90 })
   })

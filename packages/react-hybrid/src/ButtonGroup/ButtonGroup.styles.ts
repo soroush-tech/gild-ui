@@ -69,6 +69,23 @@ const cornersOf = (
 }
 
 /**
+ * The seam on the start (or top) edge of a button after the first: a negative margin of `overlap` that
+ * collapses the doubled border, and the seam's colour.
+ */
+const seamOf = (
+  orientation: ButtonGroupOrientation,
+  overlap: ReturnType<typeof negate>,
+  divider: string
+): SharedStyleObject =>
+  orientation === 'vertical'
+    ? { marginTop: overlap, borderTopColor: divider }
+    : {
+        marginInlineStart: overlap,
+        web: { borderInlineStartColor: divider },
+        native: { borderStartColor: divider },
+      }
+
+/**
  * The look a button draws for its place in a group, after its own: the group's radius on its outer
  * corners only, every inner corner square; from the second button on, a negative margin that collapses
  * the doubled border, and the seam's colour on its start (or top) edge; a share of a full width.
@@ -82,17 +99,9 @@ export const buttonGroupItemStyles: SharedStyleFunction<
   const radius = theme.radii[borderRadius ?? themeDefault(theme, 'borderRadius', 'md')]
   const isLeading = position === 'first' || position === 'only'
   const isTrailing = position === 'last' || position === 'only'
-  const divider = dividerColor(theme, variant, color)
-  const overlap = negate(theme.borderWidths.thin)
-  const seam: SharedStyleObject | null = isLeading
+  const seam = isLeading
     ? null
-    : orientation === 'vertical'
-      ? { marginTop: overlap, borderTopColor: divider }
-      : {
-          marginInlineStart: overlap,
-          web: { borderInlineStartColor: divider },
-          native: { borderStartColor: divider },
-        }
+    : seamOf(orientation, negate(theme.borderWidths.thin), dividerColor(theme, variant, color))
   return {
     ...cornersOf(orientation, isLeading, isTrailing, radius),
     ...seam,

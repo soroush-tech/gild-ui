@@ -19,5 +19,5 @@ export const installMatchMedia = () => {
 /** Whether the user asks for less motion, from now on; the listeners are told. */
 export const setReducedMotion = (value: boolean) => {
   isReduced = value
-  for (const listener of [...listeners]) listener()
+  for (const listener of listeners) listener()
 }

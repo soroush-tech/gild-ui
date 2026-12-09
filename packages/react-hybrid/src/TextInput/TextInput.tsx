@@ -111,6 +111,9 @@ export function TextInput({
   const rootClassName = [className, classes?.root].filter(Boolean).join(' ') || undefined
   // The element in place of the field's own: one line only, as a field of many lines is the platform's.
   const host = isTextarea ? undefined : (inputComponent ?? components?.Input)
+  // One character wide unless asked for more: the field is as wide as `theme.defaults.inputMinWidth`,
+  // as every input is, not as wide as twenty characters of its font. None with a host of its own.
+  const defaultInputSize = host ? undefined : 1
   const tone = textColor ? theme.text[textColor] : theme.palette[color].main
   const { onFocus, onBlur } = inputProps ?? {}
 
@@ -151,9 +154,7 @@ export function TextInput({
         type={isTextarea ? undefined : type}
         rows={isMultiline && rows !== undefined ? Number(rows) : undefined}
         cols={isTextarea ? 1 : undefined}
-        // One character wide unless asked for more: the field is as wide as `theme.defaults.inputMinWidth`,
-        // as every input is, not as wide as twenty characters of its font.
-        inputSize={isTextarea ? undefined : (inputSize ?? (host ? undefined : 1))}
+        inputSize={isTextarea ? undefined : (inputSize ?? defaultInputSize)}
         autoResize={isAutoResize || undefined}
         minRows={isAutoResize ? (minRows ?? rows) : undefined}
         maxRows={isAutoResize ? maxRows : undefined}

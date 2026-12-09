@@ -34,13 +34,10 @@ const sameDefaults = (defaults: ThemeDefaults) => {
 // a server too, where `useMemo` keeps nothing between renders), and a phone's binding converts a theme
 // once for each object. A theme that needs nothing added is its own derived theme on the web, so the
 // theme the app gave `configure` is the very object its provider gives the engine.
-const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) =>
-  platformTheme(
-    defaults === noDefaults && 'up' in theme.breakpoints
-      ? theme
-      : createTheme(theme, defaults === noDefaults ? {} : { defaults })
-  )
-)
+const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
+  if (defaults !== noDefaults) return platformTheme(createTheme(theme, { defaults }))
+  return platformTheme('up' in theme.breakpoints ? theme : createTheme(theme, {}))
+})
 
 // The same for each theme of a set: one record for each record of themes and `defaults`.
 const allWithDefaults = derivedBy(

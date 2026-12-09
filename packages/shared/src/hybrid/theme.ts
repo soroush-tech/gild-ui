@@ -64,7 +64,7 @@ export const toPhoneTheme = <T extends Theme>(theme: T): T => ({
  * A length of the web as a phone's points, for a style's `native` part: a `rem` (`'1.25rem'`) is 16
  * points, as the binding for phones reads one; a `px` length or a number is its number.
  */
-export const lengthInPoints = (length: string | number): number =>
-  typeof length === 'number'
-    ? length
-    : Number.parseFloat(length) * (length.endsWith('rem') ? EM_POINTS : 1)
+export const lengthInPoints = (length: string | number): number => {
+  if (typeof length === 'number') return length
+  return Number.parseFloat(length) * (length.endsWith('rem') ? EM_POINTS : 1)
+}

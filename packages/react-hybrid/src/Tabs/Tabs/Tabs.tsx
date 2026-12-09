@@ -114,8 +114,7 @@ const IS_SELECTION_ANIMATED = select({ web: false, native: true })
 const NO_TABS: readonly TabValue[] = []
 
 const isSameLayout = (before: LayoutRectangle | undefined, after: LayoutRectangle) =>
-  before !== undefined &&
-  before.x === after.x &&
+  before?.x === after.x &&
   before.y === after.y &&
   before.width === after.width &&
   before.height === after.height

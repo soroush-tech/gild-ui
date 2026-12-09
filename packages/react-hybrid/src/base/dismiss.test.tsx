@@ -27,7 +27,7 @@ function Layer({
 }
 
 /** A key of the web on the focused element, which a phone has none of. */
-const keyOnWeb = (init: KeyboardEventInit & { keyCode?: number }) =>
+const keyOnWeb = (init: KeyboardEventInit) =>
   platform.select({ web: () => fireEvent.keyDown(document.body, init), native: () => {} })()
 
 describe('useDismiss', () => {
@@ -71,7 +71,7 @@ describe('useDismiss', () => {
     const onEscape = vi.fn()
     render(<Layer id="layer" onEscape={onEscape} />)
     keyOnWeb({ key: 'Enter' })
-    keyOnWeb({ key: 'Escape', keyCode: 229 })
+    keyOnWeb({ key: 'Escape', isComposing: true })
     expect(onEscape).not.toHaveBeenCalled()
   })
 

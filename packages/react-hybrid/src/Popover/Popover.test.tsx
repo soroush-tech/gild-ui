@@ -40,7 +40,7 @@ const open = (props: Partial<PopoverProps> = {}) => {
 }
 
 afterEach(() => {
-  overlay.setRtl(false)
+  overlay.setLtr()
   platform.resizeWindow()
 })
 
@@ -100,7 +100,7 @@ describe('Popover', () => {
   })
 
   it('reads its horizontal origins from the right, right to left: the placement is the mirror', () => {
-    overlay.setRtl(true)
+    overlay.setRtl()
     open({ anchorEl: overlay.anchorAt({ ...anchorRect, left: 250 }) as HTMLElement })
     // The surface's start (its right edge) meets the anchor's start (its right edge, at 290).
     expect(overlay.placedAt('positioner')).toMatchObject({

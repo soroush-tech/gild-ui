@@ -40,7 +40,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   vi.useRealTimers()
-  overlay.setRtl(false)
+  overlay.setLtr()
   platform.resizeWindow()
 })
 
@@ -263,11 +263,11 @@ describe('Tooltip', () => {
     )
     overlay.hover('one')
     tick(100)
-    expect(screen.queryByTestId('first')).not.toBeNull()
+    expect(screen.getByTestId('first')).toBeTruthy()
     overlay.hover('two')
     tick(0)
     expect(screen.queryByTestId('first')).toBeNull()
-    expect(screen.queryByTestId('second')).not.toBeNull()
+    expect(screen.getByTestId('second')).toBeTruthy()
   })
 
   it('takes the window of a group from the theme', () => {

@@ -1,4 +1,4 @@
-import { createElement, type ReactElement } from 'react'
+import { createElement, Fragment, type ReactElement } from 'react'
 import { camelCased, iconData, type IconData, type IconShape } from '@gild-ui/shared/icons/icons'
 import type { IconName } from '@gild-ui/shared/props/Icon'
 import { BaseCircle, BaseLine, BasePath, BasePolyline, BaseRect, BaseSvg } from '../base/Svg'
@@ -18,11 +18,12 @@ const SHAPES: Record<IconShape[0], BaseShapeComponent<SVGElement>> = {
   polyline: BasePolyline,
 }
 
-/** The shapes of an icon, in order: the children of its drawing. */
-export const iconShapes = ({ shapes }: IconData): ReactElement[] =>
-  // The shapes are fixed, never reordered: their place is their key.
-  shapes.map(([tag, attributes], index) =>
-    createElement(SHAPES[tag], { key: index, ...camelCased(attributes) })
+/** The shapes of an icon, in order: the children of its drawing, a fixed list that needs no keys. */
+export const iconShapes = ({ shapes }: IconData): ReactElement =>
+  createElement(
+    Fragment,
+    null,
+    ...shapes.map(([tag, attributes]) => createElement(SHAPES[tag], camelCased(attributes)))
   )
 
 const draw =

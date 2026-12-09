@@ -77,7 +77,8 @@ export const overlay: OverlayTest = {
       call(testId, 'onAccessibilityEscape')
     })
   },
-  setRtl,
+  setRtl: () => setRtl(true),
+  setLtr: () => setRtl(false),
   hover: (testId) => act(() => call(testId, 'onHoverIn', { nativeEvent: {} })),
   unhover: (testId) => act(() => call(testId, 'onHoverOut', { nativeEvent: {} })),
   hold: (testId) => act(() => call(testId, 'onLongPress', { nativeEvent: {} })),
