@@ -52,7 +52,9 @@ without a step.
 
 1. **The folder and the interface.** `steps/gild-ui-<version>/index.ts` exports
    `step: MigrationStep` (`src/migrate/step.ts`): `{ id, from: { package, range }, to: { package, version }, summary, followUp?, plan(app) }`.
-   `id` is the folder name; `range` is a version with `x` (`2.x`, `0.1.x`); `plan` only reads
+   `id` is the folder name; `range` is a version with `x` (`2.x`, `0.1.x`); `package` is one
+   package, or the packages of a family released at one version with `to.package` among them (an
+   app on any of them takes the step and stays on its own package, as in `gild-ui-0.2.0`); `plan` only reads
    `app` (`packageJson`, `readFile`, `listFiles`) and answers with `Change`s - `create`, `edit`
    (the whole new text), `dependency` (`add`, `update`, `remove`; package.json is changed only
    this way) and `report`. A step never writes.

@@ -6,7 +6,7 @@ import { nodeFileSystem, type FileSystem } from '../apply/fileSystem'
 import { createTestApp, createTestIo } from '../testApp'
 import { runMigrate, type MigrateOptions } from './migrate'
 import type { MigrationStep } from './step'
-import { STEP_THREE, STEP_TWO, TEST_APP_FILES, TEST_STEPS } from './testSteps'
+import { STEP_FAMILY, STEP_THREE, STEP_TWO, TEST_APP_FILES, TEST_STEPS } from './testSteps'
 
 const YES: MigrateOptions = { isConfirmed: true, isDryRun: false, isJson: false, to: undefined }
 const read = (root: string, path: string) => readFileSync(join(root, path), 'utf8')
@@ -115,6 +115,28 @@ describe('runMigrate', () => {
     expect(second.getOutput()).toBe(
       'Already on @test/a 3.0.0-alpha.4: migrate has nothing to do.\n'
     )
+  })
+
+  it('moves an app on one package of a family, keeps it on it, and a second run does nothing', async () => {
+    const root = createTestApp({
+      'package.json': JSON.stringify({ name: 'b-app', dependencies: { '@test/b': '^3.1.0' } }),
+    })
+    const first = createTestIo(root)
+    expect(await runMigrate(YES, first.io, [STEP_FAMILY])).toBe(0)
+    expect(first.getOutput()).toContain(
+      'migrate will move b-app from @test/b 3.1.0 to @test/b 4.0.0 in 1 step:'
+    )
+    expect(first.getOutput()).toContain('  @test/b 3.1.0 -> @test/b 4.0.0\n')
+    expect(first.getOutput()).toContain('Done: b-app is on @test/b 4.0.0.')
+    expect(dependencies(root)).toEqual({ '@test/b': '^4.0.0' })
+
+    const second = createTestIo(root)
+    expect(await runMigrate({ ...YES, isJson: true }, second.io, [STEP_FAMILY])).toBe(3)
+    expect(JSON.parse(second.getOutput())).toMatchObject({
+      status: 'nothing',
+      from: { package: '@test/b', version: '4.0.0' },
+      to: { package: '@test/b', version: '4.0.0' },
+    })
   })
 
   it('shows the plan and writes nothing on --dry-run', async () => {

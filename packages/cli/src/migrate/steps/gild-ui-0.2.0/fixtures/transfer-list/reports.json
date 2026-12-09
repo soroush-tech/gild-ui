@@ -1,0 +1,27 @@
+[
+  {
+    "path": "src/main.tsx",
+    "line": 9,
+    "id": "CMP-012"
+  },
+  {
+    "path": "src/teams/Teams.tsx",
+    "line": 5,
+    "id": "CMP-012"
+  },
+  {
+    "path": "src/teams/Teams.tsx",
+    "line": 12,
+    "id": "CMP-012"
+  },
+  {
+    "path": "src/teams/index.ts",
+    "line": 3,
+    "id": "CMP-012"
+  },
+  {
+    "path": "src/teams/picker.ts",
+    "line": 5,
+    "id": "CMP-012"
+  }
+]

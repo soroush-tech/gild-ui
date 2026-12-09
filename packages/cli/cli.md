@@ -207,7 +207,8 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
    version of the range in `package.json`, whichever is higher (an install behind `package.json`
    means the app was moved and not installed yet, which keeps a second run a no-op).
 2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from the app's package and version,
-   the step whose `from` matches, then from where it ends, until the target. No step for the
+   the step whose `from` matches (`startPackages`: its package, or one of its family), then from
+   where it ends (`endOf`), until the target. No step for the
    version is a message: already there (status `nothing`), a version no step starts from, or a
    `--to` no step ends at (status `refused`). A `--to` that is a prerelease of a step's version
    (`0.1.0-alpha.4` of `0.1.0`, `targetSteps`) makes that step end on it: the app's package and the
@@ -218,7 +219,10 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
    it leave it, so step 2 reads step 1's edits; nothing is written between steps. After a step's
    own changes the runner moves the app to the step's `to`: its package takes `^to.version` in the
    section the former one was in, and the former one goes (unless the step adds it itself, to keep
-   it). The files a step is given are the app's own (`listAppFiles`, `detect/ignore.ts`): none in a
+   it). A step whose `from.package` is a list - a family released at one version, `to.package` among
+   them, as `gild-ui-0.2.0` - moves in place: the runner sets `to.package` and the app's own package
+   where the app lists them, the step the rest of the family, and the app is on its own package
+   after it, so an app of only `@gild-ui/vue` is moved, and a second run finds it there. The files a step is given are the app's own (`listAppFiles`, `detect/ignore.ts`): none in a
    folder of build output or dependencies, and none that a `.gitignore` ignores, read up to the root
    of the app's repository with no git command. The output (`formatMigration.ts`) is
    grouped by step: dependencies, creations and edits as diffs, and the report items to decide.
@@ -292,7 +296,8 @@ nothing to do. A wrong command line is `1`.
 
 A step is `src/migrate/steps/<id>/index.ts` exporting a `MigrationStep` (`step.ts`):
 `{ id, from: { package, range }, to: { package, version }, summary, followUp?, plan(app) => Change[] }`.
-`range` is a version with `x` (`2.x`, `0.1.x`). `plan` only reads `app` (`packageJson`,
+`range` is a version with `x` (`2.x`, `0.1.x`); `package` is one package, or the list of a family
+(see Plan above). `plan` only reads `app` (`packageJson`,
 `readFile`, `listFiles`) and answers with `Change`s: `create`, `edit` (the whole new text),
 `dependency` (`add`, `update`, `remove`; package.json is changed only this way) and `report` (a
 file and line that need a person, with a `code`: the stable id of its kind, which `--json` prints). To add one: write the folder (with `fixtures/before` and

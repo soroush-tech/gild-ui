@@ -9,7 +9,7 @@ import { isApproved } from '../init'
 import type { Io } from '../io'
 import { createInstallAllCommand, type PackageManager } from '../plan/planInit'
 import { detectAppVersion } from './detectVersion'
-import { buildChain, orderSteps, targetSteps } from './chain'
+import { buildChain, endOf, orderSteps, startPackages, targetSteps } from './chain'
 import { formatChecklist, formatStepPlans } from './formatMigration'
 import { createFormatCommand, findFormatter, type FormatterName } from './formatter'
 import { planChain, StepError, type StepPlan } from './simulate'
@@ -65,7 +65,7 @@ export interface MigrationReport {
 function listPackages(steps: readonly MigrationStep[]): string[] {
   const names = orderSteps(steps)
     .reverse()
-    .flatMap((step) => [step.to.package, step.from.package])
+    .flatMap((step) => [step.to.package, ...startPackages(step)])
   return [...new Set(names)]
 }
 
@@ -220,7 +220,8 @@ async function migrate(
   report.from = { package: detected.package, version: detected.version }
   const targeted = targetSteps(steps, options.to)
   const goal = options.to ?? orderSteps(targeted).at(-1)!.to.version
-  report.to = targeted.find((step) => step.to.version === goal)?.to ?? null
+  const goalStep = targeted.find((step) => step.to.version === goal)
+  report.to = goalStep ? endOf(goalStep, detected) : null
   const result = buildChain(targeted, detected, options.to)
   if ('message' in result) {
     if (result.code !== 0) return refuse(result.message)
@@ -235,7 +236,7 @@ async function migrate(
   if (plans instanceof StepError) {
     return refuse(`migrate stopped, and changed nothing: ${plans.message}`, plans.stepId)
   }
-  const last = result.chain.at(-1)!.to
+  const last = endOf(result.chain.at(-1)!, detected)
   io.write(describePlan(packageJson.name ?? 'this app', detected, last, plans))
   const planned: MigrationReport = { ...report, status: 'planned', steps: plans.map(reportStep) }
   planned.changedFiles = [

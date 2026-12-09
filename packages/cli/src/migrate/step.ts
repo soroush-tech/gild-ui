@@ -46,9 +46,11 @@ export interface MigrationStep {
   id: string
   /**
    * The versions it starts from. `range` is a version with `x` for what may vary: `2.x`,
-   * `0.1.x`, or one exact version.
+   * `0.1.x`, or one exact version. `package` is one package, or the packages of a family released
+   * at one version, `to.package` among them: an app on any of them at `range` takes the step, and
+   * is on its own package at `to.version` after it.
    */
-  from: { package: string; range: string }
+  from: { package: string | readonly string[]; range: string }
   /** The package and the exact version the app is on after it. */
   to: { package: string; version: string }
   /** One line for the plan: what the step moves. */

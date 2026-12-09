@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { editDependencies, planChain, StepError, type AppFiles } from './simulate'
 import type { Change, MigrationStep } from './step'
-import { STEP_THREE, STEP_TWO, TEST_APP_FILES, TEST_STEPS } from './testSteps'
+import { STEP_FAMILY, STEP_THREE, STEP_TWO, TEST_APP_FILES, TEST_STEPS } from './testSteps'
 
 const NPM = { name: 'npm' as const, isYarnBerry: false }
 const START = { package: '@test/a', version: '1.2.0' }
@@ -118,6 +118,25 @@ describe('planChain', () => {
     expect(only.dependencies.map(({ action, name }) => `${action} ${name}`)).toEqual([
       'add @test/a',
       'remove @test/former',
+    ])
+  })
+
+  it('moves a family in place: the app keeps its own package, and gets none it did not list', () => {
+    const files = {
+      'package.json': JSON.stringify({
+        dependencies: { '@test/c': '^3.0.0' },
+        devDependencies: { '@test/b': '~3.1.0' },
+      }),
+    }
+    const start = { package: '@test/b', version: '3.1.0' }
+    const [only] = planChain([STEP_FAMILY], createDisk(files), NPM, start)
+    expect(JSON.parse(only.plan.edits[0].after)).toEqual({
+      dependencies: { '@test/c': '^4.0.0' },
+      devDependencies: { '@test/b': '^4.0.0' },
+    })
+    expect(only.dependencies.map(({ action, name }) => `${action} ${name}`)).toEqual([
+      'update @test/c',
+      'update @test/b',
     ])
   })
 

@@ -297,8 +297,9 @@ npx @soroush.design/cli migrate
 ```
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
-the latest version the command line knows. It reads the version the app is on - from
-`node_modules`, or from the range in `package.json` - and picks the migration steps from there to
+the latest version the command line knows. It reads the version the app is on - of
+`@gild-ui/react`, or of any package of the family it lists, from `node_modules`, or from the range
+in `package.json` - and picks the migration steps from there to
 the target. Each step starts from the exact state it expects, so an app several versions behind
 takes each step in turn.
 
@@ -603,3 +604,38 @@ The types:
 
 The step's folder, `src/migrate/steps/gild-ui-0.1.0/`, holds the inventory it works from, the
 fixtures it is tested on (the documentation app of 2.2.0 and the files `init` wrote) and a README.
+
+### From Gild UI 0.1 to 0.2
+
+The step `gild-ui-0.2.0` moves an app on any package of the family at 0.1: `@gild-ui/react`,
+`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown`, `@gild-ui/vue`, `@gild-ui/vue-markdown`,
+`@gild-ui/react-native` or `@gild-ui/react-native-markdown`, so an app of only Vue or only React
+Native is moved too. Every one of them the app lists goes from `^0.1.0` to `^0.2.0`, in the section
+it is in; `@gild-ui/react-hybrid` is new in 0.2 and no app has it yet. The props, the entry points
+and the themes are the same, so no line of the code is edited.
+
+**What it leaves to you**
+
+- **Each use of `TransferList`**, of `@gild-ui/react`, `@gild-ui/vue` or `@gild-ui/react-native`:
+  an element (`<TransferList ...>`, a tag of a Vue template, `transfer-list` too), a call that takes
+  it (`h(TransferList, ...)`, `styled(TransferList)`), an `import()` of its entry, an export of it,
+  and an import nothing in the file uses. Its lists have no padding or shadow of their own any more,
+  which they had by mistake: if the app relied on the 16px padding inside the lists, add it with
+  `slotProps.list` or `theme.components.TransferList.styleOverrides.list`.
+
+#### What to check once the app runs on 0.2
+
+The fixes of 0.2 that change what an app shows, which no line of the code shows:
+
+- An `AppBar`'s `size` sets its padding and font size and no longer reaches the layout props of the
+  `Flex` under it.
+- A `TextInput` keeps the `placeholder` and `type` of its `inputProps` when its own are not set.
+- A `ContextMenu` closed by Escape or a chosen row calls `onClose` once (Vue emits `close` once),
+  with its first reason.
+- A `ToggleButtonGroup` right to left (the page's `dir` or a `Direction`, with no `rtl()`) marks the
+  selected button on its start edge, where it marked its end.
+- In Vue, `styled` over a component with a `shouldForwardProp` keeps the filtered props off that
+  component, as it does off a tag (UmberStyle 0.16).
+
+The step's folder, `src/migrate/steps/gild-ui-0.2.0/`, holds its fixtures: an app of the family, an
+app of only Vue, one of only React Native, and one that uses `TransferList`.
