@@ -256,7 +256,7 @@ export const FabMenu = defineComponent<FabMenuProps, FabMenuEmits, string, Slots
               maxHeight,
               ...mergeOverrides(slotProps?.list),
             },
-            () => items.map(zoomed)
+            () => items.map((item, index) => zoomed(item, index))
           ),
           h(
             Fab,

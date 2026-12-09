@@ -137,8 +137,9 @@ export const Default: Story = {
   }),
 }
 
-// The caption on a bar of the stories below.
-const barCaption = (text: string, padding: { px?: number; py?: number } = { px: 2, py: 1.5 }) =>
+// The caption on a bar of the stories below, and its padding unless it is given another.
+const CAPTION_PADDING = { px: 2, py: 1.5 }
+const barCaption = (text: string, padding: { px?: number; py?: number } = CAPTION_PADDING) =>
   h(Flex, { flexDirection: 'row', alignItems: 'center', ...padding }, () =>
     h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => text)
   )

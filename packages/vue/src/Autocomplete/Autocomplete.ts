@@ -338,7 +338,9 @@ export const Autocomplete = defineComponent<
         })
       }
       const tags = () =>
-        h(AutocompleteTags, mergeOverrides(slotProps?.tags), () => state.selected.map(tag))
+        h(AutocompleteTags, mergeOverrides(slotProps?.tags), () =>
+          state.selected.map((option, index) => tag(option, index))
+        )
 
       const frameChildren = [
         props.multiple === true && state.selected.length > 0 ? tags() : null,
