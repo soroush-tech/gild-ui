@@ -694,9 +694,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
-      chromatic:
-        specifier: ^18.16.0
-        version: 18.16.0
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -794,9 +791,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
-      chromatic:
-        specifier: ^18.16.0
-        version: 18.16.0
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -1299,9 +1293,6 @@ importers:
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.46)(vue@3.5.46(typescript@7.0.2))
-      chromatic:
-        specifier: ^18.16.0
-        version: 18.16.0
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1
@@ -5579,22 +5570,6 @@ packages:
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
-
-  chromatic@18.16.0:
-    resolution: {integrity: sha512-GlQHJRdj7GKp5r6W+J3UWVBj5u+8qpi+Sm9cC/8N8Ex8IeY77xOvnqyZHE0LWyoFCm652Ga5BoOWroRxyoqkAw==}
-    engines: {node: '>=22.0.0'}
-    hasBin: true
-    peerDependencies:
-      '@chromatic-com/cypress': ^0.*.* || ^1.0.0
-      '@chromatic-com/playwright': ^0.*.* || ^1.0.0
-      '@chromatic-com/vitest': ^0.*.* || ^1.0.0
-    peerDependenciesMeta:
-      '@chromatic-com/cypress':
-        optional: true
-      '@chromatic-com/playwright':
-        optional: true
-      '@chromatic-com/vitest':
-        optional: true
 
   ci-info@3.9.0:
     resolution: {integrity: sha512-NIxF55hv4nSqQswkAeiOi1r83xy8JldOFDTWiug55KBu9Jnblncd2U6ViHmYgHf01TPZS77NJBhBMKdWj9HQMQ==}
@@ -14000,10 +13975,6 @@ snapshots:
   chokidar@5.0.0:
     dependencies:
       readdirp: 5.1.1
-
-  chromatic@18.16.0:
-    dependencies:
-      semver: 7.8.6
 
   ci-info@3.9.0: {}
 

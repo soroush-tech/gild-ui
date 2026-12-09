@@ -164,8 +164,6 @@ major as `@gild-ui/react`'s), set up as the web's is ([`../react/design-system.m
 - `pnpm test:storybook` runs every story's play function and accessibility check (`a11y.test: 'error'`) in
   Chromium, twice: the `storybook` project of `vitest.config.ts` in `darkTheme`, `storybook-light` in
   `lightTheme`. `pnpm test` and `pnpm test:coverage` run them too, as in CI.
-- **Chromatic**: `.github/workflows/chromatic.yml` publishes it to a project of its own (the secret
-  `CHROMATIC_VUE_PROJECT_TOKEN` of the `chromatic` environment), in the modes the preview names.
 - A new component adds its story file.
 
 ## Adding a component

@@ -271,8 +271,6 @@ The web build has a Storybook of its own, set up as `@gild-ui/react`'s
   Chromium, twice: the `storybook` project of `vitest.storybook.config.ts` in `darkTheme`, `storybook-light`
   in `lightTheme`. It is a config of its own, so `pnpm test` (and the pre-commit hook) runs the two platform
   runs alone; `pnpm test:coverage` ends with it, as CI runs it.
-- **Chromatic**: `.github/workflows/chromatic.yml` publishes it to a project of its own (the secret
-  `CHROMATIC_HYBRID_PROJECT_TOKEN` of the `chromatic` environment), in the modes the preview names.
 
 ## Known limits
 

@@ -101,7 +101,7 @@ const darkShadows = Array.from({ length: 25 }, (_, elevation) =>
   generateBoxShadow(elevation, '#00000066')
 )
 
-// Chromatic-style pill buttons app-wide; label loses the uppercase treatment.
+// Pill buttons app-wide; label loses the uppercase treatment.
 const components = {
   Button: {
     styleOverrides: {

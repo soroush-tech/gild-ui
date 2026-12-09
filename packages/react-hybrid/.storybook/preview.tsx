@@ -1,5 +1,4 @@
 import type { Preview } from '@storybook/react-vite'
-import isChromatic from 'chromatic/isChromatic'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { Global, type StyleTheme } from '@gild-ui/react-hybrid'
 import { configure, globalStyles, rtl } from '@gild-ui/react-hybrid/engine'
@@ -31,9 +30,9 @@ const writePlugin = (isOn: boolean): boolean => {
   }
 }
 
-// The toolbar's values travel in the preview's URL (`globals=direction:rtl;rtlPlugin:on`), as
-// Chromatic loads each mode and as a shared link opens: the plugin is read from there first, so a
-// preview loaded in a mode is configured for it with no reload, else from the tab's last choice.
+// The toolbar's values travel in the preview's URL (`globals=direction:rtl;rtlPlugin:on`), as a
+// shared link opens: the plugin is read from there first, so a preview loaded with it is configured
+// for it with no reload, else from the tab's last choice.
 const PLUGIN_GLOBAL = /(^|;)rtlPlugin:(on|off)(?=;|$)/
 
 const readUrlPlugin = (): boolean | undefined => {
@@ -89,18 +88,6 @@ const preview: Preview = {
       // 'off' - skip a11y checks entirely
       test: 'error',
     },
-
-    // Chromatic captures every story in each mode: left to right in both themes; right to left,
-    // without the plugin and with it, in the dark theme only - the direction changes no color, and
-    // the plugin changes nothing left to right.
-    chromatic: {
-      modes: {
-        'left to right, light': { theme: 'light', direction: 'ltr', rtlPlugin: 'off' },
-        'left to right, dark': { theme: 'dark', direction: 'ltr', rtlPlugin: 'off' },
-        'right to left': { theme: 'dark', direction: 'rtl', rtlPlugin: 'off' },
-        'right to left, rtl() plugin': { theme: 'dark', direction: 'rtl', rtlPlugin: 'on' },
-      },
-    },
   },
   globalTypes: {
     theme: {
@@ -144,9 +131,8 @@ const preview: Preview = {
   decorators: [
     (Story, { globals, viewMode, id }) => {
       const isOn = globals.rtlPlugin === 'on'
-      // Configured the other way: keep the choice and load the preview again, configured with it -
-      // never inside Chromatic, which loads each mode with its values in the URL already.
-      if (isOn !== isPluginOn && !isChromatic()) {
+      // Configured the other way: keep the choice and load the preview again, configured with it.
+      if (isOn !== isPluginOn) {
         writePlugin(isOn)
         window.location.replace(withPlugin(isOn))
         return <></>

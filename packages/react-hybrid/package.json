@@ -1587,7 +1587,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "chromatic": "^18.16.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.96.0",
     "playwright": "^1.65.1",
