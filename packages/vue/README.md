@@ -74,7 +74,9 @@ const name = ref('')
 `ThemeProvider` takes one theme (`:theme`), or every theme of the app (`:themes`, with `default-theme`), of
 which the page shows the one the visitor chose: `useSwitchTheme()`, called in `setup`, returns
 `[name, setTheme]` (`name` a ref, `undefined` on a server and until mount), and `setTheme('dark')` stores the
-choice and switches the page through CSS, with no styled component rendered again. In a server-rendered
+choice and switches the page through CSS, with no styled component rendered again. Given `themes`, the
+provider reads them and `theme`, the name to show, once, when it is set up: under a `theme`, `name` is that
+name after mount. In a server-rendered
 page, `ThemeScript` in the head puts the stored choice on `<html>` before the first paint:
 
 ```vue

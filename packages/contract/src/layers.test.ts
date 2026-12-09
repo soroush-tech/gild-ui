@@ -338,6 +338,10 @@ describe('hybridSources', () => {
     )
     write('react-hybrid/src/engine/bridge.ts', "declare module 'umber-style/react-hybrid' {}\n")
     write(
+      'react-hybrid/src/engine/themeScript.ts',
+      "export { ThemeScript } from 'umber-style/react-hybrid'\n"
+    )
+    write(
       'react-hybrid/src/engine/animated.native.ts',
       "import 'umber-style/react-native/animated'\n"
     )

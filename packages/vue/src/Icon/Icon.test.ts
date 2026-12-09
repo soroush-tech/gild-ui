@@ -70,6 +70,20 @@ describe('Icon', () => {
     expect(rulesOf(svg.element)).toContain('margin:var(--gild-space-2)')
   })
 
+  it('passes its glyph through as, and the filter of its root keeps the style props off the glyph too', () => {
+    const svg = mountComponent(Icon, { name: 'add', color: 'secondary', size: 'sm', m: 2 }).find(
+      'svg'
+    )
+    expect(Object.keys(svg.attributes()).sort()).toEqual([
+      'aria-hidden',
+      'class',
+      'fill',
+      'viewBox',
+      'xmlns',
+    ])
+    expect(svg.findAll('path')).toHaveLength(1)
+  })
+
   it('takes a class and a style', () => {
     const svg = mountComponent(Icon, { name: 'hub', class: 'mine', style: sheet.own }).find('svg')
     expect(svg.classes()).toContain('mine')

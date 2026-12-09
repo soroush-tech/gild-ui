@@ -294,10 +294,10 @@ const HYBRID_SCOPED = /^@umber-style\/(?:rtl|is-prop-valid)(?:\/|$)/
 /**
  * The sources of `@gild-ui/react-hybrid` keep each platform to its files: `react-native` and the
  * engine's binding for phones in a `.native` file only, the web's binding and `react-dom` in a web twin
- * only (a file whose `.native` twin exists), the hybrid entry in `src/engine/styleEngine.ts` and
- * `src/engine/bridge.ts` only, `umber-style/testing` in a test only, no scoped engine package but
- * `@umber-style/rtl` and `@umber-style/is-prop-valid`, and no `styled('<tag>')` outside the web twins
- * of `src/base` (a phone has no tags). Nothing of the package imports a file of `@gild-ui/react-native`
+ * only (a file whose `.native` twin exists), the hybrid entry in `src/engine/styleEngine.ts`,
+ * `src/engine/bridge.ts` and `src/engine/themeScript.ts` only, `umber-style/testing` in a test only, no
+ * scoped engine package but `@umber-style/rtl` and `@umber-style/is-prop-valid`, and no `styled('<tag>')`
+ * outside the web twins of `src/base` (a phone has no tags). Nothing of the package imports a file of `@gild-ui/react-native`
  * but its tests' stand-in of `react-native`.
  */
 export const hybridSources = (packagesDir: string): LayerCheck => {
@@ -326,7 +326,11 @@ export const hybridSources = (packagesDir: string): LayerCheck => {
       )
         return !isWebTwin
       if (specifier === 'umber-style/react-hybrid')
-        return !['src/engine/styleEngine.ts', 'src/engine/bridge.ts'].includes(path)
+        return ![
+          'src/engine/styleEngine.ts',
+          'src/engine/bridge.ts',
+          'src/engine/themeScript.ts',
+        ].includes(path)
       if (specifier === 'umber-style/testing') return !isTest
       return specifier.startsWith('@umber-style/') && !HYBRID_SCOPED.test(specifier)
     }

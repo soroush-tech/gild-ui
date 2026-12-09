@@ -7,20 +7,26 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 // The platform as React Native's bundler resolves it: `react-native` is the stand-in of
 // `@gild-ui/react-native`'s tests (host components that record their props), the engine's hybrid entry is
-// its binding for phones, its animated entry, which loads the animation library, is a driver of the
-// tests, and the vector drawing library is a stand-in that records the props of each drawing.
+// its file under the `react-native` condition (the binding for phones, and a `ThemeScript` that renders
+// nothing), its animated entry, which loads the animation library, is a driver of the tests, and the
+// vector drawing library is a stand-in that records the props of each drawing.
 const standIn = here('../react-native/vitest.react-native.ts')
 const animatedStandIn = here('./test/animated.ts')
 const svgStandIn = here('./test/svg.tsx')
 const phone: Plugin = {
   name: 'phone',
   enforce: 'pre',
-  resolveId(source, importer, options) {
+  async resolveId(source, importer, options) {
     if (source === 'react-native') return standIn
     if (source === 'react-native-svg') return svgStandIn
     if (source === 'umber-style/react-native/animated') return animatedStandIn
-    if (source === 'umber-style/react-hybrid')
-      return this.resolve('umber-style/react-native', importer, { ...options, skipSelf: true })
+    if (source === 'umber-style/react-hybrid') {
+      const binding = await this.resolve('umber-style/react-native', importer, {
+        ...options,
+        skipSelf: true,
+      })
+      return binding && binding.id.replace(/react-native(\.[cm]?js)$/, 'react-hybrid-native$1')
+    }
     return null
   },
 }

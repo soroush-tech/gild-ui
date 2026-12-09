@@ -813,11 +813,11 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.16.0-alpha.0",
-    "@umber-style/core": "0.16.0-alpha.0",
-    "@umber-style/is-prop-valid": "0.16.0-alpha.0",
-    "@umber-style/rtl": "0.16.0-alpha.0",
-    "@umber-style/vue": "0.16.0-alpha.0"
+    "@umber-style/cache": "0.16.1-alpha.0",
+    "@umber-style/core": "0.16.1-alpha.0",
+    "@umber-style/is-prop-valid": "0.16.1-alpha.0",
+    "@umber-style/rtl": "0.16.1-alpha.0",
+    "@umber-style/vue": "0.16.1-alpha.0"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

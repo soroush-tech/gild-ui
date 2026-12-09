@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
 import { Profiler, type ReactNode } from 'react'
-import { hydrateRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
@@ -94,6 +94,55 @@ describe('ThemeProvider given themes', () => {
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
+  it('gives useSwitchTheme the name a controlled provider shows, and follows the prop', () => {
+    const app = (theme: 'light' | 'dark') => (
+      <ThemeProvider themes={themes} defaultTheme="light" theme={theme}>
+        <Probe />
+      </ThemeProvider>
+    )
+    const { rerender } = render(app('dark'))
+    expect(screen.getByTestId('probe').textContent).toBe(`dark ${darkTheme.name} -`)
+
+    rerender(app('light'))
+
+    expect(screen.getByTestId('probe').textContent).toBe(`light ${lightTheme.name} -`)
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('paints the stored choice of a client-only page from its first frame', async () => {
+    localStorage.setItem('umber-theme', 'dark')
+    const container = document.body.appendChild(document.createElement('div'))
+    // What the page holds at the end of each task: a frame is painted between two tasks at the soonest.
+    const frames: string[] = []
+    const observer = new MutationObserver(() => {
+      frames.push(`${document.documentElement.dataset.theme} ${container.textContent}`)
+    })
+    observer.observe(document.documentElement, { attributes: true })
+    const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+    environment.IS_REACT_ACT_ENVIRONMENT = false
+    let isQueued = false
+    function NextTask() {
+      // Queued in the render: it runs after the task that commits it.
+      if (!isQueued) setImmediate(() => frames.push('next task'))
+      isQueued = true
+      return null
+    }
+    const root = createRoot(container)
+    root.render(
+      <ThemeProvider themes={themes} defaultTheme="light">
+        <Probe />
+        <NextTask />
+      </ThemeProvider>
+    )
+    await vi.waitFor(() => expect(frames).toContain('next task'))
+    observer.disconnect()
+    environment.IS_REACT_ACT_ENVIRONMENT = true
+    root.unmount()
+    container.remove()
+    // The commit that first put the page on the screen already showed the stored theme, never the default.
+    expect(frames).toEqual([`dark dark ${darkTheme.name} -`, 'next task'])
+  })
+
   it('checks every theme of the set in development', () => {
     const plain = createTheme(lightTheme, { name: 'plain' })
     Reflect.deleteProperty(plain.palette, 'primary')
@@ -112,9 +161,9 @@ describe('ThemeProvider given themes', () => {
     )
   })
 
-  it('warns, in development, about themes that differ in a raw token, which no switch can change', () => {
-    // The engine checks this in development only, which a test run is not.
-    vi.stubEnv('NODE_ENV', 'development')
+  it('warns, in a test run too, about themes that differ in a raw token, which no switch can change', () => {
+    // The engine checks this anywhere but production (UmberStyle 0.16.1), so no stubbed NODE_ENV.
+    expect(process.env.NODE_ENV).toBe('test')
     const large = createTheme(darkTheme, { typography: { h1: { fontSize: 9 } } })
     render(
       <ThemeProvider themes={{ light: lightTheme, large }} defaultTheme="light">
@@ -127,7 +176,6 @@ describe('ThemeProvider given themes', () => {
         /differ in a part that is not a variable.*typography/.test(message)
       )
     ).toBe(true)
-    vi.unstubAllEnvs()
   })
 
   it('hydrates on the server render with no mismatch, then reads the name the script applied', async () => {

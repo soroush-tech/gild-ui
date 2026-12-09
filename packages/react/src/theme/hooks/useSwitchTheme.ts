@@ -11,7 +11,8 @@ import type { RegisteredThemes, SwitchTheme } from '@gild-ui/shared/theme/themeS
  * provider given that key. The names are the registered themes' (`Register`), or those of
  * `useSwitchTheme<typeof themes>()`.
  *
- * The name is undefined on a server and while the page hydrates, then the one `ThemeScript` applied.
+ * The name is undefined on a server and while the page hydrates, then the one `ThemeScript` applied;
+ * under a provider given `theme`, that name after mount.
  * `setTheme` stores the choice in `localStorage` and writes the name on `<html>` (the provider's element
  * with a key): the page switches through CSS, so no styled component renders again; what reads the name
  * or `useTheme()` does.

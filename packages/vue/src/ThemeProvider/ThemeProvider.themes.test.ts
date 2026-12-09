@@ -1,4 +1,4 @@
-import { createSSRApp, defineComponent, h, nextTick } from 'vue'
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { mount } from '@vue/test-utils'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
@@ -81,6 +81,36 @@ describe('ThemeProvider given themes', () => {
     // The name it is given controls it: what the page shows, not a choice of the switch.
     expect(wrapper.find('button').text()).toMatch(` ${darkTheme.name} sm`)
     expect(document.documentElement.dataset.theme).toBe('night')
+  })
+
+  it('gives useSwitchTheme the name a controlled provider shows after mount, read when it is set up', async () => {
+    const shown = ref<'light' | 'dark'>('dark')
+    const props = (): Record<string, unknown> => ({
+      themes,
+      defaultTheme: 'light',
+      theme: shown.value,
+    })
+    const wrapper = mount({ render: () => h(ThemeProvider, props(), () => h(Probe)) })
+    await nextTick()
+    expect(wrapper.find('button').text()).toBe(`dark ${darkTheme.name} -`)
+
+    shown.value = 'light'
+    await nextTick()
+
+    // With themes the provider reads its set once, in setup: neither it nor the switch follows the prop.
+    expect(wrapper.find('button').text()).toBe(`dark ${darkTheme.name} -`)
+    expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+
+  it('restores the stored choice of a client-only mount before the browser can paint', async () => {
+    localStorage.setItem('umber-theme', 'dark')
+    const wrapper = mount({
+      render: () => h(ThemeProvider, { themes, defaultTheme: 'light' }, () => h(Probe)),
+    })
+    // <html> is written in the mounted hook, and the render again is a microtask: both before a paint.
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    await nextTick()
+    expect(wrapper.find('button').text()).toBe(`dark ${darkTheme.name} -`)
   })
 
   it('warns, in development, about a theme of the set that lacks a colour', () => {

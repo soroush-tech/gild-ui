@@ -60,6 +60,22 @@ describe('ThemeProvider given themes', () => {
     expect(painted('box')).toMatchObject({ opacity: 1, borderWidth: 2 })
   })
 
+  it('gives useSwitchTheme the name a controlled provider shows, and follows the prop', () => {
+    const app = (theme: 'light' | 'dark') => (
+      <ThemeProvider themes={themes} defaultTheme="light" theme={theme}>
+        <Box data-testid="box" />
+        <Probe />
+      </ThemeProvider>
+    )
+    const { rerender } = render(app('dark'))
+    expect(last().shown).toBe(`dark ${darkTheme.name} -`)
+
+    rerender(app('light'))
+
+    expect(last().shown).toBe(`light ${lightTheme.name} -`)
+    expect(painted('box')).toMatchObject({ opacity: 1 })
+  })
+
   it('shows the name it is given, and warns about a theme of the set that lacks a colour', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { primary: _primary, ...palette } = darkTheme.palette

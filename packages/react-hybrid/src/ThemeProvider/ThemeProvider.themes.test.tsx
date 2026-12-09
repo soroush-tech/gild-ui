@@ -61,6 +61,25 @@ describe('ThemeProvider given themes', () => {
     expect(platform.painted('box')).toMatchObject({ paddingTop: 2 })
   })
 
+  it('gives useSwitchTheme the name a controlled provider shows, and follows the prop', () => {
+    const app = (shown: 'light' | 'dark') => (
+      <ThemeProvider themes={themes} defaultTheme="light" theme={shown}>
+        <Box data-testid="box" />
+        <theme.Probe />
+        <switched.Probe />
+      </ThemeProvider>
+    )
+    const { rerender } = render(app('dark'))
+    expect(switched.last()![0]).toBe('dark')
+    expect(theme.last()?.name).toBe('dark')
+
+    rerender(app('light'))
+
+    expect(switched.last()![0]).toBe('light')
+    expect(theme.last()?.name).toBe('light')
+    expect(platform.painted('box')).toMatchObject({ opacity: 1 })
+  })
+
   it('warns, in development, about a theme of the set that lacks a colour', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { primary: _primary, ...palette } = darkTheme.palette
