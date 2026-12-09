@@ -13,6 +13,7 @@
         "keyframes",
         "negate",
         "styled",
+        "themeScript",
         "useDefaultProps",
         "useStyle",
         "useSwitchTheme",
@@ -29,6 +30,7 @@
         "SwitchTheme",
         "ThemeComponents",
         "ThemeProviderProps",
+        "ThemeScriptOptions",
         "ThemeScriptProps",
         "ThemeSetProviderProps"
       ]
@@ -935,8 +937,8 @@
       "types": ["ThemeProviderProps", "ThemeSetProviderProps"]
     },
     "./ThemeScript": {
-      "values": ["ThemeScript"],
-      "types": ["ThemeScriptProps"]
+      "values": ["ThemeScript", "themeScript"],
+      "types": ["ThemeScriptOptions", "ThemeScriptProps"]
     },
     "./ToggleButton": {
       "values": ["ToggleButton", "ToggleButtonGroup", "ToggleButtonGroupContext"],

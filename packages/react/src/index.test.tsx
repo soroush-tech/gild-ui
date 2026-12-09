@@ -49,6 +49,7 @@ describe('the root entry', () => {
         'ThemeProvider',
         'ThemeScript',
         'alpha',
+        'themeScript',
         'css',
         'keyframes',
         'negate',

@@ -24,6 +24,7 @@ export {
   subtract,
   ThemeProvider,
   ThemeScript,
+  themeScript,
   useStyle,
   useStyleValue,
   useTheme,
@@ -34,4 +35,10 @@ export {
   withStyle,
   withTheme,
 } from '@umber-style/react'
-export type { AlphaColor, DirectionProps, LiveValue, ThemeScriptProps } from '@umber-style/react'
+export type {
+  AlphaColor,
+  DirectionProps,
+  LiveValue,
+  ThemeScriptOptions,
+  ThemeScriptProps,
+} from '@umber-style/react'

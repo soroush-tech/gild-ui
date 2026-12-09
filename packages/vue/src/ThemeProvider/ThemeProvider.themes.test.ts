@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { styleCache } from '../engine'
 import { styled } from '../styled'
-import { ThemeScript } from '../ThemeScript'
+import { ThemeScript, themeScript } from '../ThemeScript'
 import { useSwitchTheme } from '../useSwitchTheme'
 import { useTheme } from '../useTheme'
 import { ThemeProvider, type ThemeSetProviderProps } from './ThemeProvider'
@@ -100,6 +100,12 @@ describe('ThemeProvider given themes', () => {
     // With themes the provider reads its set once, in setup: neither it nor the switch follows the prop.
     expect(wrapper.find('button').text()).toBe(`dark ${darkTheme.name} -`)
     expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+
+  it('gives the text of the script ThemeScript renders, for the index.html of a client-only page', async () => {
+    const options = { names: ['light', 'dark'], defaultTheme: 'light' }
+    const head = await renderToString(createSSRApp({ render: () => h(ThemeScript, options) }))
+    expect(head).toBe(`<script>${themeScript(options)}</script>`)
   })
 
   it('restores the stored choice of a client-only mount before the browser can paint', async () => {

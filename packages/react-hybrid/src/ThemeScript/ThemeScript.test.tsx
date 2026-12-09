@@ -1,6 +1,5 @@
-import { themeScript } from 'umber-style'
 import { platform } from '../../test/platform'
-import { ThemeScript } from '.'
+import { ThemeScript, themeScript } from '.'
 
 describe('ThemeScript', () => {
   it("is the engine's script of the stored theme on the web, with its nonce, and nothing on a phone", () => {
@@ -13,5 +12,15 @@ describe('ThemeScript', () => {
     } else {
       expect(markup).toBe('')
     }
+  })
+
+  it('gives the text of the script on both platforms, for the index.html of a page rendered only in the browser', () => {
+    const text = themeScript({
+      names: ['light', 'dark'],
+      defaultTheme: 'light',
+      storageKey: 'scheme',
+    })
+    expect(text).toContain('"scheme"')
+    expect(text).toContain('data-theme')
   })
 })

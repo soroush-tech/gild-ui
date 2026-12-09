@@ -9,6 +9,7 @@ import {
   css,
   keyframes,
   styled,
+  themeScript,
   useDefaultProps,
   useMediaQuery,
   useStyle,
@@ -25,6 +26,7 @@ import {
   type StyleTheme,
   type SwitchTheme,
   type ThemeComponents,
+  type ThemeScriptOptions,
   type ThemeScriptProps,
   type ThemeSetProviderProps,
 } from '@gild-ui/react'
@@ -207,6 +209,7 @@ export const rootNames = [
   css,
   keyframes,
   styled,
+  themeScript,
   useDefaultProps,
   useMediaQuery,
   useStyle,
@@ -225,6 +228,7 @@ export type RootTypes = [
   StyleTheme,
   SwitchTheme,
   ThemeComponents,
+  ThemeScriptOptions,
   ThemeScriptProps,
   ThemeSetProviderProps<object>,
 ]

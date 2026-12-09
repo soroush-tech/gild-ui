@@ -4,6 +4,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
+import { ThemeScript as ThemeScriptEntry, themeScript } from '../entries/ThemeScript'
 import { styled } from '../style/styled'
 import { ThemeScript, useTheme } from '../styleEngine'
 import { getStyleRules } from '../utils/test/getStyleRules'
@@ -107,6 +108,16 @@ describe('ThemeProvider given themes', () => {
 
     expect(screen.getByTestId('probe').textContent).toBe(`light ${lightTheme.name} -`)
     expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
+  it('gives the text of the script ThemeScript renders, for the index.html of a client-only page', () => {
+    const options = { names: ['light', 'dark'], defaultTheme: 'light' }
+    expect(renderToString(<ThemeScriptEntry {...options} />)).toBe(
+      `<script>${themeScript(options)}</script>`
+    )
+    localStorage.setItem('umber-theme', 'dark')
+    new Function(themeScript(options))()
+    expect(document.documentElement.dataset.theme).toBe('dark')
   })
 
   it('paints the stored choice of a client-only page from its first frame', async () => {
