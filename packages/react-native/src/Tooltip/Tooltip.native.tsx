@@ -39,7 +39,10 @@ import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
 import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { TooltipGroupContext } from '../../../react/src/Tooltip/TooltipGroupContext'
+import {
+  TooltipGroupContext,
+  type TooltipGroupState,
+} from '../../../react/src/Tooltip/TooltipGroupContext'
 import type { TooltipProps } from '../../../react/src/Tooltip/Tooltip.types'
 import { nativeShadow } from '../Paper/elevation'
 import { Portal } from '../Portal'
@@ -139,6 +142,13 @@ const TooltipTarget = styled('button', { label: 'TooltipTarget' })<{
 const isInteractiveChild = (own: ChildProps) =>
   typeof own.onClick === 'function' || typeof own.onPress === 'function'
 
+/**
+ * Whether the tooltip's target takes the presses for the child: a child that does nothing of its own,
+ * or a disabled one when `shouldWrapDisabledChild`.
+ */
+const isPressTarget = (own: ChildProps, shouldWrapDisabledChild: boolean) =>
+  !isInteractiveChild(own) || (shouldWrapDisabledChild && own.disabled === true)
+
 type TooltipDefaulted = Pick<
   TooltipOwnerState,
   | 'placement'
@@ -173,6 +183,31 @@ const resolveTooltip = (own: TooltipDefaulted, dp: Partial<TooltipOwnerState>) =
 const titleAccessibility = (title: unknown, own: ChildProps, shouldDescribeChild: boolean) => {
   if (typeof title !== 'string' || own['aria-label'] || own['aria-hidden'] === true) return {}
   return shouldDescribeChild ? { accessibilityHint: title } : { 'aria-label': title }
+}
+
+/**
+ * The group a tooltip is in: the nearest `TooltipGroup`, else the theme's for every tooltip when its
+ * `skipDelayDuration` is above nothing, else none.
+ */
+const tooltipGroupOf = (
+  nearest: TooltipGroupState | null,
+  theme: object,
+  skipDelayDuration: number
+): TooltipGroupState | null => {
+  if (nearest) return nearest
+  return skipDelayDuration > 0
+    ? getThemeTooltipGroup<Event | SyntheticEvent>(theme, skipDelayDuration)
+    : null
+}
+
+/** The arrow of a placed tooltip that `hasArrow`: its side and its offset along it. */
+const arrowOf = (hasArrow: boolean, placed: AnchoredPlacement | null) =>
+  hasArrow && placed ? getTooltipArrow(placed) : null
+
+/** Gives `node` to `ref`, a function or an object. */
+const assignRef = (ref: ForwardedRef<HTMLElement>, node: HTMLElement | null) => {
+  if (typeof ref === 'function') ref(node)
+  else if (ref) ref.current = node
 }
 
 /**
@@ -251,11 +286,7 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(function Tooltip(
 
   // A group opens the next tooltip at once and closes the one before; one the app controls is left out.
   const nearestGroup = useContext(TooltipGroupContext)
-  const group =
-    nearestGroup ??
-    (skipDelayDuration > 0
-      ? getThemeTooltipGroup<Event | SyntheticEvent>(theme, skipDelayDuration)
-      : null)
+  const group = tooltipGroupOf(nearestGroup, theme, skipDelayDuration)
   const latest = useRef<TooltipDelayState<Event | SyntheticEvent>>({
     isOpen,
     isOpenProp,
@@ -347,13 +378,12 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(function Tooltip(
 
   const setAnchor = (node: unknown) => {
     anchorNode.current = node as Measurable | null
-    if (typeof ref === 'function') ref(node as HTMLElement | null)
-    else if (ref) ref.current = node as HTMLElement | null
+    assignRef(ref, node as HTMLElement | null)
   }
 
   const child = isValidElement(children) ? (children as ReactElement<ChildProps>) : null
   const own: ChildProps = { ...child?.props, ...forwarded }
-  const isTarget = !isInteractiveChild(own) || (shouldWrapDisabledChild && own.disabled === true)
+  const isTarget = isPressTarget(own, shouldWrapDisabledChild)
   const isTitleText = typeof title === 'string'
   const accessibility = titleAccessibility(title, own, shouldDescribeChild)
   const listens = shouldOpenOnTouch && !isAtPoint
@@ -378,7 +408,7 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(function Tooltip(
       ...(listens && !isTarget ? { ...merged, delayLongPress: enterTouchDelay } : {}),
     })
 
-  const arrow = hasArrow && placed ? getTooltipArrow(placed) : null
+  const arrow = arrowOf(hasArrow, placed)
 
   return (
     <>
