@@ -1,4 +1,4 @@
-import { describeEntries, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
+import { entryCases, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
 
 const own = exportList('vue-markdown')
 // The module of each entry: `src/index.ts` and `src/<Name>/index.ts`.
@@ -47,11 +47,13 @@ const left: Record<string, Names> = {
   },
 }
 
-describeEntries({
-  modules,
-  own,
-  web: exportList('react-markdown'),
-  added,
-  left,
-  leftOut: 'those that are not in this release',
-})
+it.each(
+  entryCases({
+    modules,
+    own,
+    web: exportList('react-markdown'),
+    added,
+    left,
+    leftOut: 'those that are not in this release',
+  })
+)('%s %s', (_entry, _title, check) => check())

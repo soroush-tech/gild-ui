@@ -1,4 +1,4 @@
-import { describeEntries, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
+import { entryCases, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
 
 const own = exportList('vue')
 // The module of each entry: `src/index.ts` and `src/<Name>/index.ts`.
@@ -175,11 +175,13 @@ const left: Record<string, Names> = {
   },
 }
 
-describeEntries({
-  modules,
-  own,
-  web: exportList('react'),
-  added,
-  left,
-  leftOut: 'those left for a later round',
-})
+it.each(
+  entryCases({
+    modules,
+    own,
+    web: exportList('react'),
+    added,
+    left,
+    leftOut: 'those left for a later round',
+  })
+)('%s %s', (_entry, _title, check) => check())

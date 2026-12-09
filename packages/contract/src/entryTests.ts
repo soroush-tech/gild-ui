@@ -25,17 +25,18 @@ export const exportList = (name: string): Record<string, Names> =>
 export type Modules = Record<string, object>
 
 /**
- * Loads the module of each entry of `own`, one after the other: `load` imports a file of the package's
- * `src` - `./index.ts` for `.`, and `./<Name>/index.ts` for `./<Name>`, as its `package.json` exports them.
+ * Loads the module of each entry of `own`: `load` imports a file of the package's `src` - `./index.ts`
+ * for `.`, and `./<Name>/index.ts` for `./<Name>`, as its `package.json` exports them.
  */
 export const loadEntries = async (
   own: Record<string, Names>,
   load: (file: string) => Promise<object>
 ): Promise<Modules> => {
-  const modules: Modules = {}
-  for (const entry of Object.keys(own))
-    modules[entry] = await load(entry === '.' ? './index.ts' : `${entry}/index.ts`)
-  return modules
+  const entries = Object.keys(own)
+  const loaded = await Promise.all(
+    entries.map((entry) => load(entry === '.' ? './index.ts' : `${entry}/index.ts`))
+  )
+  return Object.fromEntries(entries.map((entry, index) => [entry, loaded[index]]))
 }
 
 const none: Names = { values: [], types: [] }
@@ -43,7 +44,7 @@ const without = (names: string[], removed: string[]) =>
   names.filter((name) => !removed.includes(name))
 const sorted = (names: string[]) => names.toSorted((a, b) => a.localeCompare(b))
 
-/** How a package's entries are held to the web's: see `describeEntries`. */
+/** How a package's entries are held to the web's: see `entryCases`. */
 export interface EntryContract {
   /** The module of each entry, from `loadEntries`. */
   modules: Modules
@@ -59,28 +60,48 @@ export interface EntryContract {
   leftOut: string
 }
 
+/** A check of an entry, for `it.each`: the entry's subpath, what it holds the entry to, and the check. */
+export type EntryCase = [entry: string, title: string, check: () => void]
+
 /**
- * Each entry of the package exports the values of its export list and no other; it has no name that
- * the web's entry lacks but those `added`, and every name of the web's entry but those `left`.
+ * The checks of each entry of the package, for the test's `it.each`: it exports the values of its
+ * export list and no other; it has no name that the web's entry lacks but those `added`, and every
+ * name of the web's entry but those `left`.
  */
-export const describeEntries = ({ modules, own, web, added, left, leftOut }: EntryContract) =>
-  describe.each(Object.keys(own))('%s', (entry) => {
+export const entryCases = ({
+  modules,
+  own,
+  web,
+  added,
+  left,
+  leftOut,
+}: EntryContract): EntryCase[] =>
+  Object.keys(own).flatMap((entry): EntryCase[] => {
     const names = own[entry]
     const wanted = web[entry]
     const extra = added[entry] ?? none
     const absent = left[entry] ?? none
-
-    it('exports the values of the contract, and no other', () => {
-      expect(sorted(Object.keys(modules[entry]))).toEqual(sorted(names.values))
-    })
-
-    it('has no name that the web entry lacks, but its own forms', () => {
-      expect(without(names.values, [...extra.values, ...wanted.values])).toEqual([])
-      expect(without(names.types, [...extra.types, ...wanted.types])).toEqual([])
-    })
-
-    it(`has every name of the web entry, but ${leftOut}`, () => {
-      expect(without(wanted.values, [...absent.values, ...names.values])).toEqual([])
-      expect(without(wanted.types, [...absent.types, ...names.types])).toEqual([])
-    })
+    return [
+      [
+        entry,
+        'exports the values of the contract, and no other',
+        () => expect(sorted(Object.keys(modules[entry]))).toEqual(sorted(names.values)),
+      ],
+      [
+        entry,
+        'has no name that the web entry lacks, but its own forms',
+        () => {
+          expect(without(names.values, [...extra.values, ...wanted.values])).toEqual([])
+          expect(without(names.types, [...extra.types, ...wanted.types])).toEqual([])
+        },
+      ],
+      [
+        entry,
+        `has every name of the web entry, but ${leftOut}`,
+        () => {
+          expect(without(wanted.values, [...absent.values, ...names.values])).toEqual([])
+          expect(without(wanted.types, [...absent.types, ...names.types])).toEqual([])
+        },
+      ],
+    ]
   })

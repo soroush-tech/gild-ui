@@ -1,4 +1,4 @@
-import { describeEntries, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
+import { entryCases, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
 
 // The web has no `./animated`: its entry here is the phone's motion driver alone.
 const web = { ...exportList('react'), './animated': { values: [], types: [] } }
@@ -31,4 +31,7 @@ const added: Record<string, Names> = {
   './animated': { values: ['animated'], types: ['AnimatedDriver'] },
 }
 
-describeEntries({ modules, own, web, added, left, leftOut: 'those left out on purpose' })
+it.each(entryCases({ modules, own, web, added, left, leftOut: 'those left out on purpose' }))(
+  '%s %s',
+  (_entry, _title, check) => check()
+)

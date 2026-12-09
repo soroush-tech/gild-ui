@@ -1,4 +1,4 @@
-import { describeEntries, exportList, loadEntries } from './entryTests'
+import { entryCases, exportList, loadEntries } from './entryTests'
 
 describe('exportList', () => {
   it('reads the entries of an export list by subpath', () => {
@@ -25,17 +25,19 @@ describe('loadEntries', () => {
 })
 
 // A package of two entries held to its web twin: the root adds a type and leaves a value out.
-describeEntries({
-  modules: { '.': { Button: 1, useTheme: 2 }, './Button': { Button: 1 } },
-  own: {
-    '.': { values: ['Button', 'useTheme'], types: ['ButtonProps', 'ButtonSlots'] },
-    './Button': { values: ['Button'], types: ['ButtonProps'] },
-  },
-  web: {
-    '.': { values: ['Button', 'useTheme', 'withTheme'], types: ['ButtonProps'] },
-    './Button': { values: ['Button'], types: ['ButtonProps'] },
-  },
-  added: { '.': { values: [], types: ['ButtonSlots'] } },
-  left: { '.': { values: ['withTheme'], types: [] } },
-  leftOut: 'those left for a later round',
-})
+it.each(
+  entryCases({
+    modules: { '.': { Button: 1, useTheme: 2 }, './Button': { Button: 1 } },
+    own: {
+      '.': { values: ['Button', 'useTheme'], types: ['ButtonProps', 'ButtonSlots'] },
+      './Button': { values: ['Button'], types: ['ButtonProps'] },
+    },
+    web: {
+      '.': { values: ['Button', 'useTheme', 'withTheme'], types: ['ButtonProps'] },
+      './Button': { values: ['Button'], types: ['ButtonProps'] },
+    },
+    added: { '.': { values: [], types: ['ButtonSlots'] } },
+    left: { '.': { values: ['withTheme'], types: [] } },
+    leftOut: 'those left for a later round',
+  })
+)('%s %s', (_entry, _title, check) => check())

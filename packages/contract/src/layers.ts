@@ -192,7 +192,7 @@ export const reactSources = (packagesDir: string): LayerCheck => {
     if (module !== undefined) {
       const path = module.replace(/(?:\/index)?\.[cm]?[jt]sx?$/, '')
       if (name === 'react-hybrid')
-        return HYBRID_REACT_IMPORTS.includes(path) || (isTypeOnly && /\.types$/.test(path))
+        return HYBRID_REACT_IMPORTS.includes(path) || (isTypeOnly && path.endsWith('.types'))
       return (
         name === 'react-native' && (REACT_NATIVE_IMPORTS.includes(path) || REACT_SHARED.test(path))
       )
@@ -217,13 +217,20 @@ export const reactSources = (packagesDir: string): LayerCheck => {
   }
 }
 
-/** A statement that names a module for its types alone: `import type`, `export type`. */
-const TYPE_ONLY =
-  /\b(?:import|export)\s+type\s+(?:\*(?:\s+as\s+\w+)?|\{[^}]*\}|\w+)\s+from\s*['"]([^'"]+)['"]/g
+/**
+ * The statements that name a module for its types alone, `import type` and `export type`: of a list
+ * (`{ A, B }`), and of the whole module (`* as types`, `*`) or one name.
+ */
+const TYPE_ONLY = [
+  /\b(?:import|export)\s+type\s+\{[^}]*\}\s+from\s*['"]([^'"]+)['"]/g,
+  /\b(?:import|export)\s+type\s+(?:\*\s+as\s+\w+|\*|\w+)\s+from\s*['"]([^'"]+)['"]/g,
+]
 
 /** The modules `text` names for their types alone: in a type-only statement, and in no other. */
 export const typeOnlyOf = (text: string): Set<string> => {
-  const typed = [...text.matchAll(TYPE_ONLY)].map(([, specifier]) => specifier)
+  const typed = TYPE_ONLY.flatMap((statement) =>
+    [...text.matchAll(statement)].map(([, specifier]) => specifier)
+  )
   const count = (list: string[], specifier: string) =>
     list.filter((name) => name === specifier).length
   const all = specifiersOf(text)
