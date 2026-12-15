@@ -3,10 +3,10 @@ import { Button } from '../Button'
 import { Flex } from '../Flex'
 import { Icon } from '../Icon'
 import { Avatar } from '../Avatar'
-import { m } from '../utils/test/storiesArgs'
 import { exampleArgs } from '../utils/test/renderExample'
 import { buttonColorTokens } from '../utils/test/storiesOptions'
-import { badgeCatalog, badgeOverlapValues, badgeVariantValues } from '@gild-ui/core/catalog/entries'
+import { badgeCatalog } from '@gild-ui/core/catalog/entries'
+import { badgeArgTypes, badgeControls } from '@gild-ui/shared/stories/Badge'
 import { Badge } from './Badge'
 
 const meta: Meta<typeof Badge> = {
@@ -15,67 +15,10 @@ const meta: Meta<typeof Badge> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'badgeContent',
-        'max',
-        'variant',
-        'color',
-        'isHidden',
-        'shouldShowZero',
-        'overlap',
-        'badgeLabel',
-        'm',
-      ],
-    },
+    controls: { include: badgeControls },
   },
   args: exampleArgs(badgeCatalog.example),
-  argTypes: {
-    badgeContent: {
-      control: 'text',
-      description: 'The count or the text. A number over `max` shows as `max+`.',
-      table: { category: 'Content' },
-    },
-    max: {
-      control: 'number',
-      description: 'Above it, a number shows as `max+`.',
-      table: { category: 'Content', defaultValue: { summary: '99' } },
-    },
-    variant: {
-      control: { type: 'inline-radio' },
-      options: badgeVariantValues,
-      description: 'A count, or only a dot.',
-      table: { category: 'Visual', defaultValue: { summary: 'standard' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: 'Resolves to `theme.palette`.',
-      table: { category: 'Visual', defaultValue: { summary: 'error' } },
-    },
-    isHidden: {
-      control: 'boolean',
-      description: 'Draws no badge.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    shouldShowZero: {
-      control: 'boolean',
-      description: 'Draws a badge for a count of zero.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    overlap: {
-      control: { type: 'inline-radio' },
-      options: badgeOverlapValues,
-      description: "Sits on the box's corner, or on the curve of a circle.",
-      table: { category: 'Layout', defaultValue: { summary: 'rectangular' } },
-    },
-    badgeLabel: {
-      control: 'text',
-      description: 'What a screen reader hears of the badge, with its child - no built-in English.',
-      table: { category: 'Content' },
-    },
-    m,
-  },
+  argTypes: badgeArgTypes,
 }
 
 export default meta

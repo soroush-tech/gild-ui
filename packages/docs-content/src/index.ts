@@ -2,7 +2,8 @@
 // bundle. Filesystem loading lives behind the `./node` subpath.
 export * from './registry'
 export * from './sections'
-export * from './absoluteLinks'
+export * from './platforms'
+export * from './readmeLinks'
 export * from './kebabCase'
 export * from './hookSection'
 export * from './splitReadme'

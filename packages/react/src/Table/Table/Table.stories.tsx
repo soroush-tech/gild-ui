@@ -1,26 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import {
-  m,
-  p,
-  bg,
-  width,
-  height,
-  minWidth,
-  minHeight,
-  maxWidth,
-  maxHeight,
-  display,
-  border,
-  borderWidth,
-  borderStyle,
-  borderColor,
-  borderRadius,
-} from '../../utils/test/storiesArgs'
-import {
-  tableSizeTokens,
-  tableCellPaddingTokens,
-  buttonColorTokens,
-} from '../../utils/test/storiesOptions'
+import { tableArgTypes, tableControls } from '@gild-ui/shared/stories/Table'
 import { TableContainer } from '../TableContainer'
 import { TableHead } from '../TableHead'
 import { TableBody } from '../TableBody'
@@ -106,99 +85,9 @@ const meta: Meta<typeof Table> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        // component
-        'size',
-        'cellPadding',
-        'hasStickyHeader',
-        'shouldHideSortIcon',
-        'hasEllipsis',
-        'align',
-        // color
-        'color',
-        'bg',
-        // space
-        'p',
-        'm',
-        // layout
-        'width',
-        'height',
-        'minWidth',
-        'minHeight',
-        'maxWidth',
-        'maxHeight',
-        'display',
-        // border
-        'border',
-        'borderWidth',
-        'borderStyle',
-        'borderColor',
-        'borderRadius',
-      ],
-    },
+    controls: { include: tableControls },
   },
-  argTypes: {
-    align: {
-      control: { type: 'select' },
-      options: ['left', 'right', 'center', 'justify'],
-      description:
-        'Default text alignment for every cell - cells with `align="inherit"` follow it.',
-      table: { category: 'Layout' },
-    },
-    size: {
-      control: { type: 'select' },
-      options: tableSizeTokens,
-      description: 'Cell density - broadcast to descendant `TableCell`s via `TableContext`.',
-      table: { category: 'Layout', defaultValue: { summary: 'md' } },
-    },
-    cellPadding: {
-      control: { type: 'select' },
-      options: tableCellPaddingTokens,
-      description: 'Cell padding mode - `none` zeroes cell padding.',
-      table: { category: 'Layout', defaultValue: { summary: 'normal' } },
-    },
-    hasStickyHeader: {
-      control: 'boolean',
-      description:
-        'Makes header cells stick to the top of a scrolling `TableContainer` with a bounded height.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    shouldHideSortIcon: {
-      control: 'boolean',
-      description:
-        'Hides inactive sort icons (revealed on hover/focus) - broadcast to `TableSortLabel`s via `TableContext`. Set `false` to keep them always visible (dimmed).',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    hasEllipsis: {
-      control: 'boolean',
-      description:
-        'Truncates overflowing cell text with an ellipsis - broadcast to `TableCell`s via `TableContext`. Cells need a constrained width for the truncation to kick in.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description:
-        "Palette color for descendant rows' hover/selected shading - broadcast to `TableRow`s via `TableContext`; a row's own `color` wins.",
-      table: { category: 'Visual' },
-    },
-    bg,
-    p,
-    m,
-    width,
-    height,
-    minWidth,
-    minHeight,
-    maxWidth,
-    maxHeight,
-    display,
-    border,
-    borderWidth,
-    borderStyle,
-    borderColor,
-    borderRadius,
-  },
+  argTypes: tableArgTypes,
 }
 
 export default meta

@@ -4,12 +4,12 @@ import { join } from 'node:path'
 import { applyPlans, type ApplyError } from '../apply/applyPlan'
 import { nodeFileSystem, type FileSystem } from '../apply/fileSystem'
 import { compareText } from '../compareText'
-import { detectPackageManager, listAppFiles, readPackageJson, readText } from '../detect/detect'
+import { detectPackageManager, readPackageJson } from '../detect/detect'
 import { isApproved } from '../init'
 import type { Io } from '../io'
 import { createInstallAllCommand, type PackageManager } from '../plan/planInit'
-import { detectAppVersion } from './detectVersion'
-import { buildChain, orderSteps, targetSteps } from './chain'
+import { detectStart, readAppFiles } from './detectVersion'
+import { buildChain, endOf, orderSteps, targetSteps } from './chain'
 import { formatChecklist, formatStepPlans } from './formatMigration'
 import { createFormatCommand, findFormatter, type FormatterName } from './formatter'
 import { planChain, StepError, type StepPlan } from './simulate'
@@ -61,14 +61,6 @@ export interface MigrationReport {
   error?: { step: string | null; message: string }
 }
 
-/** The packages the steps start from or end on, the newest first. */
-function listPackages(steps: readonly MigrationStep[]): string[] {
-  const names = orderSteps(steps)
-    .reverse()
-    .flatMap((step) => [step.to.package, step.from.package])
-  return [...new Set(names)]
-}
-
 /** Plans the chain on the app in `root`: the plans, or the step error that stopped it. */
 function planOnDisk(
   chain: readonly MigrationStep[],
@@ -76,12 +68,8 @@ function planOnDisk(
   packageManager: PackageManager,
   detected: AppVersion
 ): StepPlan[] | StepError {
-  const disk = {
-    readFile: (path: string) => readText(join(root, path)),
-    listFiles: () => listAppFiles(root),
-  }
   try {
-    return planChain(chain, disk, packageManager, detected)
+    return planChain(chain, readAppFiles(root), packageManager, detected)
   } catch (error) {
     if (!(error instanceof StepError)) throw error
     return error
@@ -168,9 +156,9 @@ function describePlan(
 }
 
 /**
- * Moves the app in `io.cwd` forward: finds the version it is on, builds the chain of `steps` to the
- * target, plans every step on the app as the steps before it leave it, shows the plan, and applies
- * it only after a yes - step by step, then one install. It runs no git. With `--json` it prints
+ * Moves the app in `io.cwd` forward: finds the oldest version it is on, builds the chain of `steps`
+ * to the target, plans every step on the app as the steps before it leave it, shows the plan, and
+ * applies it only after a yes - step by step, then one install. It runs no git. With `--json` it prints
  * the run as one JSON object and nothing else on stdout, and never asks. Returns the exit code.
  */
 export async function runMigrate(
@@ -215,12 +203,13 @@ async function migrate(
     io.write('This release of migrate has no steps yet, so it changes nothing.\n')
     return { ...report, status: 'nothing' }
   }
-  const detected = detectAppVersion(root, packageJson, listPackages(steps))
+  const detected = detectStart(root, packageJson, steps)
   if (typeof detected === 'string') return refuse(detected)
   report.from = { package: detected.package, version: detected.version }
   const targeted = targetSteps(steps, options.to)
   const goal = options.to ?? orderSteps(targeted).at(-1)!.to.version
-  report.to = targeted.find((step) => step.to.version === goal)?.to ?? null
+  const goalStep = targeted.find((step) => step.to.version === goal)
+  report.to = goalStep ? endOf(goalStep, detected) : null
   const result = buildChain(targeted, detected, options.to)
   if ('message' in result) {
     if (result.code !== 0) return refuse(result.message)
@@ -235,7 +224,7 @@ async function migrate(
   if (plans instanceof StepError) {
     return refuse(`migrate stopped, and changed nothing: ${plans.message}`, plans.stepId)
   }
-  const last = result.chain.at(-1)!.to
+  const last = endOf(result.chain.at(-1)!, detected)
   io.write(describePlan(packageJson.name ?? 'this app', detected, last, plans))
   const planned: MigrationReport = { ...report, status: 'planned', steps: plans.map(reportStep) }
   planned.changedFiles = [

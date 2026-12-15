@@ -9,7 +9,7 @@ import { themeWith } from '../utils/test/themeWith'
 
 // Living documentation for theme-level component customization
 // (`theme.components`): defaultProps, styleOverrides, and theme-contributed
-// variants - locked by Chromatic so the customization contract can't silently break.
+// variants - the story tests render it in both themes and run its accessibility check.
 
 const customized = themeWith({
   Button: {

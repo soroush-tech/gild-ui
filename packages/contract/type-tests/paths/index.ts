@@ -5,13 +5,18 @@ import {
   LayoutProvider,
   StyleSheet,
   ThemeProvider,
+  ThemeScript,
   css,
   keyframes,
   styled,
+  themeScript,
   useDefaultProps,
   useMediaQuery,
   useStyle,
+  useSwitchTheme,
   useTheme,
+  when,
+  whenScheme,
   withStyle,
   withTheme,
   type CSSObject,
@@ -19,7 +24,11 @@ import {
   type DirectionProps,
   type LayoutProviderProps,
   type StyleTheme,
+  type SwitchTheme,
   type ThemeComponents,
+  type ThemeScriptOptions,
+  type ThemeScriptProps,
+  type ThemeSetProviderProps,
 } from '@gild-ui/react'
 import * as AccordionEntry from '@gild-ui/react/Accordion'
 import * as AlertEntry from '@gild-ui/react/Alert'
@@ -82,6 +91,7 @@ import * as TableEntry from '@gild-ui/react/Table'
 import * as TabsEntry from '@gild-ui/react/Tabs'
 import * as TextInputEntry from '@gild-ui/react/TextInput'
 import * as ThemeProviderEntry from '@gild-ui/react/ThemeProvider'
+import * as ThemeScriptEntry from '@gild-ui/react/ThemeScript'
 import * as ToggleButtonEntry from '@gild-ui/react/ToggleButton'
 import * as TooltipEntry from '@gild-ui/react/Tooltip'
 import * as TransferListEntry from '@gild-ui/react/TransferList'
@@ -99,6 +109,7 @@ import * as testingEntry from '@gild-ui/react/testing'
 import * as useDefaultPropsEntry from '@gild-ui/react/useDefaultProps'
 import * as useMediaQueryEntry from '@gild-ui/react/useMediaQuery'
 import * as useStyleEntry from '@gild-ui/react/useStyle'
+import * as useSwitchThemeEntry from '@gild-ui/react/useSwitchTheme'
 import * as useThemeEntry from '@gild-ui/react/useTheme'
 import * as withStyleEntry from '@gild-ui/react/withStyle'
 import * as withThemeEntry from '@gild-ui/react/withTheme'
@@ -165,6 +176,7 @@ export const entries = [
   TabsEntry,
   TextInputEntry,
   ThemeProviderEntry,
+  ThemeScriptEntry,
   ToggleButtonEntry,
   TooltipEntry,
   TransferListEntry,
@@ -182,6 +194,7 @@ export const entries = [
   useDefaultPropsEntry,
   useMediaQueryEntry,
   useStyleEntry,
+  useSwitchThemeEntry,
   useThemeEntry,
   withStyleEntry,
   withThemeEntry,
@@ -192,13 +205,18 @@ export const rootNames = [
   LayoutProvider,
   StyleSheet,
   ThemeProvider,
+  ThemeScript,
   css,
   keyframes,
   styled,
+  themeScript,
   useDefaultProps,
   useMediaQuery,
   useStyle,
+  useSwitchTheme,
   useTheme,
+  when,
+  whenScheme,
   withStyle,
   withTheme,
 ]
@@ -208,5 +226,9 @@ export type RootTypes = [
   DirectionProps,
   LayoutProviderProps,
   StyleTheme,
+  SwitchTheme,
   ThemeComponents,
+  ThemeScriptOptions,
+  ThemeScriptProps,
+  ThemeSetProviderProps<object>,
 ]

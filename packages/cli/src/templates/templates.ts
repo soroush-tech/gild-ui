@@ -1,11 +1,13 @@
-import { APP_PACKAGE, CORE_PACKAGE } from '../designSystemPackage'
+import { APP_PACKAGE, CORE_PACKAGE, HYBRID_PACKAGE } from '../designSystemPackage'
 
 /** The first line of every file init writes: a second run finds its own files by it. */
-export const MARKER = `// Set up by ${APP_PACKAGE} init.`
+export const MARKER = '// Set up by Gild UI (@soroush.design/cli init).'
 
 // What init wrote under the names it had earlier: an app set up then still owns such files. The
-// first is the component library's former name, which the marker had.
+// first is the package an app imports from, which the marker named before it named Gild UI; the
+// others are the component library's former names.
 const FORMER_MARKERS = [
+  `// Set up by ${APP_PACKAGE} init.`,
   '// Set up by @soroush.design/react-components init.',
   '// Set up by @soroush.tech/design-system init.',
 ]
@@ -39,15 +41,21 @@ const REGISTRATION = createRegistration('themes')
  * `createTheme` call with a literal object last, the shape tools that edit a theme read and write.
  * Each starts from the neutral theme of its scheme (`lightTheme`, `darkTheme`), so the app sets
  * only its brand; the comment shows where. `{}` is the components' customization, the same in every
- * theme.
+ * theme, typed by the package the app imports from (`appPackage`).
  */
-export function createThemesSource({ isTypeScript }: { isTypeScript: boolean }): string {
+export function createThemesSource({
+  isTypeScript,
+  appPackage = APP_PACKAGE,
+}: {
+  isTypeScript: boolean
+  appPackage?: string
+}): string {
   return `${MARKER} Your themes: change any value, or add a theme.
 // Every token is listed at ${THEMING_DOCS}
 import { createTheme, darkTheme, defineThemes, lightTheme } from '${CORE_PACKAGE}/theme'
 ${
   isTypeScript
-    ? `import type { ThemeComponents } from '${APP_PACKAGE}'
+    ? `import type { ThemeComponents } from '${appPackage}'
 `
     : ''
 }
@@ -65,9 +73,9 @@ export default themes
 }
 
 /**
- * The providers the app's root renders inside: the theme, and the package's base page styles.
- * `scheme` picks the theme, `scheme` by default, so an app can switch it. It holds no JSX, so it
- * needs none of the app's JSX settings.
+ * The providers the app's root renders inside: every theme of the app, and the package's base page
+ * styles. The page shows the theme `useSwitchTheme` chooses, `scheme` until then (the provider's
+ * `defaultTheme`, which an app can change). It holds no JSX, so it needs none of the app's JSX settings.
  */
 export function createProvidersSource({
   isTypeScript,
@@ -85,24 +93,33 @@ export function createProvidersSource({
   const props = isTypeScript
     ? `{
   children,
-  scheme = '${scheme}',
+  defaultTheme = '${scheme}',
 }: {
   readonly children?: ReactNode
-  /** The theme to draw with, by its name in themes. */
-  readonly scheme?: keyof typeof themes
+  /** The theme shown while none is chosen: its name in themes, or 'system' to follow the system. */
+  readonly defaultTheme?: ThemeSetProviderProps<typeof themes>['defaultTheme']
 }`
-    : `{ children, scheme = '${scheme}' }`
+    : `{ children, defaultTheme = '${scheme}' }`
+  const provider = isTypeScript
+    ? 'createElement<ThemeSetProviderProps<typeof themes>>'
+    : 'createElement'
+  const names = isTypeScript
+    ? 'Global, ThemeProvider, type ThemeSetProviderProps'
+    : 'Global, ThemeProvider'
   return `${MARKER} The app's root renders inside Providers.
 import { createElement } from 'react'
-${typeImport}import { Global, ThemeProvider } from '${APP_PACKAGE}'
+${typeImport}import { ${names} } from '${APP_PACKAGE}'
 import { globalStyles } from '${APP_PACKAGE}/engine'
 import themes from '${themesImport}'
 
-/** Gives every component its theme, and draws the page's base styles. */
+/**
+ * Gives every component its theme, and draws the page's base styles. Every theme is on the page:
+ * useSwitchTheme() chooses one, and the browser keeps the choice.
+ */
 export function Providers(${props}) {
-  return createElement(
+  return ${provider}(
     ThemeProvider,
-    { theme: themes[scheme] },
+    { themes, defaultTheme },
     createElement(Global, { styles: globalStyles }),
     children
   )
@@ -139,6 +156,98 @@ export function createSetupSource({
 // same call again does nothing.
 import { configure } from '${APP_PACKAGE}/engine'
 import ${binding} from '${themesImport}'
+
+export function setup()${isTypeScript ? ': void' : ''} {
+  configure({ serverTheme: ${theme} })
+}
+`
+}
+
+/**
+ * The providers of an app written once for the web and React Native (`@gild-ui/react-hybrid`): every
+ * theme of the app, `scheme` until `useSwitchTheme` chooses one. On the web `ThemeScript` puts the
+ * stored choice on a page that was rendered ahead before its first paint, and `Global` draws the page's
+ * base styles; on a phone both render nothing, and `PortalHost` is the layer the overlays open in. It
+ * holds no JSX, so it needs none of the app's JSX settings.
+ */
+export function createHybridProvidersSource({
+  isTypeScript,
+  scheme,
+  themesImport,
+}: {
+  isTypeScript: boolean
+  scheme: Scheme
+  themesImport: string
+}): string {
+  const typeImport = isTypeScript
+    ? `import type { ReactNode } from 'react'
+`
+    : ''
+  const props = isTypeScript
+    ? `{
+  children,
+  defaultTheme = '${scheme}',
+}: {
+  readonly children?: ReactNode
+  /** The theme shown while none is chosen: its name in themes, or 'system' to follow the system. */
+  readonly defaultTheme?: ThemeSetProviderProps<typeof themes>['defaultTheme']
+}`
+    : `{ children, defaultTheme = '${scheme}' }`
+  const provider = isTypeScript
+    ? 'createElement<ThemeSetProviderProps<typeof themes>>'
+    : 'createElement'
+  const names = isTypeScript
+    ? `{
+  Global,
+  PortalHost,
+  ThemeProvider,
+  ThemeScript,
+  type ThemeSetProviderProps,
+}`
+    : '{ Global, PortalHost, ThemeProvider, ThemeScript }'
+  return `${MARKER} The app's root renders inside Providers.
+import { createElement } from 'react'
+${typeImport}import ${names} from '${HYBRID_PACKAGE}'
+import { globalStyles } from '${HYBRID_PACKAGE}/engine'
+import themes from '${themesImport}'
+
+/**
+ * Gives every component its theme, on the web and on a phone. Every theme is in the app:
+ * useSwitchTheme() chooses one. On the web the browser keeps the choice, ThemeScript puts it on a
+ * page rendered ahead before its first paint, and Global draws the page's base styles; on a phone
+ * both render nothing, and PortalHost is the layer the overlays (Modal, Menu, Tooltip) open in.
+ */
+export function Providers(${props}) {
+  return ${provider}(
+    ThemeProvider,
+    { themes, defaultTheme },
+    createElement(ThemeScript, { names: Object.keys(themes), defaultTheme }),
+    createElement(Global, { styles: globalStyles }),
+    createElement(PortalHost, null, children)
+  )
+}
+`
+}
+
+/**
+ * The setup of an app written once for the web and React Native: `setup()` gives the engine the theme
+ * the app starts in, which a page shows until it hydrates. The entry of the app calls it first, on
+ * both platforms; the same call again does nothing.
+ */
+export function createHybridSetupSource({
+  isTypeScript,
+  themesImport,
+  theme,
+}: {
+  isTypeScript: boolean
+  themesImport: string
+  theme: string
+}): string {
+  return `${MARKER} Configures the engine once, on the web and on a phone.
+// A page shows the theme the app starts in until it hydrates. The entry of the app calls setup()
+// first, before anything renders; the same call again does nothing.
+import { configure } from '${HYBRID_PACKAGE}/engine'
+import themes from '${themesImport}'
 
 export function setup()${isTypeScript ? ': void' : ''} {
   configure({ serverTheme: ${theme} })

@@ -1,43 +1,28 @@
 'use client'
 
-import type { ReactNode } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '../../style/styled'
-import type { StyleOverride } from '#overrides'
-import { type Theme } from '../../theme/themes'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { space } from '@soroush.tech/styled-system'
+import { type Theme } from '@gild-ui/shared/theme/themes'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { surfaceSystem } from '../utils/surfaceSystem'
-import type { TabValue } from '../TabsContext'
 import { useTabsValue } from '../TabsValueContext'
-import { getPanelId, getTabId } from '../utils/tabIds'
+import { getPanelId, getTabId } from '@gild-ui/shared/dom/tabs'
+import {
+  tabPanelShouldForwardProp,
+  tabPanelStyles,
+  tabPanelSystemProps,
+} from '@gild-ui/shared/styles/TabPanel'
+import type { TabPanelProps } from './TabPanel.types'
 
-export interface TabPanelProps extends SpaceProps {
-  /** The value of the tab this panel belongs to. */
-  value: TabValue
-  /** The panel's content. */
-  children?: ReactNode
-  /** Keep the content mounted while the panel is hidden. Default: `false`. */
-  shouldKeepMounted?: boolean
-  /** The panel's ground - resolves against `theme.background`. Match its tab's `selectedBg`. */
-  bg?: keyof Theme['background']
-  /** The panel's corner radius - resolves against `theme.radii`. */
-  borderRadius?: keyof Theme['radii']
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-  'data-testid'?: string
-}
+export type { TabPanelProps } from './TabPanel.types'
 
 const TabPanelRoot = styled('div', {
   name: 'TabPanel',
   label: 'TabPanel',
-  shouldForwardProp: createShouldForwardProp([...props]),
-  systemProps: [space, surfaceSystem],
-})<SpaceProps & { bg?: keyof Theme['background']; borderRadius?: keyof Theme['radii'] }>({
-  outline: 'none',
-})
+  shouldForwardProp: tabPanelShouldForwardProp,
+  systemProps: tabPanelSystemProps,
+})<SpaceProps & { bg?: keyof Theme['background']; borderRadius?: keyof Theme['radii'] }>(
+  tabPanelStyles
+)
 
 /**
  * @description The content a tab shows: a `role="tabpanel"` named by its tab, which in

@@ -1,10 +1,27 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ElementType, TableHTMLAttributes } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { TableOwnProps } from '@gild-ui/shared/props/Table'
 
-/** The resolved props Table's styled elements receive - what `ownerState` exposes. */
-export type TableOwnerState = Record<string, unknown>
+export type {
+  TableAlign,
+  TableBackgroundToken,
+  TableBorderColorToken,
+  TableOwnerState,
+  TableSize,
+  TableSlot,
+  TableThemeConfig,
+} from '@gild-ui/shared/props/Table'
 
-/** The slots of Table a theme can style with `styleOverrides`. */
-export type TableSlot = 'root'
-
-/** What `theme.components.Table` takes. */
-export type TableThemeConfig = ComponentConfig<TableOwnerState, TableSlot>
+export interface TableProps
+  // `width` / `border` are deprecated presentational <table> attributes that
+  // collide with the styled-system Layout/Border props - drop them here.
+  extends
+    Omit<
+      TableHTMLAttributes<HTMLTableElement>,
+      'color' | 'cellPadding' | 'align' | 'width' | 'border' | 'style'
+    >,
+    TableOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  as?: ElementType
+}

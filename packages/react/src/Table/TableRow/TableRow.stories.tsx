@@ -1,14 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import {
-  bg,
-  p,
-  m,
-  border,
-  borderWidth,
-  borderStyle,
-  borderColor,
-} from '../../utils/test/storiesArgs'
-import { buttonColorTokens } from '../../utils/test/storiesOptions'
+import { tableRowArgTypes, tableRowControls } from '@gild-ui/shared/stories/Table'
 import { Table } from '../Table'
 import { TableHead } from '../TableHead'
 import { TableBody } from '../TableBody'
@@ -27,47 +18,9 @@ const meta: Meta<typeof TableRow> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'isHoverable',
-        'isSelected',
-        'color',
-        'bg',
-        'borderColor',
-        'p',
-        'm',
-        'border',
-        'borderWidth',
-        'borderStyle',
-      ],
-    },
+    controls: { include: tableRowControls },
   },
-  argTypes: {
-    isHoverable: {
-      control: 'boolean',
-      description: 'Shades the row on hover with `theme.palette[color].light`.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    isSelected: {
-      control: 'boolean',
-      description: 'Fills the row with `theme.palette[color].dark` + contrast text.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description:
-        'Palette color for the hover/selected shading - resolves against `theme.palette`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    bg,
-    borderColor,
-    p,
-    m,
-    border,
-    borderWidth,
-    borderStyle,
-  },
+  argTypes: tableRowArgTypes,
 }
 
 export default meta

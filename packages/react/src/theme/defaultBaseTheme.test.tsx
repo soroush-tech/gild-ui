@@ -6,7 +6,7 @@ import { createTheme } from '@gild-ui/core/theme'
 import { configure } from '../engine/configure'
 import { getEngine, useTheme } from '../styleEngine'
 import { styled } from '../style/styled'
-import { darkTheme } from './themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 
 // What a component with no provider above it reads: the `serverTheme` the app gave `configure`,
 // with its defaults.

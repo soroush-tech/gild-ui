@@ -30,6 +30,17 @@ describe('configure', () => {
     expect(seen[0].palette.primary.main).toBe('#112233')
   })
 
+  it('says nothing in development when it is given a `serverTheme`', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    configure({ serverTheme: darkTheme })
+    render(<Probe />)
+    expect(warn).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
+    warn.mockRestore()
+    error.mockRestore()
+  })
+
   it('takes the built-in theme without a `serverTheme`', () => {
     configure()
     render(<Probe />)
@@ -41,6 +52,26 @@ describe('configure', () => {
     render(<Probe />)
     expect(seen[0].space[2]).toBe(16)
     expect(seen[0].letterSpacings.normal).toBe(0)
+  })
+
+  it('gives a component with no provider above it the theme it was given', () => {
+    configure({ serverTheme: createTheme(darkTheme, { text: { initial: '#123456' } }) })
+    render(<Typography data-testid="text">text</Typography>)
+    expect(painted('text')).toMatchObject({ color: '#123456' })
+  })
+
+  it('passes the motion driver to the binding, which binds it once it styles', () => {
+    const motion = {
+      translate: vi.fn(),
+      reduce: vi.fn((style: object) => style),
+      wrap: vi.fn((component: unknown) => component),
+      useValue: vi.fn(),
+      isValue: vi.fn(() => false),
+    }
+    const animated = { bind: vi.fn(() => motion) }
+    configure({ animated: animated as never })
+    render(<Typography data-testid="text">text</Typography>)
+    expect(animated.bind).toHaveBeenCalledWith(expect.objectContaining({ remBase: 16 }))
   })
 
   it('accepts the options of the web and ignores them', () => {

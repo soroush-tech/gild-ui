@@ -1,8 +1,7 @@
 import { placeholderAvatar } from '@gild-ui/core/catalog'
 import { useState, type SVGProps } from 'react'
 import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
-import { border, m, p, position } from '../utils/test/storiesArgs'
-import { appBarSizeTokens, backgroundTokens } from '../utils/test/storiesOptions'
+import { appBarArgTypes, appBarControls } from '@gild-ui/shared/stories/AppBar'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { StyleSheet } from '../style/styled'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
@@ -65,9 +64,7 @@ const meta: Meta<typeof AppBar> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
-    controls: {
-      include: ['children', 'color', 'size', 'elevation', 'position', 'blur', 'border', 'm', 'p'],
-    },
+    controls: { include: appBarControls },
   },
   argTypes: {
     children: {
@@ -75,33 +72,7 @@ const meta: Meta<typeof AppBar> = {
       description: 'Content rendered inside the AppBar.',
       table: { category: 'Content' },
     },
-    color: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description: 'Background color - resolves from theme.background.',
-      table: { category: 'Visual' },
-    },
-    size: {
-      control: { type: 'select' },
-      options: appBarSizeTokens,
-      description: 'Padding preset - resolves from theme.sizes. Default: "md".',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    elevation: {
-      control: { type: 'number', min: 0, max: 24 },
-      description: 'Box-shadow elevation - resolves from theme.shadows[n]. Omit for no shadow.',
-      table: { category: 'Visual' },
-    },
-    position,
-    blur: {
-      control: 'boolean',
-      description:
-        'Applies `backdrop-filter: blur(theme.blur)` + `-webkit-` prefix. Use with `color="backdrop"` for a frosted-glass effect.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    border,
-    m,
-    p,
+    ...appBarArgTypes,
   },
 }
 

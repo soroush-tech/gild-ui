@@ -23,6 +23,16 @@ describe('mergeOverrides', () => {
     ).toEqual(['a', undefined, undefined, 'b', 'c', 'd'])
   })
 
+  it('leaves className out of the attributes, so the element keeps its own class', () => {
+    // An attribute a slot does not declare, given as the component's own (a variable, so it is no excess property).
+    const own = { className: 'a', id: 'x' }
+    expect(mergeOverrides(own)).toEqual({
+      id: 'x',
+      class: ['a', undefined],
+      style: undefined,
+    })
+  })
+
   it('keeps one style as it is, and several as a list', () => {
     expect(mergeOverrides({ style: sheet.a }).style).toBe(sheet.a)
     expect(mergeOverrides({ style: sheet.a }, { style: sheet.b }).style).toEqual([sheet.a, sheet.b])

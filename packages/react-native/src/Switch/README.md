@@ -1,0 +1,27 @@
+# Switch
+
+A switch, as in `@gild-ui/react`: a track with its thumb, on or off, and its label; a press toggles it. Its variant is `outside` (the thumb over a thinner track) or `inside` (the thumb in the track), the theme's `switchVariant` by default, in the web's sizes and colors; `marked` draws a check and a cross, in the thumb outside and on the track inside. Inside a [`FormControl`](../FormControl/README.md) it takes the field's `id`, `disabled`, `size`, `color` and `textColor`. **Client component.**
+
+```tsx
+import { useState } from 'react'
+import { Switch } from '@gild-ui/react-native/Switch'
+
+const [wifi, setWifi] = useState(true)
+
+;<Switch checked={wifi} onChange={(event) => setWifi(event.target.checked)} marked>
+  Wi-Fi
+</Switch>
+```
+
+Same props, slots (`root`, `input`, `track`, `thumb`, `label`) and owner state as the [web's](../../../react/src/Switch/README.md). This is its own implementation of the same props, over the platform views.
+
+## React Native
+
+- The root is a platform `Pressable`, a switch to the screen reader: `role="switch"` and `aria-checked`. A phone has no `<input>`: the `Pressable` is the element with the role, so the `data-*` and `aria-*` attributes, and those of `slotProps.input` (its `style` and `className` have no element to go to), are its own.
+- Its state is `checked` when given, else its own, from `defaultChecked`, which each press toggles. `onChange` gets the press event with `event.target` (and `currentTarget`) as an input's: `{ checked, id }`.
+- The thumb sits at the start of the track and at its end when checked, laid out by the track rather than moved by a transform: under `Direction` it starts on the right with no plugin. It moves at once: a phone runs no transition. Its shadow is the platform's (elevation 1).
+- An unchecked track with no `bg` (its own or the theme's) is the web's veil of the text color; checked, it is the color's `dark` (the label's grey for the neutral color), and the thumb the color's `main`.
+- The marks are drawn with views; `icon` and `checkedIcon` take the place of the thumb's mark of their state. `edge` pulls the switch to its start or its end (`marginStart`, `marginEnd`).
+- The label is a `Text` in the field's `textColor`, else in the control's color: a phone's text does not take its parent's color.
+- With no label of its own, it is named by its field's [`FormLabel`](../FormLabel/README.md) (`aria-labelledby`), unless it has an `aria-labelledby` of its own.
+- `required` has no form to go to on a phone. A phone has no Enter key, `aria-describedby` (accepted and not used) or focus ring; `disableRipple` is accepted and not used, as on the web; `className` and `data-*` are accepted and ignored, `data-testid` is `testID`.

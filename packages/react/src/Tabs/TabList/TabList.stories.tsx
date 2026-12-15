@@ -1,24 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import {
-  p,
-  tabsAriaLabel,
-  tabsBg,
-  tabsColor,
-  tabsFullWidth,
-  tabsHasDivider,
-  tabsHasVisibleScrollbar,
-  tabsIsCentered,
-  tabsOrientation,
-  tabsOverflowBehavior,
-  tabsOverflowLabel,
-  tabsScrollButtons,
-  tabsSelectedBg,
-  tabsShouldSelectOnFocus,
-  tabsShouldShowScrollButtonsOnMobile,
-  tabsSize,
-  tabsTextColor,
-  tabsVariant,
-} from '../../utils/test/storiesArgs'
 import { Flex } from '../../Flex'
 import { StyleSheet } from '../../style/styled'
 import { Typography } from '../../Typography'
@@ -28,6 +8,7 @@ import { Tab } from '../Tab'
 import { TabContext } from '../TabContext'
 import { TabPanel } from '../TabPanel'
 import { tabListCatalog } from '@gild-ui/core/catalog/entries'
+import { tabListArgTypes, tabListControls, tabsArgs } from '@gild-ui/shared/stories/Tabs'
 import { TabList } from './TabList'
 
 // A TabList takes every Tabs prop but the value, which its TabContext holds - the same controls.
@@ -41,59 +22,10 @@ const meta: Meta<typeof TabList> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'variant',
-        'orientation',
-        'color',
-        'textColor',
-        'size',
-        'fullWidth',
-        'isCentered',
-        'shouldSelectOnFocus',
-        'overflowBehavior',
-        'overflowLabel',
-        'scrollButtons',
-        'shouldShowScrollButtonsOnMobile',
-        'hasVisibleScrollbar',
-        'hasDivider',
-        'bg',
-        'selectedBg',
-        'aria-label',
-        'p',
-      ],
-    },
+    controls: { include: tabListControls },
   },
-  args: {
-    ...exampleArgs(tabListCatalog.example),
-    variant: 'underline',
-    orientation: 'horizontal',
-    color: 'primary',
-    size: 'md',
-    fullWidth: false,
-    isCentered: false,
-    shouldSelectOnFocus: false,
-  },
-  argTypes: {
-    variant: tabsVariant,
-    orientation: tabsOrientation,
-    color: tabsColor,
-    textColor: tabsTextColor,
-    size: tabsSize,
-    fullWidth: tabsFullWidth,
-    isCentered: tabsIsCentered,
-    shouldSelectOnFocus: tabsShouldSelectOnFocus,
-    overflowBehavior: tabsOverflowBehavior,
-    overflowLabel: tabsOverflowLabel,
-    scrollButtons: tabsScrollButtons,
-    shouldShowScrollButtonsOnMobile: tabsShouldShowScrollButtonsOnMobile,
-    hasVisibleScrollbar: tabsHasVisibleScrollbar,
-    hasDivider: tabsHasDivider,
-    bg: tabsBg,
-    selectedBg: tabsSelectedBg,
-    'aria-label': tabsAriaLabel,
-    p,
-  },
+  args: { ...exampleArgs(tabListCatalog.example), ...tabsArgs },
+  argTypes: tabListArgTypes,
 }
 
 export default meta

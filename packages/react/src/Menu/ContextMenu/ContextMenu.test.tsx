@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { darkTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { MenuItem } from '../../MenuItem'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import type { ReactNode } from 'react'
@@ -203,6 +203,17 @@ describe('ContextMenu opened by the app', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
+  it('closes once, with its first reason, as the focus goes back to an element outside it', () => {
+    const onClose = vi.fn()
+    const { rerender } = renderWithTheme(controlled({ isOpen: false, onClose }))
+    screen.getByRole('button', { name: 'Elsewhere' }).focus()
+    rerender(controlled({ onClose }))
+    fireEvent.keyDown(row('Paste'), { key: 'Escape' })
+    expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(onClose).toHaveBeenCalledWith(expect.anything(), 'escapeKey')
+  })
+
   it('does not restore the focus to nowhere when it was closed by focus leaving', () => {
     const onClose = vi.fn()
     renderWithTheme(controlled({ onClose }))
@@ -296,6 +307,18 @@ describe('ContextMenu', () => {
     expect(onSelect).toHaveBeenCalledWith('select-all')
     expect(onClose).toHaveBeenCalledWith(expect.anything(), 'select')
     expect(canvas()).toHaveFocus()
+  })
+
+  it('closes once when a row is chosen and the focus goes back to an element outside it', () => {
+    const onClose = vi.fn()
+    renderMenu({ onClose })
+    const elsewhere = screen.getByRole('button', { name: 'Elsewhere' })
+    elsewhere.focus()
+    openAt()
+    fireEvent.click(row('Select all'))
+    expect(elsewhere).toHaveFocus()
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(onClose).toHaveBeenCalledWith(expect.anything(), 'select')
   })
 
   it('closes when focus leaves it, and not when focus moves inside', () => {

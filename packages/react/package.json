@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Gild UI for React: components, the theme's provider and hooks, and the styling system (`styled`, `css`, `keyframes`, `Global`) on the UmberStyle engine, as one package.",
   "keywords": [
     "design-system",
@@ -103,6 +103,8 @@
     "./ThemeProvider": "./src/entries/ThemeProvider.ts",
     "./LayoutProvider": "./src/entries/LayoutProvider.ts",
     "./useTheme": "./src/entries/useTheme.ts",
+    "./useSwitchTheme": "./src/entries/useSwitchTheme.ts",
+    "./ThemeScript": "./src/entries/ThemeScript.ts",
     "./useDefaultProps": "./src/entries/useDefaultProps.ts",
     "./useMediaQuery": "./src/entries/useMediaQuery.ts",
     "./withTheme": "./src/entries/withTheme.ts",
@@ -833,6 +835,26 @@
           "default": "./dist/useTheme.cjs"
         }
       },
+      "./useSwitchTheme": {
+        "import": {
+          "types": "./dist/useSwitchTheme.d.mts",
+          "default": "./dist/useSwitchTheme.mjs"
+        },
+        "require": {
+          "types": "./dist/useSwitchTheme.d.cts",
+          "default": "./dist/useSwitchTheme.cjs"
+        }
+      },
+      "./ThemeScript": {
+        "import": {
+          "types": "./dist/ThemeScript.d.mts",
+          "default": "./dist/ThemeScript.mjs"
+        },
+        "require": {
+          "types": "./dist/ThemeScript.d.cts",
+          "default": "./dist/ThemeScript.cjs"
+        }
+      },
       "./useDefaultProps": {
         "import": {
           "types": "./dist/useDefaultProps.d.mts",
@@ -976,11 +998,12 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.14.0",
-    "@umber-style/react": "0.14.0",
-    "@umber-style/rtl": "0.14.0",
-    "@umber-style/server": "0.14.0",
-    "@umber-style/styled": "0.14.0"
+    "@umber-style/cache": "0.16.1",
+    "@umber-style/is-prop-valid": "0.16.1",
+    "@umber-style/react": "0.16.1",
+    "@umber-style/rtl": "0.16.1",
+    "@umber-style/server": "0.16.1",
+    "@umber-style/styled": "0.16.1"
   },
   "peerDependencies": {
     "next": "^16.3.3",
@@ -993,6 +1016,7 @@
     }
   },
   "devDependencies": {
+    "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@storybook/addon-a11y": "^10.6.10",
     "@storybook/addon-docs": "^10.6.10",
@@ -1005,7 +1029,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
-    "chromatic": "^18.16.0",
     "jsdom": "^31.0.1",
     "next": "16.4.6",
     "oxlint": "^1.96.0",

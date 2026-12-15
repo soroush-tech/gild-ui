@@ -8,7 +8,7 @@ import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
 import { ComponentIllustration } from 'src/common/ComponentCard/ComponentIllustration'
 import { Layout } from 'src/common/Layout'
-import { PACKAGE_VERSIONS } from 'src/common/packageVersions'
+import { PACKAGES } from 'src/common/packages'
 import { appInstallLine } from 'src/common/nav'
 import { sectionPath } from 'src/common/sectionPath'
 
@@ -32,24 +32,6 @@ const FEATURES = [
   },
 ]
 
-const PACKAGES = [
-  {
-    pkg: 'react',
-    name: 'Gild UI for React',
-    text: 'The components: layout, inputs, feedback, navigation and overlays, with a theme to match your brand.',
-  },
-  {
-    pkg: 'markdown',
-    name: 'Markdown',
-    text: 'The companion library: render markdown, edit it live, highlight code and draw diagrams with the same tokens.',
-  },
-  {
-    pkg: 'styled-system',
-    name: 'Styled System',
-    text: 'The style-prop engine under it all: responsive props, scales and variants for any component of yours.',
-  },
-] as const
-
 // The drawings beside the hero: they take the room the text leaves, up to a width.
 const Showcase = styled(Grid)({ flex: '1 1 22rem' })
 
@@ -63,15 +45,15 @@ export default function Page() {
         <Flex flexDirection="row" flexWrap="wrap" gap={5} alignItems="center">
           <Flex flexDirection="column" gap={3} flex="1 1 24rem" minWidth={0}>
             <Typography variant="caption" color="primary" fontWeight="bold">
-              @soroush.tech
+              Gild UI
             </Typography>
             <Typography variant="h1" as="h1">
               A design system made of tokens, not guesses
             </Typography>
             <Typography variant="body1" color="secondary">
-              Token-driven React components, a style-prop system and a markdown companion library -
-              accessible by default, themeable down to a single slot, and documented with live demos
-              for every published version.
+              Token-driven components for React, Vue and React Native, a markdown companion library
+              and a command line that sets them up - accessible by default, themeable down to a
+              single slot, and documented with live React demos for every published version.
             </Typography>
             <Flex flexDirection="row" flexWrap="wrap" gap={2}>
               <Button href={sectionPath('react', '/installation/')} variant="contained">
@@ -123,13 +105,13 @@ export default function Page() {
 
       <View as="section" mb={4} aria-labelledby="home-packages">
         <Typography variant="h4" as="h2" id="home-packages" gutterBottom>
-          Three packages
+          The packages
         </Typography>
         <Grid gridTemplateColumns={{ xs: '1fr', md: '1fr 1fr 1fr' }} gridGap={3}>
-          {PACKAGES.map(({ pkg, name, text }) => (
+          {PACKAGES.map(({ id, name, description, version }) => (
             <Link
-              key={pkg}
-              href={sectionPath(pkg, '/')}
+              key={id}
+              href={sectionPath(id, '/')}
               underline="none"
               aria-label={`${name} documentation`}
             >
@@ -138,10 +120,10 @@ export default function Page() {
                   {name}
                 </Typography>
                 <Typography variant="body2" color="secondary" gutterBottom>
-                  {text}
+                  {description}
                 </Typography>
                 <Typography variant="caption" color="primary">
-                  v{PACKAGE_VERSIONS[pkg]}
+                  v{version}
                 </Typography>
               </Card>
             </Link>

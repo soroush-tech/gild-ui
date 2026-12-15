@@ -4,7 +4,7 @@ import { render as renderRTL, screen, waitFor } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
 import mermaid from 'mermaid'
-import { syntaxDark } from '../CodeBlock/CodeBlock.data'
+import { syntaxDark } from '@gild-ui/shared/markdown/codeBlockData'
 import { Mermaid } from './Mermaid'
 
 vi.mock('mermaid', () => ({

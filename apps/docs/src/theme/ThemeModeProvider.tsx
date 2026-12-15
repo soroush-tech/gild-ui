@@ -3,8 +3,8 @@ import { ThemeProvider } from '@gild-ui/react'
 import { dark, light } from 'src/theme/themes'
 import { ThemeModeContext } from 'src/theme/useThemeMode'
 
-// Owns the site's light/dark mode state. Theme switching is app policy, not the
-// design system's - the package ThemeProvider just receives the active brand theme.
+// Owns the site's light/dark mode state. Theme switching is app policy, not Gild UI's -
+// the package ThemeProvider just receives the active brand theme.
 export function ThemeModeProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [isDark, setIsDark] = useState(true)
   const toggleTheme = useCallback(() => setIsDark((prev) => !prev), [])

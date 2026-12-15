@@ -1,5 +1,6 @@
 'use client'
 
+import { zoomStyles } from '@gild-ui/shared/styles/Zoom'
 import { useTransitionChild } from '../utils/useTransitionChild'
 import type { TransitionProps } from '../utils/useTransition'
 
@@ -10,9 +11,5 @@ export type ZoomProps = TransitionProps
  * takes a `style`; out, it is hidden. A user who asked for less motion sees it change at once.
  */
 export function Zoom(props: Readonly<ZoomProps>) {
-  return useTransitionChild(props, ({ status, duration, easing }) => ({
-    transform: status === 'entering' || status === 'entered' ? 'none' : 'scale(0)',
-    transition: `transform ${duration}ms ${easing}`,
-    visibility: status === 'exited' ? 'hidden' : undefined,
-  }))
+  return useTransitionChild(props, zoomStyles)
 }

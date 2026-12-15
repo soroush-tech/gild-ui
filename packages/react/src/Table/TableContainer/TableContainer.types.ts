@@ -1,13 +1,12 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ElementType } from 'react'
+import type { ViewProps } from '../../View'
 
-/** The resolved props TableContainer's styled elements receive - what `ownerState` exposes. */
-export type TableContainerOwnerState = Record<string, unknown>
-
-/** The slots of TableContainer a theme can style with `styleOverrides`. */
-export type TableContainerSlot = 'root'
-
-/** What `theme.components.TableContainer` takes. */
-export type TableContainerThemeConfig = ComponentConfig<
+export type {
   TableContainerOwnerState,
-  TableContainerSlot
->
+  TableContainerSlot,
+  TableContainerThemeConfig,
+} from '@gild-ui/shared/props/TableContainer'
+
+export interface TableContainerProps extends ViewProps {
+  as?: ElementType
+}

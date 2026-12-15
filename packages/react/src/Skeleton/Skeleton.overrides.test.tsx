@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { slotCases } from '../utils/test/slotCases'
-import { Skeleton, type SkeletonProps } from './Skeleton'
+import { Skeleton } from './Skeleton'
+import type { SkeletonProps } from './Skeleton.types'
 
 const root = () => document.querySelector('span')!
 

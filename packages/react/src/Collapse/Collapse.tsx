@@ -1,48 +1,24 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import { useRef } from 'react'
 import { styled } from '../style/styled'
-import { type Theme } from '../theme/themes'
-import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { CollapseSlot } from './Collapse.types'
+import { mergeOverrides } from '#overrides'
+import type { CollapseOrientation, CollapseProps } from './Collapse.types'
+import type { TransitionStatus } from '@gild-ui/shared/props/Transition'
+import {
+  collapseInnerStyles,
+  collapsePartShouldForwardProp,
+  collapseRootStyles,
+  collapseShouldForwardProp,
+  collapseSizeOf,
+  collapseWrapperStyles,
+} from '@gild-ui/shared/styles/Collapse'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useTheme } from '../styleEngine'
-import {
-  useTransition,
-  type TransitionCallbacks,
-  type TransitionStatus,
-  type TransitionTimeout,
-} from '../utils/useTransition'
+import { useTransition } from '../utils/useTransition'
 
-export type CollapseOrientation = 'vertical' | 'horizontal'
-
-export interface CollapseProps extends TransitionCallbacks {
-  /** What opens and closes. */
-  children?: ReactNode
-  /** Whether it is open. Default: `false`. */
-  isShown?: boolean
-  /** Moves on the first render too, when open. Default: `true`. */
-  shouldAppear?: boolean
-  /** Keeps the content out of the tree until it is first opened. Default: `false`. */
-  shouldMountOnEnter?: boolean
-  /** Takes the content out of the tree once it is closed. Default: `false`. */
-  shouldUnmountOnExit?: boolean
-  /** How long it takes in milliseconds, open or closed. Default: `theme.transitions.duration.standard`. */
-  timeout?: TransitionTimeout
-  /** Which of `theme.transitions.easing` it moves by. Default: `'standard'`. */
-  easing?: keyof Theme['transitions']['easing']
-  /** The height - or, horizontal, the width - it keeps when closed. Default: `0`. */
-  collapsedSize?: string | number
-  /** Which way it opens. Default: `'vertical'`. */
-  orientation?: CollapseOrientation
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
-  style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<CollapseSlot>
-  'data-testid'?: string
-}
+// Its props are declared in `Collapse.types.ts`; the tests and `Accordion` take them from here too.
+export type { CollapseProps } from './Collapse.types'
 
 interface RootStyle {
   status: TransitionStatus
@@ -55,48 +31,22 @@ interface RootStyle {
 const CollapseRoot = styled('div', {
   name: 'Collapse',
   label: 'Collapse',
-  shouldForwardProp: createShouldForwardProp([
-    'status',
-    'duration',
-    'easing',
-    'orientation',
-    'collapsedSize',
-  ]),
-})<RootStyle>(({ status, duration, easing, orientation, collapsedSize }) => {
-  const size = orientation === 'horizontal' ? 'width' : 'height'
-  return {
-    overflow: 'hidden',
-    transition: `${size} ${duration}ms ${easing}`,
-    // Closed, it keeps its collapsed size; the move between is set on the node as it goes.
-    // Open, a horizontal root is as wide as its content, not as its container.
-    ...(orientation === 'horizontal' && status !== 'exited' && { width: 'max-content' }),
-    ...(status === 'exited' && {
-      [size]: collapsedSize,
-      ...(Number.parseFloat(collapsedSize) === 0 && { visibility: 'hidden' as const }),
-    }),
-  }
-})
+  shouldForwardProp: collapseShouldForwardProp,
+})<RootStyle>(collapseRootStyles)
 
 const CollapseWrapper = styled('div', {
   name: 'Collapse',
   slot: 'wrapper',
   label: 'CollapseWrapper',
-  shouldForwardProp: createShouldForwardProp(['orientation']),
-})<{ orientation: CollapseOrientation }>(({ orientation }) =>
-  orientation === 'horizontal'
-    ? // As wide as its content, whatever the root's width is while it moves: that is what is measured.
-      { display: 'flex', height: '100%', width: 'max-content' }
-    : { display: 'flex', width: '100%' }
-)
+  shouldForwardProp: collapsePartShouldForwardProp,
+})<{ orientation: CollapseOrientation }>(collapseWrapperStyles)
 
 const CollapseInner = styled('div', {
   name: 'Collapse',
   slot: 'inner',
   label: 'CollapseInner',
-  shouldForwardProp: createShouldForwardProp(['orientation']),
-})<{ orientation: CollapseOrientation }>(({ orientation }) =>
-  orientation === 'horizontal' ? { height: '100%' } : { width: '100%' }
-)
+  shouldForwardProp: collapsePartShouldForwardProp,
+})<{ orientation: CollapseOrientation }>(collapseInnerStyles)
 
 /**
  * @description Opens and closes its content by its height - or, horizontal, its width. The size
@@ -132,7 +82,7 @@ export function Collapse({
   const easing = easingProp ?? dp.easing ?? 'standard'
   const collapsedSize = collapsedSizeProp ?? dp.collapsedSize ?? 0
   const orientation = orientationProp ?? dp.orientation ?? 'vertical'
-  const size = orientation === 'horizontal' ? 'width' : 'height'
+  const size = collapseSizeOf(orientation)
   const collapsed = typeof collapsedSize === 'number' ? `${collapsedSize}px` : collapsedSize
 
   const rootRef = useRef<HTMLDivElement>(null)

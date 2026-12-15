@@ -93,7 +93,7 @@ describe('useScrollToHash', () => {
     })
     rerender({ url: '/react/Menu/' })
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
-    rerender({ url: '/design-system/components/tabs/' })
+    rerender({ url: '/react/Tabs/' })
     expect(disconnect).toHaveBeenCalledTimes(1)
     expect(scrollIntoView).toHaveBeenCalledTimes(2)
   })

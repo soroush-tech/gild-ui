@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Sidebar, SidebarItem } from '../../Sidebar'
 import { exampleArgs } from '../../utils/test/renderExample'
-import { buttonColorTokens } from '../../utils/test/storiesOptions'
+import { navTreeArgTypes, navTreeControls } from '@gild-ui/shared/stories/NavTree'
 import { NavGroup } from '../NavGroup'
 import { NavLink } from '../NavLink'
 import { NavTree } from './NavTree'
@@ -13,18 +13,10 @@ const meta: Meta<typeof NavTree> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: ['color'] },
+    controls: { include: navTreeControls },
   },
   args: exampleArgs(navTreeCatalog.example),
-  argTypes: {
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description:
-        "Color of the current page's pill, a hovered link and the focus ring - resolves to `theme.palette`.",
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-  },
+  argTypes: navTreeArgTypes,
   render: (args) => (
     <nav aria-label="Documentation" style={{ width: '18rem' }}>
       <NavTree {...args}>
@@ -42,7 +34,7 @@ const meta: Meta<typeof NavTree> = {
           <NavLink href="#markdown" note="v1.2.3">
             Markdown
           </NavLink>
-          <NavLink href="https://github.com/soroush-tech/design-system" isExternal note="v0.1.1">
+          <NavLink href="https://github.com/soroush-tech/gild-ui" isExternal note="v0.1.1">
             MCP server
           </NavLink>
         </NavGroup>

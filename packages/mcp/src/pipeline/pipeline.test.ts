@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { allDocComponents } from '@gild-ui/docs-content'
-import { buildComponents, importPathFor, summarize } from './components'
-import { buildDocs } from './docs'
+import { allDocComponents, platformSectionIds } from '@gild-ui/docs-content'
+import {
+  buildComponents,
+  importPathFor,
+  platformComponentNames,
+  reactProps,
+  summarize,
+} from './components'
+import { buildDocs, openingSection, releaseNotes } from './docs'
 import { buildTokens, flatten, themeScaleNames } from './tokens'
 import { buildContent, designSystemVersion } from './build'
 
@@ -11,8 +17,19 @@ import { buildContent, designSystemVersion } from './build'
 describe('component pipeline', () => {
   const components = buildComponents()
 
-  it('covers every registered component', () => {
-    expect(components).toHaveLength(allDocComponents.length)
+  it('covers every registered component, and every component of the other platforms with a README', () => {
+    const platformCount = platformSectionIds.reduce(
+      (total, section) => total + platformComponentNames(section).length,
+      0
+    )
+    expect(components).toHaveLength(allDocComponents.length + platformCount)
+    expect(platformComponentNames('vue')).toContain('Button')
+    expect(platformComponentNames('react-native-markdown')).toContain('Preview')
+    // A README of a folder that is no entry is no component: it would have no import and no page.
+    expect(platformComponentNames('react-native')).not.toContain('NativeSelect')
+    // React Hybrid has every component of React, NativeSelect among them, and its entry points.
+    expect(platformComponentNames('react-hybrid')).toContain('NativeSelect')
+    expect(platformComponentNames('react-hybrid')).toContain('useSwitchTheme')
   })
 
   it('gives every component a summary, an import line, and a docs URL', () => {
@@ -27,8 +44,10 @@ describe('component pipeline', () => {
   it('splits a props reference out of every README that has one', () => {
     // Backdrop and Toolbar document defaults/controls rather than props, so their
     // whole README stays in the intro - everything else exposes an api section.
+    // A component of the other platforms always has one: its own, or the React component's - but
+    // for React Hybrid's `animated`, the motion driver of a phone, which React has no counterpart of.
     const withoutApi = components.filter((component) => !component.api).map((c) => c.name)
-    expect(withoutApi.sort()).toEqual(['Backdrop', 'Toolbar'])
+    expect(withoutApi.sort()).toEqual(['Backdrop', 'Toolbar', 'animated'])
   })
 
   it('strips the leading heading out of the intro', () => {
@@ -36,14 +55,27 @@ describe('component pipeline', () => {
     expect(button.intro.startsWith('# Button')).toBe(false)
   })
 
-  it('categorizes design-system components and leaves markdown ones uncategorized', () => {
+  it('categorizes the components of @gild-ui/react and leaves the other packages uncategorized', () => {
     expect(components.find((c) => c.name === 'Button')!.category).toBe('Inputs & forms')
     expect(components.find((c) => c.name === 'Preview')!.category).toBeUndefined()
+    expect(components.find((c) => c.pkg === 'vue')!.category).toBeUndefined()
   })
 
-  it("keeps the package value clients send, 'design-system', for the component library", () => {
-    expect(components.find((c) => c.name === 'Button')!.pkg).toBe('design-system')
-    expect(components.find((c) => c.name === 'Preview')!.pkg).toBe('markdown')
+  it('names each package by its npm name without the scope', () => {
+    expect(components.find((c) => c.name === 'Button')!.pkg).toBe('react')
+    expect(components.find((c) => c.name === 'Preview')!.pkg).toBe('react-markdown')
+    expect([...new Set(components.map((c) => c.pkg))]).toEqual([
+      'react',
+      'react-markdown',
+      'vue',
+      'vue-markdown',
+      'react-native',
+      'react-native-markdown',
+      'react-hybrid',
+    ])
+    for (const component of components) {
+      expect(component.packageName).toBe(`@gild-ui/${component.pkg}`)
+    }
     expect(components.find((c) => c.name === 'Button')!.url).toBe(
       'https://gild-ui.soroush.design/react/Button/'
     )
@@ -159,15 +191,131 @@ describe('doc pipeline', () => {
     expect(url('installation')).toBe('https://gild-ui.soroush.design/react/installation/')
     expect(url('theming')).toBe('https://gild-ui.soroush.design/react/theme/')
     expect(url('customization')).toBe('https://gild-ui.soroush.design/react/customization/')
-    expect(url('design-system-overview')).toBe('https://gild-ui.soroush.design/react/')
+    expect(url('gild-ui-overview')).toBe('https://gild-ui.soroush.design/react/')
     expect(url('hooks')).toBe('https://gild-ui.soroush.design/react/hooks/')
     expect(docs.find((doc) => doc.id === 'hooks')!.body).toContain('useDebounce')
     expect(url('markdown-overview')).toBe('https://gild-ui.soroush.design/react/markdown/')
   })
 
+  it('serves the overview and the release notes of every package', () => {
+    const url = (id: string) => docs.find((doc) => doc.id === id)!.url
+    expect(url('vue-overview')).toBe('https://gild-ui.soroush.design/vue/')
+    expect(url('react-native-markdown-overview')).toBe(
+      'https://gild-ui.soroush.design/react-native/markdown/'
+    )
+    expect(docs.find((doc) => doc.id === 'vue-overview')!.body).toContain(
+      "import { configure } from '@gild-ui/vue/engine'"
+    )
+    for (const pkg of ['react', 'react-markdown', 'vue', 'vue-markdown', 'react-native']) {
+      expect(docs.find((doc) => doc.id === `${pkg}-release-notes`)!.body).toContain(
+        `## @gild-ui/${pkg}@0.1.0`
+      )
+    }
+    expect(url('react-hybrid-overview')).toBe('https://gild-ui.soroush.design/react-hybrid/')
+    expect(docs.find((doc) => doc.id === 'react-hybrid-release-notes')!.body).toContain(
+      '## @gild-ui/react-hybrid@0.2.0'
+    )
+    expect(url('react-markdown-release-notes')).toBe(
+      'https://gild-ui.soroush.design/react/markdown/releases/'
+    )
+  })
+
+  it('sets each platform up in the setup guide: install, the themes and their registration, configure', () => {
+    const setup = docs.find((doc) => doc.id === 'setup')!.body
+    for (const pkg of ['@gild-ui/vue', '@gild-ui/react-native', '@gild-ui/react-hybrid']) {
+      const section = setup.slice(setup.indexOf(`(\`${pkg}\`)`))
+      expect(section).toContain(`npm install ${pkg} @gild-ui/core`)
+      expect(section).toContain('interface Register')
+      expect(section).toContain(`import { configure } from '${pkg}/engine'`)
+    }
+  })
+
   it('omits the url for references that have no page on the site', () => {
     expect(docs.find((doc) => doc.id === 'layout-kit')!.url).toBeUndefined()
     expect(docs.find((doc) => doc.id === 'theming')!.url).toBeTruthy()
+  })
+})
+
+describe('the components of Vue and React Native', () => {
+  const components = buildComponents()
+  const of = (pkg: string, name: string) =>
+    components.find((item) => item.pkg === pkg && item.name === name)!
+
+  it('imports each from its own subpath, and points at its page in its section', () => {
+    const button = of('vue', 'Button')
+    expect(button.importPath).toBe("import { Button } from '@gild-ui/vue/Button'")
+    expect(button.url).toBe('https://gild-ui.soroush.design/vue/Button/')
+    expect(button.slug).toBe('button')
+    expect(of('react-native-markdown', 'Preview').url).toBe(
+      'https://gild-ui.soroush.design/react-native/markdown/Preview/'
+    )
+  })
+
+  it("serves the React component's props reference when the README has none, and says so", () => {
+    const api = of('react-native', 'Button').api
+    expect(api).toContain('The props are those of `Button` of `@gild-ui/react`')
+    expect(api).toContain(of('react', 'Button').api)
+    expect(of('vue', 'Backdrop').api).toContain('Its README documents them.')
+  })
+
+  it('keeps the props reference of a README that has its own', () => {
+    expect(of('vue-markdown', 'Preview').api).not.toContain('The props are those of')
+    expect(of('vue-markdown', 'Preview').api).toMatch(/^## Props/)
+  })
+
+  it('points a component React documents on a docs page at that page, and has nothing to say for one React lacks', () => {
+    expect(reactProps('Direction', 'vue', [])).toBe(
+      'The props are those of `Direction` of `@gild-ui/react`, documented at https://gild-ui.soroush.design/react/engine/#right-to-left.'
+    )
+    expect(reactProps('Nope', 'vue', [])).toBe('')
+  })
+})
+
+describe('the links of what is served', () => {
+  const components = buildComponents()
+  const docs = buildDocs()
+
+  it('are URLs: of the site for a file that is a page of it, of GitHub for any other', () => {
+    const served = [
+      ...components.flatMap(({ intro, api, examples }) => [intro, api, examples]),
+      ...docs.map(({ body }) => body),
+    ]
+    const relative = served.flatMap((markdown) =>
+      [...markdown.matchAll(/\]\(([^)\s]+)\)/g)]
+        .map(([, href]) => href)
+        .filter((href) => !/^(?:https?:|mailto:|#)/.test(href))
+    )
+    expect(relative).toEqual([])
+  })
+
+  it("leads a family's README to the pages of its members", () => {
+    const accordion = components.find((c) => c.pkg === 'vue' && c.name === 'Accordion')!
+    expect(accordion.intro).toContain(
+      '[AccordionSummary](https://gild-ui.soroush.design/vue/Accordion/AccordionSummary/)'
+    )
+    const table = components.find((c) => c.pkg === 'react-hybrid' && c.name === 'Table')!
+    expect(`${table.intro}${table.api}`).toContain(
+      'https://github.com/soroush-tech/gild-ui/blob/main/packages/react/src/Table/hooks/README.md'
+    )
+  })
+})
+
+describe('openingSection', () => {
+  it('takes what is under the first heading of the second level, up to the next one', () => {
+    expect(openingSection('[![b](i)](u)\n\n## Title\n\nInstall it.\n\n## Next\n\nMore.')).toBe(
+      'Install it.'
+    )
+  })
+
+  it('runs to the end when no heading follows', () => {
+    expect(openingSection('## Title\n\nAll of it.\n')).toBe('All of it.')
+  })
+})
+
+describe('releaseNotes', () => {
+  it('puts the newest release first', () => {
+    const notes = releaseNotes('vue')
+    expect(notes.indexOf('@gild-ui/vue@0.1.1')).toBeLessThan(notes.indexOf('@gild-ui/vue@0.1.0'))
   })
 })
 
@@ -201,7 +349,7 @@ describe('token pipeline', () => {
 })
 
 describe('buildContent', () => {
-  it('assembles the whole bundle at the design-system version', async () => {
+  it('assembles the whole bundle at the version of @gild-ui/react', async () => {
     const bundle = await buildContent()
     expect(bundle.version).toBe(designSystemVersion())
     expect(bundle.components.length).toBeGreaterThan(0)

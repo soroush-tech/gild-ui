@@ -9,8 +9,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react'
-import { getNextRow } from '../Menu/MenuList/utils/getNextRow'
-import { getOwnRows } from '../Menu/MenuList/utils/getOwnRows'
+import { getNextRow, getOwnRows, menuInwardKey, menuOutwardKey } from '@gild-ui/shared/dom/menu'
 import { isRtl } from '../utils/isRtl'
 
 export interface UseSubmenuResult {
@@ -62,7 +61,7 @@ export function useSubmenu(
   }
 
   const handleRowKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const inward = isRtl(event.currentTarget) ? 'ArrowLeft' : 'ArrowRight'
+    const inward = menuInwardKey(isRtl(event.currentTarget))
     if (!isEnabled || ![inward, 'Enter', ' '].includes(event.key)) return false
     event.preventDefault()
     event.stopPropagation()
@@ -78,7 +77,7 @@ export function useSubmenu(
   const handleEntryKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const list = document.getElementById(listId)
     if ((event.target as HTMLElement).closest('[role="menu"]') !== list) return
-    const outward = isRtl(event.currentTarget) ? 'ArrowRight' : 'ArrowLeft'
+    const outward = menuOutwardKey(isRtl(event.currentTarget))
     if (event.key !== outward && event.key !== 'Escape') return
     event.preventDefault()
     event.stopPropagation()

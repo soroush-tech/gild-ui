@@ -1,4 +1,9 @@
-import { APP_PACKAGE, APP_PACKAGE_VERSION } from './designSystemPackage'
+import {
+  APP_PACKAGE,
+  APP_PACKAGE_VERSION,
+  HYBRID_PACKAGE,
+  HYBRID_REACT_RANGE,
+} from './designSystemPackage'
 import { existsSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { applyPlan, type ApplyError } from './apply/applyPlan'
@@ -11,6 +16,7 @@ import {
   findRootFiles,
   findUnsupportedFramework,
   getDependency,
+  isHybridApp,
   isWorkspaceRoot,
   needsParcelPackageExports,
   readPackageJson,
@@ -37,7 +43,7 @@ export interface InitOptions {
   tag?: string
 }
 
-function formatClosing({ creates, manual }: Plan): string {
+function formatClosing({ creates, manual }: Plan, appPackage: string): string {
   const themes = creates.find((file) => /\/themes\.[jt]s$/.test(file.path))
   const themesStep = themes ? `\n  - Make the themes your own in ${themes.path}.` : ''
   const steps = manual.map((step) => `  - ${step}`).join('\n')
@@ -45,19 +51,28 @@ function formatClosing({ creates, manual }: Plan): string {
   return `Done: Gild UI is set up.
 ${leftToYou}
 Next:
-  - Use a component: import { Button } from '${APP_PACKAGE}/Button'${themesStep}
+  - Use a component: import { Button } from '${appPackage}/Button'${themesStep}
 ${FONTS_STEP}
 
 ${AGENT_STEPS}`
 }
 
-/** Why init refuses this app, or `undefined` when it can set it up. */
+const HYBRID_DOCS = 'https://gild-ui.soroush.design/react-hybrid/'
+
+/**
+ * Why init refuses this app, or `undefined` when it can set it up. An app of React Native that runs on
+ * the web too (`isHybrid`) is checked against the React range of the hybrid package.
+ */
 function findRefusal(
   root: string,
   packageJson: PackageJson,
-  reactRange: string
+  reactRange: string,
+  isHybrid: boolean
 ): string | undefined {
-  const framework = findUnsupportedFramework(packageJson)
+  const framework = isHybrid ? undefined : findUnsupportedFramework(packageJson)
+  if (framework === 'Expo' || framework === 'React Native') {
+    return `This looks like a ${framework} app with no web build. init sets up an app of React Native that runs on the web too (react-dom in its dependencies) with ${HYBRID_PACKAGE}, so it changes nothing here. To set it up by hand, see ${HYBRID_DOCS}`
+  }
   if (framework) {
     return `This looks like a ${framework} app. init sets up client-rendered React apps for now, so it changes nothing here. To set it up by hand, see ${SETUP_DOCS}`
   }
@@ -121,8 +136,28 @@ export async function askScheme(io: Io): Promise<Scheme> {
   return (await io.select('Default color scheme', choices)) as Scheme
 }
 
-function collectFacts(app: App, scheme: Scheme | undefined, version: string): InitFacts {
+function collectFacts(
+  app: App,
+  scheme: Scheme | undefined,
+  version: string,
+  isHybrid: boolean
+): InitFacts {
   const { root, packageJson, rootCandidates } = app
+  if (isHybrid) {
+    return {
+      isTypeScript: existsSync(join(root, 'tsconfig.json')),
+      hasSrcFolder: existsSync(join(root, 'src')),
+      root: undefined,
+      rootCandidates: [],
+      hasDesignSystem: Boolean(getDependency(packageJson, HYBRID_PACKAGE)),
+      needsParcelPackageExports: false,
+      packageManager: detectPackageManager(root, packageJson),
+      version,
+      scheme: scheme ?? 'light',
+      readFile: (path) => readText(join(root, path)),
+      hybrid: { hasSvg: Boolean(getDependency(packageJson, 'react-native-svg')) },
+    }
+  }
   const rootPath = rootCandidates.length === 1 ? rootCandidates[0] : undefined
   return {
     isTypeScript: rootPath ? /\.m?tsx?$/.test(rootPath) : existsSync(join(root, 'tsconfig.json')),
@@ -165,8 +200,14 @@ export async function isApproved(
   return isYes
 }
 
-/** Writes the plan, then installs the package. Returns the exit code. */
-function applyAndInstall(plan: Plan, root: string, io: Io, fileSystem: FileSystem): number {
+/** Writes the plan, then installs `appPackage`. Returns the exit code. */
+function applyAndInstall(
+  plan: Plan,
+  appPackage: string,
+  root: string,
+  io: Io,
+  fileSystem: FileSystem
+): number {
   try {
     applyPlan(plan, root, fileSystem)
   } catch (error) {
@@ -188,16 +229,17 @@ function applyAndInstall(plan: Plan, root: string, io: Io, fileSystem: FileSyste
       return 1
     }
   }
-  io.write(formatClosing(plan))
+  io.write(formatClosing(plan, appPackage))
   return 0
 }
 
 /**
  * Sets up Gild UI in the app in `io.cwd`: checks, plans, shows the plan, and applies it
  * only after a yes. It installs `@gild-ui/react` and `@gild-ui/core`; `designSystem` is
- * the React package, whose peer range for React the app is checked against. With `--tag`, the
- * version is read from the registry through `readVersions` before anything is planned. Returns the
- * exit code.
+ * the React package, whose peer range for React the app is checked against. An app of React Native
+ * that runs on the web too gets `@gild-ui/react-hybrid` instead, checked against its range. With
+ * `--tag`, the version is read from the registry through `readVersions` before anything is planned.
+ * Returns the exit code.
  */
 export async function runInit(
   options: InitOptions,
@@ -213,7 +255,10 @@ export async function runInit(
   }
   const { root, packageJson, folder } = app
   if (folder) io.write(`This is a workspace's root: init sets up the app in ${folder}.\n\n`)
-  const refusal = findRefusal(root, packageJson, designSystem.peerDependencies!.react)
+  const isHybrid = isHybridApp(packageJson)
+  const appPackage = isHybrid ? HYBRID_PACKAGE : APP_PACKAGE
+  const reactRange = isHybrid ? HYBRID_REACT_RANGE : designSystem.peerDependencies!.react
+  const refusal = findRefusal(root, packageJson, reactRange, isHybrid)
   if (refusal) {
     io.write(`${refusal}\n`)
     return 1
@@ -228,7 +273,7 @@ export async function runInit(
   }
   const isPreviewOnly = options.isDryRun || (!io.isInteractive && !options.isConfirmed)
 
-  const facts = collectFacts(app, options.scheme, release.version)
+  const facts = collectFacts(app, options.scheme, release.version, isHybrid)
   const canAsk = !options.scheme && !isPreviewOnly && !options.isConfirmed
   const plan = await planWithScheme(facts, canAsk, io)
 
@@ -238,7 +283,7 @@ export async function runInit(
     return 0
   }
   const appName = packageJson.name ?? 'this app'
-  io.write(`init will set up ${APP_PACKAGE} in ${appName}:\n\n${formatPlan(plan)}\n`)
+  io.write(`init will set up ${appPackage} in ${appName}:\n\n${formatPlan(plan)}\n`)
   if (!(await isApproved(options, isPreviewOnly, io))) return 0
-  return applyAndInstall(plan, root, io, fileSystem)
+  return applyAndInstall(plan, appPackage, root, io, fileSystem)
 }

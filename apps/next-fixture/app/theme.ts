@@ -2,7 +2,7 @@ import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/
 import type { ThemeComponents } from '@gild-ui/react'
 
 // The app's themes: `setup.ts` configures the engine with one of them, and `Providers` (a client
-// component) renders them, so the server and the browser hold the same `components` and `defaults`.
+// component) renders them all, so the server and the browser hold the same `components` and `defaults`.
 const brand = { defaults: { surfaceRadius: 'lg' } } as const
 
 const light = createTheme(lightTheme, {
@@ -37,5 +37,3 @@ declare module '@gild-ui/core/theme' {
     themes: typeof themes
   }
 }
-
-export type Scheme = keyof typeof themes

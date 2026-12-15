@@ -1,6 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { content } from './content'
 import { createMcpServer } from './server'
+import { PACKAGES } from './types'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -16,10 +17,11 @@ const withCors = (response: Response): Response => {
 }
 
 const LANDING = [
-  'soroush design system - MCP server',
+  'Gild UI - MCP server',
   '',
-  `Serving ${content.components.length} components and ${content.docs.length} guides`,
-  `from @gild-ui/react ${content.version}.`,
+  `Serving ${content.components.length} components and ${content.docs.length} guides of`,
+  PACKAGES.map((pkg) => `@gild-ui/${pkg}`).join(', '),
+  `(@gild-ui/react ${content.version}).`,
   '',
   'Connect (Claude Code):',
   '  claude mcp add --transport http soroush https://mcp.soroush.design/mcp',

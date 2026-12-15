@@ -10,13 +10,13 @@ import {
 import { styled, type SlotProps } from '@gild-ui/vue'
 import { Button } from '@gild-ui/vue/Button'
 import { View, type ViewProps } from '@gild-ui/vue/View'
-import { syntaxStyles } from '../../../react-markdown/src/CodeBlock/CodeBlock.syntax'
+import { syntaxStyles } from '@gild-ui/shared/markdown/codeBlockSyntax'
 import { declare, mergeOverrides } from '../props'
 import { CheckIcon, CopyIcon } from '../icons'
 import type { CodeBlockSlot } from '../themeTypes'
 import '../themeTypes'
 
-export * from '../../../react-markdown/src/CodeBlock/CodeBlock.data'
+export * from '@gild-ui/shared/markdown/codeBlockData'
 export type { CodeBlockSlot } from '../themeTypes'
 
 /** The text without the newlines that end it (a scan from the end: no pattern to backtrack). */

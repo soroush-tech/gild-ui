@@ -1,17 +1,11 @@
 'use client'
 
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode, type SyntheticEvent } from 'react'
+import type { TooltipGroupOwnProps } from '@gild-ui/shared/props/Tooltip'
 import { TooltipGroupContext, createTooltipGroupState } from './TooltipGroupContext'
 
-export interface TooltipGroupProps {
+export interface TooltipGroupProps extends TooltipGroupOwnProps {
   children?: ReactNode
-  /**
-   * How long after a tooltip of the group closes the next one opens with no enter delay, in
-   * milliseconds - and for as long as one is open. After it, the tooltip's own `enterDelay`
-   * applies again. A tooltip that opens closes the one still showing, at once. It wins over
-   * `skipDelayDuration` in `theme.components.Tooltip.defaultProps`.
-   */
-  skipDelayDuration?: number
 }
 
 /**
@@ -22,6 +16,9 @@ export interface TooltipGroupProps {
  * nor closes it, and it does not start the window.
  */
 export function TooltipGroup({ children, skipDelayDuration = 300 }: Readonly<TooltipGroupProps>) {
-  const state = useMemo(() => createTooltipGroupState(skipDelayDuration), [skipDelayDuration])
+  const state = useMemo(
+    () => createTooltipGroupState<Event | SyntheticEvent>(skipDelayDuration),
+    [skipDelayDuration]
+  )
   return <TooltipGroupContext.Provider value={state}>{children}</TooltipGroupContext.Provider>
 }

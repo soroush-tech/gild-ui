@@ -7,5 +7,5 @@ export default {
   prerender: !docsSection(),
   title: 'Gild UI documentation',
   description:
-    'Documentation and live demos for the @soroush.tech packages: design-system, markdown, and styled-system.',
+    'Documentation and live demos for Gild UI: the components for React, Vue and React Native, Markdown and the command line.',
 } satisfies Config

@@ -1,10 +1,9 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { ViewProps } from '../View'
 
-/** The resolved props Backdrop's styled elements receive - what `ownerState` exposes. */
-export type BackdropOwnerState = Record<string, unknown>
+export type {
+  BackdropOwnerState,
+  BackdropSlot,
+  BackdropThemeConfig,
+} from '@gild-ui/shared/props/Backdrop'
 
-/** The slots of Backdrop a theme can style with `styleOverrides`. */
-export type BackdropSlot = 'root'
-
-/** What `theme.components.Backdrop` takes. */
-export type BackdropThemeConfig = ComponentConfig<BackdropOwnerState, BackdropSlot>
+export type BackdropProps = ViewProps

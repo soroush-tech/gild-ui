@@ -4,6 +4,8 @@ export interface SearchHit {
   kind: 'component' | 'doc'
   /** Component name or doc id - what to pass to get_component / get_doc. */
   ref: string
+  /** For a component, its package - what to pass to get_component with the name. */
+  pkg?: string
   title: string
   /** A short excerpt around the first match. */
   snippet: string
@@ -13,6 +15,7 @@ export interface SearchHit {
 interface Indexed {
   kind: SearchHit['kind']
   ref: string
+  pkg?: string
   title: string
   /** Short, high-signal text: name, summary. Matches here weigh more. */
   heading: string
@@ -23,6 +26,7 @@ const index = (bundle: ContentBundle): Indexed[] => [
   ...bundle.components.map((component) => ({
     kind: 'component' as const,
     ref: component.name,
+    pkg: component.pkg,
     title: component.name,
     heading: `${component.name} ${component.category ?? ''} ${component.summary}`,
     body: `${component.intro}\n${component.api}`,
@@ -79,6 +83,7 @@ export const search = (bundle: ContentBundle, query: string, limit = 5): SearchH
     .map(({ entry, score }) => ({
       kind: entry.kind,
       ref: entry.ref,
+      ...(entry.pkg ? { pkg: entry.pkg } : {}),
       title: entry.title,
       // A multi-term query can match through a later term while the first appears only
       // in the heading, so centre the excerpt on a term the body actually contains.

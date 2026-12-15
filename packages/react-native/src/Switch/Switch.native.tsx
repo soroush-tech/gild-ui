@@ -1,0 +1,270 @@
+import { space } from '@soroush.tech/styled-system'
+import { themeDefault } from '@gild-ui/core/theme'
+import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
+import type {
+  SwitchColor,
+  SwitchEdge,
+  SwitchSize,
+  SwitchVariant,
+} from '@gild-ui/shared/props/Switch'
+import {
+  switchColors,
+  switchMarks,
+  switchMetrics,
+  switchShouldForwardProp,
+} from '@gild-ui/shared/styles/Switch'
+import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
+import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
+import { mergeOverrides } from '../platform/overrides'
+import { alpha, styled } from '../../../react/src/style/styled'
+import { useTheme } from '../../../react/src/styleEngine'
+import { useFormControl } from '../../../react/src/FormControl'
+import type { SwitchProps } from '../../../react/src/Switch/Switch.types'
+import { nativeShadow } from '../Paper/elevation'
+import {
+  changeEvent,
+  controlLabelShouldForwardProp,
+  controlLabelStyles,
+  controlRootShouldForwardProp,
+  controlRootStyles,
+  useChecked,
+} from '../Checkbox/selectionControl'
+import { CheckMark, CrossMark } from '../Checkbox/marks'
+
+// The phone's Switch, over the same props as the web's: a platform `Pressable`, a switch to the screen
+// reader (`role="switch"`, `aria-checked`), a row of its track and its label, in the web's sizes and
+// colors. A phone has no `<input>`: the Pressable is the element with the role, so the `data-*` and
+// `aria-*` attributes and `slotProps.input`'s go to it, and its state is the component's - `checked`
+// when given, else its own from `defaultChecked`. The thumb sits at the start of the track and moves to
+// its end when checked, laid out by the track (so it follows `Direction` with no transform); `edge`
+// pulls the switch to the start or the end. The marks and the thumb's shadow are drawn with views and
+// the platform's shadow. The label is a `Text` in the field's text color, else the control's. `id`
+// reaches `onChange` as `event.target`. A phone has no `aria-describedby`, Enter key, focus ring or
+// transition: the thumb moves at once. `disableRipple` is accepted and not used, as on the web.
+
+/** What the parts of a switch read to draw it. */
+interface PartProps {
+  theme: StyleTheme
+  size: SwitchSize
+  variant: SwitchVariant
+  color?: SwitchColor
+  bg?: keyof Theme['background']
+  isChecked: boolean
+}
+
+/** The colors of a switch, its own or the theme's neutral color, and its surface or the theme's. */
+const colorsOf = ({ theme, color, bg }: Pick<PartProps, 'theme' | 'color' | 'bg'>) =>
+  switchColors(
+    theme,
+    color ?? themeDefault(theme, 'neutralColor', 'default'),
+    bg ?? theme.defaults?.bg,
+    alpha
+  )
+
+const SwitchRoot = styled('button', {
+  name: 'Switch',
+  label: 'Switch',
+  shouldForwardProp: controlRootShouldForwardProp(switchShouldForwardProp),
+  systemProps: [space],
+})<{
+  color?: SwitchColor
+  size: SwitchSize
+  variant: SwitchVariant
+  disabled: boolean
+  edge: SwitchEdge
+}>(controlRootStyles, ({ variant, edge }: { variant: SwitchVariant; edge?: SwitchEdge }) => ({
+  ...(variant === 'outside' && {
+    paddingTop: 4,
+    paddingBottom: 4,
+    paddingLeft: 8,
+    paddingRight: 8,
+  }),
+  ...(edge === 'start' && { marginStart: -8 }),
+  ...(edge === 'end' && { marginEnd: -8 }),
+}))
+
+// The track lays the thumb out: at its start, or at its end when checked. An outside track is the
+// thumb's height, the pill drawn behind; an inside one is the pill.
+const SwitchTrack = styled('div', { name: 'Switch', slot: 'track', label: 'SwitchTrack' })((
+  props: PartProps
+) => {
+  const { trackWidth, trackHeight, thumb } = switchMetrics(props.size, props.variant)
+  const colors = colorsOf(props)
+  const layout = {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: props.isChecked ? 'flex-end' : 'flex-start',
+    flexShrink: 0,
+    width: trackWidth,
+  }
+  if (props.variant === 'outside') return { ...layout, height: thumb }
+  return {
+    ...layout,
+    height: trackHeight,
+    borderRadius: 9999,
+    backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
+  }
+})
+
+const SwitchPill = styled('div', { label: 'SwitchPill' })((props: PartProps) => {
+  const { trackHeight, thumb } = switchMetrics(props.size, props.variant)
+  const colors = colorsOf(props)
+  return {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: (thumb - trackHeight) / 2,
+    height: trackHeight,
+    borderRadius: 9999,
+    backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
+  }
+})
+
+const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'SwitchThumb' })((
+  props: PartProps
+) => {
+  const { thumb, thumbStart } = switchMetrics(props.size, props.variant)
+  const colors = colorsOf(props)
+  return {
+    width: thumb,
+    height: thumb,
+    marginHorizontal: thumbStart,
+    borderRadius: 9999,
+    backgroundColor: props.isChecked ? colors.checkedThumb : colors.thumb,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    zIndex: 1,
+    ...nativeShadow(props.theme, 1),
+  }
+})
+
+/** A mark of an inside track, at its start or its end, centered across it. */
+const TrackMark = styled('div', {
+  label: 'SwitchTrackMark',
+  shouldForwardProp: (prop) => prop !== 'side',
+})(({ side }: { side: 'start' | 'end' }) => ({
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  [side]: 8,
+  justifyContent: 'center',
+}))
+
+const SwitchLabel = styled('span', {
+  name: 'Switch',
+  slot: 'label',
+  label: 'SwitchLabel',
+  shouldForwardProp: controlLabelShouldForwardProp,
+})(controlLabelStyles)
+
+/** The side of a mark of the track, in points: the web's `0.6em` of its text. */
+const TRACK_MARK = 10
+
+/**
+ * @description A switch: its track and thumb, on or off, and its label. Its field's state comes from
+ * the `FormControl` and `Form` around it.
+ */
+export function Switch({
+  checked: checkedProp,
+  defaultChecked = false,
+  disabled: disabledProp,
+  disableRipple: _disableRipple,
+  color: colorProp,
+  textColor: textColorProp,
+  size: sizeProp,
+  variant: variantProp,
+  marked = false,
+  bg,
+  edge = false,
+  icon,
+  checkedIcon,
+  onChange,
+  id: idProp,
+  required: requiredProp,
+  children,
+  className,
+  style,
+  slotProps,
+  // A phone has no `aria-describedby`: accepted and not used.
+  'aria-describedby': _ariaDescribedby,
+  'aria-labelledby': ariaLabelledby,
+  ...rest
+}: Readonly<SwitchProps>) {
+  const theme = useTheme() as unknown as StyleTheme
+  // The `data-*` and `aria-*` attributes go to the Pressable, the element with the role; the style
+  // props place it.
+  const [attributes, spaceProps] = splitAttributes(rest)
+  const fc = useFormControl({
+    id: idProp,
+    disabled: disabledProp,
+    required: requiredProp,
+    size: sizeProp,
+    textColor: textColorProp,
+  })
+  const { id, disabled, size } = fc
+  const color = colorProp ?? fc.color
+  const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
+  const [checked, setChecked] = useChecked(checkedProp, defaultChecked)
+  const marks = switchMarks(marked, variant)
+  const colors = colorsOf({ theme, color, bg })
+  const { thumb } = switchMetrics(size, variant)
+  const { style: _inputStyle, className: _inputClass, ...inputAttributes } = slotProps?.input ?? {}
+  const part = { size, variant, color, bg, isChecked: checked }
+
+  const toggle = (press: object) => {
+    const next = !checked
+    setChecked(next)
+    onChange?.(changeEvent(press, { checked: next, id }))
+  }
+
+  // outside + marked: the default marks in the thumb, unless the app gives its own icons.
+  let thumbIcon = icon ?? (marks.thumb ? <CrossMark tone={colors.icon} side={thumb * 0.6} /> : null)
+  if (checked)
+    thumbIcon =
+      checkedIcon ??
+      (marks.thumb ? <CheckMark tone={colors.checkedIcon} side={thumb * 0.6} /> : null)
+
+  return (
+    <SwitchRoot
+      role="switch"
+      aria-checked={checked}
+      aria-labelledby={ariaLabelledby ?? (children == null ? fc.labelId : undefined)}
+      color={color}
+      size={size}
+      variant={variant}
+      disabled={disabled}
+      edge={edge}
+      onClick={toggle}
+      {...mergeOverrides(slotProps?.root, { style, className })}
+      {...inputAttributes}
+      {...attributes}
+      {...spaceProps}
+    >
+      <SwitchTrack {...part} {...mergeOverrides(slotProps?.track)}>
+        {variant === 'outside' && <SwitchPill {...part} />}
+        {marks.track && (
+          <>
+            <TrackMark side="start">
+              <CheckMark tone={colors.trackMark} side={TRACK_MARK} />
+            </TrackMark>
+            <TrackMark side="end">
+              <CrossMark tone={colors.trackX} side={TRACK_MARK} />
+            </TrackMark>
+          </>
+        )}
+        <SwitchThumb {...part} {...mergeOverrides(slotProps?.thumb)}>
+          {thumbIcon}
+        </SwitchThumb>
+      </SwitchTrack>
+      {children != null && (
+        <SwitchLabel
+          tone={fc.textColor ? theme.text[fc.textColor] : selectionColor(theme, color)}
+          {...mergeOverrides(slotProps?.label)}
+        >
+          {children}
+        </SwitchLabel>
+      )}
+    </SwitchRoot>
+  )
+}

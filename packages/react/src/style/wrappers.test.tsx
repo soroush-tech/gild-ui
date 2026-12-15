@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react'
 import { Button } from '../Button'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { darkTheme, type Theme } from '../theme/themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { withTheme } from '../styleEngine'
 import { StyleSheet, useStyle, withStyle } from './styled'
 

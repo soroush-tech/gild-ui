@@ -1,3 +1,3 @@
 import '../themeTypes'
 export * from './CodeBlock'
-export * from './CodeBlock.data'
+export * from '@gild-ui/shared/markdown/codeBlockData'

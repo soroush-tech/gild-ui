@@ -3,7 +3,7 @@ import type {
   CatalogOption as CoreCatalogOption,
   DesignSystemCatalog as CoreDesignSystemCatalog,
 } from '@gild-ui/core/catalog'
-import type { Theme } from '../theme/themes'
+import type { Theme } from '@gild-ui/shared/theme/themes'
 
 export type {
   CatalogContent,

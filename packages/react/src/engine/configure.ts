@@ -1,12 +1,12 @@
 import type { CachePlugin } from '@umber-style/react'
 import { configureEngine } from '../styleEngine'
-import type { Theme } from '../theme/themes'
+import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   withDefaults,
   type ConfigureArgs,
   type ConfigureOptionsOf,
   type ConfigureOwnProps,
-} from './configureOptions'
+} from '@gild-ui/shared/engine/configureOptions'
 import styleCache from './styleCache'
 
 type Cache = NonNullable<Parameters<typeof configureEngine>[0]['cache']>

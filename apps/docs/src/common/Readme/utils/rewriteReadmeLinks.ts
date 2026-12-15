@@ -1,31 +1,17 @@
-import { DOC_LINK, docPagePath } from '@gild-ui/docs-content'
-import { allDocComponents, componentLinkPath } from 'src/common/nav'
+import { MARKDOWN_LINK, readmeLinkTarget } from '@gild-ui/docs-content'
 import { sectionPath } from 'src/common/sectionPath'
 
 /**
- * Rewrites a single relative README link target to its in-site route. READMEs link
- * siblings as `../Other/README.md` (a family member as `../Menu/MenuItems/README.md` from outside
- * its family) and package docs as `../../docs/customization.md` (`./customization.md` from one of
- * the docs); lifted into the site those files live at section routes instead. A linked component
- * resolves to its own package's section - a family member to its page under its entry - keeping a
- * `#section` the link ends in. Absolute URLs, anchors, and unrecognized targets pass
- * through unchanged.
+ * Rewrites a single link of a markdown file of the repo (`from`, its path from the repo's root) to
+ * where it leads on the site (`readmeLinkTarget`): a relative link to a README or a doc is the page
+ * that file is, keeping a `#section` it ends in; a link to a file the site has no page of, that file
+ * on GitHub. Absolute URLs and anchors pass through unchanged.
  */
-export const rewriteReadmeLink = (href: string): string => {
-  const docsMatch = DOC_LINK.exec(href)
-  const docPath = docsMatch && docPagePath(docsMatch[1])
-  if (docPath) return sectionPath('react', docPath) + (docsMatch[2] ?? '')
-
-  const componentMatch =
-    /(?:\.\.\/)+(?:[A-Z][A-Za-z0-9]*\/)?([A-Z][A-Za-z0-9]*)\/(?:README\.md)?(#[\w-]+)?$/.exec(href)
-  if (componentMatch) {
-    const item = allDocComponents.find((component) => component.name === componentMatch[1])
-    if (item) return sectionPath(item.pkg, componentLinkPath(item, componentMatch[2]))
-  }
-
-  return href
+export const rewriteReadmeLink = (href: string, from: string): string => {
+  const target = readmeLinkTarget(href, from)
+  return typeof target === 'string' ? target : sectionPath(target.section, target.path)
 }
 
-/** Rewrites every markdown link target in a README source string via `rewriteReadmeLink`. */
-export const rewriteReadmeLinks = (readme: string): string =>
-  readme.replace(/\]\(([^)\s]+)\)/g, (_full, href: string) => `](${rewriteReadmeLink(href)})`)
+/** Rewrites every link of a markdown file of the repo (`from`) via `rewriteReadmeLink`. */
+export const rewriteReadmeLinks = (markdown: string, from: string): string =>
+  markdown.replace(MARKDOWN_LINK, (_link, href: string) => `](${rewriteReadmeLink(href, from)})`)

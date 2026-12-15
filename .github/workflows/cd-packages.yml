@@ -39,6 +39,7 @@ on:
           - hooks
           - mcp
           - react
+          - react-hybrid
           - react-markdown
           - react-native
           - react-native-markdown

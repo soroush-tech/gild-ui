@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "rootDir": "..",
+    "strict": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx",
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "@gild-ui/shared/*": ["../shared/src/*"],
+      "#theme-components": ["../react/src/theme/components.ts"],
+      "#overrides": ["./src/style/overrides.ts"]
+    }
+  },
+  "include": [
+    "src",
+    "test",
+    "type-checks",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "vitest.setup.native.ts",
+    "vitest.storybook.config.ts",
+    ".storybook"
+  ]
+}

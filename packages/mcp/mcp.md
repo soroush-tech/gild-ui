@@ -12,15 +12,15 @@ For the consumer-facing view - how to connect and what the tools do - see
 
 ## The pieces
 
-| Piece                                | Lives in                                    | Ships via                                                   |
-| ------------------------------------ | ------------------------------------------- | ----------------------------------------------------------- |
-| MCP server (hosted)                  | `packages/mcp/src/worker.ts`                | Cloudflare Worker at `mcp.soroush.design`                   |
-| MCP server (local)                   | `packages/mcp/src/bin.ts`                   | `npx -y @soroush.design/mcp` (npm, public)                  |
-| `llms.txt` / `llms-full.txt`         | `apps/docs/scripts/emitLlms.ts`             | The docs build, into `build/client`                         |
-| Claude Code plugin                   | `plugins/soroush-design-system/`            | `.claude-plugin/marketplace.json` at the root               |
-| House-style skill                    | `plugins/.../skills/soroush-design-system/` | The plugin, and `npx skills add soroush-tech/design-system` |
-| Accessibility (WCAG) skill           | `plugins/.../skills/wcag/`                  | The plugin, and `npx skills add soroush-tech/design-system` |
-| Shared registry and README splitting | `packages/docs-content/`                    | Private workspace package                                   |
+| Piece                                | Lives in                        | Ships via                                             |
+| ------------------------------------ | ------------------------------- | ----------------------------------------------------- |
+| MCP server (hosted)                  | `packages/mcp/src/worker.ts`    | Cloudflare Worker at `mcp.soroush.design`             |
+| MCP server (local)                   | `packages/mcp/src/bin.ts`       | `npx -y @soroush.design/mcp` (npm, public)            |
+| `llms.txt` / `llms-full.txt`         | `apps/docs/scripts/emitLlms.ts` | The docs build, into `build/client`                   |
+| Claude Code plugin (`gild-ui`)       | `plugins/gild-ui/`              | `.claude-plugin/marketplace.json` at the root         |
+| House-style skill (`gild-ui`)        | `plugins/.../skills/gild-ui/`   | The plugin, and `npx skills add soroush-tech/gild-ui` |
+| Accessibility (WCAG) skill           | `plugins/.../skills/wcag/`      | The plugin, and `npx skills add soroush-tech/gild-ui` |
+| Shared registry and README splitting | `packages/docs-content/`        | Private workspace package                             |
 
 `@gild-ui/docs-content` is the seam. It owns the component taxonomy and the
 `splitReadme` / `stripReadmeChrome` / `kebabCase` helpers, and `apps/docs/src/common/nav.ts`
@@ -29,12 +29,12 @@ library from one registry - which is the whole point of the package existing.
 
 ## Which skills are public
 
-`npx skills add soroush-tech/design-system` reads two places: `.claude/skills/` and, through
+`npx skills add soroush-tech/gild-ui` reads two places: `.claude/skills/` and, through
 `.claude-plugin/marketplace.json`, the plugin's `skills/` folder. It lists every skill with a
 `name` and a `description`, and hides one whose frontmatter has `metadata.internal: true`.
 
-- **Public:** only what is in `plugins/soroush-design-system/skills/` - today
-  `soroush-design-system` and `wcag`, each named after its folder. `wcag` is the app-facing
+- **Public:** only what is in `plugins/gild-ui/skills/` - today
+  `gild-ui` and `wcag`, each named after its folder. `wcag` is the app-facing
   copy of the internal `.claude/skills/wcag/`: the same rules, with this repo's paths and
   Storybook setup turned into guidance for an app. A change to one is weighed for the other.
 - **Internal:** every skill in `.claude/skills/`. They are for working on this repo, so each
@@ -46,6 +46,29 @@ CI's lint job. An outside update command - Vike's, which rewrites `.claude/skill
 drop the mark or write a copy into the plugin; the check is what catches it. To make a skill
 public, move it into the plugin's `skills/` and add its name to `PUBLIC_SKILLS` in the script.
 
+## What the server serves
+
+The server is named `gild-ui`, and serves all seven libraries of Gild UI. The `package` a tool takes
+(and a component record's `pkg`) is the package's npm name without its scope: `react`,
+`react-markdown`, `vue`, `vue-markdown`, `react-native`, `react-native-markdown` and `react-hybrid`.
+
+- **Components.** `@gild-ui/react` and `@gild-ui/react-markdown` come from the registry of
+  `@gild-ui/docs-content`. Vue, React Native, their markdown packages and React Hybrid come from
+  their folders:
+  every `src/<Name>/README.md` is a component (`platformComponentNames`), so one is served as soon as
+  its README is written, with no list to update here. A component of those packages has the props
+  of the React one of the same name: when its README has no props reference of its own, its `api`
+  is the React component's, with a line that says so (`reactProps`). An entry point React documents
+  on a page of its docs (`ThemeProvider`, `useTheme`, `styled` of React Hybrid) points at that page
+  (`reactDocsOf`); React Hybrid's `animated`, which React has no counterpart of, has no `api`.
+- **The same name in several packages.** `get_component` takes a `package`; without one, a name
+  resolves to the React component. `search_docs` says the package of each component it finds.
+- **Docs.** The guides of `@gild-ui/react`; `gild-ui-overview` (the README of `@gild-ui/react`),
+  `markdown-overview`, and `<package>-overview` for the five others; `<package>-release-notes` for
+  each of the seven, the newest first. The `setup` guide is React's, followed by the opening section
+  of the READMEs of `@gild-ui/vue`, `@gild-ui/react-native` and `@gild-ui/react-hybrid`: the
+  install, the themes file with its registration, and `configure`.
+
 ## Content pipeline
 
 `pnpm --filter @soroush.design/mcp gen` reads the repo and writes
@@ -55,6 +78,7 @@ from disk at runtime.
 | Content           | Source of truth                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------ |
 | Component records | `packages/*/src/*/README.md`, split into `intro` / `api` / `examples`                                        |
+| Package docs      | Each package's `README.md` and `release-notes/*.md`                                                          |
 | Token contract    | `darkTheme` in `packages/core/src/theme/darkTheme.ts` (`baseTheme` with its colors), imported and serialized |
 | Guides            | `packages/react/docs/`, `apps/docs/content/docs/`                                                            |
 | Consumer refs     | `packages/react/docs/consumer/`                                                                              |
@@ -70,9 +94,11 @@ Two consequences worth knowing:
   `darkTheme` holds, and a test compares the serialized scale names against the live
   object, so a dropped scale fails rather than disappearing quietly.
 
-Relative links in READMEs (`../View/`) are rewritten to absolute docs URLs by
-`absoluteReadmeLinks`, because a caller reading them outside the repo cannot resolve
-`../`.
+Relative links in READMEs and docs (`../View/`, `./Accordion/README.md`) are rewritten to
+absolute URLs by `absoluteReadmeLinks` of `@gild-ui/docs-content`, the rewriting the docs site
+does, because a caller reading them outside the repo cannot resolve `../`: each is resolved from
+the file it is in, to the page of the site that file is, or to the file on GitHub when the site has
+none. A path of the site (`/react/theme/`) becomes a URL of it too.
 
 ## Generated files, and which are committed
 

@@ -12,37 +12,29 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
-  type ReactNode,
   type Ref,
   type SyntheticEvent,
 } from 'react'
 import { styled } from '../../style/styled'
-import { type Theme } from '../../theme/themes'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { useTheme } from '../../styleEngine'
-import type { PaperElevation } from '../../Paper'
 import { MenuListSlot } from '../MenuListSlot'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import type { MenuSlot } from './Menu.types'
+import { mergeOverrides } from '#overrides'
+import { getMenuStep, isMenuOpenKey } from '@gild-ui/shared/dom/menu'
+import { menuRootStyles } from '@gild-ui/shared/styles/Menu'
+import type { MenuCloseReason, MenuProps } from './Menu.types'
 import { MenuItem } from '../../MenuItem'
-import { MenuItems, type MenuItemData } from '../MenuItems'
+import { MenuItems } from '../MenuItems'
 import { MenuActivationContext } from '../MenuActivationContext'
 import type { MenuItemValue } from '../MenuListContext'
 import { useMenuPlacement } from '../hooks/useMenuPlacement'
 import { MenuContext, type MenuContextValue } from '../MenuContext'
 import { MenuPaper } from '../MenuPaper'
-import type { MenuAlign } from '../utils/getMenuOrigins'
 import { isRtl } from '../../utils/isRtl'
 import { assignRef } from '../utils/assignRef'
 import { getElementRef } from '../../utils/getElementRef'
 
-export type { MenuAlign } from '../utils/getMenuOrigins'
-
-/** Why a menu closed: Escape, a chosen row, its trigger pressed again, or focus leaving it. */
-export type MenuCloseReason = 'escapeKey' | 'select' | 'triggerClick' | 'blur'
-
-/** A step a menu bar takes from this menu to the previous (`-1`) or next (`1`) one. */
-export type MenuStep = -1 | 1
+export type { MenuAlign, MenuCloseReason, MenuProps, MenuStep } from './Menu.types'
 
 interface TriggerProps {
   id?: string
@@ -51,63 +43,8 @@ interface TriggerProps {
   onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
 }
 
-export interface MenuProps {
-  /** The element that opens the menu - a `Button`, a `Pressable`... It is given `aria-haspopup`, `aria-expanded` and `aria-controls`, and must take a `ref` for focus to return to it. */
-  trigger: ReactElement<TriggerProps>
-  /** `MenuItem` rows and `MenuDivider`s. */
-  children?: ReactNode
-  /** The rows as data, in place of `children`. */
-  items?: readonly MenuItemData[]
-  /** Controlled open state. When set, the menu never opens or closes on its own - it asks through `onOpen` / `onClose`. */
-  isOpen?: boolean
-  /** Uncontrolled initial open state. Default: `false`. */
-  defaultOpen?: boolean
-  /** Fired when the menu asks to open. */
-  onOpen?: () => void
-  /** Fired when the menu asks to close, with why. */
-  onClose?: (event: SyntheticEvent, reason: MenuCloseReason) => void
-  /** Fired when Left or Right has nowhere further to go inside the menu - so an owner such as a menu bar can step to the next menu. Swapped in right-to-left pages. */
-  onStep?: (step: MenuStep) => void
-  /** Fired with a row's `value` when a row that has one is chosen. */
-  onSelect?: (value: MenuItemValue) => void
-  /** Fired with the key events of the menu's lists - the list and every submenu's - after the menu has handled them (the arrow keys, Home, End, type-ahead, Escape): `preventDefault()` here does not undo what the menu did. */
-  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
-  /** Which edge of the trigger the list lines up with. Mirrored in right-to-left pages. Default: `'start'`. */
-  align?: MenuAlign
-  /** The least room between the list and the window's edge - a `theme.space` key. Default: `2`. */
-  marginThreshold?: keyof Theme['space']
-  /** Shadow depth of the surface. Default: `8`. */
-  elevation?: PaperElevation
-  /** Corner radius of the list, resolves against `theme.radii`. Default: `theme.defaults.surfaceRadius`, else square. */
-  borderRadius?: keyof Theme['radii']
-  /** Stacking layer from `theme.zOrder`. Default: `'modal'`. */
-  layer?: keyof Theme['zOrder']
-  /** Shown as one disabled row when the menu has no rows. Without it, the list stays empty. */
-  emptyLabel?: ReactNode
-  /** Accent color for every row - resolves to `theme.palette[color]`. */
-  color?: keyof Theme['palette']
-  /** Base text color for every row - resolves against `theme.text`. */
-  textColor?: keyof Theme['text']
-  /** Density token for every row - resolves against `theme.sizes`. */
-  size?: keyof Theme['sizes']
-  /** Compact vertical padding for every row. */
-  dense?: boolean
-  /** Names the list. Default: the trigger names it (`aria-labelledby`). */
-  'aria-label'?: string
-  /** The id of the `role="menu"` list, which the trigger's `aria-controls` names. Default: a generated one. */
-  id?: string
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. `root` is the box around the trigger, `paper` the surface of the list, `list` the `role="menu"` list - every submenu's too. The menu's own `role`, `id` and name win over `list`. */
-  slotProps?: SlotProps<MenuSlot>
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
-  style?: StyleOverride
-  'data-testid'?: string
-}
-
 // Shrink-wraps the trigger, so its box is the trigger's - the list is placed against it.
-const MenuRoot = styled('div', { name: 'Menu', label: 'Menu' })({
-  display: 'inline-flex',
-})
+const MenuRoot = styled('div', { name: 'Menu', label: 'Menu' })(menuRootStyles)
 
 interface MenuTriggerProps {
   element: ReactElement<TriggerProps>
@@ -252,7 +189,7 @@ export function Menu({
 
   const handleTriggerKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     trigger.props.onKeyDown?.(event)
-    if (!isOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    if (!isOpen && isMenuOpenKey(event.key)) {
       event.preventDefault()
       open()
     }
@@ -264,8 +201,7 @@ export function Menu({
       close(event, 'escapeKey')
     } else if (onStep && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault()
-      const step: MenuStep = event.key === 'ArrowRight' ? 1 : -1
-      onStep(isRtl(event.currentTarget) ? (-step as MenuStep) : step)
+      onStep(getMenuStep(event.key, isRtl(event.currentTarget)))
     }
     onKeyDown?.(event)
   }

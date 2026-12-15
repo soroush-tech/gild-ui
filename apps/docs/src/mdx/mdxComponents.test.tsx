@@ -29,7 +29,7 @@ const Td = c.td!
 const Img = c.img!
 
 describe('mdxComponents', () => {
-  it('renders headings and prose through design-system Typography', () => {
+  it('renders headings and prose through Gild UI Typography', () => {
     renderWithTheme(
       <>
         <H1>one</H1>
@@ -53,7 +53,7 @@ describe('mdxComponents', () => {
   it('renders links, lists, task items, and quotes', () => {
     renderWithTheme(
       <>
-        <A href="/design-system/">docs</A>
+        <A href="/react/">docs</A>
         <Ul>
           <Li>plain item</Li>
           <Li className="task-list-item">
@@ -66,7 +66,7 @@ describe('mdxComponents', () => {
         <Blockquote>quoted</Blockquote>
       </>
     )
-    expect(screen.getByRole('link', { name: 'docs' })).toHaveAttribute('href', '/design-system/')
+    expect(screen.getByRole('link', { name: 'docs' })).toHaveAttribute('href', '/react/')
     expect(screen.getByText('plain item').tagName).toBe('LI')
     expect(screen.getByText(/done task/)).toHaveStyle({ listStyleType: 'none' })
     expect(screen.getByRole('checkbox', { name: 'Task item' })).toBeDisabled()

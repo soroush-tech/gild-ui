@@ -1,9 +1,9 @@
 # Command line
 
-`@soroush.design/cli` is the command line of the [`@soroush.tech`](https://gild-ui.soroush.design)
-design system. It has three commands: `create` starts a new app on Gild UI - a working
-boilerplate with the theme, the providers and a few pages in place - `init` sets the design
-system up in an existing React app, and `migrate` moves an app to the latest version.
+`@soroush.design/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
+three commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
+providers and a few pages in place - `init` sets Gild UI up in an existing React app, and
+`migrate` moves an app to the latest version.
 
 ```sh
 npx @soroush.design/cli create my-app
@@ -189,7 +189,7 @@ With sample data pages, it also shows how data gets onto a page, with no data li
 - SSR (the default), the server renders each page on each request, and the islands hydrate in
   the browser. Astro's client router moves between pages with no reload: it fetches the next
   page's HTML and swaps it in, keeping the header, the scheme and the state. The layout keeps the
-  design system's styles as it does. `npm start` runs the server, on any Node host.
+  Gild UI's styles as it does. `npm start` runs the server, on any Node host.
 - SSG, the React parts render at build time only, and a page ships no JavaScript.
 - With sample data pages, `/items` and `/items/<id>` read `src/data/items`: on each request
   with SSR, or at build time with SSG, with one page written per item.
@@ -267,6 +267,27 @@ It is careful with your app:
 Next.js, Vike and React Router apps are refused for now, with a pointer to the
 [setup guide](https://gild-ui.soroush.design/react/installation/).
 
+### An app of React Native that runs on the web too
+
+An app of React Native or Expo with `react-dom` in its dependencies (Expo's web build) runs on the web
+and on a phone, so `init` sets it up with
+[`@gild-ui/react-hybrid`](https://gild-ui.soroush.design/react-hybrid/), the components written once for
+both, and checks your React against that package's range:
+
+- It writes `src/theme/` (`theme/` in an app with no `src`): `themes`, as for React; `Providers`, with
+  every theme, `ThemeScript` and the base page styles for the web, and the `PortalHost` a phone's
+  overlays open in; and `setup`, which configures the engine once.
+- It installs `@gild-ui/react-hybrid` and `@gild-ui/core` with your own package manager.
+- An app of React Native is started by `registerRootComponent`, `AppRegistry` or Expo Router's root
+  layout, no one standard shape, so it edits none: it prints the lines to add - `setup()` first in the
+  entry, and `<Providers>` around what the root component renders.
+- A phone draws the vector shapes (`Icon`, `Checkbox`, `Radio`, the progress circles) with
+  `react-native-svg`; an app that does not have it is told to add it with the tool that picks the
+  version of its React Native (`npx expo install react-native-svg`).
+
+An app of React Native with no web build is refused, with a pointer to the docs of the hybrid
+package. `create` has no starter of React Native.
+
 ## Move an app forward: `migrate`
 
 Run it in your app's folder:
@@ -276,10 +297,16 @@ npx @soroush.design/cli migrate
 ```
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
-the latest version the command line knows. It reads the version the app is on - from
-`node_modules`, or from the range in `package.json` - and picks the migration steps from there to
-the target. Each step starts from the exact state it expects, so an app several versions behind
-takes each step in turn.
+the latest version the command line knows, step by step: 2.x to Gild UI 0.1.0, then 0.2.0, then
+each later release, as every breaking release adds its step. It reads the versions the app is on -
+of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from
+`node_modules`, or from the range in `package.json` - and starts from the oldest: an app that
+lists `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1 takes the step to 0.1.0 first.
+An app that lists `@soroush.tech/design-system` 2.x and `@gild-ui/react` 0.1 or later has taken
+that step unless a file still imports a module of the old package: the step can keep the package,
+when a file reads one of its files by path, so it is the imports that tell.
+Each step runs on the app as the one before it left it, so an app several versions behind takes
+every step in turn, in one run.
 
 | Option           | What it does                                              |
 | ---------------- | --------------------------------------------------------- |
@@ -403,7 +430,8 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `react-dom` are raised to `^19.2.8` where lower. An old package a file still reads a file of by
   another path (`npm/@soroush.tech/design-system/package.json`, an alias of `node_modules`) is kept, as a
   devDependency at the version you had, so the import still resolves: change the import, then remove
-  the package.
+  the package. A second `migrate` finds no file importing a module of it, so it knows the step was
+  taken.
 - **`alpha` in a style function.** The theme of a style function holds CSS variables, so a hex pair
   cannot be glued to it: the `alpha` the old utils exported becomes the styling system's, from
   `@gild-ui/react/css`, where a call reads the `theme` of a style function (`({ theme }) =>`, `(theme) =>`).
@@ -582,3 +610,41 @@ The types:
 
 The step's folder, `src/migrate/steps/gild-ui-0.1.0/`, holds the inventory it works from, the
 fixtures it is tested on (the documentation app of 2.2.0 and the files `init` wrote) and a README.
+
+### From Gild UI 0.1 to 0.2
+
+The step `gild-ui-0.2.0` moves an app on any package of the family at 0.1: `@gild-ui/react`,
+`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown`, `@gild-ui/vue`, `@gild-ui/vue-markdown`,
+`@gild-ui/react-native` or `@gild-ui/react-native-markdown`, so an app of only Vue or only React
+Native is moved too. Every one of them the app lists goes from `^0.1.0` to `^0.2.0`, in the section
+it is in; `@gild-ui/react-hybrid` is new in 0.2 and no app has it yet. The props, the entry points
+and the themes are the same, so no line of the code is edited.
+
+**What it leaves to you**
+
+- **Each use of `TransferList`**, of `@gild-ui/react`, `@gild-ui/vue` or `@gild-ui/react-native`:
+  an element (`<TransferList ...>`, a tag of a Vue template, `transfer-list` too), a call that takes
+  it (`h(TransferList, ...)`, `styled(TransferList)`), an `import()` of its entry, an export of it,
+  and an import nothing in the file uses. Its lists have no padding or shadow of their own any more,
+  which they had by mistake: if the app relied on the 16px padding inside the lists, add it with
+  `slotProps.list` or `theme.components.TransferList.styleOverrides.list`.
+
+#### What to check once the app runs on 0.2
+
+The fixes of 0.2 that change what an app shows, which no line of the code shows:
+
+- An `AppBar`'s `size` sets its padding and font size and no longer reaches the layout props of the
+  `Flex` under it.
+- A `TextInput` keeps the `placeholder` and `type` of its `inputProps` when its own are not set.
+- A `ContextMenu` closed by Escape or a chosen row calls `onClose` once (Vue emits `close` once),
+  with its first reason.
+- A `ToggleButtonGroup` right to left (the page's `dir` or a `Direction`, with no `rtl()`) marks the
+  selected button on its start edge, where it marked its end.
+- In Vue, `styled` over a component with a `shouldForwardProp` keeps the filtered props off that
+  component, as it does off a tag (UmberStyle 0.16).
+
+The step's folder, `src/migrate/steps/gild-ui-0.2.0/`, holds its fixtures: an app of the family, an
+app of only Vue, one of only React Native, one that uses `TransferList`, and two half moved, which
+take both steps in one run: one on `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1, and one
+on `@soroush.tech/design-system` 2.x and `@gild-ui/react` 0.1 with a file that still imports the old
+package and one that reads its `package.json` by path.

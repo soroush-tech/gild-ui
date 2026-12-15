@@ -1,0 +1,20 @@
+# Paper
+
+A surface of the theme, as in `@gild-ui/react`: a column of the platform `View` with the background (`theme.defaults.surfaceBg`), the corners (`theme.defaults.surfaceRadius`), a padding of `2` and the shadow of its `elevation` (`0` to `24`, `1` by default). **Client component** (the platform has no server).
+
+```tsx
+import { Paper } from '@gild-ui/react-native/Paper'
+
+;<Paper elevation={3} borderColor="light" borderWidth="thin" />
+```
+
+Same props, slot (`root`) and owner state as the [web's](../../../react/src/Paper/README.md). This is its own implementation of the same props, for the shadow.
+
+## React Native
+
+- `elevation` is the platform's shadow, from `theme.shadow`: on iOS `shadowColor`, `shadowOffset` (`0`, `elevation`), `shadowOpacity` and `shadowRadius` (`elevation`), on Android `elevation`. `0` draws none. `theme.shadows` (the web's `box-shadow` strings) is not read.
+- The style props of `View` and `Flex` resolve against the theme to real values; the border (`borderColor`, `borderWidth`, `borderStyle`) is View's.
+- `transition` is accepted and ignored: a phone runs no transition here.
+- `as` takes a tag, which is a `View` on a phone.
+- `theme.components.Paper` applies; `theme.components.Flex` and `View` do not, as the root is one platform `View`.
+- `aria-*`, `role`, `data-testid` (as `testID`), `className` and `data-*`: as for [View](../View/README.md).

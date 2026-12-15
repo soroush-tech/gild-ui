@@ -1,12 +1,8 @@
 'use client'
 
 import { createContext } from 'react'
-import type { Theme } from '../theme/themes'
+import type { NavTreeContextValue } from '@gild-ui/shared/props/NavTree'
 
-/** What a `NavGroup` and a `NavLink` read from the `NavTree` they sit in. */
-export interface NavTreeContextValue {
-  /** The palette color of the current page's pill, a hover and the focus ring. */
-  color: keyof Theme['palette']
-}
+export type { NavTreeContextValue } from '@gild-ui/shared/props/NavTree'
 
 export const NavTreeContext = createContext<NavTreeContextValue>({ color: 'primary' })

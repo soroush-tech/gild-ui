@@ -1,37 +1,9 @@
-import type { Component, HTMLAttributes, VNodeChild } from 'vue'
+import type { Component, VNodeChild } from 'vue'
 import { mergeOverrides, type SlotProps, type StyleOverride } from './overrides'
 
-// How a component's Vue props are derived from the shared interface of `@gild-ui/react` (its
-// `<Name>.types.ts`), so a prop is declared once and the two packages cannot drift: the shared props
-// without what React has and Vue has another form of, and the Vue forms of those.
-
-/**
- * The members of the React props that have no member of the same name in Vue: the content (`children`
- * is the default slot), the class (`className` is `class`), and what only React's DOM has.
- */
-export type ReactOnly =
-  | 'children'
-  | 'className'
-  | 'dangerouslySetInnerHTML'
-  | 'suppressContentEditableWarning'
-  | 'suppressHydrationWarning'
-  | 'defaultChecked'
-  | 'defaultValue'
-
-/** The name of a listener: `onClick`. */
-export type ListenerKey = `on${Capitalize<string>}`
-
-/**
- * The shared props as Vue has them: without the React-only members, without the listeners (which Vue
- * types from its own attributes), and without `Replaced`, the members a component types again.
- */
-export type SharedProps<Shared, Replaced extends PropertyKey = never> = {
-  [K in keyof Shared as K extends ReactOnly | ListenerKey | Replaced ? never : K]: Shared[K]
-}
-
-/** The listeners of the Vue attributes of an element, and the `class` of any element. */
-export type Listeners<Attributes> = Pick<Attributes, keyof Attributes & ListenerKey> &
-  Pick<HTMLAttributes, 'class'>
+// What the components share: the types of a slot and of an element, and the runtime declaration of
+// their props. A component's props are its own props, from `@gild-ui/shared`, and the attributes of its
+// element in Vue's form, in its `<Name>.types.ts`.
 
 /** What a slot gives a component: the content of the default slot, or of a named one. */
 export type Slot = () => VNodeChild

@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
+import { SITE_SECTIONS } from 'src/common/siteSections'
 import {
   allDocComponents,
   componentCategories,
+  platformSections,
   reactNav,
   sitePath,
   railItemFor,
@@ -23,7 +25,14 @@ describe('section navigation', () => {
     expect(sectionFor('/react/markdown/Preview/').pkg).toBe('markdown')
     expect(sectionFor('/react/markdown').pkg).toBe('markdown')
     expect(sectionFor('/react/Button/').pkg).toBe('react')
-    expect(sectionFor('/styled-system').pkg).toBe('styled-system')
+    expect(sectionFor('/cli').pkg).toBe('cli')
+    expect(sectionFor('/vue/Button/').pkg).toBe('vue')
+    expect(sectionFor('/vue/markdown/Preview/').pkg).toBe('vue-markdown')
+    expect(sectionFor('/react-native/').pkg).toBe('react-native')
+    expect(sectionFor('/react-native/markdown/releases/').pkg).toBe('react-native-markdown')
+    expect(sectionFor('/react-hybrid/Button/').pkg).toBe('react-hybrid')
+    // The packages documented elsewhere have no section here.
+    expect(sectionFor('/mcp/').pkg).toBe('react')
     expect(sectionFor('/').pkg).toBe('react')
     vi.stubEnv('PUBLIC_ENV__DOCS_SECTION', 'markdown')
     expect(sectionFor('/Preview/').pkg).toBe('markdown')
@@ -52,7 +61,7 @@ describe('section navigation', () => {
   })
 
   it('opens each section with home, then the packages, then the get started item', () => {
-    for (const pkg of ['react', 'markdown', 'styled-system', 'mcp', 'ui-spec', 'cli'] as const) {
+    for (const pkg of SITE_SECTIONS) {
       const rail = sectionFor(sitePath(pkg, '/')).rail
       expect(rail[0].id).toBe('home')
       expect(rail[0].groups).toEqual([])
@@ -67,7 +76,7 @@ describe('section navigation', () => {
   })
 
   it('nav hrefs are unique within a part and end with a trailing slash', () => {
-    for (const section of ['react', 'markdown', 'styled-system'] as const) {
+    for (const section of SITE_SECTIONS) {
       for (const item of sectionFor(sitePath(section, '/')).rail) {
         // A page outside the docs - a package's source - is the site's to name.
         const hrefs = item.groups.flatMap((group) =>
@@ -82,7 +91,7 @@ describe('section navigation', () => {
 
 describe('the packages in the rail', () => {
   it('is a part of every section, with its own sidebar', () => {
-    for (const pkg of ['react', 'markdown', 'styled-system'] as const) {
+    for (const pkg of SITE_SECTIONS) {
       const item = sectionFor(sitePath(pkg, '/')).rail.find((entry) => entry.id === 'packages')
       expect(item?.href).toBe('/packages/')
       expect(item?.groups.map((group) => group.label)).toEqual(['Packages'])
@@ -96,30 +105,67 @@ describe('the packages in the rail', () => {
     expect(docs.map((entry) => [entry.label, entry.href])).toEqual([
       ['Gild UI for React', '/react/'],
       ['Markdown', '/react/markdown/'],
-      ['Styled System', '/styled-system/'],
-      ['MCP server', '/mcp/'],
-      ['UI spec', '/ui-spec/'],
+      ['Gild UI for Vue', '/vue/'],
+      ['Markdown for Vue', '/vue/markdown/'],
+      ['Gild UI for React Native', '/react-native/'],
+      ['Markdown for React Native', '/react-native/markdown/'],
+      ['Gild UI for React Hybrid', '/react-hybrid/'],
       ['Command line', '/cli/'],
     ])
     for (const entry of docs) expect(entry.note).toMatch(/^v\d+\.\d+\.\d+$/)
   })
 
-  it('has a section of its own for the MCP server, the UI spec and the command line', () => {
-    for (const [pkg, label] of [
-      ['mcp', 'MCP server documentation'],
-      ['ui-spec', 'UI spec documentation'],
-      ['cli', 'Command line documentation'],
-    ]) {
-      const section = sectionFor(`/${pkg}/`)
-      expect(section.pkg).toBe(pkg)
-      expect(section.label).toBe(label)
-      expect(section.rail.map((item) => item.id)).toEqual(['home', 'packages', 'get-started'])
-      expect(section.rail[2].groups[0].items.map((item) => item.href)).toEqual([
-        `/${pkg}/`,
-        `/${pkg}/releases/`,
-      ])
-      expect(railItemFor(section, `/${pkg}/releases/`).id).toBe('get-started')
-    }
+  it('has a section of its own for the command line', () => {
+    const section = sectionFor('/cli/')
+    expect(section.pkg).toBe('cli')
+    expect(section.label).toBe('Command line documentation')
+    expect(section.rail.map((item) => item.id)).toEqual(['home', 'packages', 'get-started'])
+    expect(section.rail[2].groups[0].items.map((item) => item.href)).toEqual([
+      '/cli/',
+      '/cli/releases/',
+    ])
+    expect(railItemFor(section, '/cli/releases/').id).toBe('get-started')
+  })
+
+  it('gives Vue, React Native and their markdown an overview, the releases and the components', () => {
+    const section = sectionFor('/vue/')
+    expect(section.label).toBe('Vue documentation')
+    expect(section.rail.map((item) => item.id)).toEqual([
+      'home',
+      'packages',
+      'get-started',
+      'components',
+    ])
+    expect(section.rail[2].groups[0].items.map((item) => item.href)).toEqual([
+      '/vue/',
+      '/vue/releases/',
+    ])
+    // A page for each component whose folder has a README, as `platformComponents.json` lists them.
+    const { components } = platformSections.vue
+    expect(components).toEqual(expect.arrayContaining(['View', 'Button', 'Modal', 'Direction']))
+    expect(section.rail[3].href).toBe(`/vue/${components[0]}/`)
+    expect(section.rail[3].groups[0].items.map((item) => item.label)).toEqual([...components])
+    expect(railItemFor(section, '/vue/Modal/').id).toBe('components')
+    const markdown = sectionFor('/react-native/markdown/')
+    expect(markdown.label).toBe('React Native markdown documentation')
+    expect(markdown.rail[3].groups[0].items).toEqual([
+      { label: 'Preview', href: '/react-native/markdown/Preview/' },
+      { label: 'CodeBlock', href: '/react-native/markdown/CodeBlock/' },
+    ])
+  })
+
+  it('gives React Hybrid an overview, the releases, and its components and entry points', () => {
+    const section = sectionFor('/react-hybrid/')
+    expect(section.label).toBe('React Hybrid documentation')
+    expect(section.rail[2].groups[0].items.map((item) => item.href)).toEqual([
+      '/react-hybrid/',
+      '/react-hybrid/releases/',
+    ])
+    const labels = section.rail[3].groups[0].items.map((item) => item.label)
+    expect(labels).toEqual([...platformSections['react-hybrid'].components])
+    expect(labels).toEqual(expect.arrayContaining(['Tabs', 'NativeSelect', 'useSwitchTheme']))
+    expect(railItemFor(section, '/react-hybrid/Tabs/').id).toBe('components')
+    expect(railItemFor(section, '/react-hybrid/Tabs/TabList/').id).toBe('components')
   })
 
   it('is the part the packages page belongs to', () => {
@@ -147,13 +193,6 @@ describe('railItemFor', () => {
   it('falls back to the first part after home', () => {
     expect(railItemFor(section, '/react/elsewhere/').id).toBe('get-started')
   })
-
-  it('gives the styled-system section one page, its package living in its own repository', () => {
-    const styled = sectionFor('/styled-system/')
-    const started = styled.rail.find((item) => item.id === 'get-started')!
-    expect(started.groups[0].items.map((item) => item.href)).toEqual(['/styled-system/'])
-    expect(railItemFor(styled, '/styled-system/').id).toBe('get-started')
-  })
 })
 
 describe('searchEntriesFor', () => {
@@ -163,7 +202,7 @@ describe('searchEntriesFor', () => {
     expect(entries.find((entry) => entry.label === 'Button')?.href).toBe('/react/Button/')
   })
 
-  it('adds the specs page of every design-system component', () => {
+  it('adds the specs page of every React component', () => {
     const entries = searchEntriesFor(sectionFor('/react/'))
     const specs = entries.filter((entry) => entry.group === 'Specs')
     expect(specs).toHaveLength(allDocComponents.filter((item) => item.pkg === 'react').length)

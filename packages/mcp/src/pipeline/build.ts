@@ -4,7 +4,7 @@ import { buildComponents } from './components'
 import { buildDocs } from './docs'
 import { buildTokens } from './tokens'
 
-/** The design-system version the bundle describes. */
+/** The version of `@gild-ui/react` the bundle describes. */
 export const designSystemVersion = (): string =>
   (JSON.parse(loadPackageFile('react', 'package.json')) as { version: string }).version
 

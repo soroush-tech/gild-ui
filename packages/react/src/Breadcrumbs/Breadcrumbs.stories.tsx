@@ -11,15 +11,12 @@ import { View } from '../View'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
-import { p } from '../utils/test/storiesArgs'
-import {
-  breadcrumbsSeparatorTokens,
-  textColorTokens,
-  typographyVariantTokens,
-} from '../utils/test/storiesOptions'
+import { breadcrumbsArgTypes, breadcrumbsControls } from '@gild-ui/shared/stories/Breadcrumbs'
+import { breadcrumbsSeparatorTokens } from '../utils/test/storiesOptions'
 import { exampleArgs } from '../utils/test/renderExample'
 import { breadcrumbsCatalog } from '@gild-ui/core/catalog/entries'
-import { Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs'
+import { Breadcrumbs } from './Breadcrumbs'
+import type { BreadcrumbsProps } from './Breadcrumbs.types'
 
 // The separator control picks a character, or the chevron icon.
 const chevron = <Icon name="chevron_right" size="sm" color="inherit" />
@@ -34,20 +31,7 @@ const meta: Meta<typeof Breadcrumbs> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'separator',
-        'maxItems',
-        'itemsBeforeCollapse',
-        'itemsAfterCollapse',
-        'expandLabel',
-        'color',
-        'typography',
-        'aria-label',
-        'as',
-        'p',
-      ],
-    },
+    controls: { include: breadcrumbsControls },
   },
   args: exampleArgs(breadcrumbsCatalog.example),
   argTypes: {
@@ -58,51 +42,7 @@ const meta: Meta<typeof Breadcrumbs> = {
       description: 'Between two crumbs - a character, or an icon (which mirrors right to left).',
       table: { category: 'Content', defaultValue: { summary: '/' } },
     },
-    maxItems: {
-      control: { type: 'number', min: 1 },
-      description:
-        'Past this many crumbs the trail collapses to its first and last, a button between them.',
-      table: { category: 'Behavior', defaultValue: { summary: '8' } },
-    },
-    itemsBeforeCollapse: {
-      control: { type: 'number', min: 0 },
-      description: 'Crumbs shown before the button when collapsed.',
-      table: { category: 'Behavior', defaultValue: { summary: '1' } },
-    },
-    itemsAfterCollapse: {
-      control: { type: 'number', min: 0 },
-      description: 'Crumbs shown after the button when collapsed.',
-      table: { category: 'Behavior', defaultValue: { summary: '1' } },
-    },
-    expandLabel: {
-      control: 'text',
-      description: 'Names the button that shows the whole trail - no built-in text.',
-      table: { category: 'Content' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: "The trail's and its separators' color - resolves against `theme.text`.",
-      table: { category: 'Visual', defaultValue: { summary: 'secondary' } },
-    },
-    typography: {
-      control: { type: 'select' },
-      options: typographyVariantTokens,
-      description: "The trail's type - resolves against `theme.typography`.",
-      table: { category: 'Visual', defaultValue: { summary: 'body1' } },
-    },
-    'aria-label': {
-      control: 'text',
-      description: 'Names the navigation landmark - always give one.',
-      table: { category: 'Content' },
-    },
-    as: {
-      control: { type: 'select' },
-      options: ['nav', 'div'],
-      description: 'The root element.',
-      table: { category: 'Layout', defaultValue: { summary: 'nav' } },
-    },
-    p,
+    ...breadcrumbsArgTypes,
   },
 }
 

@@ -6,11 +6,12 @@ import { ReleaseNotes } from './ReleaseNotes'
 import { releaseNotesFor } from './utils/releaseNotesFor'
 
 describe('releaseNotesFor', () => {
-  it('lists the design-system notes: the first release of the package under its name', () => {
+  it('lists the React notes, newest first, from the first release of the package under its name', () => {
     const notes = releaseNotesFor('react')
-    expect(notes.map((note) => note.version)).toEqual(['0.1.0'])
+    expect(notes.map((note) => note.version)).toEqual(['0.2.0', '0.1.0'])
     expect(notes[0].version).toBe(PACKAGE_VERSIONS.react)
-    expect(notes[0].body.startsWith('## @gild-ui/react@0.1.0')).toBe(true)
+    expect(notes[0].body.startsWith('## @gild-ui/react@0.2.0')).toBe(true)
+    expect(notes[1].body.startsWith('## @gild-ui/react@0.1.0')).toBe(true)
   })
 
   it('fails, naming the section and its folder, when a section has no notes', () => {
@@ -42,9 +43,9 @@ describe('releaseNotesFor', () => {
 
 describe('ReleaseNotes', () => {
   it('renders each version body, headed by the version alone', () => {
-    renderWithTheme(<ReleaseNotes pkg="ui-spec" />)
+    renderWithTheme(<ReleaseNotes pkg="markdown" />)
     expect(screen.getByRole('heading', { name: 'v0.1.0' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: /@soroush\.tech\/ui-spec@/ })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /@gild-ui\/react-markdown@/ })).toBeNull()
   })
 
   it('trims the package name of the component library, under the soroush.design scope', () => {
@@ -53,16 +54,16 @@ describe('ReleaseNotes', () => {
     expect(screen.queryByRole('heading', { name: /@gild-ui\/react@/ })).toBeNull()
   })
 
-  it('trims the package name of a release of the MCP server, under its own scope', () => {
-    renderWithTheme(<ReleaseNotes pkg="mcp" />)
-    expect(screen.getByRole('heading', { name: 'v0.1.1' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: /@soroush\.design\/mcp@/ })).toBeNull()
+  it('trims the package name of a release of the command line, under its own scope', () => {
+    renderWithTheme(<ReleaseNotes pkg="cli" />)
+    expect(screen.getByRole('heading', { name: 'v0.2.0' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /@soroush\.design\/cli@/ })).toBeNull()
   })
 
   it('lists the versions newest first', () => {
-    renderWithTheme(<ReleaseNotes pkg="ui-spec" />)
+    renderWithTheme(<ReleaseNotes pkg="cli" />)
     const names = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
-    expect(names[0]).toBe(`v${PACKAGE_VERSIONS['ui-spec']}`)
+    expect(names[0]).toBe(`v${PACKAGE_VERSIONS.cli}`)
     expect(names[names.length - 1]).toBe('v0.1.0')
   })
 })

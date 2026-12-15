@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { p, m } from '../../utils/test/storiesArgs'
+import { tableSortLabelArgTypes, tableSortLabelControls } from '@gild-ui/shared/stories/Table'
 import { Table } from '../Table'
 import { TableHead } from '../TableHead'
 import { TableBody } from '../TableBody'
@@ -17,42 +17,10 @@ const meta: Meta<typeof TableSortLabel> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: ['children', 'isActive', 'direction', 'shouldHideSortIcon', 'iconName', 'p', 'm'],
-    },
+    controls: { include: tableSortLabelControls },
   },
   args: exampleArgs(tableSortLabelCatalog.example),
-  argTypes: {
-    children: {
-      control: 'text',
-      description: 'Label contents - the arrow is appended automatically.',
-      table: { category: 'Content' },
-    },
-    isActive: {
-      control: 'boolean',
-      description: 'Active styling for the currently-sorted column.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    direction: {
-      control: { type: 'select' },
-      options: ['asc', 'desc'],
-      description: 'Current sort direction - rotates the arrow.',
-      table: { category: 'Behavior', defaultValue: { summary: 'asc' } },
-    },
-    shouldHideSortIcon: {
-      control: 'boolean',
-      description:
-        'Hides the inactive sort icon, revealing it on hover/focus. Set `false` to keep it always visible (dimmed). Inherited from the enclosing `Table` via `TableContext`.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    iconName: {
-      control: 'text',
-      description: 'Sort arrow icon from the Icon registry.',
-      table: { category: 'Visual', defaultValue: { summary: 'arrow_upward' } },
-    },
-    p,
-    m,
-  },
+  argTypes: tableSortLabelArgTypes,
 }
 
 export default meta

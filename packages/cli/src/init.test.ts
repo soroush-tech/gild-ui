@@ -34,7 +34,7 @@ describe('runInit', () => {
     expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
 
     expect(read(root, 'src/theme/themes.ts').startsWith(MARKER)).toBe(true)
-    expect(read(root, 'src/theme/Providers.ts')).toContain("scheme = 'light',")
+    expect(read(root, 'src/theme/Providers.ts')).toContain("defaultTheme = 'light',")
     expect(read(root, 'src/main.tsx')).toContain("import { Providers } from './theme/Providers.ts'")
     expect(commands.map(({ command, args, options }) => [command, args, options])).toEqual([
       [
@@ -50,7 +50,7 @@ describe('runInit', () => {
     ])
     const output = getOutput()
     expect(output).toContain('init will set up @gild-ui/react in test-app:')
-    expect(output).toContain('npx skills add soroush-tech/design-system')
+    expect(output).toContain('npx skills add soroush-tech/gild-ui')
     expect(output).toContain('https://mcp.soroush.design/mcp')
     expect(output).toContain('https://gild-ui.soroush.design/react/installation/#fonts')
     expect(output).toContain('Make the themes your own in src/theme/themes.ts.')
@@ -168,7 +168,7 @@ describe('runInit', () => {
     expect(await runInit(ASK, io, DESIGN_SYSTEM)).toBe(0)
     expect(getOutput()).toContain('? Default color scheme\n')
     expect(getOutput()).toContain('Apply these changes? (y/N) ')
-    expect(read(root, 'src/theme/Providers.ts')).toContain("scheme = 'dark',")
+    expect(read(root, 'src/theme/Providers.ts')).toContain("defaultTheme = 'dark',")
   })
 
   it('writes nothing without a yes', async () => {
@@ -186,7 +186,7 @@ describe('runInit', () => {
     const { io, getOutput } = createTestIo(root, { isInteractive: true, answers: ['yes'] })
     expect(await runInit({ ...ASK, scheme: 'dark' }, io, DESIGN_SYSTEM)).toBe(0)
     expect(getOutput()).not.toContain('Default color scheme')
-    expect(read(root, 'src/theme/Providers.ts')).toContain("scheme = 'dark',")
+    expect(read(root, 'src/theme/Providers.ts')).toContain("defaultTheme = 'dark',")
   })
 
   it('runs no git, whatever state the folder is in', async () => {
@@ -410,5 +410,103 @@ describe('runInit in a workspace', () => {
     expect(await runInit(YES, createTestIo(root).io, DESIGN_SYSTEM)).toBe(0)
     expect(read(root, 'src/main.tsx')).toContain('<Providers>')
     expect(read(root, 'examples/demo/src/main.tsx')).toBe(VITE_ROOT)
+  })
+})
+
+describe('runInit in an app of the web and React Native', () => {
+  // An Expo app with a web build, as its template writes it: React Native, react-dom, no src.
+  const EXPO_APP = {
+    name: 'phone-and-web',
+    dependencies: {
+      expo: '~55.0.0',
+      react: '19.2.8',
+      'react-dom': '19.2.8',
+      'react-native': '0.83.0',
+      'react-native-web': '^0.21.0',
+    },
+  }
+  const createExpoApp = (packageJson: object = EXPO_APP, files: Record<string, string> = {}) =>
+    createTestApp({
+      'package.json': JSON.stringify(packageJson),
+      'tsconfig.json': '{}',
+      'app/_layout.tsx': 'export default function RootLayout() { return null }\n',
+      'package-lock.json': '',
+      ...files,
+    })
+
+  it('sets up @gild-ui/react-hybrid: the files, the install, and the lines of the entry left to you', async () => {
+    const root = createExpoApp()
+    const { io, commands, getOutput } = createTestIo(root)
+    expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+
+    expect(read(root, 'theme/themes.ts').startsWith(MARKER)).toBe(true)
+    expect(read(root, 'theme/Providers.ts')).toContain('createElement(PortalHost, null, children)')
+    expect(read(root, 'theme/setup.ts')).toContain('@gild-ui/react-hybrid/engine')
+    // The entry is not one standard shape: init edits none.
+    expect(read(root, 'app/_layout.tsx')).toBe(
+      'export default function RootLayout() { return null }\n'
+    )
+    expect(commands.map(({ command, args }) => [command, args])).toEqual([
+      [
+        'npm',
+        [
+          'install',
+          `@gild-ui/react-hybrid@^${APP_VERSION}`,
+          `@gild-ui/core@^${APP_VERSION}`,
+          '--ignore-scripts',
+        ],
+      ],
+    ])
+    const output = getOutput()
+    expect(output).toContain('init will set up @gild-ui/react-hybrid in phone-and-web:')
+    expect(output).toContain('Still left to you:')
+    expect(output).toContain('Call setup() before anything renders')
+    expect(output).toContain('npx expo install react-native-svg')
+    expect(output).toContain("import { Button } from '@gild-ui/react-hybrid/Button'")
+    expect(output).toContain('Make the themes your own in theme/themes.ts.')
+  })
+
+  it('writes JavaScript in src/theme of an app with src and no tsconfig.json, and installs nothing it has', async () => {
+    const root = createExpoApp(
+      {
+        ...EXPO_APP,
+        dependencies: {
+          ...EXPO_APP.dependencies,
+          '@gild-ui/react-hybrid': '^0.2.0',
+          'react-native-svg': '15.12.0',
+        },
+      },
+      { 'src/App.js': 'export default function App() { return null }\n' }
+    )
+    rmSync(join(root, 'tsconfig.json'))
+    const { io, commands, getOutput } = createTestIo(root)
+    expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+    expect(read(root, 'src/theme/Providers.js')).not.toContain('ReactNode')
+    expect(commands).toEqual([])
+    expect(getOutput()).not.toContain('react-native-svg')
+
+    // A second run has nothing to change, and nothing left to say.
+    const again = createTestIo(root)
+    expect(await runInit(YES, again.io, DESIGN_SYSTEM)).toBe(0)
+    expect(again.getOutput()).toBe('Gild UI is already set up here: init has nothing to change.\n')
+  })
+
+  it('refuses an app of React Native with no web build, and React below the range of the hybrid package', async () => {
+    const phoneOnly = createTestIo(
+      createExpoApp({ dependencies: { react: '19.2.8', 'react-native': '0.83.0' } })
+    )
+    expect(await runInit(YES, phoneOnly.io, DESIGN_SYSTEM)).toBe(1)
+    expect(phoneOnly.getOutput()).toMatch(
+      /^This looks like a React Native app with no web build\. init sets up an app of React Native that runs on the web too \(react-dom in its dependencies\) with @gild-ui\/react-hybrid/
+    )
+
+    const old = createTestIo(
+      createExpoApp({
+        dependencies: { ...EXPO_APP.dependencies, react: '19.1.0', 'react-dom': '19.1.0' },
+      })
+    )
+    expect(await runInit(YES, old.io, DESIGN_SYSTEM)).toBe(1)
+    expect(old.getOutput()).toMatch(/^This app has React 19\.1\.0, and Gild UI needs React \^19\./)
+    expect(existsSync(join(old.io.cwd, 'theme'))).toBe(false)
   })
 })

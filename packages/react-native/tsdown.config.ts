@@ -24,9 +24,16 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
+  // `@gild-ui/shared` is never installed by an app: its sources are compiled in.
+  deps: { alwaysBundle: [/^@gild-ui\/shared/] },
   alias: {
     '@umber-style/react': platform('engine.ts'),
     '@umber-style/styled': platform('styled.ts'),
     '#overrides': platform('overrides.ts'),
+    // The theme types of `@gild-ui/shared` type `theme.components` by this map: the web's components,
+    // whose types this package's are.
+    '#theme-components': fileURLToPath(
+      new URL('../react/src/theme/components.ts', import.meta.url)
+    ),
   },
 })

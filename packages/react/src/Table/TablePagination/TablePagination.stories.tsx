@@ -1,17 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import {
-  bg,
-  p,
-  m,
-  paginationCount,
-  shouldShowFirstButton,
-  shouldShowLastButton,
-} from '../../utils/test/storiesArgs'
-import {
-  tableSizeTokens,
-  tableCellPaddingTokens,
-  textColorTokens,
-} from '../../utils/test/storiesOptions'
+  tablePaginationArgTypes,
+  tablePaginationCellArgTypes,
+  tablePaginationCellControls,
+  tablePaginationColspan,
+  tablePaginationControls,
+} from '@gild-ui/shared/stories/Table'
 import { Table } from '../Table'
 import { TableHead } from '../TableHead'
 import { TableBody } from '../TableBody'
@@ -31,84 +25,14 @@ const meta: Meta<typeof TablePagination> = {
   parameters: {
     layout: 'padded',
     controls: {
-      include: [
-        // component
-        'count',
-        'page',
-        'rowsPerPage',
-        'rowsPerPageOptions',
-        'disabled',
-        'shouldShowFirstButton',
-        'shouldShowLastButton',
-        'rowsPerPageLabel',
-        'colSpan',
-        // inherited TableCell styling
-        'size',
-        'cellPadding',
-        'color',
-        'bg',
-        'p',
-        'm',
-      ],
+      include: [...tablePaginationControls, 'colSpan', ...tablePaginationCellControls],
     },
   },
   args: exampleArgs(tablePaginationCatalog.example),
   argTypes: {
-    count: paginationCount,
-    page: {
-      control: { type: 'number', min: 0 },
-      description: 'Zero-based current page (controlled).',
-      table: { category: 'Behavior' },
-    },
-    rowsPerPage: {
-      control: { type: 'number', min: -1 },
-      description: 'Rows per page; `-1` shows all rows (controlled).',
-      table: { category: 'Behavior' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables all controls.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    shouldShowFirstButton,
-    shouldShowLastButton,
-    rowsPerPageLabel: {
-      control: 'text',
-      description: 'Label for the rows-per-page selector.',
-      table: { category: 'Content', defaultValue: { summary: 'Rows per page:' } },
-    },
-    rowsPerPageOptions: {
-      control: 'object',
-      description:
-        'Selector options - numbers or `{ label, value }`; fewer than two hides the selector.',
-      table: { category: 'Content', defaultValue: { summary: '[10, 25, 50, 100]' } },
-    },
-    colSpan: {
-      control: { type: 'number', min: 1 },
-      description: 'Spans the footer row.',
-      table: { category: 'Layout', defaultValue: { summary: '1000' } },
-    },
-    size: {
-      control: { type: 'select' },
-      options: tableSizeTokens,
-      description: 'Cell density - inherited from the `Table`, overridable here.',
-      table: { category: 'Layout' },
-    },
-    cellPadding: {
-      control: { type: 'select' },
-      options: tableCellPaddingTokens,
-      description: 'Padding mode - inherited from the `Table`. `none` zeroes padding.',
-      table: { category: 'Layout' },
-    },
-    color: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Text color - resolves against `theme.text`.',
-      table: { category: 'Visual' },
-    },
-    bg,
-    p,
-    m,
+    ...tablePaginationArgTypes,
+    colSpan: tablePaginationColspan,
+    ...tablePaginationCellArgTypes,
   },
 }
 

@@ -1,5 +1,5 @@
 [![npm version](https://img.shields.io/npm/v/@gild-ui/vue-markdown.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/vue-markdown)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=vue-markdown)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=vue-markdown)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=vue-markdown)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=vue-markdown)
 [![license](https://img.shields.io/npm/l/@gild-ui/vue-markdown.svg?cacheSeconds=86400)](./LICENSE)
 
 ## The markdown viewer of Gild UI for **Vue**

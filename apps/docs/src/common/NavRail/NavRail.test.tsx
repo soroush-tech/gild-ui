@@ -22,7 +22,7 @@ const renderRail = (urlPathname: string) =>
 const rail = () => screen.getByRole('navigation', { name: 'Primary' })
 
 describe('NavRail', () => {
-  it('lists home and the parts of the design-system docs, each with its name', () => {
+  it('lists home and the parts of the React docs, each with its name', () => {
     renderRail('/react/')
     const names = within(rail())
       .getAllByRole('link')
@@ -92,7 +92,7 @@ describe('NavRail', () => {
   })
 
   it("shows the other sections' own parts", () => {
-    renderRail('/styled-system/')
+    renderRail('/cli/')
     const names = within(rail())
       .getAllByRole('link')
       .map((link) => link.textContent)

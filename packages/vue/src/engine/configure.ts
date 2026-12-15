@@ -1,13 +1,13 @@
 import '../bridge'
 import { configure as configureEngine } from '@umber-style/vue'
 import type { Cache, CachePlugin } from '@umber-style/vue'
-import type { Theme } from '../../../react/src/theme/themes'
+import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   withDefaults,
   type ConfigureArgs,
   type ConfigureOptionsOf,
   type ConfigureOwnProps,
-} from '../../../react/src/engine/configureOptions'
+} from '@gild-ui/shared/engine/configureOptions'
 import styleCache from './styleCache'
 
 export type ConfigureOptions<T = Theme> = ConfigureOptionsOf<T, Cache, CachePlugin>

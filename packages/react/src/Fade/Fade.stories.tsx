@@ -1,13 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Paper } from '../Paper'
 import { exampleArgs } from '../utils/test/renderExample'
-import { transitionEasingTokens } from '../utils/test/storiesOptions'
-import {
-  TransitionToggle,
-  transitionArgTypes,
-  transitionControls,
-} from '../utils/test/storiesTransition'
+import { TransitionToggle, transitionControls } from '../utils/test/storiesTransition'
 import { fadeCatalog } from '@gild-ui/core/catalog/entries'
+import { transitionEasingArgTypes } from '@gild-ui/shared/stories/storiesTransition'
 import { Fade } from './Fade'
 
 const meta: Meta<typeof Fade> = {
@@ -19,15 +15,7 @@ const meta: Meta<typeof Fade> = {
     controls: { include: [...transitionControls] },
   },
   args: exampleArgs(fadeCatalog.example),
-  argTypes: {
-    ...transitionArgTypes,
-    easing: {
-      control: { type: 'select' },
-      options: transitionEasingTokens,
-      description: 'Which easing of `theme.transitions.easing` it moves by.',
-      table: { category: 'Behavior', defaultValue: { summary: 'standard' } },
-    },
-  },
+  argTypes: transitionEasingArgTypes,
 }
 
 export default meta

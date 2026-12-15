@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { m } from '../utils/test/storiesArgs'
 import {
-  linearProgressColorTokens,
-  linearProgressEasingTokens,
-  linearProgressVariantTokens,
-} from '../utils/test/storiesOptions'
+  linearProgressArgTypes,
+  linearProgressControls,
+  linearProgressStoryArgs,
+} from '@gild-ui/shared/stories/LinearProgress'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
 import { LinearProgress } from './LinearProgress'
@@ -16,128 +15,28 @@ const meta: Meta<typeof LinearProgress> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'variant',
-        'color',
-        'thickness',
-        'value',
-        'buffer',
-        'valueBuffer',
-        'min',
-        'max',
-        'spinning',
-        'easing',
-        'showTrack',
-        'round',
-        'm',
-      ],
-    },
+    controls: { include: linearProgressControls },
   },
-  argTypes: {
-    variant: {
-      control: { type: 'inline-radio' },
-      options: linearProgressVariantTokens,
-      description: 'Visual variant - looping animation, value-driven bar, or reversed loop.',
-      table: { category: 'Visual', defaultValue: { summary: 'indeterminate' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: linearProgressColorTokens,
-      description:
-        'Bar color - resolves to `theme.palette[color].main`; `"inherit"` uses `currentColor`.',
-      table: { category: 'Visual', defaultValue: { summary: 'primary' } },
-    },
-    thickness: {
-      control: { type: 'number' },
-      description: 'Bar height in px (number) or raw CSS unit (string).',
-      table: { category: 'Visual', defaultValue: { summary: '4' } },
-    },
-    value: {
-      control: { type: 'number' },
-      description: 'Progress value for the `"determinate"` variant (clamped between min and max).',
-      table: { category: 'Progress' },
-    },
-    buffer: {
-      control: 'boolean',
-      description:
-        'Renders a buffer bar driven by `valueBuffer` behind a `"determinate"` bar, with a dotted leading edge.',
-      table: { category: 'Progress', defaultValue: { summary: 'false' } },
-    },
-    valueBuffer: {
-      control: { type: 'number' },
-      description: 'Buffer value when `buffer` is set (clamped between min and max).',
-      table: { category: 'Progress' },
-    },
-    min: {
-      control: { type: 'number' },
-      description: 'Minimum value for the `"determinate"` variant.',
-      table: { category: 'Progress', defaultValue: { summary: '0' } },
-    },
-    max: {
-      control: { type: 'number' },
-      description: 'Maximum value for the `"determinate"` variant.',
-      table: { category: 'Progress', defaultValue: { summary: '100' } },
-    },
-    spinning: {
-      control: 'boolean',
-      description:
-        'Sends the value-length segment travelling along a `"determinate"` track, wrapping past the end back to the beginning.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    easing: {
-      control: { type: 'inline-radio' },
-      options: linearProgressEasingTokens,
-      description: 'Timing function for the value transition and the `spinning` travel.',
-      table: { category: 'Visual', defaultValue: { summary: 'linear' } },
-    },
-    showTrack: {
-      control: 'boolean',
-      description: 'Renders the faint track behind the bars (dotted edge when `buffer` is set).',
-      table: { category: 'Visual', defaultValue: { summary: 'true' } },
-    },
-    round: {
-      control: 'boolean',
-      description: "Rounds the bar's corners into a pill shape.",
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    m,
-  },
+  argTypes: linearProgressArgTypes,
 }
 
 export default meta
 type Story = StoryObj<typeof LinearProgress>
 
 export const Default: Story = {
-  args: {
-    variant: 'indeterminate',
-    color: 'primary',
-  },
+  args: linearProgressStoryArgs.default,
 }
 
 export const Determinate: Story = {
-  args: {
-    variant: 'determinate',
-    value: 70,
-    color: 'primary',
-  },
+  args: linearProgressStoryArgs.determinate,
 }
 
 export const Buffer: Story = {
-  args: {
-    variant: 'determinate',
-    buffer: true,
-    value: 40,
-    valueBuffer: 70,
-    color: 'primary',
-  },
+  args: linearProgressStoryArgs.buffer,
 }
 
 export const Query: Story = {
-  args: {
-    variant: 'query',
-    color: 'primary',
-  },
+  args: linearProgressStoryArgs.query,
 }
 
 export const SpinningDeterminate: Story = {

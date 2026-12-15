@@ -10,12 +10,15 @@ import { fileURLToPath } from 'node:url'
 import { docsPages, renderRedirects } from '@gild-ui/docs-content'
 import { loadReadme } from '@gild-ui/docs-content/node'
 import { splitAccessibility } from '../src/common/readmeText'
+import { sitePages } from '../src/common/siteSections'
 
 // Versioned section snapshots serve one section from the domain root and are noindex by design.
 if (process.env.DOCS_SECTION) {
   console.log('redirects: skipped (section snapshot build)')
 } else {
-  const pages = docsPages((item) => splitAccessibility(loadReadme(item)).accessibility !== '')
+  const pages = sitePages(
+    docsPages((item) => splitAccessibility(loadReadme(item)).accessibility !== '')
+  )
   const clientDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'build', 'client')
   const redirects = renderRedirects(pages)
   writeFileSync(resolve(clientDir, '_redirects'), redirects)

@@ -58,6 +58,9 @@ export default defineConfig({
   },
   build: {
     outDir: './build',
+    // A font is always a file of the site, never inlined as a `data:` URL: the CSP's
+    // `default-src 'self'` would block it, and Vite inlines any file under 4 KB (one subset is).
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
   },
   server: {
     port: process.env.E2E_PORT ? Number(process.env.E2E_PORT) : 3001,

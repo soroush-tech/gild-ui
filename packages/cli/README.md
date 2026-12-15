@@ -4,7 +4,8 @@ The command line of [Gild UI](https://gild-ui.soroush.design).
 
 - **`create`** starts a new app: a working boilerplate on Gild UI, with its theme, its
   providers and a few pages in place, ready to build on.
-- **`init`** sets Gild UI up in a React app you already have.
+- **`init`** sets Gild UI up in a React app you already have, or `@gild-ui/react-hybrid` in an app of
+  React Native that runs on the web too.
 - **`migrate`** moves an app to the latest Gild UI, one step at a time.
 
 ```sh

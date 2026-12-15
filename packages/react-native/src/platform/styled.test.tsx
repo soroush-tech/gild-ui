@@ -2,6 +2,8 @@ import { render } from '@testing-library/react'
 import { Image, Pressable, Text, TextInput, View } from 'react-native'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
+import { Button } from '../Button'
+import { View as GildView } from '../View'
 import { call, hostProps, painted } from '../../vitest.react-native'
 import { hostOf, styled } from './styled'
 
@@ -126,6 +128,49 @@ describe('styled', () => {
     const Listed = styled('div')(() => [{ opacity: 1, padding: 1 }, null, [{ opacity: 0.5 }]])
     renderThemed(<Listed data-testid="listed" />)
     expect(painted('listed')).toEqual({ opacity: 0.5, padding: 1 })
+  })
+})
+
+describe('a component as the target', () => {
+  it('takes the props of the component, and leaves its own defaults', () => {
+    const Wide = styled(Button)({ minWidth: 100 })
+    renderThemed(
+      <Wide data-testid="wide" variant="outlined" startIcon={<Text testID="icon" />}>
+        Go
+      </Wide>
+    )
+    expect(hostProps('wide').role).toBe('button')
+    expect(hostProps('icon')).toBeDefined()
+    expect(painted('wide')).toMatchObject({
+      minWidth: 100,
+      borderColor: darkTheme.palette.primary.main,
+    })
+  })
+
+  it('takes the style props of View', () => {
+    const Card = styled(GildView)({ opacity: 0.5 })
+    renderThemed(<Card data-testid="card" p={2} bg="paper" />)
+    renderThemed(<GildView data-testid="plain" p={2} bg="paper" />)
+    expect(painted('card')).toEqual({ ...painted('plain'), opacity: 0.5 })
+    expect(painted('card')).toMatchObject({ padding: 16 })
+  })
+
+  it('passes what its own filter lets through, and not `nestedText`', () => {
+    const Probe = vi.fn((_props: { tone?: string; variant?: string }) => null)
+    const Filtered = styled(Probe, { shouldForwardProp: (prop) => prop !== 'tone' })()
+    renderThemed(<Filtered tone="x" variant="v" />)
+    const props = Probe.mock.lastCall?.[0]
+    expect(props).toMatchObject({ variant: 'v' })
+    expect(props).not.toHaveProperty('tone')
+    expect(props).not.toHaveProperty('nestedText')
+    expect(props).not.toHaveProperty('role')
+  })
+
+  it('still passes a native element only the props the platform knows', () => {
+    const Picture = styled(Image)<{ variant?: string }>()
+    renderThemed(<Picture data-testid="picture" variant="v" accessibilityLabel="a" />)
+    expect(hostProps('picture')).not.toHaveProperty('variant')
+    expect(hostProps('picture').accessibilityLabel).toBe('a')
   })
 })
 

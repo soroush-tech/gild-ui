@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { darkTheme, type StyleTheme } from '../theme/themes'
+import {
+  skeletonContentStyles,
+  skeletonPulse,
+  skeletonReducedMotion,
+  skeletonShouldForwardProp,
+  skeletonStyles,
+  skeletonWidth,
+} from './Skeleton'
+
+// The styles read the theme as the engine hands it over; its real values stand in for the variables.
+const theme = darkTheme as unknown as StyleTheme
+const [base, shape, radius, circular, animation, dimension] = skeletonStyles
+
+describe('the styles of Skeleton', () => {
+  it('is a block veiled in the color of the text', () => {
+    expect(base({ theme })).toMatchObject({ display: 'block' })
+    expect(base({ theme }).backgroundColor).toBeTruthy()
+  })
+
+  it('takes the radius of its shape, of the prop, and of a circle last', () => {
+    expect(shape({ theme: darkTheme, variant: 'text' })).toEqual({
+      borderRadius: darkTheme.radii.sm,
+    })
+    expect(radius({ theme: darkTheme, borderRadius: 'lg' })).toEqual({
+      borderRadius: darkTheme.radii.lg,
+    })
+    expect(circular({ theme, variant: 'circular' })).toEqual({ borderRadius: '50%' })
+    expect(circular({ theme, variant: 'text' })).toEqual({})
+  })
+
+  it('pulses, waves, or stands still, and stands still for reduced motion', () => {
+    expect(animation({ theme, animation: 'pulse' })).toBe(skeletonPulse)
+    expect(skeletonPulse.animation).toMatch(/ 2s ease-in-out infinite$/)
+    expect(animation({ theme, animation: 'wave' })).toMatchObject({
+      backgroundAttachment: 'fixed',
+      backgroundImage: `linear-gradient(90deg, transparent, ${darkTheme.skeleton.highlight}, transparent)`,
+    })
+    expect(animation({ theme, animation: false })).toEqual({})
+    expect(skeletonReducedMotion).toEqual({
+      '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+    })
+  })
+
+  it("gives an empty text a line's height, and another shape the size given", () => {
+    expect(dimension({ theme, variant: 'text' })).toEqual({
+      width: undefined,
+      height: 'auto',
+      '&:empty::before': { content: String.raw`"\00a0"` },
+    })
+    expect(dimension({ theme, variant: 'text', height: 10 })).toEqual({
+      width: undefined,
+      height: 10,
+    })
+    expect(dimension({ theme, variant: 'rectangular', width: 20 })).toEqual({
+      width: 20,
+      height: undefined,
+    })
+  })
+
+  it('is as wide as its content when it has some and no width', () => {
+    expect(skeletonWidth(undefined, true)).toBe('fit-content')
+    expect(skeletonWidth(undefined, false)).toBeUndefined()
+    expect(skeletonWidth(30, true)).toBe(30)
+    expect(skeletonContentStyles).toEqual({ visibility: 'hidden', display: 'block' })
+  })
+
+  it('keeps its own props from the element', () => {
+    expect(skeletonShouldForwardProp('animation')).toBe(false)
+    expect(skeletonShouldForwardProp('id')).toBe(true)
+  })
+})

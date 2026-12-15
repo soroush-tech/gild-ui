@@ -2,7 +2,9 @@ import { act, render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { FormControl } from '../../../react/src/FormControl'
+import { FormControl } from '../FormControl'
+import { FormHelperText } from '../FormHelperText'
+import { FormLabel } from '../FormLabel'
 import { call, hostProps, painted } from '../../vitest.react-native'
 import { TextInput } from '.'
 
@@ -129,6 +131,23 @@ describe('TextInput', () => {
     expect(hostProps('input').secureTextEntry).toBeUndefined()
   })
 
+  it('keeps the placeholder and type of inputProps when no own one is given', () => {
+    renderThemed(
+      <>
+        <TextInput inputProps={{ placeholder: 'Password', type: 'password' }} slotProps={field} />
+        <TextInput
+          placeholder="Own"
+          type="email"
+          inputProps={{ placeholder: 'Input', type: 'password' }}
+          slotProps={{ input: { 'data-testid': 'own' } }}
+        />
+      </>
+    )
+    expect(hostProps('input')).toMatchObject({ placeholder: 'Password', secureTextEntry: true })
+    expect(hostProps('own')).toMatchObject({ placeholder: 'Own', keyboardType: 'email-address' })
+    expect(hostProps('own').secureTextEntry).toBeUndefined()
+  })
+
   it('is multiline from `multiline` and from more than one row', () => {
     renderThemed(
       <>
@@ -160,6 +179,36 @@ describe('TextInput', () => {
     })
     expect(painted('input').paddingTop).toBe(12)
     expect(painted('own')).not.toHaveProperty('opacity')
+  })
+
+  it('is named by the label and described by the helper text of its field while they are rendered', () => {
+    renderThemed(
+      <>
+        <FormControl id="email">
+          <FormLabel>Email</FormLabel>
+          <TextInput data-testid="named" />
+          <FormHelperText>Help</FormHelperText>
+        </FormControl>
+        <FormControl id="bare">
+          <TextInput data-testid="bare" />
+        </FormControl>
+        <FormControl id="own">
+          <FormLabel>Own</FormLabel>
+          <TextInput data-testid="own" aria-labelledby="mine" aria-describedby="hint" />
+          <FormHelperText>Help</FormHelperText>
+        </FormControl>
+      </>
+    )
+    expect(hostProps('named')).toMatchObject({
+      'aria-labelledby': 'email-label',
+      'aria-describedby': 'email-helper',
+    })
+    expect(hostProps('bare')['aria-labelledby']).toBeUndefined()
+    expect(hostProps('bare')['aria-describedby']).toBeUndefined()
+    expect(hostProps('own')).toMatchObject({
+      'aria-labelledby': 'mine',
+      'aria-describedby': 'hint',
+    })
   })
 
   it('takes the style props of its root, `aria-*`, `id` and `style`, and accepts the web-only ones', () => {

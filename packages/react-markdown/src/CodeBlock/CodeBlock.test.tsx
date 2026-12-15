@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ThemeProvider } from '@gild-ui/react'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { CodeBlock } from './CodeBlock'
-import { syntaxDark } from './CodeBlock.data'
+import { syntaxDark } from '@gild-ui/shared/markdown/codeBlockData'
 
 const theme = createTheme(darkTheme, { syntax: syntaxDark })
 const renderWithTheme = (ui: ReactNode) => render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)

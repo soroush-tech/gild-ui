@@ -1,17 +1,10 @@
 import { styled } from '../style/styled'
-import { View, type ViewProps } from '../View'
+import { View } from '../View'
+import { backdropStyles } from '@gild-ui/shared/styles/Backdrop'
+import type { BackdropProps } from './Backdrop.types'
 
-export type BackdropProps = ViewProps
-
-// Full-viewport scrim. Sits behind the modal content (z-index -1) and is purely
-// visual: `pointer-events: none` lets wheel and click pass through to the modal
-// root, so the root (the scroll container in `scroll="body"`) handles both.
-const BackdropRoot = styled(View, { name: 'Backdrop', label: 'Backdrop' })({
-  position: 'fixed',
-  inset: 0,
-  zIndex: -1,
-  pointerEvents: 'none',
-})
+// Full-viewport scrim, behind the modal content and purely visual (see the shared styles).
+const BackdropRoot = styled(View, { name: 'Backdrop', label: 'Backdrop' })(backdropStyles)
 
 /**
  * @description Dimmed overlay rendered behind a modal's content. Defaults to the

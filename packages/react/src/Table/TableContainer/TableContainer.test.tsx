@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { darkTheme } from '../../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { TableContainer } from './TableContainer'
 
 describe('TableContainer', () => {

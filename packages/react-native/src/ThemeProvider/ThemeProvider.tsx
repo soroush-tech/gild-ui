@@ -3,11 +3,19 @@ import type { ReactElement, ReactNode } from 'react'
 import { ThemeProvider as NativeThemeProvider } from '@umber-style/react-native'
 import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
-import { derivedBy } from '../../../react/src/theme/derivedTheme'
-import { darkTheme, type Theme } from '../../../react/src/theme/themes'
+import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { phoneTheme } from '../phoneTheme'
-import type { ThemeProviderProps } from '../../../react/src/theme/ThemeProvider'
-import type { ProviderTheme } from '../../../react/src/theme/exact'
+import type {
+  ThemeProviderProps,
+  ThemeSetProviderProps,
+} from '../../../react/src/theme/ThemeProvider'
+import type { ProviderTheme } from '@gild-ui/shared/theme/exact'
+import {
+  colorSchemesOf,
+  type NamedThemes,
+  type ThemeSetOptions,
+} from '@gild-ui/shared/theme/themeSet'
 
 const noDefaults: ThemeDefaults = {}
 
@@ -29,24 +37,60 @@ const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
   return phoneTheme('up' in theme.breakpoints ? theme : createTheme(theme, {}))
 })
 
+// The same for each theme of a set: one record for each record of themes and `defaults`.
+const allWithDefaults = derivedBy(
+  (themes: Readonly<Record<string, Theme>>, defaults: ThemeDefaults): Record<string, Theme> =>
+    Object.fromEntries(
+      Object.entries(themes).map(([name, theme]) => [name, withDefaults(theme, defaults)])
+    )
+)
+
 /**
  * The theme of the subtree: the same props as `@gild-ui/react`'s provider, over the binding for
- * phones. It renders no element, so there is nothing to server-render and no class to hydrate.
+ * phones. It renders no element, so there is nothing to server-render and no class to hydrate. Given
+ * `themes`, it renders the theme of the chosen name: `useSwitchTheme` chooses it, in memory, and
+ * `'system'` follows the platform's colour scheme while nothing is chosen.
  */
+export function ThemeProvider<Themes extends NamedThemes>(
+  props: Readonly<ThemeSetProviderProps<Themes>>
+): ReactElement
 export function ThemeProvider<T extends ProviderTheme = Theme>(
   props: Readonly<ThemeProviderProps<T>>
 ): ReactElement
-export function ThemeProvider<T extends ProviderTheme = Theme>({
+export function ThemeProvider({
   children,
   theme,
+  themes,
   defaults,
-}: Readonly<{ children?: ReactNode; theme?: T; defaults?: ThemeDefaults }>) {
+  colorSchemes,
+  ...set
+}: Readonly<
+  Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
+    children?: ReactNode
+    theme?: Theme | string
+    themes?: Readonly<Record<string, Theme>>
+  }
+>) {
+  const given = typeof theme === 'object' ? theme : undefined
   // Development only: a theme that lacks a palette colour is warned about once.
-  if (theme) warnAboutMissingColors(theme)
+  for (const each of themes ? Object.values(themes) : [given]) {
+    if (each) warnAboutMissingColors(each)
+  }
+  const derivedDefaults = defaults ? sameDefaults(defaults) : noDefaults
+  if (themes) {
+    return (
+      <NativeThemeProvider
+        {...set}
+        themes={allWithDefaults(themes, derivedDefaults)}
+        theme={theme as string | undefined}
+        colorSchemes={colorSchemesOf(themes, colorSchemes)}
+      >
+        {children}
+      </NativeThemeProvider>
+    )
+  }
   return (
-    <NativeThemeProvider
-      theme={withDefaults(theme ?? darkTheme, defaults ? sameDefaults(defaults) : noDefaults)}
-    >
+    <NativeThemeProvider theme={withDefaults(given ?? darkTheme, derivedDefaults)}>
       {children}
     </NativeThemeProvider>
   )

@@ -11,343 +11,108 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
-  type Ref,
 } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { alpha, negate, styled } from '../../style/styled'
-import { type Theme } from '../../theme/themes'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { get, space } from '@soroush.tech/styled-system'
+import { styled } from '../../style/styled'
+import { type Theme } from '@gild-ui/shared/theme/themes'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { useTheme } from '../../styleEngine'
-import type { TabsSlot, TabsVariant } from './Tabs.types'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
-import { themeDefault } from '@gild-ui/core/theme'
+import type { TabsProps } from './Tabs.types'
+import { mergeOverrides } from '#overrides'
+import { dir, keep } from '@umber-style/rtl'
 import { Icon } from '../../Icon'
 import { Tooltip } from '../../Tooltip'
 import { View } from '../../View'
 import { Menu } from '../../Menu/Menu'
 import { MenuItem } from '../../MenuItem'
-import { isRtl } from '../../utils/isRtl'
-import { TabScrollButton, type TabScrollButtonProps } from '../TabScrollButton'
+import { TabScrollButton } from '../TabScrollButton'
 import { useTabsOverflow } from '../hooks/useTabsOverflow'
 import { useTabsScroll } from '../hooks/useTabsScroll'
-import {
-  TabIndexContext,
-  TabsContext,
-  type TabRowProps,
-  type TabValue,
-  type TabsContextValue,
-} from '../TabsContext'
+import { TabIndexContext, TabsContext, type TabRowProps, type TabValue } from '../TabsContext'
 import { useTabList } from '../TabListContext'
-import { getNextTab, type TabStep } from '../utils/getNextTab'
-import { getPanelId, getTabId } from '../utils/tabIds'
-import { getDividerColor, getDividerShadow, getEnclosedPieceStyle } from '../utils/dividerLine'
-import { surfaceSystem } from '../utils/surfaceSystem'
-import { TONAL_RADIUS } from '../utils/tonalRadius'
-import { splitAttributes } from '../../utils/splitAttributes'
+import {
+  getFocusableValue,
+  moveTabFocus,
+  placeTabsIndicator,
+  scrollSelectedTabIntoView,
+  type TabEntry,
+} from '@gild-ui/shared/dom/tabs'
+import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
+import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
+import {
+  tabsEndContentStyles,
+  tabsIndicatorStyles,
+  tabsListShouldForwardProp,
+  tabsListStyles,
+  tabsOverflowButtonStyles,
+  tabsOverflowCloseStyles,
+  tabsRootStyles,
+  tabsShouldForwardProp,
+  tabsStartContentStyles,
+  tabsSurfaceSystem,
+  type TabsListProps,
+  type TabsStyleProps,
+} from '@gild-ui/shared/styles/Tabs'
+import { space } from '@soroush.tech/styled-system'
+import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 
-export type { TabValue } from '../TabsContext'
-export type TabsOrientation = 'horizontal' | 'vertical'
-/** What the row does when its tabs don't fit: scroll, list the rest in a menu, or nothing. */
-export type TabsOverflowBehavior = 'scroll' | 'menu' | 'none'
-/** When a scrolling row shows its scroll buttons. */
-export type TabsScrollButtons = 'auto' | 'always' | 'never'
+export type {
+  TabValue,
+  TabsActions,
+  TabsOrientation,
+  TabsOverflowBehavior,
+  TabsProps,
+  TabsScrollButtons,
+} from './Tabs.types'
 
-/** What `action` exposes. */
-export interface TabsActions {
-  /** Re-measures the selected tab for the indicator - after a font loads or a label changes. */
-  updateIndicator: () => void
-  /** Re-reads whether the tabs overflow - for the scroll buttons, or which tabs go to the menu. */
-  updateOverflow: () => void
-}
-
-export interface TabsProps extends SpaceProps {
-  /** `Tab`s. */
-  children?: ReactNode
-  /** The selected tab's value - `null` for none. Controlled with `onChange`. */
-  value?: TabValue | null
-  /** The selected tab's value at first, when uncontrolled. */
-  defaultValue?: TabValue | null
-  /** Fired with a tab's value when it is chosen. */
-  onChange?: (value: TabValue) => void
-  /** Fired with a closable tab's value when its close button, a middle click or Delete closes it. Removing the tab, and picking the next selection, are the app's. */
-  onTabClose?: (value: TabValue) => void
-  /**
-   * Names each closable tab's close button for assistive technology - and the one in the overflow
-   * menu - by its `closeLabel`, so it is a button a screen reader finds and presses by name, still
-   * out of the tab order. It is a sibling of the tab, not inside it, so a tablist of tabs and their
-   * close buttons is read as one. Without it, the button is the pointer's alone and Delete closes
-   * the focused tab. Default: `false`.
-   */
-  shouldAnnounceClose?: boolean
-  /** `'nav'` makes it a navigation of links or buttons (`aria-current="page"`) rather than a `tablist`. Default: `'div'`. */
-  as?: 'div' | 'nav'
-  /** Default: `'horizontal'`. */
-  orientation?: TabsOrientation
-  /** The look: an indicator under the selected tab, the selected tab boxed, or `'tonal'` - the tabs in a rounded container, the selected one a tinted pill. Default: `'underline'`, overridable via `theme.components.Tabs.defaultProps`. */
-  variant?: TabsVariant
-  /** The indicator's or outline's color - resolves to `theme.palette[color]`. Default: `'primary'`. */
-  color?: keyof Theme['palette']
-  /** The labels' color - resolves against `theme.text`. Default: `'primary'`. */
-  textColor?: keyof Theme['text']
-  /** Density token - resolves against `theme.sizes`. Default: `'md'`. */
-  size?: keyof Theme['sizes']
-  /** The tabs share the row's width equally. Default: `false`. */
-  fullWidth?: boolean
-  /** The tabs sit in the middle of the row. Default: `false`. */
-  isCentered?: boolean
-  /** Moving focus with the arrow keys selects as it goes. Default: `false` - Enter or Space selects. */
-  shouldSelectOnFocus?: boolean
-  /** What the row does when its tabs don't fit: `'scroll'` - it scrolls, with scroll buttons; `'menu'` - it shows the tabs that fit whole and lists the rest in a menu. Default: `'none'`. */
-  overflowBehavior?: TabsOverflowBehavior
-  /** With `overflowBehavior="menu"`: names the button that opens the menu of the tabs that don't fit ("More tabs"). */
-  overflowLabel?: string
-  /** With `overflowBehavior="scroll"`: `'auto'` shows them while the tabs overflow, each only while tabs are out of view its way; `'always'` keeps both, disabled at an end; `'never'` hides them. Default: `'auto'`. */
-  scrollButtons?: TabsScrollButtons
-  /** Show the scroll buttons on narrow screens too, where swiping does the job. Default: `false`. */
-  shouldShowScrollButtonsOnMobile?: boolean
-  /** Show the list's scrollbar. Default: `false`. */
-  hasVisibleScrollbar?: boolean
-  /**
-   * A line along the row's foot (a column's end side), under its own content too. In the
-   * enclosed look it runs round the selected tab. Default: `true`, but `false` in the boxed look.
-   */
-  hasDivider?: boolean
-  /** The tab strip's ground - resolves against `theme.background`. */
-  bg?: keyof Theme['background']
-  /**
-   * The selected tab's ground - resolves against `theme.background`. Give its `TabPanel` the same
-   * `bg` and the two read as one. Default: `'paper'` in the boxed look, and in the enclosed look
-   * without a divider; none otherwise.
-   */
-  selectedBg?: keyof Theme['background']
-  /** Components in place of its own: `scrollButton` - a button that takes `TabScrollButton`'s props. */
-  slots?: { scrollButton?: ComponentType<TabScrollButtonProps> }
-  /** Before the tabs - an icon, a button, any component. The arrow keys don't reach it. */
-  startContent?: ReactNode
-  /** After the tabs - a toolbar, a "+" button, any component. The arrow keys don't reach it. */
-  endContent?: ReactNode
-  /** Imperative handle - see `TabsActions`. */
-  action?: Ref<TabsActions>
-  /** Names the `tablist` - or the `nav`, in a navigation. Every `aria-*` and `data-*` goes there too. */
-  'aria-label'?: string
-  'aria-labelledby'?: string
-  /** The id of the `tablist` - or of the `nav`, in a navigation. */
-  id?: string
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
-  style?: StyleOverride
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<TabsSlot>
-  'data-testid'?: string
-}
-
-interface TabsStyleProps {
-  variant: TabsVariant
-  color: keyof Theme['palette']
-  size: keyof Theme['sizes']
-  orientation: TabsOrientation
-  fullWidth: boolean
-  hasDivider: boolean
-}
-
-const shouldForwardProp = createShouldForwardProp([
-  ...props,
-  'variant',
-  'color',
-  'size',
-  'orientation',
-  'fullWidth',
-  'hasDivider',
-  'isCentered',
-])
+const tabsDirection = { dir, keep }
+const shouldForwardProp = tabsShouldForwardProp
 
 const TabsRoot = styled('div', {
   name: 'Tabs',
   label: 'Tabs',
   shouldForwardProp,
-  systemProps: [space, surfaceSystem],
-})<TabsStyleProps & SpaceProps & { bg?: keyof Theme['background'] }>(({
-  theme,
-  orientation,
-  variant,
-  color,
-  hasDivider,
-}) => {
-  const isVertical = orientation === 'vertical'
-  return {
-    display: 'flex',
-    // The tonal container: a rounded ground (the `bg` prop takes its place) the tabs fill.
-    ...(variant === 'tonal' && {
-      padding: theme.space[0.5],
-      borderRadius: TONAL_RADIUS,
-      backgroundColor: get(theme, 'background.secondary'),
-    }),
-    flexDirection: isVertical ? 'column' : 'row',
-    alignItems: 'stretch',
-    minWidth: 0,
-    // The divider runs the row's whole length, under its own content too.
-    ...(hasDivider &&
-      variant !== 'enclosed' && {
-        boxShadow: getDividerShadow(theme, isVertical, getDividerColor(theme, variant, color)),
-      }),
-  }
-})
-
-interface TabsListProps {
-  isCentered: boolean
-  isScrolling: boolean
-  /** The tabs that don't fit go to a menu: what's left is clipped, never scrolled. */
-  isFitting: boolean
-  hasVisibleScrollbar: boolean
-}
+  systemProps: [space, tabsSurfaceSystem],
+})<TabsStyleProps & SpaceProps & { bg?: keyof Theme['background'] }>(tabsRootStyles(tabsDirection))
 
 const TabsList = styled('div', {
   name: 'Tabs',
   slot: 'list',
   label: 'TabsList',
-  shouldForwardProp: createShouldForwardProp([
-    ...props,
-    'variant',
-    'color',
-    'size',
-    'orientation',
-    'fullWidth',
-    'hasDivider',
-    'isCentered',
-    'isScrolling',
-    'isFitting',
-    'hasVisibleScrollbar',
-  ]),
-})<TabsStyleProps & TabsListProps>((styleProps) => {
-  const {
-    theme,
-    orientation,
-    isCentered,
-    variant,
-    fullWidth,
-    isScrolling,
-    isFitting,
-    hasVisibleScrollbar,
-  } = styleProps
-  const isVertical = orientation === 'vertical'
-  // Enclosed tabs draw the divider under themselves; these two empty ends draw it on through the
-  // rest of the list - the end one taking the room the tabs leave, both when they are centred.
-  const enclosedEnds = {
-    '&::before, &::after': {
-      content: '""',
-      flexShrink: 0,
-      ...getEnclosedPieceStyle(theme, styleProps),
-    },
-    '&::before': { flexGrow: isCentered ? 1 : 0 },
-    '&::after': { flexGrow: isCentered || !fullWidth ? 1 : 0 },
-  }
-  return {
-    position: 'relative' as const,
-    display: 'flex',
-    flexDirection: isVertical ? ('column' as const) : ('row' as const),
-    justifyContent: isCentered ? 'center' : 'flex-start',
-    gap: variant === 'boxed' || variant === 'tonal' ? theme.space[0.5] : 0,
-    flex: 1,
-    minWidth: 0,
-    ...(variant === 'enclosed' && enclosedEnds),
-    // A selected tab larger than the room alone is cut by the list rather than put away.
-    ...(isFitting && { overflow: 'hidden' }),
-    ...(isScrolling && {
-      [isVertical ? 'overflowY' : 'overflowX']: 'auto',
-      [isVertical ? 'overflowX' : 'overflowY']: 'hidden',
-      ...(!hasVisibleScrollbar && {
-        scrollbarWidth: 'none' as const,
-        '&::-webkit-scrollbar': { display: 'none' },
-      }),
-    }),
-  }
-})
+  shouldForwardProp: tabsListShouldForwardProp,
+})<TabsStyleProps & TabsListProps>(tabsListStyles(tabsDirection))
 
 const TabsIndicator = styled('span', {
   name: 'Tabs',
   slot: 'indicator',
   label: 'TabsIndicator',
   shouldForwardProp,
-})<TabsStyleProps>(({ theme, color, orientation }) => {
-  const isVertical = orientation === 'vertical'
-  return {
-    position: 'absolute' as const,
-    backgroundColor: get(theme, `palette.${color}.main`),
-    pointerEvents: 'none' as const,
-    transition:
-      'inset-inline-start 0.15s ease, width 0.15s ease, top 0.15s ease, height 0.15s ease',
-    ...(isVertical
-      ? { insetInlineEnd: 0, width: theme.borderWidths.base }
-      : { bottom: 0, height: theme.borderWidths.base }),
-    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-  }
-})
+})<TabsStyleProps>(tabsIndicatorStyles)
 
-// The row's own content keeps a space between itself and the tabs - before them, after them -
-// along the row, or down a column. Padding, not margin, so the divider runs on under the space.
 const StartContent = styled('div', {
   name: 'Tabs',
   slot: 'startContent',
   label: 'TabsStart',
   shouldForwardProp,
-})<TabsStyleProps>(({ theme, ...styleProps }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  flexShrink: 0,
-  [styleProps.orientation === 'vertical' ? 'paddingBlockEnd' : 'paddingInlineEnd']: theme.space[2],
-  ...getEnclosedPieceStyle(theme, styleProps),
-}))
+})<TabsStyleProps>(tabsStartContentStyles(tabsDirection))
 
 const EndContent = styled('div', {
   name: 'Tabs',
   slot: 'endContent',
   label: 'TabsEnd',
   shouldForwardProp,
-})<TabsStyleProps>(({ theme, ...styleProps }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  flexShrink: 0,
-  [styleProps.orientation === 'vertical' ? 'paddingBlockStart' : 'paddingInlineStart']:
-    theme.space[2],
-  ...getEnclosedPieceStyle(theme, styleProps),
-}))
+})<TabsStyleProps>(tabsEndContentStyles(tabsDirection))
 
-// The button that opens the menu of the tabs that don't fit: at the list's end, as wide as an
-// icon beside a row and a strip across a column, drawing its stretch of an enclosed divider.
+// The button that opens the menu of the tabs that don't fit.
 const OverflowButton = styled('button', {
   name: 'Tabs',
   slot: 'overflowButton',
   label: 'TabsOverflowButton',
   shouldForwardProp,
-})<TabsStyleProps>(({ theme, ...styleProps }) => {
-  const main = get(theme, `palette.${styleProps.color}.main`)
-  return {
-    ...getEnclosedPieceStyle(theme, styleProps),
-    appearance: 'none' as const,
-    display: 'grid',
-    placeItems: 'center',
-    flex: '1 1 auto',
-    ...(styleProps.orientation === 'vertical'
-      ? { minHeight: theme.space[5] }
-      : { minWidth: theme.icon.lg }),
-    padding: 0,
-    border: 'none',
-    backgroundColor: 'transparent',
-    color: get(theme, 'text.primary'),
-    cursor: 'pointer',
-    outline: 'none',
-    '&:focus-visible': {
-      outline: `${theme.borderWidths.base} solid ${main}`,
-      outlineOffset: negate(theme.borderWidths.base),
-    },
-  }
-})
+})<TabsStyleProps>(tabsOverflowButtonStyles(tabsDirection))
 
 // A closable tab's close button, beside its row in the menu.
 const OverflowClose = styled('button', {
@@ -355,46 +120,14 @@ const OverflowClose = styled('button', {
   slot: 'overflowClose',
   label: 'TabsOverflowClose',
   shouldForwardProp,
-})<Pick<TabsStyleProps, 'color'>>(({ theme, color }) => {
-  const main = get(theme, `palette.${color}.main`)
-  return {
-    appearance: 'none' as const,
-    display: 'grid',
-    placeItems: 'center',
-    width: theme.icon.sm,
-    height: theme.icon.sm,
-    padding: 0,
-    border: 'none',
-    borderRadius: theme.radii.sm,
-    backgroundColor: 'transparent',
-    color: get(theme, 'text.secondary'),
-    cursor: 'pointer',
-    '&:hover': { backgroundColor: alpha(main, 0.12) },
-  }
-})
+})<Pick<TabsStyleProps, 'color'>>(tabsOverflowCloseStyles)
 
-interface TabEntry {
-  value: TabValue
-  disabled: boolean
-  label?: ReactNode
-  icon?: ReactNode
-  closeLabel?: string
-  color?: keyof Theme['palette']
-  size?: keyof Theme['sizes']
-}
-
-type TabEntryProps = Partial<Omit<TabEntry, 'disabled'>> & { disabled?: boolean }
+type TabEntryProps = Partial<Omit<TabEntry<ReactNode>, 'disabled'>> & { disabled?: boolean }
 
 // What the tabs are, read from the children: each tab's value (its position when it has
 // none), whether it can be reached, and what its menu row shows. Positions count every child,
 // as `TabIndexContext` does.
-// How far a span lies past the edge of the view it should be in: negative before it, 0 inside it.
-const overshoot = (start: number, end: number, viewStart: number, viewEnd: number): number => {
-  if (start < viewStart) return start - viewStart
-  return Math.max(end - viewEnd, 0)
-}
-
-const readTabs = (children: ReactNode): TabEntry[] =>
+const readTabs = (children: ReactNode): TabEntry<ReactNode>[] =>
   Children.toArray(children).flatMap((child, index) => {
     if (!isValidElement(child)) return []
     const { value, disabled, label, icon, closeLabel, color, size } = (
@@ -404,23 +137,6 @@ const readTabs = (children: ReactNode): TabEntry[] =>
       { value: value ?? index, disabled: disabled ?? false, label, icon, closeLabel, color, size },
     ]
   })
-
-type SpaceStep = Theme['sizes'][keyof Theme['sizes']]['paddingTop']
-
-// The largest of a row's padding steps - none for a row without tabs.
-const getLargestSpace = (steps: SpaceStep[]): SpaceStep | undefined =>
-  steps.reduce<SpaceStep | undefined>(
-    (largest, step) => (largest === undefined || Number(step) > Number(largest) ? step : largest),
-    undefined
-  )
-
-// The one tab in the page's tab order: the selected tab, or else the first enabled one.
-const getFocusableValue = (children: ReactNode, selectedValue: TabValue | null) => {
-  const enabled = readTabs(children).filter((tab) => !tab.disabled)
-  return enabled.find((tab) => tab.value === selectedValue)?.value ?? enabled[0]?.value ?? null
-}
-
-const STEP_BY_KEY: Record<string, TabStep> = { Home: 'first', End: 'last' }
 
 /**
  * @description A row of tabs. By default a `tablist`: one tab in the page's tab order, the
@@ -467,14 +183,17 @@ export function Tabs({
   // navigation. The look - `style`, `className` and the space props - stays on the root.
   const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
-  const dp = useDefaultProps('Tabs')
-  const variant = variantProp ?? dp.variant ?? 'underline'
-  const color = colorProp ?? dp.color ?? themeDefault(theme, 'color', 'primary')
-  const size = sizeProp ?? dp.size ?? themeDefault(theme, 'size', 'md')
-  const hasDivider = hasDividerProp ?? dp.hasDivider ?? (variant !== 'boxed' && variant !== 'tonal')
-  // A boxed tab, and an enclosed one with no divider to outline it, stands out by its ground.
-  const isFilled = variant === 'boxed' || (variant === 'enclosed' && !hasDivider)
-  const selectedBg = selectedBgProp ?? dp.selectedBg ?? (isFilled ? 'paper' : undefined)
+  const { variant, color, size, hasDivider, selectedBg } = resolveTabs(
+    theme,
+    {
+      variant: variantProp,
+      color: colorProp,
+      size: sizeProp,
+      hasDivider: hasDividerProp,
+      selectedBg: selectedBgProp,
+    },
+    useDefaultProps('Tabs')
+  )
 
   // Rendered by a TabList, these tabs share its TabContext's ids - and so link to its panels.
   const tabList = useTabList()
@@ -497,114 +216,56 @@ export function Tabs({
     [isControlled, onChange]
   )
 
-  const focusableValue = getFocusableValue(children, selectedValue)
-  // The row's line - the indicator, the enclosed divider and every piece that draws it - is in
-  // the selected tab's color, so it stays one line when that tab has a color of its own.
-  const tabDp = useDefaultProps('Tab')
-  const selectedTab = readTabs(children).find((tab) => tab.value === selectedValue)
-  const selectedColor = selectedTab?.color ?? colorProp ?? tabDp.color ?? color
-  // A row's tabs share its tallest top and bottom padding - a tab's own size sets its type and
-  // its sides - so a smaller tab, stretched to the row's height, keeps its label on the others'
-  // line. Down a column each tab keeps its own.
-  const tabSizes = readTabs(children).map(
-    (tab) => theme.sizes[tab.size ?? sizeProp ?? tabDp.size ?? size]
+  const focusableValue = getFocusableValue(readTabs(children), selectedValue)
+  // Down a column each tab keeps its own padding.
+  const { selectedColor, rowPaddingTop, rowPaddingBottom } = tabsRowLook(
+    theme,
+    readTabs(children),
+    {
+      selectedValue,
+      own: { color: colorProp, size: sizeProp },
+      color,
+      size,
+      tabDp: useDefaultProps('Tab'),
+    }
   )
-  const rowPaddingTop =
-    getLargestSpace(tabSizes.map((tabSize) => tabSize.paddingTop)) ?? theme.sizes[size].paddingTop
-  const rowPaddingBottom =
-    getLargestSpace(tabSizes.map((tabSize) => tabSize.paddingBottom)) ??
-    theme.sizes[size].paddingBottom
   // What was set on the row itself, for its tabs - it beats the theme's defaults for every tab.
   const rowProps = useMemo<TabRowProps>(
     () => ({ color: colorProp, textColor, size: sizeProp, selectedBg: selectedBgProp }),
     [colorProp, textColor, sizeProp, selectedBgProp]
   )
 
-  const context = useMemo<TabsContextValue>(
-    () => ({
-      selectedValue,
-      focusableValue,
-      select,
-      onTabClose,
-      shouldAnnounceClose,
-      getTabId: (value) => getTabId(baseId, value),
-      // Only a TabList's TabContext holds TabPanels: without one, there is no panel to point at.
-      getPanelId: (value) => (tabList ? getPanelId(baseId, value) : undefined),
-      isNavigation,
-      isVertical,
-      variant,
-      color,
-      textColor,
-      size,
-      fullWidth,
-      hasDivider,
-      selectedBg,
-      selectedColor,
-      rowPaddingTop,
-      rowPaddingBottom,
-      rowProps,
-      shouldSelectOnFocus,
-      shouldShowScrollButtonsOnMobile,
-    }),
-    [
-      selectedValue,
-      focusableValue,
-      select,
-      onTabClose,
-      shouldAnnounceClose,
-      baseId,
-      tabList,
-      isNavigation,
-      isVertical,
-      variant,
-      color,
-      textColor,
-      size,
-      fullWidth,
-      hasDivider,
-      selectedBg,
-      selectedColor,
-      rowPaddingTop,
-      rowPaddingBottom,
-      rowProps,
-      shouldSelectOnFocus,
-      shouldShowScrollButtonsOnMobile,
-    ]
-  )
+  // The context keeps its identity until one of its parts changes.
+  const [contextOf] = useState(() => shallowMemo(tabsContextValue))
+  const context = contextOf({
+    selectedValue,
+    focusableValue,
+    select,
+    onTabClose,
+    shouldAnnounceClose,
+    baseId,
+    isLinked: tabList !== null,
+    isNavigation,
+    isVertical,
+    variant,
+    color,
+    textColor,
+    size,
+    fullWidth,
+    hasDivider,
+    selectedBg,
+    selectedColor,
+    rowPaddingTop,
+    rowPaddingBottom,
+    rowProps,
+    shouldSelectOnFocus,
+    shouldShowScrollButtonsOnMobile,
+  })
 
   // The indicator sits under (or beside) the selected tab, measured after layout.
   const updateIndicator = useCallback(() => {
     const indicator = indicatorRef.current
-    if (!indicator) return
-    const selected = (listRef.current as HTMLDivElement).querySelector<HTMLElement>(
-      '[data-tab-selected]'
-    )
-    if (!selected) {
-      indicator.style.display = 'none'
-      return
-    }
-    indicator.style.display = 'block'
-    // Along one axis only: the other's measure, left from before the orientation changed,
-    // goes, so the line takes its styled thickness and edge again.
-    if (isVertical) {
-      indicator.style.removeProperty('inset-inline-start')
-      indicator.style.width = ''
-      indicator.style.top = `${selected.offsetTop}px`
-      indicator.style.height = `${selected.offsetHeight}px`
-    } else {
-      // Placed from the list's start edge - the right, right to left - by the tabs before the
-      // selected one, which is the same length in both directions: a direction set after this
-      // with no render (an app's `dir`, a page that sets its own after its children) or a list
-      // that grows keeps the line under its tab.
-      const list = listRef.current as HTMLDivElement
-      const start = isRtl(list)
-        ? list.clientWidth - selected.offsetLeft - selected.offsetWidth
-        : selected.offsetLeft
-      indicator.style.top = ''
-      indicator.style.height = ''
-      indicator.style.setProperty('inset-inline-start', `${start}px`)
-      indicator.style.width = `${selected.offsetWidth}px`
-    }
+    if (indicator) placeTabsIndicator(indicator, listRef.current as HTMLDivElement, isVertical)
   }, [isVertical])
 
   useLayoutEffect(updateIndicator)
@@ -641,17 +302,7 @@ export function Tabs({
   // A scrolling row brings the selected tab fully into view whenever the selection changes -
   // by scrolling the row alone: scrollIntoView would scroll the page to the row as well.
   useEffect(() => {
-    if (!isScrolling) return
-    const row = listRef.current as HTMLDivElement
-    const selected = row.querySelector<HTMLElement>('[data-tab-selected]')
-    if (!selected) return
-    const rowBox = row.getBoundingClientRect()
-    const tabBox = selected.getBoundingClientRect()
-    if (isVertical) {
-      row.scrollTop += overshoot(tabBox.top, tabBox.bottom, rowBox.top, rowBox.bottom)
-    } else {
-      row.scrollLeft += overshoot(tabBox.left, tabBox.right, rowBox.left, rowBox.right)
-    }
+    if (isScrolling) scrollSelectedTabIntoView(listRef.current as HTMLDivElement, isVertical)
   }, [isScrolling, isVertical, selectedValue])
 
   const hasScrollButtons =
@@ -672,25 +323,10 @@ export function Tabs({
     )
   }
 
+  // The arrow keys of its orientation, Home and End move between the tabs: a tablist's, not a
+  // navigation's.
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    // The keys are a tab's: a tab's secondary action - a menu, a field - keeps its own.
-    if (isNavigation || (event.target as HTMLElement).dataset.tab === undefined) return
-    const list = event.currentTarget
-    const forward = isRtl(list) ? 'ArrowLeft' : 'ArrowRight'
-    const backward = isRtl(list) ? 'ArrowRight' : 'ArrowLeft'
-    const nextKey = isVertical ? 'ArrowDown' : forward
-    const previousKey = isVertical ? 'ArrowUp' : backward
-    let step = STEP_BY_KEY[event.key]
-    if (event.key === nextKey) step = 'next'
-    if (event.key === previousKey) step = 'previous'
-    if (!step) return
-    const target = getNextTab(
-      Array.from(list.querySelectorAll<HTMLElement>('[data-tab]')),
-      list.ownerDocument.activeElement,
-      step
-    )
-    event.preventDefault()
-    target?.focus()
+    if (!isNavigation) moveTabFocus(event.currentTarget, event.nativeEvent, isVertical)
   }
 
   const styleProps = { variant, color: selectedColor, size, orientation, fullWidth, hasDivider }

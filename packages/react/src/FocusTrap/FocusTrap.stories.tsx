@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { focusTrapArgTypes, focusTrapControls } from '@gild-ui/shared/stories/FocusTrap'
 import { Button } from '../Button'
 import { Paper } from '../Paper'
 import { Flex } from '../Flex'
@@ -12,43 +13,9 @@ const meta: Meta<typeof FocusTrap> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'centered',
-    controls: {
-      include: [
-        'isEnabled',
-        'shouldAutoFocus',
-        'shouldTrapFocus',
-        'shouldEnforceFocus',
-        'shouldRestoreFocus',
-      ],
-    },
+    controls: { include: focusTrapControls },
   },
-  argTypes: {
-    isEnabled: {
-      control: 'boolean',
-      description: 'When false, focus is neither moved nor trapped.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    shouldAutoFocus: {
-      control: 'boolean',
-      description: 'Move focus into the trap when it activates.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldTrapFocus: {
-      control: 'boolean',
-      description: 'Keep Tab / Shift+Tab cycling within the trap.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldEnforceFocus: {
-      control: 'boolean',
-      description: 'Pull focus back inside whenever it escapes the trap.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldRestoreFocus: {
-      control: 'boolean',
-      description: 'Restore focus to the previously focused element when the trap deactivates.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-  },
+  argTypes: focusTrapArgTypes,
 }
 
 export default meta

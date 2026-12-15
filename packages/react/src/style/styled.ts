@@ -1,4 +1,5 @@
 import { styled as engineStyled } from '@umber-style/styled'
+import { isPropValid } from '@umber-style/is-prop-valid/react'
 import type {
   CreateStyledComponent,
   FilteringStyledOptions,
@@ -6,7 +7,7 @@ import type {
   StyledOptions,
 } from '@umber-style/styled'
 import type { PropsOf } from '@umber-style/react'
-import type { Theme, StyleTheme } from '../theme/themes'
+import type { Theme, StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { ComponentClass, ComponentProps, ComponentType, JSX, Ref } from 'react'
 
 // The engine is the app's to configure (`configure` of `@gild-ui/react/engine`), before the first `styled` call.
@@ -132,8 +133,26 @@ const createThemedStyled = (
   tag: never,
   options: (StyledOptions & ThemeCustomizationOptions) | undefined = {}
 ) => {
-  const { name, slot = 'root', systemProps = [], overridesResolver, ...engineOptions } = options
-  const create = engineStyled(tag, engineOptions)
+  const {
+    name,
+    slot = 'root',
+    systemProps = [],
+    overridesResolver,
+    shouldForwardProp,
+    ...engineOptions
+  } = options
+  // A component's filter of `@gild-ui/shared` takes the platform's test of an attribute name as its
+  // second argument: here React's. A filter of one argument (an app's own) ignores it.
+  const create = engineStyled(tag, {
+    ...engineOptions,
+    ...(shouldForwardProp && {
+      shouldForwardProp: (prop: string) =>
+        (shouldForwardProp as (prop: string, isAttribute: typeof isPropValid) => boolean)(
+          prop,
+          isPropValid
+        ),
+    }),
+  })
   if (name === undefined) {
     return create
   }

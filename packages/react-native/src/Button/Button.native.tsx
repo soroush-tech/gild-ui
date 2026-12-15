@@ -6,19 +6,29 @@ import type { TypographyProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { themeDefault } from '@gild-ui/core/theme'
 import { ButtonGroupContext } from '../../../react/src/ButtonGroup/ButtonGroupContext'
+import {
+  ButtonGroupItemContext,
+  buttonGroupItemStyles,
+  type ButtonGroupItem,
+} from '../ButtonGroup/ButtonGroupItemContext'
+import { FormSubmitContext } from '../Form/FormSubmitContext'
 import { mergeOverrides } from '../platform/overrides'
 import { alpha, styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
 import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import type { StyleTheme, Theme } from '../../../react/src/theme/themes'
-import type { ButtonProps, ButtonSize } from '../../../react/src/Button/Button.types'
+import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
+import type { ButtonSize } from '@gild-ui/shared/props/Button'
+import type { ButtonProps } from '../../../react/src/Button/Button.types'
 
 // The phone's Button, over the same props as the web's: a `Pressable` for the root, a `Text` for the
 // label (text takes its color and size from its own element, not from the one around it) and an
 // `ActivityIndicator` for `loading`. What the web does with `:hover`, `:focus-visible` and
 // `transition` has no phone form; the pressed look is the web's `:active`.
 
-type ButtonRootProps = Omit<ButtonProps, 'size'> & { size: ButtonSize }
+type ButtonRootProps = Omit<ButtonProps, 'size'> & {
+  size: ButtonSize
+  groupItem?: ButtonGroupItem | null
+}
 
 const shouldForwardProp = createShouldForwardProp([
   ...props,
@@ -31,6 +41,7 @@ const shouldForwardProp = createShouldForwardProp([
   'startIcon',
   'endIcon',
   'loadingIndicator',
+  'groupItem',
 ])
 
 interface ButtonLabelProps extends TypographyProps {
@@ -141,7 +152,15 @@ const ButtonRoot = styled('button', {
   // Styled-system parsers run after theme styleOverrides/variants, so per-instance props
   // (m, width, ...) always beat the theme.
   systemProps: [space, safeLayout, border],
-})<ButtonRootProps>(baseStyles, sizeVariants, variantStyles, shapeVariants, fullWidthStyles)
+})<ButtonRootProps>(
+  baseStyles,
+  sizeVariants,
+  variantStyles,
+  shapeVariants,
+  fullWidthStyles,
+  // Its place in a group, which the web's group writes with selectors.
+  buttonGroupItemStyles
+)
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
@@ -166,6 +185,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     children,
     disabled,
     href,
+    type,
     onClick,
     style,
     className,
@@ -180,6 +200,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   // Resolution: explicit prop → enclosing ButtonGroup → theme.components.Button.defaultProps
   // → theme.defaults.* → literal fallback.
   const group = useContext(ButtonGroupContext)
+  const groupItem = useContext(ButtonGroupItemContext)
+  const form = useContext(FormSubmitContext)
   const theme = useTheme()
   const dp = useDefaultProps('Button')
   const resolvedVariant =
@@ -220,6 +242,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       shape={resolvedShape}
       gap={gap}
       fullWidth={resolvedFullWidth}
+      groupItem={groupItem}
       disabled={resolvedDisabled}
       aria-busy={loading || undefined}
       {...rest}
@@ -227,6 +250,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={(event) => {
         if (href !== undefined) void Linking.openURL(href)
         onClick?.(event)
+        // In a form, a button submits it unless its type says otherwise, as on the web.
+        if (href === undefined && type !== 'button' && type !== 'reset') form?.submit(event)
       }}
     >
       {start != null && <ButtonIcon {...mergeOverrides(slotProps?.icon)}>{start}</ButtonIcon>}

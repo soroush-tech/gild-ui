@@ -1,0 +1,240 @@
+import { keyframes } from '@umber-style/core'
+import { createShouldForwardProp, props } from './shouldForwardProp'
+import { space, layout } from '@soroush.tech/styled-system'
+import { themeDefault } from '@gild-ui/core/theme'
+import { clamp } from '@gild-ui/core/utils'
+import type {
+  LinearProgressColor,
+  LinearProgressEasing,
+  LinearProgressVariant,
+} from '../props/LinearProgress'
+import type { StyleTheme } from '../theme/themes'
+
+export const linearProgressShouldForwardProp = createShouldForwardProp([
+  ...props,
+  'color',
+  'variant',
+  'thickness',
+  'value',
+  'buffer',
+  'valueBuffer',
+  'min',
+  'max',
+  'spinning',
+  'easing',
+  'showTrack',
+  'round',
+])
+
+export const LINEAR_PROGRESS_THICKNESS = 4
+
+/**
+ * What a bar shows for its props: whether it is determinate, buffered and spinning, and its value and
+ * buffer as percentages of `max`, each clamped between `min` and `max`.
+ */
+export const linearProgressValues = ({
+  variant,
+  buffer,
+  spinning,
+  value,
+  valueBuffer,
+  min,
+  max,
+}: {
+  variant: LinearProgressVariant
+  buffer: boolean
+  spinning: boolean
+  value: number | undefined
+  valueBuffer: number | undefined
+  min: number
+  max: number
+}) => {
+  const isDeterminate = variant === 'determinate'
+  const normalizedValue = clamp(value ?? min, min, max)
+  // Guard against max === 0, which would make the ratio NaN and break the transform.
+  const toPercent = (n: number) => (max === 0 ? 0 : (n / max) * 100)
+  return {
+    isDeterminate,
+    isBuffer: isDeterminate && buffer,
+    isSpinning: isDeterminate && spinning,
+    normalizedValue,
+    valuePercent: toPercent(normalizedValue),
+    bufferPercent: toPercent(clamp(valueBuffer ?? min, min, max)),
+  }
+}
+
+/** The transform that shows `percent` of a bar that is as wide as the track. */
+export const linearProgressShift = (percent: number) => ({
+  transform: `translateX(${percent - 100}%)`,
+})
+
+const indeterminateBar1 = keyframes({
+  '0%': { left: '-35%', right: '100%' },
+  '60%': { left: '100%', right: '-90%' },
+  '100%': { left: '100%', right: '-90%' },
+})
+
+const indeterminateBar2 = keyframes({
+  '0%': { left: '-200%', right: '100%' },
+  '60%': { left: '107%', right: '-8%' },
+  '100%': { left: '107%', right: '-8%' },
+})
+
+const bufferDots = keyframes({
+  '0%': { opacity: 1, backgroundPosition: '0 -23px' },
+  '60%': { opacity: 0, backgroundPosition: '0 -23px' },
+  '100%': { opacity: 1, backgroundPosition: '-200px -23px' },
+})
+
+const travel = keyframes({
+  '0%': { transform: 'translateX(0%)' },
+  '100%': { transform: 'translateX(100%)' },
+})
+
+// --- The parts ----------------------------------------------------------------
+
+/** The faint track behind the bars. */
+export const linearProgressTrackStyles = {
+  position: 'absolute',
+  inset: 0,
+  backgroundColor: 'currentColor',
+  opacity: 0.2,
+} as const
+
+// Dotted leading edge for the buffer mode - replaces the solid track.
+// currentColor keeps it on the resolved theme color without extra tokens.
+export const linearProgressDashStyles = {
+  position: 'absolute',
+  inset: 0,
+  backgroundImage: 'radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)',
+  backgroundSize: '10px 10px',
+  backgroundPosition: '0 -23px',
+  opacity: 0.3,
+  animation: `${bufferDots} 3s infinite linear`,
+} as const
+
+/** What the styles of a bar read. */
+export interface LinearProgressBarStyleProps {
+  variant?: LinearProgressVariant
+  buffer?: boolean
+  easing?: LinearProgressEasing
+}
+
+/** The props of a bar that only its styles read. */
+export const linearProgressBarShouldForwardProp = (prop: string) =>
+  prop !== 'variant' && prop !== 'buffer' && prop !== 'easing'
+
+// Primary bar - animated for indeterminate/query, transform-driven for determinate.
+export const linearProgressBarStyles = ({
+  variant,
+  easing = 'linear',
+}: LinearProgressBarStyleProps) => ({
+  position: 'absolute' as const,
+  top: 0,
+  bottom: 0,
+  left: 0,
+  transformOrigin: 'left',
+  backgroundColor: 'currentColor',
+  ...(variant === 'determinate'
+    ? { width: '100%', transition: `transform 0.4s ${easing}` }
+    : { animation: `${indeterminateBar1} 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite` }),
+})
+
+// Wrap-around carrier for determinate + spinning. It holds two value-length
+// segments one full track width apart; translating the carrier by 100% moves
+// both, so the copy re-enters at the start exactly as the lead exits the end.
+export const linearProgressTravelerStyles = ({
+  easing = 'linear',
+}: Pick<LinearProgressBarStyleProps, 'easing'>) => ({
+  position: 'absolute' as const,
+  inset: 0,
+  animation: `${travel} 1.4s ${easing} infinite`,
+})
+
+/** The props of a segment that only its styles read. */
+export const linearProgressSegmentShouldForwardProp = (prop: string) =>
+  prop !== 'percent' && prop !== 'isCopy'
+
+// A value-length segment of the spinning bar, and the copy of it one track width behind. A hook
+// cannot hold the width: the bar renders in a server component, so each value is a class.
+export const linearProgressSegmentStyles = ({
+  percent,
+  isCopy,
+}: {
+  percent: number
+  isCopy?: boolean
+}) => ({
+  position: 'absolute' as const,
+  top: 0,
+  bottom: 0,
+  left: isCopy ? '-100%' : 0,
+  width: `${percent}%`,
+  backgroundColor: 'currentColor',
+})
+
+// Secondary bar - delayed animation for indeterminate/query, buffer amount in buffer mode.
+export const linearProgressSecondaryBarStyles = ({
+  buffer,
+  easing = 'linear',
+}: LinearProgressBarStyleProps) => ({
+  position: 'absolute' as const,
+  top: 0,
+  bottom: 0,
+  left: 0,
+  transformOrigin: 'left',
+  backgroundColor: 'currentColor',
+  ...(buffer
+    ? { width: '100%', opacity: 0.4, transition: `transform 0.4s ${easing}` }
+    : {
+        animation: `${indeterminateBar2} 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite`,
+      }),
+})
+
+// --- The root -----------------------------------------------------------------
+
+/** What the styles of the root read. */
+interface LinearProgressStyleProps {
+  color?: LinearProgressColor
+  variant?: LinearProgressVariant
+  thickness?: number | string
+  round?: boolean
+  theme: StyleTheme
+}
+
+const colorStyle = ({ color: colorProp, theme }: LinearProgressStyleProps) => {
+  const color = colorProp ?? themeDefault(theme, 'color', 'primary')
+  if (color === 'inherit') return {}
+  return { color: theme.palette[color].main }
+}
+
+const baseStyle = {
+  display: 'block',
+  position: 'relative' as const,
+  overflow: 'hidden',
+  width: '100%',
+}
+
+const thicknessStyle = ({ thickness = LINEAR_PROGRESS_THICKNESS }: LinearProgressStyleProps) => ({
+  height: thickness,
+})
+
+// Query renders the indeterminate animation reversed by flipping the whole bar.
+const directionStyle = ({ variant = 'indeterminate' }: LinearProgressStyleProps) =>
+  variant === 'query' ? { transform: 'rotate(180deg)' } : {}
+
+// Pill corners - same literal Button uses for its pill shape. overflow:hidden
+// on the root clips the bars to the radius.
+const roundStyle = ({ round }: LinearProgressStyleProps) =>
+  round ? { borderRadius: '9999px' } : {}
+
+/** The styles of the root, in the order they are written. */
+export const linearProgressStyles = [
+  baseStyle,
+  thicknessStyle,
+  colorStyle,
+  directionStyle,
+  roundStyle,
+] as const
+
+/** The style props of the root, in the order they are written. */
+export const linearProgressSystemProps = [space, layout]

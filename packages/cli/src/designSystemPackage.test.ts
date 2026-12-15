@@ -2,7 +2,12 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { APP_PACKAGE, APP_PACKAGE_VERSION } from './designSystemPackage'
+import {
+  APP_PACKAGE,
+  APP_PACKAGE_VERSION,
+  HYBRID_PACKAGE,
+  HYBRID_REACT_RANGE,
+} from './designSystemPackage'
 
 const read = (folder: string) =>
   JSON.parse(readFileSync(join(import.meta.dirname, '../..', folder, 'package.json'), 'utf8'))
@@ -18,5 +23,11 @@ describe('the package init and create name', () => {
 
   it('bundles the version the workspace has', () => {
     expect(APP_PACKAGE_VERSION).toBe(read('react').version)
+  })
+
+  it("names the hybrid package, whose version is the React package's, with its React range", () => {
+    expect(read('react-hybrid').name).toBe(HYBRID_PACKAGE)
+    expect(read('react-hybrid').version).toBe(APP_PACKAGE_VERSION)
+    expect(HYBRID_REACT_RANGE).toBe(read('react-hybrid').peerDependencies.react)
   })
 })

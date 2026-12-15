@@ -47,7 +47,7 @@ describe('worker routing', () => {
     const response = await worker.fetch(rpc(INITIALIZE))
     expect(response.status).toBe(200)
     const body = await response.text()
-    expect(body).toContain('soroush-design-system')
+    expect(body).toContain('"name":"gild-ui"')
   })
 
   it('serves a tools/list over the same transport', async () => {

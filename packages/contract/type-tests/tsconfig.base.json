@@ -18,7 +18,11 @@
       "@gild-ui/react": ["../../react/dist/index.d.mts"],
       "@gild-ui/react/*": ["../../react/dist/*.d.mts"],
       "@gild-ui/react-markdown": ["../../react-markdown/dist/index.d.mts"],
-      "@gild-ui/react-markdown/*": ["../../react-markdown/dist/*.d.mts"]
+      "@gild-ui/react-markdown/*": ["../../react-markdown/dist/*.d.mts"],
+      "@gild-ui/vue": ["../../vue/dist/index.d.mts"],
+      "@gild-ui/vue/*": ["../../vue/dist/*.d.mts"],
+      "@gild-ui/vue-markdown": ["../../vue-markdown/dist/index.d.mts"],
+      "@gild-ui/vue-markdown/*": ["../../vue-markdown/dist/*.d.mts"]
     }
   }
 }

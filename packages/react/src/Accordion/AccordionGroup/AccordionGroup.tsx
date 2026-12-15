@@ -1,60 +1,25 @@
 'use client'
 
-import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
-import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
-import type { StyleOverride } from '#overrides'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
+import { useMemo, useState, type KeyboardEvent } from 'react'
 import { space } from '@soroush.tech/styled-system'
+import { styled } from '../../style/styled'
+import {
+  ACCORDION_KEYS,
+  ACCORDION_SUMMARIES,
+  accordionGroupShouldForwardProp,
+  accordionGroupStyles,
+  getAccordionTarget,
+} from '@gild-ui/shared/styles/AccordionGroup'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { AccordionGroupContext } from '../AccordionContext'
-
-export type AccordionGroupVariant = 'separated' | 'attached'
-
-export interface AccordionGroupProps extends SpaceProps {
-  /** The accordions. */
-  children?: ReactNode
-  /** Opening one closes the others. Default: `false`. */
-  isExclusive?: boolean
-  /** `'separated'` keeps a gap between them; `'attached'` joins them into one block: no gap, one border at each joint, only the outer corners round. Default: `'separated'`. */
-  variant?: AccordionGroupVariant
-  className?: string
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-  'data-testid'?: string
-}
+import type { AccordionGroupProps, AccordionGroupVariant } from './AccordionGroup.types'
 
 const GroupRoot = styled('div', {
   name: 'AccordionGroup',
   label: 'AccordionGroup',
-  shouldForwardProp: createShouldForwardProp([...props, 'variant']),
+  shouldForwardProp: accordionGroupShouldForwardProp,
   systemProps: [space],
-})<{ variant: AccordionGroupVariant }>(({ theme, variant }) => ({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: variant === 'attached' ? 0 : theme.space[1],
-  ...(variant === 'attached' && {
-    // The joint is one border: each accordion after the first gives up its top one, and the corners
-    // that meet are square.
-    '& > *:not(:first-of-type)': {
-      borderTopWidth: 0,
-      borderTopLeftRadius: 0,
-      borderTopRightRadius: 0,
-    },
-    '& > *:not(:last-of-type)': { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
-  }),
-}))
-
-const SUMMARIES = 'button[data-accordion-summary]:not(:disabled)'
-const KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End'])
-
-// The summary a key goes to from the one focused: round the ends for the arrows.
-const getTarget = (summaries: HTMLElement[], from: number, key: string) => {
-  if (key === 'Home') return summaries[0]
-  if (key === 'End') return summaries.at(-1)!
-  const step = key === 'ArrowDown' ? 1 : -1
-  return summaries[(from + step + summaries.length) % summaries.length]
-}
+})<{ variant: AccordionGroupVariant }>(accordionGroupStyles)
 
 /**
  * @description A column of accordions that move by the keys - ArrowDown and ArrowUp step between
@@ -77,13 +42,13 @@ export function AccordionGroup({
   const context = useMemo(() => ({ isExclusive, openId, setOpenId }), [isExclusive, openId])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!KEYS.has(event.key)) return
-    const summaries = [...event.currentTarget.querySelectorAll<HTMLElement>(SUMMARIES)]
+    if (!ACCORDION_KEYS.has(event.key)) return
+    const summaries = [...event.currentTarget.querySelectorAll<HTMLElement>(ACCORDION_SUMMARIES)]
     const from = summaries.indexOf(event.target as HTMLElement)
     // A key on anything but a summary - a button in a region - is that control's own.
     if (from === -1) return
     event.preventDefault()
-    getTarget(summaries, from, event.key).focus()
+    getAccordionTarget(summaries, from, event.key).focus()
   }
 
   return (

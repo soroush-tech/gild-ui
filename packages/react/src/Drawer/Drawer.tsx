@@ -1,63 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { styled, keyframes } from '../style/styled'
-import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
-import { Paper, type PaperElevation } from '../Paper'
+import { useEffect, useRef, useState } from 'react'
+import { styled } from '../style/styled'
+import { drawerPanelStyles, drawerShouldForwardProp } from '@gild-ui/shared/styles/Drawer'
+import type { DrawerAnchor } from '@gild-ui/shared/props/Drawer'
+import { Paper } from '../Paper'
 import { FocusTrap } from '../FocusTrap'
-import type { StyleOverride } from '#overrides'
+import type { DrawerProps } from './Drawer.types'
 
-export type DrawerAnchor = 'left' | 'right' | 'top' | 'bottom'
-
-/** Why the drawer closed: the Escape key, or any other dismissal (a click outside, its toggle). */
-export type DrawerCloseReason = 'escapeKey' | 'dismiss'
-
-export interface DrawerProps {
-  /** The element id a `DrawerToggle`'s `drawer` names. */
-  id: string
-  /** The content of the drawer. */
-  children: ReactNode
-  /**
-   * Open state, for controlled use with JavaScript. Leave it out and the drawer opens and
-   * closes from its `DrawerToggle` alone - which also works with JavaScript disabled.
-   */
-  isOpen?: boolean
-  /** Fired when the drawer closes by itself: Escape, a click outside, or its toggle. */
-  onClose?: (event: Event, reason: DrawerCloseReason) => void
-  /** Edge the drawer slides in from. Default: 'left'. */
-  anchor?: DrawerAnchor
-  /** Shadow depth of the panel (0-24), forwarded to Paper. Default: 16. */
-  elevation?: PaperElevation
-  /** Slide duration in milliseconds. Default: 225. */
-  transitionDuration?: number
-  /** Dim the page behind the open drawer. Default: true. */
-  hasBackdrop?: boolean
-  /** With JavaScript: lock body scroll while open. Default: true. */
-  shouldLockScroll?: boolean
-  /** With JavaScript: move focus into the drawer when it opens. Default: true. */
-  shouldAutoFocus?: boolean
-  /** With JavaScript: keep Tab cycling within the open drawer. Default: true. */
-  shouldTrapFocus?: boolean
-  /** With JavaScript: return focus to where it was when the drawer closes. Default: true. */
-  shouldRestoreFocus?: boolean
-  className?: string
-  /** Overrides the CSS of the panel: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-}
-
-const slideIn: Record<DrawerAnchor, ReturnType<typeof keyframes>> = {
-  left: keyframes`from { transform: translateX(-100%); } to { transform: translateX(0); }`,
-  right: keyframes`from { transform: translateX(100%); } to { transform: translateX(0); }`,
-  top: keyframes`from { transform: translateY(-100%); } to { transform: translateY(0); }`,
-  bottom: keyframes`from { transform: translateY(100%); } to { transform: translateY(0); }`,
-}
-
-const anchorPosition: Record<DrawerAnchor, Record<string, string | number>> = {
-  left: { top: 0, left: 0, bottom: 0, height: '100%' },
-  right: { top: 0, right: 0, bottom: 0, height: '100%' },
-  top: { top: 0, left: 0, right: 0, width: '100%' },
-  bottom: { bottom: 0, left: 0, right: 0, width: '100%' },
-}
+export type { DrawerAnchor, DrawerCloseReason, DrawerProps } from './Drawer.types'
 
 interface DrawerPanelProps {
   anchor: DrawerAnchor
@@ -65,43 +16,12 @@ interface DrawerPanelProps {
   hasBackdrop: boolean
 }
 
-const shouldForwardProp = createShouldForwardProp(['anchor', 'duration', 'hasBackdrop'])
-
-// The `popover` element: the browser shows it in the top layer, closes it on Escape or a click
-// outside, and hides it while closed - no JavaScript needed. These styles replace the user-agent
-// popover box (centred, bordered, padded) with a frame pinned to one edge that slides in when it
-// opens; the Paper inside is the visible surface.
+// The `popover` element, pinned to one edge (see `drawerPanelStyles`).
 const DrawerPanel = styled('div', {
   name: 'Drawer',
   label: 'Drawer',
-  shouldForwardProp,
-})<DrawerPanelProps>(({ theme, anchor, duration, hasBackdrop }) => ({
-  position: 'fixed',
-  inset: 'auto',
-  margin: 0,
-  padding: 0,
-  border: 'none',
-  background: 'transparent',
-  color: 'inherit',
-  maxWidth: '100%',
-  maxHeight: '100%',
-  overflow: 'visible',
-  ...anchorPosition[anchor],
-  '&:popover-open': {
-    animation: `${slideIn[anchor]} ${duration}ms ease-out`,
-  },
-  '&::backdrop': {
-    backgroundColor: hasBackdrop ? theme.background.backdrop : 'transparent',
-  },
-  '@media (prefers-reduced-motion: reduce)': {
-    '&:popover-open': { animation: 'none' },
-  },
-  // Without the Popover API the browser never hides a closed popover, and this fixed panel would
-  // cover the page - so it stays hidden there.
-  '@supports not selector(:popover-open)': {
-    display: 'none',
-  },
-}))
+  shouldForwardProp: drawerShouldForwardProp,
+})<DrawerPanelProps>(drawerPanelStyles)
 
 /**
  * @description A panel that slides in from a screen edge. It is an HTML `popover`: a

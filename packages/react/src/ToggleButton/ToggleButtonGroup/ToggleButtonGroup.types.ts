@@ -1,13 +1,20 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { StyleOverride } from '#overrides'
+import type { ToggleButtonGroupOwnProps } from '@gild-ui/shared/props/ToggleButtonGroup'
+import type { ButtonGroupProps } from '../../ButtonGroup/ButtonGroup.types'
 
-/** The resolved props ToggleButtonGroup's styled elements receive - what `ownerState` exposes. */
-export type ToggleButtonGroupOwnerState = Record<string, unknown>
-
-/** The slots of ToggleButtonGroup a theme can style with `styleOverrides`. */
-export type ToggleButtonGroupSlot = 'root'
-
-/** What `theme.components.ToggleButtonGroup` takes. */
-export type ToggleButtonGroupThemeConfig = ComponentConfig<
+export type {
   ToggleButtonGroupOwnerState,
-  ToggleButtonGroupSlot
->
+  ToggleButtonGroupSlot,
+  ToggleButtonGroupThemeConfig,
+} from '@gild-ui/shared/props/ToggleButtonGroup'
+
+export interface ToggleButtonGroupProps
+  extends Omit<ButtonGroupProps, 'variant' | 'onChange' | 'style'>, ToggleButtonGroupOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  /**
+   * Fired with the next selection: a single value or `null` when `isExclusive`,
+   * an array (possibly empty) otherwise.
+   */
+  onChange?: (value: NonNullable<ToggleButtonGroupOwnProps['value']> | null) => void
+}

@@ -1,10 +1,16 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { AnchorHTMLAttributes } from 'react'
+import type { TypographyProps } from '../Typography'
+import type { LinkOwnProps } from '@gild-ui/shared/props/Link'
 
-/** The resolved props Link's styled elements receive - what `ownerState` exposes. */
-export type LinkOwnerState = Record<string, unknown>
+export type {
+  LinkOwnerState,
+  LinkSlot,
+  LinkThemeConfig,
+  LinkUnderline,
+} from '@gild-ui/shared/props/Link'
 
-/** The slots of Link a theme can style with `styleOverrides`. */
-export type LinkSlot = 'root'
-
-/** What `theme.components.Link` takes. */
-export type LinkThemeConfig = ComponentConfig<LinkOwnerState, LinkSlot>
+export interface LinkProps
+  extends
+    Omit<TypographyProps, 'as'>,
+    Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof Omit<TypographyProps, 'as'>>,
+    LinkOwnProps {}

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from './test/renderWithTheme'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { Checkbox } from '../Checkbox'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'

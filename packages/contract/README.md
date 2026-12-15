@@ -5,9 +5,16 @@ Private. The final public shape of the Gild UI React family, written as data and
 ## What it holds
 
 - `exports/<package>.json` - every entry point of `@gild-ui/core`, `hooks`, `react` and `react-markdown`, and the exact names each exports, values and types apart. A name that is both (a class, or a const with an interface of the same name) is in both lists. `react.json` is written by hand from the decided shape and today's component entries; the other three are today's built surface, edited (`defineThemes` in core's `/theme`).
-- `type-tests/<program>/` - one `tsc` program per case, each with its own `tsconfig.json` (extending `type-tests/tsconfig.base.json`: `strict`, `skipLibCheck: false`, the four package names mapped to their built `dist` declarations). One program per case, because a `declare module` in one program leaks into every file of it. `type-tests/shared/themes.ts` is the app's theme file, imported by the programs that need a registered theme.
+- `type-tests/<program>/` - one `tsc` program per case, each with its own `tsconfig.json` (extending `type-tests/tsconfig.base.json`: `strict`, `skipLibCheck: false`, the package names of core, hooks, React, React markdown, Vue and Vue markdown mapped to their built `dist` declarations). One program per case, because a `declare module` in one program leaks into every file of it. `type-tests/shared/themes.ts` is the app's theme file, imported by the programs that need a registered theme.
 - `expected-failures.json` - the checks that fail today, each with the task that makes it pass.
 - `src/` - the checker (`exportsOf` reads declarations with the compiler API; `lists`, `programs`, `expected`, `build`, `check`), with its own tests at 100% coverage.
+- `src/layers.ts` - the guards of the shared layer ([#198](https://github.com/soroush-tech/gild-ui/issues/198)), run with the checks as `guards/<name>`:
+  - `shared-is-neutral`: `packages/shared/src` imports no `react`, `react-dom`, `react-native`, `vue`, no binding of the engine (`@umber-style/react`, `@umber-style/vue`, `@umber-style/react-native`) and no file outside the package;
+  - `vue-without-react`: the code of `packages/vue` and `packages/vue-markdown` (`WITHOUT_REACT`) - sources, tests, configuration and `dist` - imports no `react`, `react-dom`, `@types/react`, `@gild-ui/react*` or `@umber-style/react`, and no file of a React package, and their `package.json` lists none of them;
+  - `react-sources`: no package (this one aside, whose tests write such imports as data) imports `packages/react/src` but React Native, and it only the types and contexts of a component (any `<Name>.types` or `<Name>Context` module, `REACT_SHARED`) and the modules of `REACT_NATIVE_IMPORTS`; no package imports the files of `packages/react-markdown` (the markdown of Vue and React Native takes the parsing from `@gild-ui/shared`);
+  - `shared-bundled`: no built package keeps an import of `@gild-ui/shared` (or of its map `#theme-components`) in its `dist`.
+- `src/parity.test.ts` - the markup of each component of `@gild-ui/vue` is the markup of `@gild-ui/react` for the same props (both rendered on a server, compared as trees).
+- `src/markdownParity.test.ts` - the markup of `Preview` of `@gild-ui/vue-markdown` is the markup of `@gild-ui/react-markdown` for the same document.
 
 | Program                     | Holds                                                                                                                                                         |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,6 +33,9 @@ Private. The final public shape of the Gild UI React family, written as data and
 | `no-register`               | without the registration, the colors are the built-in ones, and `ThemeProvider` rejects a theme that adds a key                                               |
 | `no-register-message`       | the same, with no suppression: the output tells the app to register its themes                                                                                |
 | `theme-annotated`           | a theme annotated with `Theme` in the theme file fails: the annotation reads the theme it annotates                                                           |
+| `same-api`                  | the props of each component of `@gild-ui/vue` equal those of `@gild-ui/react`, but for the exceptions the file lists                                          |
+| `same-api-markdown`         | the props of `Preview` and `CodeBlock` of `@gild-ui/vue-markdown` equal those of `@gild-ui/react-markdown`, but for the exceptions the file lists             |
+| `define-themes-vue`         | the app's one theme file, registered once, types `@gild-ui/vue` too: `color="brand"`, its own looks checked by its `ThemeComponents`                          |
 
 A program with an `expect-errors.txt` must fail, and its `tsc` output must hold each line of the file: it checks a message that `@ts-expect-error` cannot read.
 

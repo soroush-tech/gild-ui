@@ -1,4 +1,4 @@
-import type { Theme } from '../../react/src/theme/themes'
+import type { Theme } from '@gild-ui/shared/theme/themes'
 
 // A letter spacing is written in em on the web, and a phone has no em: the binding reads a length in
 // points, so an em is taken as `EM_POINTS`, the default size of text.

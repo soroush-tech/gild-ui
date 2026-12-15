@@ -1,24 +1,22 @@
 'use client'
 
-import { useContext, useEffect, type ReactNode } from 'react'
+import { useContext, useEffect } from 'react'
+import { formHelperTextStyles, resolveFormHelperText } from '@gild-ui/shared/styles/FormHelperText'
 import { styled } from '../style/styled'
-import { Typography, type TypographyProps } from '../Typography'
+import { mergeOverrides } from '#overrides'
+import { Typography } from '../Typography'
 import { FormControlContext } from '../FormControl/FormControlContext'
 import { FormContext } from '../Form/FormContext'
+import type { FormHelperTextProps } from './FormHelperText.types'
+
+export type { FormHelperTextProps } from './FormHelperText.types'
 
 // Named styled root - theme-customizable via
 // `theme.components.FormHelperText.styleOverrides.root`.
-// Room above it, as a `FormLabel` has under it, so the text does not touch its control.
 const FormHelperTextRoot = styled(Typography, {
   name: 'FormHelperText',
   label: 'FormHelperText',
-})(({ theme }) => ({ marginTop: theme.space[0.5] }))
-
-export interface FormHelperTextProps extends TypographyProps {
-  children: ReactNode
-  /** Renders in the error color and announces via `role="alert"`. Falls back to the FormControl `error` value. */
-  error?: boolean
-}
+})(formHelperTextStyles)
 
 /**
  * Helper or error text for a field. Reads its id and error state from
@@ -31,16 +29,14 @@ export function FormHelperText({
   id,
   role,
   color,
+  style,
+  className,
   ...rest
 }: Readonly<FormHelperTextProps>) {
   const control = useContext(FormControlContext)
   const form = useContext(FormContext)
-  const isError = error ?? control?.error ?? false
-  const resolvedId = id ?? control?.helperId
   // Error color always wins; otherwise explicit color, then per-field/form `textColor`, then secondary.
-  const resolvedColor = isError
-    ? 'error'
-    : (color ?? control?.textColor ?? form.textColor ?? 'secondary')
+  const text = resolveFormHelperText({ error, id, role, color }, control, form)
 
   const setHasHelperText = control?.setHasHelperText
   useEffect(() => {
@@ -51,11 +47,14 @@ export function FormHelperText({
   return (
     <FormHelperTextRoot
       as="p"
-      id={resolvedId}
+      id={text.id}
       variant="caption"
-      role={isError ? 'alert' : role}
+      role={text.role}
       {...rest}
-      color={resolvedColor}
+      // Merged, not passed as they are: `@gild-ui/react-native` compiles this source in, and its
+      // `#overrides` types the record as an open one, which an element typed over the web engine takes.
+      {...mergeOverrides({ style, className })}
+      color={text.color}
     >
       {children}
     </FormHelperTextRoot>

@@ -10,11 +10,11 @@
     "rootDir": "..",
     "strict": true,
     "skipLibCheck": true,
-    "jsx": "react-jsx",
     "types": ["node", "vitest/globals"],
     "paths": {
-      "#overrides": ["./src/overrides.ts"]
+      "@gild-ui/shared/*": ["../shared/src/*"],
+      "#theme-components": ["./src/themeComponents.ts"]
     }
   },
-  "include": ["src", "vitest.setup.ts"]
+  "include": ["src", "vitest.setup.ts", ".storybook"]
 }

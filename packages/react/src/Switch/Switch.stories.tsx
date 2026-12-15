@@ -1,13 +1,8 @@
 import { useState, type ChangeEvent } from 'react'
 import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
 import { m } from '../utils/test/storiesArgs'
-import {
-  backgroundTokens,
-  switchColorTokens,
-  switchEdgeTokens,
-  switchSizeTokens,
-  switchVariantTokens,
-} from '../utils/test/storiesOptions'
+import { switchColorTokens } from '../utils/test/storiesOptions'
+import { switchArgTypes, switchControls } from '@gild-ui/shared/stories/Switch'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
 import { Switch } from './Switch'
@@ -51,72 +46,10 @@ const meta: Meta<typeof Switch> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'checked',
-        'disabled',
-        'color',
-        'bg',
-        'size',
-        'variant',
-        'marked',
-        'edge',
-        'children',
-        'm',
-      ],
-    },
+    controls: { include: switchControls },
   },
   argTypes: {
-    checked: {
-      control: 'boolean',
-      description: 'Controlled checked state.',
-      table: { category: 'Visual' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the switch.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: switchColorTokens,
-      description:
-        'Track and thumb color when checked. Resolves to `theme.palette[color].dark` for the track and `theme.palette[color].main` for the thumb.',
-      table: { category: 'Visual', defaultValue: { summary: 'default' } },
-    },
-    bg: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description:
-        'Track background color in the unchecked state. Uses `theme.background` tokens. Defaults to `theme.background.primary` when not set.',
-      table: { category: 'Visual' },
-    },
-    size: {
-      control: { type: 'inline-radio' },
-      options: switchSizeTokens,
-      description: 'Track and thumb size. Applies to both `"outside"` and `"inside"` variants.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    variant: {
-      control: { type: 'inline-radio' },
-      options: switchVariantTokens,
-      description:
-        '`"outside"` - thumb overflows the track vertically. `"inside"` - thumb is contained within the track. The `size` prop works for both.',
-      table: { category: 'Visual', defaultValue: { summary: 'outside' } },
-    },
-    marked: {
-      control: 'boolean',
-      description:
-        'Shows ✓/✕ indicators. For `"outside"`, SVG icons appear inside the thumb. For `"inside"`, marks appear as CSS pseudo-elements in the track.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
-    edge: {
-      control: { type: 'inline-radio' },
-      options: switchEdgeTokens,
-      description:
-        'Applies a negative margin to counteract root padding on the given side. Useful when the switch sits at the edge of a layout.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
+    ...switchArgTypes,
     children: {
       control: 'text',
       description: 'Label text rendered next to the switch.',

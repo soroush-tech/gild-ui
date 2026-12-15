@@ -16,16 +16,9 @@ metadata:
 | `cd-packages.yml` | `CD · Packages (npm)`    | manual `workflow_dispatch` only                                                        |
 | `cd-docs.yml`     | `CD · Docs (Cloudflare)` | called by `cd-packages.yml` after a stable publish from `main`; or manual, from `main` |
 | `label-area.yml`  | `Label Affected Area`    | `issues: opened`                                                                       |
-| `chromatic.yml`   | `CI · Chromatic`         | `pull_request` and `push` to `main`                                                    |
 
 One CI entry workflow holding every job; CD is separate and **manual only** - a release is a
 deliberate act with required, human-written notes, never triggered by a push or merge.
-
-**Chromatic is the one CI workflow outside `ci.yml`**, and outside `ci-ok`: it publishes
-`@gild-ui/react`'s Storybook for visual review with the `chromatic` environment's
-`CHROMATIC_PROJECT_TOKEN`, so a failed or over-quota run never blocks a merge. Each story is
-captured in the modes `.storybook/preview.tsx` names under `chromatic.modes` (left to right; right
-to left without and with `rtl()`), driven by the toolbar globals in the preview's URL.
 
 **The former docs are frozen.** `docs.soroush.tech` documents the former package and is served by
 GitHub Pages from the `docs-dist` branch, which nothing may write to - no deploy, no URL change, no

@@ -1,5 +1,5 @@
 [![npm version](https://img.shields.io/npm/v/@gild-ui/vue.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/vue)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=vue)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=vue)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=vue)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=vue)
 [![license](https://img.shields.io/npm/l/@gild-ui/vue.svg?cacheSeconds=86400)](./LICENSE)
 
 ## Gild UI for **Vue**
@@ -21,7 +21,18 @@ export const themes = defineThemes({
   light: createTheme(lightTheme, {}),
   dark: createTheme(darkTheme, {}),
 })
+
+// Needed once your themes add keys (a `brand` color, a size, component looks in `components`);
+// a theme that only changes values needs none. `init` and `create` write it for you.
+declare module '@gild-ui/core/theme' {
+  interface Register {
+    themes: typeof themes
+  }
+}
 ```
+
+The registration is the one of `@gild-ui/react`, on `@gild-ui/core/theme`:
+[when the themes need a registration](../react/docs/theming.md#when-the-themes-need-a-registration).
 
 ```ts
 // src/theme/setup.ts - called first, before anything renders
@@ -48,7 +59,7 @@ const name = ref('')
 </script>
 
 <template>
-  <ThemeProvider :theme="themes.light">
+  <ThemeProvider :themes="themes" default-theme="system">
     <Flex :p="3" :gap="2">
       <Typography variant="h1">Hello {{ name }}</Typography>
       <TextInput v-model="name" placeholder="Name" />
@@ -58,11 +69,43 @@ const name = ref('')
 </template>
 ```
 
-## What is in the first round
+## Several themes and a switch
 
-`ThemeProvider`, `useTheme`, `useDefaultProps`, `styled` and `configure` (`@gild-ui/vue/engine`), `View`,
-`Flex`, `Typography`, `Button`, `TextInput` and `Modal`. Every other component of `@gild-ui/react` comes
-later. Each component's README says how its props map to Vue; [`vue.md`](./vue.md) has the rules.
+`ThemeProvider` takes one theme (`:theme`), or every theme of the app (`:themes`, with `default-theme`), of
+which the page shows the one the visitor chose: `useSwitchTheme()`, called in `setup`, returns
+`[name, setTheme]` (`name` a ref, `undefined` on a server and until mount), and `setTheme('dark')` stores the
+choice and switches the page through CSS, with no styled component rendered again. Given `themes`, the
+provider reads them once, when it is set up, but follows `theme`, the name to show, as it changes: under a
+`theme`, `name` is that name after mount, and with `theme` removed the page shows the stored choice. In a
+server-rendered page, `ThemeScript` in the head puts the stored choice on `<html>` before the first paint:
+
+```vue
+<!-- the head of the page, rendered on the server -->
+<ThemeScript :names="['light', 'dark']" default-theme="system" :nonce="nonce" />
+```
+
+```vue
+<script setup lang="ts">
+import { useSwitchTheme } from '@gild-ui/vue/useSwitchTheme'
+
+const [name, setTheme] = useSwitchTheme()
+</script>
+
+<template>
+  <Switch :checked="name === 'dark'" @change="setTheme(name === 'dark' ? 'light' : 'dark')" />
+</template>
+```
+
+`when(name)` and `whenScheme(scheme)` (from the root) are style keys for the theme or the colour scheme the
+switch shows. The props, and what is right at the first paint, are those of the web's:
+[Several themes and a switch](../react/docs/theming.md#several-themes-and-a-switch).
+
+## What is in it
+
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `useDefaultProps`, `styled` and `configure` (`@gild-ui/vue/engine`), and
+every component of `@gild-ui/react`, with the same names, each an entry point of its own
+(`@gild-ui/vue/Button`, `@gild-ui/vue/Table`; the `exports` of `package.json` list them). Each
+component's README says how its props map to Vue; [`vue.md`](./vue.md) has the rules.
 
 ## How it maps the web's props
 
@@ -90,6 +133,12 @@ import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
 const html = await renderToString(createSSRApp(App))
 const style = extractPageStyles(styleCache, html).tag // a <style> for the head
 ```
+
+## Storybook
+
+`pnpm --filter @gild-ui/vue storybook` serves the stories of every component, the twins of `@gild-ui/react`'s,
+with the same toolbar (the theme, the direction and the `rtl()` plugin); [`vue.md`](./vue.md#storybook) says how
+it is set up.
 
 ## Run the example
 

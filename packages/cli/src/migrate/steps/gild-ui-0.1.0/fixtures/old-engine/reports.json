@@ -11,16 +11,6 @@
   },
   {
     "path": "package.json",
-    "line": 7,
-    "id": "CHECK"
-  },
-  {
-    "path": "package.json",
-    "line": 7,
-    "id": "CHECK"
-  },
-  {
-    "path": "package.json",
     "line": 1,
     "id": "SET-001"
   }

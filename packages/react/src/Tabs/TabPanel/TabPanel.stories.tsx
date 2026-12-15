@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { p } from '../../utils/test/storiesArgs'
 import { Tab } from '../Tab'
 import { TabList } from '../TabList'
 import { TabContext } from '../TabContext'
 import { Typography } from '../../Typography'
 import { exampleArgs } from '../../utils/test/renderExample'
-import { backgroundTokens, borderRadiiTokens } from '../../utils/test/storiesOptions'
 import { tabPanelCatalog } from '@gild-ui/core/catalog/entries'
+import { tabPanelArgs, tabPanelArgTypes, tabPanelControls } from '@gild-ui/shared/stories/TabPanel'
 import { TabPanel } from './TabPanel'
 
 const meta: Meta<typeof TabPanel> = {
@@ -15,29 +14,10 @@ const meta: Meta<typeof TabPanel> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: ['shouldKeepMounted', 'bg', 'borderRadius', 'p'] },
+    controls: { include: tabPanelControls },
   },
-  args: { ...exampleArgs(tabPanelCatalog.example), shouldKeepMounted: false, p: 2 },
-  argTypes: {
-    shouldKeepMounted: {
-      control: 'boolean',
-      description: 'Keep the content mounted while the panel is hidden.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    bg: {
-      control: { type: 'select' },
-      options: backgroundTokens,
-      description: "The panel's ground - match its tab's selectedBg.",
-      table: { category: 'Visual' },
-    },
-    borderRadius: {
-      control: { type: 'select' },
-      options: borderRadiiTokens,
-      description: 'Corner radius - resolves against `theme.radii`.',
-      table: { category: 'Visual' },
-    },
-    p,
-  },
+  args: { ...exampleArgs(tabPanelCatalog.example), ...tabPanelArgs },
+  argTypes: tabPanelArgTypes,
 }
 
 export default meta

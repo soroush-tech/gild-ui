@@ -10,6 +10,7 @@ import {
   findRootFiles,
   findPackageFolder,
   findUnsupportedFramework,
+  isHybridApp,
   getDependency,
   isWorkspaceRoot,
   listAppFiles,
@@ -222,6 +223,22 @@ describe('findUnsupportedFramework', () => {
     expect(
       findUnsupportedFramework({ dependencies: { react: '19.0.0', vite: '7.0.0' } })
     ).toBeUndefined()
+  })
+})
+
+describe('isHybridApp', () => {
+  it('takes an app of React Native or Expo that has react-dom, and no other', () => {
+    const web = { react: '19.2.8', 'react-dom': '19.2.8' }
+    expect(
+      isHybridApp({ dependencies: { ...web, expo: '55.0.0', 'react-native': '0.83.0' } })
+    ).toBe(true)
+    expect(isHybridApp({ dependencies: { ...web, 'react-native': '0.83.0' } })).toBe(true)
+    // A phone alone, a web app alone, and a framework of the web that renders React Native's views.
+    expect(isHybridApp({ dependencies: { react: '19.2.8', 'react-native': '0.83.0' } })).toBe(false)
+    expect(isHybridApp({ dependencies: web })).toBe(false)
+    expect(
+      isHybridApp({ dependencies: { ...web, next: '16.0.0', 'react-native': '0.83.0' } })
+    ).toBe(false)
   })
 })
 

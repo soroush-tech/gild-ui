@@ -1,10 +1,14 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { ReactNode } from 'react'
+import type { FormControlOwnProps } from '@gild-ui/shared/props/FormControl'
+import type { ViewProps } from '../View'
 
-/** The resolved props FormControl's styled elements receive - what `ownerState` exposes. */
-export type FormControlOwnerState = Record<string, unknown>
+export type {
+  FormControlOwnerState,
+  FormControlSlot,
+  FormControlThemeConfig,
+} from '@gild-ui/shared/props/FormControl'
 
-/** The slots of FormControl a theme can style with `styleOverrides`. */
-export type FormControlSlot = 'root'
-
-/** What `theme.components.FormControl` takes. */
-export type FormControlThemeConfig = ComponentConfig<FormControlOwnerState, FormControlSlot>
+export interface FormControlProps
+  extends Omit<ViewProps, 'color' | keyof FormControlOwnProps>, FormControlOwnProps {
+  children: ReactNode
+}

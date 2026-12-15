@@ -1,0 +1,163 @@
+import { resetForTests } from 'umber-style/testing'
+import { darkTheme } from '@gild-ui/core/theme'
+import { animationOf } from '../../test/animation'
+import { platform } from '../../test/platform'
+import { renderThemed } from '../../test/render'
+import { StyleSheet } from '..'
+import { animated } from '../animated'
+import { configure } from '../engine'
+import { Skeleton } from '.'
+
+const { faint } = StyleSheet.create({ faint: { opacity: 0.2 } })
+
+const exists = (testId: string) => {
+  try {
+    platform.hostName(testId)
+    return true
+  } catch {
+    return false
+  }
+}
+
+describe('Skeleton', () => {
+  beforeEach(() => {
+    // Without the motion driver a phone's binding says once that the moves are dropped.
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('is a block veiled in the colour of the text: a `span` on the web, a view on a phone', () => {
+    renderThemed(<Skeleton data-testid="skeleton" />)
+    expect(platform.hostName('skeleton')).toBe(platform.select({ web: 'span', native: 'View' }))
+    expect(platform.painted('skeleton')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { display: 'block' },
+        native: { overflow: 'hidden', backgroundColor: expect.stringMatching(/^rgba\(/) },
+      })
+    )
+  })
+
+  it('takes the radius of its shape, or of `borderRadius`; a circle stays a circle', () => {
+    renderThemed(
+      <>
+        <Skeleton data-testid="text" />
+        <Skeleton data-testid="rectangular" variant="rectangular" />
+        <Skeleton data-testid="rounded" variant="rectangular" borderRadius="md" />
+        <Skeleton data-testid="circular" variant="circular" borderRadius="md" />
+      </>
+    )
+    expect(platform.painted('text').borderRadius).toBe(4)
+    expect(platform.painted('rectangular').borderRadius).toBe(0)
+    expect(platform.painted('rounded').borderRadius).toBe(8)
+    expect(platform.painted('circular').borderRadius).toBe('50%')
+  })
+
+  it('is one line high when it is an empty text: an unseen space gives it its height', () => {
+    renderThemed(
+      <>
+        <Skeleton data-testid="line" />
+        <Skeleton data-testid="sized" height={20} width={100} />
+        <Skeleton data-testid="box" variant="rectangular" />
+      </>
+    )
+    expect(platform.textOf('line')).toBe('\u00a0')
+    expect(platform.painted('line').height).toBe(platform.select({ web: 'auto', native: 'auto' }))
+    expect(platform.textOf('sized')).toBe('')
+    expect(platform.painted('sized')).toMatchObject({ width: 100, height: 20 })
+    expect(platform.textOf('box')).toBe('')
+  })
+
+  it('takes the size of its content, which it holds unseen', () => {
+    renderThemed(
+      <>
+        <Skeleton data-testid="skeleton" slotProps={{ content: { 'data-testid': 'content' } }}>
+          A title
+        </Skeleton>
+        <Skeleton data-testid="wide" width={200}>
+          A title
+        </Skeleton>
+      </>
+    )
+    expect(platform.textOf('content')).toBe('A title')
+    expect(platform.painted('content')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { visibility: 'hidden', display: 'block' },
+        native: { opacity: 0 },
+      })
+    )
+    expect(platform.painted('skeleton')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { width: 'fit-content' },
+        native: { alignSelf: 'flex-start' },
+      })
+    )
+    expect(platform.painted('wide').width).toBe(200)
+    expect(platform.painted('wide').alignSelf).toBe(
+      platform.select({ web: 'auto', native: undefined })
+    )
+  })
+
+  it('pulses by default, sweeps a wave, or stands still', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme, animated })
+    renderThemed(
+      <>
+        <Skeleton data-testid="pulse" />
+        <Skeleton data-testid="wave" animation="wave" />
+        <Skeleton data-testid="still" animation={false} />
+      </>
+    )
+    expect(animationOf('pulse')).toMatch(/^keyframes-\w+ 2s ease-in-out infinite$/)
+    expect(animationOf('still')).toBeUndefined()
+    // The web's wave is a gradient fixed to the page; a phone's a band that sweeps across the skeleton.
+    expect(platform.painted('wave')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { backgroundAttachment: 'fixed' },
+        native: {},
+      })
+    )
+    expect(animationOf('wave')).toEqual(
+      platform.select({ web: expect.stringMatching(/ 1\.6s linear infinite$/), native: undefined })
+    )
+  })
+
+  it('keeps its own props from the element, and takes the style props, a style and `slotProps`', () => {
+    renderThemed(
+      <Skeleton
+        data-testid="skeleton"
+        m={1}
+        style={faint}
+        slotProps={{ root: { 'aria-label': 'Loading' } }}
+      />
+    )
+    expect(platform.painted('skeleton')).toMatchObject({ margin: 8, opacity: 0.2 })
+    expect(platform.hostProps('skeleton')['aria-label']).toBe('Loading')
+    for (const name of ['variant', 'animation', 'width', 'height', 'hasChildren'])
+      expect(platform.hostProps('skeleton')).not.toHaveProperty(name)
+  })
+
+  it('takes the looks of `theme.components.Skeleton` on its root and its content', () => {
+    const theme = {
+      ...darkTheme,
+      components: {
+        Skeleton: { styleOverrides: { root: { opacity: 0.5 }, content: { opacity: 0.1 } } },
+      },
+    }
+    renderThemed(
+      <Skeleton data-testid="skeleton" slotProps={{ content: { 'data-testid': 'content' } }}>
+        Text
+      </Skeleton>,
+      theme
+    )
+    expect(platform.painted('skeleton')).toMatchObject({ opacity: 0.5 })
+    expect(platform.painted('content')).toMatchObject({ opacity: 0.1 })
+  })
+
+  it('renders nothing but itself with no content, once sized', () => {
+    renderThemed(<Skeleton data-testid="skeleton" variant="circular" width={40} height={40} />)
+    expect(exists('skeleton')).toBe(true)
+    expect(platform.painted('skeleton')).toMatchObject({ width: 40, height: 40 })
+  })
+})

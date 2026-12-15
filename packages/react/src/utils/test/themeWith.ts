@@ -1,6 +1,6 @@
 import { createTheme, type Theme, type ThemeOverride } from '@gild-ui/core/theme'
-import { darkTheme } from '../../theme/themes'
-import type { ThemeComponents } from '../../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
+import type { ThemeComponents } from '@gild-ui/shared/theme/themes'
 
 /**
  * A test theme: the dark theme, with the given token overrides, and `components` set the way an

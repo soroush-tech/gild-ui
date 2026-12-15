@@ -6,7 +6,7 @@ import { Icon } from '@gild-ui/react/Icon'
 import { useCopyToClipboard } from '@gild-ui/hooks/useCopyToClipboard'
 import { mergeOverrides } from '../utils/mergeOverrides'
 import type { CodeBlockSlot } from '../themeTypes'
-import { syntaxStyles } from './CodeBlock.syntax'
+import { syntaxStyles } from '@gild-ui/shared/markdown/codeBlockSyntax'
 
 // The horizontally scrollable surface: terminal background + token theming.
 const CodeSurface = styled(View, {

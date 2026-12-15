@@ -10,8 +10,8 @@ import and render.
 ```jsonc
 // package.json
 "dependencies": {
-  "@gild-ui/core": "^0.1.0",
-  "@gild-ui/react": "^0.1.0",
+  "@gild-ui/core": "^0.2.0",
+  "@gild-ui/react": "^0.2.0",
   "react": "^19.2.8",
   "react-dom": "^19.2.8"
 }
@@ -78,20 +78,22 @@ so the order of the imports does not matter: the call only comes before the firs
 
 ## 3. Layout and provider
 
-Copy `providers.tsx` and `scheme.ts` to `app/`. `Providers` is a client component that imports the
-themes (`components` can hold functions, and a function cannot cross from a server component to a
-client one, so the browser's bundle takes the themes from the module). It configures nothing: `setup()`
-does. It renders one `ThemeProvider` with the theme the visitor chose, kept in `localStorage`, and the
-page's `Global` styles.
+Copy `providers.tsx` to `app/`. `Providers` is a client component that imports the themes
+(`components` can hold functions, and a function cannot cross from a server component to a client one,
+so the browser's bundle takes the themes from the module). It configures nothing: `setup()` does. It
+renders one `ThemeProvider` with every theme of the app and the page's `Global` styles.
 
 Then in `app/layout.tsx`, a server component. It calls `setup()` too (the build prerenders without
-`register()`) and renders `Providers`. The server never knows the visitor's theme: it renders your
-`serverTheme`, and `Providers` corrects it in the browser, once, right after hydration. Server
-components need no provider: they read the `serverTheme`. A provider inside another one renders its
-own theme at all times.
+`register()`), renders `ThemeScript` in the head and `Providers` in the body. The server never knows
+the visitor's theme: it renders your `serverTheme`, with every theme in its CSS, and `ThemeScript`
+puts the stored choice on `<html>` before the first paint, so nothing is corrected after hydration.
+Server components need no provider: they read the `serverTheme`, and their colours are CSS variables,
+which follow the page's theme. A provider inside another one renders its own theme at all times.
 
 ```tsx
 import { StyleRegistry } from '@gild-ui/react/next'
+import { ThemeScript } from '@gild-ui/react/ThemeScript'
+import { headers } from 'next/headers'
 import './nonce'
 import Providers from './providers'
 import { setup } from './setup'
@@ -99,9 +101,13 @@ import { setup } from './setup'
 // Every page of the build loads the layout, and the build never calls register().
 setup()
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeScript names={['light', 'dark']} defaultTheme="light" nonce={nonce} />
+      </head>
       <body>
         <StyleRegistry>
           <Providers>
@@ -119,7 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 `border-box` everywhere, zero body margin, `fonts.body` and the page's `background.primary` and
 `text.initial` on `<body>`. Route groups then supply their own inner layout (rail + `Main`).
 
-**Light and dark.** The choice is client state: `app/scheme.ts` keeps it in `localStorage` and `useScheme()` reads it with `useSyncExternalStore`, with the default theme as the server snapshot, so the first render of the browser is the server's and the stored theme follows. A button calls `setScheme('dark')`. The first load of a visitor whose theme is not the default shows the default for a moment. The outermost `ThemeProvider` renders the `serverTheme` on the server and while it hydrates, then the theme it was given, and declares that theme on `:root`, so the page follows the switch. Keep raw tokens (breakpoints, sizes, typography, layout, transitions, `defaults`) the same in every theme: a server component is not corrected, and `defineThemes` warns in development when one differs. See [Theming](../theming.md).
+**Light and dark.** The switch is a client component: `const [name, setTheme] = useSwitchTheme()` from `@gild-ui/react/useSwitchTheme`, and a button calls `setTheme(name === 'dark' ? 'light' : 'dark')`. The choice is kept in `localStorage`; `ThemeScript` reads it before the first paint, so a visitor whose theme is not the default never sees the default, and `<html>` carries `suppressHydrationWarning` for the attribute the script adds. `name` is `undefined` on the server and while the page hydrates, then the stored name. A switch changes CSS variables only: no styled component renders again, the server components included. Keep raw tokens (breakpoints, sizes, typography, layout, transitions, `defaults`) the same in every theme: no variable carries them, and `defineThemes` warns in development when one differs. See [Several themes and a switch](../theming.md#several-themes-and-a-switch).
 
 **Server and client components.** Import every component from its subpath, in a server component
 too. Each component's README says which it is. The static ones - `Typography`, `View`, `Flex`,
@@ -181,7 +187,7 @@ shell cannot know the nonce of a later request.
 
 This set-up is tested by `apps/next-fixture` on Next.js 16.4 with React 19.3, in a production
 build, with JavaScript off (computed styles of the static and the client components, and the default
-theme whatever cookie the request carries) and on (no console error, no hydration warning, a click, the switch, a stored dark theme after reload), and under the
+theme whatever cookie the request carries) and on (no console error, no hydration warning, a click, the switch, a stored dark theme painted before the scripts of the bundle run), and under the
 strict policy above (no console error, no blocked style, a new nonce on every request).
 
 ### Right to left

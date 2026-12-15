@@ -1,22 +1,25 @@
-// Set up by @gild-ui/react init. The app's root renders inside Providers.
+// Set up by Gild UI (@soroush.design/cli init). The app's root renders inside Providers.
 import { createElement } from 'react'
 import type { ReactNode } from 'react'
-import { Global, ThemeProvider } from '@gild-ui/react'
+import { Global, ThemeProvider, type ThemeSetProviderProps } from '@gild-ui/react'
 import { globalStyles } from '@gild-ui/react/engine'
 import themes from './themes.ts'
 
-/** Gives every component its theme, and draws the page's base styles. */
+/**
+ * Gives every component its theme, and draws the page's base styles. Every theme is on the page:
+ * useSwitchTheme() chooses one, and the browser keeps the choice.
+ */
 export function Providers({
   children,
-  scheme = 'light',
+  defaultTheme = 'light',
 }: {
   readonly children?: ReactNode
-  /** The theme to draw with, by its name in themes. */
-  readonly scheme?: keyof typeof themes
+  /** The theme shown while none is chosen: its name in themes, or 'system' to follow the system. */
+  readonly defaultTheme?: ThemeSetProviderProps<typeof themes>['defaultTheme']
 }) {
-  return createElement(
+  return createElement<ThemeSetProviderProps<typeof themes>>(
     ThemeProvider,
-    { theme: themes[scheme] },
+    { themes, defaultTheme },
     createElement(Global, { styles: globalStyles }),
     children
   )

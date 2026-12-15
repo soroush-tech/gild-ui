@@ -1,0 +1,97 @@
+import { themeDefault } from '@gild-ui/core/theme'
+import type {
+  CircularProgressColor,
+  CircularProgressEasing,
+  CircularProgressVariant,
+} from '@gild-ui/shared/props/CircularProgress'
+import {
+  CIRCULAR_PROGRESS_SIZE,
+  type CircularProgressCircleStyleProps,
+} from '@gild-ui/shared/styles/CircularProgress'
+import {
+  keyframes,
+  type SharedStyleFunction,
+  type SharedStyleObject,
+  type StyleTheme,
+} from '../engine/styleEngine'
+
+const rotate = keyframes({
+  '0%': { transform: 'rotate(0deg)' },
+  '100%': { transform: 'rotate(360deg)' },
+})
+
+// The arc grows and shrinks on the web: an animation of the drawing, which a phone's motion driver does
+// not run.
+const dash = keyframes({
+  '0%': { strokeDasharray: '1px, 200px', strokeDashoffset: '0px' },
+  '50%': { strokeDasharray: '100px, 200px', strokeDashoffset: '-15px' },
+  '100%': { strokeDasharray: '100px, 200px', strokeDashoffset: '-125px' },
+})
+
+/** What the styles of the root read. */
+export interface CircularProgressStyleProps {
+  color?: CircularProgressColor
+  size?: number | string
+  variant?: CircularProgressVariant
+  spinning?: boolean
+  easing?: CircularProgressEasing
+}
+
+type RootStyle = SharedStyleFunction<StyleTheme, CircularProgressStyleProps>
+
+/** The colour of the palette, as the CSS `color` its drawing's `currentColor` reads, on the web; `inherit` keeps the one around. */
+const colorStyle: RootStyle = ({ color: colorProp, theme }) => {
+  const color = colorProp ?? themeDefault(theme, 'color', 'primary')
+  return color === 'inherit' ? null : { web: { color: theme.palette[color].main } }
+}
+
+/** A square of `size`, in a line of text on the web. */
+const sizeStyle: RootStyle = ({ size = CIRCULAR_PROGRESS_SIZE }) => ({
+  width: size,
+  height: size,
+  flexShrink: 0,
+  web: { display: 'inline-flex', verticalAlign: 'middle' },
+})
+
+/** The turn: for an indeterminate ring, or a determinate one that is `spinning`. */
+const rotation: RootStyle = ({ variant = 'indeterminate', spinning, easing = 'linear' }) =>
+  variant === 'indeterminate' || spinning
+    ? { animation: `${rotate} 1.4s ${easing} infinite` }
+    : null
+
+// The turn is a style of the props: naming a motion key in a style of the component lets a phone's binding
+// make the view an animated one from its first render.
+const motion: SharedStyleObject = { native: { transitionProperty: 'none' } }
+
+/** The styles of the root, in the order they are written. */
+export const circularProgressStyles = [motion, colorStyle, sizeStyle, rotation] as const
+
+/** The faint full ring behind the arc: its paint is given as attributes too, which a phone reads. */
+export const circularProgressTrackStyles: SharedStyleObject = {
+  web: { fill: 'none', stroke: 'currentColor', opacity: 0.2 },
+}
+
+/**
+ * The arc on the web: a dash that grows and shrinks, or the length of the value, eased to a new one. A
+ * phone draws the dash and the length of its attributes, at once.
+ */
+export const circularProgressCircleStyles: SharedStyleFunction<
+  StyleTheme,
+  CircularProgressCircleStyleProps
+> = ({ variant, disableShrink, circumference, dashOffset, easing }) => ({
+  web: {
+    fill: 'none',
+    stroke: 'currentColor',
+    ...(variant === 'indeterminate'
+      ? {
+          strokeDasharray: '80px, 200px',
+          strokeDashoffset: '0px',
+          ...(!disableShrink && { animation: `${dash} 1.4s ease-in-out infinite` }),
+        }
+      : {
+          strokeDasharray: `${circumference}px`,
+          strokeDashoffset: `${dashOffset}px`,
+          transition: `stroke-dashoffset 0.3s ${easing}`,
+        }),
+  },
+})

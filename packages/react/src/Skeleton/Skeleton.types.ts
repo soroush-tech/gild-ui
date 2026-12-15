@@ -1,10 +1,22 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { HTMLAttributes } from 'react'
+import type { SlotProps, StyleOverride } from '#overrides'
+import type { SkeletonOwnProps, SkeletonSlot } from '@gild-ui/shared/props/Skeleton'
 
-/** The resolved props Skeleton's styled elements receive - what `ownerState` exposes. */
-export type SkeletonOwnerState = Record<string, unknown>
+export type {
+  SkeletonAnimation,
+  SkeletonOwnerState,
+  SkeletonRadius,
+  SkeletonSlot,
+  SkeletonThemeConfig,
+  SkeletonVariant,
+} from '@gild-ui/shared/props/Skeleton'
 
-/** The slots of Skeleton a theme can style with `styleOverrides`. */
-export type SkeletonSlot = 'root' | 'content'
-
-/** What `theme.components.Skeleton` takes. */
-export type SkeletonThemeConfig = ComponentConfig<SkeletonOwnerState, SkeletonSlot>
+export interface SkeletonProps
+  extends
+    Omit<HTMLAttributes<HTMLSpanElement>, keyof SkeletonOwnProps | 'style'>,
+    SkeletonOwnProps {
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. It wins over `slotProps.root.style`. */
+  style?: StyleOverride
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
+  slotProps?: SlotProps<SkeletonSlot>
+}

@@ -1,19 +1,18 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { View } from '@gild-ui/react/View'
 import { Header } from '../components/Header'
 import { SchemeSwitch } from '../components/SchemeSwitch'
 import { Providers } from '../theme/Providers'
 
 /**
- * The frame every page renders in. The app's providers live here, in the app itself, so the
- * scheme it holds can switch the theme.
+ * The frame every page renders in, inside the app's providers. The switch in the header chooses
+ * the theme: the browser keeps the choice, and the page's head applies it before the first paint.
  */
 export default function Layout({ children }: { readonly children: ReactNode }) {
-  const [scheme, setScheme] = useState<'light' | 'dark'>('light')
   return (
-    <Providers scheme={scheme}>
+    <Providers>
       <Header>
-        <SchemeSwitch scheme={scheme} onSchemeChange={setScheme} />
+        <SchemeSwitch />
       </Header>
       <View as="main" px={3} py={4}>
         {children}

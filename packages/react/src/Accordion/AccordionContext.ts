@@ -32,7 +32,3 @@ export interface AccordionGroupContextValue {
 }
 
 export const AccordionGroupContext = createContext<AccordionGroupContextValue | null>(null)
-
-/** The ids of an accordion's two parts, from its base. */
-export const getSummaryId = (baseId: string) => `${baseId}-summary`
-export const getRegionId = (baseId: string) => `${baseId}-region`

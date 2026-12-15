@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "What every platform of the Gild UI family shares and that needs no framework - the theme (tokens, base theme, createTheme), breakpoint and container-query helpers, pure utilities, and the catalog: every component as data.",
   "keywords": [
     "design-system",
@@ -134,7 +134,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/core": "0.14.0"
+    "@umber-style/core": "0.16.1"
   },
   "devDependencies": {
     "@gild-ui/docs-content": "workspace:*",

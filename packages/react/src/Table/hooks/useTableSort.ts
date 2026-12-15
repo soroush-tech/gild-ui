@@ -1,17 +1,11 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { type TableSortLabelDirection } from '../TableSortLabel'
+import { initialTableSortDirections, tableSortMap } from '@gild-ui/shared/styles/TableControl'
+import type { TableSortMap } from '@gild-ui/shared/props/TableControl'
+import type { TableSortLabelDirection } from '@gild-ui/shared/props/TableSortLabel'
 
-/** One column's sort state - spreads directly onto `TableSortLabel`. */
-export interface TableSortEntry {
-  isActive: boolean
-  direction: TableSortLabelDirection
-  /** Activates the column and flips its stored direction. */
-  onClick: () => void
-}
-
-export type TableSortMap<K extends string = string> = Record<K, TableSortEntry>
+export type { TableSortEntry, TableSortMap } from '@gild-ui/shared/props/TableControl'
 
 /**
  * Column-keyed sort state for sortable tables. Each column remembers its own
@@ -30,24 +24,15 @@ export function useTableSort<K extends string>(
   onChange?: (key: K, direction: TableSortLabelDirection) => void
 ): TableSortMap<K> {
   const [activeKey, setActiveKey] = useState<K | null>(null)
-  const [directions, setDirections] = useState<Record<K, TableSortLabelDirection>>(
-    () => Object.fromEntries(keys.map((key) => [key, 'asc'])) as Record<K, TableSortLabelDirection>
-  )
+  const [directions, setDirections] = useState(() => initialTableSortDirections(keys))
 
-  return useMemo(() => {
-    const entries = (Object.keys(directions) as K[]).map((key): [K, TableSortEntry] => [
-      key,
-      {
-        isActive: activeKey === key,
-        direction: directions[key],
-        onClick: () => {
-          const direction: TableSortLabelDirection = directions[key] === 'asc' ? 'desc' : 'asc'
-          setActiveKey(key)
-          setDirections({ ...directions, [key]: direction })
-          onChange?.(key, direction)
-        },
-      },
-    ])
-    return Object.fromEntries(entries) as TableSortMap<K>
-  }, [activeKey, directions, onChange])
+  return useMemo(
+    () =>
+      tableSortMap(directions, activeKey, (key, direction) => {
+        setActiveKey(key)
+        setDirections({ ...directions, [key]: direction })
+        onChange?.(key, direction)
+      }),
+    [activeKey, directions, onChange]
+  )
 }

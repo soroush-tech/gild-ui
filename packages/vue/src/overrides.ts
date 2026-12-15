@@ -1,10 +1,8 @@
-import type { ComponentProps, ElementType, FunctionComponent } from 'react'
 import type { SheetStyleProp } from '@umber-style/vue'
 
-// The Vue form of `style/overrides.ts` of `@gild-ui/react`, the module `#overrides` names in the shared
-// `*.types.ts` files (see `tsconfig.json` and `tsdown.config.ts`). The names and the shapes are the same;
+// The Vue form of `style/overrides.ts` of `@gild-ui/react`: the names and the shapes are the same;
 // `style` is what the binding for Vue calls a sheet entry. A slot keeps `className`, as in React: the
-// shape of `slotProps` is one declaration for every package, and a component's own `class` is Vue's.
+// shape of `slotProps` is the same in every package, and a component's own `class` is Vue's.
 
 /** What the `style` prop of a component takes: an entry of `StyleSheet.create`, or a list of them. */
 export type StyleOverride = SheetStyleProp
@@ -32,18 +30,12 @@ type Override = SlotOverride & { class?: unknown }
  */
 export function mergeOverrides(...parts: (Override | undefined)[]): Record<string, unknown> {
   const styles = parts.flatMap((part) => (part?.style ? [part.style] : []))
+  // `className` is joined into `class` and left out: Vue writes a `className` attribute as `class` too,
+  // which would replace the element's own class (the styled class of a slot).
+  const { className: _className, ...attributes } = Object.assign({}, ...parts) as Override
   return {
-    ...Object.assign({}, ...parts),
+    ...attributes,
     class: parts.flatMap((part) => [part?.className, part?.class]),
     style: styles.length > 1 ? styles : styles[0],
   }
 }
-
-/**
- * A component made by `styled` with its `style` narrowed to `StyleOverride`, as `overrides.ts` of
- * `@gild-ui/react` declares it. Only the sources of `@gild-ui/react` that reach this module through the
- * types of the theme name it (it is React's type, as they are written over React); nothing here builds one.
- */
-export type StrictStyled<C extends ElementType> = FunctionComponent<
-  Omit<ComponentProps<C>, 'style'> & { style?: StyleOverride }
->

@@ -1,0 +1,21 @@
+{
+  "name": "family-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@gild-ui/core": "^0.1.0",
+    "@gild-ui/react": "^0.1.0",
+    "@gild-ui/react-markdown": "^0.1.0",
+    "@soroush.tech/styled-system": "^6.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@gild-ui/hooks": "^0.1.0",
+    "vite": "^7.0.0"
+  }
+}

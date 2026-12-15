@@ -2,97 +2,31 @@
 
 import { useState } from 'react'
 import { styled } from '../style/styled'
-import { mergeOverrides, type SlotProps } from '#overrides'
-import type { AvatarSlot } from './Avatar.types'
-import { type Theme } from '../theme/themes'
-import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
-import { system, variant as styledVariant } from '@soroush.tech/styled-system'
+import { mergeOverrides } from '#overrides'
+import {
+  avatarImage,
+  avatarImgStyles,
+  avatarShouldForwardProp,
+  avatarStepAfterError,
+  avatarStyles,
+  type AvatarStep,
+} from '@gild-ui/shared/styles/Avatar'
+import { resolveAvatar } from '@gild-ui/shared/logic/Avatar'
+import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
 import { useTheme } from '../styleEngine'
-import { Flex, type FlexProps } from '../Flex'
-import { themeDefault } from '@gild-ui/core/theme'
-
-export type AvatarVariant = 'circular' | 'rounded' | 'square'
-export type AvatarSize = keyof Theme['avatar']
-export type AvatarRingColor = keyof Theme['border']
-export type AvatarRingWidth = keyof Theme['borderWidths']
-
-type OmittedProps = 'p' | 'pt' | 'pr' | 'pb' | 'pl' | 'px' | 'py' | 'size'
-
-export interface AvatarProps extends Omit<FlexProps, OmittedProps> {
-  src?: string
-  srcSet?: string
-  alt?: string
-  /** Fallback image URL shown when src/srcSet fail. Children are shown when all sources fail. */
-  fallback?: string
-  /** Shape of the avatar. Default: 'circular'. */
-  variant?: AvatarVariant
-  /** Preset size - resolves against theme.avatar. Default: 'md', overridable via `theme.defaults.size`. */
-  size?: AvatarSize
-  /** Adds a CSS outline ring around the avatar. */
-  ring?: boolean
-  /** Ring color - resolves against theme.border. */
-  ringColor?: AvatarRingColor
-  /** Ring width - resolves against theme.borderWidths. */
-  ringWidth?: AvatarRingWidth
-  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
-  slotProps?: SlotProps<AvatarSlot>
-}
-
-const shouldForwardProp = createShouldForwardProp([
-  ...props,
-  'variant',
-  'size',
-  'ring',
-  'ringColor',
-  'ringWidth',
-])
-
-// size → theme.avatar scale → width + height
-const avatarSizeSystem = system({
-  size: { properties: ['width', 'height'], scale: 'avatar' },
-})
-
-// circular → 50%  /  rounded → theme.radii.md  /  square → 0
-const avatarVariants = styledVariant({
-  prop: 'variant',
-  variants: {
-    circular: { borderRadius: '50%' },
-    rounded: { borderRadius: 'md' },
-    square: { borderRadius: 0 },
-  },
-})
-
-// ringColor → theme.border  /  ringWidth → theme.borderWidths
-const ringSystem = system({
-  ringColor: { property: 'outlineColor', scale: 'border' },
-  ringWidth: { property: 'outlineWidth', scale: 'borderWidths' },
-})
+import { Flex } from '../Flex'
+import type { AvatarProps } from './Avatar.types'
 
 const AvatarRoot = styled(Flex, {
   name: 'Avatar',
   label: 'avatar',
-  shouldForwardProp,
-})<AvatarProps>(
-  {
-    overflow: 'hidden',
-    flexShrink: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  avatarSizeSystem,
-  avatarVariants,
-  ({ ring }: AvatarProps) => (ring ? { outlineStyle: 'solid', outlineOffset: '2px' } : {}),
-  ringSystem
-)
+  shouldForwardProp: avatarShouldForwardProp,
+})<AvatarProps>(...avatarStyles)
 
 // Plain img fills the container - no styled-system props needed.
-const AvatarImg = styled('img', { name: 'Avatar', slot: 'img', label: 'AvatarImg' })({
-  width: '100%',
-  height: '100%',
-  objectFit: 'cover',
-  display: 'block',
-})
+const AvatarImg = styled('img', { name: 'Avatar', slot: 'img', label: 'AvatarImg' })(
+  avatarImgStyles
+)
 
 export function Avatar({
   src,
@@ -111,42 +45,23 @@ export function Avatar({
   ...rest
 }: Readonly<AvatarProps>) {
   const theme = useTheme()
-  const variant = variantProp ?? themeDefault(theme, 'avatarVariant', 'circular')
-  const size = sizeProp ?? themeDefault(theme, 'avatarSize', 'md')
-  const ringColor = ringColorProp ?? themeDefault(theme, 'borderColor', 'primary')
-  const ringWidth = ringWidthProp ?? themeDefault(theme, 'borderWidth', 'thin')
-  const [prevSrc, setPrevSrc] = useState(src)
-  const [prevSrcSet, setPrevSrcSet] = useState(srcSet)
-  const [prevFallback, setPrevFallback] = useState(fallback)
-  const [failed, setFailed] = useState(false)
-  const [useFallback, setUseFallback] = useState(false)
+  const { variant, size, ringColor, ringWidth } = resolveAvatar(theme, {
+    variant: variantProp,
+    size: sizeProp,
+    ringColor: ringColorProp,
+    ringWidth: ringWidthProp,
+  })
+  const sources = { src, srcSet, fallback }
+  const [prevSources, setPrevSources] = useState(sources)
+  const [step, setStep] = useState<AvatarStep>('primary')
 
-  if (prevSrc !== src || prevSrcSet !== srcSet || prevFallback !== fallback) {
-    setPrevSrc(src)
-    setPrevSrcSet(srcSet)
-    setPrevFallback(fallback)
-    setFailed(false)
-    setUseFallback(false)
+  // New sources start over from the primary one.
+  if (haveSourcesChanged(prevSources, sources)) {
+    setPrevSources(sources)
+    setStep('primary')
   }
 
-  const hasPrimary = !!(src || srcSet)
-  const hasAnyImage = hasPrimary || !!fallback
-
-  const handleError = () => {
-    // Switch to fallback only when a primary source existed and fallback hasn't been tried yet.
-    // If fallback was the only source it was already rendered as src - go straight to failed
-    // (1 error → children).
-    if (!useFallback && fallback && hasPrimary) {
-      setUseFallback(true)
-    } else {
-      setFailed(true)
-    }
-  }
-
-  // When only fallback is provided (no src/srcSet), pass it as src so a single error shows children.
-  const srcFallback = srcSet ? undefined : fallback
-  const currentSrc = useFallback ? fallback : (src ?? srcFallback)
-  const currentSrcSet = useFallback ? undefined : srcSet
+  const image = avatarImage(sources, step)
 
   return (
     <AvatarRoot
@@ -158,13 +73,13 @@ export function Avatar({
       {...mergeOverrides(slotProps?.root, { style, className })}
       {...rest}
     >
-      {hasAnyImage && !failed ? (
+      {image ? (
         <AvatarImg
           {...slotProps?.img}
-          src={currentSrc}
-          srcSet={currentSrcSet}
+          src={image.src}
+          srcSet={image.srcSet}
           alt={alt}
-          onError={handleError}
+          onError={() => setStep(avatarStepAfterError(sources, step))}
         />
       ) : (
         children

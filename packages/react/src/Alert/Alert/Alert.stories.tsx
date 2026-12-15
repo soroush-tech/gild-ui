@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../../Button'
 import { Flex } from '../../Flex'
-import { m } from '../../utils/test/storiesArgs'
 import { exampleArgs } from '../../utils/test/renderExample'
 import { AlertTitle } from '../AlertTitle'
 import {
@@ -10,6 +9,7 @@ import {
   alertSeverityValues,
   alertVariantValues,
 } from '@gild-ui/core/catalog/entries'
+import { alertArgTypes, alertControls } from '@gild-ui/shared/stories/Alert'
 import { Alert } from './Alert'
 
 const meta: Meta<typeof Alert> = {
@@ -18,35 +18,10 @@ const meta: Meta<typeof Alert> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: ['severity', 'variant', 'role', 'closeLabel', 'm'] },
+    controls: { include: alertControls },
   },
   args: exampleArgs(alertCatalog.example),
-  argTypes: {
-    severity: {
-      control: { type: 'select' },
-      options: alertSeverityValues,
-      description: 'Picks the icon and the palette color.',
-      table: { category: 'Visual', defaultValue: { summary: 'info' } },
-    },
-    variant: {
-      control: { type: 'inline-radio' },
-      options: alertVariantValues,
-      description: 'Tinted, filled, or only outlined.',
-      table: { category: 'Visual', defaultValue: { summary: 'standard' } },
-    },
-    role: {
-      control: { type: 'inline-radio' },
-      options: ['alert', 'status'],
-      description: "`'alert'` is announced at once; `'status'`, politely.",
-      table: { category: 'Behavior', defaultValue: { summary: 'alert' } },
-    },
-    closeLabel: {
-      control: 'text',
-      description: 'Names the close control - no built-in English.',
-      table: { category: 'Content' },
-    },
-    m,
-  },
+  argTypes: alertArgTypes,
 }
 
 export default meta

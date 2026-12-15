@@ -2,9 +2,10 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
-import { darkTheme, type Theme } from '../../theme/themes'
+import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { Alert, type AlertProps } from './Alert'
+import { Alert } from './Alert'
+import type { AlertProps } from './Alert.types'
 import { themeWith } from '../../utils/test/themeWith'
 
 const withTheme = (theme: Theme) =>

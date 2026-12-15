@@ -1,5 +1,5 @@
 [![npm version](https://img.shields.io/npm/v/@gild-ui/react-native-markdown.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/react-native-markdown)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=react-native-markdown)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=react-native-markdown)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=react-native-markdown)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=react-native-markdown)
 [![license](https://img.shields.io/npm/l/@gild-ui/react-native-markdown.svg?cacheSeconds=86400)](./LICENSE)
 
 ## The markdown viewer of Gild UI for **React Native**

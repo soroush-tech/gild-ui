@@ -1,72 +1,32 @@
 'use client'
 
 import { useContext, type MouseEvent } from 'react'
-import { ToggleButtonGroupContext, type ToggleButtonValue } from '../ToggleButtonGroupContext'
-import { Button, type ButtonProps } from '../../Button'
+import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
+import { Button } from '../../Button'
 import { ButtonGroupContext } from '../../ButtonGroup'
-import { alpha, styled } from '../../style/styled'
-import { type StyleTheme } from '../../theme/themes'
-import { get } from '@soroush.tech/styled-system'
+import { styled } from '../../style/styled'
 import { useTheme } from '../../styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
-import type { StyleOverride } from '#overrides'
+import type { ButtonColor } from '@gild-ui/shared/props/Button'
+import {
+  toggleButtonShouldForwardProp,
+  toggleButtonStyles,
+} from '@gild-ui/shared/styles/ToggleButton'
+import { isToggleValueSelected } from '@gild-ui/shared/styles/ToggleButtonGroup'
+import type { ToggleButtonProps } from './ToggleButton.types'
 
-export interface ToggleButtonProps extends Omit<
-  ButtonProps,
-  'variant' | 'href' | 'target' | 'rel' | 'value' | 'onChange' | 'style' | 'slotProps'
-> {
-  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
-  style?: StyleOverride
-  /** The value associated with the button inside a `ToggleButtonGroup`. */
-  value: ToggleButtonValue
-  /** Active state - inferred from the group's value when omitted. Drives `aria-pressed`. */
-  isSelected?: boolean
-  /** Fired with the button's `value` when toggled. */
-  onChange?: (value: ToggleButtonValue) => void
-}
+export type { ToggleButtonProps } from './ToggleButton.types'
 
 interface ToggleButtonRootProps {
   isSelected?: boolean
-  color?: NonNullable<ButtonProps['color']>
-}
-
-// Layered over Button's `outlined` styles (the wrapper's styles win). Selected:
-// translucent fill in the active color. Unselected: neutral text and border -
-// only the colors change, so Button keeps the border width and hover/active fades.
-const stateStyles = ({
-  theme,
-  color = themeDefault(theme, 'neutralColor', 'default'),
-  isSelected,
-}: ToggleButtonRootProps & { theme: StyleTheme }) => {
-  const c = theme.palette[color]
-  if (isSelected) {
-    return {
-      backgroundColor: alpha(c.main, 0.16),
-      color: c.main,
-      borderColor: c.main,
-      '&:hover:not(:disabled)': { backgroundColor: alpha(c.main, 0.24) },
-      '&:active:not(:disabled)': { backgroundColor: alpha(c.main, 0.24) },
-    }
-  }
-  return {
-    color: get(theme, 'text.primary'),
-    borderColor: get(theme, 'border.light'),
-  }
+  color?: ButtonColor
 }
 
 const ToggleButtonRoot = styled(Button, {
   name: 'ToggleButton',
   label: 'ToggleButton',
-  shouldForwardProp: (prop) => prop !== 'isSelected',
-})<ToggleButtonRootProps>(stateStyles)
-
-const isValueSelected = (
-  value: ToggleButtonValue,
-  groupValue: ToggleButtonValue | ToggleButtonValue[] | null | undefined
-) => {
-  if (groupValue == null) return false
-  return Array.isArray(groupValue) ? groupValue.includes(value) : groupValue === value
-}
+  shouldForwardProp: toggleButtonShouldForwardProp,
+})<ToggleButtonRootProps>(toggleButtonStyles)
 
 export function ToggleButton({
   value,
@@ -84,7 +44,7 @@ export function ToggleButton({
   // here too because the selected-state styles need it. Explicit props win.
   const buttonGroup = useContext(ButtonGroupContext)
   const theme = useTheme()
-  const selected = isSelected ?? isValueSelected(value, group.value)
+  const selected = isSelected ?? isToggleValueSelected(value, group.value)
   const resolvedColor = color ?? buttonGroup.color ?? themeDefault(theme, 'neutralColor', 'default')
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {

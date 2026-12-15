@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { describeTransition } from '../utils/test/describeTransition'
 import { View } from '../View'
 import { Slide, type SlideProps } from './Slide'
+import { slideBox, slideOffsets } from '@gild-ui/shared/testing/slide'
 
 describeTransition('Slide', Slide, {
   out: {},
@@ -13,14 +14,7 @@ describeTransition('Slide', Slide, {
   properties: ['transform'],
 })
 
-// jsdom lays nothing out: the node sits at 100, 50 and is 200 wide and 80 tall.
-const rect = { left: 100, top: 50, width: 200, height: 80 }
-const offsets = {
-  down: `translateY(${window.innerHeight - rect.top}px)`,
-  up: `translateY(${-(rect.top + rect.height)}px)`,
-  right: `translateX(${window.innerWidth - rect.left}px)`,
-  left: `translateX(${-(rect.left + rect.width)}px)`,
-}
+const offsets = slideOffsets()
 
 const child = () => screen.getByTestId('child')
 const view = (props: Partial<SlideProps> = {}) => (
@@ -45,14 +39,7 @@ const mount = (ui: ReactElement) => {
 describe('Slide', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      ...rect,
-      right: rect.left + rect.width,
-      bottom: rect.top + rect.height,
-      x: rect.left,
-      y: rect.top,
-      toJSON: () => ({}),
-    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(slideBox)
   })
   afterEach(() => {
     vi.useRealTimers()

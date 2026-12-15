@@ -47,6 +47,7 @@ export const Text = createHost('Text')
 export const Image = createHost('Image')
 export const TextInput = createHost('TextInput')
 export const ActivityIndicator = createHost('ActivityIndicator')
+export const ScrollView = createHost('ScrollView')
 
 /** The platform Modal renders its children only while it is visible. */
 export function Modal(props: Props) {
@@ -109,6 +110,7 @@ export const Dimensions = {
 export const AccessibilityInfo = {
   isReduceMotionEnabled: vi.fn(() => Promise.resolve(false)),
   addEventListener: vi.fn((_name: string, handler: Handler) => accessibility.add(handler)),
+  sendAccessibilityEvent: vi.fn((_node: unknown, _event: string) => {}),
 }
 
 export const StyleSheet = {

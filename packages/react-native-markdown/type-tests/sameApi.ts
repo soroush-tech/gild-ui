@@ -31,32 +31,18 @@ import type {
   PreviewProps as NativePreview,
   PreviewSlotProps as NativePreviewSlots,
 } from '@gild-ui/react-native-markdown/Preview'
-
-type Equal<A, B> =
-  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
-
-/** The members each engine types by its own sheet entries. */
-type EngineTyped = 'style' | 'slotProps'
+import type {
+  EngineTyped,
+  Equal,
+  OptionalStyle,
+  RootAttributes,
+  SlotAttributes,
+  SlotKeys,
+} from '../../contract/type-tests/shared/sameApi'
 
 type Kept<Props> = Omit<Props, EngineTyped>
 
 type SameProps<Web, Native> = Equal<Kept<Web>, Kept<Native>>
-
-type SlotKeys<Props extends { slotProps?: object }> = keyof NonNullable<Props['slotProps']>
-type SlotAttributes<Props extends { slotProps?: Record<string, object | undefined> }> = {
-  [S in keyof NonNullable<Props['slotProps']>]: Omit<
-    NonNullable<NonNullable<Props['slotProps']>[S]>,
-    'style'
-  >
-}
-/** The attributes of the `root` slot other than its style. */
-type RootAttributes<Props extends { slotProps?: { root?: object } }> = Omit<
-  NonNullable<NonNullable<Props['slotProps']>['root']>,
-  'style'
->
-type OptionalStyle<Props extends { style?: unknown }> = undefined extends Props['style']
-  ? true
-  : false
 
 /** The value of an element's key in `slotProps`, with its style left out. */
 type Element<Slots, Key extends keyof Slots> = Kept<NonNullable<Slots[Key]>>

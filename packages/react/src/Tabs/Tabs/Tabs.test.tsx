@@ -2,12 +2,13 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createRef } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { darkTheme } from '../../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { type TabsVariants } from '@gild-ui/core/theme'
 import { Tabs, type TabsActions, type TabsProps } from './Tabs'
 import { Tab } from '../Tab'
 import { themeWith } from '../../utils/test/themeWith'
+import { getStyleRulesFor } from '../../utils/test/getStyleRulesFor'
 
 const renderViews = (props: Partial<TabsProps> = {}) =>
   renderWithTheme(
@@ -230,6 +231,31 @@ describe('Tabs', () => {
       screen.getByRole('button', { name: 'Tools' })
     )
     expect(list.nextElementSibling).toContainElement(screen.getByRole('button', { name: 'Add' }))
+  })
+
+  it('turns its own content, the outline and the corners of the selected tab to a column when vertical', () => {
+    // jsdom computes no logical sides, inset shadows or per-corner radii: the rules hold them (the
+    // browser tier reads them as computed).
+    renderViews({
+      variant: 'enclosed',
+      orientation: 'vertical',
+      defaultValue: 'canvas',
+      startContent: <span>Find</span>,
+      endContent: <span>Add</span>,
+    })
+    const declared = (element: Element, property: string) =>
+      getStyleRulesFor(element).map((rule) => rule.style.getPropertyValue(property))
+    const list = screen.getByRole('tablist')
+    // A token of the theme is its variable in a rule.
+    expect(declared(list.previousElementSibling!, 'padding-block-end')).toContain(
+      'var(--gild-space-2)'
+    )
+    expect(declared(list.nextElementSibling!, 'padding-block-start')).toContain(
+      'var(--gild-space-2)'
+    )
+    const selected = tab('Canvas').parentElement!
+    expect(declared(selected, 'border-start-start-radius').some(Boolean)).toBe(true)
+    expect(declared(selected, 'border-end-start-radius').some(Boolean)).toBe(true)
   })
 
   it('points a tab at no panel without a TabContext - there is none to point at', () => {

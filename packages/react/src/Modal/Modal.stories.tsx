@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { modalScrollTokens, zOrderTokens } from '../utils/test/storiesOptions'
+import { modalArgTypes, modalControls } from '@gild-ui/shared/stories/Modal'
 import { Button } from '../Button'
 import { Paper } from '../Paper'
 import { Flex } from '../Flex'
@@ -14,76 +14,9 @@ const meta: Meta<typeof Modal> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'centered',
-    controls: {
-      include: [
-        'scroll',
-        'layer',
-        'hasBackdrop',
-        'shouldUsePortal',
-        'shouldKeepMounted',
-        'shouldLockScroll',
-        'shouldAutoFocus',
-        'shouldTrapFocus',
-        'shouldEnforceFocus',
-        'shouldRestoreFocus',
-      ],
-    },
+    controls: { include: modalControls },
   },
-  argTypes: {
-    layer: {
-      control: { type: 'select' },
-      options: zOrderTokens,
-      description: 'Stacking layer - resolves from `theme.zOrder`.',
-      table: { category: 'Layout', defaultValue: { summary: 'modal' } },
-    },
-    scroll: {
-      control: { type: 'inline-radio' },
-      options: modalScrollTokens,
-      description:
-        'Whether long content scrolls within the surface (paper) or the whole root (body).',
-      table: { category: 'Layout', defaultValue: { summary: 'paper' } },
-    },
-    hasBackdrop: {
-      control: 'boolean',
-      description: 'Render the dimmed backdrop behind the content.',
-      table: { category: 'Visual', defaultValue: { summary: 'true' } },
-    },
-    shouldUsePortal: {
-      control: 'boolean',
-      description: 'Portal the modal into the document body.',
-      table: { category: 'Visual', defaultValue: { summary: 'true' } },
-    },
-    shouldKeepMounted: {
-      control: 'boolean',
-      description: 'Keep the children mounted while the modal is closed.',
-      table: { category: 'Behavior', defaultValue: { summary: 'false' } },
-    },
-    shouldLockScroll: {
-      control: 'boolean',
-      description: 'Lock body scroll while the modal is open.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    shouldAutoFocus: {
-      control: 'boolean',
-      description: 'Move focus into the modal on open.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldTrapFocus: {
-      control: 'boolean',
-      description: 'Trap Tab focus within the modal.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldEnforceFocus: {
-      control: 'boolean',
-      description: 'Pull focus back into the modal whenever it escapes.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-    shouldRestoreFocus: {
-      control: 'boolean',
-      description: 'Restore focus to the trigger on close.',
-      table: { category: 'Focus', defaultValue: { summary: 'true' } },
-    },
-  },
+  argTypes: modalArgTypes,
 }
 
 export default meta

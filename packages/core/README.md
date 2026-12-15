@@ -1,7 +1,7 @@
 # @gild-ui/core
 
 [![npm version](https://img.shields.io/npm/v/@gild-ui/core.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/core)
-[![coverage](https://codecov.io/gh/soroush-tech/design-system/branch/main/graph/badge.svg?flag=core)](https://app.codecov.io/gh/soroush-tech/design-system?flags%5B0%5D=core)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=core)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=core)
 [![license](https://img.shields.io/npm/l/@gild-ui/core.svg?cacheSeconds=86400)](./LICENSE)
 
 What every platform of the Gild UI family shares and that needs no framework. The React,

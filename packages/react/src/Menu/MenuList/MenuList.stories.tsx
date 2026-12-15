@@ -1,12 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { m, p, width, maxHeight } from '../../utils/test/storiesArgs'
-import {
-  buttonColorTokens,
-  menuItemRoleTokens,
-  textColorTokens,
-  textInputSizeTokens,
-} from '../../utils/test/storiesOptions'
+import { menuItemRoleTokens } from '../../utils/test/storiesOptions'
 import { Button } from '../../Button'
 import { Icon } from '../../Icon'
 import { MenuDivider } from '../MenuDivider'
@@ -16,6 +10,7 @@ import { StyleSheet } from '../../style/styled'
 import { Typography } from '../../Typography'
 import { exampleArgs } from '../../utils/test/renderExample'
 import { menuListCatalog } from '@gild-ui/core/catalog/entries'
+import { menuListArgs, menuListArgTypes, menuListControls } from '@gild-ui/shared/stories/Menu'
 import { MenuList, type MenuListProps } from './MenuList'
 
 const sheet = StyleSheet.create({ paper: { width: 260 } })
@@ -26,73 +21,10 @@ const meta: Meta<typeof MenuList> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'aria-label',
-        'shouldWrap',
-        'shouldAutoFocus',
-        'color',
-        'textColor',
-        'size',
-        'dense',
-        'p',
-        'm',
-        'width',
-        'maxHeight',
-      ],
-    },
+    controls: { include: menuListControls },
   },
-  args: {
-    ...exampleArgs(menuListCatalog.example),
-    shouldWrap: true,
-    shouldAutoFocus: false,
-    color: 'primary',
-    size: 'md',
-  },
-  argTypes: {
-    'aria-label': {
-      control: 'text',
-      description: 'Names the menu.',
-      table: { category: 'Content' },
-    },
-    shouldWrap: {
-      control: 'boolean',
-      description: 'Carry the arrow keys past the last row to the first, and back.',
-      table: { category: 'Behavior', defaultValue: { summary: 'true' } },
-    },
-    shouldAutoFocus: {
-      control: 'boolean',
-      description: 'Focus the checked row, or the first enabled one, on mount.',
-      table: { category: 'Focus', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: buttonColorTokens,
-      description: "Accent color for every row's focus shading - resolves to `theme.palette`.",
-      table: { category: 'Visual' },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description: 'Base text color for every row - resolves against `theme.text`.',
-      table: { category: 'Visual' },
-    },
-    size: {
-      control: { type: 'select' },
-      options: textInputSizeTokens,
-      description: 'Density for every row - resolves against `theme.sizes`.',
-      table: { category: 'Layout' },
-    },
-    dense: {
-      control: 'boolean',
-      description: 'Compact vertical padding for every row.',
-      table: { category: 'Layout' },
-    },
-    p,
-    m,
-    width,
-    maxHeight,
-  },
+  args: { ...exampleArgs(menuListCatalog.example), ...menuListArgs },
+  argTypes: menuListArgTypes,
   decorators: [
     (Story) => (
       <Paper elevation={8} p={0} borderRadius="sm" style={sheet.paper}>

@@ -16,6 +16,10 @@ every page prerendered to HTML at build time, with its styles, and no JavaScript
 - `src/pages/` holds the pages: a folder per route, each with its `+Page`.
 - `src/pages/+Layout.tsx` is the frame every page renders in, inside the app's providers.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
+<!-- @if !ssg -->
+- `src/components/SchemeSwitch.tsx` switches the theme with `useSwitchTheme`; the browser keeps the
+  choice, and `ThemeScript` in `src/pages/+onRenderHtml.tsx` puts it on the page before its first paint.
+<!-- @endif -->
 - `src/theme/setup.ts` configures the engine once, with the theme the app starts in; `src/pages/+onCreateGlobalContext.ts` runs it on the server and in the browser.
 <!-- @if isomorphic -->
 - In `src/pages/`, `+onRenderHtml` and `+onRenderClient` render the pages, with the styles each page uses in its HTML.
@@ -63,11 +67,11 @@ every page prerendered to HTML at build time, with its styles, and no JavaScript
 - [msw](https://mswjs.io): `src/mocks/handlers.ts` is a mock API, which answers the greeting in the browser while `VITE_MSW` in `.env` is true.
 <!-- @endif -->
 <!-- @if zustand -->
-- [zustand](https://zustand.docs.pmnd.rs): `src/state/scheme.ts` holds the color scheme and `src/state/counter.ts` the home page's count, in stores.
+- [zustand](https://zustand.docs.pmnd.rs): `src/state/counter.ts` holds the home page's count, in a store.
 <!-- @elif jotai -->
-- [Jotai](https://jotai.org): `src/state/scheme.ts` holds the color scheme and `src/state/counter.ts` the home page's count, in atoms.
+- [Jotai](https://jotai.org): `src/state/counter.ts` holds the home page's count, in an atom.
 <!-- @elif redux-toolkit -->
-- [Redux Toolkit](https://redux-toolkit.js.org): `src/state/store.ts` holds the color scheme and the home page's count, in slices of the store `PageShell` provides.
+- [Redux Toolkit](https://redux-toolkit.js.org): `src/state/store.ts` holds the home page's count, in a slice of the store `PageShell` provides.
 <!-- @endif -->
 <!-- @if react-hook-form -->
 - [React Hook Form](https://react-hook-form.com) and [Zod](https://zod.dev): `/form` is a form whose values a Zod schema checks.

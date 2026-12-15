@@ -1,6 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
 import { ThemeProvider } from '@gild-ui/react'
-import { useScheme } from './scheme'
 import themes from './themes'
 
 /**
@@ -8,7 +7,11 @@ import themes from './themes'
  * own, so each one renders inside Island; the header's Providers draw the base styles, once a page.
  */
 function Island({ children }: { readonly children: ReactNode }) {
-  return <ThemeProvider theme={themes[useScheme()]}>{children}</ThemeProvider>
+  return (
+    <ThemeProvider themes={themes} defaultTheme="light">
+      {children}
+    </ThemeProvider>
+  )
 }
 
 /**

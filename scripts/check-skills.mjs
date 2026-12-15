@@ -1,4 +1,4 @@
-// Keeps `npx skills add soroush-tech/design-system` offering our public skills and nothing else.
+// Keeps `npx skills add soroush-tech/gild-ui` offering our public skills and nothing else.
 // That tool reads `.claude/skills/` and the plugin's `skills/` folder (through
 // `.claude-plugin/marketplace.json`), and hides a skill whose frontmatter has `metadata.internal`.
 //
@@ -15,8 +15,8 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const INTERNAL_DIR = '.claude/skills'
-export const PUBLIC_DIR = 'plugins/soroush-design-system/skills'
-export const PUBLIC_SKILLS = ['soroush-design-system', 'wcag']
+export const PUBLIC_DIR = 'plugins/gild-ui/skills'
+export const PUBLIC_SKILLS = ['gild-ui', 'wcag']
 
 const KEY = /^[\w-]+$/
 

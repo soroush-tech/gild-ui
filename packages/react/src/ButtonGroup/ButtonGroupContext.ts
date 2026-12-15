@@ -1,15 +1,8 @@
 'use client'
 
 import { createContext } from 'react'
-import type { ButtonVariant, ButtonColor, ButtonSize } from '../Button/Button.types'
+import type { ButtonGroupContextValue } from '@gild-ui/shared/props/ButtonGroup'
 
-/** Group-wide defaults provided by `ButtonGroup` and consumed by `Button` (explicit props win). */
-export interface ButtonGroupContextValue {
-  variant?: ButtonVariant
-  color?: ButtonColor
-  size?: ButtonSize
-  disabled?: boolean
-  fullWidth?: boolean
-}
+export type { ButtonGroupContextValue } from '@gild-ui/shared/props/ButtonGroup'
 
 export const ButtonGroupContext = createContext<ButtonGroupContextValue>({})

@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
 import { m } from '../utils/test/storiesArgs'
-import { checkboxColorTokens, checkboxSizeTokens } from '../utils/test/storiesOptions'
+import { checkboxArgTypes, checkboxControls } from '@gild-ui/shared/stories/Checkbox'
 import { ColorSwatchRows, WithCheckedState, type ControlledArgs } from '../utils/test/storiesToggle'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
@@ -13,53 +13,10 @@ const meta: Meta<typeof Checkbox> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'checked',
-        'disabled',
-        'indeterminate',
-        'color',
-        'size',
-        'fullWidth',
-        'children',
-        'm',
-      ],
-    },
+    controls: { include: checkboxControls },
   },
   argTypes: {
-    checked: {
-      control: 'boolean',
-      description: 'Controlled checked state.',
-      table: { category: 'State' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables the checkbox.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    indeterminate: {
-      control: 'boolean',
-      description: 'Shows the indeterminate (dash) state. Takes priority over `checked`.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: checkboxColorTokens,
-      description:
-        'Stroke/fill color. `"default"` resolves to `theme.text.secondary`; others to `theme.palette[color].main`.',
-      table: { category: 'Visual', defaultValue: { summary: 'default' } },
-    },
-    size: {
-      control: { type: 'inline-radio' },
-      options: checkboxSizeTokens,
-      description: 'Icon size.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Stretches the root to `width: 100%`.',
-      table: { category: 'Visual', defaultValue: { summary: 'false' } },
-    },
+    ...checkboxArgTypes,
     children: {
       control: 'text',
       description: 'Label text rendered next to the checkbox.',

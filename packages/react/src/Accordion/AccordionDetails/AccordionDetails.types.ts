@@ -1,13 +1,17 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ReactNode } from 'react'
+import type { StyleOverride } from '#overrides'
 
-/** The resolved props AccordionDetails's styled elements receive - what `ownerState` exposes. */
-export type AccordionDetailsOwnerState = Record<string, unknown>
-
-/** The slots of AccordionDetails a theme can style with `styleOverrides`. */
-export type AccordionDetailsSlot = 'root'
-
-/** What `theme.components.AccordionDetails` takes. */
-export type AccordionDetailsThemeConfig = ComponentConfig<
+export type {
   AccordionDetailsOwnerState,
-  AccordionDetailsSlot
->
+  AccordionDetailsSlot,
+  AccordionDetailsThemeConfig,
+} from '@gild-ui/shared/props/AccordionDetails'
+
+export interface AccordionDetailsProps {
+  /** What the accordion opens. */
+  children?: ReactNode
+  className?: string
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  'data-testid'?: string
+}

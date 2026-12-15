@@ -3,9 +3,9 @@ import { z } from 'zod'
 import { content, findComponent, findDoc } from './content'
 import { search } from './search'
 import { tokenPath } from './tokenPath'
-import type { ComponentRecord, ContentBundle } from './types'
+import { PACKAGES, type ComponentRecord, type ContentBundle } from './types'
 
-export const SERVER_NAME = 'soroush-design-system'
+export const SERVER_NAME = 'gild-ui'
 
 const text = (body: string) => ({ content: [{ type: 'text' as const, text: body }] })
 
@@ -106,12 +106,14 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
     'list_components',
     {
       description:
-        'List every component in Gild UI with its category, one-line summary, and exact subpath import. Start here when building UI with this library.',
+        'List every component of Gild UI - React, Vue, React Native, the markdown package of each, and React Hybrid (written once for the web and React Native) - with its category, one-line summary, and exact subpath import. Start here when building UI with this library.',
       inputSchema: {
         package: z
-          .enum(['design-system', 'markdown'])
+          .enum(PACKAGES)
           .optional()
-          .describe('Limit to one package. Omit for everything.'),
+          .describe(
+            'Limit to one package: `react` is @gild-ui/react, `vue-markdown` is @gild-ui/vue-markdown, and so on. Omit for everything.'
+          ),
       },
     },
     ({ package: pkg }) => text(renderInventory(bundle, pkg))
@@ -121,20 +123,28 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
     'get_component',
     {
       description:
-        "Get a component's documentation from its README: `intro` (what it is and how it composes), `api` (its props with token values and defaults), `examples`, or `all`. Use this before writing markup with a component.",
+        "Get a component's documentation from its README: `intro` (what it is and how it composes), `api` (its props with token values and defaults), `examples`, or `all`. A component of Vue, React Native or React Hybrid has the props of the React one: its `api` is React's props reference, unless its README has its own. Use this before writing markup with a component.",
       inputSchema: {
         name: z.string().describe('Component name or slug, e.g. "Button" or "text-input".'),
         part: z
           .enum(['all', 'intro', 'api', 'examples'])
           .optional()
           .describe('Which README section to return. Defaults to "all".'),
+        package: z
+          .enum(PACKAGES)
+          .optional()
+          .describe(
+            'The package of the component, e.g. "vue", "react-native" or "react-hybrid". Omit for the React one of that name.'
+          ),
       },
     },
-    ({ name, part }) => {
-      const component = findComponent(name, bundle)
+    ({ name, part, package: pkg }) => {
+      const component = findComponent(name, bundle, pkg)
       if (!component) {
-        const names = bundle.components.map((item) => item.name).join(', ')
-        return text(`Unknown component "${name}". Available: ${names}.`)
+        const candidates = bundle.components.filter((item) => !pkg || item.pkg === pkg)
+        const names = [...new Set(candidates.map((item) => item.name))].join(', ')
+        const where = pkg ? ` in package "${pkg}"` : ''
+        return text(`Unknown component "${name}"${where}. Available: ${names}.`)
       }
       return text(renderComponent(component, part ?? 'all'))
     }
@@ -159,7 +169,7 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
     'list_docs',
     {
       description:
-        'List the available guides and references: installation, usage, theming, customization, app setup, the layout kit, and the brand theme.',
+        'List the available guides and references: installation, usage, theming, customization, app setup (React, Vue, React Native and React Hybrid), the layout kit, the brand theme, and the overview and release notes of each package.',
       inputSchema: {},
     },
     () => text(renderDocIndex(bundle))
@@ -199,9 +209,10 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
         [
           `${hits.length} match(es) for "${query}":`,
           '',
-          ...hits.map(
-            (hit) => `- **${hit.title}** (${hit.kind}, ref \`${hit.ref}\`)\n  ${hit.snippet}`
-          ),
+          ...hits.map((hit) => {
+            const pkg = hit.pkg ? `, package \`${hit.pkg}\`` : ''
+            return `- **${hit.title}** (${hit.kind}, ref \`${hit.ref}\`${pkg})\n  ${hit.snippet}`
+          }),
         ].join('\n')
       )
     }

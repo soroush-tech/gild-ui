@@ -1,0 +1,205 @@
+import { themeDefault } from '@gild-ui/core/theme'
+import type {
+  LinearProgressColor,
+  LinearProgressEasing,
+  LinearProgressVariant,
+} from '@gild-ui/shared/props/LinearProgress'
+import { LINEAR_PROGRESS_THICKNESS } from '@gild-ui/shared/styles/LinearProgress'
+import {
+  keyframes,
+  type SharedStyleFunction,
+  type SharedStyleObject,
+  type StyleTheme,
+} from '../engine/styleEngine'
+
+const indeterminateBar1 = keyframes({
+  '0%': { left: '-35%', right: '100%' },
+  '60%': { left: '100%', right: '-90%' },
+  '100%': { left: '100%', right: '-90%' },
+})
+
+const indeterminateBar2 = keyframes({
+  '0%': { left: '-200%', right: '100%' },
+  '60%': { left: '107%', right: '-8%' },
+  '100%': { left: '107%', right: '-8%' },
+})
+
+// The dotted edge of a buffer moves on the web alone: a phone draws it as the faint track.
+const bufferDots = keyframes({
+  '0%': { opacity: 1, backgroundPosition: '0 -23px' },
+  '60%': { opacity: 0, backgroundPosition: '0 -23px' },
+  '100%': { opacity: 1, backgroundPosition: '-200px -23px' },
+})
+
+const travel = keyframes({
+  '0%': { transform: 'translateX(0%)' },
+  '100%': { transform: 'translateX(100%)' },
+})
+
+/** What the styles of a part read: the colour of its paint on a phone, and its own props. */
+export interface LinearProgressPartProps {
+  /** The colour of the bar, as a real value: a phone's paint. The web's is `currentColor`. */
+  tone: string
+  variant?: LinearProgressVariant
+  easing?: LinearProgressEasing
+  buffer?: boolean
+  /** The value or the buffer, in percent of the track. */
+  percent?: number
+  isCopy?: boolean
+}
+
+/** The props of a part that only its styles read. */
+export const linearProgressPartShouldForwardProp = (prop: string) =>
+  !['tone', 'variant', 'easing', 'buffer', 'percent', 'isCopy'].includes(prop)
+
+type PartStyle = SharedStyleFunction<StyleTheme, LinearProgressPartProps>
+
+/** Over the whole track. */
+const fill = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const
+
+/** Along the whole height of the track, from its start. */
+const band = { position: 'absolute', top: 0, bottom: 0, left: 0 } as const
+
+/**
+ * The parts animate a style of their props: naming a motion key in a style of each lets a phone's binding
+ * make its view an animated one from the first render.
+ */
+export const linearProgressPartMotion: SharedStyleObject = {
+  native: { transitionProperty: 'none' },
+}
+
+/** The faint track behind the bars. */
+export const linearProgressTrackStyles: PartStyle = ({ tone }) => ({
+  ...fill,
+  opacity: 0.2,
+  web: { backgroundColor: 'currentColor' },
+  native: { backgroundColor: tone },
+})
+
+/** The dotted, moving edge of a buffer on the web, in place of the track; the faint track on a phone. */
+export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
+  ...fill,
+  web: {
+    backgroundImage: 'radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)',
+    backgroundSize: '10px 10px',
+    backgroundPosition: '0 -23px',
+    opacity: 0.3,
+    animation: `${bufferDots} 3s infinite linear`,
+  },
+  native: { backgroundColor: tone, opacity: 0.2 },
+})
+
+/**
+ * A bar of a value: on the web as wide as the track and shifted back by what it does not show, eased by
+ * a transform; on a phone as wide as the value, eased by its width.
+ */
+const valueBar = (percent: number, easing: LinearProgressEasing, tone: string) =>
+  ({
+    ...band,
+    web: {
+      backgroundColor: 'currentColor',
+      transformOrigin: 'left',
+      width: '100%',
+      transform: `translateX(${percent - 100}%)`,
+      transition: `transform 0.4s ${easing}`,
+    },
+    native: {
+      backgroundColor: tone,
+      width: `${percent}%`,
+      transition: `width 0.4s ${easing}`,
+    },
+  }) satisfies SharedStyleObject
+
+/** A bar that runs along the track, again and again. */
+const runningBar = (animation: string, tone: string) =>
+  ({
+    ...band,
+    animation,
+    web: { backgroundColor: 'currentColor', transformOrigin: 'left' },
+    native: { backgroundColor: tone },
+  }) satisfies SharedStyleObject
+
+/** The bar: of the value while determinate, else running along the track. */
+export const linearProgressBarStyles: PartStyle = ({
+  variant,
+  easing = 'linear',
+  percent = 0,
+  tone,
+}) =>
+  variant === 'determinate'
+    ? valueBar(percent, easing, tone)
+    : runningBar(`${indeterminateBar1} 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite`, tone)
+
+/** The second bar: of the buffer, faint, with `buffer`; else running along the track after the first. */
+export const linearProgressSecondaryBarStyles: PartStyle = ({
+  buffer,
+  easing = 'linear',
+  percent = 0,
+  tone,
+}) =>
+  buffer
+    ? { ...valueBar(percent, easing, tone), opacity: 0.4 }
+    : runningBar(
+        `${indeterminateBar2} 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite`,
+        tone
+      )
+
+// The carrier of a spinning value: two segments a track apart, moved a track along, so the copy comes in
+// at the start as the first leaves at the end.
+export const linearProgressTravelerStyles: PartStyle = ({ easing = 'linear' }) => ({
+  ...fill,
+  animation: `${travel} 1.4s ${easing} infinite`,
+})
+
+/** A segment of the length of the value, or its copy a track before it. */
+export const linearProgressSegmentStyles: PartStyle = ({ percent = 0, isCopy, tone }) => ({
+  ...band,
+  left: isCopy ? '-100%' : 0,
+  width: `${percent}%`,
+  web: { backgroundColor: 'currentColor' },
+  native: { backgroundColor: tone },
+})
+
+/** What the styles of the root read. */
+export interface LinearProgressStyleProps {
+  color?: LinearProgressColor
+  variant?: LinearProgressVariant
+  thickness?: number | string
+  round?: boolean
+}
+
+type RootStyle = SharedStyleFunction<StyleTheme, LinearProgressStyleProps>
+
+/** A box as wide as its container, which clips the bars; a block on the web. */
+const baseStyle: SharedStyleObject = {
+  position: 'relative',
+  overflow: 'hidden',
+  width: '100%',
+  web: { display: 'block' },
+}
+
+const thicknessStyle: RootStyle = ({ thickness = LINEAR_PROGRESS_THICKNESS }) => ({
+  height: thickness,
+})
+
+/** The colour of the palette, as the CSS `color` the parts' `currentColor` reads, on the web. */
+const colorStyle: RootStyle = ({ color: colorProp, theme }) => {
+  const color = colorProp ?? themeDefault(theme, 'color', 'primary')
+  return color === 'inherit' ? null : { web: { color: theme.palette[color].main } }
+}
+
+// A query runs the indeterminate bars backwards: the whole bar is turned.
+const directionStyle: RootStyle = ({ variant = 'indeterminate' }) =>
+  variant === 'query' ? { transform: 'rotate(180deg)' } : null
+
+// Pill corners; the root clips the bars to them.
+const roundStyle: RootStyle = ({ round }) => (round ? { borderRadius: 9999 } : null)
+
+/** The styles of the root, in the order they are written. */
+export const linearProgressStyles = [
+  baseStyle,
+  thicknessStyle,
+  colorStyle,
+  directionStyle,
+  roundStyle,
+] as const

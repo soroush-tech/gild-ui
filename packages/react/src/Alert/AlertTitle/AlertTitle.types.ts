@@ -1,10 +1,17 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ReactNode } from 'react'
+import type { StyleOverride } from '#overrides'
 
-/** The resolved props AlertTitle's styled elements receive - what `ownerState` exposes. */
-export type AlertTitleOwnerState = Record<string, unknown>
+export type {
+  AlertTitleOwnerState,
+  AlertTitleSlot,
+  AlertTitleThemeConfig,
+} from '@gild-ui/shared/props/AlertTitle'
 
-/** The slots of AlertTitle a theme can style with `styleOverrides`. */
-export type AlertTitleSlot = 'root'
-
-/** What `theme.components.AlertTitle` takes. */
-export type AlertTitleThemeConfig = ComponentConfig<AlertTitleOwnerState, AlertTitleSlot>
+export interface AlertTitleProps {
+  /** The title. */
+  children?: ReactNode
+  className?: string
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  'data-testid'?: string
+}

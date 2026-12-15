@@ -1,4 +1,4 @@
-import type { ThemeSyntax } from '../../react-markdown/src/CodeBlock/CodeBlock.data'
+import type { ThemeSyntax } from '@gild-ui/shared/markdown/codeBlockData'
 
 // What `CodeBlock` of `@gild-ui/react-markdown` says in CSS about the classes highlight.js puts on a
 // token (`syntaxStyles`), as data: a phone has no selectors, so each token is a text of its own and this

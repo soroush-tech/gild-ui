@@ -2,7 +2,7 @@ import type { HTMLAttributes, InputHTMLAttributes } from 'react'
 import { fireEvent, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { TextInput } from '../TextInput'
@@ -401,6 +401,26 @@ describe('TextInput', () => {
     it('explicit top-level props take priority over inputProps', () => {
       renderWithTheme(<TextInput name="top" inputProps={{ name: 'override' }} />)
       expect(screen.getByRole('textbox')).toHaveAttribute('name', 'top')
+    })
+
+    it('keeps the placeholder and type of inputProps when no own one is given', () => {
+      const { container } = renderWithTheme(
+        <TextInput inputProps={{ placeholder: 'Password', type: 'password' }} />
+      )
+      expect(container.querySelector('input')).toHaveAttribute('placeholder', 'Password')
+      expect(container.querySelector('input')).toHaveAttribute('type', 'password')
+    })
+
+    it('lets an own placeholder and type win over those of inputProps', () => {
+      renderWithTheme(
+        <TextInput
+          placeholder="Own"
+          type="email"
+          inputProps={{ placeholder: 'Input', type: 'password' }}
+        />
+      )
+      expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Own')
+      expect(screen.getByRole('textbox')).toHaveAttribute('type', 'email')
     })
 
     it('lets a top-level aria-* or data-* attribute win over inputProps', () => {

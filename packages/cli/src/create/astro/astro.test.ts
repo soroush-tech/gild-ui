@@ -69,9 +69,7 @@ describe('the Astro starter', () => {
       await expect(content).toMatchFileSnapshot(`${fixture}/${path}`)
     }
     const islands =
-      rendering === 'ssg'
-        ? []
-        : ['src/theme/scheme.ts', 'src/components/Counter.tsx', 'src/components/SchemeSwitch.tsx']
+      rendering === 'ssg' ? [] : ['src/components/Counter.tsx', 'src/components/SchemeSwitch.tsx']
     expect([...files.keys()].sort()).toEqual([...PATHS, ...islands, ...SAMPLE_DATA_PATHS].sort())
   })
 
@@ -147,9 +145,14 @@ describe('the Astro starter', () => {
     )
     const header = files.get('src/components/Header.tsx')!
     expect(header).toContain('<AppBar\n      position="sticky"')
-    expect(header).toContain('<SchemeSwitch scheme={scheme} onSchemeChange={setScheme} />')
+    expect(header).toContain('<SchemeSwitch />')
     expect(files.get('src/components/SchemeSwitch.tsx')).toContain('aria-label="Toggle theme"')
-    expect(files.get('src/theme/Island.tsx')).toContain('theme={themes[useScheme()]}')
+    expect(files.get('src/components/SchemeSwitch.tsx')).toContain('useSwitchTheme()')
+    // Every island shows the theme the switch chose; the head applies it before the first paint,
+    // and the router carries it to the next page.
+    expect(files.get('src/theme/Island.tsx')).toContain('themes={themes} defaultTheme="light"')
+    expect(layout).toContain(`<ThemeScript names={['light', 'dark']} defaultTheme="light" />`)
+    expect(layout).toContain('if (theme) newDocument.documentElement.dataset.theme = theme')
   })
 
   it('renders each page on a Node server, on each request, when SSR', () => {
@@ -175,8 +178,7 @@ describe('the Astro starter', () => {
   it('writes HTML with no script and no switch, when SSG', () => {
     const files = createFiles({ rendering: 'ssg', scheme: 'dark' })
     const layout = files.get('src/layouts/Layout.astro')!
-    expect(layout).not.toMatch(/ClientRouter|client:|<script/)
-    expect(files.has('src/theme/scheme.ts')).toBe(false)
+    expect(layout).not.toMatch(/ClientRouter|ThemeScript|client:|<script/)
     for (const [path, content] of files) {
       if (path.endsWith('.astro')) expect(content, path).not.toContain('client:load')
     }
@@ -210,8 +212,8 @@ describe('the Astro starter', () => {
   it("writes init's themes and Providers, which tools find by their marker", () => {
     const files = createFiles({ scheme: 'dark' })
     expect(files.get('src/theme/themes.ts')!.startsWith(MARKER)).toBe(true)
-    expect(files.get('src/theme/Providers.ts')).toContain("scheme = 'dark'")
-    expect(files.get('src/theme/scheme.ts')).toContain("let current: Scheme = 'dark'")
+    expect(files.get('src/theme/Providers.ts')).toContain("defaultTheme = 'dark'")
+    expect(files.get('src/theme/Island.tsx')).toContain('themes={themes} defaultTheme="dark"')
   })
 
   // The libraries' fixtures: create-astro-libraries (SSR, sample data, TanStack Query, msw,
@@ -279,8 +281,8 @@ describe('the Astro starter', () => {
     const redux = createFiles({ libraries: ['redux-toolkit'] })
     expect(redux.get('src/state/store.ts')).toContain('reducer: { count: countSlice.reducer }')
     expect(redux.get('src/theme/Island.tsx')).toContain('<StoreProvider store={store}>')
-    // The scheme stays in src/theme/scheme, whose server snapshot keeps hydration on the HTML.
-    expect(redux.get('src/components/Header.tsx')).toContain("from '../theme/scheme'")
+    // The theme is the switch's, not the store's.
+    expect(redux.get('src/state/store.ts')).not.toContain('scheme')
     expect(createFiles({ libraries: ['zustand'] }).get('src/state/counter.ts')).toContain(
       'export const useCounter = create'
     )

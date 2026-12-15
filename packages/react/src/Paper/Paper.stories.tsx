@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { bg, cursor, height, m, opacity, p, width } from '../utils/test/storiesArgs'
-import { borderRadiiTokens } from '../utils/test/storiesOptions'
+import { paperArgTypes, paperControls, paperDefaultArgs } from '@gild-ui/shared/stories/Paper'
 import { Flex } from '../Flex'
 import { Typography } from '../Typography'
 import { Paper } from './Paper'
@@ -11,22 +10,7 @@ const meta: Meta<typeof Paper> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'children',
-        'elevation',
-        'bg',
-        'borderRadius',
-        'aspectRatio',
-        'transition',
-        'opacity',
-        'cursor',
-        'm',
-        'p',
-        'width',
-        'height',
-      ],
-    },
+    controls: { include: paperControls },
   },
   argTypes: {
     children: {
@@ -34,34 +18,7 @@ const meta: Meta<typeof Paper> = {
       description: 'Content rendered inside the surface.',
       table: { category: 'Content' },
     },
-    elevation: {
-      control: { type: 'range', min: 0, max: 24, step: 1 },
-      description: 'Shadow depth - 0 (flat) to 24 (highest). Resolves to theme.shadows[n].',
-      table: { category: 'Visual', defaultValue: { summary: '1' } },
-    },
-    bg,
-    borderRadius: {
-      control: { type: 'inline-radio' },
-      options: borderRadiiTokens,
-      description: 'Border radius - resolves from theme.radii.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    aspectRatio: {
-      control: 'text',
-      description: 'CSS aspect-ratio for fixed-ratio surfaces (e.g. "16/9", "1").',
-      table: { category: 'Layout' },
-    },
-    transition: {
-      control: 'text',
-      description: 'CSS transition for surface animations (e.g. "box-shadow 0.3s ease").',
-      table: { category: 'Visual' },
-    },
-    opacity,
-    cursor,
-    m,
-    p,
-    width,
-    height,
+    ...paperArgTypes,
   },
 }
 
@@ -69,12 +26,7 @@ export default meta
 type Story = StoryObj<typeof Paper>
 
 export const Default: Story = {
-  args: {
-    elevation: 1,
-    p: 3,
-    width: '320px',
-    children: 'A surface with default elevation, background, and border radius.',
-  },
+  args: paperDefaultArgs,
 }
 
 export const Elevations: Story = {

@@ -1,5 +1,5 @@
 import type * as GildCore from '@gild-ui/core/theme'
-import type { GildTheme } from '../../react/src/theme/themes'
+import type { GildTheme } from '@gild-ui/shared/theme/themes'
 
 // The bridge to the binding for phones, as `theme/bridge.ts` of `@gild-ui/react` is to the web's: the
 // binding reads the registered themes of Gild UI (`Register` of `@gild-ui/core/theme`) to type

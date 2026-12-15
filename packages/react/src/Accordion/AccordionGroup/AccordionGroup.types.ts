@@ -1,16 +1,19 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ReactNode } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { AccordionGroupOwnProps } from '@gild-ui/shared/props/AccordionGroup'
 
-/** The defaults a theme may set for every `AccordionGroup`. */
-export interface AccordionGroupOwnerState {
-  isExclusive?: boolean
-  variant?: 'separated' | 'attached'
-}
-
-/** The slots of AccordionGroup a theme can style with `styleOverrides`. */
-export type AccordionGroupSlot = 'root'
-
-/** What `theme.components.AccordionGroup` takes. */
-export type AccordionGroupThemeConfig = ComponentConfig<
+export type {
+  AccordionGroupVariant,
   AccordionGroupOwnerState,
-  AccordionGroupSlot
->
+  AccordionGroupSlot,
+  AccordionGroupThemeConfig,
+} from '@gild-ui/shared/props/AccordionGroup'
+
+export interface AccordionGroupProps extends AccordionGroupOwnProps {
+  /** The accordions. */
+  children?: ReactNode
+  className?: string
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  'data-testid'?: string
+}

@@ -1,4 +1,4 @@
-import type { ThemeComponents } from '../themes'
+import type { ThemeComponents } from '../components'
 import { useTheme } from '../../styleEngine'
 
 type DefaultPropsOf<N extends keyof ThemeComponents> = Partial<

@@ -1,10 +1,5 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { ViewProps } from '../View/View.types'
 
-/** The resolved props Quote's styled elements receive - what `ownerState` exposes. */
-export type QuoteOwnerState = Record<string, unknown>
+export type { QuoteOwnerState, QuoteSlot, QuoteThemeConfig } from '@gild-ui/shared/props/Quote'
 
-/** The slots of Quote a theme can style with `styleOverrides`. */
-export type QuoteSlot = 'root'
-
-/** What `theme.components.Quote` takes. */
-export type QuoteThemeConfig = ComponentConfig<QuoteOwnerState, QuoteSlot>
+export type QuoteProps = ViewProps

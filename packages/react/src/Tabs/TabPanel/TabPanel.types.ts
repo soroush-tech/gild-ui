@@ -1,12 +1,19 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ReactNode } from 'react'
+import type { SpaceProps } from '@soroush.tech/styled-system'
+import type { StyleOverride } from '#overrides'
+import type { TabPanelOwnProps } from '@gild-ui/shared/props/TabPanel'
 
-/** The defaults a theme may set for every `TabPanel`. */
-export interface TabPanelOwnerState {
-  shouldKeepMounted?: boolean
+export type {
+  TabPanelOwnerState,
+  TabPanelSlot,
+  TabPanelThemeConfig,
+} from '@gild-ui/shared/props/TabPanel'
+
+export interface TabPanelProps extends TabPanelOwnProps, SpaceProps {
+  /** The panel's content. */
+  children?: ReactNode
+  className?: string
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  'data-testid'?: string
 }
-
-/** The slots of TabPanel a theme can style with `styleOverrides`. */
-export type TabPanelSlot = 'root'
-
-/** What `theme.components.TabPanel` takes. */
-export type TabPanelThemeConfig = ComponentConfig<TabPanelOwnerState, TabPanelSlot>

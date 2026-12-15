@@ -2,13 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Flex } from '../Flex'
 import { Paper } from '../Paper'
 import { exampleArgs } from '../utils/test/renderExample'
-import { transitionEasingTokens, slideDirectionTokens } from '../utils/test/storiesOptions'
-import {
-  TransitionToggle,
-  transitionArgTypes,
-  transitionControls,
-} from '../utils/test/storiesTransition'
+import { slideDirectionTokens } from '../utils/test/storiesOptions'
+import { TransitionToggle } from '../utils/test/storiesTransition'
 import { slideCatalog } from '@gild-ui/core/catalog/entries'
+import { slideArgTypes, slideControls } from '@gild-ui/shared/stories/Slide'
 import { Slide } from './Slide'
 
 const meta: Meta<typeof Slide> = {
@@ -17,24 +14,10 @@ const meta: Meta<typeof Slide> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: [...transitionControls, 'direction'] },
+    controls: { include: slideControls },
   },
   args: exampleArgs(slideCatalog.example),
-  argTypes: {
-    ...transitionArgTypes,
-    easing: {
-      control: { type: 'select' },
-      options: transitionEasingTokens,
-      description: 'Which easing of `theme.transitions.easing` it moves by.',
-      table: { category: 'Behavior', defaultValue: { summary: 'standard' } },
-    },
-    direction: {
-      control: { type: 'inline-radio' },
-      options: slideDirectionTokens,
-      description: 'The edge it slides in from. Mirrored in right-to-left pages.',
-      table: { category: 'Layout', defaultValue: { summary: 'down' } },
-    },
-  },
+  argTypes: slideArgTypes,
 }
 
 export default meta

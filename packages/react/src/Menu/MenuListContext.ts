@@ -1,18 +1,12 @@
 'use client'
 
 import { createContext, useContext, type SyntheticEvent } from 'react'
-import type { Theme } from '../theme/themes'
+import type { MenuListContextValue as SharedMenuListContextValue } from '@gild-ui/shared/props/MenuList'
 
-export type MenuItemValue = string | number
+export type { MenuItemValue } from '@gild-ui/shared/props/MenuList'
 
-export interface MenuListContextValue {
-  /** Fired when a row is chosen, with its `value` when it has one. */
-  onActivate: (value: MenuItemValue | undefined, event: SyntheticEvent) => void
-  color?: keyof Theme['palette']
-  textColor?: keyof Theme['text']
-  size?: keyof Theme['sizes']
-  dense?: boolean
-}
+/** What a row reads from the list it sits in: what it looks like, and whom to tell it was chosen. */
+export type MenuListContextValue = SharedMenuListContextValue<SyntheticEvent>
 
 /**
  * Present inside a `MenuList`. A `MenuItem` that finds it renders as a menu row

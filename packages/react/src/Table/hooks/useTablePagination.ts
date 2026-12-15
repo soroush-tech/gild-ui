@@ -1,22 +1,15 @@
 'use client'
 
 import { useCallback, useState } from 'react'
+import type {
+  TablePaginationState,
+  UseTablePaginationOptions,
+} from '@gild-ui/shared/props/TableControl'
 
-export interface UseTablePaginationOptions {
-  /** Initial zero-based page. Default: `0`. */
-  defaultPage?: number
-  /** Initial rows per page; `-1` shows all rows. Default: `10`. */
-  defaultRowsPerPage?: number
-}
-
-/** Paging state - property names mirror `TablePagination`'s props so it spreads in one go. */
-export interface TablePaginationState {
-  page: number
-  rowsPerPage: number
-  onPageChange: (page: number) => void
-  /** Changing the page size resets to the first page. */
-  onRowsPerPageChange: (rowsPerPage: number) => void
-}
+export type {
+  TablePaginationState,
+  UseTablePaginationOptions,
+} from '@gild-ui/shared/props/TableControl'
 
 /**
  * Pagination state for tables.

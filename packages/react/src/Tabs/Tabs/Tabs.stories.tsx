@@ -1,26 +1,5 @@
 import { Children, isValidElement, useState, type ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import {
-  p,
-  tabsVariant,
-  tabsOrientation,
-  tabsColor,
-  tabsTextColor,
-  tabsSize,
-  tabsFullWidth,
-  tabsIsCentered,
-  tabsShouldSelectOnFocus,
-  tabsOverflowBehavior,
-  tabsOverflowLabel,
-  tabsScrollButtons,
-  tabsShouldShowScrollButtonsOnMobile,
-  tabsHasVisibleScrollbar,
-  tabsBg,
-  tabsSelectedBg,
-  tabsHasDivider,
-  tabsAriaLabel,
-  tabsAs,
-} from '../../utils/test/storiesArgs'
 import { tabsVariantTokens } from '../../utils/test/storiesOptions'
 import { Button } from '../../Button'
 import { Icon } from '../../Icon'
@@ -40,6 +19,7 @@ import type { ThemeComponents } from '@gild-ui/react'
 import { ThemeProvider } from '../../theme/ThemeProvider'
 import { exampleArgs } from '../../utils/test/renderExample'
 import { tabsCatalog } from '@gild-ui/core/catalog/entries'
+import { tabsArgs, tabsArgTypes, tabsControls } from '@gild-ui/shared/stories/Tabs'
 import { Tabs, type TabsProps } from './Tabs'
 
 const resizable = StyleSheet.create({
@@ -53,61 +33,10 @@ const meta: Meta<typeof Tabs> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        'variant',
-        'orientation',
-        'color',
-        'textColor',
-        'size',
-        'fullWidth',
-        'isCentered',
-        'shouldSelectOnFocus',
-        'overflowBehavior',
-        'overflowLabel',
-        'scrollButtons',
-        'shouldShowScrollButtonsOnMobile',
-        'hasVisibleScrollbar',
-        'hasDivider',
-        'bg',
-        'selectedBg',
-        'aria-label',
-        'as',
-        'p',
-      ],
-    },
+    controls: { include: tabsControls },
   },
-  args: {
-    ...exampleArgs(tabsCatalog.example),
-    variant: 'underline',
-    orientation: 'horizontal',
-    color: 'primary',
-    size: 'md',
-    fullWidth: false,
-    isCentered: false,
-    shouldSelectOnFocus: false,
-  },
-  argTypes: {
-    variant: tabsVariant,
-    orientation: tabsOrientation,
-    color: tabsColor,
-    textColor: tabsTextColor,
-    size: tabsSize,
-    fullWidth: tabsFullWidth,
-    isCentered: tabsIsCentered,
-    shouldSelectOnFocus: tabsShouldSelectOnFocus,
-    overflowBehavior: tabsOverflowBehavior,
-    overflowLabel: tabsOverflowLabel,
-    scrollButtons: tabsScrollButtons,
-    shouldShowScrollButtonsOnMobile: tabsShouldShowScrollButtonsOnMobile,
-    hasVisibleScrollbar: tabsHasVisibleScrollbar,
-    bg: tabsBg,
-    selectedBg: tabsSelectedBg,
-    hasDivider: tabsHasDivider,
-    'aria-label': tabsAriaLabel,
-    as: tabsAs,
-    p,
-  },
+  args: { ...exampleArgs(tabsCatalog.example), ...tabsArgs },
+  argTypes: tabsArgTypes,
 }
 
 export default meta

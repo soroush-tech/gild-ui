@@ -1,6 +1,6 @@
 # ThemeProvider
 
-Provides exactly **one** theme to the tree - a thin wrapper over the engine's provider plus the optional `defaults` merge. It has no opinion about how many themes you have or how you switch between them: mode toggling is app state, not the provider's (see [`docs/theming.md`](../../docs/theming.md)).
+Provides the theme of the tree - one theme (`theme`), or all of the app's themes and a switch between them (`themes`) - a thin wrapper over the engine's provider plus the optional `defaults` merge (see [`docs/theming.md`](../../docs/theming.md)).
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
@@ -10,6 +10,9 @@ import { ThemeProvider } from '@gild-ui/react'
 
 // Your theme - written from scratch or extended from a built-in via createTheme.
 <ThemeProvider theme={brandDark}>{app}</ThemeProvider>
+
+// All of your themes: the page shows the one the visitor chose (`useSwitchTheme`).
+<ThemeProvider themes={themes} defaultTheme="system">{app}</ThemeProvider>
 ```
 
 ---
@@ -19,23 +22,39 @@ import { ThemeProvider } from '@gild-ui/react'
 | Prop       | Type            | Default         | Description                                                                               |
 | ---------- | --------------- | --------------- | ----------------------------------------------------------------------------------------- |
 | `children` | `ReactNode`     | -               | Required child tree                                                                       |
-| `theme`    | `Theme`         | built-in `dark` | The active theme. Bring one, or many managed by your own state.                           |
+| `theme`    | `Theme`         | built-in `dark` | The active theme; beside `themes`, the name to show, which then ignores the switch.       |
 | `defaults` | `ThemeDefaults` | -               | Component default token/variant keys, merged into the theme (e.g. `{ size: 'compact' }`). |
+
+Given all of the app's themes:
+
+| Prop           | Type                            | Default          | Description                                                                                  |
+| -------------- | ------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
+| `themes`       | `{ [name]: Theme }`             | -                | Every theme, by name (`defineThemes`'s result); `system` is no name.                         |
+| `defaultTheme` | a name, or `'system'`           | -                | The name shown while none is chosen; required on the outermost provider.                     |
+| `switchKey`    | `string`                        | -                | A provider inside another one: a switch of its own, which `useSwitchTheme(switchKey)` reads. |
+| `colorSchemes` | `{ [name]: 'light' \| 'dark' }` | each theme's own | The colour scheme of a name, where it is not its theme's `colorScheme`.                      |
+| `system`       | `{ light, dark }`               | `light`, `dark`  | The names `'system'` picks.                                                                  |
+| `attribute`    | `` `data-${string}` ``          | `data-theme`     | The attribute of `<html>` that holds the name.                                               |
+| `storageKey`   | `string`                        | `umber-theme`    | The `localStorage` key of the choice.                                                        |
 
 When `defaults` is provided, the provider merges it into the theme via `createTheme(theme, { defaults })` (memoized). Otherwise the theme passes through untouched.
 
 Server component: it renders in a React Server Component, with no client code.
 
-## Mode switching
+## Switching
 
-Owned by the consumer - hold the state and pass the active theme:
+Give the provider `themes`, render `ThemeScript` with the same names in the head of the page, and switch with `useSwitchTheme()`: the stored choice is on the page before its first paint, and a switch changes CSS variables only, so no styled component renders again.
 
 ```tsx
-const [isDark, setIsDark] = useState(true)
-<ThemeProvider theme={isDark ? dark : light}>{app}</ThemeProvider>
+<ThemeScript names={['light', 'dark']} defaultTheme="system" />
+
+<ThemeProvider themes={themes} defaultTheme="system">{app}</ThemeProvider>
+
+const [name, setTheme] = useSwitchTheme()
+setTheme('dark')
 ```
 
-The web app's reference implementation is `apps/web/src/theme/ThemeModeProvider.tsx` (context + `useThemeMode()` + the brand theme pair).
+See [Several themes and a switch](../../docs/theming.md#several-themes-and-a-switch).
 
 ## The default theme - the theme of server components
 

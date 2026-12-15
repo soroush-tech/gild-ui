@@ -22,7 +22,7 @@ const taskItem = StyleSheet.create({ item: { listStyleType: 'none' } })
 
 /**
  * Element map for MDX content - mirrors the markdown package's Preview map, so `.mdx`
- * pages and runtime-rendered `.md` files produce the same design-system output.
+ * pages and runtime-rendered `.md` files produce the same Gild UI output.
  * `Readme` (here) and `StoryDemo` (on the components route) are injected so content
  * files never import anything themselves.
  */

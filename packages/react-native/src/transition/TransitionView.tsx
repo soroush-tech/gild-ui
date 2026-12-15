@@ -1,0 +1,73 @@
+import {
+  useRef,
+  type ComponentRef,
+  type ComponentType,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import type { View } from 'react-native'
+import type { TransitionStatus } from '@gild-ui/shared/props/Transition'
+import { useTheme } from '../../../react/src/styleEngine'
+import { useTransition, type TransitionProps } from '../../../react/src/utils/useTransition'
+import { useReducedMotion } from './motion'
+
+// What the transitions of a phone share. The web draws the transition on its one child, through
+// the child's `style`; a phone's styles animate only on a component made with a motion style, so a
+// phone's transition is a `View` of its own around the child, made with one, and the child is drawn
+// as it is. The state, the timing and the callbacks are the web's `useTransition`.
+
+/** What the `View` of a transition is given: where it is, how long and how smoothly it moves. */
+export interface TransitionViewProps {
+  ref: RefObject<ComponentRef<typeof View> | null>
+  status: TransitionStatus
+  duration: number
+  easing: string
+  'aria-hidden'?: boolean
+  children: ReactNode
+}
+
+/**
+ * The part every transition of a phone shares: the status of the web's `useTransition` (with no
+ * time for a user who asked for less motion), and `Root` - the transition's `View` - drawn for it
+ * around the child, with `extra` props of the transition's own. Null while unmounted. The node the
+ * callbacks are told of is the native view of `Root`.
+ */
+export function TransitionView<Extra extends object>({
+  Root,
+  extra,
+  children,
+  isShown = false,
+  shouldAppear = true,
+  shouldMountOnEnter = false,
+  shouldUnmountOnExit = false,
+  timeout,
+  easing = 'standard',
+  ...callbacks
+}: Readonly<TransitionProps & { Root: ComponentType<TransitionViewProps & Extra>; extra: Extra }>) {
+  const theme = useTheme()
+  const isReduced = useReducedMotion()
+  const nodeRef = useRef<ComponentRef<typeof View>>(null)
+  const { status, duration } = useTransition({
+    ...callbacks,
+    isShown,
+    shouldAppear,
+    shouldMountOnEnter,
+    shouldUnmountOnExit,
+    timeout: isReduced ? 0 : (timeout ?? theme.transitions.duration.standard),
+    // The callbacks are told of the native view: the props, the web's, name it an `HTMLElement`.
+    nodeRef: nodeRef as unknown as RefObject<HTMLElement | null>,
+  })
+  if (status === 'unmounted') return null
+  return (
+    <Root
+      {...extra}
+      ref={nodeRef}
+      status={status}
+      duration={duration}
+      easing={theme.transitions.easing[easing]}
+      aria-hidden={status === 'exited' || undefined}
+    >
+      {children}
+    </Root>
+  )
+}

@@ -126,6 +126,7 @@ export const Dimensions = {
 export const AccessibilityInfo = {
   isReduceMotionEnabled: vi.fn(() => Promise.resolve(false)),
   addEventListener: vi.fn((_name: string, handler: Handler) => accessibility.add(handler)),
+  sendAccessibilityEvent: vi.fn(),
 }
 
 export const StyleSheet = {

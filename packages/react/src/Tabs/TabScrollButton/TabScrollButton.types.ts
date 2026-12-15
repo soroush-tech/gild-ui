@@ -1,17 +1,21 @@
-import type { ThemeText, ThemeColor } from '@gild-ui/core/theme'
-import type { ComponentConfig } from '../../theme/themes'
+import type { MouseEvent, ReactNode } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { TabScrollButtonOwnProps } from '@gild-ui/shared/props/TabScrollButton'
 
-/** The defaults a theme may set for every `TabScrollButton`. */
-export interface TabScrollButtonOwnerState {
-  color?: ThemeColor
-  textColor?: keyof ThemeText
-}
-
-/** The slots of TabScrollButton a theme can style with `styleOverrides`. */
-export type TabScrollButtonSlot = 'root'
-
-/** What `theme.components.TabScrollButton` takes. */
-export type TabScrollButtonThemeConfig = ComponentConfig<
+export type {
   TabScrollButtonOwnerState,
-  TabScrollButtonSlot
->
+  TabScrollButtonSlot,
+  TabScrollButtonThemeConfig,
+  TabScrollDirection,
+} from '@gild-ui/shared/props/TabScrollButton'
+
+export interface TabScrollButtonProps extends TabScrollButtonOwnProps {
+  /** Fired when it is pressed. In a `Tabs`, it scrolls the row by its visible size. */
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  /** What it shows. Default: a chevron pointing the way it scrolls. */
+  children?: ReactNode
+  className?: string
+  /** Overrides the CSS of the button: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
+  'data-testid'?: string
+}

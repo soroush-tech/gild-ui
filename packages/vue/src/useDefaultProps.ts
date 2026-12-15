@@ -1,6 +1,6 @@
 import { computed, type ComputedRef } from 'vue'
 import { useTheme } from '@umber-style/vue'
-import type { ThemeComponents } from '../../react/src/theme/themes'
+import type { ThemeComponents } from './themeComponents'
 
 type DefaultPropsOf<N extends keyof ThemeComponents> = Partial<
   NonNullable<NonNullable<ThemeComponents[N]>['$owner']>

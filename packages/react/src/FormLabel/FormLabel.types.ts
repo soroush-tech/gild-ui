@@ -1,10 +1,13 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { ReactNode } from 'react'
+import type { FormLabelOwnProps } from '@gild-ui/shared/props/FormLabel'
+import type { TypographyProps } from '../Typography'
 
-/** The resolved props FormLabel's styled elements receive - what `ownerState` exposes. */
-export type FormLabelOwnerState = Record<string, unknown>
+export type {
+  FormLabelOwnerState,
+  FormLabelSlot,
+  FormLabelThemeConfig,
+} from '@gild-ui/shared/props/FormLabel'
 
-/** The slots of FormLabel a theme can style with `styleOverrides`. */
-export type FormLabelSlot = 'root'
-
-/** What `theme.components.FormLabel` takes. */
-export type FormLabelThemeConfig = ComponentConfig<FormLabelOwnerState, FormLabelSlot>
+export interface FormLabelProps extends TypographyProps, FormLabelOwnProps {
+  children: ReactNode
+}

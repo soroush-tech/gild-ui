@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { buildChain, orderSteps, targetSteps } from './chain'
+import { buildChain, endOf, orderSteps, startPackages, targetSteps } from './chain'
 import type { MigrationStep } from './step'
-import { STEP_THREE, STEP_TWO, TEST_STEPS } from './testSteps'
+import { STEP_FAMILY, STEP_THREE, STEP_TWO, TEST_STEPS } from './testSteps'
 
 const at = (version: string, name = '@test/a') => ({ package: name, version })
 const ids = (result: ReturnType<typeof buildChain>) =>
@@ -15,6 +15,18 @@ const RENAME: MigrationStep = {
   summary: 'a is b',
   plan: () => [],
 }
+
+describe('startPackages and endOf', () => {
+  it('read the one package a step starts from, or its family, and where an app is after it', () => {
+    expect(startPackages(STEP_TWO)).toEqual(['@test/a'])
+    expect(startPackages(STEP_FAMILY)).toEqual(['@test/a', '@test/b', '@test/c'])
+    expect(endOf(STEP_TWO, at('1.0.0'))).toEqual(at('2.0.0'))
+    expect(endOf(RENAME, at('3.0.0'))).toEqual(at('4.0.0', '@test/b'))
+    // A family moves in place: the app stays on its own package.
+    expect(endOf(STEP_FAMILY, at('3.0.0', '@test/c'))).toEqual(at('4.0.0', '@test/c'))
+    expect(endOf(STEP_FAMILY, at('2.0.0', '@test/z'))).toEqual(at('4.0.0'))
+  })
+})
 
 describe('orderSteps', () => {
   it('orders by the version a step ends on, without changing the list it is given', () => {
@@ -104,6 +116,29 @@ describe('buildChain', () => {
       code: 0,
       message:
         'Already on @test/a 3.0.0-alpha.4, a prerelease of 3.0.0: migrate has nothing to do. Set @test/a, and the packages released with it, to ^3.0.0 and install.',
+    })
+  })
+
+  it('starts a family step from any of its packages, and is there once the app is on one at the target', () => {
+    const steps = [...TEST_STEPS, STEP_FAMILY]
+    expect(ids(buildChain(steps, at('3.1.0', '@test/b')))).toEqual(['test-family-4.0.0'])
+    expect(ids(buildChain(steps, at('1.0.0')))).toEqual([
+      'test-a-2.0.0',
+      'test-a-3.0.0',
+      'test-family-4.0.0',
+    ])
+    expect(buildChain(steps, at('4.0.0', '@test/c'))).toEqual({
+      code: 0,
+      message: 'Already on @test/c 4.0.0: migrate has nothing to do.',
+    })
+    expect(buildChain(steps, at('4.0.0-alpha.1', '@test/b'))).toMatchObject({
+      code: 0,
+      message: expect.stringContaining('Already on @test/b 4.0.0-alpha.1, a prerelease of 4.0.0'),
+    })
+    expect(buildChain([STEP_FAMILY], at('2.0.0', '@test/c'))).toEqual({
+      code: 1,
+      message:
+        'migrate has no step for @test/c 2.0.0. It moves apps on: @test/a 3.x, @test/b 3.x, @test/c 3.x. Move the app to one of those by hand first, then run migrate again.',
     })
   })
 

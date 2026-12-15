@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { formSizeTokens, formColorTokens, textColorTokens } from '../utils/test/storiesOptions'
+import { formArgTypes, formControls } from '@gild-ui/shared/stories/Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { FormHelperText } from '../FormHelperText'
@@ -26,39 +26,9 @@ const meta: Meta<typeof Form> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: { include: ['size', 'color', 'textColor', 'disabled', 'fullWidth'] },
+    controls: { include: formControls },
   },
-  argTypes: {
-    size: {
-      control: { type: 'select' },
-      options: formSizeTokens,
-      description: 'Default control size for every field.',
-      table: { category: 'Visual', defaultValue: { summary: 'md' } },
-    },
-    color: {
-      control: { type: 'select' },
-      options: formColorTokens,
-      description: 'Default accent color for every field.',
-      table: { category: 'Visual' },
-    },
-    textColor: {
-      control: { type: 'select' },
-      options: textColorTokens,
-      description:
-        "Default text color for every field's label/helper/input - resolves against `theme.text`.",
-      table: { category: 'Visual' },
-    },
-    disabled: {
-      control: 'boolean',
-      description: 'Disables every field.',
-      table: { category: 'State', defaultValue: { summary: 'false' } },
-    },
-    fullWidth: {
-      control: 'boolean',
-      description: 'Stretches every field to fill its container.',
-      table: { category: 'Layout', defaultValue: { summary: 'false' } },
-    },
-  },
+  argTypes: formArgTypes,
 }
 
 export default meta
@@ -123,7 +93,7 @@ function Plans() {
 // One of every input, each in the form's defaults - its size, color, disabled and width.
 export const EveryInput: Story = {
   args: { size: 'md', color: 'primary', fullWidth: true },
-  parameters: { controls: { include: ['size', 'color', 'textColor', 'disabled', 'fullWidth'] } },
+  parameters: { controls: { include: formControls } },
   render: (args) => (
     <Form {...args} onSubmit={(event) => event.preventDefault()}>
       <Flex flexDirection="column" gap={4} maxWidth="520px">

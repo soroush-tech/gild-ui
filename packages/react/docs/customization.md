@@ -40,9 +40,9 @@ declare module '@gild-ui/core/theme' {
 }
 ```
 
-`defineThemes` returns new theme objects, each with the one shared `components` object; it changes none of its arguments. See [theming.md](./theming.md#defining-and-registering-your-themes) for the registration and its limits.
+`defineThemes` returns new theme objects, each with the one shared `components` object; it changes none of its arguments. A look a theme adds (`variant: 'dashed'`) needs the registration: see [when the themes need a registration](./theming.md#when-the-themes-need-a-registration), and [theming.md](./theming.md#defining-and-registering-your-themes) for its limits.
 
-The `Theme/Customization` Storybook story renders all three mechanisms under a customized theme and is locked by Chromatic - it is the living contract.
+The `Theme/Customization` Storybook story renders all three mechanisms under a customized theme - it is the living contract.
 
 Every styled element is registered - the `ThemeComponents` interface is the authoritative key/slot list: it is generated from the component folders, each of which holds its own `<Name>.types.ts` (`<Name>OwnerState`, `<Name>Slot`, `<Name>ThemeConfig`), so `styleOverrides` reaches every root and every sub-element slot (Switch's `track`/`thumb`/`input`, Select's `listbox`, LinearProgress's bars, ...), including the layout primitives `View`/`Flex`/`Grid`. Two cautions: an override on `View`/`Flex`/`Grid` cascades into the internals of every composed component (use those keys for app-wide policy only), and hidden/structural slots (`input`, `valueGhost`, `positioner`) carry accessibility or layout behavior - restyle their looks, not their geometry/visibility. Note that `defaultProps` is honored only by components that resolve props through `useDefaultProps` (currently `Breadcrumbs`, `Button`, `Card`, `Pressable`, `Rating`, `NumberInput`, `RangeInput`, `TransferList`, `Collapse`, `FabMenu`, `ScrollArea`, `Autocomplete`, `Tooltip`, `Snackbar`, `Fab`, `Alert`, `Badge`, `Chip`, `Accordion`, `AccordionSummary`, `AccordionGroup`, `Tabs`, `Tab`, `TabScrollButton`, `TabPanel`, `Menu`, `ContextMenu`, `MenuList` and `MenuItem`); everywhere else, use `styleOverrides`/`variants`.
 

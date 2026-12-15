@@ -4,21 +4,10 @@ import { cloneElement, useRef, type CSSProperties, type ReactElement, type Ref }
 import { useMergedRefs } from '@gild-ui/hooks/useMergedRefs'
 import { getElementRef } from './getElementRef'
 import { useTheme } from '../styleEngine'
-import {
-  useTransition,
-  type TransitionCallbacks,
-  type TransitionProps,
-  type TransitionStatus,
-} from './useTransition'
+import type { TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
+import { useTransition, type TransitionCallbacks, type TransitionProps } from './useTransition'
 
-/** What a transition's style is drawn from: where it is, and how long and how smoothly it moves. */
-export interface TransitionStyleContext {
-  status: TransitionStatus
-  /** Milliseconds, for this way - nil for a user who asked for less motion. */
-  duration: number
-  /** The CSS timing function. */
-  easing: string
-}
+export type { TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
 
 const chain =
   (

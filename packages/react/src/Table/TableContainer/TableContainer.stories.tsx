@@ -1,24 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import {
-  bg,
-  opacity,
-  cursor,
-  p,
-  m,
-  width,
-  height,
-  minWidth,
-  minHeight,
-  maxWidth,
-  maxHeight,
-  display,
-  position,
-  border,
-  borderWidth,
-  borderStyle,
-  borderColor,
-  borderRadius,
-} from '../../utils/test/storiesArgs'
+import { tableContainerArgTypes, tableContainerControls } from '@gild-ui/shared/stories/Table'
 import { StyleSheet } from '../../style/styled'
 import { Table } from '../Table'
 import { TableHead } from '../TableHead'
@@ -37,53 +18,9 @@ const meta: Meta<typeof TableContainer> = {
   tags: ['autodocs'],
   parameters: {
     layout: 'padded',
-    controls: {
-      include: [
-        // visual
-        'bg',
-        'opacity',
-        'cursor',
-        // space
-        'p',
-        'm',
-        // layout
-        'width',
-        'height',
-        'minWidth',
-        'minHeight',
-        'maxWidth',
-        'maxHeight',
-        'display',
-        'position',
-        // border
-        'border',
-        'borderWidth',
-        'borderStyle',
-        'borderColor',
-        'borderRadius',
-      ],
-    },
+    controls: { include: tableContainerControls },
   },
-  argTypes: {
-    bg,
-    opacity,
-    cursor,
-    p,
-    m,
-    width,
-    height,
-    minWidth,
-    minHeight,
-    maxWidth,
-    maxHeight,
-    display,
-    position,
-    border,
-    borderWidth,
-    borderStyle,
-    borderColor,
-    borderRadius,
-  },
+  argTypes: tableContainerArgTypes,
 }
 
 export default meta

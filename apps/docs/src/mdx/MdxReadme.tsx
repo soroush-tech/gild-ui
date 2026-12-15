@@ -1,4 +1,4 @@
-import { allDocComponents } from 'src/common/nav'
+import { allDocComponents, readmeFileOf } from 'src/common/nav'
 import { Readme } from 'src/common/Readme/Readme'
 import { splitReadme } from '@gild-ui/docs-content'
 import { splitAccessibility } from 'src/common/readmeText'
@@ -16,10 +16,11 @@ export function MdxReadme({ of, part = 'full' }: Readonly<MdxReadmeProps>) {
   const item = allDocComponents.find((component) => component.name === of)
   if (!item) throw new Error(`Unknown component "${of}" - register it in src/common/nav.ts`)
   const source = readmeForSlug(item.slug)
-  if (part === 'full') return <Readme source={source} />
+  const file = readmeFileOf(item)
+  if (part === 'full') return <Readme source={source} file={file} />
   const sections = splitReadme(source)
   // The accessibility notes of a component are on its own tab; a family member has no page of its own.
   const text = item.family ? sections[part] : splitAccessibility(sections[part]).rest
   // The MDX page owns its own heading, so section renders drop the README chrome.
-  return <Readme source={text} stripChrome={part === 'intro'} />
+  return <Readme source={text} file={file} stripChrome={part === 'intro'} />
 }

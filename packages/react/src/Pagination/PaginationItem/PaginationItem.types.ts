@@ -1,13 +1,29 @@
-import type { ComponentConfig } from '../../theme/themes'
+import type { ButtonHTMLAttributes, ElementType, ReactNode } from 'react'
+import type { SlotProps, StyleOverride } from '#overrides'
+import type {
+  PaginationItemOwnProps,
+  PaginationItemSlot,
+} from '@gild-ui/shared/props/PaginationItem'
 
-/** The resolved props PaginationItem's styled elements receive - what `ownerState` exposes. */
-export type PaginationItemOwnerState = Record<string, unknown>
-
-/** The slots of PaginationItem a theme can style with `styleOverrides`. */
-export type PaginationItemSlot = 'root' | 'ellipsis'
-
-/** What `theme.components.PaginationItem` takes. */
-export type PaginationItemThemeConfig = ComponentConfig<
+export type {
+  PaginationItemColor,
   PaginationItemOwnerState,
-  PaginationItemSlot
->
+  PaginationItemShape,
+  PaginationItemSize,
+  PaginationItemSlot,
+  PaginationItemThemeConfig,
+  PaginationItemVariant,
+} from '@gild-ui/shared/props/PaginationItem'
+
+export interface PaginationItemProps
+  extends
+    Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color' | 'type' | 'style'>,
+    PaginationItemOwnProps {
+  /** The page number/content for `type="page"`. */
+  page?: ReactNode
+  as?: ElementType
+  /** Overrides the CSS of the item: an entry of `StyleSheet.create`, or a list of them. It wins over the style of the slot it lands on. An ellipsis item draws no `root`, so it lands on `ellipsis`. */
+  style?: StyleOverride
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
+  slotProps?: SlotProps<PaginationItemSlot>
+}

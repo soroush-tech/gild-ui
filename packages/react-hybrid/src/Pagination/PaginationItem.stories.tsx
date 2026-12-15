@@ -1,0 +1,39 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import {
+  paginationItemArgTypes,
+  paginationItemControls,
+} from '@gild-ui/shared/stories/PaginationItem'
+import { Flex } from '../Flex'
+import { PaginationItem } from './PaginationItem'
+
+const meta: Meta<typeof PaginationItem> = {
+  title: 'Theme/Pagination/PaginationItem',
+  component: PaginationItem,
+  tags: ['autodocs'],
+  parameters: {
+    layout: 'centered',
+    controls: { include: paginationItemControls },
+  },
+  args: { page: 1 },
+  argTypes: paginationItemArgTypes,
+}
+
+export default meta
+type Story = StoryObj<typeof PaginationItem>
+
+export const Default: Story = {}
+
+export const AllTypes: Story = {
+  render: () => (
+    <Flex flexDirection="row" gap={2} alignItems="center">
+      <PaginationItem type="first" />
+      <PaginationItem type="previous" />
+      <PaginationItem page={1} />
+      <PaginationItem page={2} isSelected />
+      <PaginationItem type="start-ellipsis" />
+      <PaginationItem page={9} />
+      <PaginationItem type="next" />
+      <PaginationItem type="last" />
+    </Flex>
+  ),
+}

@@ -1,10 +1,18 @@
-import type { ComponentConfig } from '../theme/themes'
+import type { SlotProps } from '#overrides'
+import type { AvatarOmittedProps, AvatarOwnProps, AvatarSlot } from '@gild-ui/shared/props/Avatar'
+import type { FlexProps } from '../Flex/Flex.types'
 
-/** The resolved props Avatar's styled elements receive - what `ownerState` exposes. */
-export type AvatarOwnerState = Record<string, unknown>
+export type {
+  AvatarVariant,
+  AvatarSize,
+  AvatarRingColor,
+  AvatarRingWidth,
+  AvatarOwnerState,
+  AvatarSlot,
+  AvatarThemeConfig,
+} from '@gild-ui/shared/props/Avatar'
 
-/** The slots of Avatar a theme can style with `styleOverrides`. */
-export type AvatarSlot = 'root' | 'img'
-
-/** What `theme.components.Avatar` takes. */
-export type AvatarThemeConfig = ComponentConfig<AvatarOwnerState, AvatarSlot>
+export interface AvatarProps extends Omit<FlexProps, AvatarOmittedProps>, AvatarOwnProps {
+  /** Overrides for the slots a theme can style: `style`, `className`, `data-*` and `aria-*`. */
+  slotProps?: SlotProps<AvatarSlot>
+}

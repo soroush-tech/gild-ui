@@ -1,3 +1,3 @@
 'use client'
 
-export { ThemeProvider } from '../theme/ThemeProvider'
+export { ThemeProvider, type ThemeSetProviderProps } from '../theme/ThemeProvider'

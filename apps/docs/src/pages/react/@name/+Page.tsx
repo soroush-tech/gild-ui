@@ -30,6 +30,7 @@ export default function Page() {
     return (
       <DocPage
         source={entryDoc(routeParams.name)}
+        file={`packages/react/docs/${entryGuides[routeParams.name]}`}
         importLine={entryImportLines[routeParams.name]}
       />
     )

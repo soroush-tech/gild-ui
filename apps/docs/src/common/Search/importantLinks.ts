@@ -16,10 +16,12 @@ const IMPORTANT: Record<SectionNav['pkg'], string[]> = {
     'Menu',
   ],
   markdown: ['Overview', 'Preview', 'Editor', 'LiveEdit', 'CodeBlock'],
-  mcp: ['Overview', 'Releases'],
-  'ui-spec': ['Overview', 'Releases'],
+  vue: ['Overview', 'Button', 'TextInput', 'Modal', 'Releases'],
+  'vue-markdown': ['Overview', 'Preview', 'CodeBlock', 'Releases'],
+  'react-native': ['Overview', 'Button', 'TextInput', 'Modal', 'Releases'],
+  'react-native-markdown': ['Overview', 'Preview', 'CodeBlock', 'Releases'],
+  'react-hybrid': ['Overview', 'Button', 'TextInput', 'ThemeProvider', 'Releases'],
   cli: ['Overview', 'Releases'],
-  'styled-system': ['Overview'],
 }
 
 /** The most important pages of a section, in the order its readers want them. */

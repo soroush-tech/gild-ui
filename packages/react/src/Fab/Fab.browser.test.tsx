@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
-import { darkTheme } from '../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { View } from '../View'
 import { Fab, type FabProps } from './Fab'

@@ -1,21 +1,24 @@
-import type { ThemeColor } from '@gild-ui/core/theme'
-import type { ComponentConfig } from '../theme/themes'
+import type { ButtonHTMLAttributes, ElementType } from 'react'
+import type { StyleOverride } from '#overrides'
+import type { PressableOwnProps } from '@gild-ui/shared/props/Pressable'
 
-/**
- * Pressable's resolved props / theme-settable defaults. Only the three keys it
- * actually resolves through `useDefaultProps` - the disabled state reaches the
- * styled root as `isDisabled` and is never read from here, so exposing it would
- * promise theme authors an override that does nothing.
- */
-export interface PressableOwnerState {
-  feedback?: 'none' | 'opacity' | 'highlight'
-  color?: ThemeColor
-  /** Opacity held content fades to under `feedback: 'opacity'`. */
-  activeOpacity?: number
+export type {
+  PressableColor,
+  PressableFeedback,
+  PressableOwnerState,
+  PressableSlot,
+  PressableThemeConfig,
+} from '@gild-ui/shared/props/Pressable'
+
+export interface PressableProps
+  extends Omit<ButtonHTMLAttributes<HTMLElement>, 'color' | 'style'>, PressableOwnProps {
+  /**
+   * Element to render. Default: `'div'` - which still behaves as a button
+   * (`role`, tab stop, Enter/Space) because a `<button>` may not legally contain
+   * links, buttons, or block-level content. Pass `'button'` for a native button
+   * when the content is phrasing-only, or any other tag you need.
+   */
+  as?: ElementType
+  /** Overrides the CSS of the root: an entry of `StyleSheet.create`, or a list of them. */
+  style?: StyleOverride
 }
-
-/** The slots of Pressable a theme can style with `styleOverrides`. */
-export type PressableSlot = 'root'
-
-/** What `theme.components.Pressable` takes. */
-export type PressableThemeConfig = ComponentConfig<PressableOwnerState, PressableSlot>

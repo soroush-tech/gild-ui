@@ -2,3 +2,4 @@
 // pulls `node:fs` in.
 export * from './repoRoot'
 export * from './loadReadme'
+export * from './platformComponents'

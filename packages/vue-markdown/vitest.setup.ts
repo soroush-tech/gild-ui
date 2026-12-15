@@ -1,6 +1,6 @@
 import { resetForTests } from '@umber-style/vue/testing'
 import { darkTheme, createTheme } from '@gild-ui/core/theme'
-import { syntaxLight } from '@gild-ui/react-markdown/CodeBlock'
+import { syntaxLight } from '@gild-ui/shared/markdown/codeBlockData'
 import { afterEach, beforeEach } from 'vitest'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { configure } from '@gild-ui/vue/engine'

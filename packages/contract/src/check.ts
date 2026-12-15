@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { ensureBuilt } from './build'
 import { isMet, judge, summary } from './expected'
 import type { Expected, Result } from './expected'
+import { checkLayers } from './layers'
 import { checkList } from './lists'
 import { listPrograms, runProgram } from './programs'
 
@@ -18,6 +19,7 @@ export const LISTED = [
   'react-markdown',
   'react-native',
   'react-native-markdown',
+  'react-hybrid',
   'vue',
   'vue-markdown',
 ]
@@ -25,7 +27,10 @@ export const LISTED = [
 /** The packages whose build the checks read, dependencies first. */
 export const BUILT = LISTED
 
-/** Builds what is stale, then runs every export-list check and every type-test program, and holds the failing set to `expected-failures.json`. */
+/**
+ * Builds what is stale, then runs every export-list check, every type-test program and every guard of
+ * the layers (`layers.ts`), and holds the failing set to `expected-failures.json`.
+ */
 export const checkAll = async () => {
   const built = ensureBuilt(packagesDir, BUILT)
   const results: Result[] = LISTED.map((name) => {
@@ -37,7 +42,14 @@ export const checkAll = async () => {
   })
   const programs = join(contractDir, 'type-tests')
   const typed = await Promise.all(listPrograms(programs).map((name) => runProgram(programs, name)))
-  results.push(...typed.map((r) => ({ ...r, name: `types/${r.name}` })))
+  results.push(
+    ...typed.map((r) => ({ ...r, name: `types/${r.name}` })),
+    ...checkLayers(packagesDir).map(({ name, problems }) => ({
+      name: `guards/${name}`,
+      ok: !problems.length,
+      detail: problems.join('\n'),
+    }))
+  )
   const expected = JSON.parse(
     readFileSync(join(contractDir, 'expected-failures.json'), 'utf8')
   ) as Record<string, Expected>

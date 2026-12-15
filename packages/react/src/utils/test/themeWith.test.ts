@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { darkTheme } from '../../theme/themes'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { themeWith } from './themeWith'
 
 describe('themeWith', () => {
