@@ -13,6 +13,7 @@ import {
   type SharedStyleObject,
   type StyleTheme,
 } from '../engine/styleEngine'
+import { splitLengths } from '../style/lengths'
 import { namesStates, onState } from '../style/states'
 
 /**
@@ -32,20 +33,25 @@ export const sidebarRailStyles: SharedStyleFunction<StyleTheme, SidebarRailStyle
   expandedWidth,
   collapsedWidth,
   stackedWidth,
-}) =>
-  railLayout === 'stacked'
-    ? { width: stackedWidth, alignItems: 'center' }
-    : {
-        width: isOpen ? expandedWidth : collapsedWidth,
-        web: {
-          overflowX: 'hidden',
-          transitionProperty: 'width',
-          transitionDuration: '200ms',
-          transitionTimingFunction: 'ease',
-          '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
-        },
-        native: { overflow: 'hidden' },
-      }
+}) => {
+  if (railLayout === 'stacked') {
+    const { shared, web } = splitLengths({ width: stackedWidth })
+    return { ...shared, alignItems: 'center', web }
+  }
+  const { shared, web } = splitLengths({ width: isOpen ? expandedWidth : collapsedWidth })
+  return {
+    ...shared,
+    web: {
+      ...web,
+      overflowX: 'hidden',
+      transitionProperty: 'width',
+      transitionDuration: '200ms',
+      transitionTimingFunction: 'ease',
+      '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
+    },
+    native: { overflow: 'hidden' },
+  }
+}
 
 /** What the panel's styles read: whether no item shows its content in it. */
 export interface SidebarPanelStyleProps {

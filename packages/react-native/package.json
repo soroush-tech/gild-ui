@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react-native",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Gild UI for React Native: the same components, props and themes as @gild-ui/react, drawn with the platform views of iOS and Android, one entry point each.",
   "keywords": [
     "design-system",
@@ -811,10 +811,10 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/core": "0.16.1",
-    "@umber-style/is-prop-valid": "0.16.1",
-    "@umber-style/react-native": "0.16.1",
-    "@umber-style/rtl": "0.16.1"
+    "@umber-style/core": "0.17.0-alpha.1",
+    "@umber-style/is-prop-valid": "0.17.0-alpha.1",
+    "@umber-style/react-native": "0.17.0-alpha.1",
+    "@umber-style/rtl": "0.17.0-alpha.1"
   },
   "peerDependencies": {
     "react": "^19.2.8",

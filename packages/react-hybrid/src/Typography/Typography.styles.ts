@@ -3,7 +3,6 @@ import {
   multiply,
   type SharedProperties,
   type SharedStyleFunction,
-  type SharedStyleValue,
   type StyleTheme,
 } from '../engine/styleEngine'
 
@@ -15,9 +14,6 @@ export interface TypographyStyleProps {
 }
 
 type TypographyStyle = SharedStyleFunction<StyleTheme, TypographyStyleProps>
-
-/** A weight both platforms draw: a phone types it as the nine steps, which a theme's weights are. */
-type FontWeight = Exclude<SharedProperties['fontWeight'], SharedStyleValue | undefined>
 
 /** The cases a phone draws; any other (`inherit`, `full-width`) is the web's alone. */
 type TextCase = Extract<SharedProperties['textTransform'], string>
@@ -31,7 +27,7 @@ const typographyVariant: TypographyStyle = ({ variant = 'body1', theme }) => {
     ...(fontSize !== undefined && { fontSize: theme.fontSizes[fontSize] }),
     ...(fontWeight && {
       // The theme's weights are the nine steps, typed as any number.
-      fontWeight: theme.fontWeights[fontWeight as keyof StyleTheme['fontWeights']] as FontWeight,
+      fontWeight: theme.fontWeights[fontWeight as keyof StyleTheme['fontWeights']],
     }),
     ...(letterSpacing && {
       letterSpacing: theme.letterSpacings[letterSpacing as keyof StyleTheme['letterSpacings']],

@@ -11,6 +11,7 @@ import {
   type SharedStyleObject,
   type StyleTheme,
 } from '../engine/styleEngine'
+import { splitLengths } from '../style/lengths'
 
 // Opacity fade - size-independent, so every skeleton on the page reads identically.
 const pulse = keyframes({
@@ -87,12 +88,16 @@ const animationStyle: SkeletonStyle = ({ animation, theme }) => {
 
 // The size given, a key not given left out (on a phone an undefined value replaces an earlier one); a
 // text one line high; with a content and no width, the width of the content.
-const dimensionStyle: SkeletonStyle = ({ width, height, variant, hasChildren }) => ({
-  ...(width !== undefined && { width }),
-  ...(height === undefined ? variant === 'text' && { height: 'auto' } : { height }),
-  ...(width === undefined &&
-    hasChildren && { web: { width: 'fit-content' }, native: { alignSelf: 'flex-start' } }),
-})
+const dimensionStyle: SkeletonStyle = ({ width, height, variant, hasChildren }) => {
+  const { shared, web } = splitLengths({ width, height })
+  const isContentWide = width === undefined && hasChildren
+  return {
+    ...shared,
+    ...(height === undefined && variant === 'text' && { height: 'auto' }),
+    web: { ...web, ...(isContentWide && { width: 'fit-content' }) },
+    ...(isContentWide && { native: { alignSelf: 'flex-start' } }),
+  }
+}
 
 /** The styles of the root, in the order they are written. */
 export const skeletonStyles = [

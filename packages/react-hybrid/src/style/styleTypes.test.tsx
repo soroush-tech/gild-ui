@@ -49,11 +49,14 @@ describe('the style types', () => {
     expect(Object.keys(sheet)).toEqual(['grid', 'flex'])
   })
 
-  it('cannot tell a length with a unit from a length: a phone types a dimension as any string', () => {
-    // React Native types a dimension as `number | string`, so `10px` compiles; the binding for phones
-    // warns about it in development. A unit string goes in `web`.
-    const style: SharedStyleObject = { padding: '10px' }
-    expect(style).toEqual({ padding: '10px' })
+  it('takes a length both platforms draw, and leaves any other unit to web', () => {
+    // A shared length is a number, a percentage or a length in rem: one spelling for each, which both
+    // platforms read alike. `10px` is the number 10, and any other unit goes in `web`.
+    const style: SharedStyleObject = { padding: 10, width: '50%', height: '14rem' }
+    // @ts-expect-error a length in px is written as its number
+    const inPixels: SharedStyleObject = { padding: '10px' }
+    const onTheWeb: SharedStyleObject = { web: { padding: '10px' } }
+    expect([style, inPixels, onTheWeb]).toHaveLength(3)
   })
 
   it('give a style function the lengths of the theme as numbers', () => {

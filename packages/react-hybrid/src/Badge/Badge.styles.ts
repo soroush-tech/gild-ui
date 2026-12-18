@@ -1,16 +1,7 @@
 import type { BadgeMarkStyleProps } from '@gild-ui/shared/styles/Badge'
-import type {
-  SharedProperties,
-  SharedStyleFunction,
-  SharedStyleObject,
-  SharedStyleValue,
-  StyleTheme,
-} from '../engine/styleEngine'
+import type { SharedStyleFunction, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
 
 type MarkProps = Omit<BadgeMarkStyleProps, 'theme'>
-
-/** A weight both platforms draw: a phone types it as the nine steps, which a theme's weights are. */
-type FontWeight = Exclude<SharedProperties['fontWeight'], SharedStyleValue | undefined>
 
 /** The root: a box the size of what it sits over, which the badge is placed against. */
 export const badgeRootStyles: SharedStyleObject = {
@@ -76,15 +67,18 @@ export const badgeMarkStyles: SharedStyleFunction<
   },
 })
 
-/** The count on a phone, in the contrast colour of the badge and its font; the web's inherits them. */
+/**
+ * The count in the badge's weight; on a phone also in its contrast colour and size, which the web's
+ * inherits from the mark.
+ */
 export const badgeCountStyles: SharedStyleFunction<StyleTheme, Pick<MarkProps, 'color'>> = ({
   theme,
   color,
 }) => ({
+  fontWeight: theme.fontWeights.medium,
   native: {
     color: theme.palette[color].contrastText,
     fontSize: theme.fontSizes[0],
-    fontWeight: theme.fontWeights.medium as FontWeight,
   },
 })
 
