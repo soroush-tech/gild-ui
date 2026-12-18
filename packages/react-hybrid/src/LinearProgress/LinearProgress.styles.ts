@@ -11,6 +11,7 @@ import {
   type SharedStyleObject,
   type StyleTheme,
 } from '../engine/styleEngine'
+import { splitLengths } from '../style/lengths'
 
 const indeterminateBar1 = keyframes({
   '0%': { left: '-35%', right: '100%' },
@@ -178,9 +179,10 @@ const baseStyle: SharedStyleObject = {
   web: { display: 'block' },
 }
 
-const thicknessStyle: RootStyle = ({ thickness = LINEAR_PROGRESS_THICKNESS }) => ({
-  height: thickness,
-})
+const thicknessStyle: RootStyle = ({ thickness = LINEAR_PROGRESS_THICKNESS }) => {
+  const { shared, web } = splitLengths({ height: thickness })
+  return { ...shared, web }
+}
 
 /** The colour of the palette, as the CSS `color` the parts' `currentColor` reads, on the web. */
 const colorStyle: RootStyle = ({ color: colorProp, theme }) => {

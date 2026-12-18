@@ -8,10 +8,10 @@ import { releaseNotesFor } from './utils/releaseNotesFor'
 describe('releaseNotesFor', () => {
   it('lists the React notes, newest first, from the first release of the package under its name', () => {
     const notes = releaseNotesFor('react')
-    expect(notes.map((note) => note.version)).toEqual(['0.2.0', '0.1.0'])
+    expect(notes.map((note) => note.version)).toEqual(['0.2.1', '0.2.0', '0.1.0'])
     expect(notes[0].version).toBe(PACKAGE_VERSIONS.react)
-    expect(notes[0].body.startsWith('## @gild-ui/react@0.2.0')).toBe(true)
-    expect(notes[1].body.startsWith('## @gild-ui/react@0.1.0')).toBe(true)
+    expect(notes[0].body.startsWith('## @gild-ui/react@0.2.1')).toBe(true)
+    expect(notes[2].body.startsWith('## @gild-ui/react@0.1.0')).toBe(true)
   })
 
   it('fails, naming the section and its folder, when a section has no notes', () => {

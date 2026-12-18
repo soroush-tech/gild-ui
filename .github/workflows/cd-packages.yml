@@ -295,3 +295,6 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/cd-docs.yml
+    # A called workflow sees only the secrets its caller hands it: without this, the deploy job's
+    # CLOUDFLARE_* secrets of the cd-design environment are empty there.
+    secrets: inherit

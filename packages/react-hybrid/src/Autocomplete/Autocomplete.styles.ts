@@ -7,10 +7,8 @@ import { elevationStyle } from '../base/elevation'
 import {
   at,
   state,
-  type SharedProperties,
   type SharedStyleFunction,
   type SharedStyleObject,
-  type SharedStyleValue,
   type StyleTheme,
 } from '../engine/styleEngine'
 import { namesStates, onState } from '../style/states'
@@ -58,9 +56,6 @@ export interface AutocompleteOptionStyleProps {
   isHighlighted: boolean
   isSelected: boolean
 }
-
-/** A weight both platforms draw: a phone types it as the nine steps, which a theme's weights are. */
-type FontWeight = Exclude<SharedProperties['fontWeight'], SharedStyleValue | undefined>
 
 /** The colour of the text: the text colour, else the palette's `main`. */
 export const autocompleteTone = (
@@ -272,7 +267,7 @@ export const autocompleteGroupLabelStyles: SharedStyleFunction<StyleTheme, objec
   paddingBottom: theme.space[1],
   paddingLeft: theme.space[2],
   paddingRight: theme.space[2],
-  fontWeight: theme.fontWeights.semiBold as FontWeight,
+  fontWeight: theme.fontWeights.semiBold,
   color: theme.text.secondary,
   web: { display: 'block' },
 })

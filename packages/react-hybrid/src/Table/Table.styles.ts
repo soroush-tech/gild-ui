@@ -105,12 +105,14 @@ export interface TableCellStyleProps {
 /** The padding of a cell: its size's, or none. */
 const cellPaddingOf = (theme: StyleTheme, size: ThemeSize, cellPadding: TableCellPadding) => {
   const preset = theme.sizes[size]
-  const pad = (step: keyof StyleTheme['space']) => (cellPadding === 'none' ? 0 : theme.space[step])
+  // A size's padding is a step of the scale, never its `auto`, which padding does not take.
+  type PaddingStep = Exclude<keyof StyleTheme['space'], 'auto'>
+  const pad = (step: PaddingStep) => (cellPadding === 'none' ? 0 : theme.space[step])
   return {
-    paddingTop: pad(preset.paddingTop as keyof StyleTheme['space']),
-    paddingBottom: pad(preset.paddingBottom as keyof StyleTheme['space']),
-    paddingLeft: pad(preset.paddingLeft as keyof StyleTheme['space']),
-    paddingRight: pad(preset.paddingRight as keyof StyleTheme['space']),
+    paddingTop: pad(preset.paddingTop as PaddingStep),
+    paddingBottom: pad(preset.paddingBottom as PaddingStep),
+    paddingLeft: pad(preset.paddingLeft as PaddingStep),
+    paddingRight: pad(preset.paddingRight as PaddingStep),
   }
 }
 

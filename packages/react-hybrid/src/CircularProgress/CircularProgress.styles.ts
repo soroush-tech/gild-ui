@@ -14,6 +14,7 @@ import {
   type SharedStyleObject,
   type StyleTheme,
 } from '../engine/styleEngine'
+import { splitLengths } from '../style/lengths'
 
 const rotate = keyframes({
   '0%': { transform: 'rotate(0deg)' },
@@ -46,12 +47,14 @@ const colorStyle: RootStyle = ({ color: colorProp, theme }) => {
 }
 
 /** A square of `size`, in a line of text on the web. */
-const sizeStyle: RootStyle = ({ size = CIRCULAR_PROGRESS_SIZE }) => ({
-  width: size,
-  height: size,
-  flexShrink: 0,
-  web: { display: 'inline-flex', verticalAlign: 'middle' },
-})
+const sizeStyle: RootStyle = ({ size = CIRCULAR_PROGRESS_SIZE }) => {
+  const { shared, web } = splitLengths({ width: size, height: size })
+  return {
+    ...shared,
+    flexShrink: 0,
+    web: { display: 'inline-flex', verticalAlign: 'middle', ...web },
+  }
+}
 
 /** The turn: for an indeterminate ring, or a determinate one that is `spinning`. */
 const rotation: RootStyle = ({ variant = 'indeterminate', spinning, easing = 'linear' }) =>

@@ -1,6 +1,6 @@
 import type { ElementContent } from 'hast'
 import { hostsOf } from '../../vitest.react-native'
-import { renderThemed, theme } from '../testing/render'
+import { phoneTheme as theme, renderThemed } from '../testing/render'
 import { phoneText, renderContent } from './render'
 
 const element = (

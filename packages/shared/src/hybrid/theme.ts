@@ -1,3 +1,4 @@
+import type { SharedTheme } from '@umber-style/core'
 import type { StyleThemeModes, Theme } from '../theme/themes'
 
 // The theme as a style function of a hybrid package reads it, written once for every framework that
@@ -34,17 +35,12 @@ export type HybridLengthScale =
   | 'letterSpacings'
   | 'icon'
 
-/** A length scale as a style function reads it: each step a number, and `auto` the keyword it is. */
-export type HybridLengths<Scale> = { [K in keyof Scale]: K extends 'auto' ? 'auto' : number }
-
-/** A theme with its length scales as numbers (one theme of a union at a time). */
-type HybridOf<T> = { [K in keyof T]: K extends HybridLengthScale ? HybridLengths<T[K]> : T[K] }
-
 /**
- * The theme a style function of a hybrid package is given: the app's theme (`Theme`), with its length
- * scales typed as numbers, and the modes of the parts the engine never writes (`StyleThemeModes`).
+ * The theme a style function of a hybrid package is given: the app's theme (`Theme`) as the engine's
+ * `SharedTheme` types it, each step of the length scales a number and `auto` the keyword it is, and the
+ * modes of the parts the engine never writes (`StyleThemeModes`).
  */
-export type HybridTheme = HybridOf<Theme> & StyleThemeModes
+export type HybridTheme = SharedTheme<Theme, HybridLengthScale> & StyleThemeModes
 
 // A letter spacing is written in em on the web, and a phone has no em: the binding reads a length in
 // points, so an em is taken as `EM_POINTS`, the default size of text.
