@@ -167,7 +167,8 @@ export interface ThemeLetterSpacings {
   widest: string
 }
 export interface ThemeSpace {
-  auto: string
+  /** The keyword, not a length: a phone keeps it as `auto` too. */
+  auto: 'auto'
   0: number | string
   0.125: number | string
   0.25: number | string
