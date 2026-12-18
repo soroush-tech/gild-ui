@@ -998,12 +998,12 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.17.0-alpha.1",
-    "@umber-style/is-prop-valid": "0.17.0-alpha.1",
-    "@umber-style/react": "0.17.0-alpha.1",
-    "@umber-style/rtl": "0.17.0-alpha.1",
-    "@umber-style/server": "0.17.0-alpha.1",
-    "@umber-style/styled": "0.17.0-alpha.1"
+    "@umber-style/cache": "0.17.0-alpha.2",
+    "@umber-style/is-prop-valid": "0.17.0-alpha.2",
+    "@umber-style/react": "0.17.0-alpha.2",
+    "@umber-style/rtl": "0.17.0-alpha.2",
+    "@umber-style/server": "0.17.0-alpha.2",
+    "@umber-style/styled": "0.17.0-alpha.2"
   },
   "peerDependencies": {
     "next": "^16.3.3",
