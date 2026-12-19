@@ -1,16 +1,27 @@
 import { dir } from '@umber-style/rtl'
 import { fabMenuIsRow, type FabMenuLayout } from '@gild-ui/shared/styles/FabMenu'
+import type { LiveNumber } from '../base'
 import type { SharedStyleFunction, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
 
 /** The layout of each direction the page may read in: the room each side of the trigger is the window's. */
-export interface FabMenuLayouts {
-  ltr: FabMenuLayout
-  rtl: FabMenuLayout
+export interface FabMenuLayouts<Layout = FabMenuLayout> {
+  ltr: Layout
+  rtl: Layout
+}
+
+/**
+ * A layout as the list draws it: the room a column has, measured again on every scroll and resize
+ * while open, a live value on the web, so the list is one class however it changes; the number on a
+ * phone.
+ */
+export interface FabMenuLiveLayout extends Omit<FabMenuLayout, 'maxWidth' | 'maxHeight'> {
+  maxWidth?: LiveNumber
+  maxHeight?: LiveNumber
 }
 
 /** What the list's styles read. */
 export interface FabMenuListStyleProps {
-  layouts: FabMenuLayouts
+  layouts: FabMenuLayouts<FabMenuLiveLayout>
 }
 
 type Values = Record<string, string | number>
@@ -33,8 +44,8 @@ export const fabMenuRootStyles: SharedStyleObject = {
  */
 const placed = (
   theme: StyleTheme,
-  { direction, align, maxWidth, maxHeight }: FabMenuLayout
-): { shared: Values; web: Values } => {
+  { direction, align, maxWidth, maxHeight }: FabMenuLiveLayout
+): { shared: Values; web: Values; native: Values } => {
   const step = theme.space[1]
   if (fabMenuIsRow(direction)) {
     // A row to the page's start of the trigger, or to its end: its first action the farthest on the
@@ -50,6 +61,7 @@ const placed = (
         [`marginInline${side}`]: step,
       },
       web: {},
+      native: {},
     }
   }
   const ring = theme.space[0.5]
@@ -60,23 +72,27 @@ const placed = (
       [direction === 'up' ? 'marginBottom' : 'marginTop']: step,
       [align === 'end' ? 'insetInlineEnd' : 'insetInlineStart']: 0,
       alignItems: align === 'end' ? 'flex-end' : 'flex-start',
-      ...(maxWidth !== undefined && { maxWidth }),
     },
-    web:
-      maxHeight === undefined
-        ? {}
-        : {
-            maxHeight,
-            overflowY: 'auto',
-            overscrollBehavior: 'contain',
-            scrollbarWidth: 'thin',
-            paddingTop: ring,
-            paddingRight: ring,
-            paddingBottom: ring,
-            paddingLeft: ring,
-          },
+    web: {
+      ...(maxWidth !== undefined && { maxWidth: pixels(maxWidth) }),
+      ...(maxHeight !== undefined && {
+        maxHeight: pixels(maxHeight),
+        overflowY: 'auto',
+        overscrollBehavior: 'contain',
+        scrollbarWidth: 'thin',
+        paddingTop: ring,
+        paddingRight: ring,
+        paddingBottom: ring,
+        paddingLeft: ring,
+      }),
+    },
+    // A phone's room is the number itself (`useLiveNumber`), never a live value.
+    native: maxWidth === undefined ? {} : { maxWidth: maxWidth as number },
   }
 }
+
+/** A length in pixels on the web, from a CSS variable that holds the number. */
+const pixels = (value: LiveNumber) => `calc(${value} * 1px)`
 
 /** The values of both directions as one: a value the two share as it is, else each under its `dir()`. */
 const byDirection = (ltr: Values, rtl: Values): Values =>
@@ -105,5 +121,6 @@ export const fabMenuListStyles: SharedStyleFunction<StyleTheme, FabMenuListStyle
     gap: theme.space[1],
     ...byDirection(ltr.shared, rtl.shared),
     web: { display: 'flex', width: 'max-content', ...byDirection(ltr.web, rtl.web) },
+    native: byDirection(ltr.native, rtl.native),
   } as SharedStyleObject
 }

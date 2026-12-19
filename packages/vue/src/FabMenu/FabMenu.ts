@@ -12,12 +12,13 @@ import {
   Text,
   useId,
   watch,
+  watchEffect,
   type ComponentPublicInstance,
   type SlotsType,
   type VNode,
   type VNodeArrayChildren,
 } from 'vue'
-import { useTheme } from '@umber-style/vue'
+import { useStyleValue, useTheme } from '@umber-style/vue'
 import { styled } from '../styled'
 import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
@@ -159,6 +160,14 @@ export const FabMenu = defineComponent<FabMenuProps, FabMenuEmits, string, Slots
         ? measured.value.layout
         : fabMenuAskedLayout(asked.value, align.value)
     })
+    // The room a column has is measured again on every scroll and resize while open: each length is
+    // one CSS variable, so the list's class stays the same as it changes.
+    const maxWidthLive = useStyleValue(layout.value.maxWidth ?? 0, 'px')
+    const maxHeightLive = useStyleValue(layout.value.maxHeight ?? 0, 'px')
+    watchEffect(() => {
+      maxWidthLive.value = layout.value.maxWidth ?? 0
+      maxHeightLive.value = layout.value.maxHeight ?? 0
+    })
     let stopMeasuring = () => {}
     const follow = () => {
       stopMeasuring()
@@ -252,8 +261,8 @@ export const FabMenu = defineComponent<FabMenuProps, FabMenuEmits, string, Slots
               id: listId,
               direction,
               align: edge,
-              maxWidth,
-              maxHeight,
+              maxWidth: maxWidth === undefined ? undefined : maxWidthLive,
+              maxHeight: maxHeight === undefined ? undefined : maxHeightLive,
               ...mergeOverrides(slotProps?.list),
             },
             () => items.map((item, index) => zoomed(item, index))

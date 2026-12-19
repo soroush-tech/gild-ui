@@ -1,3 +1,4 @@
+import type { AnyLiveValue } from '@umber-style/core'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { space } from '@soroush.tech/styled-system'
 import { isRtl } from '../dom/isRtl'
@@ -29,9 +30,13 @@ export interface FabMenuListStyleProps {
   theme: StyleTheme
   direction: FabMenuDirection
   align: FabMenuAlign
-  /** Set once measured: the room a column has, in pixels. */
-  maxWidth?: number
-  maxHeight?: number
+  /**
+   * Set once measured: the room a column has. A live value on the web (a CSS variable that holds the
+   * pixels), so the list is one class however the room changes as the page scrolls or the window
+   * resizes; a number of pixels elsewhere.
+   */
+  maxWidth?: number | AnyLiveValue
+  maxHeight?: number | AnyLiveValue
 }
 
 /** The list of actions: a column above or below the trigger, or a row beside it, level with it. */

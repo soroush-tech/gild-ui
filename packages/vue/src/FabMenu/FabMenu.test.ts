@@ -2,7 +2,7 @@ import { Comment, Fragment, h, nextTick, ref, Text } from 'vue'
 import { mount } from '@vue/test-utils'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '..'
-import { mountComponent, mountThemed, rulesOf } from '../testing/css'
+import { mountComponent, mountThemed, rulesOf, written } from '../testing/css'
 import { FabMenu } from './FabMenu'
 import { FabMenuItem } from './FabMenuItem'
 import type { FabMenuDirection } from './FabMenu.types'
@@ -256,7 +256,8 @@ describe('FabMenu', () => {
       const column = rulesOf(list(wrapper).element)
       expect(column).toContain('flex-direction:column')
       // The room toward the window's right, from the trigger's left edge, less the margin.
-      expect(column).toContain(`max-width:${window.innerWidth - 16}px`)
+      expect(column).toMatch(/max-width:var\(--gild-value-\w+, \d+px\)/)
+      expect(getComputedStyle(list(wrapper).element).maxWidth).toBe(`${window.innerWidth - 16}px`)
       button.getBoundingClientRect = () =>
         ({ left: 900, right: 940, top: 500, bottom: 540 }) as DOMRect
       window.dispatchEvent(new Event('resize'))
@@ -271,6 +272,37 @@ describe('FabMenu', () => {
       wrapper.unmount()
       expect(remove).not.toHaveBeenCalledWith('resize', expect.any(Function))
       remove.mockRestore()
+    })
+
+    it('follows the room it has through CSS variables as the page scrolls, writing no rule for it', async () => {
+      const wrapper = mountMenu({ align: 'end' })
+      const button = trigger(wrapper).element
+      const at = (top: number) => {
+        button.getBoundingClientRect = () =>
+          ({ left: 300, right: 340, top, bottom: top + 40 }) as DOMRect
+      }
+      const scrollHeight = vi
+        .spyOn(HTMLElement.prototype, 'scrollHeight', 'get')
+        .mockReturnValue(1000)
+      at(400)
+      await trigger(wrapper).trigger('click')
+      await nextTick()
+      const before = written()
+      const classes = list(wrapper).classes()
+      for (let step = 1; step <= 20; step += 1) {
+        at(400 + step * 7)
+        window.dispatchEvent(new Event('scroll'))
+        await nextTick()
+      }
+      expect(written()).toEqual(before)
+      expect(list(wrapper).classes()).toEqual(classes)
+      // 540 above the trigger, less the margin and the step; from its right edge to the window's left.
+      const drawn = getComputedStyle(list(wrapper).element)
+      expect(drawn.maxHeight).toBe('516px')
+      expect(drawn.maxWidth).toBe('324px')
+      expect(drawn.overflowY).toBe('auto')
+      scrollHeight.mockRestore()
+      wrapper.unmount()
     })
 
     it('keeps the measured side as it closes, until another layout is asked for', async () => {

@@ -15,7 +15,8 @@ import {
   type ReactElement,
   type SyntheticEvent,
 } from 'react'
-import { styled } from '../../style/styled'
+import { styled, type LiveValue } from '../../style/styled'
+import { useLiveValue } from '../../style/hooks/useLiveValue'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { Fab } from '../../Fab'
 import { Icon } from '../../Icon'
@@ -45,8 +46,8 @@ export type { FabMenuProps } from './FabMenu.types'
 interface ListStyle {
   direction: FabMenuDirection
   align: FabMenuAlign
-  maxWidth?: number
-  maxHeight?: number
+  maxWidth?: LiveValue
+  maxHeight?: LiveValue
 }
 
 // The trigger's own box: the actions are placed against it, out of the flow, so the page holds
@@ -152,6 +153,10 @@ export function FabMenu({
     itemCount: items.length,
   })
   const direction = layout.direction
+  // The room a column has is measured again on every scroll and resize while open: each length is
+  // one CSS variable, so the list's class stays the same as it changes.
+  const maxWidth = useLiveValue(layout.maxWidth ?? 0, 'px')
+  const maxHeight = useLiveValue(layout.maxHeight ?? 0, 'px')
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const action = fabMenuKeyAction(event.key, { isOpen, direction })
@@ -195,8 +200,8 @@ export function FabMenu({
           id={listId}
           direction={direction}
           align={layout.align}
-          maxWidth={layout.maxWidth}
-          maxHeight={layout.maxHeight}
+          maxWidth={layout.maxWidth === undefined ? undefined : maxWidth}
+          maxHeight={layout.maxHeight === undefined ? undefined : maxHeight}
           {...slotProps?.list}
         >
           {items.map((item, index) => (

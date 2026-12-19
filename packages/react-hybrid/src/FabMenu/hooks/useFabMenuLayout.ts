@@ -7,16 +7,31 @@ import {
   fabMenuLayout,
   fabMenuSpacing,
   isSameFabMenuLayout,
+  type FabMenuLayout,
 } from '@gild-ui/shared/styles/FabMenu'
 import type { FabMenuAlign, FabMenuDirection } from '@gild-ui/shared/props/FabMenu'
-import { measureInWindow, usePageScroll, useWindowSize } from '../../base'
+import { measureInWindow, useLiveNumber, usePageScroll, useWindowSize } from '../../base'
 import { useTheme } from '../../engine/styleEngine'
-import type { FabMenuLayouts } from '../FabMenu.styles'
+import type { FabMenuLayouts, FabMenuLiveLayout } from '../FabMenu.styles'
 
 /** Where the actions go in each direction, and the direction the trigger was last measured in. */
 export interface FabMenuPlacement {
-  layouts: FabMenuLayouts
+  layouts: FabMenuLayouts<FabMenuLiveLayout>
   isRtl: boolean
+}
+
+/**
+ * A layout with its room as live numbers: one CSS variable each on the web, so the list's class stays
+ * the same as the room changes with every scroll and resize; the numbers on a phone.
+ */
+function useLiveLayout(layout: FabMenuLayout): FabMenuLiveLayout {
+  const maxWidth = useLiveNumber(layout.maxWidth ?? 0)
+  const maxHeight = useLiveNumber(layout.maxHeight ?? 0)
+  return {
+    ...layout,
+    maxWidth: layout.maxWidth === undefined ? undefined : maxWidth,
+    maxHeight: layout.maxHeight === undefined ? undefined : maxHeight,
+  }
 }
 
 /** Both directions as they are asked for, before anything is measured: the end edge when no align is. */
@@ -122,5 +137,7 @@ export function useFabMenuLayout({
   })
   usePageScroll(isOpen, measure)
 
-  return { layouts, isRtl: measured.isRtl }
+  const ltr = useLiveLayout(layouts.ltr)
+  const rtl = useLiveLayout(layouts.rtl)
+  return { layouts: { ltr, rtl }, isRtl: measured.isRtl }
 }
