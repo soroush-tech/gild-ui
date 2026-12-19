@@ -839,6 +839,9 @@ importers:
       '@gild-ui/hooks':
         specifier: workspace:^
         version: link:../hooks
+      '@umber-style/motion':
+        specifier: 0.18.0
+        version: 0.18.0(80b0c97ed26426dff45479a858686def)
       mermaid:
         specifier: ^12.4.0
         version: 12.4.0
@@ -945,6 +948,9 @@ importers:
       '@umber-style/is-prop-valid':
         specifier: 0.18.0
         version: 0.18.0
+      '@umber-style/motion':
+        specifier: 0.18.0
+        version: 0.18.0(80b0c97ed26426dff45479a858686def)
       '@umber-style/react-native':
         specifier: 0.18.0
         version: 0.18.0(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)

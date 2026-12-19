@@ -133,7 +133,7 @@ describe('LinearProgress', () => {
           />
         </>
       )
-      expect(painted('bar').transition).toBe('width 0.4s ease')
+      expect(painted('bar').transition).toBe('width 400ms ease')
       expect(painted('spinning')).toMatchObject({
         animationDuration: 1400,
         animationTimingFunction: 'linear',

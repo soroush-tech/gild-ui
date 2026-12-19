@@ -1,3 +1,4 @@
+import { animation as motionAnimation } from '@umber-style/motion'
 import type { ReactNode } from 'react'
 import { mergeOverrides } from '../platform/overrides'
 import { alpha, keyframes, styled } from '../../../react/src/style/styled'
@@ -77,7 +78,13 @@ const SkeletonWave = styled('div', { label: 'SkeletonWave' })(
     bottom: 0,
     width: '50%',
     backgroundColor: theme.skeleton.highlight,
-    animation: `${sweep} 1.6s linear infinite`,
+    ...motionAnimation({
+      keyframes: sweep,
+      duration: 1600,
+      easing: 'linear',
+      iterations: 'infinite',
+      reduce: 'none',
+    }),
   }),
   skeletonReducedMotion
 )

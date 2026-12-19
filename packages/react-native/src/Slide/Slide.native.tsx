@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { Dimensions, View } from 'react-native'
 import { styled } from '@umber-style/react-native'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
@@ -31,7 +32,7 @@ const SlideRoot = styled(View, {
   name: 'Slide',
   shouldForwardProp: createShouldForwardProp(['status', 'duration', 'easing', 'direction', 'size']),
 })(
-  { transitionProperty: 'transform' },
+  transition({ property: 'transform', duration: 0 }),
   ({
     direction,
     size,

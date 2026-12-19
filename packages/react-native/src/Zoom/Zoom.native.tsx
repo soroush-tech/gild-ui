@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { View } from 'react-native'
 import { styled } from '@umber-style/react-native'
 import { zoomOutScale, zoomStyles } from '@gild-ui/shared/styles/Zoom'
@@ -10,7 +11,7 @@ import { TransitionView } from '../transition/TransitionView'
 // motion driver moves. A phone's transform is a list, not the web's text.
 
 const ZoomRoot = styled(View, { name: 'Zoom', shouldForwardProp: transitionShouldForwardProp })(
-  { transitionProperty: 'transform' },
+  transition({ property: 'transform', duration: 0 }),
   (context: TransitionStyleContext) => ({
     ...toNative(zoomStyles(context)),
     transform: [{ scale: isTransitionIn(context.status) ? 1 : zoomOutScale }],

@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import {
   useEffect,
   useLayoutEffect,
@@ -42,7 +43,9 @@ const Layer = styled(View)<{
 }>(({ isDragging, panX, panY, zoomLevel }) => ({
   transform: `translate(${panX}, ${panY}) scale(${zoomLevel})`,
   transformOrigin: 'center',
-  transition: isDragging ? 'none' : 'transform 0.12s ease-out',
+  ...(isDragging
+    ? { transition: 'none' }
+    : transition({ property: 'transform', duration: 120, easing: 'ease-out' })),
 }))
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))

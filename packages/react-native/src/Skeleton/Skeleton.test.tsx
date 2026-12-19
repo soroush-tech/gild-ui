@@ -118,7 +118,11 @@ describe('Skeleton', () => {
         position: 'absolute',
         backgroundColor: darkTheme.skeleton.highlight,
       })
-      expect(painted(band!).animation).toMatch(/ 1\.6s linear infinite$/)
+      expect(painted(band!)).toMatchObject({
+        animationDuration: 1600,
+        animationTimingFunction: 'linear',
+        animationIterationCount: 'infinite',
+      })
     })
 
     it('stands still when the system asks for less motion', async () => {

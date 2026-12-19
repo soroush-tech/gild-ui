@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { View } from 'react-native'
 import { styled } from '@umber-style/react-native'
 import { growOutScale, growStyles } from '@gild-ui/shared/styles/Grow'
@@ -10,7 +11,10 @@ import { TransitionView } from '../transition/TransitionView'
 // scale the motion driver moves. A phone's transform is a list, not the web's text.
 
 const GrowRoot = styled(View, { name: 'Grow', shouldForwardProp: transitionShouldForwardProp })(
-  { transitionProperty: 'opacity, transform' },
+  transitions([
+    transition({ property: 'opacity', duration: 0 }),
+    transition({ property: 'transform', duration: 0 }),
+  ]),
   (context: TransitionStyleContext) => ({
     ...toNative(growStyles(context)),
     transform: [{ scale: isTransitionIn(context.status) ? 1 : growOutScale }],

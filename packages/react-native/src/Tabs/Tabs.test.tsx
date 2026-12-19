@@ -459,13 +459,13 @@ describe('Tabs', () => {
     it('eases the indicator to its new place', () => {
       renderThemed(row({ defaultValue: 'a' }))
       layOut('a-box', 0, 80)
-      expect(painted('indicator').transition).toBe('left 0.15s ease, width 0.15s ease')
+      expect(painted('indicator').transition).toBe('left 150ms ease, width 150ms ease')
     })
 
     it('eases it down a column', () => {
       renderThemed(row({ defaultValue: 'a', orientation: 'vertical' }))
       layOut('a-box', 0, 200, 0, 40)
-      expect(painted('indicator').transition).toBe('top 0.15s ease, height 0.15s ease')
+      expect(painted('indicator').transition).toBe('top 150ms ease, height 150ms ease')
     })
   })
 })
