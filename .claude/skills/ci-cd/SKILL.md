@@ -53,8 +53,11 @@ Pin every `uses:` by the action's **origin**:
   just after the call.
 - Every install runs `--ignore-scripts`: no lifecycle script at install time, anywhere in CI -
   the packages build with tsdown, which needs none.
-- **`ci-ok`** is the single branch-protection check: `if: always()`, fails only on a needed
-  job's `failure`/`cancelled`. **Add every new job to its `needs`.**
+- **`ci-ok`** is the single branch-protection check: `if: ${{ !cancelled() }}`, fails only on a
+  needed job's `failure`/`cancelled` (a timed-out job), and is skipped when a newer commit cancels
+  the whole run - `always()` would start it in the cancelled run and paint the old commit red. The
+  same goes for a step that must run after a failure (a cache save): `!cancelled()`, never `always()`.
+  **Add every new job to its `needs`.**
 - Set `timeout-minutes` on every job; matrices use `fail-fast: false`. CI concurrency cancels
   superseded runs; CD does not (`cancel-in-progress: false`).
 
