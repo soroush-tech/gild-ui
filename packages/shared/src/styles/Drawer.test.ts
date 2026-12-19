@@ -13,13 +13,18 @@ describe('the styles of Drawer', () => {
   ] as const)('pins the panel to its %s edge and slides it in from there', (anchor, place) => {
     const styles = drawerPanelStyles({ theme, anchor, duration: 225, hasBackdrop: true })
     expect(styles).toMatchObject({ position: 'fixed', ...place })
-    expect(styles['&:popover-open'].animation).toMatch(/^keyframes-\w+ 225ms ease-out$/)
+    expect(styles['&:popover-open']).toMatchObject({
+      animationName: expect.stringMatching(/^keyframes-\w+$/),
+      animationDuration: 225,
+      animationTimingFunction: 'ease-out',
+      animationIterationCount: 1,
+    })
   })
 
   it('slides in from each edge by an animation of its own', () => {
     const animation = (anchor: 'left' | 'right' | 'top' | 'bottom') =>
       drawerPanelStyles({ theme, anchor, duration: 1, hasBackdrop: true })['&:popover-open']
-        .animation
+        .animationName
     expect(
       new Set([animation('left'), animation('right'), animation('top'), animation('bottom')]).size
     ).toBe(4)

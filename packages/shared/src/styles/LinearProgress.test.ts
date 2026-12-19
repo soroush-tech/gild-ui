@@ -72,12 +72,21 @@ describe('the styles of LinearProgress', () => {
   })
 
   it('moves the bars of an indeterminate bar, and eases those of a value', () => {
-    expect(linearProgressBarStyles({}).animation).toMatch(/ 2\.1s cubic-bezier/)
+    expect(linearProgressBarStyles({})).toMatchObject({
+      animationDuration: 2100,
+      animationTimingFunction: 'cubic-bezier(0.65, 0.815, 0.735, 0.395)',
+      animationIterationCount: 'infinite',
+    })
     expect(linearProgressBarStyles({ variant: 'determinate' })).toMatchObject({
       width: '100%',
       transition: 'transform 400ms linear',
     })
-    expect(linearProgressSecondaryBarStyles({}).animation).toMatch(/ 1\.15s infinite$/)
+    expect(linearProgressSecondaryBarStyles({})).toMatchObject({
+      animationDuration: 2100,
+      animationTimingFunction: 'cubic-bezier(0.165, 0.84, 0.44, 1)',
+      animationDelay: 1150,
+      animationIterationCount: 'infinite',
+    })
     expect(linearProgressSecondaryBarStyles({ buffer: true, easing: 'ease' })).toMatchObject({
       opacity: 0.4,
       transition: 'transform 400ms ease',
@@ -85,8 +94,14 @@ describe('the styles of LinearProgress', () => {
   })
 
   it('carries two segments of the value one track apart while spinning', () => {
-    expect(linearProgressTravelerStyles({}).animation).toMatch(/ 1\.4s linear infinite$/)
-    expect(linearProgressTravelerStyles({ easing: 'ease-in' }).animation).toMatch(/ ease-in /)
+    expect(linearProgressTravelerStyles({})).toMatchObject({
+      animationDuration: 1400,
+      animationTimingFunction: 'linear',
+      animationIterationCount: 'infinite',
+    })
+    expect(linearProgressTravelerStyles({ easing: 'ease-in' }).animationTimingFunction).toBe(
+      'ease-in'
+    )
     expect(linearProgressSegmentStyles({ percent: 40 })).toMatchObject({ left: 0, width: '40%' })
     expect(linearProgressSegmentStyles({ percent: 40, isCopy: true }).left).toBe('-100%')
     expect(linearProgressSegmentStyles({ percent: live }).width).toBe(live)
@@ -94,7 +109,11 @@ describe('the styles of LinearProgress', () => {
 
   it('draws a faint track, or the dotted edge of a buffer', () => {
     expect(linearProgressTrackStyles).toMatchObject({ opacity: 0.2, inset: 0 })
-    expect(linearProgressDashStyles.animation).toMatch(/ 3s infinite linear$/)
+    expect(linearProgressDashStyles).toMatchObject({
+      animationDuration: 3000,
+      animationTimingFunction: 'linear',
+      animationIterationCount: 'infinite',
+    })
   })
 
   it('keeps its own props from the elements', () => {

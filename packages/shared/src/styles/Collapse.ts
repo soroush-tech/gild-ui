@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { createShouldForwardProp } from './shouldForwardProp'
 import type { CollapseOrientation } from '../props/Collapse'
 import type { TransitionStatus } from '../props/Transition'
@@ -39,7 +40,7 @@ export const collapseRootStyles = ({
   const size = collapseSizeOf(orientation)
   return {
     overflow: 'hidden' as const,
-    transition: `${size} ${duration}ms ${easing}`,
+    ...transition({ property: size, duration, easing }),
     ...(orientation === 'horizontal' && status !== 'exited' && { width: 'max-content' }),
     ...(status === 'exited' && {
       [size]: collapsedSize,

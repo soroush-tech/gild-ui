@@ -17,7 +17,9 @@ describe('Skeleton', () => {
     expect(rules).toMatch(/background-color:.*--gild-text-primary/)
     expect(rules).toContain('border-radius:var(--gild-radii-sm)')
     expect(rules).toContain('height:auto')
-    expect(rules).toMatch(/animation:keyframes-\w+ 2s ease-in-out infinite/)
+    expect(rules).toMatch(
+      /animation-duration:2000ms;animation-timing-function:ease-in-out;.*animation-iteration-count:infinite;/
+    )
   })
 
   it('takes the shape of its variant, and a radius of the theme', () => {
@@ -31,8 +33,10 @@ describe('Skeleton', () => {
   it('waves across the page, or stands still', () => {
     const wave = rulesFor({ animation: 'wave' })
     expect(wave).toContain('background-attachment:fixed')
-    expect(wave).toMatch(/animation:keyframes-\w+ 1\.6s linear infinite/)
-    expect(rulesFor({ animation: false })).not.toContain('animation:keyframes')
+    expect(wave).toMatch(
+      /animation-duration:1600ms;animation-timing-function:linear;.*animation-iteration-count:infinite;/
+    )
+    expect(rulesFor({ animation: false })).not.toContain('animation-name:keyframes')
   })
 
   it('takes the size given', () => {

@@ -45,11 +45,18 @@ describe('the styles of CircularProgress', () => {
   })
 
   it('turns while indeterminate, or spinning, with its easing', () => {
-    expect(rotation({}).animation).toMatch(/^keyframes-\w+ 1\.4s linear infinite$/)
+    expect(rotation({})).toMatchObject({
+      animationName: expect.stringMatching(/^keyframes-\w+$/),
+      animationDuration: 1400,
+      animationTimingFunction: 'linear',
+      animationIterationCount: 'infinite',
+    })
     expect(rotation({ variant: 'determinate' })).toEqual({})
-    expect(rotation({ variant: 'determinate', spinning: true, easing: 'ease' }).animation).toMatch(
-      / 1\.4s ease infinite$/
-    )
+    expect(rotation({ variant: 'determinate', spinning: true, easing: 'ease' })).toMatchObject({
+      animationDuration: 1400,
+      animationTimingFunction: 'ease',
+      animationIterationCount: 'infinite',
+    })
   })
 
   it('draws a dash that grows and shrinks, or the arc of the value', () => {
@@ -58,10 +65,15 @@ describe('the styles of CircularProgress', () => {
     const geometry = { circumference: 100, dashOffset }
     const indeterminate = circularProgressCircleStyles({ variant: 'indeterminate', ...geometry })
     expect(indeterminate).toMatchObject({ strokeDasharray: '80px, 200px', strokeDashoffset: '0px' })
-    expect(indeterminate.animation).toMatch(/ 1\.4s ease-in-out infinite$/)
+    expect(indeterminate).toMatchObject({
+      animationName: expect.stringMatching(/^keyframes-\w+$/),
+      animationDuration: 1400,
+      animationTimingFunction: 'ease-in-out',
+      animationIterationCount: 'infinite',
+    })
     expect(
       circularProgressCircleStyles({ variant: 'indeterminate', disableShrink: true, ...geometry })
-    ).not.toHaveProperty('animation')
+    ).not.toHaveProperty('animationName')
     expect(
       circularProgressCircleStyles({ variant: 'determinate', easing: 'linear', ...geometry })
     ).toEqual({

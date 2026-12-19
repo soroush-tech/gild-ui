@@ -1,5 +1,5 @@
 import { keyframes, type AnyLiveValue } from '@umber-style/core'
-import { transition } from '@umber-style/motion'
+import { animation, transition } from '@umber-style/motion'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { space, layout } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -114,7 +114,13 @@ export const linearProgressDashStyles = {
   backgroundSize: '10px 10px',
   backgroundPosition: '0 -23px',
   opacity: 0.3,
-  animation: `${bufferDots} 3s infinite linear`,
+  ...animation({
+    keyframes: bufferDots,
+    duration: 3000,
+    easing: 'linear',
+    iterations: 'infinite',
+    reduce: 'none',
+  }),
 } as const
 
 /** What the styles of a bar read. */
@@ -141,7 +147,13 @@ export const linearProgressBarStyles = ({
   backgroundColor: 'currentColor',
   ...(variant === 'determinate'
     ? { width: '100%', ...transition({ property: 'transform', duration: 400, easing }) }
-    : { animation: `${indeterminateBar1} 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite` }),
+    : animation({
+        keyframes: indeterminateBar1,
+        duration: 2100,
+        easing: 'cubic-bezier(0.65, 0.815, 0.735, 0.395)',
+        iterations: 'infinite',
+        reduce: 'none',
+      })),
 })
 
 // Wrap-around carrier for determinate + spinning. It holds two value-length
@@ -152,7 +164,13 @@ export const linearProgressTravelerStyles = ({
 }: Pick<LinearProgressBarStyleProps, 'easing'>) => ({
   position: 'absolute' as const,
   inset: 0,
-  animation: `${travel} 1.4s ${easing} infinite`,
+  ...animation({
+    keyframes: travel,
+    duration: 1400,
+    easing,
+    iterations: 'infinite',
+    reduce: 'none',
+  }),
 })
 
 /** The props of a segment that only its styles read. */
@@ -194,9 +212,14 @@ export const linearProgressSecondaryBarStyles = ({
         opacity: 0.4,
         ...transition({ property: 'transform', duration: 400, easing }),
       }
-    : {
-        animation: `${indeterminateBar2} 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite`,
-      }),
+    : animation({
+        keyframes: indeterminateBar2,
+        duration: 2100,
+        easing: 'cubic-bezier(0.165, 0.84, 0.44, 1)',
+        delay: 1150,
+        iterations: 'infinite',
+        reduce: 'none',
+      })),
 })
 
 // --- The root -----------------------------------------------------------------

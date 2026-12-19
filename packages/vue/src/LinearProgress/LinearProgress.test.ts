@@ -17,8 +17,12 @@ describe('LinearProgress', () => {
     expect(root.attributes('aria-valuenow')).toBeUndefined()
     expect(children).toHaveLength(3)
     expect(rulesOf(children[0].element)).toContain('opacity:0.2')
-    expect(rulesOf(children[1].element)).toMatch(/animation:keyframes-\w+ 2\.1s .* 1\.15s infinite/)
-    expect(rulesOf(children[2].element)).toMatch(/animation:keyframes-\w+ 2\.1s/)
+    expect(rulesOf(children[1].element)).toMatch(
+      /animation-duration:2100ms;.*animation-delay:1150ms;animation-iteration-count:infinite;/
+    )
+    expect(rulesOf(children[2].element)).toMatch(
+      /animation-name:keyframes-\w+;animation-duration:2100ms;/
+    )
   })
 
   it('shows its value as a shifted bar, and says it, while determinate', () => {
@@ -97,7 +101,9 @@ describe('LinearProgress', () => {
   it('carries two segments of the value along the track while spinning', () => {
     const { children } = parts({ variant: 'determinate', spinning: true, value: 40 })
     const traveler = children[1]
-    expect(rulesOf(traveler.element)).toMatch(/animation:keyframes-\w+ 1\.4s linear infinite/)
+    expect(rulesOf(traveler.element)).toMatch(
+      /animation-duration:1400ms;animation-timing-function:linear;.*animation-iteration-count:infinite;/
+    )
     const [lead, copy] = traveler.findAll('span')
     expect(rulesOf(lead.element)).toMatch(/width:var\(--gild-value-\w+, 40%\)/)
     expect(rulesOf(lead.element)).toContain('left:0')

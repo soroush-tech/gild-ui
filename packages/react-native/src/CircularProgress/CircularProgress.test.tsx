@@ -104,9 +104,18 @@ describe('CircularProgress', () => {
           <CircularProgress data-testid="still" variant="determinate" value={10} />
         </>
       )
-      expect(painted('indeterminate').animation).toMatch(/^keyframes-\w+ 1\.4s linear infinite$/)
-      expect(painted('spinning').animation).toMatch(/ 1\.4s ease infinite$/)
-      expect(painted('still')).not.toHaveProperty('animation')
+      expect(painted('indeterminate')).toMatchObject({
+        animationName: expect.stringMatching(/^keyframes-\w+$/),
+        animationDuration: 1400,
+        animationTimingFunction: 'linear',
+        animationIterationCount: 'infinite',
+      })
+      expect(painted('spinning')).toMatchObject({
+        animationDuration: 1400,
+        animationTimingFunction: 'ease',
+        animationIterationCount: 'infinite',
+      })
+      expect(painted('still')).not.toHaveProperty('animationName')
     })
   })
 })

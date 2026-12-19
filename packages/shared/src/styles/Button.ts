@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { alpha } from '@umber-style/core'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { border, space, layout, typography } from '@soroush.tech/styled-system'
@@ -75,8 +76,11 @@ const baseStyles = {
   // No-op for <button>; strips the default underline when rendered as <a> via href.
   textDecoration: 'none',
   lineHeight: 1,
-  transition:
-    'background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease',
+  ...transitions(
+    ['background-color', 'color', 'border-color', 'opacity'].map((property) =>
+      transition({ property, duration: 150, easing: 'ease' })
+    )
+  ),
   '&:disabled': {
     cursor: 'not-allowed',
     opacity: 0.5,

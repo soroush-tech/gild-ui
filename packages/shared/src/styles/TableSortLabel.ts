@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { get, space } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import type { StyleTheme } from '../theme/themes'
@@ -89,7 +90,10 @@ export interface TableSortIconStyleProps extends TableSortLabelStyleProps {
 
 /** The styles of the icon, in order: it turns over for a descending sort, and fades by its state. */
 export const tableSortLabelIconStyles = [
-  { transition: 'transform 0.2s ease, opacity 0.2s ease' },
+  transitions([
+    transition({ property: 'transform', duration: 200, easing: 'ease' }),
+    transition({ property: 'opacity', duration: 200, easing: 'ease' }),
+  ]),
   ({ isDescending }: TableSortIconStyleProps) => ({
     transform: isDescending ? 'rotate(180deg)' : 'none',
   }),

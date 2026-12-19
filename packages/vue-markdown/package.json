@@ -84,6 +84,7 @@
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
     "@types/hast": "^3.0.4",
+    "@umber-style/motion": "0.18.0",
     "property-information": "^7.2.0",
     "rehype-highlight": "^7.0.2",
     "rehype-slug": "^6.0.0",

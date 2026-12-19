@@ -92,12 +92,12 @@ describe('the styles of Switch', () => {
       left: '-2px',
       width: '24px',
       backgroundColor: darkTheme.switch.thumb,
-      transition: 'transform 0.15s ease, background-color 0.15s ease',
+      transition: 'transform 150ms ease, background-color 150ms ease',
     })
     expect(switchThumbStyles({ theme, size: 'md', variant: 'inside' })).toMatchObject({
       left: '2px',
       width: '22px',
-      transition: 'transform 0.3s ease, background-color 0.3s ease',
+      transition: 'transform 300ms ease, background-color 300ms ease',
     })
   })
 

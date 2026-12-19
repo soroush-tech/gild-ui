@@ -1,3 +1,4 @@
+import { animation as motionAnimation } from '@umber-style/motion'
 import { alpha, keyframes } from '@umber-style/core'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { system, variant as styledVariant, space } from '@soroush.tech/styled-system'
@@ -29,7 +30,13 @@ const wave = keyframes({
 })
 
 /** The animation of a pulse: the opacity falls and rises. */
-export const skeletonPulse = { animation: `${pulse} 2s ease-in-out infinite` } as const
+export const skeletonPulse = motionAnimation({
+  keyframes: pulse,
+  duration: 2000,
+  easing: 'ease-in-out',
+  iterations: 'infinite',
+  reduce: 'none',
+})
 
 /** What the styles of the root read. */
 interface SkeletonStyleProps {
@@ -88,7 +95,13 @@ const animationStyle = ({ animation, theme }: SkeletonStyleProps) => {
       backgroundRepeat: 'no-repeat',
       backgroundSize: '50vw 100%',
       backgroundAttachment: 'fixed',
-      animation: `${wave} 1.6s linear infinite`,
+      ...motionAnimation({
+        keyframes: wave,
+        duration: 1600,
+        easing: 'linear',
+        iterations: 'infinite',
+        reduce: 'none',
+      }),
     }
   }
   return {}

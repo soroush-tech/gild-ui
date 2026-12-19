@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { get } from '@soroush.tech/styled-system'
 import { themeDefault, type PaletteColor } from '@gild-ui/core/theme'
 import { createShouldForwardProp } from './shouldForwardProp'
@@ -39,7 +40,7 @@ export const selectionIconStyles = ({
   // 0 (not 1) so the inline SVG's line box can't inflate the wrapper height -
   // keeps it square so the focus outline sits evenly on all sides.
   lineHeight: 0,
-  transition: 'color 0.15s ease',
+  ...transition({ property: 'color', duration: 150, easing: 'ease' }),
 })
 
 /** The label takes its text color to draw with, and gives it no element. */

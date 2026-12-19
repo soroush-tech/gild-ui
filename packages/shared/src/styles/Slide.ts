@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import type { SlideDirection } from '../props/Slide'
 import { isTransitionIn, type TransitionStyleContext } from './Transition'
 
@@ -49,6 +50,6 @@ export const slideStyles = ({
   offset,
 }: TransitionStyleContext & { offset: string }) => ({
   transform: isTransitionIn(status) ? 'none' : offset || undefined,
-  transition: `transform ${duration}ms ${easing}`,
+  ...transition({ property: 'transform', duration, easing }),
   visibility: status === 'exited' ? ('hidden' as const) : undefined,
 })

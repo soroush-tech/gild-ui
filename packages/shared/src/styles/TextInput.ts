@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import type { SpaceProps, LayoutProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { system, get, space } from '@soroush.tech/styled-system'
@@ -41,7 +42,7 @@ export const textInputShouldForwardProp = createShouldForwardProp([
 const baseStyle = {
   display: 'inline-flex',
   alignItems: 'center' as const,
-  transition: 'border-color 0.15s ease',
+  ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
 }
 
 // Plain function - get() for safe dot-notation traversal.

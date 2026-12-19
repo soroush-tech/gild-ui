@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { get, system, type LayoutProps, type SpaceProps } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { getSurfaceRadius } from '@gild-ui/core/utils'
@@ -67,7 +68,7 @@ export const autocompleteRootStyles = ({
     alignItems: 'center',
     gap: theme.space[1],
     boxSizing: 'border-box' as const,
-    transition: 'border-color 0.15s ease',
+    ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
     backgroundColor: get(theme, `background.${themeDefault(theme, 'inputBg', 'terminal')}`),
     color: textColor ? get(theme, `text.${textColor}`) : main,
     ...(hasCorners && borderRadius && { borderRadius: get(theme, `radii.${borderRadius}`) }),

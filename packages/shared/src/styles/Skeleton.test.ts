@@ -32,9 +32,16 @@ describe('the styles of Skeleton', () => {
 
   it('pulses, waves, or stands still, and stands still for reduced motion', () => {
     expect(animation({ theme, animation: 'pulse' })).toBe(skeletonPulse)
-    expect(skeletonPulse.animation).toMatch(/ 2s ease-in-out infinite$/)
+    expect(skeletonPulse).toMatchObject({
+      animationDuration: 2000,
+      animationTimingFunction: 'ease-in-out',
+      animationIterationCount: 'infinite',
+    })
     expect(animation({ theme, animation: 'wave' })).toMatchObject({
       backgroundAttachment: 'fixed',
+      animationDuration: 1600,
+      animationTimingFunction: 'linear',
+      animationIterationCount: 'infinite',
       backgroundImage: `linear-gradient(90deg, transparent, ${darkTheme.skeleton.highlight}, transparent)`,
     })
     expect(animation({ theme, animation: false })).toEqual({})

@@ -111,8 +111,15 @@ describe('LinearProgress', () => {
 
     it('moves the bars of an indeterminate bar', () => {
       renderThemed(<LinearProgress slotProps={slots} />)
-      expect(painted('bar').animation).toMatch(/^keyframes-\w+ 2\.1s cubic-bezier/)
-      expect(painted('secondaryBar').animation).toMatch(/ 1\.15s infinite$/)
+      expect(painted('bar')).toMatchObject({
+        animationName: expect.stringMatching(/^keyframes-\w+$/),
+        animationDuration: 2100,
+        animationTimingFunction: 'cubic-bezier(0.65, 0.815, 0.735, 0.395)',
+      })
+      expect(painted('secondaryBar')).toMatchObject({
+        animationDelay: 1150,
+        animationIterationCount: 'infinite',
+      })
     })
 
     it('eases a value to its width, and carries the spinning segments', () => {
@@ -127,7 +134,11 @@ describe('LinearProgress', () => {
         </>
       )
       expect(painted('bar').transition).toBe('width 0.4s ease')
-      expect(painted('spinning').animation).toMatch(/ 1\.4s linear infinite$/)
+      expect(painted('spinning')).toMatchObject({
+        animationDuration: 1400,
+        animationTimingFunction: 'linear',
+        animationIterationCount: 'infinite',
+      })
     })
   })
 })

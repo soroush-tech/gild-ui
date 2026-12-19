@@ -79,14 +79,18 @@ describe('Drawer', () => {
       expect(rules).toContain('position:fixed')
       expect(rules).toContain('height:100%')
       expect(rules).toContain('background:transparent')
-      expect(rules).toMatch(/animation:keyframes-\w+ 225ms ease-out/)
+      expect(rules).toMatch(
+        /animation-name:keyframes-\w+;animation-duration:225ms;animation-timing-function:ease-out;/
+      )
     })
 
     it('pins to another edge and slides for its own time', () => {
       mountDrawer({ anchor: 'bottom', transitionDuration: 100 })
       const rules = cssOf(panel())
       expect(rules).toContain('width:100%')
-      expect(rules).toMatch(/animation:keyframes-\w+ 100ms ease-out/)
+      expect(rules).toMatch(
+        /animation-name:keyframes-\w+;animation-duration:100ms;animation-timing-function:ease-out;/
+      )
     })
 
     it('draws its surface with Paper at the elevation', () => {

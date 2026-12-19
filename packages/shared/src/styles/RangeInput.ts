@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { alpha, type LiveValue } from '@umber-style/core'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
@@ -166,7 +167,13 @@ export const rangeInputTrackStyles = ({
     borderRadius: theme.radii.sm,
     backgroundColor: fill,
     // Following a drag, the line moves with the pointer, not after it.
-    transition: isDragging ? 'none' : 'inset 0.1s ease, width 0.1s ease, height 0.1s ease',
+    ...(isDragging
+      ? { transition: 'none' }
+      : transitions(
+          ['inset', 'width', 'height'].map((property) =>
+            transition({ property, duration: 100, easing: 'ease' })
+          )
+        )),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     ...(orientation === 'vertical'
       ? {
@@ -319,7 +326,7 @@ export const rangeInputThumbStyles = ({
     ...(isPassive && { pointerEvents: 'none' }),
     ...(isLastUsed && { zIndex: 1 }),
     boxShadow: isActive ? `0 0 0 ${theme.space[1]} ${alpha(main, 0.2)}` : 'none',
-    transition: 'box-shadow 0.15s ease',
+    ...transition({ property: 'box-shadow', duration: 150, easing: 'ease' }),
     '&:hover': { boxShadow: `0 0 0 ${theme.space[1]} ${alpha(main, 0.16)}` },
     '&:has(input:focus-visible)': {
       outline: `${theme.borderWidths.base} solid ${main}`,

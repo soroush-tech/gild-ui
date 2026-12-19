@@ -1341,6 +1341,9 @@ importers:
       '@types/hast':
         specifier: ^3.0.4
         version: 3.0.5
+      '@umber-style/motion':
+        specifier: 0.18.0
+        version: 0.18.0(80b0c97ed26426dff45479a858686def)
       property-information:
         specifier: ^7.2.0
         version: 7.2.0

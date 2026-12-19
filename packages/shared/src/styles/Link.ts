@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
 import type { LinkUnderline } from '../props/Link'
 import type { CSSObject, StyleTheme } from '../theme/themes'
@@ -22,7 +23,7 @@ export const linkUnderlineStyles: Record<LinkUnderline, CSSObject> = {
       background: 'currentColor',
       transform: 'scaleX(0)',
       transformOrigin: 'right',
-      transition: 'transform 0.2s ease',
+      ...transition({ property: 'transform', duration: 200, easing: 'ease' }),
     },
     '&:hover::after': {
       transform: 'scaleX(1)',

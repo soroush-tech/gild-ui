@@ -101,8 +101,13 @@ describe('Skeleton', () => {
           <Skeleton data-testid="still" animation={false} />
         </>
       )
-      expect(painted('pulse').animation).toMatch(/^keyframes-\w+ 2s ease-in-out infinite$/)
-      expect(painted('still')).not.toHaveProperty('animation')
+      expect(painted('pulse')).toMatchObject({
+        animationName: expect.stringMatching(/^keyframes-\w+$/),
+        animationDuration: 2000,
+        animationTimingFunction: 'ease-in-out',
+        animationIterationCount: 'infinite',
+      })
+      expect(painted('still')).not.toHaveProperty('animationName')
     })
 
     it('sweeps a band of the highlight across for a wave', () => {

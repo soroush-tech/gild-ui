@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import type { SidebarContextValue, SidebarLayout } from '../props/Sidebar'
 
@@ -60,7 +61,7 @@ export const sidebarRailStyles = ({
     ? ({ width: stackedWidth, alignItems: 'center' } as const)
     : ({
         width: isOpen ? expandedWidth : collapsedWidth,
-        transition: 'width 200ms ease',
+        ...transition({ property: 'width', duration: 200, easing: 'ease' }),
         overflowX: 'hidden',
         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       } as const)
