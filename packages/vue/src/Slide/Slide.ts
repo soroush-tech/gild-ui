@@ -1,6 +1,7 @@
 import { defineComponent, type SlotsType } from 'vue'
+import { useStyleValue } from '@umber-style/vue'
 import { isRtl } from '@gild-ui/shared/dom/isRtl'
-import { getSlideOffset, slideStyles } from '@gild-ui/shared/styles/Slide'
+import { getSlideMove, slideStyles, type SlideAxis } from '@gild-ui/shared/styles/Slide'
 import { declare } from '../props'
 import { transitionEmits, transitionProps, useTransitionChild } from '../useTransitionChild'
 import type { SlideEmits, SlideProps, SlideSlots } from './Slide.types'
@@ -12,13 +13,17 @@ import type { SlideEmits, SlideProps, SlideSlots } from './Slide.types'
  */
 export const Slide = defineComponent<SlideProps, SlideEmits, string, SlotsType<SlideSlots>>(
   (props, { emit, slots }) => {
-    let offset = ''
-    // The node measured as it is in its place - not where a move left it.
+    // The axis of the last move measured (none before the first), and its distance: one CSS variable,
+    // so a child that takes its style as a class keeps one class wherever it leaves from.
+    let axis: SlideAxis | '' = ''
+    const distance = useStyleValue(0, 'px')
+    // The node measured as it is in its place - not where a move left it; the move's transform, in
+    // pixels.
     const measure = (node: HTMLElement) => {
       const { transform } = node.style
       node.style.transform = 'none'
       const view = node.ownerDocument.defaultView!
-      offset = getSlideOffset(
+      const move = getSlideMove(
         node.getBoundingClientRect(),
         props.direction ?? 'down',
         isRtl(node),
@@ -28,16 +33,19 @@ export const Slide = defineComponent<SlideProps, SlideEmits, string, SlotsType<S
         }
       )
       node.style.transform = transform
+      axis = move.axis
+      distance.value = move.distance
+      return `${move.axis}(${move.distance}px)`
     }
     return useTransitionChild(
       props,
       emit,
       slots,
-      (context) => slideStyles({ ...context, offset }),
+      (context) => slideStyles({ ...context, offset: axis && `${axis}(${distance})` }),
       {
         // Out of the window with no move, so it has somewhere to come from.
         enter: (node) => {
-          measure(node)
+          const offset = measure(node)
           const { transition } = node.style
           node.style.transition = 'none'
           node.style.transform = offset

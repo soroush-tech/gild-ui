@@ -2,7 +2,8 @@
 
 import { useRef } from 'react'
 import type { SlideDirection, SlideOwnProps } from '@gild-ui/shared/props/Slide'
-import { getSlideOffset, slideStyles } from '@gild-ui/shared/styles/Slide'
+import { getSlideMove, slideStyles, type SlideAxis } from '@gild-ui/shared/styles/Slide'
+import { useStyleValue } from '../style/styled'
 import { isRtl } from '../utils/isRtl'
 import { useTransitionChild } from '../utils/useTransitionChild'
 import type { TransitionProps } from '../utils/useTransition'
@@ -11,9 +12,9 @@ export type { SlideDirection } from '@gild-ui/shared/props/Slide'
 
 export interface SlideProps extends TransitionProps, SlideOwnProps {}
 
-// How far the node must move to be wholly outside the window, from where it is now.
-const getOffset = (node: HTMLElement, direction: SlideDirection) =>
-  getSlideOffset(node.getBoundingClientRect(), direction, isRtl(node), {
+// How far the node must move to be wholly outside the window, from where it is now, and along which axis.
+const getMove = (node: HTMLElement, direction: SlideDirection) =>
+  getSlideMove(node.getBoundingClientRect(), direction, isRtl(node), {
     width: window.innerWidth,
     height: window.innerHeight,
   })
@@ -25,24 +26,31 @@ const getOffset = (node: HTMLElement, direction: SlideDirection) =>
  * once.
  */
 export function Slide({ direction = 'down', ...props }: Readonly<SlideProps>) {
-  const offset = useRef('')
-  // The node measured as it is in its place - not where a move left it.
+  // The axis of the last move measured (none before the first), and its distance: one CSS variable,
+  // so a child that takes its style as a class keeps one class wherever it leaves from.
+  const axis = useRef<SlideAxis | ''>('')
+  const [distance, setDistance] = useStyleValue(0, 'px')
+  // The node measured as it is in its place - not where a move left it; the move's transform, in pixels.
   const measure = (node: HTMLElement) => {
     const { transform } = node.style
     node.style.transform = 'none'
-    offset.current = getOffset(node, direction)
+    const move = getMove(node, direction)
     node.style.transform = transform
+    axis.current = move.axis
+    setDistance(move.distance)
+    return `${move.axis}(${move.distance}px)`
   }
   return useTransitionChild(
     props,
-    (context) => slideStyles({ ...context, offset: offset.current }),
+    (context) =>
+      slideStyles({ ...context, offset: axis.current && `${axis.current}(${distance})` }),
     {
       // Out of the window with no move, so it has somewhere to come from.
       onEnter: (node) => {
-        measure(node)
+        const offset = measure(node)
         const { transition } = node.style
         node.style.transition = 'none'
-        node.style.transform = offset.current
+        node.style.transform = offset
         node.getBoundingClientRect()
         node.style.transition = transition
       },

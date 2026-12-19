@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getSlideOffset, mirroredSlideDirection, slideStyles } from './Slide'
+import { getSlideMove, getSlideOffset, mirroredSlideDirection, slideStyles } from './Slide'
 
 const rect = { left: 100, top: 50, width: 200, height: 80 }
 const window = { width: 1000, height: 600 }
@@ -11,6 +11,11 @@ describe('the styles of Slide', () => {
     expect(getSlideOffset(rect, 'up', false, window)).toBe('translateY(-130px)')
     expect(getSlideOffset(rect, 'right', false, window)).toBe('translateX(900px)')
     expect(getSlideOffset(rect, 'left', false, window)).toBe('translateX(-300px)')
+  })
+
+  it('tells the axis and the distance of the move apart', () => {
+    expect(getSlideMove(rect, 'down', false, window)).toEqual({ axis: 'translateY', distance: 550 })
+    expect(getSlideMove(rect, 'left', true, window)).toEqual({ axis: 'translateX', distance: 900 })
   })
 
   it('mirrors left and right in a right-to-left page', () => {

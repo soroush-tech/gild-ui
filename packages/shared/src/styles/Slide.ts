@@ -9,27 +9,38 @@ export const mirroredSlideDirection: Record<SlideDirection, SlideDirection> = {
   right: 'left',
 }
 
+/** The axis a slide moves along. */
+export type SlideAxis = 'translateX' | 'translateY'
+
 /**
- * How far a box must move to be wholly outside the window, from where it is now: `rect` is the box
- * measured in its place, `window` the size of the window. In a right-to-left page it leaves by the
- * mirrored edge.
+ * How far a box must move to be wholly outside the window, from where it is now, and along which axis:
+ * `rect` is the box measured in its place, `window` the size of the window, `distance` in pixels. In a
+ * right-to-left page it leaves by the mirrored edge.
  */
-export const getSlideOffset = (
+export const getSlideMove = (
   rect: { left: number; top: number; width: number; height: number },
   direction: SlideDirection,
   isRtl: boolean,
   window: { width: number; height: number }
-) => {
+): { axis: SlideAxis; distance: number } => {
   const toward = isRtl ? mirroredSlideDirection[direction] : direction
-  if (toward === 'left') return `translateX(${-(rect.left + rect.width)}px)`
-  if (toward === 'right') return `translateX(${window.width - rect.left}px)`
-  if (toward === 'up') return `translateY(${-(rect.top + rect.height)}px)`
-  return `translateY(${window.height - rect.top}px)`
+  if (toward === 'left') return { axis: 'translateX', distance: -(rect.left + rect.width) }
+  if (toward === 'right') return { axis: 'translateX', distance: window.width - rect.left }
+  if (toward === 'up') return { axis: 'translateY', distance: -(rect.top + rect.height) }
+  return { axis: 'translateY', distance: window.height - rect.top }
+}
+
+/** The transform of a move of `getSlideMove`, in pixels: what a node is given to start from. */
+export const getSlideOffset = (...args: Parameters<typeof getSlideMove>) => {
+  const { axis, distance } = getSlideMove(...args)
+  return `${axis}(${distance}px)`
 }
 
 /**
  * The child of a `Slide`: in its place while in, outside the window by `offset` (the last one
- * measured, none before the first move) while out, and hidden once out.
+ * measured, none before the first move) while out, and hidden once out. On the web `offset` reads the
+ * distance from a CSS variable (`translateY(var(...))`), so a child that takes its style as a class is
+ * one class wherever it leaves from.
  */
 export const slideStyles = ({
   status,

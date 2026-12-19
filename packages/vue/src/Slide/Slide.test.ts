@@ -1,7 +1,7 @@
 import { h, reactive } from 'vue'
 import { darkTheme } from '@gild-ui/core/theme'
 import { View } from '../View'
-import { mountThemed } from '../testing/css'
+import { mountThemed, written } from '../testing/css'
 import {
   child,
   describeTransition,
@@ -20,6 +20,8 @@ describeTransition('Slide', Slide, {
 })
 
 const offsets = slideOffsets()
+// The move as the child is drawn: its distance is read from a CSS variable.
+const drawn = () => getComputedStyle(child()).transform
 const standard = darkTheme.transitions.duration.standard
 
 describe('Slide', () => {
@@ -42,7 +44,7 @@ describe('Slide', () => {
       })
       props.isShown = false
       await settle()
-      expect(child().style.transform).toBe(offset)
+      expect(drawn()).toBe(offset)
     }
   )
 
@@ -50,7 +52,7 @@ describe('Slide', () => {
     const { props } = await mountTransition(Slide, { isShown: true, shouldAppear: false })
     props.isShown = false
     await settle()
-    expect(child().style.transform).toBe(offsets.down)
+    expect(drawn()).toBe(offsets.down)
   })
 
   it('starts outside the window, moves to its place, and keeps its own transition', async () => {
@@ -79,7 +81,7 @@ describe('Slide', () => {
     await tick(standard)
     props.isShown = false
     await settle()
-    expect(child().style.transform).toBe(offsets.up)
+    expect(drawn()).toBe(offsets.up)
   })
 
   // A component of the library takes the style as a class, never as an attribute: what the slide
@@ -95,12 +97,37 @@ describe('Slide', () => {
     expect(child().style.transform).toBe('')
   })
 
+  it('leaves from wherever a child of the library sits through a CSS variable, writing no rule for it', async () => {
+    const box = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    const { props } = await mountTransition(Slide, { isShown: true, direction: 'right' }, () =>
+      h(View, { 'data-testid': 'child' }, () => 'Hello')
+    )
+    await tick(standard)
+    props.isShown = false
+    await settle()
+    await tick(standard)
+    const before = written()
+    const className = child().className
+    for (let step = 1; step <= 20; step += 1) {
+      box.mockReturnValue({ ...slideBox, left: slideBox.left + step * 10 })
+      props.isShown = true
+      await settle()
+      await tick(standard)
+      props.isShown = false
+      await settle()
+      await tick(standard)
+      expect(child().className).toBe(className)
+    }
+    expect(written()).toEqual(before)
+    expect(drawn()).toBe(`translateX(${window.innerWidth - slideBox.left - 200}px)`)
+  })
+
   it('mirrors left and right in a right-to-left page', async () => {
     const props = reactive({ direction: 'left' as const, isShown: true, shouldAppear: false })
     mountThemed(() => h('div', { dir: 'rtl' }, [h(Slide, props, { default: plainChild })]))
     await tick(0)
     props.isShown = false
     await settle()
-    expect(child().style.transform).toBe(offsets.right)
+    expect(drawn()).toBe(offsets.right)
   })
 })
