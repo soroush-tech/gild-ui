@@ -36,8 +36,14 @@ export interface TextInputFieldProps {
 type FrameStyle = SharedStyleFunction<StyleTheme, TextInputFrameProps>
 type FieldStyle = SharedStyleFunction<StyleTheme, TextInputFieldProps>
 
-/** A length of the theme's defaults (`'12rem'`, `'200px'`) in a phone's points: 16 to a `rem`. */
-const points = (length: string) => Number.parseFloat(length) * (length.endsWith('rem') ? 16 : 1)
+/**
+ * A length of the theme's defaults in a phone's points: a theme's `'200px'` or `'12rem'` reaches a phone
+ * as a number already, the engine converts it; a written one (`'12rem'`, the fallback) is 16 to a `rem`.
+ */
+const points = (length: string | number) => {
+  const written = String(length)
+  return Number.parseFloat(written) * (written.endsWith('rem') ? 16 : 1)
+}
 
 /**
  * Named, so a phone's frame keeps the focus its field tells it of: the engine reads a state only of a
