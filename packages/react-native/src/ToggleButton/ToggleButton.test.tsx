@@ -39,10 +39,48 @@ describe('ToggleButton', () => {
     expect(painted('toggle')).toMatchObject({
       backgroundColor: alpha(palette.primary.main, 0.16),
       borderColor: palette.primary.main,
+    })
+    // Alone, its border is every edge: there is no seam to write again.
+    expect(painted('toggle')).not.toHaveProperty('borderStartColor')
+    expect(painted('toggle')).not.toHaveProperty('borderTopColor')
+    expect(textColor('Bold')).toMatchObject({ color: palette.primary.main })
+  })
+
+  it("writes its joined edge in a group after its border: the group's seam, or its color when selected", () => {
+    renderThemed(
+      <>
+        <ButtonGroup>
+          <ToggleButton data-testid="first" value="a" isSelected color="primary">
+            A
+          </ToggleButton>
+          <ToggleButton data-testid="off" value="b">
+            B
+          </ToggleButton>
+          <ToggleButton data-testid="on" value="c" isSelected color="primary">
+            C
+          </ToggleButton>
+        </ButtonGroup>
+        <ButtonGroup orientation="vertical">
+          <ToggleButton value="d">D</ToggleButton>
+          <ToggleButton data-testid="below" value="e" isSelected color="primary">
+            E
+          </ToggleButton>
+        </ButtonGroup>
+      </>
+    )
+    expect(painted('first')).not.toHaveProperty('borderStartColor')
+    expect(painted('off')).toMatchObject({
+      borderColor: border.light,
+      borderStartColor: 'transparent',
+    })
+    expect(painted('on')).toMatchObject({
+      borderColor: palette.primary.main,
       borderStartColor: palette.primary.main,
+    })
+    expect(painted('below')).toMatchObject({
+      borderColor: palette.primary.main,
       borderTopColor: palette.primary.main,
     })
-    expect(textColor('Bold')).toMatchObject({ color: palette.primary.main })
   })
 
   it('leaves a content that is not text as it is', () => {
