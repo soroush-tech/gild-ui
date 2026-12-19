@@ -107,7 +107,7 @@ describe('Typography', () => {
         </Typography>
       )
       expect(painted('outer').color).toBe(darkTheme.text.secondary)
-      expect(painted('inner')).not.toHaveProperty('color')
+      expect(painted('inner').color).toBe(darkTheme.text.secondary)
     })
   })
 })

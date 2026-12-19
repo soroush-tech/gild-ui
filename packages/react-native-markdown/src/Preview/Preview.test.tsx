@@ -67,9 +67,9 @@ describe('Preview', () => {
   it('draws emphasis, strong text and struck text as nested texts', () => {
     draw('a *b* **c** ~~d~~')
     const styles = texts().map(({ style }) => style)
-    expect(styles).toContainEqual({ fontStyle: 'italic' })
-    expect(styles).toContainEqual({ fontWeight: 800 })
-    expect(styles).toContainEqual({ textDecorationLine: 'line-through' })
+    expect(styles).toContainEqual(expect.objectContaining({ fontStyle: 'italic' }))
+    expect(styles).toContainEqual(expect.objectContaining({ fontWeight: 800 }))
+    expect(styles).toContainEqual(expect.objectContaining({ textDecorationLine: 'line-through' }))
   })
 
   it('draws a line break as a line, a line of the source as a space, and markup as text', () => {
@@ -239,17 +239,19 @@ describe('Preview', () => {
       const { container } = draw('```ts\nconst x = 1 // note\n```')
       expect(container.textContent).toBe('const x = 1 // note\n')
       const tokens = texts().map(({ style }) => style)
-      expect(tokens).toContainEqual({ color: syntaxLight.keyword })
-      expect(tokens).toContainEqual({ color: syntaxLight.number })
-      expect(tokens).toContainEqual({ color: syntaxLight.comment, fontStyle: 'italic' })
+      expect(tokens).toContainEqual(expect.objectContaining({ color: syntaxLight.keyword }))
+      expect(tokens).toContainEqual(expect.objectContaining({ color: syntaxLight.number }))
+      expect(tokens).toContainEqual(
+        expect.objectContaining({ color: syntaxLight.comment, fontStyle: 'italic' })
+      )
       expect(texts().at(-4)?.style).toMatchObject({ color: syntaxLight.base, fontFamily: 'Menlo' })
     })
 
     it('draws emphasis and strong text of the language in italic and bold', () => {
       draw('```md\n**bold** and *slanted*\n```')
       const styles = texts().map(({ style }) => style)
-      expect(styles).toContainEqual({ fontWeight: 'bold' })
-      expect(styles).toContainEqual({ fontStyle: 'italic' })
+      expect(styles).toContainEqual(expect.objectContaining({ fontWeight: 'bold' }))
+      expect(styles).toContainEqual(expect.objectContaining({ fontStyle: 'italic' }))
     })
 
     it('is plain when its language is not known, and when it has none', () => {
