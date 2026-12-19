@@ -1,0 +1,4 @@
+{
+  "mcpServers": {
+    "gild": { "type": "http", "url": "https://mcp.soroush.design/mcp" }
+}

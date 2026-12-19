@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/vue",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Gild UI for Vue: the same components, props and themes as @gild-ui/react, as Vue components, one entry point each.",
   "keywords": [
     "design-system",
@@ -813,12 +813,12 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.17.1",
-    "@umber-style/core": "0.17.1",
-    "@umber-style/is-prop-valid": "0.17.1",
-    "@umber-style/motion": "0.17.1",
-    "@umber-style/rtl": "0.17.1",
-    "@umber-style/vue": "0.17.1"
+    "@umber-style/cache": "0.18.0-alpha.1",
+    "@umber-style/core": "0.18.0-alpha.1",
+    "@umber-style/is-prop-valid": "0.18.0-alpha.1",
+    "@umber-style/motion": "0.18.0-alpha.1",
+    "@umber-style/rtl": "0.18.0-alpha.1",
+    "@umber-style/vue": "0.18.0-alpha.1"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "gild": { "type": "http", "url": "https://mcp.soroush.design/mcp" },
+    "gild-local": { "command": "npx", "args": ["-y", "@soroush.design/mcp"] }
+  }
+}

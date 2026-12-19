@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Gild UI for React: components, the theme's provider and hooks, and the styling system (`styled`, `css`, `keyframes`, `Global`) on the UmberStyle engine, as one package.",
   "keywords": [
     "design-system",
@@ -998,13 +998,13 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.17.1",
-    "@umber-style/is-prop-valid": "0.17.1",
-    "@umber-style/motion": "0.17.1",
-    "@umber-style/react": "0.17.1",
-    "@umber-style/rtl": "0.17.1",
-    "@umber-style/server": "0.17.1",
-    "@umber-style/styled": "0.17.1"
+    "@umber-style/cache": "0.18.0-alpha.1",
+    "@umber-style/is-prop-valid": "0.18.0-alpha.1",
+    "@umber-style/motion": "0.18.0-alpha.1",
+    "@umber-style/react": "0.18.0-alpha.1",
+    "@umber-style/rtl": "0.18.0-alpha.1",
+    "@umber-style/server": "0.18.0-alpha.1",
+    "@umber-style/styled": "0.18.0-alpha.1"
   },
   "peerDependencies": {
     "next": "^16.3.3",

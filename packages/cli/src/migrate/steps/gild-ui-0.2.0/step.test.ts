@@ -9,6 +9,7 @@ import { filterAppFiles } from '../../../detect/ignore'
 import { buildChain, startPackages } from '../../chain'
 import { detectStart } from '../../detectVersion'
 import { planChain } from '../../simulate'
+import { compareVersions } from '../../versions'
 import { runMigrate } from '../../migrate'
 import { STEPS } from '../index'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
@@ -147,6 +148,9 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
   })
 })
 
+/** The steps up to this one: the later ones have fixtures of their own that take this step on the way. */
+const UP_TO_THIS = STEPS.filter(({ to }) => compareVersions(to.version, step.to.version) <= 0)
+
 // Apps half moved: on `@soroush.tech/design-system` 2.x and on a Gild UI 0.1 package, `@gild-ui/vue`
 // (half-moved) or `@gild-ui/react` (half-moved-react: a file still imports the old package, so the
 // first step is not taken, though the app lists the package it ends on). The runner starts from the
@@ -161,8 +165,8 @@ describe.each(['half-moved', 'half-moved-react'])(
     const before = readTree(join(folder, 'before'))
     const listFiles = (tree: Tree) => () =>
       filterAppFiles(Object.keys(tree).sort(), (path) => tree[path])
-    const start = detectStart(createTestApp(before), JSON.parse(before['package.json']), STEPS)
-    const result = buildChain(STEPS, start as { package: string; version: string })
+    const start = detectStart(createTestApp(before), JSON.parse(before['package.json']), UP_TO_THIS)
+    const result = buildChain(UP_TO_THIS, start as { package: string; version: string })
     const chain = 'chain' in result ? result.chain : []
     const plans = planChain(
       chain,
@@ -208,7 +212,11 @@ describe.each(['half-moved', 'half-moved-react'])(
       const root = createTestApp(before)
       const first = createTestIo(root)
       expect(
-        await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io)
+        await runMigrate(
+          { isConfirmed: true, isDryRun: false, to: undefined },
+          first.io,
+          UP_TO_THIS
+        )
       ).toBe(2)
       expect(first.getOutput()).toContain(
         'from @soroush.tech/design-system 2.2.0 to @gild-ui/react 0.2.0 in 2 steps:'
@@ -216,7 +224,7 @@ describe.each(['half-moved', 'half-moved-react'])(
       expect(readTree(root)).toMatchObject(tree)
       await expectSecondRunChangesNothing(
         root,
-        STEPS,
+        UP_TO_THIS,
         'Already on @gild-ui/react 0.2.0: migrate has nothing to do.\n'
       )
     })

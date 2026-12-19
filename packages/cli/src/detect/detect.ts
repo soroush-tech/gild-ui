@@ -12,6 +12,7 @@ export interface PackageJson {
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
+  scripts?: Record<string, string>
   '@parcel/resolver-default'?: { packageExports?: boolean }
   workspaces?: string[] | { packages?: string[] }
 }

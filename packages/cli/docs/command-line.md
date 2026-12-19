@@ -298,7 +298,7 @@ npx @soroush.design/cli migrate
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
 the latest version the command line knows, step by step: 2.x to Gild UI 0.1.0, then 0.2.0, then
-each later release, as every breaking release adds its step. It reads the versions the app is on -
+0.3.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
 of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from
 `node_modules`, or from the range in `package.json` - and starts from the oldest: an app that
 lists `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1 takes the step to 0.1.0 first.
@@ -648,3 +648,45 @@ app of only Vue, one of only React Native, one that uses `TransferList`, and two
 take both steps in one run: one on `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1, and one
 on `@soroush.tech/design-system` 2.x and `@gild-ui/react` 0.1 with a file that still imports the old
 package and one that reads its `package.json` by path.
+
+### From Gild UI 0.2 to 0.3
+
+The step `gild-ui-0.3.0` moves an app on any package of the family at 0.2: `@gild-ui/react`,
+`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-hybrid`, `@gild-ui/react-markdown`,
+`@gild-ui/react-native`, `@gild-ui/react-native-markdown`, `@gild-ui/vue` or `@gild-ui/vue-markdown`.
+Every one of them the app lists goes to `^0.3.0`, in the section it is in. An app on 0.1, or on
+`@soroush.tech/design-system` 2.x, takes the steps before it first, in the same run.
+
+The MCP server of Gild UI moved with 0.3: its package is `@gild-ui/mcp` (it was
+`@soroush.design/mcp`, and `@soroush.tech/mcp` before that), its bin is `gild-ui-mcp` (it was
+`soroush-mcp`), and the hosted server answers at `https://mcp.gild-ui.soroush.design`.
+`https://mcp.soroush.design` no longer answers; `https://mcp.gild-ui.soroush.design/mcp` still does,
+as an alias the docs no longer give. The step:
+
+- replaces `@soroush.design/mcp` or `@soroush.tech/mcp` in package.json with `@gild-ui/mcp` `0.2.0`,
+  in the same section and range style (an exact version stays exact, `^` and `~` stay);
+- in `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json`, rewrites a value that is a former address
+  of the hosted server to `https://mcp.gild-ui.soroush.design`, and a value that is a former package
+  (alone or with `@latest`) to `@gild-ui/mcp`, and changes nothing else in those files.
+
+0.3 is not finished: the changes still to come join this step as they land.
+
+**What it leaves to you**
+
+- **A former address of the hosted server it does not rewrite** (`MCP-001`): inside a longer value
+  of those settings, in a script of package.json, or in any other file of the app, a README or a
+  settings file of another client among them. Put `https://mcp.gild-ui.soroush.design` in its place.
+- **A former package or bin it does not rewrite** (`MCP-002`): a version pinned in the settings
+  (`@soroush.design/mcp@0.1.5`), the bin `soroush-mcp` as a command, a script of package.json
+  (`npx -y @soroush.design/mcp`), or an import of `createMcpServer`. Replace the package with
+  `@gild-ui/mcp`, at a version it has (0.2.0 or later), and the bin with `gild-ui-mcp`. A
+  `ContentBundle` passed to `createMcpServer` carries a `serverVersion` now.
+- **A settings file that does not read as JSON** (`PARSE`), left as it is.
+
+migrate reads no settings outside the app's folder: a client set up for your user (Claude Code's
+`claude mcp add` without `--scope project`, Claude Desktop, your editor's user settings) keeps the
+address it has until you change it there.
+
+The step's folder, `src/migrate/steps/gild-ui-0.3.0/`, holds its fixtures: an app of the family with
+every shape of the MCP move, an app of only React Hybrid, and two that take every step to 0.3.0 in one
+run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

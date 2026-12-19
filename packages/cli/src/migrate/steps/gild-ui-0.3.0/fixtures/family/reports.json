@@ -1,0 +1,38 @@
+[
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "package.json",
+    "line": 8,
+    "id": "MCP-002"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": ".vscode/mcp.json",
+    "line": 10,
+    "id": "MCP-002"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": ".vscode/mcp.json",
+    "line": 14,
+    "id": "MCP-001"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "README.md",
+    "line": 3,
+    "id": "MCP-001"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "README.md",
+    "line": 4,
+    "id": "MCP-002"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/mcp.ts",
+    "line": 1,
+    "id": "MCP-002"
+  }
+]

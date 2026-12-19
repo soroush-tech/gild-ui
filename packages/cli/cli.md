@@ -220,7 +220,7 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
 2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from where the app starts, the step
    whose `from` matches (`startPackages`: its package, or one of its family), then from where it
    ends (`endOf`), until the target: every step from the oldest, none skipped, each on what the one
-   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> ...`).
+   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> 0.3.0 -> ...`).
    No step for the version is a message: already there (status `nothing`), a version no step starts from, or a
    `--to` no step ends at (status `refused`). A `--to` that is a prerelease of a step's version
    (`0.1.0-alpha.4` of `0.1.0`, `targetSteps`) makes that step end on it: the app's package and the
@@ -324,6 +324,11 @@ they cannot drift; its fixtures (`fixtures/<name>/before`, `after`, `reports.jso
 earlier version, excluded from lint, format, the type check and the coverage of this package, and
 `pnpm test:types` type-checks the `after` of two of them against the built packages. The names of the
 previous engine's packages live in that step's `data.ts` and its fixtures, nowhere else.
+
+**Each later step is its folder's `README.md`:** `gild-ui-0.2.0` moves the family in place and
+reports each `TransferList`; `gild-ui-0.3.0` moves the family in place and the MCP server to
+`@gild-ui/mcp` and its new address, editing `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json`
+(read by path: `listAppFiles` lists no hidden file) as JSON ranges, and grows as 0.3 lands.
 
 **The rule (#177):** a breaking release of the Gild UI family ships a `migrate` step that
 targets it, so an app on any earlier version reaches the latest by running the steps in order.
