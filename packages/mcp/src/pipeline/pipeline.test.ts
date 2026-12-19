@@ -9,7 +9,8 @@ import {
 } from './components'
 import { buildDocs, openingSection, releaseNotes } from './docs'
 import { buildTokens, flatten, themeScaleNames } from './tokens'
-import { buildContent, designSystemVersion } from './build'
+import { buildContent, designSystemVersion, serverVersion } from './build'
+import mcpPackage from '../../package.json'
 
 // These run against the real repo, so they double as a lint on the docs sources: a
 // component whose README loses its shape, or a doc file that moves, fails here.
@@ -349,9 +350,11 @@ describe('token pipeline', () => {
 })
 
 describe('buildContent', () => {
-  it('assembles the whole bundle at the version of @gild-ui/react', async () => {
+  it('assembles the whole bundle at the version of @gild-ui/react, served by @gild-ui/mcp', async () => {
     const bundle = await buildContent()
     expect(bundle.version).toBe(designSystemVersion())
+    expect(bundle.serverVersion).toBe(serverVersion())
+    expect(serverVersion()).toBe(mcpPackage.version)
     expect(bundle.components.length).toBeGreaterThan(0)
     expect(bundle.docs.length).toBeGreaterThan(0)
     expect(bundle.tokens.length).toBeGreaterThan(0)

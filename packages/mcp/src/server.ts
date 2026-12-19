@@ -100,7 +100,7 @@ export const renderDocIndex = (bundle: ContentBundle): string =>
 
 /** Builds the MCP server. Transport-agnostic: stdio and the Worker both use this. */
 export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
-  const server = new McpServer({ name: SERVER_NAME, version: bundle.version })
+  const server = new McpServer({ name: SERVER_NAME, version: bundle.serverVersion })
 
   server.registerTool(
     'list_components',

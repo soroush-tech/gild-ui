@@ -30,7 +30,7 @@ If the `soroush` MCP server is connected (its tools are listed as `list_componen
 
 If it is not connected, read the `references/` files next to this skill - they hold the
 same content - and tell the user the server can be added to any MCP client at
-`https://mcp.gild-ui.soroush.design/mcp`. Every component's full API is also on the docs site,
+`https://mcp.gild-ui.soroush.design`. Every component's full API is also on the docs site,
 `https://gild-ui.soroush.design`.
 
 ## Setting up a new app

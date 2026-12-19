@@ -65,8 +65,10 @@ export interface TokenScale {
 }
 
 export interface ContentBundle {
-  /** The version of `@gild-ui/react` the bundle was generated from. */
+  /** The version of `@gild-ui/react` the bundle was generated from: the family's version. */
   version: string
+  /** The version of `@gild-ui/mcp` that serves the bundle: the server's own version. */
+  serverVersion: string
   components: ComponentRecord[]
   docs: DocRecord[]
   tokens: TokenScale[]

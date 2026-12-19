@@ -4,8 +4,8 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Serves the MCP endpoint at https://mcp.gild-ui.soroush.design/mcp. Wrangler provisions the
-  // DNS record on first deploy; the zone is soroush.design.
+  // Serves the MCP endpoint at the root of https://mcp.gild-ui.soroush.design, and at /mcp, its
+  // former path. Wrangler provisions the DNS record on first deploy; the zone is soroush.design.
   "routes": [
     {
       "pattern": "mcp.gild-ui.soroush.design",

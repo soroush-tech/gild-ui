@@ -8,16 +8,37 @@ the library instead of guessing at it. It covers every library of Gild UI: `@gil
 `@gild-ui/vue`, `@gild-ui/react-native`, the markdown package of each, and `@gild-ui/react-hybrid`,
 the components written once for the web and React Native.
 
-## Use it
+## Connect
 
-The hosted server needs no install. Add its address, `https://mcp.gild-ui.soroush.design/mcp`, to any
-MCP client that speaks streamable HTTP. In Claude Code:
+The hosted server needs no install. Its address is the root of
+`https://mcp.gild-ui.soroush.design`, and it speaks streamable HTTP. Opened in a browser, the same
+address shows how to connect and what the server serves, with its version.
+
+### Claude Code
 
 ```sh
-claude mcp add --transport http soroush https://mcp.gild-ui.soroush.design/mcp
+claude mcp add --transport http gild-ui https://mcp.gild-ui.soroush.design
 ```
 
-Or run it locally over stdio - useful offline, or to pin a version:
+### Any MCP client
+
+Add the address to the client as a remote (HTTP) server. A client configured by file takes:
+
+```jsonc
+{
+  "mcpServers": {
+    "gild-ui": { "type": "http", "url": "https://mcp.gild-ui.soroush.design" },
+  },
+}
+```
+
+The server is stateless: each request is answered on its own, with no session to open or close
+and no event stream to listen to.
+
+## Run it locally
+
+The same server runs over stdio, with the same tools and the same content - useful offline, or to
+pin a version:
 
 ```sh
 npx -y @gild-ui/mcp
@@ -28,10 +49,12 @@ For a client configured by file:
 ```jsonc
 {
   "mcpServers": {
-    "soroush": { "command": "npx", "args": ["-y", "@gild-ui/mcp"] },
+    "gild-ui": { "command": "npx", "args": ["-y", "@gild-ui/mcp"] },
   },
 }
 ```
+
+## Skills
 
 The server pairs with a house-style skill, which tells an agent when and how to use these
 tools, and a WCAG 2.2 AA accessibility skill. Both install for any coding agent:

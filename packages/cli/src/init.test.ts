@@ -51,7 +51,7 @@ describe('runInit', () => {
     const output = getOutput()
     expect(output).toContain('init will set up @gild-ui/react in test-app:')
     expect(output).toContain('npx skills add soroush-tech/gild-ui')
-    expect(output).toContain('https://mcp.gild-ui.soroush.design/mcp')
+    expect(output).toContain('for any MCP client: https://mcp.gild-ui.soroush.design\n')
     expect(output).toContain('https://gild-ui.soroush.design/react/installation/#fonts')
     expect(output).toContain('Make the themes your own in src/theme/themes.ts.')
     expect(output).not.toContain('Still left to you')
