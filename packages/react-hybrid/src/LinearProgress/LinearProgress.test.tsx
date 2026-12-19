@@ -176,6 +176,14 @@ describe('LinearProgress', () => {
         native: { width: '100%' },
       })
     )
+    // On the web the value is written on the bar that reads it: its variable, and nothing else.
+    const ownVariable = () => {
+      const bar = document.querySelector('[data-testid="bar"]') as HTMLElement
+      return [[...bar.style], bar.style.getPropertyValue(bar.style[0])]
+    }
+    expect(
+      platform.select({ web: ownVariable, native: () => [['--gild-value-'], '80%'] })()
+    ).toEqual([[expect.stringMatching(/^--gild-value-/)], '80%'])
   })
 
   it('sizes a spinning segment through a CSS variable on the web, writing no rule as it changes', () => {

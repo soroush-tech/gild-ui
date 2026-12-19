@@ -183,6 +183,10 @@ describe('LinearProgress', () => {
       expect([...children].map((part) => part.className)).toEqual(classes)
       expect(children[1]).toHaveStyle({ transform: 'translateX(0%)' })
       expect(children[2]).toHaveStyle({ transform: 'translateX(-20%)' })
+      // The value is written on the bar that reads it: its variable, and nothing else.
+      const bar = children[2] as HTMLElement
+      expect([...bar.style]).toEqual([expect.stringMatching(/^--gild-value-/)])
+      expect(bar.style.getPropertyValue(bar.style[0])).toBe('80%')
     })
 
     it('sizes the spinning segments through a CSS variable, writing no rule for a value', () => {

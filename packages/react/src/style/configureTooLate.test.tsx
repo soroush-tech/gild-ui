@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { resetForTests } from '@umber-style/react/testing'
+import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { darkTheme, createTheme } from '@gild-ui/core/theme'
@@ -13,7 +14,7 @@ describe('configure after the engine was used', () => {
   })
 
   it('does nothing with the same options, so every entry of the app may call it', () => {
-    renderToString(styled('div')({ color: 'red' })({}))
+    renderToString(createElement(styled('div')({ color: 'red' })))
     expect(() => configure({ serverTheme: darkTheme })).not.toThrow()
   })
 

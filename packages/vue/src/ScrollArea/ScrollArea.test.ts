@@ -32,14 +32,10 @@ const trackOn = (axis: 'x' | 'y') =>
 const thumbOn = (axis: 'x' | 'y') =>
   document.querySelector<HTMLElement>(`[data-scroll-track="${axis}"] [data-scroll-thumb]`)
 
-/** The value the live variable of a property of the element holds now. */
+/** The value the live variable of a property of the element holds now, on the element, where the engine writes it. */
 const liveValueOf = (element: HTMLElement, property: string) => {
   const name = new RegExp(String.raw`${property}:var\((--[\w-]+)`).exec(rulesOf(element))?.[1]
-  const declared = Array.from(document.styleSheets)
-    .flatMap((sheet) => Array.from(sheet.cssRules))
-    .map((rule) => rule.cssText)
-    .join('')
-  return new RegExp(String.raw`${name}: ([^;]+);`).exec(declared)?.[1]
+  return element.style.getPropertyValue(name!)
 }
 
 const pointer = (type: string, init: Record<string, number>) =>

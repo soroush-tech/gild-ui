@@ -64,6 +64,8 @@ describe('a live value in the style prop', () => {
     expect(leftRules().length).toBeGreaterThan(0)
     act(() => setLeft(50))
     expect(thumb.className).toBe(className)
-    expect(thumb).not.toHaveAttribute('style')
+    // The engine writes the value on the element that reads it: its variable, and nothing else.
+    expect([...thumb.style]).toEqual([expect.stringMatching(/^--gild-value-/)])
+    expect(thumb.style.getPropertyValue(thumb.style[0])).toBe('50%')
   })
 })

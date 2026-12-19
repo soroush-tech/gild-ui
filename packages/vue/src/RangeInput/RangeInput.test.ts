@@ -45,14 +45,10 @@ const pointer = async (type: string, x: number, init: Record<string, unknown> = 
   return event
 }
 
-/** The value the live variable of a property of the element holds now. */
+/** The value the live variable of a property of the element holds now, on the element, where the engine writes it. */
 const liveValueOf = (element: Element, property: string) => {
   const name = new RegExp(String.raw`${property}:var\((--[\w-]+)`).exec(rulesOf(element))?.[1]
-  const declared = Array.from(document.styleSheets)
-    .flatMap((sheet) => Array.from(sheet.cssRules))
-    .map((rule) => rule.cssText)
-    .join('')
-  return new RegExp(String.raw`${name}: ([^;]+);`).exec(declared)?.[1]
+  return (element as HTMLElement).style.getPropertyValue(name!)
 }
 
 afterEach(() => vi.restoreAllMocks())
