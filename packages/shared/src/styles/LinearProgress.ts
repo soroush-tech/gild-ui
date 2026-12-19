@@ -1,4 +1,5 @@
-import { keyframes } from '@umber-style/core'
+import { keyframes, type AnyLiveValue } from '@umber-style/core'
+import { transition } from '@umber-style/motion'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { space, layout } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -63,9 +64,12 @@ export const linearProgressValues = ({
   }
 }
 
-/** The transform that shows `percent` of a bar that is as wide as the track. */
-export const linearProgressShift = (percent: number) => ({
-  transform: `translateX(${percent - 100}%)`,
+/**
+ * The transform that shows `percent` of a bar that is as wide as the track. `percent` is a live value
+ * (a CSS variable that holds a percentage), so the transform is one class whatever the value is.
+ */
+export const linearProgressShift = (percent: AnyLiveValue) => ({
+  transform: `translateX(calc(${percent} - 100%))`,
 })
 
 const indeterminateBar1 = keyframes({
@@ -136,7 +140,7 @@ export const linearProgressBarStyles = ({
   transformOrigin: 'left',
   backgroundColor: 'currentColor',
   ...(variant === 'determinate'
-    ? { width: '100%', transition: `transform 0.4s ${easing}` }
+    ? { width: '100%', ...transition({ property: 'transform', duration: 400, easing }) }
     : { animation: `${indeterminateBar1} 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite` }),
 })
 
@@ -155,20 +159,21 @@ export const linearProgressTravelerStyles = ({
 export const linearProgressSegmentShouldForwardProp = (prop: string) =>
   prop !== 'percent' && prop !== 'isCopy'
 
-// A value-length segment of the spinning bar, and the copy of it one track width behind. A hook
-// cannot hold the width: the bar renders in a server component, so each value is a class.
+// A value-length segment of the spinning bar, and the copy of it one track width behind. The web gives
+// the width as a live value (a CSS variable that holds the percentage), so it is one class whatever the
+// value is; a phone gives the number.
 export const linearProgressSegmentStyles = ({
   percent,
   isCopy,
 }: {
-  percent: number
+  percent: number | AnyLiveValue
   isCopy?: boolean
 }) => ({
   position: 'absolute' as const,
   top: 0,
   bottom: 0,
   left: isCopy ? '-100%' : 0,
-  width: `${percent}%`,
+  width: typeof percent === 'number' ? `${percent}%` : percent,
   backgroundColor: 'currentColor',
 })
 
@@ -184,7 +189,11 @@ export const linearProgressSecondaryBarStyles = ({
   transformOrigin: 'left',
   backgroundColor: 'currentColor',
   ...(buffer
-    ? { width: '100%', opacity: 0.4, transition: `transform 0.4s ${easing}` }
+    ? {
+        width: '100%',
+        opacity: 0.4,
+        ...transition({ property: 'transform', duration: 400, easing }),
+      }
     : {
         animation: `${indeterminateBar2} 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite`,
       }),

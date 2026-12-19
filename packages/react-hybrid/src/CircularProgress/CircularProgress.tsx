@@ -11,6 +11,7 @@ import {
   circularProgressShouldForwardProp,
   circularProgressSystemProps,
 } from '@gild-ui/shared/styles/CircularProgress'
+import { useLiveNumber } from '../base/liveNumber'
 import { useColorScope } from '../base/ColorScope'
 import { BaseInline } from '../base/Inline'
 import { BaseCircle, BaseSvg } from '../base/Svg'
@@ -75,6 +76,9 @@ export function CircularProgress({
   // The colour the drawing's `currentColor` is on a phone; the web's is the CSS `color` of the root.
   const tone = resolved === 'inherit' ? (scope ?? theme.text.initial) : theme.palette[resolved].main
   const { r, circumference, dashOffset } = circularProgressGeometry({ thickness, value, min, max })
+  // The offset is one CSS variable on the web, the arc's class the same as the value changes; a number
+  // that is not finite (a `max` of 0) is 0, which the engine takes.
+  const offset = useLiveNumber(Number.isFinite(dashOffset) ? dashOffset : 0)
   const isDeterminate = variant === 'determinate'
   const ring = {
     cx: VIEWBOX / 2,
@@ -120,7 +124,7 @@ export function CircularProgress({
           variant={variant}
           disableShrink={disableShrink}
           circumference={circumference}
-          dashOffset={dashOffset}
+          dashOffset={offset}
           easing={easing}
           {...mergeOverrides(slotProps?.circle)}
         />

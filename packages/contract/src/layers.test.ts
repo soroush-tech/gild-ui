@@ -352,7 +352,7 @@ describe('hybridSources', () => {
     )
     write(
       'react-hybrid/src/engine/index.ts',
-      "import { rtl } from '@umber-style/rtl'\nimport '@umber-style/is-prop-valid/react'\n"
+      "import { rtl } from '@umber-style/rtl'\nimport '@umber-style/is-prop-valid/react'\nimport { transition } from '@umber-style/motion'\n"
     )
     write(
       'react-hybrid/src/View/View.tsx',

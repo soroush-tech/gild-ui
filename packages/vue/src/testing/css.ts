@@ -13,6 +13,23 @@ export const rulesOf = (element: Element): string => {
     .join('')
 }
 
+/** What the engine has written in the document: its rules, at any depth, and the style elements that hold them. */
+export const written = () => {
+  const count = (rules: CSSRuleList): number =>
+    [...rules].reduce(
+      (total, rule) =>
+        total +
+        (rule instanceof CSSStyleRule || !('cssRules' in rule)
+          ? 1
+          : count((rule as CSSGroupingRule).cssRules)),
+      0
+    )
+  return {
+    rules: [...document.styleSheets].reduce((total, sheet) => total + count(sheet.cssRules), 0),
+    elements: document.querySelectorAll('style').length,
+  }
+}
+
 /** Mounts what `content` renders under a `ThemeProvider` of `theme`, attached to the document. */
 export const mountThemed = (content: () => VNodeChild, theme: Theme = darkTheme): VueWrapper =>
   mount({ render: () => h(ThemeProvider, { theme }, content) }, { attachTo: document.body })

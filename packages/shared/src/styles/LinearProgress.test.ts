@@ -18,6 +18,8 @@ import {
 // The styles read the theme as the engine hands it over; its real values stand in for the variables.
 const theme = darkTheme as unknown as StyleTheme
 const [base, thickness, color, direction, round] = linearProgressStyles
+// A live value as a style reads it: the reference to its CSS variable.
+const live = { get: () => 30, toString: () => 'var(--value, 30%)' }
 const values = {
   variant: 'determinate',
   buffer: false,
@@ -47,8 +49,10 @@ describe('the styles of LinearProgress', () => {
     expect(linearProgressValues({ ...values, max: 0, value: undefined }).valuePercent).toBe(0)
   })
 
-  it('shifts a bar as wide as the track to show its percentage', () => {
-    expect(linearProgressShift(30)).toEqual({ transform: 'translateX(-70%)' })
+  it('shifts a bar as wide as the track to show its percentage, read from a CSS variable', () => {
+    expect(linearProgressShift(live)).toEqual({
+      transform: 'translateX(calc(var(--value, 30%) - 100%))',
+    })
   })
 
   it('is a block of its thickness, 4 by default, in its color', () => {
@@ -71,12 +75,12 @@ describe('the styles of LinearProgress', () => {
     expect(linearProgressBarStyles({}).animation).toMatch(/ 2\.1s cubic-bezier/)
     expect(linearProgressBarStyles({ variant: 'determinate' })).toMatchObject({
       width: '100%',
-      transition: 'transform 0.4s linear',
+      transition: 'transform 400ms linear',
     })
     expect(linearProgressSecondaryBarStyles({}).animation).toMatch(/ 1\.15s infinite$/)
     expect(linearProgressSecondaryBarStyles({ buffer: true, easing: 'ease' })).toMatchObject({
       opacity: 0.4,
-      transition: 'transform 0.4s ease',
+      transition: 'transform 400ms ease',
     })
   })
 
@@ -85,6 +89,7 @@ describe('the styles of LinearProgress', () => {
     expect(linearProgressTravelerStyles({ easing: 'ease-in' }).animation).toMatch(/ ease-in /)
     expect(linearProgressSegmentStyles({ percent: 40 })).toMatchObject({ left: 0, width: '40%' })
     expect(linearProgressSegmentStyles({ percent: 40, isCopy: true }).left).toBe('-100%')
+    expect(linearProgressSegmentStyles({ percent: live }).width).toBe(live)
   })
 
   it('draws a faint track, or the dotted edge of a buffer', () => {

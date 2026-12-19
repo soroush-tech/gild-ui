@@ -289,14 +289,14 @@ export const hybridReactImports = (
 const HYBRID_STAND_IN = 'react-native/vitest.react-native'
 
 /** The engine packages the hybrid's sources may import by a scoped name: what the umbrella does not carry. */
-const HYBRID_SCOPED = /^@umber-style\/(?:rtl|is-prop-valid)(?:\/|$)/
+const HYBRID_SCOPED = /^@umber-style\/(?:rtl|is-prop-valid|motion)(?:\/|$)/
 
 /**
  * The sources of `@gild-ui/react-hybrid` keep each platform to its files: `react-native` and the
  * engine's binding for phones in a `.native` file only, the web's binding and `react-dom` in a web twin
  * only (a file whose `.native` twin exists), the hybrid entry in `src/engine/styleEngine.ts`,
  * `src/engine/bridge.ts` and `src/engine/themeScript.ts` only, `umber-style/testing` in a test only, no
- * scoped engine package but `@umber-style/rtl` and `@umber-style/is-prop-valid`, and no `styled('<tag>')`
+ * scoped engine package but `@umber-style/rtl`, `@umber-style/is-prop-valid` and `@umber-style/motion`, and no `styled('<tag>')`
  * outside the web twins of `src/base` (a phone has no tags). Nothing of the package imports a file of `@gild-ui/react-native`
  * but its tests' stand-in of `react-native`.
  */

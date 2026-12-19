@@ -1,13 +1,20 @@
+import { render } from '@testing-library/react'
 import { resetForTests } from 'umber-style/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ColorScope } from '../base/ColorScope'
 import { animationOf } from '../../test/animation'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
+import { sheetText, written } from '../../test/written'
 import { StyleSheet } from '..'
 import { animated } from '../animated'
 import { configure } from '../engine'
+import { ThemeProvider } from '../ThemeProvider'
 import { LinearProgress } from '.'
+
+/** What the web's engine has written; a phone writes no rule. */
+const writtenOnWeb = () =>
+  platform.select({ web: written, native: () => ({ rules: 0, elements: 0 }) })()
 
 const { faint } = StyleSheet.create({ faint: { opacity: 0.1 } })
 const primary = darkTheme.palette.primary.main.toLowerCase()
@@ -132,6 +139,74 @@ describe('LinearProgress', () => {
         native: { width: '60%' },
       }),
     })
+  })
+
+  it('moves its bars through CSS variables on the web, writing no rule as its value changes', () => {
+    const at = (step: number) => (
+      <ThemeProvider theme={darkTheme}>
+        <LinearProgress
+          variant="determinate"
+          buffer
+          value={step * 4}
+          valueBuffer={step * 5}
+          easing="ease-in"
+          slotProps={named}
+        />
+      </ThemeProvider>
+    )
+    // How the web eases a bar to its next value.
+    const eased = {
+      transitionProperty: 'transform',
+      transitionDuration: '0.4s',
+      transitionTimingFunction: 'ease-in',
+    }
+    const { rerender } = render(at(0))
+    const before = writtenOnWeb()
+    for (let step = 1; step <= 20; step += 1) rerender(at(step))
+    expect(writtenOnWeb()).toEqual(before)
+    expect(platform.painted('bar')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { transform: 'translateX(-20%)', ...eased },
+        native: { width: '80%' },
+      })
+    )
+    expect(platform.painted('secondary')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { transform: 'translateX(0%)', ...eased },
+        native: { width: '100%' },
+      })
+    )
+  })
+
+  it('sizes a spinning segment through a CSS variable on the web, writing no rule as it changes', () => {
+    const at = (value: number) => (
+      <ThemeProvider theme={darkTheme}>
+        <LinearProgress variant="determinate" spinning value={value} slotProps={named} />
+      </ThemeProvider>
+    )
+    const { rerender } = render(at(0))
+    const before = writtenOnWeb()
+    for (let step = 1; step <= 20; step += 1) rerender(at(step * 3))
+    expect(writtenOnWeb()).toEqual(before)
+    const segmentWidth = () => {
+      const segment = document.querySelector('[data-testid="traveler"] > span') as Element
+      return getComputedStyle(segment).width
+    }
+    expect(platform.select({ web: segmentWidth, native: () => '60%' })()).toBe('60%')
+  })
+
+  it('sends its value with the page on the web, as the fallback of its CSS variable', () => {
+    platform.renderToString(
+      <ThemeProvider theme={darkTheme}>
+        <LinearProgress variant="determinate" value={30} />
+      </ThemeProvider>
+    )
+    expect(platform.select({ web: sheetText, native: () => 'none' })()).toMatch(
+      platform.select({
+        web: /transform: translateX\(calc\(var\(--gild-value-\w+, 30%\) - 100%\)\)/,
+        native: /^none$/,
+      })
+    )
   })
 
   it('sends a segment of its value along the track while spinning', () => {
