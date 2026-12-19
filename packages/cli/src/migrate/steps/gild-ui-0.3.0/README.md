@@ -3,11 +3,13 @@
 Moves an app from Gild UI 0.2.x to 0.3.0. 0.3.0 is a minor below 1.0.0, so the family moves
 together. The MCP server of Gild UI moved with it: its package is `@gild-ui/mcp`, its bin
 `gild-ui-mcp`, and the hosted server answers at the root of `https://mcp.gild-ui.soroush.design`.
+A theme writes its lengths with `px()` and `rem()` of the engine, re-exported by
+`@gild-ui/core/theme` and the root of each platform's package, and the engine is given no
+`lengthKeys` any more.
 
 0.3 is still being written, and this step grows with it: each change of 0.3 that an app sees in its
-own code joins the step in the commit that makes it, with its fixtures. Still to come: the theme's
-lengths as `px()` and `rem()`, the removal of `lengthKeys`, and the command line's own move to
-`@gild-ui/cli`.
+own code joins the step in the commit that makes it, with its fixtures. Still to come: the command
+line's own move to `@gild-ui/cli`.
 
 ## Files
 
@@ -15,6 +17,7 @@ lengths as `px()` and `rem()`, the removal of `lengthKeys`, and the command line
 | --------------------------------- | --------------------------------------------------------------------------------- |
 | `index.ts`                        | The `MigrationStep`: the packages it starts from and the moves of the family      |
 | `mcp.ts`                          | The move of the MCP server: the dependency, the client settings, the reports      |
+| `lengths.ts`                      | The lengths of the app's themes, written with `px()` and `rem()`; `configure`     |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -39,6 +42,20 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
   `https://mcp.gild-ui.soroush.design/mcp`) becomes `https://mcp.gild-ui.soroush.design`, and a value
   that is a former package (`@soroush.design/mcp`, `@soroush.tech/mcp`, with `@latest` or nothing
   after it) becomes `@gild-ui/mcp`.
+- **The lengths of the app's themes**, in a source file (`.ts`, `.tsx`, `.js`, ...) that imports a
+  theme function of Gild UI: `createTheme` or `defineThemes` of `@gild-ui/core/theme`, or
+  `defineTheme` of a platform's `engine` entry. In a theme written as a literal object in the call
+  (each theme of `defineThemes` too), a length written as text in px or rem (`'10px'`, `` `8px` ``,
+  `'1.5rem'`) and `'0'` become `px(10)`, `px(8)`, `rem(1.5)` and `px(0)`, under `space`, `radii`,
+  `borderWidths`, `fontSizes`, `icon`, `avatar`, `letterSpacings`, `breakpoints`, `blur` and the
+  lengths of `layout` (a panel's `width` and `railWidth`, `maxWidth`, the bars' `top` and `bottom`; a
+  number there is a step of `space`, left as it is). The helpers are imported beside the theme function:
+  into the file's import of `@gild-ui/core/theme`, or of the platform's root for `defineTheme`, else in
+  an import of their own after the file's imports, in its quotes and semicolons. A helper the file
+  imports from Gild UI already, under any name, is used as it is. The looks of the components (the
+  second argument of `defineThemes`) are not read.
+- **`configure`** of a platform's `engine` entry: `lengthKeys` and `timeKeys` go from a literal
+  options object, on their own line with it or with their comma.
 
 ## What it reports
 
@@ -49,7 +66,16 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
   value of the settings pinned to a version (`@soroush.design/mcp@0.1.5`, which `@gild-ui/mcp` does
   not have), the bin as a command, a script of package.json (the runner changes package.json only
   through dependencies), an import of `createMcpServer`, or a line of any other file.
-- `PARSE`: a settings file that does not read as JSON, left as it is.
+- `LEN-001`: a length of a theme the step does not rewrite: computed (`` `${step * 2}px` ``, a
+  variable, a call), a spread into a scale from elsewhere than Gild UI's own themes, a scale or an
+  override that is not written in the call (`createTheme(lightTheme, overrides)`), or a length whose
+  helper's name the file binds to something else.
+- `LEN-002`: a length in a unit a phone does not read (`em` outside `letterSpacings`, `vw`, `calc()`,
+  `min()`, ...).
+- `LEN-003`: a bare number under `space`, `radii`, `borderWidths` or `fontSizes`, once for the scale:
+  the engine gives it px on the web through its deprecated key list, and warns about it in development.
+- `PARSE`: a settings file that does not read as JSON, or a source file with a theme function that
+  does not parse, left as it is.
 
 Lockfiles are not read: the install writes them again. Each message ends with the section of the
 command line docs that says what changed.
@@ -57,7 +83,10 @@ command line docs that says what changed.
 ## Fixtures
 
 `family` is a React app with markdown, the hooks and every shape of the MCP move: the three settings
-files, a script, a README and an import. `hybrid-only` lists `@gild-ui/react-hybrid` and the core with
+files, a script, a README and an import, with a theme file and a `configure` given `lengthKeys`.
+`theme` is an app of React Hybrid with every shape of the lengths: `defineThemes` of literal themes,
+an import of several lines, a helper imported already, `defineTheme` of the platform's engine, a name
+taken, the options of `configure`, a file that does not parse, and each report. `hybrid-only` lists `@gild-ui/react-hybrid` and the core with
 `@soroush.tech/mcp` at a `~` range, and a `.mcp.json` that does not parse. `from-0.1` is an app on
 0.1, and `from-2x` one on `@soroush.tech/design-system` 2.x: one run takes the steps from there to
 0.3.0 in order, and `reports.json` names each report's step. `step.test.ts` runs migrate's plan over

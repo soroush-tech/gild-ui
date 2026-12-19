@@ -1,0 +1,56 @@
+[
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/broken.ts",
+    "line": 1,
+    "id": "PARSE"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/clash.ts",
+    "line": 5,
+    "id": "LEN-001"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/clash.ts",
+    "line": 5,
+    "id": "LEN-001"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/themes.ts",
+    "line": 16,
+    "id": "LEN-001"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/themes.ts",
+    "line": 16,
+    "id": "LEN-002"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/themes.ts",
+    "line": 18,
+    "id": "LEN-003"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/themes.ts",
+    "line": 20,
+    "id": "LEN-001"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/themes.ts",
+    "line": 21,
+    "id": "LEN-002"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/themes.ts",
+    "line": 33,
+    "id": "LEN-001"
+  }
+]

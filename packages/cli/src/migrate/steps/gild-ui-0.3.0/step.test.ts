@@ -224,6 +224,7 @@ interface Fixture {
 const FIXTURES: Fixture[] = [
   { name: 'family', chain: ['gild-ui-0.3.0'] },
   { name: 'hybrid-only', chain: ['gild-ui-0.3.0'] },
+  { name: 'theme', chain: ['gild-ui-0.3.0'] },
   { name: 'from-0.1', chain: ['gild-ui-0.2.0', 'gild-ui-0.3.0'] },
   { name: 'from-2x', chain: ['gild-ui-0.1.0', 'gild-ui-0.2.0', 'gild-ui-0.3.0'] },
 ]

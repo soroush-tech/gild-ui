@@ -669,6 +669,20 @@ as an alias the docs no longer give. The step:
   of the hosted server to `https://mcp.gild-ui.soroush.design`, and a value that is a former package
   (alone or with `@latest`) to `@gild-ui/mcp`, and changes nothing else in those files.
 
+A theme writes its lengths with `px()` and `rem()` in 0.3: `px(10)` is `'10px'` on the web and `10`
+on a phone, so the engine is given no list of length keys
+([Lengths](https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/theming.md#lengths-px-and-rem)).
+`@gild-ui/core/theme` exports `px` and `rem`, and the root of `@gild-ui/react`, `@gild-ui/vue`,
+`@gild-ui/react-native` and `@gild-ui/react-hybrid` exports them with `ms`. The step:
+
+- in a theme written as a literal object in a call of `createTheme` or `defineThemes` of
+  `@gild-ui/core/theme`, or of `defineTheme` of a platform's `engine` entry, rewrites a length
+  written as text in px or rem, and `'0'`, to `px()` or `rem()` (`'10px'` -> `px(10)`, `'1.5rem'` ->
+  `rem(1.5)`), under `space`, `radii`, `borderWidths`, `fontSizes`, `icon`, `avatar`,
+  `letterSpacings`, `breakpoints`, `blur` and the widths and bars of `layout`, and imports the helper
+  beside the theme function;
+- takes `lengthKeys` and `timeKeys` out of the options of `configure`.
+
 0.3 is not finished: the changes still to come join this step as they land.
 
 **What it leaves to you**
@@ -681,12 +695,24 @@ as an alias the docs no longer give. The step:
   (`npx -y @soroush.design/mcp`), or an import of `createMcpServer`. Replace the package with
   `@gild-ui/mcp`, at a version it has (0.2.0 or later), and the bin with `gild-ui-mcp`. A
   `ContentBundle` passed to `createMcpServer` carries a `serverVersion` now.
-- **A settings file that does not read as JSON** (`PARSE`), left as it is.
+- **A length of a theme it does not rewrite** (`LEN-001`): a computed one (`` `${step * 2}px` ``, a
+  variable, a call), a spread into a scale from elsewhere than Gild UI's own themes, a theme passed
+  to `createTheme` by name, or a file that names `px` or `rem` already. If it holds a length in px or
+  rem, write it with `px()` or `rem()`.
+- **A length in a unit a phone does not read** (`LEN-002`): `em` outside `letterSpacings`, `vw`,
+  `calc()`, `min()`. Write it in px or rem if the theme runs on a phone.
+- **A bare number under `space`, `radii`, `borderWidths` or `fontSizes`** (`LEN-003`): the engine
+  still gives it px on the web, and warns in development. Write it with `px()`
+  (`fontSizes: px(12, 14, 16)`); code that reads the real value with `useTheme()` then reads `'12px'`
+  on the web.
+- **A settings file that does not read as JSON, or a source file with a theme that does not parse**
+  (`PARSE`), left as it is.
 
 migrate reads no settings outside the app's folder: a client set up for your user (Claude Code's
 `claude mcp add` without `--scope project`, Claude Desktop, your editor's user settings) keeps the
 address it has until you change it there.
 
 The step's folder, `src/migrate/steps/gild-ui-0.3.0/`, holds its fixtures: an app of the family with
-every shape of the MCP move, an app of only React Hybrid, and two that take every step to 0.3.0 in one
-run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.
+every shape of the MCP move and a theme, an app of only React Hybrid, an app with every shape of the
+lengths, and two that take every step to 0.3.0 in one run: one on 0.1, and one on
+`@soroush.tech/design-system` 2.x.
