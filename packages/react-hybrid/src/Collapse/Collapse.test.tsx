@@ -3,6 +3,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { CollapseProps } from '../../../react/src/Collapse/Collapse.types'
 import { platform } from '../../test/platform'
 import { configureWithMotion, drawnTime, mountTransition, tick } from '../../test/transition'
+import { written } from '../../test/written'
 import { StyleSheet } from '..'
 import { Collapse } from '.'
 
@@ -16,6 +17,14 @@ const ui = (props: Partial<CollapseProps> = {}) => (
   </Collapse>
 )
 const root = () => platform.painted('collapse')
+
+/** What the web's engine has written; a phone writes no rule. */
+const writtenOnWeb = () =>
+  platform.select({ web: written, native: () => ({ rules: 0, elements: 0 }) })()
+
+/** The classes of the element of a test id on the web; a phone has none. */
+const classesOf = (testId: string) =>
+  platform.select({ web: () => screen.getByTestId(testId).className, native: () => '' })()
 /** The root the callbacks are told of: the element on the web; a phone's stand-in view is given a node. */
 const rootNode = () =>
   platform.select<() => unknown>({
@@ -83,6 +92,18 @@ describe('Collapse', () => {
     expect(root().height).toBe(0)
     tick(standard)
     expect(root().pointerEvents).toBe('none')
+  })
+
+  it('follows its content through a CSS variable on the web, writing no rule as it changes size', () => {
+    mountTransition(ui({ isShown: true, shouldAppear: false }))
+    platform.layout('wrapper', { width: 300, height: 120 })
+    const before = writtenOnWeb()
+    const classes = classesOf('collapse')
+    for (let step = 1; step <= 20; step += 1)
+      platform.layout('wrapper', { width: 300, height: 120 + step * 7 })
+    expect(writtenOnWeb()).toEqual(before)
+    expect(classesOf('collapse')).toBe(classes)
+    expect(root().height).toBe(260)
   })
 
   it('opens by its width, in a row, horizontal', () => {

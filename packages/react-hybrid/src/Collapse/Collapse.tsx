@@ -6,7 +6,7 @@ import {
   collapsePartShouldForwardProp,
   collapseShouldForwardProp,
 } from '@gild-ui/shared/styles/Collapse'
-import { BaseView, type LayoutEvent } from '../base'
+import { BaseView, useLiveNumber, type LayoutEvent } from '../base'
 import { useTheme } from '../engine/styleEngine'
 import { useDefaultProps } from '../hooks/useDefaultProps'
 import { useTransition } from '../hooks/useTransition'
@@ -87,6 +87,8 @@ export function Collapse({
   const [contentSize, setContentSize] = useState<number>()
   const measure = ({ nativeEvent: { layout } }: LayoutEvent) =>
     setContentSize(orientation === 'horizontal' ? layout.width : layout.height)
+  // One CSS variable on the web: the root's class stays the same as the content grows or shrinks.
+  const liveSize = useLiveNumber(contentSize ?? 0)
 
   const rootRef = useRef<unknown>(null)
   const { status, duration } = useTransition({
@@ -115,7 +117,7 @@ export function Collapse({
       easing={theme.transitions.easing[easing]}
       orientation={orientation}
       collapsedSize={collapsedSize}
-      contentSize={contentSize}
+      contentSize={contentSize === undefined ? undefined : liveSize}
       aria-hidden={isHidden || undefined}
       {...mergeOverrides(slotProps?.root, { style, className })}
     >

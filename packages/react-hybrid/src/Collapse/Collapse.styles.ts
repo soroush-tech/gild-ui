@@ -1,6 +1,7 @@
 import type { CollapseOrientation } from '@gild-ui/shared/props/Collapse'
 import type { TransitionStatus } from '@gild-ui/shared/props/Transition'
 import { collapseSizeOf } from '@gild-ui/shared/styles/Collapse'
+import type { LiveNumber } from '../base'
 import type { SharedStyleFunction, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
 
 /** What the root of a `Collapse` is drawn from: where it is, how it moves, and the two sizes it moves between. */
@@ -10,8 +11,11 @@ export interface CollapseRootStyleProps {
   easing: string
   orientation: CollapseOrientation
   collapsedSize: string | number
-  /** The size of the content as it was laid out; none before the first layout. */
-  contentSize: number | undefined
+  /**
+   * The size of the content as it was laid out; none before the first layout. A live value on the web,
+   * so the root is one class however the content grows; the number on a phone.
+   */
+  contentSize: LiveNumber | undefined
 }
 
 type Size = 'height' | 'width'
@@ -41,15 +45,27 @@ const collapsedTo = (size: Size, collapsedSize: string | number): SharedStyleObj
   }
 }
 
+/**
+ * The content's size along `size`: on the web from the CSS variable that holds its pixels; on a phone the
+ * number itself (`useLiveNumber`), never a live value.
+ */
+const contentSized = (size: Size, contentSize: LiveNumber): SharedStyleObject => {
+  const web = `calc(${contentSize} * 1px)`
+  const native = contentSize as number
+  return size === 'height'
+    ? { web: { height: web }, native: { height: native } }
+    : { web: { width: web }, native: { width: native } }
+}
+
 /** The size the root is drawn at: the collapsed size closed; open, the content's once it is laid out. */
 const drawnSize = (
   size: Size,
   isClosed: boolean,
   collapsedSize: string | number,
-  contentSize: number | undefined
+  contentSize: LiveNumber | undefined
 ): SharedStyleObject => {
   if (isClosed) return collapsedTo(size, collapsedSize)
-  return contentSize === undefined ? {} : sized(size, contentSize)
+  return contentSize === undefined ? {} : contentSized(size, contentSize)
 }
 
 /**

@@ -1,8 +1,8 @@
 'use client'
 
-import { useWindowSize } from '../base'
+import { useLiveNumber, useWindowSize } from '../base'
 import { useTransitionTarget } from '../hooks/useTransitionTarget'
-import { slideMotion } from './Slide.styles'
+import { slideMotion, slideOut } from './Slide.styles'
 import type { SlideProps } from './Slide.types'
 
 /**
@@ -12,6 +12,9 @@ import type { SlideProps } from './Slide.types'
  * motion sees it change at once. Its props are `@gild-ui/react`'s.
  */
 export function Slide({ direction = 'down', ...props }: Readonly<SlideProps>) {
-  const window = useWindowSize()
-  return useTransitionTarget(props, (context) => slideMotion(context, direction, window))
+  const [axis, out] = slideOut(direction, useWindowSize())
+  // How far out it is follows the window: one CSS variable on the web, so the move's class stays the
+  // same as the window changes size.
+  const distance = useLiveNumber(out)
+  return useTransitionTarget(props, (context) => slideMotion(context, axis, distance))
 }
