@@ -228,12 +228,17 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
    whose `from` matches (`startPackages`: its package, or one of its family), then from where it
    ends (`endOf`), until the target: every step from the oldest, none skipped, each on what the one
    before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> 0.3.0 -> ...`).
-   No step for the version is a message: already there (status `nothing`), a version no step starts from, or a
-   `--to` no step ends at (status `refused`). A `--to` that is a prerelease of a step's version
-   (`0.1.0-alpha.4` of `0.1.0`, `targetSteps`) makes that step end on it: the app's package and the
-   packages of its scope the step adds at its own version (`^0.1.0`) take the prerelease exactly,
-   since `^0.1.0` admits none. An app already on a prerelease of the target (`0.1.0-alpha.4`, target
-   `0.1.0`) has no step to take: the message (status `nothing`) says to set the range by hand.
+   **A `--to`** (`targetSteps`) takes every step on the way to it - one that ends on it or before it,
+   or whose version it is a prerelease of (`0.3.0-alpha.1` of `0.3.0`: the alpha holds the step's
+   changes) - and makes the last of them end on the target (`endOnTarget`): the app's package and the
+   packages of its scope the step adds or updates at its own version take the target, in the range
+   style they were written in, and a prerelease exactly, since `^0.1.0` admits none. `--to 0.2.1`
+   runs the steps up to 0.2.0's and sets `^0.2.1`; `--to 0.2.1-alpha.0` the same steps, and
+   `0.2.1-alpha.0`. No step for the version is a message: already there (status `nothing`); a version
+   no step starts from, a `--to` that is no version, before the first step, or before the version the
+   app is on (status `refused`). An app already on a prerelease of the last step's version (`0.1.0-alpha.4`,
+   target `0.1.0`), or past it with a later target (on `0.3.0`, `--to 0.3.1`), has no step to take:
+   the message (status `nothing`) says to set the range by hand.
 3. **Plan** (`simulate.ts`): every step's `plan(app)` runs in memory on the app as the steps before
    it leave it, so step 2 reads step 1's edits; nothing is written between steps. After a step's
    own changes the runner moves the app to the step's `to`: its package takes `to.version` in the

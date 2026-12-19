@@ -68,8 +68,9 @@ when there is something to do, 3 when there is not.
 Options:
   -y, --yes               apply without asking
       --dry-run           show the changes and exit
-      --to <version>      stop at this version instead of the latest; a prerelease of it
-                          (0.1.0-alpha.4) is written into package.json exactly
+      --to <version>      move to this version instead of the latest: every step up to it,
+                          then the family's ranges at it; a prerelease (0.3.0-alpha.1) takes
+                          the step of its release, and is written into package.json exactly
       --json              print the run as one JSON object on stdout, and nothing else there;
                           it never asks, so without --yes it is a preview
   -h, --help              show this help

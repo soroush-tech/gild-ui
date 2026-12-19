@@ -317,9 +317,27 @@ every step in turn, in one run.
 | ---------------- | --------------------------------------------------------- |
 | `-y`, `--yes`    | Apply without asking                                      |
 | `--dry-run`      | Show the changes and exit                                 |
-| `--to <version>` | Stop at this version instead of the latest                |
+| `--to <version>` | Move to this version instead of the latest                |
 | `--json`         | Print the run as one JSON object (see the script section) |
 | `-h`, `--help`   | Show the options of `migrate`                             |
+
+`--to` takes any version from the first step on: migrate runs every step that ends on it or before
+it, and the last of them sets the family's ranges to the version itself. A prerelease of a step's
+version takes that step, since its changes are in the prerelease. With the steps 0.1.0, 0.2.0 and
+0.3.0, from an app on 0.1:
+
+| `--to`          | Steps        | The family's ranges |
+| --------------- | ------------ | ------------------- |
+| `0.2.0`         | 0.2.0        | `^0.2.0`            |
+| `0.2.1`         | 0.2.0        | `^0.2.1`            |
+| `0.2.1-alpha.0` | 0.2.0        | `0.2.1-alpha.0`     |
+| `0.3.0-alpha.1` | 0.2.0, 0.3.0 | `0.3.0-alpha.1`     |
+| `0.3.2`         | 0.2.0, 0.3.0 | `^0.3.2`            |
+
+The ranges keep your style (see below), and a prerelease is written exactly. A version before the
+first step, or before the one the app is on, is refused: migrate moves an app forward only. An app
+that has every step on the way already (on 0.3.0, `--to 0.3.1`) has nothing to migrate, and is told
+the range to set.
 
 It shows one plan, grouped by step: the dependencies it adds, removes and updates, each file edit
 as a diff, and what only you can decide, each with its file and line. Every step is planned on the

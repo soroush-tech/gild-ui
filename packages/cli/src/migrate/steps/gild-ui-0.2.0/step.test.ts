@@ -40,6 +40,43 @@ function runOver(tree: Tree) {
   return { tree: after, reports, messages: result.reports.map(({ message }) => message) }
 }
 
+describe('a --to past this step', () => {
+  // soroush.tech ran `migrate --to 0.2.1-alpha.0` on an app of 0.1.0, pinned exactly, and got "no
+  // step ends at 0.2.1-alpha.0" (exit 1); then a run that went through rewrote the pin as `^0.2.0`.
+  it('runs this step and sets the family to the target, a prerelease exactly and a release in the app style', () => {
+    const tree: Tree = {
+      'package.json': JSON.stringify({
+        dependencies: { '@gild-ui/react': '0.1.0', '@gild-ui/core': '~0.1.0', react: '^19.3.1' },
+      }),
+    }
+    const disk = { readFile: (path: string) => tree[path], listFiles: () => Object.keys(tree) }
+    const start = { package: '@gild-ui/react', version: '0.1.0' }
+    const movedTo = (target: string) => {
+      const result = buildChain(STEPS, start, target)
+      const chain = 'chain' in result ? result.chain : []
+      const plans = planChain(chain, disk, PM, start)
+      return {
+        ids: chain.map(({ id }) => id),
+        dependencies: JSON.parse(plans.at(-1)!.plan.edits[0].after).dependencies,
+      }
+    }
+    expect(movedTo('0.2.1-alpha.0')).toEqual({
+      ids: ['gild-ui-0.2.0'],
+      dependencies: {
+        '@gild-ui/core': '0.2.1-alpha.0',
+        '@gild-ui/react': '0.2.1-alpha.0',
+        react: '^19.3.1',
+      },
+    })
+    expect(movedTo('0.2.1').dependencies).toEqual({
+      '@gild-ui/core': '~0.2.1',
+      '@gild-ui/react': '0.2.1',
+      react: '^19.3.1',
+    })
+    expect(movedTo('0.3.0-alpha.1').ids).toEqual(['gild-ui-0.2.0', 'gild-ui-0.3.0'])
+  })
+})
+
 describe('the step', () => {
   it('starts from any package of the family at 0.1, ends on 0.2.0, and is in the registry', () => {
     expect(step.from).toEqual({ package: ['@gild-ui/react', ...FAMILY], range: '0.1.x' })
