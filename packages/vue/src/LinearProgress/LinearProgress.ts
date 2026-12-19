@@ -1,4 +1,5 @@
-import { defineComponent, h, type SlotsType } from 'vue'
+import { defineComponent, h, watchEffect, type SlotsType } from 'vue'
+import { useStyleValue } from '@umber-style/vue'
 import { styled } from '../styled'
 import { declare, flag, rootProps } from '../props'
 import { mergeOverrides, type SlotOverride, type StyleOverride } from '../overrides'
@@ -75,7 +76,7 @@ const LinearProgressRoot = styled('span', {
 
 /**
  * A bar's attributes: its slot's overrides, with its own transform first and the slot's style after.
- * The transform is a style object, as on the web: it becomes a class, one for each value.
+ * The transform reads a CSS variable, so it is one class whatever the value is.
  */
 const withOwn = (override: SlotOverride | undefined, own: object | undefined) => {
   const style = override?.style
@@ -89,26 +90,42 @@ export const LinearProgress = defineComponent<
   string,
   SlotsType<LinearProgressSlots>
 >(
-  (props, { attrs }) =>
-    () => {
+  (props, { attrs }) => {
+    // The percentages, from the props with their defaults.
+    const percents = () =>
+      linearProgressValues({
+        variant: props.variant ?? 'indeterminate',
+        buffer: props.buffer ?? false,
+        spinning: props.spinning ?? false,
+        value: props.value,
+        valueBuffer: props.valueBuffer,
+        min: props.min ?? 0,
+        max: props.max ?? 100,
+      })
+    // Each percentage is one CSS variable: a bar's class stays the same as its value changes.
+    const initial = percents()
+    const valueLive = useStyleValue(initial.valuePercent, '%')
+    const bufferLive = useStyleValue(initial.bufferPercent, '%')
+    watchEffect(() => {
+      const { valuePercent, bufferPercent } = percents()
+      valueLive.value = valuePercent
+      bufferLive.value = bufferPercent
+    })
+
+    return () => {
       const {
         variant = 'indeterminate',
         color,
         thickness = LINEAR_PROGRESS_THICKNESS,
-        value,
-        buffer = false,
-        valueBuffer,
         min = 0,
         max = 100,
-        spinning = false,
         easing = 'linear',
         showTrack = true,
         round = false,
         slotProps,
         style,
       } = props
-      const { isDeterminate, isBuffer, isSpinning, normalizedValue, valuePercent, bufferPercent } =
-        linearProgressValues({ variant, buffer, spinning, value, valueBuffer, min, max })
+      const { isDeterminate, isBuffer, isSpinning, normalizedValue } = percents()
       const ariaProps = isDeterminate
         ? { 'aria-valuenow': normalizedValue, 'aria-valuemin': min, 'aria-valuemax': max }
         : {}
@@ -124,12 +141,12 @@ export const LinearProgress = defineComponent<
           easing,
           ...withOwn(
             slotProps?.secondaryBar,
-            isBuffer ? linearProgressShift(bufferPercent) : undefined
+            isBuffer ? linearProgressShift(bufferLive) : undefined
           ),
         })
       const segment = (isCopy: boolean) =>
         h(LinearProgressSegment, {
-          percent: valuePercent,
+          percent: valueLive,
           isCopy: isCopy || undefined,
           ...mergeOverrides(slotProps?.segment),
         })
@@ -141,10 +158,7 @@ export const LinearProgress = defineComponent<
         : h(LinearProgressBar, {
             variant,
             easing,
-            ...withOwn(
-              slotProps?.bar,
-              isDeterminate ? linearProgressShift(valuePercent) : undefined
-            ),
+            ...withOwn(slotProps?.bar, isDeterminate ? linearProgressShift(valueLive) : undefined),
           })
 
       return h(
@@ -161,7 +175,8 @@ export const LinearProgress = defineComponent<
         },
         () => [track, secondary, bar].filter(Boolean)
       )
-    },
+    }
+  },
   {
     name: 'LinearProgress',
     inheritAttrs: false,

@@ -416,6 +416,13 @@ describe('scrollTabsByView', () => {
     scrollTabsByView(element, 1, false)
     expect(element.scrollBy).toHaveBeenCalledWith({ left: 200, behavior: 'auto' })
   })
+
+  it('scrolls smoothly where the window cannot answer a media query', () => {
+    vi.stubGlobal('matchMedia', undefined)
+    const element = list()
+    scrollTabsByView(element, 1, false)
+    expect(element.scrollBy).toHaveBeenCalledWith({ left: 200, behavior: 'smooth' })
+  })
 })
 
 describe('overshoot', () => {

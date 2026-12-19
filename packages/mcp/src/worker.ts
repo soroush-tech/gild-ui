@@ -24,7 +24,7 @@ const LANDING = [
   `(@gild-ui/react ${content.version}).`,
   '',
   'Connect (Claude Code):',
-  '  claude mcp add --transport http soroush https://mcp.soroush.design/mcp',
+  '  claude mcp add --transport http soroush https://mcp.gild-ui.soroush.design/mcp',
   '',
   'Or run it locally over stdio:',
   '  npx -y @soroush.design/mcp',

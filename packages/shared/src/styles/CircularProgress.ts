@@ -1,4 +1,5 @@
-import { keyframes } from '@umber-style/core'
+import { keyframes, type AnyLiveValue } from '@umber-style/core'
+import { transition } from '@umber-style/motion'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { space, layout } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -77,8 +78,11 @@ export interface CircularProgressCircleStyleProps {
   disableShrink?: boolean
   easing?: CircularProgressEasing
   circumference: number
-  /** Where the arc ends, in pixels. */
-  dashOffset: number
+  /**
+   * Where the arc ends: a live value (a CSS variable that holds the length in pixels), so the arc is one
+   * class whatever the value is.
+   */
+  dashOffset: AnyLiveValue
 }
 
 /** The props of the arc that only its styles read. */
@@ -103,8 +107,8 @@ export const circularProgressCircleStyles = ({
       }
     : {
         strokeDasharray: `${circumference}px`,
-        strokeDashoffset: `${dashOffset}px`,
-        transition: `stroke-dashoffset 0.3s ${easing}`,
+        strokeDashoffset: dashOffset,
+        ...transition({ property: 'stroke-dashoffset', duration: 300, easing }),
       }),
 })
 

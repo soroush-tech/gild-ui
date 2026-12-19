@@ -4,11 +4,20 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { call, hostsOf } from '../../../react-native/vitest.react-native'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
+import { written } from '../../test/written'
 import { StyleSheet } from '..'
 import { scrollAreaThumbStyles, scrollAreaTrackStyles } from './ScrollArea.styles'
 import { ScrollArea } from '.'
 
 const { tight } = StyleSheet.create({ tight: { padding: 4 } })
+
+/** What the web's engine has written; a phone writes no rule. */
+const writtenOnWeb = () =>
+  platform.select({ web: written, native: () => ({ rules: 0, elements: 0 }) })()
+
+/** The classes of the element of a test id on the web; a phone has none. */
+const classesOf = (testId: string) =>
+  platform.select({ web: () => screen.getByTestId(testId).className, native: () => '' })()
 
 // A box 100 high holding 800 of content, scrolled 40 down: a thumb of 24% (its least, 24px of 100), 40
 // of the 700 it can scroll along the 76% left, from 4.34%: 4.5% to half a percent.
@@ -161,6 +170,22 @@ describe('ScrollArea', () => {
     }
   })
 
+  it('moves its thumb through CSS variables on the web, writing no rule as the area scrolls', () => {
+    renderThemed(
+      <ScrollArea data-testid="area" slotProps={slots('y')}>
+        Notes
+      </ScrollArea>
+    )
+    platform.scroll('area', down)
+    const before = writtenOnWeb()
+    const thumbClasses = classesOf('thumb-y')
+    for (let step = 1; step <= 20; step += 1) platform.scroll('area', { ...down, y: step * 30 })
+    expect(writtenOnWeb()).toEqual(before)
+    expect(classesOf('thumb-y')).toBe(thumbClasses)
+    // 600 of the 700 it can scroll, along the 76% left: 65.14%, 65% to half a percent.
+    expect(platform.painted('thumb-y')).toMatchObject({ top: '65%', height: '24%', opacity: 1 })
+  })
+
   it('draws the bar along the bottom for a sideways scroll', () => {
     renderThemed(
       <ScrollArea data-testid="area" axes="x" slotProps={slots('x')}>
@@ -261,7 +286,7 @@ describe('ScrollArea', () => {
       web: { borderTopColor: darkTheme.border.default },
     })
     expect(
-      scrollAreaThumbStyles({ theme, isShown: true, axis: 'x', start: 0, size: 50 })
+      scrollAreaThumbStyles({ theme, isShown: true, axis: 'x', start: '0%', size: '50%' })
     ).toMatchObject({ insetInlineStart: '0%', width: '50%', opacity: 1 })
   })
 

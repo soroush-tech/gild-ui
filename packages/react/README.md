@@ -34,11 +34,11 @@ npx skills add soroush-tech/gild-ui
 
 An MCP server serves this library's component inventory, every component's props
 reference, and the live token contract, so an AI assistant writes against the real API
-instead of guessing. Add the hosted server, `https://mcp.soroush.design/mcp`, to any MCP
+instead of guessing. Add the hosted server, `https://mcp.gild-ui.soroush.design/mcp`, to any MCP
 client; in Claude Code:
 
 ```sh
-claude mcp add --transport http gild https://mcp.soroush.design/mcp
+claude mcp add --transport http gild https://mcp.gild-ui.soroush.design/mcp
 ```
 
 It also runs locally over stdio (`npx -y @soroush.design/mcp`). Claude Code users can

@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react-native",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Gild UI for React Native: the same components, props and themes as @gild-ui/react, drawn with the platform views of iOS and Android, one entry point each.",
   "keywords": [
     "design-system",
@@ -811,10 +811,10 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/core": "0.17.0",
-    "@umber-style/is-prop-valid": "0.17.0",
-    "@umber-style/react-native": "0.17.0",
-    "@umber-style/rtl": "0.17.0"
+    "@umber-style/core": "0.17.1",
+    "@umber-style/is-prop-valid": "0.17.1",
+    "@umber-style/react-native": "0.17.1",
+    "@umber-style/rtl": "0.17.1"
   },
   "peerDependencies": {
     "react": "^19.2.8",
@@ -839,17 +839,17 @@
     "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@testing-library/react": "^16.3.3",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@vitest/coverage-v8": "^5.1.2",
-    "jsdom": "^31.0.1",
-    "oxlint": "^1.96.0",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.98.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-native": "0.88.1",
+    "react-native": "0.89.1",
     "react-native-svg": "^15.16.2",
     "tsdown": "^0.23.7",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }
 }

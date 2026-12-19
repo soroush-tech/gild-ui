@@ -6,6 +6,7 @@ import { LinearProgress } from '../LinearProgress'
 import { toPx } from '../utils/test/toPx'
 import { describeRootSlot } from '../utils/test/describeRootSlot'
 import { lastColor, overrides } from '../utils/test/overrides'
+import { getStyleRules } from '../utils/test/getStyleRules'
 
 describe('LinearProgress', () => {
   // ─── element ─────────────────────────────────────────────────────────────────
@@ -148,6 +149,72 @@ describe('LinearProgress', () => {
       const el = screen.getByTestId('lp')
       expect(el).not.toHaveAttribute('buffer')
       expect(el).not.toHaveAttribute('valueBuffer')
+    })
+  })
+
+  // ─── a value that changes often ──────────────────────────────────────────────
+
+  describe('a value that changes often', () => {
+    // What the engine has written: its rules, and the style elements that hold them.
+    const written = () => ({
+      rules: getStyleRules().length,
+      elements: document.querySelectorAll('style').length,
+    })
+
+    it('moves the bar and the buffer bar through CSS variables, writing no rule for a value', () => {
+      const { rerender } = renderWithTheme(
+        <LinearProgress variant="determinate" buffer value={0} valueBuffer={5} data-testid="lp" />
+      )
+      const before = written()
+      const classes = [...screen.getByTestId('lp').children].map((part) => part.className)
+      for (let step = 1; step <= 20; step += 1) {
+        rerender(
+          <LinearProgress
+            variant="determinate"
+            buffer
+            value={step * 4}
+            valueBuffer={step * 5}
+            data-testid="lp"
+          />
+        )
+      }
+      expect(written()).toEqual(before)
+      const children = screen.getByTestId('lp').children
+      expect([...children].map((part) => part.className)).toEqual(classes)
+      expect(children[1]).toHaveStyle({ transform: 'translateX(0%)' })
+      expect(children[2]).toHaveStyle({ transform: 'translateX(-20%)' })
+    })
+
+    it('sizes the spinning segments through a CSS variable, writing no rule for a value', () => {
+      const { rerender } = renderWithTheme(
+        <LinearProgress variant="determinate" spinning value={0} data-testid="lp" />
+      )
+      const before = written()
+      for (let step = 1; step <= 20; step += 1) {
+        rerender(
+          <LinearProgress variant="determinate" spinning value={step * 3} data-testid="lp" />
+        )
+      }
+      expect(written()).toEqual(before)
+      const traveler = screen.getByTestId('lp').children[1]
+      expect(traveler.children[0]).toHaveStyle({ width: '60%' })
+      expect(traveler.children[1]).toHaveStyle({ width: '60%' })
+    })
+
+    it('eases the bars to a new value with a transition of the transform', () => {
+      renderWithTheme(
+        <LinearProgress
+          variant="determinate"
+          buffer
+          value={30}
+          valueBuffer={60}
+          easing="ease-in"
+          data-testid="lp"
+        />
+      )
+      const children = screen.getByTestId('lp').children
+      expect(children[1]).toHaveStyle({ transition: 'transform 0.4s ease-in' })
+      expect(children[2]).toHaveStyle({ transition: 'transform 0.4s ease-in' })
     })
   })
 

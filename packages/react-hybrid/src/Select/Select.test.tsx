@@ -4,6 +4,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { overlay } from '../../test/overlay'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
+import { written } from '../../test/written'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
@@ -46,6 +47,10 @@ const field = (props: Partial<SelectProps> = {}) => (
 )
 
 const isOpen = () => screen.queryByTestId('listbox') !== null
+
+/** What the web's engine has written; a phone writes no rule. */
+const writtenOnWeb = () =>
+  platform.select({ web: written, native: () => ({ rules: 0, elements: 0 }) })()
 
 /** An attribute of the web, or a prop of a phone's host, as a string. */
 const attribute = (testId: string, name: string) => {
@@ -298,6 +303,35 @@ describe('Select', () => {
     overlay.placeHost('field', trigger)
     overlay.layOutAround('listbox', { surface, layer: window })
     expect(overlay.placedAround('listbox')).toMatchObject({ top: 130, left: 50 })
+  })
+
+  it('makes its list as wide as the field through a CSS variable on the web, writing no rule', () => {
+    const { rerender } = mount(field({ open: false }))
+    // The surface of the list, around it; its classes on the web (a phone has none).
+    const paperClasses = () =>
+      platform.select({
+        web: () => (screen.getByTestId('listbox').parentElement as HTMLElement).className,
+        native: () => '',
+      })()
+    // The list opens under a field `width` wide, and closes.
+    const openAt = (width: number) => {
+      rerender(field({ open: true }))
+      overlay.placeHost('field', { ...trigger, width })
+      overlay.layOutAround('listbox', { surface, layer: window })
+      const classes = paperClasses()
+      rerender(field({ open: false }))
+      return classes
+    }
+    const firstClasses = openAt(100)
+    const before = writtenOnWeb()
+    for (let step = 1; step <= 20; step += 1) expect(openAt(100 + step * 5)).toBe(firstClasses)
+    expect(writtenOnWeb()).toEqual(before)
+    rerender(field({ open: true }))
+    overlay.placeHost('field', { ...trigger, width: 240 })
+    overlay.layOutAround('listbox', { surface, layer: window })
+    const minWidth = () =>
+      getComputedStyle(screen.getByTestId('listbox').parentElement as HTMLElement).minWidth
+    expect(platform.select({ web: minWidth, native: () => '240px' })()).toBe('240px')
   })
 
   it('places the list along the right edge of the field, right to left', () => {

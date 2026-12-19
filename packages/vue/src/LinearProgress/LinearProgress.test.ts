@@ -1,5 +1,6 @@
 import { StyleSheet } from '..'
-import { mountComponent, rulesOf } from '../testing/css'
+import { h, nextTick, ref } from 'vue'
+import { mountComponent, mountThemed, rulesOf, written } from '../testing/css'
 import { LinearProgress } from '.'
 
 const sheet = StyleSheet.create({ own: { opacity: 0.5 } })
@@ -29,8 +30,8 @@ describe('LinearProgress', () => {
     })
     expect(children).toHaveLength(2)
     const bar = rulesOf(children[1].element)
-    expect(bar).toContain('transform:translateX(-25%)')
-    expect(bar).toContain('transition:transform 0.4s linear')
+    expect(bar).toMatch(/transform:translateX\(calc\(var\(--gild-value-\w+, 75%\) - 100%\)\)/)
+    expect(bar).toContain('transition:transform 400ms linear')
   })
 
   it('draws the buffer behind the value, with a dotted edge for the track', () => {
@@ -44,9 +45,53 @@ describe('LinearProgress', () => {
     expect(children).toHaveLength(3)
     expect(rulesOf(children[0].element)).toContain('radial-gradient')
     const buffer = rulesOf(children[1].element)
-    expect(buffer).toContain('transform:translateX(-40%)')
-    expect(buffer).toContain('transition:transform 0.4s ease')
-    expect(rulesOf(children[2].element)).toContain('transform:translateX(-70%)')
+    expect(buffer).toMatch(/transform:translateX\(calc\(var\(--gild-value-\w+, 60%\) - 100%\)\)/)
+    expect(buffer).toContain('transition:transform 400ms ease')
+    expect(rulesOf(children[2].element)).toMatch(
+      /transform:translateX\(calc\(var\(--gild-value-\w+, 30%\) - 100%\)\)/
+    )
+  })
+
+  it('moves the bar and the buffer bar through CSS variables, writing no rule for a value', async () => {
+    const step = ref(0)
+    const root = mountThemed(() =>
+      h(LinearProgress, {
+        variant: 'determinate',
+        buffer: true,
+        value: step.value * 4,
+        valueBuffer: step.value * 5 + 5,
+        easing: 'ease-in',
+      })
+    ).find('span')
+    const before = written()
+    const classes = root.findAll(':scope > span').map((part) => part.classes())
+    for (let next = 1; next <= 20; next += 1) {
+      step.value = next
+      await nextTick()
+    }
+    expect(written()).toEqual(before)
+    const children = root.findAll(':scope > span')
+    expect(children.map((part) => part.classes())).toEqual(classes)
+    const buffer = getComputedStyle(children[1].element)
+    expect(buffer.transform).toBe('translateX(0%)')
+    expect(buffer.transition).toBe('transform 0.4s ease-in')
+    expect(getComputedStyle(children[2].element).transform).toBe('translateX(-20%)')
+  })
+
+  it('sizes the spinning segments through a CSS variable, writing no rule for a value', async () => {
+    const value = ref(0)
+    const root = mountThemed(() =>
+      h(LinearProgress, { variant: 'determinate', spinning: true, value: value.value })
+    ).find('span')
+    const before = written()
+    for (let next = 1; next <= 20; next += 1) {
+      value.value = next * 3
+      await nextTick()
+    }
+    expect(written()).toEqual(before)
+    for (const segment of root.findAll(':scope > span > span')) {
+      expect(getComputedStyle(segment.element).width).toBe('60%')
+    }
   })
 
   it('carries two segments of the value along the track while spinning', () => {
@@ -54,7 +99,7 @@ describe('LinearProgress', () => {
     const traveler = children[1]
     expect(rulesOf(traveler.element)).toMatch(/animation:keyframes-\w+ 1\.4s linear infinite/)
     const [lead, copy] = traveler.findAll('span')
-    expect(rulesOf(lead.element)).toContain('width:40%')
+    expect(rulesOf(lead.element)).toMatch(/width:var\(--gild-value-\w+, 40%\)/)
     expect(rulesOf(lead.element)).toContain('left:0')
     expect(rulesOf(copy.element)).toContain('left:-100%')
   })
@@ -111,7 +156,7 @@ describe('LinearProgress', () => {
     expect(children[1].classes()).toContain('bar')
     expect(children[1].attributes('data-slot')).toBe('bar')
     const bar = rulesOf(children[1].element)
-    expect(bar).toContain('transform:translateX(-50%)')
+    expect(bar).toMatch(/transform:translateX\(calc\(var\(--gild-value-\w+, 50%\) - 100%\)\)/)
     expect(bar).toContain('opacity:0.5')
   })
 

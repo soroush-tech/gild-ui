@@ -53,7 +53,9 @@ describe('the styles of CircularProgress', () => {
   })
 
   it('draws a dash that grows and shrinks, or the arc of the value', () => {
-    const geometry = { circumference: 100, dashOffset: 25 }
+    // The offset as a style reads it: the reference to its CSS variable.
+    const dashOffset = { get: () => 25, toString: () => 'var(--offset, 25px)' }
+    const geometry = { circumference: 100, dashOffset }
     const indeterminate = circularProgressCircleStyles({ variant: 'indeterminate', ...geometry })
     expect(indeterminate).toMatchObject({ strokeDasharray: '80px, 200px', strokeDashoffset: '0px' })
     expect(indeterminate.animation).toMatch(/ 1\.4s ease-in-out infinite$/)
@@ -66,8 +68,8 @@ describe('the styles of CircularProgress', () => {
       fill: 'none',
       stroke: 'currentColor',
       strokeDasharray: '100px',
-      strokeDashoffset: '25px',
-      transition: 'stroke-dashoffset 0.3s linear',
+      strokeDashoffset: dashOffset,
+      transition: 'stroke-dashoffset 300ms linear',
     })
     expect(circularProgressTrackStyles).toEqual({
       fill: 'none',

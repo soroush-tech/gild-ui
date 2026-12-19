@@ -48,6 +48,7 @@ import {
   select,
   useAnchoredLayout,
   useKeyActions,
+  useLiveNumber,
   useMenuFocusLeave,
   type AnchoredLayoutContext,
 } from '../base'
@@ -231,6 +232,8 @@ export function Select({
       return { ...at, minWidth: context.anchorRect.width } satisfies SelectPlaced
     },
   })
+  // The list's least width is a CSS variable on the web: its class stays the same as the width changes.
+  const minWidth = useLiveNumber(placement?.minWidth ?? 0)
 
   const openList = () => {
     setHighlight(getSelectInitialHighlight(options, value))
@@ -399,7 +402,7 @@ export function Select({
               ref={surfaceRef}
               bg={bg}
               surfaceRadius={borderRadius}
-              placed={placement}
+              placed={placement && { ...placement, minWidth }}
               {...surfaceProps}
               // A press of the mouse on the list must not take the focus from the field.
               {...keepFocusProps}

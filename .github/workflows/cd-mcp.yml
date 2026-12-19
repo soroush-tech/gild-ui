@@ -2,7 +2,7 @@
 # CI never runs this workflow, so no job here could prove anything about it.
 name: CD · MCP (Cloudflare)
 
-# Deploys the MCP server to mcp.soroush.design. Manual only, like the npm publish:
+# Deploys the MCP server to mcp.gild-ui.soroush.design. Manual only, like the npm publish:
 # the content bundle is baked at build time, so a deploy is a deliberate act of
 # publishing whatever main currently documents.
 #
@@ -88,11 +88,11 @@ jobs:
             return 1
           }
           landing_page() {
-            body=$(curl --connect-timeout 5 --max-time 15 -fsS https://mcp.soroush.design/) \
+            body=$(curl --connect-timeout 5 --max-time 15 -fsS https://mcp.gild-ui.soroush.design/) \
               && grep -q "MCP server" <<<"$body"
           }
           mcp_initialize() {
-            body=$(curl --connect-timeout 5 --max-time 15 -fsS https://mcp.soroush.design/mcp \
+            body=$(curl --connect-timeout 5 --max-time 15 -fsS https://mcp.gild-ui.soroush.design/mcp \
               -H 'Content-Type: application/json' \
               -H 'Accept: application/json, text/event-stream' \
               -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"cd-mcp","version":"0"}}}') \

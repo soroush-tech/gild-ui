@@ -3,6 +3,7 @@ import { themeDefault } from '@gild-ui/core/theme'
 import { TOOLTIP_ARROW, type TooltipArrowState } from '@gild-ui/shared/dom/tooltip'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
+import type { LiveNumber } from '../base'
 import type { SharedStyleFunction, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
 
 /** Where the surface was placed, which a phone styles (the web writes it on the element). */
@@ -81,14 +82,19 @@ export const tooltipTargetStyles: SharedStyleObject = {
   native: { alignSelf: 'flex-start' },
 }
 
-/** What the arrow's styles read: the side of the child it points from, how far along, and its colour. */
-export interface TooltipArrowStyleProps extends TooltipArrowState {
+/**
+ * What the arrow's styles read: the side of the child it points from, how far along (a live value on
+ * the web, so the arrow is one class wherever it points; the number on a phone), and its colour.
+ */
+export interface TooltipArrowStyleProps extends Omit<TooltipArrowState, 'offset'> {
+  offset: LiveNumber
   bg?: keyof Theme['background']
 }
 
 /**
  * The arrow: it sticks out of the edge of the tooltip that faces the child, `offset` along it, in the
- * surface's colour. Its sides are the page's, measured from the surface's left edge (`keep`).
+ * surface's colour. Its sides are the page's, measured from the surface's left edge (`keep`). On the web
+ * the offset reads a CSS variable, in pixels.
  */
 export const tooltipArrowStyles: SharedStyleFunction<StyleTheme, TooltipArrowStyleProps> = ({
   theme,
@@ -97,13 +103,13 @@ export const tooltipArrowStyles: SharedStyleFunction<StyleTheme, TooltipArrowSty
   bg,
 }) => {
   const half = TOOLTIP_ARROW / 2
-  const along = offset - half
-  const edge = {
-    top: { bottom: -half, left: keep(along) },
-    bottom: { top: -half, left: keep(along) },
-    left: { right: keep(-half), top: along },
-    right: { left: keep(-half), top: along },
-  }[side]
+  const edge = (along: string | number) =>
+    ({
+      top: { bottom: -half, left: keep(along) },
+      bottom: { top: -half, left: keep(along) },
+      left: { right: keep(-half), top: along },
+      right: { left: keep(-half), top: along },
+    })[side]
   return {
     position: 'absolute',
     width: TOOLTIP_ARROW,
@@ -111,6 +117,8 @@ export const tooltipArrowStyles: SharedStyleFunction<StyleTheme, TooltipArrowSty
     backgroundColor: theme.background[bg ?? 'modal'],
     transform: 'rotate(45deg)',
     pointerEvents: 'none',
-    ...edge,
+    web: edge(`calc(${offset} * 1px - ${half}px)`),
+    // A phone's offset is the number itself (`useLiveNumber`), never a live value.
+    native: edge((offset as number) - half),
   }
 }

@@ -1,4 +1,5 @@
 import { lastColor, overrides } from '../utils/test/overrides'
+import { getStyleRules } from '../utils/test/getStyleRules'
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
@@ -80,6 +81,39 @@ describe('CircularProgress', () => {
       expect(el).toHaveAttribute('aria-valuenow', '75')
       expect(el).toHaveAttribute('aria-valuemin', '0')
       expect(el).toHaveAttribute('aria-valuemax', '100')
+    })
+  })
+
+  // ─── a value that changes often ──────────────────────────────────────────────
+
+  describe('a value that changes often', () => {
+    it('draws the arc through a CSS variable, writing no rule for a value', () => {
+      const written = () => ({
+        rules: getStyleRules().length,
+        elements: document.querySelectorAll('style').length,
+      })
+      const { container, rerender } = renderWithTheme(
+        <CircularProgress variant="determinate" value={0} easing="ease-out" />
+      )
+      const circle = container.querySelector('circle')!
+      const before = written()
+      const className = circle.getAttribute('class')
+      for (let step = 1; step <= 20; step += 1) {
+        rerender(<CircularProgress variant="determinate" value={step * 4} easing="ease-out" />)
+      }
+      expect(written()).toEqual(before)
+      expect(circle.getAttribute('class')).toBe(className)
+      expect(circle).toHaveStyle({
+        strokeDashoffset: `${circumference * 0.2}px`,
+        transition: 'stroke-dashoffset 0.3s ease-out',
+      })
+    })
+
+    it('draws a full ring when max is 0, as the offset is not a number', () => {
+      const { container } = renderWithTheme(
+        <CircularProgress variant="determinate" value={0} max={0} />
+      )
+      expect(container.querySelector('circle')).toHaveStyle({ strokeDashoffset: '0px' })
     })
   })
 

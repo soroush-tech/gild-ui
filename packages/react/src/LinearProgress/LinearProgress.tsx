@@ -1,5 +1,6 @@
-import { styled } from '../style/styled'
+import { styled, type LiveValue } from '../style/styled'
 import { mergeOverrides, type StyleOverride } from '#overrides'
+import { useRenderedValue } from '../style/hooks/useRenderedValue'
 import {
   LINEAR_PROGRESS_THICKNESS,
   linearProgressBarShouldForwardProp,
@@ -52,7 +53,7 @@ const LinearProgressSegment = styled('span', {
   slot: 'segment',
   label: 'LinearProgressSegment',
   shouldForwardProp: linearProgressSegmentShouldForwardProp,
-})<{ percent: number; isCopy?: boolean }>(linearProgressSegmentStyles)
+})<{ percent: LiveValue; isCopy?: boolean }>(linearProgressSegmentStyles)
 
 const LinearProgressBarSecondary = styled('span', {
   name: 'LinearProgress',
@@ -97,8 +98,11 @@ export function LinearProgress({
   const { isDeterminate, isBuffer, isSpinning, normalizedValue, valuePercent, bufferPercent } =
     linearProgressValues({ variant, buffer, spinning, value, valueBuffer, min, max })
 
-  const barStyle = isDeterminate ? linearProgressShift(valuePercent) : undefined
-  const bufferBarStyle = isBuffer ? linearProgressShift(bufferPercent) : undefined
+  // Each percentage is one CSS variable: a bar's class stays the same as its value changes.
+  const valueLive = useRenderedValue(valuePercent, '%')
+  const bufferLive = useRenderedValue(bufferPercent, '%')
+  const barStyle = isDeterminate ? linearProgressShift(valueLive) : undefined
+  const bufferBarStyle = isBuffer ? linearProgressShift(bufferLive) : undefined
 
   const ariaProps = isDeterminate
     ? { 'aria-valuenow': normalizedValue, 'aria-valuemin': min, 'aria-valuemax': max }
@@ -132,8 +136,8 @@ export function LinearProgress({
       )}
       {isSpinning ? (
         <LinearProgressTraveler easing={easing} {...slotProps?.traveler}>
-          <LinearProgressSegment percent={valuePercent} {...slotProps?.segment} />
-          <LinearProgressSegment percent={valuePercent} isCopy {...slotProps?.segment} />
+          <LinearProgressSegment percent={valueLive} {...slotProps?.segment} />
+          <LinearProgressSegment percent={valueLive} isCopy {...slotProps?.segment} />
         </LinearProgressTraveler>
       ) : (
         <LinearProgressBar

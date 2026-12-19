@@ -6,5 +6,5 @@ export const FONTS_STEP = `  - Fonts: the theme names Space Grotesk and JetBrain
 
 export const AGENT_STEPS = `For a coding agent, if you use one (any agent):
   - The house-style skill: npx skills add soroush-tech/gild-ui
-  - The MCP server, for any MCP client: https://mcp.soroush.design/mcp
+  - The MCP server, for any MCP client: https://mcp.gild-ui.soroush.design/mcp
 `

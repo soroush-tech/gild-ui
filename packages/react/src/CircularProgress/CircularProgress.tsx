@@ -1,5 +1,6 @@
 import { styled } from '../style/styled'
 import { mergeOverrides } from '#overrides'
+import { useRenderedValue } from '../style/hooks/useRenderedValue'
 import {
   CIRCULAR_PROGRESS_SIZE,
   CIRCULAR_PROGRESS_THICKNESS,
@@ -63,6 +64,8 @@ export function CircularProgress({
   ...rest
 }: Readonly<CircularProgressProps>) {
   const { r, circumference, dashOffset } = circularProgressGeometry({ thickness, value, min, max })
+  // The offset is one CSS variable: the arc's class stays the same as the value changes.
+  const offset = useRenderedValue(dashOffset, 'px')
 
   const ariaProps =
     variant === 'determinate'
@@ -101,7 +104,7 @@ export function CircularProgress({
           variant={variant}
           disableShrink={disableShrink}
           circumference={circumference}
-          dashOffset={dashOffset}
+          dashOffset={offset}
           easing={easing}
           {...slotProps?.circle}
         />

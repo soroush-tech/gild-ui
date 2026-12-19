@@ -1,6 +1,8 @@
 import { StyleSheet } from '..'
 import { styleCache } from '../engine'
-import { mountComponent, rulesOf } from '../testing/css'
+import { h, nextTick, ref } from 'vue'
+import { circularProgressGeometry } from '@gild-ui/shared/styles/CircularProgress'
+import { mountComponent, mountThemed, rulesOf, written } from '../testing/css'
 import { CircularProgress } from '.'
 
 const sheet = StyleSheet.create({ own: { opacity: 0.5 } })
@@ -56,8 +58,34 @@ describe('CircularProgress', () => {
     })
     expect(rulesOf(wrapper.find('span').element)).not.toContain('animation')
     const circle = rulesOf(wrapper.find('circle').element)
-    expect(circle).toContain('transition:stroke-dashoffset 0.3s ease')
-    expect(circle).toMatch(/stroke-dashoffset:57\.8\d*px/)
+    expect(circle).toContain('transition:stroke-dashoffset 300ms ease')
+    expect(circle).toMatch(/stroke-dashoffset:var\(--gild-value-\w+, 57\.8\d*px\)/)
+  })
+
+  it('draws the arc through a CSS variable, writing no rule for a value', async () => {
+    const value = ref(0)
+    const circle = mountThemed(() =>
+      h(CircularProgress, { variant: 'determinate', value: value.value, easing: 'ease-out' })
+    ).find('circle')
+    const before = written()
+    const classes = circle.classes()
+    for (let next = 1; next <= 20; next += 1) {
+      value.value = next * 4
+      await nextTick()
+    }
+    expect(written()).toEqual(before)
+    expect(circle.classes()).toEqual(classes)
+    const { dashOffset } = circularProgressGeometry({ thickness: 3.6, value: 80, min: 0, max: 100 })
+    const drawn = getComputedStyle(circle.element)
+    expect(Number.parseFloat(drawn.strokeDashoffset)).toBeCloseTo(dashOffset)
+    expect(drawn.transition).toBe('stroke-dashoffset 0.3s ease-out')
+  })
+
+  it('draws a full ring when max is 0, as the offset is not a number', () => {
+    const circle = mountComponent(CircularProgress, { variant: 'determinate', max: 0 }).find(
+      'circle'
+    )
+    expect(getComputedStyle(circle.element).strokeDashoffset).toBe('0px')
   })
 
   it('keeps turning when spinning', () => {

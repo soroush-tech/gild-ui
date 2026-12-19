@@ -8,6 +8,7 @@ import {
   linearProgressSystemProps,
   linearProgressValues,
 } from '@gild-ui/shared/styles/LinearProgress'
+import { useLivePercent } from '../base/livePercent'
 import { useColorScope } from '../base/ColorScope'
 import { BaseInline } from '../base/Inline'
 import { useTheme, type SharedStyleFunction, type StyleTheme } from '../engine/styleEngine'
@@ -94,6 +95,9 @@ export function LinearProgress({
   const tone = resolved === 'inherit' ? (scope ?? theme.text.initial) : theme.palette[resolved].main
   const { isDeterminate, isBuffer, isSpinning, normalizedValue, valuePercent, bufferPercent } =
     linearProgressValues({ variant, buffer, spinning, value, valueBuffer, min, max })
+  // Each percentage is one CSS variable on the web: a part's class stays the same as its value changes.
+  const valueLive = useLivePercent(valuePercent)
+  const bufferLive = useLivePercent(bufferPercent)
 
   const ariaProps = isDeterminate
     ? { 'aria-valuenow': normalizedValue, 'aria-valuemin': min, 'aria-valuemax': max }
@@ -122,7 +126,7 @@ export function LinearProgress({
           tone={tone}
           buffer={isBuffer}
           easing={easing}
-          percent={bufferPercent}
+          percent={bufferLive}
           {...mergeOverrides(slotProps?.secondaryBar)}
         />
       )}
@@ -130,12 +134,12 @@ export function LinearProgress({
         <LinearProgressTraveler easing={easing} {...mergeOverrides(slotProps?.traveler)}>
           <LinearProgressSegment
             tone={tone}
-            percent={valuePercent}
+            percent={valueLive}
             {...mergeOverrides(slotProps?.segment)}
           />
           <LinearProgressSegment
             tone={tone}
-            percent={valuePercent}
+            percent={valueLive}
             isCopy
             {...mergeOverrides(slotProps?.segment)}
           />
@@ -145,7 +149,7 @@ export function LinearProgress({
           tone={tone}
           variant={variant}
           easing={easing}
-          percent={valuePercent}
+          percent={valueLive}
           {...mergeOverrides(slotProps?.bar)}
         />
       )}

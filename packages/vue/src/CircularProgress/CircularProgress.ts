@@ -1,4 +1,5 @@
-import { defineComponent, h, type SlotsType } from 'vue'
+import { defineComponent, h, watchEffect, type SlotsType } from 'vue'
+import { useStyleValue } from '@umber-style/vue'
 import { styled } from '../styled'
 import { declare, flag, rootProps } from '../props'
 import { mergeOverrides } from '../overrides'
@@ -49,8 +50,24 @@ export const CircularProgress = defineComponent<
   string,
   SlotsType<CircularProgressSlots>
 >(
-  (props, { attrs }) =>
-    () => {
+  (props, { attrs }) => {
+    // The offset is one CSS variable: the arc's class stays the same as the value changes. A ring
+    // whose `max` is 0 has no offset that is a number: 0, the full ring, which the engine takes.
+    const offsetOf = () => {
+      const { dashOffset } = circularProgressGeometry({
+        thickness: props.thickness ?? CIRCULAR_PROGRESS_THICKNESS,
+        value: props.value,
+        min: props.min ?? 0,
+        max: props.max ?? 100,
+      })
+      return Number.isFinite(dashOffset) ? dashOffset : 0
+    }
+    const offset = useStyleValue(offsetOf(), 'px')
+    watchEffect(() => {
+      offset.value = offsetOf()
+    })
+
+    return () => {
       const {
         variant = 'indeterminate',
         color,
@@ -66,7 +83,7 @@ export const CircularProgress = defineComponent<
         slotProps,
         style,
       } = props
-      const { r, circumference, dashOffset } = circularProgressGeometry({
+      const { r, circumference } = circularProgressGeometry({
         thickness,
         value,
         min,
@@ -109,14 +126,15 @@ export const CircularProgress = defineComponent<
                 variant,
                 disableShrink,
                 circumference,
-                dashOffset,
+                dashOffset: offset,
                 easing,
                 ...mergeOverrides(slotProps?.circle),
               }),
             ].filter(Boolean)
           )
       )
-    },
+    }
+  },
   {
     name: 'CircularProgress',
     inheritAttrs: false,

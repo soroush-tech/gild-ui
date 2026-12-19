@@ -32,6 +32,7 @@ import {
   describeChild,
   isTriggerTarget,
   useAnchoredLayout,
+  useLiveNumber,
   type AnchoredLayoutContext,
 } from '../base'
 import { useTheme } from '../engine/styleEngine'
@@ -213,6 +214,8 @@ export function Tooltip({
     point: anchorPosition,
     compute,
   })
+  // The arrow's offset is a CSS variable on the web: its class stays the same wherever it points.
+  const arrowOffset = useLiveNumber(where?.arrow.offset ?? 0)
 
   const names = getTooltipChildName(title, own)
   const description = describeChild({
@@ -283,7 +286,7 @@ export function Tooltip({
                   {...mergeOverrides(slotProps?.arrow)}
                   as={slots?.arrow}
                   side={where.arrow.side}
-                  offset={where.arrow.offset}
+                  offset={arrowOffset}
                   bg={bg}
                   aria-hidden
                 />

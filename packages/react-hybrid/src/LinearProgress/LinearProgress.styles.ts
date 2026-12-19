@@ -5,8 +5,10 @@ import type {
   LinearProgressVariant,
 } from '@gild-ui/shared/props/LinearProgress'
 import { LINEAR_PROGRESS_THICKNESS } from '@gild-ui/shared/styles/LinearProgress'
+import type { LivePercent, Percent } from '../base'
 import {
   keyframes,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -44,8 +46,11 @@ export interface LinearProgressPartProps {
   variant?: LinearProgressVariant
   easing?: LinearProgressEasing
   buffer?: boolean
-  /** The value or the buffer, in percent of the track. */
-  percent?: number
+  /**
+   * The value or the buffer, in percent of the track: a live value on the web, so a part is one class
+   * whatever the value is; the percentage on a phone.
+   */
+  percent?: LivePercent
   isCopy?: boolean
 }
 
@@ -94,19 +99,20 @@ export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
  * A bar of a value: on the web as wide as the track and shifted back by what it does not show, eased by
  * a transform; on a phone as wide as the value, eased by its width.
  */
-const valueBar = (percent: number, easing: LinearProgressEasing, tone: string) =>
+const valueBar = (percent: LivePercent, easing: LinearProgressEasing, tone: string) =>
   ({
     ...band,
     web: {
       backgroundColor: 'currentColor',
       transformOrigin: 'left',
       width: '100%',
-      transform: `translateX(${percent - 100}%)`,
-      transition: `transform 0.4s ${easing}`,
+      transform: `translateX(calc(${percent} - 100%))`,
+      ...transition({ property: 'transform', duration: 400, easing }),
     },
     native: {
       backgroundColor: tone,
-      width: `${percent}%`,
+      // A phone's percent is the percentage itself (`useLivePercent`), never a live value.
+      width: percent as Percent,
       transition: `width 0.4s ${easing}`,
     },
   }) satisfies SharedStyleObject
@@ -124,7 +130,7 @@ const runningBar = (animation: string, tone: string) =>
 export const linearProgressBarStyles: PartStyle = ({
   variant,
   easing = 'linear',
-  percent = 0,
+  percent = '0%',
   tone,
 }) =>
   variant === 'determinate'
@@ -135,7 +141,7 @@ export const linearProgressBarStyles: PartStyle = ({
 export const linearProgressSecondaryBarStyles: PartStyle = ({
   buffer,
   easing = 'linear',
-  percent = 0,
+  percent = '0%',
   tone,
 }) =>
   buffer
@@ -153,10 +159,10 @@ export const linearProgressTravelerStyles: PartStyle = ({ easing = 'linear' }) =
 })
 
 /** A segment of the length of the value, or its copy a track before it. */
-export const linearProgressSegmentStyles: PartStyle = ({ percent = 0, isCopy, tone }) => ({
+export const linearProgressSegmentStyles: PartStyle = ({ percent = '0%', isCopy, tone }) => ({
   ...band,
   left: isCopy ? '-100%' : 0,
-  width: `${percent}%`,
+  width: percent,
   web: { backgroundColor: 'currentColor' },
   native: { backgroundColor: tone },
 })

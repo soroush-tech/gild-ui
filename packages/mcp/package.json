@@ -1,6 +1,6 @@
 {
   "name": "@soroush.design/mcp",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "MCP server for Gild UI - serves the component inventory, every component README, and the theme token contract to AI coding tools.",
   "keywords": [
     "mcp",
@@ -14,7 +14,7 @@
   ],
   "author": "Masoud Soroush <masoud@soroush.tech>",
   "license": "MIT",
-  "homepage": "https://github.com/soroush-tech/gild-ui/tree/main/packages/mcp#readme",
+  "homepage": "https://gild-ui.soroush.design/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/soroush-tech/gild-ui.git",
@@ -69,20 +69,20 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@cfworker/json-schema": "^4.1.7",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@cfworker/json-schema": "^4.1.9",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@gild-ui/docs-content": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.98.0",
     "tsdown": "^0.23.7",
-    "tsx": "^4.23.15",
-    "typescript": "~7.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.176.0"
   }
 }

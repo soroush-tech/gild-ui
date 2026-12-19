@@ -105,7 +105,6 @@ export class StyleLifter {
   /** The text of each block to add, or `'static'` where the sheet of the static entries goes. */
   private readonly blocks: string[] = []
   private staticSheet = ''
-  private readonly pending: { at: number; text: string }[] = []
 
   constructor(
     private readonly text: string,

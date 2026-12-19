@@ -14,23 +14,23 @@
   "dependencies": {
     "@gild-ui/react": "^0.1.0",
     "@gild-ui/core": "^0.1.0",
-    "@astrojs/node": "^11.1.14",
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/node": "^11.2.1",
+    "@astrojs/react": "^7.1.10",
     "swr": "^2.5.1",
     "@reduxjs/toolkit": "^2.16.0",
     "react-redux": "^9.3.1",
-    "astro": "^7.4.13",
+    "astro": "^7.5.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "vitest": "^5.1.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/dom": "^10.4.2",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "typescript": "^6.0.3"
   }
 }

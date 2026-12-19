@@ -1,3 +1,4 @@
+import { render } from '@testing-library/react'
 import { resetForTests } from 'umber-style/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ColorScope } from '../base/ColorScope'
@@ -5,10 +6,16 @@ import { animationOf } from '../../test/animation'
 import { drawing } from '../../test/drawing'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
+import { sheetText, written } from '../../test/written'
 import { StyleSheet } from '..'
 import { animated } from '../animated'
 import { configure } from '../engine'
+import { ThemeProvider } from '../ThemeProvider'
 import { CircularProgress } from '.'
+
+/** What the web's engine has written; a phone writes no rule. */
+const writtenOnWeb = () =>
+  platform.select({ web: written, native: () => ({ rules: 0, elements: 0 }) })()
 
 const { own } = StyleSheet.create({ own: { opacity: 0.5 } })
 const primary = darkTheme.palette.primary.main.toLowerCase()
@@ -84,6 +91,70 @@ describe('CircularProgress', () => {
       platform.select<unknown>({ web: circumference, native: [circumference] })
     )
     expect(arc.props.strokeDashoffset).toBeCloseTo(circumference / 2)
+  })
+
+  it('draws its arc through a CSS variable on the web, writing no rule as its value changes', () => {
+    const at = (value: number) => (
+      <ThemeProvider theme={darkTheme}>
+        <CircularProgress
+          variant="determinate"
+          value={value}
+          easing="ease-out"
+          data-testid="progress"
+          slotProps={{ circle: { 'data-testid': 'arc' } }}
+        />
+      </ThemeProvider>
+    )
+    const { rerender } = render(at(0))
+    const before = writtenOnWeb()
+    for (let step = 1; step <= 20; step += 1) rerender(at(step * 4))
+    expect(writtenOnWeb()).toEqual(before)
+    const circumference = 2 * Math.PI * 18.4
+    // The phone draws the offset of its attribute; the web's style, which follows the variable, wins.
+    expect(drawing('progress')[1].props.strokeDashoffset).toBeCloseTo(circumference * 0.2)
+    // The web eases the arc to its next value; a phone draws it at once.
+    const painted = platform.select({
+      web: () => platform.painted('arc'),
+      native: () => ({ strokeDashoffset: circumference * 0.2 }),
+    })()
+    expect(painted.strokeDashoffset).toBeCloseTo(circumference * 0.2)
+    expect(painted).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: {
+          transitionProperty: 'stroke-dashoffset',
+          transitionDuration: '0.3s',
+          transitionTimingFunction: 'ease-out',
+        },
+        native: {},
+      })
+    )
+  })
+
+  it('draws a full ring when `max` is 0, as the offset is not a number', () => {
+    renderThemed(
+      <CircularProgress
+        variant="determinate"
+        max={0}
+        slotProps={{ circle: { 'data-testid': 'arc' } }}
+      />
+    )
+    expect(
+      platform.select({ web: () => platform.painted('arc').strokeDashoffset, native: () => 0 })()
+    ).toBe(0)
+  })
+
+  it('sends its arc with the page on the web, as the fallback of its CSS variable', () => {
+    platform.renderToString(
+      <ThemeProvider theme={darkTheme}>
+        <CircularProgress variant="determinate" value={100} />
+      </ThemeProvider>
+    )
+    expect(platform.select({ web: sheetText, native: () => 'none' })()).toMatch(
+      platform.select({
+        web: /stroke-dashoffset: calc\(var\(--gild-value-\w+, 0\) \* 1px\)/,
+        native: /^none$/,
+      })
+    )
   })
 
   it('draws a faint track behind the arc, with the thickness, size and colour given', () => {

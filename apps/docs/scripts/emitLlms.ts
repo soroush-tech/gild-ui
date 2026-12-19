@@ -99,7 +99,7 @@ export const renderIndex = (): string =>
     '> Native), have the props of the React ones.',
     '',
     'An MCP server serves this same content to AI tools:',
-    'https://mcp.soroush.design/mcp (or `npx -y @soroush.design/mcp`).',
+    'https://mcp.gild-ui.soroush.design/mcp (or `npx -y @soroush.design/mcp`).',
     '',
     '## Getting started',
     '',

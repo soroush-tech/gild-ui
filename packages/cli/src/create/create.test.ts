@@ -121,7 +121,7 @@ describe('runCreate', () => {
     expect(output).toContain('Make the themes your own in src/theme/themes.ts.')
     expect(output).toContain('installation/#fonts')
     expect(output).toContain('npx skills add soroush-tech/gild-ui')
-    expect(output).toContain('https://mcp.soroush.design/mcp')
+    expect(output).toContain('https://mcp.gild-ui.soroush.design/mcp')
   })
 
   it('says every choice before the files, one a line, the defaults among them', async () => {

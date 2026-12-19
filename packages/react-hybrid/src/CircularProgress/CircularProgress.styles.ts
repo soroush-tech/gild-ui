@@ -8,8 +8,10 @@ import {
   CIRCULAR_PROGRESS_SIZE,
   type CircularProgressCircleStyleProps,
 } from '@gild-ui/shared/styles/CircularProgress'
+import type { LiveNumber } from '../base'
 import {
   keyframes,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -74,14 +76,23 @@ export const circularProgressTrackStyles: SharedStyleObject = {
   web: { fill: 'none', stroke: 'currentColor', opacity: 0.2 },
 }
 
+/** What the styles of the arc read: the offset a number in pixels, a live value on the web. */
+type CircleStyleProps = Omit<CircularProgressCircleStyleProps, 'dashOffset'> & {
+  dashOffset: LiveNumber
+}
+
 /**
- * The arc on the web: a dash that grows and shrinks, or the length of the value, eased to a new one. A
- * phone draws the dash and the length of its attributes, at once.
+ * The arc on the web: a dash that grows and shrinks, or the length of the value, eased to a new one; the
+ * offset reads a CSS variable, so the arc is one class whatever the value is. A phone draws the dash and
+ * the length of its attributes, at once.
  */
-export const circularProgressCircleStyles: SharedStyleFunction<
-  StyleTheme,
-  CircularProgressCircleStyleProps
-> = ({ variant, disableShrink, circumference, dashOffset, easing }) => ({
+export const circularProgressCircleStyles: SharedStyleFunction<StyleTheme, CircleStyleProps> = ({
+  variant,
+  disableShrink,
+  circumference,
+  dashOffset,
+  easing,
+}) => ({
   web: {
     fill: 'none',
     stroke: 'currentColor',
@@ -93,8 +104,8 @@ export const circularProgressCircleStyles: SharedStyleFunction<
         }
       : {
           strokeDasharray: `${circumference}px`,
-          strokeDashoffset: `${dashOffset}px`,
-          transition: `stroke-dashoffset 0.3s ${easing}`,
+          strokeDashoffset: `calc(${dashOffset} * 1px)`,
+          ...transition({ property: 'stroke-dashoffset', duration: 300, easing }),
         }),
   },
 })
