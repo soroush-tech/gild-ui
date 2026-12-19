@@ -226,7 +226,7 @@ describe('Tabs', () => {
     layOut([50, 60, 70])
     expect(platform.painted('indicator')).toMatchObject(
       platform.select<Record<string, unknown>>({
-        web: { transitionProperty: 'left, width', transitionDuration: '0.15s' },
+        web: { transitionProperty: 'left, width', transitionDuration: '0.15s, 0.15s' },
         // Without the engine's motion, a phone moves it at once.
         native: {},
       })

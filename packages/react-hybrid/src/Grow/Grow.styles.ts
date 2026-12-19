@@ -9,7 +9,7 @@ import { motionStyle } from '../style/motion'
  */
 export const growMotion = (context: TransitionStyleContext): SharedStyleObject => {
   const isIn = isTransitionIn(context.status)
-  return motionStyle('opacity, transform', context, {
+  return motionStyle(['opacity', 'transform'], context, {
     opacity: isIn ? 1 : 0,
     web: { transform: isIn ? 'none' : `scale(${growOutScale})` },
     native: { transform: [{ scale: isIn ? 1 : growOutScale }] },

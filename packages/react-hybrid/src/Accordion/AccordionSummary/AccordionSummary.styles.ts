@@ -1,6 +1,7 @@
 import {
   at,
   state,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -78,7 +79,7 @@ export const accordionSummaryIconStyles: SharedStyleFunction<
   transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
   web: {
     display: 'inline-flex',
-    transition: `transform ${theme.transitions.duration.short}ms`,
+    ...transition({ property: 'transform', duration: theme.transitions.duration.short }),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
 })

@@ -1,7 +1,12 @@
 import type { CheckboxColor, CheckboxSize } from '@gild-ui/shared/props/Checkbox'
 import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
 import type { StyleTheme as SharedStyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import type { SharedStyleFunction, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
+import {
+  transition,
+  type SharedStyleFunction,
+  type SharedStyleObject,
+  type StyleTheme,
+} from '../engine/styleEngine'
 
 // The styles of Checkbox, which Radio and Switch share: the root (a row of the drawing and the label),
 // the box the drawing is in, and the label. What the web alone draws is its `web` part: the display, the
@@ -95,7 +100,11 @@ export const controlIconStyles: SharedStyleFunction<StyleTheme, ControlIconStyle
   flexShrink: 0,
   width: theme.icon[size],
   height: theme.icon[size],
-  web: { fontSize: theme.icon[size], lineHeight: 0, transition: 'color 0.15s ease' },
+  web: {
+    fontSize: theme.icon[size],
+    lineHeight: 0,
+    ...transition({ property: 'color', duration: 150, easing: 'ease' }),
+  },
 })
 
 /** The label: the field's text color, else the control's (a phone's text inherits none). */

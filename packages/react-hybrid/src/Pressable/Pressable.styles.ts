@@ -4,6 +4,8 @@ import {
   alpha,
   at,
   state,
+  transition,
+  transitions,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -33,9 +35,10 @@ const pressableBase: SharedStyleObject = {
   backgroundColor: 'transparent',
   cursor: 'pointer',
   userSelect: 'none',
-  transitionProperty: 'background-color, opacity',
-  transitionDuration: '150ms',
-  transitionTimingFunction: 'ease',
+  ...transitions([
+    transition({ property: 'background-color', duration: 150, easing: 'ease' }),
+    transition({ property: 'opacity', duration: 150, easing: 'ease' }),
+  ]),
   // A phone tells the styles of the press and keeps the focus only when an object style names them.
   ...namesStates('pressed', 'focused'),
   web: {

@@ -3,6 +3,8 @@ import type { TabsOrientation, TabsVariant } from '@gild-ui/shared/props/Tabs'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   alpha,
+  transition,
+  transitions,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -153,16 +155,19 @@ export const tabsIndicatorStyles: SharedStyleFunction<StyleTheme, TabsIndicatorS
   const thickness = theme.borderWidths.base
   const isVertical = orientation === 'vertical'
   const along: SharedStyleObject = isVertical
-    ? { transitionProperty: 'top, height', insetInlineEnd: 0, width: thickness }
-    : { transitionProperty: 'left, width', bottom: 0, height: thickness }
+    ? { insetInlineEnd: 0, width: thickness }
+    : { bottom: 0, height: thickness }
   // A phone's place is the numbers themselves (`useLiveNumber`), never live values.
   const { x, y, width, height } = place as LayoutRectangle
   return {
     position: 'absolute',
     backgroundColor: theme.palette[color].main,
     pointerEvents: 'none',
-    transitionDuration: '150ms',
-    transitionTimingFunction: 'ease',
+    ...transitions(
+      (isVertical ? ['top', 'height'] : ['left', 'width']).map((property) =>
+        transition({ property, duration: 150, easing: 'ease' })
+      )
+    ),
     ...along,
     web: {
       ...(isVertical

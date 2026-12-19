@@ -5,8 +5,10 @@ import type {
 } from '@gild-ui/shared/props/Skeleton'
 import {
   alpha,
+  animation as motionAnimation,
   at,
   keyframes,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -46,7 +48,9 @@ type SkeletonStyle = SharedStyleFunction<StyleTheme, SkeletonStyleProps>
  * The animations are styles of the props: naming a motion key in a style of the component lets a phone's
  * binding make its view an animated one from the first render.
  */
-export const skeletonMotion: SharedStyleObject = { native: { transitionProperty: 'none' } }
+export const skeletonMotion: SharedStyleObject = {
+  native: transition({ property: 'none', duration: 0 }),
+}
 
 /** With reduced motion asked for, nothing moves on the web; a phone's motion driver stops by itself. */
 export const skeletonReducedMotion: SharedStyleObject = {
@@ -69,7 +73,14 @@ const shapeStyle: SkeletonStyle = ({ variant, borderRadius, theme }) =>
     : { borderRadius: theme.radii[borderRadius ?? (variant === 'text' ? 'sm' : 'sq')] }
 
 const animationStyle: SkeletonStyle = ({ animation, theme }) => {
-  if (animation === 'pulse') return { animation: `${pulse} 2s ease-in-out infinite` }
+  if (animation === 'pulse')
+    return motionAnimation({
+      keyframes: pulse,
+      duration: 2000,
+      easing: 'ease-in-out',
+      iterations: 'infinite',
+      reduce: 'none',
+    })
   if (animation === 'wave')
     // The gradient is anchored to the viewport (background-attachment: fixed), so one shimmer band
     // sweeps across the whole page, each skeleton showing the slice under it. A phone has no such
@@ -80,7 +91,13 @@ const animationStyle: SkeletonStyle = ({ animation, theme }) => {
         backgroundRepeat: 'no-repeat',
         backgroundSize: '50vw 100%',
         backgroundAttachment: 'fixed',
-        animation: `${wave} 1.6s linear infinite`,
+        ...motionAnimation({
+          keyframes: wave,
+          duration: 1600,
+          easing: 'linear',
+          iterations: 'infinite',
+          reduce: 'none',
+        }),
       },
     }
   return null
@@ -127,6 +144,12 @@ export const skeletonWaveStyles: SharedStyleFunction<StyleTheme, object> = ({ th
     bottom: 0,
     width: '50%',
     backgroundColor: theme.skeleton.highlight,
-    animation: `${sweep} 1.6s linear infinite`,
+    ...motionAnimation({
+      keyframes: sweep,
+      duration: 1600,
+      easing: 'linear',
+      iterations: 'infinite',
+      reduce: 'none',
+    }),
   },
 })

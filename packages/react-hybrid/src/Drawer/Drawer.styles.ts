@@ -1,5 +1,6 @@
 import type { DrawerAnchor } from '@gild-ui/shared/props/Drawer'
 import {
+  animation,
   keyframes,
   type SharedStyleFunction,
   type SharedStyleObject,
@@ -69,11 +70,12 @@ export const drawerPanelStyles: SharedStyleFunction<StyleTheme, DrawerPanelStyle
     borderStyle: 'none',
     backgroundColor: 'transparent',
     color: 'inherit',
-    '&:popover-open': {
-      animationName: slideIn[anchor],
-      animationDuration: `${duration}ms`,
-      animationTimingFunction: 'ease-out',
-    },
+    '&:popover-open': animation({
+      keyframes: slideIn[anchor],
+      duration,
+      easing: 'ease-out',
+      reduce: 'none',
+    }),
     '&::backdrop': { backgroundColor: hasBackdrop ? theme.background.backdrop : 'transparent' },
     '@media (prefers-reduced-motion: reduce)': { '&:popover-open': { animationName: 'none' } },
     // Without the Popover API the browser never hides a closed popover, and this fixed panel would

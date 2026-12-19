@@ -9,7 +9,13 @@ import type {
 import { switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
 import type { StyleTheme as SharedStyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
-import { alpha, type SharedStyleFunction, type StyleTheme } from '../engine/styleEngine'
+import {
+  alpha,
+  transition,
+  transitions,
+  type SharedStyleFunction,
+  type StyleTheme,
+} from '../engine/styleEngine'
 import { controlTone } from '../Checkbox/Checkbox.styles'
 
 // The styles of Switch. Its thumb sits at the start of its track. On the web the hidden input's state
@@ -112,7 +118,7 @@ export const switchRootStyles: RootStyle = ({ theme, color, size, variant, disab
 }
 
 /** The duration of the moves of a variant, on the web. */
-const duration = (variant: SwitchVariant) => (variant === 'inside' ? '0.3s' : '0.15s')
+const duration = (variant: SwitchVariant) => (variant === 'inside' ? 300 : 150)
 
 /**
  * The track lays the thumb out in a row: at its start, and on a phone at its end when checked. An
@@ -138,7 +144,7 @@ export const switchTrackStyles: PartStyle = ({ theme, size, variant, color, bg, 
     borderRadius: 9999,
     backgroundColor: colors.track,
     native: { ...layout.native, ...(isChecked && { backgroundColor: colors.checkedTrack }) },
-    web: { transition: `background-color ${duration(variant)} ease` },
+    web: transition({ property: 'background-color', duration: duration(variant), easing: 'ease' }),
   }
 }
 
@@ -156,7 +162,7 @@ export const switchPillStyles: PartStyle = ({ theme, size, variant, color, bg, i
     borderRadius: 9999,
     backgroundColor: colors.track,
     native: isChecked && { backgroundColor: colors.checkedTrack },
-    web: { transition: `background-color ${duration(variant)} ease` },
+    web: transition({ property: 'background-color', duration: duration(variant), easing: 'ease' }),
   }
 }
 
@@ -178,7 +184,10 @@ export const switchThumbStyles: PartStyle = ({ theme, size, variant, color, isCh
     overflow: 'hidden',
     zIndex: 1,
     native: isChecked && { backgroundColor: colors.checkedThumb },
-    web: { transition: `transform ${time} ease, background-color ${time} ease` },
+    web: transitions([
+      transition({ property: 'transform', duration: time, easing: 'ease' }),
+      transition({ property: 'background-color', duration: time, easing: 'ease' }),
+    ]),
   }
 }
 

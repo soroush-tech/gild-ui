@@ -14,6 +14,7 @@ import type { LiveNumber } from '../base'
 import {
   at,
   state,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -117,7 +118,7 @@ const selectTrigger: SharedStyleFunction<StyleTheme, SelectTriggerStyleProps> = 
       outlineStyle: 'none',
       cursor: disabled ? 'not-allowed' : 'pointer',
       textAlign: 'start',
-      transition: 'border-color 0.15s ease',
+      ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
       color: selectTone(theme, { color, textColor }),
       fontFamily: theme.fonts.body,
       fontSize: theme.fontSizes[s.fontSize],

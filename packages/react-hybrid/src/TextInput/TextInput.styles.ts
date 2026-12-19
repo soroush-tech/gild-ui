@@ -8,6 +8,7 @@ import type {
 import {
   at,
   state,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -91,7 +92,7 @@ const textInputFrame: FrameStyle = ({
     web: {
       display: fullWidth ? 'flex' : 'inline-flex',
       minWidth,
-      transition: 'border-color 0.15s ease',
+      ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
       color: textColor ? theme.text[textColor] : theme.palette[color].main,
       fontFamily: theme.fonts.body,
       fontSize: theme.fontSizes[1],

@@ -13,7 +13,7 @@ import type { SharedStyleBase, SharedStyled } from 'umber-style/react-hybrid'
 import type { HybridTheme } from '@gild-ui/shared/hybrid/theme'
 
 // The transitions of a style, from the engine's motion package, which knows no framework.
-export { transition } from '@umber-style/motion'
+export { animation, transition, transitions } from '@umber-style/motion'
 
 export {
   add,

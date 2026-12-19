@@ -2,7 +2,13 @@ import type { CollapseOrientation } from '@gild-ui/shared/props/Collapse'
 import type { TransitionStatus } from '@gild-ui/shared/props/Transition'
 import { collapseSizeOf } from '@gild-ui/shared/styles/Collapse'
 import type { LiveNumber } from '../base'
-import type { SharedStyleFunction, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
+import {
+  transition,
+  transitions,
+  type SharedStyleFunction,
+  type SharedStyleObject,
+  type StyleTheme,
+} from '../engine/styleEngine'
 
 /** What the root of a `Collapse` is drawn from: where it is, how it moves, and the two sizes it moves between. */
 export interface CollapseRootStyleProps {
@@ -78,7 +84,14 @@ export const collapseRootStyles: readonly [
   SharedStyleObject,
   SharedStyleFunction<StyleTheme, CollapseRootStyleProps>,
 ] = [
-  { overflow: 'hidden', transitionProperty: 'height, width', web: { display: 'flex' } },
+  {
+    overflow: 'hidden',
+    ...transitions([
+      transition({ property: 'height', duration: 0 }),
+      transition({ property: 'width', duration: 0 }),
+    ]),
+    web: { display: 'flex' },
+  },
   ({ status, duration, easing, orientation, collapsedSize, contentSize }) => {
     const size = collapseSizeOf(orientation)
     const isClosed = status === 'exited' || status === 'exiting'
@@ -86,9 +99,7 @@ export const collapseRootStyles: readonly [
     const { web, ...drawn } = drawnSize(size, isClosed, collapsedSize, contentSize)
     return {
       flexDirection: orientation === 'horizontal' ? 'row' : 'column',
-      transitionProperty: size,
-      transitionDuration: `${duration}ms`,
-      transitionTimingFunction: easing,
+      ...transition({ property: size, duration, easing }),
       ...drawn,
       ...(isHidden && { pointerEvents: 'none' }),
       web: { ...web, ...(isHidden && { visibility: 'hidden' }) },

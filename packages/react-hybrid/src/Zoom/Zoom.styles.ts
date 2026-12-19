@@ -9,7 +9,7 @@ import { motionStyle } from '../style/motion'
  */
 export const zoomMotion = (context: TransitionStyleContext): SharedStyleObject => {
   const isIn = isTransitionIn(context.status)
-  return motionStyle('transform', context, {
+  return motionStyle(['transform'], context, {
     web: { transform: isIn ? 'none' : `scale(${zoomOutScale})` },
     native: { transform: [{ scale: isIn ? 1 : zoomOutScale }] },
   })

@@ -3,6 +3,7 @@ import type { TabsVariant } from '@gild-ui/shared/props/Tabs'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   alpha,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -154,9 +155,7 @@ const tabRootLook: TabStyle = (props) => {
     borderRightColor: outline,
     ...corners,
     ...(outline !== 'transparent' && open),
-    transitionProperty: 'background-color',
-    transitionDuration: '120ms',
-    transitionTimingFunction: 'ease',
+    ...transition({ property: 'background-color', duration: 120, easing: 'ease' }),
     ...(!isDisabled && onState('hovered', { backgroundColor: wash })),
     web: {
       ...corners.web,

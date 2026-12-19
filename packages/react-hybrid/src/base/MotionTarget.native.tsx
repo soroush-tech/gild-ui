@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode, RefObject } from 'react'
-import type { SharedStyleObject } from '../engine/styleEngine'
+import { transition, type SharedStyleObject } from '../engine/styleEngine'
 import { styled } from '../style/styled'
 import type { Base } from './types'
 import type { MotionTargetProps } from './MotionTarget.types'
@@ -19,7 +19,7 @@ const MotionView = styled(BaseView, {
   label: 'MotionTarget',
   shouldForwardProp: (prop) => prop !== 'motion',
 })<{ motion: SharedStyleObject }>(
-  { transitionProperty: 'all' },
+  transition({ property: 'all', duration: 0 }),
   ({ motion }) => motion
 ) as unknown as ComponentType<MotionViewProps>
 

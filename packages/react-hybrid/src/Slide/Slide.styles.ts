@@ -34,7 +34,7 @@ export const slideMotion = (
   const isIn = isTransitionIn(context.status)
   // A phone's distance is the number itself (`useLiveNumber`), never a live value.
   const distance = isIn ? 0 : (out as number)
-  return motionStyle('transform', context, {
+  return motionStyle(['transform'], context, {
     web: { transform: isIn ? 'none' : `${axis}(calc(${out} * 1px))` },
     native: {
       transform: [axis === 'translateX' ? { translateX: distance } : { translateY: distance }],

@@ -43,13 +43,13 @@ type-checks/              strictStyles.d.ts: the engine's strict style types, fo
 
 ### Imports by kind of file
 
-| File                                  | May import                                                                                                                                                                                   |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/engine/styleEngine.ts`           | `umber-style/react-hybrid` (with `src/engine/bridge.ts`, which augments it): the only door to the engine, but `src/engine/themeScript.ts` (below); and `transition` of `@umber-style/motion` |
-| a web twin (`X.tsx` with a `.native`) | `umber-style/react` (its `styled('div')`, `createCache`, `getEngine`), `react-dom`, `@umber-style/is-prop-valid/react`                                                                       |
-| a `.native` twin                      | `react-native`, `umber-style/react-native`, `umber-style/react-native/animated`, `@umber-style/is-prop-valid/react-native`                                                                   |
-| any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `packages/react/src`                             |
-| a test                                | `umber-style/testing`, `../../test/*`                                                                                                                                                        |
+| File                                  | May import                                                                                                                                                                                                                  |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/engine/styleEngine.ts`           | `umber-style/react-hybrid` (with `src/engine/bridge.ts`, which augments it): the only door to the engine, but `src/engine/themeScript.ts` (below); and `transition`, `transitions` and `animation` of `@umber-style/motion` |
+| a web twin (`X.tsx` with a `.native`) | `umber-style/react` (its `styled('div')`, `createCache`, `getEngine`), `react-dom`, `@umber-style/is-prop-valid/react`                                                                                                      |
+| a `.native` twin                      | `react-native`, `umber-style/react-native`, `umber-style/react-native/animated`, `@umber-style/is-prop-valid/react-native`                                                                                                  |
+| any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `packages/react/src`                                                            |
+| a test                                | `umber-style/testing`, `../../test/*`                                                                                                                                                                                       |
 
 The guards of `packages/contract` hold it: `hybrid-sources` (the table, and no `styled('<tag>')` outside the web
 twins of `src/base`), `hybrid-builds` (`dist/web` imports nothing of a phone, `dist/native` nothing of the
@@ -170,6 +170,12 @@ and `onWeb(parsers)` (style props only the web draws, put in the `web` part). Th
 - **The engine cannot yet tell everything apart**: a length with a unit (`'10px'`) compiles at the top level,
   and so does a shorthand a phone draws differently. Review holds it: every shorthand becomes longhands,
   every unit string goes in `web`, a `native` value is a number.
+- **Motion is `@umber-style/motion`'s** (from `../engine/styleEngine`): a transition is `transition()` or
+  `transitions()`, an animation `animation()` with its keyframes, never a hand-written string. A transition
+  is the one shorthand both platforms draw alike (a phone's motion driver reads it into its longhands), so
+  an element's style gives its transition only that way, never with `transition*` longhands beside it, but a
+  `transitionProperty: 'none'` that stops it on the web for a user who asked for less motion. An animation
+  is `animation()`'s longhands, with `reduce: 'none'` where the style says itself what less motion does.
 - **A state is `at(state('pressed' | 'hovered' | 'focused'), {...})`**, never `'&:hover'`.
 - **Arithmetic on a token** is the engine's `multiply`, `add`, `subtract`, `divide` and `negate` (a `calc()`
   on the web, a number on a phone), never `*`, `+` or a string built from tokens (`` `${space} ${space}` ``).

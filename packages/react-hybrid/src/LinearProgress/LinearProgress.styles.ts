@@ -7,6 +7,7 @@ import type {
 import { LINEAR_PROGRESS_THICKNESS } from '@gild-ui/shared/styles/LinearProgress'
 import type { LivePercent, Percent } from '../base'
 import {
+  animation,
   keyframes,
   transition,
   type SharedStyleFunction,
@@ -71,7 +72,7 @@ const band = { position: 'absolute', top: 0, bottom: 0, left: 0 } as const
  * make its view an animated one from the first render.
  */
 export const linearProgressPartMotion: SharedStyleObject = {
-  native: { transitionProperty: 'none' },
+  native: transition({ property: 'none', duration: 0 }),
 }
 
 /** The faint track behind the bars. */
@@ -90,7 +91,13 @@ export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
     backgroundSize: '10px 10px',
     backgroundPosition: '0 -23px',
     opacity: 0.3,
-    animation: `${bufferDots} 3s infinite linear`,
+    ...animation({
+      keyframes: bufferDots,
+      duration: 3000,
+      easing: 'linear',
+      iterations: 'infinite',
+      reduce: 'none',
+    }),
   },
   native: { backgroundColor: tone, opacity: 0.2 },
 })
@@ -113,15 +120,15 @@ const valueBar = (percent: LivePercent, easing: LinearProgressEasing, tone: stri
       backgroundColor: tone,
       // A phone's percent is the percentage itself (`useLivePercent`), never a live value.
       width: percent as Percent,
-      transition: `width 0.4s ${easing}`,
+      ...transition({ property: 'width', duration: 400, easing }),
     },
   }) satisfies SharedStyleObject
 
 /** A bar that runs along the track, again and again. */
-const runningBar = (animation: string, tone: string) =>
+const runningBar = (running: SharedStyleObject, tone: string) =>
   ({
     ...band,
-    animation,
+    ...running,
     web: { backgroundColor: 'currentColor', transformOrigin: 'left' },
     native: { backgroundColor: tone },
   }) satisfies SharedStyleObject
@@ -135,7 +142,16 @@ export const linearProgressBarStyles: PartStyle = ({
 }) =>
   variant === 'determinate'
     ? valueBar(percent, easing, tone)
-    : runningBar(`${indeterminateBar1} 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite`, tone)
+    : runningBar(
+        animation({
+          keyframes: indeterminateBar1,
+          duration: 2100,
+          easing: 'cubic-bezier(0.65, 0.815, 0.735, 0.395)',
+          iterations: 'infinite',
+          reduce: 'none',
+        }),
+        tone
+      )
 
 /** The second bar: of the buffer, faint, with `buffer`; else running along the track after the first. */
 export const linearProgressSecondaryBarStyles: PartStyle = ({
@@ -147,7 +163,14 @@ export const linearProgressSecondaryBarStyles: PartStyle = ({
   buffer
     ? { ...valueBar(percent, easing, tone), opacity: 0.4 }
     : runningBar(
-        `${indeterminateBar2} 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite`,
+        animation({
+          keyframes: indeterminateBar2,
+          duration: 2100,
+          easing: 'cubic-bezier(0.165, 0.84, 0.44, 1)',
+          delay: 1150,
+          iterations: 'infinite',
+          reduce: 'none',
+        }),
         tone
       )
 
@@ -155,7 +178,13 @@ export const linearProgressSecondaryBarStyles: PartStyle = ({
 // at the start as the first leaves at the end.
 export const linearProgressTravelerStyles: PartStyle = ({ easing = 'linear' }) => ({
   ...fill,
-  animation: `${travel} 1.4s ${easing} infinite`,
+  ...animation({
+    keyframes: travel,
+    duration: 1400,
+    easing,
+    iterations: 'infinite',
+    reduce: 'none',
+  }),
 })
 
 /** A segment of the length of the value, or its copy a track before it. */

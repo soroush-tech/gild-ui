@@ -9,6 +9,7 @@ import type { SidebarRailStyleProps } from '@gild-ui/shared/styles/Sidebar'
 import { sidebarItemJustify } from '@gild-ui/shared/styles/SidebarItem'
 import {
   alpha,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -44,9 +45,7 @@ export const sidebarRailStyles: SharedStyleFunction<StyleTheme, SidebarRailStyle
     web: {
       ...web,
       overflowX: 'hidden',
-      transitionProperty: 'width',
-      transitionDuration: '200ms',
-      transitionTimingFunction: 'ease',
+      ...transition({ property: 'width', duration: 200, easing: 'ease' }),
       '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
     },
     native: { overflow: 'hidden' },
@@ -219,8 +218,7 @@ export const sidebarItemPillStyles: SharedStyleFunction<StyleTheme, SidebarItemP
     width: '3.5rem',
     height: '2rem',
     borderRadius: '1rem',
-    transitionProperty: 'background-color',
-    transitionDuration: '150ms',
+    ...transition({ property: 'background-color', duration: 150 }),
   },
   native: { width: 56, height: 32, borderRadius: 16 },
 })

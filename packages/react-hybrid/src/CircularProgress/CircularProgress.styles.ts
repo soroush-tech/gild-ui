@@ -10,6 +10,7 @@ import {
 } from '@gild-ui/shared/styles/CircularProgress'
 import type { LiveNumber } from '../base'
 import {
+  animation,
   keyframes,
   transition,
   type SharedStyleFunction,
@@ -61,12 +62,18 @@ const sizeStyle: RootStyle = ({ size = CIRCULAR_PROGRESS_SIZE }) => {
 /** The turn: for an indeterminate ring, or a determinate one that is `spinning`. */
 const rotation: RootStyle = ({ variant = 'indeterminate', spinning, easing = 'linear' }) =>
   variant === 'indeterminate' || spinning
-    ? { animation: `${rotate} 1.4s ${easing} infinite` }
+    ? animation({
+        keyframes: rotate,
+        duration: 1400,
+        easing,
+        iterations: 'infinite',
+        reduce: 'none',
+      })
     : null
 
 // The turn is a style of the props: naming a motion key in a style of the component lets a phone's binding
 // make the view an animated one from its first render.
-const motion: SharedStyleObject = { native: { transitionProperty: 'none' } }
+const motion: SharedStyleObject = { native: transition({ property: 'none', duration: 0 }) }
 
 /** The styles of the root, in the order they are written. */
 export const circularProgressStyles = [motion, colorStyle, sizeStyle, rotation] as const
@@ -100,7 +107,14 @@ export const circularProgressCircleStyles: SharedStyleFunction<StyleTheme, Circl
       ? {
           strokeDasharray: '80px, 200px',
           strokeDashoffset: '0px',
-          ...(!disableShrink && { animation: `${dash} 1.4s ease-in-out infinite` }),
+          ...(!disableShrink &&
+            animation({
+              keyframes: dash,
+              duration: 1400,
+              easing: 'ease-in-out',
+              iterations: 'infinite',
+              reduce: 'none',
+            })),
         }
       : {
           strokeDasharray: `${circumference}px`,
