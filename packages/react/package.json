@@ -25,7 +25,8 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "release-notes"
   ],
   "exports": {
     ".": "./src/index.ts",

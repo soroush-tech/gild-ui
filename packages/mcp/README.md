@@ -101,6 +101,11 @@ component registry and README splitter from the workspace, pulls each component'
 `README.md`, and serializes the live `darkTheme` object. The docs site at
 gild-ui.soroush.design renders the same sources, so the two cannot drift.
 
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/mcp/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/mcp/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/mcp/release-notes/`.
+
 ## License
 
 MIT

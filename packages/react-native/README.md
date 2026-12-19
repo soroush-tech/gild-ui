@@ -148,3 +148,8 @@ pnpm --filter @soroush.design/native-example start     # then scan the QR code w
 ```
 
 `ios` and `android` start the simulators.
+
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react-native/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react-native/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react-native/release-notes/`.

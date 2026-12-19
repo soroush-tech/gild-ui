@@ -175,6 +175,11 @@ The overrides are fully typed - importing the package registers the slots on the
 
 Need a custom control or a word count? `useMarkdownContext()` exposes the same value, selection, and `dispatch` the built-in parts use - call it from any component inside `Control`.
 
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react/markdown/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react-markdown/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react-markdown/release-notes/`.
+
 ## License
 
 [MIT](./LICENSE) © [Soroush Tech](https://soroush.tech)

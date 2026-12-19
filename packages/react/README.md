@@ -387,5 +387,5 @@ Then work through the checklist at the bottom of [`design-system.md`](./design-s
 
 ## Release notes
 
-Per-version notes for every published release live in
-[`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react/release-notes).
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react/release-notes/`.

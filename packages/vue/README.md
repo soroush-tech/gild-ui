@@ -153,3 +153,8 @@ themes. From the repository root:
 pnpm --filter @gild-ui/vue build
 pnpm --filter @soroush.design/vue-example dev
 ```
+
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/vue/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/vue/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/vue/release-notes/`.

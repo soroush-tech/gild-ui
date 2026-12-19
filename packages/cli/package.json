@@ -24,7 +24,8 @@
   "sideEffects": false,
   "files": [
     "dist",
-    "templates"
+    "templates",
+    "release-notes"
   ],
   "bin": {
     "soroush-design": "./dist/bin.mjs"

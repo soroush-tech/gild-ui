@@ -172,6 +172,11 @@ configure({ serverTheme: themes.light, animated })
   extraction or cache provider for a server yet. `@gild-ui/react` has them.
 - `LayoutProvider` of `@gild-ui/react` has no hybrid form yet.
 
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react-hybrid/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react-hybrid/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react-hybrid/release-notes/`.
+
 ## License
 
 MIT

@@ -26,7 +26,8 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "release-notes"
   ],
   "bin": {
     "gild-ui-mcp": "./dist/bin.mjs"
