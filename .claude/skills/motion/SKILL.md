@@ -43,10 +43,16 @@ every `@umber-style/*` package.
   on the web and the plain value on a phone. A new kind of value gets a new seam there (a platform pair,
   `.types.ts`, a test, `base/index.ts`, a row in `react-hybrid.md`), never a platform branch in a
   component. `transition` comes through `src/engine/styleEngine.ts`, the only importer of the engine.
-- **`@gild-ui/react-native`**: a style is an object there, so a new value adds no rule; still use
-  `transition()` and `useStyleValue` for what animates, so it shares the code and the timings. An SVG
-  prop (`strokeDashoffset` of a `Circle`) is not a style: animate it with Reanimated's animated props or
-  motion's `useMotionValue`, not through UmberStyle.
+- **`@gild-ui/react-native`**: a style is an object there, so a new value adds no rule. Write the
+  animation with `transition()` / `animation()` of `@umber-style/motion`, but keep a moving value **in
+  the style** (a style function reading the prop, as LinearProgress's `width` does): the binding's
+  animated driver eases it with the style's transition. Do **not** move it to `useStyleValue` yet: with
+  `configure({ animated })` that is a Reanimated shared value, and setting it jumps - a style's
+  `transition()` does not apply to a shared value in UmberStyle 0.18, and easing it would mean
+  importing Reanimated (an optional peer) in the package. An SVG prop (`strokeDashoffset` of a `Circle`)
+  is not a style and the binding has no animated props: leave it a plain prop. (Both are with the
+  engine's maintainer, proposed for 0.19: a transition that follows a shared value inside the binding,
+  then animated props. Revisit this paragraph when they ship.)
 - **`@gild-ui/shared`**: a style function takes the live value (`linearProgressShift(live)` gives
   `translateX(calc(${live} - 100%))`), never the raw number, so every platform's style stays one class.
 
