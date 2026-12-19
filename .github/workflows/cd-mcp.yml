@@ -7,12 +7,12 @@ name: CD · MCP (Cloudflare)
 # publishing whatever main currently documents.
 #
 # Cloudflare has no OIDC federation for Workers deploys (npm publishing does - see
-# cd-packages.yml), so this job holds the only long-lived secret in the pipeline. Keep it small:
-# CLOUDFLARE_API_TOKEN is scoped to the soroush.design zone and its account alone. Creating the
-# Worker needs the Workers Admin role (Editor can only change one that exists), with Zone >
-# Workers Routes > Edit, Zone > DNS > Edit and Zone > Zone > Read for the route. Once the Worker
-# exists, swap it for a token with the Editor role on that one Worker. Both secrets live in the
-# `cd-mcp` environment, which can require a reviewer.
+# cd-packages.yml), so the Workers deploys hold the only long-lived secret in the pipeline. This job
+# and the docs' (cd-docs.yml) share it: both Workers live in the soroush.design account, so both read
+# the `cd-design` environment's CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID - one token to
+# rotate. Keep it small: an account token of that account with Account > Workers Scripts > Edit and,
+# for the soroush.design zone alone, Workers Routes > Edit and DNS > Edit. A reviewer for the
+# deploys is set on that environment.
 
 on:
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: cd-mcp
+    environment: cd-design
     timeout-minutes: 15
     permissions:
       contents: read
@@ -36,7 +36,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
-            [ -n "${!name}" ] || { echo "::error::$name is not set in the cd-mcp environment"; exit 1; }
+            [ -n "${!name}" ] || { echo "::error::$name is not set in the cd-design environment"; exit 1; }
           done
 
       - name: Checkout Repository
