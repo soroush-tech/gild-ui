@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, type MouseEvent } from 'react'
 import { styled, type SlotProps, type StyleTheme } from '@gild-ui/react'
 import { themeDefault } from '@gild-ui/core/theme'

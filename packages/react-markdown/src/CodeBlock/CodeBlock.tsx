@@ -1,3 +1,5 @@
+'use client'
+
 import { transition } from '@umber-style/motion'
 import { useRef, type ReactNode } from 'react'
 import { styled, type SlotProps } from '@gild-ui/react'

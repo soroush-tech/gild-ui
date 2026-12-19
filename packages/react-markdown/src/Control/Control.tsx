@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, useRef, type ReactNode } from 'react'
 import { applyAction } from '../utils/applyAction'
 import {

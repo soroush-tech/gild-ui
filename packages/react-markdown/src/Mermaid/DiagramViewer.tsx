@@ -1,3 +1,5 @@
+'use client'
+
 import { transition } from '@umber-style/motion'
 import {
   useEffect,

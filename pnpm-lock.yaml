@@ -196,6 +196,9 @@ importers:
       '@gild-ui/react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@gild-ui/react-markdown':
+        specifier: workspace:*
+        version: link:../../packages/react-markdown
       next:
         specifier: 16.5.3
         version: 16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

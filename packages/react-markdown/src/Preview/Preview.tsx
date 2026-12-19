@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
 import ReactMarkdown, { type Components, type Options } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -23,7 +25,7 @@ import {
 } from '@gild-ui/react/Table'
 import { Typography, type TypographyProps } from '@gild-ui/react/Typography'
 import { View, type ViewProps } from '@gild-ui/react/View'
-import { CodeBlock, type CodeBlockProps } from '../CodeBlock'
+import { CodeBlock, type CodeBlockProps } from '../CodeBlock/CodeBlock'
 import { Mermaid, type MermaidProps } from '../Mermaid'
 import { mergeOverrides } from '../utils/mergeOverrides'
 import { MERMAID_LANGUAGE, isMermaidBlock, mermaidSource } from './mermaidBlock'
