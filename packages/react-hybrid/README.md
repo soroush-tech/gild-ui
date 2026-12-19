@@ -13,6 +13,10 @@ a phone it is the platform's view, text or pressable.
 npm install @gild-ui/react-hybrid @gild-ui/core
 ```
 
+In an app of React Native or Expo that builds for the web too, `npx @gild-ui/cli init` installs both and
+writes the themes, the providers and the setup; `npx @gild-ui/cli migrate` moves an app to the latest
+version ([command line](https://gild-ui.soroush.design/cli/)).
+
 It needs `react` `^19.2.8` and `react-native` `>=0.79.0` (a phone's bundler then reads the `react-native`
 condition of a package's `exports`, which picks the build), and `react-dom` `^19.2.8` on the web. The types of
 `react-native` type the styles of both platforms, so an app installs it for its web build too: without

@@ -11,7 +11,8 @@ components. The markup and the classes are the web package's for the same props.
 npm install @gild-ui/vue @gild-ui/core
 ```
 
-It needs `vue` `^3.5.0`.
+It needs `vue` `^3.5.0`. `npx @gild-ui/cli migrate` moves an app to the latest version of the family
+([command line](https://gild-ui.soroush.design/cli/)).
 
 ```ts
 // src/theme/themes.ts - the same file as for @gild-ui/react

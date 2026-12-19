@@ -1,24 +1,29 @@
 # Command line
 
-`@soroush.design/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
+`@gild-ui/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
 three commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
 providers and a few pages in place - `init` sets Gild UI up in an existing React app, and
 `migrate` moves an app to the latest version.
 
 ```sh
-npx @soroush.design/cli create my-app
-npx @soroush.design/cli init
-npx @soroush.design/cli migrate
+npx @gild-ui/cli create my-app
+npx @gild-ui/cli init
+npx @gild-ui/cli migrate
 ```
 
 Each shows every change first, and writes nothing until you say yes. `--help` after a command
 lists its options. In PowerShell, quote the package name, since `@` starts a splat there:
-`npx '@soroush.design/cli' create my-app`.
+`npx '@gild-ui/cli' create my-app`.
+
+The command line is released with Gild UI, at its version: `@gild-ui/cli` 0.3.0 is the one of Gild
+UI 0.3.0, and `npx @gild-ui/cli` runs the latest. Up to 0.3.2 it was published as
+`@soroush.design/cli`, with versions of its own; its bin, `soroush-design`, is the same, so a script
+that calls the bin keeps working, and `migrate` moves an app's own dependency on it.
 
 ## Start a new app: `create`
 
 ```sh
-npx @soroush.design/cli create my-app
+npx @gild-ui/cli create my-app
 ```
 
 It makes the app in a new folder, `my-app`, or in an empty one, and never writes in a folder that
@@ -225,7 +230,7 @@ the [fonts guide](https://gild-ui.soroush.design/react/installation/#fonts).
 Run it in your app's folder, or in a workspace's root that holds one app:
 
 ```sh
-npx @soroush.design/cli init
+npx @gild-ui/cli init
 ```
 
 It installs `@gild-ui/react`, the version the command line was released next to (or the one
@@ -293,7 +298,7 @@ package. `create` has no starter of React Native.
 Run it in your app's folder:
 
 ```sh
-npx @soroush.design/cli migrate
+npx @gild-ui/cli migrate
 ```
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
@@ -535,7 +540,7 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   string: using it in a style works as before, and only a read of `.name`, `.styles` or `.anim` on it
   is reported.
 - What reads the old output: selectors and tests on class names and style elements, and the old
-  engine's JSX and Babel settings (one in a `//` or `#` comment is off, and not reported). The command is `npx @soroush.design/cli init` where a script
+  engine's JSX and Babel settings (one in a `//` or `#` comment is off, and not reported). The command is `npx @gild-ui/cli init` where a script
   ran `design-system init`.
 - Peer ranges, and React 18 pinned anywhere but the dependencies.
 
@@ -669,6 +674,11 @@ as an alias the docs no longer give. The step:
   of the hosted server to `https://mcp.gild-ui.soroush.design`, and a value that is a former package
   (alone or with `@latest`) to `@gild-ui/mcp`, and changes nothing else in those files.
 
+The command line moved with 0.3 too: it is `@gild-ui/cli` (it was `@soroush.design/cli`, which stays
+at 0.3.2), released with the family at its version; its bin, `soroush-design`, is the same. The step
+replaces `@soroush.design/cli` in package.json with `@gild-ui/cli` `0.3.0`, in the same section and
+range style.
+
 A theme writes its lengths with `px()` and `rem()` in 0.3: `px(10)` is `'10px'` on the web and `10`
 on a phone, so the engine is given no list of length keys
 ([Lengths](https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/theming.md#lengths-px-and-rem)).
@@ -683,8 +693,6 @@ on a phone, so the engine is given no list of length keys
   beside the theme function;
 - takes `lengthKeys` and `timeKeys` out of the options of `configure`.
 
-0.3 is not finished: the changes still to come join this step as they land.
-
 **What it leaves to you**
 
 - **A former address of the hosted server it does not rewrite** (`MCP-001`): inside a longer value
@@ -695,6 +703,9 @@ on a phone, so the engine is given no list of length keys
   (`npx -y @soroush.design/mcp`), or an import of `createMcpServer`. Replace the package with
   `@gild-ui/mcp`, at a version it has (0.2.0 or later), and the bin with `gild-ui-mcp`. A
   `ContentBundle` passed to `createMcpServer` carries a `serverVersion` now.
+- **The former package of the command line** (`CLI-001`): a script of package.json or a line of
+  another file that names `@soroush.design/cli` (`npx @soroush.design/cli migrate`). Write
+  `@gild-ui/cli` in its place; a script that calls the bin `soroush-design` needs nothing.
 - **A length of a theme it does not rewrite** (`LEN-001`): a computed one (`` `${step * 2}px` ``, a
   variable, a call), a spread into a scale from elsewhere than Gild UI's own themes, a theme passed
   to `createTheme` by name, or a file that names `px` or `rem` already. If it holds a length in px or
@@ -713,6 +724,6 @@ migrate reads no settings outside the app's folder: a client set up for your use
 address it has until you change it there.
 
 The step's folder, `src/migrate/steps/gild-ui-0.3.0/`, holds its fixtures: an app of the family with
-every shape of the MCP move and a theme, an app of only React Hybrid, an app with every shape of the
+every shape of the MCP move, the command line pinned exactly, and a theme, an app of only React Hybrid, an app with every shape of the
 lengths, and two that take every step to 0.3.0 in one run: one on 0.1, and one on
 `@soroush.tech/design-system` 2.x.

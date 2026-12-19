@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "mcp": "soroush-mcp"
+    "mcp": "soroush-mcp",
+    "setup": "soroush-design init"
   },
   "dependencies": {
     "@soroush.tech/design-system": "^2.2.0",
@@ -12,6 +13,7 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@soroush.design/cli": "~0.1.0",
     "@soroush.tech/mcp": "^0.1.0",
     "vite": "^7.0.0"
   }

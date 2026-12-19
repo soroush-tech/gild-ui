@@ -193,10 +193,14 @@ describe('the files of an app of the web and React Native', () => {
 
 describe('isSetUpByInit', () => {
   it('writes the name of the library and of the command that set the file up', () => {
-    expect(MARKER).toBe('// Set up by Gild UI (@soroush.design/cli init).')
+    expect(MARKER).toBe('// Set up by Gild UI (@gild-ui/cli init).')
   })
 
   it('recognises a file that starts with the current marker', () => {
+    expect(isSetUpByInit('// Set up by Gild UI (@gild-ui/cli init). Your themes')).toBe(true)
+  })
+
+  it('recognises a file that starts with the marker of the command line under its former package', () => {
     expect(isSetUpByInit('// Set up by Gild UI (@soroush.design/cli init). Your themes')).toBe(true)
   })
 

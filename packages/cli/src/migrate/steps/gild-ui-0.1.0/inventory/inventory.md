@@ -123,7 +123,7 @@ Added (new names with no old counterpart), by group - not a migration concern, l
 | peers                              | `react ^18 \|\| ^19`, `react-dom ^18 \|\| ^19`                                                                                                                                    | `react ^19.2.8`, `react-dom ^19.2.8`                                                                                                                                              |
 | markdown                           | deps `mermaid ^12.3.0`, `react-markdown ^10.1.0`, `rehype-*`, `remark-*`, `unified ^11.0.5`; peers `@soroush.tech/design-system ^1.3.3 \|\| ^2.0.0`, `react`, `react-dom` (18/19) | `@gild-ui/react-markdown`: the same third-party deps + `@gild-ui/core`, `@gild-ui/hooks`; peers `@gild-ui/react`, `react ^19.2.8`, `react-dom ^19.2.8`                            |
 | hooks                              | `@soroush.tech/hooks` private, peer `react ^19.2.8`                                                                                                                               | `@gild-ui/hooks`, peer `react ^19.2.8`                                                                                                                                            |
-| bin                                | `design-system` -> `dist/bin.mjs` (`init`)                                                                                                                                        | none; `npx @soroush.design/cli init` (bin `soroush-design`)                                                                                                                       |
+| bin                                | `design-system` -> `dist/bin.mjs` (`init`)                                                                                                                                        | none; `npx @gild-ui/cli init` (bin `soroush-design`)                                                                                                                       |
 | remove from apps                   | `@emotion/*` (also `@emotion/server`, `@emotion/css`)                                                                                                                             | engine packages come with `@gild-ui/react`                                                                                                                                        |
 | add to apps                        | -                                                                                                                                                                                 | `@gild-ui/core` (themes), `@soroush.tech/styled-system` (style props)                                                       |
 
@@ -770,9 +770,9 @@ Evidence is `file:line` at the tag (`2.2.0:`), at `HEAD:` or in a published tarb
 #### DEP-008 - manual
 
 - **From:** the `design-system` command of the 2.2.0 package (`bin: { "design-system": "./dist/bin.mjs" }`, `npx @soroush.tech/design-system init`; and its dependency `@soroush.design/cli 0.1.0`)
-- **To:** the package has no command and installs none; `npx @soroush.design/cli init` / `create` (bin `soroush-design`)
+- **To:** the package has no command and installs none; `npx @gild-ui/cli init` / `create` (bin `soroush-design`)
 - **How:** Report package.json scripts and docs that call `design-system init`. Init-written files carry the marker `// Set up by @soroush.tech/design-system init.` (the step can find them by it) and use the old imports, so IMP-* and STY-007 apply to them.
-- **Message:** The design system has no command now: the command line is `npx @soroush.design/cli` (`init`, `create`, `migrate`).
+- **Message:** The design system has no command now: the command line is `npx @gild-ui/cli` (`init`, `create`, `migrate`).
 - **2.2.0 fixtures:** 0 occurrence(s) in 0 file(s)
 - **Evidence:** `npm @soroush.tech/design-system@2.2.0:package.json:30`, `2.2.0:packages/design-system/src/bin.ts:2`, `2.2.0:packages/cli/src/templates/templates.ts:2`, `HEAD:packages/react/release-notes/0.1.0.md:98`
 

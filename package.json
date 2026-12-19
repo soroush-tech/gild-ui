@@ -12,7 +12,8 @@
     "@gild-ui/react-native-markdown",
     "@gild-ui/react-hybrid",
     "@gild-ui/vue",
-    "@gild-ui/vue-markdown"
+    "@gild-ui/vue-markdown",
+    "@gild-ui/cli"
   ],
   "packageManager": "pnpm@10.13.1",
   "scripts": {

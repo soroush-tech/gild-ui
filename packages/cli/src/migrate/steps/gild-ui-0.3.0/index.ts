@@ -1,10 +1,12 @@
 // Gild UI 0.2.x to 0.3.0. A minor below 1.0.0 is breaking by semver, so the family moves together:
 // an app on any of its packages at 0.2.x takes the step, the runner moves `@gild-ui/react` and the
 // app's own package to `^0.3.0` where the app lists them, and this step the other packages of the
-// family. The MCP server moved too: its package, its bin and its hosted address (mcp.ts). A theme
+// family. The MCP server moved too: its package, its bin and its hosted address (mcp.ts), and so did
+// the command line, to `@gild-ui/cli` at the family's version (cli.ts). A theme
 // writes its lengths with px() and rem(), and configure takes no lengthKeys (lengths.ts). The rest of
 // 0.3 joins this step as it lands (see README.md here).
 import type { Change, MigrationApp, MigrationStep } from '../../step'
+import { planCli } from './cli'
 import { planLengths } from './lengths'
 import { planMcp } from './mcp'
 
@@ -23,7 +25,7 @@ export const FAMILY = [
   '@gild-ui/vue-markdown',
 ] as const
 
-/** The family's packages the app lists, each moved to the new version where it is, the MCP server's move, and the theme's lengths. */
+/** The family's packages the app lists, each moved to the new version where it is, the moves of the MCP server and the command line, and the theme's lengths. */
 const plan = (app: MigrationApp): Change[] => [
   ...FAMILY.filter(
     (name) =>
@@ -31,6 +33,7 @@ const plan = (app: MigrationApp): Change[] => [
       app.packageJson.devDependencies?.[name] !== undefined
   ).map((name): Change => ({ kind: 'dependency', action: 'update', name, range: `^${VERSION}` })),
   ...planMcp(app),
+  ...planCli(app),
   ...planLengths(app),
 ]
 
@@ -39,6 +42,6 @@ export const step: MigrationStep = {
   from: { package: [REACT, ...FAMILY], range: '0.2.x' },
   to: { package: REACT, version: '0.3.0' },
   summary:
-    'Gild UI 0.2 to 0.3: the packages of the family move together, the MCP server moves to @gild-ui/mcp and its new address, and a theme writes its lengths with px() and rem().',
+    'Gild UI 0.2 to 0.3: the packages of the family move together, the MCP server moves to @gild-ui/mcp and its new address, the command line to @gild-ui/cli, and a theme writes its lengths with px() and rem().',
   plan,
 }

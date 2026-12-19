@@ -46,7 +46,7 @@ Keep the **public API in `index.ts`** (the single entry); extract internal helpe
 
 ## Naming & scope
 
-- The UI packages are scoped **`@gild-ui/*`**, private ones included (`@gild-ui/docs-content`, `story-demo`, `lab`, `contract`, `shared`). The MCP server, `@gild-ui/mcp`, is in the scope too, with a version of its own. The command line stays `@soroush.design/cli`, and so does the docs app, `@soroush.design/docs`. The exceptions: **`@soroush.tech/ui-spec`**, which keeps its name and is not edited; and **`@soroush.tech/eslint-config`**, which keeps its name because `ui-spec` lists it as a `workspace:*` dev dependency and renaming it would edit `ui-spec`. A new UI package takes the `@gild-ui` scope (apps are not - `apps/web` stays `@soroush/web`).
+- The UI packages are scoped **`@gild-ui/*`**, private ones included (`@gild-ui/docs-content`, `story-demo`, `lab`, `contract`, `shared`). The MCP server, `@gild-ui/mcp`, is in the scope too, with a version of its own, and so is the command line, `@gild-ui/cli`, at the family's version (it was `@soroush.design/cli` up to 0.3.2). The docs app stays `@soroush.design/docs`. The exceptions: **`@soroush.tech/ui-spec`**, which keeps its name and is not edited; and **`@soroush.tech/eslint-config`**, which keeps its name because `ui-spec` lists it as a `workspace:*` dev dependency and renaming it would edit `ui-spec`. A new UI package takes the `@gild-ui` scope (apps are not - `apps/web` stays `@soroush/web`).
 - A Vite plugin's internal `name` field **must equal its package name minus the scope** (`vite-plugin-watch`), so build logs read `[vite-plugin-watch]`. Keep the directory, package name, and plugin `name` in sync.
 
 ---
@@ -72,7 +72,7 @@ so every name has one path.
 | `@gild-ui/vue-markdown`          | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, in Vue; a peer of `@gild-ui/vue`                             | `@gild-ui/vue-markdown/Preview`          |
 
 A scope on npm has one level, so a package of a platform is named `@gild-ui/<platform>-<name>`,
-never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`). `@soroush.design/cli` is outside it, with the `@soroush.design` scope, and `@gild-ui/mcp`, the MCP server, serves the components of the family without being one of its libraries.
+never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`). `@gild-ui/cli`, the command line, sets the family up and moves an app between its versions without being one of its libraries, and `@gild-ui/mcp`, the MCP server, serves the components of the family without being one of its libraries.
 `@soroush.tech/styled-system` is not a package of this repository: it lives in
 [`soroush-tech/styled-system`](https://github.com/soroush-tech/styled-system), and the packages here
 depend on it from npm.
@@ -84,10 +84,10 @@ and a diagram library, and an app that wants buttons should not install either. 
 ### One version: the lockstep set
 
 `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react`, `@gild-ui/react-markdown`, `@gild-ui/react-native`,
-`@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue` and `@gild-ui/vue-markdown` are one product: they share **one version** and are published
+`@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue` and `@gild-ui/vue-markdown` are one product, and `@gild-ui/cli`, the command line that sets them up and moves an app between their versions, is released with them: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/gild-ui/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
-one place the guard, the publish workflow and this page agree on. `@gild-ui/mcp`, `@soroush.design/cli` and `@soroush.tech/ui-spec` keep a version of their own.
+one place the guard, the publish workflow and this page agree on. `@gild-ui/mcp` and `@soroush.tech/ui-spec` keep a version of their own. The command line joined the set at 0.3.0 (2026-12-19), so the version that installs Gild UI and moves an app to it is the version it installs; it is last in the list, so a run publishes it after the packages it installs.
 
 - **A change to any of them bumps all of them**, with one release-notes file each (an unchanged
   package says so in a line).
@@ -271,8 +271,8 @@ for every component. The public paths and the exact names of each are the contra
   "Server component" or "Client component" on its second paragraph. `apps/next-fixture` renders
   both kinds in a Next.js App Router page and is end-to-end tested with and without JavaScript.
   The default theme the app gives `configure` gives server components the app's theme.
-- **No command line.** The package has no `bin` and does not depend on `@soroush.design/cli`: an app
-  runs `npx @soroush.design/cli init`, and never installs the command line.
+- **No command line.** The package has no `bin` and does not depend on `@gild-ui/cli`: an app
+  runs `npx @gild-ui/cli init`, and never installs the command line.
 
 ### The React Native package
 

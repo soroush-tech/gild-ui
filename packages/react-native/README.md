@@ -14,7 +14,8 @@ color is its hex. A theme writes its lengths with `px()` and `rem()` of `@gild-u
 npm install @gild-ui/react-native @gild-ui/core
 ```
 
-It needs `react` `^19.2.8` and `react-native` `>=0.76.0`.
+It needs `react` `^19.2.8` and `react-native` `>=0.76.0`. `npx @gild-ui/cli migrate` moves an app to the
+latest version of the family ([command line](https://gild-ui.soroush.design/cli/)).
 
 ```tsx
 // theme/themes.ts - the same file as on the web

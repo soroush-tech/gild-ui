@@ -36,7 +36,7 @@ const OLD_ADDRESS_TEXT =
 const OLD_PACKAGE_TEXT = /@soroush\.(?:design|tech)\/mcp(?![\w-])|(?<![\w@/.-])soroush-mcp(?![\w-])/
 
 /** Files that list every package installed, which the install rewrites. */
-const LOCKFILES = new Set([
+export const LOCKFILES = new Set([
   'pnpm-lock.yaml',
   'package-lock.json',
   'npm-shrinkwrap.json',
@@ -73,10 +73,10 @@ function reportLine(path: string, line: number, text: string, where: string): Ch
   return reports
 }
 
-/** The range of `@gild-ui/mcp` in the app's style: an exact version stays exact, `^` and `~` stay. */
-function rangeLike(range: string): string {
+/** `version` in the style of the app's `range`: an exact version stays exact, `^` and `~` stay, anything else is `^`. */
+export function rangeLike(range: string, version: string): string {
   const style = /^([~^]?)\d/.exec(range)
-  return `${style ? style[1] : '^'}${MCP_VERSION}`
+  return `${style ? style[1] : '^'}${version}`
 }
 
 /** The former packages go, and `@gild-ui/mcp` takes the place of the first, in its section and style. */
@@ -98,7 +98,13 @@ function planDependency({ packageJson }: MigrationApp): Change[] {
   const [{ section, range }] = listed
   return [
     ...removes,
-    { kind: 'dependency', action: 'add', name: MCP_PACKAGE, range: rangeLike(range), section },
+    {
+      kind: 'dependency',
+      action: 'add',
+      name: MCP_PACKAGE,
+      range: rangeLike(range, MCP_VERSION),
+      section,
+    },
   ]
 }
 

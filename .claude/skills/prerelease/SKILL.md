@@ -1,6 +1,6 @@
 ---
 name: prerelease
-description: How to ship a @gild-ui/* package (or @soroush.design/cli, @gild-ui/mcp) through alpha -> rc -> stable on npm with the `channel` dropdown of CD · Packages, so a change is tried in our own apps before it reaches `latest`. Use when releasing a package, publishing an alpha or release candidate from a branch, promoting to stable, or pointing a consumer app at a prerelease.
+description: How to ship a @gild-ui/* package (@gild-ui/cli included, or @gild-ui/mcp) through alpha -> rc -> stable on npm with the `channel` dropdown of CD · Packages, so a change is tried in our own apps before it reaches `latest`. Use when releasing a package, publishing an alpha or release candidate from a branch, promoting to stable, or pointing a consumer app at a prerelease.
 paths: packages/**
 metadata:
   internal: true
@@ -48,7 +48,7 @@ nobody edits it.
   the run if `latest` ever points at a prerelease. That is also why the
   `check:release-notes` gate keeps passing: it compares `package.json` with `latest` only.
 - The `lockstep` packages (root `package.json`: core, hooks, react, react-markdown, react-native, react-native-markdown,
-  vue, vue-markdown) share one
+  react-hybrid, vue, vue-markdown, and the command line, cli) share one
   version and publish together: dispatching one of them publishes the set, and a run with only
   some of them fails unless the rest is already on npm. Bump all of them and add each one's notes file.
 - Publish dependencies first (a package before the ones that depend on it): `workspace:^` publishes

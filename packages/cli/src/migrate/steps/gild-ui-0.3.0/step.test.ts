@@ -16,6 +16,7 @@ import { STEPS } from '../index'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
 import { expectSecondRunChangesNothing, readTree, writeTree, type Tree } from '../../testFixtures'
 import { createTestApp, createTestIo } from '../../../testApp'
+import { CLI_CODE, planCli } from './cli'
 import { ADDRESS, ADDRESS_CODE, PACKAGE_CODE, planMcp, readJsonStrings } from './mcp'
 import { FAMILY, step } from './index'
 
@@ -85,6 +86,7 @@ describe('the step', () => {
     const ids = (inventory as { id: string }[]).map(({ id }) => id)
     expect(ids).not.toContain(ADDRESS_CODE)
     expect(ids).not.toContain(PACKAGE_CODE)
+    expect(ids).not.toContain(CLI_CODE)
   })
 })
 
@@ -215,6 +217,65 @@ describe('the move of the MCP server', () => {
   })
 })
 
+describe('the move of the command line', () => {
+  it('replaces @soroush.design/cli with @gild-ui/cli in its section, keeping the range style', () => {
+    const cases: [string, string][] = [
+      ['0.3.2', '0.3.0'],
+      ['^0.3.2', '^0.3.0'],
+      ['~0.2.0', '~0.3.0'],
+      ['latest', '^0.3.0'],
+    ]
+    for (const [from, to] of cases) {
+      expect(planCli(appOf({ devDependencies: { '@soroush.design/cli': from } }))).toEqual([
+        { kind: 'dependency', action: 'remove', name: '@soroush.design/cli' },
+        {
+          kind: 'dependency',
+          action: 'add',
+          name: '@gild-ui/cli',
+          range: to,
+          section: 'devDependencies',
+        },
+      ])
+    }
+  })
+
+  it('only removes the former package when the app lists @gild-ui/cli already, and changes nothing without it', () => {
+    const app = appOf({
+      dependencies: { '@gild-ui/cli': '^0.3.0' },
+      devDependencies: { '@soroush.design/cli': '^0.3.2' },
+    })
+    expect(planCli(app)).toEqual([
+      { kind: 'dependency', action: 'remove', name: '@soroush.design/cli' },
+    ])
+    expect(planCli(appOf({ dependencies: { react: '^19.3.1' } }))).toEqual([])
+  })
+
+  it('reports each script and each line of another file that runs the former package', () => {
+    const app = appOf(
+      {
+        scripts: {
+          dev: 'vite',
+          migrate: 'npx @soroush.design/cli migrate --yes',
+          setup: 'soroush-design init',
+          other: 'npx @soroush.design/cli-tools',
+        },
+      },
+      {
+        'README.md': 'Set up:\n`npx @soroush.design/cli@0.3.2 init`\n`npx @gild-ui/cli init`\n',
+        'pnpm-lock.yaml': "'@soroush.design/cli':\n",
+        'logo.png': '\u0000@soroush.design/cli',
+      }
+    )
+    const changes = planCli(app)
+    expect(codes(changes)).toEqual(['package.json:4 CLI-001', 'README.md:2 CLI-001'])
+    for (const change of changes) {
+      expect(change.kind === 'report' && change.message).toMatch(
+        /^\[CLI-001\] .*`npx @gild-ui\/cli`.*https:\/\/\S+$/
+      )
+    }
+  })
+})
+
 interface Fixture {
   name: string
   /** The steps the run takes, in order. */
@@ -283,6 +344,7 @@ describe.each(FIXTURES)('migrate over the fixture $name', ({ name, chain: ids })
     for (const section of sections) {
       expect(section['@soroush.design/mcp']).toBeUndefined()
       expect(section['@soroush.tech/mcp']).toBeUndefined()
+      expect(section['@soroush.design/cli']).toBeUndefined()
     }
     const [again] = planChain(
       [step],

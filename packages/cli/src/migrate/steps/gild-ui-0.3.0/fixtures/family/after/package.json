@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "mcp": "npx -y @soroush.design/mcp"
+    "mcp": "npx -y @soroush.design/mcp",
+    "migrate": "npx @soroush.design/cli migrate --yes"
   },
   "dependencies": {
     "@gild-ui/core": "^0.3.0",
@@ -16,6 +17,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@gild-ui/cli": "0.3.0",
     "@gild-ui/hooks": "^0.3.0",
     "@gild-ui/mcp": "0.2.0",
     "vite": "^8.0.0"

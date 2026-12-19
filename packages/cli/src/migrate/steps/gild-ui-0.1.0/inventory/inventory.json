@@ -1522,10 +1522,10 @@
     "id": "DEP-008",
     "area": "dependencies",
     "from": "the `design-system` command of the 2.2.0 package (`bin: { \"design-system\": \"./dist/bin.mjs\" }`, `npx @soroush.tech/design-system init`; and its dependency `@soroush.design/cli 0.1.0`)",
-    "to": "the package has no command and installs none; `npx @soroush.design/cli init` / `create` (bin `soroush-design`)",
+    "to": "the package has no command and installs none; `npx @gild-ui/cli init` / `create` (bin `soroush-design`)",
     "kind": "manual",
     "how": "Report package.json scripts and docs that call `design-system init`. Init-written files carry the marker `// Set up by @soroush.tech/design-system init.` (the step can find them by it) and use the old imports, so IMP-* and STY-007 apply to them.",
-    "message": "The design system has no command now: the command line is `npx @soroush.design/cli` (`init`, `create`, `migrate`).",
+    "message": "The design system has no command now: the command line is `npx @gild-ui/cli` (`init`, `create`, `migrate`).",
     "evidence": [
       "npm @soroush.tech/design-system@2.2.0:package.json:30",
       "2.2.0:packages/design-system/src/bin.ts:2",

@@ -1,16 +1,19 @@
 # Command line
 
-`@soroush.design/cli` holds Gild UI's command line: `init` sets Gild UI up in
+`@gild-ui/cli` holds Gild UI's command line: `init` sets Gild UI up in
 an existing app, `create` starts a new one (RFC #84), and `migrate` moves an app to the latest
-Gild UI (#137). This is the contributor's view. The
+Gild UI (#137). It is in the family's lockstep set (`packages/packages.md`): it shares the
+version of `@gild-ui/react` and is published in the same run, so `@gild-ui/cli` 0.3.0 is the command
+line of Gild UI 0.3.0. Up to 0.3.2 it was `@soroush.design/cli`, with a version of its own; those
+notes are in `release-notes/former/`. This is the contributor's view. The
 user's is [`docs/command-line.md`](./docs/command-line.md), which the docs site's `/cli/` page
 renders; [`README.md`](./README.md) is npm's short page, which points there.
 
 ## One command line, one way in
 
-| Run as                         | Bin                       | The React range it checks                         |
-| ------------------------------ | ------------------------- | ------------------------------------------------- |
-| `npx @soroush.design/cli init` | `packages/cli/src/bin.ts` | The workspace's React package, read at build time |
+| Run as                  | Bin                       | The React range it checks                         |
+| ----------------------- | ------------------------- | ------------------------------------------------- |
+| `npx @gild-ui/cli init` | `packages/cli/src/bin.ts` | The workspace's React package, read at build time |
 
 An app imports from `@gild-ui/react`, so that is what the command installs, at the version it
 was released next to: `src/designSystemPackage.ts` reads it from `packages/react/package.json` when
@@ -20,7 +23,10 @@ an alpha cli. `src/bin.ts` reads the package's name and its React peer range the
 `@gild-ui/react` has no bin and does not depend on this package: an app installs the React
 package and never the command line at run time. This package never depends on the package it
 installs, so there is no cycle; its `type-tests` read that package's built types by path. Build
-and publish the React package before this one, so the version it bundles exists on npm.
+and publish the React package before this one, so the version it bundles exists on npm: it is last
+in the root `lockstep` list, which is the order a run of the family publishes in. Since it shares the
+family's version, the version it installs is its own; it is still read from the React package, as
+before the two shared one.
 
 An app counts as set up when it has `@gild-ui/react` as a dependency.
 
@@ -38,8 +44,8 @@ once, when the files are written. `react-native-svg` is never installed - only t
 (`npx expo install`) picks a version its React Native takes - and a closing line says to add it when
 the app has none. `create` has no starter of React Native. Its fixture is `type-tests/init-hybrid`.
 
-Publish this package first: Gild UI's release names its exact version. CD orders an
-`all` run dependencies-first.
+The bin is `soroush-design`, the name it had under the former package, so scripts that call it keep
+working; `npx @gild-ui/cli` runs it, as the package has no other bin.
 
 ## Layout
 
@@ -57,9 +63,10 @@ Publish this package first: Gild UI's release names its exact version. CD orders
   only in the standard shape and prints the lines to add for any other.
 - `src/apply/` writes the plan, taking every change back when a write fails.
 - `src/templates/` holds the files `init` writes. Each starts with `MARKER`
-  (`// Set up by Gild UI (@soroush.design/cli init).`), which is how a second run tells its own files
-  from the app's. A file that starts with an earlier marker, `// Set up by @gild-ui/react init.`, the
-  former library name or `@soroush.tech/design-system`, is still init's own.
+  (`// Set up by Gild UI (@gild-ui/cli init).`), which is how a second run tells its own files
+  from the app's. A file that starts with an earlier marker, `// Set up by Gild UI (@soroush.design/cli init).`,
+  `// Set up by @gild-ui/react init.`, the former library name or `@soroush.tech/design-system`, is
+  still init's own.
 - `src/migrate/` runs `migrate`: `migrate.ts` is the runner, `steps/` holds the steps.
 - `src/closing.ts` holds the lines both commands end on: the fonts, and the agent suggestions.
 - `src/registry.ts` is `--tag` of `init` and `create`: the version of an npm tag (`alpha`, `rc`), or
@@ -328,7 +335,8 @@ previous engine's packages live in that step's `data.ts` and its fixtures, nowhe
 **Each later step is its folder's `README.md`:** `gild-ui-0.2.0` moves the family in place and
 reports each `TransferList`; `gild-ui-0.3.0` moves the family in place and the MCP server to
 `@gild-ui/mcp` and its new address, editing `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json`
-(read by path: `listAppFiles` lists no hidden file) as JSON ranges, and grows as 0.3 lands.
+(read by path: `listAppFiles` lists no hidden file) as JSON ranges, and the command line to
+`@gild-ui/cli` (`cli.ts`), and grows as 0.3 lands.
 
 **The rule (#177):** a breaking release of the Gild UI family ships a `migrate` step that
 targets it, so an app on any earlier version reaches the latest by running the steps in order.

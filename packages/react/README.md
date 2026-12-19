@@ -18,6 +18,8 @@ Tired of forking a component library just to change a color? Every token here is
 npm i @gild-ui/react @gild-ui/core
 ```
 
+Or let the command line, released with Gild UI at its version, do it and write the theme, the providers and the setup: `npx @gild-ui/cli create my-app` starts a new app, `npx @gild-ui/cli init` sets up the one you have, and `npx @gild-ui/cli migrate` moves an app to the latest version ([command line](https://gild-ui.soroush.design/cli/)).
+
 `@gild-ui/core` holds the theme your app writes (`createTheme`, `defineThemes`), imported as `@gild-ui/core/theme`. `react` and `react-dom` are peer dependencies, and React 19.2 or later is required. The styling engine (UmberStyle, the `@umber-style/*` packages) is an internal implementation detail - it ships as a regular dependency, not a peer, so you never install it yourself.
 
 ---

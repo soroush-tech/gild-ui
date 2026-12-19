@@ -5,5 +5,5 @@ export default {
   prerender: sectionPrerender('cli'),
   title: 'Command line',
   description:
-    'npx @soroush.design/cli init sets Gild UI up in an existing React app, showing every change first.',
+    'npx @gild-ui/cli: create starts an app on Gild UI, init sets it up in an existing React app, and migrate moves an app to the latest version, each showing every change first.',
 } satisfies Config

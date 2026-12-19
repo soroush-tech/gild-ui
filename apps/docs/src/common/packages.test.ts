@@ -12,7 +12,7 @@ const NPM_NAMES = {
   'react-native': '@gild-ui/react-native',
   'react-native-markdown': '@gild-ui/react-native-markdown',
   'react-hybrid': '@gild-ui/react-hybrid',
-  cli: '@soroush.design/cli',
+  cli: '@gild-ui/cli',
   mcp: '@gild-ui/mcp',
 }
 

@@ -195,7 +195,7 @@ function reportScripts(packageJson: Manifest, text: string): FileReport[] {
       code: 'DEP-008',
       message: inventoryMessage(
         'DEP-008',
-        `The script "${name}" runs \`design-system init\`: run \`npx @soroush.design/cli init\` instead.`
+        `The script "${name}" runs \`design-system init\`: run \`npx @gild-ui/cli init\` instead.`
       ),
     }))
 }

@@ -13,7 +13,7 @@ import { findTagRefusal } from './registry'
 import type { Scheme } from './templates/templates'
 import { CancelledError } from './prompt'
 
-const BIN = 'npx @soroush.design/cli'
+const BIN = 'npx @gild-ui/cli'
 
 /** The help with no command: the commands, and how to get each one's own help. */
 export const USAGE = `Usage: ${BIN} <command> [options]

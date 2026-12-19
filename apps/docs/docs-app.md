@@ -50,7 +50,7 @@ frozen from the first publish of the site, so no route is renamed after it.
 | `@gild-ui/react-hybrid/Button`, `@gild-ui/react-hybrid/useTheme`    | `/react-hybrid/Button/`                 | the component's or the entry point's README       |
 | `@gild-ui/vue/Accordion` and its `AccordionSummary`                 | `/vue/Accordion/AccordionSummary/`      | the member's README                               |
 | `@gild-ui/vue-markdown/Preview`                                     | `/vue/markdown/Preview/`                | the component's README                            |
-| a package of no platform: `@soroush.design/cli`                     | `/cli/`                                 | its README and release notes                      |
+| a package of no platform: `@gild-ui/cli`                            | `/cli/`                                 | its README and release notes                      |
 | the MCP server, `@gild-ui/mcp`                                      | `/mcp/`                                 | its README and release notes                      |
 
 - **The platform is the first segment.** A package that is not part of a platform keeps its

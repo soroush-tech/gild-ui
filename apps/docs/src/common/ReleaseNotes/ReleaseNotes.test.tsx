@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react'
 import { PACKAGE_VERSIONS } from 'src/common/packageVersions'
 import { renderWithTheme } from 'src/test/utils/wrapper'
 import { ReleaseNotes } from './ReleaseNotes'
-import { releaseNotesFor } from './utils/releaseNotesFor'
+import { formerReleaseNotesFor, releaseNotesFor } from './utils/releaseNotesFor'
 
 describe('releaseNotesFor', () => {
   it('lists the React notes, newest first, from the first release of the package under its name', () => {
@@ -42,6 +42,24 @@ describe('releaseNotesFor', () => {
     ])
   })
 
+  it('keeps the notes of a former name apart, and finds none for a package that had none', () => {
+    const files = {
+      '/packages/cli/release-notes/former/0.3.0.md': 'former',
+      '/packages/cli/release-notes/former/0.10.0.md': 'later',
+    }
+    expect(formerReleaseNotesFor('cli', files)).toEqual([
+      { version: '0.10.0', body: 'later' },
+      { version: '0.3.0', body: 'former' },
+    ])
+    expect(formerReleaseNotesFor('mcp')).toEqual([])
+    expect(
+      formerReleaseNotesFor('cli').at(-1)!.body.startsWith('## @soroush.design/cli@0.1.0')
+    ).toBe(true)
+    expect(releaseNotesFor('cli').every(({ body }) => body.startsWith('## @gild-ui/cli@'))).toBe(
+      true
+    )
+  })
+
   it('scopes to the requested package', () => {
     for (const note of releaseNotesFor('markdown')) {
       expect(note.body).toContain('@gild-ui/react-markdown@')
@@ -62,16 +80,24 @@ describe('ReleaseNotes', () => {
     expect(screen.queryByRole('heading', { name: /@gild-ui\/react@/ })).toBeNull()
   })
 
-  it('trims the package name of a release of the command line, under its own scope', () => {
+  it('trims the package name of a release of the command line', () => {
     renderWithTheme(<ReleaseNotes pkg="cli" />)
-    expect(screen.getByRole('heading', { name: 'v0.2.0' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'v0.3.0' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /@gild-ui\/cli@/ })).toBeNull()
     expect(screen.queryByRole('heading', { name: /@soroush\.design\/cli@/ })).toBeNull()
+  })
+
+  it('heads each release of a former name by that name and its version', () => {
+    renderWithTheme(<ReleaseNotes pkg="cli" isFormer />)
+    const names = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
+    expect(names[0]).toBe('@soroush.design/cli@0.3.2')
+    expect(names.at(-1)).toBe('@soroush.design/cli@0.1.0')
   })
 
   it('lists the versions newest first', () => {
     renderWithTheme(<ReleaseNotes pkg="cli" />)
     const names = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
     expect(names[0]).toBe(`v${PACKAGE_VERSIONS.cli}`)
-    expect(names[names.length - 1]).toBe('v0.1.0')
+    expect(names).toEqual(['v0.3.0'])
   })
 })

@@ -42,6 +42,6 @@
   },
   "cli": {
     "dir": "cli",
-    "npm": "@soroush.design/cli"
+    "npm": "@gild-ui/cli"
   }
 }

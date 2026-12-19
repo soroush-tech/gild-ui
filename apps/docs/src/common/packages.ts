@@ -71,7 +71,7 @@ export const PACKAGES: PackageInfo[] = [
   packageOf(
     'cli',
     'Command line',
-    'Sets Gild UI up in an existing React app with one command, showing every change first.'
+    'Starts an app on Gild UI, sets it up in an existing React app, and moves an app to the latest version, each showing every change first.'
   ),
   packageOf(
     'mcp',

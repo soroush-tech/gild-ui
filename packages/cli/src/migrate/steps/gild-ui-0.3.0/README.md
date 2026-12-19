@@ -3,13 +3,14 @@
 Moves an app from Gild UI 0.2.x to 0.3.0. 0.3.0 is a minor below 1.0.0, so the family moves
 together. The MCP server of Gild UI moved with it: its package is `@gild-ui/mcp`, its bin
 `gild-ui-mcp`, and the hosted server answers at the root of `https://mcp.gild-ui.soroush.design`.
+The command line moved too: it is `@gild-ui/cli`, released with the family at its version
+(`@soroush.design/cli` stays at 0.3.2), and its bin, `soroush-design`, is the same.
 A theme writes its lengths with `px()` and `rem()` of the engine, re-exported by
 `@gild-ui/core/theme` and the root of each platform's package, and the engine is given no
 `lengthKeys` any more.
 
 0.3 is still being written, and this step grows with it: each change of 0.3 that an app sees in its
-own code joins the step in the commit that makes it, with its fixtures. Still to come: the command
-line's own move to `@gild-ui/cli`.
+own code joins the step in the commit that makes it, with its fixtures.
 
 ## Files
 
@@ -17,6 +18,7 @@ line's own move to `@gild-ui/cli`.
 | --------------------------------- | --------------------------------------------------------------------------------- |
 | `index.ts`                        | The `MigrationStep`: the packages it starts from and the moves of the family      |
 | `mcp.ts`                          | The move of the MCP server: the dependency, the client settings, the reports      |
+| `cli.ts`                          | The move of the command line: the dependency, the reports                         |
 | `lengths.ts`                      | The lengths of the app's themes, written with `px()` and `rem()`; `configure`     |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
@@ -35,6 +37,9 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
   and `@soroush.tech/mcp`, the former names of the MCP server, go, and `@gild-ui/mcp` takes the
   section of the first at `0.2.0` in the app's range style (`0.1.5` -> `0.2.0`, `~0.1.0` -> `~0.2.0`,
   `^` kept; anything else `^0.2.0`). An app that lists `@gild-ui/mcp` already only loses the former.
+  `@soroush.design/cli` goes the same way: `@gild-ui/cli` takes its section at `0.3.0`, the family's
+  version, in the app's range style (`0.3.2` -> `0.3.0`, `~0.2.0` -> `~0.3.0`, `^` kept; anything
+  else `^0.3.0`), and an app that lists `@gild-ui/cli` already only loses the former.
 - **The MCP client settings in the app's folder**, `.mcp.json` (Claude Code), `.cursor/mcp.json`
   and `.vscode/mcp.json`, read as JSON (comments and trailing commas allowed, as VS Code's are) and
   edited in place, nothing else of the file changed: a value that is a former address of the hosted
@@ -66,6 +71,9 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
   value of the settings pinned to a version (`@soroush.design/mcp@0.1.5`, which `@gild-ui/mcp` does
   not have), the bin as a command, a script of package.json (the runner changes package.json only
   through dependencies), an import of `createMcpServer`, or a line of any other file.
+- `CLI-001`: a script of package.json or a line of another file that names `@soroush.design/cli`
+  (`npx @soroush.design/cli migrate`, `@soroush.design/cli@0.3.2`): write `@gild-ui/cli` in its place.
+  The bin `soroush-design` is not reported, as it is the same.
 - `LEN-001`: a length of a theme the step does not rewrite: computed (`` `${step * 2}px` ``, a
   variable, a call), a spread into a scale from elsewhere than Gild UI's own themes, a scale or an
   override that is not written in the call (`createTheme(lightTheme, overrides)`), or a length whose
@@ -83,12 +91,14 @@ command line docs that says what changed.
 ## Fixtures
 
 `family` is a React app with markdown, the hooks and every shape of the MCP move: the three settings
-files, a script, a README and an import, with a theme file and a `configure` given `lengthKeys`.
+files, a script, a README and an import; the command line pinned exactly, with a script and a README
+line that run it by its former package; with a theme file and a `configure` given `lengthKeys`.
 `theme` is an app of React Hybrid with every shape of the lengths: `defineThemes` of literal themes,
 an import of several lines, a helper imported already, `defineTheme` of the platform's engine, a name
 taken, the options of `configure`, a file that does not parse, and each report. `hybrid-only` lists `@gild-ui/react-hybrid` and the core with
 `@soroush.tech/mcp` at a `~` range, and a `.mcp.json` that does not parse. `from-0.1` is an app on
-0.1, and `from-2x` one on `@soroush.tech/design-system` 2.x: one run takes the steps from there to
+0.1 with the command line at a `^` range, and `from-2x` one on `@soroush.tech/design-system` 2.x with
+the command line at a `~` range and a script that runs its bin: one run takes the steps from there to
 0.3.0 in order, and `reports.json` names each report's step. `step.test.ts` runs migrate's plan over
 each `before`, compares the files and the reports with `after` and `reports.json`, and moves a copy
 through the runner twice: the second run changes nothing. After a change of the step,

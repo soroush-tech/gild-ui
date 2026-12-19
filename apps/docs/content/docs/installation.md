@@ -6,7 +6,7 @@ To start a new app on Gild UI - a Vike app, prerendered at build time, that then
 between pages with no reload - in TypeScript or JavaScript:
 
 ```sh
-npx @soroush.design/cli create my-app
+npx @gild-ui/cli create my-app
 ```
 
 It makes the app in a new folder, with the themes, the providers and a few pages, shows every file
@@ -21,7 +21,7 @@ In a client-rendered React app - built with Vite, webpack, Rspack, Parcel or Cre
 in TypeScript or JavaScript - one command sets Gild UI up:
 
 ```sh
-npx @soroush.design/cli init
+npx @gild-ui/cli init
 ```
 
 It shows every change before it makes one, and writes nothing until you say yes:
@@ -36,7 +36,7 @@ It shows every change before it makes one, and writes nothing until you say yes:
 It runs no git, never overwrites a file, and takes back
 every change if a write fails. Run in a workspace's root, it sets up the one app in it. Add
 `--dry-run` to see the changes and exit. In PowerShell, quote the package name, since `@` starts a
-splat there: `npx '@soroush.design/cli' init`.
+splat there: `npx '@gild-ui/cli' init`.
 
 Every option, and what `init` checks first, are in the [command line](/cli/) docs. Next.js, Vike
 and React Router apps are not supported by `init` yet: set those up by hand, below.

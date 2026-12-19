@@ -25,11 +25,17 @@ test.describe('cli section', () => {
   test('Command line has an overview and its releases', async ({ page }) => {
     await page.goto('/cli/')
     await expect(page.getByRole('heading', { level: 1, name: 'Command line' })).toBeVisible()
+    await expect(page.locator('main').getByText('npx @gild-ui/cli init').first()).toBeVisible()
     const nav = page.getByRole('navigation', { name: 'Command line documentation' })
     await nav.getByRole('link', { name: 'Releases' }).click()
     await expect(page).toHaveURL(/\/cli\/releases\/$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
     await expect(page.getByRole('heading', { name: /^v\d+\.\d+\.\d+$/ }).first()).toBeVisible()
+    // The releases published under the former name follow, each headed by that name.
+    await expect(
+      page.getByRole('heading', { name: 'Published as @soroush.design/cli' })
+    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: '@soroush.design/cli@0.3.2' })).toBeVisible()
   })
 })
 
