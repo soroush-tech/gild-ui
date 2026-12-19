@@ -122,6 +122,14 @@ without a step.
 - Third-party UI and styling libraries are named only in the step's `data.ts` and fixtures,
   never in docs or release notes.
 
+## Ranges
+
+A step writes every range with `rangeFor` of `src/migrate/versions.ts`, never `^${VERSION}`: the
+app's own style is kept (an exact pin stays exact, `~` and `^` stay), a package that takes the place of
+another takes that one's, and a package the app does not list follows its `.npmrc` (`save-exact`,
+`save-prefix`), else `^`. A prerelease is written exactly. Test a step's dependencies with an exact
+and a `~` range.
+
 ## Releasing
 
 1. Write the step and its fixtures with the code that breaks the API.

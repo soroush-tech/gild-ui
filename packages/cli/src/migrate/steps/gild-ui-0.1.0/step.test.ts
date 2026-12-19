@@ -1760,7 +1760,7 @@ describe('package.json', () => {
       },
     })
     expect(out.dependencies.filter((change) => change.action === 'update')).toEqual([
-      { kind: 'dependency', action: 'update', name: 'react', range: '^19.2.8' },
+      { kind: 'dependency', action: 'update', name: 'react', range: '~19.2.8' },
       { kind: 'dependency', action: 'update', name: 'react-dom', range: '^19.2.8' },
     ])
     expect(
@@ -2017,9 +2017,11 @@ describe('a file of an old package read by another path (IMP-INSIDE)', () => {
 
   it('keeps each package a file reads, as a devDependency at the version the app had', () => {
     const { manifest, result } = planned(PACKAGE_JSON, FILES)
+    // Each new package takes the range style of the one it takes the place of: exact stays exact,
+    // and `workspace:*`, which names no version, gives the caret.
     expect(manifest.dependencies).toEqual({
-      '@gild-ui/react': '^0.1.0',
-      '@gild-ui/react-markdown': '^0.1.0',
+      '@gild-ui/react': '0.1.0',
+      '@gild-ui/react-markdown': '0.1.0',
       react: '^19.2.8',
     })
     expect(manifest.devDependencies).toEqual({
@@ -2046,9 +2048,11 @@ describe('a file of an old package read by another path (IMP-INSIDE)', () => {
 
   it('removes what no file reads any more, and says when a package it reads is not listed', () => {
     const { manifest, result } = planned(PACKAGE_JSON, { 'src/b.ts': FILES['src/b.ts'] })
+    // Each new package takes the range style of the one it takes the place of: exact stays exact,
+    // and `workspace:*`, which names no version, gives the caret.
     expect(manifest.dependencies).toEqual({
-      '@gild-ui/react': '^0.1.0',
-      '@gild-ui/react-markdown': '^0.1.0',
+      '@gild-ui/react': '0.1.0',
+      '@gild-ui/react-markdown': '0.1.0',
       react: '^19.2.8',
     })
     expect(manifest.devDependencies).toEqual({

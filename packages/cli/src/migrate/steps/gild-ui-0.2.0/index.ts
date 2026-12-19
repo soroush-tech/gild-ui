@@ -6,6 +6,7 @@
 // shadow they had by mistake, is reported (see README.md here), and the fixes that change what an
 // app shows are the follow-up line. `@gild-ui/react-hybrid` is new in 0.2.0: no app is on it at 0.1.x.
 import type { Change, MigrationApp, MigrationStep } from '../../step'
+import { rangeFor } from '../../versions'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { reportTransferList } from './transferList'
 
@@ -24,13 +25,18 @@ export const FAMILY = [
 ] as const
 
 /** The family's packages the app lists, each moved to the new version where it is, and each use of TransferList. */
-const plan = ({ packageJson, listFiles, readFile }: MigrationApp): Change[] => [
+const plan = (app: MigrationApp): Change[] => [
   ...FAMILY.filter(
     (name) =>
-      packageJson.dependencies?.[name] !== undefined ||
-      packageJson.devDependencies?.[name] !== undefined
-  ).map((name): Change => ({ kind: 'dependency', action: 'update', name, range: `^${VERSION}` })),
-  ...listFiles().flatMap((path) => reportTransferList(path, readFile(path)!)),
+      app.packageJson.dependencies?.[name] !== undefined ||
+      app.packageJson.devDependencies?.[name] !== undefined
+  ).map((name): Change => ({
+    kind: 'dependency',
+    action: 'update',
+    name,
+    range: rangeFor(app, name, VERSION),
+  })),
+  ...app.listFiles().flatMap((path) => reportTransferList(path, app.readFile(path)!)),
 ]
 
 export const step: MigrationStep = {

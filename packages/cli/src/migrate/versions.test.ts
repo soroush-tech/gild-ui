@@ -3,7 +3,11 @@ import {
   compareVersions,
   isVersion,
   matchesRange,
+  rangeFor,
+  readNpmrcPrefix,
   readRangeMinimum,
+  readRangePrefix,
+  toAppRange,
   toDeclaredRange,
 } from './versions'
 
@@ -78,5 +82,74 @@ describe('isVersion', () => {
       expect(isVersion(version)).toBe(true)
     }
     for (const text of ['alpha', '^0.1.0', '0.1', 'v0.1.0']) expect(isVersion(text)).toBe(false)
+  })
+})
+
+describe('readRangePrefix', () => {
+  it('reads an exact version, a caret and a tilde, and no other form', () => {
+    expect(readRangePrefix('0.1.0')).toBe('')
+    expect(readRangePrefix('^0.1.0')).toBe('^')
+    expect(readRangePrefix('~0.1.0')).toBe('~')
+    for (const range of ['latest', 'workspace:*', '>=0.1.0', '*']) {
+      expect(readRangePrefix(range)).toBeUndefined()
+    }
+  })
+})
+
+describe('readNpmrcPrefix', () => {
+  it('reads save-exact and save-prefix, quoted or not, the last one winning', () => {
+    expect(readNpmrcPrefix(undefined)).toBe('^')
+    expect(readNpmrcPrefix('registry=https://registry.npmjs.org/\n')).toBe('^')
+    expect(readNpmrcPrefix('save-exact=true\n')).toBe('')
+    expect(readNpmrcPrefix('save-exact = true\r\nsave-prefix=~')).toBe('')
+    expect(readNpmrcPrefix('save-exact=false\nsave-prefix=~')).toBe('~')
+    expect(readNpmrcPrefix("save-prefix='~'")).toBe('~')
+    expect(readNpmrcPrefix('save-prefix=""')).toBe('')
+    expect(readNpmrcPrefix('save-prefix=>=')).toBe('^')
+    expect(readNpmrcPrefix('save-exact=true\nsave-exact=false')).toBe('^')
+  })
+})
+
+describe('toAppRange', () => {
+  it('keeps the style of the range the app had: exact, tilde or caret', () => {
+    expect(toAppRange('0.2.0', '0.1.0')).toBe('0.2.0')
+    expect(toAppRange('0.2.0', '~0.1.3')).toBe('~0.2.0')
+    expect(toAppRange('0.2.0', '^0.1.0')).toBe('^0.2.0')
+  })
+
+  it('gives a package the app had not, or had at a range of another form, the fallback prefix', () => {
+    expect(toAppRange('0.2.0')).toBe('^0.2.0')
+    expect(toAppRange('0.2.0', undefined, '')).toBe('0.2.0')
+    expect(toAppRange('0.2.0', 'latest', '~')).toBe('~0.2.0')
+  })
+
+  it('writes a prerelease exactly, whatever the style', () => {
+    expect(toAppRange('0.2.0-alpha.1', '^0.1.0')).toBe('0.2.0-alpha.1')
+  })
+})
+
+describe('rangeFor', () => {
+  const app = (dependencies: Record<string, string>, npmrc?: string) => ({
+    packageJson: { dependencies },
+    readFile: (path: string) => (path === '.npmrc' ? npmrc : undefined),
+  })
+
+  it('writes a package in the style the app lists it at, or the package it takes the place of', () => {
+    expect(rangeFor(app({ '@gild-ui/react': '0.1.0' }), '@gild-ui/react', '0.2.0')).toBe('0.2.0')
+    expect(rangeFor(app({ old: '~2.0.0' }), 'new', '0.1.0', 'old')).toBe('~0.1.0')
+    expect(
+      rangeFor(
+        { packageJson: { devDependencies: { a: '1.0.0' } }, readFile: () => undefined },
+        'a',
+        '2.0.0'
+      )
+    ).toBe('2.0.0')
+  })
+
+  it('writes a package the app does not list as its .npmrc says, else with a caret', () => {
+    expect(rangeFor(app({}), 'new', '0.1.0')).toBe('^0.1.0')
+    expect(rangeFor(app({}, 'save-exact=true'), 'new', '0.1.0')).toBe('0.1.0')
+    expect(rangeFor(app({}, 'save-prefix=~'), 'new', '0.1.0')).toBe('~0.1.0')
+    expect(rangeFor(app({ a: '^1.0.0' }, 'save-exact=true'), 'a', '2.0.0')).toBe('^2.0.0')
   })
 })

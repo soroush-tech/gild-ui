@@ -121,6 +121,32 @@ describe('planChain', () => {
     ])
   })
 
+  it('writes the package a step moves to in the style of the one it takes the place of, else as .npmrc says', () => {
+    const swap: MigrationStep = {
+      ...STEP_TWO,
+      from: { package: '@test/former', range: '1.x' },
+      to: { package: '@test/a', version: '2.0.0' },
+      plan: () => [],
+    }
+    const moved = (range: string, npmrc?: string) => {
+      const files: Record<string, string> = {
+        'package.json': JSON.stringify({ dependencies: { '@test/former': range } }),
+        ...(npmrc === undefined ? {} : { '.npmrc': npmrc }),
+      }
+      const [only] = planChain([swap], createDisk(files), NPM, {
+        package: '@test/former',
+        version: '1.0.0',
+      })
+      return JSON.parse(only.plan.edits.at(-1)!.after).dependencies['@test/a']
+    }
+    expect(moved('1.0.0')).toBe('2.0.0')
+    expect(moved('~1.0.0')).toBe('~2.0.0')
+    expect(moved('^1.0.0')).toBe('^2.0.0')
+    expect(moved('latest')).toBe('^2.0.0')
+    expect(moved('latest', 'save-exact=true\n')).toBe('2.0.0')
+    expect(moved('latest', 'save-prefix=~')).toBe('~2.0.0')
+  })
+
   it('moves a family in place: the app keeps its own package, and gets none it did not list', () => {
     const files = {
       'package.json': JSON.stringify({
@@ -132,7 +158,8 @@ describe('planChain', () => {
     const [only] = planChain([STEP_FAMILY], createDisk(files), NPM, start)
     expect(JSON.parse(only.plan.edits[0].after)).toEqual({
       dependencies: { '@test/c': '^4.0.0' },
-      devDependencies: { '@test/b': '^4.0.0' },
+      // The runner moves the app's own package in its range style.
+      devDependencies: { '@test/b': '~4.0.0' },
     })
     expect(only.dependencies.map(({ action, name }) => `${action} ${name}`)).toEqual([
       'update @test/c',

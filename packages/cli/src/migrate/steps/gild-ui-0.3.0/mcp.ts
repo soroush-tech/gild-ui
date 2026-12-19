@@ -7,6 +7,7 @@
 import type { Change, DependencySection, MigrationApp } from '../../step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { lineAt } from '../gild-ui-0.1.0/source'
+import { rangeFor } from '../../versions'
 
 export const MCP_PACKAGE = '@gild-ui/mcp'
 const MCP_VERSION = '0.2.0'
@@ -73,19 +74,14 @@ function reportLine(path: string, line: number, text: string, where: string): Ch
   return reports
 }
 
-/** `version` in the style of the app's `range`: an exact version stays exact, `^` and `~` stay, anything else is `^`. */
-export function rangeLike(range: string, version: string): string {
-  const style = /^([~^]?)\d/.exec(range)
-  return `${style ? style[1] : '^'}${version}`
-}
-
 /** The former packages go, and `@gild-ui/mcp` takes the place of the first, in its section and style. */
-function planDependency({ packageJson }: MigrationApp): Change[] {
+function planDependency(app: MigrationApp): Change[] {
+  const { packageJson } = app
   const sections: DependencySection[] = ['dependencies', 'devDependencies']
   const listed = OLD_PACKAGES.flatMap((name) =>
     sections
       .filter((section) => packageJson[section]?.[name] !== undefined)
-      .map((section) => ({ name, section, range: packageJson[section]![name] }))
+      .map((section) => ({ name, section }))
   )
   if (listed.length === 0) return []
   const removes = [...new Set(listed.map(({ name }) => name))].map((name): Change => ({
@@ -95,14 +91,14 @@ function planDependency({ packageJson }: MigrationApp): Change[] {
   }))
   const hasNew = sections.some((section) => packageJson[section]?.[MCP_PACKAGE] !== undefined)
   if (hasNew) return removes
-  const [{ section, range }] = listed
+  const [{ name, section }] = listed
   return [
     ...removes,
     {
       kind: 'dependency',
       action: 'add',
       name: MCP_PACKAGE,
-      range: rangeLike(range, MCP_VERSION),
+      range: rangeFor(app, MCP_PACKAGE, MCP_VERSION, name),
       section,
     },
   ]

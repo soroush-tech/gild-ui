@@ -342,6 +342,12 @@ app as the steps before it will leave it, and nothing is written until you say y
   them to format; with no formatter found, the closing lines list them too. It runs no other command.
 - It prints what is left to you again as a checklist, with the file and line of each item, and then
   one line of what to check once the app runs, which no line of your code shows.
+- It keeps the way you write a range: a package it moves to a new version keeps its style (`"0.1.0"`
+  becomes `"0.2.0"`, `~0.1.0` becomes `~0.2.0`, `^0.1.0` becomes `^0.2.0`), and a package that takes
+  the place of another takes that one's (`@gild-ui/react` for `@soroush.tech/design-system`). A package
+  it adds follows your `.npmrc`: exactly with `save-exact=true`, with the prefix `save-prefix` names,
+  and with a caret otherwise; it reads the `.npmrc` of the app's folder only. A prerelease is written
+  exactly, whatever the style, since `^0.3.0-alpha.1` would let in versions you did not ask for.
 - A second run finds the new version and changes nothing.
 - When no step starts from the version your app is on, it says so, and what to do.
 
@@ -425,14 +431,16 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   imports of one module are merged, and one that goes to several is split. The same goes for
   `export ... from`, `import()`, `require()`, `vi.mock`/`jest.mock`, `import('x').T`,
   `declare module '...'` and the paths named in comments.
-- **Dependencies.** `@gild-ui/react` takes the place of the design system, in the same section;
+- **Dependencies.** `@gild-ui/react` takes the place of the design system, in the same section and
+  range style;
   `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and `@soroush.tech/styled-system`
-  (the version `@gild-ui/react` depends on, `^6.1.0`) are added where an import reaches them, and
+  (the version `@gild-ui/react` depends on, `6.1.0`) are added where an import reaches them, as your
+  `.npmrc` says (the moved markdown and hooks packages in the style of the ones they replace), and
   a `@soroush.tech/styled-system` you list is raised to that version, in your range style (`6.0.0`
   becomes `6.1.0`), so your app and Gild UI share one copy; `@soroush.tech/markdown`, `@soroush.tech/hooks`
   and every `@emotion/*` package no file names after the step (the engine, its server, its Babel plugin, its
   Jest serializer) are removed; `react` and
-  `react-dom` are raised to `^19.2.8` where lower. An old package a file still reads a file of by
+  `react-dom` are raised to `19.2.8` where lower, in your range style. An old package a file still reads a file of by
   another path (`npm/@soroush.tech/design-system/package.json`, an alias of `node_modules`) is kept, as a
   devDependency at the version you had, so the import still resolves: change the import, then remove
   the package. A second `migrate` finds no file importing a module of it, so it knows the step was
@@ -621,8 +629,8 @@ fixtures it is tested on (the documentation app of 2.2.0 and the files `init` wr
 The step `gild-ui-0.2.0` moves an app on any package of the family at 0.1: `@gild-ui/react`,
 `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown`, `@gild-ui/vue`, `@gild-ui/vue-markdown`,
 `@gild-ui/react-native` or `@gild-ui/react-native-markdown`, so an app of only Vue or only React
-Native is moved too. Every one of them the app lists goes from `^0.1.0` to `^0.2.0`, in the section
-it is in; `@gild-ui/react-hybrid` is new in 0.2 and no app has it yet. The props, the entry points
+Native is moved too. Every one of them the app lists goes from 0.1 to `0.2.0`, in the section and
+range style it is in (`^0.1.0` to `^0.2.0`, `"0.1.0"` to `"0.2.0"`); `@gild-ui/react-hybrid` is new in 0.2 and no app has it yet. The props, the entry points
 and the themes are the same, so no line of the code is edited.
 
 **What it leaves to you**
@@ -659,7 +667,7 @@ package and one that reads its `package.json` by path.
 The step `gild-ui-0.3.0` moves an app on any package of the family at 0.2: `@gild-ui/react`,
 `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-hybrid`, `@gild-ui/react-markdown`,
 `@gild-ui/react-native`, `@gild-ui/react-native-markdown`, `@gild-ui/vue` or `@gild-ui/vue-markdown`.
-Every one of them the app lists goes to `^0.3.0`, in the section it is in. An app on 0.1, or on
+Every one of them the app lists goes to `0.3.0`, in the section and range style it is in. An app on 0.1, or on
 `@soroush.tech/design-system` 2.x, takes the steps before it first, in the same run.
 
 The MCP server of Gild UI moved with 0.3: its package is `@gild-ui/mcp` (it was

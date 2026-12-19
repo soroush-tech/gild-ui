@@ -88,9 +88,8 @@ export const CORE = '@gild-ui/core'
 export const HOOKS = '@gild-ui/hooks'
 export const MARKDOWN = '@gild-ui/react-markdown'
 export const STYLED_SYSTEM = '@soroush.tech/styled-system'
-/** The version of it Gild UI depends on, and the range an app that has none gets. */
+/** The version of it Gild UI depends on: an app that has none gets it, in the style of its `.npmrc`. */
 export { STYLED_SYSTEM_VERSION }
-export const STYLED_SYSTEM_RANGE = `^${STYLED_SYSTEM_VERSION}`
 
 /**
  * The entry of `@gild-ui/react` each styling-system name is imported from: one entry per name. A

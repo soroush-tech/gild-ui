@@ -6,6 +6,7 @@
 // writes its lengths with px() and rem(), and configure takes no lengthKeys (lengths.ts). The rest of
 // 0.3 joins this step as it lands (see README.md here).
 import type { Change, MigrationApp, MigrationStep } from '../../step'
+import { rangeFor } from '../../versions'
 import { planCli } from './cli'
 import { planLengths } from './lengths'
 import { planMcp } from './mcp'
@@ -31,7 +32,12 @@ const plan = (app: MigrationApp): Change[] => [
     (name) =>
       app.packageJson.dependencies?.[name] !== undefined ||
       app.packageJson.devDependencies?.[name] !== undefined
-  ).map((name): Change => ({ kind: 'dependency', action: 'update', name, range: `^${VERSION}` })),
+  ).map((name): Change => ({
+    kind: 'dependency',
+    action: 'update',
+    name,
+    range: rangeFor(app, name, VERSION),
+  })),
   ...planMcp(app),
   ...planCli(app),
   ...planLengths(app),

@@ -1,5 +1,7 @@
 // The small part of semver the migrations need: reading a version, ordering two, and matching
-// the `x` ranges a step starts from. `--tag` of init and create reads and writes versions with it too.
+// the `x` ranges a step starts from, and writing a range in the app's style. `--tag` of init and create
+// reads and writes versions with it too.
+import type { MigrationApp } from './step'
 
 interface Version {
   core: [number, number, number]
@@ -76,3 +78,54 @@ export function readRangeMinimum(range: string): string | undefined {
 /** The range an app declares for `version`: a prerelease exactly, a release as `^version`. */
 export const toDeclaredRange = (version: string): string =>
   version.includes('-') ? version : `^${version}`
+
+/** The prefix of a range an app declares: `''` for an exact version, `^` or `~`; `undefined` for any other form (`latest`, `workspace:*`, `>=1.0.0`). */
+export function readRangePrefix(range: string): string | undefined {
+  return /^([~^]?)\d/.exec(range)?.[1]
+}
+
+/**
+ * The prefix npm, and the package managers that read `.npmrc`, give a package they add, from the
+ * text of an app's `.npmrc`: `''` with `save-exact=true`, the value of `save-prefix` (`^` or `~`),
+ * else `^`.
+ */
+export function readNpmrcPrefix(npmrc: string | undefined): string {
+  let isExact = false
+  let prefix = '^'
+  for (const line of (npmrc ?? '').split(/\r?\n/)) {
+    const setting = /^\s*(save-exact|save-prefix)\s*=\s*(.*?)\s*$/.exec(line)
+    if (!setting) continue
+    const value = setting[2].replace(/^(["'])(.*)\1$/, '$2')
+    if (setting[1] === 'save-exact') isExact = value === 'true'
+    else if (['', '^', '~'].includes(value)) prefix = value
+  }
+  return isExact ? '' : prefix
+}
+
+/**
+ * The range for `version` in the app's own style: a prerelease exactly (`^0.1.0` admits none);
+ * otherwise with the prefix of `previous`, the range the app had (an exact version stays exact, `~`
+ * and `^` stay), or `fallback` - the prefix `.npmrc` gives a new package - when it had none or one of
+ * another form.
+ */
+export function toAppRange(version: string, previous?: string, fallback = '^'): string {
+  if (version.includes('-')) return version
+  const prefix = previous === undefined ? undefined : readRangePrefix(previous)
+  return `${prefix ?? fallback}${version}`
+}
+
+/**
+ * The range a step writes for `name` at `version`, in the app's style (`toAppRange`): the prefix of
+ * the range the app lists `like` at - `name` itself, or the package it takes the place of - else the
+ * one the app's `.npmrc` gives a new package.
+ */
+export function rangeFor(
+  app: Pick<MigrationApp, 'packageJson' | 'readFile'>,
+  name: string,
+  version: string,
+  like = name
+): string {
+  const { dependencies, devDependencies } = app.packageJson
+  const previous = dependencies?.[like] ?? devDependencies?.[like]
+  return toAppRange(version, previous, readNpmrcPrefix(app.readFile('.npmrc')))
+}

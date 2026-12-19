@@ -5,7 +5,8 @@
 import type { Change, DependencySection, MigrationApp } from '../../step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { lineAt } from '../gild-ui-0.1.0/source'
-import { LOCKFILES, rangeLike } from './mcp'
+import { rangeFor } from '../../versions'
+import { LOCKFILES } from './mcp'
 
 export const CLI_PACKAGE = '@gild-ui/cli'
 const CLI_VERSION = '0.3.0'
@@ -29,14 +30,15 @@ const report = (path: string, line: number, where: string): Change => ({
 })
 
 /** The former package goes, and `@gild-ui/cli` takes its place, in its section and range style. */
-function planDependency({ packageJson }: MigrationApp): Change[] {
+function planDependency(app: MigrationApp): Change[] {
+  const { packageJson } = app
   const sections: DependencySection[] = ['dependencies', 'devDependencies']
   const [section] = sections.filter((name) => packageJson[name]?.[OLD_CLI_PACKAGE] !== undefined)
   if (!section) return []
   const remove: Change = { kind: 'dependency', action: 'remove', name: OLD_CLI_PACKAGE }
   const hasNew = sections.some((name) => packageJson[name]?.[CLI_PACKAGE] !== undefined)
   if (hasNew) return [remove]
-  const range = rangeLike(packageJson[section]![OLD_CLI_PACKAGE], CLI_VERSION)
+  const range = rangeFor(app, CLI_PACKAGE, CLI_VERSION, OLD_CLI_PACKAGE)
   return [remove, { kind: 'dependency', action: 'add', name: CLI_PACKAGE, range, section }]
 }
 

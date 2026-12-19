@@ -166,13 +166,14 @@ things this step has to do.
 - **`Theme['components']`** is `ThemeComponents`; the `declare module` of the old theme is the
   core one.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and
-  `@soroush.tech/styled-system` at the version `@gild-ui/react` depends on (`^6.1.0`, read from
-  `packages/react/package.json` when the command line is built) where an import reaches them, and an
+  `@soroush.tech/styled-system` at the version `@gild-ui/react` depends on (`6.1.0`, read from
+  `packages/react/package.json` when the command line is built) where an import reaches them, as the
+  app's `.npmrc` says (the markdown and hooks packages in the range style of the old ones they replace), and an
   app's own `@soroush.tech/styled-system` raised to that version in its range style (an exact version
   stays exact), so the app and Gild UI share one copy and its registration; the old markdown and hooks
   packages and every `@emotion/*` package no file names any more after the step (the engine, its server, its Babel
   plugin, its Jest serializer) removed; `react` and
-  `react-dom` to `^19.2.8` where lower; `jsdom` to `^31.0.1` where lower, as a style in a cascade
+  `react-dom` to `19.2.8` where lower; `jsdom` to `31.0.1` where lower, each in the app's range style, as a style in a cascade
   layer is read from jsdom 31 on (DEP-010). The runner puts `@gild-ui/react` where the design system was.
   An old package a file still reads a file of by another path (`npm/@soroush.tech/design-system/package.json`,
   an alias of `node_modules`) stays, as a devDependency at the range the app had, so the import

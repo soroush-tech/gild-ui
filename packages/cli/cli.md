@@ -236,8 +236,8 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
    `0.1.0`) has no step to take: the message (status `nothing`) says to set the range by hand.
 3. **Plan** (`simulate.ts`): every step's `plan(app)` runs in memory on the app as the steps before
    it leave it, so step 2 reads step 1's edits; nothing is written between steps. After a step's
-   own changes the runner moves the app to the step's `to`: its package takes `^to.version` in the
-   section the former one was in, and the former one goes (unless the step adds it itself, to keep
+   own changes the runner moves the app to the step's `to`: its package takes `to.version` in the
+   section and range style the former one was in, and the former one goes (unless the step adds it itself, to keep
    it). A step whose `from.package` is a list - a family released at one version, `to.package` among
    them, as `gild-ui-0.2.0` - moves in place: the runner sets `to.package` and the app's own package
    where the app lists them, the step the rest of the family, and the app is on its own package
@@ -322,6 +322,14 @@ A step is `src/migrate/steps/<id>/index.ts` exporting a `MigrationStep` (`step.t
 file and line that need a person, with a `code`: the stable id of its kind, which `--json` prints). To add one: write the folder (with `fixtures/before` and
 `fixtures/after`), import it in `steps/index.ts`, and test it on the fixtures' app. The runner's
 own tests use two steps of a fake package, `src/migrate/testSteps.ts`, never in the registry.
+
+**Every range is written in the app's style** (#333): `rangeFor(app, name, version, like?)` of
+`versions.ts`, which the runner and every step use, keeps the prefix of the range the app lists `name`
+at - or `like`, the package it takes the place of - so an exact version stays exact, `~` stays `~` and
+`^` stays `^`; a package the app does not list, or lists at a range of another form (`latest`,
+`workspace:*`), takes what the app's `.npmrc` gives a new package (`readNpmrcPrefix`: `save-exact=true`
+exact, `save-prefix`, else `^`). A prerelease is written exactly. A step never writes `^${VERSION}`
+itself.
 
 **The first step, `gild-ui-0.1.0` (#176),** is the model of a large one: `steps/gild-ui-0.1.0/README.md`
 says what it edits and reports. It reads each file with `@babel/parser` (a development dependency

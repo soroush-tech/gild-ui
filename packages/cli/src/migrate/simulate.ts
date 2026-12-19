@@ -2,10 +2,10 @@
 // leave it, which is kept in memory over the files on disk.
 import type { PackageJson } from '../detect/detect'
 import type { Plan, PackageManager } from '../plan/planInit'
-import type { AppVersion, Change, DependencySection, MigrationStep } from './step'
+import type { AppVersion, Change, DependencySection, MigrationApp, MigrationStep } from './step'
 import { compareText } from '../compareText'
 import { endOf } from './chain'
-import { toDeclaredRange } from './versions'
+import { rangeFor } from './versions'
 
 /** A step asked for something it may not. */
 export class StepError extends Error {
@@ -155,25 +155,26 @@ function planFiles(touched: Map<string, string | undefined>, memory: Memory): Pl
 }
 
 /**
- * The dependency changes that move the app on `current` to the step's package and version. A step
- * that moves a family in place sets its package and the app's where the app lists them (the step
- * moves the rest of the family). Otherwise the step's package takes the section the former one
- * was in, and the former one goes, unless the step's own changes add it: a step keeps it so (a
- * file still reads one of its files).
+ * The dependency changes that move the app on `current` to the step's package and version, each in
+ * the app's range style (`rangeFor`). A step that moves a family in place sets its package and the
+ * app's where the app lists them (the step moves the rest of the family). Otherwise the step's
+ * package takes the section and the range style the former one had, and the former one goes, unless
+ * the step's own changes add it: a step keeps it so (a file still reads one of its files).
  */
 function moveDependencies(
   step: MigrationStep,
   current: AppVersion,
-  packageJson: PackageJson,
+  app: Pick<MigrationApp, 'packageJson' | 'readFile'>,
   changes: readonly DependencyChange[]
 ): DependencyChange[] {
-  const range = toDeclaredRange(step.to.version)
+  const { packageJson } = app
+  const { version } = step.to
   if (endOf(step, current).package === current.package) {
     return [...new Set([step.to.package, current.package])].map((name) => ({
       kind: 'dependency',
       action: 'update',
       name,
-      range,
+      range: rangeFor(app, name, version),
     }))
   }
   const moves: DependencyChange[] = [
@@ -181,7 +182,7 @@ function moveDependencies(
       kind: 'dependency',
       action: 'add',
       name: step.to.package,
-      range,
+      range: rangeFor(app, step.to.package, version, current.package),
       section: findSection(packageJson, current.package),
     },
   ]
@@ -242,7 +243,9 @@ export function planChain(
         applyFile(step, change, memory)
       }
     }
-    dependencyChanges.push(...moveDependencies(step, current, packageJson, dependencyChanges))
+    dependencyChanges.push(
+      ...moveDependencies(step, current, { packageJson, readFile: read }, dependencyChanges)
+    )
     memory.touch('package.json')
     const edited = editDependencies(read('package.json')!, dependencyChanges)
     overlay.set('package.json', edited.text)

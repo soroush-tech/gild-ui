@@ -47,18 +47,17 @@ describe('the step', () => {
     expect(STEPS).toContain(step)
   })
 
-  it('moves each package of the family the app lists, in its own section', () => {
+  it('moves each package of the family the app lists, in its own section and range style', () => {
     const app = appOf({
-      dependencies: { '@gild-ui/react-hybrid': '^0.2.0', '@gild-ui/core': '^0.2.0' },
+      dependencies: { '@gild-ui/react-hybrid': '^0.2.0', '@gild-ui/core': '0.2.2' },
       devDependencies: { '@gild-ui/vue-markdown': '~0.2.1' },
     })
     expect(step.plan(app)).toEqual(
-      ['@gild-ui/core', '@gild-ui/react-hybrid', '@gild-ui/vue-markdown'].map((name) => ({
-        kind: 'dependency',
-        action: 'update',
-        name,
-        range: '^0.3.0',
-      }))
+      [
+        ['@gild-ui/core', '0.3.0'],
+        ['@gild-ui/react-hybrid', '^0.3.0'],
+        ['@gild-ui/vue-markdown', '~0.3.0'],
+      ].map(([name, range]) => ({ kind: 'dependency', action: 'update', name, range }))
     )
     expect(FAMILY).not.toContain('@gild-ui/react')
   })
@@ -340,7 +339,10 @@ describe.each(FIXTURES)('migrate over the fixture $name', ({ name, chain: ids })
       sections.map((section) => section[pkg]).filter(Boolean)
     )
     expect(ranges.length).toBeGreaterThan(0)
-    expect(new Set(ranges)).toEqual(new Set(['^0.3.0']))
+    // Each in the app's range style, at the step's version.
+    expect(new Set(ranges.map((range: string) => range.replace(/^[~^]/, '')))).toEqual(
+      new Set(['0.3.0'])
+    )
     for (const section of sections) {
       expect(section['@soroush.design/mcp']).toBeUndefined()
       expect(section['@soroush.tech/mcp']).toBeUndefined()

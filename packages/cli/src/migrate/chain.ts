@@ -1,5 +1,5 @@
 import type { AppVersion, MigrationStep } from './step'
-import { compareVersions, matchesRange, toDeclaredRange } from './versions'
+import { compareVersions, matchesRange, readRangeMinimum, toDeclaredRange } from './versions'
 
 /** The steps to run, in order; or why there are none, with the exit code that goes with it. */
 export type ChainResult = { chain: MigrationStep[] } | { message: string; code: number }
@@ -27,7 +27,6 @@ export const orderSteps = (steps: readonly MigrationStep[]): MigrationStep[] =>
 
 /** `step`, ending on `version`, a prerelease of its own: what it adds of its scope at its version follows. */
 function endOnPrerelease(step: MigrationStep, version: string): MigrationStep {
-  const ownRange = toDeclaredRange(step.to.version)
   const scope = `${step.to.package.split('/')[0]}/`
   return {
     ...step,
@@ -38,7 +37,7 @@ function endOnPrerelease(step: MigrationStep, version: string): MigrationStep {
         .map((change) =>
           change.kind === 'dependency' &&
           change.action !== 'remove' &&
-          change.range === ownRange &&
+          readRangeMinimum(change.range) === step.to.version &&
           change.name.startsWith(scope)
             ? { ...change, range: version }
             : change

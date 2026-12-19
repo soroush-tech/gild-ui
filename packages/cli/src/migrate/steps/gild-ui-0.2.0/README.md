@@ -22,8 +22,9 @@ package at 0.2.0 after the step, so a second run says it is already there.
 
 ## What it changes
 
-package.json only: the runner sets `@gild-ui/react` and the app's own package to `^0.2.0` where the
-app lists them, and the step every other package of the family it lists, each in its section.
+package.json only: the runner sets `@gild-ui/react` and the app's own package to `0.2.0` where the
+app lists them, and the step every other package of the family it lists, each in its section and in
+the app's range style (`rangeFor` of `versions.ts`: `0.1.0` -> `0.2.0`, `~0.1.0` -> `~0.2.0`, `^` kept).
 
 ## What it reports
 

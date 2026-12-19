@@ -48,9 +48,9 @@ describe('the step', () => {
     expect(STEPS).toContain(step)
   })
 
-  it('moves each package of the family the app lists, in its own section, and edits no file', () => {
+  it('moves each package of the family the app lists, in its own section and range style, and edits no file', () => {
     const packageJson = {
-      dependencies: { '@gild-ui/vue': '^0.1.0', '@gild-ui/core': '^0.1.0' },
+      dependencies: { '@gild-ui/vue': '^0.1.0', '@gild-ui/core': '0.1.0' },
       devDependencies: { '@gild-ui/vue-markdown': '~0.1.0' },
     }
     const changes = step.plan({
@@ -60,12 +60,11 @@ describe('the step', () => {
       listFiles: () => ['src/main.ts'],
     })
     expect(changes).toEqual(
-      ['@gild-ui/core', '@gild-ui/vue', '@gild-ui/vue-markdown'].map((name) => ({
-        kind: 'dependency',
-        action: 'update',
-        name,
-        range: '^0.2.0',
-      }))
+      [
+        ['@gild-ui/core', '0.2.0'],
+        ['@gild-ui/vue', '^0.2.0'],
+        ['@gild-ui/vue-markdown', '~0.2.0'],
+      ].map(([name, range]) => ({ kind: 'dependency', action: 'update', name, range }))
     )
     expect(FAMILY).not.toContain('@gild-ui/react')
   })
@@ -120,7 +119,10 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
       [json.dependencies?.[pkg], json.devDependencies?.[pkg]].filter(Boolean)
     )
     expect(ranges.length).toBeGreaterThan(0)
-    expect(new Set(ranges)).toEqual(new Set(['^0.2.0']))
+    // Each in the app's range style, at the step's version.
+    expect(new Set(ranges.map((range: string) => range.replace(/^[~^]/, '')))).toEqual(
+      new Set(['0.2.0'])
+    )
     const [result] = planChain(
       [step],
       { readFile: (path) => outcome.tree[path], listFiles: () => Object.keys(outcome.tree).sort() },

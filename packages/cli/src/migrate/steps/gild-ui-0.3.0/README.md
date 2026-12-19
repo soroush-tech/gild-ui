@@ -32,8 +32,9 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
 
 ## What it changes
 
-- **package.json**: the runner sets `@gild-ui/react` and the app's own package to `^0.3.0` where
-  the app lists them, and the step every other package of the family it lists. `@soroush.design/mcp`
+- **package.json**: the runner sets `@gild-ui/react` and the app's own package to `0.3.0` where
+  the app lists them, and the step every other package of the family it lists, each in the app's
+  range style (`rangeFor` of `versions.ts`). `@soroush.design/mcp`
   and `@soroush.tech/mcp`, the former names of the MCP server, go, and `@gild-ui/mcp` takes the
   section of the first at `0.2.0` in the app's range style (`0.1.5` -> `0.2.0`, `~0.1.0` -> `~0.2.0`,
   `^` kept; anything else `^0.2.0`). An app that lists `@gild-ui/mcp` already only loses the former.
