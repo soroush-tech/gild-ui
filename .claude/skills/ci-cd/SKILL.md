@@ -88,7 +88,12 @@ run `pnpm gen:publish-options` and commit the result.
 
 Manual dispatch with a `package` and a `channel` input (`alpha` | `rc` | `stable` - see the
 `prerelease` skill): `alpha` runs from any branch whose `ci-ok` passed and publishes
-`<target>-alpha.N` under the `alpha` dist-tag; `rc` and `stable` run from `main` only.
+`<target>-alpha.N` under the `alpha` dist-tag; `rc` and `stable` run from `main` only. An alpha
+dispatched while CI is still running (or not started yet) waits for the newest `ci-ok` of the
+commit, up to 30 min, instead of failing (the job's `timeout-minutes` is 50 for it). `all` publishes
+every non-private package with an unpublished version except those the root `package.json` lists in
+`publishAlone` (`@soroush.tech/ui-spec`, which has a release rhythm of its own): those go only when
+dispatched by name.
 `scripts/prerelease-versions.mjs` computes the versions in the checkout; the root `package.json`'s `lockstep` packages, the command line among them, publish together from one dispatch (choose `gild-ui`, or any one of them) (`pnpm check:lockstep` guards their versions, in `lint`). npm **Trusted Publishing** (OIDC id-token per run, no
 NPM_TOKEN; `NODE_AUTH_TOKEN` must stay unset). Requires the `cd-packages` environment and the
 npm trusted-publisher config for this repo. Notes come from

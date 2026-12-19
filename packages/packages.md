@@ -87,7 +87,7 @@ and a diagram library, and an app that wants buttons should not install either. 
 `@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue` and `@gild-ui/vue-markdown` are one product, and `@gild-ui/cli`, the command line that sets them up and moves an app between their versions, is released with them: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/gild-ui/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
-one place the guard, the publish workflow and this page agree on. `@gild-ui/mcp` and `@soroush.tech/ui-spec` keep a version of their own. The command line joined the set at 0.3.0 (2026-12-19), so the version that installs Gild UI and moves an app to it is the version it installs; it is last in the list, so a run publishes it after the packages it installs.
+one place the guard, the publish workflow and this page agree on. `@gild-ui/mcp` and `@soroush.tech/ui-spec` keep a version of their own. `ui-spec` is also listed in the root `package.json`'s `publishAlone`, so a dispatch of `all` leaves it out: it is released only when dispatched by name. The command line joined the set at 0.3.0 (2026-12-19), so the version that installs Gild UI and moves an app to it is the version it installs; it is last in the list, so a run publishes it after the packages it installs.
 
 - **A change to any of them bumps all of them**, with one release-notes file each (an unchanged
   package says so in a line).

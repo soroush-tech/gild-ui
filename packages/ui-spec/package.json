@@ -27,8 +27,7 @@
   "files": [
     "dist",
     "vendor/a2ui/v1_0/LICENSE",
-    "vendor/a2ui/v1_0/SOURCE.md",
-    "release-notes"
+    "vendor/a2ui/v1_0/SOURCE.md"
   ],
   "exports": {
     ".": "./src/index.ts"

@@ -15,6 +15,9 @@
     "@gild-ui/vue-markdown",
     "@gild-ui/cli"
   ],
+  "publishAlone": [
+    "@soroush.tech/ui-spec"
+  ],
   "packageManager": "pnpm@10.13.1",
   "scripts": {
     "prepare": "husky",

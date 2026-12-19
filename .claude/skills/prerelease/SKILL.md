@@ -67,7 +67,8 @@ nobody edits it.
 
 1. Bump `package.json` to the target on the feature branch (once), commit; the user pushes and
    opens the PR.
-2. Wait for CI: `ci-ok` must be green on the branch's latest commit.
+2. CI must be green: `ci-ok` on the branch's latest commit. You can dispatch at once - the run
+   waits for CI (up to 30 min) and publishes when it passes, or fails if it doesn't.
 3. The user dispatches **CD · Packages (npm)**: _Use workflow from_ the branch, `package`
    (dependencies first), `channel: alpha`.
 4. In each consumer app: `pnpm add @gild-ui/<pkg>@alpha`, then test there.

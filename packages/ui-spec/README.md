@@ -270,11 +270,8 @@ functions and the theme sources are additions made through a custom catalog and
 `metadata.extensions`, which are the extension points the protocol defines. They are not part of
 A2UI and are not endorsed by the A2UI project.
 
-## Release notes
-
-What changed in each version is in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/ui-spec/release-notes), one file per version, which the package ships too:
-`node_modules/@soroush.tech/ui-spec/release-notes/`.
-
 ## License
 
 MIT. See [`LICENSE`](./LICENSE). The vendored A2UI files keep their own license.
+
+Release notes: [`release-notes/`](./release-notes).
