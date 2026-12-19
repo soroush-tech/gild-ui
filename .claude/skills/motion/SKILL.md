@@ -1,0 +1,91 @@
+---
+name: motion
+description: How a Gild UI component animates or moves a value - keyframes and transition() of @umber-style/motion, a changing value in one CSS variable with useStyleValue, never a new style value per change. Use when writing or reviewing any component that animates, transitions, or draws a value that changes often (progress, a thumb, an indicator, a position, a size that follows layout, scroll or the pointer), in packages/react, packages/vue, packages/react-hybrid or packages/react-native.
+paths: 'packages/{react,vue,react-hybrid,react-native,shared}/**'
+metadata:
+  internal: true
+---
+
+# Motion in Gild UI
+
+## The rule
+
+**A value that changes after the first render never reaches UmberStyle as a new style value.** On the
+web the engine turns every distinct style value into a class and a CSS rule, and never writes a style
+attribute. So `style={{ transform: `translateX(${x}%)` }}`, or a style function that reads a prop that
+moves, adds a rule for every value: a progress updated every tick, a thumb dragged, an indicator
+following the layout. The rules never go away, the page slows down, and in development the engine's
+page check runs after every burst. (soroush.tech's /design/system reached 745 `<style>` elements and 5-7
+frames per second before this rule.)
+
+Every animation and every moving value goes through **`@umber-style/motion`** and **`useStyleValue`**:
+
+| What moves                                                                                     | How                                                                                                                                                 | Writes                            |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| A loop (indeterminate progress, a spinner, a pulse)                                            | `keyframes(...)` + `animation()` of `@umber-style/motion` in the static style                                                                       | one rule, no JavaScript per frame |
+| A value from props, animated between values (a determinate progress, a position after a click) | the value in **one CSS variable** with the binding's `useStyleValue`, read by the static style; `transition()` of `@umber-style/motion` animates it | one variable write per change     |
+| A value that follows something frame by frame (drag, a spring, scroll, the pointer)            | `useMotionValue` / `useSpringValue` / `useTransformValue` / `useAnimate` of `@umber-style/motion/react`, `/vue` or `/react-native`                  | one variable write per frame      |
+| A state that changes rarely and has a few known values (open/closed, a variant, a size)        | an owner state in the style, as usual                                                                                                               | one rule per state, bounded       |
+
+`@umber-style/motion`'s root (`transition`, `animation`, `keyframes` builders, easings) is framework-free:
+React, Vue and the hybrid package import it as is. It is pinned at the engine's exact version, like
+every `@umber-style/*` package.
+
+## Per package
+
+- **`@gild-ui/react`**: `useRenderedValue` (`src/style/hooks/useRenderedValue.ts`) for a value set
+  during render, which keeps a server component a server component; `useLiveValue`
+  (`src/style/hooks/useLiveValue.ts`) in a client component that sets the value in an effect (RangeInput,
+  ScrollArea, Select, Tooltip). Both are the engine's `useStyleValue` underneath.
+- **`@gild-ui/vue`**: `useStyleValue` of `@umber-style/vue` in `setup`, kept in step by a `watchEffect`
+  (see `LinearProgress`, `RangeInput`).
+- **`@gild-ui/react-hybrid`**: the seams of `src/base` - `useLivePercent`, `useLiveNumber` - a live value
+  on the web and the plain value on a phone. A new kind of value gets a new seam there (a platform pair,
+  `.types.ts`, a test, `base/index.ts`, a row in `react-hybrid.md`), never a platform branch in a
+  component. `transition` comes through `src/engine/styleEngine.ts`, the only importer of the engine.
+- **`@gild-ui/react-native`**: a style is an object there, so a new value adds no rule; still use
+  `transition()` and `useStyleValue` for what animates, so it shares the code and the timings. An SVG
+  prop (`strokeDashoffset` of a `Circle`) is not a style: animate it with Reanimated's animated props or
+  motion's `useMotionValue`, not through UmberStyle.
+- **`@gild-ui/shared`**: a style function takes the live value (`linearProgressShift(live)` gives
+  `translateX(calc(${live} - 100%))`), never the raw number, so every platform's style stays one class.
+
+The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
+react-hybrid): read its components and tests before writing one.
+
+## Never
+
+```tsx
+// ✗ a new class and rule for every value
+;<Bar style={{ transform: `translateX(${value - 100}%)` }} />
+const barStyles = ({ value }) => ({ transform: `translateX(${value - 100}%)` })
+// ✗ a hand-written transition string; use transition() of @umber-style/motion
+const arc = { transition: `stroke-dashoffset 0.3s ${easing}` }
+
+// ✓ one variable, one class, animated by the browser
+const [offset, setOffset] = useStyleValue('0%')
+const barStyles = {
+  transform: `translateX(calc(${offset} - 100%))`,
+  ...transition({ property: 'transform', duration: 400, easing }),
+}
+```
+
+A component that positions itself by writing `element.style` from layout code (Popover's anchored
+placement) creates no rule and may stay as it is; it is not a pattern for new code.
+
+## Test it
+
+Every component with a moving value has a test that moves it about 20 times and asserts that the
+number of the engine's rules and `<style>` elements stays flat and the element's class does not
+change, plus that the drawn value is right and that a server render carries it. Copy the pattern of
+`packages/react/src/LinearProgress/LinearProgress.test.tsx` and, for the hybrid package,
+`packages/react-hybrid/test/written.ts`.
+
+## Review checklist
+
+- [ ] No `style={{ ... }}` with a value that changes after mount, on any element of the component.
+- [ ] No style function reads a prop that moves (a value, a position, a size from layout).
+- [ ] Loops are keyframes + `animation()`; transitions are `transition()` - no hand-written
+      `transition:` / `animation:` strings in new code.
+- [ ] The moving value is one CSS variable from `useStyleValue` (through the package's seam).
+- [ ] A flat-rule-count test, on the web run for the hybrid package.
