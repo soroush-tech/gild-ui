@@ -22,6 +22,7 @@ import { getThumb } from '@gild-ui/shared/dom/scrollThumb'
 import {
   BaseScrollView,
   BaseView,
+  useLivePercent,
   useScrollbarDrag,
   type LayoutEvent,
   type ScrollEvent,
@@ -115,6 +116,9 @@ function ScrollBar({
     view: isDown ? metrics.view.height : metrics.view.width,
   })
   const { isDragging, onPointerDown } = useScrollbarDrag(viewport, axis, thumb)
+  // Its place is a CSS variable on the web: the thumb's class stays the same as the area scrolls.
+  const start = useLivePercent(toHalf(thumb?.start ?? 0))
+  const size = useLivePercent(toHalf(thumb?.size ?? 0))
   if (thumb === null) return null
   return (
     <ScrollAreaTrack
@@ -129,8 +133,8 @@ function ScrollBar({
         data-scroll-thumb
         axis={axis}
         isShown={isDragging || isScrolling}
-        start={toHalf(thumb.start)}
-        size={toHalf(thumb.size)}
+        start={start}
+        size={size}
         {...mergeOverrides(slotProps?.thumb)}
       />
     </ScrollAreaTrack>

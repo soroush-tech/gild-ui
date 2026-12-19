@@ -10,6 +10,7 @@ import type {
 } from '@gild-ui/shared/props/Select'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
+import type { LiveNumber } from '../base'
 import {
   at,
   state,
@@ -38,8 +39,11 @@ export interface SelectTriggerStyleProps {
 export interface SelectPlaced {
   top: number | null
   left: number | null
-  /** The field's width: the list is as wide at the least. */
-  minWidth: number
+  /**
+   * The field's width: the list is as wide at the least. A live value on the web, so the list is one
+   * class whatever the width is; the number on a phone.
+   */
+  minWidth: LiveNumber
 }
 
 /** What the surface of the list reads. */
@@ -158,8 +162,8 @@ export const selectValueStyles: SharedStyleObject = { minWidth: 0 }
  * The surface of the list, on the modal layer, with the field's ground and corners (the theme's
  * `surfaceRadius` by default) and the eighth shadow, at least as wide as the field. On the web it is
  * fixed in the window and placed by `left` in the window's pixels (which the right-to-left plugin
- * leaves, `keep`), hidden until placed. On a phone it is absolute in its layer, placed from the style,
- * see-through until placed.
+ * leaves, `keep`), hidden until placed, its least width from a CSS variable. On a phone it is absolute
+ * in its layer, placed from the style, see-through until placed.
  */
 const selectPaper: SharedStyleFunction<StyleTheme, SelectPaperStyleProps> = ({
   theme,
@@ -173,17 +177,21 @@ const selectPaper: SharedStyleFunction<StyleTheme, SelectPaperStyleProps> = ({
   overflow: 'hidden',
   borderRadius: theme.radii[surfaceRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')],
   backgroundColor: theme.background[bg],
-  ...(placed !== null && { minWidth: placed.minWidth }),
   web: {
     display: 'flex',
     position: 'fixed',
     top: 0,
     left: keep(0),
-    ...(placed === null && { visibility: 'hidden' }),
+    ...(placed === null
+      ? { visibility: 'hidden' }
+      : { minWidth: `calc(${placed.minWidth} * 1px)` }),
   },
   native: {
     position: 'absolute',
-    ...(placed === null ? { opacity: 0 } : { top: placed.top, left: placed.left }),
+    ...(placed === null
+      ? { opacity: 0 }
+      : // A phone's least width is the number itself (`useLiveNumber`), never a live value.
+        { top: placed.top, left: placed.left, minWidth: placed.minWidth as number }),
   },
 })
 

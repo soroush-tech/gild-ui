@@ -8,7 +8,7 @@ import {
   type StyleTheme,
 } from '../../engine/styleEngine'
 import { focusRing, namesStates, onState } from '../../style/states'
-import type { LayoutRectangle } from '../../base'
+import type { LayoutRectangle, LiveNumber } from '../../base'
 
 type Palette = keyof Theme['palette']
 
@@ -118,16 +118,31 @@ export const tabsListStyles: SharedStyleFunction<StyleTheme, TabsListStyleProps>
 /** The box that scrolls the list: as long as the room the row leaves it. */
 export const tabsScrollerStyles: SharedStyleObject = { flexGrow: 1, flexShrink: 1, minWidth: 0 }
 
+/**
+ * Where the selected tab was laid out in the list, in pixels: each a live value on the web, so the
+ * indicator is one class wherever it goes; the number on a phone.
+ */
+export interface TabsIndicatorPlace {
+  x: LiveNumber
+  y: LiveNumber
+  width: LiveNumber
+  height: LiveNumber
+}
+
 /** What the indicator reads: where the selected tab was laid out in the list. */
 export interface TabsIndicatorStyleProps extends Pick<TabsStyleProps, 'color' | 'orientation'> {
-  place: LayoutRectangle
+  place: TabsIndicatorPlace
 }
+
+/** A length in pixels on the web, from a CSS variable that holds the number. */
+const pixels = (value: LiveNumber) => `calc(${value} * 1px)`
 
 /**
  * The underline: under the selected tab (beside it at its end side, down a column), placed by where
  * the tab was laid out. Its place is told from the list's left edge on both platforms, right to left
  * too, so it is kept as it is (`keep()`). It moves to a new place over a short time: on the web, and on
- * a phone through the engine's motion (`configure({ animated })`), at once without it.
+ * a phone through the engine's motion (`configure({ animated })`), at once without it. On the web the
+ * place reads CSS variables, so the indicator's class stays the same as it moves.
  */
 export const tabsIndicatorStyles: SharedStyleFunction<StyleTheme, TabsIndicatorStyleProps> = ({
   theme,
@@ -136,22 +151,12 @@ export const tabsIndicatorStyles: SharedStyleFunction<StyleTheme, TabsIndicatorS
   place,
 }) => {
   const thickness = theme.borderWidths.base
-  const along: SharedStyleObject =
-    orientation === 'vertical'
-      ? {
-          transitionProperty: 'top, height',
-          insetInlineEnd: 0,
-          width: thickness,
-          top: place.y,
-          height: place.height,
-        }
-      : {
-          transitionProperty: 'left, width',
-          bottom: 0,
-          height: thickness,
-          left: keep(place.x),
-          width: place.width,
-        }
+  const isVertical = orientation === 'vertical'
+  const along: SharedStyleObject = isVertical
+    ? { transitionProperty: 'top, height', insetInlineEnd: 0, width: thickness }
+    : { transitionProperty: 'left, width', bottom: 0, height: thickness }
+  // A phone's place is the numbers themselves (`useLiveNumber`), never live values.
+  const { x, y, width, height } = place as LayoutRectangle
   return {
     position: 'absolute',
     backgroundColor: theme.palette[color].main,
@@ -159,7 +164,13 @@ export const tabsIndicatorStyles: SharedStyleFunction<StyleTheme, TabsIndicatorS
     transitionDuration: '150ms',
     transitionTimingFunction: 'ease',
     ...along,
-    web: { '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' } },
+    web: {
+      ...(isVertical
+        ? { top: pixels(place.y), height: pixels(place.height) }
+        : { left: keep(pixels(place.x)), width: pixels(place.width) }),
+      '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
+    },
+    native: isVertical ? { top: y, height } : { left: keep(x), width },
   }
 }
 

@@ -30,6 +30,7 @@ import {
   BaseView,
   scrollTo,
   select,
+  useLiveNumber,
   useRovingFocus,
   type LayoutEvent,
   type LayoutRectangle,
@@ -87,6 +88,19 @@ const TabsIndicator = styled(BaseView, {
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'place' && tabsShouldForwardProp(prop, isAttribute),
 })(tabsIndicatorStyles) as unknown as Loose
+
+// The indicator at the selected tab's place: each length a CSS variable on the web, from the place it
+// first shows at, so its class stays the same as it moves.
+function PlacedIndicator({
+  place,
+  ...rest
+}: Readonly<{ place: LayoutRectangle } & Record<string, unknown>>) {
+  const x = useLiveNumber(place.x)
+  const y = useLiveNumber(place.y)
+  const width = useLiveNumber(place.width)
+  const height = useLiveNumber(place.height)
+  return <TabsIndicator {...rest} place={{ x, y, width, height }} />
+}
 
 const StartContent = styled(BaseView, {
   name: 'Tabs',
@@ -388,7 +402,7 @@ export function Tabs({
           </TabIndexContext.Provider>
         ))}
       {variant === 'underline' && selectedLayout && (
-        <TabsIndicator
+        <PlacedIndicator
           {...mergeOverrides(slotProps?.indicator)}
           color={selectedColor}
           orientation={orientation}

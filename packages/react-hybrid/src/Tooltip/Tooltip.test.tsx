@@ -3,6 +3,7 @@ import { createRef, type ReactNode } from 'react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { overlay } from '../../test/overlay'
 import { platform } from '../../test/platform'
+import { written } from '../../test/written'
 import { StyleSheet } from '..'
 import { Pressable } from '../Pressable'
 import { ThemeProvider } from '../ThemeProvider'
@@ -14,6 +15,14 @@ const mount = (ui: ReactNode, theme = darkTheme) =>
   render(ui, {
     wrapper: ({ children }) => <ThemeProvider theme={theme}>{children}</ThemeProvider>,
   })
+
+/** What the web's engine has written; a phone writes no rule. */
+const writtenOnWeb = () =>
+  platform.select({ web: written, native: () => ({ rules: 0, elements: 0 }) })()
+
+/** The classes of the element of a test id on the web; a phone has none. */
+const classesOf = (testId: string) =>
+  platform.select({ web: () => screen.getByTestId(testId).className, native: () => '' })()
 
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 
@@ -143,6 +152,29 @@ describe('Tooltip', () => {
       layer: { top: 0, left: 0, width: 400, height: 800 },
     })
     expect(overlay.placedAt('tip')).toEqual({ top: 742, left: 85 })
+  })
+
+  it('points its arrow through a CSS variable on the web, writing no rule as it moves', () => {
+    mount(
+      ui({ defaultOpen: true, hasArrow: true, slotProps: { arrow: { 'data-testid': 'arrow' } } })
+    )
+    const placeChild = (left: number) => {
+      overlay.placeHost('child', { top: 100, left, width: 10, height: 20 })
+      overlay.layOut('tip', {
+        surface: { width: 80, height: 30 },
+        layer: { top: 0, left: 0, width: 400, height: 800 },
+      })
+    }
+    placeChild(10)
+    const before = writtenOnWeb()
+    const arrowClasses = classesOf('arrow')
+    // Near the window's left edge the tooltip stays at its margin, and the arrow follows the child.
+    for (let step = 1; step <= 20; step += 1) placeChild(10 + step)
+    expect(writtenOnWeb()).toEqual(before)
+    expect(classesOf('arrow')).toBe(arrowClasses)
+    // The child's middle, 35, is 27 along the tooltip at 8: the arrow's 8 centred there.
+    expect(overlay.placedAt('tip')).toEqual({ top: 62, left: 8 })
+    expect(platform.painted('arrow')).toMatchObject({ bottom: -4, left: 23 })
   })
 
   it('is hidden until it is placed, and placed nowhere with no child to go by', () => {

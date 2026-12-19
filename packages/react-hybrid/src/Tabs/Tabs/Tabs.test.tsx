@@ -5,6 +5,7 @@ import type { TabsActions } from '@gild-ui/shared/props/Tabs'
 import { hostsOf } from '../../../../react-native/vitest.react-native'
 import { platform } from '../../../test/platform'
 import { renderThemed } from '../../../test/render'
+import { written } from '../../../test/written'
 import { scrollTo } from '../../base'
 import { Direction } from '../../Direction'
 import { Tab } from '../Tab'
@@ -64,6 +65,14 @@ const layOut = (widths: readonly number[], isVertical = false) => {
 /** The test id of the element the keyboard's focus is on: none on a phone. */
 const focused = () => document.activeElement?.getAttribute('data-testid') ?? undefined
 const onWeb = <T,>(value: T) => platform.select<T | undefined>({ web: value, native: undefined })
+
+/** What the web's engine has written; a phone writes no rule. */
+const writtenOnWeb = () =>
+  platform.select({ web: written, native: () => ({ rules: 0, elements: 0 }) })()
+
+/** The classes of the element of a test id on the web; a phone has none. */
+const classesOf = (testId: string) =>
+  platform.select({ web: () => screen.getByTestId(testId).className, native: () => '' })()
 
 /** Whether the element of a test id is there. */
 const has = (testId: string) => screen.queryByTestId(testId) !== null
@@ -193,6 +202,23 @@ describe('Tabs', () => {
     })()
     platform.layout('a root', { width: 80, height: 40 })
     expect(platform.painted('indicator')).toMatchObject({ left: 80, width: 60 })
+  })
+
+  it('moves the indicator through CSS variables on the web, writing no rule as it moves', () => {
+    renderThemed(<Direction dir="rtl">{row({ defaultValue: 'b' })}</Direction>)
+    layOut([50, 60, 70])
+    const before = writtenOnWeb()
+    const indicatorClasses = classesOf('indicator')
+    for (let step = 1; step <= 20; step += 1) {
+      layOut([40 + step, 60 + step, 70])
+      platform.press(step % 2 === 0 ? 'b' : 'a')
+    }
+    expect(writtenOnWeb()).toEqual(before)
+    expect(classesOf('indicator')).toBe(indicatorClasses)
+    // Its place is told from the left edge, right to left too, and kept there.
+    expect(platform.painted('indicator')).toMatchObject({ left: 60, width: 80 })
+    platform.press('c')
+    expect(platform.painted('indicator')).toMatchObject({ left: 140, width: 70 })
   })
 
   it('moves the indicator over a short time, but none on the web when less motion is asked', () => {

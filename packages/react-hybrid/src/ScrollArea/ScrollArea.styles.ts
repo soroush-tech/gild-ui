@@ -6,6 +6,7 @@ import {
   type SharedStyleObject,
   type StyleTheme,
 } from '../engine/styleEngine'
+import type { LivePercent } from '../base'
 
 /**
  * The frame: it grows in its container, and no further than it, or `maxHeight`, allows. The thumbs
@@ -85,12 +86,15 @@ export const scrollAreaTrackStyles: SharedStyleFunction<StyleTheme, ScrollAreaTr
   }
 }
 
-/** What a thumb reads: whether it shows, and where it sits on its track, in percent. */
+/**
+ * What a thumb reads: whether it shows, and where it sits on its track, in percent: a live value on the
+ * web, so the thumb is one class wherever it is; the percentage on a phone.
+ */
 export interface ScrollAreaThumbStyleProps {
   isShown: boolean
   axis: ScrollAxis
-  start: number
-  size: number
+  start: LivePercent
+  size: LivePercent
 }
 
 /**
@@ -108,12 +112,11 @@ export const scrollAreaThumbStyles: SharedStyleFunction<StyleTheme, ScrollAreaTh
   // Centred in the track; on the web its inner edge is a line, inside which the thumb is placed.
   const inset = divide(subtract(theme.space[1.25], across), 2)
   const webInset = subtract(inset, theme.borderWidths.thin)
-  const along = { start: `${start}%` as const, size: `${size}%` as const }
   return {
     position: 'absolute',
     ...(axis === 'y'
-      ? { insetInlineStart: inset, width: across, top: along.start, height: along.size }
-      : { top: inset, height: across, insetInlineStart: along.start, width: along.size }),
+      ? { insetInlineStart: inset, width: across, top: start, height: size }
+      : { top: inset, height: across, insetInlineStart: start, width: size }),
     borderRadius: 9999,
     backgroundColor: theme.background.scrollbar,
     opacity: isShown ? 1 : 0,
