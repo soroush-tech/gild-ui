@@ -27,7 +27,7 @@ const LANDING = [
   '  claude mcp add --transport http soroush https://mcp.gild-ui.soroush.design/mcp',
   '',
   'Or run it locally over stdio:',
-  '  npx -y @soroush.design/mcp',
+  '  npx -y @gild-ui/mcp',
   '',
   `Docs: https://gild-ui.soroush.design`,
   '',

@@ -1,4 +1,4 @@
-# @soroush.design/mcp
+# @gild-ui/mcp
 
 MCP server for [Gild UI](https://gild-ui.soroush.design). It
 gives AI coding tools - Claude Code, Claude, Cursor, or anything else that speaks the
@@ -20,7 +20,7 @@ claude mcp add --transport http soroush https://mcp.gild-ui.soroush.design/mcp
 Or run it locally over stdio - useful offline, or to pin a version:
 
 ```sh
-npx -y @soroush.design/mcp
+npx -y @gild-ui/mcp
 ```
 
 For a client configured by file:
@@ -28,7 +28,7 @@ For a client configured by file:
 ```jsonc
 {
   "mcpServers": {
-    "soroush": { "command": "npx", "args": ["-y", "@soroush.design/mcp"] },
+    "soroush": { "command": "npx", "args": ["-y", "@gild-ui/mcp"] },
   },
 }
 ```
@@ -62,7 +62,7 @@ before writing markup, and `get_tokens` instead of hardcoding a value.
 ## Programmatic use
 
 ```ts
-import { createMcpServer } from '@soroush.design/mcp'
+import { createMcpServer } from '@gild-ui/mcp'
 
 const server = createMcpServer()
 await server.connect(myTransport)

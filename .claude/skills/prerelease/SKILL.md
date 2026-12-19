@@ -1,6 +1,6 @@
 ---
 name: prerelease
-description: How to ship a @gild-ui/* package (or @soroush.design/cli, @soroush.design/mcp) through alpha -> rc -> stable on npm with the `channel` dropdown of CD · Packages, so a change is tried in our own apps before it reaches `latest`. Use when releasing a package, publishing an alpha or release candidate from a branch, promoting to stable, or pointing a consumer app at a prerelease.
+description: How to ship a @gild-ui/* package (or @soroush.design/cli, @gild-ui/mcp) through alpha -> rc -> stable on npm with the `channel` dropdown of CD · Packages, so a change is tried in our own apps before it reaches `latest`. Use when releasing a package, publishing an alpha or release candidate from a branch, promoting to stable, or pointing a consumer app at a prerelease.
 paths: packages/**
 metadata:
   internal: true

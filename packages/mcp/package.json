@@ -1,6 +1,6 @@
 {
-  "name": "@soroush.design/mcp",
-  "version": "0.1.5",
+  "name": "@gild-ui/mcp",
+  "version": "0.2.0",
   "description": "MCP server for Gild UI - serves the component inventory, every component README, and the theme token contract to AI coding tools.",
   "keywords": [
     "mcp",
@@ -14,7 +14,7 @@
   ],
   "author": "Masoud Soroush <masoud@soroush.tech>",
   "license": "MIT",
-  "homepage": "https://gild-ui.soroush.design/",
+  "homepage": "https://gild-ui.soroush.design/mcp/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/soroush-tech/gild-ui.git",
@@ -29,7 +29,7 @@
     "dist"
   ],
   "bin": {
-    "soroush-mcp": "./dist/bin.mjs"
+    "gild-ui-mcp": "./dist/bin.mjs"
   },
   "exports": {
     ".": "./src/index.ts"
@@ -38,7 +38,7 @@
   "publishConfig": {
     "access": "public",
     "bin": {
-      "soroush-mcp": "./dist/bin.mjs"
+      "gild-ui-mcp": "./dist/bin.mjs"
     },
     "exports": {
       ".": {

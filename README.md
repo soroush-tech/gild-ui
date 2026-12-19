@@ -16,7 +16,7 @@ Monorepo for the `@soroush.tech` UI libraries, extracted from [`soroush-tech/cor
 | [`@gild-ui/vue-markdown`](packages/vue-markdown)                               | The markdown viewer of Gild UI for Vue: `Preview` and `CodeBlock`, with the markup of the React package |
 | [`@gild-ui/vue`](packages/vue)                                                 | Gild UI for Vue: the same components, props and themes as Vue components                                |
 | [`@soroush.design/cli`](packages/cli)                                          | The command line: `init` sets Gild UI up in an existing React app                                       |
-| [`@soroush.design/mcp`](packages/mcp)                                          | MCP server exposing the components, READMEs, and tokens to AI coding tools                              |
+| [`@gild-ui/mcp`](packages/mcp)                                                 | MCP server exposing the components, READMEs, and tokens to AI coding tools                              |
 | [`@soroush.tech/ui-spec`](packages/ui-spec)                                    | Generative-UI spec on A2UI v1.0: catalogs, a behavior schema, and validators                            |
 | [`@gild-ui/hooks`](packages/hooks)                                             | React hooks that belong to no component and no theme                                                    |
 | [`@gild-ui/lab`](packages/lab)                                                 | Incubator for components heading into Gild UI (private, internal)                                       |
@@ -50,7 +50,7 @@ claude plugin marketplace add soroush-tech/gild-ui
 claude plugin install gild-ui@soroush-tech
 ```
 
-`npx -y @soroush.design/mcp` runs the same server locally over stdio, and
+`npx -y @gild-ui/mcp` runs the same server locally over stdio, and
 [gild-ui.soroush.design/llms.txt](https://gild-ui.soroush.design/llms.txt) serves a
 machine-readable index. See [`packages/mcp/mcp.md`](packages/mcp/mcp.md) for how it is
 built and kept in sync.
