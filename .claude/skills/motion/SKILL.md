@@ -11,12 +11,31 @@ metadata:
 ## The rule
 
 **A value that changes after the first render never reaches UmberStyle as a new style value.** On the
-web the engine turns every distinct style value into a class and a CSS rule, and never writes a style
+web the engine turns every distinct style value into a class and a CSS rule, and renders no style
 attribute. So `style={{ transform: `translateX(${x}%)` }}`, or a style function that reads a prop that
 moves, adds a rule for every value: a progress updated every tick, a thumb dragged, an indicator
 following the layout. The rules never go away, the page slows down, and in development the engine's
 page check runs after every burst. (soroush.tech's /design/system reached 745 `<style>` elements and 5-7
 frames per second before this rule.)
+
+The one thing the engine writes on an element is the variable of a live value. From UmberStyle 0.19 a
+`useStyleValue` (or motion's `styleValue`) read by a **styled component** - in its style, a style
+function, or a sheet entry given to its `style` - is set on that component's element through the CSSOM
+after mount (`el.style.setProperty('--<prefix>-value-...', v)`): the live DOM shows
+`style="--...: ..."`, the server HTML has no style attribute, and a write costs about 0.005 ms, where a
+change of a rule on `:root` made the browser recheck the whole page (about 6 ms a write on a page of
+12,000 elements). The engine keeps the old rule on `:root` in step, the slow write, for a reader it
+cannot attach to an element: a `css()` class or `apply()` on a plain element, the `style` of a plain
+element (a React or Vue `style` object), a global style or keyframes, a styled component of a component
+whose ref does not reach the element that carries the class, and a value read across siblings or
+relations (`& + x`, `~`, inside `:is()`, `:where()`, `:has()`). Read a moving value in the style of the
+styled element that draws it, and it takes the fast path. That variable is the engine's: it is not a
+license for a `style={{ ... }}` of our own.
+
+A styled component of a component (`styled(BaseView)`) gets the same ref a tag gets, and its values are
+written on the element that ref reaches. Every base component of `@gild-ui/react-hybrid` forwards its
+ref to the element that carries the class, so its live values take the fast path on the web too; a new
+base component must do the same, or its values fall back to the slow write.
 
 Every animation and every moving value goes through **`@umber-style/motion`** and **`useStyleValue`**:
 
@@ -48,10 +67,10 @@ every `@umber-style/*` package.
   the style** (a style function reading the prop, as LinearProgress's `width` does): the binding's
   animated driver eases it with the style's transition. Do **not** move it to `useStyleValue` yet: with
   `configure({ animated })` that is a Reanimated shared value, and setting it jumps - a style's
-  `transition()` does not apply to a shared value in UmberStyle 0.18, and easing it would mean
+  `transition()` does not apply to a shared value in UmberStyle 0.19, and easing it would mean
   importing Reanimated (an optional peer) in the package. An SVG prop (`strokeDashoffset` of a `Circle`)
   is not a style and the binding has no animated props: leave it a plain prop. (Both are with the
-  engine's maintainer, proposed for 0.19: a transition that follows a shared value inside the binding,
+  engine's maintainer, not in 0.19: a transition that follows a shared value inside the binding,
   then animated props. Revisit this paragraph when they ship.)
 - **`@gild-ui/shared`**: a style function takes the live value (`linearProgressShift(live)` gives
   `translateX(calc(${live} - 100%))`), never the raw number, so every platform's style stays one class.
@@ -83,9 +102,12 @@ placement) creates no rule and may stay as it is; it is not a pattern for new co
 
 Every component with a moving value has a test that moves it about 20 times and asserts that the
 number of the engine's rules and `<style>` elements stays flat and the element's class does not
-change, plus that the drawn value is right and that a server render carries it. Copy the pattern of
-`packages/react/src/LinearProgress/LinearProgress.test.tsx` and, for the hybrid package,
-`packages/react-hybrid/test/written.ts`.
+change, plus that the drawn value is right and that a server render carries it. A test that counts or
+compares an element's style attribute ignores `--*` custom properties: those are the engine's live
+values; on the web it also asserts the value is the element's own variable (`[...el.style]` is that one
+`--gild-value-...` name). Copy the pattern of
+`packages/react/src/LinearProgress/LinearProgress.test.tsx` (and its `.browser.test.tsx` in Chromium)
+and, for the hybrid package, `packages/react-hybrid/test/written.ts`.
 
 ## Review checklist
 
@@ -94,4 +116,7 @@ change, plus that the drawn value is right and that a server render carries it. 
 - [ ] Loops are keyframes + `animation()`; transitions are `transition()` - no hand-written
       `transition:` / `animation:` strings in new code.
 - [ ] The moving value is one CSS variable from `useStyleValue` (through the package's seam).
+- [ ] On the web it is read in the style of the styled element that draws it (written on that
+      element), not by a `css()` class, a plain element's `style`, a global style or a sibling
+      selector (the slow `:root` write).
 - [ ] A flat-rule-count test, on the web run for the hybrid package.
