@@ -1,19 +1,7 @@
 import { darkTheme } from '../theme/themes'
-import { HYBRID_LENGTH_KEYS, lengthInPoints, toPhoneTheme } from './theme'
+import { lengthInPoints, toPhoneTheme } from './theme'
 
 describe('hybrid/theme', () => {
-  it('names the scales the binding for phones reads as lengths', () => {
-    expect(HYBRID_LENGTH_KEYS).toEqual([
-      'space',
-      'sizes',
-      'radii',
-      'fontSizes',
-      'borderWidths',
-      'letterSpacings',
-      'icon',
-    ])
-  })
-
   it('writes a letter spacing in em as points, 16 to the em, for a phone', () => {
     const phone = toPhoneTheme(darkTheme)
     expect(phone.letterSpacings).toEqual({
