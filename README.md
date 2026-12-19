@@ -39,9 +39,9 @@ with any coding agent:
 npx skills add soroush-tech/gild-ui
 ```
 
-and the hosted MCP server at `https://mcp.soroush.design/mcp` (no install), added to any MCP
+and the hosted MCP server at `https://mcp.gild-ui.soroush.design/mcp` (no install), added to any MCP
 client. In Claude Code that is
-`claude mcp add --transport http soroush https://mcp.soroush.design/mcp`.
+`claude mcp add --transport http soroush https://mcp.gild-ui.soroush.design/mcp`.
 
 Claude Code users can install both at once as a plugin, with a UI review agent on top:
 

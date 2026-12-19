@@ -10,11 +10,11 @@ the components written once for the web and React Native.
 
 ## Use it
 
-The hosted server needs no install. Add its address, `https://mcp.soroush.design/mcp`, to any
+The hosted server needs no install. Add its address, `https://mcp.gild-ui.soroush.design/mcp`, to any
 MCP client that speaks streamable HTTP. In Claude Code:
 
 ```sh
-claude mcp add --transport http soroush https://mcp.soroush.design/mcp
+claude mcp add --transport http soroush https://mcp.gild-ui.soroush.design/mcp
 ```
 
 Or run it locally over stdio - useful offline, or to pin a version:
