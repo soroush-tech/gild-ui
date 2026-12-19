@@ -7,27 +7,27 @@ Reference tokens through the theme; a literal value in a component is a bug.
 
 ## radii
 
-- `theme.radii.sq` - 0
+- `theme.radii.sq` - 0px
 - `theme.radii.sm` - 4px
 - `theme.radii.md` - 8px
 - `theme.radii.lg` - 16px
 
 ## borderWidths
 
-- `theme.borderWidths.none` - 0
+- `theme.borderWidths.none` - 0px
 - `theme.borderWidths.thin` - 1px
 - `theme.borderWidths.base` - 2px
 - `theme.borderWidths.thick` - 4px
 
 ## fontSizes
 
-- `theme.fontSizes.0` - 12
-- `theme.fontSizes.1` - 14
-- `theme.fontSizes.2` - 16
-- `theme.fontSizes.3` - 20
-- `theme.fontSizes.4` - 24
-- `theme.fontSizes.5` - 32
-- `theme.fontSizes.6` - 48
+- `theme.fontSizes.0` - 12px
+- `theme.fontSizes.1` - 14px
+- `theme.fontSizes.2` - 16px
+- `theme.fontSizes.3` - 20px
+- `theme.fontSizes.4` - 24px
+- `theme.fontSizes.5` - 32px
+- `theme.fontSizes.6` - 48px
 
 ## lineHeights
 

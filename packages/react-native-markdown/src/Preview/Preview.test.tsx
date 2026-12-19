@@ -1,4 +1,5 @@
 import { StyleSheet } from '@gild-ui/react-native'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { darkTheme } from '@gild-ui/core/theme'
 import { Linking } from 'react-native'
 import { vi } from 'vitest'
@@ -6,6 +7,9 @@ import { call, giveImageSize, hostsOf, painted } from '../../vitest.react-native
 import { renderThemed, theme, withComponents } from '../testing/render'
 import { syntaxLight } from '../CodeBlock'
 import { Preview } from './Preview'
+
+// The font sizes in points, as a phone holds them: the theme writes them with px().
+const fontSizes = darkTheme.fontSizes.map(lengthInPoints)
 
 const draw = (source: string, props: Record<string, unknown> = {}) =>
   renderThemed(<Preview {...props}>{source}</Preview>)
@@ -27,8 +31,8 @@ describe('Preview', () => {
   it('takes the type of each element from the theme', () => {
     draw('# One\n\n## Two\n\ntext')
     const [h1, h2, p] = texts().map(({ style }) => style)
-    expect(h1).toMatchObject({ fontSize: darkTheme.fontSizes[6], color: darkTheme.text.primary })
-    expect(h2.fontSize).toBe(darkTheme.fontSizes[5])
+    expect(h1).toMatchObject({ fontSize: fontSizes[6], color: darkTheme.text.primary })
+    expect(h2.fontSize).toBe(fontSizes[5])
     expect(p).toMatchObject({ color: darkTheme.text.secondary, marginBottom: 16 })
   })
 
@@ -43,10 +47,8 @@ describe('Preview', () => {
   it('gives a line a height in points, never the unitless multiple of the web', () => {
     draw('text\n\n- item')
     const [paragraph, item] = texts().map(({ style }) => style)
-    expect(paragraph.lineHeight).toBe(
-      Math.round(darkTheme.fontSizes[2] * darkTheme.lineHeights.relaxed)
-    )
-    expect(item.lineHeight).toBe(Math.round(darkTheme.fontSizes[2] * darkTheme.lineHeights.base))
+    expect(paragraph.lineHeight).toBe(Math.round(fontSizes[2] * darkTheme.lineHeights.relaxed))
+    expect(item.lineHeight).toBe(Math.round(fontSizes[2] * darkTheme.lineHeights.base))
     for (const { style } of texts()) expect(style.lineHeight ?? 99).toBeGreaterThan(8)
   })
 
@@ -313,7 +315,7 @@ describe('Preview', () => {
         },
       })
       const styles = texts().map(({ style }) => style)
-      expect(styles[0].fontSize).toBe(darkTheme.fontSizes[5])
+      expect(styles[0].fontSize).toBe(fontSizes[5])
       expect(styles[1].color).toBe(darkTheme.text.primary)
       expect(
         styles.filter(({ color }) => color === darkTheme.text.error).length

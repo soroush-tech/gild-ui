@@ -1,3 +1,5 @@
+import { px } from '@umber-style/core'
+
 /** The default `theme.space` steps. Kept for back-compat; `spacing()` accepts any
  * number so values can be built for consumer-augmented space keys. */
 export type SpaceUnits =
@@ -22,6 +24,5 @@ export type SpaceUnits =
 
 // Whole pixels, so no step renders as a sub-pixel or vanishing line, and never below 1px for a
 // non-zero step. Every default step is exact on the 8px unit; the rounding only matters for
-// steps built for other values.
-export const spacing = (units: number) =>
-  units === 0 ? '0px' : `${Math.max(1, Math.round(8 * units))}px`
+// steps built for other values. Written with `px()`: the text of the web, and a number on a phone.
+export const spacing = (units: number) => px(units === 0 ? 0 : Math.max(1, Math.round(8 * units)))

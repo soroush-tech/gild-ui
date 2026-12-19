@@ -33,6 +33,9 @@ declare module '@gild-ui/core/theme' {
 
 The registration is the one of `@gild-ui/react`, on `@gild-ui/core/theme`:
 [when the themes need a registration](../react/docs/theming.md#when-the-themes-need-a-registration).
+A length in a theme is written with `px()` or `rem()` of `@gild-ui/core/theme` (`radii: { md: px(10) }`),
+and the root exports the same helpers for a style: see
+[Lengths](../react/docs/theming.md#lengths-px-and-rem).
 
 ```ts
 // src/theme/setup.ts - called first, before anything renders

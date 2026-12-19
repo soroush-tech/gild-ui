@@ -6,7 +6,9 @@
 
 The components of [`@gild-ui/react`](../react) with the same names, props, slots and themes, drawn
 with the platform views of iOS and Android. A theme is real values on a phone: `space[2]` is `16`, a
-color is its hex.
+color is its hex. A theme writes its lengths with `px()` and `rem()` of `@gild-ui/core/theme`
+(`radii: { md: px(10) }`), which the phone reads as numbers: see
+[Lengths](../react/docs/theming.md#lengths-px-and-rem).
 
 ```sh
 npm install @gild-ui/react-native @gild-ui/core

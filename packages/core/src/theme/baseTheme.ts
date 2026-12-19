@@ -1,4 +1,4 @@
-import { asIs, defineTheme } from '@umber-style/core'
+import { asIs, defineTheme, px, rem } from '@umber-style/core'
 import { withBreakpointHelpers } from '../breakpoints'
 import { spacing } from './spacing'
 import type { ThemeStructure } from './shape'
@@ -12,18 +12,20 @@ import type {
   ThemeTypographyVariants,
 } from './types'
 
+// Every length is written with `px()` or `rem()`: the same text on the web (`'4px'`, `'1rem'`), and a
+// number on a phone, where the binding converts it wherever it sits in the theme.
 export const radii = {
-  sq: '0',
-  sm: '4px',
-  md: '8px',
-  lg: '16px',
+  sq: px(0),
+  sm: px(4),
+  md: px(8),
+  lg: px(16),
 }
 
 export const borderWidths = {
-  none: '0',
-  thin: '1px',
-  base: '2px',
-  thick: '4px',
+  none: px(0),
+  thin: px(1),
+  base: px(2),
+  thick: px(4),
 }
 
 // Stacking order for layered UI. Ascending so overlays sit above the sticky header.
@@ -45,7 +47,7 @@ export const transitions = {
   },
 }
 
-export const fontSizes = [12, 14, 16, 20, 24, 32, 48]
+export const fontSizes = px(12, 14, 16, 20, 24, 32, 48)
 
 export const lineHeights = {
   none: 1,
@@ -56,6 +58,8 @@ export const lineHeights = {
   loose: 2,
 }
 
+// In em, a share of the text's own size, which only the web has: there is no em() helper, and a phone
+// reads these as points (`toPhoneTheme` of the hybrid package, `phoneTheme` of React Native's).
 export const letterSpacings = {
   tighter: '-0.05em',
   tight: '-0.025em',
@@ -92,9 +96,9 @@ export const avatar = {
 }
 // 16/20/24px at the default 16px root.
 export const icon: ThemeIconSizes = {
-  sm: '1rem',
-  md: '1.25rem',
-  lg: '1.5rem',
+  sm: rem(1),
+  md: rem(1.25),
+  lg: rem(1.5),
 }
 export const sizes: ThemeSizes = {
   sm: { paddingTop: 0.5, paddingBottom: 0.5, paddingLeft: 1.5, paddingRight: 1.5, fontSize: 0 },
@@ -127,11 +131,11 @@ export const space: ThemeSpace = {
 
 // Material 3's window classes, in px: each value is where its range starts.
 export const breakpoints = withBreakpointHelpers<ThemeBreakpoints>({
-  xs: '0px',
-  sm: '600px',
-  md: '840px',
-  lg: '1200px',
-  xl: '1600px',
+  xs: px(0),
+  sm: px(600),
+  md: px(840),
+  lg: px(1200),
+  xl: px(1600),
 })
 
 // Mobile-first: `xs` is complete, each later class lists only what changes.
@@ -139,8 +143,8 @@ export const layout: ThemeLayout = {
   xs: {
     bars: { top: 8 },
     panels: {
-      start: { mode: 'hidden', width: '280px', railWidth: 9 },
-      end: { mode: 'hidden', width: '360px', railWidth: 9 },
+      start: { mode: 'hidden', width: px(280), railWidth: 9 },
+      end: { mode: 'hidden', width: px(360), railWidth: 9 },
     },
     content: { columns: 4, margin: 2, gutter: 2, mode: 'fluid' },
   },
@@ -153,12 +157,12 @@ export const layout: ThemeLayout = {
     content: { columns: 12, margin: 3, gutter: 3 },
   },
   lg: {
-    panels: { end: { width: '412px' } },
-    content: { mode: 'fixed', maxWidth: '1200px' },
+    panels: { end: { width: px(412) } },
+    content: { mode: 'fixed', maxWidth: px(1200) },
   },
   xl: {
     panels: { start: { mode: 'inline' }, end: { mode: 'inline' } },
-    content: { maxWidth: '1600px' },
+    content: { maxWidth: px(1600) },
   },
 }
 
@@ -212,7 +216,7 @@ const definedBaseTheme = defineTheme({
   layout: asIs(layout),
   zOrder,
   transitions: asIs(transitions),
-  blur: '12px',
+  blur: px(12),
   portraitOpacity: 0.8,
   components: asIs({}),
   // The radius of grouped controls (a rounded Button, a Chip, a ButtonGroup): md, 2026-12-06, so a

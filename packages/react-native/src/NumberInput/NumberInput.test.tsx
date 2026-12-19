@@ -1,5 +1,6 @@
 import { act, render } from '@testing-library/react'
 import { useState } from 'react'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
@@ -283,7 +284,9 @@ describe('NumberInput', () => {
       'aria-required': true,
       editable: false,
     })
-    expect(painted('field').fontSize).toBe(darkTheme.fontSizes[darkTheme.sizes.sm.fontSize])
+    expect(painted('field').fontSize).toBe(
+      lengthInPoints(darkTheme.fontSizes[darkTheme.sizes.sm.fontSize])
+    )
   })
 
   it("takes the theme's defaults, its own props winning", () => {

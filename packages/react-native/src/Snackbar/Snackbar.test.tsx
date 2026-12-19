@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { act, render } from '@testing-library/react'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { TransitionProps } from '../../../react/src/utils/useTransition'
 import { StyleSheet } from '..'
@@ -60,7 +61,7 @@ describe('Snackbar', () => {
       const text = hostsOf('Text').findLast((props) => props.children === 'Saved')!
       expect(painted(text)).toMatchObject({
         color: darkTheme.text.initial,
-        fontSize: darkTheme.fontSizes[1],
+        fontSize: lengthInPoints(darkTheme.fontSizes[1]),
       })
       expect(document.querySelector('[data-testid="undo"]')).not.toBeNull()
     })

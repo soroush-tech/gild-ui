@@ -132,7 +132,10 @@ const styles = StyleSheet.create({
 A style function gets the theme with its lengths as numbers (`StyleTheme`): a number on a phone, the
 CSS variable of the token on the web. Compute on a token with `multiply`, `add`, `subtract`, `divide` and
 `negate` of the engine, never with `*` or a string. `useTheme()` gives the real values of the nearest
-provider: `'8px'` on the web, `8` on a phone.
+provider: `'8px'` on the web, `8` on a phone. A theme writes its lengths with `px()` and `rem()` of
+`@gild-ui/core/theme` (`radii: { md: px(10) }`), the text of the web and a number on a phone; the root
+exports the same helpers for a style (`padding: px(12)`). See
+[Lengths](../react/docs/theming.md#lengths-px-and-rem).
 
 ## Right to left
 

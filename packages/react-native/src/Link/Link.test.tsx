@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
@@ -103,7 +104,7 @@ describe('Link', () => {
     )
     expect(painted('link')).toMatchObject({ color: darkTheme.text.secondary, opacity: 0.5 })
     expect(painted('link').fontSize).toBe(
-      darkTheme.fontSizes[darkTheme.typography.h2.fontSize ?? 0]
+      lengthInPoints(darkTheme.fontSizes[darkTheme.typography.h2.fontSize ?? 0])
     )
     expect(hostProps('link')).toMatchObject({ 'aria-label': 'Docs', role: 'link' })
   })

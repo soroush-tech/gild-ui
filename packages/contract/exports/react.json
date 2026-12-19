@@ -12,7 +12,10 @@
         "alpha",
         "css",
         "keyframes",
+        "ms",
         "negate",
+        "px",
+        "rem",
         "styled",
         "themeScript",
         "useDefaultProps",
@@ -870,7 +873,7 @@
       ]
     },
     "./css": {
-      "values": ["alpha", "css", "negate", "when", "whenScheme"],
+      "values": ["alpha", "css", "ms", "negate", "px", "rem", "when", "whenScheme"],
       "types": []
     },
     "./engine": {

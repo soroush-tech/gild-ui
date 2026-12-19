@@ -29,7 +29,7 @@ describe('the styles of Menu', () => {
       zIndex: darkTheme.zOrder.modal,
       minWidth: '10rem',
       backgroundColor: darkTheme.background.paper,
-      borderRadius: '0',
+      borderRadius: '0px',
     })
   })
 

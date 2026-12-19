@@ -151,16 +151,41 @@ TypeScript names a missing color. A theme it does not see - plain JavaScript, a 
 `createTheme(base, overrides)` deep-merges sparse patches onto a base theme:
 
 ```ts
-import { createTheme, darkTheme } from '@gild-ui/core/theme'
+import { createTheme, darkTheme, px } from '@gild-ui/core/theme'
 
 export const brandDark = createTheme(darkTheme, {
   palette: { primary: { main: '#00ff88' } }, // light, dark and contrastText stay the theme's own
-  radii: { md: '10px' },
+  radii: { md: px(10) },
   shadows: ['none'], // arrays replace wholesale, never merge
 })
 ```
 
 Merge rules: plain objects recurse; arrays (`shadows`, `fontSizes`) and functions replace wholesale; `undefined` values are ignored - keys are added or replaced, never removed. Neither argument is mutated.
+
+### Lengths: `px()` and `rem()`
+
+A theme writes its lengths with `px()` and `rem()` of `@gild-ui/core/theme`: `px(10)` is `'10px'`
+and `rem(1.25)` is `'1.25rem'`, the same text on the web as a length written by hand, and a phone's
+binding reads each as a number wherever it sits (`10`, and `20` at 16 points to the rem). Several
+values make a list: `fontSizes: px(12, 14, 16, 20, 24, 32, 48)`. The built-in themes write theirs this
+way - space, radii, border widths, font sizes, icon and avatar sizes, breakpoints, the widths of the
+layout and `blur` - so the engine is given no list of keys to tell a length from a number.
+
+```ts
+import { createTheme, lightTheme, px, rem } from '@gild-ui/core/theme'
+
+export const roomy = createTheme(lightTheme, {
+  space: { ...lightTheme.space, 10: px(96) },
+  icon: { lg: rem(1.75) },
+  breakpoints: { md: px(900) },
+})
+```
+
+Letter spacings stay in `em` (`'0.05em'`), a share of the text's own size, which only the web has:
+a phone reads them as points, 16 to the em. A bare number under `space`, `radii`, `borderWidths` or
+`fontSizes` still gets px on the web, and the engine warns about it in development: write it with
+`px()`. `migrate` rewrites the lengths of an app's own themes (see
+[From Gild UI 0.2 to 0.3](https://github.com/soroush-tech/gild-ui/blob/main/packages/cli/docs/command-line.md#from-gild-ui-02-to-03)).
 
 ## Component defaults (`theme.defaults`)
 
@@ -339,7 +364,7 @@ const light = createTheme(lightTheme, {
   },
   background: { tertiary: '#101418' },
   sizes: { xl: { paddingTop: 2, paddingBottom: 2, paddingLeft: 4, paddingRight: 4, fontSize: 2 } },
-  radii: { blob: '24px' },
+  radii: { blob: px(24) },
   elevations: { low: '0 1px 2px', mid: '0 2px 6px', high: '0 6px 18px' }, // a whole new scale
 })
 ```
@@ -375,7 +400,7 @@ theme writes the start because media queries are min-width. `xs` starts at 0, so
 everywhere until `sm` overrides it.
 
 ```ts
-breakpoints: { xs: '0px', sm: '600px', md: '840px', lg: '1200px', xl: '1600px' }
+breakpoints: { xs: px(0), sm: px(600), md: px(840), lg: px(1200), xl: px(1600) }
 ```
 
 | Key  | Range       | Material 3 window class |
@@ -508,8 +533,8 @@ Override values with `createTheme`, like any scale:
 
 ```ts
 const theme = createTheme(lightTheme, {
-  breakpoints: { md: '900px' },
-  layout: { lg: { content: { maxWidth: '1280px' } } },
+  breakpoints: { md: px(900) },
+  layout: { lg: { content: { maxWidth: px(1280) } } },
 })
 ```
 
@@ -537,7 +562,7 @@ declare module '@gild-ui/core/theme' {
 const theme = createTheme(
   {
     ...lightTheme,
-    breakpoints: withBreakpointHelpers({ mobile: '0px', tablet: '768px', web: '1280px' }),
+    breakpoints: withBreakpointHelpers({ mobile: px(0), tablet: px(768), web: px(1280) }),
     layout: { mobile: { ...a complete entry... }, tablet: { ... }, web: { ... } },
   },
   {}

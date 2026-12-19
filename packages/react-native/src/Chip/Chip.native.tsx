@@ -1,5 +1,6 @@
 import { at, state } from '@umber-style/react-native'
 import { space } from '@soroush.tech/styled-system'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import type { ChipColor, ChipVariant } from '@gild-ui/shared/props/Chip'
 import {
@@ -160,7 +161,7 @@ export function Chip({
   )
   const isClickable = onClick !== undefined
   const tone = textOf(theme, variant, color)
-  const fontSize = theme.fontSizes[theme.sizes[size].fontSize]
+  const fontSize = lengthInPoints(theme.fontSizes[theme.sizes[size].fontSize])
 
   return (
     <ChipRoot
