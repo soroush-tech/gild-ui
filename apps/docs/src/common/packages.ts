@@ -73,6 +73,11 @@ export const PACKAGES: PackageInfo[] = [
     'Command line',
     'Sets Gild UI up in an existing React app with one command, showing every change first.'
   ),
+  packageOf(
+    'mcp',
+    'MCP server',
+    'Serves every component, its props and the token contract to AI coding tools, hosted or over stdio.'
+  ),
 ]
 
 /** A component's source folder on GitHub - the one its README is in. */

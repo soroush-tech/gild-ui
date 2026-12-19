@@ -20,6 +20,7 @@ test.describe('packages', () => {
       'Markdown for React Native',
       'Gild UI for React Hybrid',
       'Command line',
+      'MCP server',
     ]) {
       await expect(
         page.locator('main').getByRole('heading', { level: 2, name, exact: true })
@@ -43,6 +44,10 @@ test.describe('packages', () => {
       '/react/markdown/'
     )
     await expect(nav.getByRole('link', { name: /Command line/ })).toHaveAttribute('href', '/cli/')
+    await expect(nav.getByRole('link', { name: /^MCP server\s*v\d/ })).toHaveAttribute(
+      'href',
+      '/mcp/'
+    )
     await expect(nav.getByRole('link', { name: /^Gild UI for Vue\s*v\d/ })).toHaveAttribute(
       'href',
       '/vue/'

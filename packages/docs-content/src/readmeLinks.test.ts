@@ -52,6 +52,7 @@ describe('pageOfFile', () => {
       path: '/',
     })
     expect(pageOfFile('packages/cli/docs/command-line.md')).toEqual({ section: 'cli', path: '/' })
+    expect(pageOfFile('packages/mcp/README.md')).toEqual({ section: 'mcp', path: '/' })
     expect(pageOfFile('packages/hooks/README.md')).toEqual({ section: 'react', path: '/hooks/' })
   })
 
@@ -93,7 +94,7 @@ describe('pageOfFile', () => {
       'packages/vue/src/Button/Button/README.md',
       'packages/vue/docs/engine.md',
       'packages/vue-markdown/src/Editor/README.md',
-      'packages/mcp/README.md',
+      'packages/ui-spec/README.md',
       'packages/core/README.md',
       'README.md',
     ]) {
@@ -180,6 +181,13 @@ describe('readmeLinkTarget', () => {
     })
   })
 
+  it("leads a link to the MCP server's folder to its section", () => {
+    expect(readmeLinkTarget('../mcp', 'packages/react/README.md')).toEqual({
+      section: 'mcp',
+      path: '/',
+    })
+  })
+
   it('leads a link to a file the site has no page of to the file on GitHub', () => {
     expect(
       readmeLinkTarget(
@@ -193,8 +201,8 @@ describe('readmeLinkTarget', () => {
     expect(readmeLinkTarget('./LICENSE', 'packages/react-markdown/README.md')).toBe(
       `${GITHUB_URL}/tree/main/packages/react-markdown/LICENSE`
     )
-    expect(readmeLinkTarget('../mcp', 'packages/react/README.md')).toBe(
-      `${GITHUB_URL}/tree/main/packages/mcp`
+    expect(readmeLinkTarget('../ui-spec', 'packages/react/README.md')).toBe(
+      `${GITHUB_URL}/tree/main/packages/ui-spec`
     )
     expect(
       readmeLinkTarget('../NativeSelect/README.md', 'packages/react-native/src/Select/README.md')
@@ -279,6 +287,7 @@ const pageSources = (): string[] => {
       'react-hybrid',
       'hooks',
       'cli',
+      'mcp',
     ].flatMap((dir) => [...markdownOf(`packages/${dir}`), ...markdownOf(`packages/${dir}/docs`)]),
     'packages/react/src/theme/README.md',
   ]

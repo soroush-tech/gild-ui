@@ -31,8 +31,9 @@ describe('section navigation', () => {
     expect(sectionFor('/react-native/').pkg).toBe('react-native')
     expect(sectionFor('/react-native/markdown/releases/').pkg).toBe('react-native-markdown')
     expect(sectionFor('/react-hybrid/Button/').pkg).toBe('react-hybrid')
+    expect(sectionFor('/mcp/releases/').pkg).toBe('mcp')
     // The packages documented elsewhere have no section here.
-    expect(sectionFor('/mcp/').pkg).toBe('react')
+    expect(sectionFor('/ui-spec/').pkg).toBe('react')
     expect(sectionFor('/').pkg).toBe('react')
     vi.stubEnv('PUBLIC_ENV__DOCS_SECTION', 'markdown')
     expect(sectionFor('/Preview/').pkg).toBe('markdown')
@@ -111,6 +112,7 @@ describe('the packages in the rail', () => {
       ['Markdown for React Native', '/react-native/markdown/'],
       ['Gild UI for React Hybrid', '/react-hybrid/'],
       ['Command line', '/cli/'],
+      ['MCP server', '/mcp/'],
     ])
     for (const entry of docs) expect(entry.note).toMatch(/^v\d+\.\d+\.\d+$/)
   })
@@ -125,6 +127,18 @@ describe('the packages in the rail', () => {
       '/cli/releases/',
     ])
     expect(railItemFor(section, '/cli/releases/').id).toBe('get-started')
+  })
+
+  it('has a section of its own for the MCP server', () => {
+    const section = sectionFor('/mcp/')
+    expect(section.pkg).toBe('mcp')
+    expect(section.label).toBe('MCP server documentation')
+    expect(section.rail.map((item) => item.id)).toEqual(['home', 'packages', 'get-started'])
+    expect(section.rail[2].groups[0].items.map((item) => item.href)).toEqual([
+      '/mcp/',
+      '/mcp/releases/',
+    ])
+    expect(railItemFor(section, '/mcp/releases/').id).toBe('get-started')
   })
 
   it('gives Vue, React Native and their markdown an overview, the releases and the components', () => {

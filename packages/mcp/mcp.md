@@ -16,6 +16,7 @@ For the consumer-facing view - how to connect and what the tools do - see
 | ------------------------------------ | ------------------------------- | ----------------------------------------------------- |
 | MCP server (hosted)                  | `packages/mcp/src/worker.ts`    | Cloudflare Worker at `mcp.gild-ui.soroush.design`     |
 | MCP server (local)                   | `packages/mcp/src/bin.ts`       | `npx -y @gild-ui/mcp` (npm, public)                   |
+| Docs page (`/mcp/`)                  | `apps/docs/src/pages/mcp/`      | The docs site: `README.md` and the release notes      |
 | `llms.txt` / `llms-full.txt`         | `apps/docs/scripts/emitLlms.ts` | The docs build, into `build/client`                   |
 | Claude Code plugin (`gild-ui`)       | `plugins/gild-ui/`              | `.claude-plugin/marketplace.json` at the root         |
 | House-style skill (`gild-ui`)        | `plugins/.../skills/gild-ui/`   | The plugin, and `npx skills add soroush-tech/gild-ui` |

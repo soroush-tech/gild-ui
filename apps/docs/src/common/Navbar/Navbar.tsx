@@ -73,6 +73,9 @@ export function Navbar({ menuDrawer, onSearch, versionMenu }: Readonly<NavbarPro
               <Link href="/cli/" color="secondary">
                 Command line
               </Link>
+              <Link href="/mcp/" color="secondary">
+                MCP server
+              </Link>
             </Flex>
           </View>
           {onSearch && (
