@@ -1,4 +1,8 @@
 import { test, expect } from '@playwright/test'
+import reactPackage from '../../../../../packages/react/package.json' with { type: 'json' }
+
+/** The version of `@gild-ui/react` the build documents: its releases page lists it first. */
+const REACT_VERSION = reactPackage.version
 
 test.describe('react section', () => {
   test('overview renders the README with the sidebar nav', async ({ page }) => {
@@ -75,11 +79,10 @@ test.describe('react section', () => {
     await page.goto('/react/releases/')
     await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
     // The page's own headings: the sidebar has h2s too, none is a version.
-    await expect(page.getByRole('heading', { level: 2, name: /^v[0-9]/ })).toHaveText([
-      'v0.2.1',
-      'v0.2.0',
-      'v0.1.0',
-    ])
+    const versions = page.getByRole('heading', { level: 2, name: /^v[0-9]/ })
+    await expect(versions.first()).toHaveText(`v${REACT_VERSION}`)
+    await expect(versions.last()).toHaveText('v0.1.0')
+    await expect(versions.filter({ hasText: /^v0\.2\.0$/ })).toHaveCount(1)
   })
 
   test('sidebar navigates to installation', async ({ page }) => {

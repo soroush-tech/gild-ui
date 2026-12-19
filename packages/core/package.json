@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/core",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "What every platform of the Gild UI family shares and that needs no framework - the theme (tokens, base theme, createTheme), breakpoint and container-query helpers, pure utilities, and the catalog: every component as data.",
   "keywords": [
     "design-system",
@@ -139,11 +139,11 @@
   "devDependencies": {
     "@gild-ui/docs-content": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.98.0",
     "tsdown": "^0.23.7",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }
 }

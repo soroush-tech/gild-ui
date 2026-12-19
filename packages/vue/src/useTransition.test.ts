@@ -59,6 +59,13 @@ describe('useTransition', () => {
     expect(motion.query.removeEventListener).toHaveBeenCalledOnce()
   })
 
+  it('moves where the window cannot answer a media query, and unmounts with no query to leave', async () => {
+    vi.stubGlobal('matchMedia', undefined)
+    const { wrapper } = await mountTransition(Fade, { isShown: true, shouldAppear: false })
+    expect(child().style.transition).toContain(`${standard}ms`)
+    wrapper.unmount()
+  })
+
   it('stops its timer once unmounted', async () => {
     const onEntered = vi.fn()
     const { props, wrapper } = await mountTransition(Fade, { onEntered })

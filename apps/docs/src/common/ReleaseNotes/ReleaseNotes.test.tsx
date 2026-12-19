@@ -8,10 +8,18 @@ import { releaseNotesFor } from './utils/releaseNotesFor'
 describe('releaseNotesFor', () => {
   it('lists the React notes, newest first, from the first release of the package under its name', () => {
     const notes = releaseNotesFor('react')
-    expect(notes.map((note) => note.version)).toEqual(['0.2.1', '0.2.0', '0.1.0'])
-    expect(notes[0].version).toBe(PACKAGE_VERSIONS.react)
-    expect(notes[0].body.startsWith('## @gild-ui/react@0.2.1')).toBe(true)
-    expect(notes[2].body.startsWith('## @gild-ui/react@0.1.0')).toBe(true)
+    const versions = notes.map((note) => note.version)
+    // Newest first: each version is above the one released before it.
+    const numbers = versions.map((version) => version.split('.').map(Number))
+    for (let index = 1; index < numbers.length; index++) {
+      const [newer, older] = [numbers[index - 1], numbers[index]]
+      const order = newer.findIndex((part, at) => part !== older[at])
+      expect(newer[order]).toBeGreaterThan(older[order])
+    }
+    expect(versions[0]).toBe(PACKAGE_VERSIONS.react)
+    expect(versions).toContain('0.2.0')
+    expect(notes[0].body.startsWith(`## @gild-ui/react@${PACKAGE_VERSIONS.react}`)).toBe(true)
+    expect(notes.at(-1)!.body.startsWith('## @gild-ui/react@0.1.0')).toBe(true)
   })
 
   it('fails, naming the section and its folder, when a section has no notes', () => {
