@@ -93,10 +93,14 @@ export function readNpmrcPrefix(npmrc: string | undefined): string {
   let isExact = false
   let prefix = '^'
   for (const line of (npmrc ?? '').split(/\r?\n/)) {
-    const setting = /^\s*(save-exact|save-prefix)\s*=\s*(.*?)\s*$/.exec(line)
-    if (!setting) continue
-    const value = setting[2].replace(/^(["'])(.*)\1$/, '$2')
-    if (setting[1] === 'save-exact') isExact = value === 'true'
+    const equals = line.indexOf('=')
+    const key = line.slice(0, equals).trim()
+    if (equals === -1 || (key !== 'save-exact' && key !== 'save-prefix')) continue
+    const value = line
+      .slice(equals + 1)
+      .trim()
+      .replace(/^(["'])(.*)\1$/, '$2')
+    if (key === 'save-exact') isExact = value === 'true'
     else if (['', '^', '~'].includes(value)) prefix = value
   }
   return isExact ? '' : prefix

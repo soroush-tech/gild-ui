@@ -155,6 +155,43 @@ function skipBlank(text: string, index: number): number {
   }
 }
 
+/** The string that opens at `index`, or `undefined` when it does not close or does not parse. */
+function readString(text: string, index: number): JsonString | undefined {
+  const close = /^"(?:[^"\\\n]|\\.)*"/.exec(text.slice(index))
+  if (!close) return undefined
+  const end = index + close[0].length
+  const value = parseString(close[0]) as string | undefined
+  if (value === undefined) return undefined
+  return { start: index, end, value, isKey: text[skipBlank(text, end)] === ':' }
+}
+
+/** Whether the character at `index` is a comma that a `}` or a `]` follows: a trailing comma. */
+function isTrailingComma(text: string, index: number): boolean {
+  if (text[index] !== ',') return false
+  const next = text[skipBlank(text, index + 1)]
+  return next === '}' || next === ']'
+}
+
+/**
+ * What starts at `index`: where it ends, the text it adds to the JSON that must parse, and the string
+ * it is, if one; `undefined` when it is a string or a comment that does not close.
+ */
+function readToken(
+  text: string,
+  index: number
+): { end: number; plain: string; string?: JsonString } | undefined {
+  const char = text[index]
+  if (char === '"') {
+    const string = readString(text, index)
+    return string && { end: string.end, plain: text.slice(index, string.end), string }
+  }
+  if (char === '/') {
+    const end = commentEnd(text, index)
+    return end === -1 ? undefined : { end, plain: '' }
+  }
+  return { end: index + 1, plain: isTrailingComma(text, index) ? '' : char }
+}
+
 /**
  * The strings of a JSON file, which may hold comments and trailing commas as VS Code's settings
  * do, or `undefined` when it does not read as JSON. The file is checked whole: with its comments
@@ -165,25 +202,11 @@ export function readJsonStrings(text: string): JsonString[] | undefined {
   let plain = ''
   let index = 0
   while (index < text.length) {
-    const char = text[index]
-    if (char === '"') {
-      const close = /^"(?:[^"\\\n]|\\.)*"/.exec(text.slice(index))
-      if (!close) return undefined
-      const end = index + close[0].length
-      const value = parseString(close[0]) as string | undefined
-      if (value === undefined) return undefined
-      strings.push({ start: index, end, value, isKey: text[skipBlank(text, end)] === ':' })
-      plain += close[0]
-      index = end
-    } else if (char === '/') {
-      const end = commentEnd(text, index)
-      if (end === -1) return undefined
-      index = end
-    } else {
-      const next = char === ',' ? text[skipBlank(text, index + 1)] : undefined
-      if (next !== '}' && next !== ']') plain += char
-      index += 1
-    }
+    const token = readToken(text, index)
+    if (!token) return undefined
+    if (token.string) strings.push(token.string)
+    plain += token.plain
+    index = token.end
   }
   return parseString(plain) === undefined ? undefined : strings
 }

@@ -65,9 +65,31 @@ const REMOVED_OPTIONS = new Set(['lengthKeys', 'timeKeys'])
 
 /** A length in px or rem, or `0`: what the step rewrites. */
 const REWRITTEN = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|rem)$/
-/** A length in a unit a phone does not read, or a value the browser computes. */
-const WEB_ONLY =
-  /^-?(?:\d+(?:\.\d+)?|\.\d+)(em|ex|ch|vw|vh|vmin|vmax|svh|lvh|dvh|cm|mm|in|pt|pc)$|^(?:calc|var|min|max|clamp)\(/i
+/** The units a phone does not read. */
+const WEB_UNITS = new Set([
+  'em',
+  'ex',
+  'ch',
+  'vw',
+  'vh',
+  'vmin',
+  'vmax',
+  'svh',
+  'lvh',
+  'dvh',
+  'cm',
+  'mm',
+  'in',
+  'pt',
+  'pc',
+])
+/** A number and the letters of its unit. */
+const NUMBER_AND_UNIT = /^-?(?:\d+(?:\.\d+)?|\.\d+)([a-z]+)$/i
+/** A value the browser computes. */
+const COMPUTED = /^(?:calc|var|min|max|clamp)\(/i
+/** Whether `text` is a length in a unit a phone does not read, or a value the browser computes. */
+const isWebOnly = (text: string) =>
+  COMPUTED.test(text) || WEB_UNITS.has(NUMBER_AND_UNIT.exec(text)?.[1].toLowerCase() ?? '')
 
 const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-02-to-03')
 const FIX: Record<string, string> = {
@@ -120,6 +142,29 @@ function boundNames(statement: Statement): string[] {
   return []
 }
 
+/** Where a value `imported` from `source` as `local` goes: a theme function, `configure` of a platform, a helper, or a value of the core's theme. */
+function bindImported(bindings: Bindings, source: string, imported: string, local: string) {
+  if (THEME_FUNCTIONS[source]?.includes(imported)) {
+    bindings.themes.set(local, { source, imported })
+  } else if (imported === 'configure' && source.endsWith('/engine')) {
+    if (PLATFORMS.includes(source.slice(0, -'/engine'.length))) bindings.configures.add(local)
+  } else if (HELPER_SOURCES.has(source) && HELPERS.includes(imported as Helper)) {
+    bindings.helpers.set(imported as Helper, local)
+  } else if (source === CORE_THEME) bindings.gild.add(local)
+}
+
+/** The names one import binds, and where each value it imports by name goes. */
+function bindImport(bindings: Bindings, statement: ImportDeclaration) {
+  const source = statement.source.value
+  for (const specifier of statement.specifiers) {
+    const local = specifier.local.name
+    bindings.taken.add(local)
+    if (specifier.type !== 'ImportSpecifier') continue
+    if (statement.importKind === 'type' || specifier.importKind === 'type') continue
+    bindImported(bindings, source, nameOfKey(specifier.imported)!, local)
+  }
+}
+
 function readBindings(statements: Statement[]): Bindings {
   const bindings: Bindings = {
     themes: new Map(),
@@ -130,22 +175,7 @@ function readBindings(statements: Statement[]): Bindings {
   }
   for (const statement of statements) {
     for (const name of boundNames(statement)) bindings.taken.add(name)
-    if (statement.type !== 'ImportDeclaration') continue
-    const source = statement.source.value
-    for (const specifier of statement.specifiers) {
-      const local = specifier.local.name
-      bindings.taken.add(local)
-      if (specifier.type !== 'ImportSpecifier') continue
-      if (statement.importKind === 'type' || specifier.importKind === 'type') continue
-      const imported = nameOfKey(specifier.imported)!
-      if (THEME_FUNCTIONS[source]?.includes(imported)) {
-        bindings.themes.set(local, { source, imported })
-      } else if (imported === 'configure' && source.endsWith('/engine')) {
-        if (PLATFORMS.includes(source.slice(0, -'/engine'.length))) bindings.configures.add(local)
-      } else if (HELPER_SOURCES.has(source) && HELPERS.includes(imported as Helper)) {
-        bindings.helpers.set(imported as Helper, local)
-      } else if (source === CORE_THEME) bindings.gild.add(local)
-    }
+    if (statement.type === 'ImportDeclaration') bindImport(bindings, statement)
   }
   return bindings
 }
@@ -195,7 +225,7 @@ class LengthPlan {
         this.lengths.push({ node, helper: match[2] as Helper, value: String(Number(match[1])) })
       } else if (text.trim() === '0') {
         this.lengths.push({ node, helper: 'px', value: '0' })
-      } else if (WEB_ONLY.test(text.trim()) && !(scale === 'letterSpacings' && /em$/.test(text))) {
+      } else if (isWebOnly(text.trim()) && !(scale === 'letterSpacings' && text.endsWith('em'))) {
         this.report(node, UNIT_CODE, `\`${text}\` in \`${scale}\` is a length of the web alone.`)
       }
       return false
@@ -357,7 +387,7 @@ class LengthPlan {
     if (into) {
       const last = into.specifiers.at(-1)!
       const isMultiline = text.slice(into.start!, into.specifiers[0].start!).includes('\n')
-      const indent = /[ \t]*$/.exec(text.slice(0, last.start!))![0]
+      const indent = trailingIndent(text.slice(0, last.start!))
       const hasComma = /^\s*,/.test(text.slice(last.end!))
       const at = hasComma ? text.indexOf(',', last.end!) + 1 : last.end!
       const items = names.map((name) => (isMultiline ? `${eol}${indent}${name}` : ` ${name}`))
@@ -371,6 +401,13 @@ class LengthPlan {
     const line = `import { ${names.join(', ')} } from ${quote}${target}${quote}${semi}`
     return { start: anchor.end!, end: anchor.end!, text: `${eol}${line}` }
   }
+}
+
+/** The spaces and tabs `text` ends with. */
+function trailingIndent(text: string): string {
+  let start = text.length
+  while (start > 0 && (text[start - 1] === ' ' || text[start - 1] === '\t')) start -= 1
+  return text.slice(start)
 }
 
 /** Where a file takes the helpers from: the core's theme entry, else the root of the platform its theme function came from. */
@@ -410,9 +447,8 @@ function planFile(path: string, text: string): Change[] {
     else if (bindings.configures.has(name)) plan.visitConfigure(node)
   })
   if (bindings.themes.size > 0) plan.writeLengths(statements, helperSource(bindings))
-  const reports = plan.found
-    .sort((a, b) => a.offset - b.offset)
-    .map((found) => report(path, text, found))
+  plan.found.sort((a, b) => a.offset - b.offset)
+  const reports = plan.found.map((found) => report(path, text, found))
   if (plan.edits.length === 0) return reports
   return [{ kind: 'edit', path, after: applyEdits(text, plan.edits) }, ...reports]
 }

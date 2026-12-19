@@ -92,9 +92,10 @@ jobs:
             body=$(curl --connect-timeout 5 --max-time 15 -fsS https://mcp.gild-ui.soroush.design/) \
               && grep -q "MCP server (@gild-ui/mcp " <<<"$body"
           }
-          # $1 is the path: the root, or /mcp.
+          # The argument is the path: the root, or /mcp.
           mcp_initialize() {
-            body=$(curl --connect-timeout 5 --max-time 15 -fsS "https://mcp.gild-ui.soroush.design$1" \
+            local endpoint_path="$1"
+            body=$(curl --connect-timeout 5 --max-time 15 -fsS "https://mcp.gild-ui.soroush.design$endpoint_path" \
               -H 'Content-Type: application/json' \
               -H 'Accept: application/json, text/event-stream' \
               -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"cd-mcp","version":"0"}}}') \

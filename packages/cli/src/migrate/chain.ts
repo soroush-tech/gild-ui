@@ -44,9 +44,7 @@ const leadsTo = (step: MigrationStep, target: string) =>
 
 /** The last step on the way to `target`, the one the chain ends with; none when every step ends after it. */
 const lastStepTo = (steps: readonly MigrationStep[], target: string) =>
-  orderSteps(steps)
-    .filter((step) => leadsTo(step, target))
-    .at(-1)
+  orderSteps(steps).findLast((step) => leadsTo(step, target))
 
 /**
  * `step`, ending on `version`: a later version, or a prerelease of its own. What it adds or updates
@@ -107,19 +105,10 @@ export function buildChain(
   }
   const goal = target ?? orderSteps(steps).at(-1)!.to.version
   const last = lastStepTo(steps, goal)
-  if (!last) {
-    const versions = orderSteps(steps)
-      .map((step) => step.to.version)
-      .join(', ')
-    return {
-      message: `migrate cannot move an app to ${goal}: it is before the first version migrate moves to. Versions it moves to: ${versions}.`,
-      code: 1,
-    }
-  }
-  const ordered = orderSteps(targetSteps(steps, goal))
+  if (!last) return { message: describeBeforeEveryStep(steps, goal), code: 1 }
   // The app is on the goal's package, or on one of the family the goal's step moves in place.
   const isOnGoal = (name: string) => endOf(last, { package: name }).package === name
-  const isThere = (current: { package: string; version: string }) =>
+  const isThere = (current: AppVersion) =>
     isOnGoal(current.package) && compareVersions(current.version, goal) >= 0
   if (target !== undefined && isOnGoal(from.package) && compareVersions(from.version, goal) > 0) {
     return {
@@ -127,21 +116,44 @@ export function buildChain(
       code: 1,
     }
   }
-  if (!isThere(from) && isOnGoal(from.package)) {
-    // The app is on the version of the last step on the way, past it, or on a prerelease of it: the
-    // steps have run, and only the ranges move.
-    const isPrerelease = from.version.includes('-') && releaseOf(from.version) === last.to.version
-    if (isPrerelease || compareVersions(from.version, last.to.version) >= 0) {
-      const where = isPrerelease
-        ? `a prerelease of ${last.to.version}`
-        : `which has taken every step on the way to ${goal}`
-      return {
-        message: `Already on ${from.package} ${from.version}, ${where}: migrate has nothing to do. Set ${from.package}, and the packages released with it, to ${toDeclaredRange(goal)} and install.`,
-        code: 0,
-      }
-    }
-  }
-  let current: { package: string; version: string } = from
+  const taken = !isThere(from) && isOnGoal(from.package) && describeTaken(from, last, goal)
+  if (taken) return { message: taken, code: 0 }
+  return walkChain(orderSteps(targetSteps(steps, goal)), from, goal, isThere)
+}
+
+/** Why no chain reaches `goal`: it is before the version of every step. */
+function describeBeforeEveryStep(steps: readonly MigrationStep[], goal: string): string {
+  const versions = orderSteps(steps)
+    .map((step) => step.to.version)
+    .join(', ')
+  return `migrate cannot move an app to ${goal}: it is before the first version migrate moves to. Versions it moves to: ${versions}.`
+}
+
+/**
+ * Why an app on the goal's package has nothing to do, or `undefined` when it has: it is on the
+ * version of the last step on the way, past it, or on a prerelease of it, so the steps have run, and
+ * only the ranges move.
+ */
+function describeTaken(from: AppVersion, last: MigrationStep, goal: string): string | undefined {
+  const isPrerelease = from.version.includes('-') && releaseOf(from.version) === last.to.version
+  if (!isPrerelease && compareVersions(from.version, last.to.version) < 0) return undefined
+  const where = isPrerelease
+    ? `a prerelease of ${last.to.version}`
+    : `which has taken every step on the way to ${goal}`
+  return `Already on ${from.package} ${from.version}, ${where}: migrate has nothing to do. Set ${from.package}, and the packages released with it, to ${toDeclaredRange(goal)} and install.`
+}
+
+/**
+ * The steps from where the app is, each the first of `ordered` that starts from where the last one
+ * ends, until the app is there; or why there are none.
+ */
+function walkChain(
+  ordered: readonly MigrationStep[],
+  from: AppVersion,
+  goal: string,
+  isThere: (current: AppVersion) => boolean
+): ChainResult {
+  let current: AppVersion = from
   const chain: MigrationStep[] = []
   while (!isThere(current)) {
     const { package: name, version } = current

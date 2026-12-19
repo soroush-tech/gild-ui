@@ -33,7 +33,7 @@ const report = (path: string, line: number, where: string): Change => ({
 function planDependency(app: MigrationApp): Change[] {
   const { packageJson } = app
   const sections: DependencySection[] = ['dependencies', 'devDependencies']
-  const [section] = sections.filter((name) => packageJson[name]?.[OLD_CLI_PACKAGE] !== undefined)
+  const section = sections.find((name) => packageJson[name]?.[OLD_CLI_PACKAGE] !== undefined)
   if (!section) return []
   const remove: Change = { kind: 'dependency', action: 'remove', name: OLD_CLI_PACKAGE }
   const hasNew = sections.some((name) => packageJson[name]?.[CLI_PACKAGE] !== undefined)

@@ -3,7 +3,6 @@
 // `inventory.json`, and where an old import goes comes from `imports.json`, so neither can drift
 // from the other.
 import { compareText } from '../../../compareText'
-import { STYLED_SYSTEM_VERSION } from '../../../designSystemPackage'
 import importsJson from './inventory/imports.json'
 import inventoryJson from './inventory/inventory.json'
 
@@ -89,7 +88,7 @@ export const HOOKS = '@gild-ui/hooks'
 export const MARKDOWN = '@gild-ui/react-markdown'
 export const STYLED_SYSTEM = '@soroush.tech/styled-system'
 /** The version of it Gild UI depends on: an app that has none gets it, in the style of its `.npmrc`. */
-export { STYLED_SYSTEM_VERSION }
+export { STYLED_SYSTEM_VERSION } from '../../../designSystemPackage'
 
 /**
  * The entry of `@gild-ui/react` each styling-system name is imported from: one entry per name. A
