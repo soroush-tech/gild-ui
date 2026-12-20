@@ -10,6 +10,7 @@ import { filterAppFiles } from '../../../detect/ignore'
 import { buildChain, startPackages } from '../../chain'
 import { detectStart } from '../../detectVersion'
 import { planChain } from '../../simulate'
+import { compareVersions } from '../../versions'
 import { runMigrate } from '../../migrate'
 import type { Change, MigrationApp } from '../../step'
 import { STEPS } from '../index'
@@ -281,6 +282,9 @@ interface Fixture {
   chain: string[]
 }
 
+/** The steps up to this one: the later ones have fixtures of their own that take this step on the way. */
+const UP_TO_THIS = STEPS.filter(({ to }) => compareVersions(to.version, step.to.version) <= 0)
+
 const FIXTURES: Fixture[] = [
   { name: 'family', chain: ['gild-ui-0.3.0'] },
   { name: 'hybrid-only', chain: ['gild-ui-0.3.0'] },
@@ -295,11 +299,15 @@ describe.each(FIXTURES)('migrate over the fixture $name', ({ name, chain: ids })
   const before = readTree(join(folder, 'before'))
   const listFiles = (tree: Tree) => () =>
     filterAppFiles(Object.keys(tree).sort(), (path) => tree[path])
-  const start = detectStart(createTestApp(before), JSON.parse(before['package.json']), STEPS) as {
+  const start = detectStart(
+    createTestApp(before),
+    JSON.parse(before['package.json']),
+    UP_TO_THIS
+  ) as {
     package: string
     version: string
   }
-  const result = buildChain(STEPS, start)
+  const result = buildChain(UP_TO_THIS, start)
   const chain = 'chain' in result ? result.chain : []
   const plans = planChain(
     chain,
@@ -361,9 +369,9 @@ describe.each(FIXTURES)('migrate over the fixture $name', ({ name, chain: ids })
   it('moves a copy through the runner in one run, and a second run changes nothing', async () => {
     const root = createTestApp(before)
     const first = createTestIo(root)
-    expect(await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io)).toBe(
-      reports.length > 0 ? 2 : 0
-    )
+    expect(
+      await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io, UP_TO_THIS)
+    ).toBe(reports.length > 0 ? 2 : 0)
     const count = ids.length === 1 ? '1 step' : `${ids.length} steps`
     expect(first.getOutput()).toContain(
       `from ${start.package} ${start.version} to ${end} in ${count}:`
@@ -371,7 +379,7 @@ describe.each(FIXTURES)('migrate over the fixture $name', ({ name, chain: ids })
     expect(readTree(root)).toMatchObject(tree)
     await expectSecondRunChangesNothing(
       root,
-      STEPS,
+      UP_TO_THIS,
       `Already on ${end}: migrate has nothing to do.\n`
     )
   })

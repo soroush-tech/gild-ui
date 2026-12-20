@@ -3,8 +3,8 @@
 `@gild-ui/cli` holds Gild UI's command line: `init` sets Gild UI up in
 an existing app, `create` starts a new one (RFC #84), and `migrate` moves an app to the latest
 Gild UI (#137). It is in the family's lockstep set (`packages/packages.md`): it shares the
-version of `@gild-ui/react` and is published in the same run, so `@gild-ui/cli` 0.3.0 is the command
-line of Gild UI 0.3.0. Up to 0.3.2 it was `@soroush.design/cli`, with a version of its own; those
+version of `@gild-ui/react` and is published in the same run, so `@gild-ui/cli` 0.4.0 is the command
+line of Gild UI 0.4.0. Up to 0.3.2 it was `@soroush.design/cli`, with a version of its own; those
 notes are in `release-notes/former/`. This is the contributor's view. The
 user's is [`docs/command-line.md`](./docs/command-line.md), which the docs site's `/cli/` page
 renders; [`README.md`](./README.md) is npm's short page, which points there.
@@ -227,7 +227,7 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
 2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from where the app starts, the step
    whose `from` matches (`startPackages`: its package, or one of its family), then from where it
    ends (`endOf`), until the target: every step from the oldest, none skipped, each on what the one
-   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> 0.3.0 -> ...`).
+   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> 0.3.0 -> 0.4.0 -> ...`).
    **A `--to`** (`targetSteps`) takes every step on the way to it - one that ends on it or before it,
    or whose version it is a prerelease of (`0.3.0-alpha.1` of `0.3.0`: the alpha holds the step's
    changes) - and makes the last of them end on the target (`endOnTarget`): the app's package and the
@@ -349,7 +349,8 @@ previous engine's packages live in that step's `data.ts` and its fixtures, nowhe
 reports each `TransferList`; `gild-ui-0.3.0` moves the family in place and the MCP server to
 `@gild-ui/mcp` and its new address, editing `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json`
 (read by path: `listAppFiles` lists no hidden file) as JSON ranges, and the command line to
-`@gild-ui/cli` (`cli.ts`), and grows as 0.3 lands.
+`@gild-ui/cli` (`cli.ts`), the themes' lengths and skeletons; `gild-ui-0.4.0` moves the family
+and `@gild-ui/cli` in place, and grows as 0.4 lands.
 
 **The rule (#177):** a breaking release of the Gild UI family ships a `migrate` step that
 targets it, so an app on any earlier version reaches the latest by running the steps in order.

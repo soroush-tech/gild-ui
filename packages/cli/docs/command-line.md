@@ -15,8 +15,8 @@ Each shows every change first, and writes nothing until you say yes. `--help` af
 lists its options. In PowerShell, quote the package name, since `@` starts a splat there:
 `npx '@gild-ui/cli' create my-app`.
 
-The command line is released with Gild UI, at its version: `@gild-ui/cli` 0.3.0 is the one of Gild
-UI 0.3.0, and `npx @gild-ui/cli` runs the latest. Up to 0.3.2 it was published as
+The command line is released with Gild UI, at its version: `@gild-ui/cli` 0.4.0 is the one of Gild
+UI 0.4.0, and `npx @gild-ui/cli` runs the latest. Up to 0.3.2 it was published as
 `@soroush.design/cli`, with versions of its own; its bin, `soroush-design`, is the same, so a script
 that calls the bin keeps working, and `migrate` moves an app's own dependency on it.
 
@@ -303,7 +303,7 @@ npx @gild-ui/cli migrate
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
 the latest version the command line knows, step by step: 2.x to Gild UI 0.1.0, then 0.2.0, then
-0.3.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
+0.3.0, then 0.4.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
 of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from
 `node_modules`, or from the range in `package.json` - and starts from the oldest: an app that
 lists `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1 takes the step to 0.1.0 first.
@@ -323,16 +323,17 @@ every step in turn, in one run.
 
 `--to` takes any version from the first step on: migrate runs every step that ends on it or before
 it, and the last of them sets the family's ranges to the version itself. A prerelease of a step's
-version takes that step, since its changes are in the prerelease. With the steps 0.1.0, 0.2.0 and
-0.3.0, from an app on 0.1:
+version takes that step, since its changes are in the prerelease. With the steps 0.1.0, 0.2.0,
+0.3.0 and 0.4.0, from an app on 0.1:
 
-| `--to`          | Steps        | The family's ranges |
-| --------------- | ------------ | ------------------- |
-| `0.2.0`         | 0.2.0        | `^0.2.0`            |
-| `0.2.1`         | 0.2.0        | `^0.2.1`            |
-| `0.2.1-alpha.0` | 0.2.0        | `0.2.1-alpha.0`     |
-| `0.3.0-alpha.1` | 0.2.0, 0.3.0 | `0.3.0-alpha.1`     |
-| `0.3.2`         | 0.2.0, 0.3.0 | `^0.3.2`            |
+| `--to`          | Steps               | The family's ranges |
+| --------------- | ------------------- | ------------------- |
+| `0.2.0`         | 0.2.0               | `^0.2.0`            |
+| `0.2.1`         | 0.2.0               | `^0.2.1`            |
+| `0.2.1-alpha.0` | 0.2.0               | `0.2.1-alpha.0`     |
+| `0.3.0-alpha.1` | 0.2.0, 0.3.0        | `0.3.0-alpha.1`     |
+| `0.3.2`         | 0.2.0, 0.3.0        | `^0.3.2`            |
+| `0.4.0`         | 0.2.0, 0.3.0, 0.4.0 | `^0.4.0`            |
 
 The ranges keep your style (see below), and a prerelease is written exactly. A version before the
 first step, or before the one the app is on, is refused: migrate moves an app forward only. An app
@@ -768,3 +769,18 @@ The step's folder, `src/migrate/steps/gild-ui-0.3.0/`, holds its fixtures: an ap
 every shape of the MCP move, the command line pinned exactly, and a theme, an app of only React Hybrid, an app with every shape of the
 lengths, an app whose themes on `baseTheme` set the skeleton's highlight alone, and two that take every step to 0.3.0 in one run: one on 0.1, and one on
 `@soroush.tech/design-system` 2.x.
+
+### From Gild UI 0.3 to 0.4
+
+The step `gild-ui-0.4.0` moves an app on any package of the family at 0.3: `@gild-ui/react`,
+`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-hybrid`, `@gild-ui/react-markdown`,
+`@gild-ui/react-native`, `@gild-ui/react-native-markdown`, `@gild-ui/vue` or `@gild-ui/vue-markdown`.
+Every one of them the app lists goes to `0.4.0`, in the section and range style it is in, and so does
+`@gild-ui/cli`, released with the family at its version. An app on 0.2, 0.1, or on
+`@soroush.tech/design-system` 2.x, takes the steps before it first, in the same run.
+
+0.4 is still being written: what else it changes joins this section, and the step, as it lands.
+
+The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
+0.3 with the command line, in each range style, and two that take every step to 0.4.0 in one run: one
+on 0.1, and one on `@soroush.tech/design-system` 2.x.

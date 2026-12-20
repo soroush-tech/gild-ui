@@ -1,0 +1,51 @@
+# The step `gild-ui-0.4.0`
+
+Moves an app from Gild UI 0.3.x to 0.4.0. 0.4.0 is a minor below 1.0.0, so the family moves
+together, and the command line with it: `@gild-ui/cli` is released with the family at its version
+from 0.3.0 on.
+
+0.4 is still being written, and this step grows with it: each change of 0.4 that an app sees in its
+own code joins the step in the commit that makes it, with its fixtures.
+
+## Files
+
+| File                              | What it holds                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------------- |
+| `index.ts`                        | The `MigrationStep`: the packages it starts from and the moves of the family      |
+| `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
+
+## Where it starts
+
+`from.package` is `@gild-ui/react` and the other packages of the family released at 0.3.x
+(`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-hybrid`, `@gild-ui/react-markdown`,
+`@gild-ui/react-native`, `@gild-ui/react-native-markdown`, `@gild-ui/vue`, `@gild-ui/vue-markdown`,
+the list of the step `gild-ui-0.3.0`), so an app of only one of them takes the step and is on its own
+package at 0.4.0 after it. An app on 0.2, 0.1 or `@soroush.tech/design-system` 2.x takes the steps
+before it first, in the same run. `@gild-ui/cli` is not a package an app is on: an app that lists it
+alone is not moved.
+
+## What it changes
+
+- **package.json**: the runner sets `@gild-ui/react` and the app's own package to `0.4.0` where
+  the app lists them, and the step every other package of the family it lists and `@gild-ui/cli`,
+  each in the app's range style (`rangeFor` of `versions.ts`: `0.3.0` -> `0.4.0`, `~0.3.1` ->
+  `~0.4.0`, `^` kept). An app that took the step `gild-ui-0.3.0` in the same run has `@gild-ui/cli`
+  at `0.3.0` from it, in place of `@soroush.design/cli`, and this step moves it on.
+
+## What it reports
+
+Nothing yet.
+
+## Fixtures
+
+`family` is a React app on 0.3.0 with markdown, the hooks and the command line, in each range style:
+the core and the command line pinned exactly, the markdown package at a `~` range, a script that runs
+`npx @gild-ui/cli`, which is the command line's name already, and `@gild-ui/mcp`, which has a version
+of its own and stays. `from-0.1` is an app on 0.1 with the command line at a `^` range, and `from-2x`
+one on `@soroush.tech/design-system` 2.x with the command line at a `~` range and a script that runs
+its bin, the `before` of the fixtures of the same names of `gild-ui-0.3.0`: one run takes the steps
+from there to 0.4.0 in order, and `reports.json` names each report's step. `step.test.ts` runs
+migrate's plan over each `before`, compares the files and the reports with `after` and
+`reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
+fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest
+run` writes `after` and `reports.json`: read the diff.

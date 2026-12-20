@@ -1,7 +1,7 @@
 # @gild-ui/cli
 
 The command line of [Gild UI](https://gild-ui.soroush.design), released with it at its version:
-`@gild-ui/cli` 0.3.0 installs and moves apps to Gild UI 0.3.0.
+`@gild-ui/cli` 0.4.0 installs and moves apps to Gild UI 0.4.0.
 
 - **`create`** starts a new app: a working boilerplate on Gild UI, with its theme, its
   providers and a few pages in place, ready to build on.
