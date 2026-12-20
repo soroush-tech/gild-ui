@@ -4,7 +4,12 @@ import type {
   LinearProgressEasing,
   LinearProgressVariant,
 } from '@gild-ui/shared/props/LinearProgress'
-import { LINEAR_PROGRESS_THICKNESS } from '@gild-ui/shared/styles/LinearProgress'
+import {
+  LINEAR_PROGRESS_THICKNESS,
+  linearProgressBarSteps,
+  linearProgressDotsSteps,
+  linearProgressSecondaryBarSteps,
+} from '@gild-ui/shared/styles/LinearProgress'
 import type { LivePercent, Percent } from '../base'
 import {
   animation,
@@ -16,24 +21,14 @@ import {
 } from '../engine/styleEngine'
 import { splitLengths } from '../style/lengths'
 
-const indeterminateBar1 = keyframes({
-  '0%': { left: '-35%', right: '100%' },
-  '60%': { left: '100%', right: '-90%' },
-  '100%': { left: '100%', right: '-90%' },
-})
+// The bars move by a transform alone, and the dots of a buffer by a transform of their band: the steps
+// of the web's.
+const indeterminateBar1 = keyframes(linearProgressBarSteps)
 
-const indeterminateBar2 = keyframes({
-  '0%': { left: '-200%', right: '100%' },
-  '60%': { left: '107%', right: '-8%' },
-  '100%': { left: '107%', right: '-8%' },
-})
+const indeterminateBar2 = keyframes(linearProgressSecondaryBarSteps)
 
 // The dotted edge of a buffer moves on the web alone: a phone draws it as the faint track.
-const bufferDots = keyframes({
-  '0%': { opacity: 1, backgroundPosition: '0 -23px' },
-  '60%': { opacity: 0, backgroundPosition: '0 -23px' },
-  '100%': { opacity: 1, backgroundPosition: '-200px -23px' },
-})
+const bufferDots = keyframes(linearProgressDotsSteps)
 
 const travel = keyframes({
   '0%': { transform: 'translateX(0%)' },
@@ -87,6 +82,8 @@ export const linearProgressTrackStyles: PartStyle = ({ tone }) => ({
 export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
   ...fill,
   web: {
+    // Past the end by the 200px its dots run back.
+    right: '-200px',
     backgroundImage: 'radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)',
     backgroundSize: '10px 10px',
     backgroundPosition: '0 -23px',
@@ -111,7 +108,6 @@ const valueBar = (percent: LivePercent, easing: LinearProgressEasing, tone: stri
     ...band,
     web: {
       backgroundColor: 'currentColor',
-      transformOrigin: 'left',
       width: '100%',
       transform: `translateX(calc(${percent} - 100%))`,
       ...transition({ property: 'transform', duration: 400, easing }),
@@ -124,12 +120,13 @@ const valueBar = (percent: LivePercent, easing: LinearProgressEasing, tone: stri
     },
   }) satisfies SharedStyleObject
 
-/** A bar that runs along the track, again and again. */
+/** A bar as wide as the track that runs along it, again and again. */
 const runningBar = (running: SharedStyleObject, tone: string) =>
   ({
     ...band,
+    width: '100%',
     ...running,
-    web: { backgroundColor: 'currentColor', transformOrigin: 'left' },
+    web: { backgroundColor: 'currentColor' },
     native: { backgroundColor: tone },
   }) satisfies SharedStyleObject
 

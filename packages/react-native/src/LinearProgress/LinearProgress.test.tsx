@@ -1,4 +1,9 @@
 import { render } from '@testing-library/react'
+import { keyframes } from '@umber-style/core'
+import {
+  linearProgressBarSteps,
+  linearProgressSecondaryBarSteps,
+} from '@gild-ui/shared/styles/LinearProgress'
 import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
@@ -119,6 +124,21 @@ describe('LinearProgress', () => {
       expect(painted('secondaryBar')).toMatchObject({
         animationDelay: 1150,
         animationIterationCount: 'infinite',
+      })
+    })
+
+    it('moves the bars by a transform alone, each as wide as the track', () => {
+      renderThemed(<LinearProgress slotProps={slots} />)
+      // The steps of the web's, which move a transform alone.
+      expect(painted('bar')).toMatchObject({
+        left: 0,
+        width: '100%',
+        animationName: keyframes(linearProgressBarSteps),
+      })
+      expect(painted('secondaryBar')).toMatchObject({
+        left: 0,
+        width: '100%',
+        animationName: keyframes(linearProgressSecondaryBarSteps),
       })
     })
 

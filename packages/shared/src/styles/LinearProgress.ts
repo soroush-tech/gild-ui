@@ -72,23 +72,41 @@ export const linearProgressShift = (percent: AnyLiveValue) => ({
   transform: `translateX(calc(${percent} - 100%))`,
 })
 
-const indeterminateBar1 = keyframes({
-  '0%': { left: '-35%', right: '100%' },
-  '60%': { left: '100%', right: '-90%' },
-  '100%': { left: '100%', right: '-90%' },
-})
+// The bars are as wide as the track and move by a transform alone, which the browser composites: no
+// layout and no paint on a frame. A step that was `left: L; right: R` is `translateX((L - R) / 2)
+// scaleX(1 - L - R)` about the middle of the bar: the same part of the track. Both change in step from
+// one step to the next, so the sweep is the same too. With rtl(), the translation turns round, which
+// mirrors it.
 
-const indeterminateBar2 = keyframes({
-  '0%': { left: '-200%', right: '100%' },
-  '60%': { left: '107%', right: '-8%' },
-  '100%': { left: '107%', right: '-8%' },
-})
+/** The steps of the bar of an indeterminate progress. */
+export const linearProgressBarSteps = {
+  '0%': { transform: 'translateX(-67.5%) scaleX(0.35)' }, // left: -35%; right: 100%
+  '60%': { transform: 'translateX(95%) scaleX(0.9)' }, // left: 100%; right: -90%
+  '100%': { transform: 'translateX(95%) scaleX(0.9)' },
+}
 
-const bufferDots = keyframes({
-  '0%': { opacity: 1, backgroundPosition: '0 -23px' },
-  '60%': { opacity: 0, backgroundPosition: '0 -23px' },
-  '100%': { opacity: 1, backgroundPosition: '-200px -23px' },
-})
+/** The steps of the second bar of an indeterminate progress. */
+export const linearProgressSecondaryBarSteps = {
+  '0%': { transform: 'translateX(-150%) scaleX(2)' }, // left: -200%; right: 100%
+  '60%': { transform: 'translateX(57.5%) scaleX(0.01)' }, // left: 107%; right: -8%
+  '100%': { transform: 'translateX(57.5%) scaleX(0.01)' },
+}
+
+/**
+ * The steps of the dotted edge of a buffer: the band of dots, 200px longer than the track, moves back by
+ * 200px, twenty dots, so the dots run as its background once ran.
+ */
+export const linearProgressDotsSteps = {
+  '0%': { opacity: 1, transform: 'translateX(0px)' },
+  '60%': { opacity: 0, transform: 'translateX(0px)' },
+  '100%': { opacity: 1, transform: 'translateX(-200px)' },
+}
+
+const indeterminateBar1 = keyframes(linearProgressBarSteps)
+
+const indeterminateBar2 = keyframes(linearProgressSecondaryBarSteps)
+
+const bufferDots = keyframes(linearProgressDotsSteps)
 
 const travel = keyframes({
   '0%': { transform: 'translateX(0%)' },
@@ -109,7 +127,11 @@ export const linearProgressTrackStyles = {
 // currentColor keeps it on the resolved theme color without extra tokens.
 export const linearProgressDashStyles = {
   position: 'absolute',
-  inset: 0,
+  top: 0,
+  bottom: 0,
+  left: 0,
+  // Past the end by the 200px its dots run back.
+  right: '-200px',
   backgroundImage: 'radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)',
   backgroundSize: '10px 10px',
   backgroundPosition: '0 -23px',
@@ -143,10 +165,10 @@ export const linearProgressBarStyles = ({
   top: 0,
   bottom: 0,
   left: 0,
-  transformOrigin: 'left',
+  width: '100%',
   backgroundColor: 'currentColor',
   ...(variant === 'determinate'
-    ? { width: '100%', ...transition({ property: 'transform', duration: 400, easing }) }
+    ? transition({ property: 'transform', duration: 400, easing })
     : animation({
         keyframes: indeterminateBar1,
         duration: 2100,
@@ -204,14 +226,10 @@ export const linearProgressSecondaryBarStyles = ({
   top: 0,
   bottom: 0,
   left: 0,
-  transformOrigin: 'left',
+  width: '100%',
   backgroundColor: 'currentColor',
   ...(buffer
-    ? {
-        width: '100%',
-        opacity: 0.4,
-        ...transition({ property: 'transform', duration: 400, easing }),
-      }
+    ? { opacity: 0.4, ...transition({ property: 'transform', duration: 400, easing }) }
     : animation({
         keyframes: indeterminateBar2,
         duration: 2100,

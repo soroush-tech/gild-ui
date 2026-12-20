@@ -7,8 +7,14 @@ import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
 import { sheetText, written } from '../../test/written'
 import { StyleSheet } from '..'
+import {
+  linearProgressBarSteps,
+  linearProgressDotsSteps,
+  linearProgressSecondaryBarSteps,
+} from '@gild-ui/shared/styles/LinearProgress'
 import { animated } from '../animated'
 import { configure } from '../engine'
+import { keyframes } from '../engine/styleEngine'
 import { ThemeProvider } from '../ThemeProvider'
 import { LinearProgress } from '.'
 
@@ -240,6 +246,49 @@ describe('LinearProgress', () => {
     expect(animationOf('bar')).toMatch(/^keyframes-\w+ 2\.1s cubic-bezier/)
     expect(String(animationOf('secondary'))).toMatch(/^keyframes-\w+ 2\.1s/)
     expect(animationOf('carrier')).toMatch(/^keyframes-\w+ 1\.4s ease infinite$/)
+  })
+
+  it('moves its bars by a transform alone, each as wide as the track', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme, animated })
+    renderThemed(
+      <>
+        <LinearProgress slotProps={named} />
+        <LinearProgress
+          variant="determinate"
+          buffer
+          value={30}
+          slotProps={{ dash: { 'data-testid': 'dots' } }}
+        />
+      </>
+    )
+    // The steps of the web's, which move a transform and an opacity alone.
+    expect(platform.painted('bar')).toMatchObject({
+      left: 0,
+      width: '100%',
+      animationName: keyframes(linearProgressBarSteps),
+    })
+    expect(platform.painted('secondary')).toMatchObject({
+      left: 0,
+      width: '100%',
+      animationName: keyframes(linearProgressSecondaryBarSteps),
+    })
+    // The dots of a buffer run on the web alone.
+    const dots = keyframes(linearProgressDotsSteps)
+    expect(
+      platform.select({ web: () => platform.painted('dots').animationName, native: () => dots })()
+    ).toBe(dots)
+    // What the web's document holds: steps of a transform and an opacity, never of the layout.
+    const properties = () =>
+      [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter((rule) => rule instanceof CSSKeyframesRule)
+        .flatMap((rule) =>
+          [...rule.cssRules].flatMap((step) => [...(step as CSSKeyframeRule).style])
+        )
+    expect(
+      new Set(platform.select({ web: properties, native: () => ['transform', 'opacity'] })())
+    ).toEqual(new Set(['transform', 'opacity']))
   })
 
   it('turns round for a query, and rounds its ends with `round`', () => {

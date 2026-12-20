@@ -1,5 +1,6 @@
 import { StyleSheet } from '..'
 import { h, nextTick, ref } from 'vue'
+import { styleCache } from '../engine'
 import { mountComponent, mountThemed, rulesOf, written } from '../testing/css'
 import { LinearProgress } from '.'
 
@@ -23,6 +24,36 @@ describe('LinearProgress', () => {
     expect(rulesOf(children[2].element)).toMatch(
       /animation-name:keyframes-\w+;animation-duration:2100ms;/
     )
+  })
+
+  // The steps of the animation an element runs, as the engine wrote them: each offset and its declarations.
+  const stepsOf = (element: Element) => {
+    const name = /animation-name:(keyframes-\w+)/.exec(rulesOf(element))![1]
+    const { css } = styleCache.extract()
+    const body = new RegExp(String.raw`@keyframes ${name}\{((?:[^{}]*\{[^}]*\})*)\}`).exec(css)![1]
+    return Object.fromEntries(
+      [...body.matchAll(/([\d.]+%)\{([^}]*)\}/g)].map(([, offset, step]) => [offset, step])
+    )
+  }
+
+  it('moves the bars and the dots of a buffer by a transform and an opacity alone', () => {
+    const [, secondary, bar] = parts().children
+    const [dash] = parts({ variant: 'determinate', buffer: true, value: 30 }).children
+    for (const part of [secondary, bar, dash]) {
+      for (const step of Object.values(stepsOf(part.element))) {
+        const properties = step
+          .split(';')
+          .filter(Boolean)
+          .map((line) => line.split(':')[0])
+        expect(properties.every((p) => p === 'transform' || p === 'opacity')).toBe(true)
+      }
+    }
+    expect(stepsOf(bar.element)['0%']).toBe('transform:translateX(-67.5%) scaleX(0.35);')
+    expect(stepsOf(bar.element)['60%']).toBe('transform:translateX(95%) scaleX(0.9);')
+    expect(stepsOf(secondary.element)['0%']).toBe('transform:translateX(-150%) scaleX(2);')
+    expect(stepsOf(secondary.element)['60%']).toBe('transform:translateX(57.5%) scaleX(0.01);')
+    expect(stepsOf(dash.element)['100%']).toBe('opacity:1;transform:translateX(-200px);')
+    expect(rulesOf(bar.element)).toContain('left:0;width:100%;')
   })
 
   it('shows its value as a shifted bar, and says it, while determinate', () => {
