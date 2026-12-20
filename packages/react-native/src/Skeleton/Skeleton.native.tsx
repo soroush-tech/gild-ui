@@ -1,14 +1,17 @@
 import { animation as motionAnimation } from '@umber-style/motion'
 import type { ReactNode } from 'react'
+import { I18nManager } from 'react-native'
 import { mergeOverrides } from '../platform/overrides'
 import { alpha, keyframes, styled } from '../../../react/src/style/styled'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { SkeletonAnimation } from '@gild-ui/shared/props/Skeleton'
 import {
+  skeletonMirroredSweepSteps,
   skeletonPulse,
   skeletonReducedMotion,
   skeletonShapeStyles,
   skeletonShouldForwardProp,
+  skeletonSweepSteps,
   skeletonSystemProps,
 } from '@gild-ui/shared/styles/Skeleton'
 import type { SkeletonProps } from '../../../react/src/Skeleton/Skeleton.types'
@@ -68,18 +71,31 @@ const HiddenContent = styled('div', {
 // An empty text skeleton is one line high: an invisible space sets its height, as on the web.
 const SkeletonLine = styled('span', { label: 'SkeletonLine' })({ opacity: 0 })
 
-const sweep = keyframes({ from: { left: '-50%' }, to: { left: '100%' } })
+// The band moves by a transform alone, which lays nothing out again on a frame.
+const sweep = keyframes(skeletonSweepSteps)
+const mirroredSweep = keyframes(skeletonMirroredSweepSteps)
 
-// The band of the wave: half the skeleton wide, from before its start to past its end.
+/**
+ * Whether the platform lays a `left` out from the right: a right-to-left app that swaps left and right,
+ * its default. A `Direction` inside a left-to-right app does not.
+ */
+const isLeftMirrored = () => {
+  const { isRTL, doLeftAndRightSwapInRTL } = I18nManager.getConstants()
+  return isRTL && doLeftAndRightSwapInRTL
+}
+
+// The band of the wave: half the skeleton wide, set at its left, from before its start to past its end;
+// where `left` is laid out from the right, from the right, as the `left` it once animated was.
 const SkeletonWave = styled('div', { label: 'SkeletonWave' })(
   ({ theme }: { theme: StyleTheme }) => ({
     position: 'absolute' as const,
     top: 0,
     bottom: 0,
+    left: 0,
     width: '50%',
     backgroundColor: theme.skeleton.highlight,
     ...motionAnimation({
-      keyframes: sweep,
+      keyframes: isLeftMirrored() ? mirroredSweep : sweep,
       duration: 1600,
       easing: 'linear',
       iterations: 'infinite',

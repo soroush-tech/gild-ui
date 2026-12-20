@@ -1,6 +1,12 @@
 import { act, render } from '@testing-library/react'
-import { AccessibilityInfo } from 'react-native'
+import { AccessibilityInfo, I18nManager } from 'react-native'
+import { keyframes } from '@umber-style/core'
 import { darkTheme } from '@gild-ui/core/theme'
+import {
+  skeletonMirroredSweepSteps,
+  skeletonPulse,
+  skeletonSweepSteps,
+} from '@gild-ui/shared/styles/Skeleton'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { configureWithAnimation } from '../testing/animation'
@@ -123,6 +129,46 @@ describe('Skeleton', () => {
         animationTimingFunction: 'linear',
         animationIterationCount: 'infinite',
       })
+    })
+
+    it('moves the band, set at the left, by a transform alone, and the pulse by the opacity', () => {
+      renderThemed(
+        <>
+          <Skeleton data-testid="pulse" />
+          <Skeleton animation="wave" />
+        </>
+      )
+      const band = hostsOf('View').find((host) => painted(host).width === '50%')
+      expect(painted(band!)).toMatchObject({
+        left: 0,
+        animationName: keyframes(skeletonSweepSteps),
+      })
+      expect(painted('pulse').animationName).toBe(skeletonPulse.animationName)
+    })
+
+    it('sweeps from the right where the app lays a `left` out from the right, as before', () => {
+      // A right-to-left app swaps left and right: the band's `left` is laid out from the right, as the
+      // `left` it once animated was, and its steps run to the left.
+      vi.spyOn(I18nManager, 'getConstants').mockReturnValue({
+        isRTL: true,
+        doLeftAndRightSwapInRTL: true,
+      })
+      renderThemed(<Skeleton animation="wave" />)
+      const mirrored = hostsOf('View').find((host) => painted(host).width === '50%')
+      expect(painted(mirrored!)).toMatchObject({
+        left: 0,
+        animationName: keyframes(skeletonMirroredSweepSteps),
+      })
+    })
+
+    it('sweeps from the left in a right-to-left app that does not swap left and right', () => {
+      vi.spyOn(I18nManager, 'getConstants').mockReturnValue({
+        isRTL: true,
+        doLeftAndRightSwapInRTL: false,
+      })
+      renderThemed(<Skeleton animation="wave" />)
+      const band = hostsOf('View').find((host) => painted(host).width === '50%')
+      expect(painted(band!).animationName).toBe(keyframes(skeletonSweepSteps))
     })
 
     it('stands still when the system asks for less motion', async () => {

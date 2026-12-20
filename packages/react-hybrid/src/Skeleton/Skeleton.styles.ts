@@ -3,6 +3,8 @@ import type {
   SkeletonRadius,
   SkeletonVariant,
 } from '@gild-ui/shared/props/Skeleton'
+import { skeletonMirroredSweepSteps, skeletonSweepSteps } from '@gild-ui/shared/styles/Skeleton'
+import { byLeftSide } from '../base/leftSide'
 import {
   alpha,
   animation as motionAnimation,
@@ -28,8 +30,10 @@ const wave = keyframes({
   to: { backgroundPositionX: '-100vw' },
 })
 
-// A phone's wave: a band that sweeps across the skeleton.
-const sweep = keyframes({ from: { left: '-50%' }, to: { left: '100%' } })
+// A phone's wave: a band that sweeps across the skeleton by a transform alone, from the right where the
+// platform lays its `left` out from the right.
+const sweep = keyframes(skeletonSweepSteps)
+const mirroredSweep = keyframes(skeletonMirroredSweepSteps)
 
 /** What the styles of the root read. */
 export interface SkeletonStyleProps {
@@ -135,17 +139,21 @@ export const skeletonContentStyles: SharedStyleObject = {
 /** The empty line of a text skeleton: a space that gives it the height of a line, not seen. */
 export const skeletonLineStyles: SharedStyleObject = { opacity: 0 }
 
-/** A phone's wave: a band of the theme's highlight, half the skeleton wide, that sweeps across it. */
+/**
+ * A phone's wave: a band of the theme's highlight, half the skeleton wide, set at its left, that sweeps
+ * across it by a transform; where the platform lays `left` out from the right, from the right.
+ */
 export const skeletonWaveStyles: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
   web: { display: 'none' },
   native: {
     position: 'absolute',
     top: 0,
     bottom: 0,
+    left: 0,
     width: '50%',
     backgroundColor: theme.skeleton.highlight,
     ...motionAnimation({
-      keyframes: sweep,
+      keyframes: byLeftSide(sweep, mirroredSweep),
       duration: 1600,
       easing: 'linear',
       iterations: 'infinite',

@@ -18,8 +18,8 @@ a `span` veiled in the colour of the text on the web.
 - It is a view veiled in the colour of the text, which shows on any surface, with the radius of its shape
   (`50%` for a circle) or `borderRadius` of the theme.
 - The animations run on the motion driver of `configure({ animated })`. `pulse` is the web's fade. `wave` is a
-  band of `theme.skeleton.highlight`, half the skeleton wide, that sweeps across it: the web's gradient fixed to
-  the page has no phone form. Without the driver nothing moves, and the engine warns in development that the
+  band of `theme.skeleton.highlight`, half the skeleton wide, that sweeps across it by a transform (from the
+  right in a right-to-left app that swaps left and right): the web's gradient fixed to the page has no phone form. Without the driver nothing moves, and the engine warns in development that the
   move is dropped. A user who asked for less motion sees them stand still.
 - A content is drawn unseen (`opacity: 0`) and gives the skeleton its size; a text in it is drawn in a text.
   With a content and no `width`, the skeleton is as wide as the content (`alignSelf: 'flex-start'`).

@@ -144,6 +144,11 @@ export const Platform = {
 
 export const Linking = { openURL: vi.fn(() => Promise.resolve(true)) }
 
+/** The direction of the app's layout: left to right, swapping left and right in a right-to-left app. */
+export const I18nManager = {
+  getConstants: vi.fn(() => ({ isRTL: false, doLeftAndRightSwapInRTL: true })),
+}
+
 /** The style of a host component as the platform paints it: its list of styles merged in order. */
 export function painted(props: Props | string): Props {
   const { style } = typeof props === 'string' ? hostProps(props) : props

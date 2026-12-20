@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { darkTheme, type StyleTheme } from '../theme/themes'
 import {
   skeletonContentStyles,
+  skeletonMirroredSweepSteps,
   skeletonPulse,
   skeletonReducedMotion,
   skeletonShouldForwardProp,
   skeletonStyles,
+  skeletonSweepSteps,
   skeletonWidth,
 } from './Skeleton'
 
@@ -71,6 +73,24 @@ describe('the styles of Skeleton', () => {
     expect(skeletonWidth(undefined, false)).toBeUndefined()
     expect(skeletonWidth(30, true)).toBe(30)
     expect(skeletonContentStyles).toEqual({ visibility: 'hidden', display: 'block' })
+  })
+
+  it("sweeps a phone's band, half the skeleton wide, by a transform alone", () => {
+    // A percent of the band's own width, which is half the skeleton's: -100% and 200% put it at -50%
+    // and 100% of the skeleton, where `left` ran from and to.
+    expect(skeletonSweepSteps).toEqual({
+      from: { transform: 'translateX(-100%)' },
+      to: { transform: 'translateX(200%)' },
+    })
+    // Laid out from the right, the band sits at the right and sweeps to the left, over the same span.
+    expect(skeletonMirroredSweepSteps).toEqual({
+      from: { transform: 'translateX(100%)' },
+      to: { transform: 'translateX(-200%)' },
+    })
+    const properties = [skeletonSweepSteps, skeletonMirroredSweepSteps].flatMap((steps) =>
+      Object.values(steps).flatMap((step) => Object.keys(step))
+    )
+    expect(new Set(properties)).toEqual(new Set(['transform']))
   })
 
   it('keeps its own props from the element', () => {

@@ -29,6 +29,26 @@ const wave = keyframes({
   to: { backgroundPositionX: '-100vw' },
 })
 
+// A phone's wave is a band half the skeleton wide, set at its left, that moves by a transform alone, so
+// nothing is laid out again on a frame. A percent of a translation is of the band's own width: -100% is
+// half the skeleton before its start and 200% its whole width on, so the band sweeps from just before
+// the skeleton to just past it, as `left` once ran from -50% to 100%.
+
+/** The steps of a phone's wave: the band sweeps from the left to the right. */
+export const skeletonSweepSteps = {
+  from: { transform: 'translateX(-100%)' },
+  to: { transform: 'translateX(200%)' },
+}
+
+/**
+ * The steps of a phone's wave where the platform lays a `left` out from the right (a right-to-left app
+ * that swaps left and right): the band, set at the right, sweeps from the right to the left.
+ */
+export const skeletonMirroredSweepSteps = {
+  from: { transform: 'translateX(100%)' },
+  to: { transform: 'translateX(-200%)' },
+}
+
 /** The animation of a pulse: the opacity falls and rises. */
 export const skeletonPulse = motionAnimation({
   keyframes: pulse,
