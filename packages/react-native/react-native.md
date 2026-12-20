@@ -73,7 +73,9 @@ Three kinds of file, and nothing is written twice that need not be:
   `@gild-ui/react-native/animated` (the binding's, re-exported), which runs the `transition*` and
   `animation*` keys through `react-native-reanimated`. It and `react-native-worklets` are optional peers, at
   the ranges the binding supports: an app without them does not import the entry, and a transition changes
-  at once. `type-tests/sameApi.ts` leaves `animated` out of the options it holds to the web's.
+  at once. `type-tests/sameApi.ts` leaves `animated` out of the options it holds to the web's. The motion
+  hooks of `@gild-ui/react-native/motion` (the motion package's `/react-native`) import both libraries, so
+  the entry needs them too; the tests answer them with `vitest.reanimated.ts`.
 - **Drawing is optional.** `Icon` and `CircularProgress` draw with `react-native-svg`, an optional peer
   (`>=15`) kept external in the build, through `src/platform/svg.tsx`, the one module that imports it: an
   app that imports neither needs nothing. The tests answer it with `src/testing/svg.tsx`.

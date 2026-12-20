@@ -46,6 +46,7 @@ const PLATFORM_COMPONENTS = platformComponents as Record<
  */
 export const reactDocsOf: Readonly<Record<string, string>> = {
   Direction: '/engine/#right-to-left',
+  motion: '/motion/',
   ThemeProvider: '/theme/',
   ThemeScript: '/theme/#several-themes-and-a-switch',
   useSwitchTheme: '/theme/#several-themes-and-a-switch',

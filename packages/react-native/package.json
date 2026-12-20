@@ -97,6 +97,7 @@
     "./Zoom": "./src/Zoom/index.ts",
     "./animated": "./src/animated/index.ts",
     "./engine": "./src/engine/index.ts",
+    "./motion": "./src/motion/index.ts",
     "./styled": "./src/styled/index.ts",
     "./useTheme": "./src/useTheme/index.ts",
     "./useSwitchTheme": "./src/useSwitchTheme/index.ts"
@@ -763,6 +764,16 @@
         "require": {
           "types": "./dist/engine.d.cts",
           "default": "./dist/engine.cjs"
+        }
+      },
+      "./motion": {
+        "import": {
+          "types": "./dist/motion.d.mts",
+          "default": "./dist/motion.mjs"
+        },
+        "require": {
+          "types": "./dist/motion.d.cts",
+          "default": "./dist/motion.cjs"
         }
       },
       "./styled": {

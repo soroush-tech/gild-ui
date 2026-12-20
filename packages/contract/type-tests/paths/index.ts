@@ -105,6 +105,7 @@ import * as catalogEntry from '@gild-ui/react/catalog'
 import * as cssEntry from '@gild-ui/react/css'
 import * as engineEntry from '@gild-ui/react/engine'
 import * as keyframesEntry from '@gild-ui/react/keyframes'
+import * as motionEntry from '@gild-ui/react/motion'
 import * as nextEntry from '@gild-ui/react/next'
 import * as serverEntry from '@gild-ui/react/server'
 import * as styledEntry from '@gild-ui/react/styled'
@@ -190,6 +191,7 @@ export const entries = [
   cssEntry,
   engineEntry,
   keyframesEntry,
+  motionEntry,
   nextEntry,
   serverEntry,
   styledEntry,

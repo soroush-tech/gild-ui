@@ -74,7 +74,8 @@ The props are those of the web's: [Several themes and a switch](../react/docs/th
 ## What is in it
 
 `ThemeProvider`, `useTheme`, `useSwitchTheme`, `styled` (`@gild-ui/react-native/styled`), `configure`
-(`@gild-ui/react-native/engine`), `animated` (`@gild-ui/react-native/animated`), and every component of
+(`@gild-ui/react-native/engine`), `animated` (`@gild-ui/react-native/animated`), motion
+(`@gild-ui/react-native/motion`), and every component of
 `@gild-ui/react`, with the same names, each an entry point of its own (`@gild-ui/react-native/Button`;
 the `exports` of `package.json` list them), but `NativeSelect`, which has no phone form: its README
 points at `Select`. Each component's README says what a phone does with each prop.
@@ -99,6 +100,8 @@ import { animated } from '@gild-ui/react-native/animated'
 
 configure({ serverTheme: themes.light, animated })
 ```
+
+The styles' motion and the hooks are `@gild-ui/react-native/motion`: `keyframes` with `animation()`, `transition()`, the easings and `spring()`, and the hooks of a phone (`useMotionValue`, `useSpringValue`, `useInView`, `useScrollProgress`, ...), which need the two libraries above. Animate `transform` and `opacity` only ([its page](./src/motion/README.md)).
 
 ## Drawing
 

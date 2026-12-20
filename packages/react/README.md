@@ -110,7 +110,9 @@ Right to left is opt-in: `configure({ serverTheme, plugins: [rtl()] })` (`rtl` a
 
 The cache key and class prefix is `gild`, in every app; it is not an option. Server-rendered style elements carry `data-umber="gild ..."`, and the live element in the browser is `<style data-style="gild">`.
 
-The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, `StyleRegistry`).
+Motion is `@gild-ui/react/motion`: `keyframes` with `animation()` for a loop or an entrance, `transition()` for a change, the easings and `spring()`, which return plain style objects a server component uses, and the hooks for a value that moves every frame (`useMotionValue`, `useSpringValue`, `useInView`, ...), which client components call. Animate `transform` and `opacity` only ([docs](./docs/motion.md)).
+
+The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, `StyleRegistry`, and motion from `/motion`).
 
 ---
 

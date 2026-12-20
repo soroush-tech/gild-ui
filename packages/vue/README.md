@@ -106,7 +106,7 @@ switch shows. The props, and what is right at the first paint, are those of the 
 
 ## What is in it
 
-`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `useDefaultProps`, `styled` and `configure` (`@gild-ui/vue/engine`), and
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `useDefaultProps`, `styled`, `configure` (`@gild-ui/vue/engine`), motion (`@gild-ui/vue/motion`), and
 every component of `@gild-ui/react`, with the same names, each an entry point of its own
 (`@gild-ui/vue/Button`, `@gild-ui/vue/Table`; the `exports` of `package.json` list them). Each
 component's README says how its props map to Vue; [`vue.md`](./vue.md) has the rules.
@@ -126,6 +126,10 @@ component's README says how its props map to Vue; [`vue.md`](./vue.md) has the r
 ## Right to left
 
 Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/vue/engine`. Every class then holds both directions and the browser picks by the `dir` attribute of `<html>`; `Direction` (`@gild-ui/vue/Direction`) keeps an area in its own direction, `dir({ ltr, rtl })` gives a property a value for each, and `keep(value)` one that is never flipped. The rules are those of the web's, in [the engine docs](../react/docs/engine.md#right-to-left).
+
+## Motion
+
+`@gild-ui/vue/motion` is how an app animates: `keyframes` with `animation()` for a loop or an entrance, `transition()` for a change, the easings and `spring()`, which return plain style objects, and composables for a value that moves every frame (`useMotionValue`, `useSpringValue`, `useInView`, ...). A value from props that the style eases is one CSS variable from `useStyleValue` of the root. Animate `transform` and `opacity` only ([its page](./src/motion/README.md)).
 
 ## Server rendering
 

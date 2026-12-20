@@ -44,6 +44,7 @@ export const hookImportLine = (hook: string): ImportLine => importLine(HOOKS_PAC
 export const entryImportLines: Record<string, ImportLine> = {
   catalog: importLine(REACT_PACKAGE, ['catalog'], 'catalog'),
   engine: importLine(REACT_PACKAGE, ['globalStyles'], 'engine'),
+  motion: importLine(REACT_PACKAGE, ['animation', 'keyframes', 'transition'], 'motion'),
   next: importLine(REACT_PACKAGE, ['StyleRegistry'], 'next'),
   server: importLine(REACT_PACKAGE, ['styleServer'], 'server'),
   testing: importLine(REACT_PACKAGE, ['installPopover'], 'testing'),

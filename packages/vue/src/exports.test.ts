@@ -145,19 +145,12 @@ const added: Record<string, Names> = {
 
 // What an entry of `@gild-ui/react` has and this one leaves out. The web's own: the engine's server
 // style sheet, its cache provider, and the focus, scroll and aria bookkeeping of its modal. The rest
-// comes in a later round: `LayoutProvider`, `withStyle`, `withTheme`, the media query hook and
-// `useStyleValue`. `DirectionProps` is the engine's, and its Vue form has no type of the props.
+// comes in a later round: `LayoutProvider`, `withStyle`, `withTheme` and the media query hook.
+// `DirectionProps` is the engine's, and its Vue form has no type of the props.
 const left: Record<string, Names> = {
   '.': {
-    values: [
-      'LayoutProvider',
-      'subtract',
-      'useMediaQuery',
-      'useStyleValue',
-      'withStyle',
-      'withTheme',
-    ],
-    types: ['CSSObject', 'DirectionProps', 'LayoutProviderProps', 'LiveValue'],
+    values: ['LayoutProvider', 'subtract', 'useMediaQuery', 'withStyle', 'withTheme'],
+    types: ['CSSObject', 'DirectionProps', 'LayoutProviderProps'],
   },
   './Direction': { values: [], types: ['DirectionProps'] },
   './engine': { values: ['CacheProvider'], types: [] },

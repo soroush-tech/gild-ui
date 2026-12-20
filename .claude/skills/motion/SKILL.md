@@ -75,6 +75,21 @@ every `@umber-style/*` package.
 - **`@gild-ui/shared`**: a style function takes the live value (`linearProgressShift(live)` gives
   `translateX(calc(${live} - 100%))`), never the raw number, so every platform's style stays one class.
 
+## In app code
+
+An app (a docs demo, a story, the Next fixture, a consumer) never imports `@umber-style/motion`: it imports
+the same names from its platform's `/motion` entry - `@gild-ui/react/motion`, `@gild-ui/vue/motion`,
+`@gild-ui/react-native/motion` - which re-exports the motion package's root (the builders, the easings), its
+framework hooks (`/react`, `/vue`, `/react-native`) and the package's own `keyframes`. `useStyleValue` is on
+each root. `@gild-ui/react/motion` is server-capable (no `'use client'` of ours: the hooks come from the
+motion package's client module, which has its own; `clientBoundary.test.ts` holds both), so a server
+component calls `animation()`, `transition()` and `keyframes`, and a client component calls the hooks.
+`@gild-ui/react-hybrid`: not yet - it waits for a hybrid entry of the motion package with one shape per
+hook (the web's `useInView(ref)` gives a boolean, a phone's `useInView(options)` gives props).
+
+Animate `transform` and `opacity` only: anything else (`left`, `width`, `height`, `margin`,
+`background-position`) lays out or paints on every frame.
+
 The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
 react-hybrid): read its components and tests before writing one.
 

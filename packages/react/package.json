@@ -95,6 +95,7 @@
     "./catalog": "./src/catalog/index.ts",
     "./testing": "./src/testing/index.ts",
     "./engine": "./src/engine/index.ts",
+    "./motion": "./src/motion/index.ts",
     "./server": "./src/server/index.ts",
     "./next": "./src/next/index.ts",
     "./utils/test/renderWithTheme": "./src/utils/test/renderWithTheme.tsx",
@@ -783,6 +784,16 @@
         "require": {
           "types": "./dist/engine.d.cts",
           "default": "./dist/engine.cjs"
+        }
+      },
+      "./motion": {
+        "import": {
+          "types": "./dist/motion.d.mts",
+          "default": "./dist/motion.mjs"
+        },
+        "require": {
+          "types": "./dist/motion.d.cts",
+          "default": "./dist/motion.cjs"
         }
       },
       "./server": {

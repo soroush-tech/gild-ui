@@ -17,6 +17,7 @@ export {
   StyleSheet,
   useMediaQuery,
   useStyle,
+  useStyleValue,
   when,
   whenScheme,
   withStyle,
