@@ -93,11 +93,13 @@ component calls `animation()`, `transition()` and `keyframes`, and a client comp
 hook (the web's `useInView(ref)` gives a boolean, a phone's `useInView(options)` gives props).
 
 Animate `transform` and `opacity` only, on every platform: anything else (`left`, `width`, `height`,
-`margin`, `background-position`) lays out or paints on every frame. A stretch from `left: L` to `right: R` (in parts of
+`margin`, `background-position`) lays out or paints on every frame. `umber-style/no-layout-animation` of
+`pnpm lint` holds it where it can read the property. A stretch from `left: L` to `right: R` (in parts of
 the box) is `translate((L - R) / 2) scale(1 - L - R)` about the middle of a box as long as the whole: both
 are linear in the edges, so a transition passes over the same stretches the edges did (commit `8b63b602`,
 LinearProgress's bars; Tabs' indicator). The one exception is a size that must push what follows it (a
-push Sidebar's rail, Collapse's height): no transform does that.
+push Sidebar's rail, Collapse's height): no transform does that, and where the rule reads the property,
+the line says so with `// oxlint-disable-next-line umber-style/no-layout-animation -- <why>`.
 
 The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
 react-hybrid): read its components and tests before writing one.

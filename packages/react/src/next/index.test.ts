@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 const StyleRegistry = vi.hoisted(() => () => null)
-vi.mock('@umber-style/react/next', () => ({ StyleRegistry }))
+vi.mock('@umber-style/next', () => ({ StyleRegistry }))
 
 describe('next', () => {
   it('is the registry of the engine', async () => {

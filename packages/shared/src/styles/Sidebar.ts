@@ -61,6 +61,7 @@ export const sidebarRailStyles = ({
     ? ({ width: stackedWidth, alignItems: 'center' } as const)
     : ({
         width: isOpen ? expandedWidth : collapsedWidth,
+        // oxlint-disable-next-line umber-style/no-layout-animation -- a push sidebar's rail changes the width the content is laid out in; no transform does that
         ...transition({ property: 'width', duration: 200, easing: 'ease' }),
         overflowX: 'hidden',
         '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
