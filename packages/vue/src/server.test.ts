@@ -3,7 +3,7 @@
 // the markup uses, in the cache of the engine (`styleCache.extract()` and `extractPageStyles` read it).
 import { createSSRApp, h, type VNodeChild } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { darkTheme } from '@gild-ui/core/theme'
+import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from './ThemeProvider'
 import { Button } from './Button'
 import { Flex } from './Flex'
@@ -53,6 +53,30 @@ describe('server rendering', () => {
     expect(tag).toContain('<style')
     expect(tag).toContain('gild-Button-')
     expect(tag).not.toContain('gild-TextInput-')
+  })
+
+  it('gives each page its own root theme, by the context it was rendered with', async () => {
+    // Two pages rendered one after the other, each with a root theme of its own.
+    const page = async (theme: typeof darkTheme) => {
+      const context = {}
+      const app = createSSRApp({
+        render: () => h(ThemeProvider, { theme }, () => h(Button, {}, () => 'Go')),
+      })
+      return { html: await renderToString(app, context), context }
+    }
+    const light = await page(lightTheme)
+    const dark = await page(darkTheme)
+    // The page's CSS holds the variables its markup uses: the button's ground, primary.main.
+    const ground = (theme: typeof darkTheme) =>
+      `--gild-palette-primary-main:${String(theme.palette.primary.main).toLowerCase()};`
+    const cssOf = ({ html, context }: Awaited<ReturnType<typeof page>>) =>
+      extractPageStyles(styleCache, html, { context }).css.toLowerCase()
+    expect(ground(lightTheme)).not.toBe(ground(darkTheme))
+    expect(cssOf(light)).toContain(ground(lightTheme))
+    expect(cssOf(light)).not.toContain(ground(darkTheme))
+    expect(cssOf(dark)).toContain(ground(darkTheme))
+    // Without its context the first page gets the root theme declared last: the second page's.
+    expect(extractPageStyles(styleCache, light.html).css.toLowerCase()).toContain(ground(darkTheme))
   })
 
   it('renders a modal that portals to the body as nothing, as it cannot know the body', async () => {

@@ -104,17 +104,24 @@ Decided once; every component follows it.
 ## Server rendering
 
 `renderToString` of `vue/server-renderer` renders the components with their classes. The CSS is the
-cache's: `styleCache.extract().css` for all of it, or `extractPageStyles(styleCache, html)` for the rules
-the page's markup uses (both from `@gild-ui/vue/engine`); write it in a `<style>` in the head:
+cache's: `styleCache.extract().css` for all of it, or `extractPageStyles(styleCache, html, { context })` for
+the rules the page's markup uses (both from `@gild-ui/vue/engine`); write it in a `<style>` in the head:
 
 ```ts
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
 
-const html = await renderToString(createSSRApp(App))
-const head = extractPageStyles(styleCache, html).tag
+const context = {}
+const html = await renderToString(createSSRApp(App), context)
+const head = extractPageStyles(styleCache, html, { context }).tag
 ```
+
+`context` is the object the page was rendered with, a new one for each page, given to `renderToString` and
+to `extractPageStyles` (UmberStyle 0.20): with it the page's CSS holds exactly the root themes that render
+declared, so pages rendered one after another on one engine each get their own root theme. Without it the
+root theme is the one declared last - on a server that renders pages one after another, possibly the
+previous page's.
 
 A `Modal` that teleports renders nothing on a server (the body is not known); one with
 `shouldUsePortal` off renders in place. Call `configure` in a module the server and the browser both import

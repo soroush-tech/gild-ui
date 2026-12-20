@@ -138,9 +138,15 @@ import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
 
-const html = await renderToString(createSSRApp(App))
-const style = extractPageStyles(styleCache, html).tag // a <style> for the head
+// One context for each page: the same object goes to the render and to extractPageStyles.
+const context = {}
+const html = await renderToString(createSSRApp(App), context)
+const style = extractPageStyles(styleCache, html, { context }).tag // a <style> for the head
 ```
+
+Give `extractPageStyles` the `context` the page was rendered with: its CSS then holds the root theme that
+render declared, so pages rendered one after another on one server each get their own. Without it a page
+gets the root theme declared last, which can be the previous page's.
 
 ## Storybook
 
