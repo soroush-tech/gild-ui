@@ -41,6 +41,26 @@ interface Bindings {
   gild: Set<string>
 }
 
+/** The set of `Bindings` a name imported from `@gild-ui/core/theme` goes in, if any. */
+function bindingOf(imported: string): keyof Bindings | undefined {
+  if (imported === 'createTheme') return 'createThemes'
+  if (imported === 'defineThemes') return 'defineThemes'
+  if (imported === 'baseTheme') return 'baseThemes'
+  return GILD_THEMES.has(imported) ? 'gild' : undefined
+}
+
+/** The value imports of `@gild-ui/core/theme`, as imported and local names. */
+function* coreThemeImports(statements: Statement[]) {
+  for (const statement of statements) {
+    if (statement.type !== 'ImportDeclaration' || statement.source.value !== CORE_THEME) continue
+    if (statement.importKind === 'type') continue
+    for (const specifier of statement.specifiers) {
+      if (specifier.type !== 'ImportSpecifier' || specifier.importKind === 'type') continue
+      yield { imported: nameOfKey(specifier.imported)!, local: specifier.local.name }
+    }
+  }
+}
+
 function readBindings(statements: Statement[]): Bindings | undefined {
   const bindings: Bindings = {
     createThemes: new Set(),
@@ -49,20 +69,11 @@ function readBindings(statements: Statement[]): Bindings | undefined {
     gild: new Set(),
   }
   let found = false
-  for (const statement of statements) {
-    if (statement.type !== 'ImportDeclaration' || statement.source.value !== CORE_THEME) continue
-    if (statement.importKind === 'type') continue
-    for (const specifier of statement.specifiers) {
-      if (specifier.type !== 'ImportSpecifier' || specifier.importKind === 'type') continue
-      const imported = nameOfKey(specifier.imported)!
-      const local = specifier.local.name
-      if (imported === 'createTheme') bindings.createThemes.add(local)
-      else if (imported === 'defineThemes') bindings.defineThemes.add(local)
-      else if (imported === 'baseTheme') bindings.baseThemes.add(local)
-      else if (GILD_THEMES.has(imported)) bindings.gild.add(local)
-      else continue
-      found = true
-    }
+  for (const { imported, local } of coreThemeImports(statements)) {
+    const binding = bindingOf(imported)
+    if (!binding) continue
+    bindings[binding].add(local)
+    found = true
   }
   return found ? bindings : undefined
 }
