@@ -1,6 +1,6 @@
 import { animation as motionAnimation } from '@umber-style/motion'
 import type { ReactNode } from 'react'
-import { I18nManager } from 'react-native'
+import { isLeftMirrored } from '../platform/leftSide'
 import { mergeOverrides } from '../platform/overrides'
 import { keyframes, styled } from '../../../react/src/style/styled'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
@@ -75,15 +75,6 @@ const SkeletonLine = styled('span', { label: 'SkeletonLine' })({ opacity: 0 })
 // The band moves by a transform alone, which lays nothing out again on a frame.
 const sweep = keyframes(skeletonSweepSteps)
 const mirroredSweep = keyframes(skeletonMirroredSweepSteps)
-
-/**
- * Whether the platform lays a `left` out from the right: a right-to-left app that swaps left and right,
- * its default. A `Direction` inside a left-to-right app does not.
- */
-const isLeftMirrored = () => {
-  const { isRTL, doLeftAndRightSwapInRTL } = I18nManager.getConstants()
-  return isRTL && doLeftAndRightSwapInRTL
-}
 
 // The band of the wave: half the skeleton wide, set at its left, from before its start to past its end;
 // where `left` is laid out from the right, from the right, as the `left` it once animated was.

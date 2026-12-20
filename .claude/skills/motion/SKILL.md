@@ -64,8 +64,13 @@ every `@umber-style/*` package.
   component. `transition` comes through `src/engine/styleEngine.ts`, the only importer of the engine.
 - **`@gild-ui/react-native`**: a style is an object there, so a new value adds no rule. Write the
   animation with `transition()` / `animation()` of `@umber-style/motion`, but keep a moving value **in
-  the style** (a style function reading the prop, as LinearProgress's `width` does): the binding's
-  animated driver eases it with the style's transition. Do **not** move it to `useStyleValue` yet: with
+  the style** (a style function reading the prop, as LinearProgress's `transform: [{ scaleX }]` does):
+  the binding's animated driver eases it with the style's transition. Animate the `transform` there too,
+  never `left`, `width` or `height`, which the platform lays out again on every frame: a part as long as
+  its container, scaled and shifted over the stretch it shows (Tabs' indicator, `tabsIndicatorMove` of
+  `@gild-ui/shared/dom/tabs`). A phone never mirrors a transform: a move told from the left is kept as
+  it is (`keep()`, which the `rtl()` plugin leaves alone), and one that must start where a `left` is laid
+  out follows `isLeftMirrored()` (`src/platform/leftSide.ts`). Do **not** move it to `useStyleValue` yet: with
   `configure({ animated })` that is a Reanimated shared value, and setting it jumps - a style's
   `transition()` does not apply to a shared value in UmberStyle 0.19, and easing it would mean
   importing Reanimated (an optional peer) in the package. An SVG prop (`strokeDashoffset` of a `Circle`)
@@ -87,8 +92,12 @@ component calls `animation()`, `transition()` and `keyframes`, and a client comp
 `@gild-ui/react-hybrid`: not yet - it waits for a hybrid entry of the motion package with one shape per
 hook (the web's `useInView(ref)` gives a boolean, a phone's `useInView(options)` gives props).
 
-Animate `transform` and `opacity` only: anything else (`left`, `width`, `height`, `margin`,
-`background-position`) lays out or paints on every frame.
+Animate `transform` and `opacity` only, on every platform: anything else (`left`, `width`, `height`,
+`margin`, `background-position`) lays out or paints on every frame. A stretch from `left: L` to `right: R` (in parts of
+the box) is `translate((L - R) / 2) scale(1 - L - R)` about the middle of a box as long as the whole: both
+are linear in the edges, so a transition passes over the same stretches the edges did (commit `8b63b602`,
+LinearProgress's bars; Tabs' indicator). The one exception is a size that must push what follows it (a
+push Sidebar's rail, Collapse's height): no transform does that.
 
 The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
 react-hybrid): read its components and tests before writing one.

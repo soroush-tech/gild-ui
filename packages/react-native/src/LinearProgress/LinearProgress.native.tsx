@@ -1,5 +1,6 @@
 import { transition } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
+import { isLeftMirrored } from '../platform/leftSide'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
@@ -22,8 +23,8 @@ import type { LinearProgressProps } from '../../../react/src/LinearProgress/Line
 
 // The phone's LinearProgress, over the same props as the web's: `View`s, with the bars of the web
 // moved by the motion driver. A phone has no `currentColor`: each part is painted with the color of
-// the bar (`inherit` is the color of the text). A value is the width of its bar, which the driver
-// eases; the dotted edge of a buffer, a gradient on the web, is the faint track.
+// the bar (`inherit` is the color of the text). A value is the scale of its bar, as wide as the track,
+// which the driver eases; the dotted edge of a buffer, a gradient on the web, is the faint track.
 
 interface PartProps {
   /** The color of the bar, as a real value. */
@@ -31,7 +32,7 @@ interface PartProps {
   variant?: LinearProgressVariant
   easing?: LinearProgressEasing
   buffer?: boolean
-  /** The width of the bar, in percent of the track. */
+  /** How much of the track the bar covers, in percent. */
   percent?: number
   isCopy?: boolean
 }
@@ -55,15 +56,20 @@ const track = ({ tone }: PartProps) => ({
   opacity: 0.2,
 })
 
-// A bar of a value as wide as its percentage, eased to a new one.
+// A bar of a value: as wide as the track, and scaled to its percentage from the track's start edge -
+// the side a `left` is laid out from, the right in a right-to-left app that swaps left and right - by
+// a transform alone, which the driver eases with nothing laid out again on a frame.
 const valueBar = (percent: number, easing: LinearProgressEasing, tone: string) => ({
   position: 'absolute' as const,
   top: 0,
   bottom: 0,
   left: 0,
-  width: `${percent}%`,
+  width: '100%',
+  transformOrigin: isLeftMirrored() ? 'right' : 'left',
+  // A phone's list of transforms, which the web's style type does not name.
+  transform: [{ scaleX: percent / 100 }] as never,
   backgroundColor: tone,
-  ...transition({ property: 'width', duration: 400, easing }),
+  ...transition({ property: 'transform', duration: 400, easing }),
 })
 
 const LinearProgressTrack = styled('div', options('track', 'LinearProgressTrack'))<PartProps>(track)
