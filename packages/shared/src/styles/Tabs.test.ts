@@ -6,6 +6,7 @@ import {
   getDividerShadow,
   getEnclosedPieceStyle,
   tabsEndContentStyles,
+  tabsIndicatorShouldForwardProp,
   tabsIndicatorStyles,
   tabsListShouldForwardProp,
   tabsListStyles,
@@ -28,6 +29,8 @@ const direction: TabsDirection = {
   dir: (values) => `dir(${values.ltr},${values.rtl})` as never,
   keep: (value) => `keep(${value})` as never,
 }
+// The live values of the indicator's move, as their references read.
+const move = { shift: 'var(--shift)' as never, scale: 'var(--scale)' as never }
 const row: TabsStyleProps = {
   variant: 'underline',
   color: 'primary',
@@ -143,15 +146,46 @@ describe('the styles of Tabs', () => {
   })
 
   it('places the indicator at the foot of a row or the end of a column', () => {
-    expect(tabsIndicatorStyles({ theme, ...row })).toMatchObject({
+    const indicator = tabsIndicatorStyles(direction)
+    expect(indicator({ theme, ...row, ...move })).toMatchObject({
       backgroundColor: main,
       bottom: 0,
       height: theme.borderWidths.base,
     })
-    expect(tabsIndicatorStyles({ theme, ...row, orientation: 'vertical' })).toMatchObject({
+    expect(indicator({ theme, ...row, ...move, orientation: 'vertical' })).toMatchObject({
       insetInlineEnd: 0,
       width: theme.borderWidths.base,
     })
+  })
+
+  it('moves the indicator by a transform alone, from a box of one pixel at the start edge', () => {
+    const indicator = tabsIndicatorStyles(direction)
+    const horizontal = indicator({ theme, ...row, ...move })
+    const vertical = indicator({ theme, ...row, ...move, orientation: 'vertical' })
+    for (const styles of [horizontal, vertical]) {
+      expect(styles).toMatchObject({
+        position: 'absolute',
+        display: 'none',
+        transition: 'transform 150ms ease',
+        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+      })
+      expect(styles).not.toHaveProperty('transformOrigin')
+    }
+    expect(horizontal).toMatchObject({ insetInlineStart: 0, width: '1px' })
+    expect(horizontal).not.toHaveProperty('left')
+    expect(vertical).toMatchObject({ top: 0, height: '1px' })
+    // Right to left the shift runs the other way, with the plugin or without it.
+    expect(horizontal.transform).toBe(
+      'dir(translateX(calc(var(--shift) * 1px)) scaleX(var(--scale)),translateX(calc(var(--shift) * -1px)) scaleX(var(--scale)))'
+    )
+    expect(vertical.transform).toBe('translateY(calc(var(--shift) * 1px)) scaleY(var(--scale))')
+  })
+
+  it('keeps the move of the indicator to itself', () => {
+    expect(tabsIndicatorShouldForwardProp('shift')).toBe(false)
+    expect(tabsIndicatorShouldForwardProp('scale')).toBe(false)
+    expect(tabsIndicatorShouldForwardProp('orientation')).toBe(false)
+    expect(tabsIndicatorShouldForwardProp('aria-hidden')).toBe(true)
   })
 
   it("keeps a space between the row's own content and the tabs", () => {

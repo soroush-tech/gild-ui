@@ -17,6 +17,9 @@ import {
   moveTabFocus,
   overshoot,
   placeTabsIndicator,
+  tabsIndicatorMove,
+  TABS_INDICATOR_LENGTH,
+  type TabsIndicatorMove,
   readScroll,
   scrollSelectedTabIntoView,
   scrollTabsByView,
@@ -296,6 +299,59 @@ describe('isSameTabs', () => {
   })
 })
 
+describe('tabsIndicatorMove', () => {
+  // The box a move draws over a list: as long as `room`, at its start, scaled about its middle and then
+  // shifted.
+  const drawn = (room: number, { shift, scale }: TabsIndicatorMove) => {
+    const middle = room / 2 + shift
+    return { start: middle - (room * scale) / 2, end: middle + (room * scale) / 2 }
+  }
+  const lerp = (from: number, to: number, at: number) => from + (to - from) * at
+
+  it('covers the stretch of the list it is given, from a box of any length', () => {
+    for (const room of [1, 300, 412.5]) {
+      for (const [start, length] of [
+        [0, 80],
+        [80, 120],
+        [250, 100],
+        [37.25, 0.5],
+      ]) {
+        const box = drawn(room, tabsIndicatorMove(start, length, room))
+        expect(box.start).toBeCloseTo(start, 9)
+        expect(box.end).toBeCloseTo(start + length, 9)
+      }
+    }
+  })
+
+  it('is the translate((L - R) / 2) scale(1 - L - R) of a stretch of the room', () => {
+    // A stretch of a 400 long room from 50 to 150: L is 0.125, R is 0.625.
+    expect(tabsIndicatorMove(50, 100, 400)).toEqual({
+      shift: ((0.125 - 0.625) / 2) * 400,
+      scale: 0.25,
+    })
+  })
+
+  it('passes over the stretches moving the edges did, at every moment between two', () => {
+    const from = { start: 0, length: 80 }
+    const to = { start: 200, length: 120 }
+    for (const room of [1, 400]) {
+      const a = tabsIndicatorMove(from.start, from.length, room)
+      const b = tabsIndicatorMove(to.start, to.length, room)
+      for (let at = 0; at <= 1; at += 0.125) {
+        // The browser and the motion driver take each number of the transform along on its own.
+        const box = drawn(room, {
+          shift: lerp(a.shift, b.shift, at),
+          scale: lerp(a.scale, b.scale, at),
+        })
+        const start = lerp(from.start, to.start, at)
+        const length = lerp(from.length, to.length, at)
+        expect(box.start).toBeCloseTo(start, 9)
+        expect(box.end).toBeCloseTo(start + length, 9)
+      }
+    }
+  })
+})
+
 describe('placeTabsIndicator', () => {
   const setUp = (dir = 'ltr') => {
     const list = measure(document.createElement('div'), { clientWidth: 400 })
@@ -312,37 +368,55 @@ describe('placeTabsIndicator', () => {
     document.body.append(list)
     return { list, indicator }
   }
+  // The stretch a move draws from the one pixel long box at the start edge.
+  const stretchOf = ({ shift, scale }: TabsIndicatorMove) => {
+    const middle = TABS_INDICATOR_LENGTH / 2 + shift
+    return {
+      start: middle - (TABS_INDICATOR_LENGTH * scale) / 2,
+      length: TABS_INDICATOR_LENGTH * scale,
+    }
+  }
 
-  it('hides itself while no tab is selected', () => {
+  it('hides itself while no tab is selected, with no move', () => {
     const list = document.createElement('div')
     const indicator = document.createElement('span')
-    placeTabsIndicator(indicator, list, false)
+    const move = vi.fn()
+    placeTabsIndicator(indicator, list, false, move)
     expect(indicator.style.display).toBe('none')
+    expect(move).not.toHaveBeenCalled()
   })
 
   it('lies under the selected tab of a row, from its start edge', () => {
     const { list, indicator } = setUp()
-    indicator.style.top = '3px'
-    placeTabsIndicator(indicator, list, false)
+    const move = vi.fn()
+    placeTabsIndicator(indicator, list, false, move)
     expect(indicator.style.display).toBe('block')
-    expect(indicator.style.getPropertyValue('inset-inline-start')).toBe('50px')
-    expect(indicator.style.width).toBe('100px')
-    expect(indicator.style.top).toBe('')
+    expect(move).toHaveBeenCalledWith({ shift: 99.5, scale: 100 })
+    expect(stretchOf(move.mock.calls[0][0])).toEqual({ start: 50, length: 100 })
   })
 
   it('measures from the right edge right to left', () => {
     const { list, indicator } = setUp('rtl')
-    placeTabsIndicator(indicator, list, false)
-    expect(indicator.style.getPropertyValue('inset-inline-start')).toBe('250px')
+    const move = vi.fn()
+    placeTabsIndicator(indicator, list, false, move)
+    // 400 - 50 - 100 from the right edge, where the old inset-inline-start was 250px.
+    expect(stretchOf(move.mock.calls[0][0])).toEqual({ start: 250, length: 100 })
   })
 
   it('lies beside the selected tab of a column', () => {
     const { list, indicator } = setUp()
-    indicator.style.width = '9px'
-    placeTabsIndicator(indicator, list, true)
-    expect(indicator.style.top).toBe('20px')
-    expect(indicator.style.height).toBe('30px')
-    expect(indicator.style.width).toBe('')
+    const move = vi.fn()
+    placeTabsIndicator(indicator, list, true, move)
+    expect(stretchOf(move.mock.calls[0][0])).toEqual({ start: 20, length: 30 })
+  })
+
+  it('shows the line only after it is moved, so it is first drawn in its place', () => {
+    const { list, indicator } = setUp()
+    indicator.style.display = 'none'
+    placeTabsIndicator(indicator, list, false, () => {
+      expect(indicator.style.display).toBe('none')
+    })
+    expect(indicator.style.display).toBe('block')
   })
 })
 

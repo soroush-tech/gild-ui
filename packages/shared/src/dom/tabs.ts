@@ -206,37 +206,58 @@ export const isSameTabs = (before: readonly TabValue[], after: readonly TabValue
 
 // --- The indicator ----------------------------------------------------------------
 
+/** How the indicator's box moves: along the list by `shift`, and to `scale` times its own length. */
+export interface TabsIndicatorMove {
+  shift: number
+  scale: number
+}
+
+/**
+ * The move that takes an indicator whose box is `room` long, at the start of the list, over the
+ * stretch `start` to `start + length` of the list: scaled about its middle to `length`, then shifted
+ * by as much as that middle is from the stretch's. A stretch of `left: L; right: R`, in parts of the
+ * room, is `translate((L - R) / 2) scale(1 - L - R)`. Both are linear in the stretch's edges, so a
+ * move from one stretch to another passes over the same stretches as moving the edges did.
+ */
+export const tabsIndicatorMove = (
+  start: number,
+  length: number,
+  room: number
+): TabsIndicatorMove => ({ shift: start + (length - room) / 2, scale: length / room })
+
+/** The length of the web's indicator box, in pixels: the move scales it to the selected tab's. */
+export const TABS_INDICATOR_LENGTH = 1
+
 /**
  * Places the indicator under (or beside) the selected tab of `list` (`data-tab-selected`), measured
- * after layout - or hides it while no tab is selected.
+ * after layout, by giving `move` its move - or hides it while no tab is selected. The box is
+ * `TABS_INDICATOR_LENGTH` long, at the list's start edge (its top down a column).
  */
-export function placeTabsIndicator(indicator: HTMLElement, list: HTMLElement, isVertical: boolean) {
+export function placeTabsIndicator(
+  indicator: HTMLElement,
+  list: HTMLElement,
+  isVertical: boolean,
+  move: (to: TabsIndicatorMove) => void
+) {
   const selected = list.querySelector<HTMLElement>('[data-tab-selected]')
   if (!selected) {
     indicator.style.display = 'none'
     return
   }
-  indicator.style.display = 'block'
-  // Along one axis only: the other's measure, left from before the orientation changed,
-  // goes, so the line takes its styled thickness and edge again.
-  if (isVertical) {
-    indicator.style.removeProperty('inset-inline-start')
-    indicator.style.width = ''
-    indicator.style.top = `${selected.offsetTop}px`
-    indicator.style.height = `${selected.offsetHeight}px`
-  } else {
-    // Placed from the list's start edge - the right, right to left - by the tabs before the
-    // selected one, which is the same length in both directions: a direction set after this
-    // with no render (an app's `dir`, a page that sets its own after its children) or a list
-    // that grows keeps the line under its tab.
-    const start = isRtl(list)
+  // A row's is placed from the list's start edge - the right, right to left - by the tabs before the
+  // selected one, which is the same length in both directions: a direction set after this with no
+  // render (an app's `dir`, a page that sets its own after its children) or a list that grows keeps
+  // the line under its tab.
+  const start = isVertical
+    ? selected.offsetTop
+    : isRtl(list)
       ? list.clientWidth - selected.offsetLeft - selected.offsetWidth
       : selected.offsetLeft
-    indicator.style.top = ''
-    indicator.style.height = ''
-    indicator.style.setProperty('inset-inline-start', `${start}px`)
-    indicator.style.width = `${selected.offsetWidth}px`
-  }
+  const length = isVertical ? selected.offsetHeight : selected.offsetWidth
+  // Written after every read, so the line is shown in its place at once, with no move from where it
+  // stood hidden.
+  move(tabsIndicatorMove(start, length, TABS_INDICATOR_LENGTH))
+  indicator.style.display = 'block'
 }
 
 // --- Scrolling --------------------------------------------------------------------

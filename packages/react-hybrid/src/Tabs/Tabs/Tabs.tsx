@@ -16,7 +16,13 @@ import {
 } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
-import { fitTabs, getFocusableValue, overshoot, type TabEntry } from '@gild-ui/shared/dom/tabs'
+import {
+  fitTabs,
+  getFocusableValue,
+  overshoot,
+  tabsIndicatorMove,
+  type TabEntry,
+} from '@gild-ui/shared/dom/tabs'
 import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
 import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
 import type { TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
@@ -86,20 +92,25 @@ const TabsIndicator = styled(BaseView, {
   slot: 'indicator',
   label: 'TabsIndicator',
   shouldForwardProp: (prop, isAttribute) =>
-    prop !== 'place' && tabsShouldForwardProp(prop, isAttribute),
+    prop !== 'move' && tabsShouldForwardProp(prop, isAttribute),
 })(tabsIndicatorStyles) as unknown as Loose
 
-// The indicator at the selected tab's place: each length a CSS variable on the web, from the place it
-// first shows at, so its class stays the same as it moves.
+// The indicator, as long as the list (`room`), moved over the selected tab's place: each number of
+// the move a CSS variable on the web, from the place it first shows at, so its class stays the same as
+// it moves.
 function PlacedIndicator({
   place,
+  room,
+  isVertical,
   ...rest
-}: Readonly<{ place: LayoutRectangle } & Record<string, unknown>>) {
-  const x = useLiveNumber(place.x)
-  const y = useLiveNumber(place.y)
-  const width = useLiveNumber(place.width)
-  const height = useLiveNumber(place.height)
-  return <TabsIndicator {...rest} place={{ x, y, width, height }} />
+}: Readonly<
+  { place: LayoutRectangle; room: number; isVertical: boolean } & Record<string, unknown>
+>) {
+  const { shift, scale } = isVertical
+    ? tabsIndicatorMove(place.y, place.height, room)
+    : tabsIndicatorMove(place.x, place.width, room)
+  const move = { shift: useLiveNumber(shift), scale: useLiveNumber(scale) }
+  return <TabsIndicator {...rest} move={move} />
 }
 
 const StartContent = styled(BaseView, {
@@ -401,12 +412,14 @@ export function Tabs({
             {child}
           </TabIndexContext.Provider>
         ))}
-      {variant === 'underline' && selectedLayout && (
+      {variant === 'underline' && selectedLayout && room > 0 && (
         <PlacedIndicator
           {...mergeOverrides(slotProps?.indicator)}
           color={selectedColor}
           orientation={orientation}
           place={selectedLayout}
+          room={room}
+          isVertical={isVertical}
           aria-hidden
         />
       )}

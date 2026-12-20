@@ -1,4 +1,5 @@
-import { transition, transitions } from '@umber-style/motion'
+import { transition } from '@umber-style/motion'
+import { keep } from '@umber-style/rtl'
 import {
   Children,
   isValidElement,
@@ -15,7 +16,13 @@ import {
 import { ScrollView } from 'react-native'
 import { get, space, type SpaceProps } from '@soroush.tech/styled-system'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
-import { getFocusableValue, overshoot, type TabEntry } from '@gild-ui/shared/dom/tabs'
+import {
+  getFocusableValue,
+  overshoot,
+  tabsIndicatorMove,
+  type TabEntry,
+  type TabsIndicatorMove,
+} from '@gild-ui/shared/dom/tabs'
 import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
 import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
 import {
@@ -37,11 +44,13 @@ import { TabLayoutContext, type TabLayout, type TabLayoutEvent } from './TabLayo
 
 // The phone's Tabs, over the same props as the web's: a row (or a column) of tabs, each a platform
 // `Pressable` that is a `tab` to the screen reader in a `tablist`. Each tab tells the row where it was
-// laid out, which places the indicator - a view under the selected tab, moved (and eased by the
-// engine's motion when `configure({ animated })` gives it one) - and scrolls a scrolling row to bring
-// the selected tab into view. The platform lays a row out from the right in a right-to-left page, and
-// reports where each tab sits from the left: the indicator is placed by that, so it follows the
-// direction with nothing of its own. A phone has no keys to walk the tabs with: the arrow keys, Home
+// laid out, which places the indicator - a view as long as the list, moved and stretched over the
+// selected tab by a transform (eased by the engine's motion when `configure({ animated })` gives it
+// one) - and scrolls a scrolling row to bring the selected tab into view. The platform lays a row out
+// from the right in a right-to-left page, and reports where each tab sits from the left: the
+// indicator's box is the same from either side and the platform never mirrors a transform, so the move
+// is kept as it is (`keep()`, which the `rtl()` plugin leaves alone) and follows the direction with
+// nothing of its own. A phone has no keys to walk the tabs with: the arrow keys, Home
 // and End have no form. A row that does not fit swipes: `overflowBehavior="menu"` scrolls as `"scroll"`
 // does, and its menu, `overflowLabel` and `slotProps.overflowButton` and `overflowClose` are not used.
 
@@ -104,7 +113,13 @@ const TabsList = styled('div', {
   label: 'TabsList',
   shouldForwardProp: (prop: string) =>
     tabsShouldForwardProp(prop) && prop !== 'isScrolling' && prop !== 'isCentered',
-})<RowLook & { isCentered: boolean; isScrolling: boolean }>(
+})<
+  RowLook & {
+    isCentered: boolean
+    isScrolling: boolean
+    onLayout?: (event: TabLayoutEvent) => void
+  }
+>(
   ({
     theme,
     variant,
@@ -121,45 +136,41 @@ const TabsList = styled('div', {
   })
 )
 
-// The underline: placed under the selected tab (beside it, down a column) by where it was laid out.
+// The underline under the selected tab (beside it, down a column): a view as long as the list, moved
+// and stretched over the tab by a transform alone, which lays nothing out again on a frame.
 const TabsIndicator = styled('div', {
   name: 'Tabs',
   slot: 'indicator',
   label: 'TabsIndicator',
-  shouldForwardProp: (prop: string) => tabsShouldForwardProp(prop) && prop !== 'place',
-})<RowLook & { place: TabLayout }>(({
+  shouldForwardProp: (prop: string) => tabsShouldForwardProp(prop) && prop !== 'move',
+})<RowLook & { move: TabsIndicatorMove }>(({
   theme,
   color,
   orientation,
-  place,
-}: Styled<RowLook & { place: TabLayout }>) => {
+  move: { shift, scale },
+}: Styled<RowLook & { move: TabsIndicatorMove }>) => {
   const thickness = theme.borderWidths.base
   const base = {
     position: 'absolute' as const,
     backgroundColor: theme.palette[color].main,
+    ...transition({ property: 'transform', duration: 150, easing: 'ease' }),
   }
   return orientation === 'vertical'
     ? {
         ...base,
+        top: 0,
+        bottom: 0,
         end: 0,
         width: thickness,
-        top: place.y,
-        height: place.height,
-        ...transitions([
-          transition({ property: 'top', duration: 150, easing: 'ease' }),
-          transition({ property: 'height', duration: 150, easing: 'ease' }),
-        ]),
+        transform: keep([{ translateY: shift }, { scaleY: scale }] as never),
       }
     : {
         ...base,
+        left: 0,
+        right: 0,
         bottom: 0,
         height: thickness,
-        left: place.x,
-        width: place.width,
-        ...transitions([
-          transition({ property: 'left', duration: 150, easing: 'ease' }),
-          transition({ property: 'width', duration: 150, easing: 'ease' }),
-        ]),
+        transform: keep([{ translateX: shift }, { scaleX: scale }] as never),
       }
 })
 
@@ -342,6 +353,8 @@ export function Tabs({
     setLayouts((before) => new Map(before).set(value, layout))
   }, [])
   const selectedLayout = selectedValue === null ? undefined : layouts.get(selectedValue)
+  // How long the list is laid out, along the row: the indicator's box, which its move stretches.
+  const [room, setRoom] = useState(0)
 
   // The layouts are the platform's, reported as they change: there is nothing to measure on demand.
   useImperativeHandle(action, () => ({ updateIndicator: () => {}, updateOverflow: () => {} }), [])
@@ -397,17 +410,24 @@ export function Tabs({
       {...(!isNavigation && { ...attributes, id })}
       role={isNavigation ? undefined : 'tablist'}
       aria-orientation={isNavigation ? undefined : orientation}
+      onLayout={({ nativeEvent: { layout } }: TabLayoutEvent) =>
+        setRoom(isVertical ? layout.height : layout.width)
+      }
     >
       {Children.toArray(children).map((child, index) => (
         <TabIndexContext.Provider key={isValidElement(child) ? child.key : index} value={index}>
           {child}
         </TabIndexContext.Provider>
       ))}
-      {variant === 'underline' && selectedLayout && (
+      {variant === 'underline' && selectedLayout && room > 0 && (
         <TabsIndicator
           {...mergeOverrides(slotProps?.indicator)}
           {...look}
-          place={selectedLayout}
+          move={
+            isVertical
+              ? tabsIndicatorMove(selectedLayout.y, selectedLayout.height, room)
+              : tabsIndicatorMove(selectedLayout.x, selectedLayout.width, room)
+          }
           aria-hidden
         />
       )}

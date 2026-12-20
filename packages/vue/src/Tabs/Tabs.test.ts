@@ -1,7 +1,7 @@
 import { Fragment, defineComponent, h, nextTick, ref, type VNodeChild } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
-import { mountThemed, must, rulesOf } from '../testing/css'
+import { mountThemed, must, rulesOf, written } from '../testing/css'
 import { Tab, TabContext, TabList, TabPanel, TabScrollButton, Tabs } from '.'
 import { selectionOf } from './TabsContext'
 
@@ -200,6 +200,76 @@ describe('Tabs', () => {
     await settle()
     expect(indicator.style.display).toBe('none')
     wrapper.unmount()
+  })
+
+  describe('the indicator', () => {
+    const measure = (
+      offsets: Partial<Record<'offsetLeft' | 'offsetTop' | 'offsetWidth' | 'offsetHeight', number>>
+    ) => {
+      for (const [name, value] of Object.entries(offsets)) {
+        vi.spyOn(HTMLElement.prototype, name as 'offsetLeft', 'get').mockReturnValue(value)
+      }
+    }
+    afterEach(() => {
+      vi.restoreAllMocks()
+      document.documentElement.removeAttribute('dir')
+    })
+    const indicator = () => must(document.querySelector<HTMLElement>('[class*="TabsIndicator"]'))
+    // The stretch of the list it covers, from its computed transform: its box is one pixel long at
+    // the start edge, scaled about its middle and shifted (the other way, right to left).
+    const stretch = (isRtl = false) => {
+      const [, axis, shift, scale] = must(
+        /^translate([XY])\((-?[\d.]+)px\) scale[XY]\(([\d.]+)\)$/.exec(
+          getComputedStyle(indicator()).transform
+        )
+      )
+      const along = Number(shift) * (isRtl && axis === 'X' ? -1 : 1)
+      return { start: along - (Number(scale) - 1) / 2, length: Number(scale) }
+    }
+
+    it('covers the selected tab of a row, where inset-inline-start and width put it', () => {
+      measure({ offsetLeft: 40, offsetWidth: 90 })
+      mountThemed(() => h(Tabs, { value: 'c' }, abc))
+      expect(getComputedStyle(indicator()).transform).toBe('translateX(84.5px) scaleX(90)')
+      expect(stretch()).toEqual({ start: 40, length: 90 })
+    })
+
+    it('counts from the right edge of the list in a right-to-left page', () => {
+      measure({ offsetLeft: 40, offsetWidth: 90 })
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+      document.documentElement.dir = 'rtl'
+      mountThemed(() => h(Tabs, { value: 'c' }, abc))
+      expect(stretch(true)).toEqual({ start: 170, length: 90 })
+    })
+
+    it('covers the selected tab of a column, where top and height put it', () => {
+      measure({ offsetTop: 30, offsetHeight: 24 })
+      mountThemed(() => h(Tabs, { value: 'c', orientation: 'vertical' }, abc))
+      expect(getComputedStyle(indicator()).transform).toBe('translateY(41.5px) scaleY(24)')
+      expect(stretch()).toEqual({ start: 30, length: 24 })
+    })
+
+    it('moves by a transform alone, through two live values and no new rule', async () => {
+      measure({ offsetLeft: 10, offsetWidth: 50 })
+      const tabsRef = ref<{ updateIndicator: () => void } | null>(null)
+      mountThemed(() => h(Tabs, { ref: tabsRef, value: 'a' }, abc))
+      await settle()
+      expect(rulesOf(indicator())).toContain('transition:transform 150ms ease;')
+      expect(rulesOf(indicator())).not.toMatch(/transition:[^;]*(left|width|top|height)/)
+      const className = indicator().className
+      const before = written()
+      for (let step = 1; step <= 20; step += 1) {
+        measure({ offsetLeft: 10 + step * 7, offsetWidth: 50 + step })
+        must(tabsRef.value).updateIndicator()
+      }
+      expect(stretch()).toEqual({ start: 150, length: 70 })
+      expect(indicator().className).toBe(className)
+      expect(written()).toEqual(before)
+      expect([...indicator().style].filter((name) => name.startsWith('--'))).toEqual([
+        expect.stringMatching(/^--gild-value-/),
+        expect.stringMatching(/^--gild-value-/),
+      ])
+    })
   })
 
   it("exposes `updateIndicator` and `updateOverflow`, the web's `action`", async () => {

@@ -38,9 +38,10 @@ selected tab into view by it, and a row with a menu fits its tabs by their sizes
 again after each render of the row, so a tab that moved without changing its size (one before it grew) moves
 the indicator too.
 
-- The indicator moves to a new place over a short time: on the web (none when the user asks for less
-  motion), and on a phone through the engine's motion when `configure({ animated })` gives it one, at once
-  without it.
+- The indicator is as long as the list, and a transform alone moves and stretches it over the selected tab,
+  which lays nothing out again on a frame. It moves to a new place over a short time: on the web (none when
+  the user asks for less motion), and on a phone through the engine's motion when `configure({ animated })`
+  gives it one, at once without it.
 - `overflowBehavior="scroll"` puts the list in a scroll view (sideways across a row), which brings the
   selected tab fully into view when it changes or is laid out (at once on the web, sliding on a phone); each
   scroll button scrolls it a view's worth, smoothly (at once when the user asks for less motion).
@@ -69,7 +70,8 @@ the indicator too.
   `href`, which a press opens in the system after `onClick`, unless it called `preventDefault()`), its current
   one marked selected: a phone has no `aria-current`. The root is a `navigation` to the screen reader.
 - Right to left is the platform's: the row is laid out from the right, and each tab's place is told from the
-  left, so the indicator follows with nothing of its own. A row's scroll buttons turn their chevrons.
+  left; the indicator's box is the same from either side, so its move is kept as it is (`keep()`) and follows
+  with nothing of its own. A row's scroll buttons turn their chevrons.
 - `title` is accepted and not used (a phone has no hover); `isWrapped` lets a text label take two lines (one
   otherwise, ending in an ellipsis). `hasVisibleScrollbar` shows the platform's scroll indicator.
 - `className` and `data-*` but `data-testid` (as `testID`) are accepted and ignored; `aria-*`, `data-testid`

@@ -1,5 +1,5 @@
 import { resetForTests } from '@umber-style/react/testing'
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { darkTheme } from '@gild-ui/core/theme'
@@ -95,6 +95,42 @@ describe.each([
     await nextFrame()
     expectUnder('Design system')
   })
+
+  // The line moves by a transform about its middle: halfway through a move both its edges are as far
+  // along their way, as when its start and its length moved.
+  it.each([
+    ['horizontal', 'left', 'right'],
+    ['vertical', 'top', 'bottom'],
+  ] as const)(
+    'moves a %s line over the stretches its edges would pass',
+    async (orientation, a, b) => {
+      document.documentElement.dir = dir
+      show('canvas', '400px', orientation)
+      await nextFrame()
+      const box = (name: string) =>
+        screen.getByRole('tab', { name }).parentElement!.getBoundingClientRect()
+      const from = box('Canvas')
+      const to = box('Tokens')
+      // A click of the DOM, its update flushed at once: no frame passes before the move is read, so
+      // it has only begun, however busy the machine is.
+      act(() => screen.getByRole('tab', { name: 'Tokens' }).click())
+      const moves = indicator().getAnimations()
+      expect(moves.map((move) => (move as CSSTransition).transitionProperty)).toEqual(['transform'])
+      const [move] = moves
+      move.pause()
+      move.currentTime = 75
+      const line = indicator().getBoundingClientRect()
+      const along = (edge: typeof a | typeof b) =>
+        (line[edge] - from[edge]) / (to[edge] - from[edge])
+      expect(along(a)).toBeGreaterThan(0.1)
+      expect(along(a)).toBeLessThan(0.9)
+      expect(Math.abs(along(a) - along(b))).toBeLessThan(0.01)
+      move.finish()
+      const end = indicator().getBoundingClientRect()
+      expect(Math.abs(end[a] - to[a])).toBeLessThanOrEqual(1)
+      expect(Math.abs(end[b] - to[b])).toBeLessThanOrEqual(1)
+    }
+  )
 
   // A column's line - the divider, the indicator, the opening of the enclosed look's selected tab
   // - is on its end side, toward what the tabs show: the left, right to left.

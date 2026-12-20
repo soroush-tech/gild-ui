@@ -16,7 +16,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
+import { styled, useStyleValue } from '../../style/styled'
 import { type Theme } from '@gild-ui/shared/theme/themes'
 import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
 import { useTheme } from '../../styleEngine'
@@ -44,6 +44,7 @@ import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logi
 import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
 import {
   tabsEndContentStyles,
+  tabsIndicatorShouldForwardProp,
   tabsIndicatorStyles,
   tabsListShouldForwardProp,
   tabsListStyles,
@@ -53,6 +54,7 @@ import {
   tabsShouldForwardProp,
   tabsStartContentStyles,
   tabsSurfaceSystem,
+  type TabsIndicatorProps,
   type TabsListProps,
   type TabsStyleProps,
 } from '@gild-ui/shared/styles/Tabs'
@@ -89,8 +91,8 @@ const TabsIndicator = styled('span', {
   name: 'Tabs',
   slot: 'indicator',
   label: 'TabsIndicator',
-  shouldForwardProp,
-})<TabsStyleProps>(tabsIndicatorStyles)
+  shouldForwardProp: tabsIndicatorShouldForwardProp,
+})<TabsStyleProps & TabsIndicatorProps>(tabsIndicatorStyles(tabsDirection))
 
 const StartContent = styled('div', {
   name: 'Tabs',
@@ -262,11 +264,18 @@ export function Tabs({
     shouldShowScrollButtonsOnMobile,
   })
 
-  // The indicator sits under (or beside) the selected tab, measured after layout.
+  // The indicator sits under (or beside) the selected tab, measured after layout. Its move is two
+  // live values: the indicator's class stays the same wherever it goes.
+  const [shift, setShift] = useStyleValue(0)
+  const [scale, setScale] = useStyleValue(0)
   const updateIndicator = useCallback(() => {
     const indicator = indicatorRef.current
-    if (indicator) placeTabsIndicator(indicator, listRef.current as HTMLDivElement, isVertical)
-  }, [isVertical])
+    if (!indicator) return
+    placeTabsIndicator(indicator, listRef.current as HTMLDivElement, isVertical, (to) => {
+      setShift(to.shift)
+      setScale(to.scale)
+    })
+  }, [isVertical, setShift, setScale])
 
   useLayoutEffect(updateIndicator)
 
@@ -377,6 +386,8 @@ export function Tabs({
             <TabsIndicator
               {...slotProps?.indicator}
               {...styleProps}
+              shift={shift}
+              scale={scale}
               ref={indicatorRef}
               aria-hidden
             />

@@ -1,4 +1,5 @@
 import { createElement, createRef, type ComponentType } from 'react'
+import { resetForTests } from 'umber-style/testing'
 import { act, screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { TabsActions } from '@gild-ui/shared/props/Tabs'
@@ -6,6 +7,9 @@ import { hostsOf } from '../../../../react-native/vitest.react-native'
 import { platform } from '../../../test/platform'
 import { renderThemed } from '../../../test/render'
 import { written } from '../../../test/written'
+import { animated } from '../../animated'
+import { configure, rtl } from '../../engine'
+import { overlay } from '../../../test/overlay'
 import { scrollTo } from '../../base'
 import { Direction } from '../../Direction'
 import { Tab } from '../Tab'
@@ -49,7 +53,12 @@ const row = (props: Partial<TabsProps> = {}) => (
   </Tabs>
 )
 
-/** Lays the tabs out along the row, one after the other, each `width` long (or `height` down a column). */
+/** How long the list is laid out, along the row (or down a column). */
+const ROOM = 300
+/**
+ * Lays the tabs out along the row, one after the other, each `width` long (or `height` down a column),
+ * in a list `ROOM` long.
+ */
 const layOut = (widths: readonly number[], isVertical = false) => {
   let at = 0
   VALUES.forEach((value, index) => {
@@ -60,6 +69,26 @@ const layOut = (widths: readonly number[], isVertical = false) => {
     )
     at += along
   })
+  platform.layout('list', isVertical ? { width: 100, height: ROOM } : { width: ROOM, height: 40 })
+}
+/**
+ * The stretch of the list the indicator covers: its box is as long as the list, scaled about its
+ * middle and shifted, by a transform the web computes as text and a phone keeps as a list.
+ */
+const stretch = (room = ROOM) => {
+  const { transform } = platform.painted('indicator')
+  const [shift, scale] = platform.select({
+    web: () => {
+      const [, by, times] = /^translate[XY]\((-?[\d.]+)px\) scale[XY]\(([\d.]+)\)$/.exec(
+        String(transform)
+      )!
+      return [Number(by), Number(times)]
+    },
+    native: () => (transform as Record<string, number>[]).map((step) => Object.values(step)[0]),
+  })()
+  // To a thousandth of a pixel: jsdom computes a number of a transform to six figures.
+  const near = (value: number) => Math.round(value * 1000) / 1000
+  return { start: near(room / 2 + shift - (room * scale) / 2), length: near(room * scale) }
 }
 
 /** The test id of the element the keyboard's focus is on: none on a phone. */
@@ -173,18 +202,20 @@ describe('Tabs', () => {
       position: 'absolute',
       bottom: 0,
       height: 2,
-      left: 50,
-      width: 60,
+      left: 0,
+      right: 0,
       backgroundColor: hex(palette.primary.main),
     })
+    // Where left: 50 and width: 60 put it.
+    expect(stretch()).toEqual({ start: 50, length: 60 })
     expect(platform.hostProps('indicator')['aria-hidden']).toBe(
       platform.select<unknown>({ web: 'true', native: true })
     )
     platform.press('c')
-    expect(platform.painted('indicator')).toMatchObject({ left: 110, width: 70 })
+    expect(stretch()).toEqual({ start: 110, length: 70 })
     // A layout told again as it was changes nothing.
     platform.layout('c root', { x: 110, width: 70, height: 40 })
-    expect(platform.painted('indicator')).toMatchObject({ left: 110, width: 70 })
+    expect(stretch()).toEqual({ start: 110, length: 70 })
   })
 
   it('moves the indicator with a tab that moved without changing its size', () => {
@@ -201,7 +232,7 @@ describe('Tabs', () => {
       native: () => platform.layout('b root', { x: 80, width: 60, height: 40 }),
     })()
     platform.layout('a root', { width: 80, height: 40 })
-    expect(platform.painted('indicator')).toMatchObject({ left: 80, width: 60 })
+    expect(stretch()).toEqual({ start: 80, length: 60 })
   })
 
   it('moves the indicator through CSS variables on the web, writing no rule as it moves', () => {
@@ -216,9 +247,9 @@ describe('Tabs', () => {
     expect(writtenOnWeb()).toEqual(before)
     expect(classesOf('indicator')).toBe(indicatorClasses)
     // Its place is told from the left edge, right to left too, and kept there.
-    expect(platform.painted('indicator')).toMatchObject({ left: 60, width: 80 })
+    expect(stretch()).toEqual({ start: 60, length: 80 })
     platform.press('c')
-    expect(platform.painted('indicator')).toMatchObject({ left: 140, width: 70 })
+    expect(stretch()).toEqual({ start: 140, length: 70 })
   })
 
   it('moves the indicator over a short time, but none on the web when less motion is asked', () => {
@@ -226,11 +257,42 @@ describe('Tabs', () => {
     layOut([50, 60, 70])
     expect(platform.painted('indicator')).toMatchObject(
       platform.select<Record<string, unknown>>({
-        web: { transitionProperty: 'left, width', transitionDuration: '0.15s, 0.15s' },
+        web: { transitionProperty: 'transform', transitionDuration: '0.15s' },
         // Without the engine's motion, a phone moves it at once.
         native: {},
       })
     )
+  })
+
+  it('moves the indicator by a transform alone: CSS on the web, the motion driver on a phone', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme, animated })
+    for (const orientation of ['horizontal', 'vertical'] as const) {
+      const { unmount } = renderThemed(row({ defaultValue: 'b', orientation }))
+      layOut([50, 60, 70], orientation === 'vertical')
+      const painted = platform.painted('indicator')
+      expect(platform.select({ web: painted.transitionProperty, native: painted.transition })).toBe(
+        platform.select({ web: 'transform', native: 'transform 150ms ease' })
+      )
+      expect(stretch()).toEqual({ start: 50, length: 60 })
+      unmount()
+    }
+  })
+
+  it('keeps the move as it is right to left: the tab is told from the left, and the box is the same from either side', () => {
+    // The page's (or the app's) direction, and the plugin that flips a translation under a Direction:
+    // neither turns the move, which is a transform the platform never mirrors either.
+    resetForTests()
+    configure({ serverTheme: darkTheme, plugins: [rtl()] })
+    overlay.setRtl()
+    try {
+      renderThemed(<Direction dir="rtl">{row({ defaultValue: 'b' })}</Direction>)
+      layOut([50, 60, 70])
+      expect(platform.painted('indicator')).toMatchObject({ left: 0, right: 0 })
+      expect(stretch()).toEqual({ start: 50, length: 60 })
+    } finally {
+      overlay.setLtr()
+    }
   })
 
   it('down a column places the indicator beside the selected tab, at its end side', () => {
@@ -245,7 +307,9 @@ describe('Tabs', () => {
       }),
     })
     expect(platform.painted('list')).toMatchObject({ flexDirection: 'column' })
-    expect(platform.painted('indicator')).toMatchObject({ top: 40, height: 50, width: 2 })
+    expect(platform.painted('indicator')).toMatchObject({ top: 0, bottom: 0, width: 2 })
+    // Where top: 40 and height: 50 put it.
+    expect(stretch()).toEqual({ start: 40, length: 50 })
   })
 
   it('draws no indicator in the other looks', () => {
@@ -384,7 +448,7 @@ describe('Tabs', () => {
       native: () => platform.layout('b root', { x: 56, width: 64, height: 40 }),
     })()
     act(() => action.current?.updateIndicator())
-    expect(platform.painted('indicator')).toMatchObject({ left: 56, width: 64 })
+    expect(stretch()).toEqual({ start: 56, length: 64 })
   })
 
   it('takes its defaults from the theme', () => {

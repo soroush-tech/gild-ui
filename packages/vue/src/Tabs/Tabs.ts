@@ -19,7 +19,7 @@ import {
   type VNodeArrayChildren,
   type VNodeChild,
 } from 'vue'
-import { useTheme } from '@umber-style/vue'
+import { useStyleValue, useTheme } from '@umber-style/vue'
 import { dir, keep } from '@umber-style/rtl'
 import { themeDefault } from '@gild-ui/core/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
@@ -36,6 +36,7 @@ import {
 import type { TabRowProps, TabValue, TabsContextValue } from '@gild-ui/shared/props/Tabs'
 import {
   tabsEndContentStyles,
+  tabsIndicatorShouldForwardProp,
   tabsIndicatorStyles,
   tabsListShouldForwardProp,
   tabsListStyles,
@@ -45,6 +46,7 @@ import {
   tabsShouldForwardProp,
   tabsStartContentStyles,
   tabsSurfaceSystem,
+  type TabsIndicatorProps,
   type TabsListProps,
   type TabsStyleProps,
 } from '@gild-ui/shared/styles/Tabs'
@@ -86,8 +88,8 @@ const TabsIndicator = styled('span', {
   name: 'Tabs',
   slot: 'indicator',
   label: 'TabsIndicator',
-  shouldForwardProp,
-})<TabsStyleProps>(tabsIndicatorStyles)
+  shouldForwardProp: tabsIndicatorShouldForwardProp,
+})<TabsStyleProps & TabsIndicatorProps>(tabsIndicatorStyles(direction))
 
 const StartContent = styled('div', {
   name: 'Tabs',
@@ -271,10 +273,17 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
       () => focusableValue
     )
 
-    // The indicator sits under (or beside) the selected tab, measured after layout.
+    // The indicator sits under (or beside) the selected tab, measured after layout. Its move is two
+    // live values: the indicator's class stays the same wherever it goes.
+    const shift = useStyleValue(0)
+    const scale = useStyleValue(0)
     const updateIndicator = () => {
       const line = elementOf(indicator.value)
-      if (line) placeTabsIndicator(line, listElement.value as HTMLElement, isVertical())
+      if (!line) return
+      placeTabsIndicator(line, listElement.value as HTMLElement, isVertical(), (to) => {
+        shift.value = to.shift
+        scale.value = to.scale
+      })
     }
     const updateOverflow = () => (isFitting() ? overflow.update() : scroll.update())
     expose({ updateIndicator, updateOverflow })
@@ -473,6 +482,8 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
                 ? h(TabsIndicator, {
                     ...mergeOverrides(slotProps?.indicator),
                     ...styleProps,
+                    shift,
+                    scale,
                     ref: indicator,
                     'aria-hidden': true,
                   })
