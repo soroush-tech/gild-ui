@@ -31,13 +31,16 @@ describe('CircularProgress', () => {
 
   it('turns and draws a dash that grows and shrinks while indeterminate', () => {
     const wrapper = mountComponent(CircularProgress)
-    const [, name] = /animation:(keyframes-\w+) 1\.4s linear/.exec(
-      rulesOf(wrapper.find('span').element)
-    ) ?? ['', 'none']
+    const [, name] =
+      /animation-name:(keyframes-\w+);animation-duration:1400ms;animation-timing-function:linear;/.exec(
+        rulesOf(wrapper.find('span').element)
+      ) ?? ['', 'none']
     expect(styleCache.extract().css).toContain(`@keyframes ${name}{`)
     const circle = rulesOf(wrapper.find('circle').element)
     expect(circle).toContain('stroke-dasharray:80px, 200px')
-    expect(circle).toMatch(/animation:keyframes-\w+ 1\.4s ease-in-out/)
+    expect(circle).toMatch(
+      /animation-name:keyframes-\w+;animation-duration:1400ms;animation-timing-function:ease-in-out;/
+    )
     expect(
       rulesOf(mountComponent(CircularProgress, { disableShrink: true }).find('circle').element)
     ).not.toContain('animation')
@@ -94,7 +97,9 @@ describe('CircularProgress', () => {
       spinning: true,
       easing: 'ease-in',
     }).find('span')
-    expect(rulesOf(root.element)).toMatch(/animation:keyframes-\w+ 1\.4s ease-in infinite/)
+    expect(rulesOf(root.element)).toMatch(
+      /animation-duration:1400ms;animation-timing-function:ease-in;.*animation-iteration-count:infinite;/
+    )
   })
 
   it('draws a track behind the arc, with the thickness given', () => {

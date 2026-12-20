@@ -8,24 +8,12 @@ import type { StyleThemeModes, Theme } from '../theme/themes'
 // engine's own convention, and never builds a string from a token.
 
 /**
- * The scales of a theme that hold lengths: the binding for phones reads a `px` or `rem` string under
- * these keys as a number (its `lengthKeys`). `letterSpacings` is added to the binding's own list:
- * `toPhoneTheme` writes its `em` in points first.
- */
-export const HYBRID_LENGTH_KEYS = [
-  'space',
-  'sizes',
-  'radii',
-  'fontSizes',
-  'borderWidths',
-  'letterSpacings',
-  'icon',
-] as const
-
-/**
  * The length scales a style function reads as numbers. `sizes` is not one: its presets name keys of
  * `space`, which are read as numbers there. `icon` is the side of an icon (and of what is drawn at its
- * size: a slider's thumb, a check box), which the engine's arithmetic halves.
+ * size: a slider's thumb, a check box), which the engine's arithmetic halves. A list for the types only:
+ * the theme's interfaces type these steps as `string`, any length an app writes, so `SharedTheme` maps
+ * them by key; at run time the binding for phones turns what `px()` and `rem()` wrote into numbers
+ * wherever it sits, with no list.
  */
 export type HybridLengthScale =
   | 'space'
@@ -57,8 +45,9 @@ export const toPhoneTheme = <T extends Theme>(theme: T): T => ({
 })
 
 /**
- * A length of the web as a phone's points, for a style's `native` part: a `rem` (`'1.25rem'`) is 16
- * points, as the binding for phones reads one; a `px` length or a number is its number.
+ * A length of the web as a phone's points, for a style's `native` part or a size read from the real
+ * theme (a font size as an icon's side): a `rem` (`'1.25rem'`) is 16 points, as the binding for phones
+ * reads one; a `px` length or a number is its number.
  */
 export const lengthInPoints = (length: string | number): number => {
   if (typeof length === 'number') return length

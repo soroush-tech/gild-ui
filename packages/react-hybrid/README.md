@@ -13,6 +13,10 @@ a phone it is the platform's view, text or pressable.
 npm install @gild-ui/react-hybrid @gild-ui/core
 ```
 
+In an app of React Native or Expo that builds for the web too, `npx @gild-ui/cli init` installs both and
+writes the themes, the providers and the setup; `npx @gild-ui/cli migrate` moves an app to the latest
+version ([command line](https://gild-ui.soroush.design/cli/)).
+
 It needs `react` `^19.2.8` and `react-native` `>=0.79.0` (a phone's bundler then reads the `react-native`
 condition of a package's `exports`, which picks the build), and `react-dom` `^19.2.8` on the web. The types of
 `react-native` type the styles of both platforms, so an app installs it for its web build too: without
@@ -132,7 +136,10 @@ const styles = StyleSheet.create({
 A style function gets the theme with its lengths as numbers (`StyleTheme`): a number on a phone, the
 CSS variable of the token on the web. Compute on a token with `multiply`, `add`, `subtract`, `divide` and
 `negate` of the engine, never with `*` or a string. `useTheme()` gives the real values of the nearest
-provider: `'8px'` on the web, `8` on a phone.
+provider: `'8px'` on the web, `8` on a phone. A theme writes its lengths with `px()` and `rem()` of
+`@gild-ui/core/theme` (`radii: { md: px(10) }`), the text of the web and a number on a phone; the root
+exports the same helpers for a style (`padding: px(12)`). See
+[Lengths](../react/docs/theming.md#lengths-px-and-rem).
 
 ## Right to left
 
@@ -164,6 +171,11 @@ configure({ serverTheme: themes.light, animated })
 - Server rendering on the web: the components are client components, and the package has no style
   extraction or cache provider for a server yet. `@gild-ui/react` has them.
 - `LayoutProvider` of `@gild-ui/react` has no hybrid form yet.
+
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react-hybrid/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react-hybrid/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react-hybrid/release-notes/`.
 
 ## License
 

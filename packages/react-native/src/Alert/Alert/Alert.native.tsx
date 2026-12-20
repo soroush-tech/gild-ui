@@ -2,6 +2,7 @@ import { Children, useMemo, type ReactNode } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { space } from '@soroush.tech/styled-system'
 import { getSurfaceRadius } from '@gild-ui/core/utils'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import type { AlertSeverity, AlertVariant } from '@gild-ui/shared/props/Alert'
 import {
   ALERT_SEVERITY_ICONS,
@@ -155,7 +156,7 @@ export function Alert({
     dp
   )
   const palette = theme.palette[severity]
-  const fontSize = theme.fontSizes[1]
+  const fontSize = lengthInPoints(theme.fontSizes[1])
   const tone = useMemo<AlertTone>(
     () => ({
       color: variant === 'contained' ? palette.contrastText : theme.text.initial,

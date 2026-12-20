@@ -183,6 +183,10 @@ describe('LinearProgress', () => {
       expect([...children].map((part) => part.className)).toEqual(classes)
       expect(children[1]).toHaveStyle({ transform: 'translateX(0%)' })
       expect(children[2]).toHaveStyle({ transform: 'translateX(-20%)' })
+      // The value is written on the bar that reads it: its variable, and nothing else.
+      const bar = children[2] as HTMLElement
+      expect([...bar.style]).toEqual([expect.stringMatching(/^--gild-value-/)])
+      expect(bar.style.getPropertyValue(bar.style[0])).toBe('80%')
     })
 
     it('sizes the spinning segments through a CSS variable, writing no rule for a value', () => {
@@ -234,6 +238,46 @@ describe('LinearProgress', () => {
     it('query flips the root with rotate(180deg)', () => {
       renderWithTheme(<LinearProgress variant="query" data-testid="lp" />)
       expect(screen.getByTestId('lp')).toHaveStyle({ transform: 'rotate(180deg)' })
+    })
+
+    // The steps of the animation an element runs, as the document holds them: each offset and its
+    // declarations.
+    const stepsOf = (element: Element) => {
+      const name = getComputedStyle(element).animationName
+      const rule = getStyleRules()
+        .map((found) => found.parentRule)
+        .find((found): found is CSSKeyframesRule => (found as CSSKeyframesRule)?.name === name)
+      return Object.fromEntries(
+        [...rule!.cssRules].map((step) => {
+          const { keyText, style } = step as CSSKeyframeRule
+          return [
+            keyText,
+            Object.fromEntries([...style].map((p) => [p, style.getPropertyValue(p)])),
+          ]
+        })
+      )
+    }
+
+    it('moves the bars and the dots of a buffer by a transform and an opacity alone', () => {
+      renderWithTheme(
+        <>
+          <LinearProgress data-testid="lp" />
+          <LinearProgress variant="determinate" buffer value={30} data-testid="buffer" />
+        </>
+      )
+      const [, secondary, bar] = screen.getByTestId('lp').children
+      const dash = screen.getByTestId('buffer').children[0]
+      for (const element of [secondary, bar, dash]) {
+        for (const step of Object.values(stepsOf(element))) {
+          expect(Object.keys(step).every((p) => p === 'transform' || p === 'opacity')).toBe(true)
+        }
+      }
+      expect(stepsOf(bar)['0%']).toEqual({ transform: 'translateX(-67.5%) scaleX(0.35)' })
+      expect(stepsOf(bar)['60%']).toEqual({ transform: 'translateX(95%) scaleX(0.9)' })
+      expect(stepsOf(secondary)['0%']).toEqual({ transform: 'translateX(-150%) scaleX(2)' })
+      expect(stepsOf(secondary)['60%']).toEqual({ transform: 'translateX(57.5%) scaleX(0.01)' })
+      expect(stepsOf(dash)['100%']).toEqual({ opacity: '1', transform: 'translateX(-200px)' })
+      expect(bar).toHaveStyle({ left: '0px', width: '100%' })
     })
   })
 

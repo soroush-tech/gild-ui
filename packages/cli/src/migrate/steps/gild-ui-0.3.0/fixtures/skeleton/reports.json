@@ -1,0 +1,20 @@
+[
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/print.ts",
+    "line": 12,
+    "id": "LEN-001"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/print.ts",
+    "line": 7,
+    "id": "SKEL-001"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "src/print.ts",
+    "line": 12,
+    "id": "SKEL-001"
+  }
+]

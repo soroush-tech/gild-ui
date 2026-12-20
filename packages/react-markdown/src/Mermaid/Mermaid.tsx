@@ -1,7 +1,9 @@
+'use client'
+
 import { useEffect, useId, useState } from 'react'
 import type { Theme } from '@gild-ui/core/theme'
 import { useTheme } from '@gild-ui/react'
-import { CodeBlock } from '../CodeBlock'
+import { CodeBlock } from '../CodeBlock/CodeBlock'
 import { DiagramViewer, type DiagramViewerProps } from './DiagramViewer'
 
 /** DiagramViewer props a consumer may set - `svg` and `fill` are managed internally. */

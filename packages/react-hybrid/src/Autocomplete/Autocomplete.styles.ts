@@ -7,6 +7,7 @@ import { elevationStyle } from '../base/elevation'
 import {
   at,
   state,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -107,7 +108,7 @@ const frame: SharedStyleFunction<StyleTheme, AutocompleteRootStyleProps> = ({
       display: isFullWidth || isInField ? 'flex' : 'inline-flex',
       ...(isInField && !isFullWidth && { width: 'fit-content' }),
       minWidth,
-      transition: 'border-color 0.15s ease',
+      ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
       color: autocompleteTone(theme, { color, textColor }),
       fontFamily: theme.fonts.body,
       lineHeight: theme.lineHeights.base,

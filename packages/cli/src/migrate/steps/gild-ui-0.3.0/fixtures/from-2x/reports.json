@@ -1,0 +1,20 @@
+[
+  {
+    "step": "gild-ui-0.1.0",
+    "path": "package.json",
+    "line": 1,
+    "id": "SET-001"
+  },
+  {
+    "step": "gild-ui-0.2.0",
+    "path": "src/App.tsx",
+    "line": 14,
+    "id": "CMP-012"
+  },
+  {
+    "step": "gild-ui-0.3.0",
+    "path": "package.json",
+    "line": 7,
+    "id": "MCP-002"
+  }
+]

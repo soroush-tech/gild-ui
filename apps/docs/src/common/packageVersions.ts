@@ -1,5 +1,6 @@
 import cliPkg from 'packages/cli/package.json'
 import corePkg from 'packages/core/package.json'
+import mcpPkg from 'packages/mcp/package.json'
 import markdownPkg from 'packages/react-markdown/package.json'
 import reactPkg from 'packages/react/package.json'
 import reactHybridPkg from 'packages/react-hybrid/package.json'
@@ -32,4 +33,5 @@ export const PACKAGE_VERSIONS: Record<DocsSection, string> = {
   'react-native-markdown': reactNativeMarkdownPkg.version,
   'react-hybrid': reactHybridPkg.version,
   cli: cliPkg.version,
+  mcp: mcpPkg.version,
 }

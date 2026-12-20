@@ -1,5 +1,12 @@
 import type { AppVersion, MigrationStep } from './step'
-import { compareVersions, matchesRange, toDeclaredRange } from './versions'
+import {
+  compareVersions,
+  isVersion,
+  matchesRange,
+  readRangeMinimum,
+  toAppRange,
+  toDeclaredRange,
+} from './versions'
 
 /** The steps to run, in order; or why there are none, with the exit code that goes with it. */
 export type ChainResult = { chain: MigrationStep[] } | { message: string; code: number }
@@ -25,9 +32,26 @@ export function endOf(step: MigrationStep, current: { package: string }): AppVer
 export const orderSteps = (steps: readonly MigrationStep[]): MigrationStep[] =>
   [...steps].sort((a, b) => compareVersions(a.to.version, b.to.version))
 
-/** `step`, ending on `version`, a prerelease of its own: what it adds of its scope at its version follows. */
-function endOnPrerelease(step: MigrationStep, version: string): MigrationStep {
-  const ownRange = toDeclaredRange(step.to.version)
+/** The release a version is of: `0.3.0` for `0.3.0-alpha.1`, and for `0.3.0`. */
+const releaseOf = (version: string) => version.split('-')[0]
+
+/**
+ * Whether `step` is on the way to `target`: it ends on it or before it, or `target` is a prerelease
+ * of its version (`0.3.0-alpha.1` of `0.3.0`), which holds its changes already.
+ */
+const leadsTo = (step: MigrationStep, target: string) =>
+  compareVersions(step.to.version, target) <= 0 || releaseOf(target) === step.to.version
+
+/** The last step on the way to `target`, the one the chain ends with; none when every step ends after it. */
+const lastStepTo = (steps: readonly MigrationStep[], target: string) =>
+  orderSteps(steps).findLast((step) => leadsTo(step, target))
+
+/**
+ * `step`, ending on `version`: a later version, or a prerelease of its own. What it adds or updates
+ * of its scope at its own version (a family released together) follows, in the range style it was
+ * written in, and a prerelease exactly, as `^0.1.0` admits none.
+ */
+function endOnTarget(step: MigrationStep, version: string): MigrationStep {
   const scope = `${step.to.package.split('/')[0]}/`
   return {
     ...step,
@@ -38,60 +62,98 @@ function endOnPrerelease(step: MigrationStep, version: string): MigrationStep {
         .map((change) =>
           change.kind === 'dependency' &&
           change.action !== 'remove' &&
-          change.range === ownRange &&
+          readRangeMinimum(change.range) === step.to.version &&
           change.name.startsWith(scope)
-            ? { ...change, range: version }
+            ? { ...change, range: toAppRange(version, change.range) }
             : change
         ),
   }
 }
 
 /**
- * The steps, with a `--to` taken in: a prerelease of the version a step ends on (`0.1.0-alpha.4` of
- * `0.1.0`) makes that step end on it, and the packages of its scope it adds at its own version
- * (`^0.1.0`: a family released together) take the prerelease exactly, as `^0.1.0` admits no
- * prerelease. Any other `target` leaves the steps as they are.
+ * The steps, with a `--to` taken in: the last step on the way to `target` (one that ends on it or
+ * before it, or whose version `target` is a prerelease of) ends on `target` itself, so the family's
+ * ranges are set to it. `--to 0.2.1` runs the steps up to 0.2.0's and sets `0.2.1`; `--to
+ * 0.3.0-alpha.1` runs 0.3.0's, as the alpha holds its changes, and sets the prerelease exactly. No
+ * target, one a step ends on, or one before every step leaves the steps as they are.
  */
 export function targetSteps(steps: readonly MigrationStep[], target?: string): MigrationStep[] {
-  const release = target?.split('-')[0]
-  if (target === undefined || release === target) return [...steps]
-  return steps.map((step) => (step.to.version === release ? endOnPrerelease(step, target) : step))
+  if (target === undefined || !isVersion(target)) return [...steps]
+  const last = lastStepTo(steps, target)
+  if (!last || last.to.version === target) return [...steps]
+  return steps.map((step) => (step === last ? endOnTarget(step, target) : step))
 }
 
 /**
  * The steps that take an app from `from` to `target` (the latest step's version when not given):
- * from the app's package and version, the step whose `from` matches, then from where that step
- * ends, until the target. Returns the steps in order, or why there are none: the app is already
- * there (code 0), or no step starts from where it is, or none ends at the target (code 1).
+ * every step on the way, the last one ending on the target (`targetSteps`), from the app's package
+ * and version, the step whose `from` matches, then from where that step ends, until the target.
+ * Returns the steps in order, or why there are none: the app is already there, or has taken every
+ * step on the way (code 0), or the target is not a version, before every step or before the app,
+ * or no step starts from where the app is (code 1).
  */
 export function buildChain(
   steps: readonly MigrationStep[],
   from: AppVersion,
   target?: string
 ): ChainResult {
-  const ordered = orderSteps(steps)
-  const goal = target ?? ordered.at(-1)!.to.version
-  const goalStep = ordered.find((step) => step.to.version === goal)
-  if (!goalStep) {
-    const versions = ordered.map((step) => step.to.version).join(', ')
+  if (target !== undefined && !isVersion(target)) {
     return {
-      message: `migrate has no step that ends at ${goal}. Versions it moves to: ${versions}.`,
+      message: `migrate cannot read the version ${target}: give one exact version, as 0.3.0 or 0.3.0-alpha.1.`,
       code: 1,
     }
   }
+  const goal = target ?? orderSteps(steps).at(-1)!.to.version
+  const last = lastStepTo(steps, goal)
+  if (!last) return { message: describeBeforeEveryStep(steps, goal), code: 1 }
   // The app is on the goal's package, or on one of the family the goal's step moves in place.
-  const isOnGoal = (name: string) => endOf(goalStep, { package: name }).package === name
-  const isThere = (current: { package: string; version: string }) =>
+  const isOnGoal = (name: string) => endOf(last, { package: name }).package === name
+  const isThere = (current: AppVersion) =>
     isOnGoal(current.package) && compareVersions(current.version, goal) >= 0
-  const release = goal.split('-')[0]
-  if (!isThere(from) && isOnGoal(from.package) && from.version.split('-')[0] === release) {
-    // A prerelease of the target: the step that ends there has run, and only the range moves.
+  if (target !== undefined && isOnGoal(from.package) && compareVersions(from.version, goal) > 0) {
     return {
-      message: `Already on ${from.package} ${from.version}, a prerelease of ${release}: migrate has nothing to do. Set ${from.package}, and the packages released with it, to ${toDeclaredRange(goal)} and install.`,
-      code: 0,
+      message: `migrate moves an app forward only: it is on ${from.package} ${from.version}, past ${goal}.`,
+      code: 1,
     }
   }
-  let current: { package: string; version: string } = from
+  const taken = !isThere(from) && isOnGoal(from.package) && describeTaken(from, last, goal)
+  if (taken) return { message: taken, code: 0 }
+  return walkChain(orderSteps(targetSteps(steps, goal)), from, goal, isThere)
+}
+
+/** Why no chain reaches `goal`: it is before the version of every step. */
+function describeBeforeEveryStep(steps: readonly MigrationStep[], goal: string): string {
+  const versions = orderSteps(steps)
+    .map((step) => step.to.version)
+    .join(', ')
+  return `migrate cannot move an app to ${goal}: it is before the first version migrate moves to. Versions it moves to: ${versions}.`
+}
+
+/**
+ * Why an app on the goal's package has nothing to do, or `undefined` when it has: it is on the
+ * version of the last step on the way, past it, or on a prerelease of it, so the steps have run, and
+ * only the ranges move.
+ */
+function describeTaken(from: AppVersion, last: MigrationStep, goal: string): string | undefined {
+  const isPrerelease = from.version.includes('-') && releaseOf(from.version) === last.to.version
+  if (!isPrerelease && compareVersions(from.version, last.to.version) < 0) return undefined
+  const where = isPrerelease
+    ? `a prerelease of ${last.to.version}`
+    : `which has taken every step on the way to ${goal}`
+  return `Already on ${from.package} ${from.version}, ${where}: migrate has nothing to do. Set ${from.package}, and the packages released with it, to ${toDeclaredRange(goal)} and install.`
+}
+
+/**
+ * The steps from where the app is, each the first of `ordered` that starts from where the last one
+ * ends, until the app is there; or why there are none.
+ */
+function walkChain(
+  ordered: readonly MigrationStep[],
+  from: AppVersion,
+  goal: string,
+  isThere: (current: AppVersion) => boolean
+): ChainResult {
+  let current: AppVersion = from
   const chain: MigrationStep[] = []
   while (!isThere(current)) {
     const { package: name, version } = current

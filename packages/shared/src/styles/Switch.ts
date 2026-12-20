@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { alpha } from '@umber-style/core'
 import { themeDefault } from '@gild-ui/core/theme'
 import { createShouldForwardProp, props } from './shouldForwardProp'
@@ -137,7 +138,7 @@ export const switchTrackStyles = ({
         transform: 'translateY(-50%)',
         borderRadius: '999px',
         backgroundColor: trackBg,
-        transition: 'background-color 0.15s ease',
+        ...transition({ property: 'background-color', duration: 150, easing: 'ease' }),
       },
     }
   }
@@ -151,7 +152,7 @@ export const switchTrackStyles = ({
     height: px(metrics.trackHeight),
     borderRadius: '999px',
     backgroundColor: trackBg,
-    transition: 'background-color 0.3s ease',
+    ...transition({ property: 'background-color', duration: 300, easing: 'ease' }),
   }
 }
 
@@ -169,7 +170,7 @@ export interface SwitchThumbStyleProps {
 export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchThumbStyleProps) => {
   const metrics = switchMetrics(size, variant)
   const thumbSize = px(metrics.thumb)
-  const transitionDuration = variant === 'inside' ? '0.3s' : '0.15s'
+  const duration = variant === 'inside' ? 300 : 150
 
   return {
     position: 'absolute' as const,
@@ -181,7 +182,10 @@ export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchTh
     borderRadius: '50%',
     backgroundColor: theme.switch.thumb,
     boxShadow: `0px 2px 1px -1px ${alpha(theme.shadow.color, 0.2)},0px 1px 1px 0px ${alpha(theme.shadow.color, 0.14)},0px 1px 3px 0px ${alpha(theme.shadow.color, 0.12)}`,
-    transition: `transform ${transitionDuration} ease, background-color ${transitionDuration} ease`,
+    ...transitions([
+      transition({ property: 'transform', duration, easing: 'ease' }),
+      transition({ property: 'background-color', duration, easing: 'ease' }),
+    ]),
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',

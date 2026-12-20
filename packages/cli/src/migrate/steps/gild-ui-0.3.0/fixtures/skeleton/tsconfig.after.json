@@ -1,0 +1,20 @@
+{
+  // Gild UI's own types read the themes the step wrote, each with the `base` of its skeleton. The
+  // themes of `print.ts` hold what the step reports and leaves to the person.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "types": [],
+    "paths": {
+      "@gild-ui/core/*": ["../../../../../../../core/dist/*.d.mts"]
+    }
+  },
+  "files": ["after/src/colors.ts", "after/src/themes.ts"]
+}

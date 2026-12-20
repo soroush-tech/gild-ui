@@ -1,7 +1,7 @@
 import { roundToPrecision } from '@gild-ui/core/utils'
 import { getRatingIconColor } from '@gild-ui/shared/styles/Rating'
 import type { StyleTheme as SharedStyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import type { SharedStyleFunction, StyleTheme } from '../engine/styleEngine'
+import { transition, type SharedStyleFunction, type StyleTheme } from '../engine/styleEngine'
 
 // The styles and the arithmetic of Rating: a row of items, each the room of an icon, drawn empty with
 // its filled part over it from its start edge (the whole of it, a part, or none), and a step over each
@@ -88,7 +88,7 @@ export const ratingItemStyles: SharedStyleFunction<StyleTheme, RatingItemProps> 
   height: theme.icon[size],
   transform: isActive ? 'scale(1.2)' : 'none',
   web: {
-    transition: 'transform 0.2s',
+    ...transition({ property: 'transform', duration: 200 }),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
 })

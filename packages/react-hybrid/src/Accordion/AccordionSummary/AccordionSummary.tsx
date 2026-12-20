@@ -1,6 +1,7 @@
 'use client'
 
 import type { ComponentType } from 'react'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { getRegionId, getSummaryId } from '@gild-ui/shared/styles/Accordion'
 import {
   accordionSummaryButtonShouldForwardProp,
@@ -91,7 +92,9 @@ export function AccordionSummary({
       >
         <SummaryContent {...mergeOverrides(slotProps?.content)}>{children}</SummaryContent>
         <SummaryIcon {...mergeOverrides(slotProps?.icon)} isExpanded={isExpanded} aria-hidden>
-          {expandIcon ?? <Icon name="expand_more" size={theme.fontSizes[2]} color="inherit" />}
+          {expandIcon ?? (
+            <Icon name="expand_more" size={lengthInPoints(theme.fontSizes[2])} color="inherit" />
+          )}
         </SummaryIcon>
       </SummaryButton>
     </SummaryHeading>

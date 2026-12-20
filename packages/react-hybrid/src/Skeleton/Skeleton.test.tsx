@@ -1,11 +1,15 @@
 import { resetForTests } from 'umber-style/testing'
 import { darkTheme } from '@gild-ui/core/theme'
+import { skeletonMirroredSweepSteps, skeletonSweepSteps } from '@gild-ui/shared/styles/Skeleton'
 import { animationOf } from '../../test/animation'
+import { overlay } from '../../test/overlay'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
 import { StyleSheet } from '..'
 import { animated } from '../animated'
 import { configure } from '../engine'
+import { keyframes } from '../engine/styleEngine'
+import { skeletonWaveStyles } from './Skeleton.styles'
 import { Skeleton } from '.'
 
 const { faint } = StyleSheet.create({ faint: { opacity: 0.2 } })
@@ -28,13 +32,13 @@ describe('Skeleton', () => {
     vi.restoreAllMocks()
   })
 
-  it('is a block veiled in the colour of the text: a `span` on the web, a view on a phone', () => {
+  it("is a block filled with the theme's skeleton.base: a `span` on the web, a view on a phone", () => {
     renderThemed(<Skeleton data-testid="skeleton" />)
     expect(platform.hostName('skeleton')).toBe(platform.select({ web: 'span', native: 'View' }))
     expect(platform.painted('skeleton')).toMatchObject(
       platform.select<Record<string, unknown>>({
         web: { display: 'block' },
-        native: { overflow: 'hidden', backgroundColor: expect.stringMatching(/^rgba\(/) },
+        native: { overflow: 'hidden', backgroundColor: darkTheme.skeleton.base.toLowerCase() },
       })
     )
   })
@@ -121,6 +125,35 @@ describe('Skeleton', () => {
     expect(animationOf('wave')).toEqual(
       platform.select({ web: expect.stringMatching(/ 1\.6s linear infinite$/), native: undefined })
     )
+  })
+
+  it("sweeps a phone's band, half the skeleton wide at its left, by a transform alone", () => {
+    const theme = darkTheme as unknown as Parameters<typeof skeletonWaveStyles>[0]['theme']
+    // The band sits at the left and moves from just before the skeleton to just past it.
+    expect(skeletonWaveStyles({ theme })).toMatchObject({
+      web: { display: 'none' },
+      native: {
+        position: 'absolute',
+        left: 0,
+        width: '50%',
+        backgroundColor: darkTheme.skeleton.highlight,
+        animationName: keyframes(skeletonSweepSteps),
+      },
+    })
+    // A right-to-left app lays the band's `left` out from the right, as it laid out the `left` the band
+    // once animated: the band sweeps from the right, as it did. The web draws no band.
+    overlay.setRtl()
+    try {
+      expect(skeletonWaveStyles({ theme })).toMatchObject({
+        native: {
+          animationName: keyframes(
+            platform.select({ web: skeletonSweepSteps, native: skeletonMirroredSweepSteps })
+          ),
+        },
+      })
+    } finally {
+      overlay.setLtr()
+    }
   })
 
   it('keeps its own props from the element, and takes the style props, a style and `slotProps`', () => {

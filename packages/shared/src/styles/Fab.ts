@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { get, space } from '@soroush.tech/styled-system'
 import type { FabVariant } from '../props/Fab'
 import type { ButtonSize } from '../props/Button'
@@ -29,24 +30,25 @@ export const fabRootStyles = ({ theme, size, fabVariant, isCollapsed }: FabRootS
   // A fab is as tall as an avatar of its size: the same scale of round things.
   const side = get(theme, `avatar.${size}`)
   const { duration, easing } = theme.transitions
-  const move = (property: string) => `${property} ${duration.standard}ms ${easing.standard}`
+  const move = (property: string) =>
+    transition({ property, duration: duration.standard, easing: easing.standard })
   return {
     height: side,
     // Rises under the pointer, and falls back as it is pressed: a press does not lift it further.
     boxShadow: theme.shadows[6],
     '&:hover:not(:disabled)': { boxShadow: theme.shadows[8] },
     '&:active:not(:disabled)': { boxShadow: theme.shadows[6] },
-    transition: [
-      'background-color',
-      'color',
-      'border-color',
-      'opacity',
-      'box-shadow',
-      'padding-left',
-      'padding-right',
-    ]
-      .map(move)
-      .join(', '),
+    ...transitions(
+      [
+        'background-color',
+        'color',
+        'border-color',
+        'opacity',
+        'box-shadow',
+        'padding-left',
+        'padding-right',
+      ].map(move)
+    ),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     // A target of the least size a finger needs, centred on the fab - the fab is not drawn larger.
     '&::after': {
@@ -89,7 +91,11 @@ export const fabLabelStyles = ({
   display: 'grid',
   gridTemplateColumns: isCollapsed ? '0fr' : '1fr',
   minWidth: 0,
-  transition: `grid-template-columns ${theme.transitions.duration.standard}ms ${theme.transitions.easing.standard}`,
+  ...transition({
+    property: 'grid-template-columns',
+    duration: theme.transitions.duration.standard,
+    easing: theme.transitions.easing.standard,
+  }),
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 })
 

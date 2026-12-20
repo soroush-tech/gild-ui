@@ -1,5 +1,6 @@
 import { StyleSheet } from '..'
 import { h, nextTick, ref } from 'vue'
+import { styleCache } from '../engine'
 import { mountComponent, mountThemed, rulesOf, written } from '../testing/css'
 import { LinearProgress } from '.'
 
@@ -17,8 +18,42 @@ describe('LinearProgress', () => {
     expect(root.attributes('aria-valuenow')).toBeUndefined()
     expect(children).toHaveLength(3)
     expect(rulesOf(children[0].element)).toContain('opacity:0.2')
-    expect(rulesOf(children[1].element)).toMatch(/animation:keyframes-\w+ 2\.1s .* 1\.15s infinite/)
-    expect(rulesOf(children[2].element)).toMatch(/animation:keyframes-\w+ 2\.1s/)
+    expect(rulesOf(children[1].element)).toMatch(
+      /animation-duration:2100ms;.*animation-delay:1150ms;animation-iteration-count:infinite;/
+    )
+    expect(rulesOf(children[2].element)).toMatch(
+      /animation-name:keyframes-\w+;animation-duration:2100ms;/
+    )
+  })
+
+  // The steps of the animation an element runs, as the engine wrote them: each offset and its declarations.
+  const stepsOf = (element: Element) => {
+    const name = /animation-name:(keyframes-\w+)/.exec(rulesOf(element))![1]
+    const { css } = styleCache.extract()
+    const body = new RegExp(String.raw`@keyframes ${name}\{((?:[^{}]*\{[^}]*\})*)\}`).exec(css)![1]
+    return Object.fromEntries(
+      [...body.matchAll(/([\d.]+%)\{([^}]*)\}/g)].map(([, offset, step]) => [offset, step])
+    )
+  }
+
+  it('moves the bars and the dots of a buffer by a transform and an opacity alone', () => {
+    const [, secondary, bar] = parts().children
+    const [dash] = parts({ variant: 'determinate', buffer: true, value: 30 }).children
+    for (const part of [secondary, bar, dash]) {
+      for (const step of Object.values(stepsOf(part.element))) {
+        const properties = step
+          .split(';')
+          .filter(Boolean)
+          .map((line) => line.split(':')[0])
+        expect(properties.every((p) => p === 'transform' || p === 'opacity')).toBe(true)
+      }
+    }
+    expect(stepsOf(bar.element)['0%']).toBe('transform:translateX(-67.5%) scaleX(0.35);')
+    expect(stepsOf(bar.element)['60%']).toBe('transform:translateX(95%) scaleX(0.9);')
+    expect(stepsOf(secondary.element)['0%']).toBe('transform:translateX(-150%) scaleX(2);')
+    expect(stepsOf(secondary.element)['60%']).toBe('transform:translateX(57.5%) scaleX(0.01);')
+    expect(stepsOf(dash.element)['100%']).toBe('opacity:1;transform:translateX(-200px);')
+    expect(rulesOf(bar.element)).toContain('left:0;width:100%;')
   })
 
   it('shows its value as a shifted bar, and says it, while determinate', () => {
@@ -76,6 +111,10 @@ describe('LinearProgress', () => {
     expect(buffer.transform).toBe('translateX(0%)')
     expect(buffer.transition).toBe('transform 0.4s ease-in')
     expect(getComputedStyle(children[2].element).transform).toBe('translateX(-20%)')
+    // The value is written on the bar that reads it: its variable, and nothing else.
+    const bar = children[2].element as HTMLElement
+    expect([...bar.style]).toEqual([expect.stringMatching(/^--gild-value-/)])
+    expect(bar.style.getPropertyValue(bar.style[0])).toBe('80%')
   })
 
   it('sizes the spinning segments through a CSS variable, writing no rule for a value', async () => {
@@ -97,7 +136,9 @@ describe('LinearProgress', () => {
   it('carries two segments of the value along the track while spinning', () => {
     const { children } = parts({ variant: 'determinate', spinning: true, value: 40 })
     const traveler = children[1]
-    expect(rulesOf(traveler.element)).toMatch(/animation:keyframes-\w+ 1\.4s linear infinite/)
+    expect(rulesOf(traveler.element)).toMatch(
+      /animation-duration:1400ms;animation-timing-function:linear;.*animation-iteration-count:infinite;/
+    )
     const [lead, copy] = traveler.findAll('span')
     expect(rulesOf(lead.element)).toMatch(/width:var\(--gild-value-\w+, 40%\)/)
     expect(rulesOf(lead.element)).toContain('left:0')

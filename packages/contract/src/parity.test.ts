@@ -199,7 +199,8 @@ configureVue({ serverTheme: darkTheme })
 // is each reference to it (`aria-controls`, `aria-labelledby`, `for`), so a reference still has to
 // name the element it names in the other. So are the variables of the live values (a thumb's place,
 // an arrow's offset): a class whose rules read one is named by its rules, each such variable named
-// by the order it appears in, so the rules are still compared.
+// by the order it appears in, so the rules are still compared, and so is the value a browser's engine
+// writes on the element that reads one (`style="--gild-value-...: -8px"`).
 const liveVariable = /--gild-value-[\w-]+/g
 const hashOf = (text: string): string =>
   Array.from(text)
@@ -217,16 +218,17 @@ const normalized = (html: string): string => {
   )
   const liveRules = rules.filter((rule) => rule.search(liveVariable) !== -1)
   const variables = new Map<string, string>()
+  const liveName = (variable: string): string => {
+    if (!variables.has(variable)) variables.set(variable, `--live-${variables.size}`)
+    return variables.get(variable)!
+  }
   const liveClass = (className: string): string => {
     const selector = new RegExp(String.raw`\.${className}(?![\w-])`)
     if (!liveRules.some((rule) => selector.test(rule))) return className
     const named = rules
       .filter((rule) => selector.test(rule))
       .join('\n')
-      .replaceAll(liveVariable, (variable) => {
-        if (!variables.has(variable)) variables.set(variable, `--live-${variables.size}`)
-        return variables.get(variable)!
-      })
+      .replaceAll(liveVariable, liveName)
       .replaceAll(className, 'live')
     return `${className.replace(/-[^-]+$/, '')}-live-${hashOf(named)}`
   }
@@ -234,11 +236,14 @@ const normalized = (html: string): string => {
     if (node instanceof Text) return node.data
     if (!(node instanceof Element)) return ''
     if (node.localName === 'link' && node.getAttribute('rel') === 'preload') return ''
+    // By name: the classes name the variables they read before the style that sets them.
     const attributes = Array.from(node.attributes)
+      .sort((one, other) => one.name.localeCompare(other.name))
       .filter(({ name, value }) => name !== 'class' || value.trim() !== '')
       .map(({ name, value }) => {
         if (name === 'class') return `class="${value.split(/\s+/).map(liveClass).sort().join(' ')}"`
-        if (name === 'style') return `style="${value.replace(/;\s*$/, '')}"`
+        if (name === 'style')
+          return `style="${value.replace(/;\s*$/, '').replaceAll(liveVariable, liveName)}"`
         return `${name}="${value
           .split(' ')
           .map((token) => ids.get(token) ?? token)

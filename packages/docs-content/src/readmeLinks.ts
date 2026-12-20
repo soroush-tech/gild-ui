@@ -22,7 +22,7 @@ export const DOCS_URL = 'https://gild-ui.soroush.design'
 export const GITHUB_URL = 'https://github.com/soroush-tech/gild-ui'
 
 /** The sections of the site whose packages' files are pages of it. */
-export type LinkSection = DocsPackage | PlatformSection | 'cli'
+export type LinkSection = DocsPackage | PlatformSection | 'cli' | 'mcp'
 
 /** Where a link of a markdown file lands on the site: a section, and the path in it. */
 export interface LinkTarget {
@@ -30,7 +30,7 @@ export interface LinkTarget {
   path: string
 }
 
-const LINK_SECTIONS: LinkSection[] = ['react', 'markdown', ...platformSectionIds, 'cli']
+const LINK_SECTIONS: LinkSection[] = ['react', 'markdown', ...platformSectionIds, 'cli', 'mcp']
 
 /** The README of a registered component, from the repo's root. */
 export const readmeFileOf = (item: ComponentNavItem): string =>

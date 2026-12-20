@@ -1,16 +1,19 @@
 # Command line
 
-`@soroush.design/cli` holds Gild UI's command line: `init` sets Gild UI up in
+`@gild-ui/cli` holds Gild UI's command line: `init` sets Gild UI up in
 an existing app, `create` starts a new one (RFC #84), and `migrate` moves an app to the latest
-Gild UI (#137). This is the contributor's view. The
+Gild UI (#137). It is in the family's lockstep set (`packages/packages.md`): it shares the
+version of `@gild-ui/react` and is published in the same run, so `@gild-ui/cli` 0.3.0 is the command
+line of Gild UI 0.3.0. Up to 0.3.2 it was `@soroush.design/cli`, with a version of its own; those
+notes are in `release-notes/former/`. This is the contributor's view. The
 user's is [`docs/command-line.md`](./docs/command-line.md), which the docs site's `/cli/` page
 renders; [`README.md`](./README.md) is npm's short page, which points there.
 
 ## One command line, one way in
 
-| Run as                         | Bin                       | The React range it checks                         |
-| ------------------------------ | ------------------------- | ------------------------------------------------- |
-| `npx @soroush.design/cli init` | `packages/cli/src/bin.ts` | The workspace's React package, read at build time |
+| Run as                  | Bin                       | The React range it checks                         |
+| ----------------------- | ------------------------- | ------------------------------------------------- |
+| `npx @gild-ui/cli init` | `packages/cli/src/bin.ts` | The workspace's React package, read at build time |
 
 An app imports from `@gild-ui/react`, so that is what the command installs, at the version it
 was released next to: `src/designSystemPackage.ts` reads it from `packages/react/package.json` when
@@ -20,7 +23,10 @@ an alpha cli. `src/bin.ts` reads the package's name and its React peer range the
 `@gild-ui/react` has no bin and does not depend on this package: an app installs the React
 package and never the command line at run time. This package never depends on the package it
 installs, so there is no cycle; its `type-tests` read that package's built types by path. Build
-and publish the React package before this one, so the version it bundles exists on npm.
+and publish the React package before this one, so the version it bundles exists on npm: it is last
+in the root `lockstep` list, which is the order a run of the family publishes in. Since it shares the
+family's version, the version it installs is its own; it is still read from the React package, as
+before the two shared one.
 
 An app counts as set up when it has `@gild-ui/react` as a dependency.
 
@@ -38,8 +44,8 @@ once, when the files are written. `react-native-svg` is never installed - only t
 (`npx expo install`) picks a version its React Native takes - and a closing line says to add it when
 the app has none. `create` has no starter of React Native. Its fixture is `type-tests/init-hybrid`.
 
-Publish this package first: Gild UI's release names its exact version. CD orders an
-`all` run dependencies-first.
+The bin is `soroush-design`, the name it had under the former package, so scripts that call it keep
+working; `npx @gild-ui/cli` runs it, as the package has no other bin.
 
 ## Layout
 
@@ -57,9 +63,10 @@ Publish this package first: Gild UI's release names its exact version. CD orders
   only in the standard shape and prints the lines to add for any other.
 - `src/apply/` writes the plan, taking every change back when a write fails.
 - `src/templates/` holds the files `init` writes. Each starts with `MARKER`
-  (`// Set up by Gild UI (@soroush.design/cli init).`), which is how a second run tells its own files
-  from the app's. A file that starts with an earlier marker, `// Set up by @gild-ui/react init.`, the
-  former library name or `@soroush.tech/design-system`, is still init's own.
+  (`// Set up by Gild UI (@gild-ui/cli init).`), which is how a second run tells its own files
+  from the app's. A file that starts with an earlier marker, `// Set up by Gild UI (@soroush.design/cli init).`,
+  `// Set up by @gild-ui/react init.`, the former library name or `@soroush.tech/design-system`, is
+  still init's own.
 - `src/migrate/` runs `migrate`: `migrate.ts` is the runner, `steps/` holds the steps.
 - `src/closing.ts` holds the lines both commands end on: the fonts, and the agent suggestions.
 - `src/registry.ts` is `--tag` of `init` and `create`: the version of an npm tag (`alpha`, `rc`), or
@@ -220,17 +227,22 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
 2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from where the app starts, the step
    whose `from` matches (`startPackages`: its package, or one of its family), then from where it
    ends (`endOf`), until the target: every step from the oldest, none skipped, each on what the one
-   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> ...`).
-   No step for the version is a message: already there (status `nothing`), a version no step starts from, or a
-   `--to` no step ends at (status `refused`). A `--to` that is a prerelease of a step's version
-   (`0.1.0-alpha.4` of `0.1.0`, `targetSteps`) makes that step end on it: the app's package and the
-   packages of its scope the step adds at its own version (`^0.1.0`) take the prerelease exactly,
-   since `^0.1.0` admits none. An app already on a prerelease of the target (`0.1.0-alpha.4`, target
-   `0.1.0`) has no step to take: the message (status `nothing`) says to set the range by hand.
+   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> 0.3.0 -> ...`).
+   **A `--to`** (`targetSteps`) takes every step on the way to it - one that ends on it or before it,
+   or whose version it is a prerelease of (`0.3.0-alpha.1` of `0.3.0`: the alpha holds the step's
+   changes) - and makes the last of them end on the target (`endOnTarget`): the app's package and the
+   packages of its scope the step adds or updates at its own version take the target, in the range
+   style they were written in, and a prerelease exactly, since `^0.1.0` admits none. `--to 0.2.1`
+   runs the steps up to 0.2.0's and sets `^0.2.1`; `--to 0.2.1-alpha.0` the same steps, and
+   `0.2.1-alpha.0`. No step for the version is a message: already there (status `nothing`); a version
+   no step starts from, a `--to` that is no version, before the first step, or before the version the
+   app is on (status `refused`). An app already on a prerelease of the last step's version (`0.1.0-alpha.4`,
+   target `0.1.0`), or past it with a later target (on `0.3.0`, `--to 0.3.1`), has no step to take:
+   the message (status `nothing`) says to set the range by hand.
 3. **Plan** (`simulate.ts`): every step's `plan(app)` runs in memory on the app as the steps before
    it leave it, so step 2 reads step 1's edits; nothing is written between steps. After a step's
-   own changes the runner moves the app to the step's `to`: its package takes `^to.version` in the
-   section the former one was in, and the former one goes (unless the step adds it itself, to keep
+   own changes the runner moves the app to the step's `to`: its package takes `to.version` in the
+   section and range style the former one was in, and the former one goes (unless the step adds it itself, to keep
    it). A step whose `from.package` is a list - a family released at one version, `to.package` among
    them, as `gild-ui-0.2.0` - moves in place: the runner sets `to.package` and the app's own package
    where the app lists them, the step the rest of the family, and the app is on its own package
@@ -316,6 +328,14 @@ file and line that need a person, with a `code`: the stable id of its kind, whic
 `fixtures/after`), import it in `steps/index.ts`, and test it on the fixtures' app. The runner's
 own tests use two steps of a fake package, `src/migrate/testSteps.ts`, never in the registry.
 
+**Every range is written in the app's style** (#333): `rangeFor(app, name, version, like?)` of
+`versions.ts`, which the runner and every step use, keeps the prefix of the range the app lists `name`
+at - or `like`, the package it takes the place of - so an exact version stays exact, `~` stays `~` and
+`^` stays `^`; a package the app does not list, or lists at a range of another form (`latest`,
+`workspace:*`), takes what the app's `.npmrc` gives a new package (`readNpmrcPrefix`: `save-exact=true`
+exact, `save-prefix`, else `^`). A prerelease is written exactly. A step never writes `^${VERSION}`
+itself.
+
 **The first step, `gild-ui-0.1.0` (#176),** is the model of a large one: `steps/gild-ui-0.1.0/README.md`
 says what it edits and reports. It reads each file with `@babel/parser` (a development dependency
 that `tsdown` bundles, so the command line has none to install) and edits ranges of the original
@@ -324,6 +344,12 @@ they cannot drift; its fixtures (`fixtures/<name>/before`, `after`, `reports.jso
 earlier version, excluded from lint, format, the type check and the coverage of this package, and
 `pnpm test:types` type-checks the `after` of two of them against the built packages. The names of the
 previous engine's packages live in that step's `data.ts` and its fixtures, nowhere else.
+
+**Each later step is its folder's `README.md`:** `gild-ui-0.2.0` moves the family in place and
+reports each `TransferList`; `gild-ui-0.3.0` moves the family in place and the MCP server to
+`@gild-ui/mcp` and its new address, editing `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json`
+(read by path: `listAppFiles` lists no hidden file) as JSON ranges, and the command line to
+`@gild-ui/cli` (`cli.ts`), and grows as 0.3 lands.
 
 **The rule (#177):** a breaking release of the Gild UI family ships a `migrate` step that
 targets it, so an app on any earlier version reaches the latest by running the steps in order.

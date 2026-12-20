@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
@@ -62,7 +63,7 @@ const valueBar = (percent: number, easing: LinearProgressEasing, tone: string) =
   left: 0,
   width: `${percent}%`,
   backgroundColor: tone,
-  transition: `width 0.4s ${easing}`,
+  ...transition({ property: 'width', duration: 400, easing }),
 })
 
 const LinearProgressTrack = styled('div', options('track', 'LinearProgressTrack'))<PartProps>(track)

@@ -37,7 +37,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 // The React package an app depends on and imports from, whose React range `create` reads, and the
 // command line that runs `create`: built, never packed, since an app does not install it.
 const APP_PACKAGE = '@gild-ui/react'
-const CLI_PACKAGE = '@soroush.design/cli'
+const CLI_PACKAGE = '@gild-ui/cli'
 const APP = 'smokeApp'
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')

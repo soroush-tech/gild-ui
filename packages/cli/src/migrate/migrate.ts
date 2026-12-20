@@ -210,7 +210,7 @@ async function migrate(
   const goal = options.to ?? orderSteps(targeted).at(-1)!.to.version
   const goalStep = targeted.find((step) => step.to.version === goal)
   report.to = goalStep ? endOf(goalStep, detected) : null
-  const result = buildChain(targeted, detected, options.to)
+  const result = buildChain(steps, detected, options.to)
   if ('message' in result) {
     if (result.code !== 0) return refuse(result.message)
     io.write(`${result.message}\n`)

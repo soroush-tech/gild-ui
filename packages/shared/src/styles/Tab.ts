@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { alpha, negate } from '@umber-style/core'
 import { get } from '@soroush.tech/styled-system'
 import { createShouldForwardProp } from './shouldForwardProp'
@@ -214,7 +215,7 @@ export const tabRootStyles =
           radius: String(radius),
           direction,
         })),
-      transition: 'background-color 0.12s ease',
+      ...transition({ property: 'background-color', duration: 120, easing: 'ease' }),
       ...(isDisabled
         ? {}
         : { '&:hover': { backgroundColor: isBoxed ? raised : alpha(main, 0.08) } }),

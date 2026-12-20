@@ -61,7 +61,7 @@ jobs:
 
       # Bakes the component READMEs, guides, and token contract into the Worker bundle.
       - name: Generate the content bundle
-        run: pnpm --filter @soroush.design/mcp gen
+        run: pnpm --filter @gild-ui/mcp gen
 
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
@@ -72,8 +72,9 @@ jobs:
           command: deploy
 
       # A deploy that answers is not a deploy that works: the landing page and a real MCP
-      # initialize request must both come back. The custom domain can take a moment to start
-      # answering after the first deploy, so each is retried.
+      # initialize request at the root must both come back, and the former endpoint, /mcp, must
+      # still answer one. The custom domain can take a moment to start answering after the first
+      # deploy, so each is retried.
       - name: Check the deployed server
         run: |
           # Each check is a request and a look at what came back, and the retry covers both: a
@@ -89,10 +90,12 @@ jobs:
           }
           landing_page() {
             body=$(curl --connect-timeout 5 --max-time 15 -fsS https://mcp.gild-ui.soroush.design/) \
-              && grep -q "MCP server" <<<"$body"
+              && grep -q "MCP server (@gild-ui/mcp " <<<"$body"
           }
+          # The argument is the path: the root, or /mcp.
           mcp_initialize() {
-            body=$(curl --connect-timeout 5 --max-time 15 -fsS https://mcp.gild-ui.soroush.design/mcp \
+            local endpoint_path="$1"
+            body=$(curl --connect-timeout 5 --max-time 15 -fsS "https://mcp.gild-ui.soroush.design$endpoint_path" \
               -H 'Content-Type: application/json' \
               -H 'Accept: application/json, text/event-stream' \
               -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"cd-mcp","version":"0"}}}') \
@@ -100,5 +103,7 @@ jobs:
           }
           check landing_page \
             || { echo "::error::the landing page is not the MCP server's"; exit 1; }
-          check mcp_initialize \
-            || { echo "::error::the MCP endpoint did not answer initialize"; exit 1; }
+          check mcp_initialize / \
+            || { echo "::error::the MCP endpoint at the root did not answer initialize"; exit 1; }
+          check mcp_initialize /mcp \
+            || { echo "::error::the former MCP endpoint, /mcp, did not answer initialize"; exit 1; }

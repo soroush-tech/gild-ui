@@ -56,7 +56,8 @@ export interface ThemeShape {
   fonts: OpenScale<ThemeFonts>
   lineHeights: OpenScale<ThemeLineHeights>
   letterSpacings: OpenScale<ThemeLetterSpacings>
-  fontSizes: number[]
+  /** Font sizes in px, written with `px()` (`px(12, 14, 16)`). A bare number still compiles: the engine gives it px on the web. */
+  fontSizes: (number | string)[]
   radii: OpenScale<ThemeRadii>
   borderWidths: OpenScale<ThemeBorderWidths>
   avatar: OpenScale<ThemeAvatarSizes>

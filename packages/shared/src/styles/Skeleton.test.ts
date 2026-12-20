@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { darkTheme, type StyleTheme } from '../theme/themes'
 import {
   skeletonContentStyles,
+  skeletonMirroredSweepSteps,
   skeletonPulse,
   skeletonReducedMotion,
   skeletonShouldForwardProp,
   skeletonStyles,
+  skeletonSweepSteps,
   skeletonWidth,
 } from './Skeleton'
 
@@ -14,9 +16,10 @@ const theme = darkTheme as unknown as StyleTheme
 const [base, shape, radius, circular, animation, dimension] = skeletonStyles
 
 describe('the styles of Skeleton', () => {
-  it('is a block veiled in the color of the text', () => {
-    expect(base({ theme })).toMatchObject({ display: 'block' })
-    expect(base({ theme }).backgroundColor).toBeTruthy()
+  it("is a block filled with the theme's skeleton.base, whatever the colour of its text", () => {
+    expect(base({ theme })).toEqual({ display: 'block', backgroundColor: darkTheme.skeleton.base })
+    const green = { ...theme, text: { ...theme.text, primary: theme.palette.success.main } }
+    expect(base({ theme: green }).backgroundColor).toBe(darkTheme.skeleton.base)
   })
 
   it('takes the radius of its shape, of the prop, and of a circle last', () => {
@@ -32,9 +35,16 @@ describe('the styles of Skeleton', () => {
 
   it('pulses, waves, or stands still, and stands still for reduced motion', () => {
     expect(animation({ theme, animation: 'pulse' })).toBe(skeletonPulse)
-    expect(skeletonPulse.animation).toMatch(/ 2s ease-in-out infinite$/)
+    expect(skeletonPulse).toMatchObject({
+      animationDuration: 2000,
+      animationTimingFunction: 'ease-in-out',
+      animationIterationCount: 'infinite',
+    })
     expect(animation({ theme, animation: 'wave' })).toMatchObject({
       backgroundAttachment: 'fixed',
+      animationDuration: 1600,
+      animationTimingFunction: 'linear',
+      animationIterationCount: 'infinite',
       backgroundImage: `linear-gradient(90deg, transparent, ${darkTheme.skeleton.highlight}, transparent)`,
     })
     expect(animation({ theme, animation: false })).toEqual({})
@@ -64,6 +74,24 @@ describe('the styles of Skeleton', () => {
     expect(skeletonWidth(undefined, false)).toBeUndefined()
     expect(skeletonWidth(30, true)).toBe(30)
     expect(skeletonContentStyles).toEqual({ visibility: 'hidden', display: 'block' })
+  })
+
+  it("sweeps a phone's band, half the skeleton wide, by a transform alone", () => {
+    // A percent of the band's own width, which is half the skeleton's: -100% and 200% put it at -50%
+    // and 100% of the skeleton, where `left` ran from and to.
+    expect(skeletonSweepSteps).toEqual({
+      from: { transform: 'translateX(-100%)' },
+      to: { transform: 'translateX(200%)' },
+    })
+    // Laid out from the right, the band sits at the right and sweeps to the left, over the same span.
+    expect(skeletonMirroredSweepSteps).toEqual({
+      from: { transform: 'translateX(100%)' },
+      to: { transform: 'translateX(-200%)' },
+    })
+    const properties = [skeletonSweepSteps, skeletonMirroredSweepSteps].flatMap((steps) =>
+      Object.values(steps).flatMap((step) => Object.keys(step))
+    )
+    expect(new Set(properties)).toEqual(new Set(['transform']))
   })
 
   it('keeps its own props from the element', () => {

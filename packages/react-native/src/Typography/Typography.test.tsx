@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
@@ -13,7 +14,7 @@ describe('Typography', () => {
     renderThemed(<Typography data-testid="text">Hello</Typography>)
     expect(document.querySelector('[data-host="Text"]')?.textContent).toBe('Hello')
     expect(painted('text')).toMatchObject({
-      fontSize: darkTheme.fontSizes[darkTheme.typography.body1.fontSize ?? 0],
+      fontSize: lengthInPoints(darkTheme.fontSizes[darkTheme.typography.body1.fontSize ?? 0]),
     })
   })
 
@@ -107,7 +108,7 @@ describe('Typography', () => {
         </Typography>
       )
       expect(painted('outer').color).toBe(darkTheme.text.secondary)
-      expect(painted('inner')).not.toHaveProperty('color')
+      expect(painted('inner').color).toBe(darkTheme.text.secondary)
     })
   })
 })

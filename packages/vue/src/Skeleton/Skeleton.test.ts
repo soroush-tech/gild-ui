@@ -9,15 +9,17 @@ const rulesFor = (props: Record<string, unknown> = {}) =>
   rulesOf(mountComponent(Skeleton, props).find('span').element)
 
 describe('Skeleton', () => {
-  it('is an empty span veiled in the color of the text, a line high, that pulses', () => {
+  it("is an empty span filled with the theme's skeleton.base, a line high, that pulses", () => {
     const root = mountComponent(Skeleton).find('span')
     expect(root.element.childNodes).toHaveLength(0)
     const rules = rulesOf(root.element)
     expect(rules).toContain('display:block')
-    expect(rules).toMatch(/background-color:.*--gild-text-primary/)
+    expect(rules).toContain('background-color:var(--gild-skeleton-base)')
     expect(rules).toContain('border-radius:var(--gild-radii-sm)')
     expect(rules).toContain('height:auto')
-    expect(rules).toMatch(/animation:keyframes-\w+ 2s ease-in-out infinite/)
+    expect(rules).toMatch(
+      /animation-duration:2000ms;animation-timing-function:ease-in-out;.*animation-iteration-count:infinite;/
+    )
   })
 
   it('takes the shape of its variant, and a radius of the theme', () => {
@@ -31,8 +33,10 @@ describe('Skeleton', () => {
   it('waves across the page, or stands still', () => {
     const wave = rulesFor({ animation: 'wave' })
     expect(wave).toContain('background-attachment:fixed')
-    expect(wave).toMatch(/animation:keyframes-\w+ 1\.6s linear infinite/)
-    expect(rulesFor({ animation: false })).not.toContain('animation:keyframes')
+    expect(wave).toMatch(
+      /animation-duration:1600ms;animation-timing-function:linear;.*animation-iteration-count:infinite;/
+    )
+    expect(rulesFor({ animation: false })).not.toContain('animation-name:keyframes')
   })
 
   it('takes the size given', () => {

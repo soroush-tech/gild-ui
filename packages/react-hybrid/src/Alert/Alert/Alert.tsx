@@ -8,6 +8,7 @@ import {
   alertShouldForwardProp,
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { BaseInline, BasePressable, BaseView, ColorScope, TextScope } from '../../base'
 import { multiply, useTheme } from '../../engine/styleEngine'
 import { useDefaultProps } from '../../hooks/useDefaultProps'
@@ -93,7 +94,7 @@ export function Alert({
   )
   const hasAction = action !== undefined || onClose !== undefined
   const tone = alertTone(theme, severity, variant)
-  const textSize = theme.fontSizes[1]
+  const textSize = lengthInPoints(theme.fontSizes[1])
 
   return (
     <AlertRoot

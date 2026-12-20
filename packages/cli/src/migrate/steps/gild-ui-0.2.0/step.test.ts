@@ -9,6 +9,7 @@ import { filterAppFiles } from '../../../detect/ignore'
 import { buildChain, startPackages } from '../../chain'
 import { detectStart } from '../../detectVersion'
 import { planChain } from '../../simulate'
+import { compareVersions } from '../../versions'
 import { runMigrate } from '../../migrate'
 import { STEPS } from '../index'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
@@ -39,6 +40,43 @@ function runOver(tree: Tree) {
   return { tree: after, reports, messages: result.reports.map(({ message }) => message) }
 }
 
+describe('a --to past this step', () => {
+  // soroush.tech ran `migrate --to 0.2.1-alpha.0` on an app of 0.1.0, pinned exactly, and got "no
+  // step ends at 0.2.1-alpha.0" (exit 1); then a run that went through rewrote the pin as `^0.2.0`.
+  it('runs this step and sets the family to the target, a prerelease exactly and a release in the app style', () => {
+    const tree: Tree = {
+      'package.json': JSON.stringify({
+        dependencies: { '@gild-ui/react': '0.1.0', '@gild-ui/core': '~0.1.0', react: '^19.3.1' },
+      }),
+    }
+    const disk = { readFile: (path: string) => tree[path], listFiles: () => Object.keys(tree) }
+    const start = { package: '@gild-ui/react', version: '0.1.0' }
+    const movedTo = (target: string) => {
+      const result = buildChain(STEPS, start, target)
+      const chain = 'chain' in result ? result.chain : []
+      const plans = planChain(chain, disk, PM, start)
+      return {
+        ids: chain.map(({ id }) => id),
+        dependencies: JSON.parse(plans.at(-1)!.plan.edits[0].after).dependencies,
+      }
+    }
+    expect(movedTo('0.2.1-alpha.0')).toEqual({
+      ids: ['gild-ui-0.2.0'],
+      dependencies: {
+        '@gild-ui/core': '0.2.1-alpha.0',
+        '@gild-ui/react': '0.2.1-alpha.0',
+        react: '^19.3.1',
+      },
+    })
+    expect(movedTo('0.2.1').dependencies).toEqual({
+      '@gild-ui/core': '~0.2.1',
+      '@gild-ui/react': '0.2.1',
+      react: '^19.3.1',
+    })
+    expect(movedTo('0.3.0-alpha.1').ids).toEqual(['gild-ui-0.2.0', 'gild-ui-0.3.0'])
+  })
+})
+
 describe('the step', () => {
   it('starts from any package of the family at 0.1, ends on 0.2.0, and is in the registry', () => {
     expect(step.from).toEqual({ package: ['@gild-ui/react', ...FAMILY], range: '0.1.x' })
@@ -47,9 +85,9 @@ describe('the step', () => {
     expect(STEPS).toContain(step)
   })
 
-  it('moves each package of the family the app lists, in its own section, and edits no file', () => {
+  it('moves each package of the family the app lists, in its own section and range style, and edits no file', () => {
     const packageJson = {
-      dependencies: { '@gild-ui/vue': '^0.1.0', '@gild-ui/core': '^0.1.0' },
+      dependencies: { '@gild-ui/vue': '^0.1.0', '@gild-ui/core': '0.1.0' },
       devDependencies: { '@gild-ui/vue-markdown': '~0.1.0' },
     }
     const changes = step.plan({
@@ -59,12 +97,11 @@ describe('the step', () => {
       listFiles: () => ['src/main.ts'],
     })
     expect(changes).toEqual(
-      ['@gild-ui/core', '@gild-ui/vue', '@gild-ui/vue-markdown'].map((name) => ({
-        kind: 'dependency',
-        action: 'update',
-        name,
-        range: '^0.2.0',
-      }))
+      [
+        ['@gild-ui/core', '0.2.0'],
+        ['@gild-ui/vue', '^0.2.0'],
+        ['@gild-ui/vue-markdown', '~0.2.0'],
+      ].map(([name, range]) => ({ kind: 'dependency', action: 'update', name, range }))
     )
     expect(FAMILY).not.toContain('@gild-ui/react')
   })
@@ -119,7 +156,10 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
       [json.dependencies?.[pkg], json.devDependencies?.[pkg]].filter(Boolean)
     )
     expect(ranges.length).toBeGreaterThan(0)
-    expect(new Set(ranges)).toEqual(new Set(['^0.2.0']))
+    // Each in the app's range style, at the step's version.
+    expect(new Set(ranges.map((range: string) => range.replace(/^[~^]/, '')))).toEqual(
+      new Set(['0.2.0'])
+    )
     const [result] = planChain(
       [step],
       { readFile: (path) => outcome.tree[path], listFiles: () => Object.keys(outcome.tree).sort() },
@@ -147,6 +187,9 @@ describe.each(NAMES)('the step over the fixture %s', (name) => {
   })
 })
 
+/** The steps up to this one: the later ones have fixtures of their own that take this step on the way. */
+const UP_TO_THIS = STEPS.filter(({ to }) => compareVersions(to.version, step.to.version) <= 0)
+
 // Apps half moved: on `@soroush.tech/design-system` 2.x and on a Gild UI 0.1 package, `@gild-ui/vue`
 // (half-moved) or `@gild-ui/react` (half-moved-react: a file still imports the old package, so the
 // first step is not taken, though the app lists the package it ends on). The runner starts from the
@@ -161,8 +204,8 @@ describe.each(['half-moved', 'half-moved-react'])(
     const before = readTree(join(folder, 'before'))
     const listFiles = (tree: Tree) => () =>
       filterAppFiles(Object.keys(tree).sort(), (path) => tree[path])
-    const start = detectStart(createTestApp(before), JSON.parse(before['package.json']), STEPS)
-    const result = buildChain(STEPS, start as { package: string; version: string })
+    const start = detectStart(createTestApp(before), JSON.parse(before['package.json']), UP_TO_THIS)
+    const result = buildChain(UP_TO_THIS, start as { package: string; version: string })
     const chain = 'chain' in result ? result.chain : []
     const plans = planChain(
       chain,
@@ -208,7 +251,11 @@ describe.each(['half-moved', 'half-moved-react'])(
       const root = createTestApp(before)
       const first = createTestIo(root)
       expect(
-        await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io)
+        await runMigrate(
+          { isConfirmed: true, isDryRun: false, to: undefined },
+          first.io,
+          UP_TO_THIS
+        )
       ).toBe(2)
       expect(first.getOutput()).toContain(
         'from @soroush.tech/design-system 2.2.0 to @gild-ui/react 0.2.0 in 2 steps:'
@@ -216,7 +263,7 @@ describe.each(['half-moved', 'half-moved-react'])(
       expect(readTree(root)).toMatchObject(tree)
       await expectSecondRunChangesNothing(
         root,
-        STEPS,
+        UP_TO_THIS,
         'Already on @gild-ui/react 0.2.0: migrate has nothing to do.\n'
       )
     })

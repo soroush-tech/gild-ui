@@ -35,13 +35,16 @@ describe('Layout', () => {
       expect(aside).not.toContainElement(footer)
   })
 
-  it.each(['/react/markdown/', '/cli/'])('has a version menu in the top bar of %s', (path) => {
-    renderLayout(undefined, path)
-    const bar = screen.getByRole('banner')
-    expect(
-      within(bar).getByRole('button', { name: /Documentation version, v\d+\.\d+\.\d+/ })
-    ).toBeInTheDocument()
-  })
+  it.each(['/react/markdown/', '/cli/', '/mcp/'])(
+    'has a version menu in the top bar of %s',
+    (path) => {
+      renderLayout(undefined, path)
+      const bar = screen.getByRole('banner')
+      expect(
+        within(bar).getByRole('button', { name: /Documentation version, v\d+\.\d+\.\d+/ })
+      ).toBeInTheDocument()
+    }
+  )
 
   it('puts the version menu in the top bar, and reads an empty path as the root', () => {
     renderLayout(undefined, '')

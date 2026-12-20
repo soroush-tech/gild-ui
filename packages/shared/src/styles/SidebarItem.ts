@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { alpha } from '@umber-style/core'
 import { get } from '@soroush.tech/styled-system'
 import type { PressableColor } from '../props/Pressable'
@@ -189,7 +190,7 @@ export const sidebarItemPillStyles = ({
     width: '3.5rem',
     height: '2rem',
     borderRadius: '1rem',
-    transition: 'background-color 150ms',
+    ...transition({ property: 'background-color', duration: 150 }),
     backgroundColor: isSelected && !isPlain ? alpha(main, 0.24) : 'transparent',
   }
 }

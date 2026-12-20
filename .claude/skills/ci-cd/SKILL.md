@@ -53,8 +53,11 @@ Pin every `uses:` by the action's **origin**:
   just after the call.
 - Every install runs `--ignore-scripts`: no lifecycle script at install time, anywhere in CI -
   the packages build with tsdown, which needs none.
-- **`ci-ok`** is the single branch-protection check: `if: always()`, fails only on a needed
-  job's `failure`/`cancelled`. **Add every new job to its `needs`.**
+- **`ci-ok`** is the single branch-protection check: `if: ${{ !cancelled() }}`, fails only on a
+  needed job's `failure`/`cancelled` (a timed-out job), and is skipped when a newer commit cancels
+  the whole run - `always()` would start it in the cancelled run and paint the old commit red. The
+  same goes for a step that must run after a failure (a cache save): `!cancelled()`, never `always()`.
+  **Add every new job to its `needs`.**
 - Set `timeout-minutes` on every job; matrices use `fail-fast: false`. CI concurrency cancels
   superseded runs; CD does not (`cancel-in-progress: false`).
 
@@ -85,8 +88,13 @@ run `pnpm gen:publish-options` and commit the result.
 
 Manual dispatch with a `package` and a `channel` input (`alpha` | `rc` | `stable` - see the
 `prerelease` skill): `alpha` runs from any branch whose `ci-ok` passed and publishes
-`<target>-alpha.N` under the `alpha` dist-tag; `rc` and `stable` run from `main` only.
-`scripts/prerelease-versions.mjs` computes the versions in the checkout; the root `package.json`'s `lockstep` packages publish together from one dispatch (choose `gild-ui`, or any one of them) (`pnpm check:lockstep` guards their versions, in `lint`). npm **Trusted Publishing** (OIDC id-token per run, no
+`<target>-alpha.N` under the `alpha` dist-tag; `rc` and `stable` run from `main` only. An alpha
+dispatched while CI is still running (or not started yet) waits for the newest `ci-ok` of the
+commit, up to 30 min, instead of failing (the job's `timeout-minutes` is 50 for it). `all` publishes
+every non-private package with an unpublished version except those the root `package.json` lists in
+`publishAlone` (`@soroush.tech/ui-spec`, which has a release rhythm of its own): those go only when
+dispatched by name.
+`scripts/prerelease-versions.mjs` computes the versions in the checkout; the root `package.json`'s `lockstep` packages, the command line among them, publish together from one dispatch (choose `gild-ui`, or any one of them) (`pnpm check:lockstep` guards their versions, in `lint`). npm **Trusted Publishing** (OIDC id-token per run, no
 NPM_TOKEN; `NODE_AUTH_TOKEN` must stay unset). Requires the `cd-packages` environment and the
 npm trusted-publisher config for this repo. Notes come from
 `packages/<pkg>/release-notes/<version>.md` - the run refuses to publish without the file, and

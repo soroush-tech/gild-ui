@@ -1,4 +1,4 @@
-// Set up by Gild UI (@soroush.design/cli init). Your themes: change any value, or add a theme.
+// Set up by Gild UI (@gild-ui/cli init). Your themes: change any value, or add a theme.
 // Every token is listed at https://gild-ui.soroush.design/react/theme/
 import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react-hybrid'

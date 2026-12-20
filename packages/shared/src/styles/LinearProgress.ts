@@ -1,5 +1,5 @@
 import { keyframes, type AnyLiveValue } from '@umber-style/core'
-import { transition } from '@umber-style/motion'
+import { animation, transition } from '@umber-style/motion'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { space, layout } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -72,23 +72,41 @@ export const linearProgressShift = (percent: AnyLiveValue) => ({
   transform: `translateX(calc(${percent} - 100%))`,
 })
 
-const indeterminateBar1 = keyframes({
-  '0%': { left: '-35%', right: '100%' },
-  '60%': { left: '100%', right: '-90%' },
-  '100%': { left: '100%', right: '-90%' },
-})
+// The bars are as wide as the track and move by a transform alone, which the browser composites: no
+// layout and no paint on a frame. A step that was `left: L; right: R` is `translateX((L - R) / 2)
+// scaleX(1 - L - R)` about the middle of the bar: the same part of the track. Both change in step from
+// one step to the next, so the sweep is the same too. With rtl(), the translation turns round, which
+// mirrors it.
 
-const indeterminateBar2 = keyframes({
-  '0%': { left: '-200%', right: '100%' },
-  '60%': { left: '107%', right: '-8%' },
-  '100%': { left: '107%', right: '-8%' },
-})
+/** The steps of the bar of an indeterminate progress. */
+export const linearProgressBarSteps = {
+  '0%': { transform: 'translateX(-67.5%) scaleX(0.35)' }, // left: -35%; right: 100%
+  '60%': { transform: 'translateX(95%) scaleX(0.9)' }, // left: 100%; right: -90%
+  '100%': { transform: 'translateX(95%) scaleX(0.9)' },
+}
 
-const bufferDots = keyframes({
-  '0%': { opacity: 1, backgroundPosition: '0 -23px' },
-  '60%': { opacity: 0, backgroundPosition: '0 -23px' },
-  '100%': { opacity: 1, backgroundPosition: '-200px -23px' },
-})
+/** The steps of the second bar of an indeterminate progress. */
+export const linearProgressSecondaryBarSteps = {
+  '0%': { transform: 'translateX(-150%) scaleX(2)' }, // left: -200%; right: 100%
+  '60%': { transform: 'translateX(57.5%) scaleX(0.01)' }, // left: 107%; right: -8%
+  '100%': { transform: 'translateX(57.5%) scaleX(0.01)' },
+}
+
+/**
+ * The steps of the dotted edge of a buffer: the band of dots, 200px longer than the track, moves back by
+ * 200px, twenty dots, so the dots run as its background once ran.
+ */
+export const linearProgressDotsSteps = {
+  '0%': { opacity: 1, transform: 'translateX(0px)' },
+  '60%': { opacity: 0, transform: 'translateX(0px)' },
+  '100%': { opacity: 1, transform: 'translateX(-200px)' },
+}
+
+const indeterminateBar1 = keyframes(linearProgressBarSteps)
+
+const indeterminateBar2 = keyframes(linearProgressSecondaryBarSteps)
+
+const bufferDots = keyframes(linearProgressDotsSteps)
 
 const travel = keyframes({
   '0%': { transform: 'translateX(0%)' },
@@ -109,12 +127,22 @@ export const linearProgressTrackStyles = {
 // currentColor keeps it on the resolved theme color without extra tokens.
 export const linearProgressDashStyles = {
   position: 'absolute',
-  inset: 0,
+  top: 0,
+  bottom: 0,
+  left: 0,
+  // Past the end by the 200px its dots run back.
+  right: '-200px',
   backgroundImage: 'radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)',
   backgroundSize: '10px 10px',
   backgroundPosition: '0 -23px',
   opacity: 0.3,
-  animation: `${bufferDots} 3s infinite linear`,
+  ...animation({
+    keyframes: bufferDots,
+    duration: 3000,
+    easing: 'linear',
+    iterations: 'infinite',
+    reduce: 'none',
+  }),
 } as const
 
 /** What the styles of a bar read. */
@@ -137,11 +165,17 @@ export const linearProgressBarStyles = ({
   top: 0,
   bottom: 0,
   left: 0,
-  transformOrigin: 'left',
+  width: '100%',
   backgroundColor: 'currentColor',
   ...(variant === 'determinate'
-    ? { width: '100%', ...transition({ property: 'transform', duration: 400, easing }) }
-    : { animation: `${indeterminateBar1} 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite` }),
+    ? transition({ property: 'transform', duration: 400, easing })
+    : animation({
+        keyframes: indeterminateBar1,
+        duration: 2100,
+        easing: 'cubic-bezier(0.65, 0.815, 0.735, 0.395)',
+        iterations: 'infinite',
+        reduce: 'none',
+      })),
 })
 
 // Wrap-around carrier for determinate + spinning. It holds two value-length
@@ -152,7 +186,13 @@ export const linearProgressTravelerStyles = ({
 }: Pick<LinearProgressBarStyleProps, 'easing'>) => ({
   position: 'absolute' as const,
   inset: 0,
-  animation: `${travel} 1.4s ${easing} infinite`,
+  ...animation({
+    keyframes: travel,
+    duration: 1400,
+    easing,
+    iterations: 'infinite',
+    reduce: 'none',
+  }),
 })
 
 /** The props of a segment that only its styles read. */
@@ -186,17 +226,18 @@ export const linearProgressSecondaryBarStyles = ({
   top: 0,
   bottom: 0,
   left: 0,
-  transformOrigin: 'left',
+  width: '100%',
   backgroundColor: 'currentColor',
   ...(buffer
-    ? {
-        width: '100%',
-        opacity: 0.4,
-        ...transition({ property: 'transform', duration: 400, easing }),
-      }
-    : {
-        animation: `${indeterminateBar2} 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite`,
-      }),
+    ? { opacity: 0.4, ...transition({ property: 'transform', duration: 400, easing }) }
+    : animation({
+        keyframes: indeterminateBar2,
+        duration: 2100,
+        easing: 'cubic-bezier(0.165, 0.84, 0.44, 1)',
+        delay: 1150,
+        iterations: 'infinite',
+        reduce: 'none',
+      })),
 })
 
 // --- The root -----------------------------------------------------------------

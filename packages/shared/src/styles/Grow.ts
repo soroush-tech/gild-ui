@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { isTransitionIn, type TransitionStyleContext } from './Transition'
 
 /** How small the child of a `Grow` is while out: three quarters of its size. */
@@ -9,7 +10,10 @@ export const growStyles = ({ status, duration, easing }: TransitionStyleContext)
   return {
     opacity: isIn ? 1 : 0,
     transform: isIn ? 'none' : `scale(${growOutScale})`,
-    transition: `opacity ${duration}ms ${easing}, transform ${duration}ms ${easing}`,
+    ...transitions([
+      transition({ property: 'opacity', duration, easing }),
+      transition({ property: 'transform', duration, easing }),
+    ]),
     visibility: status === 'exited' ? ('hidden' as const) : undefined,
   }
 }

@@ -15,7 +15,8 @@ For the consumer-facing view - how to connect and what the tools do - see
 | Piece                                | Lives in                        | Ships via                                             |
 | ------------------------------------ | ------------------------------- | ----------------------------------------------------- |
 | MCP server (hosted)                  | `packages/mcp/src/worker.ts`    | Cloudflare Worker at `mcp.gild-ui.soroush.design`     |
-| MCP server (local)                   | `packages/mcp/src/bin.ts`       | `npx -y @soroush.design/mcp` (npm, public)            |
+| MCP server (local)                   | `packages/mcp/src/bin.ts`       | `npx -y @gild-ui/mcp` (npm, public)                   |
+| Docs page (`/mcp/`)                  | `apps/docs/src/pages/mcp/`      | The docs site: `README.md` and the release notes      |
 | `llms.txt` / `llms-full.txt`         | `apps/docs/scripts/emitLlms.ts` | The docs build, into `build/client`                   |
 | Claude Code plugin (`gild-ui`)       | `plugins/gild-ui/`              | `.claude-plugin/marketplace.json` at the root         |
 | House-style skill (`gild-ui`)        | `plugins/.../skills/gild-ui/`   | The plugin, and `npx skills add soroush-tech/gild-ui` |
@@ -26,6 +27,27 @@ For the consumer-facing view - how to connect and what the tools do - see
 `splitReadme` / `stripReadmeChrome` / `kebabCase` helpers, and `apps/docs/src/common/nav.ts`
 re-exports it. The docs site, `llms.txt`, and the MCP server therefore all describe one
 library from one registry - which is the whole point of the package existing.
+
+## The hosted endpoint
+
+The Worker (`soroush-mcp`, `wrangler.jsonc`) serves the root of `https://mcp.gild-ui.soroush.design`,
+the address every doc gives. `handleRequest` in `worker.ts` routes it:
+
+| Request                                             | Answer                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------ |
+| `POST /`                                            | MCP (streamable HTTP, stateless, JSON responses)             |
+| `GET /` with `Accept` naming `text/event-stream`    | 405: the server offers no stream                             |
+| `DELETE /`, or any other method on `/`              | 405: there is no session to close                            |
+| any other `GET /` (a browser, `curl`), `/index.txt` | The landing text (`renderLanding`)                           |
+| `OPTIONS`, on any path                              | 204 with the CORS headers                                    |
+| `/mcp`, any method                                  | MCP, as before: the former endpoint, kept and not documented |
+| any other path                                      | 404                                                          |
+
+The landing text names `@gild-ui/mcp`'s version, how to connect, the docs page
+(`gild-ui.soroush.design/mcp/`), and the number of components and guides of the bundle with the
+family's version and each package of `PACKAGES` on a line of its own. Both versions come from the
+bundle: `version` is `@gild-ui/react`'s, `serverVersion` `@gild-ui/mcp`'s, which is also the
+`serverInfo.version` of `initialize` on both transports.
 
 ## Which skills are public
 
@@ -71,7 +93,7 @@ The server is named `gild-ui`, and serves all seven libraries of Gild UI. The `p
 
 ## Content pipeline
 
-`pnpm --filter @soroush.design/mcp gen` reads the repo and writes
+`pnpm --filter @gild-ui/mcp gen` reads the repo and writes
 `packages/mcp/src/generated/content.ts`, which both bundlers inline. Nothing is read
 from disk at runtime.
 

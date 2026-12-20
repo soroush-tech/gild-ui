@@ -4,8 +4,9 @@ import { sections, type DocsPage, type DocsSection } from '@gild-ui/docs-content
 // relatively, under tsx.
 
 /**
- * The sections this site documents: Gild UI's. `@gild-ui/docs-content` describes more packages,
- * for the MCP server; the others have docs of their own elsewhere.
+ * The sections this site documents: Gild UI's, with its command line and its MCP server.
+ * `@gild-ui/docs-content` describes more packages, for the MCP server; the others have docs of
+ * their own elsewhere.
  */
 export const SITE_SECTIONS = [
   'react',
@@ -16,6 +17,7 @@ export const SITE_SECTIONS = [
   'react-native-markdown',
   'react-hybrid',
   'cli',
+  'mcp',
 ] as const satisfies readonly DocsSection[]
 
 /** A section of this site. */

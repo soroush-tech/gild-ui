@@ -77,8 +77,13 @@ export interface ThemeFonts {
   heading: string
   mono: string
 }
-/** Skeleton placeholder tokens. `highlight` is the wave-animation shimmer band. */
+/** Skeleton placeholder tokens: `base` is its fill, `highlight` the wave-animation shimmer band. */
 export interface ThemeSkeleton {
+  /**
+   * The fill of the placeholder: a neutral colour that shows on the theme's surfaces, set apart from
+   * `text.primary` so a brand colour of the text does not tint it.
+   */
+  base: string
   highlight: string
 }
 /** Switch control tokens. The thumb stays light in both modes so it reads on any track. */

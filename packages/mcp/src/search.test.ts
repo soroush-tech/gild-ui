@@ -5,6 +5,7 @@ import type { ContentBundle } from './types'
 
 const bundle: ContentBundle = {
   version: '1.0.0',
+  serverVersion: '0.1.0',
   components: [
     {
       name: 'Button',

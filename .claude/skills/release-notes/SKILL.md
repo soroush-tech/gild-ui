@@ -1,6 +1,6 @@
 ---
 name: release-notes
-description: How to write and cut a GitHub Release for a @gild-ui/* package (or @soroush.design/cli, @soroush.design/mcp) published by cd-packages.yml - notes live in an in-repo file `packages/<pkg>/release-notes/<version>.md`, the semver bump rule, a linked PR/issue reference as an absolute URL (required for feature/fix releases, waived for dependency-bump-only ones which instead list every bump), and the breaking-change, new-API-doc-link, and packaging side-note sections. Use when releasing a package or drafting its release notes.
+description: How to write and cut a GitHub Release for a @gild-ui/* package (@gild-ui/cli included, or @gild-ui/mcp) published by cd-packages.yml - notes live in an in-repo file `packages/<pkg>/release-notes/<version>.md`, the semver bump rule, a linked PR/issue reference as an absolute URL (required for feature/fix releases, waived for dependency-bump-only ones which instead list every bump), and the breaking-change, new-API-doc-link, and packaging side-note sections. Use when releasing a package or drafting its release notes.
 paths: packages/**
 metadata:
   internal: true
@@ -15,8 +15,9 @@ notes. See [`cd-packages.md`](../../../.github/workflows/cd-packages.md) for the
 skill is about writing that file.
 
 The file is plain multi-line markdown - **no `\n` escaping** (that was the old dispatch-input
-flow; it's gone). Notes files never ship to npm: every package uses a `files: ["dist"]`
-allowlist, so `release-notes/` is excluded from the tarball automatically.
+flow; it's gone). Notes files **ship to npm**: every publishable package lists `release-notes` in
+its `files` (`["dist", "release-notes"]`), so an app on any version reads what changed in
+`node_modules/<name>/release-notes/`, and the package README links the folder and its releases page.
 
 Every file **starts with a `## <name>@<version>` heading** - it's the only title the file
 carries (a GitHub Release shows the tag separately; the standalone file doesn't). The directory

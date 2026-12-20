@@ -1,0 +1,17 @@
+{
+  "name": "hybrid-app",
+  "private": true,
+  "main": "index.js",
+  "scripts": {
+    "start": "expo start"
+  },
+  "dependencies": {
+    "@gild-ui/core": "^0.2.1",
+    "@gild-ui/react-hybrid": "^0.2.1",
+    "@soroush.tech/mcp": "~0.1.0",
+    "expo": "^55.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-native": "^0.84.0"
+  }
+}

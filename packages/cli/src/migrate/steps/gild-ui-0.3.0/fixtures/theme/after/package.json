@@ -1,0 +1,10 @@
+{
+  "name": "theme-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@gild-ui/core": "^0.3.0",
+    "@gild-ui/react-hybrid": "^0.3.0",
+    "react": "^19.3.1"
+  }
+}

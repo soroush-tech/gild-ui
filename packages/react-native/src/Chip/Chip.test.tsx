@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
@@ -6,6 +7,9 @@ import { Typography } from '../Typography'
 import { drawn, forgetDrawings } from '../testing/svg'
 import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
 import { Chip } from '.'
+
+// The font sizes in points, as a phone holds them: the theme writes them with px().
+const fontSizes = darkTheme.fontSizes.map(lengthInPoints)
 
 vi.mock('../platform/svg', () => import('../testing/svg'))
 
@@ -48,8 +52,8 @@ describe('Chip', () => {
     expect(label).toMatchObject({ numberOfLines: 1, ellipsizeMode: 'tail' })
     expect(painted(label)).toMatchObject({
       color: darkTheme.palette.default.contrastText,
-      fontSize: darkTheme.fontSizes[size.fontSize],
-      lineHeight: darkTheme.fontSizes[size.fontSize] * 1.5,
+      fontSize: fontSizes[size.fontSize],
+      lineHeight: fontSizes[size.fontSize] * 1.5,
     })
     expect(document.querySelector('[data-host="Pressable"]')).toBeNull()
   })
@@ -108,9 +112,7 @@ describe('Chip', () => {
         slotProps={{ ...parts, icon: { 'data-testid': 'hidden-icon' } }}
       />
     )
-    expect(painted('avatar').marginStart).toBe(
-      -0.25 * darkTheme.fontSizes[darkTheme.sizes.sm.fontSize]
-    )
+    expect(painted('avatar').marginStart).toBe(-0.25 * fontSizes[darkTheme.sizes.sm.fontSize])
     expect(() => hostProps('hidden-icon')).toThrow()
   })
 
@@ -132,7 +134,7 @@ describe('Chip', () => {
     })
     expect(painted('delete')).toMatchObject({ borderRadius: 9999, opacity: 0.7 })
     expect(drawn('Svg')[0]).toMatchObject({
-      width: darkTheme.fontSizes[darkTheme.sizes.md.fontSize],
+      width: fontSizes[darkTheme.sizes.md.fontSize],
       color: darkTheme.palette.secondary.contrastText,
     })
     call('delete', 'onPress', { type: 'press' })

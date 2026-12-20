@@ -1,7 +1,14 @@
 import type { ButtonSize } from '@gild-ui/shared/props/Button'
 import type { FabVariant } from '@gild-ui/shared/props/Fab'
 import { elevationStyle } from '../base/elevation'
-import { at, state, type SharedStyleFunction, type StyleTheme } from '../engine/styleEngine'
+import {
+  at,
+  state,
+  transition,
+  transitions,
+  type SharedStyleFunction,
+  type StyleTheme,
+} from '../engine/styleEngine'
 
 /** What the styles of the root read: the values Fab and Button resolved. */
 export interface FabStyleProps {
@@ -16,11 +23,17 @@ export interface FabLabelStyleProps {
   isCollapsed: boolean
 }
 
-/** The time and the easing of a fab's moves, from `theme.transitions`. */
-const motionOf = (theme: StyleTheme) => ({
-  transitionDuration: `${theme.transitions.duration.standard}ms`,
-  transitionTimingFunction: theme.transitions.easing.standard,
-})
+/** The moves of a fab's `properties`, in the time and the easing of `theme.transitions`. */
+const motionOf = (theme: StyleTheme, properties: readonly string[]) =>
+  transitions(
+    properties.map((property) =>
+      transition({
+        property,
+        duration: theme.transitions.duration.standard,
+        easing: theme.transitions.easing.standard,
+      })
+    )
+  )
 
 /**
  * Over a contained Button: as tall as an avatar of its size (the same scale of round things), raised on
@@ -43,9 +56,15 @@ const fabRoot: SharedStyleFunction<StyleTheme, FabStyleProps> = ({
   const shadow = elevationStyle(theme, 6)
   return {
     borderRadius: 9999,
-    transitionProperty:
-      'background-color, color, border-color, opacity, box-shadow, padding-left, padding-right',
-    ...motionOf(theme),
+    ...motionOf(theme, [
+      'background-color',
+      'color',
+      'border-color',
+      'opacity',
+      'box-shadow',
+      'padding-left',
+      'padding-right',
+    ]),
     ...(isCircular
       ? { paddingTop: 0, paddingBottom: 0, paddingLeft: 0, paddingRight: 0 }
       : {
@@ -100,8 +119,7 @@ export const fabLabelStyles: SharedStyleFunction<StyleTheme, FabLabelStyleProps>
   web: {
     display: 'grid',
     gridTemplateColumns: isCollapsed ? '0fr' : '1fr',
-    transitionProperty: 'grid-template-columns',
-    ...motionOf(theme),
+    ...motionOf(theme, ['grid-template-columns']),
     '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
   },
   native: { flexShrink: 1, ...(isCollapsed && { width: 0, overflow: 'hidden' }) },

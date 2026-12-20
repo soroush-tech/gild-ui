@@ -7,6 +7,7 @@ import { describeTransition } from '../utils/test/describeTransition'
 import { View } from '../View'
 import { Slide, type SlideProps } from './Slide'
 import { slideBox, slideOffsets } from '@gild-ui/shared/testing/slide'
+import { getStyleRules } from '../utils/test/getStyleRules'
 
 describeTransition('Slide', Slide, {
   out: {},
@@ -17,6 +18,8 @@ describeTransition('Slide', Slide, {
 const offsets = slideOffsets()
 
 const child = () => screen.getByTestId('child')
+// The move as the child is drawn: its distance is read from a CSS variable.
+const drawn = () => getComputedStyle(child()).transform
 const view = (props: Partial<SlideProps> = {}) => (
   <Slide {...props}>
     <div data-testid="child">Hello</div>
@@ -51,13 +54,13 @@ describe('Slide', () => {
       view({ direction: direction as SlideProps['direction'], isShown: true, shouldAppear: false })
     )
     rerender(view({ direction: direction as SlideProps['direction'], isShown: false }))
-    expect(child().style.transform).toBe(offset)
+    expect(drawn()).toBe(offset)
   })
 
   it('comes from below by default', () => {
     const { rerender } = mount(view({ isShown: true, shouldAppear: false }))
     rerender(view({ isShown: false }))
-    expect(child().style.transform).toBe(offsets.down)
+    expect(drawn()).toBe(offsets.down)
   })
 
   it('starts outside the window, moves to its place, and keeps its own transition', () => {
@@ -85,7 +88,7 @@ describe('Slide', () => {
     expect(child().style.transform).toBe('none')
     tick(darkTheme.transitions.duration.standard)
     rerender(view({ direction: 'up', isShown: false }))
-    expect(child().style.transform).toBe(offsets.up)
+    expect(drawn()).toBe(offsets.up)
   })
 
   // A component of the library takes the style as a class, never as an attribute: what the slide
@@ -106,11 +109,43 @@ describe('Slide', () => {
     expect(child().style.transform).toBe('')
   })
 
+  it('leaves from wherever a child of the library sits through a CSS variable, writing no rule for it', () => {
+    // What the engine has written: its rules, and the style elements that hold them.
+    const written = () => ({
+      rules: getStyleRules().length,
+      elements: document.querySelectorAll('style').length,
+    })
+    const at = (isShown: boolean) => (
+      <Slide isShown={isShown} direction="right">
+        <View data-testid="child">Hello</View>
+      </Slide>
+    )
+    const { rerender } = mount(at(true))
+    tick(darkTheme.transitions.duration.standard)
+    rerender(at(false))
+    tick(darkTheme.transitions.duration.standard)
+    const before = written()
+    const className = child().className
+    for (let step = 1; step <= 20; step += 1) {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        ...slideBox,
+        left: slideBox.left + step * 10,
+      })
+      rerender(at(true))
+      tick(darkTheme.transitions.duration.standard)
+      rerender(at(false))
+      tick(darkTheme.transitions.duration.standard)
+      expect(child().className).toBe(className)
+    }
+    expect(written()).toEqual(before)
+    expect(drawn()).toBe(`translateX(${window.innerWidth - slideBox.left - 200}px)`)
+  })
+
   it('mirrors left and right in a right-to-left page', () => {
     const { rerender } = mount(
       <div dir="rtl">{view({ direction: 'left', isShown: true, shouldAppear: false })}</div>
     )
     rerender(<div dir="rtl">{view({ direction: 'left', isShown: false })}</div>)
-    expect(child().style.transform).toBe(offsets.right)
+    expect(drawn()).toBe(offsets.right)
   })
 })

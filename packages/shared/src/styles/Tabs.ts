@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { alpha, negate } from '@umber-style/core'
 import { get, system } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
@@ -206,8 +207,11 @@ export const tabsIndicatorStyles = ({ theme, color, orientation }: Styled<TabsSt
     position: 'absolute' as const,
     backgroundColor: get(theme, `palette.${color}.main`),
     pointerEvents: 'none' as const,
-    transition:
-      'inset-inline-start 0.15s ease, width 0.15s ease, top 0.15s ease, height 0.15s ease',
+    ...transitions(
+      ['inset-inline-start', 'width', 'top', 'height'].map((property) =>
+        transition({ property, duration: 150, easing: 'ease' })
+      )
+    ),
     ...(isVertical
       ? { insetInlineEnd: 0, width: theme.borderWidths.base }
       : { bottom: 0, height: theme.borderWidths.base }),

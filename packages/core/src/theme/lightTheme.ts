@@ -99,6 +99,7 @@ export const lightTheme: ThemeShape = createTheme(baseTheme, {
     dark: '#9E9E9E',
   },
   skeleton: {
+    base: alpha('#1A1A1A', 0.11),
     highlight: alpha('#FFFFFF', 0.65),
   },
   logoFilter: 'brightness(0)',

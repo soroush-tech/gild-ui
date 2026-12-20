@@ -49,9 +49,53 @@ const hostOf = (testId: string) => {
 /** A colour as lower-case hex, as the web's run reports one; any other value as it is. */
 const drawn = (value: unknown) => (typeof value === 'string' ? value.toLowerCase() : value)
 
-/** A style as drawn, its colours as the web's run reports them. */
-const drawnStyle = (style: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(style).map(([name, value]) => [name, drawn(value)]))
+/** `text` split at each `separator` that is not inside parentheses. */
+const splitOutside = (text: string, separator: string) => {
+  const parts: string[] = []
+  let depth = 0
+  let part = ''
+  for (const char of text) {
+    if (char === '(') depth += 1
+    if (char === ')') depth -= 1
+    if (char === separator && depth === 0) {
+      parts.push(part)
+      part = ''
+    } else part += char
+  }
+  return [...parts, part].map((each) => each.trim()).filter(Boolean)
+}
+
+const EASING_WORDS = new Set(['ease', 'linear', 'ease-in', 'ease-out', 'ease-in-out'])
+
+/**
+ * The longhands a `transition` shorthand stands for, as the phone's motion driver reads it (the stand-in
+ * driver of these tests leaves it as written): each item's property, duration and easing, joined.
+ */
+const transitionLonghands = (text: string) => {
+  const items = splitOutside(text, ',').map((item) => {
+    const words = splitOutside(item, ' ')
+    const times = words.filter((word) => /^-?[\d.]+m?s$/.test(word))
+    const easing = words.find((word) => EASING_WORDS.has(word) || word.includes('('))
+    const property = words.find((word) => !times.includes(word) && word !== easing)
+    return { property: property ?? 'all', duration: times[0] ?? '0s', easing: easing ?? 'ease' }
+  })
+  const join = (key: 'property' | 'duration' | 'easing') =>
+    items.map((item) => item[key]).join(', ')
+  return {
+    transitionProperty: join('property'),
+    transitionDuration: join('duration'),
+    transitionTimingFunction: join('easing'),
+  }
+}
+
+/** A style as drawn, its colours as the web's run reports them, a transition with its longhands. */
+const drawnStyle = (style: Record<string, unknown>) => {
+  const { transition } = style
+  const motion = typeof transition === 'string' ? transitionLonghands(transition) : {}
+  return Object.fromEntries(
+    Object.entries({ ...style, ...motion }).map(([name, value]) => [name, drawn(value)])
+  )
+}
 
 export const platform: PlatformTest = {
   platform: 'native',

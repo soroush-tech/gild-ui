@@ -10,6 +10,8 @@ import {
   alpha,
   at,
   state,
+  transition,
+  transitions,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -41,9 +43,11 @@ const buttonBase: SharedStyleObject = {
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
-  transitionProperty: 'background-color, color, border-color, opacity',
-  transitionDuration: '150ms',
-  transitionTimingFunction: 'ease',
+  ...transitions(
+    ['background-color', 'color', 'border-color', 'opacity'].map((property) =>
+      transition({ property, duration: 150, easing: 'ease' })
+    )
+  ),
   // A phone tells the styles of the pointer, the press and the focus only when an object style names them.
   ...namesStates('hovered', 'pressed', 'focused'),
   ...onState('disabled', { opacity: 0.5 }),

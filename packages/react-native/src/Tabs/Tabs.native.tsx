@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import {
   Children,
   isValidElement,
@@ -144,7 +145,10 @@ const TabsIndicator = styled('div', {
         width: thickness,
         top: place.y,
         height: place.height,
-        transition: 'top 0.15s ease, height 0.15s ease',
+        ...transitions([
+          transition({ property: 'top', duration: 150, easing: 'ease' }),
+          transition({ property: 'height', duration: 150, easing: 'ease' }),
+        ]),
       }
     : {
         ...base,
@@ -152,7 +156,10 @@ const TabsIndicator = styled('div', {
         height: thickness,
         left: place.x,
         width: place.width,
-        transition: 'left 0.15s ease, width 0.15s ease',
+        ...transitions([
+          transition({ property: 'left', duration: 150, easing: 'ease' }),
+          transition({ property: 'width', duration: 150, easing: 'ease' }),
+        ]),
       }
 })
 

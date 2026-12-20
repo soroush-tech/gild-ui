@@ -97,6 +97,7 @@ export const darkTheme: ThemeShape = createTheme(baseTheme, {
     dark: '#616161',
   },
   skeleton: {
+    base: alpha('#F2F2F2', 0.11),
     highlight: alpha('#363636', 0.65),
   },
   logoFilter: 'brightness(0) invert(1)',

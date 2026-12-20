@@ -18,6 +18,8 @@ Tired of forking a component library just to change a color? Every token here is
 npm i @gild-ui/react @gild-ui/core
 ```
 
+Or let the command line, released with Gild UI at its version, do it and write the theme, the providers and the setup: `npx @gild-ui/cli create my-app` starts a new app, `npx @gild-ui/cli init` sets up the one you have, and `npx @gild-ui/cli migrate` moves an app to the latest version ([command line](https://gild-ui.soroush.design/cli/)).
+
 `@gild-ui/core` holds the theme your app writes (`createTheme`, `defineThemes`), imported as `@gild-ui/core/theme`. `react` and `react-dom` are peer dependencies, and React 19.2 or later is required. The styling engine (UmberStyle, the `@umber-style/*` packages) is an internal implementation detail - it ships as a regular dependency, not a peer, so you never install it yourself.
 
 ---
@@ -34,14 +36,14 @@ npx skills add soroush-tech/gild-ui
 
 An MCP server serves this library's component inventory, every component's props
 reference, and the live token contract, so an AI assistant writes against the real API
-instead of guessing. Add the hosted server, `https://mcp.gild-ui.soroush.design/mcp`, to any MCP
+instead of guessing. Add the hosted server, `https://mcp.gild-ui.soroush.design`, to any MCP
 client; in Claude Code:
 
 ```sh
-claude mcp add --transport http gild https://mcp.gild-ui.soroush.design/mcp
+claude mcp add --transport http gild-ui https://mcp.gild-ui.soroush.design
 ```
 
-It also runs locally over stdio (`npx -y @soroush.design/mcp`). Claude Code users can
+It also runs locally over stdio (`npx -y @gild-ui/mcp`). Claude Code users can
 install the plugin instead, which brings the skills, the server and a UI review agent in
 one step:
 
@@ -51,7 +53,7 @@ claude plugin install gild-ui@soroush-tech
 ```
 
 Any other tool can read [gild-ui.soroush.design/llms.txt](https://gild-ui.soroush.design/llms.txt).
-See [`@soroush.design/mcp`](../mcp) for the full tool list.
+See [`@gild-ui/mcp`](../mcp) for the full tool list.
 
 ---
 
@@ -108,7 +110,9 @@ Right to left is opt-in: `configure({ serverTheme, plugins: [rtl()] })` (`rtl` a
 
 The cache key and class prefix is `gild`, in every app; it is not an option. Server-rendered style elements carry `data-umber="gild ..."`, and the live element in the browser is `<style data-style="gild">`.
 
-The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, `StyleRegistry`).
+Motion is `@gild-ui/react/motion`: `keyframes` with `animation()` for a loop or an entrance, `transition()` for a change, the easings and `spring()`, which return plain style objects a server component uses, and the hooks for a value that moves every frame (`useMotionValue`, `useSpringValue`, `useInView`, ...), which client components call. Animate `transform` and `opacity` only ([docs](./docs/motion.md)).
+
+The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, `StyleRegistry`, and motion from `/motion`).
 
 ---
 
@@ -211,7 +215,7 @@ Components never hardcode colors or sizes - props resolve against scales on the 
 | Typography         | `typography` (variant map) · `fonts` · `fontSizes` · `fontWeights` · `lineHeights` · `letterSpacings`         |
 | Space & shape      | `space` · `sizes` · `radii` · `borderWidths` · `shadows`                                                      |
 | Layout             | `breakpoints` (xs/sm/md/lg/xl window classes) · `layout` (columns, margins, panels, top bar per class)        |
-| Component scales   | `avatar` (size steps) · `skeleton` (wave highlight)                                                           |
+| Component scales   | `avatar` (size steps) · `skeleton` (fill `base`, wave `highlight`)                                            |
 | Layering & effects | `zOrder` (appBar/drawer/modal/snackbar/tooltip) · `blur` · `logoFilter` · `portraitBlend` · `portraitOpacity` |
 
 Prop types are derived from your theme (`keyof Theme['text']`), so a token your registered themes add is accepted everywhere, with no declaration of its own. See [`design-system.md`](./design-system.md) for the full scale table and the palette rules.
@@ -385,5 +389,5 @@ Then work through the checklist at the bottom of [`design-system.md`](./design-s
 
 ## Release notes
 
-Per-version notes for every published release live in
-[`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react/release-notes).
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react/release-notes/`.

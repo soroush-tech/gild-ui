@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import type { SpaceProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { get, space } from '@soroush.tech/styled-system'
@@ -145,7 +146,7 @@ export const ratingIconStyles = ({
   // The pointer is the rating's, not the icon's: it keeps hovering as it crosses an item.
   pointerEvents: 'none',
   color: getRatingIconColor(theme, style),
-  transition: 'transform 0.2s',
+  ...transition({ property: 'transform', duration: 200 }),
   transform: activeTransform(style.isActive),
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 })
@@ -156,7 +157,7 @@ export const ratingDecimalShouldForwardProp = createShouldForwardProp(['isActive
 export const ratingDecimalStyles = ({ isActive }: { isActive: boolean }) => ({
   position: 'relative',
   display: 'flex',
-  transition: 'transform 0.2s',
+  ...transition({ property: 'transform', duration: 200 }),
   transform: activeTransform(isActive),
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 })

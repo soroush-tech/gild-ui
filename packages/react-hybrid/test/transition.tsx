@@ -28,6 +28,15 @@ export const configureWithMotion = () => {
   configure({ serverTheme: darkTheme, animated })
 }
 
+/**
+ * A value of each property a transition moves, as drawn: one for a transition of one property, the same
+ * one for each of several (`0.25s, 0.25s`).
+ */
+const eachMoved = (value: string) => {
+  const one = value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
+  return expect.stringMatching(new RegExp(`^${one}(?:, ${one})*$`, 'i'))
+}
+
 /** Lets `ms` of the fake timers pass. */
 export const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 
@@ -105,13 +114,13 @@ export function transitionCases(
   it('moves over the standard time and easing of the theme, or the ones it is given', () => {
     const { rerender } = mountTransition(ui({ isShown: true }))
     expect(moved().painted).toMatchObject({
-      transitionDuration: drawnTime(standard),
-      transitionTimingFunction: darkTheme.transitions.easing.standard,
+      transitionDuration: eachMoved(drawnTime(standard)),
+      transitionTimingFunction: eachMoved(darkTheme.transitions.easing.standard),
     })
     rerender(ui({ isShown: true, timeout: 90, easing: 'enter' }))
     expect(moved().painted).toMatchObject({
-      transitionDuration: drawnTime(90),
-      transitionTimingFunction: darkTheme.transitions.easing.enter,
+      transitionDuration: eachMoved(drawnTime(90)),
+      transitionTimingFunction: eachMoved(darkTheme.transitions.easing.enter),
     })
   })
 
@@ -202,7 +211,10 @@ export function transitionCases(
     platform.reduceMotion(true)
     try {
       rerender(ui({ onEntered, isShown: true }))
-      expect(moved().painted).toMatchObject({ ...shown, transitionDuration: drawnTime(0) })
+      expect(moved().painted).toMatchObject({
+        ...shown,
+        transitionDuration: eachMoved(drawnTime(0)),
+      })
       // Its time is nothing: it is in at once (a timer set inside another runs a millisecond later).
       tick(1)
       expect(onEntered).toHaveBeenCalledOnce()

@@ -1,6 +1,11 @@
 import { themeDefault } from '@gild-ui/core/theme'
 import type { LinkUnderline } from '@gild-ui/shared/props/Link'
-import type { SharedStyleFunction, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
+import {
+  transition,
+  type SharedStyleFunction,
+  type SharedStyleObject,
+  type StyleTheme,
+} from '../engine/styleEngine'
 
 /** What the styles of Link read. */
 export interface LinkStyleProps {
@@ -27,9 +32,7 @@ const underlineOnHover: SharedStyleObject = {
       backgroundColor: 'currentColor',
       transform: 'scaleX(0)',
       transformOrigin: 'right',
-      transitionProperty: 'transform',
-      transitionDuration: '0.2s',
-      transitionTimingFunction: 'ease',
+      ...transition({ property: 'transform', duration: 200, easing: 'ease' }),
     },
     '&:hover::after': { transform: 'scaleX(1)', transformOrigin: 'left' },
   },

@@ -1,3 +1,4 @@
+import { animation } from '@umber-style/motion'
 import { keyframes } from '@umber-style/core'
 import { createShouldForwardProp } from './shouldForwardProp'
 import type { DrawerAnchor } from '../props/Drawer'
@@ -55,7 +56,7 @@ export const drawerPanelStyles = ({
   overflow: 'visible' as const,
   ...anchorPosition[anchor],
   '&:popover-open': {
-    animation: `${slideIn[anchor]} ${duration}ms ease-out`,
+    ...animation({ keyframes: slideIn[anchor], duration, easing: 'ease-out', reduce: 'none' }),
   },
   '&::backdrop': {
     backgroundColor: hasBackdrop ? theme.background.backdrop : 'transparent',

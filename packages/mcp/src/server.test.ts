@@ -27,6 +27,11 @@ const call = async (client: Client, name: string, args: Record<string, unknown> 
   textOf(await client.callTool({ name, arguments: args }))
 
 describe('MCP protocol surface', () => {
+  it('names itself gild-ui, at the version of @gild-ui/mcp', async () => {
+    const client = await connect()
+    expect(client.getServerVersion()).toEqual({ name: 'gild-ui', version: content.serverVersion })
+  })
+
   it('advertises every tool', async () => {
     const client = await connect()
     const names = (await client.listTools()).tools.map((tool) => tool.name).sort()

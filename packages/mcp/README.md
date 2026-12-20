@@ -1,4 +1,4 @@
-# @soroush.design/mcp
+# @gild-ui/mcp
 
 MCP server for [Gild UI](https://gild-ui.soroush.design). It
 gives AI coding tools - Claude Code, Claude, Cursor, or anything else that speaks the
@@ -8,19 +8,40 @@ the library instead of guessing at it. It covers every library of Gild UI: `@gil
 `@gild-ui/vue`, `@gild-ui/react-native`, the markdown package of each, and `@gild-ui/react-hybrid`,
 the components written once for the web and React Native.
 
-## Use it
+## Connect
 
-The hosted server needs no install. Add its address, `https://mcp.gild-ui.soroush.design/mcp`, to any
-MCP client that speaks streamable HTTP. In Claude Code:
+The hosted server needs no install. Its address is the root of
+`https://mcp.gild-ui.soroush.design`, and it speaks streamable HTTP. Opened in a browser, the same
+address shows how to connect and what the server serves, with its version.
+
+### Claude Code
 
 ```sh
-claude mcp add --transport http soroush https://mcp.gild-ui.soroush.design/mcp
+claude mcp add --transport http gild-ui https://mcp.gild-ui.soroush.design
 ```
 
-Or run it locally over stdio - useful offline, or to pin a version:
+### Any MCP client
+
+Add the address to the client as a remote (HTTP) server. A client configured by file takes:
+
+```jsonc
+{
+  "mcpServers": {
+    "gild-ui": { "type": "http", "url": "https://mcp.gild-ui.soroush.design" },
+  },
+}
+```
+
+The server is stateless: each request is answered on its own, with no session to open or close
+and no event stream to listen to.
+
+## Run it locally
+
+The same server runs over stdio, with the same tools and the same content - useful offline, or to
+pin a version:
 
 ```sh
-npx -y @soroush.design/mcp
+npx -y @gild-ui/mcp
 ```
 
 For a client configured by file:
@@ -28,10 +49,12 @@ For a client configured by file:
 ```jsonc
 {
   "mcpServers": {
-    "soroush": { "command": "npx", "args": ["-y", "@soroush.design/mcp"] },
+    "gild-ui": { "command": "npx", "args": ["-y", "@gild-ui/mcp"] },
   },
 }
 ```
+
+## Skills
 
 The server pairs with a house-style skill, which tells an agent when and how to use these
 tools, and a WCAG 2.2 AA accessibility skill. Both install for any coding agent:
@@ -62,7 +85,7 @@ before writing markup, and `get_tokens` instead of hardcoding a value.
 ## Programmatic use
 
 ```ts
-import { createMcpServer } from '@soroush.design/mcp'
+import { createMcpServer } from '@gild-ui/mcp'
 
 const server = createMcpServer()
 await server.connect(myTransport)
@@ -77,6 +100,11 @@ Nothing here is hand-written documentation. At build time the package reads the
 component registry and README splitter from the workspace, pulls each component's
 `README.md`, and serializes the live `darkTheme` object. The docs site at
 gild-ui.soroush.design renders the same sources, so the two cannot drift.
+
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/mcp/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/mcp/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/mcp/release-notes/`.
 
 ## License
 

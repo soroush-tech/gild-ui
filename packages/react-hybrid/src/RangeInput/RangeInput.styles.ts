@@ -7,6 +7,8 @@ import {
   divide,
   multiply,
   negate,
+  transition,
+  transitions,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -173,7 +175,13 @@ export const rangeInputTrackStyles: SharedStyleFunction<StyleTheme, RangeInputTr
   ...across(orientation, thicknessOf(theme, size), span),
   // Following a drag, the line moves with the pointer, not after it.
   web: {
-    transition: isDragging ? 'none' : 'inset 0.1s ease, width 0.1s ease, height 0.1s ease',
+    ...(isDragging
+      ? { transition: 'none' }
+      : transitions(
+          ['inset', 'width', 'height'].map((property) =>
+            transition({ property, duration: 100, easing: 'ease' })
+          )
+        )),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
 })
@@ -286,7 +294,7 @@ export const rangeInputThumbStyles: SharedStyleFunction<StyleTheme, RangeInputTh
       outlineStyle: 'solid',
       outlineWidth: theme.space[1],
       outlineColor: isActive ? alpha(main, 0.2) : 'transparent',
-      transition: 'outline-color 0.15s ease',
+      ...transition({ property: 'outline-color', duration: 150, easing: 'ease' }),
       '&:hover': { outlineColor: alpha(main, 0.16) },
       '&:has(input:focus-visible)': {
         outlineWidth: theme.borderWidths.base,

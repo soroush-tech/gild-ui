@@ -1,4 +1,9 @@
 import { render } from '@testing-library/react'
+import { keyframes } from '@umber-style/core'
+import {
+  linearProgressBarSteps,
+  linearProgressSecondaryBarSteps,
+} from '@gild-ui/shared/styles/LinearProgress'
 import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
@@ -111,8 +116,30 @@ describe('LinearProgress', () => {
 
     it('moves the bars of an indeterminate bar', () => {
       renderThemed(<LinearProgress slotProps={slots} />)
-      expect(painted('bar').animation).toMatch(/^keyframes-\w+ 2\.1s cubic-bezier/)
-      expect(painted('secondaryBar').animation).toMatch(/ 1\.15s infinite$/)
+      expect(painted('bar')).toMatchObject({
+        animationName: expect.stringMatching(/^keyframes-\w+$/),
+        animationDuration: 2100,
+        animationTimingFunction: 'cubic-bezier(0.65, 0.815, 0.735, 0.395)',
+      })
+      expect(painted('secondaryBar')).toMatchObject({
+        animationDelay: 1150,
+        animationIterationCount: 'infinite',
+      })
+    })
+
+    it('moves the bars by a transform alone, each as wide as the track', () => {
+      renderThemed(<LinearProgress slotProps={slots} />)
+      // The steps of the web's, which move a transform alone.
+      expect(painted('bar')).toMatchObject({
+        left: 0,
+        width: '100%',
+        animationName: keyframes(linearProgressBarSteps),
+      })
+      expect(painted('secondaryBar')).toMatchObject({
+        left: 0,
+        width: '100%',
+        animationName: keyframes(linearProgressSecondaryBarSteps),
+      })
     })
 
     it('eases a value to its width, and carries the spinning segments', () => {
@@ -126,8 +153,12 @@ describe('LinearProgress', () => {
           />
         </>
       )
-      expect(painted('bar').transition).toBe('width 0.4s ease')
-      expect(painted('spinning').animation).toMatch(/ 1\.4s linear infinite$/)
+      expect(painted('bar').transition).toBe('width 400ms ease')
+      expect(painted('spinning')).toMatchObject({
+        animationDuration: 1400,
+        animationTimingFunction: 'linear',
+        animationIterationCount: 'infinite',
+      })
     })
   })
 })

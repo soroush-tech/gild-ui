@@ -13,7 +13,7 @@ const modules = await loadEntries(phone, (file) => import(file))
 // applies the stored theme before a page's first paint, and its text (a phone has no page to paint).
 const left: Record<string, Names> = {
   '.': {
-    values: ['Global', 'LayoutProvider', 'ThemeScript', 'themeScript', 'useStyleValue'],
+    values: ['Global', 'LayoutProvider', 'ThemeScript', 'themeScript'],
     types: [
       'CSSObject',
       'LayoutProviderProps',
@@ -38,11 +38,30 @@ const left: Record<string, Names> = {
   },
 }
 // What an entry of this package has and the web does not: the plugin types of a phone, the motion
-// driver of the animation library, an entry of its own, and the host a phone's portals render into.
+// driver of the animation library, an entry of its own, the host a phone's portals render into, and
+// the motion hooks only a phone has (the progress of a scroll view and of a timeline) with their types.
 const added: Record<string, Names> = {
   './Portal': { values: ['PortalHost'], types: ['PortalHostProps'] },
   './engine': { values: [], types: ['NativeDirection', 'NativePlugin', 'NativePluginContext'] },
   './animated': { values: ['animated'], types: ['AnimatedDriver'] },
+  './motion': {
+    values: ['useScrollProgress', 'useTimelineProgress'],
+    types: [
+      'InViewProps',
+      'MeasuredProps',
+      'NativeAmount',
+      'NativeAnimate',
+      'NativeAnimateControls',
+      'NativeAnimateOptions',
+      'NativeInView',
+      'NativeInViewOptions',
+      'NativeRef',
+      'NativeSpringOptions',
+      'ScrollProgress',
+      'ScrollProgressOptions',
+      'TimelineProgress',
+    ],
+  },
 }
 const without = (names: string[], removed: string[] = []) =>
   names.filter((name) => !removed.includes(name))

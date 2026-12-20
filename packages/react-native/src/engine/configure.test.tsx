@@ -41,6 +41,17 @@ describe('configure', () => {
     error.mockRestore()
   })
 
+  it('has every length the theme writes with px() and rem() as a number', () => {
+    configure()
+    render(<Probe />)
+    const [theme] = seen
+    expect([theme.radii.sq, theme.radii.md, theme.borderWidths.none]).toEqual([0, 8, 0])
+    expect([theme.fontSizes[1], theme.icon.md, theme.avatar.md, theme.blur]).toEqual([
+      14, 20, 40, 12,
+    ])
+    expect([theme.breakpoints.sm, theme.layout.xs?.panels?.start?.width]).toEqual([600, 280])
+  })
+
   it('takes the built-in theme without a `serverTheme`', () => {
     configure()
     render(<Probe />)

@@ -35,7 +35,7 @@ describe('the styles of AccordionSummary', () => {
 
   it('turns the icon over while open', () => {
     expect(accordionSummaryIconStyles({ theme, isExpanded: true })).toMatchObject({
-      transition: `transform ${darkTheme.transitions.duration.short}ms`,
+      transition: `transform ${darkTheme.transitions.duration.short}ms ease`,
       transform: 'rotate(180deg)',
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     })

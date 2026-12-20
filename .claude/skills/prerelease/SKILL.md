@@ -1,6 +1,6 @@
 ---
 name: prerelease
-description: How to ship a @gild-ui/* package (or @soroush.design/cli, @soroush.design/mcp) through alpha -> rc -> stable on npm with the `channel` dropdown of CD · Packages, so a change is tried in our own apps before it reaches `latest`. Use when releasing a package, publishing an alpha or release candidate from a branch, promoting to stable, or pointing a consumer app at a prerelease.
+description: How to ship a @gild-ui/* package (@gild-ui/cli included, or @gild-ui/mcp) through alpha -> rc -> stable on npm with the `channel` dropdown of CD · Packages, so a change is tried in our own apps before it reaches `latest`. Use when releasing a package, publishing an alpha or release candidate from a branch, promoting to stable, or pointing a consumer app at a prerelease.
 paths: packages/**
 metadata:
   internal: true
@@ -48,7 +48,7 @@ nobody edits it.
   the run if `latest` ever points at a prerelease. That is also why the
   `check:release-notes` gate keeps passing: it compares `package.json` with `latest` only.
 - The `lockstep` packages (root `package.json`: core, hooks, react, react-markdown, react-native, react-native-markdown,
-  vue, vue-markdown) share one
+  react-hybrid, vue, vue-markdown, and the command line, cli) share one
   version and publish together: dispatching one of them publishes the set, and a run with only
   some of them fails unless the rest is already on npm. Bump all of them and add each one's notes file.
 - Publish dependencies first (a package before the ones that depend on it): `workspace:^` publishes
@@ -67,7 +67,8 @@ nobody edits it.
 
 1. Bump `package.json` to the target on the feature branch (once), commit; the user pushes and
    opens the PR.
-2. Wait for CI: `ci-ok` must be green on the branch's latest commit.
+2. CI must be green: `ci-ok` on the branch's latest commit. You can dispatch at once - the run
+   waits for CI (up to 30 min) and publishes when it passes, or fails if it doesn't.
 3. The user dispatches **CD · Packages (npm)**: _Use workflow from_ the branch, `package`
    (dependencies first), `channel: alpha`.
 4. In each consumer app: `pnpm add @gild-ui/<pkg>@alpha`, then test there.

@@ -21,7 +21,7 @@ export interface ThemesFile {
 
 const isTypeScript = (path: string) => /\.[cm]?tsx?$/.test(path)
 
-const MARKER = '// Set up by @soroush.design/cli migrate.'
+const MARKER = '// Set up by @gild-ui/cli migrate.'
 
 /** The theme the app starts in, as an expression over the name its themes are exported as. */
 const themeOf = ({ binding, isSingle }: CollectedThemes, key: string) => {

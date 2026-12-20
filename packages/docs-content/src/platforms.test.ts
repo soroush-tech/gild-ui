@@ -62,6 +62,7 @@ describe('platformSections', () => {
   it('names the React docs page of a component React has no page for', () => {
     expect(reactDocsOf).toEqual({
       Direction: '/engine/#right-to-left',
+      motion: '/motion/',
       ThemeProvider: '/theme/',
       ThemeScript: '/theme/#several-themes-and-a-switch',
       useSwitchTheme: '/theme/#several-themes-and-a-switch',

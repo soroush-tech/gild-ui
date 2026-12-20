@@ -87,7 +87,11 @@ describe('Grid', () => {
         {items(2)}
       </Grid>
     )
-    expect(platform.painted('grid')).toMatchObject({ rowGap: 16 })
+    // The root's `gap` covers the row gap written before it, on a phone as on the web: the rows are as
+    // far apart.
+    expect(platform.painted('grid')).toMatchObject(
+      platform.select({ web: { rowGap: 16 }, native: { gap: 16 } })
+    )
     platform.select({
       web: () => expect(platform.painted('grid')).toMatchObject({ gap: 16, alignItems: 'center' }),
       native: () =>

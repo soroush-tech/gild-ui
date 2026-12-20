@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { View } from 'react-native'
 import { styled } from '@umber-style/react-native'
 import { fadeStyles } from '@gild-ui/shared/styles/Fade'
@@ -10,7 +11,7 @@ import { TransitionView } from '../transition/TransitionView'
 // motion driver moves (its motion style is known when it is made, so it animates from the start).
 
 const FadeRoot = styled(View, { name: 'Fade', shouldForwardProp: transitionShouldForwardProp })(
-  { transitionProperty: 'opacity' },
+  transition({ property: 'opacity', duration: 0 }),
   (context: TransitionStyleContext) => toNative(fadeStyles(context))
 )
 

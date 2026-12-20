@@ -3,10 +3,13 @@ import type {
   SkeletonRadius,
   SkeletonVariant,
 } from '@gild-ui/shared/props/Skeleton'
+import { skeletonMirroredSweepSteps, skeletonSweepSteps } from '@gild-ui/shared/styles/Skeleton'
+import { byLeftSide } from '../base/leftSide'
 import {
-  alpha,
+  animation as motionAnimation,
   at,
   keyframes,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -26,8 +29,10 @@ const wave = keyframes({
   to: { backgroundPositionX: '-100vw' },
 })
 
-// A phone's wave: a band that sweeps across the skeleton.
-const sweep = keyframes({ from: { left: '-50%' }, to: { left: '100%' } })
+// A phone's wave: a band that sweeps across the skeleton by a transform alone, from the right where the
+// platform lays its `left` out from the right.
+const sweep = keyframes(skeletonSweepSteps)
+const mirroredSweep = keyframes(skeletonMirroredSweepSteps)
 
 /** What the styles of the root read. */
 export interface SkeletonStyleProps {
@@ -46,17 +51,19 @@ type SkeletonStyle = SharedStyleFunction<StyleTheme, SkeletonStyleProps>
  * The animations are styles of the props: naming a motion key in a style of the component lets a phone's
  * binding make its view an animated one from the first render.
  */
-export const skeletonMotion: SharedStyleObject = { native: { transitionProperty: 'none' } }
+export const skeletonMotion: SharedStyleObject = {
+  native: transition({ property: 'none', duration: 0 }),
+}
 
 /** With reduced motion asked for, nothing moves on the web; a phone's motion driver stops by itself. */
 export const skeletonReducedMotion: SharedStyleObject = {
   web: at('@media (prefers-reduced-motion: reduce)', { animation: 'none' }),
 }
 
-// A veil of the text colour, not a surface colour: it shows on any surface it sits on, in a light theme
-// and a dark one. On a phone it clips the band of the wave.
+// The theme's fill of a placeholder, a neutral veil that shows on any surface, whatever colour the
+// theme's text is. On a phone it clips the band of the wave.
 const baseStyle: SkeletonStyle = ({ theme }) => ({
-  backgroundColor: alpha(theme.text.primary, 0.11),
+  backgroundColor: theme.skeleton.base,
   web: { display: 'block' },
   native: { overflow: 'hidden' },
 })
@@ -69,7 +76,14 @@ const shapeStyle: SkeletonStyle = ({ variant, borderRadius, theme }) =>
     : { borderRadius: theme.radii[borderRadius ?? (variant === 'text' ? 'sm' : 'sq')] }
 
 const animationStyle: SkeletonStyle = ({ animation, theme }) => {
-  if (animation === 'pulse') return { animation: `${pulse} 2s ease-in-out infinite` }
+  if (animation === 'pulse')
+    return motionAnimation({
+      keyframes: pulse,
+      duration: 2000,
+      easing: 'ease-in-out',
+      iterations: 'infinite',
+      reduce: 'none',
+    })
   if (animation === 'wave')
     // The gradient is anchored to the viewport (background-attachment: fixed), so one shimmer band
     // sweeps across the whole page, each skeleton showing the slice under it. A phone has no such
@@ -80,7 +94,13 @@ const animationStyle: SkeletonStyle = ({ animation, theme }) => {
         backgroundRepeat: 'no-repeat',
         backgroundSize: '50vw 100%',
         backgroundAttachment: 'fixed',
-        animation: `${wave} 1.6s linear infinite`,
+        ...motionAnimation({
+          keyframes: wave,
+          duration: 1600,
+          easing: 'linear',
+          iterations: 'infinite',
+          reduce: 'none',
+        }),
       },
     }
   return null
@@ -118,15 +138,25 @@ export const skeletonContentStyles: SharedStyleObject = {
 /** The empty line of a text skeleton: a space that gives it the height of a line, not seen. */
 export const skeletonLineStyles: SharedStyleObject = { opacity: 0 }
 
-/** A phone's wave: a band of the theme's highlight, half the skeleton wide, that sweeps across it. */
+/**
+ * A phone's wave: a band of the theme's highlight, half the skeleton wide, set at its left, that sweeps
+ * across it by a transform; where the platform lays `left` out from the right, from the right.
+ */
 export const skeletonWaveStyles: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
   web: { display: 'none' },
   native: {
     position: 'absolute',
     top: 0,
     bottom: 0,
+    left: 0,
     width: '50%',
     backgroundColor: theme.skeleton.highlight,
-    animation: `${sweep} 1.6s linear infinite`,
+    ...motionAnimation({
+      keyframes: byLeftSide(sweep, mirroredSweep),
+      duration: 1600,
+      easing: 'linear',
+      iterations: 'infinite',
+      reduce: 'none',
+    }),
   },
 })

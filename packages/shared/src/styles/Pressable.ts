@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { alpha } from '@umber-style/core'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { border, space, layout, typography } from '@soroush.tech/styled-system'
@@ -47,7 +48,10 @@ const baseStyles = {
   // a shimmed div's can - this keeps every rendered element pressing like a
   // control rather than reading like a paragraph.
   userSelect: 'none' as const,
-  transition: 'background-color 0.15s ease, opacity 0.15s ease',
+  ...transitions([
+    transition({ property: 'background-color', duration: 150, easing: 'ease' }),
+    transition({ property: 'opacity', duration: 150, easing: 'ease' }),
+  ]),
   // Two selectors because `:disabled` never matches a non-form element - the
   // shimmed elements carry `aria-disabled` instead.
   '&:disabled, &[aria-disabled="true"]': {

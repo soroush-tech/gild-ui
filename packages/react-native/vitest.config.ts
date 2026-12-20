@@ -6,12 +6,14 @@ const engine = fileURLToPath(new URL('./src/platform/engine.ts', import.meta.url
 const styled = fileURLToPath(new URL('./src/platform/styled.ts', import.meta.url))
 const overrides = fileURLToPath(new URL('./src/platform/overrides.ts', import.meta.url))
 const svg = fileURLToPath(new URL('./src/testing/svg.tsx', import.meta.url))
+const reanimated = fileURLToPath(new URL('./vitest.reanimated.ts', import.meta.url))
 
 // The platform and the web engine as the build resolves them: `react-native` is the stand-in of
 // `vitest.react-native.ts`, and the two engine packages the shared sources of `@gild-ui/react` import
 // are the modules of `src/platform`, and so is `#overrides`, the one module of the shared sources that
 // has a form for each platform (see `tsdown.config.ts`). The vector drawing library is
-// `src/testing/svg.tsx`, whose elements record the props they were given.
+// `src/testing/svg.tsx`, whose elements record the props they were given. The animation library and
+// its worklets, which the motion hooks of `/motion` run on, are `vitest.reanimated.ts`.
 const platform: Plugin = {
   name: 'platform',
   enforce: 'pre',
@@ -21,6 +23,8 @@ const platform: Plugin = {
     if (source === '@umber-style/styled') return styled
     if (source === '#overrides') return overrides
     if (source === 'react-native-svg') return svg
+    if (source === 'react-native-reanimated' || source === 'react-native-worklets')
+      return reanimated
     return null
   },
 }
@@ -32,8 +36,9 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
-    // The binding imports `react-native`, which only the plugin above can answer.
-    server: { deps: { inline: [/@umber-style\/react-native/] } },
+    // The binding and the motion hooks of a phone import `react-native` and the animation library,
+    // which only the plugin above can answer.
+    server: { deps: { inline: [/@umber-style\/react-native/, /@umber-style\/motion/] } },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],

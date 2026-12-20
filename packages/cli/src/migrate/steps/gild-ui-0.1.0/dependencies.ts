@@ -2,7 +2,7 @@
 // runner itself puts `@gild-ui/react` where `@soroush.tech/design-system` was, so this adds the
 // rest: what the imports now reach, and takes out what the old packages brought in.
 import type { PackageJson } from '../../../detect/detect'
-import { compareVersions, readRangeMinimum } from '../../versions'
+import { compareVersions, readNpmrcPrefix, readRangeMinimum, toAppRange } from '../../versions'
 import type { Change, DependencySection } from '../../step'
 import type { FileReport } from './imports'
 import {
@@ -15,15 +15,14 @@ import {
   PREVIOUS_ENGINE,
   REACT,
   STYLED_SYSTEM,
-  STYLED_SYSTEM_RANGE,
   STYLED_SYSTEM_VERSION,
 } from './data'
 
-const GILD_RANGE = '^0.1.0'
-const REACT_RANGE = '^19.2.8'
+const GILD_VERSION = '0.1.0'
+const GILD_RANGE = `^${GILD_VERSION}`
 const REACT_MINIMUM = '19.2.8'
 /** The jsdom whose `getComputedStyle` applies a rule inside a cascade layer (DEP-010). */
-const JSDOM_RANGE = '^31.0.1'
+const JSDOM_VERSION = '31.0.1'
 const JSDOM_MINIMUM = '31.0.0'
 
 type Manifest = PackageJson & {
@@ -61,12 +60,16 @@ const isLow = (range: unknown, minimum: string): boolean => {
   return lowest !== undefined && compareVersions(lowest, minimum) < 0
 }
 
-/** The markdown and hooks packages the app moves to their new names, in the section they were in. */
+/**
+ * The markdown and hooks packages the app moves to their new names, in the section and range style
+ * they were in; one the app imports and did not list takes `newPrefix`, the prefix of `.npmrc`.
+ */
 function planSiblings(
   packageJson: PackageJson,
   facts: AppFacts,
   isUsed: (name: string) => boolean,
-  designSystem: DependencySection
+  designSystem: DependencySection,
+  newPrefix: string
 ): Change[] {
   const changes: Change[] = []
   for (const [oldName, newName] of [
@@ -75,7 +78,8 @@ function planSiblings(
   ]) {
     const section = sectionOf(packageJson, oldName)
     if (section) {
-      changes.push({ kind: 'dependency', action: 'add', name: newName, range: GILD_RANGE, section })
+      const range = toAppRange(GILD_VERSION, packageJson[section]![oldName], newPrefix)
+      changes.push({ kind: 'dependency', action: 'add', name: newName, range, section })
       if (!facts.inside.has(oldName)) {
         changes.push({ kind: 'dependency', action: 'remove', name: oldName })
       }
@@ -84,7 +88,7 @@ function planSiblings(
         kind: 'dependency',
         action: 'add',
         name: newName,
-        range: GILD_RANGE,
+        range: toAppRange(GILD_VERSION, undefined, newPrefix),
         section: designSystem,
       })
     }
@@ -133,22 +137,29 @@ function planEngineRemovals(packageJson: PackageJson, facts: AppFacts): Change[]
     .map((name): Change => ({ kind: 'dependency', action: 'remove', name }))
 }
 
-/** React and its DOM package, raised to the range Gild UI needs when the app is below it. */
+/** React and its DOM package, raised to the range Gild UI needs when the app is below it, in the app's range style. */
 function planReactRanges(packageJson: PackageJson): Change[] {
   return ['react', 'react-dom'].flatMap((name): Change[] => {
     const range = packageJson.dependencies?.[name] ?? packageJson.devDependencies?.[name]
     const minimum = range === undefined ? undefined : readRangeMinimum(range)
     return minimum !== undefined && compareVersions(minimum, REACT_MINIMUM) < 0
-      ? [{ kind: 'dependency', action: 'update', name, range: REACT_RANGE }]
+      ? [{ kind: 'dependency', action: 'update', name, range: toAppRange(REACT_MINIMUM, range) }]
       : []
   })
 }
 
-/** jsdom raised to the version that reads styles in cascade layers, when the app lists one below it (DEP-010). */
+/** jsdom raised to the version that reads styles in cascade layers, when the app lists one below it (DEP-010), in the app's range style. */
 function planJsdomRange(packageJson: PackageJson): Change[] {
   const range = packageJson.devDependencies?.jsdom ?? packageJson.dependencies?.jsdom
   return isLow(range, JSDOM_MINIMUM)
-    ? [{ kind: 'dependency', action: 'update', name: 'jsdom', range: JSDOM_RANGE }]
+    ? [
+        {
+          kind: 'dependency',
+          action: 'update',
+          name: 'jsdom',
+          range: toAppRange(JSDOM_VERSION, range),
+        },
+      ]
     : []
 }
 
@@ -164,7 +175,8 @@ function planStyledSystemRange(range: string | undefined): Change[] {
   return [{ kind: 'dependency', action: 'update', name: STYLED_SYSTEM, range: to }]
 }
 
-function planPackages(packageJson: PackageJson, facts: AppFacts): Change[] {
+/** The packages the app needs after the move; one it did not list takes `newPrefix`, the prefix of `.npmrc`. */
+function planPackages(packageJson: PackageJson, facts: AppFacts, newPrefix: string): Change[] {
   const changes: Change[] = []
   const designSystem = sectionOf(packageJson, '@soroush.tech/design-system') ?? 'dependencies'
   const isUsed = (name: string) =>
@@ -172,12 +184,14 @@ function planPackages(packageJson: PackageJson, facts: AppFacts): Change[] {
   const add = (name: string, range: string, section: DependencySection) =>
     changes.push({ kind: 'dependency', action: 'add', name, range, section })
 
-  if (isUsed(CORE)) add(CORE, GILD_RANGE, designSystem)
+  if (isUsed(CORE)) add(CORE, toAppRange(GILD_VERSION, undefined, newPrefix), designSystem)
   const styledSystem = sectionOf(packageJson, STYLED_SYSTEM)
-  if (isUsed(STYLED_SYSTEM) && !styledSystem) add(STYLED_SYSTEM, STYLED_SYSTEM_RANGE, designSystem)
+  if (isUsed(STYLED_SYSTEM) && !styledSystem) {
+    add(STYLED_SYSTEM, toAppRange(STYLED_SYSTEM_VERSION, undefined, newPrefix), designSystem)
+  }
   return [
     ...changes,
-    ...planSiblings(packageJson, facts, isUsed, designSystem),
+    ...planSiblings(packageJson, facts, isUsed, designSystem, newPrefix),
     ...planKept(packageJson, facts),
     ...planEngineRemovals(packageJson, facts),
     ...planReactRanges(packageJson),
@@ -195,7 +209,7 @@ function reportScripts(packageJson: Manifest, text: string): FileReport[] {
       code: 'DEP-008',
       message: inventoryMessage(
         'DEP-008',
-        `The script "${name}" runs \`design-system init\`: run \`npx @soroush.design/cli init\` instead.`
+        `The script "${name}" runs \`design-system init\`: run \`npx @gild-ui/cli init\` instead.`
       ),
     }))
 }
@@ -254,10 +268,15 @@ function reportManifest(packageJson: Manifest, text: string): FileReport[] {
   ]
 }
 
+/** The changes and reports of package.json; `npmrc` is the text of the app's `.npmrc`, if it has one. */
 export function planManifest(
   packageJson: Manifest,
   text: string,
-  facts: AppFacts
+  facts: AppFacts,
+  npmrc?: string
 ): { changes: Change[]; reports: FileReport[] } {
-  return { changes: planPackages(packageJson, facts), reports: reportManifest(packageJson, text) }
+  return {
+    changes: planPackages(packageJson, facts, readNpmrcPrefix(npmrc)),
+    reports: reportManifest(packageJson, text),
+  }
 }

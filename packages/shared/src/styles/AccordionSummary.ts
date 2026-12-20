@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { negate } from '@umber-style/core'
 import { createShouldForwardProp } from './shouldForwardProp'
 import { get } from '@soroush.tech/styled-system'
@@ -51,7 +52,7 @@ export const accordionSummaryIconStyles = ({
 }) => ({
   display: 'inline-flex',
   flexShrink: 0,
-  transition: `transform ${theme.transitions.duration.short}ms`,
+  ...transition({ property: 'transform', duration: theme.transitions.duration.short }),
   transform: isExpanded ? 'rotate(180deg)' : 'none',
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 })

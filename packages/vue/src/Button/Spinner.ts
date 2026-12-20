@@ -1,3 +1,4 @@
+import { animation } from '@umber-style/motion'
 import { defineComponent, h } from 'vue'
 import { keyframes, styled } from '../styled'
 
@@ -24,7 +25,13 @@ const SpinnerRoot = styled('span', { name: 'CircularProgress', label: 'CircularP
   height: 16,
   flexShrink: 0,
   verticalAlign: 'middle',
-  animation: `${rotate} 1.4s linear infinite`,
+  ...animation({
+    keyframes: rotate,
+    duration: 1400,
+    easing: 'linear',
+    iterations: 'infinite',
+    reduce: 'none',
+  }),
 })
 
 const SpinnerCircle = styled('circle', {
@@ -36,7 +43,13 @@ const SpinnerCircle = styled('circle', {
   stroke: 'currentColor',
   strokeDasharray: '80px, 200px',
   strokeDashoffset: '0px',
-  animation: `${dash} 1.4s ease-in-out infinite`,
+  ...animation({
+    keyframes: dash,
+    duration: 1400,
+    easing: 'ease-in-out',
+    iterations: 'infinite',
+    reduce: 'none',
+  }),
 })
 
 export const Spinner = defineComponent(

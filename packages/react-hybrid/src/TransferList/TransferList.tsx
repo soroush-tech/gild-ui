@@ -2,6 +2,7 @@
 
 import { useId, useState, type ComponentType } from 'react'
 import { dir } from '@umber-style/rtl'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { transferListElements } from '@gild-ui/shared/elements/TransferList'
 import type {
   TransferListSlot,
@@ -267,7 +268,7 @@ export function TransferList({
     onChange
   )
   // A chevron is as large as its button's text (the web's `1em`).
-  const chevronSize = theme.fontSizes[theme.sizes[fc.size].fontSize]
+  const chevronSize = lengthInPoints(theme.fontSizes[theme.sizes[fc.size].fontSize])
 
   const list = (side: TransferSide, title: string | undefined) => (
     <List

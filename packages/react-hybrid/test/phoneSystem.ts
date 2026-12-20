@@ -54,10 +54,29 @@ export const setRtl = (isRtl: boolean) => {
   I18nManager.isRTL = isRtl
 }
 
+// The built-in components the engine reads by name (`as` replaces one of them) and the stand-in does not
+// draw: a mocked module throws on a name it lacks, where the platform's has each of them.
+const undrawn = Object.fromEntries(
+  [
+    'Button',
+    'FlatList',
+    'ImageBackground',
+    'KeyboardAvoidingView',
+    'RefreshControl',
+    'SectionList',
+    'StatusBar',
+    'Switch',
+    'TouchableHighlight',
+    'TouchableOpacity',
+    'TouchableWithoutFeedback',
+    'VirtualizedList',
+  ].map((name) => [name, undefined])
+)
+
 /** The stand-in's module with these added: `AccessibilityInfo` gains `setAccessibilityFocus`, kept the same object. */
 export const withPhoneSystem = <T extends { AccessibilityInfo: object }>(
   module: T
 ): T & { BackHandler: BackHandlerStandIn; I18nManager: I18nManagerStandIn } => {
   Object.assign(module.AccessibilityInfo, { setAccessibilityFocus: vi.fn() })
-  return { ...module, BackHandler, I18nManager }
+  return { ...undrawn, ...module, BackHandler, I18nManager }
 }

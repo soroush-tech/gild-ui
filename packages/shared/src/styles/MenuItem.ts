@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { alpha, negate } from '@umber-style/core'
 import { createShouldForwardProp } from './shouldForwardProp'
 import { get } from '@soroush.tech/styled-system'
@@ -50,7 +51,7 @@ export const menuItemBaseStyles = ({ theme }: Styled) => ({
   listStyle: 'none',
   userSelect: 'none' as const,
   whiteSpace: 'nowrap' as const,
-  transition: 'background-color 0.12s ease',
+  ...transition({ property: 'background-color', duration: 120, easing: 'ease' }),
   outline: 'none',
 })
 

@@ -9,6 +9,7 @@ import { FabMenuItem } from '../FabMenuItem'
 import { FabMenu, type FabMenuProps } from './FabMenu'
 import { themeWith } from '../../utils/test/themeWith'
 import { describeMain } from '../../utils/test/describeMain'
+import { getStyleRules } from '../../utils/test/getStyleRules'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -590,6 +591,30 @@ describe('FabMenu', () => {
       vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100)
       renderWithTheme(view({ defaultOpen: true, align: 'end' }))
       expect(list()).toHaveStyle({ maxHeight: '0px', maxWidth: '0px' })
+    })
+
+    it('follows the room it has through CSS variables as the page scrolls, writing no rule for it', () => {
+      // What the engine has written: its rules, and the style elements that hold them.
+      const written = () => ({
+        rules: getStyleRules().length,
+        elements: document.querySelectorAll('style').length,
+      })
+      const scroll = () => act(() => void window.dispatchEvent(new Event('scroll')))
+      const at = (top: number) =>
+        lay({ left: 300, top, right: 340, bottom: top + 40, width: 40, height: 40 })
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1000)
+      at(400)
+      renderWithTheme(view({ defaultOpen: true, align: 'end' }))
+      const before = written()
+      const className = list()!.className
+      for (let step = 1; step <= 20; step += 1) {
+        at(400 + step * 7)
+        scroll()
+      }
+      expect(written()).toEqual(before)
+      expect(list()!.className).toBe(className)
+      // 540 above the trigger, less the margin and the step; from its right edge to the window's left.
+      expect(list()).toHaveStyle({ maxHeight: '516px', maxWidth: '324px', overflowY: 'auto' })
     })
 
     it('measures again when the actions change in number', () => {

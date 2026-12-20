@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import type { SpaceProps, LayoutProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { get, system, space } from '@soroush.tech/styled-system'
@@ -50,7 +51,7 @@ const baseStyle = {
   position: 'relative' as const,
   display: 'inline-flex',
   alignItems: 'center' as const,
-  transition: 'border-color 0.15s ease',
+  ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
 }
 
 // Without a `textColor` the value is set in the accent `color`, as a Select's is.

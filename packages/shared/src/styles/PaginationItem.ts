@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { alpha } from '@umber-style/core'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { get, space } from '@soroush.tech/styled-system'
@@ -62,7 +63,11 @@ const baseStyles = {
   cursor: 'pointer',
   backgroundColor: 'transparent',
   fontFamily: 'inherit',
-  transition: 'background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease',
+  ...transitions(
+    ['background-color', 'color', 'border-color'].map((property) =>
+      transition({ property, duration: 150, easing: 'ease' })
+    )
+  ),
   '&:disabled': {
     cursor: 'not-allowed',
     opacity: 0.5,

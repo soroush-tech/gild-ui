@@ -34,7 +34,7 @@
   },
   "mcp": {
     "dir": "mcp",
-    "npm": "@soroush.design/mcp"
+    "npm": "@gild-ui/mcp"
   },
   "ui-spec": {
     "dir": "ui-spec",
@@ -42,6 +42,6 @@
   },
   "cli": {
     "dir": "cli",
-    "npm": "@soroush.design/cli"
+    "npm": "@gild-ui/cli"
   }
 }

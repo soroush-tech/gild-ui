@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/react-native",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Gild UI for React Native: the same components, props and themes as @gild-ui/react, drawn with the platform views of iOS and Android, one entry point each.",
   "keywords": [
     "design-system",
@@ -27,7 +27,8 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "release-notes"
   ],
   "exports": {
     ".": "./src/index.ts",
@@ -96,6 +97,7 @@
     "./Zoom": "./src/Zoom/index.ts",
     "./animated": "./src/animated/index.ts",
     "./engine": "./src/engine/index.ts",
+    "./motion": "./src/motion/index.ts",
     "./styled": "./src/styled/index.ts",
     "./useTheme": "./src/useTheme/index.ts",
     "./useSwitchTheme": "./src/useSwitchTheme/index.ts"
@@ -764,6 +766,16 @@
           "default": "./dist/engine.cjs"
         }
       },
+      "./motion": {
+        "import": {
+          "types": "./dist/motion.d.mts",
+          "default": "./dist/motion.mjs"
+        },
+        "require": {
+          "types": "./dist/motion.d.cts",
+          "default": "./dist/motion.cjs"
+        }
+      },
       "./styled": {
         "import": {
           "types": "./dist/styled.d.mts",
@@ -811,10 +823,11 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/core": "0.17.1",
-    "@umber-style/is-prop-valid": "0.17.1",
-    "@umber-style/react-native": "0.17.1",
-    "@umber-style/rtl": "0.17.1"
+    "@umber-style/core": "0.19.0",
+    "@umber-style/is-prop-valid": "0.19.0",
+    "@umber-style/motion": "0.19.0",
+    "@umber-style/react-native": "0.19.0",
+    "@umber-style/rtl": "0.19.0"
   },
   "peerDependencies": {
     "react": "^19.2.8",

@@ -6,13 +6,16 @@
 
 The components of [`@gild-ui/react`](../react) with the same names, props, slots and themes, drawn
 with the platform views of iOS and Android. A theme is real values on a phone: `space[2]` is `16`, a
-color is its hex.
+color is its hex. A theme writes its lengths with `px()` and `rem()` of `@gild-ui/core/theme`
+(`radii: { md: px(10) }`), which the phone reads as numbers: see
+[Lengths](../react/docs/theming.md#lengths-px-and-rem).
 
 ```sh
 npm install @gild-ui/react-native @gild-ui/core
 ```
 
-It needs `react` `^19.2.8` and `react-native` `>=0.76.0`.
+It needs `react` `^19.2.8` and `react-native` `>=0.76.0`. `npx @gild-ui/cli migrate` moves an app to the
+latest version of the family ([command line](https://gild-ui.soroush.design/cli/)).
 
 ```tsx
 // theme/themes.ts - the same file as on the web
@@ -71,7 +74,8 @@ The props are those of the web's: [Several themes and a switch](../react/docs/th
 ## What is in it
 
 `ThemeProvider`, `useTheme`, `useSwitchTheme`, `styled` (`@gild-ui/react-native/styled`), `configure`
-(`@gild-ui/react-native/engine`), `animated` (`@gild-ui/react-native/animated`), and every component of
+(`@gild-ui/react-native/engine`), `animated` (`@gild-ui/react-native/animated`), motion
+(`@gild-ui/react-native/motion`), and every component of
 `@gild-ui/react`, with the same names, each an entry point of its own (`@gild-ui/react-native/Button`;
 the `exports` of `package.json` list them), but `NativeSelect`, which has no phone form: its README
 points at `Select`. Each component's README says what a phone does with each prop.
@@ -96,6 +100,8 @@ import { animated } from '@gild-ui/react-native/animated'
 
 configure({ serverTheme: themes.light, animated })
 ```
+
+The styles' motion and the hooks are `@gild-ui/react-native/motion`: `keyframes` with `animation()`, `transition()`, the easings and `spring()`, and the hooks of a phone (`useMotionValue`, `useSpringValue`, `useInView`, `useScrollProgress`, ...), which need the two libraries above. Animate `transform` and `opacity` only ([its page](./src/motion/README.md)).
 
 ## Drawing
 
@@ -145,3 +151,8 @@ pnpm --filter @soroush.design/native-example start     # then scan the QR code w
 ```
 
 `ios` and `android` start the simulators.
+
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react-native/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react-native/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react-native/release-notes/`.

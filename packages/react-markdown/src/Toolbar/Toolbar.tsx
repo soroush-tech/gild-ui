@@ -1,3 +1,5 @@
+'use client'
+
 import { Button } from '@gild-ui/react/Button'
 import { ButtonGroup } from '@gild-ui/react/ButtonGroup'
 import { Flex } from '@gild-ui/react/Flex'

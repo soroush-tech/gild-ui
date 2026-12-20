@@ -8,7 +8,7 @@ metadata:
 
 # Migration steps
 
-`npx @soroush.design/cli migrate` moves an app from the version it is on to the latest, one step
+`npx @gild-ui/cli migrate` moves an app from the version it is on to the latest, one step
 after another. The runner, the detection and the rules it keeps are in
 [`packages/cli/cli.md`](../../../packages/cli/cli.md) (the Migrate section); this skill is how to
 write a step and when one is required. The model of a large step is
@@ -17,9 +17,9 @@ write a step and when one is required. The model of a large step is
 ## The rule
 
 A **breaking** release of the Gild UI family ships a `migrate` step named `gild-ui-<version>`
-that ends on it, with fixtures. **The CLI is released with it**: `@soroush.design/cli` is not in
-the lockstep set, so it has a version and release notes of its own, and an app only gets the
-step when that release is on npm.
+that ends on it, with fixtures. **The CLI is released with it**: `@gild-ui/cli` is in the
+lockstep set, so it carries the family's version and is published in the same run, and an app gets
+the step with the release it moves to.
 
 **Every step joins the chain.** `migrate` goes step by step from the oldest version the app is on:
 `@soroush.tech/design-system` 2.x -> 0.1.0 -> 0.2.0 -> each later release, every step on what the
@@ -122,11 +122,20 @@ without a step.
 - Third-party UI and styling libraries are named only in the step's `data.ts` and fixtures,
   never in docs or release notes.
 
+## Ranges
+
+A step writes every range with `rangeFor` of `src/migrate/versions.ts`, never `^${VERSION}`: the
+app's own style is kept (an exact pin stays exact, `~` and `^` stay), a package that takes the place of
+another takes that one's, and a package the app does not list follows its `.npmrc` (`save-exact`,
+`save-prefix`), else `^`. A prerelease is written exactly. Test a step's dependencies with an exact
+and a `~` range.
+
 ## Releasing
 
 1. Write the step and its fixtures with the code that breaks the API.
 2. In the release notes, list each breaking item with `migrate` or `by hand`.
 3. `pnpm check:migrations`, with the other checks, passes.
-4. Release the CLI **with** the family: bump `@soroush.design/cli`, add its notes, and publish
-   it (see the [`prerelease`](../prerelease/SKILL.md) skill) so `latest` of the CLI carries the
-   step before apps are told to run `migrate`.
+4. Release the CLI **with** the family: `@gild-ui/cli` is in the lockstep set, so it takes the
+   family's version and notes of its own, and the family's run publishes it (see the
+   [`prerelease`](../prerelease/SKILL.md) skill), so `latest` of the CLI carries the step when the
+   release reaches apps.

@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { get, system, space, type LayoutProps, type SpaceProps } from '@soroush.tech/styled-system'
 import { getSurfaceRadius } from '@gild-ui/core/utils'
 import type { LiveValue } from '@umber-style/core'
@@ -64,7 +65,7 @@ const baseStyle = ({ theme }: TriggerStyleProps) => ({
   outline: 'none',
   // The value follows the text: from the right in a right-to-left page, with the plugin or not.
   textAlign: 'start' as const,
-  transition: 'border-color 0.15s ease',
+  ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
 })
 
 const borderRadiusStyle = ({ variant: v, borderRadius, theme }: TriggerStyleProps) => {

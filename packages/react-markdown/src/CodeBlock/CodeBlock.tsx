@@ -1,3 +1,6 @@
+'use client'
+
+import { transition } from '@umber-style/motion'
 import { useRef, type ReactNode } from 'react'
 import { styled, type SlotProps } from '@gild-ui/react'
 import { View, type ViewProps } from '@gild-ui/react/View'
@@ -23,7 +26,10 @@ const CodeSurface = styled(View, {
 const Wrapper = styled(View, { name: 'CodeBlock', label: 'CodeBlock' })({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr)',
-  '& .code-copy': { opacity: 0, transition: 'opacity 120ms ease' },
+  '& .code-copy': {
+    opacity: 0,
+    ...transition({ property: 'opacity', duration: 120, easing: 'ease' }),
+  },
   '&:hover .code-copy, &:focus-within .code-copy': { opacity: 1 },
   '@media (hover: none)': { '& .code-copy': { opacity: 1 } },
 })

@@ -11,6 +11,8 @@ import {
   alpha,
   at,
   state,
+  transition,
+  transitions,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -70,9 +72,11 @@ const itemBase: SharedStyleObject = {
   padding: 0,
   borderStyle: 'solid',
   cursor: 'pointer',
-  transitionProperty: 'background-color, color, border-color',
-  transitionDuration: '150ms',
-  transitionTimingFunction: 'ease',
+  ...transitions(
+    ['background-color', 'color', 'border-color'].map((property) =>
+      transition({ property, duration: 150, easing: 'ease' })
+    )
+  ),
   web: {
     appearance: 'none',
     display: 'inline-flex',

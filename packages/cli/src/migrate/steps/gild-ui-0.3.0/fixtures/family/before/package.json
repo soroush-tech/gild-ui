@@ -1,0 +1,25 @@
+{
+  "name": "family-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "mcp": "npx -y @soroush.design/mcp",
+    "migrate": "npx @soroush.design/cli migrate --yes"
+  },
+  "dependencies": {
+    "@gild-ui/core": "^0.2.0",
+    "@gild-ui/react": "^0.2.0",
+    "@gild-ui/react-markdown": "^0.2.0",
+    "@soroush.tech/styled-system": "^6.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@gild-ui/hooks": "^0.2.0",
+    "@soroush.design/cli": "0.3.2",
+    "@soroush.design/mcp": "0.1.5",
+    "vite": "^8.0.0"
+  }
+}

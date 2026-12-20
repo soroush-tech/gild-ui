@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { alpha } from '@umber-style/core'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
@@ -61,7 +62,7 @@ const frameStyle = ({
     ...(isInField && !isFullWidth && { width: 'fit-content' }),
     minWidth: getInputMinWidth(theme),
     alignItems: 'stretch',
-    transition: 'border-color 0.15s ease',
+    ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
     backgroundColor: get(theme, `background.${themeDefault(theme, 'inputBg', 'terminal')}`),
     color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
     fontFamily: get(theme, 'fonts.body'),

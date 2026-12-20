@@ -8,7 +8,8 @@ import { posix } from 'node:path'
 import type { ImportDeclaration, ImportSpecifier, Node, TSIndexedAccessType } from '@babel/types'
 import { createRegistration } from '../../../templates/templates'
 import type { Change, DependencySection, MigrationApp } from '../../step'
-import { CORE, docsLink, inventoryFinding, STYLED_SYSTEM, STYLED_SYSTEM_RANGE } from './data'
+import { rangeFor } from '../../versions'
+import { CORE, docsLink, inventoryFinding, STYLED_SYSTEM, STYLED_SYSTEM_VERSION } from './data'
 import { applyEdits, type Edit, isSourceFile, lineAt, parseSource, walk } from './source'
 
 const THEME = `${CORE}/theme`
@@ -248,7 +249,7 @@ export function planRegistration(
       kind: 'dependency',
       action: 'add',
       name: STYLED_SYSTEM,
-      range: STYLED_SYSTEM_RANGE,
+      range: rangeFor(app, STYLED_SYSTEM, STYLED_SYSTEM_VERSION),
       section,
     })
   }

@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { h, type VNode } from 'vue'
 import { styled } from '@gild-ui/vue'
 import { Typography } from '@gild-ui/vue/Typography'
@@ -29,7 +30,7 @@ const underlineStyles = {
       background: 'currentColor',
       transform: 'scaleX(0)',
       transformOrigin: 'right',
-      transition: 'transform 0.2s ease',
+      ...transition({ property: 'transform', duration: 200, easing: 'ease' }),
     },
     '&:hover::after': { transform: 'scaleX(1)', transformOrigin: 'left' },
   },

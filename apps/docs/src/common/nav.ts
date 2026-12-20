@@ -240,7 +240,7 @@ const markdownRail: RailItem[] = [
 ]
 
 // A package with an overview and its releases.
-const overviewRail = (pkg: 'cli' | PlatformSection): RailItem[] => [
+const overviewRail = (pkg: 'cli' | 'mcp' | PlatformSection): RailItem[] => [
   HOME,
   PACKAGES_ITEM,
   {
@@ -312,6 +312,7 @@ const SECTIONS: SectionNav[] = (
       rail: platformRail('react-hybrid'),
     },
     { pkg: 'cli', label: 'Command line documentation', rail: overviewRail('cli') },
+    { pkg: 'mcp', label: 'MCP server documentation', rail: overviewRail('mcp') },
   ] satisfies Omit<SectionNav, 'groups'>[]
 ).map((section) => ({
   ...section,

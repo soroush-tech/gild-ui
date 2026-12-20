@@ -27,7 +27,7 @@ Most markdown editors hand you a fixed widget - a bordered box with a toolbar bo
 - **A real editing surface** - Tab-to-indent, selection tracking, caret restoration, formatting buttons, heading and code-language selects, a hover-grid table picker, and a diagram picker that inserts starter templates for 23 mermaid diagram types.
 - **Composable parts** - `Control`, `Toolbar`, `Editor`, and `Preview`, coordinated through React context.
 - **Themeable to the slot** - restyle the editor, toolbar, and preview through your theme, no forking required.
-- **Typed and SSR-safe** - first-class TypeScript, 100% test coverage, no browser globals at module scope.
+- **Typed and SSR-safe** - first-class TypeScript, 100% test coverage, no browser globals at module scope. It works in a Next.js server component tree: its entries are client components, so a server component imports and renders them, and the syntax presets (`syntaxLight`, `syntaxDark`) stay plain data for a theme built on the server.
 
 ## Install
 
@@ -174,6 +174,11 @@ The overrides are fully typed - importing the package registers the slots on the
 ## Building your own parts
 
 Need a custom control or a word count? `useMarkdownContext()` exposes the same value, selection, and `dispatch` the built-in parts use - call it from any component inside `Control`.
+
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react/markdown/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react-markdown/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react-markdown/release-notes/`.
 
 ## License
 

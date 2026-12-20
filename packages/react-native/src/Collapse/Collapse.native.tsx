@@ -1,3 +1,4 @@
+import { transition, transitions } from '@umber-style/motion'
 import { useRef, useState } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
@@ -40,7 +41,10 @@ const CollapseRoot = styled('div', {
     'contentSize',
   ]),
 })(
-  { transitionProperty: 'height, width' },
+  transitions([
+    transition({ property: 'height', duration: 0 }),
+    transition({ property: 'width', duration: 0 }),
+  ]),
   ({ status, duration, easing, orientation, collapsedSize, contentSize }: RootStyle) => {
     const size = collapseSizeOf(orientation)
     const isClosed = status === 'exited' || status === 'exiting'
@@ -48,7 +52,7 @@ const CollapseRoot = styled('div', {
       overflow: 'hidden' as const,
       // Horizontal, the wrapper sits in a row: it keeps the width of its content, not the root's.
       flexDirection: orientation === 'horizontal' ? ('row' as const) : ('column' as const),
-      transition: `${size} ${duration}ms ${easing}`,
+      ...transition({ property: size, duration, easing }),
       ...(isClosed && { [size]: collapsedSize }),
       ...(!isClosed && contentSize !== undefined && { [size]: contentSize }),
       ...(status === 'exited' &&

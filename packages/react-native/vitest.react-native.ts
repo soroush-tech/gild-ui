@@ -1,4 +1,4 @@
-import { createElement, memo, useState, type ReactNode } from 'react'
+import { createElement, isValidElement, memo, useState, type ReactNode } from 'react'
 import { vi } from 'vitest'
 
 // The stand-in for `react-native` in the tests: the host components render a plain element and record
@@ -29,10 +29,25 @@ export function forgetHosts() {
   byName.clear()
 }
 
+const contextType = Symbol.for('react.context')
+
+/** `children` inside any context providers it is wrapped in: a provider is no view, the platform lays out what it holds. */
+function laidOut(children: unknown): unknown {
+  let content = children
+  while (
+    isValidElement<{ children?: unknown }>(content) &&
+    (content.type as { $$typeof?: symbol } | null)?.$$typeof === contextType
+  )
+    content = content.props.children
+  return content
+}
+
 function record(name: string, props: Props, children: ReactNode) {
   const testID = typeof props.testID === 'string' ? props.testID : undefined
-  if (testID !== undefined) records.set(testID, props)
-  byName.set(name, [...(byName.get(name) ?? []), props])
+  // The engine wraps the children of a styled component in the provider of its text scope.
+  const recorded = 'children' in props ? { ...props, children: laidOut(props.children) } : props
+  if (testID !== undefined) records.set(testID, recorded)
+  byName.set(name, [...(byName.get(name) ?? []), recorded])
   return createElement('div', { 'data-host': name, 'data-testid': testID }, children)
 }
 
@@ -128,6 +143,11 @@ export const Platform = {
 }
 
 export const Linking = { openURL: vi.fn(() => Promise.resolve(true)) }
+
+/** The direction of the app's layout: left to right, swapping left and right in a right-to-left app. */
+export const I18nManager = {
+  getConstants: vi.fn(() => ({ isRTL: false, doLeftAndRightSwapInRTL: true })),
+}
 
 /** The style of a host component as the platform paints it: its list of styles merged in order. */
 export function painted(props: Props | string): Props {

@@ -25,11 +25,38 @@ test.describe('cli section', () => {
   test('Command line has an overview and its releases', async ({ page }) => {
     await page.goto('/cli/')
     await expect(page.getByRole('heading', { level: 1, name: 'Command line' })).toBeVisible()
+    await expect(page.locator('main').getByText('npx @gild-ui/cli init').first()).toBeVisible()
     const nav = page.getByRole('navigation', { name: 'Command line documentation' })
     await nav.getByRole('link', { name: 'Releases' }).click()
     await expect(page).toHaveURL(/\/cli\/releases\/$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
     await expect(page.getByRole('heading', { name: /^v\d+\.\d+\.\d+$/ }).first()).toBeVisible()
+    // The releases published under the former name follow, each headed by that name.
+    await expect(
+      page.getByRole('heading', { name: 'Published as @soroush.design/cli' })
+    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: '@soroush.design/cli@0.3.2' })).toBeVisible()
+  })
+})
+
+test.describe('mcp section', () => {
+  test('MCP server has an overview, its version and its releases', async ({ page }) => {
+    await page.goto('/mcp/')
+    await expect(page).toHaveTitle('MCP server · Gild UI')
+    await expect(page.getByRole('heading', { level: 1, name: 'MCP server' })).toBeVisible()
+    await expect(
+      page.locator('main').getByText('claude mcp add --transport http gild-ui').first()
+    ).toBeVisible()
+    // The version menu, as every section has.
+    await expect(
+      page.getByRole('button', { name: /^Documentation version, v\d+\.\d+\.\d+$/ })
+    ).toBeVisible()
+    const nav = page.getByRole('navigation', { name: 'MCP server documentation' })
+    await nav.getByRole('link', { name: 'Releases' }).click()
+    await expect(page).toHaveURL(/\/mcp\/releases\/$/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Releases' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'v0.2.0' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'v0.1.0' })).toBeVisible()
   })
 })
 
@@ -200,6 +227,7 @@ test.describe('cross-section chrome', () => {
       await expect(page.getByRole('option', { name, exact: true })).toBeVisible()
     }
     await expect(page.getByRole('option', { name: 'Command line' })).toBeVisible()
+    await expect(page.getByRole('option', { name: 'MCP server' })).toBeVisible()
     await page.getByRole('option', { name: 'Markdown', exact: true }).click()
     await expect(page).toHaveURL(/\/react\/markdown\/$/)
   })
@@ -217,8 +245,12 @@ test.describe('cross-section chrome', () => {
         expect(xml).toContain(`https://gild-ui.soroush.design/${route}/${name}/`)
       }
     }
+    for (const path of ['cli', 'mcp']) {
+      expect(xml).toContain(`https://gild-ui.soroush.design/${path}/`)
+      expect(xml).toContain(`https://gild-ui.soroush.design/${path}/releases/`)
+    }
     // The packages documented elsewhere have no pages here.
-    for (const path of ['styled-system', 'mcp', 'ui-spec']) {
+    for (const path of ['styled-system', 'ui-spec']) {
       expect(xml).not.toContain(`https://gild-ui.soroush.design/${path}/`)
     }
   })

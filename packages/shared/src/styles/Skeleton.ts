@@ -1,4 +1,5 @@
-import { alpha, keyframes } from '@umber-style/core'
+import { animation as motionAnimation } from '@umber-style/motion'
+import { keyframes } from '@umber-style/core'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { system, variant as styledVariant, space } from '@soroush.tech/styled-system'
 import type { SkeletonAnimation, SkeletonVariant } from '../props/Skeleton'
@@ -28,8 +29,34 @@ const wave = keyframes({
   to: { backgroundPositionX: '-100vw' },
 })
 
+// A phone's wave is a band half the skeleton wide, set at its left, that moves by a transform alone, so
+// nothing is laid out again on a frame. A percent of a translation is of the band's own width: -100% is
+// half the skeleton before its start and 200% its whole width on, so the band sweeps from just before
+// the skeleton to just past it, as `left` once ran from -50% to 100%.
+
+/** The steps of a phone's wave: the band sweeps from the left to the right. */
+export const skeletonSweepSteps = {
+  from: { transform: 'translateX(-100%)' },
+  to: { transform: 'translateX(200%)' },
+}
+
+/**
+ * The steps of a phone's wave where the platform lays a `left` out from the right (a right-to-left app
+ * that swaps left and right): the band, set at the right, sweeps from the right to the left.
+ */
+export const skeletonMirroredSweepSteps = {
+  from: { transform: 'translateX(100%)' },
+  to: { transform: 'translateX(-200%)' },
+}
+
 /** The animation of a pulse: the opacity falls and rises. */
-export const skeletonPulse = { animation: `${pulse} 2s ease-in-out infinite` } as const
+export const skeletonPulse = motionAnimation({
+  keyframes: pulse,
+  duration: 2000,
+  easing: 'ease-in-out',
+  iterations: 'infinite',
+  reduce: 'none',
+})
 
 /** What the styles of the root read. */
 interface SkeletonStyleProps {
@@ -59,11 +86,11 @@ const radiusSystem = system({
 const circularStyle = ({ variant }: SkeletonStyleProps) =>
   variant === 'circular' ? { borderRadius: '50%' } : {}
 
-// A veil of the text colour, not a surface colour: it shows on any surface it sits on (a page, a
-// card, a dialog), in a light theme and a dark one. A surface colour vanished on that same surface.
+// The theme's fill of a placeholder, a neutral veil that shows on any surface it sits on (a page, a
+// card, a dialog), whatever colour the theme's text is.
 const baseStyle = ({ theme }: SkeletonStyleProps) => ({
   display: 'block',
-  backgroundColor: alpha(theme.text.primary, 0.11),
+  backgroundColor: theme.skeleton.base,
 })
 
 // Number → px (the engine's default); string → raw. Empty text skeletons get a line's height via the nbsp trick.
@@ -88,7 +115,13 @@ const animationStyle = ({ animation, theme }: SkeletonStyleProps) => {
       backgroundRepeat: 'no-repeat',
       backgroundSize: '50vw 100%',
       backgroundAttachment: 'fixed',
-      animation: `${wave} 1.6s linear infinite`,
+      ...motionAnimation({
+        keyframes: wave,
+        duration: 1600,
+        easing: 'linear',
+        iterations: 'infinite',
+        reduce: 'none',
+      }),
     }
   }
   return {}

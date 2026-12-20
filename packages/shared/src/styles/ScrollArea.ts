@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { get, system, space } from '@soroush.tech/styled-system'
 import type { ScrollAxes, ScrollAxis } from '../props/ScrollArea'
@@ -101,7 +102,7 @@ export const scrollAreaThumbStyles = ({
     borderRadius: '9999px',
     backgroundColor: get(theme, 'background.scrollbar'),
     opacity: isShown ? 1 : 0,
-    transition: `opacity ${theme.transitions.duration.short}ms`,
+    ...transition({ property: 'opacity', duration: theme.transitions.duration.short }),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   }
 }

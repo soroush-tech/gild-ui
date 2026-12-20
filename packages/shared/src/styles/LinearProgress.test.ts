@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { darkTheme, type StyleTheme } from '../theme/themes'
 import {
   linearProgressBarShouldForwardProp,
+  linearProgressBarSteps,
   linearProgressBarStyles,
   linearProgressDashStyles,
+  linearProgressDotsSteps,
+  linearProgressSecondaryBarSteps,
   linearProgressSecondaryBarStyles,
   linearProgressSegmentShouldForwardProp,
   linearProgressSegmentStyles,
@@ -72,21 +75,89 @@ describe('the styles of LinearProgress', () => {
   })
 
   it('moves the bars of an indeterminate bar, and eases those of a value', () => {
-    expect(linearProgressBarStyles({}).animation).toMatch(/ 2\.1s cubic-bezier/)
+    expect(linearProgressBarStyles({})).toMatchObject({
+      animationDuration: 2100,
+      animationTimingFunction: 'cubic-bezier(0.65, 0.815, 0.735, 0.395)',
+      animationIterationCount: 'infinite',
+    })
     expect(linearProgressBarStyles({ variant: 'determinate' })).toMatchObject({
       width: '100%',
       transition: 'transform 400ms linear',
     })
-    expect(linearProgressSecondaryBarStyles({}).animation).toMatch(/ 1\.15s infinite$/)
+    expect(linearProgressSecondaryBarStyles({})).toMatchObject({
+      animationDuration: 2100,
+      animationTimingFunction: 'cubic-bezier(0.165, 0.84, 0.44, 1)',
+      animationDelay: 1150,
+      animationIterationCount: 'infinite',
+    })
     expect(linearProgressSecondaryBarStyles({ buffer: true, easing: 'ease' })).toMatchObject({
       opacity: 0.4,
       transition: 'transform 400ms ease',
     })
   })
 
+  it('moves the bars by a transform alone, as wide as the track', () => {
+    for (const steps of [
+      linearProgressBarSteps,
+      linearProgressSecondaryBarSteps,
+      linearProgressDotsSteps,
+    ]) {
+      for (const step of Object.values(steps)) {
+        expect(Object.keys(step).every((key) => key === 'transform' || key === 'opacity')).toBe(
+          true
+        )
+      }
+    }
+    for (const bar of [linearProgressBarStyles({}), linearProgressSecondaryBarStyles({})]) {
+      expect(bar).toMatchObject({ left: 0, width: '100%' })
+      expect(bar).not.toHaveProperty('transformOrigin')
+    }
+  })
+
+  // The bar of a step that was `left: L; right: R`, in percent of the track, moved about its middle:
+  // the same span of the track.
+  const sweep = (left: number, right: number) =>
+    `translateX(${(left - right) / 2}%) scaleX(${(100 - left - right) / 100})`
+
+  it('sweeps the bars over the same spans of the track as left and right did', () => {
+    expect(linearProgressBarSteps).toEqual({
+      '0%': { transform: sweep(-35, 100) },
+      '60%': { transform: sweep(100, -90) },
+      '100%': { transform: sweep(100, -90) },
+    })
+    expect(linearProgressBarSteps['0%'].transform).toBe('translateX(-67.5%) scaleX(0.35)')
+    expect(linearProgressBarSteps['60%'].transform).toBe('translateX(95%) scaleX(0.9)')
+    expect(linearProgressSecondaryBarSteps).toEqual({
+      '0%': { transform: sweep(-200, 100) },
+      '60%': { transform: sweep(107, -8) },
+      '100%': { transform: sweep(107, -8) },
+    })
+    expect(linearProgressSecondaryBarSteps['0%'].transform).toBe('translateX(-150%) scaleX(2)')
+    expect(linearProgressSecondaryBarSteps['60%'].transform).toBe('translateX(57.5%) scaleX(0.01)')
+  })
+
+  it('runs the dots of a buffer by moving their band, which reaches 200px past the end', () => {
+    expect(linearProgressDotsSteps).toEqual({
+      '0%': { opacity: 1, transform: 'translateX(0px)' },
+      '60%': { opacity: 0, transform: 'translateX(0px)' },
+      '100%': { opacity: 1, transform: 'translateX(-200px)' },
+    })
+    expect(linearProgressDashStyles).toMatchObject({
+      left: 0,
+      right: '-200px',
+      backgroundSize: '10px 10px',
+    })
+  })
+
   it('carries two segments of the value one track apart while spinning', () => {
-    expect(linearProgressTravelerStyles({}).animation).toMatch(/ 1\.4s linear infinite$/)
-    expect(linearProgressTravelerStyles({ easing: 'ease-in' }).animation).toMatch(/ ease-in /)
+    expect(linearProgressTravelerStyles({})).toMatchObject({
+      animationDuration: 1400,
+      animationTimingFunction: 'linear',
+      animationIterationCount: 'infinite',
+    })
+    expect(linearProgressTravelerStyles({ easing: 'ease-in' }).animationTimingFunction).toBe(
+      'ease-in'
+    )
     expect(linearProgressSegmentStyles({ percent: 40 })).toMatchObject({ left: 0, width: '40%' })
     expect(linearProgressSegmentStyles({ percent: 40, isCopy: true }).left).toBe('-100%')
     expect(linearProgressSegmentStyles({ percent: live }).width).toBe(live)
@@ -94,7 +165,11 @@ describe('the styles of LinearProgress', () => {
 
   it('draws a faint track, or the dotted edge of a buffer', () => {
     expect(linearProgressTrackStyles).toMatchObject({ opacity: 0.2, inset: 0 })
-    expect(linearProgressDashStyles.animation).toMatch(/ 3s infinite linear$/)
+    expect(linearProgressDashStyles).toMatchObject({
+      animationDuration: 3000,
+      animationTimingFunction: 'linear',
+      animationIterationCount: 'infinite',
+    })
   })
 
   it('keeps its own props from the elements', () => {

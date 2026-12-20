@@ -66,3 +66,10 @@ sub-component adds `SubName.README.md` + `SubName.stories.tsx` next to its sibli
 - **Browser-only libraries are lazy-loaded.** `mermaid` is imported inside an effect, never at
   module scope, so the package stays SSR-safe and it lands in a lazy chunk. Invalid diagrams fall
   back to their source (`suppressErrorRendering`).
+- **Its entries are client components.** Every module that uses state, an effect, a ref or a
+  context starts with `'use client'`, and `tsdown.config.ts` puts the directive back on each built
+  chunk and client entry, as in `@gild-ui/react`. The root and `CodeBlock` stay server-capable: they
+  re-export the components and the syntax presets, which a theme built on the server reads as data.
+  So no module that needs a client imports a folder's `index.ts` that also re-exports the presets.
+  `src/clientBoundary.test.ts` reads `dist` and holds the build to that; `apps/next-fixture` renders
+  a `Preview` from a server component page.

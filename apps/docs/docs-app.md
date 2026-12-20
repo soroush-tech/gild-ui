@@ -6,9 +6,9 @@ every input is an in-repo glob over `packages/` and `content/` - no remote fetch
 
 ## Sections
 
-Eight per-package sections, independently versioned: `/react/`, `/react/markdown/`, `/vue/`,
-`/vue/markdown/`, `/react-native/`, `/react-native/markdown/`, `/react-hybrid/` and `/cli/`.
-The site is about Gild UI alone: `@gild-ui/docs-content` also describes `styled-system`, `mcp`
+Nine per-package sections, independently versioned: `/react/`, `/react/markdown/`, `/vue/`,
+`/vue/markdown/`, `/react-native/`, `/react-native/markdown/`, `/react-hybrid/`, `/cli/` and
+`/mcp/`. The site is about Gild UI alone: `@gild-ui/docs-content` also describes `styled-system`
 and `ui-spec` (the MCP server reads them), and those packages get docs of their own elsewhere.
 `SITE_SECTIONS` in `src/common/siteSections.ts` names the site's sections - the app's
 `DocsSection` type is that list - and `sitePages()` keeps the pages of `docsPages()` that are on
@@ -50,10 +50,11 @@ frozen from the first publish of the site, so no route is renamed after it.
 | `@gild-ui/react-hybrid/Button`, `@gild-ui/react-hybrid/useTheme`    | `/react-hybrid/Button/`                 | the component's or the entry point's README       |
 | `@gild-ui/vue/Accordion` and its `AccordionSummary`                 | `/vue/Accordion/AccordionSummary/`      | the member's README                               |
 | `@gild-ui/vue-markdown/Preview`                                     | `/vue/markdown/Preview/`                | the component's README                            |
-| a package of no platform: `@soroush.design/cli`                     | `/cli/`                                 | its README and release notes                      |
+| a package of no platform: `@gild-ui/cli`                            | `/cli/`                                 | its README and release notes                      |
+| the MCP server, `@gild-ui/mcp`                                      | `/mcp/`                                 | its README and release notes                      |
 
 - **The platform is the first segment.** A package that is not part of a platform keeps its
-  own name: `/cli/...`, later `/core/...`.
+  own name: `/cli/...`, `/mcp/...`, later `/core/...`.
 - **A capitalised segment is a component, exactly as exported**: `/react/Button/`. A lowercase one is
   an entry point that is not a component (`/react/engine/`), a guide whose URL is indexed (`/react/theme/`, `/react/style/`, `/react/utils/`: the names they document are entry points of their own, or `@gild-ui/core`'s), a package grouped under the platform
   (`/react/markdown/`), or a page that is not an entry point at all: the guides

@@ -22,10 +22,11 @@ describe('importantLinksFor', () => {
     expect(importantLinksFor(sectionFor('/react/')).some((e) => e.group === 'Specs')).toBe(false)
   })
 
-  it('has links for the markdown and the command line sections, from their own pages', () => {
+  it('has links for the markdown, the command line and the MCP server sections, from their own pages', () => {
     expect(hrefs('/react/markdown/')[0]).toBe('/react/markdown/')
     expect(hrefs('/react/markdown/')).toContain('/react/markdown/Preview/')
     expect(hrefs('/cli/')).toEqual(['/cli/', '/cli/releases/'])
+    expect(hrefs('/mcp/')).toEqual(['/mcp/', '/mcp/releases/'])
   })
 
   it('has links for Vue, React Native and their markdown, from their own pages', () => {

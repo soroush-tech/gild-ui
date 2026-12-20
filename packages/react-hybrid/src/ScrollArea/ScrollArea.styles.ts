@@ -2,6 +2,7 @@ import type { ScrollAxes, ScrollAxis } from '@gild-ui/shared/props/ScrollArea'
 import {
   divide,
   subtract,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -120,8 +121,7 @@ export const scrollAreaThumbStyles: SharedStyleFunction<StyleTheme, ScrollAreaTh
     borderRadius: 9999,
     backgroundColor: theme.background.scrollbar,
     opacity: isShown ? 1 : 0,
-    transitionProperty: 'opacity',
-    transitionDuration: `${theme.transitions.duration.short}ms`,
+    ...transition({ property: 'opacity', duration: theme.transitions.duration.short }),
     web: {
       ...(axis === 'y' ? { insetInlineStart: webInset } : { top: webInset }),
       '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },

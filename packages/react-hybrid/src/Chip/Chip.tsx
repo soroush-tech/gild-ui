@@ -2,6 +2,7 @@
 
 import type { ComponentType } from 'react'
 import { space } from '@soroush.tech/styled-system'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
   chipBodyShouldForwardProp,
@@ -166,7 +167,7 @@ export function Chip({
             onClick={onDelete}
             {...mergeOverrides(slotProps?.deleteIcon)}
           >
-            <Icon name="close" size={theme.fontSizes[fontSize]} color="inherit" />
+            <Icon name="close" size={lengthInPoints(theme.fontSizes[fontSize])} color="inherit" />
           </ChipDelete>
         )}
       </TextScope>

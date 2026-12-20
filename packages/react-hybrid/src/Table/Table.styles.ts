@@ -13,6 +13,8 @@ import {
 import {
   at,
   state,
+  transition,
+  transitions,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -255,7 +257,10 @@ export interface TableSortIconStyleProps extends TableSortLabelStyleProps {
 export const tableSortIconStyles: ThemeStyle<TableSortIconStyleProps> = (props) => ({
   opacity: tableSortIconOpacity(props),
   transform: props.isDescending ? 'rotate(180deg)' : 'rotate(0deg)',
-  web: { transition: 'transform 0.2s ease, opacity 0.2s ease' },
+  web: transitions([
+    transition({ property: 'transform', duration: 200, easing: 'ease' }),
+    transition({ property: 'opacity', duration: 200, easing: 'ease' }),
+  ]),
 })
 
 /** The toolbar of the pagination cell: its parts in a row at the end, wrapping. */

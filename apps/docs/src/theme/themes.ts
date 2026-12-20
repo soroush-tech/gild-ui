@@ -124,6 +124,7 @@ const lightTheme = createTheme(baseTheme, {
     dark: docsBlue[900],
   },
   skeleton: {
+    base: alpha(carbonBlack[800], 0.11),
     highlight: alpha(lightSurface[100], 0.65),
   },
   // Matched to JetBrains "Light" editor scheme (Islands Light's editorScheme).
@@ -227,6 +228,7 @@ const darkTheme = createTheme(baseTheme, {
     dark: docsBlue[700],
   },
   skeleton: {
+    base: alpha(carbonBlack[100], 0.11),
     highlight: alpha(kineticSurface[500], 0.65),
   },
   // Matched to the JetBrains "Islands Dark" editor scheme.

@@ -66,3 +66,8 @@ fence is drawn as a code block. Raw HTML in the source is shown as text, as in t
 - The copy button of `CodeBlock` uses `navigator.clipboard` through a listener of its own.
 
 See [`vue-markdown.md`](./vue-markdown.md) for how it shares the parsing with the React package.
+
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/vue/markdown/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/vue-markdown/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/vue-markdown/release-notes/`.

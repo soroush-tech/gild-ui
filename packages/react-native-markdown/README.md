@@ -60,3 +60,8 @@ fence is drawn as a code block. Raw HTML in the source is shown as text, as in t
 
 See [`react-native-markdown.md`](./react-native-markdown.md) for how it shares the parsing with the React
 package.
+
+## Release notes
+
+What changed in each version is on [the releases page](https://gild-ui.soroush.design/react-native/markdown/releases/) and in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/react-native-markdown/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/react-native-markdown/release-notes/`.

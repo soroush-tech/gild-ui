@@ -9,10 +9,6 @@ import type { ConfigureOptions as WebConfigureOptions } from '../../../react/src
 import { phoneTheme } from '../phoneTheme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 
-// The tokens of a theme that hold lengths. The binding turns `px`, `rem` and plain numbers under these
-// keys into numbers; `letterSpacings` is added to the binding's own list (see `phoneTheme`).
-const lengthKeys = ['space', 'sizes', 'radii', 'fontSizes', 'borderWidths', 'letterSpacings']
-
 /**
  * The options of the web's `configure`, with the plugins of a phone (`rtl()` is one, and so is any plugin
  * that has `native`) and its motion driver.
@@ -46,8 +42,9 @@ export function configure({
   animated,
 }: { serverTheme?: Theme; plugins?: readonly NativePlugin[]; animated?: AnimatedDriver } = {}) {
   configureNative({
+    // The theme writes its lengths with `px()` and `rem()`, which the binding turns into numbers wherever
+    // they sit, and `phoneTheme` its letter spacings in points: no list of length keys is given.
     serverTheme: phoneTheme(serverTheme ?? darkTheme),
-    lengthKeys,
     plugins,
     animated,
   })

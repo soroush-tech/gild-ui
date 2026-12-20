@@ -19,6 +19,9 @@ Every hook below says whether it needs a browser. A hook that does not touches n
 renders on the server and can be shared with a React Native app; one that does reads a browser
 API only when it is called, never when it is imported.
 
+What changed in each version is in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/hooks/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/hooks/release-notes/`.
+
 ## useControlled
 
 A value a control owns until its owner takes it over: the controlled value when there is one,

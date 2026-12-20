@@ -10,6 +10,14 @@ export default function Page() {
         Releases
       </Typography>
       <ReleaseNotes pkg="cli" />
+      <Typography variant="h2" gutterBottom>
+        Published as @soroush.design/cli
+      </Typography>
+      <Typography gutterBottom>
+        Up to 0.3.2, the command line was published as @soroush.design/cli, with versions of its
+        own. From 0.3.0 of Gild UI on, it is @gild-ui/cli, at the family's version.
+      </Typography>
+      <ReleaseNotes pkg="cli" isFormer />
     </Layout>
   )
 }

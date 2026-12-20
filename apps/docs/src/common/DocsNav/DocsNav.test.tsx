@@ -72,6 +72,13 @@ describe('DocsNav', () => {
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page')
   })
 
+  it('renders the MCP server section nav on its paths', () => {
+    renderNav('/mcp/releases/')
+    expect(screen.getByRole('navigation', { name: 'MCP server documentation' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Releases' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('combobox', { name: 'Package' })).toHaveTextContent('MCP server')
+  })
+
   it('renders the nav of Vue, React Native and their markdown on their paths', () => {
     renderNav('/vue/Button/')
     expect(screen.getByRole('navigation', { name: 'Vue documentation' })).toBeInTheDocument()
@@ -90,6 +97,7 @@ describe('DocsNav', () => {
       ['Gild UI for Vue', '/vue/'],
       ['Markdown for React Native', '/react-native/markdown/'],
       ['Command line', '/cli/'],
+      ['MCP server', '/mcp/'],
     ]) {
       const link = screen.getByRole('link', { name: new RegExp(`^${name}\\s*v\\d`) })
       expect(link).toHaveAttribute('href', href)
@@ -114,6 +122,7 @@ describe('DocsNav', () => {
       'Markdown for React Native',
       'Gild UI for React Hybrid',
       'Command line',
+      'MCP server',
     ])
     expect(options[0]).toHaveAttribute('aria-selected', 'true')
     expect(options[1]).toHaveAttribute('aria-selected', 'false')

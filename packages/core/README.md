@@ -132,6 +132,11 @@ Write `src/catalog/entries/ComponentName.ts` with `defineCatalogEntry`, and regi
 family. The tests hold the catalog to the docs: every component the docs list has an entry, every
 entry is listed, every example names components the catalog has.
 
+## Release notes
+
+What changed in each version is in [`release-notes/`](https://github.com/soroush-tech/gild-ui/tree/main/packages/core/release-notes), one file per version, which the package ships too:
+`node_modules/@gild-ui/core/release-notes/`.
+
 ## License
 
 MIT

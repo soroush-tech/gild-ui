@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import manifest from '../package.json'
@@ -20,7 +21,9 @@ const directive = '"use client";'
 // reach a server component as references. The entries of the engine itself (`withTheme`,
 // `withStyle`, `useTheme`, `useStyle`, `StyleSheet`, `Global`, `css`, `keyframes`) carry no
 // directive of ours: the engine marks its own client modules, and its server build serves a server
-// component.
+// component. `motion` is one too: its builders and `keyframes` return style objects a server component
+// uses, and its hooks are the engine's motion package's, whose own client module carries the directive
+// (held below), so a server component gets them as references.
 const barrels = ['index', 'engine']
 const serverEntries = [
   ...barrels,
@@ -51,6 +54,7 @@ const serverEntries = [
     'ThemeScript',
     'css',
     'keyframes',
+    'motion',
     'styled',
     'useDefaultProps',
     'useStyle',
@@ -141,6 +145,20 @@ describe.each(['.mjs', '.cjs'] as const)('the %s build', (extension) => {
       expect(clientChunks.filter((file) => !clientFiles.includes(file))).toEqual([])
     }
   )
+
+  // The hooks of `motion` are the motion package's: re-exported, never bundled, from its React module,
+  // which starts with the directive itself, so they reach a server component as references.
+  it('takes the hooks of motion from the client module of the motion package', () => {
+    expect(code.get('motion' + extension)).toContain(
+      extension === '.mjs'
+        ? 'export * from "@umber-style/motion/react"'
+        : 'require("@umber-style/motion/react")'
+    )
+    const hooks = createRequire(join(process.cwd(), 'package.json')).resolve(
+      '@umber-style/motion/react'
+    )
+    expect(readFileSync(hooks, 'utf8').startsWith(directive)).toBe(true)
+  })
 
   it('leaves the engine to the app: the packages are imported, never bundled', () => {
     const everything = [...code.values()].join('\n')

@@ -1,24 +1,29 @@
 # Command line
 
-`@soroush.design/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
+`@gild-ui/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
 three commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
 providers and a few pages in place - `init` sets Gild UI up in an existing React app, and
 `migrate` moves an app to the latest version.
 
 ```sh
-npx @soroush.design/cli create my-app
-npx @soroush.design/cli init
-npx @soroush.design/cli migrate
+npx @gild-ui/cli create my-app
+npx @gild-ui/cli init
+npx @gild-ui/cli migrate
 ```
 
 Each shows every change first, and writes nothing until you say yes. `--help` after a command
 lists its options. In PowerShell, quote the package name, since `@` starts a splat there:
-`npx '@soroush.design/cli' create my-app`.
+`npx '@gild-ui/cli' create my-app`.
+
+The command line is released with Gild UI, at its version: `@gild-ui/cli` 0.3.0 is the one of Gild
+UI 0.3.0, and `npx @gild-ui/cli` runs the latest. Up to 0.3.2 it was published as
+`@soroush.design/cli`, with versions of its own; its bin, `soroush-design`, is the same, so a script
+that calls the bin keeps working, and `migrate` moves an app's own dependency on it.
 
 ## Start a new app: `create`
 
 ```sh
-npx @soroush.design/cli create my-app
+npx @gild-ui/cli create my-app
 ```
 
 It makes the app in a new folder, `my-app`, or in an empty one, and never writes in a folder that
@@ -225,7 +230,7 @@ the [fonts guide](https://gild-ui.soroush.design/react/installation/#fonts).
 Run it in your app's folder, or in a workspace's root that holds one app:
 
 ```sh
-npx @soroush.design/cli init
+npx @gild-ui/cli init
 ```
 
 It installs `@gild-ui/react`, the version the command line was released next to (or the one
@@ -293,12 +298,12 @@ package. `create` has no starter of React Native.
 Run it in your app's folder:
 
 ```sh
-npx @soroush.design/cli migrate
+npx @gild-ui/cli migrate
 ```
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
 the latest version the command line knows, step by step: 2.x to Gild UI 0.1.0, then 0.2.0, then
-each later release, as every breaking release adds its step. It reads the versions the app is on -
+0.3.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
 of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from
 `node_modules`, or from the range in `package.json` - and starts from the oldest: an app that
 lists `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1 takes the step to 0.1.0 first.
@@ -312,9 +317,27 @@ every step in turn, in one run.
 | ---------------- | --------------------------------------------------------- |
 | `-y`, `--yes`    | Apply without asking                                      |
 | `--dry-run`      | Show the changes and exit                                 |
-| `--to <version>` | Stop at this version instead of the latest                |
+| `--to <version>` | Move to this version instead of the latest                |
 | `--json`         | Print the run as one JSON object (see the script section) |
 | `-h`, `--help`   | Show the options of `migrate`                             |
+
+`--to` takes any version from the first step on: migrate runs every step that ends on it or before
+it, and the last of them sets the family's ranges to the version itself. A prerelease of a step's
+version takes that step, since its changes are in the prerelease. With the steps 0.1.0, 0.2.0 and
+0.3.0, from an app on 0.1:
+
+| `--to`          | Steps        | The family's ranges |
+| --------------- | ------------ | ------------------- |
+| `0.2.0`         | 0.2.0        | `^0.2.0`            |
+| `0.2.1`         | 0.2.0        | `^0.2.1`            |
+| `0.2.1-alpha.0` | 0.2.0        | `0.2.1-alpha.0`     |
+| `0.3.0-alpha.1` | 0.2.0, 0.3.0 | `0.3.0-alpha.1`     |
+| `0.3.2`         | 0.2.0, 0.3.0 | `^0.3.2`            |
+
+The ranges keep your style (see below), and a prerelease is written exactly. A version before the
+first step, or before the one the app is on, is refused: migrate moves an app forward only. An app
+that has every step on the way already (on 0.3.0, `--to 0.3.1`) has nothing to migrate, and is told
+the range to set.
 
 It shows one plan, grouped by step: the dependencies it adds, removes and updates, each file edit
 as a diff, and what only you can decide, each with its file and line. Every step is planned on the
@@ -337,6 +360,12 @@ app as the steps before it will leave it, and nothing is written until you say y
   them to format; with no formatter found, the closing lines list them too. It runs no other command.
 - It prints what is left to you again as a checklist, with the file and line of each item, and then
   one line of what to check once the app runs, which no line of your code shows.
+- It keeps the way you write a range: a package it moves to a new version keeps its style (`"0.1.0"`
+  becomes `"0.2.0"`, `~0.1.0` becomes `~0.2.0`, `^0.1.0` becomes `^0.2.0`), and a package that takes
+  the place of another takes that one's (`@gild-ui/react` for `@soroush.tech/design-system`). A package
+  it adds follows your `.npmrc`: exactly with `save-exact=true`, with the prefix `save-prefix` names,
+  and with a caret otherwise; it reads the `.npmrc` of the app's folder only. A prerelease is written
+  exactly, whatever the style, since `^0.3.0-alpha.1` would let in versions you did not ask for.
 - A second run finds the new version and changes nothing.
 - When no step starts from the version your app is on, it says so, and what to do.
 
@@ -420,14 +449,16 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   imports of one module are merged, and one that goes to several is split. The same goes for
   `export ... from`, `import()`, `require()`, `vi.mock`/`jest.mock`, `import('x').T`,
   `declare module '...'` and the paths named in comments.
-- **Dependencies.** `@gild-ui/react` takes the place of the design system, in the same section;
+- **Dependencies.** `@gild-ui/react` takes the place of the design system, in the same section and
+  range style;
   `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and `@soroush.tech/styled-system`
-  (the version `@gild-ui/react` depends on, `^6.1.0`) are added where an import reaches them, and
+  (the version `@gild-ui/react` depends on, `6.1.0`) are added where an import reaches them, as your
+  `.npmrc` says (the moved markdown and hooks packages in the style of the ones they replace), and
   a `@soroush.tech/styled-system` you list is raised to that version, in your range style (`6.0.0`
   becomes `6.1.0`), so your app and Gild UI share one copy; `@soroush.tech/markdown`, `@soroush.tech/hooks`
   and every `@emotion/*` package no file names after the step (the engine, its server, its Babel plugin, its
   Jest serializer) are removed; `react` and
-  `react-dom` are raised to `^19.2.8` where lower. An old package a file still reads a file of by
+  `react-dom` are raised to `19.2.8` where lower, in your range style. An old package a file still reads a file of by
   another path (`npm/@soroush.tech/design-system/package.json`, an alias of `node_modules`) is kept, as a
   devDependency at the version you had, so the import still resolves: change the import, then remove
   the package. A second `migrate` finds no file importing a module of it, so it knows the step was
@@ -535,7 +566,7 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   string: using it in a style works as before, and only a read of `.name`, `.styles` or `.anim` on it
   is reported.
 - What reads the old output: selectors and tests on class names and style elements, and the old
-  engine's JSX and Babel settings (one in a `//` or `#` comment is off, and not reported). The command is `npx @soroush.design/cli init` where a script
+  engine's JSX and Babel settings (one in a `//` or `#` comment is off, and not reported). The command is `npx @gild-ui/cli init` where a script
   ran `design-system init`.
 - Peer ranges, and React 18 pinned anywhere but the dependencies.
 
@@ -616,8 +647,8 @@ fixtures it is tested on (the documentation app of 2.2.0 and the files `init` wr
 The step `gild-ui-0.2.0` moves an app on any package of the family at 0.1: `@gild-ui/react`,
 `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown`, `@gild-ui/vue`, `@gild-ui/vue-markdown`,
 `@gild-ui/react-native` or `@gild-ui/react-native-markdown`, so an app of only Vue or only React
-Native is moved too. Every one of them the app lists goes from `^0.1.0` to `^0.2.0`, in the section
-it is in; `@gild-ui/react-hybrid` is new in 0.2 and no app has it yet. The props, the entry points
+Native is moved too. Every one of them the app lists goes from 0.1 to `0.2.0`, in the section and
+range style it is in (`^0.1.0` to `^0.2.0`, `"0.1.0"` to `"0.2.0"`); `@gild-ui/react-hybrid` is new in 0.2 and no app has it yet. The props, the entry points
 and the themes are the same, so no line of the code is edited.
 
 **What it leaves to you**
@@ -648,3 +679,92 @@ app of only Vue, one of only React Native, one that uses `TransferList`, and two
 take both steps in one run: one on `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1, and one
 on `@soroush.tech/design-system` 2.x and `@gild-ui/react` 0.1 with a file that still imports the old
 package and one that reads its `package.json` by path.
+
+### From Gild UI 0.2 to 0.3
+
+The step `gild-ui-0.3.0` moves an app on any package of the family at 0.2: `@gild-ui/react`,
+`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-hybrid`, `@gild-ui/react-markdown`,
+`@gild-ui/react-native`, `@gild-ui/react-native-markdown`, `@gild-ui/vue` or `@gild-ui/vue-markdown`.
+Every one of them the app lists goes to `0.3.0`, in the section and range style it is in. An app on 0.1, or on
+`@soroush.tech/design-system` 2.x, takes the steps before it first, in the same run.
+
+The MCP server of Gild UI moved with 0.3: its package is `@gild-ui/mcp` (it was
+`@soroush.design/mcp`, and `@soroush.tech/mcp` before that), its bin is `gild-ui-mcp` (it was
+`soroush-mcp`), and the hosted server answers at `https://mcp.gild-ui.soroush.design`.
+`https://mcp.soroush.design` no longer answers; `https://mcp.gild-ui.soroush.design/mcp` still does,
+as an alias the docs no longer give. The step:
+
+- replaces `@soroush.design/mcp` or `@soroush.tech/mcp` in package.json with `@gild-ui/mcp` `0.2.0`,
+  in the same section and range style (an exact version stays exact, `^` and `~` stay);
+- in `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json`, rewrites a value that is a former address
+  of the hosted server to `https://mcp.gild-ui.soroush.design`, and a value that is a former package
+  (alone or with `@latest`) to `@gild-ui/mcp`, and changes nothing else in those files.
+
+The command line moved with 0.3 too: it is `@gild-ui/cli` (it was `@soroush.design/cli`, which stays
+at 0.3.2), released with the family at its version; its bin, `soroush-design`, is the same. The step
+replaces `@soroush.design/cli` in package.json with `@gild-ui/cli` `0.3.0`, in the same section and
+range style.
+
+A theme writes its lengths with `px()` and `rem()` in 0.3: `px(10)` is `'10px'` on the web and `10`
+on a phone, so the engine is given no list of length keys
+([Lengths](https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/theming.md#lengths-px-and-rem)).
+`@gild-ui/core/theme` exports `px` and `rem`, and the root of `@gild-ui/react`, `@gild-ui/vue`,
+`@gild-ui/react-native` and `@gild-ui/react-hybrid` exports them with `ms`. The step:
+
+- in a theme written as a literal object in a call of `createTheme` or `defineThemes` of
+  `@gild-ui/core/theme`, or of `defineTheme` of a platform's `engine` entry, rewrites a length
+  written as text in px or rem, and `'0'`, to `px()` or `rem()` (`'10px'` -> `px(10)`, `'1.5rem'` ->
+  `rem(1.5)`), under `space`, `radii`, `borderWidths`, `fontSizes`, `icon`, `avatar`,
+  `letterSpacings`, `breakpoints`, `blur` and the widths and bars of `layout`, and imports the helper
+  beside the theme function;
+- takes `lengthKeys` and `timeKeys` out of the options of `configure`.
+
+A `Skeleton` is filled with `skeleton.base` in 0.3, a token of the theme beside `skeleton.highlight`,
+where it was a veil of `text.primary`, which a brand colour of the text tinted
+([Every color yours](https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/theming.md#every-color-yours-in-full)).
+`lightTheme` and `darkTheme` have it, so a theme on them needs nothing; a theme that sets its
+`skeleton` in full sets `base` too. The step, in a theme on `baseTheme` (`createTheme(baseTheme, { ... })`)
+or a theme of `defineThemes` written as a literal object whose `skeleton` has no `base`, writes Gild
+UI's own: `'#1A1A1A1C'` (`alpha('#1A1A1A', 0.11)`) in a light theme and `'#F2F2F21C'`
+(`alpha('#F2F2F2', 0.11)`) in a dark one. A theme is light or dark by its `colorScheme`, its entry of
+`defineThemes` (`light`, `dark`), or the name of its variable (`brandDark`); it never takes the colour
+of the text.
+
+**What it leaves to you**
+
+- **A former address of the hosted server it does not rewrite** (`MCP-001`): inside a longer value
+  of those settings, in a script of package.json, or in any other file of the app, a README or a
+  settings file of another client among them. Put `https://mcp.gild-ui.soroush.design` in its place.
+- **A former package or bin it does not rewrite** (`MCP-002`): a version pinned in the settings
+  (`@soroush.design/mcp@0.1.5`), the bin `soroush-mcp` as a command, a script of package.json
+  (`npx -y @soroush.design/mcp`), or an import of `createMcpServer`. Replace the package with
+  `@gild-ui/mcp`, at a version it has (0.2.0 or later), and the bin with `gild-ui-mcp`. A
+  `ContentBundle` passed to `createMcpServer` carries a `serverVersion` now.
+- **The former package of the command line** (`CLI-001`): a script of package.json or a line of
+  another file that names `@soroush.design/cli` (`npx @soroush.design/cli migrate`). Write
+  `@gild-ui/cli` in its place; a script that calls the bin `soroush-design` needs nothing.
+- **A length of a theme it does not rewrite** (`LEN-001`): a computed one (`` `${step * 2}px` ``, a
+  variable, a call), a spread into a scale from elsewhere than Gild UI's own themes, a theme passed
+  to `createTheme` by name, or a file that names `px` or `rem` already. If it holds a length in px or
+  rem, write it with `px()` or `rem()`.
+- **A length in a unit a phone does not read** (`LEN-002`): `em` outside `letterSpacings`, `vw`,
+  `calc()`, `min()`. Write it in px or rem if the theme runs on a phone.
+- **A bare number under `space`, `radii`, `borderWidths` or `fontSizes`** (`LEN-003`): the engine
+  still gives it px on the web, and warns in development. Write it with `px()`
+  (`fontSizes: px(12, 14, 16)`); code that reads the real value with `useTheme()` then reads `'12px'`
+  on the web.
+- **A skeleton with no `base` it does not write** (`SKEL-001`): a theme it cannot tell light or dark, a
+  `skeleton` not written in the call or that takes keys from a spread, or a theme on `baseTheme` it
+  cannot read. Give `skeleton.base` a neutral colour that shows on the theme's surfaces, not the colour
+  of the text.
+- **A settings file that does not read as JSON, or a source file with a theme that does not parse**
+  (`PARSE`), left as it is.
+
+migrate reads no settings outside the app's folder: a client set up for your user (Claude Code's
+`claude mcp add` without `--scope project`, Claude Desktop, your editor's user settings) keeps the
+address it has until you change it there.
+
+The step's folder, `src/migrate/steps/gild-ui-0.3.0/`, holds its fixtures: an app of the family with
+every shape of the MCP move, the command line pinned exactly, and a theme, an app of only React Hybrid, an app with every shape of the
+lengths, an app whose themes on `baseTheme` set the skeleton's highlight alone, and two that take every step to 0.3.0 in one run: one on 0.1, and one on
+`@soroush.tech/design-system` 2.x.

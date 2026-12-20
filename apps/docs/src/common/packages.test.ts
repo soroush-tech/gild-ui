@@ -3,7 +3,7 @@ import { sections } from '@gild-ui/docs-content'
 import { allComponents } from 'src/common/nav'
 import { PACKAGES, sourceUrlOf } from './packages'
 
-// The command line is published under its own scope.
+// The command line is published under a scope of its own.
 const NPM_NAMES = {
   react: '@gild-ui/react',
   markdown: '@gild-ui/react-markdown',
@@ -12,7 +12,8 @@ const NPM_NAMES = {
   'react-native': '@gild-ui/react-native',
   'react-native-markdown': '@gild-ui/react-native-markdown',
   'react-hybrid': '@gild-ui/react-hybrid',
-  cli: '@soroush.design/cli',
+  cli: '@gild-ui/cli',
+  mcp: '@gild-ui/mcp',
 }
 
 describe('PACKAGES', () => {
@@ -26,6 +27,7 @@ describe('PACKAGES', () => {
       'react-native-markdown',
       'react-hybrid',
       'cli',
+      'mcp',
     ])
     expect(PACKAGES.map((entry) => entry.docs)).toEqual(PACKAGES.map((entry) => entry.id))
   })

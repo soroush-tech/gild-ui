@@ -1,6 +1,12 @@
 import { act, render } from '@testing-library/react'
-import { AccessibilityInfo } from 'react-native'
+import { AccessibilityInfo, I18nManager } from 'react-native'
+import { keyframes } from '@umber-style/core'
 import { darkTheme } from '@gild-ui/core/theme'
+import {
+  skeletonMirroredSweepSteps,
+  skeletonPulse,
+  skeletonSweepSteps,
+} from '@gild-ui/shared/styles/Skeleton'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { configureWithAnimation } from '../testing/animation'
@@ -19,12 +25,12 @@ describe('Skeleton', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('is a view veiled in the color of the text, with the radius of a text', () => {
+  it("is a view filled with the theme's skeleton.base, with the radius of a text", () => {
     renderThemed(<Skeleton data-testid="skeleton" />)
     expect(document.querySelector('[data-host="View"]')).not.toBeNull()
     const style = painted('skeleton')
     expect(style).toMatchObject({ overflow: 'hidden', borderRadius: 4 })
-    expect(style.backgroundColor).toMatch(/^(rgba|#)/)
+    expect(style.backgroundColor).toBe(darkTheme.skeleton.base)
     expect(style).not.toHaveProperty('width')
   })
 
@@ -101,8 +107,13 @@ describe('Skeleton', () => {
           <Skeleton data-testid="still" animation={false} />
         </>
       )
-      expect(painted('pulse').animation).toMatch(/^keyframes-\w+ 2s ease-in-out infinite$/)
-      expect(painted('still')).not.toHaveProperty('animation')
+      expect(painted('pulse')).toMatchObject({
+        animationName: expect.stringMatching(/^keyframes-\w+$/),
+        animationDuration: 2000,
+        animationTimingFunction: 'ease-in-out',
+        animationIterationCount: 'infinite',
+      })
+      expect(painted('still')).not.toHaveProperty('animationName')
     })
 
     it('sweeps a band of the highlight across for a wave', () => {
@@ -113,7 +124,51 @@ describe('Skeleton', () => {
         position: 'absolute',
         backgroundColor: darkTheme.skeleton.highlight,
       })
-      expect(painted(band!).animation).toMatch(/ 1\.6s linear infinite$/)
+      expect(painted(band!)).toMatchObject({
+        animationDuration: 1600,
+        animationTimingFunction: 'linear',
+        animationIterationCount: 'infinite',
+      })
+    })
+
+    it('moves the band, set at the left, by a transform alone, and the pulse by the opacity', () => {
+      renderThemed(
+        <>
+          <Skeleton data-testid="pulse" />
+          <Skeleton animation="wave" />
+        </>
+      )
+      const band = hostsOf('View').find((host) => painted(host).width === '50%')
+      expect(painted(band!)).toMatchObject({
+        left: 0,
+        animationName: keyframes(skeletonSweepSteps),
+      })
+      expect(painted('pulse').animationName).toBe(skeletonPulse.animationName)
+    })
+
+    it('sweeps from the right where the app lays a `left` out from the right, as before', () => {
+      // A right-to-left app swaps left and right: the band's `left` is laid out from the right, as the
+      // `left` it once animated was, and its steps run to the left.
+      vi.spyOn(I18nManager, 'getConstants').mockReturnValue({
+        isRTL: true,
+        doLeftAndRightSwapInRTL: true,
+      })
+      renderThemed(<Skeleton animation="wave" />)
+      const mirrored = hostsOf('View').find((host) => painted(host).width === '50%')
+      expect(painted(mirrored!)).toMatchObject({
+        left: 0,
+        animationName: keyframes(skeletonMirroredSweepSteps),
+      })
+    })
+
+    it('sweeps from the left in a right-to-left app that does not swap left and right', () => {
+      vi.spyOn(I18nManager, 'getConstants').mockReturnValue({
+        isRTL: true,
+        doLeftAndRightSwapInRTL: false,
+      })
+      renderThemed(<Skeleton animation="wave" />)
+      const band = hostsOf('View').find((host) => painted(host).width === '50%')
+      expect(painted(band!).animationName).toBe(keyframes(skeletonSweepSteps))
     })
 
     it('stands still when the system asks for less motion', async () => {

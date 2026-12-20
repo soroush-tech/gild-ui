@@ -12,14 +12,18 @@
     "@gild-ui/react-native-markdown",
     "@gild-ui/react-hybrid",
     "@gild-ui/vue",
-    "@gild-ui/vue-markdown"
+    "@gild-ui/vue-markdown",
+    "@gild-ui/cli"
+  ],
+  "publishAlone": [
+    "@soroush.tech/ui-spec"
   ],
   "packageManager": "pnpm@10.13.1",
   "scripts": {
     "prepare": "husky",
     "gen:publish-options": "node scripts/gen-publish-options.mjs",
     "gen:theme-components": "node packages/react/scripts/gen-theme-components.mjs",
-    "gen:plugin-refs": "pnpm --filter @soroush.design/mcp gen -- --plugin",
+    "gen:plugin-refs": "pnpm --filter @gild-ui/mcp gen -- --plugin",
     "gen:platform-components": "pnpm --filter @gild-ui/docs-content gen --",
     "check:release-notes": "node scripts/check-release-notes.mjs",
     "check:lockstep": "node scripts/check-lockstep.mjs",

@@ -37,6 +37,7 @@ describe('Footer', () => {
       'Markdown for React Native',
       'Gild UI for React Hybrid',
       'Command line',
+      'MCP server',
     ])
     for (const entry of PACKAGES) {
       const link = docs.getByRole('link', { name: entry.name })

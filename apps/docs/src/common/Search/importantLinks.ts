@@ -22,6 +22,7 @@ const IMPORTANT: Record<SectionNav['pkg'], string[]> = {
   'react-native-markdown': ['Overview', 'Preview', 'CodeBlock', 'Releases'],
   'react-hybrid': ['Overview', 'Button', 'TextInput', 'ThemeProvider', 'Releases'],
   cli: ['Overview', 'Releases'],
+  mcp: ['Overview', 'Releases'],
 }
 
 /** The most important pages of a section, in the order its readers want them. */

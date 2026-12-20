@@ -1,0 +1,21 @@
+{
+  "name": "from-2x-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "mcp": "soroush-mcp",
+    "setup": "soroush-design init"
+  },
+  "dependencies": {
+    "@gild-ui/hooks": "0.3.0",
+    "@gild-ui/react": "^0.3.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@gild-ui/cli": "~0.3.0",
+    "@gild-ui/mcp": "^0.2.0",
+    "vite": "^7.0.0"
+  }
+}

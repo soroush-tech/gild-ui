@@ -117,6 +117,24 @@ describe('runMigrate', () => {
     )
   })
 
+  it('takes a --to past the last step: every step, then the ranges at the target, and a second run does nothing', async () => {
+    const root = createTestApp(TEST_APP_FILES)
+    const first = createTestIo(root)
+    const options = { ...YES, to: '3.0.1-alpha.0' }
+    expect(await runMigrate(options, first.io, TEST_STEPS)).toBe(2)
+    expect(first.getOutput()).toContain('from @test/a 1.2.0 to @test/a 3.0.1-alpha.0 in 2 steps:')
+    expect(dependencies(root)).toMatchObject({ '@test/a': '3.0.1-alpha.0' })
+
+    const second = createTestIo(root)
+    expect(await runMigrate(options, second.io, TEST_STEPS)).toBe(3)
+    expect(second.getOutput()).toBe(
+      'Already on @test/a 3.0.1-alpha.0: migrate has nothing to do.\n'
+    )
+    const stable = createTestIo(createTestApp(TEST_APP_FILES))
+    expect(await runMigrate({ ...YES, to: '3.0.1' }, stable.io, TEST_STEPS)).toBe(2)
+    expect(stable.getOutput()).toContain('Done: test-app is on @test/a 3.0.1.')
+  })
+
   it('moves an app on one package of a family, keeps it on it, and a second run does nothing', async () => {
     const root = createTestApp({
       'package.json': JSON.stringify({ name: 'b-app', dependencies: { '@test/b': '^3.1.0' } }),
@@ -191,8 +209,8 @@ describe('runMigrate', () => {
 
     const app = createTestApp(TEST_APP_FILES)
     const bad = createTestIo(app)
-    expect(await runMigrate({ ...YES, to: '9.9.9' }, bad.io, TEST_STEPS)).toBe(1)
-    expect(bad.getOutput()).toContain('migrate has no step that ends at 9.9.9.')
+    expect(await runMigrate({ ...YES, to: 'latest' }, bad.io, TEST_STEPS)).toBe(1)
+    expect(bad.getOutput()).toContain('migrate cannot read the version latest')
 
     const none = createTestIo(createTestApp())
     expect(await runMigrate(YES, none.io, TEST_STEPS)).toBe(1)
@@ -534,10 +552,10 @@ describe('runMigrate --json', () => {
     const none = await runJson(createTestApp())
     expect(none.report).toMatchObject({ status: 'refused', from: null })
 
-    const far = await runJson(createTestApp(TEST_APP_FILES), { to: '9.9.9' })
-    expect(far.code).toBe(1)
-    expect(far.report).toMatchObject({ status: 'refused', to: null })
-    expect(far.report.error.message).toContain('no step that ends at 9.9.9')
+    const early = await runJson(createTestApp(TEST_APP_FILES), { to: '1.5.0' })
+    expect(early.code).toBe(1)
+    expect(early.report).toMatchObject({ status: 'refused', to: null })
+    expect(early.report.error.message).toContain('it is before the first version migrate moves to')
   })
 
   it('refuses with the step id when a step asks for what it may not, and writes nothing', async () => {

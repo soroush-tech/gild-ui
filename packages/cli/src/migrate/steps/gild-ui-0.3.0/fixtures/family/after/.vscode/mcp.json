@@ -1,0 +1,17 @@
+{
+  // Gild UI's MCP server, hosted and local.
+  "servers": {
+    "gild": { "type": "http", "url": "https://mcp.gild-ui.soroush.design" },
+    "gild-local": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@gild-ui/mcp@latest"] /* the latest release */,
+    },
+    "gild-pinned": { "type": "stdio", "command": "npx", "args": ["-y", "@soroush.design/mcp@0.1.5"] },
+    "proxy": {
+      "type": "stdio",
+      "command": "mcp-proxy",
+      "args": ["--url=https://mcp.soroush.design/mcp"],
+    },
+  },
+}

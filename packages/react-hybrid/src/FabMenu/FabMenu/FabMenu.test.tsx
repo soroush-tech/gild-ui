@@ -4,6 +4,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { overlay } from '../../../test/overlay'
 import { platform } from '../../../test/platform'
 import { renderThemed } from '../../../test/render'
+import { written } from '../../../test/written'
 import { Direction, StyleSheet } from '../..'
 import { ThemeProvider } from '../../ThemeProvider'
 import { View } from '../../View'
@@ -11,6 +12,14 @@ import { FabMenuItem } from '../FabMenuItem'
 import { FabMenu, type FabMenuProps } from '.'
 
 const px = (length: string | number) => Number.parseFloat(String(length))
+
+/** What the web's engine has written; a phone writes no rule. */
+const writtenOnWeb = () =>
+  platform.select({ web: written, native: () => ({ rules: 0, elements: 0 }) })()
+
+/** The classes of the element of a test id on the web; a phone has none. */
+const classesOf = (testId: string) =>
+  platform.select({ web: () => screen.getByTestId(testId).className, native: () => '' })()
 const lower = (color: string) => color.toLowerCase()
 const step = px(darkTheme.space[1])
 const { tight } = StyleSheet.create({ tight: { marginTop: 4 } })
@@ -439,6 +448,29 @@ describe('FabMenu', () => {
       lay({ trigger: { ...middle, top: 600 }, content: 400 })
       expect(platform.painted('list').maxHeight).toBe(
         platform.select({ web: 'none', native: undefined })
+      )
+    })
+
+    it('follows the room it has through CSS variables on the web, writing no rule as it changes', () => {
+      renderThemed(ui({ defaultOpen: true, align: 'end' }))
+      lay({ trigger: { ...middle, top: 300 }, content: 1000 })
+      const before = writtenOnWeb()
+      const listClasses = classesOf('list')
+      for (let step = 1; step <= 20; step += 1) {
+        lay({
+          trigger: { ...middle, top: 300 + step * 10 },
+          content: 1000,
+          window: { width: 1600 + step, height: 900 },
+        })
+      }
+      expect(writtenOnWeb()).toEqual(before)
+      expect(classesOf('list')).toBe(listClasses)
+      // 500 above the trigger, less the room kept and the step; from its right edge to the window's left.
+      expect(platform.painted('list')).toMatchObject(
+        platform.select<Record<string, unknown>>({
+          web: { maxHeight: 476, maxWidth: 804, overflowY: 'auto' },
+          native: { maxWidth: 804 },
+        })
       )
     })
 

@@ -183,7 +183,12 @@ function plan(app: MigrationApp): Change[] {
     }
     if (result.registrable && !registrable) registrable = { path, binding: result.registrable }
   }
-  const manifest = planManifest(app.packageJson, app.readFile('package.json')!, facts)
+  const manifest = planManifest(
+    app.packageJson,
+    app.readFile('package.json')!,
+    facts,
+    app.readFile('.npmrc')
+  )
   changes.push(...manifest.changes)
   for (const { line, code, message } of manifest.reports)
     changes.push({ kind: 'report', path: 'package.json', line, code, message })

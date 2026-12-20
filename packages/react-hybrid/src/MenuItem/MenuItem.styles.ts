@@ -4,6 +4,7 @@ import {
   alpha,
   at,
   state,
+  transition,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -53,7 +54,7 @@ const menuItemBase: ThemeStyle = ({ theme }) => ({
     lineHeight: theme.lineHeights.base,
     listStyle: 'none',
     whiteSpace: 'nowrap',
-    transition: 'background-color 0.12s ease',
+    ...transition({ property: 'background-color', duration: 120, easing: 'ease' }),
     outlineStyle: 'none',
   },
 })

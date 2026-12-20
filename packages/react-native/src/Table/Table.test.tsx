@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
@@ -25,7 +26,9 @@ import {
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
   render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
 
-const { palette, text, border, background, sizes, fontSizes } = darkTheme
+const { palette, text, border, background, sizes } = darkTheme
+// The font sizes in points, as a phone holds them: the theme writes them with px().
+const fontSizes = darkTheme.fontSizes.map(lengthInPoints)
 
 /** The props of the text with this content. */
 const textOf = (content: string) =>

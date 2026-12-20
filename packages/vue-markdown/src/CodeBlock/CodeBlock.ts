@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import {
   defineComponent,
   h,
@@ -37,7 +38,10 @@ const CodeSurface = styled(View, { name: 'CodeBlock', slot: 'surface', label: 'C
 const Wrapper = styled(View, { name: 'CodeBlock', label: 'CodeBlock' })({
   display: 'grid',
   gridTemplateColumns: 'minmax(0, 1fr)',
-  '& .code-copy': { opacity: 0, transition: 'opacity 120ms ease' },
+  '& .code-copy': {
+    opacity: 0,
+    ...transition({ property: 'opacity', duration: 120, easing: 'ease' }),
+  },
   '&:hover .code-copy, &:focus-within .code-copy': { opacity: 1 },
   '@media (hover: none)': { '& .code-copy': { opacity: 1 } },
 })

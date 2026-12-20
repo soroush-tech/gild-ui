@@ -45,7 +45,7 @@ describe('the styles of TableSortLabel', () => {
 
   it('turns the icon for a descending sort, and fades it by its state', () => {
     const [transition, turn, fade] = tableSortLabelIconStyles
-    expect(transition).toEqual({ transition: 'transform 0.2s ease, opacity 0.2s ease' })
+    expect(transition).toEqual({ transition: 'transform 200ms ease, opacity 200ms ease' })
     expect(turn({ isDescending: true })).toEqual({ transform: 'rotate(180deg)' })
     expect(turn({})).toEqual({ transform: 'none' })
     expect(fade({ isActive: true })).toEqual({ opacity: 1 })

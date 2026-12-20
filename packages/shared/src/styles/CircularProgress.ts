@@ -1,5 +1,5 @@
 import { keyframes, type AnyLiveValue } from '@umber-style/core'
-import { transition } from '@umber-style/motion'
+import { animation, transition } from '@umber-style/motion'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { space, layout } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -103,7 +103,14 @@ export const circularProgressCircleStyles = ({
     ? {
         strokeDasharray: '80px, 200px',
         strokeDashoffset: '0px',
-        ...(!disableShrink && { animation: `${dash} 1.4s ease-in-out infinite` }),
+        ...(!disableShrink &&
+          animation({
+            keyframes: dash,
+            duration: 1400,
+            easing: 'ease-in-out',
+            iterations: 'infinite',
+            reduce: 'none',
+          })),
       }
     : {
         strokeDasharray: `${circumference}px`,
@@ -144,7 +151,15 @@ export const circularProgressRotation = ({
   spinning,
   easing = 'linear',
 }: Omit<CircularProgressStyleProps, 'theme'>) =>
-  variant === 'indeterminate' || spinning ? { animation: `${rotate} 1.4s ${easing} infinite` } : {}
+  variant === 'indeterminate' || spinning
+    ? animation({
+        keyframes: rotate,
+        duration: 1400,
+        easing,
+        iterations: 'infinite',
+        reduce: 'none',
+      })
+    : {}
 
 /** The styles of the root, in the order they are written. */
 export const circularProgressStyles = [colorStyle, sizeStyle, circularProgressRotation] as const
