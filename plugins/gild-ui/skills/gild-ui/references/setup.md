@@ -180,10 +180,12 @@ export const config = {
 }
 ```
 
-Under this policy the page's `<style>` elements carry the nonce, and no style is blocked. Two notes: `next dev`
+Under this policy the page's `<style>` elements carry the nonce, and no style is blocked. Three notes: `next dev`
 also needs `'unsafe-eval'` in `script-src` (the development server evaluates code; a production
-build does not), and partial prerendering does not support a nonce policy, because a prerendered
-shell cannot know the nonce of a later request.
+build does not); under `next dev` a page with this policy is never console-clean, because Next.js's
+development overlay writes its own styles with no nonce and the browser reports each one it refuses
+(a production build has no overlay); and partial prerendering does not support a nonce policy,
+because a prerendered shell cannot know the nonce of a later request.
 
 This set-up is tested by `apps/next-fixture` on Next.js 16.4 with React 19.3, in a production
 build, with JavaScript off (computed styles of the static and the client components, and the default
