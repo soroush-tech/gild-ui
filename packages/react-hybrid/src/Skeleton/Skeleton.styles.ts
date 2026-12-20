@@ -6,7 +6,6 @@ import type {
 import { skeletonMirroredSweepSteps, skeletonSweepSteps } from '@gild-ui/shared/styles/Skeleton'
 import { byLeftSide } from '../base/leftSide'
 import {
-  alpha,
   animation as motionAnimation,
   at,
   keyframes,
@@ -61,10 +60,10 @@ export const skeletonReducedMotion: SharedStyleObject = {
   web: at('@media (prefers-reduced-motion: reduce)', { animation: 'none' }),
 }
 
-// A veil of the text colour, not a surface colour: it shows on any surface it sits on, in a light theme
-// and a dark one. On a phone it clips the band of the wave.
+// The theme's fill of a placeholder, a neutral veil that shows on any surface, whatever colour the
+// theme's text is. On a phone it clips the band of the wave.
 const baseStyle: SkeletonStyle = ({ theme }) => ({
-  backgroundColor: alpha(theme.text.primary, 0.11),
+  backgroundColor: theme.skeleton.base,
   web: { display: 'block' },
   native: { overflow: 'hidden' },
 })

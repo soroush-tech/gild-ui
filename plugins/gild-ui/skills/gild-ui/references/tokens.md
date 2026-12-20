@@ -297,6 +297,7 @@ Reference tokens through the theme; a literal value in a component is a bug.
 
 ## skeleton
 
+- `theme.skeleton.base` - #F2F2F21C
 - `theme.skeleton.highlight` - #363636A6
 
 ## logoFilter

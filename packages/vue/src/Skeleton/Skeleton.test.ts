@@ -9,12 +9,12 @@ const rulesFor = (props: Record<string, unknown> = {}) =>
   rulesOf(mountComponent(Skeleton, props).find('span').element)
 
 describe('Skeleton', () => {
-  it('is an empty span veiled in the color of the text, a line high, that pulses', () => {
+  it("is an empty span filled with the theme's skeleton.base, a line high, that pulses", () => {
     const root = mountComponent(Skeleton).find('span')
     expect(root.element.childNodes).toHaveLength(0)
     const rules = rulesOf(root.element)
     expect(rules).toContain('display:block')
-    expect(rules).toMatch(/background-color:.*--gild-text-primary/)
+    expect(rules).toContain('background-color:var(--gild-skeleton-base)')
     expect(rules).toContain('border-radius:var(--gild-radii-sm)')
     expect(rules).toContain('height:auto')
     expect(rules).toMatch(

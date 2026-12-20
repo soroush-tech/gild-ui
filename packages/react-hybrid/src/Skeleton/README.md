@@ -11,11 +11,11 @@ import { Skeleton } from '@gild-ui/react-hybrid/Skeleton'
 ```
 
 The props, slots (`root`, `content`) and owner state of the [web's Skeleton](../../../react/src/Skeleton/README.md):
-a `span` veiled in the colour of the text on the web.
+a `span` filled with `theme.skeleton.base` on the web.
 
 ## On a phone
 
-- It is a view veiled in the colour of the text, which shows on any surface, with the radius of its shape
+- It is a view filled with `theme.skeleton.base`, which shows on any surface, with the radius of its shape
   (`50%` for a circle) or `borderRadius` of the theme.
 - The animations run on the motion driver of `configure({ animated })`. `pulse` is the web's fade. `wave` is a
   band of `theme.skeleton.highlight`, half the skeleton wide, that sweeps across it by a transform (from the

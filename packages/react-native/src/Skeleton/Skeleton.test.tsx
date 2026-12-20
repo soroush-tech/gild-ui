@@ -25,12 +25,12 @@ describe('Skeleton', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
-  it('is a view veiled in the color of the text, with the radius of a text', () => {
+  it("is a view filled with the theme's skeleton.base, with the radius of a text", () => {
     renderThemed(<Skeleton data-testid="skeleton" />)
     expect(document.querySelector('[data-host="View"]')).not.toBeNull()
     const style = painted('skeleton')
     expect(style).toMatchObject({ overflow: 'hidden', borderRadius: 4 })
-    expect(style.backgroundColor).toMatch(/^(rgba|#)/)
+    expect(style.backgroundColor).toBe(darkTheme.skeleton.base)
     expect(style).not.toHaveProperty('width')
   })
 

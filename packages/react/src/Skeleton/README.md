@@ -1,6 +1,6 @@
 # Skeleton
 
-Displays a low-fidelity placeholder while content loads, reducing layout shift and signalling a loading state. Supports three shapes, two animations (or none), explicit or child-inferred dimensions, and derives all colors from theme tokens.
+Displays a low-fidelity placeholder while content loads, reducing layout shift and signalling a loading state. Supports three shapes, two animations (or none), explicit or child-inferred dimensions, and derives all colors from theme tokens: the fill is `theme.skeleton.base`, the band of the wave `theme.skeleton.highlight`.
 
 Server component: it renders in a React Server Component, with no client code.
 

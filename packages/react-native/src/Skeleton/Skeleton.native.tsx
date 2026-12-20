@@ -2,7 +2,7 @@ import { animation as motionAnimation } from '@umber-style/motion'
 import type { ReactNode } from 'react'
 import { I18nManager } from 'react-native'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, keyframes, styled } from '../../../react/src/style/styled'
+import { keyframes, styled } from '../../../react/src/style/styled'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { SkeletonAnimation } from '@gild-ui/shared/props/Skeleton'
 import {
@@ -16,10 +16,11 @@ import {
 } from '@gild-ui/shared/styles/Skeleton'
 import type { SkeletonProps } from '../../../react/src/Skeleton/Skeleton.types'
 
-// The phone's Skeleton, over the same props as the web's: a `View` veiled in the color of the text,
-// with the shapes of the web. The pulse is the web's, run by the motion driver; the wave, a gradient
-// fixed to the page on the web, is a band of the theme's highlight that sweeps across the skeleton.
-// With reduced motion asked for, nothing moves. A content is drawn invisible, and sizes the skeleton.
+// The phone's Skeleton, over the same props as the web's: a `View` filled with the theme's
+// `skeleton.base`, with the shapes of the web. The pulse is the web's, run by the motion driver; the
+// wave, a gradient fixed to the page on the web, is a band of the theme's highlight that sweeps across
+// the skeleton. With reduced motion asked for, nothing moves. A content is drawn invisible, and sizes
+// the skeleton.
 
 type Size = number | string
 
@@ -31,10 +32,10 @@ interface SkeletonStyleProps {
   theme: StyleTheme
 }
 
-// A veil of the text colour, which shows on any surface; it clips the band of the wave.
+// The theme's fill of a placeholder, which shows on any surface; it clips the band of the wave.
 const baseStyle = ({ theme }: SkeletonStyleProps) => ({
   overflow: 'hidden' as const,
-  backgroundColor: alpha(theme.text.primary, 0.11),
+  backgroundColor: theme.skeleton.base,
 })
 
 const pulseStyle = ({ animation }: SkeletonStyleProps) =>

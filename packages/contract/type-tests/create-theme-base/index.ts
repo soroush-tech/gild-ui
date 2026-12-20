@@ -59,7 +59,7 @@ const full = createTheme(baseTheme, {
     warning: '#8c6d00',
   },
   border: { default: '#1a1c1c24', light: '#0073181a', primary: '#0768cf', dark: '#003d0b' },
-  skeleton: { highlight: '#ffffffa6' },
+  skeleton: { base: '#1a1a1a1c', highlight: '#ffffffa6' },
 })
 
 const brand = createTheme(darkTheme, {

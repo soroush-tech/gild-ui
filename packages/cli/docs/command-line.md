@@ -719,6 +719,17 @@ on a phone, so the engine is given no list of length keys
   beside the theme function;
 - takes `lengthKeys` and `timeKeys` out of the options of `configure`.
 
+A `Skeleton` is filled with `skeleton.base` in 0.3, a token of the theme beside `skeleton.highlight`,
+where it was a veil of `text.primary`, which a brand colour of the text tinted
+([Every color yours](https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/theming.md#every-color-yours-in-full)).
+`lightTheme` and `darkTheme` have it, so a theme on them needs nothing; a theme that sets its
+`skeleton` in full sets `base` too. The step, in a theme on `baseTheme` (`createTheme(baseTheme, { ... })`)
+or a theme of `defineThemes` written as a literal object whose `skeleton` has no `base`, writes Gild
+UI's own: `'#1A1A1A1C'` (`alpha('#1A1A1A', 0.11)`) in a light theme and `'#F2F2F21C'`
+(`alpha('#F2F2F2', 0.11)`) in a dark one. A theme is light or dark by its `colorScheme`, its entry of
+`defineThemes` (`light`, `dark`), or the name of its variable (`brandDark`); it never takes the colour
+of the text.
+
 **What it leaves to you**
 
 - **A former address of the hosted server it does not rewrite** (`MCP-001`): inside a longer value
@@ -742,6 +753,10 @@ on a phone, so the engine is given no list of length keys
   still gives it px on the web, and warns in development. Write it with `px()`
   (`fontSizes: px(12, 14, 16)`); code that reads the real value with `useTheme()` then reads `'12px'`
   on the web.
+- **A skeleton with no `base` it does not write** (`SKEL-001`): a theme it cannot tell light or dark, a
+  `skeleton` not written in the call or that takes keys from a spread, or a theme on `baseTheme` it
+  cannot read. Give `skeleton.base` a neutral colour that shows on the theme's surfaces, not the colour
+  of the text.
 - **A settings file that does not read as JSON, or a source file with a theme that does not parse**
   (`PARSE`), left as it is.
 
@@ -751,5 +766,5 @@ address it has until you change it there.
 
 The step's folder, `src/migrate/steps/gild-ui-0.3.0/`, holds its fixtures: an app of the family with
 every shape of the MCP move, the command line pinned exactly, and a theme, an app of only React Hybrid, an app with every shape of the
-lengths, and two that take every step to 0.3.0 in one run: one on 0.1, and one on
+lengths, an app whose themes on `baseTheme` set the skeleton's highlight alone, and two that take every step to 0.3.0 in one run: one on 0.1, and one on
 `@soroush.tech/design-system` 2.x.

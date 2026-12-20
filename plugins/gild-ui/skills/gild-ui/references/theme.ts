@@ -206,6 +206,7 @@ const lightTheme = createTheme(baseTheme, {
     dark: forestGreen[800],
   },
   skeleton: {
+    base: alpha(carbonBlack[800], 0.11),
     highlight: alpha(lightSurface[100], 0.65),
   },
   shadows: lightShadows,
@@ -297,6 +298,7 @@ const darkTheme = createTheme(baseTheme, {
     dark: kineticGreen[800],
   },
   skeleton: {
+    base: alpha(carbonBlack[100], 0.11),
     highlight: alpha(kineticSurface[500], 0.65),
   },
   shadows: darkShadows,

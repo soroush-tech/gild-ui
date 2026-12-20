@@ -1,0 +1,10 @@
+{
+  "name": "skeleton-app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@gild-ui/core": "^0.3.0",
+    "@gild-ui/react": "^0.3.0",
+    "react": "^19.3.1"
+  }
+}

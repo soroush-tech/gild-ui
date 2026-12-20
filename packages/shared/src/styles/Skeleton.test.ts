@@ -16,9 +16,10 @@ const theme = darkTheme as unknown as StyleTheme
 const [base, shape, radius, circular, animation, dimension] = skeletonStyles
 
 describe('the styles of Skeleton', () => {
-  it('is a block veiled in the color of the text', () => {
-    expect(base({ theme })).toMatchObject({ display: 'block' })
-    expect(base({ theme }).backgroundColor).toBeTruthy()
+  it("is a block filled with the theme's skeleton.base, whatever the colour of its text", () => {
+    expect(base({ theme })).toEqual({ display: 'block', backgroundColor: darkTheme.skeleton.base })
+    const green = { ...theme, text: { ...theme.text, primary: theme.palette.success.main } }
+    expect(base({ theme: green }).backgroundColor).toBe(darkTheme.skeleton.base)
   })
 
   it('takes the radius of its shape, of the prop, and of a circle last', () => {

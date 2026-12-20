@@ -215,7 +215,7 @@ Components never hardcode colors or sizes - props resolve against scales on the 
 | Typography         | `typography` (variant map) · `fonts` · `fontSizes` · `fontWeights` · `lineHeights` · `letterSpacings`         |
 | Space & shape      | `space` · `sizes` · `radii` · `borderWidths` · `shadows`                                                      |
 | Layout             | `breakpoints` (xs/sm/md/lg/xl window classes) · `layout` (columns, margins, panels, top bar per class)        |
-| Component scales   | `avatar` (size steps) · `skeleton` (wave highlight)                                                           |
+| Component scales   | `avatar` (size steps) · `skeleton` (fill `base`, wave `highlight`)                                            |
 | Layering & effects | `zOrder` (appBar/drawer/modal/snackbar/tooltip) · `blur` · `logoFilter` · `portraitBlend` · `portraitOpacity` |
 
 Prop types are derived from your theme (`keyof Theme['text']`), so a token your registered themes add is accepted everywhere, with no declaration of its own. See [`design-system.md`](./design-system.md) for the full scale table and the palette rules.

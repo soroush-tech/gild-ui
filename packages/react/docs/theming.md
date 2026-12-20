@@ -129,7 +129,7 @@ export const brandLight = createTheme(baseTheme, {
     primary: '#0A7A5A',
     dark: '#9E9E9E',
   },
-  skeleton: { highlight: alpha('#FFFFFF', 0.65) },
+  skeleton: { base: alpha('#1A1A1A', 0.11), highlight: alpha('#FFFFFF', 0.65) },
   switch: { thumb: '#FFFFFF' },
   shadow,
   shadows: Array.from({ length: 25 }, (_, elevation) =>
@@ -140,7 +140,7 @@ export const brandLight = createTheme(baseTheme, {
 })
 ```
 
-`shadows` is one shadow for each elevation, 0 to 24. `logoFilter` and `portraitBlend` are a CSS `filter` and `mix-blend-mode` for pictures on the theme's surfaces; `none` and `normal` leave them as they are.
+`skeleton.base` is the fill of a `Skeleton` and `skeleton.highlight` the band of its wave: give `base` a neutral colour that shows on the theme's surfaces, not the colour of the text, so a brand colour of the text does not tint the placeholders (`lightTheme` and `darkTheme` take `alpha('#1A1A1A', 0.11)` and `alpha('#F2F2F2', 0.11)`). `shadows` is one shadow for each elevation, 0 to 24. `logoFilter` and `portraitBlend` are a CSS `filter` and `mix-blend-mode` for pictures on the theme's surfaces; `none` and `normal` leave them as they are.
 
 ### A theme with a color missing
 
@@ -593,6 +593,7 @@ names.
 | Typography      | `theme.typography`     | `ThemeTypographyVariants` |
 | Avatar sizes    | `theme.avatar`         | `ThemeAvatarSizes`        |
 | Icon sizes      | `theme.icon`           | `ThemeIconSizes`          |
+| Skeleton tokens | `theme.skeleton`       | `ThemeSkeleton`           |
 | Switch tokens   | `theme.switch`         | `ThemeSwitch`             |
 | Shadow tokens   | `theme.shadow`         | `ThemeShadow`             |
 

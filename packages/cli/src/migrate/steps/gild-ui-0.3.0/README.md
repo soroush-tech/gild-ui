@@ -7,7 +7,9 @@ The command line moved too: it is `@gild-ui/cli`, released with the family at it
 (`@soroush.design/cli` stays at 0.3.2), and its bin, `soroush-design`, is the same.
 A theme writes its lengths with `px()` and `rem()` of the engine, re-exported by
 `@gild-ui/core/theme` and the root of each platform's package, and the engine is given no
-`lengthKeys` any more.
+`lengthKeys` any more. A `Skeleton` is filled with `skeleton.base`, a token of the theme beside
+`skeleton.highlight`, where it was a veil of `text.primary`; a theme that sets its `skeleton` in full
+sets `base` too.
 
 0.3 is still being written, and this step grows with it: each change of 0.3 that an app sees in its
 own code joins the step in the commit that makes it, with its fixtures.
@@ -20,6 +22,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `mcp.ts`                          | The move of the MCP server: the dependency, the client settings, the reports      |
 | `cli.ts`                          | The move of the command line: the dependency, the reports                         |
 | `lengths.ts`                      | The lengths of the app's themes, written with `px()` and `rem()`; `configure`     |
+| `skeleton.ts`                     | The `base` of the skeleton of a theme that sets its `skeleton` in full            |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -62,6 +65,17 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
   second argument of `defineThemes`) are not read.
 - **`configure`** of a platform's `engine` entry: `lengthKeys` and `timeKeys` go from a literal
   options object, on their own line with it or with their comma.
+- **The skeleton of the app's themes**, in a source file that imports `createTheme` or `defineThemes`
+  of `@gild-ui/core/theme`: a theme that sets its `skeleton` in full - the overrides of
+  `createTheme(baseTheme, { ... })`, or a theme of `defineThemes` written as a literal object - and
+  writes it as an object with no `base` gets `base` first in it, Gild UI's own neutral fill: `'#1A1A1A1C'`
+  (`skeleton.base` of `lightTheme`, `alpha('#1A1A1A', 0.11)`) in a light theme, `'#F2F2F21C'` (of
+  `darkTheme`, `alpha('#F2F2F2', 0.11)`) in a dark one, in the file's quotes, on a line of its own when
+  the object has its keys on lines. A theme is light or dark by its `colorScheme` (`'light'`,
+  `'dark'`), else by its entry of `defineThemes` (`light`, `dark`), else by the name of the variable it
+  initializes when the name says one of them alone (`brandDark`, `BRAND_LIGHT`). The colour of the text
+  is never copied. A theme on `lightTheme` or `darkTheme`, a skeleton that takes theirs
+  (`darkTheme.skeleton`, `...lightTheme.skeleton`) and a skeleton with a `base` are left as they are.
 
 ## What it reports
 
@@ -83,6 +97,10 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
   `min()`, ...).
 - `LEN-003`: a bare number under `space`, `radii`, `borderWidths` or `fontSizes`, once for the scale:
   the engine gives it px on the web through its deprecated key list, and warns about it in development.
+- `SKEL-001`: a theme that sets its `skeleton` in full with no `base` the step does not write: one it
+  cannot tell light or dark, a `skeleton` not written in the call or that takes keys from a spread, the
+  overrides of `createTheme(baseTheme, overrides)` not written in the call, or a theme on `baseTheme`
+  that takes its `skeleton` from a spread. Give it a neutral colour that shows on the theme's surfaces.
 - `PARSE`: a settings file that does not read as JSON, or a source file with a theme function that
   does not parse, left as it is.
 
@@ -96,7 +114,11 @@ files, a script, a README and an import; the command line pinned exactly, with a
 line that run it by its former package; with a theme file and a `configure` given `lengthKeys`.
 `theme` is an app of React Hybrid with every shape of the lengths: `defineThemes` of literal themes,
 an import of several lines, a helper imported already, `defineTheme` of the platform's engine, a name
-taken, the options of `configure`, a file that does not parse, and each report. `hybrid-only` lists `@gild-ui/react-hybrid` and the core with
+taken, the options of `configure`, a file that does not parse, and each report. `skeleton` is a React
+app with themes on `baseTheme` that set the skeleton's highlight alone: light and dark by a variable's
+name and by `colorScheme`, a length rewritten in the same file, a theme on `lightTheme`, a skeleton
+taken from `darkTheme`, and the two reports of `print.ts`; `tsconfig.after.json` type-checks its themes
+after the step. `hybrid-only` lists `@gild-ui/react-hybrid` and the core with
 `@soroush.tech/mcp` at a `~` range, and a `.mcp.json` that does not parse. `from-0.1` is an app on
 0.1 with the command line at a `^` range, and `from-2x` one on `@soroush.tech/design-system` 2.x with
 the command line at a `~` range and a script that runs its bin: one run takes the steps from there to

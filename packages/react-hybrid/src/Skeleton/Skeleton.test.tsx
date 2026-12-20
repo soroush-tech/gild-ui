@@ -32,13 +32,13 @@ describe('Skeleton', () => {
     vi.restoreAllMocks()
   })
 
-  it('is a block veiled in the colour of the text: a `span` on the web, a view on a phone', () => {
+  it("is a block filled with the theme's skeleton.base: a `span` on the web, a view on a phone", () => {
     renderThemed(<Skeleton data-testid="skeleton" />)
     expect(platform.hostName('skeleton')).toBe(platform.select({ web: 'span', native: 'View' }))
     expect(platform.painted('skeleton')).toMatchObject(
       platform.select<Record<string, unknown>>({
         web: { display: 'block' },
-        native: { overflow: 'hidden', backgroundColor: expect.stringMatching(/^rgba\(/) },
+        native: { overflow: 'hidden', backgroundColor: darkTheme.skeleton.base.toLowerCase() },
       })
     )
   })

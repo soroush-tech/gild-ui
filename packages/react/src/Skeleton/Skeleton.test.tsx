@@ -20,12 +20,12 @@ describe('Skeleton', () => {
       expect(screen.getByTestId('sk').tagName.toLowerCase()).toBe('div')
     })
 
-    it('is filled with a veil of the text colour, which shows on any surface', () => {
+    it("is filled with the theme's skeleton.base, not a veil of the text colour", () => {
       renderWithTheme(<Skeleton data-testid="sk" />)
       const fills = getStyleRulesFor(screen.getByTestId('sk')).map(
         (rule) => rule.style.backgroundColor
       )
-      expect(fills.find(Boolean)).toMatch(/text-primary.*11%/)
+      expect(fills.find(Boolean)).toMatch(/^var\(--[\w-]*skeleton-base\)$/)
     })
   })
 
