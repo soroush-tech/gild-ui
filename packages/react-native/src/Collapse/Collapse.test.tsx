@@ -142,6 +142,13 @@ describe('Collapse', () => {
       vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false)
     })
 
+    it('is wrapped in the animated view from its first render, with no warning of a late move', () => {
+      mountTransition(ui())
+      expect(console.warn).not.toHaveBeenCalledWith(
+        expect.stringContaining('no object style of the component names one')
+      )
+    })
+
     it('moves its size over the time and easing of the theme, or the ones it is given', () => {
       const { rerender } = mountTransition(ui())
       expect(root().transition).toBe(

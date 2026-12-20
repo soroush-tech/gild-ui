@@ -1,4 +1,4 @@
-import { transition, transitions } from '@umber-style/motion'
+import { transition } from '@umber-style/motion'
 import { useRef, useState } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
@@ -41,10 +41,10 @@ const CollapseRoot = styled('div', {
     'contentSize',
   ]),
 })(
-  transitions([
-    transition({ property: 'height', duration: 0 }),
-    transition({ property: 'width', duration: 0 }),
-  ]),
+  // A transition key in an object style, so the engine wraps the root in the driver's animated view
+  // from its first render: from a function style alone it would wrap it late, mount it again and warn.
+  // No property and no time: the transition of the size below replaces it.
+  transition({ duration: 0 }),
   ({ status, duration, easing, orientation, collapsedSize, contentSize }: RootStyle) => {
     const size = collapseSizeOf(orientation)
     const isClosed = status === 'exited' || status === 'exiting'
