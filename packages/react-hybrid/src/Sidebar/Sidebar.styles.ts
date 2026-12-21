@@ -45,10 +45,9 @@ export const sidebarRailStyles: SharedStyleFunction<StyleTheme, SidebarRailStyle
     web: {
       ...web,
       overflowX: 'hidden',
-      // A layout animation on purpose: a push sidebar's rail changes the width the content is laid out
-      // in, and no transform does that. `umber-style/no-layout-animation` does not read this file's
-      // `transition` (it comes through `engine/styleEngine`) and so needs no disable comment here, which
-      // an unused one would warn of; the shared Sidebar has one.
+      // A layout animation: a push sidebar's rail changes the width the content is laid out in, and no
+      // transform does that. `umber-style/no-layout-animation` reports it, and it stays reported until
+      // UmberStyle has a pattern for a size that pushes content.
       ...transition({ property: 'width', duration: 200, easing: 'ease' }),
       '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
     },

@@ -99,9 +99,11 @@ Animate `transform` and `opacity` only, on every platform: anything else (`left`
 `pnpm lint` holds it where it can read the property. A stretch from `left: L` to `right: R` (in parts of
 the box) is `translate((L - R) / 2) scale(1 - L - R)` about the middle of a box as long as the whole: both
 are linear in the edges, so a transition passes over the same stretches the edges did (commit `8b63b602`,
-LinearProgress's bars; Tabs' indicator). The one exception is a size that must push what follows it (a
-push Sidebar's rail, Collapse's height): no transform does that, and where the rule reads the property,
-the line says so with `// oxlint-disable-next-line umber-style/no-layout-animation -- <why>`.
+LinearProgress's bars; Tabs' indicator). A size that must push what follows it (a push Sidebar's rail
+width, Collapse's height) is a layout animation no transform replaces, and `no-layout-animation` reports
+it: it stays reported until UmberStyle has a pattern for a size that pushes content. Never add a disable
+comment or an `allow` for it; a limitation of the engine goes to UmberStyle. The disable comment on the
+rail in `packages/shared/src/styles/Sidebar.ts` predates this rule and waits for that pattern.
 
 The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
 react-hybrid): read its components and tests before writing one.
