@@ -57,6 +57,7 @@ describe('the root entry', () => {
         'px',
         'rem',
         'styled',
+        'themeClass',
         'useDefaultProps',
         'useMediaQuery',
         'useStyle',

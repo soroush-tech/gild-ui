@@ -25,6 +25,7 @@ export {
   setNonceSource,
   StyleSheet,
   subtract,
+  themeClass,
   ThemeProvider,
   ThemeScript,
   themeScript,

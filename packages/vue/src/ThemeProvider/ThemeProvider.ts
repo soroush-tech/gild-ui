@@ -12,13 +12,25 @@ import {
 } from '@gild-ui/shared/theme/themeSet'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 
+/** What the provider takes besides its theme, whether or not the app registers its themes. */
+interface ThemeProviderOwnProps {
+  defaults?: ThemeDefaults
+  /**
+   * The app's own element holds the theme: the provider renders no element, no class and no rule, and the
+   * app puts `themeClass(theme)` (of `@gild-ui/vue`) on an ancestor, usually `<html>`. The theme still
+   * reaches the components below. Without it the outermost provider declares its theme on `:root`, and
+   * renders no element either.
+   */
+  isRoot?: boolean
+}
+
 /**
  * What the provider takes: `theme` is optional until the app registers its themes, which have no
  * built-in theme to fall back to, and is checked as the web's is (`Exact`).
  */
 export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
-  ? { theme: T & Exact<T, Theme>; defaults?: ThemeDefaults }
-  : { theme?: T & Exact<T, Theme>; defaults?: ThemeDefaults }
+  ? { theme: T & Exact<T, Theme> } & ThemeProviderOwnProps
+  : { theme?: T & Exact<T, Theme> } & ThemeProviderOwnProps
 
 /**
  * What the provider takes given several named themes, as `@gild-ui/react`'s: `themes` (`defineThemes`'s
@@ -74,18 +86,20 @@ type ThemeProviderComponent = {
 type GivenProps = Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
   theme?: Theme | string
   themes?: Readonly<Record<string, Theme>>
+  isRoot?: boolean
 }
 
 /**
  * The theme of the subtree, with the props of `ThemeProvider` of `@gild-ui/react`: `theme`, or `themes`
  * and the props of a set, `defaults` and the content as the default slot. A provider inside another one
  * renders a wrapper element, which takes `class` and `as`; the outermost one renders none and declares its
- * theme on `:root` (with `themes`, every theme of the set, keyed by the attribute `ThemeScript` sets).
+ * theme on `:root` (with `themes`, every theme of the set, keyed by the attribute `ThemeScript` sets); one
+ * with `isRoot` renders none and declares nothing, for the app's `themeClass(theme)` on `<html>`.
  */
 export const ThemeProvider = defineComponent(
   (props: GivenProps, { attrs, slots }) =>
     () => {
-      const { theme, themes, defaults, colorSchemes, ...set } = props
+      const { theme, themes, defaults, colorSchemes, isRoot, ...set } = props
       const given = typeof theme === 'object' ? theme : undefined
       // Development only: a theme that lacks a palette colour is warned about once.
       for (const each of themes ? Object.values(themes) : [given]) {
@@ -107,7 +121,7 @@ export const ThemeProvider = defineComponent(
       }
       return h(
         EngineThemeProvider,
-        { ...attrs, theme: withDefaults(given ?? darkTheme, derivedDefaults) },
+        { ...attrs, theme: withDefaults(given ?? darkTheme, derivedDefaults), isRoot },
         slots
       )
     },
@@ -124,6 +138,7 @@ export const ThemeProvider = defineComponent(
       system: null,
       attribute: null,
       storageKey: null,
+      isRoot: { type: Boolean, default: false },
     },
   }
 ) as unknown as ThemeProviderComponent

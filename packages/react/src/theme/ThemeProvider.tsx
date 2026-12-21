@@ -29,6 +29,13 @@ interface ThemeProviderOwnProps<T> {
    * Two objects with the same contents give the same theme, so an inline literal is fine.
    */
   defaults?: ThemeDefaults
+  /**
+   * The app's own element holds the theme: the provider renders no element, no class and no rule, and the
+   * app puts `themeClass(theme)` (of `@gild-ui/react`) on an ancestor, usually `<html>`. The theme still
+   * reaches the components below. Without it the outermost provider declares its theme on `:root`, and
+   * renders no element either. Web only: a phone accepts it and ignores it.
+   */
+  isRoot?: boolean
 }
 
 /** The props once the app registers its themes: it has no built-in theme to fall back to, so `theme` is required. */
@@ -42,6 +49,13 @@ interface RegisteredThemeProviderProps<T> {
    * Two objects with the same contents give the same theme, so an inline literal is fine.
    */
   defaults?: ThemeDefaults
+  /**
+   * The app's own element holds the theme: the provider renders no element, no class and no rule, and the
+   * app puts `themeClass(theme)` (of `@gild-ui/react`) on an ancestor, usually `<html>`. The theme still
+   * reaches the components below. Without it the outermost provider declares its theme on `:root`, and
+   * renders no element either. Web only: a phone accepts it and ignores it.
+   */
+  isRoot?: boolean
 }
 
 export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
@@ -151,12 +165,14 @@ export function ThemeProvider({
   themes,
   defaults,
   colorSchemes,
+  isRoot,
   ...set
 }: Readonly<
   Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
     children?: ReactNode
     theme?: Theme | string
     themes?: Readonly<Record<string, Theme>>
+    isRoot?: boolean
   }
 >) {
   const given = typeof theme === 'object' ? theme : undefined
@@ -181,7 +197,10 @@ export function ThemeProvider({
       {children}
     </DefaultThemeProvider>
   ) : (
-    <DefaultThemeProvider theme={withDefaults(served ?? given ?? darkTheme, derivedDefaults)}>
+    <DefaultThemeProvider
+      theme={withDefaults(served ?? given ?? darkTheme, derivedDefaults)}
+      isRoot={isRoot}
+    >
       {children}
     </DefaultThemeProvider>
   )

@@ -33,6 +33,7 @@ export {
   rem,
   state,
   subtract,
+  themeClass,
   ThemeProvider as EngineThemeProvider,
   ThemeScope,
   useMediaQuery,

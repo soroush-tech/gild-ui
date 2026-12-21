@@ -83,9 +83,11 @@ Decided once; every component follows it.
 
 ## The theme and the engine
 
-- **`ThemeProvider`** takes `theme` and `defaults` as the web's, and the content as the default slot. The
-  outermost provider renders no element and declares its theme on `:root`; a nested one renders a wrapper
-  (`as`, `class`, `id`). `Modal` repeats the wrapper around its teleported content (`ThemeScope`). Given
+- **`ThemeProvider`** takes `theme`, `defaults` and `isRoot` as the web's, and the content as the default
+  slot. The outermost provider renders no element and declares its theme on `:root`; a nested one renders a
+  wrapper (`as`, `class`, `id`). With `isRoot` it renders no element, no class and no rule: the app puts
+  `themeClass(theme)` (of `@gild-ui/vue`) on an element above it, usually `<html>`, which declares the theme,
+  and a provider below it is a nested one. `Modal` repeats the wrapper around its teleported content (`ThemeScope`). Given
   `themes` (and `defaultTheme`, `switchKey`, `colorSchemes`, `system`, `attribute`, `storageKey`), it holds
   every theme of the app, keyed by an attribute: `useSwitchTheme()` (a composable, its name a ref) switches
   it and `ThemeScript` applies the stored choice before the first paint, as the web's do.

@@ -21,6 +21,7 @@ export {
   px,
   rem,
   StyleSheet,
+  themeClass,
   useMediaQuery,
   useStyle,
   useStyleValue,

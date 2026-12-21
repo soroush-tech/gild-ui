@@ -85,12 +85,14 @@ export function ThemeProvider({
   themes,
   defaults,
   colorSchemes,
+  isRoot,
   ...set
 }: Readonly<
   Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
     children?: ReactNode
     theme?: Theme | string
     themes?: Readonly<Record<string, Theme>>
+    isRoot?: boolean
   }
 >) {
   const given = typeof theme === 'object' ? theme : undefined
@@ -111,7 +113,7 @@ export function ThemeProvider({
         theme,
         colorSchemes: colorSchemesOf(themes, colorSchemes),
       }
-    : { theme: withDefaults(served ?? given ?? darkTheme, derivedDefaults) }
+    : { theme: withDefaults(served ?? given ?? darkTheme, derivedDefaults), isRoot }
   return createElement(
     Nesting.Provider,
     { value: true },

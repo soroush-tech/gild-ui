@@ -16,6 +16,7 @@
         "px",
         "rem",
         "styled",
+        "themeClass",
         "themeScript",
         "useDefaultProps",
         "useStyle",

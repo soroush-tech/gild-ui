@@ -17,6 +17,7 @@
         "px",
         "rem",
         "styled",
+        "themeClass",
         "themeScript",
         "useDefaultProps",
         "useMediaQuery",
@@ -873,7 +874,7 @@
       ]
     },
     "./css": {
-      "values": ["alpha", "css", "ms", "negate", "px", "rem", "when", "whenScheme"],
+      "values": ["alpha", "css", "ms", "negate", "px", "rem", "themeClass", "when", "whenScheme"],
       "types": []
     },
     "./engine": {

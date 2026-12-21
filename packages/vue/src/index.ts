@@ -17,6 +17,7 @@ export {
   px,
   rem,
   StyleSheet,
+  themeClass,
   useStyle,
   useStyleValue,
   when,

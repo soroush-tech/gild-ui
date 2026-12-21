@@ -42,6 +42,16 @@ describe('ThemeProvider', () => {
     expect(last().borderWidths.thin).toBe(1)
   })
 
+  it('takes `isRoot` of the web and ignores it: a phone has no class to put on a root', () => {
+    const { container } = render(
+      <ThemeProvider theme={darkTheme} isRoot>
+        <Probe />
+      </ThemeProvider>
+    )
+    expect(last().palette.primary.main).toBe('#E0E0E0')
+    expect(container.innerHTML).toBe('')
+  })
+
   it('is the built-in theme without a `theme`', () => {
     render(
       <ThemeProvider>

@@ -22,6 +22,13 @@ export interface ThemeProviderOwnProps<T> {
    * Two objects with the same contents give the same theme, so an inline literal is fine.
    */
   defaults?: ThemeDefaults
+  /**
+   * The app's own element holds the theme: on the web the provider renders no element, no class and no
+   * rule, and the app puts `themeClass(theme)` (of `@gild-ui/react-hybrid`) on an ancestor, usually
+   * `<html>`. The theme still reaches the components below. Without it the outermost provider declares its
+   * theme on `:root`, and renders no element either. A phone accepts it and ignores it.
+   */
+  isRoot?: boolean
 }
 
 /** The props once the app registers its themes: it has no built-in theme to fall back to, so `theme` is required. */
@@ -35,6 +42,13 @@ export interface RegisteredThemeProviderProps<T> {
    * Two objects with the same contents give the same theme, so an inline literal is fine.
    */
   defaults?: ThemeDefaults
+  /**
+   * The app's own element holds the theme: on the web the provider renders no element, no class and no
+   * rule, and the app puts `themeClass(theme)` (of `@gild-ui/react-hybrid`) on an ancestor, usually
+   * `<html>`. The theme still reaches the components below. Without it the outermost provider declares its
+   * theme on `:root`, and renders no element either. A phone accepts it and ignores it.
+   */
+  isRoot?: boolean
 }
 
 /** The props of `ThemeProvider`. */
