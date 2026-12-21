@@ -66,7 +66,7 @@ const Marker = styled('span')(({ theme }) => ({
   backgroundColor: alpha(get(theme, 'palette.primary.main'), 0.22),
   opacity: 0,
   pointerEvents: 'none',
-  transition: 'transform 280ms cubic-bezier(0.2, 0, 0, 1), height 280ms, opacity 160ms',
+  transition: 'transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 160ms',
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 }))
 
