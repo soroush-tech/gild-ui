@@ -1010,14 +1010,14 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
-    "@umber-style/cache": "0.20.0",
-    "@umber-style/is-prop-valid": "0.20.0",
-    "@umber-style/motion": "0.20.0",
-    "@umber-style/next": "0.20.0",
-    "@umber-style/react": "0.20.0",
-    "@umber-style/rtl": "0.20.0",
-    "@umber-style/server": "0.20.0",
-    "@umber-style/styled": "0.20.0"
+    "@umber-style/cache": "0.20.1",
+    "@umber-style/is-prop-valid": "0.20.1",
+    "@umber-style/motion": "0.20.1",
+    "@umber-style/next": "0.20.1",
+    "@umber-style/react": "0.20.1",
+    "@umber-style/rtl": "0.20.1",
+    "@umber-style/server": "0.20.1",
+    "@umber-style/styled": "0.20.1"
   },
   "peerDependencies": {
     "next": "^16.3.3",

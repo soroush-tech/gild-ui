@@ -462,7 +462,8 @@ jobs:
 
   # The Next.js App Router fixture (apps/next-fixture): a server component page renders the static
   # components with the app's theme, and a Playwright run against its production build checks the
-  # computed styles with and without JavaScript, then the hydration and the interactive components.
+  # computed styles with and without JavaScript, then the hydration and the interactive components;
+  # a second run against `next dev` checks that every page hydrates with no mismatch.
   # Its types are checked against the built declarations, as an app sees them.
   next-fixture:
     needs: [prepare, lint]
@@ -529,6 +530,12 @@ jobs:
 
       - name: Run E2E
         run: ${{ needs.prepare.outputs.runner }} --filter @soroush.design/next-fixture test:e2e
+        env:
+          CI: true
+
+      # React reports a hydration mismatch only in a development build: every page under `next dev`.
+      - name: Run E2E (next dev)
+        run: ${{ needs.prepare.outputs.runner }} --filter @soroush.design/next-fixture test:e2e:dev
         env:
           CI: true
 

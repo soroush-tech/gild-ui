@@ -11,5 +11,12 @@
       "@gild-ui/react-markdown/*": ["../../packages/react-markdown/dist/*.d.mts"]
     }
   },
-  "include": ["next-env.d.ts", "app/**/*.ts", "app/**/*.tsx", "e2e/**/*.ts", "*.ts"]
+  "include": [
+    "next-env.d.ts",
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "e2e/**/*.ts",
+    "e2e-dev/**/*.ts",
+    "*.ts"
+  ]
 }
