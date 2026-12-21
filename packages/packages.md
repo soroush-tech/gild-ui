@@ -213,8 +213,8 @@ sources only, and never published: each package that uses it compiles it in, so 
 one subpath each for `ThemeProvider`, `LayoutProvider`, `useTheme`, `useDefaultProps`,
 `useMediaQuery`, `withTheme`, `styled`, `css`, `keyframes`, `Global`, `useStyle`,
 `withStyle`, `Direction`; `/engine` for server-rendering setup and the right-to-left plugin; `/motion` for
-the builders and hooks of the engine's motion package with `keyframes` (as `@gild-ui/vue/motion` and
-`@gild-ui/react-native/motion` are, so an app never imports `@umber-style/motion`); `/catalog` and `/testing`; and one subpath
+the builders and hooks of the engine's motion package with `keyframes` (as `@gild-ui/vue/motion`,
+`@gild-ui/react-native/motion` and `@gild-ui/react-hybrid/motion` are, so an app never imports `@umber-style/motion`); `/catalog` and `/testing`; and one subpath
 for every component. The public paths and the exact names of each are the contract in
 `packages/contract` (`exports/react.json`), checked by its tests.
 

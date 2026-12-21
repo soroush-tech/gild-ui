@@ -21,7 +21,8 @@ const left: Record<string, Names> = {
 }
 
 // What an entry of this package has and the web's lacks: the style types of both platforms, the motion
-// driver of a phone, and the host a phone renders the portals into (on the root, and with `Portal`).
+// driver of a phone, the host a phone renders the portals into (on the root, and with `Portal`), and the
+// motion hooks of a scroll view and of a timeline, with the types of the hooks of one shape on both.
 const added: Record<string, Names> = {
   '.': {
     values: ['PortalHost'],
@@ -29,6 +30,29 @@ const added: Record<string, Names> = {
   },
   './Portal': { values: ['PortalHost'], types: ['PortalHostProps'] },
   './animated': { values: ['animated'], types: ['AnimatedDriver'] },
+  './motion': {
+    values: ['useScrollProgress', 'useTimelineProgress'],
+    types: [
+      'HybridAnimate',
+      'HybridAnimateControls',
+      'HybridAnimateOptions',
+      'HybridInView',
+      'HybridInViewOptions',
+      'HybridInViewProps',
+      'HybridMeasuredProps',
+      'HybridPercent',
+      'HybridReadonlyValue',
+      'HybridRef',
+      'HybridScroll',
+      'HybridScrollHandler',
+      'HybridScrollOptions',
+      'HybridSpringOptions',
+      'HybridTimelineProgress',
+      'HybridValue',
+      'SharedPercent',
+      'SharedStyleValue',
+    ],
+  },
 }
 
 it.each(entryCases({ modules, own, web, added, left, leftOut: 'those left out on purpose' }))(

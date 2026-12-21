@@ -175,7 +175,7 @@ export const styled: HybridStyled = (target, options = {}) => {
       mapProps,
     })(...([...own, ...all.styles, ...readingAround(all.systemProps, all.ownProps)] as never[]))
     made.set(component, all)
-    return component as never
+    return component
   }
 }
 

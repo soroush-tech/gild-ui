@@ -2,7 +2,7 @@
 
 # Components
 
-The 299 components shipped by Gild UI, and when to reach for each.
+The 300 components shipped by Gild UI, and when to reach for each.
 Import every component from its own subpath.
 
 ## Layout & surfaces
@@ -339,6 +339,7 @@ Import every component from its own subpath.
 - **View** - The layout primitive of `@gild-ui/react`, written once for the web and a phone.
 - **Zoom** - Zooms one child in from nothing and out to nothing, written once for the web and a phone.
 - **animated** - The motion driver for `configure({ animated })`.
+- **motion** - How an app of the web and a phone animates from one source: the builders of the styling engine's motion package (`animation`, `transition`, `spring`, `stagger`, the easings), its hooks of one shape on both platforms (`useMotionValue`, `useSpringValue`, `useTransformValue`, `useAnimate`, `useInView`, `useToggle`, `useScrollProgress`, `useTimelineProgress`) and `keyframes`.
 - **styled** - Gild UI's `styled`, for a component of your own that runs on the web and on a phone: a component of this package (or a component of yours), its options, then its styles.
 - **useSwitchTheme** - The switch of a `ThemeProvider` given `themes`: the chosen name and `setTheme` to choose another, for the page (no key) or for the provider given a `switchKey`.
 - **useTheme** - The theme of the nearest `ThemeProvider` (or the one given to `configure`), with its real values.

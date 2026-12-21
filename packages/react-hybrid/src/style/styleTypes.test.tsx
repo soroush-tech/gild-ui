@@ -65,7 +65,9 @@ describe('the style types', () => {
     expectTypeOf<StyleTheme['space']['auto']>().toEqualTypeOf<'auto'>()
     expectTypeOf<StyleTheme['radii']['md']>().toEqualTypeOf<number>()
     expectTypeOf<StyleTheme['borderWidths']['thin']>().toEqualTypeOf<number>()
-    expectTypeOf<StyleTheme['letterSpacings']['wide']>().toEqualTypeOf<number>()
+    expectTypeOf<StyleTheme['icon']['md']>().toExtend<number>()
+    // A letter spacing is in em, which a phone has not: it stays text, and a style reads its points in `native`.
+    expectTypeOf<StyleTheme['letterSpacings']['wide']>().toEqualTypeOf<string>()
     expectTypeOf<StyleTheme['fontSizes'][0]>().toEqualTypeOf<number>()
     expectTypeOf<StyleTheme['text']['initial']>().toEqualTypeOf<string>()
     // `sizes` names keys of `space`, not lengths.

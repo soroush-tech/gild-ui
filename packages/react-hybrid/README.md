@@ -84,7 +84,8 @@ provider renders again with the theme, and `ThemeScript` renders nothing. See
 `ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `when`, `whenScheme`, `useDefaultProps`,
 `useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`), `StyleSheet`, `css`, `apply`, `at`, `keyframes`, `Global`,
 `Direction`, `configure` and `globalStyles` (`@gild-ui/react-hybrid/engine`), `animated`
-(`@gild-ui/react-hybrid/animated`), and the components, each an entry point of its own with the props of
+(`@gild-ui/react-hybrid/animated`), the builders and hooks of motion with `keyframes`
+([`@gild-ui/react-hybrid/motion`](src/motion/README.md)), and the components, each an entry point of its own with the props of
 `@gild-ui/react` ([#266](https://github.com/soroush-tech/gild-ui/issues/266)):
 [`Accordion`](src/Accordion/README.md), [`Alert`](src/Alert/README.md),
 [`AppBar`](src/AppBar/README.md), [`Autocomplete`](src/Autocomplete/README.md),

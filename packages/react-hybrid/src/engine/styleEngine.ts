@@ -9,7 +9,6 @@ import {
   StyleSheet as engineStyleSheet,
   styled as engineStyled,
 } from 'umber-style/react-hybrid'
-import type { SharedStyleBase, SharedStyled } from 'umber-style/react-hybrid'
 import type { HybridTheme } from '@gild-ui/shared/hybrid/theme'
 
 // The transitions of a style, from the engine's motion package, which knows no framework.
@@ -77,13 +76,13 @@ export type {
  */
 export type StyleTheme = HybridTheme
 
-// The engine's names that hand a style function the theme, typed with `StyleTheme`. The engine types them
-// with the theme as the app wrote it (lengths in `px`), which a phone never hands a style function.
+// The engine's names that hand a style function the theme, which the engine types as a style function
+// receives it (`SharedTheme` of the app's theme).
 /** Makes a styled component; Gild UI's `styled` (`../style/styled`) is the one caller. */
-export const styled = engineStyled as unknown as SharedStyled<StyleTheme>
+export const styled = engineStyled
 /** Makes sheets of named styles. */
-export const StyleSheet = engineStyleSheet as unknown as SharedStyleBase<StyleTheme>['StyleSheet']
+export const StyleSheet = engineStyleSheet
 /** Registers an animation and returns its name, for the `web` part of a style. */
-export const keyframes = engineKeyframes as unknown as SharedStyleBase<StyleTheme>['keyframes']
+export const keyframes = engineKeyframes
 /** Writes global styles while it is rendered, on the web; renders nothing on a phone. */
-export const Global = engineGlobal as unknown as SharedStyleBase<StyleTheme>['Global']
+export const Global = engineGlobal

@@ -8,27 +8,14 @@ import type { StyleThemeModes, Theme } from '../theme/themes'
 // engine's own convention, and never builds a string from a token.
 
 /**
- * The length scales a style function reads as numbers. `sizes` is not one: its presets name keys of
- * `space`, which are read as numbers there. `icon` is the side of an icon (and of what is drawn at its
- * size: a slider's thumb, a check box), which the engine's arithmetic halves. A list for the types only:
- * the theme's interfaces type these steps as `string`, any length an app writes, so `SharedTheme` maps
- * them by key; at run time the binding for phones turns what `px()` and `rem()` wrote into numbers
- * wherever it sits, with no list.
- */
-export type HybridLengthScale =
-  | 'space'
-  | 'radii'
-  | 'fontSizes'
-  | 'borderWidths'
-  | 'letterSpacings'
-  | 'icon'
-
-/**
  * The theme a style function of a hybrid package is given: the app's theme (`Theme`) as the engine's
- * `SharedTheme` types it, each step of the length scales a number and `auto` the keyword it is, and the
- * modes of the parts the engine never writes (`StyleThemeModes`).
+ * `SharedTheme` types it, and the modes of the parts the engine never writes (`StyleThemeModes`). A
+ * length written with `px()` or `rem()` is a number wherever it is (`icon` among them), each step of the
+ * engine's length scales (`space`, `radii`, `fontSizes`, `borderWidths`) a number and `auto` the keyword
+ * it is. A letter spacing stays the text it is, in em, which only the web has: a style that reads one
+ * as a number on a phone takes it from its `native` part.
  */
-export type HybridTheme = SharedTheme<Theme, HybridLengthScale> & StyleThemeModes
+export type HybridTheme = SharedTheme<Theme> & StyleThemeModes
 
 // A letter spacing is written in em on the web, and a phone has no em: the binding reads a length in
 // points, so an em is taken as `EM_POINTS`, the default size of text.

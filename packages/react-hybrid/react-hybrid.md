@@ -59,10 +59,13 @@ and `engine-imports` (no README, doc or story names `umber-style`).
 
 ## The engine bridge (`src/engine`)
 
-- `styleEngine.ts` re-exports the engine's names and types and re-types those that hand a style function the
-  theme (`styled`, `StyleSheet`, `keyframes`, `Global`) with **`StyleTheme`**: the app's theme with its length
-  scales (`space`, `radii`, `fontSizes`, `borderWidths`, `letterSpacings`) typed as numbers
-  (`HybridTheme` of `@gild-ui/shared/hybrid/theme`). It configures nothing.
+- `styleEngine.ts` re-exports the engine's names and types; those that hand a style function the theme
+  (`styled`, `StyleSheet`, `keyframes`, `Global`) are the engine's own, typed with the registered theme as the
+  engine's `SharedTheme` maps it, which **`StyleTheme`** names (`HybridTheme` of
+  `@gild-ui/shared/hybrid/theme`): a length written with `px()` or `rem()` (`icon` among them) and each step
+  of `space`, `radii`, `fontSizes` and `borderWidths` is a number. A letter spacing stays its text, in em,
+  which a phone has not: a style gives a phone its points in the `native` part (`Typography`). It
+  configures nothing.
 - `bridge.ts` gives the engine's `Register` and `Theme` the same bases as `@gild-ui/react`'s bridge, so one
   registration in `@gild-ui/core/theme` types both packages.
 - `themeScript.ts` takes `ThemeScript` (nothing on a phone) from the hybrid entry, and `themeScript` from the

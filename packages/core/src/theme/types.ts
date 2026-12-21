@@ -210,9 +210,10 @@ export interface ThemeSizes {
 /**
  * Square glyph dimension per density key - Icon token sizes and the
  * Checkbox/Radio glyphs. Mapped over `ThemeSizes` so augmenting a size key
- * forces the matching icon size to be supplied.
+ * forces the matching icon size to be supplied. A length in px or rem, written with `px()` or `rem()`:
+ * a phone reads it as a number.
  */
-export type ThemeIconSizes = { [K in keyof ThemeSizes]: string }
+export type ThemeIconSizes = { [K in keyof ThemeSizes]: `${number}px` | `${number}rem` }
 /** The default breakpoint names - Material 3's window classes. */
 export interface DefaultBreakpoints {
   /** compact: 0-599px - the base, applies everywhere until `sm` overrides it. */
