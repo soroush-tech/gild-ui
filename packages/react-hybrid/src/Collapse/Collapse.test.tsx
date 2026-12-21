@@ -45,6 +45,18 @@ afterEach(() => {
 })
 
 describe('Collapse', () => {
+  // First: the engine warns of a late move once.
+  it('is animated from its first render on a phone, with no warning of a late move', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mountTransition(ui())
+    expect(warn.mock.calls.flat().join('\n')).not.toContain(
+      'no object style of the component names one'
+    )
+    warn.mockRestore()
+    // The transition of its object style moves nothing: the size's own replaces it.
+    expect(root().transitionProperty).toBe('height')
+  })
+
   it('is closed at nothing, and hidden, with its content in the tree', () => {
     mountTransition(ui())
     expect(root()).toMatchObject({

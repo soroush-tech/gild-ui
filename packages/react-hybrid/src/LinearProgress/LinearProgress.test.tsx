@@ -5,6 +5,7 @@ import { ColorScope } from '../base/ColorScope'
 import { animationOf } from '../../test/animation'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
+import { overlay } from '../../test/overlay'
 import { configureWithMotion } from '../../test/transition'
 import { sheetText, written } from '../../test/written'
 import { StyleSheet } from '..'
@@ -119,13 +120,33 @@ describe('LinearProgress', () => {
       })
     )
     expect(exists('secondary')).toBe(false)
+    // As wide as the track on both: shifted back by what it does not show on the web, and scaled about
+    // its left edge on a phone, where it covers the 40% that `width: 40%` did.
     expect(platform.painted('bar')).toMatchObject(
       platform.select<Record<string, unknown>>({
-        web: { width: '100%', transform: 'translateX(-60%)' },
-        native: { width: '40%' },
+        web: { left: 0, width: '100%', transform: 'translateX(-60%)' },
+        native: { left: 0, width: '100%', transformOrigin: 'left', transform: [{ scaleX: 0.4 }] },
       })
     )
     expect(paintOf('bar')).toBe(primary)
+  })
+
+  it("scales a phone's bar from the right where the app lays a `left` out from the right, as its width grew", () => {
+    // A right-to-left app swaps left and right: the bar's `left` is laid out from the right, as the `left`
+    // of the bar that once grew was, and a phone scales it about its right edge. The web's `left` is the
+    // left whatever the page's direction, and its shift is the same.
+    overlay.setRtl()
+    try {
+      renderThemed(<LinearProgress variant="determinate" value={40} slotProps={named} />)
+      expect(platform.painted('bar')).toMatchObject(
+        platform.select<Record<string, unknown>>({
+          web: { width: '100%', transform: 'translateX(-60%)' },
+          native: { width: '100%', transformOrigin: 'right', transform: [{ scaleX: 0.4 }] },
+        })
+      )
+    } finally {
+      overlay.setLtr()
+    }
   })
 
   it('shows a buffer behind its value, with a dotted edge on the web and the faint track on a phone', () => {
@@ -141,9 +162,10 @@ describe('LinearProgress', () => {
     )
     expect(platform.painted('secondary')).toMatchObject({
       opacity: 0.4,
+      width: '100%',
       ...platform.select<Record<string, unknown>>({
         web: { transform: 'translateX(-40%)' },
-        native: { width: '60%' },
+        native: { transform: [{ scaleX: 0.6 }] },
       }),
     })
   })
@@ -174,13 +196,13 @@ describe('LinearProgress', () => {
     expect(platform.painted('bar')).toMatchObject(
       platform.select<Record<string, unknown>>({
         web: { transform: 'translateX(-20%)', ...eased },
-        native: { width: '80%' },
+        native: { transform: [{ scaleX: 0.8 }] },
       })
     )
     expect(platform.painted('secondary')).toMatchObject(
       platform.select<Record<string, unknown>>({
         web: { transform: 'translateX(0%)', ...eased },
-        native: { width: '100%' },
+        native: { transform: [{ scaleX: 1 }] },
       })
     )
     // On the web the value is written on the bar that reads it: its variable, and nothing else.
@@ -212,8 +234,7 @@ describe('LinearProgress', () => {
     const transitioned = () =>
       ['bar', 'secondary'].map((part) => platform.painted(part).transitionProperty)
     const { rerender } = render(view(false))
-    const moved = platform.select({ web: 'transform', native: 'width' })
-    expect(transitioned()).toEqual([moved, moved])
+    expect(transitioned()).toEqual(['transform', 'transform'])
     rerender(view(true))
     const still = platform.select({ web: 'all', native: 'none' })
     expect(transitioned()).toEqual([still, still])
@@ -338,7 +359,7 @@ describe('LinearProgress', () => {
     expect(platform.painted('bar')).toMatchObject(
       platform.select<Record<string, unknown>>({
         web: { transform: 'translateX(-100%)' },
-        native: { width: '0%' },
+        native: { transform: [{ scaleX: 0 }] },
       })
     )
   })

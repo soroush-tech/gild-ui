@@ -11,6 +11,7 @@ import {
   linearProgressSecondaryBarSteps,
 } from '@gild-ui/shared/styles/LinearProgress'
 import type { LivePercent, Percent } from '../base'
+import { byLeftSide } from '../base/leftSide'
 import {
   animation,
   keyframes,
@@ -102,9 +103,11 @@ export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
 })
 
 /**
- * A bar of a value: on the web as wide as the track and shifted back by what it does not show, eased by
- * a transform; on a phone as wide as the value, eased by its width. With `disableTransition` it follows
- * the value at once.
+ * A bar of a value, as wide as the track, eased by a transform alone, which lays nothing out again on a
+ * frame: on the web shifted back by what it does not show; on a phone scaled to its percentage from the
+ * track's start edge - the side a `left` is laid out from, the right in a right-to-left app that swaps
+ * left and right (`byLeftSide`), as a bar of its width grew. With `disableTransition` it follows the value
+ * at once.
  */
 const valueBar = (
   percent: LivePercent,
@@ -114,17 +117,18 @@ const valueBar = (
 ) =>
   ({
     ...band,
+    width: '100%',
+    ...(!disableTransition && transition({ property: 'transform', duration: 400, easing })),
     web: {
       backgroundColor: 'currentColor',
-      width: '100%',
       transform: `translateX(calc(${percent} - 100%))`,
-      ...(!disableTransition && transition({ property: 'transform', duration: 400, easing })),
     },
     native: {
       backgroundColor: tone,
-      // A phone's percent is the percentage itself (`useLivePercent`), never a live value.
-      width: percent as Percent,
-      ...(!disableTransition && transition({ property: 'width', duration: 400, easing })),
+      transformOrigin: byLeftSide('left', 'right'),
+      // A phone's percent is the percentage itself (`useLivePercent`), never a live value; its list of
+      // transforms is one the web's style type does not name.
+      transform: [{ scaleX: Number.parseFloat(percent as Percent) / 100 }] as never,
     },
   }) satisfies SharedStyleObject
 

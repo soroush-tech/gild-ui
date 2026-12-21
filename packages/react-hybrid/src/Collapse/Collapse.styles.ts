@@ -4,7 +4,6 @@ import { collapseSizeOf } from '@gild-ui/shared/styles/Collapse'
 import type { LiveNumber } from '../base'
 import {
   transition,
-  transitions,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
@@ -77,8 +76,8 @@ const drawnSize = (
 /**
  * The root: it cuts off its content and moves its size, a number at both ends: the collapsed size closed,
  * the content's as it was laid out open, so content that grows while open is followed. Closed at nothing,
- * it takes no touch, and on the web no focus either (`visibility: hidden`). Its object style names the
- * keys it moves, so a phone animates it from the start.
+ * it takes no touch, and on the web no focus either (`visibility: hidden`). Its object style names a
+ * transition, so a phone animates it from the start.
  */
 export const collapseRootStyles: readonly [
   SharedStyleObject,
@@ -86,10 +85,10 @@ export const collapseRootStyles: readonly [
 ] = [
   {
     overflow: 'hidden',
-    ...transitions([
-      transition({ property: 'height', duration: 0 }),
-      transition({ property: 'width', duration: 0 }),
-    ]),
+    // A transition key in an object style, so the engine wraps the root in the driver's animated view
+    // from its first render on a phone: from a function style alone it would wrap it late, mount it again
+    // and warn. No property and no time: the transition of the size below replaces it.
+    ...transition({ duration: 0 }),
     web: { display: 'flex' },
   },
   ({ status, duration, easing, orientation, collapsedSize, contentSize }) => {
