@@ -3,6 +3,7 @@ import { act, screen } from '@testing-library/react'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { darkTheme } from '@gild-ui/core/theme'
+import { expectIndicatorMove } from '@gild-ui/shared/testing/tabsIndicator'
 import { configure, rtl } from '../../engine'
 import { renderWithTheme } from '../../utils/test/renderWithTheme'
 import { View } from '../../View'
@@ -114,21 +115,7 @@ describe.each([
       // A click of the DOM, its update flushed at once: no frame passes before the move is read, so
       // it has only begun, however busy the machine is.
       act(() => screen.getByRole('tab', { name: 'Tokens' }).click())
-      const moves = indicator().getAnimations()
-      expect(moves.map((move) => (move as CSSTransition).transitionProperty)).toEqual(['transform'])
-      const [move] = moves
-      move.pause()
-      move.currentTime = 75
-      const line = indicator().getBoundingClientRect()
-      const along = (edge: typeof a | typeof b) =>
-        (line[edge] - from[edge]) / (to[edge] - from[edge])
-      expect(along(a)).toBeGreaterThan(0.1)
-      expect(along(a)).toBeLessThan(0.9)
-      expect(Math.abs(along(a) - along(b))).toBeLessThan(0.01)
-      move.finish()
-      const end = indicator().getBoundingClientRect()
-      expect(Math.abs(end[a] - to[a])).toBeLessThanOrEqual(1)
-      expect(Math.abs(end[b] - to[b])).toBeLessThanOrEqual(1)
+      expectIndicatorMove(indicator, from, to, [a, b])
     }
   )
 

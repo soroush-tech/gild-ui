@@ -228,6 +228,12 @@ export const tabsIndicatorMove = (
 /** The length of the web's indicator box, in pixels: the move scales it to the selected tab's. */
 export const TABS_INDICATOR_LENGTH = 1
 
+/** Where `tab` starts in `list`: from its top down a column, from its start edge along a row. */
+function tabStart(list: HTMLElement, tab: HTMLElement, isVertical: boolean): number {
+  if (isVertical) return tab.offsetTop
+  return isRtl(list) ? list.clientWidth - tab.offsetLeft - tab.offsetWidth : tab.offsetLeft
+}
+
 /**
  * Places the indicator under (or beside) the selected tab of `list` (`data-tab-selected`), measured
  * after layout, by giving `move` its move - or hides it while no tab is selected. The box is
@@ -248,11 +254,7 @@ export function placeTabsIndicator(
   // selected one, which is the same length in both directions: a direction set after this with no
   // render (an app's `dir`, a page that sets its own after its children) or a list that grows keeps
   // the line under its tab.
-  const start = isVertical
-    ? selected.offsetTop
-    : isRtl(list)
-      ? list.clientWidth - selected.offsetLeft - selected.offsetWidth
-      : selected.offsetLeft
+  const start = tabStart(list, selected, isVertical)
   const length = isVertical ? selected.offsetHeight : selected.offsetWidth
   // Written after every read, so the line is shown in its place at once, with no move from where it
   // stood hidden.

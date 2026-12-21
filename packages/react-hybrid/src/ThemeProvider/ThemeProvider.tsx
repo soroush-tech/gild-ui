@@ -9,7 +9,7 @@ import type { ProviderTheme } from '@gild-ui/shared/theme/exact'
 import {
   colorSchemesOf,
   type NamedThemes,
-  type ThemeSetOptions,
+  type ThemeProviderGivenProps,
 } from '@gild-ui/shared/theme/themeSet'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { platformTheme } from '../engine/platformTheme'
@@ -87,14 +87,7 @@ export function ThemeProvider({
   colorSchemes,
   isRoot,
   ...set
-}: Readonly<
-  Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
-    children?: ReactNode
-    theme?: Theme | string
-    themes?: Readonly<Record<string, Theme>>
-    isRoot?: boolean
-  }
->) {
+}: Readonly<ThemeProviderGivenProps & { children?: ReactNode }>) {
   const given = typeof theme === 'object' ? theme : undefined
   if (process.env.NODE_ENV !== 'production') {
     for (const each of themes ? Object.values(themes) : [given]) {

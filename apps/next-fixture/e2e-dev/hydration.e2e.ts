@@ -13,7 +13,7 @@ for (const path of pages) {
     })
     page.on('pageerror', (error) => problems.push(error.message))
     await page.goto(path, { waitUntil: 'networkidle', timeout: 180_000 })
-    await page.waitForTimeout(1_000)
+    await expect(page.locator('html')).toHaveAttribute('data-hydrated', '', { timeout: 30_000 })
     expect(problems).toEqual([])
   })
 }

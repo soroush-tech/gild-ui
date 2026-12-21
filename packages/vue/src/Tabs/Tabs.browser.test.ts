@@ -1,5 +1,6 @@
 import { h, nextTick } from 'vue'
 import { resetForTests } from '@umber-style/vue/testing'
+import { expectIndicatorMove } from '@gild-ui/shared/testing/tabsIndicator'
 import { configure, rtl } from '../engine'
 import { mountThemed, must } from '../testing/css'
 import { Tab, Tabs } from '.'
@@ -61,21 +62,7 @@ describe.each([
       must(document.querySelector<HTMLElement>('[data-tab-value="tokens"] [data-tab]')).click()
       await nextTick()
       await nextTick()
-      const moves = indicator().getAnimations()
-      expect(moves.map((move) => (move as CSSTransition).transitionProperty)).toEqual(['transform'])
-      const [move] = moves
-      move.pause()
-      move.currentTime = 75
-      const line = indicator().getBoundingClientRect()
-      const along = (edge: typeof a | typeof b) =>
-        (line[edge] - from[edge]) / (to[edge] - from[edge])
-      expect(along(a)).toBeGreaterThan(0.1)
-      expect(along(a)).toBeLessThan(0.9)
-      expect(Math.abs(along(a) - along(b))).toBeLessThan(0.01)
-      move.finish()
-      const end = indicator().getBoundingClientRect()
-      expect(Math.abs(end[a] - to[a])).toBeLessThanOrEqual(1)
-      expect(Math.abs(end[b] - to[b])).toBeLessThanOrEqual(1)
+      expectIndicatorMove(indicator, from, to, [a, b])
     }
   )
 })

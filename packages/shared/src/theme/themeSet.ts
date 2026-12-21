@@ -78,6 +78,30 @@ export interface ThemeSetOptions<Themes extends NamedThemes> {
   defaults?: ThemeDefaults
 }
 
+/** What `ThemeProvider` given one theme takes on every platform, besides the theme and `defaults`. */
+export interface ThemeProviderRootProps {
+  /**
+   * The app's own element holds the theme: on the web the provider renders no element, no class and no
+   * rule, and the app puts `themeClass(theme)` (of the same package) on an ancestor, usually `<html>`. The
+   * theme still reaches the components below. Without it the outermost provider declares its theme on
+   * `:root`, and renders no element either. A phone accepts it and ignores it.
+   */
+  isRoot?: boolean
+}
+
+/**
+ * What a platform's `ThemeProvider` reads of its props, given one theme (`theme`) or several named ones
+ * (`themes`, and `theme` the name to show), with what every platform's takes besides (React adds `children`).
+ */
+export type ThemeProviderGivenProps = Omit<
+  ThemeSetOptions<Readonly<Record<string, Theme>>>,
+  'theme' | 'themes'
+> &
+  ThemeProviderRootProps & {
+    theme?: Theme | string
+    themes?: Readonly<Record<string, Theme>>
+  }
+
 /**
  * The colour scheme of each name of a set: what each theme says (`colorScheme`), the given ones winning. A
  * nested provider that swaps the names (`{ light: dark, dark: light }`) so declares the scheme of what it

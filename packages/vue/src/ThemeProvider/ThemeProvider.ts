@@ -8,20 +8,15 @@ import type { Exact, ProviderTheme } from '@gild-ui/shared/theme/exact'
 import {
   colorSchemesOf,
   type NamedThemes,
+  type ThemeProviderGivenProps,
+  type ThemeProviderRootProps,
   type ThemeSetOptions,
 } from '@gild-ui/shared/theme/themeSet'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 
 /** What the provider takes besides its theme, whether or not the app registers its themes. */
-interface ThemeProviderOwnProps {
+interface ThemeProviderOwnProps extends ThemeProviderRootProps {
   defaults?: ThemeDefaults
-  /**
-   * The app's own element holds the theme: the provider renders no element, no class and no rule, and the
-   * app puts `themeClass(theme)` (of `@gild-ui/vue`) on an ancestor, usually `<html>`. The theme still
-   * reaches the components below. Without it the outermost provider declares its theme on `:root`, and
-   * renders no element either.
-   */
-  isRoot?: boolean
 }
 
 /**
@@ -82,13 +77,6 @@ type ThemeProviderComponent = {
   ): InstanceType<DefineSetupFnComponent<ThemeProviderProps<T>>>
 }
 
-/** What the component reads of its props, for either form. */
-type GivenProps = Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
-  theme?: Theme | string
-  themes?: Readonly<Record<string, Theme>>
-  isRoot?: boolean
-}
-
 /**
  * The theme of the subtree, with the props of `ThemeProvider` of `@gild-ui/react`: `theme`, or `themes`
  * and the props of a set, `defaults` and the content as the default slot. A provider inside another one
@@ -97,7 +85,7 @@ type GivenProps = Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme'
  * with `isRoot` renders none and declares nothing, for the app's `themeClass(theme)` on `<html>`.
  */
 export const ThemeProvider = defineComponent(
-  (props: GivenProps, { attrs, slots }) =>
+  (props: ThemeProviderGivenProps, { attrs, slots }) =>
     () => {
       const { theme, themes, defaults, colorSchemes, isRoot, ...set } = props
       const given = typeof theme === 'object' ? theme : undefined

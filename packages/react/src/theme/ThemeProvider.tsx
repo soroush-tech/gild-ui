@@ -7,6 +7,8 @@ import type { Exact, ProviderTheme } from '@gild-ui/shared/theme/exact'
 import {
   colorSchemesOf,
   type NamedThemes,
+  type ThemeProviderGivenProps,
+  type ThemeProviderRootProps,
   type ThemeSetOptions,
 } from '@gild-ui/shared/theme/themeSet'
 import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
@@ -15,7 +17,7 @@ import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
 
-interface ThemeProviderOwnProps<T> {
+interface ThemeProviderOwnProps<T> extends ThemeProviderRootProps {
   children?: ReactNode
   /**
    * The active theme. Bring one theme, or as many as you like - switching
@@ -29,17 +31,10 @@ interface ThemeProviderOwnProps<T> {
    * Two objects with the same contents give the same theme, so an inline literal is fine.
    */
   defaults?: ThemeDefaults
-  /**
-   * The app's own element holds the theme: the provider renders no element, no class and no rule, and the
-   * app puts `themeClass(theme)` (of `@gild-ui/react`) on an ancestor, usually `<html>`. The theme still
-   * reaches the components below. Without it the outermost provider declares its theme on `:root`, and
-   * renders no element either. Web only: a phone accepts it and ignores it.
-   */
-  isRoot?: boolean
 }
 
 /** The props once the app registers its themes: it has no built-in theme to fall back to, so `theme` is required. */
-interface RegisteredThemeProviderProps<T> {
+interface RegisteredThemeProviderProps<T> extends ThemeProviderRootProps {
   children?: ReactNode
   /** The active theme: one of the registered themes. Switching between them is your state, not the provider's. */
   theme: T & Exact<T, Theme>
@@ -49,13 +44,6 @@ interface RegisteredThemeProviderProps<T> {
    * Two objects with the same contents give the same theme, so an inline literal is fine.
    */
   defaults?: ThemeDefaults
-  /**
-   * The app's own element holds the theme: the provider renders no element, no class and no rule, and the
-   * app puts `themeClass(theme)` (of `@gild-ui/react`) on an ancestor, usually `<html>`. The theme still
-   * reaches the components below. Without it the outermost provider declares its theme on `:root`, and
-   * renders no element either. Web only: a phone accepts it and ignores it.
-   */
-  isRoot?: boolean
 }
 
 export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
@@ -167,14 +155,7 @@ export function ThemeProvider({
   colorSchemes,
   isRoot,
   ...set
-}: Readonly<
-  Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
-    children?: ReactNode
-    theme?: Theme | string
-    themes?: Readonly<Record<string, Theme>>
-    isRoot?: boolean
-  }
->) {
+}: Readonly<ThemeProviderGivenProps & { children?: ReactNode }>) {
   const given = typeof theme === 'object' ? theme : undefined
   if (process.env.NODE_ENV !== 'production') {
     for (const each of themes ? Object.values(themes) : [given]) {
