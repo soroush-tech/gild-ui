@@ -86,7 +86,9 @@ describe('configure', () => {
   })
 
   it('accepts the options of the web and ignores them', () => {
-    expect(() => configure({ serverTheme: darkTheme, cache: {} as never })).not.toThrow()
+    expect(() =>
+      configure({ serverTheme: darkTheme, cache: {} as never, hasServerStyleElements: false })
+    ).not.toThrow()
   })
 })
 

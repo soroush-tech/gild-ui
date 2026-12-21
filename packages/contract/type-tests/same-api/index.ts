@@ -532,12 +532,13 @@ export const emits: [
 ] = [true, true]
 
 // The types that name a component's parts for the theme, the options of `configure` and the props of
-// the provider are the same declarations, given the same theme.
+// the provider are the same declarations, given the same theme. `configure` of React has one option more,
+// `hasServerStyleElements`: the style elements of a server render, which Vue's engine never writes.
 export const sameThemeTypes: [
   Equal<WebViewOwnerState, VueViewOwnerState>,
   Equal<WebViewSlot, VueViewSlot>,
   Equal<WebViewColorToken, VueViewColorToken>,
-  Equal<WebConfigureOptions<Theme>, VueConfigureOptions<Theme>>,
+  Equal<Omit<WebConfigureOptions<Theme>, 'hasServerStyleElements'>, VueConfigureOptions<Theme>>,
   // The provider is generic in its theme on both: the same theme, checked the same way.
   Equal<
     Parameters<typeof WebThemeProvider<Theme>>[0]['theme'],

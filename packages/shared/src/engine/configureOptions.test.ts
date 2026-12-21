@@ -24,6 +24,14 @@ describe('withDefaults', () => {
     })
   })
 
+  it('passes hasServerStyleElements on when it is given, and has no such key when it is not', () => {
+    expect(withDefaults({ hasServerStyleElements: false }, styleCache)).toHaveProperty(
+      'hasServerStyleElements',
+      false
+    )
+    expect(withDefaults({}, styleCache)).not.toHaveProperty('hasServerStyleElements')
+  })
+
   it('refuses a cache Gild UI did not make', () => {
     expect(() => withDefaults({ cache: { key: 'own' } }, styleCache)).toThrow(/"own"/)
   })

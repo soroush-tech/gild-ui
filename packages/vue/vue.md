@@ -105,7 +105,9 @@ Decided once; every component follows it.
 
 `renderToString` of `vue/server-renderer` renders the components with their classes. The CSS is the
 cache's: `styleCache.extract().css` for all of it, or `extractPageStyles(styleCache, html, { context })` for
-the rules the page's markup uses (both from `@gild-ui/vue/engine`); write it in a `<style>` in the head:
+the rules the page's markup uses (both from `@gild-ui/vue/engine`); write it in a `<style>` in the head. A
+Vue server render writes no style element of its own, so `configure` has no `hasServerStyleElements`, the React
+option that turns those off:
 
 ```ts
 import { createSSRApp } from 'vue'

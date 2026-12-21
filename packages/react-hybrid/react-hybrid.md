@@ -68,9 +68,9 @@ and `engine-imports` (no README, doc or story names `umber-style`).
 - `themeScript.ts` takes `ThemeScript` (nothing on a phone) from the hybrid entry, and `themeScript` from the
   engine's core, apart from `styleEngine.ts`: the `ThemeScript` entry loads none of the engine's hooks, so a
   server component renders it.
-- `configure` (pair): the web's options (`serverTheme`, `cache`, `plugins`) and `animated`. The web gives the
-  engine Gild UI's prefixed cache; a phone gives its binding the theme with its letter spacings in points, and
-  ignores `cache`. No `lengthKeys`: the theme writes its lengths with `px()` and `rem()`, which the binding
+- `configure` (pair): the web's options (`serverTheme`, `cache`, `plugins`, `hasServerStyleElements`) and
+  `animated`. The web gives the engine Gild UI's prefixed cache; a phone gives its binding the theme with its
+  letter spacings in points, and ignores `cache` and `hasServerStyleElements`. No `lengthKeys`: the theme writes its lengths with `px()` and `rem()`, which the binding
   turns into numbers wherever they sit.
 - `ThemeProvider` is one file (`src/ThemeProvider/ThemeProvider.tsx`) over the pairs `platformTheme` (a phone
   reads letter spacings in points) and `servedTheme` (the web's hydration rule; nothing on a phone).
