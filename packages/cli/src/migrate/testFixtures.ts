@@ -81,7 +81,11 @@ export const FIXTURE_PM = { name: 'pnpm', isYarnBerry: false } as const
 /** The files of `tree` as a step reads them, the files the app ignores left out. */
 export const filesOf = (tree: Tree): AppFiles => ({
   readFile: (path) => tree[path],
-  listFiles: () => filterAppFiles(Object.keys(tree).sort(), (path) => tree[path]),
+  listFiles: () =>
+    filterAppFiles(
+      Object.keys(tree).sort((a, b) => a.localeCompare(b)),
+      (path) => tree[path]
+    ),
 })
 
 /** What a fixture's `reports.json` holds of each report: its step, where it is, and its id. */
