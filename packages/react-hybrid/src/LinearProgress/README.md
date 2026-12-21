@@ -23,7 +23,7 @@ The props, slots (`root`, `track`, `dash`, `bar`, `traveler`, `segment`, `second
   driver nothing moves, and the engine warns in development that the move is dropped. A user who asked for
   less motion sees them stand still.
 - A value is the width of its bar (the web shifts a bar as wide as the track); the buffer bar is as wide as
-  `valueBuffer`.
+  `valueBuffer`. With `disableTransition` both follow their value at once, on the web and on a phone.
 - A phone has no `currentColor`: each part is painted with the colour of the palette, and `inherit` is the
   colour its frame gives its content (a button's text colour), else `theme.text.initial`.
 - The dotted, moving edge of a buffer (a gradient on the web) is the faint track, under the `dash` slot.

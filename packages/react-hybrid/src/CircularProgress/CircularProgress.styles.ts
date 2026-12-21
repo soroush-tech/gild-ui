@@ -89,9 +89,9 @@ type CircleStyleProps = Omit<CircularProgressCircleStyleProps, 'dashOffset'> & {
 }
 
 /**
- * The arc on the web: a dash that grows and shrinks, or the length of the value, eased to a new one; the
- * offset reads a CSS variable, so the arc is one class whatever the value is. A phone draws the dash and
- * the length of its attributes, at once.
+ * The arc on the web: a dash that grows and shrinks, or the length of the value, eased to a new one (at
+ * once with `disableTransition`); the offset reads a CSS variable, so the arc is one class whatever the
+ * value is. A phone draws the dash and the length of its attributes, at once.
  */
 export const circularProgressCircleStyles: SharedStyleFunction<StyleTheme, CircleStyleProps> = ({
   variant,
@@ -99,6 +99,7 @@ export const circularProgressCircleStyles: SharedStyleFunction<StyleTheme, Circl
   circumference,
   dashOffset,
   easing,
+  disableTransition,
 }) => ({
   web: {
     fill: 'none',
@@ -119,7 +120,8 @@ export const circularProgressCircleStyles: SharedStyleFunction<StyleTheme, Circl
       : {
           strokeDasharray: `${circumference}px`,
           strokeDashoffset: `calc(${dashOffset} * 1px)`,
-          ...transition({ property: 'stroke-dashoffset', duration: 300, easing }),
+          ...(!disableTransition &&
+            transition({ property: 'stroke-dashoffset', duration: 300, easing })),
         }),
   },
 })

@@ -83,12 +83,21 @@ describe('CircularProgress', () => {
         m={1}
         style={sheet.own}
         disableShrink
+        disableTransition
         slotProps={{ root: { 'aria-label': 'Uploading' } }}
       />
     )
     expect(painted('progress')).toMatchObject({ margin: 8, opacity: 0.5 })
     expect(hostProps('progress')['aria-label']).toBe('Uploading')
-    for (const name of ['variant', 'size', 'thickness', 'spinning', 'easing', 'disableShrink']) {
+    for (const name of [
+      'variant',
+      'size',
+      'thickness',
+      'spinning',
+      'easing',
+      'disableShrink',
+      'disableTransition',
+    ]) {
       expect(hostProps('progress')).not.toHaveProperty(name)
     }
   })

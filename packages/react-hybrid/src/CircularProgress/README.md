@@ -25,7 +25,8 @@ The props, slots (`root`, `track`, `circle`) and owner state of the
 - A phone has no `currentColor` to inherit: the ring is given the colour of the palette, and `inherit` is the
   colour its frame gives its content (a button's text colour), else `theme.text.initial`.
 - The dash of the indeterminate ring keeps its length (`disableShrink` is how it always looks), and a new
-  value's arc is drawn at once: those animations are of the drawing, which the motion driver does not run.
+  value's arc is drawn at once (`disableTransition` is how it always looks): those animations are of the
+  drawing, which the motion driver does not run.
 - `theme.components.CircularProgress` and `slotProps` style the root; the `track` and `circle` slots are
   shapes of the drawing, which take no style on a phone.
 - On the web the ring's paint (`stroke`, `fill`, the dash) is now also given as attributes, which its CSS

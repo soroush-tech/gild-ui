@@ -189,5 +189,23 @@ describe('LinearProgress', () => {
         animationIterationCount: 'infinite',
       })
     })
+
+    it('sets a value at once with disableTransition: no transition on either bar', () => {
+      renderThemed(
+        <LinearProgress
+          variant="determinate"
+          buffer
+          value={30}
+          valueBuffer={60}
+          disableTransition
+          slotProps={slots}
+        />
+      )
+      expect(painted('bar').transform).toEqual([{ scaleX: 0.3 }])
+      expect(painted('secondaryBar').transform).toEqual([{ scaleX: 0.6 }])
+      expect(painted('bar')).not.toHaveProperty('transition')
+      expect(painted('secondaryBar')).not.toHaveProperty('transition')
+      expect(hostProps('bar')).not.toHaveProperty('disableTransition')
+    })
   })
 })

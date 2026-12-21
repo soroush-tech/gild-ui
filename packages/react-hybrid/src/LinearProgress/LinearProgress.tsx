@@ -81,6 +81,7 @@ export function LinearProgress({
   max = 100,
   spinning = false,
   easing = 'linear',
+  disableTransition = false,
   showTrack = true,
   round = false,
   style,
@@ -126,6 +127,7 @@ export function LinearProgress({
           tone={tone}
           buffer={isBuffer}
           easing={easing}
+          disableTransition={disableTransition}
           percent={bufferLive}
           {...mergeOverrides(slotProps?.secondaryBar)}
         />
@@ -149,6 +151,7 @@ export function LinearProgress({
           tone={tone}
           variant={variant}
           easing={easing}
+          disableTransition={disableTransition}
           percent={valueLive}
           {...mergeOverrides(slotProps?.bar)}
         />

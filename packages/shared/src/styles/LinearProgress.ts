@@ -23,6 +23,7 @@ export const linearProgressShouldForwardProp = createShouldForwardProp([
   'max',
   'spinning',
   'easing',
+  'disableTransition',
   'showTrack',
   'round',
 ])
@@ -150,16 +151,23 @@ export interface LinearProgressBarStyleProps {
   variant?: LinearProgressVariant
   buffer?: boolean
   easing?: LinearProgressEasing
+  /** The bar follows its value at once: no transition of the transform. */
+  disableTransition?: boolean
 }
 
 /** The props of a bar that only its styles read. */
 export const linearProgressBarShouldForwardProp = (prop: string) =>
-  prop !== 'variant' && prop !== 'buffer' && prop !== 'easing'
+  !['variant', 'buffer', 'easing', 'disableTransition'].includes(prop)
+
+/** The transition of a bar's value, or none for a value that follows its props at once. */
+const valueTransition = (easing: LinearProgressEasing, disableTransition?: boolean) =>
+  disableTransition ? {} : transition({ property: 'transform', duration: 400, easing })
 
 // Primary bar - animated for indeterminate/query, transform-driven for determinate.
 export const linearProgressBarStyles = ({
   variant,
   easing = 'linear',
+  disableTransition,
 }: LinearProgressBarStyleProps) => ({
   position: 'absolute' as const,
   top: 0,
@@ -168,7 +176,7 @@ export const linearProgressBarStyles = ({
   width: '100%',
   backgroundColor: 'currentColor',
   ...(variant === 'determinate'
-    ? transition({ property: 'transform', duration: 400, easing })
+    ? valueTransition(easing, disableTransition)
     : animation({
         keyframes: indeterminateBar1,
         duration: 2100,
@@ -221,6 +229,7 @@ export const linearProgressSegmentStyles = ({
 export const linearProgressSecondaryBarStyles = ({
   buffer,
   easing = 'linear',
+  disableTransition,
 }: LinearProgressBarStyleProps) => ({
   position: 'absolute' as const,
   top: 0,
@@ -229,7 +238,7 @@ export const linearProgressSecondaryBarStyles = ({
   width: '100%',
   backgroundColor: 'currentColor',
   ...(buffer
-    ? { opacity: 0.4, ...transition({ property: 'transform', duration: 400, easing }) }
+    ? { opacity: 0.4, ...valueTransition(easing, disableTransition) }
     : animation({
         keyframes: indeterminateBar2,
         duration: 2100,

@@ -41,6 +41,8 @@ export interface LinearProgressPartProps {
   tone: string
   variant?: LinearProgressVariant
   easing?: LinearProgressEasing
+  /** The bar follows its value at once: no transition. */
+  disableTransition?: boolean
   buffer?: boolean
   /**
    * The value or the buffer, in percent of the track: a live value on the web, so a part is one class
@@ -52,7 +54,7 @@ export interface LinearProgressPartProps {
 
 /** The props of a part that only its styles read. */
 export const linearProgressPartShouldForwardProp = (prop: string) =>
-  !['tone', 'variant', 'easing', 'buffer', 'percent', 'isCopy'].includes(prop)
+  !['tone', 'variant', 'easing', 'disableTransition', 'buffer', 'percent', 'isCopy'].includes(prop)
 
 type PartStyle = SharedStyleFunction<StyleTheme, LinearProgressPartProps>
 
@@ -101,22 +103,28 @@ export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
 
 /**
  * A bar of a value: on the web as wide as the track and shifted back by what it does not show, eased by
- * a transform; on a phone as wide as the value, eased by its width.
+ * a transform; on a phone as wide as the value, eased by its width. With `disableTransition` it follows
+ * the value at once.
  */
-const valueBar = (percent: LivePercent, easing: LinearProgressEasing, tone: string) =>
+const valueBar = (
+  percent: LivePercent,
+  easing: LinearProgressEasing,
+  tone: string,
+  disableTransition?: boolean
+) =>
   ({
     ...band,
     web: {
       backgroundColor: 'currentColor',
       width: '100%',
       transform: `translateX(calc(${percent} - 100%))`,
-      ...transition({ property: 'transform', duration: 400, easing }),
+      ...(!disableTransition && transition({ property: 'transform', duration: 400, easing })),
     },
     native: {
       backgroundColor: tone,
       // A phone's percent is the percentage itself (`useLivePercent`), never a live value.
       width: percent as Percent,
-      ...transition({ property: 'width', duration: 400, easing }),
+      ...(!disableTransition && transition({ property: 'width', duration: 400, easing })),
     },
   }) satisfies SharedStyleObject
 
@@ -134,11 +142,12 @@ const runningBar = (running: SharedStyleObject, tone: string) =>
 export const linearProgressBarStyles: PartStyle = ({
   variant,
   easing = 'linear',
+  disableTransition,
   percent = '0%',
   tone,
 }) =>
   variant === 'determinate'
-    ? valueBar(percent, easing, tone)
+    ? valueBar(percent, easing, tone, disableTransition)
     : runningBar(
         animation({
           keyframes: indeterminateBar1,
@@ -154,11 +163,12 @@ export const linearProgressBarStyles: PartStyle = ({
 export const linearProgressSecondaryBarStyles: PartStyle = ({
   buffer,
   easing = 'linear',
+  disableTransition,
   percent = '0%',
   tone,
 }) =>
   buffer
-    ? { ...valueBar(percent, easing, tone), opacity: 0.4 }
+    ? { ...valueBar(percent, easing, tone, disableTransition), opacity: 0.4 }
     : runningBar(
         animation({
           keyframes: indeterminateBar2,

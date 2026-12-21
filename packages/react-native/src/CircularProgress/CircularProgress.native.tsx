@@ -45,6 +45,8 @@ export function CircularProgress({
   min = 0,
   max = 100,
   disableShrink: _disableShrink,
+  // A phone draws the arc of a value at once already: it has no transition to turn off.
+  disableTransition: _disableTransition,
   spinning = false,
   easing = 'linear',
   showTrack = false,

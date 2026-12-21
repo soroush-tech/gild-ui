@@ -17,6 +17,7 @@ export const linearProgressControls: string[] = [
   'max',
   'spinning',
   'easing',
+  'disableTransition',
   'showTrack',
   'round',
   'm',
@@ -79,6 +80,12 @@ export const linearProgressArgTypes = {
     options: linearProgressEasingTokens,
     description: 'Timing function for the value transition and the `spinning` travel.',
     table: { category: 'Visual', defaultValue: { summary: 'linear' } },
+  },
+  disableTransition: {
+    control: 'boolean',
+    description:
+      'Shows a new value at once, with no transition - for a value that changes continuously.',
+    table: { category: 'Progress', defaultValue: { summary: 'false' } },
   },
   showTrack: {
     control: 'boolean',

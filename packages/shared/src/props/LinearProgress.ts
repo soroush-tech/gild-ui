@@ -28,6 +28,12 @@ export interface LinearProgressOwnProps extends Omit<SpaceProps, keyof PaddingPr
   spinning?: boolean
   /** Timing function for the value transition and the `spinning` glint. Default: `'linear'`. */
   easing?: LinearProgressEasing
+  /**
+   * Shows a new `value` (and `valueBuffer`) at once, with no transition: for a value that changes
+   * continuously (every frame, or every few milliseconds), which would otherwise start the transition
+   * again on each change. Default: `false`.
+   */
+  disableTransition?: boolean
   /** Renders the faint track behind the bars (dotted edge when `buffer` is set). Default: `true`. */
   showTrack?: boolean
   /** Rounds the bar's corners into a pill shape. Default: `false`. */

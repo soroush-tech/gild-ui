@@ -17,6 +17,7 @@ export const circularProgressControls: string[] = [
   'disableShrink',
   'spinning',
   'easing',
+  'disableTransition',
   'showTrack',
   'm',
 ]
@@ -77,6 +78,12 @@ export const circularProgressArgTypes = {
     options: circularProgressEasingTokens,
     description: 'Timing function for the rotation animation.',
     table: { category: 'Visual', defaultValue: { summary: 'linear' } },
+  },
+  disableTransition: {
+    control: 'boolean',
+    description:
+      'Shows a new value at once, with no transition - for a value that changes continuously.',
+    table: { category: 'Progress', defaultValue: { summary: 'false' } },
   },
   showTrack: {
     control: 'boolean',

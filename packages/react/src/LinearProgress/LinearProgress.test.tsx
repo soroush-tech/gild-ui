@@ -220,6 +220,27 @@ describe('LinearProgress', () => {
       expect(children[1]).toHaveStyle({ transition: 'transform 0.4s ease-in' })
       expect(children[2]).toHaveStyle({ transition: 'transform 0.4s ease-in' })
     })
+
+    it('shows a new value at once with disableTransition: no transition on the bars', () => {
+      renderWithTheme(
+        <LinearProgress
+          variant="determinate"
+          buffer
+          value={30}
+          valueBuffer={60}
+          disableTransition
+          data-testid="lp"
+        />
+      )
+      const lp = screen.getByTestId('lp')
+      const [, buffer, bar] = lp.children
+      for (const each of [buffer, bar]) {
+        expect(getComputedStyle(each).transition).not.toMatch(/transform/)
+        expect(getComputedStyle(each).transform).toMatch(/^translateX\(/)
+      }
+      expect(lp).not.toHaveAttribute('disableTransition')
+      expect(bar).not.toHaveAttribute('disableTransition')
+    })
   })
 
   // ─── indeterminate / query ───────────────────────────────────────────────────

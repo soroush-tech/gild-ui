@@ -5,6 +5,7 @@ import { ColorScope } from '../base/ColorScope'
 import { animationOf } from '../../test/animation'
 import { platform } from '../../test/platform'
 import { renderThemed } from '../../test/render'
+import { configureWithMotion } from '../../test/transition'
 import { sheetText, written } from '../../test/written'
 import { StyleSheet } from '..'
 import {
@@ -190,6 +191,33 @@ describe('LinearProgress', () => {
     expect(
       platform.select({ web: ownVariable, native: () => [['--gild-value-'], '80%'] })()
     ).toEqual([[expect.stringMatching(/^--gild-value-/)], '80%'])
+  })
+
+  it('shows a new value at once with disableTransition, on the web and on a phone', () => {
+    configureWithMotion()
+    const view = (disableTransition: boolean) => (
+      <ThemeProvider theme={darkTheme}>
+        <LinearProgress
+          variant="determinate"
+          buffer
+          value={30}
+          valueBuffer={60}
+          disableTransition={disableTransition}
+          slotProps={named}
+        />
+      </ThemeProvider>
+    )
+    // What each bar's transition moves: its value's property, or nothing (`all` is the web's initial
+    // value, which a duration of 0 runs at once; `none` the motion key a phone's part always has).
+    const transitioned = () =>
+      ['bar', 'secondary'].map((part) => platform.painted(part).transitionProperty)
+    const { rerender } = render(view(false))
+    const moved = platform.select({ web: 'transform', native: 'width' })
+    expect(transitioned()).toEqual([moved, moved])
+    rerender(view(true))
+    const still = platform.select({ web: 'all', native: 'none' })
+    expect(transitioned()).toEqual([still, still])
+    expect(platform.hostProps('bar')).not.toHaveProperty('disableTransition')
   })
 
   it('sizes a spinning segment through a CSS variable on the web, writing no rule as it changes', () => {

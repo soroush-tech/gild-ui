@@ -88,6 +88,7 @@ export function LinearProgress({
   max = 100,
   spinning = false,
   easing = 'linear',
+  disableTransition = false,
   showTrack = true,
   round = false,
   style,
@@ -130,6 +131,7 @@ export function LinearProgress({
         <LinearProgressBarSecondary
           buffer={isBuffer}
           easing={easing}
+          disableTransition={disableTransition}
           {...slotProps?.secondaryBar}
           style={withOwn(bufferBarStyle, slotProps?.secondaryBar?.style)}
         />
@@ -143,6 +145,7 @@ export function LinearProgress({
         <LinearProgressBar
           variant={variant}
           easing={easing}
+          disableTransition={disableTransition}
           {...slotProps?.bar}
           style={withOwn(barStyle, slotProps?.bar?.style)}
         />

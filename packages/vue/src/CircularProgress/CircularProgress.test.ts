@@ -65,6 +65,19 @@ describe('CircularProgress', () => {
     expect(circle).toMatch(/stroke-dashoffset:var\(--gild-value-\w+, 57\.8\d*px\)/)
   })
 
+  it('shows a new value at once with disableTransition: no transition on the arc', () => {
+    const wrapper = mountComponent(CircularProgress, {
+      variant: 'determinate',
+      value: 25,
+      disableTransition: true,
+    })
+    const circle = rulesOf(wrapper.find('circle').element)
+    expect(circle).toMatch(/stroke-dashoffset:var\(--gild-value-/)
+    expect(circle).not.toContain('transition')
+    expect(wrapper.find('span').attributes()).not.toHaveProperty('disabletransition')
+    expect(wrapper.find('circle').attributes()).not.toHaveProperty('disabletransition')
+  })
+
   it('draws the arc through a CSS variable, writing no rule for a value', async () => {
     const value = ref(0)
     const circle = mountThemed(() =>

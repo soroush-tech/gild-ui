@@ -64,6 +64,7 @@ export function CircularProgress({
   disableShrink = false,
   spinning = false,
   easing = 'linear',
+  disableTransition = false,
   showTrack = false,
   style,
   className,
@@ -126,6 +127,7 @@ export function CircularProgress({
           circumference={circumference}
           dashOffset={offset}
           easing={easing}
+          disableTransition={disableTransition}
           {...mergeOverrides(slotProps?.circle)}
         />
       </BaseSvg>

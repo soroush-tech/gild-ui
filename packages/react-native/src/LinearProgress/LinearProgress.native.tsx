@@ -31,13 +31,23 @@ interface PartProps {
   tone: string
   variant?: LinearProgressVariant
   easing?: LinearProgressEasing
+  /** The bar follows its value at once: no transition. */
+  disableTransition?: boolean
   buffer?: boolean
   /** How much of the track the bar covers, in percent. */
   percent?: number
   isCopy?: boolean
 }
 
-const OWN = new Set(['tone', 'variant', 'easing', 'buffer', 'percent', 'isCopy'])
+const OWN = new Set([
+  'tone',
+  'variant',
+  'easing',
+  'disableTransition',
+  'buffer',
+  'percent',
+  'isCopy',
+])
 const options = (slot: string, label: string) => ({
   name: 'LinearProgress',
   slot,
@@ -58,8 +68,14 @@ const track = ({ tone }: PartProps) => ({
 
 // A bar of a value: as wide as the track, and scaled to its percentage from the track's start edge -
 // the side a `left` is laid out from, the right in a right-to-left app that swaps left and right - by
-// a transform alone, which the driver eases with nothing laid out again on a frame.
-const valueBar = (percent: number, easing: LinearProgressEasing, tone: string) => ({
+// a transform alone, which the driver eases with nothing laid out again on a frame (and sets at once with
+// `disableTransition`).
+const valueBar = (
+  percent: number,
+  easing: LinearProgressEasing,
+  tone: string,
+  disableTransition?: boolean
+) => ({
   position: 'absolute' as const,
   top: 0,
   bottom: 0,
@@ -69,7 +85,7 @@ const valueBar = (percent: number, easing: LinearProgressEasing, tone: string) =
   // A phone's list of transforms, which the web's style type does not name.
   transform: [{ scaleX: percent / 100 }] as never,
   backgroundColor: tone,
-  ...transition({ property: 'transform', duration: 400, easing }),
+  ...(!disableTransition && transition({ property: 'transform', duration: 400, easing })),
 })
 
 const LinearProgressTrack = styled('div', options('track', 'LinearProgressTrack'))<PartProps>(track)
@@ -78,18 +94,18 @@ const LinearProgressDash = styled('div', options('dash', 'LinearProgressDash'))<
 const LinearProgressBar = styled(
   'div',
   options('bar', 'LinearProgressBar')
-)<PartProps>(({ variant, easing = 'linear', percent = 0, tone }) =>
+)<PartProps>(({ variant, easing = 'linear', disableTransition, percent = 0, tone }) =>
   variant === 'determinate'
-    ? valueBar(percent, easing, tone)
+    ? valueBar(percent, easing, tone, disableTransition)
     : { ...linearProgressBarStyles({ variant, easing }), backgroundColor: tone }
 )
 
 const LinearProgressBarSecondary = styled(
   'div',
   options('secondaryBar', 'LinearProgressBarSecondary')
-)<PartProps>(({ buffer, easing = 'linear', percent = 0, tone }) =>
+)<PartProps>(({ buffer, easing = 'linear', disableTransition, percent = 0, tone }) =>
   buffer
-    ? { ...valueBar(percent, easing, tone), opacity: 0.4 }
+    ? { ...valueBar(percent, easing, tone, disableTransition), opacity: 0.4 }
     : { ...linearProgressSecondaryBarStyles({ easing }), backgroundColor: tone }
 )
 
@@ -132,6 +148,7 @@ export function LinearProgress({
   max = 100,
   spinning = false,
   easing = 'linear',
+  disableTransition = false,
   showTrack = true,
   round = false,
   style,
@@ -171,6 +188,7 @@ export function LinearProgress({
           tone={tone}
           buffer={isBuffer}
           easing={easing}
+          disableTransition={disableTransition}
           percent={bufferPercent}
           {...mergeOverrides(slotProps?.secondaryBar)}
         />
@@ -194,6 +212,7 @@ export function LinearProgress({
           tone={tone}
           variant={variant}
           easing={easing}
+          disableTransition={disableTransition}
           percent={valuePercent}
           {...mergeOverrides(slotProps?.bar)}
         />
