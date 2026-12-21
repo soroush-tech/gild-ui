@@ -126,9 +126,9 @@ const valueBar = (
     native: {
       backgroundColor: tone,
       transformOrigin: byLeftSide('left', 'right'),
-      // A phone's percent is the percentage itself (`useLivePercent`), never a live value; its list of
-      // transforms is one the web's style type does not name.
-      transform: [{ scaleX: Number.parseFloat(percent as Percent) / 100 }] as never,
+      // A phone's percent is the percentage itself (`useLivePercent`), never a live value. The list of
+      // transforms is a phone's own, so it is in this part; the web keeps its text in its own.
+      transform: [{ scaleX: Number.parseFloat(percent as Percent) / 100 }],
     },
   }) satisfies SharedStyleObject
 

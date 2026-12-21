@@ -102,6 +102,26 @@ Decided once; every component follows it.
   engine's view of it, whose tokens are variable references. `theme.components` is read from the real theme.
 - **No inline styles, no `style` attribute.** `style` takes entries of `StyleSheet.create` (or a list of
   them), which become classes; a style object is a type error.
+- **A plain element takes entries through `apply`** (of `@gild-ui/vue`): `apply(...entries)` returns
+  `{ class }`, the entries merged into one class, the last winning, with foreign class names passed through,
+  and its rule is written as a component's. Bind it with `v-bind` (`<img v-bind="apply(styles.hero)" />`) or
+  spread it in a render function. An entry of a function sheet is read with `useStyle` first. Reading
+  `entry.className` gives the same class, but `apply` is the API: it merges, drops what is off and keeps
+  the class names you add.
+- **`at(key, style)`** (of `@gild-ui/vue`) writes a key made at run time in an object style - a media query
+  from `theme.breakpoints`, a selector with a component - which the engine's strict style types reject when
+  it is computed in the literal:
+
+  ```ts
+  import { StyleSheet, at } from '@gild-ui/vue'
+
+  const sheet = StyleSheet.create((theme) => ({
+    card: {
+      display: 'grid',
+      ...at(`@media (width >= ${theme.breakpoints.md})`, { columnGap: 20 }),
+    },
+  }))
+  ```
 
 ## Server rendering
 

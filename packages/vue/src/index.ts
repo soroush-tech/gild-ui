@@ -9,6 +9,8 @@ export * from './Direction'
 export { styled } from './styled'
 export {
   alpha,
+  apply,
+  at,
   css,
   Global,
   keyframes,

@@ -18,6 +18,7 @@ export { animation, transition, transitions } from '@umber-style/motion'
 export {
   add,
   alpha,
+  apply,
   asIs,
   at,
   configure as configureEngine,

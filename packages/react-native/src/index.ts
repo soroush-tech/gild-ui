@@ -8,6 +8,8 @@ export { useDefaultProps } from '../../react/src/theme/hooks/useDefaultProps'
 export { styled } from '../../react/src/style/styled'
 export {
   alpha,
+  apply,
+  at,
   css,
   keyframes,
   ms,

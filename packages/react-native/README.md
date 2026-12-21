@@ -69,6 +69,23 @@ and every component below the provider renders again with it. A phone keeps the 
 app starts on `defaultTheme` (`'system'` follows the platform's colour scheme while nothing is chosen), and
 there is no page to paint before the app runs, so there is no `ThemeScript`. `when(name)` and
 `whenScheme(scheme)` (from the root) are style keys for the theme or the colour scheme the provider shows.
+`at(key, style)` writes such a key, or a media query from `theme.breakpoints`, in an object style, and
+`apply(...entries)` puts entries on a view of your own: it returns `{ style: [...] }`, the entries that are
+not falsy, merged as a styled component merges its own (the web's returns `{ className }`).
+
+```tsx
+import { StyleSheet, apply, at, useStyle } from '@gild-ui/react-native'
+import { View } from 'react-native'
+
+const sheet = StyleSheet.create((theme) => ({
+  card: { padding: 8, ...at(`@media (width >= ${theme.breakpoints.md})`, { columnGap: 20 }) },
+}))
+
+function Card() {
+  return <View {...apply(useStyle(sheet).card)} />
+}
+```
+
 The props are those of the web's: [Several themes and a switch](../react/docs/theming.md#several-themes-and-a-switch).
 
 ## What is in it

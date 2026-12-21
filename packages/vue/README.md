@@ -121,6 +121,9 @@ component's README says how its props map to Vue; [`vue.md`](./vue.md) has the r
 - **The style props** (`m`, `p`, `bg`, `flexDirection`, ...) are attributes in camelCase. Components' own props
   also take kebab-case (`full-width`) and a bare boolean (`<Button loading>`).
 - **`style`** takes entries of `StyleSheet.create`, as on the web; there is no inline style.
+- **`apply(...entries)`** (from the root) puts entries on a plain element and returns `{ class }`, not
+  `{ className }`: `<img v-bind="apply(styles.hero)" />`. `at(key, style)` writes a key made at run time,
+  as on the web ([the rules](./vue.md#the-theme-and-the-engine)).
 - **`useTheme()`** is a computed ref: `const theme = useTheme()`, then `theme.value`.
 
 ## Right to left

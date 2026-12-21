@@ -9,7 +9,9 @@ import './theme/bridge'
 
 export {
   alpha,
+  apply,
   asIs,
+  at,
   configure as configureEngine,
   css,
   defineTheme,

@@ -82,7 +82,7 @@ provider renders again with the theme, and `ThemeScript` renders nothing. See
 ## What is in it
 
 `ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `when`, `whenScheme`, `useDefaultProps`,
-`useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`), `StyleSheet`, `css`, `keyframes`, `Global`,
+`useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`), `StyleSheet`, `css`, `apply`, `at`, `keyframes`, `Global`,
 `Direction`, `configure` and `globalStyles` (`@gild-ui/react-hybrid/engine`), `animated`
 (`@gild-ui/react-hybrid/animated`), and the components, each an entry point of its own with the props of
 `@gild-ui/react` ([#266](https://github.com/soroush-tech/gild-ui/issues/266)):
@@ -140,6 +140,26 @@ provider: `'8px'` on the web, `8` on a phone. A theme writes its lengths with `p
 `@gild-ui/core/theme` (`radii: { md: px(10) }`), the text of the web and a number on a phone; the root
 exports the same helpers for a style (`padding: px(12)`). See
 [Lengths](../react/docs/theming.md#lengths-px-and-rem).
+
+`at(key, style)` writes a key made at run time, such as a media query from `theme.breakpoints`, in the
+`web` part of a style. `apply(...entries)` gives the props that put entries on a component: `{ className }`
+on the web, `{ style: [...] }` on a phone. An entry of a function sheet is read with `useStyle` first.
+
+```tsx
+import { StyleSheet, apply, at, useStyle } from '@gild-ui/react-hybrid'
+import { View } from '@gild-ui/react-hybrid/View'
+
+const sheet = StyleSheet.create((theme) => ({
+  card: { web: { ...at(`@media (width >= ${theme.breakpoints.md})`, { columnGap: 20 }) } },
+}))
+
+function Card() {
+  return <View {...apply(useStyle(sheet).card)} />
+}
+```
+
+Reading `entry.className` gives the same class on the web, but `apply` is the API: it gives a phone its
+style list too. A class name passed as text from a server component to a client component carries no rule.
 
 ## Right to left
 

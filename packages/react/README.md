@@ -85,6 +85,12 @@ Overriding a component: its `style` prop takes entries of `StyleSheet.create` on
 import { StyleSheet, useStyle } from '@gild-ui/react'
 ```
 
+An element of your own takes entries through `apply` (`<img {...apply(styles.hero)} />`), and `at(key, style)` writes a key made at run time, such as a media query from `theme.breakpoints`, in an object style:
+
+```ts
+import { apply, at } from '@gild-ui/react'
+```
+
 `withStyle` and `withTheme` are the class-component twins of `useStyle` and `useTheme`: `withStyle(sheet)` hands a class the entries of a sheet as `styles`. See [Styling and overriding](./docs/style.md).
 
 `Global` is on the root. The raw engine primitives for building your own global styles - `globalStyles`, and the SSR-only `CacheProvider`/`styleCache` pairing - live at `/engine`, with `configure`, which the app calls once, in its setup module (`configure({ serverTheme: themes.light })`, [docs](./docs/engine.md)):

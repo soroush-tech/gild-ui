@@ -9,6 +9,8 @@
         "ThemeProvider",
         "ThemeScript",
         "alpha",
+        "apply",
+        "at",
         "css",
         "keyframes",
         "ms",

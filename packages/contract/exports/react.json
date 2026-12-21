@@ -10,6 +10,8 @@
         "ThemeProvider",
         "ThemeScript",
         "alpha",
+        "apply",
+        "at",
         "css",
         "keyframes",
         "ms",
@@ -874,7 +876,19 @@
       ]
     },
     "./css": {
-      "values": ["alpha", "css", "ms", "negate", "px", "rem", "themeClass", "when", "whenScheme"],
+      "values": [
+        "alpha",
+        "apply",
+        "at",
+        "css",
+        "ms",
+        "negate",
+        "px",
+        "rem",
+        "themeClass",
+        "when",
+        "whenScheme"
+      ],
       "types": []
     },
     "./engine": {

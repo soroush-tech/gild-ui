@@ -7,6 +7,8 @@
         "StyleSheet",
         "ThemeProvider",
         "alpha",
+        "apply",
+        "at",
         "css",
         "keyframes",
         "ms",

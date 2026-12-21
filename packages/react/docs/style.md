@@ -49,6 +49,39 @@ The class and the rules are those of `useStyle(themed).card` under the same prov
 
 `useStyle` (`@gild-ui/react/useStyle` and the root) is for what a handle cannot do: it reads the entries of a sheet under the nearest provider, for a plain element (`apply(useStyle(themed).card)`), for code that reads an entry, or for something that is not a styled component. Given a function sheet it returns one entry for each name, for the theme in use; given an object sheet it returns the same entries. An entry is opaque: pass it on, do not read it. The root also exports the types `StyleOverride` (what `style` takes: the engine's `SheetStyleProp`), `SlotOverride` (what a slot takes) and `SlotProps<Slot>`.
 
+### A plain element: `apply`
+
+`apply(...entries)` (the root and `@gild-ui/react/css`) puts entries on an element of your own, which has no `style` prop of the library: it returns `{ className }`, to spread on the element. The entries are merged in order into one class, the last winning; `false`, `null` and `undefined` are dropped, a class name given as text is passed through, and `className` is `undefined` when nothing is left. The rule of the class is written as for a component.
+
+```tsx
+import { StyleSheet, apply } from '@gild-ui/react'
+
+const styles = StyleSheet.create({ hero: { objectFit: 'cover', width: '100%' } })
+
+function Hero() {
+  return <img src="/hero.jpg" alt="" {...apply(styles.hero)} />
+}
+```
+
+An entry of an object sheet goes as it is; an entry of a function sheet is read with `useStyle` first (`apply(useStyle(themed).card)`), since a handle has no theme there. Reading `entry.className` gives the same class on the same side, but `apply` is the API: it merges, it drops what is off, and it keeps the class names you add. In a server component `apply` gives the class, but nothing renders its rule with it: put the element in a client component, or give the entry to the `style` of a component, which renders its rule. A class name passed as text from a server component to a client component carries no rule either (below).
+
+### A key made at run time: `at`
+
+`at(key, style)` (the root and `@gild-ui/react/css`) writes a key that is made from a value, such as a media query from `theme.breakpoints`, or a selector with a component, in an object style, and spreads into it. Under the engine's strict style types a key computed in an object literal is a type error, which `at` avoids; the key must be a selector with `&`, one that starts with `:`, or an at-rule.
+
+```tsx
+import { StyleSheet, at } from '@gild-ui/react'
+
+const sheet = StyleSheet.create((theme) => ({
+  card: {
+    display: 'grid',
+    ...at(`@media (width >= ${theme.breakpoints.md})`, { columnGap: 20 }),
+  },
+}))
+```
+
+The key is checked as written, so build it in the call: `theme.breakpoints.up('md')` is typed `string`, which `at` does not take.
+
 ### A style stays on its side of a server component
 
 In a framework with server components, a style does not cross from a server component to a client component: an entry, a handle or a class name given to a client component as a prop arrives without its CSS, and the element is unstyled (in development a styled client component warns once for each key). Most interactive components of the library (`Button`, `Tabs`, ...) are client components, so `<Button style={sheet.danger}>` written in a server component is unstyled; write it in a client component that imports the sheet, and let the server component pass a plain value (a string) to choose the style.
