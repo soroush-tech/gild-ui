@@ -781,6 +781,16 @@ Every one of them the app lists goes to `0.4.0`, in the section and range style 
 
 0.4 is still being written: what else it changes joins this section, and the step, as it lands.
 
+What it reports, with the file and the line:
+
+- **A step of a theme's `icon` that is not a length in px or rem** (`ICON-001`): another unit
+  (`'1.5em'`, `'2vw'`), a value the browser computes (`calc()`, `var()`), a bare number, or a value
+  computed in the app (a variable, a call, a template with a value in it) - in a literal theme given to
+  `createTheme`, `defineThemes` or a platform's `defineTheme`. 0.4 takes a step of `icon` in px or rem
+  only, which a phone reads as a number: write the length meant with `px()` or `rem()`
+  (`px(20)`, `rem(1.25)`). `'20px'` and `'1.25rem'` as text are taken as they are.
+- **A source file with a theme that does not parse** (`PARSE`), left as it is.
+
 The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
-0.3 with the command line, in each range style, and two that take every step to 0.4.0 in one run: one
-on 0.1, and one on `@soroush.tech/design-system` 2.x.
+0.3 with the command line, in each range style, an app with every shape of `icon`, and two that take
+every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

@@ -1,0 +1,38 @@
+[
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/hybrid.ts",
+    "line": 4,
+    "id": "ICON-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/theme.ts",
+    "line": 14,
+    "id": "ICON-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/theme.ts",
+    "line": 14,
+    "id": "ICON-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/theme.ts",
+    "line": 14,
+    "id": "ICON-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/theme.ts",
+    "line": 16,
+    "id": "ICON-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/theme.ts",
+    "line": 16,
+    "id": "ICON-001"
+  }
+]

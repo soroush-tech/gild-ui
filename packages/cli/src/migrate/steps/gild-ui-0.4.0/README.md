@@ -12,6 +12,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | File                              | What it holds                                                                     |
 | --------------------------------- | --------------------------------------------------------------------------------- |
 | `index.ts`                        | The `MigrationStep`: the packages it starts from and the moves of the family      |
+| `icon.ts`                         | The steps of a theme's `icon` that are not a length in px or rem, reported        |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -34,7 +35,16 @@ alone is not moved.
 
 ## What it reports
 
-Nothing yet.
+- **`ICON-001`**: a step of a theme's `icon` that is not a length in px or rem. 0.4 types a step of
+  `icon` as `` `${number}px` `` or `` `${number}rem` `` (what `px()` and `rem()` write), which a phone
+  reads as a number. In a literal theme given to `createTheme` or `defineThemes` of
+  `@gild-ui/core/theme`, or to `defineTheme` of a platform's `/engine`, a step in another unit, a value
+  the browser computes, a bare number, or a value computed in the app (a variable, a call that is not
+  Gild UI's, a template with a value in it, a spread from elsewhere than Gild UI) is reported: only a
+  person knows the length meant. A step in px or rem as text, a helper's call and a value of Gild UI's
+  themes (`...lightTheme.icon`) are taken. The step `gild-ui-0.3.0` wrote px and rem text with the
+  helpers already, and left any other unit to the web.
+- **`PARSE`**: a source file that names Gild UI and `icon` and does not parse.
 
 ## Fixtures
 
@@ -44,7 +54,9 @@ the core and the command line pinned exactly, the markdown package at a `~` rang
 of its own and stays. `from-0.1` is an app on 0.1 with the command line at a `^` range, and `from-2x`
 one on `@soroush.tech/design-system` 2.x with the command line at a `~` range and a script that runs
 its bin, the `before` of the fixtures of the same names of `gild-ui-0.3.0`: one run takes the steps
-from there to 0.4.0 in order, and `reports.json` names each report's step. `step.test.ts` runs
+from there to 0.4.0 in order, and `reports.json` names each report's step. `icon` is an app on 0.3
+with every shape of a step of `icon`: taken, in another unit, computed, a bare number, and a theme of
+React Hybrid's `defineTheme` given its sizes by name. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest

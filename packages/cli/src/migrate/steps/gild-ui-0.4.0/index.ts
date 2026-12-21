@@ -1,12 +1,14 @@
 // Gild UI 0.3.x to 0.4.0. A minor below 1.0.0 is breaking by semver, so the family moves together:
 // an app on any of its packages at 0.3.x takes the step, the runner moves `@gild-ui/react` and the
 // app's own package to `0.4.0` where the app lists them, and this step the other packages of the
-// family, the command line among them, released with the family from 0.3.0 on. The rest of 0.4 joins
+// family, the command line among them, released with the family from 0.3.0 on. A step of a theme's
+// `icon` is a length in px or rem, and one that is not is reported (icon.ts). The rest of 0.4 joins
 // this step as it lands (see README.md here).
 import type { Change, MigrationApp, MigrationStep } from '../../step'
 import { rangeFor } from '../../versions'
 import { FAMILY } from '../gild-ui-0.3.0'
 import { CLI_PACKAGE } from '../gild-ui-0.3.0/cli'
+import { planIcon } from './icon'
 
 const VERSION = '0.4.0'
 const REACT = '@gild-ui/react'
@@ -14,9 +16,9 @@ const REACT = '@gild-ui/react'
 /** The packages the step moves besides `@gild-ui/react`: the family's, and the command line. */
 export const MOVED = [...FAMILY, CLI_PACKAGE] as const
 
-/** The packages of the family and the command line the app lists, each moved to the new version where it is. */
-const plan = (app: MigrationApp): Change[] =>
-  MOVED.filter(
+/** The packages of the family and the command line the app lists, each moved to the new version where it is, and the steps of `icon` left to a person. */
+const plan = (app: MigrationApp): Change[] => [
+  ...MOVED.filter(
     (name) =>
       app.packageJson.dependencies?.[name] !== undefined ||
       app.packageJson.devDependencies?.[name] !== undefined
@@ -25,13 +27,15 @@ const plan = (app: MigrationApp): Change[] =>
     action: 'update',
     name,
     range: rangeFor(app, name, VERSION),
-  }))
+  })),
+  ...planIcon(app),
+]
 
 export const step: MigrationStep = {
   id: 'gild-ui-0.4.0',
   from: { package: [REACT, ...FAMILY], range: '0.3.x' },
   to: { package: REACT, version: '0.4.0' },
   summary:
-    'Gild UI 0.3 to 0.4: the packages of the family move together, the command line with them.',
+    "Gild UI 0.3 to 0.4: the packages of the family move together, the command line with them, and a step of a theme's icon is a length in px or rem.",
   plan,
 }
