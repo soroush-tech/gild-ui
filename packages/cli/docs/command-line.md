@@ -781,16 +781,29 @@ Every one of them the app lists goes to `0.4.0`, in the section and range style 
 
 0.4 is still being written: what else it changes joins this section, and the step, as it lands.
 
+The registry of the Next.js App Router is a package of its own in 0.4, `@gild-ui/next`, and
+`@gild-ui/react/next` is gone. The step rewrites every place a source file names that module - an
+`import`, an `export ... from`, a dynamic `import()`, a `require()`, a test's `vi.mock()` or
+`jest.mock()`, a type's `import()` - to `@gild-ui/next`, in the quote the file wrote, and when it
+rewrote one, adds `@gild-ui/next` at `0.4.0` to package.json, in the section and range style of
+`@gild-ui/react`.
+
 What it reports, with the file and the line:
 
+- **`@gild-ui/react/next` anywhere else in code** (`NEXT-001`): a string in a setting
+  (`optimizePackageImports`), a path below the entry, a template with a value in it. If it names the
+  registry's module, write `@gild-ui/next` in its place, and add `@gild-ui/next` at the version of
+  `@gild-ui/react` if the app does not list it.
 - **A step of a theme's `icon` that is not a length in px or rem** (`ICON-001`): another unit
   (`'1.5em'`, `'2vw'`), a value the browser computes (`calc()`, `var()`), a bare number, or a value
   computed in the app (a variable, a call, a template with a value in it) - in a literal theme given to
   `createTheme`, `defineThemes` or a platform's `defineTheme`. 0.4 takes a step of `icon` in px or rem
   only, which a phone reads as a number: write the length meant with `px()` or `rem()`
   (`px(20)`, `rem(1.25)`). `'20px'` and `'1.25rem'` as text are taken as they are.
-- **A source file with a theme that does not parse** (`PARSE`), left as it is.
+- **A source file with a theme, or one that names `@gild-ui/react/next`, that does not parse**
+  (`PARSE`), left as it is.
 
 The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
-0.3 with the command line, in each range style, an app with every shape of `icon`, and two that take
+0.3 with the command line, in each range style, an app with every shape of `icon`, a Next.js app that
+imports the registry from `@gild-ui/react/next`, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

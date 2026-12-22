@@ -13,6 +13,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | --------------------------------- | --------------------------------------------------------------------------------- |
 | `index.ts`                        | The `MigrationStep`: the packages it starts from and the moves of the family      |
 | `icon.ts`                         | The steps of a theme's `icon` that are not a length in px or rem, reported        |
+| `next.ts`                         | The imports of `@gild-ui/react/next` moved to `@gild-ui/next`, the package added  |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -32,6 +33,14 @@ alone is not moved.
   each in the app's range style (`rangeFor` of `versions.ts`: `0.3.0` -> `0.4.0`, `~0.3.1` ->
   `~0.4.0`, `^` kept). An app that took the step `gild-ui-0.3.0` in the same run has `@gild-ui/cli`
   at `0.3.0` from it, in place of `@soroush.design/cli`, and this step moves it on.
+- **Sources**: every place a source file names the module `@gild-ui/react/next` - an `import`, an
+  `export ... from`, a dynamic `import()`, a `require()` or `require.resolve()`, a test's `vi.mock()`,
+  `jest.mock()` and their kin, a type's `import()`, `import x = require()` and `declare module` - names
+  `@gild-ui/next` instead, in the quote the file wrote. 0.4 moved the registry of the Next.js App Router
+  out of `@gild-ui/react` into a package of its own, released with the family at its version.
+- **package.json**: when the step rewrote one of those, it adds `@gild-ui/next` at `0.4.0`, in the
+  section and range style of `@gild-ui/react` (`rangeFor`: `^0.3.0` -> `^0.4.0`, `0.3.0` -> `0.4.0`),
+  unless the app lists it already.
 
 ## What it reports
 
@@ -44,7 +53,12 @@ alone is not moved.
   person knows the length meant. A step in px or rem as text, a helper's call and a value of Gild UI's
   themes (`...lightTheme.icon`) are taken. The step `gild-ui-0.3.0` wrote px and rem text with the
   helpers already, and left any other unit to the web.
-- **`PARSE`**: a source file that names Gild UI and `icon` and does not parse.
+- **`NEXT-001`**: `@gild-ui/react/next` in code anywhere else - a string in a setting
+  (`optimizePackageImports`), a path below the entry, a template with a value in it, a call that is not
+  one of the above: only a person knows whether it names the registry's module. The step adds no package
+  for it alone.
+- **`PARSE`**: a source file that names Gild UI and `icon`, or `@gild-ui/react/next`, and does not
+  parse.
 
 ## Fixtures
 
@@ -56,7 +70,10 @@ one on `@soroush.tech/design-system` 2.x with the command line at a `~` range an
 its bin, the `before` of the fixtures of the same names of `gild-ui-0.3.0`: one run takes the steps
 from there to 0.4.0 in order, and `reports.json` names each report's step. `icon` is an app on 0.3
 with every shape of a step of `icon`: taken, in another unit, computed, a bare number, and a theme of
-React Hybrid's `defineTheme` given its sizes by name. `step.test.ts` runs
+React Hybrid's `defineTheme` given its sizes by name. `next` is a Next.js app on 0.3 at `~` ranges
+whose root layout, a test's mock and a module of its own (a re-export, a type's `import()`, a dynamic
+import, in double quotes) name `@gild-ui/react/next`, and whose `next.config.ts` lists it in
+`optimizePackageImports`, which is reported; `next.test.ts` holds every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest
