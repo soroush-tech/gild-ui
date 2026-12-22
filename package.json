@@ -31,6 +31,7 @@
     "check:skills": "node scripts/check-skills.mjs",
     "check:typography": "aiwg --all",
     "deprecate-alpha": "node scripts/deprecate-alpha.mjs",
+    "placeholder": "node scripts/placeholder.mjs",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",

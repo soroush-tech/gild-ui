@@ -63,6 +63,21 @@ nobody edits it.
 - Consumers never get a prerelease by accident: `^1.3.4`, `^2.0.0` and `@latest` skip
   prereleases. An app opts in by tag or exact version.
 
+## A new package: its name on npm first
+
+The workflow publishes through npm's trusted publisher, with no token, and npm sets one up only for a
+package that exists. So before the first alpha of a new package:
+
+1. `pnpm placeholder '@gild-ui/<name>'` (quoted in PowerShell) writes its `0.0.0` - a package.json, a
+   README saying the name is reserved for Gild UI, the license - into a temporary folder and prints
+   the `npm publish` command. It publishes nothing: Claude never publishes.
+2. The owner runs that command (npm asks for the one-time code).
+3. The owner sets up the trusted publisher of the package on npmjs.com: organization `soroush-tech`,
+   repository `gild-ui`, workflow `cd-packages.yml`, environment `cd-packages`.
+
+Then its alphas go as any other package's; `pnpm gen:publish-options` has put it in the `package`
+list of the workflow.
+
 ## Publish an alpha (test a PR before it merges)
 
 1. Bump `package.json` to the target on the feature branch (once), commit; the user pushes and
