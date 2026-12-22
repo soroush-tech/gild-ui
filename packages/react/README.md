@@ -110,7 +110,7 @@ design tool's palette, a source writer) - lives at its own subpath and loads in 
 import { catalog } from '@gild-ui/react/catalog'
 ```
 
-Server rendering with critical CSS (a Vike or other static or server renderer) is a separate, opt-in concern - that's what `CacheProvider` and its paired `styleCache` instance are for. Give `CacheProvider` the `styleCache` (the cache the library's own engine writes to, so there is one cache on the page), render, then read the CSS of the page from the same cache with `styleServer` from `@gild-ui/react/server`: `extractCriticalToChunks(html)` and `constructStyleTagsFromChunks(chunks)` give the `<style data-umber>` tags to put in the head ([docs](./docs/server.md)). Next.js App Router apps collect the styles with `StyleRegistry` from `@gild-ui/react/next` instead, which also works under a strict nonce policy ([docs](./docs/next.md), and `docs/consumer/setup.md`).
+Server rendering with critical CSS (a Vike or other static or server renderer) is a separate, opt-in concern - that's what `CacheProvider` and its paired `styleCache` instance are for. Give `CacheProvider` the `styleCache` (the cache the library's own engine writes to, so there is one cache on the page), render, then read the CSS of the page from the same cache with `styleServer` from `@gild-ui/react/server`: `extractCriticalToChunks(html)` and `constructStyleTagsFromChunks(chunks)` give the `<style data-umber>` tags to put in the head ([docs](./docs/server.md)). Next.js App Router apps collect the styles with `StyleRegistry` from `@gild-ui/next` instead, which also works under a strict nonce policy ([docs](./docs/next.md), and `docs/consumer/setup.md`).
 
 Right to left is opt-in: `configure({ serverTheme, plugins: [rtl()] })` (`rtl` and `dir` are exported by `@gild-ui/react/engine`) has every class hold both directions, the page picks by the `dir` attribute of `<html>`, and `Direction` (`@gild-ui/react/Direction`) keeps an area in its own direction ([docs](./docs/engine.md#right-to-left)).
 
@@ -118,7 +118,7 @@ The cache key and class prefix is `gild`, in every app; it is not an option. Ser
 
 Motion is `@gild-ui/react/motion`: `keyframes` with `animation()` for a loop or an entrance, `transition()` for a change, the easings and `spring()`, which return plain style objects a server component uses, and the hooks for a value that moves every frame (`useMotionValue`, `useSpringValue`, `useInView`, ...), which client components call. Animate `transform` and `opacity` only ([docs](./docs/motion.md)).
 
-The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, `StyleRegistry`, and motion from `/motion`).
+The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, and motion from `/motion`), and the registry of the Next.js App Router, `StyleRegistry`, from `@gild-ui/next`.
 
 ---
 

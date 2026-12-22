@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@gild-ui/core": "workspace:*",
+    "@gild-ui/next": "workspace:*",
     "@gild-ui/react": "workspace:*",
     "@gild-ui/react-markdown": "workspace:*",
     "next": "16.5.3",

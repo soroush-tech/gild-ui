@@ -523,7 +523,8 @@ jobs:
         run: >-
           ${{ needs.prepare.outputs.runner }}
           --filter @gild-ui/core --filter @gild-ui/hooks
-          --filter @gild-ui/react --filter @gild-ui/react-markdown build
+          --filter @gild-ui/react --filter @gild-ui/react-markdown
+          --filter @gild-ui/next build
 
       - name: Check types
         run: ${{ needs.prepare.outputs.runner }} --filter @soroush.design/next-fixture test:types

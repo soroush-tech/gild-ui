@@ -70,6 +70,7 @@ so every name has one path.
 | `@gild-ui/react-native-markdown` | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, as native views and texts; a peer of `@gild-ui/react-native` | `@gild-ui/react-native-markdown/Preview` |
 | `@gild-ui/react-hybrid`          | The components, props and themes of `@gild-ui/react` written once, for the web and React Native; the app's bundler picks the build       | `@gild-ui/react-hybrid/View`             |
 | `@gild-ui/vue-markdown`          | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, in Vue; a peer of `@gild-ui/vue`                             | `@gild-ui/vue-markdown/Preview`          |
+| `@gild-ui/next`                  | `StyleRegistry`, the style registry of the Next.js App Router, re-exported from UmberStyle; `next` is its peer                           | `@gild-ui/next`                          |
 
 A scope on npm has one level, so a package of a platform is named `@gild-ui/<platform>-<name>`,
 never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`). `@gild-ui/cli`, the command line, sets the family up and moves an app between its versions without being one of its libraries, and `@gild-ui/mcp`, the MCP server, serves the components of the family without being one of its libraries.
@@ -84,7 +85,7 @@ and a diagram library, and an app that wants buttons should not install either. 
 ### One version: the lockstep set
 
 `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react`, `@gild-ui/react-markdown`, `@gild-ui/react-native`,
-`@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue` and `@gild-ui/vue-markdown` are one product, and `@gild-ui/cli`, the command line that sets them up and moves an app between their versions, is released with them: they share **one version** and are published
+`@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue`, `@gild-ui/vue-markdown` and `@gild-ui/next` are one product, and `@gild-ui/cli`, the command line that sets them up and moves an app between their versions, is released with them: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/gild-ui/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
 one place the guard, the publish workflow and this page agree on. `@gild-ui/mcp` and `@soroush.tech/ui-spec` keep a version of their own. `ui-spec` is also listed in the root `package.json`'s `publishAlone`, so a dispatch of `all` leaves it out: it is released only when dispatched by name. The command line joined the set at 0.3.0 (2026-12-19), so the version that installs Gild UI and moves an app to it is the version it installs; it is last in the list, so a run publishes it after the packages it installs.
@@ -393,10 +394,14 @@ Ask what the hook is about:
 - **An app imports from the packages by their real names.** The docs, the starters, `init`, the
   READMEs and the MCP content all write `@gild-ui/react/...`, and `@gild-ui/core/theme`
   for the theme.
-- **`core`, `hooks`, `react`, `react-markdown`, `react-native`, `react-native-markdown`, `react-hybrid`, `vue` and `vue-markdown` share one version**, published together in
+- **`core`, `hooks`, `react`, `react-markdown`, `react-native`, `react-native-markdown`, `react-hybrid`, `vue`, `vue-markdown` and `next` share one version**, published together in
   dependency order.
+- **Next.js is its own package.** `@gild-ui/next` holds the style registry of the App Router, so
+  `next` is a peer of it alone, and an app that does not use Next.js installs nothing of it; up to
+  0.3 it was the entry `@gild-ui/react/next`.
 - **New packages start at `0.1.0`**, with release notes written for that version: what the package is
-  and how to use it, not a list of changes against a package it replaces.
+  and how to use it, not a list of changes against a package it replaces. A package that joins the
+  lockstep set starts at the family's version (`@gild-ui/next` at 0.4.0).
 
 ---
 
@@ -457,7 +462,7 @@ The `publishConfig` → `dist` swap above is a **pnpm feature**. `pnpm pack` / `
 
 So release **only** one of these two ways:
 
-1. **CI (preferred)** - dispatch the [`cd-packages.yml`](../.github/workflows/cd-packages.yml) workflow (manual `workflow_dispatch`, npm Trusted Publishing via OIDC) with a `channel`: `alpha` from a CI-passed branch, `rc` and `stable` from `main` (see the `prerelease` skill). It runs `pnpm publish`, so the swap is always applied and there is no long-lived token. Add the package to the workflow's `package` choice list first.
+1. **CI (preferred)** - dispatch the [`cd-packages.yml`](../.github/workflows/cd-packages.yml) workflow (manual `workflow_dispatch`, npm Trusted Publishing via OIDC) with a `channel`: `alpha` from a CI-passed branch, `rc` and `stable` from `main` (see the `prerelease` skill). It runs `pnpm publish`, so the swap is always applied and there is no long-lived token. Add the package to the workflow's `package` choice list first (`pnpm gen:publish-options`). A new name must exist on npm before the workflow can publish it: `pnpm placeholder '@gild-ui/<name>'` prepares its `0.0.0` for the owner to publish, then its trusted publisher is set up (the `prerelease` skill).
 2. **Local, only if you must** - from the repo root:
 
    ```sh

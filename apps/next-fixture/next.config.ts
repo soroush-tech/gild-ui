@@ -7,6 +7,7 @@ const config: NextConfig = {
     '@gild-ui/react',
     '@gild-ui/hooks',
     '@gild-ui/react-markdown',
+    '@gild-ui/next',
   ],
   reactStrictMode: true,
   // Next writes an AGENTS.md of its own into the app in development.

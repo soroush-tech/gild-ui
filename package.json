@@ -13,6 +13,7 @@
     "@gild-ui/react-hybrid",
     "@gild-ui/vue",
     "@gild-ui/vue-markdown",
+    "@gild-ui/next",
     "@gild-ui/cli"
   ],
   "publishAlone": [

@@ -19,6 +19,7 @@ body:
         - hooks
         - lab
         - mcp
+        - next
         - react
         - react-hybrid
         - react-markdown

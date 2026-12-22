@@ -22,6 +22,7 @@ export const LISTED = [
   'react-hybrid',
   'vue',
   'vue-markdown',
+  'next',
 ]
 
 /** The packages whose build the checks read, dependencies first. */

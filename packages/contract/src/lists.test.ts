@@ -77,7 +77,8 @@ describe('the lists of the contract', () => {
 
   it('@gild-ui/react has no entry point the owner removed', () => {
     const entries = Object.keys(read('react').entries)
-    for (const removed of ['./theme', './style', './utils']) expect(entries).not.toContain(removed)
+    for (const removed of ['./theme', './style', './utils', './next'])
+      expect(entries).not.toContain(removed)
     expect(
       entries.some((entry) => entry.startsWith('./hooks') || entry.startsWith('./markdown'))
     ).toBe(false)

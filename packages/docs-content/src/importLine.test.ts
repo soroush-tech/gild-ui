@@ -19,7 +19,7 @@ interface ContractEntries {
 
 // The packages' export lists, as data: the contract holds each package to it.
 const contract = new Map(
-  ['react', 'hooks', 'react-markdown', 'core'].map((file) => {
+  ['react', 'hooks', 'react-markdown', 'core', 'next'].map((file) => {
     const data: ContractEntries = JSON.parse(
       readFileSync(join(repoRoot(), 'packages/contract/exports', `${file}.json`), 'utf8')
     )
@@ -65,6 +65,7 @@ describe('the import line of a page', () => {
     expect(Object.keys(entryImportLines).sort()).toEqual(Object.keys(entryGuides).sort())
     for (const line of Object.values(entryImportLines)) expectReal(line)
     expect(entryImportLines.theme.npm).toBe('@gild-ui/core')
+    expect(entryImportLines.next.statement).toBe("import { StyleRegistry } from '@gild-ui/next'")
   })
 })
 

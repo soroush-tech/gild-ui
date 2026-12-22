@@ -48,7 +48,6 @@ const serverEntries = [
     'Global',
     'Direction',
     'StyleSheet',
-    'next',
     'server',
     'LayoutProvider',
     'ThemeScript',

@@ -158,4 +158,4 @@ import { headers } from 'next/headers'
 setNonceSource(async () => (await headers()).get('x-nonce') ?? undefined)
 ```
 
-The App Router recipe, with the middleware that makes the nonce, is in the setup guide of the package (`docs/consumer/setup.md`): it pairs this with `StyleRegistry` from [`@gild-ui/react/next`](./next.md).
+The App Router recipe, with the middleware that makes the nonce, is in the setup guide of the package (`docs/consumer/setup.md`): it pairs this with `StyleRegistry` from [`@gild-ui/next`](./next.md).

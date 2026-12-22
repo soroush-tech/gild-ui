@@ -48,7 +48,7 @@ nobody edits it.
   the run if `latest` ever points at a prerelease. That is also why the
   `check:release-notes` gate keeps passing: it compares `package.json` with `latest` only.
 - The `lockstep` packages (root `package.json`: core, hooks, react, react-markdown, react-native, react-native-markdown,
-  react-hybrid, vue, vue-markdown, and the command line, cli) share one
+  react-hybrid, vue, vue-markdown, next, and the command line, cli) share one
   version and publish together: dispatching one of them publishes the set, and a run with only
   some of them fails unless the rest is already on npm. Bump all of them and add each one's notes file.
 - Publish dependencies first (a package before the ones that depend on it): `workspace:^` publishes

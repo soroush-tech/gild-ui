@@ -34,20 +34,14 @@ afterAll(() => {
   Module._resolveFilename = resolveFilename
 })
 
-// Node's own ES module loader cannot resolve the engine's `next/navigation` (no file extension), which
-// a bundler does: the entry that holds the registry is read as the names it is meant to export.
-const NAMES_OF_NODE_UNLOADABLE = new Map([['./next', ['StyleRegistry']]])
-
 describe('the CommonJS build', () => {
   it.each(published)(
     '%s loads and exports what its ES module does',
     async (subpath, files) => {
       const cjs = require(join(root, files.require.default))
-      const names =
-        NAMES_OF_NODE_UNLOADABLE.get(subpath) ??
-        Object.keys(
-          await import(/* @vite-ignore */ pathToFileURL(join(root, files.import.default)).href)
-        )
+      const names = Object.keys(
+        await import(/* @vite-ignore */ pathToFileURL(join(root, files.import.default)).href)
+      )
       expect(Object.keys(cjs).sort()).toEqual(names.sort())
     },
     60_000

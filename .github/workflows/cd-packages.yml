@@ -38,6 +38,7 @@ on:
           - core
           - hooks
           - mcp
+          - next
           - react
           - react-hybrid
           - react-markdown

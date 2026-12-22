@@ -64,7 +64,7 @@ describe('the docs routes are the import paths', () => {
 
   it('keeps the lowercase pages whose URLs are indexed, entry point or not', () => {
     const lowercase = entries.filter((entry) => /^[a-z]/.test(entry) && !(entry in stylingEntries))
-    expect(lowercase.sort()).toEqual(['catalog', 'engine', 'motion', 'next', 'server', 'testing'])
+    expect(lowercase.sort()).toEqual(['catalog', 'engine', 'motion', 'server', 'testing'])
     expect(Object.keys(entryGuides).sort()).toEqual([
       'catalog',
       'engine',

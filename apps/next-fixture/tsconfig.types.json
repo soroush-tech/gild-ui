@@ -6,6 +6,7 @@
     "paths": {
       "@gild-ui/core/*": ["../../packages/core/dist/*.d.mts"],
       "@gild-ui/hooks/*": ["../../packages/hooks/dist/*.d.mts"],
+      "@gild-ui/next": ["../../packages/next/dist/index.d.mts"],
       "@gild-ui/react": ["../../packages/react/dist/index.d.mts"],
       "@gild-ui/react/*": ["../../packages/react/dist/*.d.mts"],
       "@gild-ui/react-markdown/*": ["../../packages/react-markdown/dist/*.d.mts"]

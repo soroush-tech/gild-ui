@@ -1131,10 +1131,6 @@
       "values": ["keyframes"],
       "types": []
     },
-    "./next": {
-      "values": ["StyleRegistry"],
-      "types": []
-    },
     "./server": {
       "values": ["styleServer"],
       "types": []

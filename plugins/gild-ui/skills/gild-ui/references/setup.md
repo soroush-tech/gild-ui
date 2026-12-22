@@ -10,8 +10,9 @@ import and render.
 ```jsonc
 // package.json
 "dependencies": {
-  "@gild-ui/core": "^0.2.0",
-  "@gild-ui/react": "^0.2.0",
+  "@gild-ui/core": "^0.4.0",
+  "@gild-ui/next": "^0.4.0",
+  "@gild-ui/react": "^0.4.0",
   "react": "^19.2.8",
   "react-dom": "^19.2.8"
 }
@@ -19,7 +20,8 @@ import and render.
 
 The styling engine (UmberStyle, the `@umber-style/*` packages) comes in as a dependency
 of Gild UI - don't add it directly, and don't import it: what an app needs of it comes from
-`@gild-ui/react`. React 19.2 or later is required.
+`@gild-ui/react`, and the registry of the App Router from `@gild-ui/next`. The packages of Gild UI
+share one version. React 19.2 or later is required.
 
 ## 2. Theme
 
@@ -91,7 +93,7 @@ Server components need no provider: they read the `serverTheme`, and their colou
 which follow the page's theme. A provider inside another one renders its own theme at all times.
 
 ```tsx
-import { StyleRegistry } from '@gild-ui/react/next'
+import { StyleRegistry } from '@gild-ui/next'
 import { ThemeScript } from '@gild-ui/react/ThemeScript'
 import { headers } from 'next/headers'
 import './nonce'
@@ -137,12 +139,12 @@ JavaScript of their own. The ones with state, effects, events or a family contex
 that can cross (text, numbers, elements - not functions). A handler goes in a client component of
 your own, as `Counter` does in `apps/next-fixture`.
 
-**The style registry, and a strict style policy.** Add `StyleRegistry` from `@gild-ui/react/next`
-once, in the root layout, as above. It collects the styles of each request - of the server components
-and of the client components - and writes them with the HTML, in the head for the first piece of the
-stream and before each later one, so a page is styled before any JavaScript runs. It needs Next.js
-16.3 or later: `next` is an optional peer of `@gild-ui/react`, needed only by an app that imports this
-entry.
+**The style registry, and a strict style policy.** Add `StyleRegistry` from `@gild-ui/next`
+(`npm i @gild-ui/next`, at the version of `@gild-ui/react`) once, in the root layout, as above. It
+collects the styles of each request - of the server components and of the client components - and
+writes them with the HTML, in the head for the first piece of the stream and before each later one, so
+a page is styled before any JavaScript runs. It needs Next.js 16.3 or later: `next` is a peer of
+`@gild-ui/next`, and `@gild-ui/react` does not depend on it.
 
 A policy whose `style-src` has a nonce and no `'unsafe-inline'` works with it, in three small files.
 The nonce module tells the engine where the nonce of the request is, once, at module level, and the
