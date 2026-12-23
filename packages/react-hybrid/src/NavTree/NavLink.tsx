@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, type ComponentType } from 'react'
+import { useContext, type AnchorHTMLAttributes } from 'react'
 import { navLinkShouldForwardProp } from '@gild-ui/shared/styles/NavLink'
 import { BasePressable, BaseText } from '../base'
 import { Icon } from '../Icon'
@@ -15,15 +15,15 @@ import {
 } from './NavTree.styles'
 import type { NavLinkProps } from '../../../react/src/NavTree/NavLink/NavLink.types'
 
-// An anchor on the web, the platform's pressable on a phone: the attributes of an anchor, which the
-// pressable's own type (a button's) does not list, reach it as they are.
+// An anchor on the web, the platform's pressable on a phone: it takes the attributes of an anchor in place
+// of the pressable's own (a button's), and they reach it as they are.
 const NavLinkRoot = styled(BasePressable, {
   name: 'NavLink',
   label: 'NavLink',
   shouldForwardProp: navLinkShouldForwardProp,
-})<NavLinkStyleProps>(...navLinkStyles) as unknown as ComponentType<
-  NavLinkStyleProps & Record<string, unknown>
->
+})<NavLinkStyleProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'color' | 'style'>>(
+  ...navLinkStyles
+)
 
 const NavLinkName = styled(BaseText, {
   name: 'NavLink',

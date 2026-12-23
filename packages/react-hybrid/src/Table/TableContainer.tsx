@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ComponentType } from 'react'
+import { useState } from 'react'
 import { viewShouldForwardProp, viewSystemProps } from '@gild-ui/shared/styles/View'
 import { BaseScrollView, type LayoutEvent } from '../base'
 import { mergeOverrides } from '../style/overrides'
@@ -15,7 +15,8 @@ const TableContainerRoot = styled(BaseScrollView, {
   label: 'TableContainer',
   shouldForwardProp: viewShouldForwardProp,
   systemProps: systemParsers(viewSystemProps),
-})(tableContainerStyles) as unknown as ComponentType<Record<string, unknown>>
+  // Its props are a view's, as the web's: a phone gives `onScroll` its scroll event.
+})<Omit<TableContainerProps, 'style' | 'as'>>(tableContainerStyles)
 
 /**
  * Scroll wrapper for `Table`: a wide table scrolls sideways inside it instead of breaking the layout. On

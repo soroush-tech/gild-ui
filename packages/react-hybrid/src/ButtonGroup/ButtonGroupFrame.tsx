@@ -1,16 +1,10 @@
 'use client'
 
-import {
-  Children,
-  Fragment,
-  isValidElement,
-  useMemo,
-  type ComponentType,
-  type ReactNode,
-} from 'react'
+import { Children, Fragment, isValidElement, useMemo, type ReactNode } from 'react'
 import { buttonGroupItemPosition } from '@gild-ui/shared/styles/ButtonGroup'
 import type { ButtonGroupItem } from '@gild-ui/shared/props/ButtonGroup'
 import { mergeOverrides } from '../style/overrides'
+import type { ButtonGroupRoot } from './buttonGroupParts'
 import { ButtonGroupContext } from './ButtonGroupContext'
 import { ButtonGroupItemContext } from './ButtonGroupItemContext'
 import type { ButtonGroupProps } from '../../../react/src/ButtonGroup/ButtonGroup.types'
@@ -47,7 +41,7 @@ function GroupItem({
 /** The props of a group's frame: a group's, and the root that draws it. */
 type ButtonGroupFrameProps = ButtonGroupProps & {
   /** The root: `ButtonGroupRoot`, or a component made by `styled(ButtonGroupRoot)`. */
-  root: ComponentType<Record<string, unknown>>
+  root: typeof ButtonGroupRoot
 }
 
 /**

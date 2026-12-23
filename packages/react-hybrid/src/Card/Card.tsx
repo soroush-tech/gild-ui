@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import {
   CARD_CAPTION_PROPS,
   CARD_TITLE_PROPS,
@@ -23,14 +22,14 @@ const CardSurface = styled(Paper, {
   name: 'Card',
   label: 'CardSurface',
   shouldForwardProp: (prop) => prop !== 'variant',
-})(cardVariantStyles) as unknown as ComponentType<Props>
+})(cardVariantStyles)
 
 // A bracket of `bracketBox`: a view on the corner, drawn after the content (a phone has no
 // pseudo-element, so the web draws the same views).
 const CardBracket = styled(BaseView, {
   label: 'CardBracket',
   shouldForwardProp: (prop) => prop !== 'corner',
-})<CardBracketStyleProps>(cardBracketStyles) as unknown as ComponentType<Props>
+})<CardBracketStyleProps>(cardBracketStyles)
 
 // Named slots, so `theme.components.Card.styleOverrides.title`, `.caption` and `.icon` restyle them; the
 // props of each come from `defaultProps.*Props`, the instance's `*Props` and `slotProps`.
@@ -38,17 +37,17 @@ const CardTitle = styled(Typography, {
   name: 'Card',
   slot: 'title',
   label: 'CardTitle',
-})() as unknown as ComponentType<Props>
+})()
 const CardCaption = styled(Typography, {
   name: 'Card',
   slot: 'caption',
   label: 'CardCaption',
-})() as unknown as ComponentType<Props>
+})()
 const CardIcon = styled(Icon, {
   name: 'Card',
   slot: 'icon',
   label: 'CardIcon',
-})() as unknown as ComponentType<Props>
+})()
 
 /** The props of a part with its slot's overrides: the slot's style and class come after the props'. */
 const withSlot = (

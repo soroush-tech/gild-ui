@@ -1,6 +1,6 @@
 'use client'
 
-import type { ComponentType, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { deleteOverflowRow, type TabEntry } from '@gild-ui/shared/dom/tabs'
 import type { TabValue, TabsOrientation } from '@gild-ui/shared/props/Tabs'
 import { tabsShouldForwardProp } from '@gild-ui/shared/styles/Tabs'
@@ -14,12 +14,10 @@ import { styled } from '../../style/styled'
 import { Tooltip } from '../../Tooltip'
 import { tabsOverflowButtonStyles, tabsOverflowCloseStyles } from './Tabs.styles'
 
-type Loose = ComponentType<Record<string, unknown>>
-
 // The box of the menu, which takes no room of its own: its trigger sits in the row.
 const OverflowBox = styled(BaseView, { label: 'TabsOverflow' })({
   display: 'contents',
-}) as unknown as Loose
+})
 
 // The button that opens the menu of the tabs that don't fit.
 const OverflowButton = styled(BasePressable, {
@@ -27,7 +25,7 @@ const OverflowButton = styled(BasePressable, {
   slot: 'overflowButton',
   label: 'TabsOverflowButton',
   shouldForwardProp: tabsShouldForwardProp,
-})(...tabsOverflowButtonStyles) as unknown as Loose
+})(...tabsOverflowButtonStyles)
 
 // A closable tab's close button, beside its row in the menu.
 const OverflowClose = styled(BasePressable, {
@@ -35,7 +33,7 @@ const OverflowClose = styled(BasePressable, {
   slot: 'overflowClose',
   label: 'TabsOverflowClose',
   shouldForwardProp: tabsShouldForwardProp,
-})(...tabsOverflowCloseStyles) as unknown as Loose
+})(...tabsOverflowCloseStyles)
 
 /** What the menu of a row's tabs that don't fit is given. */
 export interface TabsOverflowMenuProps {

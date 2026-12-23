@@ -6,7 +6,6 @@ import {
   useId,
   useRef,
   useState,
-  type ComponentType,
   type ReactNode,
   type SyntheticEvent,
 } from 'react'
@@ -76,8 +75,6 @@ import {
 import { useAutocomplete } from './hooks/useAutocomplete'
 import type { AutocompleteProps } from '../../../react/src/Autocomplete/Autocomplete.types'
 
-type Loose = ComponentType<Record<string, unknown>>
-
 // ─── The field ────────────────────────────────────────────────────────────────
 
 // The frame: the visible box around the chips, the field and its controls, which a phone tells of the
@@ -87,15 +84,13 @@ const AutocompleteRoot = styled(BaseView, {
   label: 'Autocomplete',
   shouldForwardProp: autocompleteRootShouldForwardProp,
   systemProps: systemParsers(autocompleteElements.root.systemProps),
-})<AutocompleteRootStyleProps & { focused?: boolean }>(
-  ...autocompleteRootStyles
-) as unknown as Loose
+})<AutocompleteRootStyleProps & { focused?: boolean }>(...autocompleteRootStyles)
 
 const AutocompleteTags = styled(BaseView, {
   name: 'Autocomplete',
   slot: 'tags',
   label: 'AutocompleteTags',
-})(autocompleteTagsStyles) as unknown as Loose
+})(autocompleteTagsStyles)
 
 // The field the text is typed in: an `input` on the web, the platform's text input on a phone. Its size
 // token and colours drive its styles and are not passed on.
@@ -104,19 +99,19 @@ const AutocompleteInput = styled(BaseTextInput, {
   slot: 'input',
   label: 'AutocompleteInput',
   shouldForwardProp: createShouldForwardProp(['sizeToken', 'color', 'textColor']),
-})<AutocompleteInputStyleProps>(autocompleteInputStyles) as unknown as Loose
+})<AutocompleteInputStyleProps>(autocompleteInputStyles)
 
 const AutocompleteClear = styled(BasePressable, {
   name: 'Autocomplete',
   slot: 'clearIndicator',
   label: 'AutocompleteClearIndicator',
-})(...autocompleteIndicatorStyles) as unknown as Loose
+})(...autocompleteIndicatorStyles)
 
 const AutocompletePopupIndicator = styled(BasePressable, {
   name: 'Autocomplete',
   slot: 'popupIndicator',
   label: 'AutocompletePopupIndicator',
-})(...autocompleteIndicatorStyles) as unknown as Loose
+})(...autocompleteIndicatorStyles)
 
 // ─── The list ─────────────────────────────────────────────────────────────────
 
@@ -125,44 +120,44 @@ const AutocompletePopup = styled(BaseView, {
   slot: 'popup',
   label: 'AutocompletePopup',
   shouldForwardProp: createShouldForwardProp(['layer', 'borderRadius', 'bg', 'placed']),
-})<AutocompletePopupStyleProps>(...autocompletePopupStyles) as unknown as Loose
+})<AutocompletePopupStyleProps>(...autocompletePopupStyles)
 
 const AutocompleteListbox = styled(BaseScrollView, {
   name: 'Autocomplete',
   slot: 'listbox',
   label: 'AutocompleteListbox',
-})(autocompleteListboxStyles) as unknown as Loose
+})(autocompleteListboxStyles)
 
 const AutocompleteGroup = styled(BaseView, {
   name: 'Autocomplete',
   slot: 'group',
   label: 'AutocompleteGroup',
-})() as unknown as Loose
+})()
 
 const AutocompleteGroupLabel = styled(BaseText, {
   name: 'Autocomplete',
   slot: 'groupLabel',
   label: 'AutocompleteGroupLabel',
-})(autocompleteGroupLabelStyles) as unknown as Loose
+})(autocompleteGroupLabelStyles)
 
 const AutocompleteGroupItems = styled(BaseView, {
   name: 'Autocomplete',
   slot: 'groupItems',
   label: 'AutocompleteGroupItems',
-})() as unknown as Loose
+})()
 
 const AutocompleteOption = styled(BasePressable, {
   name: 'Autocomplete',
   slot: 'option',
   label: 'AutocompleteOption',
   shouldForwardProp: createShouldForwardProp(['isHighlighted', 'isSelected']),
-})<AutocompleteOptionStyleProps>(...autocompleteOptionStyles) as unknown as Loose
+})<AutocompleteOptionStyleProps>(...autocompleteOptionStyles)
 
 const AutocompleteStatus = styled(BaseText, {
   name: 'Autocomplete',
   slot: 'status',
   label: 'AutocompleteStatus',
-})(autocompleteStatusStyles) as unknown as Loose
+})(autocompleteStatusStyles)
 
 /** Where the list goes: under the field, along its start edge, flipped for want of room, as wide as the field at the least. */
 const placeList = ({ anchorRect, surfaceSize, viewport, isRtl }: AnchoredLayoutContext) => {

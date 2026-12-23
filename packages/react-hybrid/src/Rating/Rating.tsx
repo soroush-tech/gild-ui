@@ -29,7 +29,7 @@ import {
   select,
   type ControlRootProps,
 } from '../base'
-import { useTheme, type StyleTheme } from '../engine/styleEngine'
+import { useTheme } from '../engine/styleEngine'
 import { FormControlContext } from '../FormControl/FormControlContext'
 import { useFormControl } from '../FormControl/useFormControl'
 import { useDefaultProps } from '../hooks/useDefaultProps'
@@ -132,7 +132,7 @@ export function Rating({
   'data-testid': dataTestid,
   ...spaceProps
 }: Readonly<RatingProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const dp = useDefaultProps('Rating')
   const isInField = useContext(FormControlContext) !== null
   const fc = useFormControl({

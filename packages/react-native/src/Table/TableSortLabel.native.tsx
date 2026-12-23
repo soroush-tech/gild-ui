@@ -1,4 +1,4 @@
-import { useContext, type ComponentType } from 'react'
+import { useContext } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
@@ -62,7 +62,7 @@ const SortIcon = styled(Icon, {
 })<TableSortIconStyleProps>((props: TableSortIconStyleProps) => ({
   opacity: tableSortIconOpacity(props),
   transform: props.isDescending ? 'rotate(180deg)' : 'rotate(0deg)',
-})) as unknown as ComponentType<Record<string, unknown>>
+}))
 
 /** The sort control of a column header: the label and an arrow that turns for a descending sort. */
 export function TableSortLabel({
@@ -79,7 +79,7 @@ export function TableSortLabel({
   slotProps,
   ...rest
 }: Readonly<TableSortLabelProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const table = useContext(TableContext)
   const section = useContext(TableSectionContext)
   const tone = useContext(TableToneContext)
@@ -92,6 +92,8 @@ export function TableSortLabel({
   const sizeToken = table.size ?? themeDefault(theme, 'size', 'md')
   // The web's arrow is `1em`, the size of the label's text.
   const fontSize = theme.fontSizes[theme.sizes[sizeToken].fontSize]
+  // The icon's own `style` is merged with its slot's.
+  const { style: iconStyle, ...icon } = iconProps ?? {}
   return (
     <LabelRoot role="button" {...mergeOverrides(slotProps?.root, { style, className })} {...rest}>
       {isLabelText ? (
@@ -107,8 +109,8 @@ export function TableSortLabel({
         isDescending={direction === 'desc'}
         isActive={isActive}
         shouldHideSortIcon={resolvedHideSortIcon}
-        {...iconProps}
-        {...mergeOverrides({ style: iconProps?.style }, slotProps?.icon)}
+        {...icon}
+        {...mergeOverrides({ style: iconStyle }, slotProps?.icon)}
       />
     </LabelRoot>
   )

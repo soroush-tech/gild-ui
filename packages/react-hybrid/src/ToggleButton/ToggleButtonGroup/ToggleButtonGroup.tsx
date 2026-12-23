@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, type ComponentType } from 'react'
+import { useMemo } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import type { ToggleButtonValue } from '@gild-ui/shared/props/ToggleButton'
 import { nextToggleGroupValue } from '@gild-ui/shared/styles/ToggleButtonGroup'
@@ -16,7 +16,7 @@ import type { ToggleButtonGroupProps } from '../../../../react/src/ToggleButton/
 const ToggleButtonGroupRoot = styled(ButtonGroupRoot, {
   name: 'ToggleButtonGroup',
   label: 'ToggleButtonGroup',
-})() as unknown as ComponentType<Record<string, unknown>>
+})()
 
 /**
  * A `ButtonGroup` of `ToggleButton`s with single (`isExclusive`) or multiple selection, given to its

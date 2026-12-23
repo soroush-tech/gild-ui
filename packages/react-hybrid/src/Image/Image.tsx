@@ -1,6 +1,12 @@
 'use client'
 
-import { useState, type ComponentType } from 'react'
+import { useState } from 'react'
+import type {
+  BackgroundProps,
+  LayoutProps,
+  PositionProps,
+  SpaceProps,
+} from '@soroush.tech/styled-system'
 import { imageErrorHandler } from '@gild-ui/shared/logic/Image'
 import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
 import {
@@ -20,7 +26,7 @@ const ImageRoot = styled(BaseImage, {
   label: 'image',
   shouldForwardProp: imageShouldForwardProp,
   systemProps: systemParsers(imageSystemProps),
-})() as unknown as ComponentType<Record<string, unknown>>
+})<LayoutProps & SpaceProps & BackgroundProps & PositionProps>()
 
 /**
  * An image with a fallback: it tries the candidates of `srcSet`, then `src` alone, then `fallback`, and

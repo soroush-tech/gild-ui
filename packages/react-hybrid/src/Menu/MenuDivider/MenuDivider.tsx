@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { BaseView } from '../../base'
 import { mergeOverrides } from '../../style/overrides'
 import { styled } from '../../style/styled'
@@ -9,7 +8,7 @@ import type { MenuDividerProps } from '../../../../react/src/Menu/MenuDivider/Me
 
 const MenuDividerRoot = styled(BaseView, { name: 'MenuDivider', label: 'MenuDivider' })(
   menuDividerStyles
-) as unknown as ComponentType<Record<string, unknown>>
+)
 
 /**
  * A `role="separator"` line between groups of rows in a `MenuList`. The arrow keys pass over it. Its

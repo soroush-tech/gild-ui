@@ -8,7 +8,6 @@ import {
   useId,
   useRef,
   useState,
-  type ComponentType,
   type ReactElement,
   type ReactNode,
 } from 'react'
@@ -53,6 +52,7 @@ import {
   type AnchoredLayoutContext,
 } from '../base'
 import { MenuLayer } from '../base/MenuLayer'
+import type { BaseTextInputProps } from '../base/types'
 import { useTheme } from '../engine/styleEngine'
 import { FormControlContext } from '../FormControl/FormControlContext'
 import { useFormControl } from '../FormControl/useFormControl'
@@ -70,11 +70,10 @@ import {
   selectValueGhostStyles,
   selectValueStyles,
   type SelectPlaced,
+  type SelectTriggerStyleProps,
 } from './Select.styles'
 import type { MenuItemProps } from '../../../react/src/MenuItem/MenuItem.types'
 import type { SelectProps, SelectValue } from '../../../react/src/Select/Select.types'
-
-type Loose = ComponentType<Record<string, unknown>>
 
 // --- The field ----------------------------------------------------------------
 
@@ -86,34 +85,38 @@ const SelectTrigger = styled(BasePressable, {
   shouldForwardProp: (prop, isAttribute) =>
     prop === 'disabled' || selectTriggerShouldForwardProp(prop, isAttribute),
   systemProps: systemParsers(selectTriggerSystemProps),
-})(...selectTriggerStyles) as unknown as Loose
+})<
+  SelectTriggerStyleProps &
+    // A phone's screen reader names the field and reads its hint from these, as a text field's.
+    Pick<BaseTextInputProps, 'accessibilityLabel' | 'accessibilityHint'>
+>(...selectTriggerStyles)
 
 const ValueArea = styled(BaseView, {
   name: 'Select',
   slot: 'valueArea',
   label: 'SelectValueArea',
   shouldForwardProp: selectValueAreaShouldForwardProp,
-})(selectValueAreaStyles) as unknown as Loose
+})<Pick<SelectProps, 'autoWidth'>>(selectValueAreaStyles)
 
 const ValueGhost = styled(BaseView, {
   name: 'Select',
   slot: 'valueGhost',
   label: 'SelectValueGhost',
-})(selectValueGhostStyles) as unknown as Loose
+})(selectValueGhostStyles)
 
 // A label of the ghost: one line, as the value is.
-const GhostLabel = styled(BaseText, { label: 'SelectGhostLabel' })() as unknown as Loose
+const GhostLabel = styled(BaseText, { label: 'SelectGhostLabel' })()
 
 const TriggerValue = styled(BaseText, { name: 'Select', slot: 'value', label: 'SelectValue' })(
   selectValueStyles
-) as unknown as Loose
+)
 
 // --- The list -----------------------------------------------------------------
 
 const SelectPaper = styled(BaseView, {
   label: 'SelectPaper',
   shouldForwardProp: createShouldForwardProp(['bg', 'surfaceRadius', 'placed']),
-})(...selectPaperStyles) as unknown as Loose
+})(...selectPaperStyles)
 
 // The list is what scrolls, as the web's `ul` of `@gild-ui/react` is: its slot's `maxHeight` is the
 // height past which the options scroll, on both platforms.
@@ -121,7 +124,7 @@ const ListBox = styled(BaseScrollView, {
   name: 'Select',
   slot: 'listbox',
   label: 'SelectListbox',
-})(selectListboxStyles) as unknown as Loose
+})(selectListboxStyles)
 
 /** The options of `MenuItem` children: each child with a `value`, in order, its label and whether it is off. */
 const optionsOf = (children: ReactNode): SelectOption<ReactNode>[] =>

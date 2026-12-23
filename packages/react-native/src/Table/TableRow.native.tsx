@@ -12,7 +12,6 @@ import {
   tableRowSystemProps,
   type TableRowStyleProps,
 } from '@gild-ui/shared/styles/TableRow'
-import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { TableRowProps } from '../../../react/src/Table/TableRow/TableRow.types'
 import { TableToneContext } from './TableLook'
 
@@ -46,7 +45,7 @@ export function TableRow({
   // Resolution: explicit prop → enclosing Table's broadcast → 'primary' (in the style functions).
   const table = useContext(TableContext)
   const parentTone = useContext(TableToneContext)
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const resolvedColor = color ?? table.color
   const tone = isSelected
     ? tableRowPalette({ theme, color: resolvedColor }).contrastText

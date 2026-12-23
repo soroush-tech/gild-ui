@@ -1,4 +1,4 @@
-import { Children, useContext, type ComponentType, type ReactNode } from 'react'
+import { Children, useContext, type ReactNode } from 'react'
 import { border, space, system, typography } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
@@ -33,9 +33,11 @@ const justify: Record<TableAlign, string> = {
 }
 
 interface CellRootProps extends TableCellStyleProps {
+  /** Its sort, to the screen reader. */
+  accessibilityValue?: { text: string }
   span: number
   align: TableAlign
-  dividerColor: string
+  dividerColor?: string
 }
 
 const ownProps = new Set(['span', 'align', 'dividerColor'])
@@ -70,7 +72,7 @@ const CellRoot = styled('td', {
     borderBottomColor: dividerColor,
     ...(isSticky && { backgroundColor: tableCellStickyBackground(theme) }),
   }
-}) as unknown as ComponentType<Record<string, unknown>>
+})
 
 interface CellTextProps {
   theme: StyleTheme
@@ -84,7 +86,7 @@ interface CellTextProps {
 const CellText = styled('span', {
   label: 'TableCellText',
   shouldForwardProp: (prop: string) => !['sizeToken', 'isHead', 'align', 'tone'].includes(prop),
-})<Omit<CellTextProps, 'theme'>>(
+})<Omit<CellTextProps, 'theme'> & { numberOfLines?: number }>(
   ({ theme, sizeToken, isHead, align, tone }: CellTextProps) => ({
     flexShrink: 1,
     fontSize: theme.fontSizes[theme.sizes[sizeToken].fontSize],
@@ -94,7 +96,7 @@ const CellText = styled('span', {
     ...(tone !== undefined && { color: tone }),
   }),
   typography
-) as unknown as ComponentType<Record<string, unknown>>
+)
 
 /** The names of the typography props, which go to the text. */
 const typographyNames = new Set<string>(typography.propNames)
@@ -131,7 +133,7 @@ export function TableCell({
   className,
   ...rest
 }: Readonly<TableCellProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const section = useContext(TableSectionContext)
   const table = useContext(TableContext)
   const look = useContext(TableLookContext)

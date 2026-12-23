@@ -1,7 +1,15 @@
-import type { ComponentType } from 'react'
 import { buttonShouldForwardProp } from '@gild-ui/shared/styles/Button'
 import { createShouldForwardProp, props } from '@gild-ui/shared/styles/shouldForwardProp'
-import { border, layout, space, typography } from '@soroush.tech/styled-system'
+import {
+  border,
+  layout,
+  space,
+  typography,
+  type BorderProps,
+  type LayoutProps,
+  type SpaceProps,
+  type TypographyProps,
+} from '@soroush.tech/styled-system'
 import { BaseInline, BasePressable, BaseText } from '../base'
 import type { SharedStyleObject } from '../engine/styleEngine'
 import { styled } from '../style/styled'
@@ -17,8 +25,6 @@ import {
 
 // The parts of Button, which Fab and ToggleButton draw too: they style `ButtonRoot` again (one element
 // on both platforms, so a phone reports its press to their styles) and render `ButtonFrame` with it.
-
-type Props = Record<string, unknown>
 
 /** Style props only a phone draws: their styles go in the `native` part, so the web reads none. */
 const onNative = (parsers: readonly unknown[]): readonly SystemParser[] =>
@@ -37,7 +43,9 @@ export const ButtonRoot = styled(BasePressable, {
   systemProps: [...systemParsers([space, layout, border]), ...onWeb([typography])],
   // Button's `size` is its own (`sm`, `md`), not a width and a height.
   ownProps: ['size'],
-})<ButtonStyleProps>(...buttonStyles)
+})<ButtonStyleProps & SpaceProps & Omit<LayoutProps, 'size'> & BorderProps & TypographyProps>(
+  ...buttonStyles
+)
 
 /** The label: a text, which takes the `typography` props on a phone (the web's root has them). */
 export const ButtonLabel = styled(BaseText, {
@@ -46,16 +54,16 @@ export const ButtonLabel = styled(BaseText, {
   label: 'ButtonLabel',
   shouldForwardProp: createShouldForwardProp([...props, 'size', 'invisible']),
   systemProps: onNative([typography]),
-})<ButtonLabelStyleProps>(buttonLabelStyles) as unknown as ComponentType<Props>
+})<ButtonLabelStyleProps>(buttonLabelStyles)
 
 export const ButtonIcon = styled(BaseInline, {
   name: 'Button',
   slot: 'icon',
   label: 'ButtonIcon',
-})(buttonIconStyles) as unknown as ComponentType<Props>
+})(buttonIconStyles)
 
 export const ButtonLoader = styled(BaseInline, {
   name: 'Button',
   slot: 'loader',
   label: 'ButtonLoader',
-})(buttonLoaderStyles) as unknown as ComponentType<Props>
+})(buttonLoaderStyles)

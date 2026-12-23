@@ -2,14 +2,12 @@
 
 import { BaseView, useFocusTrap } from '../base'
 import { mergeOverrides } from '../style/overrides'
-import { styled, type StyledRoot } from '../style/styled'
+import { styled } from '../style/styled'
 import { focusTrapStyles } from './FocusTrap.styles'
 import type { FocusTrapProps } from '../../../react/src/FocusTrap/FocusTrap.types'
 
 // The trap's root, which a theme styles with `theme.components.FocusTrap.styleOverrides.root`.
-const FocusTrapRoot = styled(BaseView, { name: 'FocusTrap', label: 'FocusTrap' })(
-  focusTrapStyles
-) as unknown as StyledRoot<Record<string, unknown>>
+const FocusTrapRoot = styled(BaseView, { name: 'FocusTrap', label: 'FocusTrap' })(focusTrapStyles)
 
 /**
  * Keeps focus within its children while active. On the web, keyboard focus: it moves in on activation,

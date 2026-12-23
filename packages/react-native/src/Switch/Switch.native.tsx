@@ -53,7 +53,13 @@ interface PartProps {
 }
 
 /** The colors of a switch, its own or the theme's neutral color, and its surface or the theme's. */
-const colorsOf = ({ theme, color, bg }: Pick<PartProps, 'theme' | 'color' | 'bg'>) =>
+const colorsOf = ({
+  theme,
+  color,
+  bg,
+}: Pick<PartProps, 'color' | 'bg'> & {
+  theme: Pick<Theme, 'background' | 'text' | 'palette' | 'switch' | 'defaults'>
+}) =>
   switchColors(
     theme,
     color ?? themeDefault(theme, 'neutralColor', 'default'),
@@ -191,7 +197,7 @@ export function Switch({
   'aria-labelledby': ariaLabelledby,
   ...rest
 }: Readonly<SwitchProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   // The `data-*` and `aria-*` attributes go to the Pressable, the element with the role; the style
   // props place it.
   const [attributes, spaceProps] = splitAttributes(rest)

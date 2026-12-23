@@ -58,7 +58,7 @@ describe('CircularProgress', () => {
         strokeWidth: 3.6,
         stroke: 'currentColor',
         fill: 'none',
-        strokeDasharray: platform.select<unknown>({ web: '80,200', native: [80, 200] }),
+        strokeDasharray: '80,200',
         strokeDashoffset: 0,
       },
     })
@@ -87,9 +87,7 @@ describe('CircularProgress', () => {
     )
     const [, arc] = drawing('progress')
     const circumference = 2 * Math.PI * 18.4
-    expect(arc.props.strokeDasharray).toEqual(
-      platform.select<unknown>({ web: circumference, native: [circumference] })
-    )
+    expect(arc.props.strokeDasharray).toEqual(circumference)
     expect(arc.props.strokeDashoffset).toBeCloseTo(circumference / 2)
   })
 

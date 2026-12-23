@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type ComponentType } from 'react'
+import { useRef, useState } from 'react'
 import type { SnackbarCloseReason } from '@gild-ui/shared/props/Snackbar'
 import { snackbarAnchorDefault } from '@gild-ui/shared/styles/Snackbar'
 import { createShouldForwardProp } from '@gild-ui/shared/styles/shouldForwardProp'
@@ -28,32 +28,30 @@ import {
 } from './Snackbar.styles'
 import type { SnackbarProps } from '../../../react/src/Snackbar/Snackbar.types'
 
-type Loose = ComponentType<Record<string, unknown>>
-
 const SnackbarRoot = styled(BaseView, {
   name: 'Snackbar',
   label: 'Snackbar',
   shouldForwardProp: createShouldForwardProp(['anchorOrigin', 'layer']),
-})(snackbarRootStyles) as unknown as Loose
+})(snackbarRootStyles)
 
 const SnackbarContent = styled(BaseView, {
   name: 'Snackbar',
   slot: 'content',
   label: 'SnackbarContent',
   shouldForwardProp: createShouldForwardProp(['shape', 'borderRadius', 'bg', 'textColor']),
-})(snackbarContentStyles, snackbarShadowStyles) as unknown as Loose
+})(snackbarContentStyles, snackbarShadowStyles)
 
 const SnackbarMessage = styled(BaseView, {
   name: 'Snackbar',
   slot: 'message',
   label: 'SnackbarMessage',
-})(snackbarMessageStyles) as unknown as Loose
+})(snackbarMessageStyles)
 
 const SnackbarAction = styled(BaseView, {
   name: 'Snackbar',
   slot: 'action',
   label: 'SnackbarAction',
-})(snackbarActionStyles) as unknown as Loose
+})(snackbarActionStyles)
 
 /**
  * A transient message along an edge of the window, over the page (a `Portal`). It hides itself after

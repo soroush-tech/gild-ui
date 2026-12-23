@@ -2,7 +2,7 @@ import { border, space, system } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import type { TableRowColor } from '../props/TableRow'
-import type { StyleTheme } from '../theme/themes'
+import type { StyleTheme, Theme } from '../theme/themes'
 
 /** The row's states stay off the element. */
 export const tableRowShouldForwardProp = createShouldForwardProp([
@@ -28,7 +28,10 @@ export interface TableRowStyleProps {
 }
 
 /** The palette color of the row: its own, else `theme.defaults.color`, else `primary`. */
-export const tableRowPalette = ({ theme, color }: Pick<TableRowStyleProps, 'theme' | 'color'>) =>
+export const tableRowPalette = ({
+  theme,
+  color,
+}: Pick<TableRowStyleProps, 'color'> & { theme: Pick<Theme, 'palette' | 'defaults'> }) =>
   theme.palette[color ?? themeDefault(theme, 'color', 'primary')]
 
 /** The fill of a hovered row: the light shade with its contrast text. */

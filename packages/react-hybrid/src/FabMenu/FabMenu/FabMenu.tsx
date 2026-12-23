@@ -10,7 +10,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
   type ReactElement,
   type ReactNode,
 } from 'react'
@@ -40,22 +39,20 @@ import { fabMenuListStyles, fabMenuRootStyles, type FabMenuListStyleProps } from
 import { useFabMenuLayout } from '../hooks/useFabMenuLayout'
 import type { FabMenuProps } from '../../../../react/src/FabMenu/FabMenu/FabMenu.types'
 
-type Props = Record<string, unknown>
-
 // The trigger's own box: the actions are placed against it, out of the flow.
 const FabMenuRoot = styled(BaseView, {
   name: 'FabMenu',
   label: 'FabMenu',
   shouldForwardProp: fabMenuRootShouldForwardProp,
   systemProps: systemParsers(fabMenuSystemProps),
-})(fabMenuRootStyles) as unknown as ComponentType<Props>
+})(fabMenuRootStyles)
 
 const FabMenuList = styled(BaseView, {
   name: 'FabMenu',
   slot: 'list',
   label: 'FabMenuList',
   shouldForwardProp: createShouldForwardProp(['layouts']),
-})<FabMenuListStyleProps>(fabMenuListStyles) as unknown as ComponentType<Props>
+})<FabMenuListStyleProps>(fabMenuListStyles)
 
 // The actions, whatever groups them: a fragment's children are the menu's own.
 const getItems = (children: ReactNode): ReactElement[] =>

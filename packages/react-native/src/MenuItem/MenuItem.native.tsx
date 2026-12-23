@@ -38,7 +38,12 @@ const nativeRoles: Record<MenuItemRole, string> = {
   menuitemcheckbox: 'checkbox',
 }
 
-const rowColor = ({ theme, color, textColor, disabled }: Look) => {
+const rowColor = ({
+  theme,
+  color,
+  textColor,
+  disabled,
+}: Omit<Look, 'theme'> & { theme: Pick<Theme, 'palette' | 'text'> }) => {
   if (disabled) return get(theme, 'text.disabled') as string
   return textColor ? (get(theme, `text.${textColor}`) as string) : theme.palette[color].main
 }
@@ -233,7 +238,7 @@ export function MenuItem({
   const dense = denseProp ?? menu?.dense ?? dp.dense ?? false
   const [isSubmenuOpen, setIsSubmenuOpen] = useState(false)
   const hasSubmenu = isMenu && submenu !== undefined
-  const tone = rowColor({ theme: theme as unknown as StyleTheme, color, textColor, disabled })
+  const tone = rowColor({ theme, color, textColor, disabled })
 
   const choose = (event: SyntheticEvent) => {
     if (disabled) return

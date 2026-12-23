@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import {
   ALERT_SEVERITY_ICONS,
@@ -28,35 +27,33 @@ import {
 } from './Alert.styles'
 import type { AlertProps } from '../../../../react/src/Alert/Alert/Alert.types'
 
-type Props = Record<string, unknown>
-
 const AlertRoot = styled(BaseView, {
   name: 'Alert',
   label: 'Alert',
   shouldForwardProp: alertShouldForwardProp,
   systemProps: systemParsers([space]),
-})<AlertStyleProps>(alertRootStyles) as unknown as ComponentType<Props>
+})<AlertStyleProps>(alertRootStyles)
 
 const AlertIcon = styled(BaseInline, {
   name: 'Alert',
   slot: 'icon',
   label: 'AlertIcon',
   shouldForwardProp: alertIconShouldForwardProp,
-})<AlertStyleProps>(alertIconStyles) as unknown as ComponentType<Props>
+})<AlertStyleProps>(alertIconStyles)
 
 const AlertMessage = styled(BaseView, { name: 'Alert', slot: 'message', label: 'AlertMessage' })(
   alertMessageStyles
-) as unknown as ComponentType<Props>
+)
 
 const AlertAction = styled(BaseView, { name: 'Alert', slot: 'action', label: 'AlertAction' })(
   alertActionStyles
-) as unknown as ComponentType<Props>
+)
 
 const AlertClose = styled(BasePressable, {
   name: 'Alert',
   slot: 'closeButton',
   label: 'AlertCloseButton',
-})(...alertCloseStyles) as unknown as ComponentType<Props>
+})(...alertCloseStyles)
 
 /**
  * An inline message with a severity: an icon, the message, an optional `AlertTitle`, an action and a

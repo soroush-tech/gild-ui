@@ -11,10 +11,10 @@ const FlexRoot = styled(View, {
   label: 'flex',
   shouldForwardProp: flexShouldForwardProp,
   systemProps: systemParsers(flexSystemProps),
-})(flexStyles)
+})<Omit<FlexProps, 'style'>>(flexStyles)
 
 /**
  * A flex container, a column unless `flexDirection` says otherwise: one element with View's style props
  * and the flexbox props. Its props are `@gild-ui/react`'s.
  */
-export const Flex = FlexRoot as unknown as StyledRoot<FlexProps>
+export const Flex: StyledRoot<FlexProps> = FlexRoot

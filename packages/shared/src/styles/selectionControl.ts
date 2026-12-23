@@ -59,7 +59,10 @@ export const selectionLabelStyles = ({
  * The color of a control: the neutral color is the label's grey (`theme.text.secondary`), the others
  * the palette's `main`. No color is the theme's `neutralColor`, else `'default'`.
  */
-export const selectionColor = (theme: StyleTheme, color?: PaletteColor): string => {
+export const selectionColor = (
+  theme: Pick<Theme, 'defaults' | 'text' | 'palette'>,
+  color?: PaletteColor
+): string => {
   const resolved = color ?? themeDefault(theme, 'neutralColor', 'default')
   return resolved === 'default' ? theme.text.secondary : theme.palette[resolved].main
 }

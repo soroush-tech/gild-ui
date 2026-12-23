@@ -9,7 +9,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
   type ReactElement,
   type SyntheticEvent,
 } from 'react'
@@ -46,7 +45,7 @@ const ContextMenuPaper = styled(MenuPaper, {
   name: 'ContextMenu',
   slot: 'paper',
   label: 'ContextMenuPaper',
-})() as unknown as typeof MenuPaper
+})()
 
 // The list, under a slot of its own as the surface is: `theme.components.Menu.styleOverrides.list`
 // styles every menu's lists, `ContextMenu`'s this one's alone.
@@ -58,7 +57,7 @@ const ContextMenuList = styled(MenuListSlot, {
 
 const ContextMenuRoot = styled(BaseView, { name: 'ContextMenu', label: 'ContextMenu' })(
   contextMenuRootStyles
-) as unknown as ComponentType<Record<string, unknown>>
+)
 
 /**
  * A `MenuList` opened where it was asked for: on the web at the pointer by a right click over its

@@ -192,7 +192,7 @@ export function Select({
   const { error, disabled, required, size, fullWidth } = fc
   // The field names itself by its `FormLabel` while one is rendered.
   const labelId = labelIdProp ?? fc.labelId
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const color = fc.color ?? themeDefault(theme, 'color', 'primary')
   const bg = bgProp ?? themeDefault(theme, 'inputBg', 'terminal')
   const variant = variantProp ?? themeDefault(theme, 'inputVariant', 'default')

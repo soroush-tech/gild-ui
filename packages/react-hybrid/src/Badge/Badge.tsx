@@ -1,6 +1,6 @@
 'use client'
 
-import { cloneElement, isValidElement, useId, type ComponentType, type ReactElement } from 'react'
+import { cloneElement, isValidElement, useId, type ReactElement } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import {
   badgeMarkShouldForwardProp,
@@ -24,37 +24,35 @@ import {
 } from './Badge.styles'
 import type { BadgeProps } from '../../../react/src/Badge/Badge.types'
 
-type Props = Record<string, unknown>
-
 const BadgeRoot = styled(BaseInline, {
   name: 'Badge',
   label: 'Badge',
   shouldForwardProp: badgeShouldForwardProp,
   systemProps: systemParsers([space]),
-})(badgeRootStyles) as unknown as ComponentType<Props>
+})(badgeRootStyles)
 
 const BadgeAnchor = styled(BaseInline, {
   label: 'BadgeAnchor',
   shouldForwardProp: badgeMarkShouldForwardProp,
-})(badgeAnchorStyles) as unknown as ComponentType<Props>
+})(badgeAnchorStyles)
 
 const BadgeMark = styled(BaseInline, {
   name: 'Badge',
   slot: 'badge',
   label: 'BadgeMark',
   shouldForwardProp: badgeMarkShouldForwardProp,
-})(badgeMarkStyles) as unknown as ComponentType<Props>
+})(badgeMarkStyles)
 
 const BadgeCount = styled(BaseText, {
   label: 'BadgeCount',
   shouldForwardProp: (prop) => prop !== 'color',
-})(badgeCountStyles) as unknown as ComponentType<Props>
+})(badgeCountStyles)
 
 const BadgeLabel = styled(BaseText, {
   name: 'Badge',
   slot: 'label',
   label: 'BadgeLabel',
-})(badgeLabelStyles) as unknown as ComponentType<Props>
+})(badgeLabelStyles)
 
 /**
  * @description A count or a dot anchored over another element. The badge is decoration: it is hidden

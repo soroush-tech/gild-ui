@@ -3,12 +3,6 @@
 // phones under the `react-native` condition; for the compiler it is one set of declarations. It
 // configures nothing: the app does, once, with `configure` of `@gild-ui/react-hybrid/engine`.
 import './bridge'
-import {
-  Global as engineGlobal,
-  keyframes as engineKeyframes,
-  StyleSheet as engineStyleSheet,
-  styled as engineStyled,
-} from 'umber-style/react-hybrid'
 import type { HybridTheme } from '@gild-ui/shared/hybrid/theme'
 
 // The transitions of a style, from the engine's motion package, which knows no framework.
@@ -80,12 +74,8 @@ export type {
 export type StyleTheme = HybridTheme
 
 // The engine's names that hand a style function the theme, which the engine types as a style function
-// receives it (`SharedTheme` of the app's theme).
-/** Makes a styled component; Gild UI's `styled` (`../style/styled`) is the one caller. */
-export const styled = engineStyled
-/** Makes sheets of named styles. */
-export const StyleSheet = engineStyleSheet
-/** Registers an animation and returns its name, for the `web` part of a style. */
-export const keyframes = engineKeyframes
-/** Writes global styles while it is rendered, on the web; renders nothing on a phone. */
-export const Global = engineGlobal
+// receives it (`SharedTheme` of the app's theme): `styled` makes a styled component (Gild UI's `styled`,
+// `../style/styled`, is the one caller), `StyleSheet` makes sheets of named styles, `keyframes` registers
+// an animation and returns its name, for the `web` part of a style, and `Global` writes global styles
+// while it is rendered, on the web, and renders nothing on a phone.
+export { Global, keyframes, StyleSheet, styled } from 'umber-style/react-hybrid'

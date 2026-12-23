@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, type ComponentType } from 'react'
+import { useContext } from 'react'
 import {
   TAB_SCROLL_CHEVRONS,
   tabScrollButtonShouldForwardProp,
@@ -20,8 +20,6 @@ import {
 } from './TabScrollButton.styles'
 import type { TabScrollButtonProps } from '../../../../react/src/Tabs/TabScrollButton/TabScrollButton.types'
 
-type Loose = ComponentType<Record<string, unknown>>
-
 const TabsScrollButtonRoot = styled(BasePressable, {
   name: 'Tabs',
   slot: 'scrollButton',
@@ -36,12 +34,12 @@ const TabsScrollButtonRoot = styled(BasePressable, {
 const TabScrollButtonRoot = styled(TabsScrollButtonRoot, {
   name: 'TabScrollButton',
   label: 'TabScrollButton',
-})() as unknown as Loose
+})()
 
 const TabScrollChevron = styled(BaseInline, {
   label: 'TabScrollChevron',
   shouldForwardProp: (prop) => prop !== 'isVertical',
-})<TabScrollChevronStyleProps>(tabScrollChevronStyles) as unknown as Loose
+})<TabScrollChevronStyleProps>(tabScrollChevronStyles)
 
 /**
  * The button that scrolls a row of tabs - a `Tabs` shows one at each end while its tabs overflow

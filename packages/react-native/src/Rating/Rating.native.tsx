@@ -162,7 +162,7 @@ export function Rating({
   'aria-describedby': ariaDescribedby,
   ...rest
 }: Readonly<RatingProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const dp = useDefaultProps('Rating')
   const fc = useFormControl({
     id: idProp,

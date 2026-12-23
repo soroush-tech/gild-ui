@@ -1,6 +1,12 @@
 'use client'
 
-import { useContext, type ComponentType, type MouseEvent, type ReactNode } from 'react'
+import {
+  useContext,
+  type AriaAttributes,
+  type HTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
 import { middleClickClose } from '@gild-ui/shared/dom/tabs'
 import { tabShouldForwardProp } from '@gild-ui/shared/styles/Tab'
 import {
@@ -39,13 +45,11 @@ import {
 } from './Tab.styles'
 import type { TabProps } from '../../../../react/src/Tabs/Tab/Tab.types'
 
-type Loose = ComponentType<Record<string, unknown>>
-
 const TabRoot = styled(BaseView, {
   name: 'Tab',
   label: 'Tab',
   shouldForwardProp: tabShouldForwardProp,
-})<TabStyleProps>(...tabRootStyles) as unknown as Loose
+})<TabStyleProps>(...tabRootStyles)
 
 // The tab itself: a pressable, which a phone's pressed state needs as it is.
 const TabLabel = styled(BasePressable, {
@@ -53,26 +57,24 @@ const TabLabel = styled(BasePressable, {
   slot: 'label',
   label: 'TabLabel',
   shouldForwardProp: tabShouldForwardProp,
-})<TabStyleProps>(...tabLabelStyles) as unknown as Loose
+})<TabStyleProps>(...tabLabelStyles)
 
-const TabText = styled(BaseText, { label: 'TabText' })(tabTextStyles) as unknown as Loose
+const TabText = styled(BaseText, { label: 'TabText' })(tabTextStyles)
 
-const IconSlot = styled(BaseInline, { name: 'Tab', slot: 'icon', label: 'TabIcon' })(
-  tabIconStyles
-) as unknown as Loose
+const IconSlot = styled(BaseInline, { name: 'Tab', slot: 'icon', label: 'TabIcon' })(tabIconStyles)
 
 const SecondaryActionSlot = styled(BaseView, {
   name: 'Tab',
   slot: 'secondaryAction',
   label: 'TabSecondaryAction',
-})(tabSecondaryActionStyles) as unknown as Loose
+})(tabSecondaryActionStyles)
 
 const TabClose = styled(BasePressable, {
   name: 'Tab',
   slot: 'close',
   label: 'TabClose',
   shouldForwardProp: tabShouldForwardProp,
-})<TabCloseStyleProps>(...tabCloseStyles) as unknown as Loose
+})<TabCloseStyleProps>(...tabCloseStyles)
 
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
@@ -80,7 +82,11 @@ const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 
  * What a tab is to assistive technology: in a tablist a `tab`, the selected one alone in the web's tab
  * order (the arrows move between them); in a navigation a button or a link, its current page marked.
  */
-const tabSemantics = (tabs: TabsContextValue, value: TabValue, isSelected: boolean) =>
+const tabSemantics = (
+  tabs: TabsContextValue,
+  value: TabValue,
+  isSelected: boolean
+): AriaAttributes & Pick<HTMLAttributes<HTMLElement>, 'role' | 'tabIndex'> =>
   tabs.isNavigation
     ? { 'aria-current': isSelected ? 'page' : undefined }
     : {
@@ -227,7 +233,7 @@ export function Tab({
       onLayout={(event: LayoutEvent) => report(value, event.nativeEvent.layout)}
     >
       <TextScope
-        color={tabLabelColor(theme as never, styleProps)}
+        color={tabLabelColor(theme, styleProps)}
         fontSize={theme.sizes[size].fontSize}
         lineHeight="base"
         fontFamily="body"

@@ -1,6 +1,6 @@
 'use client'
 
-import { Children, useMemo, useState, type ComponentType } from 'react'
+import { Children, useMemo, useState } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import {
   ACCORDION_SUMMARIES,
@@ -20,9 +20,7 @@ const GroupRoot = styled(BaseView, {
   label: 'AccordionGroup',
   shouldForwardProp: accordionGroupShouldForwardProp,
   systemProps: systemParsers([space]),
-})<AccordionGroupStyleProps>(accordionGroupStyles) as unknown as ComponentType<
-  Record<string, unknown>
->
+})<AccordionGroupStyleProps>(accordionGroupStyles)
 
 /**
  * A column of accordions that move by the keys on the web (ArrowDown and ArrowUp step between their

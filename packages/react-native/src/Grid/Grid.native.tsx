@@ -106,9 +106,9 @@ export function Grid({
   const all = breakpointsOf(theme.breakpoints).map(({ name }) => name)
   const active = activeBreakpoints(theme.breakpoints, width)
   const read = <T,>(value: Responsive<T> | undefined) => atBreakpoint(value, all, active)
-  const space = theme.space as unknown as Space
+  const space: Space = theme.space
 
-  const frame = layout ? layoutAt(theme.layout as never, layout as never, active) : {}
+  const frame = layout ? layoutAt(theme.layout, layout, active) : {}
   const template = read(gridTemplateColumns as Responsive<string | number>)
   const columns = template === undefined ? (frame.columns ?? 1) : columnsOf(template)
   // The gutter is the grid's own column gap where it sets one, and the layout's elsewhere.

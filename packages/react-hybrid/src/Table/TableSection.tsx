@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { border, space, system } from '@soroush.tech/styled-system'
 import type { TableSection } from '@gild-ui/shared/props/Table'
 import { tableSectionShouldForwardProp } from '@gild-ui/shared/styles/Table'
@@ -13,8 +12,6 @@ import { TableSectionContext } from './TableContext'
 import type { TableBodyProps } from '../../../react/src/Table/TableBody/TableBody.types'
 import type { TableFooterProps } from '../../../react/src/Table/TableFooter/TableFooter.types'
 import type { TableHeadProps } from '../../../react/src/Table/TableHead/TableHead.types'
-
-type Props = Record<string, unknown>
 
 // A section's `color` is the colour of its cells' text: the web's cells inherit it, a phone's take it
 // from the section's `TextScope`.
@@ -39,7 +36,7 @@ const roots = {
   head: styled(BaseView, sectionOptions('TableHead'))(),
   body: styled(BaseView, sectionOptions('TableBody'))(),
   footer: styled(BaseView, sectionOptions('TableFooter'))(),
-} as unknown as Record<TableSection, ComponentType<Props>>
+}
 
 const TAGS = { head: 'thead', body: 'tbody', footer: 'tfoot' } as const
 

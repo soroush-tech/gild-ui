@@ -1,6 +1,14 @@
-import { Children, isValidElement, useContext, useMemo, type ComponentType } from 'react'
+import { Children, isValidElement, useContext, useMemo } from 'react'
 import { ScrollView } from 'react-native'
-import { border, layout, space, system } from '@soroush.tech/styled-system'
+import {
+  border,
+  layout,
+  space,
+  system,
+  type BorderProps,
+  type LayoutProps,
+  type SpaceProps,
+} from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '../../../react/src/style/styled'
 import { useTheme } from '../../../react/src/styleEngine'
@@ -35,7 +43,8 @@ const TableRoot = styled('table', {
     border,
     system({ bg: { property: 'backgroundColor', scale: 'background' } }),
   ],
-})<Omit<TableRootProps, 'theme'>>(
+  // Its style props are read by their parsers, in place of a table's own `border` and `width` attributes.
+})<Omit<TableRootProps, 'theme'> & SpaceProps & LayoutProps & BorderProps>(
   ({ theme, frameColor, isRounded, fillWidth }: TableRootProps) => ({
     flexDirection: 'column',
     borderWidth: theme.borderWidths.thin,
@@ -44,7 +53,7 @@ const TableRoot = styled('table', {
     // As wide as the container around it, at least: a wider table scrolls across in it.
     ...(fillWidth !== undefined && { minWidth: fillWidth }),
   })
-) as unknown as ComponentType<Record<string, unknown>>
+)
 
 /** The index of the `TableHead` among the sections, or -1. */
 const headIndex = (sections: ReturnType<typeof Children.toArray>) =>
@@ -71,7 +80,7 @@ export function Table({
   className,
   ...rest
 }: Readonly<TableProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const fillWidth = useContext(TableContainerWidthContext)
   const frameColor = tableBorderColor({ theme, borderColor })
   const value = useMemo(

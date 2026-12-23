@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { getRegionId, getSummaryId } from '@gild-ui/shared/styles/Accordion'
 import {
@@ -24,35 +23,31 @@ import {
 } from './AccordionSummary.styles'
 import type { AccordionSummaryProps } from '../../../../react/src/Accordion/AccordionSummary/AccordionSummary.types'
 
-type Props = Record<string, unknown>
-
 // The heading of its level that holds the button: the web's `h3` (or the tag of `headingLevel`), a view
 // with the role of a heading on a phone, whose heading tag is a text, which cannot hold the button.
 const SummaryHeading = styled(BaseHeading, { name: 'AccordionSummary', label: 'AccordionSummary' })(
   accordionSummaryHeadingStyles
-) as unknown as ComponentType<Props>
+)
 
 const SummaryButton = styled(BasePressable, {
   name: 'AccordionSummary',
   slot: 'button',
   label: 'AccordionSummaryButton',
   shouldForwardProp: accordionSummaryButtonShouldForwardProp,
-})<AccordionSummaryButtonStyleProps>(
-  ...accordionSummaryButtonStyles
-) as unknown as ComponentType<Props>
+})<AccordionSummaryButtonStyleProps>(...accordionSummaryButtonStyles)
 
 const SummaryContent = styled(BaseInline, {
   name: 'AccordionSummary',
   slot: 'content',
   label: 'AccordionSummaryContent',
-})(accordionSummaryContentStyles) as unknown as ComponentType<Props>
+})(accordionSummaryContentStyles)
 
 const SummaryIcon = styled(BaseInline, {
   name: 'AccordionSummary',
   slot: 'icon',
   label: 'AccordionSummaryIcon',
   shouldForwardProp: accordionSummaryIconShouldForwardProp,
-})<AccordionSummaryIconStyleProps>(accordionSummaryIconStyles) as unknown as ComponentType<Props>
+})<AccordionSummaryIconStyleProps>(accordionSummaryIconStyles)
 
 /**
  * The header of an `Accordion`: a button in a heading that opens and closes it, with `aria-expanded` and

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useImperativeHandle, type ComponentType } from 'react'
+import { useCallback, useImperativeHandle } from 'react'
 import { computePopoverPosition } from '@gild-ui/shared/dom/popoverPosition'
 import {
   popoverMargin,
@@ -16,19 +16,15 @@ import { styled } from '../style/styled'
 import { popoverPositionerStyles, popoverSurfaceStyles } from './Popover.styles'
 import type { PopoverProps } from '../../../react/src/Popover/Popover.types'
 
-type Loose = ComponentType<Record<string, unknown>>
-
 const Positioner = styled(BaseView, {
   name: 'Popover',
   slot: 'positioner',
   label: 'PopoverPositioner',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'placement' && popoverPositionerShouldForwardProp(prop) && isAttribute(prop),
-})(popoverPositionerStyles) as unknown as Loose
+})(popoverPositionerStyles)
 
-const Surface = styled(Paper, { name: 'Popover', label: 'Popover' })(
-  popoverSurfaceStyles
-) as unknown as Loose
+const Surface = styled(Paper, { name: 'Popover', label: 'Popover' })(popoverSurfaceStyles)
 
 /**
  * Floating content next to an anchor, over the page. It is built on `Modal`, so it has its layer, its

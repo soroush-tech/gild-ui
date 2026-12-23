@@ -7,6 +7,7 @@ import type {
   ImgHTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
+  Ref,
   TextareaHTMLAttributes,
 } from 'react'
 import type { PortalContainer } from '@gild-ui/shared/props/Portal'
@@ -29,8 +30,11 @@ export interface LayoutEvent {
   nativeEvent: { layout: LayoutRectangle }
 }
 
-/** A base element: a function component of the declared props, the same type on both platforms. */
-export type Base<P> = FunctionComponent<P>
+/**
+ * A base element: a function component of the declared props and its `ref`, the same type on both
+ * platforms. The `ref` holds the web's element, or a phone's view: a component reads it through a seam.
+ */
+export type Base<P> = FunctionComponent<P & { ref?: Ref<unknown> }>
 
 /** The props of `BaseView`: the attributes of the web, a tag or a component as `as`, and `onLayout`. */
 export interface BaseViewProps extends Omit<HTMLAttributes<HTMLElement>, 'style'> {
@@ -215,7 +219,8 @@ export type ScrollIntoView = (element: unknown) => void
 
 /** What `useGridTracks` reads: the props of a grid that place its items. */
 export interface GridTrackProps {
-  layout?: unknown
+  /** `true` for the theme's layout, or a layout of its own: what `layoutAt` reads. */
+  layout?: boolean | { readonly [key: string]: unknown }
   gap?: unknown
   rowGap?: unknown
   columnGap?: unknown

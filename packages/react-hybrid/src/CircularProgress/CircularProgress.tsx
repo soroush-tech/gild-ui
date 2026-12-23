@@ -39,7 +39,7 @@ const CircularProgressCircle = styled(BaseCircle, {
   slot: 'circle',
   label: 'CircularProgressCircle',
   shouldForwardProp: circularProgressCircleShouldForwardProp,
-})(circularProgressCircleStyles) as unknown as ComponentType<Props>
+})(circularProgressCircleStyles)
 
 const CircularProgressRoot = styled(BaseInline, {
   name: 'CircularProgress',
@@ -120,7 +120,7 @@ export function CircularProgress({
         )}
         <CircularProgressCircle
           {...ring}
-          strokeDasharray={isDeterminate ? [circumference] : [80, 200]}
+          strokeDasharray={isDeterminate ? circumference : '80,200'}
           strokeDashoffset={isDeterminate ? dashOffset : 0}
           variant={variant}
           disableShrink={disableShrink}

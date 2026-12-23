@@ -1,11 +1,8 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { ButtonGroupFrame } from './ButtonGroupFrame'
 import { ButtonGroupRoot } from './buttonGroupParts'
 import type { ButtonGroupProps } from '../../../react/src/ButtonGroup/ButtonGroup.types'
-
-const root = ButtonGroupRoot as unknown as ComponentType<Record<string, unknown>>
 
 /**
  * Groups related `Button` children into one joined cluster (a `group` to the screen reader) and gives
@@ -15,5 +12,5 @@ const root = ButtonGroupRoot as unknown as ComponentType<Record<string, unknown>
  * props are `@gild-ui/react`'s.
  */
 export function ButtonGroup(props: Readonly<ButtonGroupProps>) {
-  return <ButtonGroupFrame root={root} {...props} />
+  return <ButtonGroupFrame root={ButtonGroupRoot} {...props} />
 }

@@ -5,7 +5,11 @@ import type {
   SidebarLayout,
 } from '@gild-ui/shared/props/Sidebar'
 import type { SidebarItemSize } from '@gild-ui/shared/props/SidebarItem'
-import type { SidebarRailStyleProps, SidebarRootStyleProps } from '@gild-ui/shared/styles/Sidebar'
+import {
+  sidebarRailWidth,
+  type SidebarRailStyleProps,
+  type SidebarRootStyleProps,
+} from '@gild-ui/shared/styles/Sidebar'
 import { sidebarItemJustify } from '@gild-ui/shared/styles/SidebarItem'
 import { alpha, transition, type SharedStyleFunction, type StyleTheme } from '../engine/styleEngine'
 import { splitLengths } from '../style/lengths'
@@ -28,7 +32,7 @@ export const sidebarRootStyles: SharedStyleFunction<StyleTheme, SidebarRootStyle
   anchor,
 }) => {
   const isStacked = railLayout === 'stacked'
-  const rail = isStacked ? stackedWidth : isOpen ? expandedWidth : collapsedWidth
+  const rail = sidebarRailWidth({ isOpen, railLayout, expandedWidth, collapsedWidth, stackedWidth })
   return {
     minHeight: 0,
     web: {

@@ -1,9 +1,9 @@
 'use client'
 
-import type { ComponentType, ElementType } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import { getAnchorRel } from '@gild-ui/core/utils'
 import { linkShouldForwardProp } from '@gild-ui/shared/styles/Link'
+import type { BaseLinkProps } from '../base/types'
 import { useTheme } from '../engine/styleEngine'
 import { styled } from '../style/styled'
 import { Typography } from '../Typography'
@@ -14,9 +14,7 @@ const LinkRoot = styled(Typography, {
   name: 'Link',
   label: 'Link',
   shouldForwardProp: linkShouldForwardProp,
-})<LinkStyleProps>(...linkStyles) as unknown as ComponentType<
-  LinkProps & LinkStyleProps & { as?: ElementType }
->
+})<LinkStyleProps & BaseLinkProps>(...linkStyles)
 
 /**
  * A text link: `Typography` as an anchor on the web, and a text that is a link to the screen reader on

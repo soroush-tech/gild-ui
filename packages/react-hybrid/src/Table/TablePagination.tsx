@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import {
   defaultTableDisplayedRowsLabel,
   defaultTablePaginationItemAriaLabel,
@@ -24,9 +23,7 @@ import type { TablePaginationProps } from '../../../react/src/Table/TablePaginat
 // The root: the cell, so the theme's `root`, `style` and `className` are one element.
 const PaginationCell = styled(TableCell, { name: 'TablePagination', label: 'TablePagination' })()
 
-const Toolbar = styled(BaseView, { label: 'TablePaginationToolbar' })(
-  tablePaginationToolbarStyles
-) as unknown as ComponentType<Record<string, unknown>>
+const Toolbar = styled(BaseView, { label: 'TablePaginationToolbar' })(tablePaginationToolbarStyles)
 
 /**
  * A `TableCell`-based pagination control for `TableFooter > TableRow`: the rows-per-page choice (a

@@ -1,6 +1,6 @@
 'use client'
 
-import type { ComponentType, ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import {
   fabLabelShouldForwardProp,
   fabShouldForwardProp,
@@ -22,31 +22,29 @@ import {
 } from './Fab.styles'
 import type { FabProps } from '../../../react/src/Fab/Fab.types'
 
-type Props = Record<string, unknown>
-
 const FabRoot = styled(ButtonRoot, {
   name: 'Fab',
   label: 'Fab',
   shouldForwardProp: fabShouldForwardProp,
   systemProps: systemParsers(fabSystemProps),
-})<FabStyleProps>(...fabRootStyles) as unknown as ComponentType<Props>
+})<FabStyleProps>(...fabRootStyles)
 
 const FabLabel = styled(BaseInline, {
   name: 'Fab',
   slot: 'label',
   label: 'FabLabel',
   shouldForwardProp: fabLabelShouldForwardProp,
-})<FabLabelStyleProps>(fabLabelStyles) as unknown as ComponentType<Props>
+})<FabLabelStyleProps>(fabLabelStyles)
 
 // Button's label, which takes the type of a button's text on a phone, cut to one line.
 const FabLabelText = styled(ButtonLabel, {
   name: 'Fab',
   slot: 'labelText',
   label: 'FabLabelText',
-})(fabLabelTextStyles) as unknown as ComponentType<Props>
+})(fabLabelTextStyles)
 
 /** The label part of an extended fab: its text, on one line. */
-const FabText = (props: Props) => <FabLabelText lines={1} {...props} />
+const FabText = (props: ComponentProps<typeof ButtonLabel>) => <FabLabelText lines={1} {...props} />
 
 /**
  * A floating action button: the one main action of a page, circular (its icon) or extended, a pill

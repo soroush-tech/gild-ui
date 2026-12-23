@@ -11,10 +11,10 @@ const ViewRoot = styled(BaseView, {
   label: 'View',
   shouldForwardProp: viewShouldForwardProp,
   systemProps: systemParsers(viewSystemProps),
-})()
+})<Omit<ViewProps, 'style'>>()
 
 /**
  * The base box of every layout: a `div` on the web and the platform's view on a phone, with the style
  * props (`p`, `bg`, `width`, ...) read against the theme. Its props are `@gild-ui/react`'s.
  */
-export const View = ViewRoot as unknown as StyledRoot<ViewProps>
+export const View: StyledRoot<ViewProps> = ViewRoot

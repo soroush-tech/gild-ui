@@ -1,14 +1,6 @@
 'use client'
 
-import {
-  Children,
-  useContext,
-  useId,
-  useMemo,
-  useState,
-  type ComponentType,
-  type SyntheticEvent,
-} from 'react'
+import { Children, useContext, useId, useMemo, useState, type SyntheticEvent } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
@@ -27,21 +19,19 @@ import { AccordionContext, AccordionGroupContext, AccordionJointContext } from '
 import { accordionRootStyles, type AccordionStyleProps } from './Accordion.styles'
 import type { AccordionProps } from '../../../../react/src/Accordion/Accordion/Accordion.types'
 
-type Props = Record<string, unknown>
-
 const AccordionRoot = styled(BaseView, {
   name: 'Accordion',
   label: 'Accordion',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'joint' && accordionShouldForwardProp(prop, isAttribute),
   systemProps: systemParsers([space]),
-})<AccordionStyleProps>(accordionRootStyles) as unknown as ComponentType<Props>
+})<AccordionStyleProps>(accordionRootStyles)
 
 const AccordionRegion = styled(BaseView, {
   name: 'Accordion',
   slot: 'region',
   label: 'AccordionRegion',
-})() as unknown as ComponentType<Props>
+})()
 
 /**
  * A heading that opens and closes a region. The first child is the `AccordionSummary`, a button in a

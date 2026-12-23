@@ -351,7 +351,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
   // The `data-*` and `aria-*` attributes go to the field, the one the user types in; the style props,
   // `style` and `className` to the frame.
   const [attributes, spaceProps] = splitAttributes(rest)
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const dp = useDefaultProps('Autocomplete')
   const fc = useFormControl({
     id,

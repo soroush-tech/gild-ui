@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import { paperShouldForwardProp } from '@gild-ui/shared/styles/Paper'
 import { useTheme } from '../engine/styleEngine'
@@ -14,7 +13,7 @@ const PaperRoot = styled(Flex, {
   name: 'Paper',
   label: 'paper',
   shouldForwardProp: paperShouldForwardProp,
-})(...paperStyles) as unknown as ComponentType<Record<string, unknown>>
+})(...paperStyles)
 
 /**
  * A surface of the theme: a column with the background (`theme.defaults.surfaceBg`), the corners

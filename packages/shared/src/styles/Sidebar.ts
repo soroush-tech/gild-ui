@@ -38,6 +38,18 @@ export interface SidebarRailStyleProps {
   stackedWidth?: string
 }
 
+/** The width of the rail's column: a stacked rail's one width, else the open or the closed one. */
+export const sidebarRailWidth = ({
+  isOpen,
+  railLayout,
+  expandedWidth,
+  collapsedWidth,
+  stackedWidth,
+}: SidebarRailStyleProps) => {
+  if (railLayout === 'stacked') return stackedWidth
+  return isOpen ? expandedWidth : collapsedWidth
+}
+
 /** What the root's styles read: the rail's, and the edge the rail hugs. */
 export interface SidebarRootStyleProps extends SidebarRailStyleProps {
   anchor: SidebarAnchor
@@ -51,16 +63,9 @@ export interface SidebarRootStyleProps extends SidebarRailStyleProps {
  * sidebar follows it with no layout animation of a width; the panel's column is as wide as the panel, and
  * nothing while it is empty. A stacked rail has one width and nothing to animate.
  */
-export const sidebarRootStyles = ({
-  isOpen,
-  railLayout,
-  expandedWidth,
-  collapsedWidth,
-  stackedWidth,
-  anchor,
-}: SidebarRootStyleProps) => {
-  const isStacked = railLayout === 'stacked'
-  const rail = isStacked ? stackedWidth : isOpen ? expandedWidth : collapsedWidth
+export const sidebarRootStyles = ({ anchor, ...railProps }: SidebarRootStyleProps) => {
+  const isStacked = railProps.railLayout === 'stacked'
+  const rail = sidebarRailWidth(railProps)
   return {
     minHeight: 0,
     display: 'grid',

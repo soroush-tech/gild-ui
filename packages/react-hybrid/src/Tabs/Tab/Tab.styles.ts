@@ -51,7 +51,7 @@ export const tabRadius = (
 
 /** The label's colour: the accent while selected (the text's own in the boxed look), muted when off. */
 export const tabLabelColor = (
-  theme: StyleTheme,
+  theme: Pick<StyleTheme, 'text' | 'palette'>,
   {
     variant,
     color,

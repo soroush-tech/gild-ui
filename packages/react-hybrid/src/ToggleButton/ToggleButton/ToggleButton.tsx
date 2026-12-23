@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, type ComponentType, type MouseEvent } from 'react'
+import { useContext, type MouseEvent } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
   toggleButtonColors,
@@ -20,9 +20,7 @@ const ToggleButtonRoot = styled(ButtonRoot, {
   name: 'ToggleButton',
   label: 'ToggleButton',
   shouldForwardProp: toggleButtonShouldForwardProp,
-})<ToggleButtonStyleProps>(...toggleButtonStyles) as unknown as ComponentType<
-  Record<string, unknown>
->
+})<ToggleButtonStyleProps>(...toggleButtonStyles)
 
 /**
  * An outlined `Button` that is on or off, in the colours of its state: `aria-pressed` on the web, a
@@ -46,12 +44,7 @@ export function ToggleButton({
   const selected = isSelected ?? isToggleValueSelected(value, group.value)
   const resolvedColor = color ?? buttonGroup.color ?? themeDefault(theme, 'neutralColor', 'default')
   // The colour of its text and icons on a phone; the shared colours read the theme's colours alone.
-  const { text } = toggleButtonColors(
-    theme as unknown as Parameters<typeof toggleButtonColors>[0],
-    resolvedColor,
-    selected,
-    alpha
-  )
+  const { text } = toggleButtonColors(theme, resolvedColor, selected, alpha)
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event)

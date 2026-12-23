@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useMemo, type ComponentType } from 'react'
+import { useContext, useMemo } from 'react'
 import { layout, space } from '@soroush.tech/styled-system'
 import { menuListShouldForwardProp } from '@gild-ui/shared/styles/MenuList'
 import { BaseView, useMenuListKeys } from '../../base'
@@ -23,7 +23,7 @@ const MenuListRoot = styled(BaseView, {
   shouldForwardProp: menuListShouldForwardProp,
   systemProps: systemParsers([space, layout]),
   ownProps: ['size'],
-})(...menuListStyles) as unknown as ComponentType<Record<string, unknown>>
+})(...menuListStyles)
 
 /**
  * A `role="menu"` list of rows that gives them its look and tells its menu - or the list it sits in -

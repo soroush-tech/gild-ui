@@ -5,7 +5,7 @@ import type {
   TableBorderColorToken,
   TableCellPadding,
 } from '@gild-ui/shared/props/Table'
-import type { TableCellAlign } from '@gild-ui/shared/props/TableCell'
+import type { TableCellAlign, TableCellVariant } from '@gild-ui/shared/props/TableCell'
 import {
   TABLE_SORT_ICON_REVEALED_OPACITY,
   tableSortIconOpacity,
@@ -91,6 +91,8 @@ const JUSTIFY = {
 
 /** What the styles of a cell read. */
 export interface TableCellStyleProps {
+  /** Its variant, resolved from its section: the theme's `variants` of `TableCell` match it. */
+  variant: TableCellVariant
   size: ThemeSize
   cellPadding?: TableCellPadding
   cellAlign?: TableCellAlign

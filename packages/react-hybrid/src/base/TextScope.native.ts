@@ -16,9 +16,12 @@ import type {
 // frame's CSS. The scopes nest: an inner one changes what it names, and keeps the rest.
 const ScopeFont = createContext<TextScopeFont & TextScopeLayout>({})
 
-/** The theme's scales, as a phone's theme holds them: lengths in points, a letter spacing in em its text. */
+/**
+ * The theme's scales a text reads. A phone's theme holds its lengths in points; the type is the web's,
+ * whose sizes may be CSS lengths. A letter spacing in em is its text.
+ */
 interface PhoneScales {
-  fontSizes: Record<number, number>
+  fontSizes: Record<number, number | string>
   lineHeights: Record<string, number>
   fonts: Record<string, string>
   fontWeights: Record<string, number>
@@ -67,7 +70,7 @@ const sizeOf = (style: unknown): number | undefined => {
  */
 export const useTextScopeStyle: UseTextScopeStyle = (style) => {
   const { lineHeight, textAlign, lines: _lines, ...font } = useContext(ScopeFont)
-  const theme = useTheme() as unknown as PhoneScales
+  const theme: PhoneScales = useTheme()
   const resolved: Record<string, unknown> = Object.fromEntries(
     Object.entries(font).map(([key, token]) => [
       key,

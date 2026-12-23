@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { getPanelId, getTabId } from '@gild-ui/shared/dom/tabs'
 import { tabPanelShouldForwardProp } from '@gild-ui/shared/styles/TabPanel'
@@ -20,7 +19,7 @@ const TabPanelRoot = styled(BaseView, {
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'isHidden' && tabPanelShouldForwardProp(prop, isAttribute),
   systemProps: systemParsers([space, tabsSurfaceSystem]),
-})<TabPanelStyleProps>(tabPanelStyles) as unknown as ComponentType<Record<string, unknown>>
+})<TabPanelStyleProps>(tabPanelStyles)
 
 /**
  * The content a tab shows, named by its tab, which in turn `aria-controls` it; on the web a

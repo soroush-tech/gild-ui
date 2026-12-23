@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useContext, useId, type ComponentType, type ReactNode } from 'react'
+import { Fragment, useContext, useId, type ReactNode } from 'react'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/RangeInput'
 import {
@@ -93,7 +93,7 @@ const RangeInputInput = styled(SliderInput, {
   slot: 'input',
   label: 'RangeInputInput',
   shouldForwardProp: rangeInputInputShouldForwardProp,
-})(rangeInputInputStyles) as unknown as ComponentType<Record<string, unknown>>
+})(rangeInputInputStyles)
 
 const RangeInputValueLabel = styled(BaseInline, {
   name: 'RangeInput',

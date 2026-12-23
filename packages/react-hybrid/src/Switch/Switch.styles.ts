@@ -7,7 +7,7 @@ import type {
   SwitchVariant,
 } from '@gild-ui/shared/props/Switch'
 import { switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
-import type { StyleTheme as SharedStyleTheme, Theme } from '@gild-ui/shared/theme/themes'
+import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
 import {
   alpha,
@@ -52,7 +52,7 @@ export const switchColorsOf = (
   bg?: keyof Theme['background']
 ) =>
   switchColors(
-    theme as unknown as SharedStyleTheme,
+    theme,
     color ?? themeDefault(theme, 'neutralColor', 'default'),
     bg ?? theme.defaults?.bg,
     alpha

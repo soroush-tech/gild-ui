@@ -10,7 +10,7 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
+  type ComponentProps,
   type ReactElement,
   type ReactNode,
 } from 'react'
@@ -67,25 +67,21 @@ import {
 import { TabsOverflowMenu } from './TabsOverflowMenu'
 import type { TabsProps } from '../../../../react/src/Tabs/Tabs/Tabs.types'
 
-type Loose = ComponentType<Record<string, unknown>>
-
 const TabsRoot = styled(BaseView, {
   name: 'Tabs',
   label: 'Tabs',
   shouldForwardProp: tabsShouldForwardProp,
   systemProps: systemParsers([space, tabsSurfaceSystem]),
-})(tabsRootStyles) as unknown as Loose
+})(tabsRootStyles)
 
 const TabsList = styled(BaseView, {
   name: 'Tabs',
   slot: 'list',
   label: 'TabsList',
   shouldForwardProp: tabsListShouldForwardProp,
-})(tabsListStyles) as unknown as Loose
+})(tabsListStyles)
 
-const TabsScroller = styled(BaseScrollView, { label: 'TabsScroller' })(
-  tabsScrollerStyles
-) as unknown as Loose
+const TabsScroller = styled(BaseScrollView, { label: 'TabsScroller' })(tabsScrollerStyles)
 
 const TabsIndicator = styled(BaseView, {
   name: 'Tabs',
@@ -93,7 +89,7 @@ const TabsIndicator = styled(BaseView, {
   label: 'TabsIndicator',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'move' && tabsShouldForwardProp(prop, isAttribute),
-})(tabsIndicatorStyles) as unknown as Loose
+})(tabsIndicatorStyles)
 
 // The indicator, as long as the list (`room`), moved over the selected tab's place: each number of
 // the move a CSS variable on the web, from the place it first shows at, so its class stays the same as
@@ -104,7 +100,10 @@ function PlacedIndicator({
   isVertical,
   ...rest
 }: Readonly<
-  { place: LayoutRectangle; room: number; isVertical: boolean } & Record<string, unknown>
+  { place: LayoutRectangle; room: number; isVertical: boolean } & Omit<
+    ComponentProps<typeof TabsIndicator>,
+    'move'
+  >
 >) {
   const { shift, scale } = isVertical
     ? tabsIndicatorMove(place.y, place.height, room)
@@ -118,14 +117,14 @@ const StartContent = styled(BaseView, {
   slot: 'startContent',
   label: 'TabsStart',
   shouldForwardProp: tabsShouldForwardProp,
-})(tabsStartContentStyles) as unknown as Loose
+})(tabsStartContentStyles)
 
 const EndContent = styled(BaseView, {
   name: 'Tabs',
   slot: 'endContent',
   label: 'TabsEnd',
   shouldForwardProp: tabsShouldForwardProp,
-})(tabsEndContentStyles) as unknown as Loose
+})(tabsEndContentStyles)
 
 /** The tabs of a tablist and the keys that walk them: the enabled ones, by the arrows of a row. */
 const TAB_ITEMS = '[data-tab]:not([aria-disabled="true"])'

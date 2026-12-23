@@ -107,7 +107,7 @@ export function Switch({
   'aria-describedby': ariaDescribedby,
   ...rest
 }: Readonly<SwitchProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   // The `data-*` and `aria-*` attributes go to the element with the role (the input on the web, the
   // pressable on a phone); the style props place the root.
   const [attributes, spaceProps] = splitAttributes(rest)

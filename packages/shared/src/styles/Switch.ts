@@ -75,7 +75,7 @@ export const switchClasses = {
  * unchecked track with no surface: the engine's `alpha`, or a platform's own.
  */
 export const switchColors = <Fill>(
-  theme: StyleTheme,
+  theme: Pick<Theme, 'background' | 'text' | 'palette' | 'switch'>,
   color: SwitchColor,
   bg: keyof Theme['background'] | undefined,
   translucent: (color: string, opacity: number) => Fill

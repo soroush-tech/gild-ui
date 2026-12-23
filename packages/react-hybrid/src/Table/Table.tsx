@@ -1,6 +1,6 @@
 'use client'
 
-import { Children, isValidElement, useContext, useMemo, type ComponentType } from 'react'
+import { Children, isValidElement, useContext, useMemo } from 'react'
 import { border, layout, space, system } from '@soroush.tech/styled-system'
 import { tableShouldForwardProp } from '@gild-ui/shared/styles/Table'
 import { BaseScrollView, BaseView, select } from '../base'
@@ -13,8 +13,6 @@ import { TableContext } from './TableContext'
 import { TableContainerWidthContext, TableLookContext } from './TableLook'
 import { TableHead } from './TableSection'
 import type { TableProps } from '../../../react/src/Table/Table/Table.types'
-
-type Props = Record<string, unknown>
 
 const TableRoot = styled(BaseView, {
   name: 'Table',
@@ -29,12 +27,10 @@ const TableRoot = styled(BaseView, {
   ]),
   // The frame's colour is a token of `theme.border`, which the table resolves itself.
   ownProps: ['borderColor'],
-})<TableRootStyleProps>(tableRootStyles) as unknown as ComponentType<Props>
+})<TableRootStyleProps>(tableRootStyles)
 
 // A phone's sections with a sticky head: a scroll view inside the frame, which keeps the head at its top.
-const TableSections = styled(BaseScrollView, { label: 'TableSections' })(
-  tableSectionsStyles
-) as unknown as ComponentType<Props>
+const TableSections = styled(BaseScrollView, { label: 'TableSections' })(tableSectionsStyles)
 
 /**
  * A data table, and the cell config it gives its cells through `TableContext`: density, padding, a

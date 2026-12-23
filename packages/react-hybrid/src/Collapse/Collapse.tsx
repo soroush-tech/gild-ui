@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type ComponentType, type RefObject } from 'react'
+import { useRef, useState } from 'react'
 import type { CollapseOrientation } from '@gild-ui/shared/props/Collapse'
 import {
   collapsePartShouldForwardProp,
@@ -27,9 +27,7 @@ const CollapseRoot = styled(BaseView, {
   label: 'Collapse',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'contentSize' && collapseShouldForwardProp(prop, isAttribute),
-})<CollapseRootStyleProps>(...collapseRootStyles) as unknown as ComponentType<
-  CollapseRootStyleProps & Record<string, unknown> & { ref: RefObject<unknown> }
->
+})<CollapseRootStyleProps>(...collapseRootStyles)
 
 interface PartProps {
   orientation: CollapseOrientation

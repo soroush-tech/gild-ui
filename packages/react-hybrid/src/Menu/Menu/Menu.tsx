@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
   type KeyboardEvent,
   type ReactElement,
   type SyntheticEvent,
@@ -39,9 +38,7 @@ import { assignRef, elementRef } from '../utils/assignRef'
 import { menuRootStyles } from './Menu.styles'
 import type { MenuCloseReason, MenuProps } from '../../../../react/src/Menu/Menu/Menu.types'
 
-const MenuRoot = styled(BaseView, { name: 'Menu', label: 'Menu' })(
-  menuRootStyles
-) as unknown as ComponentType<Record<string, unknown>>
+const MenuRoot = styled(BaseView, { name: 'Menu', label: 'Menu' })(menuRootStyles)
 
 // A phone measures the box in the window: it must not be left out of the platform's views.
 const measured = select<Record<string, unknown>>({ web: {}, native: { collapsable: false } })

@@ -187,7 +187,10 @@ export const linearProgressSecondaryBarStyles: PartStyle = ({
 
 // The carrier of a spinning value: two segments a track apart, moved a track along, so the copy comes in
 // at the start as the first leaves at the end.
-export const linearProgressTravelerStyles: PartStyle = ({ easing = 'linear' }) => ({
+export const linearProgressTravelerStyles: SharedStyleFunction<
+  StyleTheme,
+  Pick<LinearProgressPartProps, 'easing'>
+> = ({ easing = 'linear' }) => ({
   ...fill,
   ...animation({
     keyframes: travel,

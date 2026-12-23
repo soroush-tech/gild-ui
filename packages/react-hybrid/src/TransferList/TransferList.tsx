@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type ComponentType } from 'react'
+import { useId, useState } from 'react'
 import { dir } from '@umber-style/rtl'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { transferListElements } from '@gild-ui/shared/elements/TransferList'
@@ -50,8 +50,6 @@ import {
 } from './TransferList.styles'
 import type { TransferListProps } from '../../../react/src/TransferList/TransferList.types'
 
-type Props = Record<string, unknown>
-
 const TransferListRoot = styled(BaseView, {
   ...transferListElements.root,
   systemProps: systemParsers(transferListElements.root.systemProps),
@@ -61,7 +59,7 @@ const TransferListRoot = styled(BaseView, {
 const TransferListList = styled(
   Paper,
   transferListElements.list
-)<TransferListListStyleProps>(transferListListStyles) as unknown as ComponentType<Props>
+)<TransferListListStyleProps>(transferListListStyles)
 
 const TransferListHeader = styled(BaseView, transferListElements.header)(transferListHeaderStyles)
 
@@ -76,9 +74,7 @@ const TransferListItems = styled(
 
 const TransferListRow = styled(BaseView, transferListElements.item)(transferListItemStyles)
 
-const TransferListCheck = styled(Checkbox, { label: 'TransferListCheck' })(
-  transferListCheckStyles
-) as unknown as typeof Checkbox
+const TransferListCheck = styled(Checkbox, { label: 'TransferListCheck' })(transferListCheckStyles)
 
 const TransferListControls = styled(
   BaseView,
