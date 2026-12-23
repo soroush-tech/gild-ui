@@ -1586,6 +1586,9 @@
     "react-dom": {
       "optional": true
     },
+    "react-native": {
+      "optional": true
+    },
     "react-native-reanimated": {
       "optional": true
     },

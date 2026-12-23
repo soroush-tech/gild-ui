@@ -17,10 +17,11 @@ In an app of React Native or Expo that builds for the web too, `npx @gild-ui/cli
 writes the themes, the providers and the setup; `npx @gild-ui/cli migrate` moves an app to the latest
 version ([command line](https://gild-ui.soroush.design/cli/)).
 
-It needs `react` `^19.2.8` and `react-native` `>=0.79.0` (a phone's bundler then reads the `react-native`
-condition of a package's `exports`, which picks the build), and `react-dom` `^19.2.8` on the web. The types of
-`react-native` type the styles of both platforms, so an app installs it for its web build too: without
-them, a style one platform alone draws is no longer a type error.
+It needs `react` `^19.2.8`, `react-native` `>=0.79.0` on a phone (its bundler then reads the `react-native`
+condition of a package's `exports`, which picks the build), and `react-dom` `^19.2.8` on the web. Both are
+optional peers: an app for the web alone installs no `react-native`, and type-checks without it. A build
+with the `react-native` condition checks the `native` part of a style against the platform's types; one
+without it leaves that part unchecked.
 
 ```tsx
 // theme/themes.ts - the same file as for @gild-ui/react

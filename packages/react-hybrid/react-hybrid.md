@@ -286,9 +286,9 @@ The web build has a Storybook of its own, set up as `@gild-ui/react`'s
 
 ## Known limits
 
-- **The style types need the types of `react-native`**, on the web too: the engine's shared style types
-  read its view, text and image styles. Without them a style one platform alone draws is no longer an error,
-  so `react-native` is a peer that is not optional.
+- **The `native` part of a style is checked against the types of `react-native` under the `react-native`
+  condition only**: the package's own native check (`tsconfig.native.json`) and a phone's app. A web app
+  installs no `react-native` (an optional peer) and type-checks without it, its `native` parts unchecked.
 
 - **The types lie in two known places**, as in `@gild-ui/react-native`: `useTheme()` is typed as the web's
   theme (`'16px'`) and gives numbers on a phone; an `onClick` handler is typed with a mouse event and gets the
