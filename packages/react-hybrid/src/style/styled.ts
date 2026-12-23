@@ -3,6 +3,7 @@ import { platformOptions } from '../base/platform'
 import type { AttributeTest } from '../base/types'
 import {
   styled as engineStyled,
+  type SharedAnyStyleInput,
   type SharedStyleInput,
   type SharedStyledComponent,
   type StyleTheme,
@@ -127,7 +128,7 @@ interface Made {
   base: ElementType
   label: string | undefined
   filters: readonly ShouldForwardProp[]
-  styles: readonly unknown[]
+  styles: readonly SharedAnyStyleInput<StyleTheme>[]
   systemProps: readonly SystemParser[]
   ownProps: readonly string[]
 }
@@ -173,7 +174,7 @@ export const styled: HybridStyled = (target, options = {}) => {
       shouldForwardProp: (prop: string) =>
         isAttribute(prop) && all.filters.every((filter) => filter(prop, isAttribute)),
       mapProps,
-    })(...([...own, ...all.styles, ...readingAround(all.systemProps, all.ownProps)] as never[]))
+    })(...own, ...all.styles, ...readingAround(all.systemProps, all.ownProps))
     made.set(component, all)
     return component
   }

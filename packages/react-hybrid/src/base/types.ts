@@ -10,6 +10,7 @@ import type {
   TextareaHTMLAttributes,
 } from 'react'
 import type { PortalContainer } from '@gild-ui/shared/props/Portal'
+import type { SharedAnyStyleInput, StyleTheme } from '../engine/styleEngine'
 
 // The one declaration of each base element and seam: the web file and the `.native` file of a pair
 // are both annotated with these types, and the two type checks of the package (`tsconfig.json`,
@@ -283,7 +284,7 @@ export interface PlatformStyling {
    * The base element's own styles, first of all: on the web a base renders its element unstyled, and its
    * looks (a text's `lines`, a scroll view's overflow) are written with the component's in one rule.
    */
-  styles?: readonly unknown[]
+  styles?: readonly SharedAnyStyleInput<StyleTheme>[]
 }
 
 /** How `styled` styles `target` on this platform. */

@@ -50,6 +50,7 @@ export {
 } from 'umber-style/react-hybrid'
 export type {
   CachePlugin,
+  SharedAnyStyleInput,
   DirectionProps,
   MotionOptions,
   GlobalStyleObject,
