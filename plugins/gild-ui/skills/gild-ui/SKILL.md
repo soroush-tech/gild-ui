@@ -27,6 +27,11 @@ If the `soroush` MCP server is connected (its tools are listed as `list_componen
   you have not used in this session.
 - `get_tokens` - the live token contract; use it instead of inventing a value.
 - `search_docs`, `get_doc` - guides, including setup, theming, and the layout kit.
+- `get_migration` with `from` (and an optional `to`) - how to move an app from the Gild UI
+  version it is on to a later one: the `migrate` command, its steps in order, and what each
+  leaves to a person. Use it before upgrading Gild UI.
+- Every tool that reads the docs takes an optional `version` (`0.3.2`, or `0.3` for the
+  newest 0.3) - pass the version the app is on; without it a tool reads the latest.
 
 If it is not connected, read the `references/` files next to this skill - they hold the
 same content - and tell the user the server can be added to any MCP client at

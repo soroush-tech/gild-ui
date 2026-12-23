@@ -1,9 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
-import { content, findComponent, findDoc } from './content'
+import { content, findComponent, findDoc, findVersion } from './content'
+import { planMigration, renderMigration } from './migration'
 import { search } from './search'
 import { tokenPath } from './tokenPath'
-import { PACKAGES, type ComponentRecord, type ContentBundle } from './types'
+import { PACKAGES, type ComponentRecord, type ContentBundle, type VersionContent } from './types'
 
 export const SERVER_NAME = 'gild-ui'
 
@@ -15,7 +16,7 @@ const componentLine = (component: ComponentRecord): string => {
 }
 
 /** The inventory, grouped by category so a reader can scan by intent. */
-export const renderInventory = (bundle: ContentBundle, pkg?: string): string => {
+export const renderInventory = (bundle: VersionContent, pkg?: string): string => {
   const components = pkg ? bundle.components.filter((item) => item.pkg === pkg) : bundle.components
   if (!components.length) {
     const packages = [...new Set(bundle.components.map((item) => item.pkg))].join(', ')
@@ -72,7 +73,7 @@ export const renderComponent = (
 }
 
 /** The token contract, as dotted paths so values can be quoted directly in code. */
-export const renderTokens = (bundle: ContentBundle, scale?: string): string => {
+export const renderTokens = (bundle: VersionContent, scale?: string): string => {
   const scales = scale ? bundle.tokens.filter((item) => item.name === scale) : bundle.tokens
   if (!scales.length) {
     return `Unknown scale "${scale}". Available: ${bundle.tokens.map((item) => item.name).join(', ')}.`
@@ -91,12 +92,39 @@ export const renderTokens = (bundle: ContentBundle, scale?: string): string => {
   ].join('\n')
 }
 
-export const renderDocIndex = (bundle: ContentBundle): string =>
+export const renderDocIndex = (bundle: VersionContent): string =>
   [
     'Guides and references. Fetch one with `get_doc`.',
     '',
     ...bundle.docs.map((doc) => `- \`${doc.id}\` - ${doc.title}: ${doc.summary}`),
   ].join('\n')
+
+/** Every version the bundle has docs of, the newest first, the latest marked. */
+export const renderVersions = (bundle: ContentBundle): string =>
+  [`${bundle.version} (latest)`, ...bundle.releases.map((release) => release.version)].join(', ')
+
+const VERSION_INPUT = z
+  .string()
+  .optional()
+  .describe(
+    'The version of Gild UI to read the docs of, e.g. "0.3.2", or "0.3" for the newest 0.3. Omit for the latest.'
+  )
+
+/**
+ * Answers with `answer` over the docs of the version asked for, named when it is not the latest;
+ * a version the bundle has no docs of is answered with the versions it has.
+ */
+const atVersion = (
+  bundle: ContentBundle,
+  version: string | undefined,
+  answer: (docs: VersionContent) => string
+) => {
+  const docs = findVersion(version, bundle)
+  if (!docs) return text(`Unknown version "${version}". Available: ${renderVersions(bundle)}.`)
+  const note =
+    docs === bundle ? '' : `Docs of Gild UI ${docs.version}; the latest is ${bundle.version}.\n\n`
+  return text(`${note}${answer(docs)}`)
+}
 
 /** Builds the MCP server. Transport-agnostic: stdio and the Worker both use this. */
 export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
@@ -114,9 +142,10 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
           .describe(
             'Limit to one package: `react` is @gild-ui/react, `vue-markdown` is @gild-ui/vue-markdown, and so on. Omit for everything.'
           ),
+        version: VERSION_INPUT,
       },
     },
-    ({ package: pkg }) => text(renderInventory(bundle, pkg))
+    ({ package: pkg, version }) => atVersion(bundle, version, (docs) => renderInventory(docs, pkg))
   )
 
   server.registerTool(
@@ -136,18 +165,18 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
           .describe(
             'The package of the component, e.g. "vue", "react-native" or "react-hybrid". Omit for the React one of that name.'
           ),
+        version: VERSION_INPUT,
       },
     },
-    ({ name, part, package: pkg }) => {
-      const component = findComponent(name, bundle, pkg)
-      if (!component) {
-        const candidates = bundle.components.filter((item) => !pkg || item.pkg === pkg)
+    ({ name, part, package: pkg, version }) =>
+      atVersion(bundle, version, (docs) => {
+        const component = findComponent(name, docs, pkg)
+        if (component) return renderComponent(component, part ?? 'all')
+        const candidates = docs.components.filter((item) => !pkg || item.pkg === pkg)
         const names = [...new Set(candidates.map((item) => item.name))].join(', ')
         const where = pkg ? ` in package "${pkg}"` : ''
-        return text(`Unknown component "${name}"${where}. Available: ${names}.`)
-      }
-      return text(renderComponent(component, part ?? 'all'))
-    }
+        return `Unknown component "${name}"${where}. Available: ${names}.`
+      })
   )
 
   server.registerTool(
@@ -160,9 +189,10 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
           .string()
           .optional()
           .describe('One scale, e.g. "space", "palette", "radii". Omit for all of them.'),
+        version: VERSION_INPUT,
       },
     },
-    ({ scale }) => text(renderTokens(bundle, scale))
+    ({ scale, version }) => atVersion(bundle, version, (docs) => renderTokens(docs, scale))
   )
 
   server.registerTool(
@@ -170,9 +200,16 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
     {
       description:
         'List the available guides and references: installation, usage, theming, customization, app setup (React, Vue, React Native and React Hybrid), the layout kit, the brand theme, and the overview and release notes of each package.',
-      inputSchema: {},
+      inputSchema: { version: VERSION_INPUT },
     },
-    () => text(renderDocIndex(bundle))
+    ({ version }) =>
+      atVersion(bundle, version, (docs) =>
+        [
+          renderDocIndex(docs),
+          '',
+          `Versions with docs: ${renderVersions(bundle)}. To move an app from one version to another, \`get_migration\`.`,
+        ].join('\n')
+      )
   )
 
   server.registerTool(
@@ -181,32 +218,32 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
       description: 'Get one guide or reference in full, by the id shown in `list_docs`.',
       inputSchema: {
         id: z.string().describe('Doc id, e.g. "theming" or "hooks".'),
+        version: VERSION_INPUT,
       },
     },
-    ({ id }) => {
-      const doc = findDoc(id, bundle)
-      if (!doc) {
-        const ids = bundle.docs.map((item) => item.id).join(', ')
-        return text(`Unknown doc "${id}". Available: ${ids}.`)
-      }
-      return text(`# ${doc.title}\n\n${doc.body}`)
-    }
+    ({ id, version }) =>
+      atVersion(bundle, version, (docs) => {
+        const doc = findDoc(id, docs)
+        if (doc) return `# ${doc.title}\n\n${doc.body}`
+        return `Unknown doc "${id}". Available: ${docs.docs.map((item) => item.id).join(', ')}.`
+      })
   )
 
   server.registerTool(
     'search_docs',
     {
       description:
-        'Search components and guides by keyword. Returns the best matches with snippets; follow up with get_component or get_doc for the full text.',
+        'Search components, guides and the guides of migrate by keyword. Returns the best matches with snippets; follow up with get_component, get_doc, or get_migration (its ref is the version the step moves to) for the full text.',
       inputSchema: {
         query: z.string().describe('Free-text query, e.g. "dark mode" or "focus trap".'),
+        version: VERSION_INPUT,
       },
     },
-    ({ query }) => {
-      const hits = search(bundle, query)
-      if (!hits.length) return text(`No matches for "${query}".`)
-      return text(
-        [
+    ({ query, version }) =>
+      atVersion(bundle, version, (docs) => {
+        const hits = search({ ...docs, migrations: bundle.migrations }, query)
+        if (!hits.length) return `No matches for "${query}".`
+        return [
           `${hits.length} match(es) for "${query}":`,
           '',
           ...hits.map((hit) => {
@@ -214,8 +251,28 @@ export const createMcpServer = (bundle: ContentBundle = content): McpServer => {
             return `- **${hit.title}** (${hit.kind}, ref \`${hit.ref}\`${pkg})\n  ${hit.snippet}`
           }),
         ].join('\n')
-      )
-    }
+      })
+  )
+
+  server.registerTool(
+    'get_migration',
+    {
+      description:
+        'Move an app from one version of Gild UI to a later one: the command that does it (`npx @gild-ui/cli migrate --to <to>`) and the guide of every step of migrate on the way, in order - what each changes in the code and package.json, and what it leaves to a person. Also from @soroush.tech/design-system 2.x.',
+      inputSchema: {
+        from: z
+          .string()
+          .describe(
+            'The version the app is on, e.g. "0.2.1" or "0.3"; "2.x" for @soroush.tech/design-system 2.x.'
+          ),
+        to: z
+          .string()
+          .optional()
+          .describe('The version to move to, e.g. "0.4.0". Omit for the latest.'),
+      },
+    },
+    ({ from, to }) =>
+      text(renderMigration(planMigration(bundle.migrations, bundle.version, from, to)))
   )
 
   return server

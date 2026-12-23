@@ -8,13 +8,17 @@ import {
   renderDocIndex,
   renderInventory,
   renderTokens,
+  renderVersions,
 } from './server'
-import type { ComponentRecord } from './types'
+import type { ComponentRecord, ContentBundle } from './types'
 
-const connect = async (): Promise<Client> => {
+const connect = async (bundle?: ContentBundle): Promise<Client> => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   const client = new Client({ name: 'test', version: '0.0.0' })
-  await Promise.all([createMcpServer().connect(serverTransport), client.connect(clientTransport)])
+  await Promise.all([
+    createMcpServer(bundle).connect(serverTransport),
+    client.connect(clientTransport),
+  ])
   return client
 }
 
@@ -38,6 +42,7 @@ describe('MCP protocol surface', () => {
     expect(names).toEqual([
       'get_component',
       'get_doc',
+      'get_migration',
       'get_tokens',
       'list_components',
       'list_docs',
@@ -134,6 +139,91 @@ describe('MCP protocol surface', () => {
     const docs = await call(client, 'search_docs', { query: 'theming' })
     expect(docs).toMatch(/\(doc, ref `[\w-]+`\)/)
     expect(await call(client, 'search_docs', { query: 'zzzznomatch' })).toContain('No matches')
+  })
+
+  it('finds the guides of migrate, and names get_migration in the doc index', async () => {
+    const client = await connect()
+    expect(await call(client, 'search_docs', { query: 'migrate' })).toMatch(
+      /\*\*Migrate to Gild UI [\d.]+\*\* \(migration, ref `[\d.]+`\)/
+    )
+    expect(await call(client, 'list_docs')).toContain(
+      `Versions with docs: ${content.version} (latest). To move an app from one version to another, \`get_migration\`.`
+    )
+  })
+
+  it('gives the command and the guide of every step from one version to another', async () => {
+    const client = await connect()
+    const text = await call(client, 'get_migration', { from: '0.2.0', to: '0.4.0' })
+    expect(text).toContain('npx @gild-ui/cli migrate --to 0.4.0')
+    expect(text).toContain('1. `gild-ui-0.3.0` - ')
+    expect(text).toContain('2. `gild-ui-0.4.0` - ')
+    expect(text).toContain('## Migrate to Gild UI 0.4.0')
+    expect(await call(client, 'get_migration', { from: '2.x' })).toContain(
+      `npx @gild-ui/cli migrate --to ${content.version}`
+    )
+    expect(await call(client, 'get_migration', { from: '0.4.0', to: '0.3.0' })).toContain(
+      'migrate moves an app forward only'
+    )
+    expect(await call(client, 'get_migration', { from: 'soon' })).toContain('is not a version')
+  })
+})
+
+describe('versions', () => {
+  const button = content.components.find((item) => item.name === 'Button')!
+  const theming = content.docs.find((item) => item.id === 'theming')!
+  const older: ContentBundle = {
+    ...content,
+    releases: [
+      {
+        version: '0.0.9',
+        components: [{ ...button, summary: 'The Button of 0.0.9.' }],
+        docs: [{ ...theming, body: 'Theming as it was in 0.0.9.' }],
+        tokens: [{ name: 'space', tokens: [{ path: '0', value: 0 }] }],
+      },
+    ],
+  }
+
+  it('serves the latest by default, and an earlier release when asked, naming it', async () => {
+    const client = await connect(older)
+    const latest = await call(client, 'get_doc', { id: 'theming' })
+    expect(latest).not.toContain('Docs of Gild UI')
+    const earlier = await call(client, 'get_doc', { id: 'theming', version: '0.0' })
+    expect(earlier).toBe(
+      `Docs of Gild UI 0.0.9; the latest is ${content.version}.\n\n# Theming\n\nTheming as it was in 0.0.9.`
+    )
+    expect(await call(client, 'get_doc', { id: 'hooks', version: '0.0.9' })).toContain(
+      'Unknown doc "hooks". Available: theming.'
+    )
+  })
+
+  it('takes a version in every tool that reads the docs', async () => {
+    const client = await connect(older)
+    const version = '0.0.9'
+    expect(await call(client, 'list_components', { version })).toContain(
+      '- **Button** (@gild-ui/react) - The Button of 0.0.9.'
+    )
+    expect(await call(client, 'get_component', { name: 'Button', version })).toContain('# Button')
+    expect(await call(client, 'get_component', { name: 'Card', version })).toContain(
+      'Unknown component "Card". Available: Button.'
+    )
+    expect(await call(client, 'get_tokens', { version })).toContain('- `theme.space.0`: 0')
+    expect(await call(client, 'list_docs', { version })).toContain(
+      `Versions with docs: ${content.version} (latest), 0.0.9.`
+    )
+    expect(await call(client, 'search_docs', { query: 'theming', version })).toContain(
+      'ref `theming`'
+    )
+  })
+
+  it('answers a version it has no docs of with the versions it has', async () => {
+    const client = await connect(older)
+    expect(await call(client, 'get_tokens', { version: '9.9.9' })).toBe(
+      `Unknown version "9.9.9". Available: ${content.version} (latest), 0.0.9.`
+    )
+  })
+
+  it('lists the versions, the newest first, the latest marked', () => {
+    expect(renderVersions(older)).toBe(`${content.version} (latest), 0.0.9`)
   })
 })
 

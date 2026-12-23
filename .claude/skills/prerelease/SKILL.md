@@ -105,6 +105,10 @@ list of the workflow.
 3. Consumers move from the tag to `^X.Y.Z`. The next change needs a new target.
 4. `pnpm deprecate-alpha`: deprecates every alpha whose release is now on npm, in every
    package, pointing each at `^X.Y.Z` (it asks for npm's one-time code; `--dry-run` only lists).
+5. For a stable release of the family, keep its docs for the MCP server: on `main`, run
+   `pnpm --filter @gild-ui/mcp snapshot` and commit `packages/mcp/versions/X.Y.Z.json`, so a tool
+   given `version: "X.Y.Z"` still serves them after the repo moves on (`packages/mcp/mcp.md`,
+   "Keeping a release's docs").
 
 ## Once per repo
 

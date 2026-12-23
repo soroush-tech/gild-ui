@@ -1,7 +1,7 @@
 {
   "name": "@gild-ui/mcp",
-  "version": "0.2.0",
-  "description": "MCP server for Gild UI - serves the component inventory, every component README, and the theme token contract to AI coding tools.",
+  "version": "0.3.0",
+  "description": "MCP server for Gild UI - serves the component inventory, every component README, the theme token contract, the docs of each release, and the guide of every migration to AI coding tools.",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -59,6 +59,7 @@
   },
   "scripts": {
     "gen": "tsx scripts/generate-content.ts",
+    "snapshot": "tsx scripts/snapshot.ts",
     "build": "pnpm gen && tsdown",
     "build:worker": "pnpm gen && wrangler deploy --dry-run --outdir dist-worker",
     "lint": "oxlint --deny-warnings",
