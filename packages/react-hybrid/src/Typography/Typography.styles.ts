@@ -1,7 +1,6 @@
-import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import type { TypographyAlign, TypographyVariant } from '@gild-ui/shared/props/Typography'
 import {
-  multiply,
+  em,
   type SharedProperties,
   type SharedStyleFunction,
   type StyleTheme,
@@ -35,15 +34,12 @@ const typographyVariant: TypographyStyle = ({ variant = 'body1', theme }) => {
   }
 }
 
-/**
- * The spacing of a variant's letters: in em on the web, and on a phone, which has no em, in points (the
- * phone's theme holds them so, `toPhoneTheme`).
- */
+/** The spacing of a variant's letters, a length in em that a phone reads against the text's own size, as the browser does. */
 const typographySpacing: TypographyStyle = ({ variant = 'body1', theme }) => {
   const { letterSpacing } = theme.typography[variant]
   if (!letterSpacing) return null
   const spacing = theme.letterSpacings[letterSpacing as keyof StyleTheme['letterSpacings']]
-  return { web: { letterSpacing: spacing }, native: { letterSpacing: lengthInPoints(spacing) } }
+  return { letterSpacing: spacing }
 }
 
 /** The alignment of the text; `inherit` is the web's alone. */
@@ -52,18 +48,9 @@ const typographyAlign: TypographyStyle = ({ align }) => {
   return align === 'inherit' ? { web: { textAlign: align } } : { textAlign: align }
 }
 
-/**
- * Half the text's size below it: `0.5em` on the web, and on a phone, which has no `em`, half the size of
- * the variant (of `body1` for a variant with no size of its own).
- */
-const typographyGutter: TypographyStyle = ({ gutterBottom, variant = 'body1', theme }) => {
-  if (!gutterBottom) return null
-  const fontSize = theme.typography[variant].fontSize ?? theme.typography.body1.fontSize ?? 0
-  return {
-    web: { marginBottom: '0.5em' },
-    native: { marginBottom: multiply(theme.fontSizes[fontSize], 0.5) },
-  }
-}
+/** Half the text's size below it, on the web and on a phone. */
+const typographyGutter: TypographyStyle = ({ gutterBottom }) =>
+  gutterBottom ? { marginBottom: em(0.5) } : null
 
 /** The styles of Typography, in the order they are written. */
 export const typographyStyles = [

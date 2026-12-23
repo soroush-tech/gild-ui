@@ -51,7 +51,9 @@ Three kinds of file, and nothing is written twice that need not be:
   with `at(state('pressed'), ...)` in a `.native.tsx`; a shared source has none.
 - **`undefined` is a value.** A later style whose key is `undefined` replaces an earlier one on a phone
   (the web drops it): never write `{ width: undefined }` to mean nothing.
-- **`em` is not a length.** The provider reads a letter spacing in `em` as 16 points; no other `em` is converted.
+- **`em` is a length of a styled component only.** The binding reads it against the element's font size,
+  else the text size above it, else 16 points with a development warning; an entry of `StyleSheet.create`,
+  `css()` or `useStyle` takes none (the value is left out, with a warning).
 - **`style` entries are the binding's** (`StyleSheet` of this package), the one member of the props
   whose type differs from the web's (`type-tests/sameApi.ts` checks the rest, `Equal`).
 - **`className` and `data-*` are accepted and ignored**, so one screen compiles for both platforms;

@@ -63,20 +63,20 @@ and `engine-imports` (no README, doc or story names `umber-style`).
   (`styled`, `StyleSheet`, `keyframes`, `Global`) are the engine's own, typed with the registered theme as the
   engine's `SharedTheme` maps it, which **`StyleTheme`** names (`HybridTheme` of
   `@gild-ui/shared/hybrid/theme`): a length written with `px()` or `rem()` (`icon` among them) and each step
-  of `space`, `radii`, `fontSizes` and `borderWidths` is a number. A letter spacing stays its text, in em,
-  which a phone has not: a style gives a phone its points in the `native` part (`Typography`). It
-  configures nothing.
+  of `space`, `radii`, `fontSizes` and `borderWidths` is a number. A letter spacing in em stays its text,
+  which a styled component of a phone reads against its own font size, as the browser does; a length a
+  style writes in em is `em()` (`marginBottom: em(0.5)`). It configures nothing.
 - `bridge.ts` gives the engine's `Register` and `Theme` the same bases as `@gild-ui/react`'s bridge, so one
   registration in `@gild-ui/core/theme` types both packages.
 - `themeScript.ts` takes `ThemeScript` (nothing on a phone) from the hybrid entry, and `themeScript` from the
   engine's core, apart from `styleEngine.ts`: the `ThemeScript` entry loads none of the engine's hooks, so a
   server component renders it.
 - `configure` (pair): the web's options (`serverTheme`, `cache`, `plugins`, `hasServerStyleElements`) and
-  `animated`. The web gives the engine Gild UI's prefixed cache; a phone gives its binding the theme with its
-  letter spacings in points, and ignores `cache` and `hasServerStyleElements`. No `lengthKeys`: the theme writes its lengths with `px()` and `rem()`, which the binding
+  `animated`. The web gives the engine Gild UI's prefixed cache; a phone gives its binding the theme as it is,
+  and ignores `cache` and `hasServerStyleElements`. No `lengthKeys`: the theme writes its lengths with `px()` and `rem()`, which the binding
   turns into numbers wherever they sit.
-- `ThemeProvider` is one file (`src/ThemeProvider/ThemeProvider.tsx`) over the pairs `platformTheme` (a phone
-  reads letter spacings in points) and `servedTheme` (the web's hydration rule; nothing on a phone).
+- `ThemeProvider` is one file (`src/ThemeProvider/ThemeProvider.tsx`) over the pair `servedTheme` (the web's
+  hydration rule; nothing on a phone).
 
 ## The base elements and seams (`src/base`)
 

@@ -40,9 +40,22 @@ describe('TextScope', () => {
         lineHeight: 21,
         fontFamily: darkTheme.fonts.mono.toLowerCase(),
         fontWeight: 600,
-        letterSpacing: 0.8,
       })
     )
+    // A letter spacing in em is a share of the text's size: 0.05em of 14 points.
+    const { letterSpacing } = platform.painted('label')
+    platform.select({ web: () => {}, native: () => expect(letterSpacing).toBeCloseTo(0.7) })()
+  })
+
+  it('reads a letter spacing in em against the text own size, else 16 points', () => {
+    renderThemed(
+      <TextScope letterSpacing="wide">
+        <Sized data-testid="sized">Sized</Sized>
+        <Label data-testid="label">Label</Label>
+      </TextScope>
+    )
+    expect(platform.painted('sized')).toMatchObject(onPhone({ letterSpacing: 1 }))
+    expect(platform.painted('label')).toMatchObject(onPhone({ letterSpacing: 0.8 }))
   })
 
   it('reads the line height from the text own size, which wins', () => {

@@ -163,13 +163,17 @@ export interface ThemeLineHeights {
   relaxed: number
   loose: number
 }
+/**
+ * Each step a length in em (`em(0.05)`, `'0.05em'`), a share of the text's own size on the web and on a phone,
+ * or in px (`px(1)`, `'1px'`), a number of points on a phone.
+ */
 export interface ThemeLetterSpacings {
-  tighter: string
-  tight: string
-  normal: string
-  wide: string
-  wider: string
-  widest: string
+  tighter: `${number}em` | `${number}px`
+  tight: `${number}em` | `${number}px`
+  normal: `${number}em` | `${number}px`
+  wide: `${number}em` | `${number}px`
+  wider: `${number}em` | `${number}px`
+  widest: `${number}em` | `${number}px`
 }
 export interface ThemeSpace {
   /** The keyword, not a length: a phone keeps it as `auto` too. */

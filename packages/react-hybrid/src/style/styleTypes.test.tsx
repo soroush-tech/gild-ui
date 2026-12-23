@@ -4,7 +4,12 @@
 import { expectTypeOf } from 'vitest'
 import type { HybridTheme } from '@gild-ui/shared/hybrid/theme'
 import { BaseView } from '../base'
-import { StyleSheet, type SharedStyleObject, type StyleTheme } from '../engine/styleEngine'
+import {
+  StyleSheet,
+  type SharedEm,
+  type SharedStyleObject,
+  type StyleTheme,
+} from '../engine/styleEngine'
 import { styled } from './styled'
 
 describe('the style types', () => {
@@ -66,8 +71,9 @@ describe('the style types', () => {
     expectTypeOf<StyleTheme['radii']['md']>().toEqualTypeOf<number>()
     expectTypeOf<StyleTheme['borderWidths']['thin']>().toEqualTypeOf<number>()
     expectTypeOf<StyleTheme['icon']['md']>().toExtend<number>()
-    // A letter spacing is in em, which a phone has not: it stays text, and a style reads its points in `native`.
-    expectTypeOf<StyleTheme['letterSpacings']['wide']>().toEqualTypeOf<string>()
+    // A letter spacing in em is what `em()` writes, which a phone reads against the font size; one in px is a number.
+    expectTypeOf<StyleTheme['letterSpacings']['wide']>().toExtend<SharedEm | number>()
+    expectTypeOf<SharedEm>().toExtend<StyleTheme['letterSpacings']['wide']>()
     expectTypeOf<StyleTheme['fontSizes'][0]>().toEqualTypeOf<number>()
     expectTypeOf<StyleTheme['text']['initial']>().toEqualTypeOf<string>()
     // `sizes` names keys of `space`, not lengths.

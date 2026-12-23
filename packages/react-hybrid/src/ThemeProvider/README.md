@@ -31,5 +31,6 @@ and the theme still reaches the components below. Without it the outermost provi
 
 ## On a phone
 
-The provider renders its own theme (given `themes`, the one of the chosen name) from the first render, with the letter spacings in points (16 to an
-`em`); a phone's binding reads the lengths of the theme as numbers.
+The provider renders its own theme (given `themes`, the one of the chosen name) from the first render; a
+phone's binding reads the lengths of the theme as numbers, and a letter spacing in `em` against the font
+size of the text, as the browser does.

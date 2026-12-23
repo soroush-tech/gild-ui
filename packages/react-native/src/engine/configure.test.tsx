@@ -58,11 +58,11 @@ describe('configure', () => {
     expect(seen[0].palette.primary.main).toBe(darkTheme.palette.primary.main)
   })
 
-  it('has the values of its theme as numbers, the letter spacings too', () => {
+  it('has the lengths of its theme as numbers, and a letter spacing in em as its text', () => {
     configure()
     render(<Probe />)
     expect(seen[0].space[2]).toBe(16)
-    expect(seen[0].letterSpacings.normal).toBe(0)
+    expect(seen[0].letterSpacings.normal).toBe('0em')
   })
 
   it('gives a component with no provider above it the theme it was given', () => {

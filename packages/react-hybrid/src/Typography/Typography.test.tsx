@@ -37,8 +37,8 @@ describe('Typography', () => {
     expect(platform.painted('overline')).toMatchObject({
       fontSize: 12,
       fontWeight: 500,
-      // An em of the web is of the text's own size; a phone takes 16 points for it.
-      letterSpacing: platform.select({ web: 1.2, native: 1.6 }),
+      // An em is of the text's own size, on the web and on a phone: 0.1em of 12.
+      letterSpacing: 1.2,
       textTransform: 'uppercase',
     })
   })
@@ -96,7 +96,7 @@ describe('Typography', () => {
     expect(platform.painted('inherit').marginBottom).toBe(8)
   })
 
-  it('takes the smallest size for its gutter on a phone when no variant has a size', () => {
+  it('takes half the size of the text above it for its gutter when no variant has a size', () => {
     const { fontSize: _size, ...body1 } = darkTheme.typography.body1
     // A provider merges its theme over the one above it: the theme is the app's base theme instead.
     resetForTests()
@@ -106,7 +106,7 @@ describe('Typography', () => {
         Inherit
       </Typography>
     )
-    expect(platform.painted('inherit').marginBottom).toBe(platform.select({ web: 8, native: 6 }))
+    expect(platform.painted('inherit').marginBottom).toBe(8)
   })
 
   it('keeps to one line with `noWrap`, ending in an ellipsis', () => {

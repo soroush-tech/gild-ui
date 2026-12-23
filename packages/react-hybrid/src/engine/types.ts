@@ -39,9 +39,6 @@ export type Configure = <T extends Theme = Theme>(
     : [options?: Readonly<ConfigureOptions<T>>]
 ) => void
 
-/** The theme as the platform's binding reads it: as it is on the web, with letter spacings in points on a phone. */
-export type PlatformTheme = <T extends Theme>(theme: T) => T
-
 /**
  * The theme the outermost provider renders while the page is served and hydrated: the theme given to
  * `configure` (the same HTML on the server and in the first render), else `undefined`. Always

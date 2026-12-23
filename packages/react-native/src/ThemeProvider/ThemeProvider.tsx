@@ -5,7 +5,6 @@ import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
 import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { phoneTheme } from '../phoneTheme'
 import type {
   ThemeProviderProps,
   ThemeSetProviderProps,
@@ -33,8 +32,8 @@ const sameDefaults = (defaults: ThemeDefaults) => {
 // One derived theme for each theme and `defaults`: the binding converts a theme once for each
 // object, so a provider hands it the same object on every render.
 const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
-  if (defaults !== noDefaults) return phoneTheme(createTheme(theme, { defaults }))
-  return phoneTheme('up' in theme.breakpoints ? theme : createTheme(theme, {}))
+  if (defaults !== noDefaults) return createTheme(theme, { defaults })
+  return 'up' in theme.breakpoints ? theme : createTheme(theme, {})
 })
 
 // The same for each theme of a set: one record for each record of themes and `defaults`.

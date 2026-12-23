@@ -31,7 +31,8 @@ describe('Button', () => {
       color: darkTheme.palette.primary.contrastText,
       fontSize: 14,
       fontWeight: 700,
-      letterSpacing: -0.4,
+      // `tight` is -0.025em of the label's 14 points.
+      letterSpacing: -0.35,
       textTransform: 'uppercase',
     })
   })

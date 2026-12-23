@@ -151,8 +151,9 @@ const Card = styled(View, { name: 'Card' })({ borderRadius: 8 })
 - **`className` and `data-*`** are accepted and not passed on: a phone has no classes. `data-testid` is
   `testID`.
 - **`onClick`** is `onPress`; a text input's `onChange` gets an event with `target.value`.
-- **Lengths** in `px` and `rem` are numbers. `em` has no meaning on a phone: a letter spacing in `em`
-  is read as 16 points an em, and any other `em` value is passed on as it is.
+- **Lengths** in `px` and `rem` are numbers. A length in `em` in the style of a component (a letter
+  spacing of the theme, `em(0.5)`) is a share of its font size, as on the web, else of the text size above
+  it, else 16 points; an entry of `StyleSheet.create`, `css()` or `useStyle` takes no `em`.
 - **`style`** takes entries of the `StyleSheet` of this package (style objects), not web ones; it is the one
   member of a component's props whose type differs from the web's.
 

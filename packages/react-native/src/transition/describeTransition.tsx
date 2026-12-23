@@ -6,7 +6,6 @@ import { darkTheme } from '@gild-ui/core/theme'
 import type { ComponentType, ReactElement } from 'react'
 import type { TransitionProps } from '../../../react/src/utils/useTransition'
 import { ThemeProvider } from '../ThemeProvider'
-import { phoneTheme } from '../phoneTheme'
 import { hostsOf, painted } from '../../vitest.react-native'
 
 type Style = Record<string, unknown>
@@ -27,7 +26,7 @@ export const testDriver: AnimatedDriver = {
 /** Configures the binding as `configure` does, with the motion driver of the tests on. */
 export const configureWithMotion = () => {
   resetForTests()
-  configureNative({ theme: phoneTheme(darkTheme), animated: testDriver })
+  configureNative({ theme: darkTheme, animated: testDriver })
 }
 
 /** Lets `ms` of the fake timers pass. */

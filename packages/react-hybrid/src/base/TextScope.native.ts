@@ -16,14 +16,18 @@ import type {
 // frame's CSS. The scopes nest: an inner one changes what it names, and keeps the rest.
 const ScopeFont = createContext<TextScopeFont & TextScopeLayout>({})
 
-/** The theme's scales, as a phone's theme holds them: lengths in points. */
+/** The theme's scales, as a phone's theme holds them: lengths in points, a letter spacing in em its text. */
 interface PhoneScales {
   fontSizes: Record<number, number>
   lineHeights: Record<string, number>
   fonts: Record<string, string>
   fontWeights: Record<string, number>
-  letterSpacings: Record<string, number>
+  letterSpacings: Record<string, number | string>
 }
+
+// The size an em stands for in a text with no size of its own or of its scope: 16 points, `1rem`, as the
+// binding reads one.
+const EM_BASE = 16
 
 /** The scale of the theme each key of the type is read from (the line height aside). */
 const SCALES = {
@@ -58,7 +62,8 @@ const sizeOf = (style: unknown): number | undefined => {
 
 /**
  * The type of the scopes around a text, in points: its size, family, weight and spacing from the theme,
- * its line height a ratio of the text's own size (`style`), else of the scope's, and its alignment.
+ * its line height a ratio and a letter spacing in em a share of the text's own size (`style`), else of the
+ * scope's, and its alignment.
  */
 export const useTextScopeStyle: UseTextScopeStyle = (style) => {
   const { lineHeight, textAlign, lines: _lines, ...font } = useContext(ScopeFont)
@@ -72,6 +77,8 @@ export const useTextScopeStyle: UseTextScopeStyle = (style) => {
   const size = sizeOf(style) ?? (resolved.fontSize as number | undefined)
   if (lineHeight !== undefined && size !== undefined)
     resolved.lineHeight = theme.lineHeights[lineHeight] * size
+  if (typeof resolved.letterSpacing === 'string')
+    resolved.letterSpacing = Number.parseFloat(resolved.letterSpacing) * (size ?? EM_BASE)
   if (textAlign !== undefined) resolved.textAlign = textAlign
   return resolved
 }

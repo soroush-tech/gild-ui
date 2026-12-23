@@ -12,7 +12,6 @@ import {
   type ThemeProviderGivenProps,
 } from '@gild-ui/shared/theme/themeSet'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { platformTheme } from '../engine/platformTheme'
 import { useServedTheme, warnIfUnconfigured } from '../engine/servedTheme'
 import { EngineThemeProvider } from '../engine/styleEngine'
 import type { ThemeProviderProps, ThemeSetProviderProps } from './ThemeProvider.types'
@@ -32,11 +31,11 @@ const sameDefaults = (defaults: ThemeDefaults) => {
 
 // One derived theme for each theme and `defaults`: the engine sees the same object on every render (on
 // a server too, where `useMemo` keeps nothing between renders), and a phone's binding converts a theme
-// once for each object. A theme that needs nothing added is its own derived theme on the web, so the
+// once for each object. A theme that needs nothing added is its own derived theme, so the
 // theme the app gave `configure` is the very object its provider gives the engine.
 const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
-  if (defaults !== noDefaults) return platformTheme(createTheme(theme, { defaults }))
-  return platformTheme('up' in theme.breakpoints ? theme : createTheme(theme, {}))
+  if (defaults !== noDefaults) return createTheme(theme, { defaults })
+  return 'up' in theme.breakpoints ? theme : createTheme(theme, {})
 })
 
 // The same for each theme of a set: one record for each record of themes and `defaults`.

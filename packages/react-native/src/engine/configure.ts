@@ -6,7 +6,6 @@ import {
 } from '@umber-style/react-native'
 import type { Register } from '@gild-ui/core/theme'
 import type { ConfigureOptions as WebConfigureOptions } from '../../../react/src/engine/configure'
-import { phoneTheme } from '../phoneTheme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 
 /**
@@ -44,8 +43,9 @@ export function configure({
 }: { serverTheme?: Theme; plugins?: readonly NativePlugin[]; animated?: AnimatedDriver } = {}) {
   configureNative({
     // The theme writes its lengths with `px()` and `rem()`, which the binding turns into numbers wherever
-    // they sit, and `phoneTheme` its letter spacings in points: no list of length keys is given.
-    serverTheme: phoneTheme(serverTheme ?? darkTheme),
+    // they sit, and its letter spacings in em, which a styled component reads against its font size: no
+    // list of length keys is given.
+    serverTheme: serverTheme ?? darkTheme,
     plugins,
     animated,
   })

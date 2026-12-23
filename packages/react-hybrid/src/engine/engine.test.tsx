@@ -9,7 +9,6 @@ import { Global } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { useTheme } from '../useTheme'
 import { configure, globalStyles, rtl } from '.'
-import { platformTheme } from './platformTheme'
 
 describe('configure', () => {
   it('takes no options while the app registers no themes', () => {
@@ -38,10 +37,9 @@ describe('configure', () => {
     configure({ serverTheme: lightTheme })
     render(<Probe />)
     expect(theme.last()?.name).toBe('light')
-    // The theme is typed as the web's: a phone's lengths are numbers.
-    expect(theme.last()?.letterSpacings.wide).toBe(
-      platform.select<unknown>({ web: '0.05em', native: 0.8 })
-    )
+    // The theme is typed as the web's: a phone's lengths are numbers, and a length in em is its text,
+    // which a styled component reads against its font size.
+    expect(theme.last()?.letterSpacings.wide).toBe('0.05em')
     expect(theme.last()?.space[2]).toBe(platform.select<unknown>({ web: '16px', native: 16 }))
   })
 })
@@ -72,12 +70,6 @@ describe('the served theme', () => {
 })
 
 describe('the platform', () => {
-  it('reads a letter spacing in points on a phone', () => {
-    expect(platformTheme(darkTheme).letterSpacings.wide).toBe(
-      platform.select({ web: '0.05em', native: '0.8px' })
-    )
-  })
-
   it('has a motion driver on a phone, and none on the web', () => {
     expect(animated).toBe(platform.select({ web: undefined, native: testDriver }))
   })
