@@ -1,6 +1,6 @@
 import { transition } from '@umber-style/motion'
 import { createShouldForwardProp, props } from './shouldForwardProp'
-import type { SidebarContextValue, SidebarLayout } from '../props/Sidebar'
+import type { SidebarAnchor, SidebarContextValue, SidebarLayout } from '../props/Sidebar'
 
 /** What an item reads outside a `Sidebar`. */
 export const sidebarContextDefault: SidebarContextValue = {
@@ -12,15 +12,8 @@ export const sidebarContextDefault: SidebarContextValue = {
 }
 
 /**
- * The landmark and the shared surface. It holds no width of its own, so it is sized by what it
- * contains - the rail alone, or the rail plus the panel - which is what lets `bg` and the rest of the
- * Flex props cover both columns.
- */
-export const sidebarRootStyles = { minHeight: 0 } as const
-
-/**
- * Flex's own filter, and the rail's props: a filter given to the rail replaces the one of Flex, so
- * the style props (`flexDirection`, `gap`, `flexShrink`) would reach the element.
+ * Flex's own filter, and the props of the root and the rail: a filter given to them replaces the one of
+ * Flex, so the style props (`flexDirection`, `gap`, `flexShrink`) would reach the element.
  */
 export const sidebarRailShouldForwardProp = createShouldForwardProp([
   ...props,
@@ -30,6 +23,7 @@ export const sidebarRailShouldForwardProp = createShouldForwardProp([
   'expandedWidth',
   'collapsedWidth',
   'stackedWidth',
+  'anchor',
 ])
 
 /**
@@ -44,28 +38,52 @@ export interface SidebarRailStyleProps {
   stackedWidth?: string
 }
 
+/** What the root's styles read: the rail's, and the edge the rail hugs. */
+export interface SidebarRootStyleProps extends SidebarRailStyleProps {
+  anchor: SidebarAnchor
+}
+
 /**
- * The animating rail. Width swaps between the two fixed values so the transition interpolates;
- * labels overflow-hide while it moves. Separate from the root so the panel beside it is not clipped
- * by the rail's own width. A stacked rail has one width and nothing to animate: its labels are
- * always shown.
+ * The landmark and the shared surface: a grid of two columns, the rail's and the panel's, on the side
+ * `anchor` puts them. It holds no width of its own, so it is as wide as its columns - the rail alone, or
+ * the rail and the panel - which is what lets `bg` and the rest of the Flex props cover both. The rail's
+ * column swaps between the two widths and the browser moves the track, so what is laid out beside the
+ * sidebar follows it with no layout animation of a width; the panel's column is as wide as the panel, and
+ * nothing while it is empty. A stacked rail has one width and nothing to animate.
  */
-export const sidebarRailStyles = ({
+export const sidebarRootStyles = ({
   isOpen,
   railLayout,
   expandedWidth,
   collapsedWidth,
   stackedWidth,
-}: SidebarRailStyleProps) =>
+  anchor,
+}: SidebarRootStyleProps) => {
+  const isStacked = railLayout === 'stacked'
+  const rail = isStacked ? stackedWidth : isOpen ? expandedWidth : collapsedWidth
+  return {
+    minHeight: 0,
+    display: 'grid',
+    ...(anchor === 'right'
+      ? { gridTemplateAreas: '"panel rail"', gridTemplateColumns: `auto ${rail}` }
+      : { gridTemplateAreas: '"rail panel"', gridTemplateColumns: `${rail} auto` }),
+    ...(!isStacked && {
+      ...transition({ property: 'grid-template-columns', duration: 200, easing: 'ease' }),
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+    }),
+  } as const
+}
+
+/**
+ * The rail, in the root's rail column, as wide as the column at every moment of its move. Its labels
+ * overflow-hide while it moves. Separate from the root so the panel beside it is not clipped with the
+ * rail's labels. A stacked rail's labels are always shown. The widths are the root's to draw; the rail
+ * is given them too, so a theme's `styleOverrides` reads them in its owner state.
+ */
+export const sidebarRailStyles = ({ railLayout }: SidebarRailStyleProps) =>
   railLayout === 'stacked'
-    ? ({ width: stackedWidth, alignItems: 'center' } as const)
-    : ({
-        width: isOpen ? expandedWidth : collapsedWidth,
-        // oxlint-disable-next-line umber-style/no-layout-animation -- a push sidebar's rail changes the width the content is laid out in; no transform does that
-        ...transition({ property: 'width', duration: 200, easing: 'ease' }),
-        overflowX: 'hidden',
-        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-      } as const)
+    ? ({ gridArea: 'rail', alignItems: 'center' } as const)
+    : ({ gridArea: 'rail', overflowX: 'hidden' } as const)
 
 /**
  * The panel column - the portal target the selected item renders into, so it is always mounted
@@ -73,6 +91,7 @@ export const sidebarRailStyles = ({
  * empty column without the panel having to be told whether any item holds content.
  */
 export const sidebarPanelStyles = {
+  gridArea: 'panel',
   flexDirection: 'column',
   minHeight: 0,
   overflow: 'auto',

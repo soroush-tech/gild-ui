@@ -21,7 +21,11 @@ import {
 import { SidebarContext } from './SidebarContext'
 import type { SidebarProps, SidebarSlots } from './Sidebar.types'
 
-const SidebarRoot = styled(FlexRoot, { name: 'Sidebar', label: 'Sidebar' })(sidebarRootStyles)
+const SidebarRoot = styled(FlexRoot, {
+  name: 'Sidebar',
+  label: 'Sidebar',
+  shouldForwardProp: sidebarRailShouldForwardProp,
+})(sidebarRootStyles)
 
 const SidebarRail = styled(FlexRoot, {
   name: 'Sidebar',
@@ -79,6 +83,15 @@ export const Sidebar = defineComponent<
 
     return () => {
       const { anchor = 'left', panelProps, slotProps, style } = props
+      // The rail's layout and widths: the root's columns are drawn from them, and the rail is given
+      // them for a theme's owner state.
+      const rail = {
+        isOpen: props.isOpen ?? false,
+        railLayout: props.layout ?? 'inline',
+        expandedWidth: props.expandedWidth ?? '14rem',
+        collapsedWidth: props.collapsedWidth ?? '3.5rem',
+        stackedWidth: props.stackedWidth ?? '5.5rem',
+      }
       const panelWidth = props.panelWidth ?? '18rem'
       const panelOverrides = mergeOverrides(
         { style: panelProps?.style, class: panelProps?.class },
@@ -89,8 +102,9 @@ export const Sidebar = defineComponent<
         SidebarRoot,
         {
           as: 'nav',
-          flexDirection: anchor === 'right' ? 'row-reverse' : 'row',
           flexShrink: 0,
+          ...rail,
+          anchor,
           // Required, as on the web: Vue keeps a declared prop under its camelCase name.
           'aria-label': Reflect.get(props, 'ariaLabel'),
           ...attributes,
@@ -103,11 +117,7 @@ export const Sidebar = defineComponent<
               flexDirection: 'column',
               gap: 1,
               flexShrink: 0,
-              isOpen: props.isOpen ?? false,
-              railLayout: props.layout ?? 'inline',
-              expandedWidth: props.expandedWidth ?? '14rem',
-              collapsedWidth: props.collapsedWidth ?? '3.5rem',
-              stackedWidth: props.stackedWidth ?? '5.5rem',
+              ...rail,
               ...mergeOverrides(slotProps?.rail),
             },
             () => slots.default?.()

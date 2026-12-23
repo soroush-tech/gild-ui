@@ -10,6 +10,7 @@ import {
   sidebarRailStyles,
   sidebarRootStyles,
   type SidebarRailStyleProps,
+  type SidebarRootStyleProps,
 } from '@gild-ui/shared/styles/Sidebar'
 import type { SidebarProps } from './Sidebar.types'
 import { SidebarContext } from '../SidebarContext'
@@ -19,7 +20,8 @@ export type { SidebarProps } from './Sidebar.types'
 const SidebarRoot = styled(Flex, {
   name: 'Sidebar',
   label: 'Sidebar',
-})(sidebarRootStyles)
+  shouldForwardProp: sidebarRailShouldForwardProp,
+})<SidebarRootStyleProps>(sidebarRootStyles)
 
 const SidebarRail = styled(Flex, {
   name: 'Sidebar',
@@ -93,9 +95,9 @@ export function Sidebar({
 
   // The panel lives inside the root, so the root's `bg` (and every other Flex
   // prop) covers both columns rather than stopping at the rail's edge. The rail
-  // sits in its own element because its animating width would otherwise clip
-  // the panel. Row direction follows `anchor`, putting the panel on the rail's
-  // inner side.
+  // sits in its own element, in its own column, so the labels it clips while
+  // its column moves do not clip the panel. The columns follow `anchor`,
+  // putting the panel on the rail's inner side.
   const panelOverrides = mergeOverrides(
     { style: panelProps?.style, className: panelProps?.className },
     slotProps?.panel
@@ -105,8 +107,13 @@ export function Sidebar({
     <SidebarRoot
       as="nav"
       aria-label={ariaLabel}
-      flexDirection={anchor === 'right' ? 'row-reverse' : 'row'}
       flexShrink={0}
+      isOpen={isOpen}
+      railLayout={layout}
+      expandedWidth={expandedWidth}
+      collapsedWidth={collapsedWidth}
+      stackedWidth={stackedWidth}
+      anchor={anchor}
       {...rest}
       {...mergeOverrides(slotProps?.root, { style, className })}
     >

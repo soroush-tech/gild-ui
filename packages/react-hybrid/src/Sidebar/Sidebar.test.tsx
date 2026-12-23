@@ -15,7 +15,7 @@ const isShown = (testId: string) => {
 }
 
 describe('Sidebar', () => {
-  it('is a named landmark, a row around a collapsed rail that clips its labels', () => {
+  it('is a named landmark, a row (columns on the web) around a collapsed rail that clips its labels', () => {
     renderThemed(
       <Sidebar
         aria-label="Primary"
@@ -31,13 +31,27 @@ describe('Sidebar', () => {
       flexDirection: 'row',
       flexShrink: 0,
       minHeight: 0,
+      // The web's rail is a column of a grid, which the browser moves: never a width.
+      ...platform.select<Record<string, unknown>>({
+        web: {
+          display: 'grid',
+          gridTemplateAreas: '"rail panel"',
+          gridTemplateColumns: `${rem(3.5)}px auto`,
+          transitionProperty: 'grid-template-columns',
+        },
+        native: {},
+      }),
     })
     expect(platform.painted('rail')).toMatchObject({
       flexDirection: 'column',
-      width: rem(3.5),
       ...platform.select<Record<string, unknown>>({
-        web: { overflowX: 'hidden', transitionProperty: 'width' },
-        native: { overflow: 'hidden' },
+        web: {
+          width: 'auto',
+          gridColumnStart: 'rail',
+          overflowX: 'hidden',
+          transitionProperty: 'all',
+        },
+        native: { width: rem(3.5), overflow: 'hidden' },
       }),
     })
     // Closed, an item shows its icon alone.
@@ -57,8 +71,15 @@ describe('Sidebar', () => {
         <SidebarItem icon="home" label="Home" />
       </Sidebar>
     )
-    expect(platform.painted('rail').width).toBe(rem(20))
-    expect(platform.painted('nav').flexDirection).toBe('row-reverse')
+    expect(platform.painted('nav')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { gridTemplateAreas: '"panel rail"', gridTemplateColumns: `auto ${rem(20)}px` },
+        native: { flexDirection: 'row-reverse' },
+      })
+    )
+    expect(platform.painted('rail').width).toBe(
+      platform.select<unknown>({ web: 'auto', native: rem(20) })
+    )
     expect(platform.textOf('nav')).toBe('Home')
   })
 
@@ -73,7 +94,20 @@ describe('Sidebar', () => {
         <SidebarItem icon="home" label="Home" />
       </Sidebar>
     )
-    expect(platform.painted('rail')).toMatchObject({ width: rem(5.5), alignItems: 'center' })
+    expect(platform.painted('rail')).toMatchObject({
+      alignItems: 'center',
+      ...platform.select<Record<string, unknown>>({
+        web: { width: 'auto' },
+        native: { width: rem(5.5) },
+      }),
+    })
+    // One width, which does not move.
+    expect(platform.painted('nav')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { gridTemplateColumns: `${rem(5.5)}px auto`, transitionProperty: 'all' },
+        native: {},
+      })
+    )
     expect(platform.textOf('nav')).toBe('Home')
   })
 

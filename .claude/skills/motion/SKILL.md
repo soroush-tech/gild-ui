@@ -100,10 +100,14 @@ Animate `transform` and `opacity` only, on every platform: anything else (`left`
 the box) is `translate((L - R) / 2) scale(1 - L - R)` about the middle of a box as long as the whole: both
 are linear in the edges, so a transition passes over the same stretches the edges did (commit `8b63b602`,
 LinearProgress's bars; Tabs' indicator). A size that must push what follows it (a push Sidebar's rail
-width, Collapse's height) is a layout animation no transform replaces, and `no-layout-animation` reports
-it: it stays reported until UmberStyle has a pattern for a size that pushes content. Never add a disable
-comment or an `allow` for it; a limitation of the engine goes to UmberStyle. The disable comment on the
-rail in `packages/shared/src/styles/Sidebar.ts` predates this rule and waits for that pattern.
+width, Collapse's height) is a layout animation no transform replaces: move a grid track instead,
+UmberStyle's pattern for it ([soroush-tech/umber-style#293](https://github.com/soroush-tech/umber-style/issues/293)),
+which `no-layout-animation` does not report. The element whose size moves is a grid whose column is the
+size - `gridTemplateColumns: '<width> auto'` (Sidebar's root, `packages/shared/src/styles/Sidebar.ts`) -
+with a `transition()` of `grid-template-columns`; the element in the column has no width of its own and
+clips, and a padding or a border goes on an element inside it. Never add a disable comment or an `allow`
+for a layout animation; a limitation of the engine goes to UmberStyle. A phone has no such pattern yet:
+`@gild-ui/react-native` and the `native` part of `@gild-ui/react-hybrid` keep their own.
 
 The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
 react-hybrid): read its components and tests before writing one.
