@@ -358,6 +358,17 @@ jobs:
           - lang: ts
             pm: pnpm
             flags: --layout workspace --sample-data --with swr,msw,redux-toolkit,react-hook-form
+          # Next.js: a full `next build` of the starter, and of the app create-next-app writes once
+          # init has set it up (--init), each served by `next start`.
+          - lang: ts
+            pm: npm
+            flags: --framework next --sample-data
+          - lang: js
+            pm: pnpm
+            flags: --framework next --layout workspace
+          - lang: ts
+            pm: npm
+            flags: --init
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
