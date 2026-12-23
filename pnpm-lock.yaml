@@ -330,6 +330,9 @@ importers:
       msw:
         specifier: ^3.0.11
         version: 3.0.11(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      next:
+        specifier: 16.5.3
+        version: 16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0
@@ -694,9 +697,6 @@ importers:
       '@umber-style/motion':
         specifier: 0.21.0
         version: 0.21.0(55f2b27ffdb5eff81528295c9f951264)
-      '@umber-style/next':
-        specifier: 0.21.0
-        version: 0.21.0(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@umber-style/react':
         specifier: 0.21.0
         version: 0.21.0(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -752,9 +752,6 @@ importers:
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
-      next:
-        specifier: 16.5.3
-        version: 16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0

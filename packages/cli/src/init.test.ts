@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { nodeFileSystem } from './apply/fileSystem'
 import { runInit, type InitOptions } from './init'
 import { MARKER } from './templates/templates'
-import { createTestApp, createTestIo, APP_VERSION, VITE_ROOT } from './testApp'
+import { createTestApp, createTestIo, APP_VERSION, NEXT_LAYOUT, VITE_ROOT } from './testApp'
 
 const DESIGN_SYSTEM = {
   name: '@gild-ui/react',
@@ -206,8 +206,8 @@ describe('runInit', () => {
         /^init found no React in this app/,
       ],
       [
-        { 'package.json': JSON.stringify({ dependencies: { react: '19.0.0', next: '15.0.0' } }) },
-        /^This looks like a Next.js app\. init sets up client-rendered React apps for now/,
+        { 'package.json': JSON.stringify({ dependencies: { react: '19.0.0', vike: '0.4.270' } }) },
+        /^This looks like a Vike app\. init sets up client-rendered React apps for now/,
       ],
     ]
     for (const [files, message] of cases) {
@@ -508,5 +508,111 @@ describe('runInit in an app of the web and React Native', () => {
     expect(await runInit(YES, old.io, DESIGN_SYSTEM)).toBe(1)
     expect(old.getOutput()).toMatch(/^This app has React 19\.1\.0, and Gild UI needs React \^19\./)
     expect(existsSync(join(old.io.cwd, 'theme'))).toBe(false)
+  })
+})
+
+describe('runInit in an app of Next.js', () => {
+  // An app create-next-app writes: the App Router in app/, TypeScript, npm.
+  const NEXT_APP = {
+    name: 'next-app',
+    dependencies: { next: '16.5.3', react: '19.3.1', 'react-dom': '19.3.1' },
+  }
+  const createNextApp = (packageJson: object = NEXT_APP, files: Record<string, string> = {}) =>
+    createTestApp({
+      'package.json': JSON.stringify(packageJson),
+      'tsconfig.json': '{}',
+      'next.config.ts': 'export default {}\n',
+      'app/layout.tsx': NEXT_LAYOUT,
+      'app/page.tsx': 'export default function Home() {\n  return <main />\n}\n',
+      'package-lock.json': '',
+      ...files,
+    })
+
+  it('sets up the App Router: the theme, the instrumentation, the root layout and the registry', async () => {
+    const root = createNextApp()
+    const { io, commands, getOutput } = createTestIo(root)
+    expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+
+    expect(read(root, 'theme/themes.ts').startsWith(MARKER)).toBe(true)
+    expect(read(root, 'theme/Providers.ts')).toContain("'use client'")
+    expect(read(root, 'instrumentation.ts')).toContain("import { setup } from './theme/setup'")
+    expect(read(root, 'instrumentation-client.ts')).toContain('setup()')
+    const layout = read(root, 'app/layout.tsx')
+    expect(layout).toContain('import { StyleRegistry } from "@gild-ui/next";')
+    expect(layout).toContain('import { Providers } from "../theme/Providers";')
+    expect(layout).toContain('<Providers>{children}</Providers>')
+    expect(layout).toContain('<html lang="en"')
+    expect(layout).toContain('suppressHydrationWarning>')
+    expect(read(root, 'next.config.ts')).toBe('export default {}\n')
+    expect(commands.map(({ command, args }) => [command, args])).toEqual([
+      [
+        'npm',
+        [
+          'install',
+          `@gild-ui/react@^${APP_VERSION}`,
+          `@gild-ui/core@^${APP_VERSION}`,
+          `@gild-ui/next@^${APP_VERSION}`,
+          '--ignore-scripts',
+        ],
+      ],
+    ])
+    expect(getOutput()).toContain('init will set up @gild-ui/react in next-app:')
+    expect(getOutput()).not.toContain('Still left to you')
+
+    // A second run, once the packages are in package.json, has nothing to change.
+    const installed = {
+      ...NEXT_APP,
+      dependencies: {
+        ...NEXT_APP.dependencies,
+        '@gild-ui/react': `^${APP_VERSION}`,
+        '@gild-ui/next': `^${APP_VERSION}`,
+      },
+    }
+    writeFileSync(join(root, 'package.json'), JSON.stringify(installed))
+    const again = createTestIo(root)
+    expect(await runInit(YES, again.io, DESIGN_SYSTEM)).toBe(0)
+    expect(again.getOutput()).toBe('Gild UI is already set up here: init has nothing to change.\n')
+  })
+
+  it("sets up an app whose routes are in src/app, from a workspace's root it is", async () => {
+    const root = createTestApp({
+      'package.json': JSON.stringify({ ...NEXT_APP, workspaces: ['packages/*'] }),
+      'tsconfig.json': '{}',
+      'src/app/layout.tsx': NEXT_LAYOUT,
+      'pnpm-lock.yaml': '',
+    })
+    const { io } = createTestIo(root)
+    expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+    expect(read(root, 'src/theme/setup.ts')).toContain('configure({ serverTheme: themes.light })')
+    expect(read(root, 'src/instrumentation.ts')).toContain("from './theme/setup'")
+    expect(read(root, 'src/app/layout.tsx')).toContain('from "../theme/setup";')
+  })
+
+  it('refuses the Pages Router alone, and a Next.js below the range of the registry', async () => {
+    const pages = createTestIo(
+      createTestApp({
+        'package.json': JSON.stringify(NEXT_APP),
+        'pages/index.tsx': 'export default function Home() {\n  return null\n}\n',
+      })
+    )
+    expect(await runInit(YES, pages.io, DESIGN_SYSTEM)).toBe(1)
+    expect(pages.getOutput()).toMatch(
+      /^This looks like a Next\.js app with the Pages Router only\. init sets up the App Router/
+    )
+
+    const old = createTestIo(
+      createNextApp({ dependencies: { ...NEXT_APP.dependencies, next: '15.5.0' } })
+    )
+    expect(await runInit(YES, old.io, DESIGN_SYSTEM)).toBe(1)
+    expect(old.getOutput()).toMatch(
+      /^This app has Next\.js 15\.5\.0, and @gild-ui\/next needs Next\.js \^16\./
+    )
+    expect(existsSync(join(old.io.cwd, 'theme'))).toBe(false)
+
+    // A version it cannot read, such as a tag, is taken for a recent one.
+    const tagged = createTestIo(
+      createNextApp({ dependencies: { ...NEXT_APP.dependencies, next: 'canary' } })
+    )
+    expect(await runInit({ ...YES, isDryRun: true }, tagged.io, DESIGN_SYSTEM)).toBe(0)
   })
 })

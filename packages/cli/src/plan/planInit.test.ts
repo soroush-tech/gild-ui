@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { MARKER } from '../templates/templates'
-import { VITE_ROOT } from '../testApp'
+import { NEXT_LAYOUT, VITE_ROOT } from '../testApp'
 import {
   createInstallAllCommand,
   createInstallCommand,
@@ -333,6 +333,167 @@ describe('planInit for an app of the web and React Native', () => {
     expect(plan.creates).toEqual([])
     expect(plan.manual).toEqual([
       'Set up the theme by hand: https://gild-ui.soroush.design/react-hybrid/',
+    ])
+  })
+})
+
+describe('planInit for an app of Next.js', () => {
+  const next = (
+    overrides: Partial<InitFacts> = {},
+    files: Record<string, string> = { 'app/layout.tsx': NEXT_LAYOUT },
+    hasRegistry = false
+  ) =>
+    createFacts(
+      {
+        hasSrcFolder: false,
+        root: undefined,
+        rootCandidates: [],
+        packageManager: { name: 'npm', isYarnBerry: false },
+        next: {
+          packageJson: { dependencies: { next: '16.5.3' } },
+          files: Object.keys(files),
+          hasRegistry,
+        },
+        ...overrides,
+      },
+      files
+    )
+  const ours = `${MARKER}\n`
+
+  it('writes the theme in theme/, wires the instrumentation, edits the root layout, and installs the registry too', () => {
+    const plan = planInit(next())
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'theme/themes.ts',
+      'theme/Providers.ts',
+      'theme/setup.ts',
+      'instrumentation.ts',
+      'instrumentation-client.ts',
+    ])
+    expect(plan.creates[1].content).toContain("'use client'")
+    expect(plan.creates[3].content).toContain("import { setup } from './theme/setup'")
+    expect(plan.edits.map((edit) => edit.path)).toEqual(['app/layout.tsx'])
+    expect(plan.edits[0].after).toContain('import { setup } from "../theme/setup";\n\nsetup();\n')
+    expect(plan.edits[0].after).toContain('<Providers>{children}</Providers>')
+    expect(plan.manual).toEqual([])
+    expect(plan.install?.args).toEqual([
+      'install',
+      '@gild-ui/react@^0.1.0',
+      '@gild-ui/core@^0.1.0',
+      '@gild-ui/next@^0.1.0',
+      '--ignore-scripts',
+    ])
+  })
+
+  it('edits the instrumentation an app has, and writes JavaScript in an app with no tsconfig.json', () => {
+    const plan = planInit(
+      next(
+        { isTypeScript: false },
+        {
+          'src/app/layout.jsx': NEXT_LAYOUT,
+          'src/instrumentation.js': 'export function register() {\n}\n',
+          'src/instrumentation-client.js': "import './analytics'\n",
+        }
+      )
+    )
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.js',
+      'src/theme/Providers.js',
+      'src/theme/setup.js',
+    ])
+    expect(plan.edits.map((edit) => edit.path)).toEqual([
+      'src/instrumentation.js',
+      'src/instrumentation-client.js',
+      'src/app/layout.jsx',
+    ])
+  })
+
+  it('installs only the registry in an app that has Gild UI, and nothing once it has both', () => {
+    expect(planInit(next({ hasDesignSystem: true })).install?.args).toEqual([
+      'install',
+      '@gild-ui/next@^0.1.0',
+      '--ignore-scripts',
+    ])
+    const files = {
+      'app/layout.tsx': planInit(next()).edits[0].after,
+      'theme/themes.ts': ours,
+      'theme/Providers.ts': ours,
+      'theme/setup.ts': ours,
+      'instrumentation.ts': "import { setup } from './theme/setup'\n",
+      'instrumentation-client.ts': "import { setup } from './theme/setup'\n",
+    }
+    const done = planInit(next({ hasDesignSystem: true }, files, true))
+    expect(isPlanEmpty(done)).toBe(true)
+    expect(done.manual).toEqual([])
+  })
+
+  it('leaves a layout that is not the standard shape, or none, to the developer, with the lines to add', () => {
+    const odd = planInit(next({}, { 'app/layout.tsx': '<html><body /></html>\n' }))
+    expect(odd.edits).toEqual([])
+    expect(odd.manual).toEqual([
+      `app/layout.tsx is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is. In the root layout:
+
+import { StyleRegistry } from '@gild-ui/next'
+import { ThemeScript } from '@gild-ui/react/ThemeScript'
+import { Providers } from '../theme/Providers'
+import { setup } from '../theme/setup'
+
+setup()
+
+Put <ThemeScript names={['light', 'dark']} defaultTheme="light" /> in <head>, add suppressHydrationWarning to <html>, and wrap what <body> holds: <StyleRegistry><Providers>{children}</Providers></StyleRegistry>.`,
+    ])
+    expect(planInit(next({}, { 'app/page.tsx': '' })).manual[0]).toMatch(
+      /^init found no root layout \(app\/layout\.tsx\)\./
+    )
+    const none = planInit(next({ isTypeScript: false }, { 'app/page.jsx': '' }))
+    expect(none.manual).toEqual([
+      expect.stringMatching(/^init found no root layout \(app\/layout\.jsx\)\./),
+    ])
+  })
+
+  it('neither wires nor names a setup module that is not its own', () => {
+    const plan = planInit(
+      next({}, { 'app/layout.tsx': '<html><body /></html>\n', 'theme/setup.ts': 'export {}' })
+    )
+    expect(plan.creates.map((file) => file.path)).toEqual(['theme/themes.ts', 'theme/Providers.ts'])
+    expect(plan.manual[0]).not.toContain('setup')
+  })
+
+  it('leaves the theme to the developer when the themes are theirs', () => {
+    const plan = planInit(
+      next({}, { 'app/layout.tsx': NEXT_LAYOUT, 'theme/themes.ts': 'export {}' })
+    )
+    expect(plan.edits).toEqual([])
+    expect(plan.manual).toEqual([
+      'Set up the theme by hand: https://gild-ui.soroush.design/react/next/',
+    ])
+  })
+
+  it("names an app's own Content-Security-Policy, and an instrumentation it cannot edit, and edits neither", () => {
+    const proxy = "headers.set('Content-Security-Policy', policy)\n"
+    const plan = planInit(
+      next(
+        {},
+        {
+          'app/layout.tsx': NEXT_LAYOUT,
+          'proxy.ts': proxy,
+          'next.config.ts': 'export default {}\n',
+          'instrumentation.ts': 'export const onRequestError = () => {}\n',
+        }
+      )
+    )
+    expect(plan.edits.map((edit) => edit.path)).toEqual(['app/layout.tsx'])
+    expect(plan.manual).toEqual([
+      expect.stringMatching(/^Call setup\(\) first in register\(\), in instrumentation\.ts/),
+      'proxy.ts sets a Content-Security-Policy, which init leaves as it is. With a nonce in its style-src, give the engine the nonce of each request (setNonceSource of @gild-ui/react/engine) and pass it to ThemeScript in the root layout: https://gild-ui.soroush.design/react/next/',
+    ])
+    const config = planInit(
+      next(
+        {},
+        { 'app/layout.tsx': NEXT_LAYOUT, 'next.config.mjs': "key: 'content-security-policy'" }
+      )
+    )
+    expect(config.manual).toEqual([
+      expect.stringMatching(/^next\.config\.mjs sets a Content-Security-Policy/),
     ])
   })
 })

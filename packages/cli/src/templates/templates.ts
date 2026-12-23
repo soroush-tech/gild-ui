@@ -77,15 +77,19 @@ export default themes
  * The providers the app's root renders inside: every theme of the app, and the package's base page
  * styles. The page shows the theme `useSwitchTheme` chooses, `scheme` until then (the provider's
  * `defaultTheme`, which an app can change). It holds no JSX, so it needs none of the app's JSX settings.
+ * In an app of server components (`isClientComponent`, Next.js) it is a client component: the themes
+ * hold functions, which cannot cross from the server, so the browser takes them from this module.
  */
 export function createProvidersSource({
   isTypeScript,
   scheme,
   themesImport,
+  isClientComponent = false,
 }: {
   isTypeScript: boolean
   scheme: Scheme
   themesImport: string
+  isClientComponent?: boolean
 }): string {
   const typeImport = isTypeScript
     ? `import type { ReactNode } from 'react'
@@ -107,8 +111,13 @@ export function createProvidersSource({
   const names = isTypeScript
     ? 'Global, ThemeProvider, type ThemeSetProviderProps'
     : 'Global, ThemeProvider'
+  const directive = isClientComponent
+    ? `'use client'
+
+`
+    : ''
   return `${MARKER} The app's root renders inside Providers.
-import { createElement } from 'react'
+${directive}import { createElement } from 'react'
 ${typeImport}import { ${names} } from '${APP_PACKAGE}'
 import { globalStyles } from '${APP_PACKAGE}/engine'
 import themes from '${themesImport}'
