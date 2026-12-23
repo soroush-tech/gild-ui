@@ -850,10 +850,16 @@ What it reports, with the file and the line:
   `createTheme`, `defineThemes` or a platform's `defineTheme`. 0.4 takes a step of `icon` in px or rem
   only, which a phone reads as a number: write the length meant with `px()` or `rem()`
   (`px(20)`, `rem(1.25)`). `'20px'` and `'1.25rem'` as text are taken as they are.
+- **A step of a theme's `letterSpacings` that is not a length in em or px** (`LSP-001`): a keyword
+  (`'normal'`), another unit (`'0.1rem'`), a bare number, or a value computed in the app, in the same
+  themes. 0.4 takes a step of `letterSpacings` in em or px only, which a phone reads against the size of
+  the text, or as a number: write the length meant with `em()` or `px()` (`em(0.05)`, `px(1)`). `'0.05em'`
+  and `'1px'` as text are taken as they are.
 - **A source file with a theme, or one that names `@gild-ui/react/next`, that does not parse**
   (`PARSE`), left as it is.
 
 The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
-0.3 with the command line, in each range style, an app with every shape of `icon`, a Next.js app that
+0.3 with the command line, in each range style, an app with every shape of `icon`, one with steps of
+`letterSpacings` taken and reported, a Next.js app that
 imports the registry from `@gild-ui/react/next`, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

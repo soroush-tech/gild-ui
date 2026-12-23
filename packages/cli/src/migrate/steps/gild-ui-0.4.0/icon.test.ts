@@ -3,11 +3,11 @@
 import { describe, expect, it } from 'vitest'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
 import type { Change } from '../../step'
-import { ICON_CODE, planIcon } from './icon'
+import { ICON_CODE, planScales } from './scales'
 
 /** The changes of one file, `src/theme.ts`. */
 const plan = (text: string): Change[] =>
-  planIcon({
+  planScales({
     packageJson: {},
     packageManager: { name: 'pnpm', isYarnBerry: false },
     readFile: (file) => (file === 'src/theme.ts' ? text : undefined),

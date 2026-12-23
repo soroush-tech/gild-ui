@@ -12,7 +12,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | File                              | What it holds                                                                     |
 | --------------------------------- | --------------------------------------------------------------------------------- |
 | `index.ts`                        | The `MigrationStep`: the packages it starts from and the moves of the family      |
-| `icon.ts`                         | The steps of a theme's `icon` that are not a length in px or rem, reported        |
+| `scales.ts`                       | The steps of a theme's `icon` and `letterSpacings` not in their units, reported   |
 | `next.ts`                         | The imports of `@gild-ui/react/next` moved to `@gild-ui/next`, the package added  |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
@@ -53,12 +53,19 @@ alone is not moved.
   person knows the length meant. A step in px or rem as text, a helper's call and a value of Gild UI's
   themes (`...lightTheme.icon`) are taken. The step `gild-ui-0.3.0` wrote px and rem text with the
   helpers already, and left any other unit to the web.
+- **`LSP-001`**: a step of a theme's `letterSpacings` that is not a length in em or px. 0.4 types a
+  step of `letterSpacings` as `` `${number}em` `` or `` `${number}px` `` (what `em()` and `px()` write), which a
+  phone reads against the size of the text (UmberStyle 0.22), or as a number; it took any text. The same
+  themes are read as for `ICON-001`, and the same shapes are taken and reported: a keyword (`'normal'`),
+  another unit (`'0.1rem'`), a bare number or a value computed in the app is reported. A step in em or
+  px as text (`'0.06em'`) is taken as it is: the web reads it as before, and a phone reads it as it reads
+  `em()`.
 - **`NEXT-001`**: `@gild-ui/react/next` in code anywhere else - a string in a setting
   (`optimizePackageImports`), a path below the entry, a template with a value in it, a call that is not
   one of the above: only a person knows whether it names the registry's module. The step adds no package
   for it alone.
-- **`PARSE`**: a source file that names Gild UI and `icon`, or `@gild-ui/react/next`, and does not
-  parse.
+- **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, or `@gild-ui/react/next`,
+  and does not parse.
 
 ## Fixtures
 
@@ -70,7 +77,9 @@ one on `@soroush.tech/design-system` 2.x with the command line at a `~` range an
 its bin, the `before` of the fixtures of the same names of `gild-ui-0.3.0`: one run takes the steps
 from there to 0.4.0 in order, and `reports.json` names each report's step. `icon` is an app on 0.3
 with every shape of a step of `icon`: taken, in another unit, computed, a bare number, and a theme of
-React Hybrid's `defineTheme` given its sizes by name. `next` is a Next.js app on 0.3 at `~` ranges
+React Hybrid's `defineTheme` given its sizes by name. `letter-spacings` is a React Native app on 0.3
+with steps of `letterSpacings` taken (em and px text, `px()`, the base's own) and reported (a keyword,
+rem, a value by name). `next` is a Next.js app on 0.3 at `~` ranges
 whose root layout, a test's mock and a module of its own (a re-export, a type's `import()`, a dynamic
 import, in double quotes) name `@gild-ui/react/next`, and whose `next.config.ts` lists it in
 `optimizePackageImports`, which is reported; `next.test.ts` holds every other shape. `step.test.ts` runs
