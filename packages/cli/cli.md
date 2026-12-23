@@ -44,6 +44,24 @@ once, when the files are written. `react-native-svg` is never installed - only t
 (`npx expo install`) picks a version its React Native takes - and a closing line says to add it when
 the app has none. `create` has no starter of React Native. Its fixture is `type-tests/init-hybrid`.
 
+**An app of Next.js** (`isNextApp`: `next` in its dependencies) is set up when it has the App Router,
+an `app` folder or `src/app` (`findNextBase` of `src/plan/setupWiring.ts`); an app of the Pages Router
+alone is refused, and so is a Next.js below the range of `@gild-ui/next` (`NEXT_RANGE`, read from
+`packages/next/package.json` at build time), which it never upgrades. `planInit` (`planNextInit`)
+writes `themes`, `setup` and `Providers` - a client component, `'use client'` after the marker line -
+into `src/theme` (`theme` with no `src`), wires `setup()` into `instrumentation.ts` and
+`instrumentation-client.ts` (`wireNextEntries`, the wiring `migrate` uses too), and edits the root layout
+as a whole (`src/plan/nextLayout.ts`): `setup()` after its imports, `ThemeScript` in `<head>`,
+`suppressHydrationWarning` on `<html>`, and `<StyleRegistry><Providers>` around what `<body>` holds,
+each only when missing, and only in the standard shape (one `<html>`, at most one `<head>`, one `<body>`
+that holds something); any other layout gets the lines to add. It installs `@gild-ui/next` with the
+React package and the core, or only what the app lacks. It never edits `next.config`: the published
+packages need no `transpilePackages` (the workspace fixture lists them only because its packages export
+TypeScript source). A `proxy`, `middleware` or `next.config` that sets a Content-Security-Policy is
+left as it is, with a line on passing the nonce on. Its fixture is `fixtures/next-app`, the app
+`create-next-app` writes (less its fonts and pictures); `src/fixture.test.ts` runs `init` on a copy and
+keeps `type-tests/init-next` what it leaves.
+
 The bin is `soroush-design`, the name it had under the former package, so scripts that call it keep
 working; `npx @gild-ui/cli` runs it, as the package has no other bin.
 
@@ -54,7 +72,7 @@ working; `npx @gild-ui/cli` runs it, as the package has no other bin.
   `init`, and `src/create/` runs `create`.
 - `src/detect/` reads the app: its package manager, React, its root, a workspace's apps.
 - `src/plan/` works out every change from what `detect` read, writing nothing: the files, the
-  root's edit, the install. It reads files only through `InitFacts.readFile`. `setupWiring.ts`
+  root's edit, the install; `nextLayout.ts` the edit of a Next.js root layout. It reads files only through `InitFacts.readFile`. `setupWiring.ts`
   holds where an app calls `setup()` (the module that configures the engine, once for the whole
   program): the entry of each framework `detect.findFramework` names - Vike's
   `+onCreateGlobalContext`, the root of a Vite or React Router app, an Astro integration, Next.js's
@@ -130,7 +148,8 @@ typechecked as the `type-tests/create-*` fixtures, which the starters' tests kee
 What stays in code: `package.json` (its packages come from the choices, at the versions in this
 package's own `devDependencies`), and the themes, `Providers` and `setup`, which are `init`'s templates
 (`src/templates/templates.ts`); the starters wire `setup()` with their own files (Vike's
-`+onCreateGlobalContext`, `main.tsx`, an integration in `astro.config.mjs`).
+`+onCreateGlobalContext`, `main.tsx`, an integration in `astro.config.mjs`, Next.js's
+`instrumentation.ts`, `instrumentation-client.ts` and root layout).
 
 ### The Astro starter
 
@@ -201,6 +220,24 @@ an unknown id); with TanStack Query or SWR there is no loader, the pages query `
 and msw answers `/api/items`. msw starts with a top-level `await` in `src/main`, before the
 router. Its fixtures are `type-tests/create-react-router`, `-libraries` (TanStack Query, msw,
 zustand, React Hook Form), `-more` (SWR, Redux Toolkit, React Hook Form) and `-jotai`.
+
+### The Next.js starter
+
+`templates/next/` writes an app of the App Router, isomorphic, the only rendering it has: every page
+a server component prerendered by `next build`, then the router moves between them. The root layout,
+`src/app/layout.tsx`, calls `setup()` (the build prerenders without `register()`), renders
+`ThemeScript` in its head and, in its body, `StyleRegistry` of `@gild-ui/next`, then `<Providers>`
+(init's, a client component), `src/components/Header` (a server component, which reads the theme with
+`useTheme`) and the page. `src/instrumentation.ts` and `src/instrumentation-client.ts` call `setup()`
+on the server and in the browser. The counter, the switch and `src/components/RouterLink` (Gild UI's
+`Link`, moving with `useRouter().push`) are client components; `not-found.tsx` is the 404 page. With
+the sample data, `src/app/items/[id]/page.tsx` lists its pages with `generateStaticParams`, and
+`dynamicParams = false` makes an unknown id the 404 page. `next.config` is empty: Next.js reads the
+published packages as they are. `Starter.hasLibraries` is `false`: a library would need a client
+provider of its own in the layout, which is not written yet, so `--with` is refused. The app's
+`typecheck` runs `next typegen` first, for the types of the routes; its fixture is
+`type-tests/create-next` (TypeScript, sample data). `create` writes no `AGENTS.md`: `next dev` writes
+its own unless the app sets `agentRules: false`.
 
 ## How `migrate` works, and how to add a step
 
@@ -369,11 +406,15 @@ install, and the registry read of `--tag`; no path outside the app, and no symbo
 - `pnpm test:coverage`: unit tests in Node, 100% coverage.
 - `pnpm test:types`: builds Gild UI, then typechecks `type-tests/init`, the strictest app
   `init` writes into, `type-tests/init-hybrid`, the files it writes in an app of the web and React
-  Native, and `type-tests/create-vike`, the TypeScript app the Vike starter writes,
-  sample data pages included, under its own `tsconfig.json`. `src/fixture.test.ts` and `src/create/vike/vike.test.ts` keep
+  Native, `type-tests/init-next`, what it leaves in the app `create-next-app` writes, and
+  `type-tests/create-vike`, the TypeScript app the Vike starter writes, sample data pages included,
+  under its own `tsconfig.json` (and each other starter's fixtures the same way). `src/fixture.test.ts` and `src/create/vike/vike.test.ts` keep
   them equal to what the commands write; after a template change, update them with `vitest run -u`.
-- `pnpm smoke:create [--lang ts|js] [--pm npm|pnpm] [--sample-data]`, from the repo's root: packs
-  Gild UI and the packages it depends on, creates an app on them with the built cli,
-  typechecks, builds and serves it, and checks its prerendered pages and their HTML for the
-  styles. CI's `create-smoke` job runs it in TypeScript with npm and the sample data pages, and in
-  JavaScript with pnpm without them.
+- `pnpm smoke:create [--lang ts|js] [--pm npm|pnpm] [--framework <name>] [--sample-data]`, from the
+  repo's root: packs Gild UI and the packages it depends on (and `@gild-ui/next` for Next.js),
+  creates an app on them with the built cli, typechecks, builds and serves it, and checks its
+  prerendered pages and their HTML for the styles. `--init` runs `init` on a copy of
+  `fixtures/next-app` instead, installs the packed packages, and runs `next build` and `next start`
+  on it. CI's `create-smoke` job runs a row per starter and rendering, the Next.js starter in
+  TypeScript with npm and in JavaScript with pnpm in a workspace, and `--init`: each a full
+  `next build` and `next start`, as an app runs them.

@@ -4,9 +4,10 @@ The command line of [Gild UI](https://gild-ui.soroush.design), released with it 
 `@gild-ui/cli` 0.4.0 installs and moves apps to Gild UI 0.4.0.
 
 - **`create`** starts a new app: a working boilerplate on Gild UI, with its theme, its
-  providers and a few pages in place, ready to build on.
-- **`init`** sets Gild UI up in a React app you already have, or `@gild-ui/react-hybrid` in an app of
-  React Native that runs on the web too.
+  providers and a few pages in place, ready to build on - on Vike, Astro, React Router or Next.js.
+- **`init`** sets Gild UI up in a React app you already have - in a Next.js app of the App Router,
+  with `@gild-ui/next` in its root layout - or `@gild-ui/react-hybrid` in an app of React Native that
+  runs on the web too.
 - **`migrate`** moves an app to the latest Gild UI, one step at a time, or to the version
   `--to` names.
 

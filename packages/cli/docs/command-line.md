@@ -2,8 +2,8 @@
 
 `@gild-ui/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
 three commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
-providers and a few pages in place - `init` sets Gild UI up in an existing React app, and
-`migrate` moves an app to the latest version.
+providers and a few pages in place - `init` sets Gild UI up in an existing React app, a Next.js app
+of the App Router among them, and `migrate` moves an app to the latest version.
 
 ```sh
 npx @gild-ui/cli create my-app
@@ -38,10 +38,10 @@ arrow keys:
    `pnpm dlx`, `yarn dlx`, `bunx`). One you pick must be installed.
 3. The repository: a workspace (recommended) or the app alone - see below.
 4. The rendering: isomorphic, SSR, SSG or SPA - see below.
-5. The framework: Vike (recommended) or Astro, of the ones that render as picked; an SPA is
-   React Router's, so it asks nothing - see below.
+5. The framework: Vike (recommended), Astro or Next.js, of the ones that render as picked; an SPA
+   is React Router's, so it asks nothing - see below.
 6. The libraries, by job - see below: one for data fetching, one for state management (each, or
-   none), then the rest, toggled with space. An SSG app is offered none.
+   none), then the rest, toggled with space. An SSG app and a Next.js app are offered none.
 7. The default color scheme: light or dark.
 8. Whether to add the sample data pages.
 
@@ -55,7 +55,7 @@ it takes the new app away. Ctrl+C at a question stops it with nothing written.
 | `-y`, `--yes`        | Create without asking: TypeScript, a workspace, isomorphic, light |
 | `--dry-run`          | Show the files and exit                                           |
 | `--title <text>`     | What the app's pages call it: the name when not given             |
-| `--framework <name>` | `vike` (the default), `astro` or `react-router`                   |
+| `--framework <name>` | `vike` (the default), `astro`, `react-router` or `next`           |
 | `--ts`, `--js`       | TypeScript (the default) or JavaScript                            |
 | `--pm <name>`        | `npm`, `pnpm`, `yarn` or `bun`: the one that ran it, if not given |
 | `--layout <name>`    | `workspace` (the default) or `standalone`                         |
@@ -110,7 +110,8 @@ testApp/
 
 Isomorphic, SPA and SSG build to static files that any static host serves - an SPA's, once the host
 answers every path with `index.html`; SSR needs a Node host. Vike renders isomorphic, SSR or
-SSG, Astro SSR (its default) or SSG, and React Router an SPA. Astro has no isomorphic rendering:
+SSG, Astro SSR (its default) or SSG, React Router an SPA, and Next.js isomorphic: its pages are
+prerendered at build time, and `next start` serves them, on a Node host. Astro has no isomorphic rendering:
 its pages render on the server or at build time only, so moving between them always fetches the
 next page's HTML. For pages that render in the browser after the first, pick Vike.
 
@@ -120,6 +121,7 @@ next page's HTML. For pages that render in the browser after the first, pick Vik
 - **Astro**: HTML pages whose React parts are islands - see the Astro app below.
 - **React Router**: a single-page app, in React Router's data mode on Vite - see the React Router
   app below.
+- **Next.js** (`next`): the App Router, its pages server components - see the Next.js app below.
 
 ### Libraries
 
@@ -131,7 +133,8 @@ The libraries are asked by job, as each app takes one library per job:
 | State management | None, zustand, Jotai or Redux Toolkit       |
 | More             | msw, React Hook Form + Zod: either, or both |
 
-`--with` takes the same names, by comma, and refuses two of one job. Each library comes
+`--with` takes the same names, by comma, and refuses two of one job. The Next.js app takes no
+library yet, and refuses `--with`. Each library comes
 installed, wired in, and with an example of its use - and each choice shows in the app:
 
 - **A counter** on the home page, in any app with JavaScript in the browser: its count lives in
@@ -225,6 +228,30 @@ With sample data pages, it also shows how data gets onto a page, with no data li
 The switch does not remember the scheme across a reload, and the theme's fonts are not loaded: see
 the [fonts guide](https://gild-ui.soroush.design/react/installation/#fonts).
 
+### The Next.js app
+
+- `src/app/` holds the pages of the App Router - a home page, a second page and a 404 page
+  (`not-found`) - each a server component, prerendered at build time with its styles in the HTML.
+  The interactive parts (the counter, the switch, the links) are client components they render.
+- `src/app/layout` is the root layout, a server component: `ThemeScript` in its head puts the
+  stored scheme on `<html>` before the first paint, and its body renders `StyleRegistry` of
+  [`@gild-ui/next`](https://gild-ui.soroush.design/react/next/), which writes the styles of each page
+  with its HTML, then `<Providers>`, the header and the page.
+- `src/theme/themes`, `setup` and `Providers` are the ones `init` writes; `Providers` is a client
+  component, since the themes hold functions, which cannot cross from the server.
+- `setup()` configures the engine once in each place Next.js runs the app: `src/instrumentation`
+  (`register()`, the server), `src/instrumentation-client` (the browser) and the root layout, since
+  `next build` prerenders the pages without `register()`.
+- `src/components/Header` is the app bar, with the light and dark switch
+  (`src/components/SchemeSwitch`, `useSwitchTheme`), and `src/components/RouterLink` is Gild UI's
+  `Link` moving to a page with no reload.
+- With sample data pages, `/items` and `/items/<id>` read `src/data/items` at build time;
+  `generateStaticParams` lists one page per item, and an unknown id is the 404 page.
+- `npm run dev` starts it, `npm run build` builds it, and `npm start` runs the server the build
+  wrote; `npm run typecheck` runs `next typegen` first, for the types of the routes.
+- Next.js needs no option for Gild UI: its `next.config` is empty, and `create` writes no
+  `AGENTS.md` (`next dev` adds its own unless `agentRules` is `false`).
+
 ## Set up an existing app: `init`
 
 Run it in your app's folder, or in a workspace's root that holds one app:
@@ -269,8 +296,31 @@ It is careful with your app:
 - It checks your React against Gild UI's peer range, and never upgrades React.
 - It reaches no network but the install, and with `--tag` the npm registry, to read the version.
 
-Next.js, Vike and React Router apps are refused for now, with a pointer to the
+Vike and React Router apps are refused for now, with a pointer to the
 [setup guide](https://gild-ui.soroush.design/react/installation/).
+
+### A Next.js app
+
+An app with `next` in its dependencies and an `app` folder (or `src/app`), the App Router, is set up
+with the registry of the App Router, [`@gild-ui/next`](https://gild-ui.soroush.design/react/next/),
+too. It checks your Next.js against that package's range (`^16.3.3`) and never upgrades it; an app
+of the Pages Router alone is refused, with a pointer to the guide.
+
+- It writes `src/theme/` (`theme/` in an app with no `src`): `themes` and `setup`, as for React, and
+  `Providers`, a client component (`'use client'`).
+- It calls `setup()` in `instrumentation.ts` (in `register()`, which it adds to a file that has
+  none of its own shape only as lines to add), in `instrumentation-client.ts`, creating either
+  when the app has none, and at the top of the root layout, since `next build` never calls
+  `register()`.
+- In the root layout it puts `ThemeScript` in `<head>` (adding one when there is none), adds
+  `suppressHydrationWarning` to `<html>`, and wraps what `<body>` holds in
+  `<StyleRegistry><Providers>...</Providers></StyleRegistry>`, each only when missing. A layout that
+  is not the standard shape - one `<html>`, one `<body>` that holds the page - is left as it is,
+  with the lines to add.
+- It installs `@gild-ui/react`, `@gild-ui/core` and `@gild-ui/next`, or only what the app lacks.
+- It leaves `next.config` alone: the published packages need no `transpilePackages`. An app whose
+  `proxy`, `middleware` or `next.config` sets a Content-Security-Policy is told how to pass the
+  nonce on (`setNonceSource` and `ThemeScript`'s `nonce`); `init` adds no policy of its own.
 
 ### An app of React Native that runs on the web too
 
