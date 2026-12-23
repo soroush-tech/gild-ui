@@ -19,17 +19,17 @@ sets the defaults of `orientation`, `collapsedSize`, `timeout`, `easing` and `sh
 
 ## On both platforms
 
-- The wrapper reports the size of its content as it is laid out (`onLayout`), and the root's size is a
-  number at every moment: the collapsed size closed, the content's open. **Change from `@gild-ui/react`:**
-  the web left an open root to the height of its content (`auto`); it now keeps the content's size, which
-  it follows as the content changes size, and a change of that size while open moves over the transition's
-  time. Until the content is first laid out, an open root has the size of its content with no move.
+- On the web the root is the web's: a grid of one track that moves from nothing to the size of the
+  content, which follows the content as it changes size, and its content is `inert` closed at nothing.
+  On a phone the wrapper reports the size of its content as it is laid out (`onLayout`), and the root's
+  size is a number at every moment: the collapsed size closed, the content's open; a change of that size
+  while open moves over the transition's time. Until the content is first laid out, an open root has the
+  size of its content with no move.
 - Closed at nothing, the root takes no pointer or touch (`pointer-events: none`) and is `aria-hidden`.
-  **Change from `@gild-ui/react`:** the web root was `visibility: hidden` alone; it keeps that, and is
-  `aria-hidden` too.
-- Horizontal, the root lays its content out in a row, so the wrapper keeps the width of its content.
+  **Change from `@gild-ui/react`:** the web's root is `aria-hidden` too, besides its `inert` content.
+- Horizontal, the root lays its content out in a row, so the content keeps its own width.
 - The callbacks (`onEnter` ... `onExited`) are told of the root: an element of the page on the web, the
-  native view on a phone. No callback writes a size on the node any more: the size is the style's.
+  native view on a phone. No callback writes a size on the node: the size is the style's.
 
 ## On a phone
 

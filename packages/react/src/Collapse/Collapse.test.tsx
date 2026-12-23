@@ -22,8 +22,13 @@ const view = (props: Partial<CollapseProps> = {}) => (
     <p>Content</p>
   </Collapse>
 )
+const wrapperOf = () => root().firstElementChild as HTMLElement
+const innerOf = () => wrapperOf().firstElementChild as HTMLElement
 // A computed transition gives its time in seconds, as a browser does.
 const transitionOf = () => getComputedStyle(root()).transition
+/** The root's one track, its rows' or, horizontal, its columns'. */
+const trackOf = (axis: 'rows' | 'columns' = 'rows') =>
+  getComputedStyle(root()).getPropertyValue(`grid-template-${axis}`)
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 // A move starts a tick after the render that asks for it: each render here lets it begin.
 const mount = (ui: ReactElement) => {
@@ -39,84 +44,82 @@ const mount = (ui: ReactElement) => {
 }
 
 describe('Collapse', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    // jsdom lays nothing out: the content is 120 tall and 80 wide.
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(120)
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(80)
-  })
-  afterEach(() => {
-    vi.useRealTimers()
-    vi.restoreAllMocks()
-  })
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
 
   describe('closed', () => {
-    it('is nothing tall, hidden and cut off, with its content in the tree', () => {
+    it('is a grid with a track of nothing, cut off, and its content inert in the tree', () => {
       mount(view())
-      expect(root()).toHaveStyle({ height: '0px', overflow: 'hidden', visibility: 'hidden' })
+      expect(root()).toHaveStyle({ display: 'grid', overflow: 'hidden' })
+      expect(trackOf()).toBe('0fr')
+      expect(wrapperOf()).toHaveAttribute('inert')
       expect(screen.getByText('Content')).toBeInTheDocument()
     })
 
-    it('keeps a collapsed size in pixels, and stays visible', () => {
+    it('keeps a collapsed size in pixels as the least size of the wrapper, and is not inert', () => {
       mount(view({ collapsedSize: 40 }))
-      expect(root()).toHaveStyle({ height: '40px' })
-      expect(root()).not.toHaveStyle({ visibility: 'hidden' })
+      expect(wrapperOf()).toHaveStyle({ minHeight: '40px' })
+      expect(wrapperOf()).not.toHaveAttribute('inert')
     })
 
     it('keeps a collapsed size as it is given', () => {
       mount(view({ collapsedSize: '3rem' }))
-      expect(root()).toHaveStyle({ height: toPx('3rem') })
+      expect(wrapperOf()).toHaveStyle({ minHeight: toPx('3rem') })
     })
 
-    it('narrows, not shortens, when horizontal', () => {
+    it('narrows, not shortens, when horizontal: a column as wide as its content', () => {
       mount(view({ orientation: 'horizontal', collapsedSize: 10 }))
-      expect(root()).toHaveStyle({ width: '10px' })
-      expect(root().style.height).toBe('')
+      expect(trackOf('columns')).toBe('0fr')
+      expect(trackOf()).toBe('none')
+      expect(root()).toHaveStyle({ width: 'max-content' })
+      expect(wrapperOf()).toHaveStyle({ minWidth: '10px' })
+      expect(innerOf()).toHaveStyle({ width: 'max-content', flexShrink: '0' })
     })
   })
 
   describe('open', () => {
     it('is as big as its content, at once, when shown and it need not appear', () => {
       mount(view({ isShown: true, shouldAppear: false }))
-      expect(root().style.height).toBe('')
-      expect(root()).not.toHaveStyle({ height: '0px' })
-      expect(root()).not.toHaveStyle({ visibility: 'hidden' })
+      expect(trackOf()).toBe('1fr')
+      expect(wrapperOf()).not.toHaveAttribute('inert')
     })
 
-    it('opens to the height of its content, then leaves the height to the content', () => {
+    it('opens its track to the content as it starts to move, and is not inert from then', () => {
       const { rerender } = mount(view())
       rerender(view({ isShown: true }))
-      expect(root().style.height).toBe('120px')
+      expect(trackOf()).toBe('1fr')
+      expect(wrapperOf()).not.toHaveAttribute('inert')
       tick(standard)
+      expect(trackOf()).toBe('1fr')
+      // No size is written on any element: the track is the style's.
       expect(root().style.height).toBe('')
     })
 
-    it('closes from the height of its content to its collapsed size', () => {
+    it('closes its track as it starts to move, and is inert once it is closed', () => {
       const { rerender } = mount(view({ isShown: true, shouldAppear: false }))
-      rerender(view({ isShown: false, collapsedSize: 30 }))
-      expect(root().style.height).toBe('30px')
+      rerender(view({ isShown: false }))
+      expect(trackOf()).toBe('0fr')
+      expect(wrapperOf()).not.toHaveAttribute('inert')
       tick(standard)
-      expect(root().style.height).toBe('')
-      expect(root()).toHaveStyle({ height: '30px' })
+      expect(wrapperOf()).toHaveAttribute('inert')
     })
 
-    it('opens by its width, not its height, when horizontal', () => {
+    it('opens by its columns, not its rows, when horizontal', () => {
       const { rerender } = mount(view({ orientation: 'horizontal' }))
       rerender(view({ orientation: 'horizontal', isShown: true }))
-      expect(root().style.width).toBe('80px')
-      expect(root().style.height).toBe('')
+      expect(trackOf('columns')).toBe('1fr')
       tick(standard)
       rerender(view({ orientation: 'horizontal', isShown: false }))
-      expect(root().style.width).toBe('0px')
+      expect(trackOf('columns')).toBe('0fr')
     })
 
-    it('moves over the standard time and easing of the theme, or the ones it is given', () => {
+    it('moves its track over the standard time and easing of the theme, or the ones it is given', () => {
       const { rerender } = mount(view())
-      expect(transitionOf()).toContain(
-        `height ${standard / 1000}s ${darkTheme.transitions.easing.standard}`
+      expect(transitionOf()).toBe(
+        `grid-template-rows ${standard / 1000}s ${darkTheme.transitions.easing.standard}`
       )
       rerender(view({ timeout: 90, easing: 'exit' }))
-      expect(transitionOf()).toContain(`height 0.09s ${darkTheme.transitions.easing.exit}`)
+      expect(transitionOf()).toBe(`grid-template-rows 0.09s ${darkTheme.transitions.easing.exit}`)
     })
   })
 
@@ -176,11 +179,13 @@ describe('Collapse', () => {
         tick(0)
       }
       // shouldAppear is off: open at once.
-      expect(root().style.width).toBe('')
-      expect(transitionOf()).toContain(`width 0.077s ${darkTheme.transitions.easing.enter}`)
+      expect(trackOf('columns')).toBe('1fr')
+      expect(transitionOf()).toBe(
+        `grid-template-columns 0.077s ${darkTheme.transitions.easing.enter}`
+      )
       rerender(view({ isShown: false, orientation: 'vertical', collapsedSize: 5 }))
       tick(77)
-      expect(root()).toHaveStyle({ height: '5px' })
+      expect(wrapperOf()).toHaveStyle({ minHeight: '5px' })
     })
 
     it('styles each slot from styleOverrides', () => {

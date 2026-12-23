@@ -102,12 +102,16 @@ are linear in the edges, so a transition passes over the same stretches the edge
 LinearProgress's bars; Tabs' indicator). A size that must push what follows it (a push Sidebar's rail
 width, Collapse's height) is a layout animation no transform replaces: move a grid track instead,
 UmberStyle's pattern for it ([soroush-tech/umber-style#293](https://github.com/soroush-tech/umber-style/issues/293)),
-which `no-layout-animation` does not report. The element whose size moves is a grid whose column is the
-size - `gridTemplateColumns: '<width> auto'` (Sidebar's root, `packages/shared/src/styles/Sidebar.ts`) -
-with a `transition()` of `grid-template-columns`; the element in the column has no width of its own and
-clips, and a padding or a border goes on an element inside it. Never add a disable comment or an `allow`
-for a layout animation; a limitation of the engine goes to UmberStyle. A phone has no such pattern yet:
-`@gild-ui/react-native` and the `native` part of `@gild-ui/react-hybrid` keep their own.
+which `no-layout-animation` does not report. The element whose size moves is a grid whose track is the
+size - a column `gridTemplateColumns: '<width> auto'` (Sidebar's root, `packages/shared/src/styles/Sidebar.ts`),
+or one track from `0fr` to `1fr`, the size of its content (Collapse's root,
+`packages/shared/src/styles/Collapse.ts`) - with a `transition()` of `grid-template-columns` or
+`grid-template-rows`. The element in the track has no size of its own (a least size of `0`, or the
+collapsed one); a padding or a border goes on an element inside it, which keeps its size. A track from
+`0fr` cuts off at the grid, not at its item: horizontal, the grid is as wide as its content
+(`width: max-content`), and its column is narrower than the grid while it moves. Never add a disable
+comment or an `allow` for a layout animation; a limitation of the engine goes to UmberStyle. A phone has
+no such pattern yet: `@gild-ui/react-native` and the `native` part of `@gild-ui/react-hybrid` keep their own.
 
 The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
 react-hybrid): read its components and tests before writing one.

@@ -13,6 +13,7 @@ const sheet = StyleSheet.create({
 })
 
 const root = () => document.querySelector<HTMLElement>('[data-testid="collapse"]')!
+const wrapper = () => root().firstElementChild as HTMLElement
 const content = () => document.querySelector('p')
 
 /** Mounts a `Collapse` around a paragraph with reactive `props`; the first move has begun when it resolves. */
@@ -24,93 +25,88 @@ const mount = async (initial: Record<string, unknown> = {}, theme?: Theme) => {
 }
 
 describe('Collapse', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    // jsdom lays nothing out: the content is 120 tall and 80 wide.
-    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(120)
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(80)
-  })
-  afterEach(() => {
-    vi.useRealTimers()
-    vi.restoreAllMocks()
-  })
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
 
   describe('closed', () => {
-    it('is nothing tall, hidden and cut off, with its content in the tree', async () => {
+    it('is a grid with a track of nothing, cut off, and its content inert in the tree', async () => {
       await mount()
-      expect(rulesOf(root())).toContain('height:0px')
+      expect(rulesOf(root())).toContain('display:grid')
       expect(rulesOf(root())).toContain('overflow:hidden')
-      expect(rulesOf(root())).toContain('visibility:hidden')
+      expect(rulesOf(root())).toContain('grid-template-rows:0fr')
+      expect(wrapper().hasAttribute('inert')).toBe(true)
       expect(content()).not.toBeNull()
     })
 
-    it('keeps a collapsed size in pixels, and stays visible', async () => {
+    it('keeps a collapsed size in pixels as the least size of the wrapper, and is not inert', async () => {
       await mount({ collapsedSize: 40 })
-      expect(rulesOf(root())).toContain('height:40px')
-      expect(rulesOf(root())).not.toContain('visibility')
+      expect(rulesOf(wrapper())).toContain('min-height:40px')
+      expect(wrapper().hasAttribute('inert')).toBe(false)
     })
 
     it('keeps a collapsed size as it is given', async () => {
       await mount({ collapsedSize: '3rem' })
-      expect(rulesOf(root())).toContain('height:3rem')
+      expect(rulesOf(wrapper())).toContain('min-height:3rem')
     })
 
-    it('narrows, not shortens, when horizontal', async () => {
+    it('narrows, not shortens, when horizontal: a column as wide as its content', async () => {
       await mount({ orientation: 'horizontal', collapsedSize: 10 })
-      expect(rulesOf(root())).toContain('width:10px')
-      expect(rulesOf(root())).not.toContain('height')
+      expect(rulesOf(root())).toContain('grid-template-columns:0fr')
+      expect(rulesOf(root())).toContain('width:max-content')
+      expect(rulesOf(root())).not.toContain('grid-template-rows')
+      expect(rulesOf(wrapper())).toContain('min-width:10px')
+      expect(rulesOf(wrapper().firstElementChild!)).toContain('width:max-content')
     })
   })
 
   describe('open', () => {
     it('is as big as its content, at once, when shown and it need not appear', async () => {
       await mount({ isShown: true, shouldAppear: false })
-      expect(root().style.height).toBe('')
-      expect(rulesOf(root())).not.toContain('height:0px')
-      expect(rulesOf(root())).not.toContain('visibility')
+      expect(rulesOf(root())).toContain('grid-template-rows:1fr')
+      expect(wrapper().hasAttribute('inert')).toBe(false)
     })
 
-    it('opens to the height of its content, then leaves the height to the content', async () => {
+    it('opens its track to the content as it starts to move, and is not inert from then', async () => {
       const props = await mount()
       props.isShown = true
       await settle()
-      expect(root().style.height).toBe('120px')
+      expect(rulesOf(root())).toContain('grid-template-rows:1fr')
+      expect(wrapper().hasAttribute('inert')).toBe(false)
       await tick(standard)
+      // No size is written on any element: the track is the style's.
       expect(root().style.height).toBe('')
     })
 
-    it('closes from the height of its content to its collapsed size', async () => {
+    it('closes its track as it starts to move, and is inert once it is closed', async () => {
       const props = await mount({ isShown: true, shouldAppear: false })
-      Object.assign(props, { isShown: false, collapsedSize: 30 })
+      props.isShown = false
       await settle()
-      expect(root().style.height).toBe('30px')
+      expect(rulesOf(root())).toContain('grid-template-rows:0fr')
+      expect(wrapper().hasAttribute('inert')).toBe(false)
       await tick(standard)
-      expect(root().style.height).toBe('')
-      expect(rulesOf(root())).toContain('height:30px')
+      expect(wrapper().hasAttribute('inert')).toBe(true)
     })
 
-    it('opens by its width, not its height, when horizontal', async () => {
+    it('opens by its columns, not its rows, when horizontal', async () => {
       const props = await mount({ orientation: 'horizontal' })
       props.isShown = true
       await settle()
-      expect(root().style.width).toBe('80px')
-      expect(root().style.height).toBe('')
-      expect(rulesOf(root())).toContain('width:max-content')
+      expect(rulesOf(root())).toContain('grid-template-columns:1fr')
       await tick(standard)
       props.isShown = false
       await settle()
-      expect(root().style.width).toBe('0px')
+      expect(rulesOf(root())).toContain('grid-template-columns:0fr')
     })
 
-    it('moves over the standard time and easing of the theme, or the ones it is given', async () => {
+    it('moves its track over the standard time and easing of the theme, or the ones it is given', async () => {
       const props = await mount()
       expect(rulesOf(root())).toContain(
-        `transition:height ${standard}ms ${darkTheme.transitions.easing.standard}`
+        `transition:grid-template-rows ${standard}ms ${darkTheme.transitions.easing.standard}`
       )
       Object.assign(props, { timeout: 90, easing: 'exit' })
       await settle()
       expect(rulesOf(root())).toContain(
-        `transition:height 90ms ${darkTheme.transitions.easing.exit}`
+        `transition:grid-template-rows 90ms ${darkTheme.transitions.easing.exit}`
       )
     })
   })
@@ -167,14 +163,14 @@ describe('Collapse', () => {
       )
       const props = await mount({ isShown: true }, themes.light)
       // shouldAppear is off: open at once.
-      expect(root().style.width).toBe('')
+      expect(rulesOf(root())).toContain('grid-template-columns:1fr')
       expect(rulesOf(root())).toContain(
-        `transition:width 77ms ${darkTheme.transitions.easing.enter}`
+        `transition:grid-template-columns 77ms ${darkTheme.transitions.easing.enter}`
       )
       Object.assign(props, { isShown: false, orientation: 'vertical', collapsedSize: 5 })
       await settle()
       await tick(77)
-      expect(rulesOf(root())).toContain('height:5px')
+      expect(rulesOf(wrapper())).toContain('min-height:5px')
     })
 
     it('styles each slot from styleOverrides', async () => {

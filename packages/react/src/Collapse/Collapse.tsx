@@ -10,8 +10,8 @@ import {
   collapsePartShouldForwardProp,
   collapseRootStyles,
   collapseShouldForwardProp,
-  collapseSizeOf,
   collapseWrapperStyles,
+  isCollapsedToNothing,
 } from '@gild-ui/shared/styles/Collapse'
 import { useDefaultProps } from '../theme/hooks/useDefaultProps'
 import { useTheme } from '../styleEngine'
@@ -28,6 +28,11 @@ interface RootStyle {
   collapsedSize: string
 }
 
+interface PartStyle {
+  orientation: CollapseOrientation
+  collapsedSize: string
+}
+
 const CollapseRoot = styled('div', {
   name: 'Collapse',
   label: 'Collapse',
@@ -39,7 +44,7 @@ const CollapseWrapper = styled('div', {
   slot: 'wrapper',
   label: 'CollapseWrapper',
   shouldForwardProp: collapsePartShouldForwardProp,
-})<{ orientation: CollapseOrientation }>(collapseWrapperStyles)
+})<PartStyle>(collapseWrapperStyles)
 
 const CollapseInner = styled('div', {
   name: 'Collapse',
@@ -49,10 +54,10 @@ const CollapseInner = styled('div', {
 })<{ orientation: CollapseOrientation }>(collapseInnerStyles)
 
 /**
- * @description Opens and closes its content by its height - or, horizontal, its width. The size
- * it moves to is measured from the content, and left to the content once it is open, so content
- * that grows keeps showing. Closed, it keeps `collapsedSize` and is hidden when that is nothing.
- * A user who asked for less motion sees it change at once.
+ * @description Opens and closes its content by its height - or, horizontal, its width: a grid track
+ * that moves from nothing to the size of its content, so content that grows keeps showing and what
+ * follows moves with it. Closed, it keeps `collapsedSize`, and its content is `inert` when that is
+ * nothing. A user who asked for less motion sees it change at once.
  */
 export function Collapse({
   children,
@@ -82,17 +87,9 @@ export function Collapse({
   const easing = easingProp ?? dp.easing ?? 'standard'
   const collapsedSize = collapsedSizeProp ?? dp.collapsedSize ?? 0
   const orientation = orientationProp ?? dp.orientation ?? 'vertical'
-  const size = collapseSizeOf(orientation)
   const collapsed = typeof collapsedSize === 'number' ? `${collapsedSize}px` : collapsedSize
 
   const rootRef = useRef<HTMLDivElement>(null)
-  const wrapperRef = useRef<HTMLDivElement>(null)
-  // The content's size now - what the root moves to or from.
-  const measure = () => {
-    const wrapper = wrapperRef.current!
-    return `${orientation === 'horizontal' ? wrapper.clientWidth : wrapper.clientHeight}px`
-  }
-
   const { status, duration } = useTransition({
     isShown,
     shouldAppear,
@@ -101,31 +98,15 @@ export function Collapse({
     timeout,
     nodeRef: rootRef,
     onEnter: (node) => {
-      // The closed size is drawn before it opens, so the browser has a size to move from.
+      // The closed track is drawn before it opens, so the browser has a size to move from.
       node.getBoundingClientRect()
       onEnter?.(node)
     },
-    onEntering: (node) => {
-      node.style[size] = measure()
-      onEntering?.(node)
-    },
-    onEntered: (node) => {
-      node.style[size] = ''
-      onEntered?.(node)
-    },
-    onExit: (node) => {
-      node.style[size] = measure()
-      node.getBoundingClientRect()
-      onExit?.(node)
-    },
-    onExiting: (node) => {
-      node.style[size] = collapsed
-      onExiting?.(node)
-    },
-    onExited: (node) => {
-      node.style[size] = ''
-      onExited?.(node)
-    },
+    onEntering,
+    onEntered,
+    onExit,
+    onExiting,
+    onExited,
   })
   if (status === 'unmounted') return null
 
@@ -140,7 +121,14 @@ export function Collapse({
       collapsedSize={collapsed}
       {...mergeOverrides(slotProps?.root, { style, className })}
     >
-      <CollapseWrapper ref={wrapperRef} orientation={orientation} {...slotProps?.wrapper}>
+      <CollapseWrapper
+        orientation={orientation}
+        collapsedSize={collapsed}
+        {...slotProps?.wrapper}
+        // After the app's props: closed at nothing, the content is out of the focus order and the
+        // accessibility tree.
+        inert={status === 'exited' && isCollapsedToNothing(collapsed)}
+      >
         <CollapseInner orientation={orientation} {...slotProps?.inner}>
           {children}
         </CollapseInner>

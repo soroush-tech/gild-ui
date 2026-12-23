@@ -1,10 +1,11 @@
 # Collapse
 
-Opens and closes its content by its height - or, horizontal, its width. The size it moves to is
-measured from the content as it starts, and left to the content once it is open, so content that
-grows keeps showing. Closed, it keeps `collapsedSize`, and is hidden when that is nothing. A user
-who asked for less motion (`prefers-reduced-motion: reduce`) sees it change at once, and the
-callbacks still fire.
+Opens and closes its content by its height - or, horizontal, its width. The root is a grid of one
+track, which moves from nothing (`0fr`) to the size of the content (`1fr`): the browser moves the
+track, so what follows the root moves with it, content that grows keeps showing, and no size is
+measured or written. Closed, it keeps `collapsedSize`, and its content is `inert` when that is
+nothing. A user who asked for less motion (`prefers-reduced-motion: reduce`) sees it change at once,
+and the callbacks still fire.
 
 Client component: its entry carries `'use client'`, so a server component can import and render it.
 
@@ -40,14 +41,17 @@ and `easing` (`standard`, `enter`, `exit`) - so a theme changes how everything m
 
 ## Customization
 
-`theme.components.Collapse` styles the `root` (the box whose size moves), the `wrapper` that holds
-the content and is measured, and the `inner` box. Its `defaultProps` set `orientation`,
+`theme.components.Collapse` styles the `root` (the grid whose track moves, which cuts off what
+overflows it), the `wrapper` that holds the content (its one grid item, no smaller than
+`collapsedSize`), and the `inner` box, which keeps the size of the content: put a padding or a
+border on `inner`, where it does not follow the moving edge. Its `defaultProps` set `orientation`,
 `collapsedSize`, `timeout`, `easing` and `shouldAppear`.
 
 ## Accessibility
 
-- Closed with no `collapsedSize`, the root is `visibility: hidden`, so its content is out of the
-  tab order and the accessibility tree. With a `collapsedSize` it stays visible.
+- Closed with no `collapsedSize`, the wrapper is `inert`, so its content is out of the tab order and
+  the accessibility tree, and focus cannot enter it; it is no longer inert as soon as it starts to
+  open. With a `collapsedSize` the part it keeps stays reachable.
 - Nothing moves for a user who asked for less motion.
 - Use `shouldUnmountOnExit` for content that should not exist while it is closed.
 - `Accordion` builds its panel on `Collapse`.

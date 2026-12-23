@@ -56,7 +56,7 @@ const details = () =>
       Typography,
       { variant: 'body2' },
       () =>
-        'Content that opens and closes. Its height is measured as it moves, and left to it once it is open.'
+        'Content that opens and closes. Its height is a grid track that follows the content as it moves.'
     )
   )
 

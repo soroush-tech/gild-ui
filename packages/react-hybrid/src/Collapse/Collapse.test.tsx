@@ -53,60 +53,104 @@ describe('Collapse', () => {
       'no object style of the component names one'
     )
     warn.mockRestore()
-    // The transition of its object style moves nothing: the size's own replaces it.
-    expect(root().transitionProperty).toBe('height')
+    // The transition of its object style moves nothing: the size's own replaces it - on the web, the
+    // grid track's.
+    expect(root().transitionProperty).toBe(
+      platform.select({ web: 'grid-template-rows', native: 'height' })
+    )
   })
 
   it('is closed at nothing, and hidden, with its content in the tree', () => {
     mountTransition(ui())
     expect(root()).toMatchObject({
-      height: 0,
       overflow: 'hidden',
       flexDirection: 'column',
       pointerEvents: 'none',
-      ...platform.select({ web: { visibility: 'hidden' }, native: {} }),
+      // The web's root is a grid of one track, of nothing closed.
+      ...platform.select<Record<string, unknown>>({
+        web: { display: 'grid', gridTemplateRows: '0fr' },
+        native: { height: 0 },
+      }),
     })
     expect(platform.hostProps('collapse')['aria-hidden']).toBe(
       platform.select<unknown>({ web: 'true', native: true })
+    )
+    // On the web the content is inert: out of the focus order. A phone's root is hidden from touch.
+    expect(platform.hostProps('wrapper').inert).toBe(
+      platform.select({ web: '', native: undefined })
     )
     expect(platform.textOf('collapse')).toBe('Content')
   })
 
   it('keeps the collapsed size it is given, and is not hidden then', () => {
     mountTransition(ui({ collapsedSize: 40 }))
-    expect(root()).toMatchObject({ height: 40 })
+    // On the web the collapsed size is the least size of the wrapper, which the closed track keeps.
+    expect(
+      platform.select({
+        web: () => platform.painted('wrapper').minHeight,
+        native: () => root().height,
+      })()
+    ).toBe(40)
     expect(root().pointerEvents).not.toBe('none')
     expect(platform.hostProps('collapse')['aria-hidden']).toBeUndefined()
+    expect(platform.hostProps('wrapper').inert).toBeUndefined()
   })
 
   it('takes a percentage on both platforms, and another unit as its number on a phone', () => {
+    // The collapsed size: the root's on a phone, the least size of the wrapper on the web.
+    const collapsed = (size: 'height' | 'width') =>
+      platform.select({
+        web: () => platform.painted('wrapper')[size === 'height' ? 'minHeight' : 'minWidth'],
+        native: () => root()[size],
+      })()
     const { rerender } = mountTransition(ui({ collapsedSize: '50%' }))
-    expect(root().height).toBe(platform.select({ web: '50%', native: '50%' }))
+    expect(collapsed('height')).toBe('50%')
     rerender(ui({ collapsedSize: '2rem' }))
     // jsdom computes a rem as 16 pixels.
-    expect(root().height).toBe(platform.select<unknown>({ web: 32, native: 2 }))
+    expect(collapsed('height')).toBe(platform.select<unknown>({ web: 32, native: 2 }))
     rerender(ui({ collapsedSize: 'auto' }))
-    expect(root().height).toBe(platform.select<unknown>({ web: 'auto', native: 0 }))
+    expect(collapsed('height')).toBe(platform.select<unknown>({ web: 'auto', native: 0 }))
     rerender(ui({ collapsedSize: '2rem', orientation: 'horizontal' }))
-    expect(root().width).toBe(platform.select({ web: 32, native: 2 }))
+    expect(collapsed('width')).toBe(platform.select({ web: 32, native: 2 }))
   })
 
   it('opens to the size of its content as it is laid out, follows it, and closes again', () => {
+    // A phone draws the size it was laid out at; the web's track is the content's, as the browser lays
+    // it out.
     const { rerender } = mountTransition(ui())
     platform.layout('wrapper', { width: 300, height: 120 })
     rerender(ui({ isShown: true }))
-    expect(root()).toMatchObject({ height: 120, transitionProperty: 'height' })
+    expect(root()).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { gridTemplateRows: '1fr', transitionProperty: 'grid-template-rows' },
+        native: { height: 120, transitionProperty: 'height' },
+      })
+    )
     expect(root().pointerEvents).not.toBe('none')
+    expect(platform.hostProps('wrapper').inert).toBeUndefined()
     tick(standard)
     platform.layout('wrapper', { width: 300, height: 200 })
-    expect(root().height).toBe(200)
+    expect(root()).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { gridTemplateRows: '1fr' },
+        native: { height: 200 },
+      })
+    )
     rerender(ui({ isShown: false }))
-    expect(root().height).toBe(0)
+    expect(root()).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { gridTemplateRows: '0fr' },
+        native: { height: 0 },
+      })
+    )
     tick(standard)
     expect(root().pointerEvents).toBe('none')
+    expect(platform.hostProps('wrapper').inert).toBe(
+      platform.select({ web: '', native: undefined })
+    )
   })
 
-  it('follows its content through a CSS variable on the web, writing no rule as it changes size', () => {
+  it('follows its content writing no rule as it changes size: by its track on the web', () => {
     mountTransition(ui({ isShown: true, shouldAppear: false }))
     platform.layout('wrapper', { width: 300, height: 120 })
     const before = writtenOnWeb()
@@ -115,14 +159,46 @@ describe('Collapse', () => {
       platform.layout('wrapper', { width: 300, height: 120 + step * 7 })
     expect(writtenOnWeb()).toEqual(before)
     expect(classesOf('collapse')).toBe(classes)
-    expect(root().height).toBe(260)
+    expect(root()).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { gridTemplateRows: '1fr' },
+        native: { height: 260 },
+      })
+    )
   })
 
   it('opens by its width, in a row, horizontal', () => {
-    mountTransition(ui({ orientation: 'horizontal', isShown: true, shouldAppear: false }))
+    mountTransition(
+      <Collapse
+        data-testid="collapse"
+        orientation="horizontal"
+        isShown
+        shouldAppear={false}
+        slotProps={{ wrapper, inner: { 'data-testid': 'inner' } }}
+      >
+        Content
+      </Collapse>
+    )
     platform.layout('wrapper', { width: 300, height: 120 })
-    expect(root()).toMatchObject({ width: 300, flexDirection: 'row', transitionProperty: 'width' })
+    expect(root()).toMatchObject({
+      flexDirection: 'row',
+      // The web's root is as wide as its column, the content's; its inner box as wide as the content.
+      ...platform.select<Record<string, unknown>>({
+        web: {
+          width: 'max-content',
+          gridTemplateColumns: '1fr',
+          transitionProperty: 'grid-template-columns',
+        },
+        native: { width: 300, transitionProperty: 'width' },
+      }),
+    })
     expect(platform.painted('wrapper')).toMatchObject({ height: '100%', flexShrink: 0 })
+    expect(platform.painted('inner')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { width: 'max-content', flexShrink: 0 },
+        native: {},
+      })
+    )
   })
 
   it('moves over the time and easing of the theme, or the ones it is given', () => {
@@ -196,12 +272,24 @@ describe('Collapse', () => {
       </Collapse>
     )
     const { unmount } = mountTransition(themed({}), themes.dark)
-    expect(root()).toMatchObject({ width: 24, opacity: 0.8, transitionDuration: drawnTime(90) })
+    expect(root()).toMatchObject({ opacity: 0.8, transitionDuration: drawnTime(90) })
+    expect(
+      platform.select({
+        web: () => platform.painted('wrapper').minWidth,
+        native: () => root().width,
+      })()
+    ).toBe(24)
     expect(platform.painted('wrapper')).toMatchObject({ padding: 4 })
     expect(platform.painted('inner')).toMatchObject({ margin: 2 })
     unmount()
     mountTransition(themed({ collapsedSize: 8, orientation: 'vertical', timeout: 30 }), themes.dark)
-    expect(root()).toMatchObject({ height: 8, transitionDuration: drawnTime(30) })
+    expect(root()).toMatchObject({ transitionDuration: drawnTime(30) })
+    expect(
+      platform.select({
+        web: () => platform.painted('wrapper').minHeight,
+        native: () => root().height,
+      })()
+    ).toBe(8)
   })
 
   it('takes `style` over `slotProps.root`, and the attributes of each slot', () => {
