@@ -59,7 +59,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/next": "0.21.0"
+    "@umber-style/next": "0.22.0"
   },
   "peerDependencies": {
     "next": "^16.3.3",

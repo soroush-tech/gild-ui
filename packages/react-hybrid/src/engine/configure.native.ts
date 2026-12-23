@@ -1,6 +1,6 @@
-import { configure as configureNative, type NativePlugin } from 'umber-style/react-native'
 import { toPhoneTheme } from '@gild-ui/shared/hybrid/theme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
+import { configureEngine } from './styleEngine'
 import type { Configure } from './types'
 
 /**
@@ -11,9 +11,5 @@ import type { Configure } from './types'
  */
 export const configure: Configure = (...[options = {}]) => {
   const { serverTheme, plugins, animated } = options
-  configureNative({
-    serverTheme: toPhoneTheme(serverTheme ?? darkTheme) as never,
-    plugins: plugins as readonly NativePlugin[] | undefined,
-    animated,
-  })
+  configureEngine({ serverTheme: toPhoneTheme(serverTheme ?? darkTheme), plugins, animated })
 }
