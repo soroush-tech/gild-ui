@@ -323,7 +323,7 @@ describe('imports', () => {
           kind: 'dependency',
           action: 'add',
           name: '@soroush.tech/styled-system',
-          range: '^6.1.0',
+          range: '6.1.0',
           section: 'dependencies',
         },
       ])
@@ -1679,7 +1679,7 @@ describe('package.json', () => {
         kind: 'dependency',
         action: 'add',
         name: '@soroush.tech/styled-system',
-        range: '^6.1.0',
+        range: '6.1.0',
         section: 'dependencies',
       },
       {
@@ -1919,7 +1919,7 @@ describe('the pieces of the themes (THM-012)', () => {
       kind: 'dependency',
       action: 'add',
       name: '@soroush.tech/styled-system',
-      range: '^6.1.0',
+      range: '6.1.0',
       section: 'dependencies',
     })
   })
@@ -1970,13 +1970,14 @@ describe("the app's own style-prop package", () => {
       }
     ).dependencies.filter((change) => change.name === '@soroush.tech/styled-system')
 
-  it('takes the version Gild UI depends on where it is lower, in the range style the app writes', () => {
+  it('takes exactly the version Gild UI pins where the range starts at it or below, so the app holds one copy', () => {
     expect(raised('6.0.0')).toEqual([
       { kind: 'dependency', action: 'update', name: '@soroush.tech/styled-system', range: '6.1.0' },
     ])
-    expect(raised('^6.0.1', 'devDependencies')[0]).toMatchObject({ range: '^6.1.0' })
-    expect(raised('~6.0.3')[0]).toMatchObject({ range: '~6.1.0' })
-    for (const range of ['^6.1.0', '^6.2.0', 'workspace:*', '>=6.0.0', 'latest'])
+    expect(raised('^6.0.1', 'devDependencies')[0]).toMatchObject({ range: '6.1.0' })
+    expect(raised('~6.0.3')[0]).toMatchObject({ range: '6.1.0' })
+    expect(raised('^6.1.0')[0]).toMatchObject({ range: '6.1.0' })
+    for (const range of ['6.1.0', '^6.2.0', '6.1.1', 'workspace:*', '>=6.0.0', 'latest'])
       expect(raised(range)).toEqual([])
   })
 })

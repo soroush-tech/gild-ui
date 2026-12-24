@@ -103,8 +103,8 @@ things this step has to do.
   of the style props, `declare module '@soroush.tech/styled-system' { interface Register { values:
   'wide' } }`, under a comment that removing it makes them take only the themes' tokens: 2.x took raw
   values (`p="13px"`), and registered themes make the style props strict. Not when the app declares
-  that `Register` already; an app that lists no `@soroush.tech/styled-system` gets it, so the
-  declaration resolves.
+  that `Register` already; an app that lists no `@soroush.tech/styled-system` gets it at exactly the
+  version `@gild-ui/react` pins, so the declaration resolves to the copy Gild UI reads.
 - **The pieces of the themes** (THM-012, `register.ts`): `Theme` is the registered themes then, so in
   the file of the registration and the files it imports by a relative path, `Theme['<key>']` that
   types a value (`const layout: Theme['layout']`, `satisfies Partial<Theme['palette']>`) becomes the
@@ -166,11 +166,13 @@ things this step has to do.
 - **`Theme['components']`** is `ThemeComponents`; the `declare module` of the old theme is the
   core one.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and
-  `@soroush.tech/styled-system` at the version `@gild-ui/react` depends on (`6.1.0`, read from
-  `packages/react/package.json` when the command line is built) where an import reaches them, as the
-  app's `.npmrc` says (the markdown and hooks packages in the range style of the old ones they replace), and an
-  app's own `@soroush.tech/styled-system` raised to that version in its range style (an exact version
-  stays exact), so the app and Gild UI share one copy and its registration; the old markdown and hooks
+  `@soroush.tech/styled-system` where an import reaches them, as the app's `.npmrc` says (the markdown
+  and hooks packages in the range style of the old ones they replace; `@soroush.tech/styled-system`
+  exactly at the version `@gild-ui/react` pins, `6.1.0`, read from `packages/react/package.json` when
+  the command line is built), and an app's own `@soroush.tech/styled-system` at that version or below
+  (`6.0.0`, `^6.1.0`) set to exactly that version, so the app and Gild UI share one copy and its
+  registration (a caret or a tilde would install a newer patch beside Gild UI's pinned one; a range
+  above it, `^6.2.0`, stays); the old markdown and hooks
   packages and every `@emotion/*` package no file names any more after the step (the engine, its server, its Babel
   plugin, its Jest serializer) removed; `react` and
   `react-dom` to `19.2.8` where lower; `jsdom` to `31.0.1` where lower, each in the app's range style, as a style in a cascade

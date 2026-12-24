@@ -502,11 +502,12 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `declare module '...'` and the paths named in comments.
 - **Dependencies.** `@gild-ui/react` takes the place of the design system, in the same section and
   range style;
-  `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and `@soroush.tech/styled-system`
-  (the version `@gild-ui/react` depends on, `6.1.0`) are added where an import reaches them, as your
-  `.npmrc` says (the moved markdown and hooks packages in the style of the ones they replace), and
-  a `@soroush.tech/styled-system` you list is raised to that version, in your range style (`6.0.0`
-  becomes `6.1.0`), so your app and Gild UI share one copy; `@soroush.tech/markdown`, `@soroush.tech/hooks`
+  `@gild-ui/core`, `@gild-ui/hooks` and `@gild-ui/react-markdown` are added where an import reaches
+  them, as your `.npmrc` says (the moved markdown and hooks packages in the style of the ones they
+  replace), and `@soroush.tech/styled-system` at exactly the version `@gild-ui/react` pins, `6.1.0`;
+  a `@soroush.tech/styled-system` you list at that version or below (`6.0.0`, `^6.1.0`) becomes exactly
+  `6.1.0`, so your app and Gild UI share one copy, which the registration of the style props reaches
+  (a caret would install a newer patch beside Gild UI's); `@soroush.tech/markdown`, `@soroush.tech/hooks`
   and every `@emotion/*` package no file names after the step (the engine, its server, its Babel plugin, its
   Jest serializer) are removed; `react` and
   `react-dom` are raised to `19.2.8` where lower, in your range style. An old package a file still reads a file of by
@@ -542,7 +543,8 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   writes it, so `color="brand"` and the other values your themes add type-check. Beside it goes the
   opt-out of the style props, `declare module '@soroush.tech/styled-system' { interface Register {
   values: 'wide' } }`, so `p="13px"` and the other raw values keep working as in 2.x: remove it and the
-  style props take only your themes' tokens. A piece of the themes typed with a key of `Theme`
+  style props take only your themes' tokens. An app that lists no `@soroush.tech/styled-system` gets it
+  at exactly the version `@gild-ui/react` pins, so the declaration resolves to Gild UI's copy. A piece of the themes typed with a key of `Theme`
   (`const layout: Theme['layout'] = ...`), in that file or one it imports, takes the type of its
   scale (`ThemeLayout`): `Theme` is the registered themes now, and the annotation would read the
   themes it is part of. It adds none of this when a file of your app declares `Register` already,
