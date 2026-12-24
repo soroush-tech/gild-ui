@@ -70,7 +70,7 @@ so every name has one path.
 | `@gild-ui/react-native-markdown` | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, as native views and texts; a peer of `@gild-ui/react-native` | `@gild-ui/react-native-markdown/Preview` |
 | `@gild-ui/react-hybrid`          | The components, props and themes of `@gild-ui/react` written once, for the web and React Native; the app's bundler picks the build       | `@gild-ui/react-hybrid/View`             |
 | `@gild-ui/vue-markdown`          | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, in Vue; a peer of `@gild-ui/vue`                             | `@gild-ui/vue-markdown/Preview`          |
-| `@gild-ui/next`                  | `StyleRegistry`, the style registry of the Next.js App Router, re-exported from UmberStyle; `next` is its peer                           | `@gild-ui/next`                          |
+| `@gild-ui/next`                  | `StyleRegistry`, the style registry of the Next.js App Router, re-exported from UmberStyle; `next` and `@gild-ui/react` are its peers    | `@gild-ui/next`                          |
 
 A scope on npm has one level, so a package of a platform is named `@gild-ui/<platform>-<name>`,
 never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`). `@gild-ui/cli`, the command line, sets the family up and moves an app between its versions without being one of its libraries, and `@gild-ui/mcp`, the MCP server, serves the components of the family without being one of its libraries.
@@ -398,7 +398,9 @@ Ask what the hook is about:
   dependency order.
 - **Next.js is its own package.** `@gild-ui/next` holds the style registry of the App Router, so
   `next` is a peer of it alone, and an app that does not use Next.js installs nothing of it; up to
-  0.3 it was the entry `@gild-ui/react/next`.
+  0.3 it was the entry `@gild-ui/react/next`. `@gild-ui/react` is its peer too, so the package
+  manager warns when the two drift apart: a second copy of the engine would leave the registry with
+  nothing to write.
 - **New packages start at `0.1.0`**, with release notes written for that version: what the package is
   and how to use it, not a list of changes against a package it replaces. A package that joins the
   lockstep set starts at the family's version (`@gild-ui/next` at 0.4.0).

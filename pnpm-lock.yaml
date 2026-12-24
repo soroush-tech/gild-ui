@@ -643,6 +643,9 @@ importers:
         specifier: 0.22.0
         version: 0.22.0(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@gild-ui/react':
+        specifier: workspace:*
+        version: link:../react
       '@soroush.tech/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config

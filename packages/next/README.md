@@ -10,12 +10,14 @@ page is styled before any JavaScript runs, with the nonce of the request when th
 style policy.
 
 ```sh
-npm i @gild-ui/next
+npm i @gild-ui/next @gild-ui/react
 ```
 
 It is a package of its own because it needs Next.js, which an app of another framework must not
-install. Its peers are `next` (16.3 or later) and `react`; it is released with the rest of Gild UI, at
-the version of `@gild-ui/react`, and an app installs the two at the same version.
+install. Its peers are `@gild-ui/react`, `next` (16.3 or later) and `react`; it is released with the
+rest of Gild UI, at the version of `@gild-ui/react`, and an app installs the two at the same version -
+the package manager warns when they drift apart, as two copies of the engine would leave the registry
+with nothing to write.
 
 Client component: the registry is one, and a server component renders it, as the root layout does.
 

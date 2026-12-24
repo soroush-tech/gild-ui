@@ -62,10 +62,12 @@
     "@umber-style/next": "0.22.0"
   },
   "peerDependencies": {
+    "@gild-ui/react": "^0.4.0",
     "next": "^16.3.3",
     "react": "^19.2.8"
   },
   "devDependencies": {
+    "@gild-ui/react": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
