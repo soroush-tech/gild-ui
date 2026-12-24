@@ -40,13 +40,14 @@ const left: Record<string, Names> = {
 }
 // What an entry of this package has and the web does not: the plugin types of a phone, the motion
 // driver of the animation library, an entry of its own, the host a phone's portals render into, and
-// the motion hooks only a phone has (the progress of a scroll view and of a timeline) with their types.
+// the motion hooks only a phone has (the progress of a scroll view and of a timeline, a change of layout)
+// with their types.
 const added: Record<string, Names> = {
   './Portal': { values: ['PortalHost'], types: ['PortalHostProps'] },
   './engine': { values: [], types: ['NativeDirection', 'NativePlugin', 'NativePluginContext'] },
   './animated': { values: ['animated'], types: ['AnimatedDriver'] },
   './motion': {
-    values: ['useScrollProgress', 'useTimelineProgress'],
+    values: ['useLayoutTransition', 'useScrollProgress', 'useTimelineProgress'],
     types: [
       'InViewProps',
       'MeasuredProps',
@@ -56,6 +57,8 @@ const added: Record<string, Names> = {
       'NativeAnimateOptions',
       'NativeInView',
       'NativeInViewOptions',
+      'NativeLayoutTransitionOptions',
+      'NativeLayoutTransitionProps',
       'NativeRef',
       'NativeSpringOptions',
       'ScrollProgress',

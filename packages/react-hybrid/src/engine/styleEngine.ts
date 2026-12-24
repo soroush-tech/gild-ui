@@ -7,6 +7,10 @@ import type { HybridTheme } from '@gild-ui/shared/hybrid/theme'
 
 // The transitions of a style, from the engine's motion package, which knows no framework.
 export { animation, transition, transitions } from '@umber-style/motion'
+// The props that make a phone animate a change of layout (none on the web, whose style moves a grid
+// track): from the subpath that loads no animation library, its file for phones under the `react-native`
+// condition.
+export { useLayoutTransition } from '@umber-style/motion/react-hybrid/layout'
 
 export {
   add,

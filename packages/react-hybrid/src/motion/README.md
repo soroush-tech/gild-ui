@@ -1,6 +1,6 @@
 # motion
 
-How an app of the web and a phone animates from one source: the builders of the styling engine's motion package (`animation`, `transition`, `spring`, `stagger`, the easings), its hooks of one shape on both platforms (`useMotionValue`, `useSpringValue`, `useTransformValue`, `useAnimate`, `useInView`, `useToggle`, `useScrollProgress`, `useTimelineProgress`) and `keyframes`. An app never imports the engine's packages; everything it needs to animate is here. **Client component** for the hooks; the builders and `keyframes` return plain style objects and names.
+How an app of the web and a phone animates from one source: the builders of the styling engine's motion package (`animation`, `transition`, `spring`, `stagger`, the easings), its hooks of one shape on both platforms (`useMotionValue`, `useSpringValue`, `useTransformValue`, `useAnimate`, `useInView`, `useToggle`, `useScrollProgress`, `useTimelineProgress`, `useLayoutTransition`) and `keyframes`. An app never imports the engine's packages; everything it needs to animate is here. **Client component** for the hooks; the builders and `keyframes` return plain style objects and names.
 
 ```tsx
 import { styled } from '@gild-ui/react-hybrid'
@@ -26,6 +26,7 @@ A hook returns the same thing on the web and on a phone, so one component runs o
 - **`useAnimate()`** gives `animate(value, to, { duration, delay?, easing? })`, which returns `{ stop, finished }`.
 - **`useInView(options?)`** gives `{ isInView, props }`: spread `props` on the element to watch. Give it `scroll` from `useScrollProgress()` for an element inside a scroll view.
 - **`useScrollProgress()`** gives the `ref`, `onScroll`, `offset` and `progress` of a scroll view, and **`useTimelineProgress(timeline, scroll, range?)`** a scroll or view timeline read from it. The web runs both in JavaScript; a page that is for the web only does better with a timeline in its style (`@gild-ui/react/motion`).
+- **`useLayoutTransition({ duration, easing?, delay?, isOptional?, prop? })`** gives the props that make a phone animate a change of layout, for a size a style changes at once: spread them on each element whose frame changes, the one that gets the new size and the ones it moves. The web's are none, and its style moves the size (a transition of a grid track). A changed `duration`, `easing` or `delay` gives a new transition. A phone takes the transition from the motion driver given to `configure`, and gets no props without one (with a development warning, unless `isOptional: true`). On a `View` or a `Flex` of this package, whose `layout` is the page frame, pass `prop: 'layoutTransition'`: the hook returns its value under that name, and the platform view is given it as `layout`.
 
 ## On a phone
 

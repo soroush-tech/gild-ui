@@ -10,8 +10,8 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 // its file under the `react-native` condition (the binding for phones, and a `ThemeScript` that renders
 // nothing), its animated entry, which loads the animation library, is a driver of the tests, and the
 // vector drawing library is a stand-in that records the props of each drawing. The hybrid entry of the
-// motion package is its file for phones too, and the animation library and its worklets, which its hooks
-// run on, are `@gild-ui/react-native`'s stand-in of them.
+// motion package and its layout subpath are their files for phones too, and the animation library and
+// its worklets, which its hooks run on, are `@gild-ui/react-native`'s stand-in of them.
 const standIn = here('../react-native/vitest.react-native.ts')
 const animatedStandIn = here('./test/animated.ts')
 const svgStandIn = here('./test/svg.tsx')
@@ -29,6 +29,10 @@ const phone: Plugin = {
     if (source === '@umber-style/motion/react-hybrid') {
       const web = await this.resolve(source, importer, { ...options, skipSelf: true })
       return web?.id.replace(/react-hybrid(\.[cm]?js)$/, 'react-hybrid-native$1') ?? null
+    }
+    if (source === '@umber-style/motion/react-hybrid/layout') {
+      const web = await this.resolve(source, importer, { ...options, skipSelf: true })
+      return web?.id.replace(/react-hybrid-layout(\.[cm]?js)$/, 'react-native-layout$1') ?? null
     }
     if (source === 'umber-style/react-hybrid') {
       const binding = await this.resolve('umber-style/react-native', importer, {
