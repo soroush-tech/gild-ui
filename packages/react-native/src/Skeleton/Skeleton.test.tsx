@@ -10,7 +10,7 @@ import {
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { configureWithAnimation } from '../testing/animation'
-import { hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Skeleton } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

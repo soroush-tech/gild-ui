@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '../..'
-import { ThemeProvider } from '../../ThemeProvider'
-import { drawn, forgetDrawings } from '../../testing/svg'
-import { call, hostProps, hostsOf, painted } from '../../../vitest.react-native'
+import { ThemeProvider } from '#src/ThemeProvider'
+import { drawn, forgetDrawings } from '#src/testing/svg'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Alert, AlertTitle } from '..'
 
-vi.mock('../../platform/svg', () => import('../../testing/svg'))
+vi.mock('#src/platform/svg', () => import('#src/testing/svg'))
 
 /** A length of the theme in points, as the binding reads it. */
 const points = (length: string | number) => Number.parseFloat(String(length))

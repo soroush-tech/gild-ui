@@ -4,7 +4,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { Button } from '../Button'
 import { View as GildView } from '../View'
-import { call, hostProps, painted } from '../../vitest.react-native'
+import { call, hostProps, painted } from '#root/vitest.react-native'
 import { hostOf, styled } from './styled'
 
 const renderThemed = (ui: React.ReactNode) =>

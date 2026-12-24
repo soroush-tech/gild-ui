@@ -4,7 +4,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { ButtonGroupContext } from '../../../react/src/ButtonGroup/ButtonGroupContext'
-import { call, Linking, finger, hostProps, painted } from '../../vitest.react-native'
+import { call, Linking, finger, hostProps, painted } from '#root/vitest.react-native'
 import { Button } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

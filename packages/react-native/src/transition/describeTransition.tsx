@@ -6,7 +6,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import type { ComponentType, ReactElement } from 'react'
 import type { TransitionProps } from '../../../react/src/utils/useTransition'
 import { ThemeProvider } from '../ThemeProvider'
-import { hostsOf, painted } from '../../vitest.react-native'
+import { hostsOf, painted } from '#root/vitest.react-native'
 
 type Style = Record<string, unknown>
 

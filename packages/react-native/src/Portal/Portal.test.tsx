@@ -2,7 +2,7 @@ import { StrictMode, useState } from 'react'
 import { act, render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
-import { hostsOf, painted } from '../../vitest.react-native'
+import { hostsOf, painted } from '#root/vitest.react-native'
 import { Portal, PortalHost } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

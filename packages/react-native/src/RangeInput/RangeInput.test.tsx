@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { RangeInput } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

@@ -5,7 +5,7 @@ import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Typography } from '../Typography'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Chip } from '.'
 
 // The font sizes in points, as a phone holds them: the theme writes them with px().

@@ -3,7 +3,7 @@ import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { call, finger, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, finger, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import {
   Table,
   TableBody,

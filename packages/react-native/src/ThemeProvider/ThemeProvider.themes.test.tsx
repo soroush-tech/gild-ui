@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { styled, when, whenScheme } from '..'
-import { painted } from '../../vitest.react-native'
+import { painted } from '#root/vitest.react-native'
 import { useSwitchTheme } from '../useSwitchTheme'
 import { useTheme } from '../useTheme'
 import { View } from '../View'

@@ -2,7 +2,7 @@ import { Children, useMemo, useState } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { accordionGroupShouldForwardProp } from '@gild-ui/shared/styles/AccordionGroup'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '../../platform/overrides'
+import { mergeOverrides } from '#src/platform/overrides'
 import { styled } from '../../../../react/src/style/styled'
 import { useDefaultProps } from '../../../../react/src/theme/hooks/useDefaultProps'
 import type {

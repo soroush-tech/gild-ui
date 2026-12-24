@@ -4,7 +4,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { call, finger, hostProps, hostsOf, Linking, painted } from '../../vitest.react-native'
+import { call, finger, hostProps, hostsOf, Linking, painted } from '#root/vitest.react-native'
 import { Sidebar, SidebarItem } from '.'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))

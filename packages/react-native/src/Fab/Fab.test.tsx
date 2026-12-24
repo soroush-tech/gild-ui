@@ -3,7 +3,7 @@ import { act, render } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { call, finger, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, finger, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Fab } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

@@ -11,7 +11,7 @@ import {
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '../../platform/overrides'
+import { mergeOverrides } from '#src/platform/overrides'
 import { alpha, styled } from '../../../../react/src/style/styled'
 import { useTheme } from '../../../../react/src/styleEngine'
 import { useDefaultProps } from '../../../../react/src/theme/hooks/useDefaultProps'

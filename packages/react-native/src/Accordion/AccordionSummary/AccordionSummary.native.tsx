@@ -5,11 +5,11 @@ import {
 } from '@gild-ui/shared/styles/AccordionSummary'
 import { getRegionId, getSummaryId } from '@gild-ui/shared/styles/Accordion'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '../../platform/overrides'
+import { mergeOverrides } from '#src/platform/overrides'
 import { styled } from '../../../../react/src/style/styled'
 import { useDefaultProps } from '../../../../react/src/theme/hooks/useDefaultProps'
 import type { AccordionSummaryProps } from '../../../../react/src/Accordion/AccordionSummary/AccordionSummary.types'
-import { Icon } from '../../Icon'
+import { Icon } from '#src/Icon'
 import { useAccordion } from '../AccordionContext'
 
 // The phone's AccordionSummary, over the same props as the web's: a platform `Pressable` in a view

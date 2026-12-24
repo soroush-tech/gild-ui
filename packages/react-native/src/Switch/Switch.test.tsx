@@ -7,7 +7,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Switch } from '.'
 
 /** A length of the theme in points, as the binding reads it. */

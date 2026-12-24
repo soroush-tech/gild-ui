@@ -5,7 +5,7 @@ import type { PopoverActions } from '@gild-ui/shared/props/Popover'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Popover, type PopoverProps } from '.'
 
 type Measure = (x: number, y: number, width: number, height: number) => void

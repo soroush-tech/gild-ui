@@ -9,7 +9,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { configureWithAnimation } from '../testing/animation'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { LinearProgress } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

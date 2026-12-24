@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { get } from '@soroush.tech/styled-system'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '../../platform/overrides'
+import { mergeOverrides } from '#src/platform/overrides'
 import { styled } from '../../../../react/src/style/styled'
 import type { AlertTitleProps } from '../../../../react/src/Alert/AlertTitle/AlertTitle.types'
 import { AlertToneContext, type AlertTone } from '../AlertContext'

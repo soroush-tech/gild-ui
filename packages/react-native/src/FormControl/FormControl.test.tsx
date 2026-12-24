@@ -5,7 +5,7 @@ import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { TextInput } from '../TextInput'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import {
   FormControl,
   FormControlContext,

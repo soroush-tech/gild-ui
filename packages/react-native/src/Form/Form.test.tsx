@@ -4,7 +4,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Button } from '../Button'
-import { call, hostProps, painted } from '../../vitest.react-native'
+import { call, hostProps, painted } from '#root/vitest.react-native'
 import { Form, FormContext, type FormContextValue } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

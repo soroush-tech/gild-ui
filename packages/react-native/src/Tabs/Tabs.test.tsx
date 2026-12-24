@@ -9,7 +9,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Direction } from '../Direction'
 import { configure } from '../engine'
 import { configureWithAnimation } from '../testing/animation'
-import { call, forgetHosts, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, forgetHosts, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import {
   Tab,
   TabContext,

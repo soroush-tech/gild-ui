@@ -3,7 +3,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { FormControl, useFormControl } from '../FormControl'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { FormHelperText } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

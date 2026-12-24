@@ -25,6 +25,8 @@ const platform: Plugin = {
 
 export default defineConfig({
   plugins: [platform],
+  // The aliases are the `paths` of tsconfig.json, read by Vite (the `imports` skill).
+  resolve: { tsconfigPaths: true },
   test: {
     globals: true,
     environment: 'jsdom',

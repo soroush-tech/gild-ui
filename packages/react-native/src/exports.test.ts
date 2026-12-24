@@ -1,4 +1,4 @@
-import { exportList, loadEntries, type Names } from '../../contract/src/entryTests'
+import { exportList, loadEntries, type Names } from '#contract/entryTests'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
 vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))

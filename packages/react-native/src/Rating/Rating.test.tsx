@@ -7,7 +7,7 @@ import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Rating } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

@@ -4,7 +4,7 @@ import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { configureWithAnimation } from '../testing/animation'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { CircularProgress } from '.'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))

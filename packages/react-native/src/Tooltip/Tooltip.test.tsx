@@ -4,7 +4,7 @@ import { act, render } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Tooltip, TooltipGroup, type TooltipProps } from '.'
 
 type Measure = (x: number, y: number, width: number, height: number) => void

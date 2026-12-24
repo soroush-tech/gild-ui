@@ -1,4 +1,4 @@
-import { painted } from '../../../vitest.react-native'
+import { painted } from '#root/vitest.react-native'
 import { accordionPartCases, renderAccordionPart } from '../accordionPartCases'
 import { AccordionDetails } from '.'
 

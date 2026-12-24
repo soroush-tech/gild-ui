@@ -4,7 +4,7 @@ import { alpha } from '@umber-style/react-native'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { ButtonGroup } from '../ButtonGroup'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { ToggleButton } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

@@ -8,11 +8,11 @@ import {
   getSummaryId,
   type AccordionStyleProps,
 } from '@gild-ui/shared/styles/Accordion'
-import { mergeOverrides } from '../../platform/overrides'
+import { mergeOverrides } from '#src/platform/overrides'
 import { styled } from '../../../../react/src/style/styled'
 import { useDefaultProps } from '../../../../react/src/theme/hooks/useDefaultProps'
 import type { AccordionProps } from '../../../../react/src/Accordion/Accordion/Accordion.types'
-import { Collapse } from '../../Collapse'
+import { Collapse } from '#src/Collapse'
 import {
   AccordionContext,
   AccordionGroupContext,

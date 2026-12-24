@@ -10,7 +10,7 @@ import {
   mountTransition,
   tick,
 } from '../transition/describeTransition'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import type { CollapseProps } from '../../../react/src/Collapse/Collapse.types'
 import { Collapse } from '.'
 

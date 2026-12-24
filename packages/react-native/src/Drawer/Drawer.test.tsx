@@ -3,7 +3,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Drawer, DrawerToggle, type DrawerProps } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) => {

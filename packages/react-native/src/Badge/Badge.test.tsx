@@ -3,7 +3,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Button } from '../Button'
-import { hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Badge } from '.'
 
 /** A length of the theme in points, as the binding reads it. */

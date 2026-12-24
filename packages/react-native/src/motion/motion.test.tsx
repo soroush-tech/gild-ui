@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { keyframes as rootKeyframes, styled } from '..'
 import { configureWithAnimation } from '../testing/animation'
-import { painted } from '../../vitest.react-native'
+import { painted } from '#root/vitest.react-native'
 import * as motion from '.'
 
 // `@gild-ui/react-native/motion`: the builders of the engine's motion package, its hooks for phones

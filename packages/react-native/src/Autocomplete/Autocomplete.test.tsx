@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Autocomplete } from '.'
 import type { AutocompleteProps } from '.'
 

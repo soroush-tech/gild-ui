@@ -6,7 +6,7 @@ import { useTheme } from '../useTheme'
 import { ThemeProvider } from '../ThemeProvider'
 import { Typography } from '../Typography'
 import { Direction } from '../Direction'
-import { hostsOf, painted } from '../../vitest.react-native'
+import { hostsOf, painted } from '#root/vitest.react-native'
 import * as engine from '.'
 
 const { configure } = engine

@@ -6,7 +6,7 @@ import { PortalHost } from '../Portal'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { MenuItem } from '../MenuItem'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Select } from '.'
 import type { SelectProps } from '.'
 

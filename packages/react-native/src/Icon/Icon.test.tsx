@@ -3,7 +3,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { Icon, icons, type IconName } from '.'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))

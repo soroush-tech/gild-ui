@@ -6,7 +6,7 @@ import type { TransitionProps } from '../../../react/src/utils/useTransition'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Snackbar, useAutoHide, type SnackbarProps } from '.'
 
 const standard = darkTheme.transitions.duration.standard

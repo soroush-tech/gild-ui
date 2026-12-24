@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { Flex } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
