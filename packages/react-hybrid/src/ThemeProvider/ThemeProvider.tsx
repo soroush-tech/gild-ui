@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, createElement, useContext, type ReactElement, type ReactNode } from 'react'
+import { createContext, useContext, type ReactElement, type ReactNode } from 'react'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
 import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
@@ -98,17 +98,25 @@ export function ThemeProvider({
   const served = useServedTheme(useContext(Nesting))
   const derivedDefaults = defaults ? sameDefaults(defaults) : noDefaults
   // With themes every theme is on the page (on a phone, in memory) and the engine shows the chosen one.
-  const props = themes
-    ? {
-        ...set,
-        themes: allWithDefaults(themes, derivedDefaults),
-        theme,
-        colorSchemes: colorSchemesOf(themes, colorSchemes),
-      }
-    : { theme: withDefaults(served ?? given ?? darkTheme, derivedDefaults), isRoot }
-  return createElement(
-    Nesting.Provider,
-    { value: true },
-    createElement(EngineThemeProvider, props as never, children)
+  return (
+    <Nesting.Provider value>
+      {themes ? (
+        <EngineThemeProvider
+          {...set}
+          themes={allWithDefaults(themes, derivedDefaults)}
+          theme={typeof theme === 'string' ? theme : undefined}
+          colorSchemes={colorSchemesOf(themes, colorSchemes)}
+        >
+          {children}
+        </EngineThemeProvider>
+      ) : (
+        <EngineThemeProvider
+          theme={withDefaults(served ?? given ?? darkTheme, derivedDefaults)}
+          isRoot={isRoot}
+        >
+          {children}
+        </EngineThemeProvider>
+      )}
+    </Nesting.Provider>
   )
 }

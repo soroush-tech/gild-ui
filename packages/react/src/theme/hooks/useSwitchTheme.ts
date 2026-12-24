@@ -12,11 +12,14 @@ import type { RegisteredThemes, SwitchTheme } from '@gild-ui/shared/theme/themeS
  * `useSwitchTheme<typeof themes>()`.
  *
  * The name is undefined on a server and while the page hydrates, then the one `ThemeScript` applied;
- * under a provider given `theme`, that name after mount.
+ * under a provider given `theme`, that name after mount; `'system'` while the switch follows the system's
+ * colour scheme, which `setTheme('system')` returns to where the provider follows it.
  * `setTheme` stores the choice in `localStorage` and writes the name on `<html>` (the provider's element
  * with a key): the page switches through CSS, so no styled component renders again; what reads the name
  * or `useTheme()` does.
  */
-export const useSwitchTheme: <Themes extends object = RegisteredThemes>(
+export function useSwitchTheme<Themes extends object = RegisteredThemes>(
   switchKey?: string
-) => SwitchTheme<Themes> = engineUseSwitchTheme
+): SwitchTheme<Themes> {
+  return engineUseSwitchTheme<Themes>(switchKey)
+}

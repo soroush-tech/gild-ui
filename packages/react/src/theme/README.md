@@ -28,15 +28,15 @@ import { ThemeProvider } from '@gild-ui/react'
 
 Given all of the app's themes:
 
-| Prop           | Type                            | Default          | Description                                                                                  |
-| -------------- | ------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
-| `themes`       | `{ [name]: Theme }`             | -                | Every theme, by name (`defineThemes`'s result); `system` is no name.                         |
-| `defaultTheme` | a name, or `'system'`           | -                | The name shown while none is chosen; required on the outermost provider.                     |
-| `switchKey`    | `string`                        | -                | A provider inside another one: a switch of its own, which `useSwitchTheme(switchKey)` reads. |
-| `colorSchemes` | `{ [name]: 'light' \| 'dark' }` | each theme's own | The colour scheme of a name, where it is not its theme's `colorScheme`.                      |
-| `system`       | `{ light, dark }`               | `light`, `dark`  | The names `'system'` picks.                                                                  |
-| `attribute`    | `` `data-${string}` ``          | `data-theme`     | The attribute of `<html>` that holds the name.                                               |
-| `storageKey`   | `string`                        | `umber-theme`    | The `localStorage` key of the choice.                                                        |
+| Prop           | Type                            | Default          | Description                                                                                                                                           |
+| -------------- | ------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `themes`       | `{ [name]: Theme }`             | -                | Every theme, by name (`defineThemes`'s result); `system` is no name.                                                                                  |
+| `defaultTheme` | a name, or `'system'`           | see description  | The name shown while none is chosen; the outermost provider's is `'system'` with `system`, else the first name.                                       |
+| `switchKey`    | `string`                        | -                | A provider inside another one: a switch of its own, which `useSwitchTheme(switchKey)` reads.                                                          |
+| `colorSchemes` | `{ [name]: 'light' \| 'dark' }` | each theme's own | The colour scheme of a name, where it is not its theme's `colorScheme`.                                                                               |
+| `system`       | `true`, or `{ light, dark }`    | -                | Follows the system's colour scheme: `true` for `light` and `dark`, or the names `'system'` picks. Without it only `defaultTheme="system"` follows it. |
+| `attribute`    | `` `data-${string}` ``          | `data-theme`     | The attribute of `<html>` that holds the name.                                                                                                        |
+| `storageKey`   | `string`                        | `umber-theme`    | The `localStorage` key of the choice.                                                                                                                 |
 
 When `defaults` is provided, the provider merges it into the theme via `createTheme(theme, { defaults })` (memoized). Otherwise the theme passes through untouched.
 

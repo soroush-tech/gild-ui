@@ -22,11 +22,12 @@ export type RegisteredThemes = Register extends { themes: infer Themes extends o
 
 /**
  * What `useSwitchTheme` returns in React: the chosen name (undefined on a server and while the page
- * hydrates) and the function that chooses another.
+ * hydrates, `'system'` while the switch follows the system's colour scheme) and the function that chooses
+ * another, or `'system'` to follow the system again.
  */
 export type SwitchTheme<Themes = RegisteredThemes> = readonly [
-  name: ThemeName<Themes> | undefined,
-  setTheme: (name: ThemeName<Themes>) => void,
+  name: ThemeName<Themes> | 'system' | undefined,
+  setTheme: (name: ThemeName<Themes> | 'system') => void,
 ]
 
 /** The colour scheme of a theme. */
@@ -48,8 +49,9 @@ export interface ThemeSetOptions<Themes extends NamedThemes> {
       : ProviderTheme & Exact<Themes[K], Theme>
   }
   /**
-   * The name shown while nothing is chosen, or `'system'` to follow the system's colour scheme. Required on
-   * the outermost provider and on one with a `switchKey`; a provider inside another one with themes takes
+   * The name shown while nothing is chosen, or `'system'` to follow the system's colour scheme. The
+   * outermost provider may leave it out: it is `'system'` when `system` is given, else the first name of
+   * `themes`. Required on a provider with a `switchKey`; a provider inside another one with themes takes
    * the default of the switch above.
    */
   defaultTheme?: NoInfer<ThemeName<Themes>> | 'system'
@@ -65,8 +67,14 @@ export interface ThemeSetOptions<Themes extends NamedThemes> {
    * another scheme than its theme says.
    */
   colorSchemes?: { readonly [K in NoInfer<ThemeName<Themes>>]?: Scheme }
-  /** The names that `'system'` picks for a light and a dark preference. Default `light` and `dark`. */
-  system?: { readonly light: NoInfer<ThemeName<Themes>>; readonly dark: NoInfer<ThemeName<Themes>> }
+  /**
+   * Turns on following the system's colour scheme: `true` for the themes named `light` and `dark`, or the
+   * two names that a light and a dark preference pick. Left out, the system is followed only with
+   * `defaultTheme="system"`, and a provider inside another one takes it from the switch above.
+   */
+  system?:
+    | boolean
+    | { readonly light: NoInfer<ThemeName<Themes>>; readonly dark: NoInfer<ThemeName<Themes>> }
   /** The attribute of `<html>` (or of the provider's element, with a `switchKey`) that holds the name. Default `data-theme`. */
   attribute?: `data-${string}`
   /** The `localStorage` key of the stored choice. Default `umber-theme` (`umber-theme:<switchKey>` with a `switchKey`). */

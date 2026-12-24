@@ -15,10 +15,13 @@ export const animationDriver: AnimatedDriver = {
     reduce: (style) =>
       Object.fromEntries(Object.entries(style).filter(([key]) => !isMotionKey(key))),
     wrap: (component) => component,
+    isAnimated: vi.fn().mockReturnValue(false),
     // No shared value in these tests.
     useValue: vi.fn(),
     isValue: vi.fn().mockReturnValue(false),
   }),
+  // The layout transition of a change of layout: its timing, a new object each time, as the library's.
+  layoutTransition: vi.fn((timing) => ({ ...timing })),
 }
 
 /** Configures the binding as `configure` does, with the motion driver of the tests on. */

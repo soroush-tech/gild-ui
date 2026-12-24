@@ -5,11 +5,12 @@ import type { RegisteredThemes, ThemeName } from '@gild-ui/shared/theme/themeSet
 
 /**
  * What `useSwitchTheme` returns in Vue: a ref of the chosen name (undefined on a server and until the
- * component is mounted) and the function that chooses another.
+ * component is mounted, `'system'` while the switch follows the system's colour scheme) and the function
+ * that chooses another, or `'system'` to follow the system again.
  */
 export type SwitchTheme<Themes = RegisteredThemes> = readonly [
-  name: Readonly<Ref<ThemeName<Themes> | undefined>>,
-  setTheme: (name: ThemeName<Themes>) => void,
+  name: Readonly<Ref<ThemeName<Themes> | 'system' | undefined>>,
+  setTheme: (name: ThemeName<Themes> | 'system') => void,
 ]
 
 /**
@@ -19,6 +20,8 @@ export type SwitchTheme<Themes = RegisteredThemes> = readonly [
  * the page switches through CSS, so no styled component renders again. The names are the registered
  * themes', or those of `useSwitchTheme<typeof themes>()`.
  */
-export const useSwitchTheme: <Themes extends object = RegisteredThemes>(
+export function useSwitchTheme<Themes extends object = RegisteredThemes>(
   switchKey?: string
-) => SwitchTheme<Themes> = engineUseSwitchTheme
+): SwitchTheme<Themes> {
+  return engineUseSwitchTheme<Themes>(switchKey)
+}
