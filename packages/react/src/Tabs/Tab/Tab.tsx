@@ -3,11 +3,11 @@
 import { useContext, type KeyboardEvent, type MouseEvent } from 'react'
 import { Icon } from '#src/Icon'
 import { Tooltip } from '#src/Tooltip'
-import { styled } from '#src/style/styled'
-import { mergeOverrides } from '#overrides'
-import type { TabProps } from './Tab.types'
-import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
-import { TabIndexContext, useTabsContext } from '../TabsContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { TabIndexContext, useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import { dir, keep } from '@umber-style/rtl'
 import {
   tabCloseStyles,
@@ -20,7 +20,7 @@ import {
   type TabStyleProps,
 } from '@gild-ui/shared/styles/Tab'
 
-export type { TabIconPosition, TabProps } from './Tab.types'
+export type { TabIconPosition, TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
 
 const shouldForwardProp = tabShouldForwardProp
 

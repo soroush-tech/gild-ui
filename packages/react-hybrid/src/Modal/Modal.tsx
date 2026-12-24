@@ -10,7 +10,7 @@ import { styled } from '../style/styled'
 import { View } from '../View'
 import { modalBackdropStyles, modalContentStyles, modalRootStyles } from './Modal.styles'
 import { useModal } from './useModal'
-import type { ModalCloseReason, ModalProps } from '../../../react/src/Modal/Modal.types'
+import type { ModalCloseReason, ModalProps } from '@gild-ui/react-core/Modal/Modal.types'
 
 const ModalRoot = styled(View, {
   name: 'Modal',

@@ -3,7 +3,7 @@ import { useState, type SVGProps } from 'react'
 import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
 import { appBarArgTypes, appBarControls } from '@gild-ui/shared/stories/AppBar'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { StyleSheet } from '../style/styled'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 
 const statusStyles = StyleSheet.create({
@@ -13,11 +13,11 @@ const statusStyles = StyleSheet.create({
 
 import { Avatar } from '../Avatar'
 import { Icon } from '../Icon'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Link } from '../Link'
-import { Typography } from '../Typography'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { Switch } from '../Switch'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { AppBar } from './AppBar'
 
 // Story-local copies of the app's sun/moon assets - the package has no svgr pipeline.

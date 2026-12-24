@@ -5,7 +5,7 @@ import {
   type NativePlugin,
 } from '@umber-style/react-native'
 import type { Register } from '@gild-ui/core/theme'
-import type { ConfigureOptions as WebConfigureOptions } from '../../../react/src/engine/configure'
+import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react-core/engine/configure.types'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 
 /**

@@ -1,6 +1,6 @@
 ---
 name: imports
-description: How a file in packages/ names another file of the repo - `./x` and `../x` stay relative, anything that climbs more than one folder goes through an alias (`#src/...` for the package's own sources, `#root/...` for its other files, both in the `imports` of its package.json; another package by its name; `#contract/...` and the single-file maps in tsconfig.json `paths`, copied into `imports` by `pnpm gen:import-aliases`), what stays relative (a package.json, React's sources from its siblings until 0.5), and how tsc, Vite, Vitest, Storybook, tsdown and the lint rule read them. Use when writing or reviewing an import, adding a package, or touching a package.json `imports`, a tsconfig.json `paths`, vitest.config.ts, .storybook/main.ts, tsdown.config.ts or the oxlint configs.
+description: How a file in packages/ names another file of the repo - `./x` and `../x` stay relative, anything that climbs more than one folder goes through an alias (`#src/...` for the package's own sources, `#root/...` for its other files, both in the `imports` of its package.json; another package by its name; `#contract/...` and the single-file maps in tsconfig.json `paths`, copied into `imports` by `pnpm gen:import-aliases`), what stays relative (a package.json), how the React packages reach the code they share (`@gild-ui/react-core`, by name), and how tsc, Vite, Vitest, Storybook, tsdown and the lint rule read them. Use when writing or reviewing an import, adding a package, or touching a package.json `imports`, a tsconfig.json `paths`, vitest.config.ts, .storybook/main.ts, tsdown.config.ts or the oxlint configs.
 paths: 'packages/**'
 metadata:
   internal: true
@@ -23,24 +23,20 @@ import type { Theme } from '@gild-ui/core/theme' // another package: by its name
 The same holds for `export ... from`, `import()`, `vi.mock()` and `import type`. The lint rule
 (below) catches every form but `vi.mock()`.
 
-Two things stay relative at any depth:
-
-- **A package.json** (`import { version } from '../../package.json'`, `'../../react/package.json'`). It
-  needs no alias.
-- **React's sources, from `@gild-ui/react-hybrid`, `@gild-ui/react-native` and
-  `@gild-ui/react-native-markdown`** (`'../../../react/src/style/styled'`,
-  `export type * from '../../../react/src/Button/Button.types'`), until 0.5 (the plan below).
+One thing stays relative at any depth: **a package.json** (`import { version } from
+'../../package.json'`, `'../../react/package.json'`). It needs no alias.
 
 ## The aliases
 
-| Alias                    | Names                                                                      | Kept in                                                                            |
-| ------------------------ | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `#src/...`               | the package's own `src/`                                                   | `package.json` `imports`: `"#src/*"` (the form below)                              |
-| `#root/...`              | the package's own files outside `src/` (`test/`, `vitest.react-native.ts`) | `package.json` `imports`: `"#root/*"` (the form below)                             |
-| `@gild-ui/<package>/...` | another package of the family, by its public entries                       | its `exports` (in the workspace they point at `./src`)                             |
-| `@gild-ui/shared/...`    | the framework-neutral sources, a dependency of each package that uses them | `tsconfig.json` `paths`: `"@gild-ui/shared/*": ["../shared/src/*"]`                |
-| `#contract/...`          | the private contract's shared entry tests                                  | `tsconfig.json` `paths`: `"#contract/*": ["../contract/src/*"]`, copied to imports |
-| `#react-native-stand-in` | react-native's stand-in of `react-native`, in react-hybrid's tests         | react-hybrid's `tsconfig.json` `paths` (one file), copied to `imports`             |
+| Alias                     | Names                                                                      | Kept in                                                                            |
+| ------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `#src/...`                | the package's own `src/`                                                   | `package.json` `imports`: `"#src/*"` (the form below)                              |
+| `#root/...`               | the package's own files outside `src/` (`test/`, `vitest.react-native.ts`) | `package.json` `imports`: `"#root/*"` (the form below)                             |
+| `@gild-ui/<package>/...`  | another package of the family, by its public entries                       | its `exports` (in the workspace they point at `./src`)                             |
+| `@gild-ui/shared/...`     | the framework-neutral sources, a dependency of each package that uses them | `tsconfig.json` `paths`: `"@gild-ui/shared/*": ["../shared/src/*"]`                |
+| `@gild-ui/react-core/...` | the React code the React packages share, a dependency of each              | `tsconfig.json` `paths`: `"@gild-ui/react-core/*": ["../react-core/src/*"]`        |
+| `#contract/...`           | the private contract's shared entry tests                                  | `tsconfig.json` `paths`: `"#contract/*": ["../contract/src/*"]`, copied to imports |
+| `#react-native-stand-in`  | react-native's stand-in of `react-native`, in react-hybrid's tests         | react-hybrid's `tsconfig.json` `paths` (one file), copied to `imports`             |
 
 The single-file maps keep their names and places: `#overrides`, `#theme-components` (`paths`, and
 `imports` where the package has them). The docs app has `#repo/...` for the repository's root
@@ -54,8 +50,9 @@ it, resolving an alias with its `aliasTarget` (`paths` of the nearest tsconfig.j
 ## `#src` and `#root` live in package.json
 
 tsc reads **one** `paths` per program, and the sources of a package are compiled by other programs too
-(`@gild-ui/react`'s by react-hybrid, react-native, react-markdown, react-native-markdown, lab, story-demo
-and the Next fixture; story-demo's by `apps/docs`). A `src/*` in `paths` would resolve against whichever
+(`@gild-ui/react-core`'s by react, react-hybrid, react-native and react-native-markdown; `@gild-ui/react`'s
+by react-markdown, lab, story-demo and the Next fixture; story-demo's by `apps/docs`). A `src/*` in
+`paths` would resolve against whichever
 program compiles the file. Node's subpath `imports` are read from the `package.json` nearest to the
 importing file, by tsc, Vite, rolldown, tsdown and Next alike. The form:
 
@@ -120,35 +117,33 @@ for both.
 `paths` or `imports`, run `vitest --no-fsModuleCache` once, or `vitest --clearCache`, or a test keeps the
 old target.
 
-## React's sources stay relative until 0.5
+## The React code the React packages share: `@gild-ui/react-core`
 
-react-hybrid, react-native and react-native-markdown compile React's prop types and some of its internals
-(`style/styled`, `styleEngine`, `theme/hooks/useDefaultProps`, the contexts, the logic hooks,
-`utils/useTransition`) into their own builds, by relative path. Not by `@gild-ui/react/<Name>`, which
-was tried: a file reached by a package name is an external library file for tsc, so
+react-hybrid, react-native and react-native-markdown take React's prop types (`<Name>.types`) and the
+React code they share with `@gild-ui/react` (`style/styled`, `styleEngine`, `theme/hooks/useDefaultProps`,
+the contexts, the logic hooks, `utils/useTransition`, `Typography`, `View`, `Flex`, ...) from
+`@gild-ui/react-core`, by name: `import { styled } from '@gild-ui/react-core/style/styled'`. No package
+imports `packages/react/src` but `@gild-ui/react` itself (the guard `react-sources`).
 
-- `tsc` checks the whole entry it lands on, React's component files included, under the importing
-  package's `#overrides`, and fails (react-hybrid 268 errors, react-native 172, for the `.types` of each
-  entry);
-- tsdown's declaration build gets no declaration for it (`tsgo did not generate a declaration file for
-  packages/react/src/Grow/index.ts`).
-
-The lint rule allows exactly these: `packages/eslint-config/.oxlintrc.react-sources.json`, extended by
-the three packages only, adds `!**/react/src/**` to the pattern.
-
-The plan for 0.5: React's shared types and internals move to a published `@gild-ui/react-core`, and
-`@gild-ui/shared` is published too; the three packages then import both by name, and the override goes.
+Each of them maps the name to the sources in its `tsconfig.json` `paths`
+(`"@gild-ui/react-core/*": ["../react-core/src/*"]`), as for `@gild-ui/shared`. A file reached through a
+package's `exports` is an external library file for tsc: tsdown's declaration build gets no declaration
+for it (`tsgo did not generate a declaration file`), and the declarations must compile the types in (the
+next section). Through `paths` it is a source file of the program, checked under the importing
+package's `#overrides`, so a `<Name>.types` takes that package's `style`.
 
 ## The declarations must still inline React's types
 
-`@gild-ui/react-hybrid`, `@gild-ui/react-native` and `@gild-ui/vue` ship React's (or shared's) prop types
-compiled into their own declarations; their code imports `@gild-ui/shared` by name, a dependency. After
-any change to imports, `imports` or `paths`, build and check that no built file names an alias, a source
-path or `@gild-ui/react`, and no declaration names `@gild-ui/shared`:
+`@gild-ui/react`, `@gild-ui/react-hybrid`, `@gild-ui/react-native` and `@gild-ui/vue` ship React's (or
+shared's) prop types compiled into their own declarations (`deps.dts.alwaysBundle` of their
+`tsdown.config.ts`), each with its own `#overrides` and `#theme-components`; their code imports
+`@gild-ui/shared` and `@gild-ui/react-core` by name, dependencies. After any change to imports, `imports`
+or `paths`, build and check that no built file names an alias, a source path or `@gild-ui/react`, and no
+declaration names `@gild-ui/shared` or `@gild-ui/react-core`:
 
 ```sh
 pnpm build && grep -rlE "from ['\"](#|\.\./\.\./|src/|@gild-ui/react['\"/])" dist   # prints nothing
-grep -rlE "from ['\"]@gild-ui/shared" dist --include='*.d.?ts'                    # prints nothing
+grep -rlE "from ['\"]@gild-ui/(shared|react-core)" dist --include='*.d.?ts'      # prints nothing
 ```
 
 and compare `dist` with a build from before the change (a declaration moving to a shared chunk is the

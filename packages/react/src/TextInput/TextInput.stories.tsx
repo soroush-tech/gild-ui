@@ -2,8 +2,8 @@ import { useState, type ChangeEvent } from 'react'
 import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
 import { m, p, width, minWidth, maxWidth } from '../utils/test/storiesArgs'
 import { textInputArgTypes, textInputControls } from '@gild-ui/shared/stories/TextInput'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { TextInput } from './TextInput'
 
 const meta: Meta<typeof TextInput> = {

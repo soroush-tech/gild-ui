@@ -1,2 +1,2 @@
 export * from './Fab'
-export * from './Fab.types'
+export type * from '@gild-ui/react-core/Fab/Fab.types'

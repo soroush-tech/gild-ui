@@ -1,16 +1,16 @@
 'use client'
 
 import { useContext } from 'react'
-import { TableContext } from '../TableContext'
-import { styled } from '#src/style/styled'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   tableRowShouldForwardProp,
   tableRowStyles,
   tableRowSystemProps,
 } from '@gild-ui/shared/styles/TableRow'
-import type { TableRowProps } from './TableRow.types'
+import type { TableRowProps } from '@gild-ui/react-core/Table/TableRow/TableRow.types'
 
-export type { TableRowProps } from './TableRow.types'
+export type { TableRowProps } from '@gild-ui/react-core/Table/TableRow/TableRow.types'
 
 // Hover/selected fill the row from the palette (like Button): the light shade on
 // hover, the dark shade when selected, both paired with the palette's contrastText.

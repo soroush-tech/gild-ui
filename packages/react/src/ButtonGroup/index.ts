@@ -1,3 +1,3 @@
 export * from './ButtonGroup'
-export * from './ButtonGroupContext'
-export * from './ButtonGroup.types'
+export * from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
+export type * from '@gild-ui/react-core/ButtonGroup/ButtonGroup.types'

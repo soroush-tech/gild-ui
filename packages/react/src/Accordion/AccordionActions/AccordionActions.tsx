@@ -1,12 +1,12 @@
 'use client'
 
-import { styled } from '#src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   accordionActionsShouldForwardProp,
   accordionActionsStyles,
 } from '@gild-ui/shared/styles/AccordionActions'
 import { useAccordion } from '../AccordionContext'
-import type { AccordionActionsProps } from './AccordionActions.types'
+import type { AccordionActionsProps } from '@gild-ui/react-core/Accordion/AccordionActions/AccordionActions.types'
 
 const ActionsRoot = styled('div', {
   name: 'AccordionActions',

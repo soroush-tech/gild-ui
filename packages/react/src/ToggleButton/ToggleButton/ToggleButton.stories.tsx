@@ -4,7 +4,7 @@ import { Icon } from '#src/Icon'
 import { exampleArgs } from '#src/utils/test/renderExample'
 import { ToggleButton, type ToggleButtonProps } from './ToggleButton'
 import { ToggleButtonGroup } from '../ToggleButtonGroup'
-import type { ToggleButtonValue } from '../ToggleButtonGroupContext'
+import type { ToggleButtonValue } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
 import { toggleButtonCatalog } from '@gild-ui/core/catalog/entries'
 import { toggleButtonArgTypes, toggleButtonControls } from '@gild-ui/shared/stories/ToggleButton'
 

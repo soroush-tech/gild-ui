@@ -9,9 +9,9 @@ import {
   type AccordionStyleProps,
 } from '@gild-ui/shared/styles/Accordion'
 import { mergeOverrides } from '#src/platform/overrides'
-import { styled } from '../../../../react/src/style/styled'
-import { useDefaultProps } from '../../../../react/src/theme/hooks/useDefaultProps'
-import type { AccordionProps } from '../../../../react/src/Accordion/Accordion/Accordion.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import type { AccordionProps } from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'
 import { Collapse } from '#src/Collapse'
 import {
   AccordionContext,

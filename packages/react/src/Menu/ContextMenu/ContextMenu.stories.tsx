@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Flex } from '#src/Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import type { MenuItemData } from '../MenuItems'
-import { Typography } from '#src/Typography'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { exampleArgs } from '#src/utils/test/renderExample'
 import { contextMenuCatalog } from '@gild-ui/core/catalog/entries'
 import {

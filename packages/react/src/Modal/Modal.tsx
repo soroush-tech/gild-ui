@@ -1,10 +1,10 @@
 'use client'
 
-import { styled } from '../style/styled'
-import type { ModalProps, ModalScroll } from './Modal.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { ModalProps, ModalScroll } from '@gild-ui/react-core/Modal/Modal.types'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { modalRootStyles, modalShouldForwardProp } from '@gild-ui/shared/styles/Modal'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { Portal } from '../Portal'
 import { Backdrop } from '../Backdrop'
 import { FocusTrap } from '../FocusTrap'

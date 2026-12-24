@@ -2,7 +2,7 @@
 
 import { panelToggleProps } from '../base/popoverPanel'
 import { Button } from '../Button'
-import type { DrawerToggleProps } from '../../../react/src/Drawer/Drawer.types'
+import type { DrawerToggleProps } from '@gild-ui/react-core/Drawer/Drawer.types'
 
 /**
  * The button that shows, hides or toggles a `Drawer`: by the HTML `popovertarget` attribute on the web,

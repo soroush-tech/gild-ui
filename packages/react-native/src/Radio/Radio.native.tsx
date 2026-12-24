@@ -3,10 +3,10 @@ import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { radioShouldForwardProp } from '@gild-ui/shared/styles/Radio'
 import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useFormControl } from '../../../react/src/FormControl'
-import type { RadioColor, RadioProps, RadioSize } from '../../../react/src/Radio/Radio.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import type { RadioColor, RadioProps, RadioSize } from '@gild-ui/react-core/Radio/Radio.types'
 import {
   changeEvent,
   controlIconStyles,

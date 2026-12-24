@@ -6,7 +6,7 @@ import { mergeOverrides } from '#src/style/overrides'
 import { styled } from '#src/style/styled'
 import { useAccordion } from '../AccordionContext'
 import { accordionDetailsStyles, type AccordionDetailsStyleProps } from './AccordionDetails.styles'
-import type { AccordionDetailsProps } from '../../../../react/src/Accordion/AccordionDetails/AccordionDetails.types'
+import type { AccordionDetailsProps } from '@gild-ui/react-core/Accordion/AccordionDetails/AccordionDetails.types'
 
 const DetailsRoot = styled(BaseView, {
   name: 'AccordionDetails',

@@ -1,1 +1,1 @@
-export { styled } from '../style/styled'
+export { styled } from '@gild-ui/react-core/style/styled'

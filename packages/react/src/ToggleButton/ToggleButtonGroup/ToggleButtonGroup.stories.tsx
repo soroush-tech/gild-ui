@@ -4,10 +4,10 @@ import {
   toggleButtonGroupArgTypes,
   toggleButtonGroupControls,
 } from '@gild-ui/shared/stories/ToggleButtonGroup'
-import { Flex } from '#src/Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { ToggleButton } from '../ToggleButton'
 import { ToggleButtonGroup, type ToggleButtonGroupProps } from './ToggleButtonGroup'
-import { type ToggleButtonValue } from '../ToggleButtonGroupContext'
+import { type ToggleButtonValue } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
 
 const meta: Meta<typeof ToggleButtonGroup> = {
   title: 'Theme/ToggleButton/ToggleButtonGroup',

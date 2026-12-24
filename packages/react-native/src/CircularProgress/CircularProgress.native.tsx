@@ -2,8 +2,8 @@ import type { ComponentType } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
 import { Circle, Svg } from '../platform/svg'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import {
   CIRCULAR_PROGRESS_SIZE,
   CIRCULAR_PROGRESS_THICKNESS,
@@ -13,7 +13,7 @@ import {
   circularProgressShouldForwardProp,
   circularProgressSystemProps,
 } from '@gild-ui/shared/styles/CircularProgress'
-import type { CircularProgressProps } from '../../../react/src/CircularProgress/CircularProgress.types'
+import type { CircularProgressProps } from '@gild-ui/react-core/CircularProgress/CircularProgress.types'
 
 // The phone's CircularProgress, over the same props as the web's: a view of its size that turns with
 // the motion driver, as the web's turns, and the ring drawn in it. A phone has no `currentColor`: the

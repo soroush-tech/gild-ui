@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { TableSectionContext } from '../TableSectionContext'
+import { TableSectionContext } from '@gild-ui/react-core/Table/TableSectionContext'
 import { TableFooter } from './TableFooter'
 
 function SectionProbe() {

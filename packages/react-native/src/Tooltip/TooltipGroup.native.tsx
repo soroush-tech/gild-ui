@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode, type SyntheticEvent } from 'react'
 import { createTooltipGroupState } from '@gild-ui/shared/dom/tooltip'
 import type { TooltipGroupOwnProps } from '@gild-ui/shared/props/Tooltip'
-import { TooltipGroupContext } from '../../../react/src/Tooltip/TooltipGroupContext'
+import { TooltipGroupContext } from '@gild-ui/react-core/Tooltip/TooltipGroupContext'
 
 export interface TooltipGroupProps extends TooltipGroupOwnProps {
   children?: ReactNode

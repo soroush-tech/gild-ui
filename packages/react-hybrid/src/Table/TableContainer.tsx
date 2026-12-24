@@ -8,7 +8,7 @@ import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import { tableContainerStyles } from './Table.styles'
 import { TableContainerWidthContext } from './TableLook'
-import type { TableContainerProps } from '../../../react/src/Table/TableContainer/TableContainer.types'
+import type { TableContainerProps } from '@gild-ui/react-core/Table/TableContainer/TableContainer.types'
 
 const TableContainerRoot = styled(BaseScrollView, {
   name: 'TableContainer',

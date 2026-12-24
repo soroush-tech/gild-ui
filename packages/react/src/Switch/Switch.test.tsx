@@ -7,8 +7,8 @@ import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { Switch, type SwitchSize } from '../Switch'
 import { Form } from '../Form'
-import { FormControl } from '../FormControl'
-import { FormHelperText } from '../FormHelperText'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { describeMain } from '../utils/test/describeMain'
 
 // The label around the input: the root, which takes `style`, `className` and the style props.

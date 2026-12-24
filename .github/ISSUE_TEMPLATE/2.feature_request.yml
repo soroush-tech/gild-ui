@@ -20,6 +20,7 @@ body:
         - mcp
         - next
         - react
+        - react-core
         - react-hybrid
         - react-markdown
         - react-native

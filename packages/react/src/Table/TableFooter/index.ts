@@ -1,2 +1,2 @@
 export * from './TableFooter'
-export * from './TableFooter.types'
+export type * from '@gild-ui/react-core/Table/TableFooter/TableFooter.types'

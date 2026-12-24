@@ -1,13 +1,13 @@
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { Flex } from '../../../react/src/Flex'
-import { SidebarContext } from '../../../react/src/Sidebar/SidebarContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { SidebarContext } from '@gild-ui/react-core/Sidebar/SidebarContext'
 import {
   sidebarRailShouldForwardProp,
   type SidebarRailStyleProps,
 } from '@gild-ui/shared/styles/Sidebar'
-import type { SidebarProps } from '../../../react/src/Sidebar/Sidebar/Sidebar.types'
+import type { SidebarProps } from '@gild-ui/react-core/Sidebar/Sidebar/Sidebar.types'
 import { SidebarPanelContext, type SidebarPanel } from './SidebarPanelContext'
 
 // The phone's Sidebar, over the same props as the web's: a row of the platform `View` - the rail, and

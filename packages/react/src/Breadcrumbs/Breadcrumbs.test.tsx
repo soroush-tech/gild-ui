@@ -5,7 +5,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { Breadcrumbs } from './Breadcrumbs'
-import type { BreadcrumbsProps } from './Breadcrumbs.types'
+import type { BreadcrumbsProps } from '@gild-ui/react-core/Breadcrumbs/Breadcrumbs.types'
 import { lastColor, overrides } from '../utils/test/overrides'
 import { themeWith } from '../utils/test/themeWith'
 

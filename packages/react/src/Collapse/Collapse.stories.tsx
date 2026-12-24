@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Paper } from '../Paper'
-import { Typography } from '../Typography'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { exampleArgs } from '../utils/test/renderExample'
 import { TransitionToggle } from '../utils/test/storiesTransition'
 import { collapseCatalog } from '@gild-ui/core/catalog/entries'

@@ -15,7 +15,7 @@ import { Flex } from '../Flex'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { avatarImgStyles, avatarStyles } from './Avatar.styles'
-import type { AvatarProps } from '../../../react/src/Avatar/Avatar.types'
+import type { AvatarProps } from '@gild-ui/react-core/Avatar/Avatar.types'
 
 // One element with Flex's style props, read after the avatar's own styles; its own `size` (`sm`, `md`,
 // ...) is not the `size` of the style props.

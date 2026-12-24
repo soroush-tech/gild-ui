@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import type { CollapseProps } from '../../../react/src/Collapse/Collapse.types'
+import type { CollapseProps } from '@gild-ui/react-core/Collapse/Collapse.types'
 import { platform } from '#root/test/platform'
 import { configureWithMotion, drawnTime, mountTransition, tick } from '#root/test/transition'
 import { written } from '#root/test/written'

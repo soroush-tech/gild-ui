@@ -37,7 +37,7 @@ import {
 } from '../FabMenuContext'
 import { fabMenuListStyles, fabMenuRootStyles, type FabMenuListStyleProps } from '../FabMenu.styles'
 import { useFabMenuLayout } from '../hooks/useFabMenuLayout'
-import type { FabMenuProps } from '../../../../react/src/FabMenu/FabMenu/FabMenu.types'
+import type { FabMenuProps } from '@gild-ui/react-core/FabMenu/FabMenu/FabMenu.types'
 
 // The trigger's own box: the actions are placed against it, out of the flow.
 const FabMenuRoot = styled(BaseView, {

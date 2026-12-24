@@ -48,7 +48,7 @@ import {
   type TransferListListStyleProps,
   type TransferListRootStyleProps,
 } from './TransferList.styles'
-import type { TransferListProps } from '../../../react/src/TransferList/TransferList.types'
+import type { TransferListProps } from '@gild-ui/react-core/TransferList/TransferList.types'
 
 const TransferListRoot = styled(BaseView, {
   ...transferListElements.root,

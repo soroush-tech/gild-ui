@@ -40,7 +40,7 @@ import {
   tooltipTargetStyles,
   tooltipTextColor,
 } from './Tooltip.styles'
-import type { TooltipProps } from '../../../react/src/Tooltip/Tooltip.types'
+import type { TooltipProps } from '@gild-ui/react-core/Tooltip/Tooltip.types'
 
 const TooltipSurface = styled(BaseView, {
   name: 'Tooltip',

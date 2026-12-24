@@ -42,7 +42,7 @@ import {
   type RangeInputValueLabelStyleProps,
 } from './RangeInput.styles'
 import { useRangeInput } from './useRangeInput'
-import type { RangeInputProps } from '../../../react/src/RangeInput/RangeInput.types'
+import type { RangeInputProps } from '@gild-ui/react-core/RangeInput/RangeInput.types'
 
 const RangeInputRoot = styled(BaseInline, {
   name: 'RangeInput',

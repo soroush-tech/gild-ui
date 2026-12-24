@@ -6,7 +6,7 @@ import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { NavGroup } from '../NavGroup'
 import { NavLink } from '../NavLink'
-import { NavTree } from './NavTree'
+import { NavTree } from '@gild-ui/react-core/NavTree/NavTree/NavTree'
 
 describe('NavTree', () => {
   it('holds groups and links, in a column', () => {

@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { gridArgTypes, gridControls, gridDocs } from '@gild-ui/shared/stories/Grid'
-import { Flex } from '../Flex'
-import { View } from '../View'
-import { Typography } from '../Typography'
-import { StyleSheet } from '../style/styled'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { View } from '@gild-ui/react-core/View'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
 import { Grid } from './Grid'
 
 const Cell = ({ label }: { label: string }) => (

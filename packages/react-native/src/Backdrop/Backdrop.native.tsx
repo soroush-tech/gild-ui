@@ -1,7 +1,7 @@
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { viewShouldForwardProp, viewSystemProps } from '@gild-ui/shared/styles/View'
-import type { BackdropProps } from '../../../react/src/Backdrop/Backdrop.types'
+import type { BackdropProps } from '@gild-ui/react-core/Backdrop/Backdrop.types'
 
 // The phone's Backdrop, over the same props as the web's: a platform `Pressable` laid over the whole of
 // the view it is in, in the backdrop color of the theme, so a press on it is the web's click. The web's

@@ -1,11 +1,11 @@
 import { Children, isValidElement, useSyncExternalStore, type ReactNode } from 'react'
 import { Dimensions } from 'react-native'
 import { flexbox } from '@soroush.tech/styled-system'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { View } from '../../../react/src/View'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { View } from '@gild-ui/react-core/View'
 import { mergeOverrides } from '../platform/overrides'
-import type { GridProps } from '../../../react/src/Grid/Grid.types'
+import type { GridProps } from '@gild-ui/react-core/Grid/Grid.types'
 import { viewSystemProps } from '@gild-ui/shared/styles/View'
 import {
   activeBreakpoints,

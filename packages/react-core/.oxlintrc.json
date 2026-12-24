@@ -1,0 +1,34 @@
+{
+  "extends": ["../eslint-config/.oxlintrc.react.json"],
+  "settings": {
+    "umber-style": {
+      "sources": [
+        "@gild-ui/react",
+        "@gild-ui/react/*",
+        "@gild-ui/react-native",
+        "@gild-ui/react-native/*",
+        "@gild-ui/react-hybrid",
+        "@gild-ui/react-hybrid/*",
+        "**/styled",
+        "**/styleEngine"
+      ],
+      "realParts": [
+        "typography",
+        "sizes",
+        "breakpoints",
+        "layout",
+        "transitions",
+        "components",
+        "defaults"
+      ]
+    }
+  },
+  "env": { "browser": true },
+  "ignorePatterns": ["dist", "coverage"],
+  "overrides": [
+    {
+      "files": ["*.config.ts", "vitest.setup*.ts", "scripts/**"],
+      "env": { "node": true }
+    }
+  ]
+}

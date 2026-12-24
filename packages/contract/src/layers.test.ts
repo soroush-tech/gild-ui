@@ -268,7 +268,7 @@ describe('withoutReact', () => {
 })
 
 describe('reactSources', () => {
-  it('names an import of the sources of React, or of React markdown, by a package not listed', () => {
+  it('names an import of the sources of React, or of React markdown, by any package', () => {
     write('react/src/Flex/index.ts', '')
     write('react/src/Paper/Paper.tsx', '')
     write('react/src/a.ts', "import '../../react-native/src/x'\n")
@@ -276,18 +276,10 @@ describe('reactSources', () => {
       'react-native/src/a.ts',
       [
         "export * from '../../react/src/Flex'",
-        "export * from '../../react/src/Flex/index.ts'",
-        "import { styled } from '../../react/src/style/styled'",
-        "import { Paper } from '../../react/src/Paper/Paper'",
-        "import * as all from '../../react/src'",
-        "import { ok } from '../../react/package.json'",
         "import type { AProps } from '../../react/src/A/A.types'",
-        "import type { BProps } from '../../react/src/A/B/B.types.ts'",
-        "import { useA } from '../../react/src/A/useA'",
-        "import { types } from '../../react/src/a.types'",
-        "import type { FadeProps } from '../../react/src/Fade/Fade'",
-        "import { AContext } from '../../react/src/A/AContext'",
-        "import { context } from '../../react/src/A/context'",
+        "import { ok } from '../../react/package.json'",
+        "import { styled } from '@gild-ui/react-core/style/styled'",
+        "import { Button } from '@gild-ui/react/Button'",
       ].join('\n')
     )
     write('react-native/dist/a.mjs', "import '../../react/src/Paper/Paper'\n")
@@ -302,13 +294,30 @@ describe('reactSources', () => {
         .sort()
     ).toEqual([
       'cli/src/a.ts imports ../../react-markdown/src/tree/elements',
-      'react-native/src/a.ts imports ../../react/src',
-      'react-native/src/a.ts imports ../../react/src/A/context',
-      'react-native/src/a.ts imports ../../react/src/A/useA',
-      'react-native/src/a.ts imports ../../react/src/Paper/Paper',
-      'react-native/src/a.ts imports ../../react/src/a.types',
+      'react-native/src/a.ts imports ../../react/src/A/A.types',
+      'react-native/src/a.ts imports ../../react/src/Flex',
       'vue-markdown/src/a.ts imports ../../react-markdown/src/tree/elements',
       'vue/src/a.ts imports ../../react/src/Paper/Paper',
+    ])
+  })
+
+  it('names an import of the React package by the code the React packages share', () => {
+    write(
+      'react-core/src/a.ts',
+      [
+        "import { Button } from '@gild-ui/react/Button'",
+        "import { useTheme } from '@gild-ui/react'",
+        "import { x } from '@gild-ui/react-native'",
+        "import { theme } from '@gild-ui/core/theme'",
+      ].join('\n')
+    )
+    expect(
+      reactSources(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-core/src/a.ts imports @gild-ui/react',
+      'react-core/src/a.ts imports @gild-ui/react/Button',
     ])
   })
 })
@@ -330,16 +339,22 @@ describe('typeOnlyOf', () => {
 
 describe('reactSources, for the hybrid package', () => {
   // A module named at run time anywhere in a file is not type-only in it: each line that names it is named.
-  it('lets it import the types of a component, type-only, and nothing else of the web', () => {
-    write('react/src/View/View.types.ts', '')
-    write('react/src/Tabs/TabsContext.ts', '')
+  it('lets it import the listed modules of react-core, and the types of a component, type-only', () => {
     write(
       'react-hybrid/src/View/index.ts',
       [
-        "export type * from '../../../react/src/View/View.types'",
-        "import type { ViewProps } from '../../../react/src/View/View.types.ts'",
-        "import { TabsContext } from '../../../react/src/Tabs/TabsContext'",
-        "import { types } from '../../../react/src/View/View.types'",
+        "export type * from '@gild-ui/react-core/View/View.types'",
+        "import type { ViewProps } from '@gild-ui/react-core/View/View.types'",
+        "import { usePagination } from '@gild-ui/react-core/Pagination/hooks/usePagination'",
+        "import { TabsContext } from '@gild-ui/react-core/Tabs/TabsContext'",
+        "import { styled } from 'umber-style/react-hybrid'",
+      ].join('\n')
+    )
+    write(
+      'react-hybrid/src/Tabs/index.ts',
+      [
+        "import type { TabsProps } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'",
+        "import { types } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'",
       ].join('\n')
     )
     expect(
@@ -347,9 +362,9 @@ describe('reactSources, for the hybrid package', () => {
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
-      'react-hybrid/src/View/index.ts imports ../../../react/src/Tabs/TabsContext',
-      'react-hybrid/src/View/index.ts imports ../../../react/src/View/View.types',
-      'react-hybrid/src/View/index.ts imports ../../../react/src/View/View.types',
+      'react-hybrid/src/Tabs/index.ts imports @gild-ui/react-core/Tabs/Tabs/Tabs.types',
+      'react-hybrid/src/Tabs/index.ts imports @gild-ui/react-core/Tabs/Tabs/Tabs.types',
+      'react-hybrid/src/View/index.ts imports @gild-ui/react-core/Tabs/TabsContext',
     ])
   })
 })
@@ -357,7 +372,6 @@ describe('reactSources, for the hybrid package', () => {
 describe('reactSources, by the aliases', () => {
   it('reads an alias of tsconfig.json or package.json as the file it names', () => {
     write('react/src/View/View.types.ts', '')
-    write('react/src/Tabs/TabsContext.ts', '')
     write(
       'react-hybrid/tsconfig.json',
       '{ "compilerOptions": { "paths": { "#web/*": ["../react/src/*"] } } }'
@@ -367,7 +381,6 @@ describe('reactSources, by the aliases', () => {
       'react-hybrid/src/View/index.ts',
       [
         "export type * from '#web/View/View.types'",
-        "import { TabsContext } from '#web/Tabs/TabsContext'",
         "import { useTheme } from '#src/engine/styleEngine'",
       ].join('\n')
     )
@@ -378,7 +391,7 @@ describe('reactSources, by the aliases', () => {
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
-      'react-hybrid/src/View/index.ts imports #web/Tabs/TabsContext',
+      'react-hybrid/src/View/index.ts imports #web/View/View.types',
       'react-native/src/a.ts imports #web/Paper/Paper',
     ])
   })
@@ -387,19 +400,19 @@ describe('reactSources, by the aliases', () => {
 describe('hybridReactImports', () => {
   it('holds each listed module, and all it runs, to touch no DOM and no engine', () => {
     write(
-      'react/src/ok/useOk.ts',
+      'react-core/src/ok/useOk.ts',
       "import { useState } from 'react'\nimport { pure } from './pure'\n"
     )
     write(
-      'react/src/ok/pure.ts',
+      'react-core/src/ok/pure.ts',
       "import type { T } from '../styleEngine'\nexport const pure = 1\n"
     )
-    write('react/src/ok/index.tsx', "export * from './useOk'\nexport * from './pure'\n")
-    write('react/src/dom/useDom.ts', "import { createPortal } from 'react-dom'\n")
-    write('react/src/dom/useWindow.ts', 'export const width = () => window.innerWidth\n')
-    write('react/src/dom/useStyle.ts', "import { styled } from '../style/styled'\n")
-    write('react/src/dom/useEngine.ts', "import { css } from 'umber-style/react'\n")
-    write('react/src/dom/useOutside.ts', "import { x } from '../../../shared/src/x'\n")
+    write('react-core/src/ok/index.tsx', "export * from './useOk'\nexport * from './pure'\n")
+    write('react-core/src/dom/useDom.ts', "import { createPortal } from 'react-dom'\n")
+    write('react-core/src/dom/useWindow.ts', 'export const width = () => window.innerWidth\n')
+    write('react-core/src/dom/useStyle.ts', "import { styled } from '../style/styled'\n")
+    write('react-core/src/dom/useEngine.ts', "import { css } from 'umber-style/react'\n")
+    write('react-core/src/dom/useOutside.ts', "import { x } from '../../../shared/src/x'\n")
     expect(
       hybridReactImports(root, [
         'ok',
@@ -412,24 +425,24 @@ describe('hybridReactImports', () => {
         'missing/useMissing',
       ]).problems
     ).toEqual([
-      'react/src/dom/useDom imports react-dom',
-      'react/src/dom/useWindow reads the browser',
-      'react/src/dom/useStyle imports ../style/styled',
-      'react/src/dom/useEngine imports umber-style/react',
-      'react/src/dom/useOutside imports ../../../shared/src/x',
-      'react/src/missing/useMissing is not a module',
+      'react-core/src/dom/useDom imports react-dom',
+      'react-core/src/dom/useWindow reads the browser',
+      'react-core/src/dom/useStyle imports ../style/styled',
+      'react-core/src/dom/useEngine imports umber-style/react',
+      'react-core/src/dom/useOutside imports ../../../shared/src/x',
+      'react-core/src/missing/useMissing is not a module',
     ])
   })
 
   it('follows the aliases of the React package', () => {
-    manifest('react', { imports: { '#src/*': './src/*' } })
-    write('react/src/ok/useOk.ts', "import { pure } from '#src/ok/pure'\n")
-    write('react/src/ok/pure.ts', "import { styled } from '#src/style/styled'\n")
-    write('react/src/dom/useDom.ts', "import { x } from '#src/dom/x'\n")
-    write('react/src/dom/x.ts', 'export const x = document.body\n')
+    manifest('react-core', { imports: { '#src/*': './src/*' } })
+    write('react-core/src/ok/useOk.ts', "import { pure } from '#src/ok/pure'\n")
+    write('react-core/src/ok/pure.ts', "import { styled } from '#src/style/styled'\n")
+    write('react-core/src/dom/useDom.ts', "import { x } from '#src/dom/x'\n")
+    write('react-core/src/dom/x.ts', 'export const x = document.body\n')
     expect(hybridReactImports(root, ['ok/useOk', 'dom/useDom']).problems).toEqual([
-      'react/src/ok/pure imports #src/style/styled',
-      'react/src/dom/x reads the browser',
+      'react-core/src/ok/pure imports #src/style/styled',
+      'react-core/src/dom/x reads the browser',
     ])
   })
 
@@ -593,7 +606,7 @@ describe('internalsDependency', () => {
 
 describe('checkLayers', () => {
   it('runs every guard', () => {
-    for (const path of HYBRID_REACT_IMPORTS) write(`react/src/${path}.ts`, 'export {}\n')
+    for (const path of HYBRID_REACT_IMPORTS) write(`react-core/src/${path}.ts`, 'export {}\n')
     expect(checkLayers(root)).toEqual([
       { name: 'shared-is-neutral', problems: [] },
       { name: 'vue-without-react', problems: [] },

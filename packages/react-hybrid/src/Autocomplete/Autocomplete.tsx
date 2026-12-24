@@ -73,7 +73,7 @@ import {
   type AutocompleteRootStyleProps,
 } from './Autocomplete.styles'
 import { useAutocomplete } from './hooks/useAutocomplete'
-import type { AutocompleteProps } from '../../../react/src/Autocomplete/Autocomplete.types'
+import type { AutocompleteProps } from '@gild-ui/react-core/Autocomplete/Autocomplete.types'
 
 // ─── The field ────────────────────────────────────────────────────────────────
 

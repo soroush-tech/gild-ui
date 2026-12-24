@@ -2,10 +2,10 @@ import { Children, useContext, type ReactNode } from 'react'
 import { border, space, system, typography } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { TableContext } from '../../../react/src/Table/TableContext'
-import { TableSectionContext } from '../../../react/src/Table/TableSectionContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
+import { TableSectionContext } from '@gild-ui/react-core/Table/TableSectionContext'
 import {
   resolveTableCell,
   tableCellShouldForwardProp,
@@ -15,7 +15,7 @@ import {
 } from '@gild-ui/shared/styles/TableCell'
 import type { TableAlign } from '@gild-ui/shared/props/Table'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import type { TableCellProps } from '../../../react/src/Table/TableCell/TableCell.types'
+import type { TableCellProps } from '@gild-ui/react-core/Table/TableCell/TableCell.types'
 import { TableLookContext, TableToneContext } from './TableLook'
 
 // The phone's TableCell, over the same props as the web's: a view in its row, a column header, a row

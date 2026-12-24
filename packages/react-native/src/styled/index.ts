@@ -1,2 +1,2 @@
 import '../bridge'
-export { styled } from '../../../react/src/style/styled'
+export { styled } from '@gild-ui/react-core/style/styled'

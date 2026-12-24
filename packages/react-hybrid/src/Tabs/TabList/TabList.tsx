@@ -4,7 +4,7 @@ import { useMemo } from 'react'
 import { assertTabContext, selectThenTell } from '@gild-ui/shared/logic/Tabs'
 import { Tabs } from '../Tabs/Tabs'
 import { TabListContext, useTabsValue } from '../TabsContext'
-import type { TabListProps } from '../../../../react/src/Tabs/TabList/TabList.types'
+import type { TabListProps } from '@gild-ui/react-core/Tabs/TabList/TabList.types'
 
 /**
  * The `Tabs` of a `TabContext`: it shows the context's value and chooses through it, and links each tab

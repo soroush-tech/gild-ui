@@ -7,9 +7,9 @@ import { TableRow } from '../TableRow'
 import { TableCell } from '../TableCell'
 import { TableSortLabel } from '../TableSortLabel'
 import { TablePagination } from '../TablePagination'
-import { useTableSort, type TableSortMap } from '../hooks/useTableSort'
-import { useTablePagination } from '../hooks/useTablePagination'
-import { TableControl } from './TableControl'
+import { useTableSort, type TableSortMap } from '@gild-ui/react-core/Table/hooks/useTableSort'
+import { useTablePagination } from '@gild-ui/react-core/Table/hooks/useTablePagination'
+import { TableControl } from '@gild-ui/react-core/Table/TableControl/TableControl'
 
 interface Service {
   name: string

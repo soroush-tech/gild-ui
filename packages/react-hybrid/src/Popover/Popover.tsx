@@ -14,7 +14,7 @@ import { Paper } from '../Paper'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { popoverPositionerStyles, popoverSurfaceStyles } from './Popover.styles'
-import type { PopoverProps } from '../../../react/src/Popover/Popover.types'
+import type { PopoverProps } from '@gild-ui/react-core/Popover/Popover.types'
 
 const Positioner = styled(BaseView, {
   name: 'Popover',

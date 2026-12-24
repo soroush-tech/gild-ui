@@ -4,7 +4,7 @@ import { useContext, type Ref } from 'react'
 import { fabMenuItemDefaultColor } from '@gild-ui/shared/styles/FabMenu'
 import { Fab } from '#src/Fab'
 import { FabMenuPlaceContext, useFabMenu } from '../FabMenuContext'
-import type { FabMenuItemProps } from '../../../../react/src/FabMenu/FabMenuItem/FabMenuItem.types'
+import type { FabMenuItemProps } from '@gild-ui/react-core/FabMenu/FabMenuItem/FabMenuItem.types'
 
 /** Gives `node` to a ref of any kind. */
 const assign = (ref: Ref<HTMLButtonElement> | undefined, node: HTMLButtonElement | null) => {

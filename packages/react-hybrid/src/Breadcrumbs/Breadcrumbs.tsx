@@ -24,7 +24,7 @@ import {
   breadcrumbsListStyles,
   breadcrumbsSeparatorStyles,
 } from './Breadcrumbs.styles'
-import type { BreadcrumbsProps } from '../../../react/src/Breadcrumbs/Breadcrumbs.types'
+import type { BreadcrumbsProps } from '@gild-ui/react-core/Breadcrumbs/Breadcrumbs.types'
 
 // The root is a `Typography` of the trail's type, rendered as its `as` (a `nav`): a view on a phone,
 // whose texts take the trail's type from its `TextScope`.

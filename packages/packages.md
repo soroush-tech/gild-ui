@@ -84,7 +84,7 @@ and a diagram library, and an app that wants buttons should not install either. 
 
 ### One version: the lockstep set
 
-`@gild-ui/core`, `@gild-ui/shared`, `@gild-ui/hooks`, `@gild-ui/react`, `@gild-ui/react-markdown`, `@gild-ui/react-native`,
+`@gild-ui/core`, `@gild-ui/shared`, `@gild-ui/hooks`, `@gild-ui/react-core`, `@gild-ui/react`, `@gild-ui/react-markdown`, `@gild-ui/react-native`,
 `@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue`, `@gild-ui/vue-markdown` and `@gild-ui/next` are one product, and `@gild-ui/cli`, the command line that sets them up and moves an app between their versions, is released with them: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/gild-ui/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
@@ -157,7 +157,7 @@ platform package - and its subpaths change with the family without a migration.
   `ThemeShape`, `Theme`, `StyleTheme`, `ComponentConfig`) by `ThemeComponents` of the subpath import
   `#theme-components`, which each package that compiles these sources maps to the map of its own
   components, in the `paths` of its `tsconfig.json` and the `alias` of its `tsdown.config.ts`:
-  `@gild-ui/react`, `@gild-ui/react-native` and `@gild-ui/react-hybrid` to the generated `react/src/theme/components.ts`,
+  `@gild-ui/react-core`, `@gild-ui/react`, `@gild-ui/react-native` and `@gild-ui/react-hybrid` to the generated `react-core/src/theme/components.ts`,
   `@gild-ui/vue` to its `src/themeComponents.ts`. So the built declarations of each carry its own map, and
   a theme's looks are checked against the components of the package. This package's own map (`imports` of
   its `package.json`, `src/theme/components.ts`) has no component: it types a program that compiles these
@@ -215,6 +215,38 @@ platform package - and its subpaths change with the family without a migration.
   component from the `props/<Name>` module its `.types.ts` imports.
 - **Tested here at 100%**, like any package; the components that use the styles are tested in their
   packages.
+
+### The shared React package
+
+`@gild-ui/react-core` (`packages/react-core`) is the React code that `@gild-ui/react`,
+`@gild-ui/react-native` and `@gild-ui/react-hybrid` share, published with the family at its version since
+0.4.0. Up to 0.3 the other two compiled it from `packages/react/src` by relative path. Each depends on it
+(`workspace:^`) and imports it by name; an app never imports it, and its subpaths change with the family
+without a migration.
+
+- **What it holds.** The props of every component (`<Name>/<Name>.types.ts`, with `Fade`, `Grow`, `Slide`
+  and `Zoom`'s), the generated map `theme/components.ts` (`#theme-components`), the overrides
+  (`style/overrides.ts`, the default `#overrides`), the theme-aware `styled` (`style/styled.ts`), the one
+  door to the engine (`styleEngine.ts`, with the registration `theme/bridge.ts`), `useDefaultProps`, the
+  props of `ThemeProvider` and the options of `configure` (types), the contexts of the component families
+  and the logic hooks (`usePagination`, the table's hooks and `TableControl`, `useNumberInput`,
+  `useHoldRepeat`, `useSelectPopover`, `getOptionsFromChildren`, `useAutoHide`, `useTransition`,
+  `TabContext`), and the components React Native renders from the web's source (`Typography`, `View`,
+  `Flex`, `FormControl`, `FormHelperText`, `NavTree`). The rest of a component - its implementation, its
+  README, docs page and stories - stays in `@gild-ui/react`, whose entries re-export what they take from
+  here, so an app's imports do not change.
+- **Two builds, one set of declarations**, as `@gild-ui/react-hybrid`: `dist/web` over the web's binding,
+  and `dist/native`, where `@umber-style/react` and `@umber-style/styled` are the modules of `src/platform`
+  over the binding for phones, picked by the `react-native` condition. The bindings and `react-native`
+  are optional peers: the platform package that uses a build brings its own. Every test runs on the web
+  binding but those of `src/platform`, which run with `--mode native` on the stand-in of `react-native`;
+  each run at 100%.
+- **Typed per platform.** Its declarations are compiled into those of each package that uses it
+  (`deps.dts.alwaysBundle`), as `@gild-ui/shared`'s are, under that package's `#overrides` and
+  `#theme-components`, so `style` is the web's entry in `@gild-ui/react` and the phone's in
+  `@gild-ui/react-native`. The guard `internals-dependency` holds it; `react-sources` holds that no
+  package imports `packages/react/src` but `@gild-ui/react`, that react-core names no `@gild-ui/react`, and
+  that the hybrid takes of it at run time only the hooks of `HYBRID_REACT_IMPORTS`.
 
 ### The React package
 
@@ -293,14 +325,16 @@ for phones, which an app of the web must not install. Its conventions, and how i
 React package, are in [`react-native/react-native.md`](./react-native/react-native.md); in short:
 
 - **Types are always shared, implementations only when they can be.** A component's `*.types.ts`
-  (props, slots, owner state, theme config) is one declaration in `packages/react/src`, used by both
+  (props, slots, owner state, theme config) is one declaration in `@gild-ui/react-core`, used by both
   packages. A component with nothing platform-specific has one implementation, over base elements that
   differ by platform (`div`, `span`, `button` on the web; `View`, `Text`, `Pressable` on a phone); one that is
   deeply different has its own `<Name>.native.tsx` over the same props.
-- **The native package compiles the shared source in; it does not depend on, or re-export, the React
-  package.** Its `tsdown.config.ts` resolves the three names a shared file imports that mean something
-  else on a phone (`@umber-style/styled`, `@umber-style/react` and `#overrides`, a subpath import of
-  `@gild-ui/react`) to modules of `src/platform`. `@gild-ui/react` is unchanged for an app of the web.
+- **The native package depends on the shared React code; it does not depend on, or re-export, the React
+  package.** It imports `@gild-ui/react-core` by name, whose build for phones (`dist/native`, the
+  `react-native` condition) answers the two engine names a shared file imports that mean something else
+  on a phone (`@umber-style/styled`, `@umber-style/react`) with its `src/platform`; its own declarations
+  compile the shared types in with its `#overrides` (`src/platform/overrides.ts`). `@gild-ui/react` is
+  unchanged for an app of the web.
 - **The same API is tested.** `type-tests/sameApi.ts` checks that the props of each shipped component equal the
   React package's, and `packages/contract/exports/react-native.json` lists the names of each entry.
 
@@ -402,7 +436,7 @@ Ask what the hook is about:
 - **An app imports from the packages by their real names.** The docs, the starters, `init`, the
   READMEs and the MCP content all write `@gild-ui/react/...`, and `@gild-ui/core/theme`
   for the theme.
-- **`core`, `shared`, `hooks`, `react`, `react-markdown`, `react-native`, `react-native-markdown`, `react-hybrid`, `vue`, `vue-markdown` and `next` share one version**, published together in
+- **`core`, `shared`, `hooks`, `react-core`, `react`, `react-markdown`, `react-native`, `react-native-markdown`, `react-hybrid`, `vue`, `vue-markdown` and `next` share one version**, published together in
   dependency order.
 - **Next.js is its own package.** `@gild-ui/next` holds the style registry of the App Router, so
   `next` is a peer of it alone, and an app that does not use Next.js installs nothing of it; up to
@@ -524,7 +558,7 @@ npm deprecate '@gild-ui/<name>@<badrange>' 'Broken exports; use >=<fixed>.' --ot
   `packages/eslint-config/.oxlintrc.imports.json` fails it): `#src/...` for the package's own sources and
   `#root/...` for its other files, entries of `imports` in `package.json`; another package by its name;
   `#contract/...` a `paths` entry of `tsconfig.json`, which `pnpm gen:import-aliases` copies into
-  `imports` for Vite. A `package.json` stays relative, and so do React's sources from react-hybrid,
-  react-native and react-native-markdown until `@gild-ui/react-core` (0.5). The `imports` skill has the
+  `imports` for Vite. A `package.json` stays relative. No package imports `packages/react/src` but
+  `@gild-ui/react`: the React packages take the code they share from `@gild-ui/react-core`, by name. The `imports` skill has the
   table, the exact `imports` form, the generator and the checklist for a new package.
 - `tsconfig.json` uses bundler resolution and `noEmit`. It is **not** referenced by the root solution `tsconfig.json`: packages are typechecked in isolation via `pnpm -r typecheck` and never pulled into the app's TS graph (so a backend/tooling package's types can't leak into the React/DOM build).

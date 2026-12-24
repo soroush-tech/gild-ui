@@ -11,7 +11,7 @@ import {
   tick,
 } from '../transition/describeTransition'
 import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
-import type { CollapseProps } from '../../../react/src/Collapse/Collapse.types'
+import type { CollapseProps } from '@gild-ui/react-core/Collapse/Collapse.types'
 import { Collapse } from '.'
 
 const standard = darkTheme.transitions.duration.standard

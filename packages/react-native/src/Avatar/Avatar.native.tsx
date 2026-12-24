@@ -10,11 +10,11 @@ import {
 import { resolveAvatar } from '@gild-ui/shared/logic/Avatar'
 import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { AvatarProps, AvatarVariant } from '../../../react/src/Avatar/Avatar.types'
+import type { AvatarProps, AvatarVariant } from '@gild-ui/react-core/Avatar/Avatar.types'
 import { mergeOverrides } from '../platform/overrides'
 import { flexRootSystemProps, forwardsOwn } from '../platform/flexRoot'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 
 // The phone's Avatar, over the same props as the web's: a platform `View` that clips the platform
 // `Image` to its shape, and its content when no image loads. A circle is drawn with a radius no avatar

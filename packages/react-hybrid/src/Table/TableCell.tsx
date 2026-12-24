@@ -12,7 +12,7 @@ import { onWeb, systemParsers } from '../style/systemProps'
 import { tableCellStyles, type TableCellStyleProps } from './Table.styles'
 import { TableContext, TableSectionContext } from './TableContext'
 import { TableLookContext } from './TableLook'
-import type { TableCellProps } from '../../../react/src/Table/TableCell/TableCell.types'
+import type { TableCellProps } from '@gild-ui/react-core/Table/TableCell/TableCell.types'
 
 const OWN = new Set(['span', 'rowAlign', 'dividerColor'])
 

@@ -8,7 +8,7 @@ import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import type {
   ThemeProviderProps,
   ThemeSetProviderProps,
-} from '../../../react/src/theme/ThemeProvider'
+} from '@gild-ui/react-core/theme/ThemeProvider.types'
 import type { ProviderTheme } from '@gild-ui/shared/theme/exact'
 import {
   colorSchemesOf,

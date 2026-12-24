@@ -20,7 +20,7 @@ import {
   type CollapseRootStyleProps,
   type CollapseWrapperStyleProps,
 } from './Collapse.styles'
-import type { CollapseProps } from '../../../react/src/Collapse/Collapse.types'
+import type { CollapseProps } from '@gild-ui/react-core/Collapse/Collapse.types'
 
 const CollapseRoot = styled(BaseView, {
   name: 'Collapse',

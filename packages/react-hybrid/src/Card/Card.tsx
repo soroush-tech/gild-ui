@@ -14,7 +14,7 @@ import { mergeOverrides, type SlotOverride, type StyleOverride } from '../style/
 import { styled } from '../style/styled'
 import { Typography } from '../Typography'
 import { cardBracketStyles, cardVariantStyles, type CardBracketStyleProps } from './Card.styles'
-import type { CardProps } from '../../../react/src/Card/Card.types'
+import type { CardProps } from '@gild-ui/react-core/Card/Card.types'
 
 type Props = Record<string, unknown>
 

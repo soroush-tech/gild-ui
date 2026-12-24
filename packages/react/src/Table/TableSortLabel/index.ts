@@ -1,2 +1,2 @@
 export * from './TableSortLabel'
-export * from './TableSortLabel.types'
+export type * from '@gild-ui/react-core/Table/TableSortLabel/TableSortLabel.types'

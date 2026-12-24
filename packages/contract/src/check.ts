@@ -16,6 +16,7 @@ export const LISTED = [
   'core',
   'shared',
   'hooks',
+  'react-core',
   'react',
   'react-markdown',
   'react-native',

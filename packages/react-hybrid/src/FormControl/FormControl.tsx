@@ -6,7 +6,7 @@ import { Flex } from '../Flex'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { FormControlContext } from './FormControlContext'
-import type { FormControlProps } from '../../../react/src/FormControl/FormControl.types'
+import type { FormControlProps } from '@gild-ui/react-core/FormControl/FormControl.types'
 
 // Named styled root - theme-customizable via `theme.components.FormControl.styleOverrides.root`.
 const FormControlRoot = styled(Flex, { name: 'FormControl', label: 'FormControl' })()

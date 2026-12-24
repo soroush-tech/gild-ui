@@ -4,8 +4,8 @@ export * from './ThemeProvider'
 export * from './useTheme'
 export * from './useSwitchTheme'
 export * from './Direction'
-export { useDefaultProps } from '../../react/src/theme/hooks/useDefaultProps'
-export { styled } from '../../react/src/style/styled'
+export { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+export { styled } from '@gild-ui/react-core/style/styled'
 export {
   alpha,
   apply,

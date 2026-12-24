@@ -1,2 +1,2 @@
 export * from './MenuDivider'
-export type * from '../../../../react/src/Menu/MenuDivider/MenuDivider.types'
+export type * from '@gild-ui/react-core/Menu/MenuDivider/MenuDivider.types'

@@ -5,7 +5,7 @@ import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Alert } from './Alert'
-import type { AlertProps } from './Alert.types'
+import type { AlertProps } from '@gild-ui/react-core/Alert/Alert/Alert.types'
 import { themeWith } from '#src/utils/test/themeWith'
 
 const withTheme = (theme: Theme) =>

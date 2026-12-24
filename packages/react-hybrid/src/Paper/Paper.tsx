@@ -7,7 +7,7 @@ import { Flex } from '../Flex'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { paperStyles } from './Paper.styles'
-import type { PaperProps } from '../../../react/src/Paper/Paper.types'
+import type { PaperProps } from '@gild-ui/react-core/Paper/Paper.types'
 
 const PaperRoot = styled(Flex, {
   name: 'Paper',

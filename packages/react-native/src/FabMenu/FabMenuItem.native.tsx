@@ -1,7 +1,7 @@
 import { forwardRef, type ForwardedRef } from 'react'
-import { useFabMenu } from '../../../react/src/FabMenu/FabMenuContext'
+import { useFabMenu } from '@gild-ui/react-core/FabMenu/FabMenuContext'
 import { fabMenuItemDefaultColor } from '@gild-ui/shared/styles/FabMenu'
-import type { FabMenuItemProps } from '../../../react/src/FabMenu/FabMenuItem/FabMenuItem.types'
+import type { FabMenuItemProps } from '@gild-ui/react-core/FabMenu/FabMenuItem/FabMenuItem.types'
 import { Fab } from '../Fab'
 
 /**

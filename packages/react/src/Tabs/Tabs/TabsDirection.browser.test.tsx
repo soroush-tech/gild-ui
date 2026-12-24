@@ -6,7 +6,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { expectIndicatorMove } from '@gild-ui/shared/testing/tabsIndicator'
 import { configure, rtl } from '#src/engine'
 import { renderWithTheme } from '#src/utils/test/renderWithTheme'
-import { View } from '#src/View'
+import { View } from '@gild-ui/react-core/View'
 import { Tab } from '../Tab'
 import { Tabs, type TabsProps } from './Tabs'
 

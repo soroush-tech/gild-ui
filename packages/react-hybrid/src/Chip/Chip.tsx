@@ -27,7 +27,7 @@ import {
   type ChipBodyStyleProps,
   type ChipStyleProps,
 } from './Chip.styles'
-import type { ChipProps } from '../../../react/src/Chip/Chip.types'
+import type { ChipProps } from '@gild-ui/react-core/Chip/Chip.types'
 
 const ChipRoot = styled(BaseView, {
   name: 'Chip',

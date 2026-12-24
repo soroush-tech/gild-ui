@@ -47,7 +47,7 @@
       "default": "./*"
     },
     "#overrides": "./../react-native/src/platform/overrides.ts",
-    "#theme-components": "./../react/src/theme/components.ts",
+    "#theme-components": "./../react-core/src/theme/components.ts",
     "#contract/*": {
       "types": [
         "./../contract/src/*.ts",
@@ -117,7 +117,7 @@
     "react-native": ">=0.76.0"
   },
   "devDependencies": {
-    "@gild-ui/react": "workspace:*",
+    "@gild-ui/react-core": "workspace:*",
     "@gild-ui/react-markdown": "workspace:*",
     "@gild-ui/react-native": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",

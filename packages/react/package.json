@@ -119,7 +119,6 @@
     "./withStyle": "./src/entries/withStyle.ts"
   },
   "imports": {
-    "#overrides": "./src/style/overrides.ts",
     "#src/*": {
       "types": [
         "./src/*.ts",
@@ -139,7 +138,7 @@
       ],
       "default": "./*"
     },
-    "#theme-components": "./src/theme/components.ts"
+    "#theme-components": "./../react-core/src/theme/components.ts"
   },
   "types": "./src/index.ts",
   "publishConfig": {
@@ -1007,7 +1006,7 @@
     "test": "vitest run",
     "test:storybook": "vitest run --project=storybook --project=storybook-light",
     "test:coverage": "vitest run --coverage",
-    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && node scripts/check-dts.mjs && node scripts/check-catalog-dist.mjs && tsc -p type-tests/tsconfig.json && tsc -p type-tests/register/tsconfig.json && tsc -p type-tests/register-wide/tsconfig.json && node scripts/check-single-copy.mjs",
+    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/shared build && pnpm --filter @gild-ui/hooks build && pnpm --filter @gild-ui/react-core build && pnpm build && node scripts/check-dts.mjs && node scripts/check-catalog-dist.mjs && tsc -p type-tests/tsconfig.json && tsc -p type-tests/register/tsconfig.json && tsc -p type-tests/register-wide/tsconfig.json && node scripts/check-single-copy.mjs",
     "check:dts": "node scripts/check-dts.mjs",
     "check:catalog-dist": "node scripts/check-catalog-dist.mjs",
     "check:single-copy": "node scripts/check-single-copy.mjs",
@@ -1018,6 +1017,7 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
+    "@gild-ui/react-core": "workspace:^",
     "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
     "@umber-style/cache": "0.22.0",

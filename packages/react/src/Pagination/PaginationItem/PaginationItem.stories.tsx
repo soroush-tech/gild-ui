@@ -3,7 +3,7 @@ import {
   paginationItemArgTypes,
   paginationItemControls,
 } from '@gild-ui/shared/stories/PaginationItem'
-import { Flex } from '#src/Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { exampleArgs } from '#src/utils/test/renderExample'
 import { PaginationItem } from './PaginationItem'
 import { paginationItemCatalog } from '@gild-ui/core/catalog/entries'

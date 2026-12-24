@@ -8,8 +8,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { styled } from '../../../react/src/style/styled'
-import type { PortalProps } from '../../../react/src/Portal/Portal.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { PortalProps } from '@gild-ui/react-core/Portal/Portal.types'
 
 // A phone has no document to render into: the phone's Portal renders its content into a `PortalHost`,
 // which the app renders once at its root, around the screens, inside its `ThemeProvider`. The host lays

@@ -1,2 +1,2 @@
 export * from './AlertTitle'
-export * from './AlertTitle.types'
+export type * from '@gild-ui/react-core/Alert/AlertTitle/AlertTitle.types'

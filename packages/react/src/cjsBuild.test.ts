@@ -12,12 +12,13 @@ const published = Object.entries(manifest.publishConfig.exports) as [
   { import: { default: string }; require: { default: string } },
 ][]
 
-// The workspace serves @gild-ui/core, @gild-ui/shared and @gild-ui/hooks as source; the built
-// package requires their builds.
+// The workspace serves @gild-ui/core, @gild-ui/shared, @gild-ui/react-core and @gild-ui/hooks as
+// source; the built package requires their builds (the web's, for react-core).
 const Module = require('node:module')
 const resolveFilename = Module._resolveFilename
 const coreDist = join(root, '..', 'core', 'dist')
 const sharedDist = join(root, '..', 'shared', 'dist')
+const reactCoreDist = join(root, '..', 'react-core', 'dist', 'web')
 const hooksDist = join(root, '..', 'hooks', 'dist')
 
 beforeAll(() => {
@@ -27,6 +28,7 @@ beforeAll(() => {
       request
         .replace(/^@gild-ui\/core\/(.*)$/, (_, path) => join(coreDist, `${path}.cjs`))
         .replace(/^@gild-ui\/shared\/(.*)$/, (_, path) => join(sharedDist, `${path}.cjs`))
+        .replace(/^@gild-ui\/react-core\/(.*)$/, (_, path) => join(reactCoreDist, `${path}.cjs`))
         .replace(/^@gild-ui\/hooks\/(.*)$/, (_, path) => join(hooksDist, `${path}.cjs`)),
       ...rest
     )

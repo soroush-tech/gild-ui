@@ -13,10 +13,10 @@ import {
 } from '@gild-ui/shared/styles/Chip'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import type { ChipProps } from '../../../react/src/Chip/Chip.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import type { ChipProps } from '@gild-ui/react-core/Chip/Chip.types'
 import { Glyph } from '../Alert/Glyph'
 
 // The phone's Chip, over the same props as the web's: a row of the platform `View` the size of its

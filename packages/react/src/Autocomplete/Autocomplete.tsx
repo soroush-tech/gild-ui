@@ -10,14 +10,17 @@ import {
   type MouseEvent,
   type RefObject,
 } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { keep } from '@umber-style/rtl'
-import { mergeOverrides, type SlotProps } from '#overrides'
-import type { AutocompleteProps, AutocompleteSlot } from './Autocomplete.types'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../styleEngine'
-import { useFormControl } from '../FormControl'
-import { FormControlContext } from '../FormControl/FormControlContext'
+import { mergeOverrides, type SlotProps } from '@gild-ui/react-core/style/overrides'
+import type {
+  AutocompleteProps,
+  AutocompleteSlot,
+} from '@gild-ui/react-core/Autocomplete/Autocomplete.types'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import { FormControlContext } from '@gild-ui/react-core/FormControl/FormControlContext'
 import { Chip } from '../Chip'
 import { Icon } from '../Icon'
 import { Portal } from '../Portal'

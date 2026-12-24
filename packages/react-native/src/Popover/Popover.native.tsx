@@ -10,9 +10,9 @@ import {
 import { popoverMargin, popoverOriginDefault } from '@gild-ui/shared/styles/Popover'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import type { PopoverProps } from '../../../react/src/Popover/Popover.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import type { PopoverProps } from '@gild-ui/react-core/Popover/Popover.types'
 import { Paper } from '../Paper'
 import { Portal } from '../Portal'
 

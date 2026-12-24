@@ -13,7 +13,7 @@ import { styled } from '#src/style/styled'
 import { systemParsers } from '#src/style/systemProps'
 import { AccordionGroupContext, AccordionJointContext } from '../AccordionContext'
 import { accordionGroupStyles, type AccordionGroupStyleProps } from './AccordionGroup.styles'
-import type { AccordionGroupProps } from '../../../../react/src/Accordion/AccordionGroup/AccordionGroup.types'
+import type { AccordionGroupProps } from '@gild-ui/react-core/Accordion/AccordionGroup/AccordionGroup.types'
 
 const GroupRoot = styled(BaseView, {
   name: 'AccordionGroup',

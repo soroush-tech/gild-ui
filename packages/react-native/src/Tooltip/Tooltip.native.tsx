@@ -36,14 +36,14 @@ import { tooltipArrowShouldForwardProp, tooltipArrowStyles } from '@gild-ui/shar
 import type { TooltipOwnerState } from '@gild-ui/shared/props/Tooltip'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import {
   TooltipGroupContext,
   type TooltipGroupState,
-} from '../../../react/src/Tooltip/TooltipGroupContext'
-import type { TooltipProps } from '../../../react/src/Tooltip/Tooltip.types'
+} from '@gild-ui/react-core/Tooltip/TooltipGroupContext'
+import type { TooltipProps } from '@gild-ui/react-core/Tooltip/Tooltip.types'
 import { nativeShadow } from '../Paper/elevation'
 import { Portal } from '../Portal'
 

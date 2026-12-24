@@ -6,7 +6,7 @@ import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { NavTreeContext } from './NavTreeContext'
 import { navTreeStyles } from './NavTree.styles'
-import type { NavTreeProps } from '../../../react/src/NavTree/NavTree/NavTree.types'
+import type { NavTreeProps } from '@gild-ui/react-core/NavTree/NavTree/NavTree.types'
 
 const NavTreeRoot = styled(Flex, { name: 'NavTree', label: 'NavTree' })(navTreeStyles)
 

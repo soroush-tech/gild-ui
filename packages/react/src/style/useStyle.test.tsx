@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { act, render, renderHook, screen } from '@testing-library/react'
 import { useMemo, type ReactNode } from 'react'
-import { StyleSheet, css, useStyle, useStyleValue } from './styled'
+import { StyleSheet, css, useStyle, useStyleValue } from '@gild-ui/react-core/style/styled'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'

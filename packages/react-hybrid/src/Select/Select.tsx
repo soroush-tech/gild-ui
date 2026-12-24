@@ -72,8 +72,8 @@ import {
   type SelectPlaced,
   type SelectTriggerStyleProps,
 } from './Select.styles'
-import type { MenuItemProps } from '../../../react/src/MenuItem/MenuItem.types'
-import type { SelectProps, SelectValue } from '../../../react/src/Select/Select.types'
+import type { MenuItemProps } from '@gild-ui/react-core/MenuItem/MenuItem.types'
+import type { SelectProps, SelectValue } from '@gild-ui/react-core/Select/Select.types'
 
 // --- The field ----------------------------------------------------------------
 

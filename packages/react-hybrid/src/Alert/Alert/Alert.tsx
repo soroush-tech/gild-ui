@@ -25,7 +25,7 @@ import {
   alertTone,
   type AlertStyleProps,
 } from './Alert.styles'
-import type { AlertProps } from '../../../../react/src/Alert/Alert/Alert.types'
+import type { AlertProps } from '@gild-ui/react-core/Alert/Alert/Alert.types'
 
 const AlertRoot = styled(BaseView, {
   name: 'Alert',

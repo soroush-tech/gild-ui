@@ -15,25 +15,25 @@ import {
   type ReactElement,
   type SyntheticEvent,
 } from 'react'
-import { styled } from '#src/style/styled'
-import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
-import { useTheme } from '#src/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 import { isContextMenuKey } from '@gild-ui/shared/dom/menu'
 import { contextMenuRootStyles } from '@gild-ui/shared/styles/Menu'
 import { MenuListSlot } from '../MenuListSlot'
-import { mergeOverrides } from '#overrides'
-import type { ContextMenuProps } from './ContextMenu.types'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type { ContextMenuProps } from '@gild-ui/react-core/Menu/ContextMenu/ContextMenu.types'
 import { MenuItem } from '#src/MenuItem'
 import { MenuItems } from '../MenuItems'
-import { MenuActivationContext } from '../MenuActivationContext'
-import type { MenuItemValue } from '../MenuListContext'
-import { MenuContext, type MenuContextValue } from '../MenuContext'
+import { MenuActivationContext } from '@gild-ui/react-core/Menu/MenuActivationContext'
+import type { MenuItemValue } from '@gild-ui/react-core/Menu/MenuListContext'
+import { MenuContext, type MenuContextValue } from '@gild-ui/react-core/Menu/MenuContext'
 import { MenuPaper, type MenuPaperProps } from '../MenuPaper'
 import { useMenuPlacement } from '../hooks/useMenuPlacement'
 import type { MenuCloseReason } from '../Menu'
 
-export type { ContextMenuProps } from './ContextMenu.types'
+export type { ContextMenuProps } from '@gild-ui/react-core/Menu/ContextMenu/ContextMenu.types'
 
 interface TargetProps {
   onContextMenu?: (event: MouseEvent<HTMLElement>) => void

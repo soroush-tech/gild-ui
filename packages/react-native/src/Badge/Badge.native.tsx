@@ -8,10 +8,10 @@ import {
   resolveBadge,
   type BadgeMarkStyleProps,
 } from '@gild-ui/shared/styles/Badge'
-import type { BadgeProps } from '../../../react/src/Badge/Badge.types'
+import type { BadgeProps } from '@gild-ui/react-core/Badge/Badge.types'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 
 // The phone's Badge, over the same props as the web's. A phone has no `inline-flex`, no logical inset of
 // the web and no percentage transform: the root is a row the size of its child, the badge is centred on a

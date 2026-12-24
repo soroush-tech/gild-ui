@@ -1,9 +1,9 @@
 'use client'
 
 import { useId, useMemo, useState } from 'react'
-import { styled } from '#src/style/styled'
-import { Flex } from '#src/Flex'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   sidebarPanelStyles,
   sidebarRailShouldForwardProp,
@@ -12,10 +12,10 @@ import {
   type SidebarRailStyleProps,
   type SidebarRootStyleProps,
 } from '@gild-ui/shared/styles/Sidebar'
-import type { SidebarProps } from './Sidebar.types'
-import { SidebarContext } from '../SidebarContext'
+import type { SidebarProps } from '@gild-ui/react-core/Sidebar/Sidebar/Sidebar.types'
+import { SidebarContext } from '@gild-ui/react-core/Sidebar/SidebarContext'
 
-export type { SidebarProps } from './Sidebar.types'
+export type { SidebarProps } from '@gild-ui/react-core/Sidebar/Sidebar/Sidebar.types'
 
 const SidebarRoot = styled(Flex, {
   name: 'Sidebar',

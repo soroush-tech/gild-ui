@@ -9,7 +9,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { dir } from '@umber-style/rtl'
 import {
   breadcrumbsCollapsedIconStyles,
@@ -21,11 +21,11 @@ import {
   resolveBreadcrumbs,
 } from '@gild-ui/shared/styles/Breadcrumbs'
 import { breadcrumbsElements } from '@gild-ui/shared/elements/Breadcrumbs'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { Icon } from '../Icon'
-import { mergeOverrides } from '#overrides'
-import type { BreadcrumbsProps } from './Breadcrumbs.types'
-import { Typography, type TypographyProps } from '../Typography'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type { BreadcrumbsProps } from '@gild-ui/react-core/Breadcrumbs/Breadcrumbs.types'
+import { Typography, type TypographyProps } from '@gild-ui/react-core/Typography'
 
 const BreadcrumbsRoot = styled(
   Typography as ComponentType<TypographyProps>,

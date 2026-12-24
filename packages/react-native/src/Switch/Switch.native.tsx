@@ -16,10 +16,10 @@ import {
 import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useFormControl } from '../../../react/src/FormControl'
-import type { SwitchProps } from '../../../react/src/Switch/Switch.types'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 import { nativeShadow } from '../Paper/elevation'
 import {
   changeEvent,

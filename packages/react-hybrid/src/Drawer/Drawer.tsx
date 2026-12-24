@@ -9,7 +9,7 @@ import { Paper } from '../Paper'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { drawerPanelStyles } from './Drawer.styles'
-import type { DrawerProps } from '../../../react/src/Drawer/Drawer.types'
+import type { DrawerProps } from '@gild-ui/react-core/Drawer/Drawer.types'
 
 const DrawerPanel = styled(BaseView, {
   name: 'Drawer',

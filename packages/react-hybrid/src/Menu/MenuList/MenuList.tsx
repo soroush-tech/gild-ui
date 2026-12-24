@@ -11,7 +11,7 @@ import { systemParsers } from '#src/style/systemProps'
 import { MenuActivationContext } from '../MenuActivationContext'
 import { MenuListContext, useMenuListContext, type MenuListContextValue } from '../MenuListContext'
 import { menuListStyles } from './MenuList.styles'
-import type { MenuListProps } from '../../../../react/src/Menu/MenuList/MenuList.types'
+import type { MenuListProps } from '@gild-ui/react-core/Menu/MenuList/MenuList.types'
 
 export type { MenuItemValue } from '../MenuListContext'
 

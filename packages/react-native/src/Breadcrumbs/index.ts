@@ -1,2 +1,2 @@
 export * from './Breadcrumbs.native'
-export type * from '../../../react/src/Breadcrumbs/Breadcrumbs.types'
+export type * from '@gild-ui/react-core/Breadcrumbs/Breadcrumbs.types'

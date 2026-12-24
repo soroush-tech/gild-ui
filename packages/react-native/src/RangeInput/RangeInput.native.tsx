@@ -20,10 +20,10 @@ import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/Range
 import { clamp } from '@gild-ui/core/utils'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useFormControl } from '../../../react/src/FormControl/useFormControl'
-import type { RangeInputProps } from '../../../react/src/RangeInput/RangeInput.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
+import type { RangeInputProps } from '@gild-ui/react-core/RangeInput/RangeInput.types'
 
 // The phone's RangeInput, over the same props as the web's: a view as long as its room - and, along a
 // column, 12rem high - with a rail, a track, the marks and their labels, and a round thumb for each

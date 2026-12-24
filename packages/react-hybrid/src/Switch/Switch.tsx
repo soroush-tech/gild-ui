@@ -30,7 +30,7 @@ import {
   type SwitchPartProps,
   type SwitchRootStyleProps,
 } from './Switch.styles'
-import type { SwitchProps } from '../../../react/src/Switch/Switch.types'
+import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 
 // The parts read their props to draw, and give them no element.
 const isPart = createShouldForwardProp(['size', 'variant', 'color', 'bg', 'isChecked', 'side'])

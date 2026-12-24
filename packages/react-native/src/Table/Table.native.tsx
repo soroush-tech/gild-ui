@@ -10,12 +10,12 @@ import {
   type SpaceProps,
 } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { TableContext } from '../../../react/src/Table/TableContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
 import { tableBorderColor, tableShouldForwardProp } from '@gild-ui/shared/styles/Table'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { TableProps } from '../../../react/src/Table/Table/Table.types'
+import type { TableProps } from '@gild-ui/react-core/Table/Table/Table.types'
 import { TableContainerWidthContext, TableLookContext } from './TableLook'
 import { TableHead } from './TableSection.native'
 

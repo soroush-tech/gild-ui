@@ -1,9 +1,9 @@
 import { useContext } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { TableContext } from '../../../react/src/Table/TableContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
 import {
   tableRowHoverFill,
   tableRowPalette,
@@ -12,7 +12,7 @@ import {
   tableRowSystemProps,
   type TableRowStyleProps,
 } from '@gild-ui/shared/styles/TableRow'
-import type { TableRowProps } from '../../../react/src/Table/TableRow/TableRow.types'
+import type { TableRowProps } from '@gild-ui/react-core/Table/TableRow/TableRow.types'
 import { TableToneContext } from './TableLook'
 
 // The phone's TableRow, over the same props as the web's: a view of cells side by side, a row to the

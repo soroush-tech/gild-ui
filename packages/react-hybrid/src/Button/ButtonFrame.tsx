@@ -17,7 +17,7 @@ import { useTheme } from '../engine/styleEngine'
 import { useDefaultProps } from '../hooks/useDefaultProps'
 import { mergeOverrides } from '../style/overrides'
 import { ButtonIcon, ButtonLabel, ButtonLoader, type ButtonRoot } from './buttonParts'
-import type { ButtonProps } from '../../../react/src/Button/Button.types'
+import type { ButtonProps } from '@gild-ui/react-core/Button/Button.types'
 
 /**
  * The props of the frame: a button's, and what Fab and ToggleButton draw differently. `RootProps` are

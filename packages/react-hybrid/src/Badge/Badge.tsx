@@ -22,7 +22,7 @@ import {
   badgeMarkStyles,
   badgeRootStyles,
 } from './Badge.styles'
-import type { BadgeProps } from '../../../react/src/Badge/Badge.types'
+import type { BadgeProps } from '@gild-ui/react-core/Badge/Badge.types'
 
 const BadgeRoot = styled(BaseInline, {
   name: 'Badge',

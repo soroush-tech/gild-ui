@@ -1,8 +1,5 @@
 {
-  "extends": [
-    "../eslint-config/.oxlintrc.storybook.json",
-    "../eslint-config/.oxlintrc.react-sources.json"
-  ],
+  "extends": ["../eslint-config/.oxlintrc.storybook.json"],
   "settings": {
     "umber-style": {
       "sources": [

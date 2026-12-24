@@ -8,7 +8,10 @@ import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionSummary } from '../AccordionSummary'
 import { Accordion } from './Accordion'
-import type { AccordionProps, AccordionTransitionProps } from './Accordion.types'
+import type {
+  AccordionProps,
+  AccordionTransitionProps,
+} from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'
 import { themeWith } from '#src/utils/test/themeWith'
 
 const withTheme = (theme: Theme) =>

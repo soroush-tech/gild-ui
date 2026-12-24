@@ -17,7 +17,7 @@ import { styled } from '#src/style/styled'
 import { systemParsers } from '#src/style/systemProps'
 import { AccordionContext, AccordionGroupContext, AccordionJointContext } from '../AccordionContext'
 import { accordionRootStyles, type AccordionStyleProps } from './Accordion.styles'
-import type { AccordionProps } from '../../../../react/src/Accordion/Accordion/Accordion.types'
+import type { AccordionProps } from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'
 
 const AccordionRoot = styled(BaseView, {
   name: 'Accordion',

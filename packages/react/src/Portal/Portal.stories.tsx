@@ -1,10 +1,10 @@
 import { useState, type ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { Paper } from '../Paper'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
-import { StyleSheet } from '../style/styled'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
 import { Portal } from './Portal'
 
 // `target` is a story-only arg (Portal's real `container` prop is a node/getter, not a

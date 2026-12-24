@@ -3,7 +3,7 @@
 import { menuRows } from '@gild-ui/shared/logic/MenuItems'
 import { MenuItem } from '#src/MenuItem/MenuItem'
 import { MenuDivider } from '../MenuDivider/MenuDivider'
-import type { MenuItemsProps } from '../../../../react/src/Menu/MenuItems/MenuItems.types'
+import type { MenuItemsProps } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 
 /**
  * Menu rows from data: each entry a `MenuItem` (its label as `label`, its submenu as more entries) or

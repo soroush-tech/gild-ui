@@ -5,7 +5,7 @@ import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forw
 import type { SlideDirection } from '@gild-ui/shared/props/Slide'
 import { slideStyles } from '@gild-ui/shared/styles/Slide'
 import { isTransitionIn, type TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
-import type { SlideProps } from '../../../react/src/Slide/Slide'
+import type { SlideProps } from '@gild-ui/react-core/Slide/Slide.types'
 import { toNative } from '../transition/motion'
 import { TransitionView } from '../transition/TransitionView'
 

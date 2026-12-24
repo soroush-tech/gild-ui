@@ -15,7 +15,8 @@
     "paths": {
       "#overrides": ["./src/platform/overrides.ts"],
       "@gild-ui/shared/*": ["../shared/src/*"],
-      "#theme-components": ["../react/src/theme/components.ts"],
+      "@gild-ui/react-core/*": ["../react-core/src/*"],
+      "#theme-components": ["../react-core/src/theme/components.ts"],
       "#contract/*": ["../contract/src/*"]
     }
   },

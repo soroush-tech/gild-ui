@@ -1,11 +1,11 @@
 'use client'
 
-import { styled } from '#src/style/styled'
-import { View } from '#src/View'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { View } from '@gild-ui/react-core/View'
 import { tableContainerStyles } from '@gild-ui/shared/styles/Table'
-import type { TableContainerProps } from './TableContainer.types'
+import type { TableContainerProps } from '@gild-ui/react-core/Table/TableContainer/TableContainer.types'
 
-export type { TableContainerProps } from './TableContainer.types'
+export type { TableContainerProps } from '@gild-ui/react-core/Table/TableContainer/TableContainer.types'
 
 const TableContainerRoot = styled(View, {
   name: 'TableContainer',

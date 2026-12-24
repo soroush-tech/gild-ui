@@ -18,7 +18,7 @@ import {
   type TabScrollButtonStyleProps,
   type TabScrollChevronStyleProps,
 } from './TabScrollButton.styles'
-import type { TabScrollButtonProps } from '../../../../react/src/Tabs/TabScrollButton/TabScrollButton.types'
+import type { TabScrollButtonProps } from '@gild-ui/react-core/Tabs/TabScrollButton/TabScrollButton.types'
 
 const TabsScrollButtonRoot = styled(BasePressable, {
   name: 'Tabs',

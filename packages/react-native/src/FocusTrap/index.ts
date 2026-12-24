@@ -1,2 +1,2 @@
 export * from './FocusTrap.native'
-export type * from '../../../react/src/FocusTrap/FocusTrap.types'
+export type * from '@gild-ui/react-core/FocusTrap/FocusTrap.types'

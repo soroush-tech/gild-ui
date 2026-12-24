@@ -1,8 +1,8 @@
 'use client'
 
-import { styled } from '#src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { alertTitleStyles } from '@gild-ui/shared/styles/AlertTitle'
-import type { AlertTitleProps } from './AlertTitle.types'
+import type { AlertTitleProps } from '@gild-ui/react-core/Alert/AlertTitle/AlertTitle.types'
 
 const AlertTitleRoot = styled('div', {
   name: 'AlertTitle',

@@ -42,7 +42,7 @@ import {
 } from './MenuItem.styles'
 import { Submenu } from './Submenu'
 import { useSubmenu } from './useSubmenu'
-import type { MenuItemProps } from '../../../react/src/MenuItem/MenuItem.types'
+import type { MenuItemProps } from '@gild-ui/react-core/MenuItem/MenuItem.types'
 
 // The row: what a finger presses on a phone; on the web an `li` (a `div` in an entry), which the
 // keyboard reaches through its list.

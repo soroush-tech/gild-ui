@@ -1,4 +1,4 @@
-import type { DrawerToggleProps } from '../../../react/src/Drawer/Drawer.types'
+import type { DrawerToggleProps } from '@gild-ui/react-core/Drawer/Drawer.types'
 import { Button } from '../Button'
 import { drawers } from './drawers'
 

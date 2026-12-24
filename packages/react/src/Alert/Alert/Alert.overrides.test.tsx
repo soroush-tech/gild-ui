@@ -3,7 +3,7 @@ import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { getStyleRulesFor } from '#src/utils/test/getStyleRulesFor'
 import { overrides } from '#src/utils/test/overrides'
 import { Alert } from './Alert'
-import type { AlertProps } from './Alert.types'
+import type { AlertProps } from '@gild-ui/react-core/Alert/Alert/Alert.types'
 import { screen } from '@testing-library/react'
 import { rootCases } from '#src/utils/test/rootCases'
 

@@ -11,7 +11,7 @@ import { styled } from '#src/style/styled'
 import { systemParsers } from '#src/style/systemProps'
 import { useTabsValue } from '../TabsContext'
 import { tabPanelStyles, type TabPanelStyleProps } from './TabPanel.styles'
-import type { TabPanelProps } from '../../../../react/src/Tabs/TabPanel/TabPanel.types'
+import type { TabPanelProps } from '@gild-ui/react-core/Tabs/TabPanel/TabPanel.types'
 
 const TabPanelRoot = styled(BaseView, {
   name: 'TabPanel',

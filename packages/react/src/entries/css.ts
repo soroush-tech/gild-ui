@@ -16,4 +16,4 @@ export {
   themeClass,
   when,
   whenScheme,
-} from '../styleEngine'
+} from '@gild-ui/react-core/styleEngine'

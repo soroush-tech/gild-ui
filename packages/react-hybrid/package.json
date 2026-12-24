@@ -125,7 +125,7 @@
       ],
       "default": "./*"
     },
-    "#theme-components": "./../react/src/theme/components.ts",
+    "#theme-components": "./../react-core/src/theme/components.ts",
     "#overrides": "./src/style/overrides.ts",
     "#contract/*": {
       "types": [
@@ -1601,6 +1601,7 @@
   },
   "dependencies": {
     "@gild-ui/core": "workspace:^",
+    "@gild-ui/react-core": "workspace:^",
     "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
     "@umber-style/is-prop-valid": "0.22.0",
@@ -1634,7 +1635,6 @@
     }
   },
   "devDependencies": {
-    "@gild-ui/react": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@storybook/addon-a11y": "^10.6.10",
     "@storybook/addon-docs": "^10.6.10",

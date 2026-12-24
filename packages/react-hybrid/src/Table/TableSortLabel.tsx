@@ -21,7 +21,7 @@ import {
   type TableSortLabelStyleProps,
 } from './Table.styles'
 import { TableContext } from './TableContext'
-import type { TableSortLabelProps } from '../../../react/src/Table/TableSortLabel/TableSortLabel.types'
+import type { TableSortLabelProps } from '@gild-ui/react-core/Table/TableSortLabel/TableSortLabel.types'
 
 const SortLabelRoot = styled(BasePressable, {
   name: 'TableSortLabel',

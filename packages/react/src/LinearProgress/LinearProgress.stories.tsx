@@ -5,8 +5,8 @@ import {
   linearProgressControls,
   linearProgressStoryArgs,
 } from '@gild-ui/shared/stories/LinearProgress'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { LinearProgress } from './LinearProgress'
 
 const meta: Meta<typeof LinearProgress> = {

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '#src/Button'
-import { Flex } from '#src/Flex'
-import { Typography } from '#src/Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { exampleArgs } from '#src/utils/test/renderExample'
 import { Tab } from '../Tab'
 import { TabList } from '../TabList'
 import { TabPanel } from '../TabPanel'
 import { tabContextCatalog } from '@gild-ui/core/catalog/entries'
-import { TabContext, type TabContextProps } from './TabContext'
+import { TabContext, type TabContextProps } from '@gild-ui/react-core/Tabs/TabContext/TabContext'
 
 const panelValues = ['layers', 'assets', 'history']
 const labelOf = (value: string) => value[0].toUpperCase() + value.slice(1)

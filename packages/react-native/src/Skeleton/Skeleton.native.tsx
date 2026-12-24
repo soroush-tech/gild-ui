@@ -2,7 +2,7 @@ import { animation as motionAnimation } from '@umber-style/motion'
 import type { ReactNode } from 'react'
 import { isLeftMirrored } from '../platform/leftSide'
 import { mergeOverrides } from '../platform/overrides'
-import { keyframes, styled } from '../../../react/src/style/styled'
+import { keyframes, styled } from '@gild-ui/react-core/style/styled'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { SkeletonAnimation } from '@gild-ui/shared/props/Skeleton'
 import {
@@ -14,7 +14,7 @@ import {
   skeletonSweepSteps,
   skeletonSystemProps,
 } from '@gild-ui/shared/styles/Skeleton'
-import type { SkeletonProps } from '../../../react/src/Skeleton/Skeleton.types'
+import type { SkeletonProps } from '@gild-ui/react-core/Skeleton/Skeleton.types'
 
 // The phone's Skeleton, over the same props as the web's: a `View` filled with the theme's
 // `skeleton.base`, with the shapes of the web. The pulse is the web's, run by the motion driver; the

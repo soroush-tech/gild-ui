@@ -21,7 +21,7 @@ import {
   type AccordionSummaryButtonStyleProps,
   type AccordionSummaryIconStyleProps,
 } from './AccordionSummary.styles'
-import type { AccordionSummaryProps } from '../../../../react/src/Accordion/AccordionSummary/AccordionSummary.types'
+import type { AccordionSummaryProps } from '@gild-ui/react-core/Accordion/AccordionSummary/AccordionSummary.types'
 
 // The heading of its level that holds the button: the web's `h3` (or the tag of `headingLevel`), a view
 // with the role of a heading on a phone, whose heading tag is a text, which cannot hold the button.

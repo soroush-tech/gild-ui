@@ -3,7 +3,7 @@
 import type { Ref } from 'react'
 import { ButtonFrame } from './ButtonFrame'
 import { ButtonRoot } from './buttonParts'
-import type { ButtonProps } from '../../../react/src/Button/Button.types'
+import type { ButtonProps } from '@gild-ui/react-core/Button/Button.types'
 
 /**
  * A button in one of the theme's variants (`contained`, `outlined`, `text`), colours, sizes and shapes,

@@ -19,7 +19,7 @@ import { BaseImage } from '../base/Image'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
-import type { ImageProps } from '../../../react/src/Image/Image.types'
+import type { ImageProps } from '@gild-ui/react-core/Image/Image.types'
 
 const ImageRoot = styled(BaseImage, {
   name: 'Image',

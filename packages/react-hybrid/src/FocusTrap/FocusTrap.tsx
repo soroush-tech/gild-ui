@@ -4,7 +4,7 @@ import { BaseView, useFocusTrap } from '../base'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { focusTrapStyles } from './FocusTrap.styles'
-import type { FocusTrapProps } from '../../../react/src/FocusTrap/FocusTrap.types'
+import type { FocusTrapProps } from '@gild-ui/react-core/FocusTrap/FocusTrap.types'
 
 // The trap's root, which a theme styles with `theme.components.FocusTrap.styleOverrides.root`.
 const FocusTrapRoot = styled(BaseView, { name: 'FocusTrap', label: 'FocusTrap' })(focusTrapStyles)

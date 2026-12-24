@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { RangeInput } from './RangeInput'
 
 // Real layout and a real pointer: a press is captured by the slider, a drag follows it past the

@@ -5,8 +5,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { page } from 'vitest/browser'
 import { darkTheme } from '@gild-ui/core/theme'
 import { configure, rtl } from '../engine'
-import { Flex } from '../Flex'
-import { View } from '../View'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { View } from '@gild-ui/react-core/View'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Popover, type PopoverOrigin } from './Popover'
 

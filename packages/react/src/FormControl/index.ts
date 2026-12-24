@@ -1,4 +1,1 @@
-export * from './FormControl'
-export * from './FormControlContext'
-export * from './useFormControl'
-export * from './FormControl.types'
+export * from '@gild-ui/react-core/FormControl'

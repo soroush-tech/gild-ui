@@ -1,10 +1,10 @@
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { tablePaginationButtons } from '@gild-ui/shared/logic/TablePaginationActions'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { TablePaginationActionsProps } from '../../../react/src/Table/TablePaginationActions/TablePaginationActions.types'
+import type { TablePaginationActionsProps } from '@gild-ui/react-core/Table/TablePaginationActions/TablePaginationActions.types'
 import { PaginationItem } from '../Pagination/PaginationItem.native'
 
 // The phone's TablePaginationActions, over the same props as the web's: a row of the phone's

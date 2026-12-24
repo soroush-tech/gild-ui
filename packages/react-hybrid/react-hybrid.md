@@ -48,12 +48,12 @@ type-checks/              strictStyles.d.ts: the engine's strict style types, fo
 | `src/engine/styleEngine.ts`           | `umber-style/react-hybrid` (with `src/engine/bridge.ts`, which augments it): the only door to the engine, but `src/engine/themeScript.ts` (below); and `transition`, `transitions` and `animation` of `@umber-style/motion` |
 | a web twin (`X.tsx` with a `.native`) | `umber-style/react` (its `styled('div')`, `createCache`, `getEngine`), `react-dom`, `@umber-style/is-prop-valid/react`                                                                                                      |
 | a `.native` twin                      | `react-native`, `umber-style/react-native`, `umber-style/react-native/animated`, `@umber-style/is-prop-valid/react-native`                                                                                                  |
-| any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `packages/react/src`                                                            |
+| any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `@gild-ui/react-core`                                                           |
 | a test                                | `umber-style/testing`, `#root/test/*`                                                                                                                                                                                       |
 
 The guards of `packages/contract` hold it: `hybrid-sources` (the table, and no `styled('<tag>')` outside the web
 twins of `src/base`), `hybrid-builds` (`dist/web` imports nothing of a phone, `dist/native` nothing of the
-web's binding or `react-dom`), `react-sources` (only `<Name>.types`, type-only, of `packages/react/src`, and the
+web's binding or `react-dom`), `react-sources` (only `<Name>.types`, type-only, of `@gild-ui/react-core`, and the
 runtime modules listed in `HYBRID_REACT_IMPORTS`, each checked to reach no DOM, no engine and no web styling)
 and `engine-imports` (no README, doc or story names `umber-style`).
 
@@ -204,13 +204,13 @@ are no part of the API.
 ## Adding a component (`<Name>`)
 
 1. **Props.** `src/<Name>/index.ts` is `export * from './<Name>'` and
-   `export type * from '../../../react/src/<Name>/<Name>.types'`: the web's declaration, type-only. Never
+   `export type * from '@gild-ui/react-core/<Name>/<Name>.types'`: the web's declaration, type-only. Never
    declare a web prop again. Own props, unions, owner state, slots and filters come from
    `@gild-ui/shared/props/<Name>` and `@gild-ui/shared/styles/<Name>`. A web component with no `.types.ts`
    gets its props declared in `src/<Name>/<Name>.types.ts` of this package, from the shared own props, and a
    row in `type-tests/sameApi.ts` holds them equal.
 2. **Logic.** Neutral logic from `@gild-ui/shared/logic/<Name>`; a DOM-free hook or context of
-   `packages/react/src` only when it is in `HYBRID_REACT_IMPORTS` of `packages/contract/src/layers.ts` (add the
+   `@gild-ui/react-core` only when it is in `HYBRID_REACT_IMPORTS` of `packages/contract/src/layers.ts` (add the
    line, with its reason); otherwise in `src/hooks/` or the component's folder. Anything that touches the
    document, the window or a native module is a seam in `src/base` (above).
 3. **Implementation: `src/<Name>/<Name>.tsx`, one file**, `'use client'` on its first line, built from

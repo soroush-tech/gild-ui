@@ -5,8 +5,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { darkTheme } from '@gild-ui/core/theme'
 import { configure } from '../engine/configure'
 import styleCache from '../engine/styleCache'
-import { getEngine } from '../styleEngine'
-import { styled } from './styled'
+import { getEngine } from '@gild-ui/react-core/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 // The order an app needs: its setup module calls `configure` first, then the components render.
 // A component defines its styles when its module is imported and binds nothing, so the order of the

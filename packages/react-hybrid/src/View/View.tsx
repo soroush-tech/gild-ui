@@ -4,7 +4,7 @@ import { viewShouldForwardProp, viewSystemProps } from '@gild-ui/shared/styles/V
 import { BaseView } from '../base'
 import { styled, type StyledRoot } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
-import type { ViewProps } from '../../../react/src/View/View.types'
+import type { ViewProps } from '@gild-ui/react-core/View/View.types'
 
 const ViewRoot = styled(BaseView, {
   name: 'View',

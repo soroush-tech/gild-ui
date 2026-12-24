@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button, type ButtonVariant } from '../Button'
 import { ButtonGroup } from '../ButtonGroup'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
-import type { ThemeComponents as Components } from './components'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
+import type { ThemeComponents as Components } from '@gild-ui/react-core/theme/components'
 import { ThemeProvider } from './ThemeProvider'
 import { themeWith } from '../utils/test/themeWith'
 

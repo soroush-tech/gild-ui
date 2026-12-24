@@ -3,7 +3,7 @@
 import { styled, type StyledRoot } from '../style/styled'
 import { View } from '../View'
 import { quoteStyles } from './Quote.styles'
-import type { QuoteProps } from '../../../react/src/Quote/Quote.types'
+import type { QuoteProps } from '@gild-ui/react-core/Quote/Quote.types'
 
 const QuoteRoot = styled(View, { name: 'Quote', label: 'Quote' })<Omit<QuoteProps, 'style'>>(
   quoteStyles

@@ -1,14 +1,14 @@
 'use client'
 
 import { useRef, type RefObject } from 'react'
-import { styled, type LiveValue } from '../style/styled'
+import { styled, type LiveValue } from '@gild-ui/react-core/style/styled'
 import { useLiveValue } from '../style/hooks/useLiveValue'
-import { mergeOverrides, type SlotProps } from '#overrides'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
+import { mergeOverrides, type SlotProps } from '@gild-ui/react-core/style/overrides'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { useMergedRefs } from '@gild-ui/hooks/useMergedRefs'
 import { useScrollThumb } from './hooks/useScrollThumb'
 import type { ScrollAreaSlot, ScrollAxes, ScrollAxis } from '@gild-ui/shared/props/ScrollArea'
-import type { ScrollAreaProps } from './ScrollArea.types'
+import type { ScrollAreaProps } from '@gild-ui/react-core/ScrollArea/ScrollArea.types'
 import {
   scrollAreaRootStyles,
   scrollAreaShouldForwardProp,
@@ -22,7 +22,7 @@ import {
 } from '@gild-ui/shared/styles/ScrollArea'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 
-export type { ScrollAreaProps } from './ScrollArea.types'
+export type { ScrollAreaProps } from '@gild-ui/react-core/ScrollArea/ScrollArea.types'
 
 // The thumbs show while the pointer is anywhere over the area, or focus is inside it.
 const ScrollAreaRoot = styled('div', {

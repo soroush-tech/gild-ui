@@ -63,7 +63,8 @@ describe('checkList', () => {
 
   it('reads a pattern entry as each module its workspace target matches that is built', () => {
     const pkg = join(dir, 'patterned')
-    for (const folder of ['src/theme', 'dist/theme']) mkdirSync(join(pkg, folder), { recursive: true })
+    for (const folder of ['src/theme', 'dist/theme'])
+      mkdirSync(join(pkg, folder), { recursive: true })
     writeFileSync(
       join(pkg, 'package.json'),
       JSON.stringify({

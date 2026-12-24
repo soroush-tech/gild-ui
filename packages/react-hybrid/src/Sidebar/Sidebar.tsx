@@ -17,7 +17,7 @@ import {
   sidebarRootStyles,
   type SidebarPanelStyleProps,
 } from './Sidebar.styles'
-import type { SidebarProps } from '../../../react/src/Sidebar/Sidebar/Sidebar.types'
+import type { SidebarProps } from '@gild-ui/react-core/Sidebar/Sidebar/Sidebar.types'
 
 const SidebarRoot = styled(Flex, {
   name: 'Sidebar',

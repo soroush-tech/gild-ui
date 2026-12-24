@@ -8,8 +8,8 @@ import { useFieldText } from '../FormControl/fieldText'
 import { styled } from '../style/styled'
 import { Typography } from '../Typography'
 import { formLabelStyles } from './FormLabel.styles'
-import type { TypographyProps } from '../../../react/src/Typography/Typography.types'
-import type { FormLabelProps } from '../../../react/src/FormLabel/FormLabel.types'
+import type { TypographyProps } from '@gild-ui/react-core/Typography/Typography.types'
+import type { FormLabelProps } from '@gild-ui/react-core/FormLabel/FormLabel.types'
 
 // Typography forwards unknown attributes of the web but does not declare `htmlFor` (a label-only
 // attribute): rendered through this alias so `htmlFor` type-checks. A phone has no `for` and drops it.

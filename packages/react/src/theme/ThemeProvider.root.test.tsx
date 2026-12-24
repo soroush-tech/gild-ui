@@ -4,8 +4,8 @@ import { resetForTests } from '@umber-style/react/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { configure } from '../engine/configure'
-import { themeClass, useTheme } from '../styleEngine'
-import { styled } from '../style/styled'
+import { themeClass, useTheme } from '@gild-ui/react-core/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { ThemeProvider } from './ThemeProvider'
 
 // `isRoot`: the app's own element holds the theme (`themeClass(theme)` on `<html>`), and the provider

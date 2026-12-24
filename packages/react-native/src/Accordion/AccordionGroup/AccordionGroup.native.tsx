@@ -3,12 +3,12 @@ import { space } from '@soroush.tech/styled-system'
 import { accordionGroupShouldForwardProp } from '@gild-ui/shared/styles/AccordionGroup'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '#src/platform/overrides'
-import { styled } from '../../../../react/src/style/styled'
-import { useDefaultProps } from '../../../../react/src/theme/hooks/useDefaultProps'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type {
   AccordionGroupProps,
   AccordionGroupVariant,
-} from '../../../../react/src/Accordion/AccordionGroup/AccordionGroup.types'
+} from '@gild-ui/react-core/Accordion/AccordionGroup/AccordionGroup.types'
 import { AccordionGroupContext, AccordionJointContext } from '../AccordionContext'
 
 // The phone's AccordionGroup, over the same props as the web's: a column of accordions, with a gap

@@ -2,10 +2,10 @@ import { useContext } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { TableContext } from '../../../react/src/Table/TableContext'
-import { TableSectionContext } from '../../../react/src/Table/TableSectionContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
+import { TableSectionContext } from '@gild-ui/react-core/Table/TableSectionContext'
 import {
   resolveTableSortIconHidden,
   tableSortIconOpacity,
@@ -15,7 +15,7 @@ import {
   type TableSortIconStyleProps,
 } from '@gild-ui/shared/styles/TableSortLabel'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import type { TableSortLabelProps } from '../../../react/src/Table/TableSortLabel/TableSortLabel.types'
+import type { TableSortLabelProps } from '@gild-ui/react-core/Table/TableSortLabel/TableSortLabel.types'
 import { Icon } from '../Icon'
 import { TableToneContext } from './TableLook'
 

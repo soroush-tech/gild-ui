@@ -9,7 +9,7 @@ import { ButtonGroupRoot } from '#src/ButtonGroup/buttonGroupParts'
 import { useTheme } from '#src/engine/styleEngine'
 import { styled } from '#src/style/styled'
 import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
-import type { ToggleButtonGroupProps } from '../../../../react/src/ToggleButton/ToggleButtonGroup/ToggleButtonGroup.types'
+import type { ToggleButtonGroupProps } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroup/ToggleButtonGroup.types'
 
 // A selected button draws its own edge where the group draws the seam: the group has no look of its own
 // beyond `ButtonGroup`'s, and the theme's `ToggleButtonGroup` looks.

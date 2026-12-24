@@ -2,7 +2,7 @@
 
 import { ButtonGroupFrame } from './ButtonGroupFrame'
 import { ButtonGroupRoot } from './buttonGroupParts'
-import type { ButtonGroupProps } from '../../../react/src/ButtonGroup/ButtonGroup.types'
+import type { ButtonGroupProps } from '@gild-ui/react-core/ButtonGroup/ButtonGroup.types'
 
 /**
  * Groups related `Button` children into one joined cluster (a `group` to the screen reader) and gives

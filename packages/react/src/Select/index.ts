@@ -1,2 +1,2 @@
 export * from './Select'
-export * from './Select.types'
+export type * from '@gild-ui/react-core/Select/Select.types'

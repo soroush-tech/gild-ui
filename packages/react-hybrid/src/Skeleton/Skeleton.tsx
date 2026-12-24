@@ -14,7 +14,7 @@ import {
   skeletonStyles,
   skeletonWaveStyles,
 } from './Skeleton.styles'
-import type { SkeletonProps } from '../../../react/src/Skeleton/Skeleton.types'
+import type { SkeletonProps } from '@gild-ui/react-core/Skeleton/Skeleton.types'
 
 const rootShouldForwardProp: ShouldForwardProp = (prop, isAttribute) =>
   prop !== 'hasChildren' && skeletonShouldForwardProp(prop, isAttribute)

@@ -2,14 +2,14 @@ import { forwardRef, type ForwardedRef } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { get, space } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { nativeShadow } from '../Paper/elevation'
 import { fabLabelShouldForwardProp, fabShouldForwardProp } from '@gild-ui/shared/styles/Fab'
 import type { FabVariant } from '@gild-ui/shared/props/Fab'
 import type { ButtonColor, ButtonSize } from '@gild-ui/shared/props/Button'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { FabProps } from '../../../react/src/Fab/Fab.types'
+import type { FabProps } from '@gild-ui/react-core/Fab/Fab.types'
 
 // The phone's Fab, over the same props as the web's: a platform `Pressable` with the look of a
 // contained button - the web's fab is a `Button` - as tall as an avatar of its size, raised on the

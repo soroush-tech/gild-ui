@@ -14,8 +14,9 @@
     "types": ["node", "vitest/globals"],
     "paths": {
       "#overrides": ["../react-native/src/platform/overrides.ts"],
-      "#theme-components": ["../react/src/theme/components.ts"],
+      "#theme-components": ["../react-core/src/theme/components.ts"],
       "@gild-ui/shared/*": ["../shared/src/*"],
+      "@gild-ui/react-core/*": ["../react-core/src/*"],
       "#contract/*": ["../contract/src/*"]
     }
   },

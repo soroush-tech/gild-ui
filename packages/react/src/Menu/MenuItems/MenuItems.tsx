@@ -3,14 +3,14 @@
 import { MenuDivider } from '../MenuDivider'
 import { MenuItem } from '#src/MenuItem'
 import { menuRows } from '@gild-ui/shared/logic/MenuItems'
-import type { MenuItemsProps } from './MenuItems.types'
+import type { MenuItemsProps } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 
 export type {
   MenuDividerData,
   MenuItemData,
   MenuItemRowData,
   MenuItemsProps,
-} from './MenuItems.types'
+} from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 
 /**
  * @description Menu rows from data: each entry a `MenuItem` (its label as `label`, its

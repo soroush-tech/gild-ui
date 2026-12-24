@@ -4,7 +4,7 @@ import { BaseText } from '#src/base'
 import { mergeOverrides } from '#src/style/overrides'
 import { styled } from '#src/style/styled'
 import { alertTitleStyles } from './AlertTitle.styles'
-import type { AlertTitleProps } from '../../../../react/src/Alert/AlertTitle/AlertTitle.types'
+import type { AlertTitleProps } from '@gild-ui/react-core/Alert/AlertTitle/AlertTitle.types'
 
 // A text on both platforms: on the web a `span` on a line of its own, where `@gild-ui/react` renders a
 // `div`, which a phone draws as a view, holding no text of its own.

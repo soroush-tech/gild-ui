@@ -43,7 +43,7 @@ import {
   type TabCloseStyleProps,
   type TabStyleProps,
 } from './Tab.styles'
-import type { TabProps } from '../../../../react/src/Tabs/Tab/Tab.types'
+import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
 
 const TabRoot = styled(BaseView, {
   name: 'Tab',

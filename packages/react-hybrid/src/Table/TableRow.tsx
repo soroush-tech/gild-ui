@@ -10,7 +10,7 @@ import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import { tableRowStyles, type TableRowStyleProps } from './Table.styles'
 import { TableContext } from './TableContext'
-import type { TableRowProps } from '../../../react/src/Table/TableRow/TableRow.types'
+import type { TableRowProps } from '@gild-ui/react-core/Table/TableRow/TableRow.types'
 
 const RowRoot = styled(BaseView, {
   name: 'TableRow',

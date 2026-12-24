@@ -9,8 +9,8 @@ import {
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
 import { flexRootSystemProps, forwardsOwn } from '../platform/flexRoot'
-import { styled } from '../../../react/src/style/styled'
-import type { AppBarProps } from '../../../react/src/AppBar/AppBar.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { AppBarProps } from '@gild-ui/react-core/AppBar/AppBar.types'
 import { nativeShadow } from '../Paper/elevation'
 
 // The phone's AppBar, over the same props as the web's: a platform `View` across the width with the

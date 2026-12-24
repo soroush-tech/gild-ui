@@ -13,7 +13,7 @@ import {
   navLinkStyles,
   type NavLinkStyleProps,
 } from './NavTree.styles'
-import type { NavLinkProps } from '../../../react/src/NavTree/NavLink/NavLink.types'
+import type { NavLinkProps } from '@gild-ui/react-core/NavTree/NavLink/NavLink.types'
 
 // An anchor on the web, the platform's pressable on a phone: it takes the attributes of an anchor in place
 // of the pressable's own (a button's), and they reach it as they are.

@@ -4,7 +4,7 @@ import { exampleArgs } from '#src/utils/test/renderExample'
 import { navTreeArgTypes, navTreeControls } from '@gild-ui/shared/stories/NavTree'
 import { NavGroup } from '../NavGroup'
 import { NavLink } from '../NavLink'
-import { NavTree } from './NavTree'
+import { NavTree } from '@gild-ui/react-core/NavTree/NavTree/NavTree'
 import { navTreeCatalog } from '@gild-ui/core/catalog/entries'
 
 const meta: Meta<typeof NavTree> = {

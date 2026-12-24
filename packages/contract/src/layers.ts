@@ -154,49 +154,11 @@ const REACT =
   /^(?:react|react-dom|@types\/react(?:-dom)?|@gild-ui\/react(?:-[\w-]+)?|@umber-style\/react(?:-native)?)(?:\/|$)/
 
 /**
- * The modules of `packages/react/src` that `packages/react-native` may import, by path without the
- * extension, besides the types and contexts of every component (`REACT_SHARED`): the web's View, Flex
- * and Typography it compiles, the styling and theme modules its components are written with, and the
- * hooks and transition props its own components share with the web's. A new one is a decision,
- * written here.
- */
-export const REACT_NATIVE_IMPORTS: readonly string[] = [
-  'Fade/Fade',
-  'Flex',
-  'FormControl',
-  'FormControl/useFormControl',
-  'FormHelperText',
-  'Grow/Grow',
-  'NavTree/NavTree/NavTree',
-  'NumberInput/hooks/useHoldRepeat',
-  'NumberInput/hooks/useNumberInput',
-  'Pagination/hooks/usePagination',
-  'Select/hooks/useSelectPopover',
-  'Select/utils/getOptionsFromChildren',
-  'Slide/Slide',
-  'Snackbar/hooks/useAutoHide',
-  'Table/TableControl/TableControl',
-  'Table/hooks',
-  'Table/hooks/useTablePagination',
-  'Table/hooks/useTableSelection',
-  'Table/hooks/useTableSort',
-  'Typography',
-  'View',
-  'Zoom/Zoom',
-  'engine/configure',
-  'style/styled',
-  'styleEngine',
-  'theme/ThemeProvider',
-  'theme/hooks/useDefaultProps',
-  'utils/useTransition',
-]
-
-/**
- * The modules of `packages/react/src` that `packages/react-hybrid` may import at run time, by path without
- * the extension: React hooks and contexts that touch no DOM, no engine and no styling module, which the
- * hybrid's native build can carry (`hybridReactImports` holds each to it, and all it imports). Besides
- * them, the hybrid takes the `<Name>.types` of every component, type-only. A new one is a decision,
- * written here.
+ * The modules of `@gild-ui/react-core` that `packages/react-hybrid` may import at run time, by path
+ * without the extension: React hooks and contexts that touch no DOM, no engine and no styling module,
+ * which the hybrid's native build can carry (`hybridReactImports` holds each to it, and all it imports).
+ * Besides them, the hybrid takes the `<Name>.types` of every component, type-only. A new one is a
+ * decision, written here.
  */
 export const HYBRID_REACT_IMPORTS: readonly string[] = [
   // NumberInput's state, its parse and its steps: React and the shared logic alone (2026-12-08).
@@ -211,13 +173,11 @@ export const HYBRID_REACT_IMPORTS: readonly string[] = [
   'Table/hooks/useTableSort',
 ]
 
-/**
- * The types and the contexts of a component, at any depth of `packages/react/src`
- * (`Button/Button.types`, `Accordion/Accordion/Accordion.types`, `Form/FormContext`): React Native
- * shares every one, as its components take the web's props, slots and owner state, and its families
- * the web's context.
- */
-export const REACT_SHARED = /(?:^|\/)[A-Z]\w*(?:\.types|Context)$/
+/** The React code the React packages share, which the hybrid takes by name (`@gild-ui/react-core/<module>`). */
+const REACT_CORE = '@gild-ui/react-core/'
+
+/** The React package by its name, which the package it builds on may not name. */
+const REACT_PACKAGE = /^@gild-ui\/react(?:\/|$)/
 
 /** The packages whose React may not name React: their sources, tests, configuration, built files and manifest. */
 export const WITHOUT_REACT: readonly string[] = ['vue', 'vue-markdown']
@@ -271,26 +231,30 @@ export const withoutReact = (packagesDir: string): LayerCheck => ({
 })
 
 /**
- * No package imports the sources of `@gild-ui/react` (`packages/react/src`) but React Native, and it
- * only the types and contexts of a component (`REACT_SHARED`) and the modules of `REACT_NATIVE_IMPORTS`; no package
- * imports the files of `@gild-ui/react-markdown` (the markdown of the other platforms takes the parsing
- * from `@gild-ui/shared`). Built files are not
+ * No package imports the sources of `@gild-ui/react` (`packages/react/src`): the code the React packages
+ * share is `@gild-ui/react-core`'s, which they import by name, and which names no `@gild-ui/react`.
+ * The hybrid imports of it at run time only the modules of `HYBRID_REACT_IMPORTS` (and the
+ * `<Name>.types` of a component, type-only). No package imports the files of `@gild-ui/react-markdown`
+ * (the markdown of the other platforms takes the parsing from `@gild-ui/shared`). Built files are not
  * read, nor this package, whose tests write such imports as the data they check.
  */
 export const reactSources = (packagesDir: string): LayerCheck => {
   const reactSrc = join(packagesDir, 'react', 'src')
   const reactMarkdown = join(packagesDir, 'react-markdown')
-  const allowed = (name: string, target: string, isTypeOnly: boolean): boolean => {
-    const module = inside(reactSrc, target)
-    if (module !== undefined) {
-      const path = module.replace(/(?:\/index)?\.[cm]?[jt]sx?$/, '')
-      if (name === 'react-hybrid')
-        return HYBRID_REACT_IMPORTS.includes(path) || (isTypeOnly && path.endsWith('.types'))
-      return (
-        name === 'react-native' && (REACT_NATIVE_IMPORTS.includes(path) || REACT_SHARED.test(path))
-      )
+  const allowed = (
+    name: string,
+    specifier: string,
+    target: string | undefined,
+    isTypeOnly: boolean
+  ): boolean => {
+    if (target !== undefined) {
+      if (inside(reactSrc, target) !== undefined) return false
+      return inside(reactMarkdown, target) === undefined || name === 'react-markdown'
     }
-    return inside(reactMarkdown, target) === undefined || name === 'react-markdown'
+    if (name === 'react-core') return !REACT_PACKAGE.test(specifier)
+    if (name !== 'react-hybrid' || !specifier.startsWith(REACT_CORE)) return true
+    const module = specifier.slice(REACT_CORE.length)
+    return HYBRID_REACT_IMPORTS.includes(module) || (isTypeOnly && module.endsWith('.types'))
   }
   return {
     name: 'react-sources',
@@ -301,8 +265,7 @@ export const reactSources = (packagesDir: string): LayerCheck => {
           const typeOnly = typeOnlyOf(readFileSync(file, 'utf8'))
           return importsOf(file)
             .filter(
-              ({ specifier, target }) =>
-                target !== undefined && !allowed(name, target, typeOnly.has(specifier))
+              ({ specifier, target }) => !allowed(name, specifier, target, typeOnly.has(specifier))
             )
             .map(({ specifier }) => `${inside(packagesDir, file)} imports ${specifier}`)
         })
@@ -335,7 +298,7 @@ const DOM_OR_ENGINE = /^(?:react-dom|umber-style|@umber-style\/)(?:\/|$)/
 const WEB_STYLING = /^(?:styleEngine|style\/.*)$/
 const BROWSER_GLOBAL = /\b(?:document|window)\b/
 
-/** The file a module path of `packages/react/src` names: itself with an extension, or its `index`. */
+/** The file a module path of `packages/react-core/src` names: itself with an extension, or its `index`. */
 const fileOf = (path: string): string | undefined =>
   ['.ts', '.tsx', '/index.ts', '/index.tsx']
     .map((ending) => `${path}${ending}`)
@@ -344,33 +307,35 @@ const fileOf = (path: string): string | undefined =>
 /**
  * Each module of `HYBRID_REACT_IMPORTS` (in `allowed`, for the tests), and everything it imports at run
  * time, reaches no DOM and no engine: no `react-dom`, no `document` or `window`, no `styleEngine` or
- * `style/*` of the web, no package of the engine. Otherwise the web's binding would end up in the
- * hybrid's native build.
+ * `style/*` of `@gild-ui/react-core`, no package of the engine. Otherwise a binding would end up in the
+ * hybrid's builds.
  */
 export const hybridReactImports = (
   packagesDir: string,
   allowed: readonly string[] = HYBRID_REACT_IMPORTS
 ): LayerCheck => {
-  const reactSrc = join(packagesDir, 'react', 'src')
+  const coreSrc = join(packagesDir, 'react-core', 'src')
   const seen = new Set<string>()
   const problemsOf = (module: string): string[] => {
-    const file = fileOf(join(reactSrc, module))
-    if (file === undefined) return [`react/src/${module} is not a module`]
+    const file = fileOf(join(coreSrc, module))
+    if (file === undefined) return [`react-core/src/${module} is not a module`]
     if (seen.has(file)) return []
     seen.add(file)
     const text = readFileSync(file, 'utf8')
     const typeOnly = typeOnlyOf(text)
-    const own = BROWSER_GLOBAL.test(text) ? [`react/src/${module} reads the browser`] : []
+    const own = BROWSER_GLOBAL.test(text) ? [`react-core/src/${module} reads the browser`] : []
     return [
       ...own,
       ...importsOf(file)
         .filter(({ specifier }) => !typeOnly.has(specifier))
         .flatMap(({ specifier, target }) => {
           if (target === undefined)
-            return DOM_OR_ENGINE.test(specifier) ? [`react/src/${module} imports ${specifier}`] : []
-          const reached = inside(reactSrc, target)
+            return DOM_OR_ENGINE.test(specifier)
+              ? [`react-core/src/${module} imports ${specifier}`]
+              : []
+          const reached = inside(coreSrc, target)
           if (reached === undefined || WEB_STYLING.test(reached))
-            return [`react/src/${module} imports ${specifier}`]
+            return [`react-core/src/${module} imports ${specifier}`]
           return problemsOf(reached)
         }),
     ]
@@ -472,7 +437,7 @@ export const hybridBuilds = (packagesDir: string): LayerCheck => ({
  * installed once, as a dependency of each package that uses it, and their types are compiled into the
  * declarations of each, where the platform's own forms (`#theme-components`) apply.
  */
-export const INTERNALS: readonly string[] = ['@gild-ui/shared']
+export const INTERNALS: readonly string[] = ['@gild-ui/shared', '@gild-ui/react-core']
 
 /** A declaration file of `dist`: what the types of an internal package are compiled into. */
 const DECLARATION = /\.d\.[cm]?ts$/

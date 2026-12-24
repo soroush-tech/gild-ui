@@ -3,9 +3,9 @@ import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
 import { m } from '../utils/test/storiesArgs'
 import { radioArgTypes, radioControls } from '@gild-ui/shared/stories/Radio'
 import { ColorSwatchRows, WithCheckedState, type ControlledArgs } from '../utils/test/storiesToggle'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
-import { styled } from '../style/styled'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { Radio } from './Radio'
 
 const Glyph = styled('span')({ fontSize: '1.2em' })

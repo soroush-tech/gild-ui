@@ -65,7 +65,7 @@ import {
   tabsStartContentStyles,
 } from './Tabs.styles'
 import { TabsOverflowMenu } from './TabsOverflowMenu'
-import type { TabsProps } from '../../../../react/src/Tabs/Tabs/Tabs.types'
+import type { TabsProps } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'
 
 const TabsRoot = styled(BaseView, {
   name: 'Tabs',

@@ -6,7 +6,7 @@ import { type Theme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from './AccordionSummary'
-import type { AccordionSummaryProps } from './AccordionSummary.types'
+import type { AccordionSummaryProps } from '@gild-ui/react-core/Accordion/AccordionSummary/AccordionSummary.types'
 import { themeWith } from '#src/utils/test/themeWith'
 import { describeMain } from '#src/utils/test/describeMain'
 

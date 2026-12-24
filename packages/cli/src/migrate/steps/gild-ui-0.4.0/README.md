@@ -42,6 +42,13 @@ alone is not moved.
   section and range style of `@gild-ui/react` (`rangeFor`: `^0.3.0` -> `^0.4.0`, `0.3.0` -> `0.4.0`),
   unless the app lists it already.
 
+## What it leaves
+
+`@gild-ui/shared` and `@gild-ui/react-core`, new in 0.4.0, are dependencies of the platform packages,
+installed with them: an app neither lists nor imports either, and every name it imports stays where it
+was (`@gild-ui/react/Typography`, `@gild-ui/react-native/Typography`), so the step adds no package and
+rewrites no import for them.
+
 ## What it reports
 
 - **`ICON-001`**: a step of a theme's `icon` that is not a length in px or rem. 0.4 types a step of

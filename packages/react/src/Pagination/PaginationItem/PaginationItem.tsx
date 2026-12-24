@@ -2,10 +2,10 @@
 
 import { Icon } from '#src/Icon'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '#src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { dir } from '@umber-style/rtl'
-import { mergeOverrides } from '#overrides'
-import type { PaginationItemProps } from './PaginationItem.types'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type { PaginationItemProps } from '@gild-ui/react-core/Pagination/PaginationItem/PaginationItem.types'
 import {
   paginationEllipsisStyles,
   paginationGlyphTransform,
@@ -17,7 +17,7 @@ import {
 } from '@gild-ui/shared/styles/PaginationItem'
 import { isPaginationEllipsis } from '@gild-ui/shared/styles/Pagination'
 
-export type { PaginationItemProps } from './PaginationItem.types'
+export type { PaginationItemProps } from '@gild-ui/react-core/Pagination/PaginationItem/PaginationItem.types'
 
 type ItemStyleProps = Omit<PaginationItemStyleProps, 'theme'>
 

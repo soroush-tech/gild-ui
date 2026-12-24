@@ -8,11 +8,13 @@ const { exports } = JSON.parse(
   readFileSync(fileURLToPath(new URL('package.json', import.meta.url)), 'utf8')
 ) as { exports: Record<string, string> }
 
-// The shared sources of  () are compiled into this build, over the
-// binding for phones: the two engine packages they import are answered by , and so is
-// , the one module of the shared sources that has a form for each platform (see
-// ).
+// The code of `@gild-ui/react-core` is a dependency, imported by name; its types are compiled into the
+// declarations of this build, over the binding for phones: the two engine packages they import are
+// answered by the modules of `react-core/src/platform`, and `#overrides`, the one module of those
+// sources that has a form for each platform, by `src/platform/overrides.ts`.
 const platform = (file: string) => fileURLToPath(new URL(`src/platform/${file}`, import.meta.url))
+const core = (file: string) =>
+  fileURLToPath(new URL(`../react-core/src/platform/${file}`, import.meta.url))
 
 export default defineConfig({
   entry: Object.fromEntries(
@@ -24,17 +26,18 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
-  // `@gild-ui/shared` is a dependency: the code imports it by name. Its types are compiled into the
-  // declarations, so `theme.components` is typed by the map `#theme-components` below.
-  deps: { dts: { alwaysBundle: [/^@gild-ui\/shared/] } },
+  // `@gild-ui/shared` and `@gild-ui/react-core` are dependencies: the code imports them by name. Their
+  // types are compiled into the declarations: the props take this package's `#overrides`, and
+  // `theme.components` the map `#theme-components` below.
+  deps: { dts: { alwaysBundle: [/^@gild-ui\/(?:shared|react-core)/] } },
   alias: {
-    '@umber-style/react': platform('engine.ts'),
-    '@umber-style/styled': platform('styled.ts'),
+    '@umber-style/react': core('engine.native.ts'),
+    '@umber-style/styled': core('styled.native.ts'),
     '#overrides': platform('overrides.ts'),
     // The theme types of `@gild-ui/shared` type `theme.components` by this map: the web's components,
     // whose types this package's are.
     '#theme-components': fileURLToPath(
-      new URL('../react/src/theme/components.ts', import.meta.url)
+      new URL('../react-core/src/theme/components.ts', import.meta.url)
     ),
   },
 })

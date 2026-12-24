@@ -4,7 +4,7 @@ import { getStyleRulesFor } from '#src/utils/test/getStyleRulesFor'
 import { overrides } from '#src/utils/test/overrides'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from './AccordionSummary'
-import type { AccordionSummaryProps } from './AccordionSummary.types'
+import type { AccordionSummaryProps } from '@gild-ui/react-core/Accordion/AccordionSummary/AccordionSummary.types'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,

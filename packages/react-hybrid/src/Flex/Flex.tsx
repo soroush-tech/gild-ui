@@ -4,7 +4,7 @@ import { flexShouldForwardProp, flexStyles, flexSystemProps } from '@gild-ui/sha
 import { styled, type StyledRoot } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import { View } from '../View'
-import type { FlexProps } from '../../../react/src/Flex/Flex.types'
+import type { FlexProps } from '@gild-ui/react-core/Flex/Flex.types'
 
 const FlexRoot = styled(View, {
   name: 'Flex',

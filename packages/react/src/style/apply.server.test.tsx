@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { StyleSheet, apply, at, useStyle } from '../styleEngine'
+import { StyleSheet, apply, at, useStyle } from '@gild-ui/react-core/styleEngine'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { styleServer } from '../server'

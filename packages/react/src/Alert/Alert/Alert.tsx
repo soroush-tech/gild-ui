@@ -1,8 +1,8 @@
 'use client'
 
 import { space } from '@soroush.tech/styled-system'
-import { styled } from '#src/style/styled'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   ALERT_SEVERITY_ICONS,
   alertActionStyles,
@@ -14,9 +14,13 @@ import {
   alertShouldForwardProp,
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
-import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { Icon } from '#src/Icon'
-import type { AlertProps, AlertSeverity, AlertVariant } from './Alert.types'
+import type {
+  AlertProps,
+  AlertSeverity,
+  AlertVariant,
+} from '@gild-ui/react-core/Alert/Alert/Alert.types'
 
 interface RootStyle {
   severity: AlertSeverity

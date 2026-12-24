@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest'
 import { generate, generateData, generateShared } from '#root/scripts/gen-theme-components.mjs'
 
 // `ThemeComponents` is generated from the component folders. Every root a component styles with a
-// `name` must be one of its keys, and every `slot` it names must be in that key's `Slot` union.
+// `name` must be one of its keys, and every `slot` it names must be in that key's `Slot` union. The
+// props, the map and some components are `@gild-ui/react-core`'s.
 const src = join(process.cwd(), 'src')
+const coreSrc = join(process.cwd(), '..', 'react-core', 'src')
 
 const files = (folder: string): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
@@ -18,7 +20,7 @@ const files = (folder: string): string[] =>
         : []
   )
 
-const all = files(src)
+const all = [...files(src), ...files(coreSrc)]
 
 /** The own props, owner states and slots some components take from `@gild-ui/shared`. */
 const sharedProps = files(join(process.cwd(), '..', 'shared', 'src', 'props'))
@@ -42,7 +44,7 @@ const sharedElements = files(join(process.cwd(), '..', 'shared', 'src', 'element
 const rootsOf = (fileList: string[], pattern: RegExp, from: string) =>
   fileList.flatMap((file) =>
     [...readFileSync(file, 'utf8').matchAll(pattern)].map(([, name, slot]) => ({
-      file: file.slice(from.length + 1),
+      file: file.startsWith(from) ? file.slice(from.length + 1) : file,
       name,
       slot: slot ?? 'root',
     }))
@@ -58,7 +60,7 @@ const roots = [
 
 describe('ThemeComponents', () => {
   it('is the file the component folders generate', () => {
-    expect(readFileSync(join(src, 'theme', 'components.ts'), 'utf8')).toBe(generate())
+    expect(readFileSync(join(coreSrc, 'theme', 'components.ts'), 'utf8')).toBe(generate())
     expect(
       readFileSync(
         join(process.cwd(), '..', 'shared', 'src', 'theme', 'platformComponents.ts'),

@@ -5,8 +5,8 @@ import {
   textColorTokens,
   typographyVariantTokens,
 } from '../utils/test/storiesOptions'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { Link } from './Link'
 
 const meta: Meta<typeof Link> = {

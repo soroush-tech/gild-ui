@@ -20,7 +20,7 @@ import {
   type FabLabelStyleProps,
   type FabStyleProps,
 } from './Fab.styles'
-import type { FabProps } from '../../../react/src/Fab/Fab.types'
+import type { FabProps } from '@gild-ui/react-core/Fab/Fab.types'
 
 const FabRoot = styled(ButtonRoot, {
   name: 'Fab',

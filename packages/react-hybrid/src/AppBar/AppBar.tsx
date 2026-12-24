@@ -8,7 +8,7 @@ import { Flex } from '../Flex'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { appBarStyles, appBarSystemProps } from './AppBar.styles'
-import type { AppBarProps } from '../../../react/src/AppBar/AppBar.types'
+import type { AppBarProps } from '@gild-ui/react-core/AppBar/AppBar.types'
 
 // One element with Flex's style props, then its own; its `size` (`sm`, `md`, ...) and its `position`
 // (which a phone draws differently) are its own, not the style props' `size` and `position`.

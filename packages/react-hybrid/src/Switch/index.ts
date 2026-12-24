@@ -1,2 +1,2 @@
 export * from './Switch'
-export type * from '../../../react/src/Switch/Switch.types'
+export type * from '@gild-ui/react-core/Switch/Switch.types'

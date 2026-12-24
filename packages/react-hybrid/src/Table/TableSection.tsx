@@ -9,9 +9,9 @@ import { mergeOverrides } from '../style/overrides'
 import { onWeb, systemParsers } from '../style/systemProps'
 import { styled } from '../style/styled'
 import { TableSectionContext } from './TableContext'
-import type { TableBodyProps } from '../../../react/src/Table/TableBody/TableBody.types'
-import type { TableFooterProps } from '../../../react/src/Table/TableFooter/TableFooter.types'
-import type { TableHeadProps } from '../../../react/src/Table/TableHead/TableHead.types'
+import type { TableBodyProps } from '@gild-ui/react-core/Table/TableBody/TableBody.types'
+import type { TableFooterProps } from '@gild-ui/react-core/Table/TableFooter/TableFooter.types'
+import type { TableHeadProps } from '@gild-ui/react-core/Table/TableHead/TableHead.types'
 
 // A section's `color` is the colour of its cells' text: the web's cells inherit it, a phone's take it
 // from the section's `TextScope`.

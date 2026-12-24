@@ -1,7 +1,7 @@
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import type { MenuDividerProps } from '../../../react/src/Menu/MenuDivider/MenuDivider.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { MenuDividerProps } from '@gild-ui/react-core/Menu/MenuDivider/MenuDivider.types'
 
 const MenuDividerRoot = styled('div', { name: 'MenuDivider', label: 'MenuDivider' })(
   ({ theme }: { theme: StyleTheme }) => ({

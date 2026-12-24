@@ -1,16 +1,16 @@
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   CARD_CAPTION_PROPS,
   CARD_TITLE_PROPS,
   cardVariantStyles,
   resolveCardVariant,
 } from '@gild-ui/shared/styles/Card'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { Paper } from '../Paper'
-import { Typography, type TypographyProps } from '../Typography'
-import { mergeOverrides } from '#overrides'
-import type { CardProps, CardVariant } from './Card.types'
+import { Typography, type TypographyProps } from '@gild-ui/react-core/Typography'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type { CardProps, CardVariant } from '@gild-ui/react-core/Card/Card.types'
 import { Icon, type IconProps } from '../Icon'
 
 const CardSurface = styled(Paper, { name: 'Card', label: 'CardSurface' })<{

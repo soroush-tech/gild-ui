@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '#src/Button'
-import { Flex } from '#src/Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { exampleArgs } from '#src/utils/test/renderExample'
 import { AlertTitle } from '../AlertTitle'
 import {

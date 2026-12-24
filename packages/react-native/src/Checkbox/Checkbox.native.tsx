@@ -7,14 +7,14 @@ import {
 } from '@gild-ui/shared/styles/Checkbox'
 import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useFormControl } from '../../../react/src/FormControl'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import type {
   CheckboxColor,
   CheckboxProps,
   CheckboxSize,
-} from '../../../react/src/Checkbox/Checkbox.types'
+} from '@gild-ui/react-core/Checkbox/Checkbox.types'
 import {
   changeEvent,
   controlIconStyles,

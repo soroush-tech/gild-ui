@@ -1,11 +1,11 @@
 import { type ComponentType, type ElementType } from 'react'
-import { styled } from '../style/styled'
-import { useTheme } from '../styleEngine'
-import { Typography } from '../Typography'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { themeDefault } from '@gild-ui/core/theme'
 import { getAnchorRel } from '@gild-ui/core/utils'
 import { linkShouldForwardProp, linkStyles } from '@gild-ui/shared/styles/Link'
-import type { LinkProps } from './Link.types'
+import type { LinkProps } from '@gild-ui/react-core/Link/Link.types'
 
 const LinkBase = styled(Typography as ComponentType<LinkProps & { as?: ElementType }>, {
   name: 'Link',

@@ -7,10 +7,10 @@ import {
 } from '@gild-ui/shared/styles/TabScrollButton'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { TabsContext } from '../../../react/src/Tabs/TabsContext'
-import type { TabScrollButtonProps } from '../../../react/src/Tabs/TabScrollButton/TabScrollButton.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { TabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
+import type { TabScrollButtonProps } from '@gild-ui/react-core/Tabs/TabScrollButton/TabScrollButton.types'
 import { Icon } from '../Icon'
 
 // The phone's TabScrollButton, over the same props as the web's: a platform `Pressable` with a chevron,

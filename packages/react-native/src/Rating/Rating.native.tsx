@@ -11,12 +11,12 @@ import {
 } from '@gild-ui/shared/styles/Rating'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides, type SlotOverride } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useFormControl } from '../../../react/src/FormControl/useFormControl'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
 import { icons } from '../Icon'
-import type { RatingProps } from '../../../react/src/Rating/Rating.types'
+import type { RatingProps } from '@gild-ui/react-core/Rating/Rating.types'
 
 // The phone's Rating, over the same props as the web's: a row of items, each an icon of the theme's
 // size with one platform `Pressable` over each of its steps (the whole item, or its halves at a

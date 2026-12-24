@@ -4,9 +4,9 @@ import {
   typographyControls,
   typographyDefaultArgs,
 } from '@gild-ui/shared/stories/Typography'
-import { Flex } from '../Flex'
-import { View } from '../View'
-import { Typography } from './Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { View } from '@gild-ui/react-core/View'
+import { Typography } from '@gild-ui/react-core/Typography/Typography'
 
 const meta: Meta<typeof Typography> = {
   title: 'Theme/Typography',

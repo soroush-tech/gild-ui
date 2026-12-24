@@ -1,2 +1,2 @@
 export * from './Fade.native'
-export type { FadeProps } from '../../../react/src/Fade/Fade'
+export type { FadeProps } from '@gild-ui/react-core/Fade/Fade.types'

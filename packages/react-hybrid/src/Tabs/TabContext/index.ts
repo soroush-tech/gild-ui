@@ -1,2 +1,2 @@
 export * from './TabContext'
-export type * from '../../../../react/src/Tabs/TabContext/TabContext.types'
+export type * from '@gild-ui/react-core/Tabs/TabContext/TabContext.types'

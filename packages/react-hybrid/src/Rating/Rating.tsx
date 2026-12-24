@@ -52,7 +52,7 @@ import {
   type RatingRootProps,
   type RatingStepProps,
 } from './Rating.styles'
-import type { RatingProps } from '../../../react/src/Rating/Rating.types'
+import type { RatingProps } from '@gild-ui/react-core/Rating/Rating.types'
 
 const RatingRoot = styled(BaseInline, {
   name: 'Rating',

@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'tsdown'
 
@@ -18,6 +18,20 @@ const { exports, publishConfig } = JSON.parse(
 const clientModules = new Set<string>()
 const posix = (id: string) => id.replaceAll('\\', '/')
 const hasClientModule = (folder: string) => [...clientModules].some((id) => id.startsWith(folder))
+
+// An entry that re-exports a folder of `@gild-ui/react-core` (`FormControl`) is client when that folder
+// holds a client module, as an entry of a folder of this package is: the folders of react-core's
+// client modules, read from its sources.
+const directive = /^\s*(?:\/\*[\s\S]*?\*\/\s*)?['"]use client['"]/
+const coreSrc = posix(fileURLToPath(new URL('../react-core/src/', import.meta.url)))
+const coreClientFolders = (readdirSync(coreSrc, { recursive: true }) as string[])
+  .map((file) => `${coreSrc}${posix(file)}`)
+  .filter((file) => /\.tsx?$/.test(file) && directive.test(readFileSync(file, 'utf8')))
+  .map((file) => `${posix(dirname(file))}/`)
+const reexportsCoreClient = (index: string) =>
+  [...readFileSync(index, 'utf8').matchAll(/from '@gild-ui\/react-core\/([^']+)'/g)].some(
+    ([, module]) => coreClientFolders.some((folder) => `${coreSrc}${module}/`.startsWith(folder))
+  )
 const keepUseClient = {
   name: 'keep-use-client',
   transform: {
@@ -36,7 +50,7 @@ const keepUseClient = {
       chunk.moduleIds.some((id) => clientModules.has(posix(id))) ||
       (chunk.name !== 'index' &&
         index?.endsWith('/index.ts') === true &&
-        hasClientModule(index.slice(0, index.lastIndexOf('/') + 1)))
+        (hasClientModule(index.slice(0, index.lastIndexOf('/') + 1)) || reexportsCoreClient(index)))
     // An entry that is itself a client module keeps its own directive.
     const isOwn = index ? clientModules.has(index) : false
     return isClient && !isOwn && !code.startsWith('"use client"') ? `"use client";\n${code}` : null
@@ -75,16 +89,19 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
-  // `@gild-ui/shared` is a dependency: the code imports it by name. Its types are compiled into the
-  // declarations, so `theme.components` is typed by this package's map (`#theme-components` below).
+  // `@gild-ui/shared` and `@gild-ui/react-core` are dependencies: the code imports them by name. Their
+  // types are compiled into the declarations, `theme.components` typed by this package's map
+  // (`#theme-components` below).
   deps: {
     neverBundle: ['@umber-style/core'],
-    dts: { alwaysBundle: [/^@gild-ui\/shared/], neverBundle: ['@umber-style/core'] },
+    dts: { alwaysBundle: [/^@gild-ui\/(?:shared|react-core)/], neverBundle: ['@umber-style/core'] },
   },
   // The theme types of `@gild-ui/shared` type `theme.components` by the map `#theme-components`: in
   // this build, the components of this package (as `paths` of `tsconfig.json` says for the checker).
   alias: {
-    '#theme-components': fileURLToPath(new URL('src/theme/components.ts', import.meta.url)),
+    '#theme-components': fileURLToPath(
+      new URL('../react-core/src/theme/components.ts', import.meta.url)
+    ),
   },
   plugins: [keepUseClient],
   hooks: { 'build:done': coreThroughBinding },

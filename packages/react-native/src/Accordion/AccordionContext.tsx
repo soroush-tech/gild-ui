@@ -7,7 +7,7 @@ import {
   type SyntheticEvent,
 } from 'react'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 // The phone's contexts of the Accordion family. The web's accordion gives its parts its state, and its
 // text color cascades to them; a phone's text takes its color from its own element, so the accordion

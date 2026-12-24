@@ -8,7 +8,7 @@ import { styled } from '#src/style/styled'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionSummary } from '../AccordionSummary'
 import { Accordion } from '.'
-import type { AccordionTransitionProps } from '../../../../react/src/Accordion/Accordion/Accordion.types'
+import type { AccordionTransitionProps } from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'
 
 const { faint } = StyleSheet.create({ faint: { opacity: 0.5 } })
 

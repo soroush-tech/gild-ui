@@ -2,8 +2,8 @@ import { transition } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
 import { isLeftMirrored } from '../platform/leftSide'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import type {
   LinearProgressEasing,
   LinearProgressVariant,
@@ -19,7 +19,7 @@ import {
   linearProgressTravelerStyles,
   linearProgressValues,
 } from '@gild-ui/shared/styles/LinearProgress'
-import type { LinearProgressProps } from '../../../react/src/LinearProgress/LinearProgress.types'
+import type { LinearProgressProps } from '@gild-ui/react-core/LinearProgress/LinearProgress.types'
 
 // The phone's LinearProgress, over the same props as the web's: `View`s, with the bars of the web
 // moved by the motion driver. A phone has no `currentColor`: each part is painted with the color of

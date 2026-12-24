@@ -1,18 +1,21 @@
 'use client'
 
 import { useId } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { dir } from '@umber-style/rtl'
 import { type Theme } from '@gild-ui/shared/theme/themes'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useFormControl } from '../FormControl'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { Button } from '../Button'
 import { Checkbox } from '../Checkbox'
 import { Icon } from '../Icon'
 import { Paper } from '../Paper'
-import { Typography } from '../Typography'
-import { mergeOverrides, type SlotProps } from '#overrides'
-import type { TransferListProps, TransferListSlot } from './TransferList.types'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { mergeOverrides, type SlotProps } from '@gild-ui/react-core/style/overrides'
+import type {
+  TransferListProps,
+  TransferListSlot,
+} from '@gild-ui/react-core/TransferList/TransferList.types'
 import {
   resolveTransferList,
   transferListControlsStyles,

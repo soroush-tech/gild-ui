@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { bg, p, m, borderRadius } from '../utils/test/storiesArgs'
-import { Typography } from '../Typography'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { exampleArgs } from '../utils/test/renderExample'
 import { Quote } from './Quote'
 import { quoteCatalog } from '@gild-ui/core/catalog/entries'

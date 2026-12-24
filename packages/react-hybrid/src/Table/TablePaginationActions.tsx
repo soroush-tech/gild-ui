@@ -8,7 +8,7 @@ import { PaginationItem } from '../Pagination'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { tablePaginationActionsStyles } from './Table.styles'
-import type { TablePaginationActionsProps } from '../../../react/src/Table/TablePaginationActions/TablePaginationActions.types'
+import type { TablePaginationActionsProps } from '@gild-ui/react-core/Table/TablePaginationActions/TablePaginationActions.types'
 
 const ActionsRoot = styled(BaseView, {
   name: 'TablePaginationActions',

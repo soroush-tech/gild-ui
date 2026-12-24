@@ -1,10 +1,10 @@
-import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { paperShouldForwardProp, paperStyles } from '@gild-ui/shared/styles/Paper'
-import { useTheme } from '../styleEngine'
-import { Flex } from '../Flex'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { themeDefault } from '@gild-ui/core/theme'
-import type { PaperProps } from './Paper.types'
+import type { PaperProps } from '@gild-ui/react-core/Paper/Paper.types'
 
 const PaperRoot = styled(Flex, {
   name: 'Paper',

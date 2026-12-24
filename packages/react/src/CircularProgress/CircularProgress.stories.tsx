@@ -3,8 +3,8 @@ import {
   circularProgressArgTypes,
   circularProgressControls,
 } from '@gild-ui/shared/stories/CircularProgress'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { CircularProgress } from './CircularProgress'
 
 const meta: Meta<typeof CircularProgress> = {

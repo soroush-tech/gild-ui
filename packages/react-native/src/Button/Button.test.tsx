@@ -3,7 +3,7 @@ import { act, render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { ButtonGroupContext } from '../../../react/src/ButtonGroup/ButtonGroupContext'
+import { ButtonGroupContext } from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
 import { call, Linking, finger, hostProps, painted } from '#root/vitest.react-native'
 import { Button } from '.'
 

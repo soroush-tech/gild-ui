@@ -14,8 +14,11 @@ import {
   isTooltipKeyboardFocus,
   type TooltipDelays,
 } from '@gild-ui/shared/dom/tooltip'
-import { useTheme } from '#src/styleEngine'
-import { TooltipGroupContext, getThemeTooltipGroup } from '../TooltipGroupContext'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import {
+  TooltipGroupContext,
+  getThemeTooltipGroup,
+} from '@gild-ui/react-core/Tooltip/TooltipGroupContext'
 
 export interface UseTooltipParams {
   /** Whether it is shown - `undefined` leaves it to the hook. */

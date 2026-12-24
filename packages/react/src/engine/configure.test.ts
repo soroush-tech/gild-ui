@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // The setup of the tests already loaded `configure` with the real engine: each case loads it, and
 // what it is compared with, afresh, over a mock of the engine.
 const configureEngine = vi.hoisted(() => vi.fn())
-vi.mock('../styleEngine', () => ({ configureEngine }))
+vi.mock('@gild-ui/react-core/styleEngine', () => ({ configureEngine }))
 
 const given = () => configureEngine.mock.calls.at(-1)![0]
 let lib: Awaited<ReturnType<typeof load>>

@@ -5,7 +5,7 @@ import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { View } from '../View'
-import type { FocusTrapProps } from '../../../react/src/FocusTrap/FocusTrap.types'
+import type { FocusTrapProps } from '@gild-ui/react-core/FocusTrap/FocusTrap.types'
 import { FocusTrap } from '.'
 
 const view = { view: 'trap' }

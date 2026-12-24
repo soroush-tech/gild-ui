@@ -8,7 +8,7 @@ import { useTheme } from '../engine/styleEngine'
 import { styled } from '../style/styled'
 import { Typography } from '../Typography'
 import { linkStyles, type LinkStyleProps } from './Link.styles'
-import type { LinkProps } from '../../../react/src/Link/Link.types'
+import type { LinkProps } from '@gild-ui/react-core/Link/Link.types'
 
 const LinkRoot = styled(Typography, {
   name: 'Link',

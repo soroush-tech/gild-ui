@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { snackbarArgTypes, snackbarControls } from '@gild-ui/shared/stories/Snackbar'
 import { Button } from '../Button'
 import { Snackbar } from './Snackbar'
-import type { SnackbarProps } from '../../../react/src/Snackbar/Snackbar.types'
+import type { SnackbarProps } from '@gild-ui/react-core/Snackbar/Snackbar.types'
 
 const meta: Meta<typeof Snackbar> = {
   title: 'Feedback/Snackbar',

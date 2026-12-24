@@ -24,7 +24,7 @@ import {
   circularProgressStyles,
   circularProgressTrackStyles,
 } from './CircularProgress.styles'
-import type { CircularProgressProps } from '../../../react/src/CircularProgress/CircularProgress.types'
+import type { CircularProgressProps } from '@gild-ui/react-core/CircularProgress/CircularProgress.types'
 
 type Props = Record<string, unknown>
 

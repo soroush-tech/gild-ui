@@ -7,7 +7,7 @@ import { mergeOverrides } from '../style/overrides'
 import type { ButtonGroupRoot } from './buttonGroupParts'
 import { ButtonGroupContext } from './ButtonGroupContext'
 import { ButtonGroupItemContext } from './ButtonGroupItemContext'
-import type { ButtonGroupProps } from '../../../react/src/ButtonGroup/ButtonGroup.types'
+import type { ButtonGroupProps } from '@gild-ui/react-core/ButtonGroup/ButtonGroup.types'
 
 /**
  * The children of a group, each with a key: the children of a fragment are children of the group (a

@@ -1,14 +1,14 @@
 'use client'
 
-import { TableSectionContext } from '../TableSectionContext'
-import { styled } from '#src/style/styled'
+import { TableSectionContext } from '@gild-ui/react-core/Table/TableSectionContext'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   tableSectionShouldForwardProp,
   tableSectionSystemProps,
 } from '@gild-ui/shared/styles/Table'
-import type { TableBodyProps } from './TableBody.types'
+import type { TableBodyProps } from '@gild-ui/react-core/Table/TableBody/TableBody.types'
 
-export type { TableBodyProps } from './TableBody.types'
+export type { TableBodyProps } from '@gild-ui/react-core/Table/TableBody/TableBody.types'
 
 const TableBodyBase = styled('tbody', {
   name: 'TableBody',

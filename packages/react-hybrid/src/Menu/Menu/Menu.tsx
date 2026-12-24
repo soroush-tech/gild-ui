@@ -36,7 +36,7 @@ import { MenuListSlot } from '../MenuListSlot'
 import { MenuPaper, MenuScroll } from '../MenuPaper'
 import { assignRef, elementRef } from '../utils/assignRef'
 import { menuRootStyles } from './Menu.styles'
-import type { MenuCloseReason, MenuProps } from '../../../../react/src/Menu/Menu/Menu.types'
+import type { MenuCloseReason, MenuProps } from '@gild-ui/react-core/Menu/Menu/Menu.types'
 
 const MenuRoot = styled(BaseView, { name: 'Menu', label: 'Menu' })(menuRootStyles)
 

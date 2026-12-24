@@ -6,9 +6,9 @@ import {
 import { getRegionId, getSummaryId } from '@gild-ui/shared/styles/Accordion'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '#src/platform/overrides'
-import { styled } from '../../../../react/src/style/styled'
-import { useDefaultProps } from '../../../../react/src/theme/hooks/useDefaultProps'
-import type { AccordionSummaryProps } from '../../../../react/src/Accordion/AccordionSummary/AccordionSummary.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import type { AccordionSummaryProps } from '@gild-ui/react-core/Accordion/AccordionSummary/AccordionSummary.types'
 import { Icon } from '#src/Icon'
 import { useAccordion } from '../AccordionContext'
 

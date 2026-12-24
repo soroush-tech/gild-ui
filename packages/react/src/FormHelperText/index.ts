@@ -1,2 +1,1 @@
-export * from './FormHelperText'
-export * from './FormHelperText.types'
+export * from '@gild-ui/react-core/FormHelperText'

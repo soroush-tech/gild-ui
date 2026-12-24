@@ -5,7 +5,7 @@ import { resetForTests } from '@umber-style/react/testing'
 import { configure, rtl } from '#src/engine'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '#src/utils/test/renderWithTheme'
-import { View } from '#src/View'
+import { View } from '@gild-ui/react-core/View'
 import { FabMenuItem } from '../FabMenuItem'
 import { FabMenu, type FabMenuProps } from './FabMenu'
 

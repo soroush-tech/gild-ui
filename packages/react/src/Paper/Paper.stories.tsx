@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { paperArgTypes, paperControls, paperDefaultArgs } from '@gild-ui/shared/stories/Paper'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { Paper } from './Paper'
 
 const meta: Meta<typeof Paper> = {

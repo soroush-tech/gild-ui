@@ -16,23 +16,28 @@ import {
   type ReactNode,
 } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled, useStyleValue } from '#src/style/styled'
+import { styled, useStyleValue } from '@gild-ui/react-core/style/styled'
 import { type Theme } from '@gild-ui/shared/theme/themes'
-import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
-import { useTheme } from '#src/styleEngine'
-import type { TabsProps } from './Tabs.types'
-import { mergeOverrides } from '#overrides'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import type { TabsProps } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { dir, keep } from '@umber-style/rtl'
 import { Icon } from '#src/Icon'
 import { Tooltip } from '#src/Tooltip'
-import { View } from '#src/View'
+import { View } from '@gild-ui/react-core/View'
 import { Menu } from '#src/Menu/Menu'
 import { MenuItem } from '#src/MenuItem'
 import { TabScrollButton } from '../TabScrollButton'
 import { useTabsOverflow } from '../hooks/useTabsOverflow'
 import { useTabsScroll } from '../hooks/useTabsScroll'
-import { TabIndexContext, TabsContext, type TabRowProps, type TabValue } from '../TabsContext'
-import { useTabList } from '../TabListContext'
+import {
+  TabIndexContext,
+  TabsContext,
+  type TabRowProps,
+  type TabValue,
+} from '@gild-ui/react-core/Tabs/TabsContext'
+import { useTabList } from '@gild-ui/react-core/Tabs/TabListContext'
 import {
   getFocusableValue,
   moveTabFocus,
@@ -68,7 +73,7 @@ export type {
   TabsOverflowBehavior,
   TabsProps,
   TabsScrollButtons,
-} from './Tabs.types'
+} from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'
 
 const tabsDirection = { dir, keep }
 const shouldForwardProp = tabsShouldForwardProp

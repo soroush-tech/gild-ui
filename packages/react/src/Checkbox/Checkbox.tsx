@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { useFormControl } from '../FormControl'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { space, type SpaceProps } from '@soroush.tech/styled-system'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   checkboxBaseStyles,
   checkboxColorStyles,
@@ -19,10 +19,10 @@ import {
   checkboxShouldForwardProp,
   type CheckboxStyleProps,
 } from '@gild-ui/shared/styles/Checkbox'
-import type { CheckboxProps, CheckboxSize } from './Checkbox.types'
+import type { CheckboxProps, CheckboxSize } from '@gild-ui/react-core/Checkbox/Checkbox.types'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 
-export type { CheckboxProps } from './Checkbox.types'
+export type { CheckboxProps } from '@gild-ui/react-core/Checkbox/Checkbox.types'
 
 // Glyph size comes from theme.icon - mapped over theme.sizes, so augmenting a
 // size key forces the matching icon size to be supplied by the theme.

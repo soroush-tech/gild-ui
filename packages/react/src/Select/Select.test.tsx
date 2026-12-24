@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { MenuItem } from '../MenuItem'
-import { FormControl } from '../FormControl'
+import { FormControl } from '@gild-ui/react-core/FormControl'
 import { FormLabel } from '../FormLabel'
 import { Select } from './Select'
 

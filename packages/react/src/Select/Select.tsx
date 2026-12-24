@@ -10,17 +10,21 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import { useFormControl } from '../FormControl'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { Icon, type IconName, type IconProps } from '../Icon'
 import { Popover } from '../Popover'
 import { NativeSelect } from '../NativeSelect'
 import { type MenuItemProps } from '../MenuItem'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { useLiveValue } from '../style/hooks/useLiveValue'
-import { mergeOverrides, type SlotProps, type StyleOverride } from '#overrides'
+import {
+  mergeOverrides,
+  type SlotProps,
+  type StyleOverride,
+} from '@gild-ui/react-core/style/overrides'
 import { type Theme } from '@gild-ui/shared/theme/themes'
-import { useTheme } from '../styleEngine'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
   SELECT_EMPTY_TEXT,
@@ -52,8 +56,8 @@ import {
   type SelectPopoverStyleProps,
   type SelectTriggerProps,
 } from '@gild-ui/shared/styles/Select'
-import { useSelectPopover } from './hooks/useSelectPopover'
-import { getOptionsFromChildren } from './utils/getOptionsFromChildren'
+import { useSelectPopover } from '@gild-ui/react-core/Select/hooks/useSelectPopover'
+import { getOptionsFromChildren } from '@gild-ui/react-core/Select/utils/getOptionsFromChildren'
 import type {
   SelectBackgroundToken,
   SelectColor,
@@ -63,9 +67,9 @@ import type {
   SelectTextColor,
   SelectValue,
   SelectVariant,
-} from './Select.types'
+} from '@gild-ui/react-core/Select/Select.types'
 
-export type { SelectProps, SelectValue } from './Select.types'
+export type { SelectProps, SelectValue } from '@gild-ui/react-core/Select/Select.types'
 
 // ─── Trigger ────────────────────────────────────────────────────────────────
 

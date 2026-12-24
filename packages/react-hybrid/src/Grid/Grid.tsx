@@ -9,7 +9,7 @@ import { styled } from '../style/styled'
 import { onWeb, systemParsers } from '../style/systemProps'
 import { View } from '../View'
 import { gridStyles, type GridStyleProps } from './Grid.styles'
-import type { GridProps } from '../../../react/src/Grid/Grid.types'
+import type { GridProps } from '@gild-ui/react-core/Grid/Grid.types'
 
 // The columns of `layout`, the grid props and the flexbox props of a grid container are CSS grid's,
 // the web's alone: a phone places the items in rows itself. The gaps are shared.

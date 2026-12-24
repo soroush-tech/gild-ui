@@ -2,9 +2,9 @@
 
 import { growStyles } from '@gild-ui/shared/styles/Grow'
 import { useTransitionChild } from '../utils/useTransitionChild'
-import type { TransitionProps } from '../utils/useTransition'
+import type { GrowProps } from '@gild-ui/react-core/Grow/Grow.types'
 
-export type GrowProps = TransitionProps
+export type { GrowProps } from '@gild-ui/react-core/Grow/Grow.types'
 
 /**
  * @description Grows one child in from a little smaller, fading as it does, and shrinks it out.

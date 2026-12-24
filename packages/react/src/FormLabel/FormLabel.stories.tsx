@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { formLabelArgTypes, formLabelControls } from '@gild-ui/shared/stories/FormLabel'
-import { FormControl } from '../FormControl'
+import { FormControl } from '@gild-ui/react-core/FormControl'
 import { FormLabel } from './FormLabel'
 
 const meta: Meta<typeof FormLabel> = {

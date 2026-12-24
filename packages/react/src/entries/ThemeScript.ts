@@ -5,4 +5,4 @@ export {
   themeScript,
   type ThemeScriptOptions,
   type ThemeScriptProps,
-} from '../styleEngine'
+} from '@gild-ui/react-core/styleEngine'

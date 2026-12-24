@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Flex } from '../Flex'
-import { FormControl } from '../FormControl'
-import { FormHelperText } from '../FormHelperText'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { FormLabel } from '../FormLabel'
-import { Typography } from '../Typography'
-import { View } from '../View'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { View } from '@gild-ui/react-core/View'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
@@ -13,7 +13,10 @@ import { exampleArgs } from '../utils/test/renderExample'
 import { transferListCatalog } from '@gild-ui/core/catalog/entries'
 import { transferListArgTypes, transferListControls } from '@gild-ui/shared/stories/TransferList'
 import { TransferList } from './TransferList'
-import type { TransferListProps, TransferListValue } from './TransferList.types'
+import type {
+  TransferListProps,
+  TransferListValue,
+} from '@gild-ui/react-core/TransferList/TransferList.types'
 
 const meta: Meta<typeof TransferList> = {
   title: 'Theme/TransferList',

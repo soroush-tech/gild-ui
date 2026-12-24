@@ -1,2 +1,2 @@
 export * from './Avatar'
-export * from './Avatar.types'
+export type * from '@gild-ui/react-core/Avatar/Avatar.types'

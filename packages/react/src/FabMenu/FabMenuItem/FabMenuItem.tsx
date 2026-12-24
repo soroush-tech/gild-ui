@@ -2,11 +2,11 @@
 
 import { forwardRef, type ForwardedRef } from 'react'
 import { Fab } from '#src/Fab'
-import { useFabMenu } from '../FabMenuContext'
+import { useFabMenu } from '@gild-ui/react-core/FabMenu/FabMenuContext'
 import { fabMenuItemDefaultColor } from '@gild-ui/shared/styles/FabMenu'
-import type { FabMenuItemProps } from './FabMenuItem.types'
+import type { FabMenuItemProps } from '@gild-ui/react-core/FabMenu/FabMenuItem/FabMenuItem.types'
 
-export type { FabMenuItemProps } from './FabMenuItem.types'
+export type { FabMenuItemProps } from '@gild-ui/react-core/FabMenu/FabMenuItem/FabMenuItem.types'
 
 /**
  * @description One action of a `FabMenu`: an extended `Fab` of the menu's size - a pill with an

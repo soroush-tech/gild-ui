@@ -4,9 +4,9 @@ import { Children, cloneElement, createRef, isValidElement, type ReactNode } fro
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, render, cleanup, fireEvent, screen } from '@testing-library/react'
 import { ThemeProvider } from './theme/ThemeProvider'
-import { Flex } from './Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Grid } from './Grid'
-import { View } from './View'
+import { View } from '@gild-ui/react-core/View'
 import { type ThemeComponents } from '@gild-ui/shared/theme/themes'
 import { catalog } from '@gild-ui/core/catalog'
 import { themeWith } from './utils/test/themeWith'
@@ -23,8 +23,8 @@ import { Checkbox } from './Checkbox'
 import { CircularProgress } from './CircularProgress'
 import { ContextMenu } from './Menu/ContextMenu'
 import { Drawer } from './Drawer'
-import { FormControl } from './FormControl'
-import { FormHelperText } from './FormHelperText'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { FormLabel } from './FormLabel'
 import { Icon } from './Icon'
 import { Image } from './Image'
@@ -87,7 +87,7 @@ import {
   AccordionGroup,
   AccordionSummary,
 } from './Accordion'
-import { Typography } from './Typography'
+import { Typography } from '@gild-ui/react-core/Typography'
 
 afterEach(() => {
   cleanup()

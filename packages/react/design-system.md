@@ -6,14 +6,14 @@ How the theme is built, how components are structured, and the conventions every
 
 ## Stack
 
-| Concern                   | Library                                                                                                                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CSS-in-JS                 | UmberStyle: `@umber-style/styled` + `@umber-style/react` (internal only - re-exported by `packages/react/src/styleEngine.ts`, configured by the app with `configure` from `/engine`, in its `setup()`) |
-| Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                                                                                                 |
-| Custom prop→scale mapping | `styled-system` `system()`                                                                                                                                                                             |
-| Prop filtering            | `@styled-system/should-forward-prop`                                                                                                                                                                   |
-| Component stories         | Storybook v10 (`@storybook/react-vite`)                                                                                                                                                                |
-| Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                                                                                               |
+| Concern                   | Library                                                                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CSS-in-JS                 | UmberStyle: `@umber-style/styled` + `@umber-style/react` (internal only - re-exported by `styleEngine.ts` of `@gild-ui/react-core`, configured by the app with `configure` from `/engine`, in its `setup()`) |
+| Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                                                                                                       |
+| Custom prop→scale mapping | `styled-system` `system()`                                                                                                                                                                                   |
+| Prop filtering            | `@styled-system/should-forward-prop`                                                                                                                                                                         |
+| Component stories         | Storybook v10 (`@storybook/react-vite`)                                                                                                                                                                      |
+| Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                                                                                                     |
 
 ---
 
@@ -70,7 +70,7 @@ type MyBgProp = keyof Theme['background'] // 'backdrop' | 'modal' | 'primary' | 
 
 Full consumer guide: [`docs/customization.md`](./docs/customization.md); theming overview: [`docs/theming.md`](./docs/theming.md).
 
-The engine `styled` (in `packages/react/src/style/styled.ts`, exported from the root and from `@gild-ui/react/styled`) accepts `name`/`slot`/`systemProps` options. A named root reads `theme.components[name]` and appends the matching `styleOverrides[slot]` and `variants` after the component's own styles - but before `systemProps`, so per-instance props always win. Zero-config themes bail out on the first check.
+The engine `styled` (in `packages/react-core/src/style/styled.ts`, exported from the root and from `@gild-ui/react/styled`) accepts `name`/`slot`/`systemProps` options. A named root reads `theme.components[name]` and appends the matching `styleOverrides[slot]` and `variants` after the component's own styles - but before `systemProps`, so per-instance props always win. Zero-config themes bail out on the first check.
 
 Rules when converting a component:
 
@@ -87,7 +87,7 @@ Rules when converting a component:
 
 ## Component Architecture
 
-**Every component lives in its own folder** `packages/react/src/ComponentName/` with: `index.ts` (`export * from './ComponentName'`) · `ComponentName.tsx` · `README.md` · `ComponentName.mdx` · `ComponentName.stories.tsx` · `ComponentName.test.tsx`
+**Every component lives in its own folder** `packages/react/src/ComponentName/` with: `index.ts` (`export * from './ComponentName'`) · `ComponentName.tsx` · `README.md` · `ComponentName.mdx` · `ComponentName.stories.tsx` · `ComponentName.test.tsx`. Its props (`ComponentName.types.ts`) are in the same folder of `@gild-ui/react-core` (`packages/react-core/src/ComponentName/`), which `@gild-ui/react-native` and `@gild-ui/react-hybrid` share; so is the whole component when React Native renders the web's source (`Typography`, `View`, `Flex`, `FormControl`, `FormHelperText`, `NavTree`), and the folder here keeps its README, docs page, stories and an `index.ts` that re-exports it.
 
 **Prop types** - derive from `Theme` (this package's own type, owned by `src/theme/themes.ts` - the styling engine is internal-only), never write manual unions:
 

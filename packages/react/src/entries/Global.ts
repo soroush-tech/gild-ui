@@ -1,1 +1,1 @@
-export { Global } from '../styleEngine'
+export { Global } from '@gild-ui/react-core/styleEngine'

@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { assertTabContext, selectThenTell } from '@gild-ui/shared/logic/Tabs'
-import { TabListContext } from '../../../react/src/Tabs/TabListContext'
-import { useTabsValue } from '../../../react/src/Tabs/TabsValueContext'
-import type { TabListProps } from '../../../react/src/Tabs/TabList/TabList.types'
+import { TabListContext } from '@gild-ui/react-core/Tabs/TabListContext'
+import { useTabsValue } from '@gild-ui/react-core/Tabs/TabsValueContext'
+import type { TabListProps } from '@gild-ui/react-core/Tabs/TabList/TabList.types'
 import { Tabs } from './Tabs.native'
 
 /**

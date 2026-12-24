@@ -26,7 +26,7 @@ import {
   snackbarShadowStyles,
   snackbarTextColor,
 } from './Snackbar.styles'
-import type { SnackbarProps } from '../../../react/src/Snackbar/Snackbar.types'
+import type { SnackbarProps } from '@gild-ui/react-core/Snackbar/Snackbar.types'
 
 const SnackbarRoot = styled(BaseView, {
   name: 'Snackbar',

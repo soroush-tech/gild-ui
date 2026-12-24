@@ -1,5 +1,5 @@
-import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { useRenderedValue } from '../style/hooks/useRenderedValue'
 import {
   CIRCULAR_PROGRESS_SIZE,
@@ -14,7 +14,7 @@ import {
   circularProgressTrackStyles,
   type CircularProgressCircleStyleProps,
 } from '@gild-ui/shared/styles/CircularProgress'
-import type { CircularProgressProps } from './CircularProgress.types'
+import type { CircularProgressProps } from '@gild-ui/react-core/CircularProgress/CircularProgress.types'
 
 // ─── Internal sub-components ──────────────────────────────────────────────────
 

@@ -1,0 +1,1106 @@
+{
+  "name": "@gild-ui/react-core",
+  "version": "0.4.0",
+  "description": "The React code the React packages of Gild UI share: the props of the components, the theme-aware `styled`, the theme hooks, the contexts and the logic hooks, for `@gild-ui/react`, `@gild-ui/react-native` and `@gild-ui/react-hybrid`. A dependency of those packages; an app never imports it.",
+  "keywords": [
+    "design-system",
+    "gild-ui",
+    "react",
+    "react-native",
+    "components",
+    "theme",
+    "typescript"
+  ],
+  "author": "Masoud Soroush <masoud@soroush.tech>",
+  "license": "MIT",
+  "homepage": "https://gild-ui.soroush.design/react/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soroush-tech/gild-ui.git",
+    "directory": "packages/react-core"
+  },
+  "bugs": {
+    "url": "https://github.com/soroush-tech/gild-ui/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "release-notes"
+  ],
+  "exports": {
+    "./ButtonGroup/ButtonGroupContext": "./src/ButtonGroup/ButtonGroupContext.ts",
+    "./FabMenu/FabMenuContext": "./src/FabMenu/FabMenuContext.ts",
+    "./Flex/Flex": "./src/Flex/Flex.tsx",
+    "./Flex": "./src/Flex/index.ts",
+    "./Form/FormContext": "./src/Form/FormContext.ts",
+    "./FormControl/FormControl": "./src/FormControl/FormControl.tsx",
+    "./FormControl/FormControlContext": "./src/FormControl/FormControlContext.ts",
+    "./FormControl": "./src/FormControl/index.ts",
+    "./FormControl/useFormControl": "./src/FormControl/useFormControl.ts",
+    "./FormHelperText/FormHelperText": "./src/FormHelperText/FormHelperText.tsx",
+    "./FormHelperText": "./src/FormHelperText/index.ts",
+    "./Menu/MenuActivationContext": "./src/Menu/MenuActivationContext.ts",
+    "./Menu/MenuContext": "./src/Menu/MenuContext.ts",
+    "./Menu/MenuListContext": "./src/Menu/MenuListContext.ts",
+    "./NavTree/NavTree/NavTree": "./src/NavTree/NavTree/NavTree.tsx",
+    "./NavTree/NavTreeContext": "./src/NavTree/NavTreeContext.ts",
+    "./NumberInput/hooks/useHoldRepeat": "./src/NumberInput/hooks/useHoldRepeat.ts",
+    "./NumberInput/hooks/useNumberInput": "./src/NumberInput/hooks/useNumberInput.ts",
+    "./Pagination/hooks/usePagination": "./src/Pagination/hooks/usePagination.ts",
+    "./Select/hooks/useSelectPopover": "./src/Select/hooks/useSelectPopover.ts",
+    "./Select/utils/getOptionsFromChildren": "./src/Select/utils/getOptionsFromChildren.ts",
+    "./Sidebar/SidebarContext": "./src/Sidebar/SidebarContext.ts",
+    "./Snackbar/hooks/useAutoHide": "./src/Snackbar/hooks/useAutoHide.ts",
+    "./Table/TableContext": "./src/Table/TableContext.ts",
+    "./Table/TableControl/TableControl": "./src/Table/TableControl/TableControl.tsx",
+    "./Table/TableSectionContext": "./src/Table/TableSectionContext.ts",
+    "./Table/hooks": "./src/Table/hooks/index.ts",
+    "./Table/hooks/useTablePagination": "./src/Table/hooks/useTablePagination.ts",
+    "./Table/hooks/useTableSelection": "./src/Table/hooks/useTableSelection.ts",
+    "./Table/hooks/useTableSort": "./src/Table/hooks/useTableSort.ts",
+    "./Tabs/TabContext/TabContext": "./src/Tabs/TabContext/TabContext.tsx",
+    "./Tabs/TabListContext": "./src/Tabs/TabListContext.ts",
+    "./Tabs/TabsContext": "./src/Tabs/TabsContext.ts",
+    "./Tabs/TabsValueContext": "./src/Tabs/TabsValueContext.ts",
+    "./ToggleButton/ToggleButtonGroupContext": "./src/ToggleButton/ToggleButtonGroupContext.ts",
+    "./Tooltip/TooltipGroupContext": "./src/Tooltip/TooltipGroupContext.ts",
+    "./Typography/Typography": "./src/Typography/Typography.tsx",
+    "./Typography": "./src/Typography/index.ts",
+    "./View/View": "./src/View/View.tsx",
+    "./View": "./src/View/index.ts",
+    "./style/overrides": "./src/style/overrides.ts",
+    "./style/styled": "./src/style/styled.ts",
+    "./styleEngine": "./src/styleEngine.ts",
+    "./theme/bridge": "./src/theme/bridge.ts",
+    "./theme/components": "./src/theme/components.ts",
+    "./theme/hooks/useDefaultProps": "./src/theme/hooks/useDefaultProps.ts",
+    "./utils/useTransition": "./src/utils/useTransition.ts",
+    "./*.types": "./src/*.types.ts"
+  },
+  "imports": {
+    "#overrides": "./src/style/overrides.ts",
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    },
+    "#root/*": {
+      "types": [
+        "./*.ts",
+        "./*.tsx",
+        "./*/index.ts",
+        "./*/index.tsx",
+        "./*"
+      ],
+      "default": "./*"
+    },
+    "#theme-components": "./src/theme/components.ts",
+    "#react-native-stand-in": "./../react-native/vitest.react-native.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./ButtonGroup/ButtonGroupContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/ButtonGroup/ButtonGroupContext.d.mts",
+            "default": "./dist/native/ButtonGroup/ButtonGroupContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/ButtonGroup/ButtonGroupContext.d.cts",
+            "default": "./dist/native/ButtonGroup/ButtonGroupContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/ButtonGroup/ButtonGroupContext.d.mts",
+          "default": "./dist/web/ButtonGroup/ButtonGroupContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/ButtonGroup/ButtonGroupContext.d.cts",
+          "default": "./dist/web/ButtonGroup/ButtonGroupContext.cjs"
+        }
+      },
+      "./FabMenu/FabMenuContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FabMenu/FabMenuContext.d.mts",
+            "default": "./dist/native/FabMenu/FabMenuContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FabMenu/FabMenuContext.d.cts",
+            "default": "./dist/native/FabMenu/FabMenuContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FabMenu/FabMenuContext.d.mts",
+          "default": "./dist/web/FabMenu/FabMenuContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FabMenu/FabMenuContext.d.cts",
+          "default": "./dist/web/FabMenu/FabMenuContext.cjs"
+        }
+      },
+      "./Flex/Flex": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Flex/Flex.d.mts",
+            "default": "./dist/native/Flex/Flex.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Flex/Flex.d.cts",
+            "default": "./dist/native/Flex/Flex.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Flex/Flex.d.mts",
+          "default": "./dist/web/Flex/Flex.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Flex/Flex.d.cts",
+          "default": "./dist/web/Flex/Flex.cjs"
+        }
+      },
+      "./Flex": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Flex.d.mts",
+            "default": "./dist/native/Flex.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Flex.d.cts",
+            "default": "./dist/native/Flex.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Flex.d.mts",
+          "default": "./dist/web/Flex.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Flex.d.cts",
+          "default": "./dist/web/Flex.cjs"
+        }
+      },
+      "./Form/FormContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Form/FormContext.d.mts",
+            "default": "./dist/native/Form/FormContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Form/FormContext.d.cts",
+            "default": "./dist/native/Form/FormContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Form/FormContext.d.mts",
+          "default": "./dist/web/Form/FormContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Form/FormContext.d.cts",
+          "default": "./dist/web/Form/FormContext.cjs"
+        }
+      },
+      "./FormControl/FormControl": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FormControl/FormControl.d.mts",
+            "default": "./dist/native/FormControl/FormControl.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FormControl/FormControl.d.cts",
+            "default": "./dist/native/FormControl/FormControl.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FormControl/FormControl.d.mts",
+          "default": "./dist/web/FormControl/FormControl.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FormControl/FormControl.d.cts",
+          "default": "./dist/web/FormControl/FormControl.cjs"
+        }
+      },
+      "./FormControl/FormControlContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FormControl/FormControlContext.d.mts",
+            "default": "./dist/native/FormControl/FormControlContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FormControl/FormControlContext.d.cts",
+            "default": "./dist/native/FormControl/FormControlContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FormControl/FormControlContext.d.mts",
+          "default": "./dist/web/FormControl/FormControlContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FormControl/FormControlContext.d.cts",
+          "default": "./dist/web/FormControl/FormControlContext.cjs"
+        }
+      },
+      "./FormControl": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FormControl.d.mts",
+            "default": "./dist/native/FormControl.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FormControl.d.cts",
+            "default": "./dist/native/FormControl.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FormControl.d.mts",
+          "default": "./dist/web/FormControl.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FormControl.d.cts",
+          "default": "./dist/web/FormControl.cjs"
+        }
+      },
+      "./FormControl/useFormControl": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FormControl/useFormControl.d.mts",
+            "default": "./dist/native/FormControl/useFormControl.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FormControl/useFormControl.d.cts",
+            "default": "./dist/native/FormControl/useFormControl.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FormControl/useFormControl.d.mts",
+          "default": "./dist/web/FormControl/useFormControl.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FormControl/useFormControl.d.cts",
+          "default": "./dist/web/FormControl/useFormControl.cjs"
+        }
+      },
+      "./FormHelperText/FormHelperText": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FormHelperText/FormHelperText.d.mts",
+            "default": "./dist/native/FormHelperText/FormHelperText.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FormHelperText/FormHelperText.d.cts",
+            "default": "./dist/native/FormHelperText/FormHelperText.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FormHelperText/FormHelperText.d.mts",
+          "default": "./dist/web/FormHelperText/FormHelperText.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FormHelperText/FormHelperText.d.cts",
+          "default": "./dist/web/FormHelperText/FormHelperText.cjs"
+        }
+      },
+      "./FormHelperText": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/FormHelperText.d.mts",
+            "default": "./dist/native/FormHelperText.mjs"
+          },
+          "require": {
+            "types": "./dist/web/FormHelperText.d.cts",
+            "default": "./dist/native/FormHelperText.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/FormHelperText.d.mts",
+          "default": "./dist/web/FormHelperText.mjs"
+        },
+        "require": {
+          "types": "./dist/web/FormHelperText.d.cts",
+          "default": "./dist/web/FormHelperText.cjs"
+        }
+      },
+      "./Menu/MenuActivationContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Menu/MenuActivationContext.d.mts",
+            "default": "./dist/native/Menu/MenuActivationContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Menu/MenuActivationContext.d.cts",
+            "default": "./dist/native/Menu/MenuActivationContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Menu/MenuActivationContext.d.mts",
+          "default": "./dist/web/Menu/MenuActivationContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Menu/MenuActivationContext.d.cts",
+          "default": "./dist/web/Menu/MenuActivationContext.cjs"
+        }
+      },
+      "./Menu/MenuContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Menu/MenuContext.d.mts",
+            "default": "./dist/native/Menu/MenuContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Menu/MenuContext.d.cts",
+            "default": "./dist/native/Menu/MenuContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Menu/MenuContext.d.mts",
+          "default": "./dist/web/Menu/MenuContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Menu/MenuContext.d.cts",
+          "default": "./dist/web/Menu/MenuContext.cjs"
+        }
+      },
+      "./Menu/MenuListContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Menu/MenuListContext.d.mts",
+            "default": "./dist/native/Menu/MenuListContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Menu/MenuListContext.d.cts",
+            "default": "./dist/native/Menu/MenuListContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Menu/MenuListContext.d.mts",
+          "default": "./dist/web/Menu/MenuListContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Menu/MenuListContext.d.cts",
+          "default": "./dist/web/Menu/MenuListContext.cjs"
+        }
+      },
+      "./NavTree/NavTree/NavTree": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/NavTree/NavTree/NavTree.d.mts",
+            "default": "./dist/native/NavTree/NavTree/NavTree.mjs"
+          },
+          "require": {
+            "types": "./dist/web/NavTree/NavTree/NavTree.d.cts",
+            "default": "./dist/native/NavTree/NavTree/NavTree.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/NavTree/NavTree/NavTree.d.mts",
+          "default": "./dist/web/NavTree/NavTree/NavTree.mjs"
+        },
+        "require": {
+          "types": "./dist/web/NavTree/NavTree/NavTree.d.cts",
+          "default": "./dist/web/NavTree/NavTree/NavTree.cjs"
+        }
+      },
+      "./NavTree/NavTreeContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/NavTree/NavTreeContext.d.mts",
+            "default": "./dist/native/NavTree/NavTreeContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/NavTree/NavTreeContext.d.cts",
+            "default": "./dist/native/NavTree/NavTreeContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/NavTree/NavTreeContext.d.mts",
+          "default": "./dist/web/NavTree/NavTreeContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/NavTree/NavTreeContext.d.cts",
+          "default": "./dist/web/NavTree/NavTreeContext.cjs"
+        }
+      },
+      "./NumberInput/hooks/useHoldRepeat": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/NumberInput/hooks/useHoldRepeat.d.mts",
+            "default": "./dist/native/NumberInput/hooks/useHoldRepeat.mjs"
+          },
+          "require": {
+            "types": "./dist/web/NumberInput/hooks/useHoldRepeat.d.cts",
+            "default": "./dist/native/NumberInput/hooks/useHoldRepeat.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/NumberInput/hooks/useHoldRepeat.d.mts",
+          "default": "./dist/web/NumberInput/hooks/useHoldRepeat.mjs"
+        },
+        "require": {
+          "types": "./dist/web/NumberInput/hooks/useHoldRepeat.d.cts",
+          "default": "./dist/web/NumberInput/hooks/useHoldRepeat.cjs"
+        }
+      },
+      "./NumberInput/hooks/useNumberInput": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/NumberInput/hooks/useNumberInput.d.mts",
+            "default": "./dist/native/NumberInput/hooks/useNumberInput.mjs"
+          },
+          "require": {
+            "types": "./dist/web/NumberInput/hooks/useNumberInput.d.cts",
+            "default": "./dist/native/NumberInput/hooks/useNumberInput.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/NumberInput/hooks/useNumberInput.d.mts",
+          "default": "./dist/web/NumberInput/hooks/useNumberInput.mjs"
+        },
+        "require": {
+          "types": "./dist/web/NumberInput/hooks/useNumberInput.d.cts",
+          "default": "./dist/web/NumberInput/hooks/useNumberInput.cjs"
+        }
+      },
+      "./Pagination/hooks/usePagination": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Pagination/hooks/usePagination.d.mts",
+            "default": "./dist/native/Pagination/hooks/usePagination.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Pagination/hooks/usePagination.d.cts",
+            "default": "./dist/native/Pagination/hooks/usePagination.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Pagination/hooks/usePagination.d.mts",
+          "default": "./dist/web/Pagination/hooks/usePagination.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Pagination/hooks/usePagination.d.cts",
+          "default": "./dist/web/Pagination/hooks/usePagination.cjs"
+        }
+      },
+      "./Select/hooks/useSelectPopover": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Select/hooks/useSelectPopover.d.mts",
+            "default": "./dist/native/Select/hooks/useSelectPopover.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Select/hooks/useSelectPopover.d.cts",
+            "default": "./dist/native/Select/hooks/useSelectPopover.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Select/hooks/useSelectPopover.d.mts",
+          "default": "./dist/web/Select/hooks/useSelectPopover.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Select/hooks/useSelectPopover.d.cts",
+          "default": "./dist/web/Select/hooks/useSelectPopover.cjs"
+        }
+      },
+      "./Select/utils/getOptionsFromChildren": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Select/utils/getOptionsFromChildren.d.mts",
+            "default": "./dist/native/Select/utils/getOptionsFromChildren.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Select/utils/getOptionsFromChildren.d.cts",
+            "default": "./dist/native/Select/utils/getOptionsFromChildren.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Select/utils/getOptionsFromChildren.d.mts",
+          "default": "./dist/web/Select/utils/getOptionsFromChildren.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Select/utils/getOptionsFromChildren.d.cts",
+          "default": "./dist/web/Select/utils/getOptionsFromChildren.cjs"
+        }
+      },
+      "./Sidebar/SidebarContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Sidebar/SidebarContext.d.mts",
+            "default": "./dist/native/Sidebar/SidebarContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Sidebar/SidebarContext.d.cts",
+            "default": "./dist/native/Sidebar/SidebarContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Sidebar/SidebarContext.d.mts",
+          "default": "./dist/web/Sidebar/SidebarContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Sidebar/SidebarContext.d.cts",
+          "default": "./dist/web/Sidebar/SidebarContext.cjs"
+        }
+      },
+      "./Snackbar/hooks/useAutoHide": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Snackbar/hooks/useAutoHide.d.mts",
+            "default": "./dist/native/Snackbar/hooks/useAutoHide.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Snackbar/hooks/useAutoHide.d.cts",
+            "default": "./dist/native/Snackbar/hooks/useAutoHide.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Snackbar/hooks/useAutoHide.d.mts",
+          "default": "./dist/web/Snackbar/hooks/useAutoHide.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Snackbar/hooks/useAutoHide.d.cts",
+          "default": "./dist/web/Snackbar/hooks/useAutoHide.cjs"
+        }
+      },
+      "./Table/TableContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Table/TableContext.d.mts",
+            "default": "./dist/native/Table/TableContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Table/TableContext.d.cts",
+            "default": "./dist/native/Table/TableContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Table/TableContext.d.mts",
+          "default": "./dist/web/Table/TableContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Table/TableContext.d.cts",
+          "default": "./dist/web/Table/TableContext.cjs"
+        }
+      },
+      "./Table/TableControl/TableControl": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Table/TableControl/TableControl.d.mts",
+            "default": "./dist/native/Table/TableControl/TableControl.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Table/TableControl/TableControl.d.cts",
+            "default": "./dist/native/Table/TableControl/TableControl.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Table/TableControl/TableControl.d.mts",
+          "default": "./dist/web/Table/TableControl/TableControl.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Table/TableControl/TableControl.d.cts",
+          "default": "./dist/web/Table/TableControl/TableControl.cjs"
+        }
+      },
+      "./Table/TableSectionContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Table/TableSectionContext.d.mts",
+            "default": "./dist/native/Table/TableSectionContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Table/TableSectionContext.d.cts",
+            "default": "./dist/native/Table/TableSectionContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Table/TableSectionContext.d.mts",
+          "default": "./dist/web/Table/TableSectionContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Table/TableSectionContext.d.cts",
+          "default": "./dist/web/Table/TableSectionContext.cjs"
+        }
+      },
+      "./Table/hooks": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Table/hooks.d.mts",
+            "default": "./dist/native/Table/hooks.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Table/hooks.d.cts",
+            "default": "./dist/native/Table/hooks.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Table/hooks.d.mts",
+          "default": "./dist/web/Table/hooks.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Table/hooks.d.cts",
+          "default": "./dist/web/Table/hooks.cjs"
+        }
+      },
+      "./Table/hooks/useTablePagination": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Table/hooks/useTablePagination.d.mts",
+            "default": "./dist/native/Table/hooks/useTablePagination.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Table/hooks/useTablePagination.d.cts",
+            "default": "./dist/native/Table/hooks/useTablePagination.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Table/hooks/useTablePagination.d.mts",
+          "default": "./dist/web/Table/hooks/useTablePagination.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Table/hooks/useTablePagination.d.cts",
+          "default": "./dist/web/Table/hooks/useTablePagination.cjs"
+        }
+      },
+      "./Table/hooks/useTableSelection": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Table/hooks/useTableSelection.d.mts",
+            "default": "./dist/native/Table/hooks/useTableSelection.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Table/hooks/useTableSelection.d.cts",
+            "default": "./dist/native/Table/hooks/useTableSelection.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Table/hooks/useTableSelection.d.mts",
+          "default": "./dist/web/Table/hooks/useTableSelection.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Table/hooks/useTableSelection.d.cts",
+          "default": "./dist/web/Table/hooks/useTableSelection.cjs"
+        }
+      },
+      "./Table/hooks/useTableSort": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Table/hooks/useTableSort.d.mts",
+            "default": "./dist/native/Table/hooks/useTableSort.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Table/hooks/useTableSort.d.cts",
+            "default": "./dist/native/Table/hooks/useTableSort.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Table/hooks/useTableSort.d.mts",
+          "default": "./dist/web/Table/hooks/useTableSort.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Table/hooks/useTableSort.d.cts",
+          "default": "./dist/web/Table/hooks/useTableSort.cjs"
+        }
+      },
+      "./Tabs/TabContext/TabContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Tabs/TabContext/TabContext.d.mts",
+            "default": "./dist/native/Tabs/TabContext/TabContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Tabs/TabContext/TabContext.d.cts",
+            "default": "./dist/native/Tabs/TabContext/TabContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Tabs/TabContext/TabContext.d.mts",
+          "default": "./dist/web/Tabs/TabContext/TabContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Tabs/TabContext/TabContext.d.cts",
+          "default": "./dist/web/Tabs/TabContext/TabContext.cjs"
+        }
+      },
+      "./Tabs/TabListContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Tabs/TabListContext.d.mts",
+            "default": "./dist/native/Tabs/TabListContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Tabs/TabListContext.d.cts",
+            "default": "./dist/native/Tabs/TabListContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Tabs/TabListContext.d.mts",
+          "default": "./dist/web/Tabs/TabListContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Tabs/TabListContext.d.cts",
+          "default": "./dist/web/Tabs/TabListContext.cjs"
+        }
+      },
+      "./Tabs/TabsContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Tabs/TabsContext.d.mts",
+            "default": "./dist/native/Tabs/TabsContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Tabs/TabsContext.d.cts",
+            "default": "./dist/native/Tabs/TabsContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Tabs/TabsContext.d.mts",
+          "default": "./dist/web/Tabs/TabsContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Tabs/TabsContext.d.cts",
+          "default": "./dist/web/Tabs/TabsContext.cjs"
+        }
+      },
+      "./Tabs/TabsValueContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Tabs/TabsValueContext.d.mts",
+            "default": "./dist/native/Tabs/TabsValueContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Tabs/TabsValueContext.d.cts",
+            "default": "./dist/native/Tabs/TabsValueContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Tabs/TabsValueContext.d.mts",
+          "default": "./dist/web/Tabs/TabsValueContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Tabs/TabsValueContext.d.cts",
+          "default": "./dist/web/Tabs/TabsValueContext.cjs"
+        }
+      },
+      "./ToggleButton/ToggleButtonGroupContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/ToggleButton/ToggleButtonGroupContext.d.mts",
+            "default": "./dist/native/ToggleButton/ToggleButtonGroupContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/ToggleButton/ToggleButtonGroupContext.d.cts",
+            "default": "./dist/native/ToggleButton/ToggleButtonGroupContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/ToggleButton/ToggleButtonGroupContext.d.mts",
+          "default": "./dist/web/ToggleButton/ToggleButtonGroupContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/ToggleButton/ToggleButtonGroupContext.d.cts",
+          "default": "./dist/web/ToggleButton/ToggleButtonGroupContext.cjs"
+        }
+      },
+      "./Tooltip/TooltipGroupContext": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Tooltip/TooltipGroupContext.d.mts",
+            "default": "./dist/native/Tooltip/TooltipGroupContext.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Tooltip/TooltipGroupContext.d.cts",
+            "default": "./dist/native/Tooltip/TooltipGroupContext.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Tooltip/TooltipGroupContext.d.mts",
+          "default": "./dist/web/Tooltip/TooltipGroupContext.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Tooltip/TooltipGroupContext.d.cts",
+          "default": "./dist/web/Tooltip/TooltipGroupContext.cjs"
+        }
+      },
+      "./Typography/Typography": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Typography/Typography.d.mts",
+            "default": "./dist/native/Typography/Typography.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Typography/Typography.d.cts",
+            "default": "./dist/native/Typography/Typography.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Typography/Typography.d.mts",
+          "default": "./dist/web/Typography/Typography.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Typography/Typography.d.cts",
+          "default": "./dist/web/Typography/Typography.cjs"
+        }
+      },
+      "./Typography": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/Typography.d.mts",
+            "default": "./dist/native/Typography.mjs"
+          },
+          "require": {
+            "types": "./dist/web/Typography.d.cts",
+            "default": "./dist/native/Typography.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/Typography.d.mts",
+          "default": "./dist/web/Typography.mjs"
+        },
+        "require": {
+          "types": "./dist/web/Typography.d.cts",
+          "default": "./dist/web/Typography.cjs"
+        }
+      },
+      "./View/View": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/View/View.d.mts",
+            "default": "./dist/native/View/View.mjs"
+          },
+          "require": {
+            "types": "./dist/web/View/View.d.cts",
+            "default": "./dist/native/View/View.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/View/View.d.mts",
+          "default": "./dist/web/View/View.mjs"
+        },
+        "require": {
+          "types": "./dist/web/View/View.d.cts",
+          "default": "./dist/web/View/View.cjs"
+        }
+      },
+      "./View": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/View.d.mts",
+            "default": "./dist/native/View.mjs"
+          },
+          "require": {
+            "types": "./dist/web/View.d.cts",
+            "default": "./dist/native/View.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/View.d.mts",
+          "default": "./dist/web/View.mjs"
+        },
+        "require": {
+          "types": "./dist/web/View.d.cts",
+          "default": "./dist/web/View.cjs"
+        }
+      },
+      "./style/overrides": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/style/overrides.d.mts",
+            "default": "./dist/native/style/overrides.mjs"
+          },
+          "require": {
+            "types": "./dist/web/style/overrides.d.cts",
+            "default": "./dist/native/style/overrides.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/style/overrides.d.mts",
+          "default": "./dist/web/style/overrides.mjs"
+        },
+        "require": {
+          "types": "./dist/web/style/overrides.d.cts",
+          "default": "./dist/web/style/overrides.cjs"
+        }
+      },
+      "./style/styled": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/style/styled.d.mts",
+            "default": "./dist/native/style/styled.mjs"
+          },
+          "require": {
+            "types": "./dist/web/style/styled.d.cts",
+            "default": "./dist/native/style/styled.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/style/styled.d.mts",
+          "default": "./dist/web/style/styled.mjs"
+        },
+        "require": {
+          "types": "./dist/web/style/styled.d.cts",
+          "default": "./dist/web/style/styled.cjs"
+        }
+      },
+      "./styleEngine": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/styleEngine.d.mts",
+            "default": "./dist/native/styleEngine.mjs"
+          },
+          "require": {
+            "types": "./dist/web/styleEngine.d.cts",
+            "default": "./dist/native/styleEngine.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/styleEngine.d.mts",
+          "default": "./dist/web/styleEngine.mjs"
+        },
+        "require": {
+          "types": "./dist/web/styleEngine.d.cts",
+          "default": "./dist/web/styleEngine.cjs"
+        }
+      },
+      "./theme/bridge": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/theme/bridge.d.mts",
+            "default": "./dist/native/theme/bridge.mjs"
+          },
+          "require": {
+            "types": "./dist/web/theme/bridge.d.cts",
+            "default": "./dist/native/theme/bridge.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/theme/bridge.d.mts",
+          "default": "./dist/web/theme/bridge.mjs"
+        },
+        "require": {
+          "types": "./dist/web/theme/bridge.d.cts",
+          "default": "./dist/web/theme/bridge.cjs"
+        }
+      },
+      "./theme/components": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/theme/components.d.mts",
+            "default": "./dist/native/theme/components.mjs"
+          },
+          "require": {
+            "types": "./dist/web/theme/components.d.cts",
+            "default": "./dist/native/theme/components.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/theme/components.d.mts",
+          "default": "./dist/web/theme/components.mjs"
+        },
+        "require": {
+          "types": "./dist/web/theme/components.d.cts",
+          "default": "./dist/web/theme/components.cjs"
+        }
+      },
+      "./theme/hooks/useDefaultProps": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/theme/hooks/useDefaultProps.d.mts",
+            "default": "./dist/native/theme/hooks/useDefaultProps.mjs"
+          },
+          "require": {
+            "types": "./dist/web/theme/hooks/useDefaultProps.d.cts",
+            "default": "./dist/native/theme/hooks/useDefaultProps.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/theme/hooks/useDefaultProps.d.mts",
+          "default": "./dist/web/theme/hooks/useDefaultProps.mjs"
+        },
+        "require": {
+          "types": "./dist/web/theme/hooks/useDefaultProps.d.cts",
+          "default": "./dist/web/theme/hooks/useDefaultProps.cjs"
+        }
+      },
+      "./utils/useTransition": {
+        "react-native": {
+          "import": {
+            "types": "./dist/web/utils/useTransition.d.mts",
+            "default": "./dist/native/utils/useTransition.mjs"
+          },
+          "require": {
+            "types": "./dist/web/utils/useTransition.d.cts",
+            "default": "./dist/native/utils/useTransition.cjs"
+          }
+        },
+        "import": {
+          "types": "./dist/web/utils/useTransition.d.mts",
+          "default": "./dist/web/utils/useTransition.mjs"
+        },
+        "require": {
+          "types": "./dist/web/utils/useTransition.d.cts",
+          "default": "./dist/web/utils/useTransition.cjs"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run && vitest run --mode native",
+    "test:coverage": "vitest run --coverage && vitest run --mode native --coverage && node scripts/merge-lcov.mjs",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@gild-ui/core": "workspace:^",
+    "@gild-ui/shared": "workspace:^",
+    "@soroush.tech/styled-system": "6.1.0",
+    "@umber-style/is-prop-valid": "0.22.0"
+  },
+  "peerDependencies": {
+    "@umber-style/react": "0.22.0",
+    "@umber-style/react-native": "0.22.0",
+    "@umber-style/styled": "0.22.0",
+    "react": "^19.2.8",
+    "react-native": ">=0.76.0"
+  },
+  "peerDependenciesMeta": {
+    "@umber-style/react": {
+      "optional": true
+    },
+    "@umber-style/react-native": {
+      "optional": true
+    },
+    "@umber-style/styled": {
+      "optional": true
+    },
+    "react-native": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@soroush.tech/eslint-config": "workspace:*",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@umber-style/cache": "0.22.0",
+    "@umber-style/react": "0.22.0",
+    "@umber-style/react-native": "0.22.0",
+    "@umber-style/styled": "0.22.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
+    "oxlint": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-native": "0.89.1",
+    "tsdown": "^0.23.7",
+    "typescript": "~7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

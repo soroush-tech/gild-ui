@@ -6,7 +6,7 @@ import { createTheme } from '@gild-ui/core/theme'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from '../AccordionSummary'
 import { AccordionGroup } from './AccordionGroup'
-import type { AccordionGroupProps } from './AccordionGroup.types'
+import type { AccordionGroupProps } from '@gild-ui/react-core/Accordion/AccordionGroup/AccordionGroup.types'
 
 // Real cascade: the joints are rules on the group that beat the accordions' own borders, which
 // jsdom's computed style does not settle by specificity.

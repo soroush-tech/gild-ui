@@ -2,15 +2,20 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vitest/config'
 
 const standIn = fileURLToPath(new URL('./vitest.react-native.ts', import.meta.url))
-const engine = fileURLToPath(new URL('./src/platform/engine.ts', import.meta.url))
-const styled = fileURLToPath(new URL('./src/platform/styled.ts', import.meta.url))
+const engine = fileURLToPath(
+  new URL('../react-core/src/platform/engine.native.ts', import.meta.url)
+)
+const styled = fileURLToPath(
+  new URL('../react-core/src/platform/styled.native.ts', import.meta.url)
+)
 const overrides = fileURLToPath(new URL('./src/platform/overrides.ts', import.meta.url))
 const svg = fileURLToPath(new URL('./src/testing/svg.tsx', import.meta.url))
 const reanimated = fileURLToPath(new URL('./vitest.reanimated.ts', import.meta.url))
 
 // The platform and the web engine as the build resolves them: `react-native` is the stand-in of
-// `vitest.react-native.ts`, and the two engine packages the shared sources of `@gild-ui/react` import
-// are the modules of `src/platform`, and so is `#overrides`, the one module of the shared sources that
+// `vitest.react-native.ts`, the two engine packages the sources of `@gild-ui/react-core` import are
+// the modules of its `src/platform`, as its build for phones resolves them, and `#overrides`, the one
+// module of those sources that
 // has a form for each platform (see `tsdown.config.ts`). The vector drawing library is
 // `src/testing/svg.tsx`, whose elements record the props they were given. The animation library and
 // its worklets, which the motion hooks of `/motion` run on, are `vitest.reanimated.ts`.

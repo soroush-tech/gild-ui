@@ -21,7 +21,7 @@ import {
   type TabsActions,
   type TabsProps,
 } from '.'
-import { useTabsContext } from '../../../react/src/Tabs/TabsContext'
+import { useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import { TabLayoutContext } from './TabLayoutContext'
 
 const renderThemed = (ui: ReactNode) =>

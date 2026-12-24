@@ -1,2 +1,2 @@
 export * from './Skeleton'
-export * from './Skeleton.types'
+export type * from '@gild-ui/react-core/Skeleton/Skeleton.types'

@@ -14,7 +14,7 @@ import { alpha, useTheme } from '#src/engine/styleEngine'
 import { styled } from '#src/style/styled'
 import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
 import { toggleButtonStyles, type ToggleButtonStyleProps } from '../ToggleButton.styles'
-import type { ToggleButtonProps } from '../../../../react/src/ToggleButton/ToggleButton/ToggleButton.types'
+import type { ToggleButtonProps } from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'
 
 const ToggleButtonRoot = styled(ButtonRoot, {
   name: 'ToggleButton',

@@ -1,9 +1,12 @@
 'use client'
 
 import { useRef } from 'react'
-import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
-import type { CollapseOrientation, CollapseProps } from './Collapse.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type {
+  CollapseOrientation,
+  CollapseProps,
+} from '@gild-ui/react-core/Collapse/Collapse.types'
 import type { TransitionStatus } from '@gild-ui/shared/props/Transition'
 import {
   collapseInnerStyles,
@@ -13,12 +16,12 @@ import {
   collapseWrapperStyles,
   isCollapsedToNothing,
 } from '@gild-ui/shared/styles/Collapse'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../styleEngine'
-import { useTransition } from '../utils/useTransition'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useTransition } from '@gild-ui/react-core/utils/useTransition'
 
 // Its props are declared in `Collapse.types.ts`; the tests and `Accordion` take them from here too.
-export type { CollapseProps } from './Collapse.types'
+export type { CollapseProps } from '@gild-ui/react-core/Collapse/Collapse.types'
 
 interface RootStyle {
   status: TransitionStatus

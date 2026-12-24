@@ -1,11 +1,11 @@
 import { createElement, type ComponentType } from 'react'
 import { layout, space } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { iconData } from '@gild-ui/shared/icons/icons'
 import { iconColor, iconShouldForwardProp, iconSize } from '@gild-ui/shared/styles/Icon'
-import type { IconProps } from '../../../react/src/Icon/Icon.types'
+import type { IconProps } from '@gild-ui/react-core/Icon/Icon.types'
 import { icons } from './icons'
 
 // The phone's Icon, over the same props and the same icons as the web's: a view of the icon's size,

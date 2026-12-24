@@ -4,7 +4,7 @@ import { BaseView } from '#src/base'
 import { mergeOverrides } from '#src/style/overrides'
 import { styled } from '#src/style/styled'
 import { menuDividerStyles } from './MenuDivider.styles'
-import type { MenuDividerProps } from '../../../../react/src/Menu/MenuDivider/MenuDivider.types'
+import type { MenuDividerProps } from '@gild-ui/react-core/Menu/MenuDivider/MenuDivider.types'
 
 const MenuDividerRoot = styled(BaseView, { name: 'MenuDivider', label: 'MenuDivider' })(
   menuDividerStyles

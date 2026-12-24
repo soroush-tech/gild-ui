@@ -12,7 +12,7 @@ import { tableRootStyles, tableSectionsStyles, type TableRootStyleProps } from '
 import { TableContext } from './TableContext'
 import { TableContainerWidthContext, TableLookContext } from './TableLook'
 import { TableHead } from './TableSection'
-import type { TableProps } from '../../../react/src/Table/Table/Table.types'
+import type { TableProps } from '@gild-ui/react-core/Table/Table/Table.types'
 
 const TableRoot = styled(BaseView, {
   name: 'Table',

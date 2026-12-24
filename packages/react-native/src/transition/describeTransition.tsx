@@ -4,7 +4,7 @@ import { configure as configureNative, type AnimatedDriver } from '@umber-style/
 import { resetForTests } from '@umber-style/react-native/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import type { ComponentType, ReactElement } from 'react'
-import type { TransitionProps } from '../../../react/src/utils/useTransition'
+import type { TransitionProps } from '@gild-ui/react-core/utils/useTransition'
 import { ThemeProvider } from '../ThemeProvider'
 import { hostsOf, painted } from '#root/vitest.react-native'
 

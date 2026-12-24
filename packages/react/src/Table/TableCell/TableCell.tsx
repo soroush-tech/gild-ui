@@ -1,9 +1,9 @@
 'use client'
 
 import { useContext } from 'react'
-import { TableContext } from '../TableContext'
-import { TableSectionContext } from '../TableSectionContext'
-import { styled } from '#src/style/styled'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
+import { TableSectionContext } from '@gild-ui/react-core/Table/TableSectionContext'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   resolveTableCell,
   tableCellShouldForwardProp,
@@ -11,9 +11,12 @@ import {
   tableCellSystemProps,
   type TableCellStyleProps,
 } from '@gild-ui/shared/styles/TableCell'
-import type { TableCellAlign, TableCellProps } from './TableCell.types'
+import type {
+  TableCellAlign,
+  TableCellProps,
+} from '@gild-ui/react-core/Table/TableCell/TableCell.types'
 
-export type { TableCellProps } from './TableCell.types'
+export type { TableCellProps } from '@gild-ui/react-core/Table/TableCell/TableCell.types'
 
 // `cellAlign`, not `align` - the intrinsic <td>/<th> `align` attribute
 // (left|center|right|justify|char) clashes with our `align` (adds 'inherit');

@@ -25,7 +25,7 @@ import {
   linearProgressTrackStyles,
   linearProgressTravelerStyles,
 } from './LinearProgress.styles'
-import type { LinearProgressProps } from '../../../react/src/LinearProgress/LinearProgress.types'
+import type { LinearProgressProps } from '@gild-ui/react-core/LinearProgress/LinearProgress.types'
 
 /** A part of the bar, a theme's slot: a `span` on the web, a view on a phone. */
 const part = <P extends object>(

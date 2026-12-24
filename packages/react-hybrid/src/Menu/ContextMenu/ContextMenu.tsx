@@ -36,8 +36,8 @@ import type { MenuItemValue } from '../MenuListContext'
 import { MenuListSlot } from '../MenuListSlot'
 import { MenuPaper, MenuScroll } from '../MenuPaper'
 import { contextMenuRootStyles } from './ContextMenu.styles'
-import type { ContextMenuProps } from '../../../../react/src/Menu/ContextMenu/ContextMenu.types'
-import type { MenuCloseReason } from '../../../../react/src/Menu/Menu/Menu.types'
+import type { ContextMenuProps } from '@gild-ui/react-core/Menu/ContextMenu/ContextMenu.types'
+import type { MenuCloseReason } from '@gild-ui/react-core/Menu/Menu/Menu.types'
 
 // The menu surface, under a slot of its own: `theme.components.Menu.styleOverrides.paper` styles every
 // menu's surface, `ContextMenu`'s this one's alone.
