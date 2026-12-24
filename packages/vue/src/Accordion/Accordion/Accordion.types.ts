@@ -1,8 +1,8 @@
 import type { Component } from 'vue'
 import type { AccordionOwnProps, AccordionSlot } from '@gild-ui/shared/props/Accordion'
-import type { CollapseProps } from '../../Collapse/Collapse.types'
-import type { SlotProps, StyleOverride } from '../../overrides'
-import type { Slot } from '../../props'
+import type { CollapseProps } from '#src/Collapse/Collapse.types'
+import type { SlotProps, StyleOverride } from '#src/overrides'
+import type { Slot } from '#src/props'
 
 export type {
   AccordionOwnerState,

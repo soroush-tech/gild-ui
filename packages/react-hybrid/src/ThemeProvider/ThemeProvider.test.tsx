@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { platform } from '../../test/platform'
-import { probe } from '../../test/probe'
+import { platform } from '#root/test/platform'
+import { probe } from '#root/test/probe'
 import { useTheme } from '../useTheme'
 import { ThemeProvider } from '.'
 

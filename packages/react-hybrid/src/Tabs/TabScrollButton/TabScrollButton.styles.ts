@@ -7,8 +7,8 @@ import {
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
-} from '../../engine/styleEngine'
-import { namesStates } from '../../style/states'
+} from '#src/engine/styleEngine'
+import { namesStates } from '#src/style/states'
 
 /** What the button's styles read. */
 export interface TabScrollButtonStyleProps {

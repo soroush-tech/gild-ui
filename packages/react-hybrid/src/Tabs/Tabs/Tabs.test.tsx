@@ -3,26 +3,26 @@ import { resetForTests } from 'umber-style/testing'
 import { act, screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { TabsActions } from '@gild-ui/shared/props/Tabs'
-import { hostsOf } from '../../../../react-native/vitest.react-native'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
-import { written } from '../../../test/written'
-import { animated } from '../../animated'
-import { configure, rtl } from '../../engine'
-import { overlay } from '../../../test/overlay'
-import { scrollTo } from '../../base'
-import { Direction } from '../../Direction'
+import { hostsOf } from '#react-native-stand-in'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
+import { written } from '#root/test/written'
+import { animated } from '#src/animated'
+import { configure, rtl } from '#src/engine'
+import { overlay } from '#root/test/overlay'
+import { scrollTo } from '#src/base'
+import { Direction } from '#src/Direction'
 import { Tab } from '../Tab'
 import { TabScrollButton } from '../TabScrollButton'
 import { TabsOverflowMenu } from './TabsOverflowMenu'
 import { Tabs, type TabsProps } from '.'
 
 // The scrolls a row asks for, recorded: a phone's stand-in scroll view holds no instance to scroll.
-vi.mock('../../base/scrollTo', () => ({ scrollTo: vi.fn(), scrollIntoView: vi.fn() }))
+vi.mock('#src/base/scrollTo', () => ({ scrollTo: vi.fn(), scrollIntoView: vi.fn() }))
 
 // A row of the menu of the tabs that don't fit is given a test id by its value.
-vi.mock('../../MenuItem', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../MenuItem')>()
+vi.mock('#src/MenuItem', async (importOriginal) => {
+  const real = await importOriginal<typeof import('#src/MenuItem')>()
   type Props = Parameters<typeof real.MenuItem>[0]
   return {
     ...real,

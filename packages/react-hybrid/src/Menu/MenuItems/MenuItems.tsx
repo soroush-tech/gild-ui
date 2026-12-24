@@ -1,7 +1,7 @@
 'use client'
 
 import { menuRows } from '@gild-ui/shared/logic/MenuItems'
-import { MenuItem } from '../../MenuItem/MenuItem'
+import { MenuItem } from '#src/MenuItem/MenuItem'
 import { MenuDivider } from '../MenuDivider/MenuDivider'
 import type { MenuItemsProps } from '../../../../react/src/Menu/MenuItems/MenuItems.types'
 

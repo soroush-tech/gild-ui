@@ -1,6 +1,6 @@
 import { h, type VNodeChild } from 'vue'
-import { Button } from '../../Button'
-import { Menu } from '../../Menu'
+import { Button } from '#src/Button'
+import { Menu } from '#src/Menu'
 
 /**
  * A tab's own menu, for its `secondaryAction` slot: a small button named `label` opens `rows`,

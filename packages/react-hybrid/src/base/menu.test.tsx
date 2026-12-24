@@ -1,9 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentType } from 'react'
-import { overlay } from '../../test/overlay'
-import { platform } from '../../test/platform'
-import { probe } from '../../test/probe'
-import { renderThemed } from '../../test/render'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
+import { probe } from '#root/test/probe'
+import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import { MenuLayer } from './MenuLayer'
 import {

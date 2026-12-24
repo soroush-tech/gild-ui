@@ -1,9 +1,9 @@
 'use client'
 
 import { accordionActionsShouldForwardProp } from '@gild-ui/shared/styles/AccordionActions'
-import { BaseView } from '../../base'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
+import { BaseView } from '#src/base'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
 import { useAccordion } from '../AccordionContext'
 import { accordionActionsStyles, type AccordionActionsStyleProps } from './AccordionActions.styles'
 import type { AccordionActionsProps } from '../../../../react/src/Accordion/AccordionActions/AccordionActions.types'

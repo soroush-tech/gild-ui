@@ -15,7 +15,9 @@
     "paths": {
       "@gild-ui/shared/*": ["../shared/src/*"],
       "#theme-components": ["../react/src/theme/components.ts"],
-      "#overrides": ["./src/style/overrides.ts"]
+      "#overrides": ["./src/style/overrides.ts"],
+      "#contract/*": ["../contract/src/*"],
+      "#react-native-stand-in": ["../react-native/vitest.react-native.ts"]
     }
   },
   "include": [

@@ -42,12 +42,12 @@ import {
   type LayoutRectangle,
   type RovingKeys,
   type ScrollEvent,
-} from '../../base'
-import { useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+} from '#src/base'
+import { useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import { TabScrollButton } from '../TabScrollButton/TabScrollButton'
 import {
   TabIndexContext,

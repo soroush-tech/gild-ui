@@ -1,5 +1,5 @@
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { Tab } from '../Tab'
 import { TabList } from '../TabList'
 import { TabPanel } from '../TabPanel'

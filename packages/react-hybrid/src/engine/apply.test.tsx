@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
-import { platform } from '../../test/platform'
-import { sheetText } from '../../test/written'
+import { platform } from '#root/test/platform'
+import { sheetText } from '#root/test/written'
 import * as root from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { View } from '../View'

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { resetForTests } from 'umber-style/testing'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { ThemeProvider } from '../ThemeProvider'
 import { View } from '../View'
 import { configure } from '.'

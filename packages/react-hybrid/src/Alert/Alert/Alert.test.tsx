@@ -1,11 +1,11 @@
 import type { ComponentType } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { drawing } from '../../../test/drawing'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
+import { drawing } from '#root/test/drawing'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '../..'
-import { BaseText } from '../../base'
-import { styled } from '../../style/styled'
+import { BaseText } from '#src/base'
+import { styled } from '#src/style/styled'
 import { Alert } from '.'
 
 const { faint } = StyleSheet.create({ faint: { opacity: 0.5 } })

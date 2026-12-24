@@ -1,4 +1,4 @@
-import { entryCases, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
+import { entryCases, exportList, loadEntries, type Names } from '#contract/entryTests'
 
 // The web has no `./animated`: its entry here is the phone's motion driver alone.
 const web = { ...exportList('react'), './animated': { values: [], types: [] } }

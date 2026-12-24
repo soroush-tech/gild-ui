@@ -8,13 +8,13 @@ import {
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
-import { BaseInline, BasePressable, BaseView, ColorScope, TextScope } from '../../base'
-import { multiply, useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { Icon } from '../../Icon'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+import { BaseInline, BasePressable, BaseView, ColorScope, TextScope } from '#src/base'
+import { multiply, useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import {
   alertActionStyles,
   alertCloseStyles,

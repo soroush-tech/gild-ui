@@ -6,11 +6,11 @@ import {
   ACCORDION_SUMMARIES,
   accordionGroupShouldForwardProp,
 } from '@gild-ui/shared/styles/AccordionGroup'
-import { BaseView, useRovingFocus } from '../../base'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+import { BaseView, useRovingFocus } from '#src/base'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import { AccordionGroupContext, AccordionJointContext } from '../AccordionContext'
 import { accordionGroupStyles, type AccordionGroupStyleProps } from './AccordionGroup.styles'
 import type { AccordionGroupProps } from '../../../../react/src/Accordion/AccordionGroup/AccordionGroup.types'

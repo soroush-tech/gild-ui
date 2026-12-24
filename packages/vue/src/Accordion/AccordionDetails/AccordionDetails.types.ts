@@ -1,5 +1,5 @@
-import type { StyleOverride } from '../../overrides'
-import type { Slot } from '../../props'
+import type { StyleOverride } from '#src/overrides'
+import type { Slot } from '#src/props'
 
 export type {
   AccordionDetailsOwnerState,

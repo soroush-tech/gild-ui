@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useRef, type ComponentType } from 'react'
-import { overlay } from '../../test/overlay'
-import { platform } from '../../test/platform'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import { BaseView, useDismiss, useOutsidePress, type DismissOptions } from '.'
 

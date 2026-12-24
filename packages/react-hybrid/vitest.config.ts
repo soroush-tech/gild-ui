@@ -54,9 +54,13 @@ export default defineConfig(({ mode }) => {
   const isNative = mode === 'native'
   return {
     plugins: isNative ? [phone] : [],
-    resolve: isNative
-      ? { extensions: ['.native.tsx', '.native.ts', '.tsx', '.ts', '.mjs', '.js', '.jsx', '.json'] }
-      : {},
+    // The aliases are the `paths` of tsconfig.json, read by Vite (the `imports` skill).
+    resolve: {
+      tsconfigPaths: true,
+      ...(isNative && {
+        extensions: ['.native.tsx', '.native.ts', '.tsx', '.ts', '.mjs', '.js', '.jsx', '.json'],
+      }),
+    },
     test: {
       globals: true,
       environment: 'jsdom',

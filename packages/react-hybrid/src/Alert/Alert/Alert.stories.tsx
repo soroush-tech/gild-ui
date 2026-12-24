@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { alertSeverityValues, alertVariantValues } from '@gild-ui/core/catalog/entries'
 import { alertArgTypes, alertControls } from '@gild-ui/shared/stories/Alert'
-import { Flex } from '../../Flex'
+import { Flex } from '#src/Flex'
 import { AlertTitle } from '../AlertTitle'
 import { Alert } from './Alert'
 

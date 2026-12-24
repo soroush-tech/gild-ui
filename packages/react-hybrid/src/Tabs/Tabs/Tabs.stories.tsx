@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { tabsArgs, tabsArgTypes, tabsControls } from '@gild-ui/shared/stories/Tabs'
-import { View } from '../../View'
+import { View } from '#src/View'
 import { Tab } from '../Tab'
 import { Tabs } from './Tabs'
 

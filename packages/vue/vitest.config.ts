@@ -18,6 +18,9 @@ export default defineConfig({
     },
     projects: [
       {
+        // The aliases are the `paths` of tsconfig.json, read by Vite (the `imports` skill); the story
+        // tiers read them through `.storybook/main.ts`.
+        resolve: { tsconfigPaths: true },
         test: {
           name: 'unit',
           globals: true,
@@ -32,6 +35,7 @@ export default defineConfig({
         // *.browser.test.* files run here. The server renderer is bundled up front: found in the
         // middle of a run, it would reload the browser.
         optimizeDeps: { include: ['vue/server-renderer'] },
+        resolve: { tsconfigPaths: true },
         test: {
           name: 'browser',
           globals: true,

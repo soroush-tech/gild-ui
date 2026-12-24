@@ -6,9 +6,9 @@ import {
   alertVariantValues,
 } from '@gild-ui/core/catalog/entries'
 import { alertArgTypes, alertControls } from '@gild-ui/shared/stories/Alert'
-import { exampleArgs, storyComponent } from '../../testing/stories/renderExample'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
+import { exampleArgs, storyComponent } from '#src/testing/stories/renderExample'
+import { Button } from '#src/Button'
+import { Flex } from '#src/Flex'
 import { AlertTitle } from '../AlertTitle'
 import { Alert } from './Alert'
 

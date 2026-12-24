@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { probe } from '../../test/probe'
+import { probe } from '#root/test/probe'
 import { ThemeProvider } from '../ThemeProvider'
 import { useDefaultProps } from './useDefaultProps'
 

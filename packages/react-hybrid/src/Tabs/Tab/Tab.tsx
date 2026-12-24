@@ -18,13 +18,13 @@ import {
   select,
   useKeyActions,
   type LayoutEvent,
-} from '../../base'
-import { useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { Icon } from '../../Icon'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { Tooltip } from '../../Tooltip'
+} from '#src/base'
+import { useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { Tooltip } from '#src/Tooltip'
 import {
   TabIndexContext,
   useTabLayout,

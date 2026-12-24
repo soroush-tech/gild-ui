@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { fireEvent, screen } from '@testing-library/react'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import { BasePressable, BaseText } from '.'
 

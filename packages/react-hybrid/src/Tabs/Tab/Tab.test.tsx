@@ -1,9 +1,9 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { hostsOf } from '../../../../react-native/vitest.react-native'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
-import { Typography } from '../../Typography'
+import { hostsOf } from '#react-native-stand-in'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
+import { Typography } from '#src/Typography'
 import { Tabs, type TabsProps } from '../Tabs'
 import { Tab, type TabProps } from '.'
 

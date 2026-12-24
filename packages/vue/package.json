@@ -101,6 +101,27 @@
     "./useSwitchTheme": "./src/useSwitchTheme/index.ts",
     "./ThemeScript": "./src/ThemeScript/index.ts"
   },
+  "imports": {
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    },
+    "#theme-components": "./src/themeComponents.ts",
+    "#contract/*": {
+      "types": [
+        "./../contract/src/*.ts",
+        "./../contract/src/*.tsx",
+        "./../contract/src/*/index.ts",
+        "./../contract/src/*/index.tsx"
+      ],
+      "default": "./../contract/src/*"
+    }
+  },
   "types": "./src/index.ts",
   "publishConfig": {
     "access": "public",

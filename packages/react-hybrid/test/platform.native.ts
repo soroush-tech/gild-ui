@@ -10,7 +10,7 @@ import {
   Linking,
   hostsOf,
   painted,
-} from '../../react-native/vitest.react-native'
+} from '#react-native-stand-in'
 import type { PlatformTest } from './platform.types'
 
 // The size of the stand-in's window, which a test that resizes it gives back.

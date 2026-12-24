@@ -3,8 +3,8 @@ import {
   accordionDetailsShouldForwardProp,
   accordionDetailsStyles,
 } from '@gild-ui/shared/styles/AccordionDetails'
-import { styled } from '../../styled'
-import { declare, rootProps } from '../../props'
+import { styled } from '#src/styled'
+import { declare, rootProps } from '#src/props'
 import { useAccordion } from '../AccordionContext'
 import type { AccordionDetailsProps, AccordionDetailsSlots } from './AccordionDetails.types'
 

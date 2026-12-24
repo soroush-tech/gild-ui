@@ -1,6 +1,6 @@
 import { createRef, type ComponentType } from 'react'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import { focusSliderInput, SliderInput, type SliderInputProps } from '.'
 

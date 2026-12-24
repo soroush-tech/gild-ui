@@ -16,6 +16,8 @@ const config: StorybookConfig = {
   // warn on every story that they are undefined.
   viteFinal: (viteConfig) => ({
     ...viteConfig,
+    // The aliases are the `paths` of tsconfig.json, read by Vite (the `imports` skill).
+    resolve: { ...viteConfig.resolve, tsconfigPaths: true },
     define: {
       ...viteConfig.define,
       __VUE_OPTIONS_API__: 'true',

@@ -2,7 +2,7 @@
 
 import { useContext, type Ref } from 'react'
 import { fabMenuItemDefaultColor } from '@gild-ui/shared/styles/FabMenu'
-import { Fab } from '../../Fab'
+import { Fab } from '#src/Fab'
 import { FabMenuPlaceContext, useFabMenu } from '../FabMenuContext'
 import type { FabMenuItemProps } from '../../../../react/src/FabMenu/FabMenuItem/FabMenuItem.types'
 

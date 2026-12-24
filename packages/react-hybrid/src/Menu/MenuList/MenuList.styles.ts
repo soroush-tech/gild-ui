@@ -1,6 +1,6 @@
 import { themeDefault } from '@gild-ui/core/theme'
-import type { SharedStyleFunction, StyleTheme } from '../../engine/styleEngine'
-import { focusRing, namesStates } from '../../style/states'
+import type { SharedStyleFunction, StyleTheme } from '#src/engine/styleEngine'
+import { focusRing, namesStates } from '#src/style/states'
 
 type ListStyle = SharedStyleFunction<StyleTheme, object>
 

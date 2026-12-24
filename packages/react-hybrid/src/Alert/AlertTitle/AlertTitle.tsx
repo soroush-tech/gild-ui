@@ -1,8 +1,8 @@
 'use client'
 
-import { BaseText } from '../../base'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
+import { BaseText } from '#src/base'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
 import { alertTitleStyles } from './AlertTitle.styles'
 import type { AlertTitleProps } from '../../../../react/src/Alert/AlertTitle/AlertTitle.types'
 

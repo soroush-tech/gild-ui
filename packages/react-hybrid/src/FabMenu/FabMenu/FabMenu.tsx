@@ -20,14 +20,14 @@ import {
   fabMenuSystemProps,
 } from '@gild-ui/shared/styles/FabMenu'
 import { createShouldForwardProp } from '@gild-ui/shared/styles/shouldForwardProp'
-import { BaseView, focusNode, useOutsidePress } from '../../base'
-import { Fab } from '../../Fab'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { Icon } from '../../Icon'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
-import { Zoom } from '../../Zoom'
+import { BaseView, focusNode, useOutsidePress } from '#src/base'
+import { Fab } from '#src/Fab'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
+import { Zoom } from '#src/Zoom'
 import { useFabMenuKeys } from '../fabMenuKeys'
 import {
   FabMenuContext,

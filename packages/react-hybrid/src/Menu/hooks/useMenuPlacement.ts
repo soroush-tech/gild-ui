@@ -5,7 +5,7 @@ import { computeAnchoredPosition, placementRect } from '@gild-ui/shared/dom/anch
 import { getMenuPlacementOrigins, isMenuFlipped } from '@gild-ui/shared/dom/menu'
 import type { MenuAlign, MenuPlacement } from '@gild-ui/shared/props/Menu'
 import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
-import { useAnchoredLayout, type AnchoredLayoutContext } from '../../base'
+import { useAnchoredLayout, type AnchoredLayoutContext } from '#src/base'
 import type { MenuPlaced } from '../MenuPaper'
 
 /** Where a list was placed, and whether a list beside its row opened on the other side for want of room. */

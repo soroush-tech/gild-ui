@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { tabArgs, tabArgTypes, tabControls } from '@gild-ui/shared/stories/Tab'
-import { Icon, icons, type IconName } from '../../Icon'
+import { Icon, icons, type IconName } from '#src/Icon'
 import { Tabs } from '../Tabs'
 import { Tab } from './Tab'
 

@@ -105,6 +105,39 @@
     "./useSwitchTheme": "./src/useSwitchTheme/index.ts",
     "./ThemeScript": "./src/ThemeScript/index.ts"
   },
+  "imports": {
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    },
+    "#root/*": {
+      "types": [
+        "./*.ts",
+        "./*.tsx",
+        "./*/index.ts",
+        "./*/index.tsx",
+        "./*"
+      ],
+      "default": "./*"
+    },
+    "#theme-components": "./../react/src/theme/components.ts",
+    "#overrides": "./src/style/overrides.ts",
+    "#contract/*": {
+      "types": [
+        "./../contract/src/*.ts",
+        "./../contract/src/*.tsx",
+        "./../contract/src/*/index.ts",
+        "./../contract/src/*/index.tsx"
+      ],
+      "default": "./../contract/src/*"
+    },
+    "#react-native-stand-in": "./../react-native/vitest.react-native.ts"
+  },
   "types": "./src/index.ts",
   "publishConfig": {
     "access": "public",

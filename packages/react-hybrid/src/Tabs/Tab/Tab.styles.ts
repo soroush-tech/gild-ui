@@ -7,8 +7,8 @@ import {
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
-} from '../../engine/styleEngine'
-import { focusRing, namesStates, onState } from '../../style/states'
+} from '#src/engine/styleEngine'
+import { focusRing, namesStates, onState } from '#src/style/states'
 import { TONAL_RADIUS } from '../Tabs/Tabs.styles'
 
 type Palette = keyof Theme['palette']

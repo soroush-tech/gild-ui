@@ -1,8 +1,8 @@
 import { createRef, type ComponentType } from 'react'
 import { render, within } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import {
   BaseImage,

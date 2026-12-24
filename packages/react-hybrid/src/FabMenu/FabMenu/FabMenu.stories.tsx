@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { fabMenuArgTypes, fabMenuControls } from '@gild-ui/shared/stories/FabMenu'
-import { Flex } from '../../Flex'
-import { Icon } from '../../Icon'
+import { Flex } from '#src/Flex'
+import { Icon } from '#src/Icon'
 import { FabMenuItem } from '../FabMenuItem'
 import { FabMenu } from './FabMenu'
 

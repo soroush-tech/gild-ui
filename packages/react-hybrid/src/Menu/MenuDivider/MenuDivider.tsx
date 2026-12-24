@@ -1,8 +1,8 @@
 'use client'
 
-import { BaseView } from '../../base'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
+import { BaseView } from '#src/base'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
 import { menuDividerStyles } from './MenuDivider.styles'
 import type { MenuDividerProps } from '../../../../react/src/Menu/MenuDivider/MenuDivider.types'
 
