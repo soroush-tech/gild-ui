@@ -10,7 +10,7 @@ const ROOT_FONT_SIZE = 16
  * rounded to six significant digits as browsers serialize them. Any other value comes back as is.
  */
 export const toPx = (length: string | number, fontSize = `${ROOT_FONT_SIZE}px`): string => {
-  const match = /^(-?\d*\.?\d+)(rem|em)?$/.exec(String(length))
+  const match = /^(-?(?:\d+(?:\.\d+)?|\.\d+))(rem|em)?$/.exec(String(length))
   if (!match) return String(length)
   const base = match[2] === 'rem' ? ROOT_FONT_SIZE : Number.parseFloat(fontSize)
   return `${Number((Number(match[1]) * base).toPrecision(6))}px`

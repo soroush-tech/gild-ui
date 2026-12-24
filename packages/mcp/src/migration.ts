@@ -81,6 +81,10 @@ export const renderMigration = (plan: MigrationPlan): string => {
       `Set the ranges of the Gild UI packages the app lists to ^${to}; \`${migrateCommand(to)}\` says the same.`,
     ].join('\n')
   }
+  const stepsText =
+    steps.length === 1
+      ? 'this step'
+      : `these ${steps.length} steps, in order, each on the app as the one before it left it`
   return [
     `# Migrate from ${from} to ${to}`,
     '',
@@ -90,7 +94,7 @@ export const renderMigration = (plan: MigrationPlan): string => {
     migrateCommand(to),
     '```',
     '',
-    `It takes ${steps.length === 1 ? 'this step' : `these ${steps.length} steps, in order, each on the app as the one before it left it`}:`,
+    `It takes ${stepsText}:`,
     '',
     ...steps.map((step, index) => `${index + 1}. \`${step.id}\` - ${step.summary}`),
     '',

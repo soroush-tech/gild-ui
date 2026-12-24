@@ -2,7 +2,7 @@
 // (`0.3`, `v0.3.1`, `0.3.x`, `^0.4.0`), ordering two, and matching the `x` range a step of `migrate`
 // starts from. The same rules as the command line's, which the server cannot import.
 
-const LOOSE = /^[v^~=\s]*(\d+)(?:\.(\d+|x))?(?:\.(\d+|x))?(-[0-9A-Za-z.-]+)?\s*$/i
+const LOOSE = /^[v^~=\s]*(\d+)(?:\.(\d+|x))?(?:\.(\d+|x))?(-[0-9a-z.-]+)?\s*$/i
 
 /**
  * A version as three numbers, from one written loosely: a missing or `x` part is 0 (`0.3` and
@@ -17,7 +17,10 @@ export const normalizeVersion = (text: string): string | undefined => {
 }
 
 /** The release a version is of: `0.4.0-alpha.1` is of `0.4.0`. */
-export const releaseOf = (version: string): string => version.replace(/-.*$/, '')
+export const releaseOf = (version: string): string => {
+  const dash = version.indexOf('-')
+  return dash === -1 ? version : version.slice(0, dash)
+}
 
 const comparePre = (a: string, b: string): number => {
   const isNumberA = /^\d+$/.test(a)

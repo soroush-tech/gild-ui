@@ -14,7 +14,7 @@ const modulesOf = (dir: string): string[] =>
     const path = join(dir, entry.name)
     if (entry.isDirectory())
       return unpublished.has(entry.name) && dir === src ? [] : modulesOf(path)
-    return /\.ts$/.test(entry.name) && !/\.test\.ts$/.test(entry.name) ? [path] : []
+    return entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts') ? [path] : []
   })
 
 export default defineConfig({
