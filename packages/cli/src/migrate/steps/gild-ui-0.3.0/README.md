@@ -75,7 +75,11 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
   `'dark'`), else by its entry of `defineThemes` (`light`, `dark`), else by the name of the variable it
   initializes when the name says one of them alone (`brandDark`, `BRAND_LIGHT`). The colour of the text
   is never copied. A theme on `lightTheme` or `darkTheme`, a skeleton that takes theirs
-  (`darkTheme.skeleton`, `...lightTheme.skeleton`) and a skeleton with a `base` are left as they are.
+  (`darkTheme.skeleton`, `...lightTheme.skeleton`) and a skeleton with a `base` are left as they are,
+  but for a theme on one of them whose own `colorScheme` is the other scheme
+  (`createTheme(darkTheme, { colorScheme: 'light', ... })`, as the first step writes a light theme of
+  `@soroush.tech/design-system` 2.x): it would take a fill for the other scheme's surfaces, so where it
+  sets `skeleton` as an object with no `base` and no spread, the `base` of its own scheme goes first in it.
 
 ## What it reports
 
@@ -120,7 +124,8 @@ an import of several lines, a helper imported already, `defineTheme` of the plat
 taken, the options of `configure`, a file that does not parse, and each report. `skeleton` is a React
 app with themes on `baseTheme` that set the skeleton's highlight alone: light and dark by a variable's
 name and by `colorScheme`, a length rewritten in the same file, a theme on `lightTheme`, a skeleton
-taken from `darkTheme`, and the two reports of `print.ts`; `tsconfig.after.json` type-checks its themes
+taken from `darkTheme`, a light theme on `darkTheme` by its `colorScheme` (given the light fill) and a
+dark one (left), and the two reports of `print.ts`; `tsconfig.after.json` type-checks its themes
 after the step. `hybrid-only` lists `@gild-ui/react-hybrid` and the core with
 `@soroush.tech/mcp` at a `~` range, and a `.mcp.json` that does not parse. `from-0.1` is an app on
 0.1 with the command line at a `^` range, and `from-2x` one on `@soroush.tech/design-system` 2.x with

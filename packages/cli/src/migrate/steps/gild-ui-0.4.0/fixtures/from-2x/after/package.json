@@ -8,8 +8,10 @@
     "setup": "soroush-design init"
   },
   "dependencies": {
+    "@gild-ui/core": "0.4.0",
     "@gild-ui/hooks": "0.4.0",
     "@gild-ui/react": "^0.4.0",
+    "@soroush.tech/styled-system": "6.1.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },

@@ -779,7 +779,10 @@ or a theme of `defineThemes` written as a literal object whose `skeleton` has no
 UI's own: `'#1A1A1A1C'` (`alpha('#1A1A1A', 0.11)`) in a light theme and `'#F2F2F21C'`
 (`alpha('#F2F2F2', 0.11)`) in a dark one. A theme is light or dark by its `colorScheme`, its entry of
 `defineThemes` (`light`, `dark`), or the name of its variable (`brandDark`); it never takes the colour
-of the text.
+of the text. A theme on `lightTheme` or `darkTheme` whose own `colorScheme` is the other scheme -
+`createTheme(darkTheme, { colorScheme: 'light', ... })`, which is how the first step writes a light
+theme of `@soroush.tech/design-system` 2.x - would take a fill for the other scheme's surfaces: where it
+sets `skeleton` with no `base`, the step writes the `base` of its own scheme.
 
 **What it leaves to you**
 

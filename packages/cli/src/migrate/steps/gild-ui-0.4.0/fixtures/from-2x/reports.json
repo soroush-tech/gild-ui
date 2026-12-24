@@ -1,9 +1,15 @@
 [
   {
     "step": "gild-ui-0.1.0",
+    "path": "src/setup.ts",
+    "line": 1,
+    "id": "SET-003"
+  },
+  {
+    "step": "gild-ui-0.1.0",
     "path": "package.json",
     "line": 1,
-    "id": "SET-001"
+    "id": "SET-002"
   },
   {
     "step": "gild-ui-0.2.0",

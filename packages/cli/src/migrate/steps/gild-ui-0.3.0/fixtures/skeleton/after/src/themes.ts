@@ -27,3 +27,14 @@ export const themes = defineThemes({
 // On a theme of Gild UI the skeleton keeps its fill.
 export const quiet = createTheme(lightTheme, { skeleton: { highlight: '#FFFFFF80' } })
 export const borrowed = createTheme(baseTheme, { ...groupsOf(darkTheme), skeleton: darkTheme.skeleton })
+
+// A light theme on darkTheme, as the first step writes a light theme of 2.x, takes the fill of its own
+// scheme; one of the scheme it is on keeps theirs.
+export const paperLight = createTheme(darkTheme, {
+  colorScheme: 'light',
+  skeleton: {
+    base: '#1A1A1A1C',
+    highlight: '#FFFFFFA6',
+  },
+})
+export const nightDark = createTheme(darkTheme, { colorScheme: 'dark', skeleton: { highlight: '#363636A6' } })
