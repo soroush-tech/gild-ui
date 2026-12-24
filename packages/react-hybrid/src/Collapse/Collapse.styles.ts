@@ -9,7 +9,7 @@ import {
   type StyleTheme,
 } from '../engine/styleEngine'
 
-/** What the root of a `Collapse` is drawn from: where it is, how it moves, and the two sizes a phone moves it between. */
+/** What the root of a `Collapse` is drawn from: where it is, how the web moves it, and the two sizes a phone draws it at. */
 export interface CollapseRootStyleProps {
   status: TransitionStatus
   duration: number
@@ -63,23 +63,16 @@ const webLength = (collapsedSize: string | number) =>
  * The root: it cuts off its content and moves its size. On the web it is a grid of one track, the
  * wrapper's, which goes from `0fr` closed to `1fr` open - the content's height, or, horizontal, its
  * width - and the browser moves the track, so what follows it moves with it and no size is written;
- * horizontal, it is as wide as its track. On a phone the size is a number at both ends: the collapsed
- * size closed, the content's as it was laid out open, so content that grows while open is followed.
- * Closed at nothing, it takes no touch. Its object style names a transition, so a phone animates it from
- * the start.
+ * horizontal, it is as wide as its track. On a phone the size is a number at both ends, which changes at
+ * once: the collapsed size closed, the content's as it was laid out open, so content that grows while
+ * open is followed. The platform animates the change of its frame (the layout transition the component
+ * gives it), so no size moves frame by frame. Closed at nothing, it takes no touch.
  */
 export const collapseRootStyles: readonly [
   SharedStyleObject,
   SharedStyleFunction<StyleTheme, CollapseRootStyleProps>,
 ] = [
-  {
-    overflow: 'hidden',
-    // A transition key in an object style, so the engine wraps the root in the driver's animated view
-    // from its first render on a phone: from a function style alone it would wrap it late, mount it again
-    // and warn. No property and no time: the transition of the size below replaces it.
-    ...transition({ duration: 0 }),
-    web: { display: 'grid' },
-  },
+  { overflow: 'hidden', web: { display: 'grid' } },
   ({ status, duration, easing, orientation, collapsedSize, contentSize }) => {
     const size = collapseSizeOf(orientation)
     const isClosed = status === 'exited' || status === 'exiting'
@@ -99,10 +92,7 @@ export const collapseRootStyles: readonly [
               gridTemplateRows: track,
               ...transition({ property: 'grid-template-rows', duration, easing }),
             },
-      native: {
-        ...transition({ property: size, duration, easing }),
-        ...drawnSize(size, isClosed, collapsedSize, contentSize),
-      },
+      native: drawnSize(size, isClosed, collapsedSize, contentSize),
     }
   },
 ]

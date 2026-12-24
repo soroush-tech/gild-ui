@@ -110,8 +110,22 @@ or one track from `0fr` to `1fr`, the size of its content (Collapse's root,
 collapsed one); a padding or a border goes on an element inside it, which keeps its size. A track from
 `0fr` cuts off at the grid, not at its item: horizontal, the grid is as wide as its content
 (`width: max-content`), and its column is narrower than the grid while it moves. Never add a disable
-comment or an `allow` for a layout animation; a limitation of the engine goes to UmberStyle. A phone has
-no such pattern yet: `@gild-ui/react-native` and the `native` part of `@gild-ui/react-hybrid` keep their own.
+comment or an `allow` for a layout animation; a limitation of the engine goes to UmberStyle.
+
+A phone has no grid: there the size changes at once (the `native` part writes it, with no `transition()` of a
+`width` or a `height`), and the platform animates the change of the frame. `useLayoutTransition({ duration,
+easing, isOptional: true })` gives the props for it - of `@umber-style/motion/react-native/layout` in
+`@gild-ui/react-native`, of `@umber-style/motion/react-hybrid/layout` in `@gild-ui/react-hybrid` (through
+`src/engine/styleEngine.ts`): the subpaths that load no animation library, so a component imports no optional
+peer. Spread them on each element whose frame changes, the one that gets the new size and the ones it
+moves, with one call so they move over one time (Collapse's root). The web half gives no props, so the web keeps its grid track; a
+phone takes the transition from the app's motion driver, and with none gives no props. `isOptional: true`
+always, in a component: an app with no driver is not warned. On a `View` or a `Flex` of ours, whose
+`layout` is the page frame, pass `prop: 'layoutTransition'`: the hook returns its value under that name,
+and the binding gives it to the platform view as `layout`, whatever the filters. Test it with
+`layoutTransition()` of the test drivers: the size jumps to its value, the props reach the element with a
+driver, changed options reach it after mount, and with no driver there are no props and no warning - last
+in the file, after the tests that configured a driver, which `resetForTests` forgets.
 
 The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
 react-hybrid): read its components and tests before writing one.

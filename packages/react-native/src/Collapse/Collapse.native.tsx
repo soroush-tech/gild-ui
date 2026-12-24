@@ -1,4 +1,4 @@
-import { transition } from '@umber-style/motion'
+import { useLayoutTransition } from '@umber-style/motion/react-native/layout'
 import { useRef, useState } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
@@ -14,16 +14,14 @@ import type { CollapseProps } from '@gild-ui/react-core/Collapse/Collapse.types'
 import { useReducedMotion } from '../transition/motion'
 
 // The phone's Collapse, over the same props as the web's: a root that cuts off its content and
-// whose size the motion driver moves, a wrapper that is laid out at the size of its content and
-// reports it (`onLayout`), and the inner box. The size is a number at every moment - the collapsed
-// size closed, the content's open - so the driver always has two numbers to move between, and a
-// content that grows while open is followed. Closed with no collapsed size, it is hidden from touch
-// and the screen reader.
+// whose size changes at once, a wrapper that is laid out at the size of its content and reports it
+// (`onLayout`), and the inner box. The size is a number - the collapsed size closed, the content's
+// open - so a content that grows while open is followed. The platform animates the change of the
+// root's frame, with the layout transition of the motion driver (`useLayoutTransition`): no size is
+// moved frame by frame. Closed with no collapsed size, it is hidden from touch and the screen reader.
 
 interface RootStyle {
   status: TransitionStatus
-  duration: number
-  easing: string
   orientation: CollapseOrientation
   collapsedSize: string | number
   contentSize: number | undefined
@@ -34,32 +32,23 @@ const CollapseRoot = styled('div', {
   label: 'Collapse',
   shouldForwardProp: createShouldForwardProp([
     'status',
-    'duration',
-    'easing',
     'orientation',
     'collapsedSize',
     'contentSize',
   ]),
-})(
-  // A transition key in an object style, so the engine wraps the root in the driver's animated view
-  // from its first render: from a function style alone it would wrap it late, mount it again and warn.
-  // No property and no time: the transition of the size below replaces it.
-  transition({ duration: 0 }),
-  ({ status, duration, easing, orientation, collapsedSize, contentSize }: RootStyle) => {
-    const size = collapseSizeOf(orientation)
-    const isClosed = status === 'exited' || status === 'exiting'
-    return {
-      overflow: 'hidden' as const,
-      // Horizontal, the wrapper sits in a row: it keeps the width of its content, not the root's.
-      flexDirection: orientation === 'horizontal' ? ('row' as const) : ('column' as const),
-      ...transition({ property: size, duration, easing }),
-      ...(isClosed && { [size]: collapsedSize }),
-      ...(!isClosed && contentSize !== undefined && { [size]: contentSize }),
-      ...(status === 'exited' &&
-        Number.parseFloat(String(collapsedSize)) === 0 && { pointerEvents: 'none' as const }),
-    }
+})(({ status, orientation, collapsedSize, contentSize }: RootStyle) => {
+  const size = collapseSizeOf(orientation)
+  const isClosed = status === 'exited' || status === 'exiting'
+  return {
+    overflow: 'hidden' as const,
+    // Horizontal, the wrapper sits in a row: it keeps the width of its content, not the root's.
+    flexDirection: orientation === 'horizontal' ? ('row' as const) : ('column' as const),
+    ...(isClosed && { [size]: collapsedSize }),
+    ...(!isClosed && contentSize !== undefined && { [size]: contentSize }),
+    ...(status === 'exited' &&
+      Number.parseFloat(String(collapsedSize)) === 0 && { pointerEvents: 'none' as const }),
   }
-)
+})
 
 // Along the way it opens, a view keeps the size of its content (it does not shrink on a phone).
 const CollapseWrapper = styled('div', {
@@ -78,9 +67,10 @@ const CollapseInner = styled('div', {
 
 /**
  * @description Opens and closes its content by its height - or, horizontal, its width. The size it
- * moves to is the content's, as it is laid out, so content that grows keeps showing. Closed, it
- * keeps `collapsedSize` and is hidden when that is nothing. A user who asked for less motion sees it
- * change at once.
+ * changes to is the content's, as it is laid out, so content that grows keeps showing; the platform
+ * animates the change with the layout transition of the motion driver, when the app gave one to
+ * `configure`. Closed, it keeps `collapsedSize` and is hidden when that is nothing. A user who asked
+ * for less motion sees it change at once.
  */
 export function Collapse({
   children,
@@ -131,16 +121,22 @@ export function Collapse({
     onExiting,
     onExited,
   })
+  // The platform animates the change of the root's frame. Optional: an app with no motion driver sees
+  // the size change at once, and is not warned.
+  const layoutTransition = useLayoutTransition({
+    duration,
+    easing: theme.transitions.easing[easing],
+    isOptional: true,
+  })
   if (status === 'unmounted') return null
 
   const isHidden = status === 'exited' && Number.parseFloat(String(collapsedSize)) === 0
   return (
     <CollapseRoot
       {...rest}
+      {...layoutTransition}
       ref={rootRef}
       status={status}
-      duration={duration}
-      easing={theme.transitions.easing[easing]}
       orientation={orientation}
       collapsedSize={collapsedSize}
       contentSize={contentSize}

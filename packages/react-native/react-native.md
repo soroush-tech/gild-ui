@@ -81,6 +81,12 @@ Three kinds of file, and nothing is written twice that need not be:
   at once. `type-tests/sameApi.ts` leaves `animated` out of the options it holds to the web's. The motion
   hooks of `@gild-ui/react-native/motion` (the motion package's `/react-native`) import both libraries, so
   the entry needs them too; the tests answer them with `vitest.reanimated.ts`.
+- **A size that pushes content changes at once.** No component moves a `width` or a `height` frame by frame:
+  Collapse writes its size at once and spreads `useLayoutTransition({ duration, easing, isOptional: true })` of
+  `@umber-style/motion/react-native/layout` on its root, so the platform animates the change of its frame with
+  the driver's layout transition. That subpath imports neither library, so the component's entry needs
+  neither; with no driver there are no props and no warning. The test drivers (`src/testing/animation.ts`,
+  `testDriver` of `src/transition/describeTransition.tsx`) give `layoutTransition()` (the `motion` skill).
 - **Drawing is optional.** `Icon` and `CircularProgress` draw with `react-native-svg`, an optional peer
   (`>=15`) kept external in the build, through `src/platform/svg.tsx`, the one module that imports it: an
   app that imports neither needs nothing. The tests answer it with `src/testing/svg.tsx`.

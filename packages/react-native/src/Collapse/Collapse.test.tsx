@@ -8,6 +8,7 @@ import {
   expectCallbacksTold,
   expectInTreeWhileShown,
   mountTransition,
+  testDriver,
   tick,
 } from '../transition/describeTransition'
 import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
@@ -27,6 +28,11 @@ const root = () => painted('collapse')
 const wrapper = () => hostsOf('View').findLast((props) => props.onLayout !== undefined)!
 const layout = (width: number, height: number) =>
   act(() => call(wrapper(), 'onLayout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } }))
+/** The layout transition the root is given for the change of its frame. */
+const transitionOf = () =>
+  hostProps('collapse').layout as
+    | { duration: number; easing: (t: number) => number; delay: number }
+    | undefined
 
 describe('Collapse', () => {
   beforeEach(() => {
@@ -149,13 +155,30 @@ describe('Collapse', () => {
       )
     })
 
-    it('moves its size over the time and easing of the theme, or the ones it is given', () => {
+    it('changes its size at once, the platform animating the change of its frame', () => {
       const { rerender } = mountTransition(ui())
-      expect(root().transition).toBe(
-        `height ${standard}ms ${darkTheme.transitions.easing.standard}`
-      )
-      rerender(ui({ orientation: 'horizontal', timeout: 90, easing: 'exit' }))
-      expect(root().transition).toBe(`width 90ms ${darkTheme.transitions.easing.exit}`)
+      layout(80, 120)
+      rerender(ui({ isShown: true }))
+      expect(root().height).toBe(120)
+      expect(root().transition).toBeUndefined()
+      expect(testDriver.layoutTransition).toHaveBeenLastCalledWith({
+        duration: standard,
+        easing: expect.any(Function),
+        delay: 0,
+      })
+      expect(transitionOf()).toMatchObject({
+        duration: standard,
+        easing: expect.any(Function),
+        delay: 0,
+      })
+    })
+
+    it('follows the time and easing it is given after it mounts', () => {
+      const { rerender } = mountTransition(ui({ isShown: true }))
+      const standardEasing = transitionOf()?.easing(0.5)
+      rerender(ui({ isShown: true, timeout: 90, easing: 'exit' }))
+      expect(transitionOf()?.duration).toBe(90)
+      expect(transitionOf()?.easing(0.5)).not.toBe(standardEasing)
     })
 
     it('changes at once, with no move, for a user who asked for less motion', async () => {
@@ -168,9 +191,23 @@ describe('Collapse', () => {
       rerender(ui({ onEntered, isShown: true }))
       expect(root().height).toBe(120)
       expect(root().transition).toBeUndefined()
+      expect(transitionOf()?.duration).toBe(0)
       // Its time is nothing: it is open at once.
       tick(1)
       expect(onEntered).toHaveBeenCalledOnce()
     })
+  })
+
+  // Last: the engine, reset for each test, keeps no driver of the tests above.
+  it('changes its size at once with no motion driver, given no layout transition, and warns of none', () => {
+    const { rerender } = mountTransition(ui())
+    layout(80, 120)
+    rerender(ui({ isShown: true }))
+    expect(root().height).toBe(120)
+    expect(root().transition).toBeUndefined()
+    expect(transitionOf()).toBeUndefined()
+    expect(vi.mocked(console.warn).mock.calls.flat().join('\n')).not.toContain(
+      'useLayoutTransition'
+    )
   })
 })
