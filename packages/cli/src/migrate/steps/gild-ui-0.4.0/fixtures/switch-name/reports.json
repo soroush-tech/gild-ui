@@ -1,0 +1,14 @@
+[
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/ThemeBadge.tsx",
+    "line": 8,
+    "id": "SWITCH-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/ThemeBadge.tsx",
+    "line": 20,
+    "id": "SWITCH-001"
+  }
+]

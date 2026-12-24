@@ -862,11 +862,28 @@ What it reports, with the file and the line:
   themes. 0.4 takes a step of `letterSpacings` in em or px only, which a phone reads against the size of
   the text, or as a number: write the length meant with `em()` or `px()` (`em(0.05)`, `px(1)`). `'0.05em'`
   and `'1px'` as text are taken as they are.
-- **A source file with a theme, or one that names `@gild-ui/react/next`, that does not parse**
-  (`PARSE`), left as it is.
+- **The name of `useSwitchTheme` where `'system'` breaks it** (`SWITCH-001`). 0.4 names `'system'` in
+  the switch: while it follows the system's colour scheme the name is `'system'`, and the type of the
+  name, and of what `setTheme` takes, includes it. Reported: a theme read by the name
+  (`themes[name ?? 'light']`) and a switch over the names that returns for each, or checks it covered
+  them all, with no case for `'system'` - in TypeScript neither type-checks any more (a cast,
+  `themes[name as Name]`, still does, and is left). In an app that follows the system
+  (`defaultTheme="system"` on a provider, `ThemeScript` or a wrapper of its own), where 0.3 gave the name
+  of the theme the system picked and 0.4 gives `'system'` until a theme is chosen, every read of the name
+  is reported but `setTheme(name)` and a check for `undefined`. Leave `'system'` out first, or read the
+  theme shown with `useTheme()` (its `colorScheme`). Anything else that takes a theme's name alone, an
+  argument of a function of yours, shows in your type check.
+- **A selector on `data-theme` in an app that follows the system** (`SWITCH-002`): a line of a stylesheet
+  (`[data-theme="dark"] a { ... }`) or a string of a source file. Under `defaultTheme="system"` 0.4 writes
+  nothing on `<html>` while nothing is chosen (0.3 wrote the theme the system picked), so the selector
+  matches nothing then: style it with `when('dark')` or `whenScheme('dark')` of the platform's `/css`
+  entry, or add the same rules under `@media (prefers-color-scheme: dark)` for `:root:not([data-theme])`.
+- **A source file with a theme, or one that names `@gild-ui/react/next` or `useSwitchTheme`, that does
+  not parse** (`PARSE`), left as it is.
 
 The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
 0.3 with the command line, in each range style, an app with every shape of `icon`, one with steps of
 `letterSpacings` taken and reported, a Next.js app that
-imports the registry from `@gild-ui/react/next`, and two that take
+imports the registry from `@gild-ui/react/next`, an app that reads a theme by the name of
+`useSwitchTheme`, one that follows the system, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

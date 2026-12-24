@@ -1,0 +1,8 @@
+/* On a dark page, [data-theme="dark"], the links are lighter. */
+a {
+  color: inherit;
+}
+
+[data-theme='dark'] a {
+  color: #9cf;
+}

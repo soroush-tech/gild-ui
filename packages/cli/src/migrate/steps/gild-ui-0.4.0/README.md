@@ -14,6 +14,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `index.ts`                        | The `MigrationStep`: the packages it starts from and the moves of the family      |
 | `scales.ts`                       | The steps of a theme's `icon` and `letterSpacings` not in their units, reported   |
 | `next.ts`                         | The imports of `@gild-ui/react/next` moved to `@gild-ui/next`, the package added  |
+| `system.ts`                       | The reads of the name of `useSwitchTheme` and the selectors `'system'` breaks     |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -71,8 +72,26 @@ rewrites no import for them.
   (`optimizePackageImports`), a path below the entry, a template with a value in it, a call that is not
   one of the above: only a person knows whether it names the registry's module. The step adds no package
   for it alone.
-- **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, or `@gild-ui/react/next`,
-  and does not parse.
+- **`SWITCH-001`**: a read of the name `useSwitchTheme` returns (imported from any package of Gild UI,
+  as `[name]`, `[name = ...]`, a pair read as `pair[0]`, or Vue's ref read as `name.value`) where
+  `'system'` breaks it. 0.4 (UmberStyle 0.23) names `'system'` while the switch follows the system's
+  colour scheme, and the type of the name and of `setTheme`'s argument include it. In TypeScript a theme
+  read by the name (`themes[name ?? 'light']`, through `!`, `??`, `||` and `satisfies`) and a switch over
+  it with no case for `'system'` that returns or throws for each case, or whose default reads the name
+  (a check that every name is covered), no longer type-check: each is reported. A cast
+  (`themes[name as Name]`) type-checks and runs as before in an app that does not follow the system, and
+  is left; so is JavaScript there. In an app that follows the system - `defaultTheme` set to `'system'`
+  anywhere: an attribute of a provider, `ThemeScript` or a wrapper of the app's own, a property, a
+  parameter's default, or `default-theme="system"` in a Vue template - 0.3 gave the theme the system
+  picked and 0.4 gives `'system'` until a theme is chosen, so every read of the name is reported, but the
+  name given back to `setTheme` and a comparison with `undefined` or `null`. A function inside that
+  declares a variable of the same name is not read. One report a line.
+- **`SWITCH-002`**: in an app that follows the system, each line of a stylesheet (`.css`, `.scss`,
+  `.sass`, `.less`, `.styl`, `.pcss`, its comments left out) and each string of a source file that holds
+  `[data-theme`: under a `'system'` default 0.4 writes nothing on `<html>` while nothing is chosen (0.3
+  wrote the theme the system picked), so such a selector matches nothing then.
+- **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`, or
+  `useSwitchTheme` and Gild UI, and does not parse.
 
 ## Fixtures
 
@@ -89,7 +108,11 @@ with steps of `letterSpacings` taken (em and px text, `px()`, the base's own) an
 rem, a value by name). `next` is a Next.js app on 0.3 at `~` ranges
 whose root layout, a test's mock and a module of its own (a re-export, a type's `import()`, a dynamic
 import, in double quotes) name `@gild-ui/react/next`, and whose `next.config.ts` lists it in
-`optimizePackageImports`, which is reported; `next.test.ts` holds every other shape. `step.test.ts` runs
+`optimizePackageImports`, which is reported; `next.test.ts` holds every other shape. `switch-name` is
+an app on 0.3 that reads a theme by the name of `useSwitchTheme` and switches over it (reported), and
+compares, casts and gives it back to `setTheme` (left); `follows-system` one whose provider and
+`ThemeScript` follow the system, with a comparison of the name and a selector on `data-theme` in a
+stylesheet and in a style object; `system.test.ts` holds every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest
