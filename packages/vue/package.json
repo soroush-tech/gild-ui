@@ -840,7 +840,7 @@
     "test": "vitest run",
     "test:storybook": "vitest run --project=storybook --project=storybook-light",
     "test:coverage": "vitest run --coverage",
-    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && tsc -p type-tests/tsconfig.json",
+    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm build && tsc -p type-tests/tsconfig.json && tsc -p type-tests/entry-bridge/tsconfig.json",
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {

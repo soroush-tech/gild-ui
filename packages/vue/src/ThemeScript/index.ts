@@ -1,3 +1,4 @@
+import '../bridge'
 import type { ThemeScriptOptions } from '@umber-style/vue'
 
 // `themeScript` is the text of the script `ThemeScript` renders, for the `index.html` of a page rendered

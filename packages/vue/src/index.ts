@@ -1,5 +1,6 @@
 // The root: the theme's provider and hooks, and the styling system's names. Each name is also an entry
 // point of its own where `@gild-ui/react` has one (`@gild-ui/vue/useTheme`).
+import './bridge'
 export * from './ThemeProvider'
 export * from './useTheme'
 export * from './useSwitchTheme'

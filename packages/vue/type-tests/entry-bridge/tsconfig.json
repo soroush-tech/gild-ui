@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@gild-ui/vue/*": ["../../dist/*.d.mts"],
+      "@gild-ui/core/*": ["../../../core/dist/*.d.mts"]
+    }
+  },
+  "include": ["."],
+  "exclude": []
+}
