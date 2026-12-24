@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import type { FabMenuAlign } from '../FabMenu/FabMenu.types'
 import { useFabMenuLayout } from './useFabMenuLayout'
 

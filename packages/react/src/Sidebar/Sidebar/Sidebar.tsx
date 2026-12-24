@@ -1,8 +1,8 @@
 'use client'
 
 import { useId, useMemo, useState } from 'react'
-import { styled } from '../../style/styled'
-import { Flex } from '../../Flex'
+import { styled } from '#src/style/styled'
+import { Flex } from '#src/Flex'
 import { mergeOverrides } from '#overrides'
 import {
   sidebarPanelStyles,

@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode, SyntheticEvent } from 'react'
 import type { SlotProps, StyleOverride } from '#overrides'
 import type { AccordionOwnProps, AccordionSlot } from '@gild-ui/shared/props/Accordion'
-import type { CollapseProps } from '../../Collapse/Collapse.types'
+import type { CollapseProps } from '#src/Collapse/Collapse.types'
 
 export type {
   AccordionOwnerState,

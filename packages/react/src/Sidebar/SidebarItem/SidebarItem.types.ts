@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { SlotProps, StyleOverride } from '#overrides'
 import type { SidebarItemOwnProps, SidebarItemSlot } from '@gild-ui/shared/props/SidebarItem'
-import type { PressableProps } from '../../Pressable/Pressable.types'
+import type { PressableProps } from '#src/Pressable/Pressable.types'
 
 export type {
   SidebarItemOwnerState,

@@ -4,7 +4,7 @@ import {
   toggleButtonGroupArgTypes,
   toggleButtonGroupControls,
 } from '@gild-ui/shared/stories/ToggleButtonGroup'
-import { Flex } from '../../Flex'
+import { Flex } from '#src/Flex'
 import { ToggleButton } from '../ToggleButton'
 import { ToggleButtonGroup, type ToggleButtonGroupProps } from './ToggleButtonGroup'
 import { type ToggleButtonValue } from '../ToggleButtonGroupContext'

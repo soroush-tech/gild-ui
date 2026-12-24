@@ -2,7 +2,7 @@
 
 import { Children, isValidElement, type ReactNode } from 'react'
 import type { SelectOption } from '@gild-ui/shared/styles/Select'
-import type { MenuItemProps } from '../../MenuItem/MenuItem.types'
+import type { MenuItemProps } from '#src/MenuItem/MenuItem.types'
 
 /**
  * Flattens `Select`'s `MenuItem` children into a plain option list. Any child that

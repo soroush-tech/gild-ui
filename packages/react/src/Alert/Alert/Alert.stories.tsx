@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { Button } from '#src/Button'
+import { Flex } from '#src/Flex'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { AlertTitle } from '../AlertTitle'
 import {
   alertCatalog,

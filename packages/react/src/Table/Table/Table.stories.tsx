@@ -12,8 +12,8 @@ import { useTablePagination } from '../hooks/useTablePagination'
 import { useTableSelection } from '../hooks/useTableSelection'
 import { useTableSort, type TableSortMap } from '../hooks/useTableSort'
 import { TablePagination } from '../TablePagination'
-import { Checkbox } from '../../Checkbox'
-import { Typography } from '../../Typography'
+import { Checkbox } from '#src/Checkbox'
+import { Typography } from '#src/Typography'
 import { Table, type TableProps } from './Table'
 
 const deployments = [

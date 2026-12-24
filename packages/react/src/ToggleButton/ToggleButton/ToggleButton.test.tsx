@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { ToggleButtonGroup } from '../ToggleButtonGroup'
 import { ToggleButton } from './ToggleButton'

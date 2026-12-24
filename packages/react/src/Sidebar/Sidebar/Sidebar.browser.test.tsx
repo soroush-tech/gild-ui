@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { finishMoves, pauseTrackMove } from '@gild-ui/shared/testing/gridTrack'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Sidebar, type SidebarProps } from './Sidebar'
 import { SidebarItem } from '../SidebarItem'
 

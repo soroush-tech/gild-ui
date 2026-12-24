@@ -1,5 +1,5 @@
 import type { NavTreeOwnProps } from '@gild-ui/shared/props/NavTree'
-import type { FlexProps } from '../../Flex'
+import type { FlexProps } from '#src/Flex'
 
 export type {
   NavTreeOwnerState,

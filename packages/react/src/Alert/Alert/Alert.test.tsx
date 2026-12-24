@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Alert } from './Alert'
 import type { AlertProps } from './Alert.types'
-import { themeWith } from '../../utils/test/themeWith'
+import { themeWith } from '#src/utils/test/themeWith'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {

@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { getStyleRulesFor } from '../../utils/test/getStyleRulesFor'
-import { overrides } from '../../utils/test/overrides'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
+import { getStyleRulesFor } from '#src/utils/test/getStyleRulesFor'
+import { overrides } from '#src/utils/test/overrides'
 import { Alert } from './Alert'
 import type { AlertProps } from './Alert.types'
 import { screen } from '@testing-library/react'
-import { rootCases } from '../../utils/test/rootCases'
+import { rootCases } from '#src/utils/test/rootCases'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,

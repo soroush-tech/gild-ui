@@ -1,7 +1,7 @@
 'use client'
 
 import { forwardRef, type ForwardedRef } from 'react'
-import { Fab } from '../../Fab'
+import { Fab } from '#src/Fab'
 import { useFabMenu } from '../FabMenuContext'
 import { fabMenuItemDefaultColor } from '@gild-ui/shared/styles/FabMenu'
 import type { FabMenuItemProps } from './FabMenuItem.types'

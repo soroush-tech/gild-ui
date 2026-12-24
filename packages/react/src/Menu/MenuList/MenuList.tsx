@@ -1,8 +1,8 @@
 'use client'
 
 import { useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { styled } from '../../style/styled'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
+import { styled } from '#src/style/styled'
+import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
 import {
   createTypeahead,
   getMenuAutoFocusRow,

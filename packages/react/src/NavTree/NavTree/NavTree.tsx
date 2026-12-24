@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo } from 'react'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { navTreeStyles } from '@gild-ui/shared/styles/NavTree'
-import { Flex } from '../../Flex'
+import { Flex } from '#src/Flex'
 import { mergeOverrides } from '#overrides'
 import { NavTreeContext } from '../NavTreeContext'
 import type { NavTreeProps } from './NavTree.types'

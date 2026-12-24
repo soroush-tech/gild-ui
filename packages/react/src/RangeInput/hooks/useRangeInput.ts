@@ -10,7 +10,7 @@ import {
   type SyntheticEvent,
 } from 'react'
 import { clamp } from '@gild-ui/core/utils'
-import { isRtl } from '../../utils/isRtl'
+import { isRtl } from '#src/utils/isRtl'
 import { useControlled } from '@gild-ui/hooks/useControlled'
 import {
   areValuesEqual,

@@ -8,7 +8,7 @@ import {
   useAnchoredPlacement,
   type AnchoredPlacement,
   type PlacementContext,
-} from '../../utils/useAnchoredPlacement'
+} from '#src/utils/useAnchoredPlacement'
 
 export interface UseMenuPlacementParams {
   isOpen: boolean

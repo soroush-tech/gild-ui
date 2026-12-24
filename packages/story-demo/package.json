@@ -8,6 +8,17 @@
     ".": "./src/index.ts",
     "./*": "./src/*/index.ts"
   },
+  "imports": {
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    }
+  },
   "scripts": {
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",

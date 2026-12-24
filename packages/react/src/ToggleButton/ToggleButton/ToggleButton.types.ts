@@ -1,6 +1,6 @@
 import type { StyleOverride } from '#overrides'
 import type { ToggleButtonOwnProps, ToggleButtonValue } from '@gild-ui/shared/props/ToggleButton'
-import type { ButtonProps } from '../../Button/Button.types'
+import type { ButtonProps } from '#src/Button/Button.types'
 
 export type {
   ToggleButtonOwnerState,

@@ -1,15 +1,15 @@
 import { describe, it, expect, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import type { ComponentType } from 'react'
 import { Tab } from '../Tab'
 import { Tabs } from '../Tabs'
 import { TabScrollButton, type TabScrollButtonProps } from './TabScrollButton'
-import { toRgb } from '../../utils/test/toRgb'
-import { themeWith } from '../../utils/test/themeWith'
-import { rootCases } from '../../utils/test/rootCases'
+import { toRgb } from '#src/utils/test/toRgb'
+import { themeWith } from '#src/utils/test/themeWith'
+import { rootCases } from '#src/utils/test/rootCases'
 
 // It is aria-hidden - out of the accessibility tree - so it is found by its test id.
 const button = () => screen.getByTestId('scroll')

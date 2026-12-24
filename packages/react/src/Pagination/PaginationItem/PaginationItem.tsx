@@ -1,8 +1,8 @@
 'use client'
 
-import { Icon } from '../../Icon'
+import { Icon } from '#src/Icon'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { dir } from '@umber-style/rtl'
 import { mergeOverrides } from '#overrides'
 import type { PaginationItemProps } from './PaginationItem.types'

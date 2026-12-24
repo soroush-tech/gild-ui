@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Sidebar, SidebarItem } from '../../Sidebar'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { Sidebar, SidebarItem } from '#src/Sidebar'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { navTreeArgTypes, navTreeControls } from '@gild-ui/shared/stories/NavTree'
 import { NavGroup } from '../NavGroup'
 import { NavLink } from '../NavLink'

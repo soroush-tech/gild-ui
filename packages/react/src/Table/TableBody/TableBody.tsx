@@ -1,7 +1,7 @@
 'use client'
 
 import { TableSectionContext } from '../TableSectionContext'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import {
   tableSectionShouldForwardProp,
   tableSectionSystemProps,

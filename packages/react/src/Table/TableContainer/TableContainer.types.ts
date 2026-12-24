@@ -1,5 +1,5 @@
 import type { ElementType } from 'react'
-import type { ViewProps } from '../../View'
+import type { ViewProps } from '#src/View'
 
 export type {
   TableContainerOwnerState,

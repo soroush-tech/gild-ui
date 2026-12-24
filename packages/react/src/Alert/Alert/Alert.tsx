@@ -1,7 +1,7 @@
 'use client'
 
 import { space } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { mergeOverrides } from '#overrides'
 import {
   ALERT_SEVERITY_ICONS,
@@ -14,8 +14,8 @@ import {
   alertShouldForwardProp,
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { Icon } from '../../Icon'
+import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
 import type { AlertProps, AlertSeverity, AlertVariant } from './Alert.types'
 
 interface RootStyle {

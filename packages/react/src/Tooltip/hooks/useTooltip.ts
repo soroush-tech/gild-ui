@@ -14,7 +14,7 @@ import {
   isTooltipKeyboardFocus,
   type TooltipDelays,
 } from '@gild-ui/shared/dom/tooltip'
-import { useTheme } from '../../styleEngine'
+import { useTheme } from '#src/styleEngine'
 import { TooltipGroupContext, getThemeTooltipGroup } from '../TooltipGroupContext'
 
 export interface UseTooltipParams {

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error -- a plain script of the package, with no declarations
-import { generate, generateData, generateShared } from '../../scripts/gen-theme-components.mjs'
+import { generate, generateData, generateShared } from '#root/scripts/gen-theme-components.mjs'
 
 // `ThemeComponents` is generated from the component folders. Every root a component styles with a
 // `name` must be one of its keys, and every `slot` it names must be in that key's `Slot` union.

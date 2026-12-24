@@ -1,5 +1,5 @@
 import type { ThemeComponents } from '../components'
-import { useTheme } from '../../styleEngine'
+import { useTheme } from '#src/styleEngine'
 
 type DefaultPropsOf<N extends keyof ThemeComponents> = Partial<
   NonNullable<NonNullable<ThemeComponents[N]>['$owner']>

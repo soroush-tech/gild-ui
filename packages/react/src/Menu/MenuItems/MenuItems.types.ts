@@ -1,6 +1,6 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import type { MenuItemValue } from '../MenuListContext'
-import type { MenuItemRole } from '../../MenuItem/MenuItem.types'
+import type { MenuItemRole } from '#src/MenuItem/MenuItem.types'
 
 /** A menu row as data - what a `MenuItem` takes, with its label as `label`. */
 export interface MenuItemRowData {

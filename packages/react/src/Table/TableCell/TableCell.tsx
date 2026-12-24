@@ -3,7 +3,7 @@
 import { useContext } from 'react'
 import { TableContext } from '../TableContext'
 import { TableSectionContext } from '../TableSectionContext'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import {
   resolveTableCell,
   tableCellShouldForwardProp,

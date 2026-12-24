@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { space } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import {
   ACCORDION_KEYS,
   ACCORDION_SUMMARIES,
@@ -10,7 +10,7 @@ import {
   accordionGroupStyles,
   getAccordionTarget,
 } from '@gild-ui/shared/styles/AccordionGroup'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
+import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
 import { AccordionGroupContext } from '../AccordionContext'
 import type { AccordionGroupProps, AccordionGroupVariant } from './AccordionGroup.types'
 

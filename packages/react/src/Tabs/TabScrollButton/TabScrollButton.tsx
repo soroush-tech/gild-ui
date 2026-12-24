@@ -1,11 +1,11 @@
 'use client'
 
 import { useContext } from 'react'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { dir } from '@umber-style/rtl'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { useTheme } from '../../styleEngine'
-import { Icon } from '../../Icon'
+import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
+import { useTheme } from '#src/styleEngine'
+import { Icon } from '#src/Icon'
 import { TabsContext } from '../TabsContext'
 import { getEnclosedPieceStyle } from '@gild-ui/shared/styles/Tabs'
 import {

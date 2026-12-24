@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createElement } from 'react'
-import { MenuItem } from '../../MenuItem'
+import { MenuItem } from '#src/MenuItem'
 import { getOptionsFromChildren } from './getOptionsFromChildren'
 
 describe('getOptionsFromChildren', () => {

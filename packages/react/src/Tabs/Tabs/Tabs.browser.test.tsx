@@ -1,15 +1,15 @@
 import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { Tabs, type TabsProps } from './Tabs'
 import { Tab } from '../Tab'
 import { TabContext } from '../TabContext'
 import { TabList } from '../TabList'
 import { TabPanel } from '../TabPanel'
-import { themeWith } from '../../utils/test/themeWith'
+import { themeWith } from '#src/utils/test/themeWith'
 
 // The indicator is measured from real layout, which jsdom doesn't have.
 

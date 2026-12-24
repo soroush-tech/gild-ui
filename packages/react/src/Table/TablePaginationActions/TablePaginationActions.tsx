@@ -1,8 +1,8 @@
 'use client'
 
-import { PaginationItem } from '../../Pagination'
-import { styled } from '../../style/styled'
-import { useTheme } from '../../styleEngine'
+import { PaginationItem } from '#src/Pagination'
+import { styled } from '#src/style/styled'
+import { useTheme } from '#src/styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import { tablePaginationActionsStyles } from '@gild-ui/shared/styles/TablePagination'
 import { tablePaginationButtons } from '@gild-ui/shared/logic/TablePaginationActions'

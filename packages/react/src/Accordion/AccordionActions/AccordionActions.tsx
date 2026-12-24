@@ -1,6 +1,6 @@
 'use client'
 
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import {
   accordionActionsShouldForwardProp,
   accordionActionsStyles,

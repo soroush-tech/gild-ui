@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 import type { SlotProps, StyleOverride } from '#overrides'
-import type { IconProps } from '../../Icon'
+import type { IconProps } from '#src/Icon'
 import type {
   TableSortLabelOwnProps,
   TableSortLabelSlot,

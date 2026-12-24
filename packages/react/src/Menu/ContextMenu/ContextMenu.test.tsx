@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { MenuItem } from '../../MenuItem'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { MenuItem } from '#src/MenuItem'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import type { ReactNode } from 'react'
 import { ContextMenu, type ContextMenuProps } from './ContextMenu'
-import { themeWith } from '../../utils/test/themeWith'
-import { lastColor, overrides } from '../../utils/test/overrides'
-import { describeMain } from '../../utils/test/describeMain'
+import { themeWith } from '#src/utils/test/themeWith'
+import { lastColor, overrides } from '#src/utils/test/overrides'
+import { describeMain } from '#src/utils/test/describeMain'
 
 const renderMenu = (props: Partial<ContextMenuProps> = {}) =>
   renderWithTheme(

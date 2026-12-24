@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { screen, within } from '@testing-library/react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Sidebar } from './Sidebar'
 import { SidebarItem } from '../SidebarItem'
-import { toPx } from '../../utils/test/toPx'
+import { toPx } from '#src/utils/test/toPx'
 
 // What jsdom answers for a `transparent` background.
 const CLEAR = 'rgba(0, 0, 0, 0)'

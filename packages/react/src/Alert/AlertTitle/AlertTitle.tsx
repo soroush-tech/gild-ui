@@ -1,6 +1,6 @@
 'use client'
 
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { alertTitleStyles } from '@gild-ui/shared/styles/AlertTitle'
 import type { AlertTitleProps } from './AlertTitle.types'
 

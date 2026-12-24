@@ -14,7 +14,7 @@ import { TableRow } from '../TableRow'
 import { TableCell } from '../TableCell'
 import { TableControl } from '../TableControl'
 import { useTablePagination } from '../hooks/useTablePagination'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { TablePagination } from './TablePagination'
 import { tablePaginationCatalog } from '@gild-ui/core/catalog/entries'
 

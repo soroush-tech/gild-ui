@@ -2,7 +2,7 @@
 
 import { Children, useContext, useId, useMemo, type SyntheticEvent } from 'react'
 import { space } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { mergeOverrides } from '#overrides'
 import {
   accordionRootStyles,
@@ -11,8 +11,8 @@ import {
   getSummaryId,
   type AccordionStyleProps,
 } from '@gild-ui/shared/styles/Accordion'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { Collapse } from '../../Collapse'
+import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
+import { Collapse } from '#src/Collapse'
 import { useControlled } from '@gild-ui/hooks/useControlled'
 import { AccordionContext, AccordionGroupContext } from '../AccordionContext'
 import type { AccordionProps } from './Accordion.types'

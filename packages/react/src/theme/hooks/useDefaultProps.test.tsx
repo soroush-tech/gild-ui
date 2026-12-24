@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '../ThemeProvider'
 import { useDefaultProps } from './useDefaultProps'
-import { themeWith } from '../../utils/test/themeWith'
+import { themeWith } from '#src/utils/test/themeWith'
 
 describe('useDefaultProps', () => {
   it('returns an empty object when the theme has no components config', () => {

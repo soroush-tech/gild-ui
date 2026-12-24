@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Table } from '../Table'
 import { TableHead } from '../TableHead'
 import { TableCell } from '../TableCell'
 import { TableSortLabel } from './TableSortLabel'
-import { toPx } from '../../utils/test/toPx'
+import { toPx } from '#src/utils/test/toPx'
 
 const getRevealRule = (button: HTMLElement) => {
   const buttonClasses = Array.from(button.classList)

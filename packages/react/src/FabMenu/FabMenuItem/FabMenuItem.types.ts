@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import type { FabMenuItemOmittedProps } from '@gild-ui/shared/props/FabMenuItem'
-import type { FabProps } from '../../Fab/Fab.types'
+import type { FabProps } from '#src/Fab/Fab.types'
 
 export interface FabMenuItemProps extends Omit<FabProps, FabMenuItemOmittedProps> {
   /** An icon before the label. */

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
 import { Accordion } from '../Accordion'

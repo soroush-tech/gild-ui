@@ -7,7 +7,7 @@ import { TableRow } from '../TableRow'
 import { TableCell } from '../TableCell'
 import { TableControl } from '../TableControl'
 import { useTableSort } from '../hooks/useTableSort'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { TableSortLabel } from './TableSortLabel'
 import { tableSortLabelCatalog } from '@gild-ui/core/catalog/entries'
 

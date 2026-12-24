@@ -1,9 +1,9 @@
 'use client'
 
 import { Children, useId } from 'react'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { keep } from '@umber-style/rtl'
-import { Typography } from '../../Typography'
+import { Typography } from '#src/Typography'
 import { mergeOverrides } from '#overrides'
 import {
   navGroupHeadingStyles,

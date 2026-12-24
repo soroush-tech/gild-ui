@@ -1,6 +1,6 @@
 'use client'
 
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { mergeOverrides } from '#overrides'
 import {
   accordionSummaryButtonShouldForwardProp,
@@ -11,8 +11,8 @@ import {
   accordionSummaryIconStyles,
 } from '@gild-ui/shared/styles/AccordionSummary'
 import { getRegionId, getSummaryId } from '@gild-ui/shared/styles/Accordion'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { Icon } from '../../Icon'
+import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
 import { useAccordion } from '../AccordionContext'
 import type { AccordionSummaryProps } from './AccordionSummary.types'
 

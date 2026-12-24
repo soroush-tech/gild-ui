@@ -1,12 +1,12 @@
 'use client'
 
 import { useContext, useEffect, type MouseEvent } from 'react'
-import { styled } from '../../style/styled'
-import { Flex } from '../../Flex'
-import { Icon } from '../../Icon'
-import { Portal } from '../../Portal'
-import { Pressable } from '../../Pressable'
-import { Typography } from '../../Typography'
+import { styled } from '#src/style/styled'
+import { Flex } from '#src/Flex'
+import { Icon } from '#src/Icon'
+import { Portal } from '#src/Portal'
+import { Pressable } from '#src/Pressable'
+import { Typography } from '#src/Typography'
 import { mergeOverrides } from '#overrides'
 import {
   sidebarItemPillShouldForwardProp,

@@ -120,6 +120,25 @@
   },
   "imports": {
     "#overrides": "./src/style/overrides.ts",
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    },
+    "#root/*": {
+      "types": [
+        "./*.ts",
+        "./*.tsx",
+        "./*/index.ts",
+        "./*/index.tsx",
+        "./*"
+      ],
+      "default": "./*"
+    },
     "#theme-components": "./src/theme/components.ts"
   },
   "types": "./src/index.ts",

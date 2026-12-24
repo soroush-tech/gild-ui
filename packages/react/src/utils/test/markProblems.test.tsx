@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { View } from '../../View'
-import { StyleSheet } from '../../style/styled'
+import { View } from '#src/View'
+import { StyleSheet } from '#src/style/styled'
 import { renderWithTheme } from './renderWithTheme'
 import { mark } from './slotMark'
 import { markProblems } from './markProblems'

@@ -1,15 +1,15 @@
-import { lastColor, overrides } from '../../utils/test/overrides'
+import { lastColor, overrides } from '#src/utils/test/overrides'
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { FabMenuItem } from '../FabMenuItem'
 import { FabMenu, type FabMenuProps } from './FabMenu'
-import { themeWith } from '../../utils/test/themeWith'
-import { describeMain } from '../../utils/test/describeMain'
-import { getStyleRules } from '../../utils/test/getStyleRules'
+import { themeWith } from '#src/utils/test/themeWith'
+import { describeMain } from '#src/utils/test/describeMain'
+import { getStyleRules } from '#src/utils/test/getStyleRules'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {

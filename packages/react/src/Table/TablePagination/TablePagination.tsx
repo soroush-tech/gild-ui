@@ -1,10 +1,10 @@
 'use client'
 
-import { NativeSelect } from '../../NativeSelect'
-import { Typography } from '../../Typography'
+import { NativeSelect } from '#src/NativeSelect'
+import { Typography } from '#src/Typography'
 import { TableCell } from '../TableCell'
 import { TablePaginationActions } from '../TablePaginationActions'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import {
   defaultTableDisplayedRowsLabel,
   defaultTablePaginationItemAriaLabel,

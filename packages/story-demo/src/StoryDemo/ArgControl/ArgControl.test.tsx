@@ -4,7 +4,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { ThemeProvider } from '@gild-ui/react'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { syntaxDark } from '@gild-ui/react-markdown/CodeBlock'
-import type { ControlModel } from '../../utils/controlsFor'
+import type { ControlModel } from '#src/utils/controlsFor'
 import { ArgControl } from './ArgControl'
 
 const theme = createTheme(darkTheme, { syntax: syntaxDark })

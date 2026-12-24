@@ -2,7 +2,7 @@
 
 import { useContext } from 'react'
 import { TableContext } from '../TableContext'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import {
   tableRowShouldForwardProp,
   tableRowStyles,

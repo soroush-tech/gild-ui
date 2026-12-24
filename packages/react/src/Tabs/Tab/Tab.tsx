@@ -1,12 +1,12 @@
 'use client'
 
 import { useContext, type KeyboardEvent, type MouseEvent } from 'react'
-import { Icon } from '../../Icon'
-import { Tooltip } from '../../Tooltip'
-import { styled } from '../../style/styled'
+import { Icon } from '#src/Icon'
+import { Tooltip } from '#src/Tooltip'
+import { styled } from '#src/style/styled'
 import { mergeOverrides } from '#overrides'
 import type { TabProps } from './Tab.types'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
+import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
 import { TabIndexContext, useTabsContext } from '../TabsContext'
 import { dir, keep } from '@umber-style/rtl'
 import {

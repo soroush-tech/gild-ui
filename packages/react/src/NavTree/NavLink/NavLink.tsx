@@ -1,8 +1,8 @@
 'use client'
 
 import { useContext } from 'react'
-import { styled } from '../../style/styled'
-import { Icon } from '../../Icon'
+import { styled } from '#src/style/styled'
+import { Icon } from '#src/Icon'
 import { mergeOverrides } from '#overrides'
 import {
   navLinkLabelStyles,

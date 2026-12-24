@@ -1,15 +1,15 @@
 import { describe, it, expect, vi } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Tabs, type TabsProps } from '../Tabs'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import type { ReactNode } from 'react'
-import { Menu } from '../../Menu'
-import { MenuItem } from '../../MenuItem'
+import { Menu } from '#src/Menu'
+import { MenuItem } from '#src/MenuItem'
 import { Tab } from './Tab'
-import { toRgb } from '../../utils/test/toRgb'
-import { themeWith } from '../../utils/test/themeWith'
+import { toRgb } from '#src/utils/test/toRgb'
+import { themeWith } from '#src/utils/test/themeWith'
 
 const renderEditor = (props: Partial<TabsProps> = {}) =>
   renderWithTheme(

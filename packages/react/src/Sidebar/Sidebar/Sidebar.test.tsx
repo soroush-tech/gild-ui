@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { Typography } from '../../Typography'
+import { Typography } from '#src/Typography'
 import { Sidebar } from './Sidebar'
 import { SidebarItem } from '../SidebarItem'
-import { toPx } from '../../utils/test/toPx'
+import { toPx } from '#src/utils/test/toPx'
 
 describe('Sidebar', () => {
   it.each(['inline', 'stacked'] as const)(

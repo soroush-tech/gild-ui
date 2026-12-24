@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { tableContainerArgTypes, tableContainerControls } from '@gild-ui/shared/stories/Table'
-import { StyleSheet } from '../../style/styled'
+import { StyleSheet } from '#src/style/styled'
 import { Table } from '../Table'
 import { TableHead } from '../TableHead'
 import { TableBody } from '../TableBody'

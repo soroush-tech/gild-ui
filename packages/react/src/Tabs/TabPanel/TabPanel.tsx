@@ -1,9 +1,9 @@
 'use client'
 
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
+import { styled } from '#src/style/styled'
 import { type Theme } from '@gild-ui/shared/theme/themes'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
+import { useDefaultProps } from '#src/theme/hooks/useDefaultProps'
 import { useTabsValue } from '../TabsValueContext'
 import { getPanelId, getTabId } from '@gild-ui/shared/dom/tabs'
 import {

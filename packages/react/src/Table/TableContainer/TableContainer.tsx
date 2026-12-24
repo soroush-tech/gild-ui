@@ -1,7 +1,7 @@
 'use client'
 
-import { styled } from '../../style/styled'
-import { View } from '../../View'
+import { styled } from '#src/style/styled'
+import { View } from '#src/View'
 import { tableContainerStyles } from '@gild-ui/shared/styles/Table'
 import type { TableContainerProps } from './TableContainer.types'
 

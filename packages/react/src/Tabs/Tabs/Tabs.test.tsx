@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createRef } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { type TabsVariants } from '@gild-ui/core/theme'
 import { Tabs, type TabsActions, type TabsProps } from './Tabs'
 import { Tab } from '../Tab'
-import { themeWith } from '../../utils/test/themeWith'
-import { getStyleRulesFor } from '../../utils/test/getStyleRulesFor'
+import { themeWith } from '#src/utils/test/themeWith'
+import { getStyleRulesFor } from '#src/utils/test/getStyleRulesFor'
 
 const renderViews = (props: Partial<TabsProps> = {}) =>
   renderWithTheme(

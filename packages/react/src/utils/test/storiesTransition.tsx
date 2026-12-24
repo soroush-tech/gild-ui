@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- shared story scaffolding, not an HMR'd component module */
 import { useState, type ReactNode } from 'react'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
+import { Button } from '#src/Button'
+import { Flex } from '#src/Flex'
 
 /** A button that shows and hides what `children` draws, so a transition can be tried by hand. */
 export function TransitionToggle({

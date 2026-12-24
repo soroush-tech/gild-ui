@@ -1,7 +1,7 @@
 import type { ElementType, ReactNode } from 'react'
 import type { SlotProps } from '#overrides'
 import type { SidebarOwnProps, SidebarSlot } from '@gild-ui/shared/props/Sidebar'
-import type { FlexProps } from '../../Flex/Flex.types'
+import type { FlexProps } from '#src/Flex/Flex.types'
 
 export type {
   SidebarOwnerState,

@@ -2,10 +2,10 @@
 
 import { useContext, type MouseEvent } from 'react'
 import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
-import { Button } from '../../Button'
-import { ButtonGroupContext } from '../../ButtonGroup'
-import { styled } from '../../style/styled'
-import { useTheme } from '../../styleEngine'
+import { Button } from '#src/Button'
+import { ButtonGroupContext } from '#src/ButtonGroup'
+import { styled } from '#src/style/styled'
+import { useTheme } from '#src/styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import type { ButtonColor } from '@gild-ui/shared/props/Button'
 import {
