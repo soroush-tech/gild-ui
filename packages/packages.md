@@ -46,7 +46,7 @@ Keep the **public API in `index.ts`** (the single entry); extract internal helpe
 
 ## Naming & scope
 
-- The UI packages are scoped **`@gild-ui/*`**, private ones included (`@gild-ui/docs-content`, `story-demo`, `lab`, `contract`, `shared`). The MCP server, `@gild-ui/mcp`, is in the scope too, with a version of its own, and so is the command line, `@gild-ui/cli`, at the family's version (it was `@soroush.design/cli` up to 0.3.2). The docs app stays `@soroush.design/docs`. The exceptions: **`@soroush.tech/ui-spec`**, which keeps its name and is not edited; and **`@soroush.tech/eslint-config`**, which keeps its name because `ui-spec` lists it as a `workspace:*` dev dependency and renaming it would edit `ui-spec`. A new UI package takes the `@gild-ui` scope (apps are not - `apps/web` stays `@soroush/web`).
+- The UI packages are scoped **`@gild-ui/*`**, private ones included (`@gild-ui/docs-content`, `story-demo`, `lab`, `contract`). The MCP server, `@gild-ui/mcp`, is in the scope too, with a version of its own, and so is the command line, `@gild-ui/cli`, at the family's version (it was `@soroush.design/cli` up to 0.3.2). The docs app stays `@soroush.design/docs`. The exceptions: **`@soroush.tech/ui-spec`**, which keeps its name and is not edited; and **`@soroush.tech/eslint-config`**, which keeps its name because `ui-spec` lists it as a `workspace:*` dev dependency and renaming it would edit `ui-spec`. A new UI package takes the `@gild-ui` scope (apps are not - `apps/web` stays `@soroush/web`).
 - A Vite plugin's internal `name` field **must equal its package name minus the scope** (`vite-plugin-watch`), so build logs read `[vite-plugin-watch]`. Keep the directory, package name, and plugin `name` in sync.
 
 ---
@@ -84,7 +84,7 @@ and a diagram library, and an app that wants buttons should not install either. 
 
 ### One version: the lockstep set
 
-`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react`, `@gild-ui/react-markdown`, `@gild-ui/react-native`,
+`@gild-ui/core`, `@gild-ui/shared`, `@gild-ui/hooks`, `@gild-ui/react`, `@gild-ui/react-markdown`, `@gild-ui/react-native`,
 `@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue`, `@gild-ui/vue-markdown` and `@gild-ui/next` are one product, and `@gild-ui/cli`, the command line that sets them up and moves an app between their versions, is released with them: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/gild-ui/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
@@ -139,17 +139,20 @@ per area.
 ### The shared package
 
 `@gild-ui/shared` (`packages/shared`) is the code of the platform packages that has nothing to do with a
-framework, written once ([#198](https://github.com/soroush-tech/gild-ui/issues/198)). It is `private`,
-sources only, and never published: each package that uses it compiles it in, so an app never installs it.
+framework, written once ([#198](https://github.com/soroush-tech/gild-ui/issues/198)). It is published
+with the family, at its version, since 0.4.0 (up to 0.3 it was private and compiled into each package
+that used it): each package that uses it depends on it and imports it by name, so an app with two
+packages of the family holds one copy. An app never imports it - every name it uses is exported by a
+platform package - and its subpaths change with the family without a migration.
 
 - **Framework-neutral code only.** No `react`, `react-dom`, `react-native`, `vue`, and no binding of the
   engine (`@umber-style/react`, `@umber-style/vue`, `@umber-style/react-native`): its dependencies are
   `@gild-ui/core`, `@umber-style/core` and `@soroush.tech/styled-system`. What names a framework (an
   element's attributes, `ReactNode`, a slot, a listener, the type of `style`) stays in the package of that
   framework, and it imports no file of another package. The guards of `packages/contract` fail the run on
-  any of them (`shared-is-neutral`), on a built package that still imports it (`shared-bundled`), and on a
-  package that imports the sources of `@gild-ui/react` but the listed modules React Native compiles
-  (`react-sources`).
+  any of them (`shared-is-neutral`), on a built package whose code imports it without listing it in
+  `dependencies`, or whose declarations name it (`internals-dependency`), and on a package that imports
+  the sources of `@gild-ui/react` but the listed modules React Native compiles (`react-sources`).
 - **`theme.components` is each platform's.** `theme/themes.ts` types `theme.components` (and so
   `ThemeShape`, `Theme`, `StyleTheme`, `ComponentConfig`) by `ThemeComponents` of the subpath import
   `#theme-components`, which each package that compiles these sources maps to the map of its own
@@ -159,8 +162,9 @@ sources only, and never published: each package that uses it compiles it in, so 
   a theme's looks are checked against the components of the package. This package's own map (`imports` of
   its `package.json`, `src/theme/components.ts`) has no component: it types a program that compiles these
   sources with no map of its own.
-- **What it holds**, one module per subpath (`exports: { "./*": "./src/*.ts" }`), imported as
-  `@gild-ui/shared/<folder>/<name>`:
+- **What it holds**, one module per subpath (`exports: { "./*": "./src/*.ts" }`; published, `./*` points at
+  `dist`, built by tsdown with one entry per module but `build/`, `stories/` and `testing/`, which no built
+  package imports), imported as `@gild-ui/shared/<folder>/<name>`:
   - `theme/`: `themes` (`Theme`, `StyleTheme` on `ThemeRefs` of `@umber-style/core`, `ComponentConfig`,
     `darkTheme`, ...), `exact`, `derivedTheme`;
   - `engine/`: `prefix` (`PREFIX`, `assertPrefix`), `configureOptions`;
@@ -175,7 +179,7 @@ sources only, and never published: each package that uses it compiles it in, so 
   - `markdown/`: `parseMarkdown` (the markdown string to the tree), `elements` (what each element takes and
     how a node is read), `codeBlockData` (`ThemeSyntax`, `syntaxDark`, `syntaxLight`) and `codeBlockSyntax`
     (the CSS of the highlight tokens), for the three markdown packages; the parser libraries are its
-    dependencies, and each markdown package lists them too;
+    dependencies, which the markdown packages of the platforms get through it;
   - `stories/`: the data the Storybooks of React and Vue share - `storiesArgs`, `storiesOptions`,
     `storiesTransition` and a component's controls and argTypes (`stories/<Name>`), plain data that each
     platform's story spreads and adds its own wording to; never shipped, since only stories import it;
@@ -191,14 +195,18 @@ sources only, and never published: each package that uses it compiles it in, so 
     phone names them);
   - `theme/platformComponents`: `PlatformThemeComponents`, generated by `pnpm gen:theme-components` - the
     keys of `theme.components` whose config is the same on every platform, which each package's map extends.
-- **How a package uses it.** It lists `"@gild-ui/shared": "workspace:*"` in `devDependencies`, maps
-  `@gild-ui/shared/*` to `../shared/src/*` in its `tsconfig.json` `paths` (so the declarations of the
-  shared files are emitted with its own), and bundles it: `deps: { alwaysBundle: [/^@gild-ui\/shared/] }`
-  in its `tsdown.config.ts` (the Vue and markdown packages spread `platformBuild` of
-  `@gild-ui/shared/build/tsdown`, which holds it with their entries, formats and declarations). Its
-  `dist` holds the code and names no `@gild-ui/shared`. `@gild-ui/react`
+- **How a package uses it.** It lists `"@gild-ui/shared": "workspace:^"` in `dependencies` (the family's
+  range, as for the core), maps `@gild-ui/shared/*` to `../shared/src/*` in its `tsconfig.json` `paths`
+  (so the declarations of the shared files are emitted with its own), and compiles its **types** into its
+  declarations: `deps: { dts: { alwaysBundle: [/^@gild-ui\/shared/] } }` in its `tsdown.config.ts` (the
+  Vue and markdown packages spread `platformBuild` of `@gild-ui/shared/build/tsdown`, which holds it with
+  their entries, formats and declarations). Its code imports `@gild-ui/shared/...` by name; its
+  declarations name no `@gild-ui/shared`, because `theme.components` must be typed by the package's own
+  map: the published declarations of `@gild-ui/shared` resolve `#theme-components` to its own map, which
+  has no component, and a subpath import has no condition a platform could pick. `@gild-ui/react`
   depends on the engine's core through its React binding only, so its build keeps `@umber-style/core`
-  external and rewrites the built files to import it from `@umber-style/react` (`check:dts` holds it).
+  external and rewrites the built declarations to import it from `@umber-style/react` (`check:dts`
+  holds it).
 - **A component's types are the shared props and the platform's part.** `@gild-ui/react`'s
   `<Name>.types.ts` is `<Name>OwnProps`, React's attributes of the element (`Omit<...>`), `children` and the
   `ReactNode` props; `@gild-ui/vue`'s own `<Name>.types.ts` is `<Name>OwnProps`, Vue's attributes
@@ -326,8 +334,8 @@ framework must not install. Its conventions, and how it shares source with the R
 - **The props are declared once, in `@gild-ui/shared`.** A component's own props are `props/<Name>` of the
   shared package; the Vue package's `<Name>.types.ts` adds Vue's attributes of the element, `style`,
   `slotProps` and the slots, as React's adds React's (`children`, nodes, handlers, `className`).
-- **The Vue package compiles the shared sources in; it does not depend on, or re-export, the React
-  package.** `#theme-components` is resolved to its own `src/themeComponents.ts`.
+- **The Vue package depends on the shared package, and not on, or re-exports, the React package.** Its
+  declarations compile the shared types in, `#theme-components` resolved to its own `src/themeComponents.ts`.
 - **No React.** The Vue package has no React in its dependencies, sources, tests or built files, so an app
   installs none; the guard `vue-without-react` of `packages/contract` holds it.
 - **The same API is tested, in `packages/contract`**, which depends on both: `type-tests/same-api` checks
@@ -345,7 +353,7 @@ conventions are in [`react-native-markdown/react-native-markdown.md`](./react-na
 and [`vue-markdown/vue-markdown.md`](./vue-markdown/vue-markdown.md); in short:
 
 - **The parsing is shared, the rendering is not.** The markdown string to the tree is one module of
-  `@gild-ui/shared` (`markdown/`), which both compile in and the web package does not import; each platform
+  `@gild-ui/shared` (`markdown/`), which both import and the web package does not; each platform
   walks the tree with its own primitives. No markdown package imports the files of another; the guard
   `react-sources` holds it. The editor, live editing and diagrams are not in them yet.
 - **The same API is tested.** The props of each viewer are checked against the web package's but for a
@@ -394,7 +402,7 @@ Ask what the hook is about:
 - **An app imports from the packages by their real names.** The docs, the starters, `init`, the
   READMEs and the MCP content all write `@gild-ui/react/...`, and `@gild-ui/core/theme`
   for the theme.
-- **`core`, `hooks`, `react`, `react-markdown`, `react-native`, `react-native-markdown`, `react-hybrid`, `vue`, `vue-markdown` and `next` share one version**, published together in
+- **`core`, `shared`, `hooks`, `react`, `react-markdown`, `react-native`, `react-native-markdown`, `react-hybrid`, `vue`, `vue-markdown` and `next` share one version**, published together in
   dependency order.
 - **Next.js is its own package.** `@gild-ui/next` holds the style registry of the App Router, so
   `next` is a peer of it alone, and an app that does not use Next.js installs nothing of it; up to

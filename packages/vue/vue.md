@@ -18,8 +18,8 @@ A component's own props are declared once, in `packages/shared/src/props/<Name>.
 - **No React here.** `@gild-ui/vue` has no React in its `dependencies` or `devDependencies`, and its sources,
   tests and built files name none (`react`, `react-dom`, `@types/react`, `@gild-ui/react*`,
   `@umber-style/react`); an app that installs it installs none of them. It depends on `@gild-ui/core`,
-  `@soroush.tech/styled-system` and the engine's packages by name, and compiles `@gild-ui/shared` in (its
-  props, styles, theme types and DOM helpers). The guard `vue-without-react` of `packages/contract` fails the
+  `@soroush.tech/styled-system`, the engine's packages and `@gild-ui/shared` (its props, styles, theme
+  types and DOM helpers, whose types its declarations compile in) by name. The guard `vue-without-react` of `packages/contract` fails the
   run when anything names React.
 - **`src/<Name>/<Name>.types.ts` is this package's part**: `<Name>OwnProps` of the shared props, Vue's own
   attributes of the element (`import type { ButtonHTMLAttributes } from 'vue'`), `style` and `slotProps`

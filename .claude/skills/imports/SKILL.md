@@ -38,7 +38,7 @@ Two things stay relative at any depth:
 | `#src/...`               | the package's own `src/`                                                   | `package.json` `imports`: `"#src/*"` (the form below)                              |
 | `#root/...`              | the package's own files outside `src/` (`test/`, `vitest.react-native.ts`) | `package.json` `imports`: `"#root/*"` (the form below)                             |
 | `@gild-ui/<package>/...` | another package of the family, by its public entries                       | its `exports` (in the workspace they point at `./src`)                             |
-| `@gild-ui/shared/...`    | the framework-neutral sources, bundled into each package that uses them    | `tsconfig.json` `paths`: `"@gild-ui/shared/*": ["../shared/src/*"]`                |
+| `@gild-ui/shared/...`    | the framework-neutral sources, a dependency of each package that uses them | `tsconfig.json` `paths`: `"@gild-ui/shared/*": ["../shared/src/*"]`                |
 | `#contract/...`          | the private contract's shared entry tests                                  | `tsconfig.json` `paths`: `"#contract/*": ["../contract/src/*"]`, copied to imports |
 | `#react-native-stand-in` | react-native's stand-in of `react-native`, in react-hybrid's tests         | react-hybrid's `tsconfig.json` `paths` (one file), copied to `imports`             |
 
@@ -142,11 +142,13 @@ The plan for 0.5: React's shared types and internals move to a published `@gild-
 ## The declarations must still inline React's types
 
 `@gild-ui/react-hybrid`, `@gild-ui/react-native` and `@gild-ui/vue` ship React's (or shared's) prop types
-compiled into their own declarations. After any change to imports, `imports` or `paths`, build and check
-that no built file names an alias, a source path, `@gild-ui/shared` or `@gild-ui/react`:
+compiled into their own declarations; their code imports `@gild-ui/shared` by name, a dependency. After
+any change to imports, `imports` or `paths`, build and check that no built file names an alias, a source
+path or `@gild-ui/react`, and no declaration names `@gild-ui/shared`:
 
 ```sh
-pnpm build && grep -rlE "['\"](#|src/|@gild-ui/shared|@gild-ui/react['\"/])" dist   # prints nothing
+pnpm build && grep -rlE "from ['\"](#|\.\./\.\./|src/|@gild-ui/react['\"/])" dist   # prints nothing
+grep -rlE "from ['\"]@gild-ui/shared" dist --include='*.d.?ts'                    # prints nothing
 ```
 
 and compare `dist` with a build from before the change (a declaration moving to a shared chunk is the

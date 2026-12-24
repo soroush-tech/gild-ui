@@ -24,8 +24,9 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
-  // `@gild-ui/shared` is never installed by an app: its sources are compiled in.
-  deps: { alwaysBundle: [/^@gild-ui\/shared/] },
+  // `@gild-ui/shared` is a dependency: the code imports it by name. Its types are compiled into the
+  // declarations, so `theme.components` is typed by the map `#theme-components` below.
+  deps: { dts: { alwaysBundle: [/^@gild-ui\/shared/] } },
   alias: {
     '@umber-style/react': platform('engine.ts'),
     '@umber-style/styled': platform('styled.ts'),

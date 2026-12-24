@@ -854,6 +854,7 @@
   },
   "dependencies": {
     "@gild-ui/core": "workspace:^",
+    "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
     "@umber-style/core": "0.22.0",
     "@umber-style/is-prop-valid": "0.22.0",
@@ -881,7 +882,6 @@
   },
   "devDependencies": {
     "@gild-ui/react": "workspace:*",
-    "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",

@@ -845,6 +845,7 @@
   },
   "dependencies": {
     "@gild-ui/core": "workspace:^",
+    "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.0",
     "@umber-style/cache": "0.22.0",
     "@umber-style/core": "0.22.0",
@@ -857,7 +858,6 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@storybook/addon-a11y": "^10.6.10",
     "@storybook/addon-docs": "^10.6.10",

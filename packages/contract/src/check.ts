@@ -14,6 +14,7 @@ const packagesDir = join(contractDir, '..')
 /** The packages with an export list. */
 export const LISTED = [
   'core',
+  'shared',
   'hooks',
   'react',
   'react-markdown',

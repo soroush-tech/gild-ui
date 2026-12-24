@@ -60,6 +60,44 @@ describe('checkList', () => {
     writeFileSync(join(dir, 'pkg.json'), JSON.stringify(list))
     expect(checkList(join(dir, 'pkg.json'), pkg)).toEqual(['./gone: entry point is not built'])
   })
+
+  it('reads a pattern entry as each module its workspace target matches that is built', () => {
+    const pkg = join(dir, 'patterned')
+    for (const folder of ['src/theme', 'dist/theme']) mkdirSync(join(pkg, folder), { recursive: true })
+    writeFileSync(
+      join(pkg, 'package.json'),
+      JSON.stringify({
+        exports: { './*': './src/*.ts' },
+        publishConfig: { exports: { './*': { import: { types: './dist/*.d.mts' } } } },
+      })
+    )
+    for (const file of ['src/theme/themes.ts', 'src/theme/themes.test.ts', 'src/notes.md'])
+      writeFileSync(join(pkg, file), '')
+    writeFileSync(join(pkg, 'dist', 'theme', 'themes.d.mts'), 'export declare const a: number\n')
+    expect(publishedDeclarations(pkg)).toEqual({
+      './theme/themes': join(pkg, 'dist', 'theme', 'themes.d.mts'),
+      './theme/themes.test': join(pkg, 'dist', 'theme', 'themes.test.d.mts'),
+    })
+    const list: ListFile = {
+      package: 'patterned',
+      entries: { './theme/themes': { values: ['a'], types: [] } },
+    }
+    writeFileSync(join(dir, 'patterned.json'), JSON.stringify(list))
+    expect(checkList(join(dir, 'patterned.json'), pkg)).toEqual([])
+  })
+
+  it('reads no module for a pattern whose folder is missing', () => {
+    const pkg = join(dir, 'unbuilt')
+    mkdirSync(pkg, { recursive: true })
+    writeFileSync(
+      join(pkg, 'package.json'),
+      JSON.stringify({
+        exports: { './*': './src/*.ts' },
+        publishConfig: { exports: { './*': { import: { types: './dist/*.d.mts' } } } },
+      })
+    )
+    expect(publishedDeclarations(pkg)).toEqual({})
+  })
 })
 
 describe('the lists of the contract', () => {

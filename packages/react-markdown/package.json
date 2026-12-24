@@ -147,6 +147,7 @@
   "dependencies": {
     "@gild-ui/core": "workspace:^",
     "@gild-ui/hooks": "workspace:^",
+    "@gild-ui/shared": "workspace:^",
     "@umber-style/motion": "0.22.0",
     "mermaid": "^12.4.0",
     "react-markdown": "^10.1.0",
@@ -165,7 +166,6 @@
   },
   "devDependencies": {
     "@gild-ui/react": "workspace:*",
-    "@gild-ui/shared": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@storybook/react-vite": "^10.6.10",
     "@testing-library/jest-dom": "^8.0.0",

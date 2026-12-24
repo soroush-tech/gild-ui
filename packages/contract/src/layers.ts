@@ -467,16 +467,46 @@ export const hybridBuilds = (packagesDir: string): LayerCheck => ({
   }),
 })
 
-/** No built package imports `@gild-ui/shared`, or its map `#theme-components`: they are compiled in. */
-export const sharedBundled = (packagesDir: string): LayerCheck => ({
-  name: 'shared-bundled',
-  problems: readdirSync(packagesDir).flatMap((name) =>
-    codeFiles(join(packagesDir, name, 'dist')).flatMap((file) =>
-      specifiersOf(readFileSync(file, 'utf8'))
-        .filter((specifier) => /^(?:@gild-ui\/shared(?:\/|$)|#theme-components$)/.test(specifier))
-        .map((specifier) => `${inside(packagesDir, file)} imports ${specifier}`)
-    )
-  ),
+/**
+ * The published packages of the family that only its own packages import, never an app: their code is
+ * installed once, as a dependency of each package that uses it, and their types are compiled into the
+ * declarations of each, where the platform's own forms (`#theme-components`) apply.
+ */
+export const INTERNALS: readonly string[] = ['@gild-ui/shared']
+
+/** A declaration file of `dist`: what the types of an internal package are compiled into. */
+const DECLARATION = /\.d\.[cm]?ts$/
+
+/**
+ * The built packages take each package of `INTERNALS` as a dependency: their code imports it by name
+ * and their `package.json` lists it in `dependencies`; their declarations do not name it, as its
+ * types are compiled in; and no built file names the map `#theme-components`.
+ */
+export const internalsDependency = (packagesDir: string): LayerCheck => ({
+  name: 'internals-dependency',
+  problems: readdirSync(packagesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap(({ name }) => {
+      const files = codeFiles(join(packagesDir, name, 'dist'))
+      if (!files.length) return []
+      const { dependencies = {} } = JSON.parse(
+        readFileSync(join(packagesDir, name, 'package.json'), 'utf8')
+      ) as { dependencies?: Record<string, string> }
+      return files.flatMap((file) => {
+        const path = inside(packagesDir, file)
+        return specifiersOf(readFileSync(file, 'utf8')).flatMap((specifier) => {
+          if (specifier === '#theme-components') return [`${path} imports ${specifier}`]
+          const internal = INTERNALS.find(
+            (each) => specifier === each || specifier.startsWith(`${each}/`)
+          )
+          if (internal === undefined) return []
+          if (DECLARATION.test(file)) return [`${path} names ${specifier}: compile its types in`]
+          return internal in dependencies
+            ? []
+            : [`${path} imports ${specifier}, not in the dependencies of ${name}`]
+        })
+      })
+    }),
 })
 
 /** Every guard of the layers, over the packages in `packagesDir`. */
@@ -484,7 +514,7 @@ export const checkLayers = (packagesDir: string): LayerCheck[] => [
   sharedIsNeutral(packagesDir),
   withoutReact(packagesDir),
   reactSources(packagesDir),
-  sharedBundled(packagesDir),
+  internalsDependency(packagesDir),
   hybridReactImports(packagesDir),
   hybridSources(packagesDir),
   hybridBuilds(packagesDir),

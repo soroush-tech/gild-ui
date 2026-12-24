@@ -12,7 +12,7 @@ import {
   hybridReactImports,
   hybridSources,
   reactSources,
-  sharedBundled,
+  internalsDependency,
   sharedIsNeutral,
   specifiersOf,
   typeOnlyOf,
@@ -562,18 +562,31 @@ describe('hybridBuilds', () => {
   })
 })
 
-describe('sharedBundled', () => {
-  it('names a built file that imports @gild-ui/shared or its map', () => {
+describe('internalsDependency', () => {
+  it('names a built file that imports an internal package it does not depend on, or names it in a declaration', () => {
+    manifest('react', { dependencies: { '@gild-ui/shared': 'workspace:^' } })
     write('react/dist/a.mjs', 'import { x } from "@gild-ui/shared/theme/themes";\n')
-    write('vue/dist/b.d.mts', 'import { T } from "#theme-components";\nimport "@gild-ui/core";\n')
+    write('react/dist/a.d.mts', 'import { T } from "@gild-ui/shared/theme/themes";\n')
+    write('vue/dist/b.mjs', 'import { x } from "@gild-ui/shared";\nimport "@gild-ui/core";\n')
+    write('vue/dist/b.d.mts', 'import { T } from "#theme-components";\n')
     write('vue/src/c.ts', "import { x } from '@gild-ui/shared/theme/themes'\n")
+    write('notes.txt', '')
     expect(
-      sharedBundled(root)
+      internalsDependency(root)
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
-      'react/dist/a.mjs imports @gild-ui/shared/theme/themes',
+      'react/dist/a.d.mts names @gild-ui/shared/theme/themes: compile its types in',
       'vue/dist/b.d.mts imports #theme-components',
+      'vue/dist/b.mjs imports @gild-ui/shared, not in the dependencies of vue',
+    ])
+  })
+
+  it('takes a built package that lists no dependencies', () => {
+    write('next/package.json', '{}')
+    write('next/dist/a.mjs', 'import "@gild-ui/shared/x";\n')
+    expect(internalsDependency(root).problems.map((line) => line.replaceAll('\\', '/'))).toEqual([
+      'next/dist/a.mjs imports @gild-ui/shared/x, not in the dependencies of next',
     ])
   })
 })
@@ -585,7 +598,7 @@ describe('checkLayers', () => {
       { name: 'shared-is-neutral', problems: [] },
       { name: 'vue-without-react', problems: [] },
       { name: 'react-sources', problems: [] },
-      { name: 'shared-bundled', problems: [] },
+      { name: 'internals-dependency', problems: [] },
       { name: 'hybrid-react-imports', problems: [] },
       { name: 'hybrid-sources', problems: [] },
       { name: 'hybrid-builds', problems: [] },

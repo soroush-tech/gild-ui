@@ -5,6 +5,7 @@
   "type": "module",
   "lockstep": [
     "@gild-ui/core",
+    "@gild-ui/shared",
     "@gild-ui/hooks",
     "@gild-ui/react",
     "@gild-ui/react-markdown",

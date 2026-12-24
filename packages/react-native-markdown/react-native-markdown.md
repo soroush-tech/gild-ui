@@ -23,9 +23,9 @@ The markdown string to the tree is **one module**, in `@gild-ui/shared`:
 what each element takes (`markdown/elements`). `@gild-ui/react-markdown` renders its tree through
 `react-markdown` and does not import them; this package walks the same tree itself.
 
-- **No package re-exports another.** This package _compiles_ those modules in (`@gild-ui/shared` is a dev
-  dependency, bundled by `tsdown.config.ts`, as `../packages.md` says) and depends on the parser libraries by
-  name. It imports no file of `@gild-ui/react-markdown`, which is a dev dependency for the type test only, and
+- **No package re-exports another.** This package _imports_ those modules (`@gild-ui/shared` is a
+  dependency, its types compiled into the declarations by `tsdown.config.ts`, as `../packages.md` says) and
+  gets the parser libraries through it. It imports no file of `@gild-ui/react-markdown`, which is a dev dependency for the type test only, and
   no package of the engine: `styled` is `@gild-ui/react-native`'s.
 - **A phone draws text in a `Text` and the rest in a `View`.** `src/Preview/render.tsx` makes a block of
   views of its blocks, and the inline content of a block one `Typography` with the rest nested in it. A table

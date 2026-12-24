@@ -23,7 +23,7 @@ Monorepo for the `@soroush.tech` UI libraries, extracted from [`soroush-tech/cor
 | [`@gild-ui/lab`](packages/lab)                                                 | Incubator for components heading into Gild UI (private, internal)                                       |
 | [`@gild-ui/story-demo`](packages/story-demo)                                   | Renders CSF3 stories as interactive docs demos (private, internal)                                      |
 | [`@gild-ui/docs-content`](packages/docs-content)                               | Component registry and README parsing shared by the docs app and MCP server                             |
-| [`@gild-ui/shared`](packages/shared)                                           | The framework-neutral code of the platform packages, compiled into each (private, internal)             |
+| [`@gild-ui/shared`](packages/shared)                                           | The framework-neutral code of the platform packages, a dependency of each; an app never imports it      |
 | [`@gild-ui/contract`](packages/contract)                                       | The final public shape as export lists and type tests (private, internal)                               |
 | [`@soroush.tech/eslint-config`](packages/eslint-config)                        | Shared oxlint config and custom lint plugins (private, internal)                                        |
 

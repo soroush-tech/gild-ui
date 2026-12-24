@@ -1,17 +1,55 @@
 {
   "name": "@gild-ui/shared",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.4.0",
+  "description": "The framework-neutral code of the Gild UI family, written once: the theme types, the engine options, each component's own props and styles, the DOM helpers and the markdown parsing. A dependency of the platform packages, which import it; an app never imports it.",
+  "keywords": [
+    "design-system",
+    "gild-ui",
+    "theme",
+    "components",
+    "typescript"
+  ],
+  "author": "Masoud Soroush <masoud@soroush.tech>",
+  "license": "MIT",
+  "homepage": "https://gild-ui.soroush.design/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soroush-tech/gild-ui.git",
+    "directory": "packages/shared"
+  },
+  "bugs": {
+    "url": "https://github.com/soroush-tech/gild-ui/issues"
+  },
   "type": "module",
-  "description": "The framework-neutral code of Gild UI, written once: the theme types, the engine options, each component's own props and styles, the DOM helpers and the markdown parsing. Sources only: each package that uses it bundles it, so an app never installs it.",
   "sideEffects": false,
+  "files": [
+    "dist",
+    "release-notes"
+  ],
   "exports": {
     "./*": "./src/*.ts"
   },
   "imports": {
     "#theme-components": "./src/theme/components.ts"
   },
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "./*": {
+        "import": {
+          "types": "./dist/*.d.mts",
+          "default": "./dist/*.mjs"
+        },
+        "require": {
+          "types": "./dist/*.d.cts",
+          "default": "./dist/*.cjs"
+        }
+      }
+    }
+  },
   "scripts": {
+    "build": "tsdown",
+    "prepublishOnly": "pnpm build",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -36,6 +74,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "oxlint": "^1.98.0",
+    "tsdown": "^0.23.7",
     "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }

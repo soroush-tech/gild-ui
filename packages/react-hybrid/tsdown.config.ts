@@ -65,9 +65,9 @@ const common: UserConfig = {
   entry,
   format: ['esm', 'cjs'],
   clean: true,
-  // `@gild-ui/shared` is never installed by an app: its sources are compiled in.
+  // `@gild-ui/shared` is a dependency: the code imports it by name. Its types are compiled into the
+  // declarations, so `theme.components` is typed by the map `#theme-components` below.
   deps: {
-    alwaysBundle: [/^@gild-ui\/shared/],
     neverBundle: ['@umber-style/core'],
     dts: { alwaysBundle: [/^@gild-ui\/shared/], neverBundle: ['@umber-style/core'] },
   },

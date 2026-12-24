@@ -44,6 +44,7 @@ on:
           - react-markdown
           - react-native
           - react-native-markdown
+          - shared
           - ui-spec
           - vue
           - vue-markdown
