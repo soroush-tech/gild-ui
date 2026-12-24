@@ -275,6 +275,29 @@ describe('the move of the command line', () => {
       )
     }
   })
+
+  it('leaves the marker of a file init wrote under the former package, and reads the rest of the file', () => {
+    const marker = '// Set up by Gild UI (@soroush.design/cli init).'
+    const app = appOf(
+      {},
+      {
+        'src/theme/themes.ts': `${marker} Your themes: change any value.\nexport {}\n`,
+        'src/theme/setup.ts': `${marker} Run npx @soroush.design/cli migrate.\n// npx @soroush.design/cli init\n`,
+        'src/notes.ts': `// A note.\n${marker}\n`,
+      }
+    )
+    const changes = planCli(app)
+    expect(codes(changes)).toEqual([
+      'src/notes.ts:2 CLI-001',
+      'src/theme/setup.ts:1 CLI-001',
+      'src/theme/setup.ts:2 CLI-001',
+    ])
+    for (const change of changes) {
+      expect(change.kind === 'report' && change.message).toMatch(
+        /^\[CLI-001\] .*`npx @gild-ui\/cli`.*https:\/\/\S+$/
+      )
+    }
+  })
 })
 
 interface Fixture {

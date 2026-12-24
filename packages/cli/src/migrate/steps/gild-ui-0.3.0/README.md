@@ -88,7 +88,9 @@ so an app of only one of them takes the step and is on its own package at 0.3.0 
   through dependencies), an import of `createMcpServer`, or a line of any other file.
 - `CLI-001`: a script of package.json or a line of another file that names `@soroush.design/cli`
   (`npx @soroush.design/cli migrate`, `@soroush.design/cli@0.3.2`): write `@gild-ui/cli` in its place.
-  The bin `soroush-design` is not reported, as it is the same.
+  The bin `soroush-design` is not reported, as it is the same, nor the first line of a file `init` wrote
+  under the former package (`// Set up by Gild UI (@soroush.design/cli init).`, `FORMER_CLI_MARKER` of
+  `src/templates/templates.ts`), by which `init` still knows the file: only the rest of that line is read.
 - `LEN-001`: a length of a theme the step does not rewrite: computed (`` `${step * 2}px` ``, a
   variable, a call), a spread into a scale from elsewhere than Gild UI's own themes, a scale or an
   override that is not written in the call (`createTheme(lightTheme, overrides)`), or a length whose
@@ -111,7 +113,8 @@ command line docs that says what changed.
 
 `family` is a React app with markdown, the hooks and every shape of the MCP move: the three settings
 files, a script, a README and an import; the command line pinned exactly, with a script and a README
-line that run it by its former package; with a theme file and a `configure` given `lengthKeys`.
+line that run it by its former package, and a file that starts with the marker `init` wrote under it
+(not reported); with a theme file and a `configure` given `lengthKeys`.
 `theme` is an app of React Hybrid with every shape of the lengths: `defineThemes` of literal themes,
 an import of several lines, a helper imported already, `defineTheme` of the platform's engine, a name
 taken, the options of `configure`, a file that does not parse, and each report. `skeleton` is a React

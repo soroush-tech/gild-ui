@@ -793,7 +793,9 @@ of the text.
   `ContentBundle` passed to `createMcpServer` carries a `serverVersion` now.
 - **The former package of the command line** (`CLI-001`): a script of package.json or a line of
   another file that names `@soroush.design/cli` (`npx @soroush.design/cli migrate`). Write
-  `@gild-ui/cli` in its place; a script that calls the bin `soroush-design` needs nothing.
+  `@gild-ui/cli` in its place; a script that calls the bin `soroush-design` needs nothing, and nor does
+  the first line of a file `init` wrote (`// Set up by Gild UI (@soroush.design/cli init).`), by which
+  `init` still knows the file.
 - **A length of a theme it does not rewrite** (`LEN-001`): a computed one (`` `${step * 2}px` ``, a
   variable, a call), a spread into a scale from elsewhere than Gild UI's own themes, a theme passed
   to `createTheme` by name, or a file that names `px` or `rem` already. If it holds a length in px or

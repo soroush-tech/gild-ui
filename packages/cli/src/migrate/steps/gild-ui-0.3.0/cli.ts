@@ -6,6 +6,7 @@ import type { Change, DependencySection, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { lineAt } from '../gild-ui-0.1.0/source'
 import { rangeFor } from '#src/migrate/versions'
+import { FORMER_CLI_MARKER } from '#src/templates/templates'
 import { LOCKFILES } from './mcp'
 
 export const CLI_PACKAGE = '@gild-ui/cli'
@@ -57,14 +58,20 @@ function planScripts({ packageJson, readFile }: MigrationApp): Change[] {
     )
 }
 
-/** Every line of another file of the app that names the former package. */
+/**
+ * Every line of another file of the app that names the former package. The first line of a file init
+ * wrote under that package (`FORMER_CLI_MARKER`) names it and runs nothing: init still knows the file by
+ * it, so only the rest of that line is read.
+ */
 function planOtherFile(path: string, text: string): Change[] {
   if (text.includes('\u0000')) return []
-  return text
-    .split('\n')
-    .flatMap((line, index) =>
-      OLD_CLI_TEXT.test(line) ? [report(path, index + 1, 'This line')] : []
-    )
+  return text.split('\n').flatMap((line, index) => {
+    const read =
+      index === 0 && line.startsWith(FORMER_CLI_MARKER)
+        ? line.slice(FORMER_CLI_MARKER.length)
+        : line
+    return OLD_CLI_TEXT.test(read) ? [report(path, index + 1, 'This line')] : []
+  })
 }
 
 /** What the move of the command line changes in the app, and what it leaves to a person. */
