@@ -14,12 +14,12 @@
   "dependencies": {
     "@gild-ui/react": "^0.1.0",
     "@gild-ui/core": "^0.1.0",
-    "@astrojs/node": "^11.2.1",
-    "@astrojs/react": "^7.1.10",
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/react": "^7.1.11",
     "swr": "^2.5.1",
-    "@reduxjs/toolkit": "^2.16.0",
-    "react-redux": "^9.3.1",
-    "astro": "^7.5.2",
+    "@reduxjs/toolkit": "^2.17.0",
+    "react-redux": "^9.3.3",
+    "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
