@@ -86,7 +86,10 @@ Three kinds of file, and nothing is written twice that need not be:
   `@umber-style/motion/react-native/layout` on its root, so the platform animates the change of its frame with
   the driver's layout transition. That subpath imports neither library, so the component's entry needs
   neither; with no driver there are no props and no warning. The test drivers (`src/testing/animation.ts`,
-  `testDriver` of `src/transition/describeTransition.tsx`) give `layoutTransition()` (the `motion` skill).
+  `testDriver` of `src/transition/describeTransition.tsx`) give `layoutTransition()`. The Sidebar's rail width
+  changes at once too, and its root, rail and panel take one layout transition: they are `Flex`es, whose
+  `layout` is the page frame, so the hook takes `prop: 'layoutTransition'` and the binding gives the value
+  to the platform view as `layout` (the `motion` skill).
 - **Drawing is optional.** `Icon` and `CircularProgress` draw with `react-native-svg`, an optional peer
   (`>=15`) kept external in the build, through `src/platform/svg.tsx`, the one module that imports it: an
   app that imports neither needs nothing. The tests answer it with `src/testing/svg.tsx`.

@@ -2,11 +2,14 @@
 
 import { useId, useMemo, useState } from 'react'
 import {
+  sidebarRailMove,
   sidebarRailShouldForwardProp,
   type SidebarRailStyleProps,
   type SidebarRootStyleProps,
 } from '@gild-ui/shared/styles/Sidebar'
+import { REDUCED_MOTION_QUERY } from '@gild-ui/shared/styles/Transition'
 import { PortalHost } from '../base'
+import { useLayoutTransition, useMediaQuery } from '../engine/styleEngine'
 import { Flex } from '../Flex'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
@@ -71,6 +74,18 @@ export function Sidebar({
   const [panelLabel, setPanelLabel] = useState<string | null>(null)
   // A panel given in place is not one the items render into.
   const hasPortPanel = hasPanel && panel == null
+  const isReduced = useMediaQuery(REDUCED_MOTION_QUERY)
+  // A phone animates the change of the frames the rail's width moves, over the time of the web's track:
+  // the root, the rail and the panel, so the rail never draws outside the root (none on the web, whose
+  // track moves). A stacked rail has one width and nothing to animate. Under its own name, as a Flex's
+  // `layout` is the page frame; the binding gives it to the view as `layout`. Optional: an app with no
+  // motion driver sees the width change at once, and is not warned.
+  const layoutTransition = useLayoutTransition({
+    prop: 'layoutTransition',
+    duration: isReduced || layout === 'stacked' ? 0 : sidebarRailMove.duration,
+    easing: sidebarRailMove.easing,
+    isOptional: true,
+  })
 
   const context = useMemo(
     () => ({
@@ -106,6 +121,7 @@ export function Sidebar({
       stackedWidth={stackedWidth}
       anchor={anchor}
       {...rest}
+      {...layoutTransition}
       {...mergeOverrides(slotProps?.root, { style, className })}
     >
       <SidebarRail
@@ -117,6 +133,7 @@ export function Sidebar({
         expandedWidth={expandedWidth}
         collapsedWidth={collapsedWidth}
         stackedWidth={stackedWidth}
+        {...layoutTransition}
         {...mergeOverrides(slotProps?.rail)}
       >
         <SidebarContext.Provider value={context}>{children}</SidebarContext.Provider>
@@ -127,6 +144,7 @@ export function Sidebar({
           width={panelWidth}
           isEmpty={false}
           {...panelProps}
+          {...layoutTransition}
           {...panelOverrides}
         >
           {panel}
@@ -140,6 +158,7 @@ export function Sidebar({
           // Unnamed while empty, so an idle panel is not announced as a region.
           aria-label={panelLabel ?? undefined}
           {...panelProps}
+          {...layoutTransition}
           {...panelOverrides}
           // After the consumer's props: the rail owns the id, which the selected item's `aria-controls` names.
           id={panelId}

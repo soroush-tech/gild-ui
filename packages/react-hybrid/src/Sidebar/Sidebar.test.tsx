@@ -1,12 +1,37 @@
+import { render } from '@testing-library/react'
 import { createContext, useState } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
+import type { SidebarProps } from '@gild-ui/react-core/Sidebar/Sidebar/Sidebar.types'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
+import { configureWithMotion } from '#root/test/transition'
 import { StyleSheet } from '..'
+import { ThemeProvider } from '../ThemeProvider'
 import { Sidebar, SidebarContext, SidebarItem } from '.'
 
 /** A width in `rem` as it is painted: 16 pixels (points on a phone) each. */
 const rem = (value: number) => value * 16
+
+/** The layout transition a phone gives the element of a test id for the change of its frame: none on the web. */
+const transitionOf = (testId: string) =>
+  platform.hostProps(testId).layout as
+    | { duration: number; easing: (t: number) => number; delay: number }
+    | undefined
+
+/** A Sidebar with a panel given in place, its root, rail and panel named. */
+const framed = (props: Partial<SidebarProps> = {}) => (
+  <ThemeProvider theme={darkTheme}>
+    <Sidebar
+      aria-label="Docs"
+      data-testid="nav"
+      panel="Tree"
+      slotProps={{ rail: { 'data-testid': 'rail' }, panel: { 'data-testid': 'panel' } }}
+      {...props}
+    >
+      <SidebarItem icon="home" label="Home" />
+    </Sidebar>
+  </ThemeProvider>
+)
 
 /** Whether the element of this test id is on the page and takes room. */
 const isShown = (testId: string) => {
@@ -244,5 +269,80 @@ describe('Sidebar', () => {
       </Sidebar>
     )
     expect(seen).toMatchObject({ isOpen: true, anchor: 'left', variant: 'plain', hasPanel: false })
+  })
+
+  describe('with the motion driver', () => {
+    beforeEach(configureWithMotion)
+
+    it("swaps its rail's width at once on a phone, the platform animating the frames it moves together", () => {
+      const { rerender } = render(framed())
+      rerender(framed({ isOpen: true }))
+      expect(platform.painted('rail').width).toBe(
+        platform.select<unknown>({ web: 'auto', native: rem(14) })
+      )
+      // The root, the rail and the panel over the time of the web's track, so the rail never draws
+      // outside the root; none on the web, whose track moves.
+      expect(transitionOf('rail')).toEqual(
+        platform.select({
+          web: undefined,
+          native: expect.objectContaining({
+            duration: 200,
+            easing: expect.any(Function),
+            delay: 0,
+          }),
+        })
+      )
+      expect(transitionOf('nav')).toBe(transitionOf('rail'))
+      expect(transitionOf('panel')).toBe(transitionOf('rail'))
+      // Never a prop of the element by its own name.
+      expect(platform.hostProps('rail')).not.toHaveProperty('layoutTransition')
+    })
+
+    it('gives the panel an item shows its content in the same transition', () => {
+      renderThemed(
+        <Sidebar
+          aria-label="Editor"
+          data-testid="nav"
+          hasPanel
+          slotProps={{ panel: { 'data-testid': 'panel' } }}
+        >
+          <SidebarItem icon="folder" label="Directory" isSelected>
+            Files
+          </SidebarItem>
+        </Sidebar>
+      )
+      expect(transitionOf('panel')).toBe(transitionOf('nav'))
+      expect(transitionOf('panel')?.duration).toBe(
+        platform.select<unknown>({ web: undefined, native: 200 })
+      )
+    })
+
+    it('moves nothing on a phone for a user who asked for less motion, nor for a stacked rail', () => {
+      const { rerender } = render(framed({ layout: 'stacked' }))
+      expect(transitionOf('rail')?.duration).toBe(
+        platform.select<unknown>({ web: undefined, native: 0 })
+      )
+      platform.reduceMotion(true)
+      try {
+        rerender(framed({ isOpen: true }))
+        expect(transitionOf('rail')?.duration).toBe(
+          platform.select<unknown>({ web: undefined, native: 0 })
+        )
+      } finally {
+        platform.reduceMotion(false)
+      }
+    })
+  })
+
+  // Last: the engine, reset for each test, keeps no driver of the tests above.
+  it("swaps its rail's width at once with no motion driver, given no layout transition", () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { rerender } = render(framed())
+    rerender(framed({ isOpen: true }))
+    expect(transitionOf('nav')).toBeUndefined()
+    expect(transitionOf('rail')).toBeUndefined()
+    expect(transitionOf('panel')).toBeUndefined()
+    expect(warn.mock.calls.flat().join('\n')).not.toContain('useLayoutTransition')
+    warn.mockRestore()
   })
 })

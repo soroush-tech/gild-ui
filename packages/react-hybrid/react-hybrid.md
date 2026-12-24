@@ -184,10 +184,10 @@ and `onWeb(parsers)` (style props only the web draws, put in the `web` part). Th
   A size that pushes content moves a grid track in `web` and is written at once in `native`, where
   `useLayoutTransition({ duration, easing, isOptional: true })` (from `../engine/styleEngine`) gives the props
   that make the platform animate the change of the frame, spread on each element whose frame changes
-  (Collapse's root); the web's are none. The native run maps the hook's
+  (Collapse's root; the Sidebar's root, rail and panel); the web's are none. The native run maps the hook's
   subpath to its file for phones (`vitest.config.ts`), and `test/animated.ts` gives `layoutTransition()`. On
   a `View` or a `Flex`, whose `layout` is the page frame, the hook takes `prop: 'layoutTransition'`, and the
-  binding gives the value to the platform view as `layout`.
+  binding gives the value to the platform view as `layout` (the Sidebar).
 - **A state is `at(state('pressed' | 'hovered' | 'focused'), {...})`**, never `'&:hover'`.
 - **Arithmetic on a token** is the engine's `multiply`, `add`, `subtract`, `divide` and `negate` (a `calc()`
   on the web, a number on a phone), never `*`, `+` or a string built from tokens (`` `${space} ${space}` ``).

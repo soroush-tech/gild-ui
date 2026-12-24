@@ -6,6 +6,7 @@ import type {
 } from '@gild-ui/shared/props/Sidebar'
 import type { SidebarItemSize } from '@gild-ui/shared/props/SidebarItem'
 import {
+  sidebarRailMove,
   sidebarRailWidth,
   type SidebarRailStyleProps,
   type SidebarRootStyleProps,
@@ -41,7 +42,7 @@ export const sidebarRootStyles: SharedStyleFunction<StyleTheme, SidebarRootStyle
         ? { gridTemplateAreas: '"panel rail"', gridTemplateColumns: `auto ${rail}` }
         : { gridTemplateAreas: '"rail panel"', gridTemplateColumns: `${rail} auto` }),
       ...(!isStacked && {
-        ...transition({ property: 'grid-template-columns', duration: 200, easing: 'ease' }),
+        ...transition({ property: 'grid-template-columns', ...sidebarRailMove }),
         '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
       }),
     },
@@ -49,7 +50,8 @@ export const sidebarRootStyles: SharedStyleFunction<StyleTheme, SidebarRootStyle
 }
 
 /**
- * The rail: on a phone its width is one of the two given, swapped at once as it opens and closes, and
+ * The rail: on a phone its width is one of the two given, swapped at once as it opens and closes (the
+ * platform animates the change of its frame, with the layout transition the component gives it), and
  * the labels it has no room for are clipped. On the web it is the root's rail column, as wide as the
  * column at every moment of its move, and clips its labels while it moves. A stacked rail has one width,
  * and its items in its middle.

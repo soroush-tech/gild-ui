@@ -50,6 +50,9 @@ export const sidebarRailWidth = ({
   return isOpen ? expandedWidth : collapsedWidth
 }
 
+/** The move of the rail's width as it opens and closes: the web's track, a phone's layout transition. */
+export const sidebarRailMove = { duration: 200, easing: 'ease' } as const
+
 /** What the root's styles read: the rail's, and the edge the rail hugs. */
 export interface SidebarRootStyleProps extends SidebarRailStyleProps {
   anchor: SidebarAnchor
@@ -73,7 +76,7 @@ export const sidebarRootStyles = ({ anchor, ...railProps }: SidebarRootStyleProp
       ? { gridTemplateAreas: '"panel rail"', gridTemplateColumns: `auto ${rail}` }
       : { gridTemplateAreas: '"rail panel"', gridTemplateColumns: `${rail} auto` }),
     ...(!isStacked && {
-      ...transition({ property: 'grid-template-columns', duration: 200, easing: 'ease' }),
+      ...transition({ property: 'grid-template-columns', ...sidebarRailMove }),
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     }),
   } as const

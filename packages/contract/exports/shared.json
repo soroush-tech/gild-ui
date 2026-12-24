@@ -1834,6 +1834,7 @@
       "values": [
         "sidebarContextDefault",
         "sidebarPanelStyles",
+        "sidebarRailMove",
         "sidebarRailShouldForwardProp",
         "sidebarRailStyles",
         "sidebarRailWidth",

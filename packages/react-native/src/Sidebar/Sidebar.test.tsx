@@ -1,13 +1,36 @@
 import { useState } from 'react'
 import { act, render } from '@testing-library/react'
+import { AccessibilityInfo } from 'react-native'
 import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
+import { configureWithMotion } from '../transition/describeTransition'
 import { call, hostProps, painted } from '#root/vitest.react-native'
 import { Sidebar, SidebarContext, SidebarItem } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
   render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
+
+/** The layout transition the view of a test id is given for the change of its frame. */
+const transitionOf = (testId: string) =>
+  hostProps(testId).layout as
+    | { duration: number; easing: (t: number) => number; delay: number }
+    | undefined
+
+/** A Sidebar with a panel given in place, its root, rail and panel named. */
+const framed = (props: { isOpen?: boolean; layout?: 'inline' | 'stacked' } = {}) => (
+  <ThemeProvider theme={darkTheme}>
+    <Sidebar
+      aria-label="Docs"
+      data-testid="nav"
+      panel="Tree"
+      slotProps={{ rail: { 'data-testid': 'rail' }, panel: { 'data-testid': 'panel' } }}
+      {...props}
+    >
+      <SidebarItem icon="home" label="Home" />
+    </Sidebar>
+  </ThemeProvider>
+)
 
 describe('Sidebar', () => {
   it('is a named row around a collapsed rail that clips its labels', () => {
@@ -189,5 +212,70 @@ describe('Sidebar', () => {
       </Sidebar>
     )
     expect(seen).toMatchObject({ isOpen: true, anchor: 'left', variant: 'plain', hasPanel: false })
+  })
+
+  describe('with the motion driver', () => {
+    beforeEach(configureWithMotion)
+    afterEach(() => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false)
+    })
+
+    it('changes the width of its rail at once, the platform animating the frames it moves together', () => {
+      const { rerender } = render(framed())
+      rerender(framed({ isOpen: true }))
+      expect(painted('rail').width).toBe(224)
+      expect(painted('rail').transition).toBeUndefined()
+      // The root, the rail and the panel over one time, so the rail never draws outside the root.
+      expect(transitionOf('rail')).toMatchObject({
+        duration: 200,
+        easing: expect.any(Function),
+        delay: 0,
+      })
+      expect(transitionOf('nav')).toBe(transitionOf('rail'))
+      expect(transitionOf('panel')).toBe(transitionOf('rail'))
+      // Never a prop of the view by its own name.
+      expect(hostProps('rail').layoutTransition).toBeUndefined()
+    })
+
+    it('gives the panel an item shows its content in the same transition', () => {
+      renderThemed(
+        <Sidebar
+          aria-label="Editor"
+          data-testid="nav"
+          hasPanel
+          slotProps={{ panel: { 'data-testid': 'panel' } }}
+        >
+          <SidebarItem icon="folder" label="Directory" isSelected>
+            Files
+          </SidebarItem>
+        </Sidebar>
+      )
+      expect(transitionOf('panel')).toBe(transitionOf('nav'))
+      expect(transitionOf('panel')?.duration).toBe(200)
+    })
+
+    it('moves nothing for a user who asked for less motion, nor for a stacked rail', async () => {
+      const { unmount } = render(framed({ layout: 'stacked' }))
+      expect(transitionOf('rail')?.duration).toBe(0)
+      unmount()
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(true)
+      const { rerender } = render(framed())
+      await act(async () => {})
+      rerender(framed({ isOpen: true }))
+      expect(transitionOf('rail')?.duration).toBe(0)
+    })
+  })
+
+  // Last: the engine, reset for each test, keeps no driver of the tests above.
+  it('changes the width of its rail at once with no motion driver, given no layout transition', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { rerender } = render(framed())
+    rerender(framed({ isOpen: true }))
+    expect(painted('rail').width).toBe(224)
+    expect(transitionOf('nav')).toBeUndefined()
+    expect(transitionOf('rail')).toBeUndefined()
+    expect(transitionOf('panel')).toBeUndefined()
+    expect(warn.mock.calls.flat().join('\n')).not.toContain('useLayoutTransition')
+    warn.mockRestore()
   })
 })

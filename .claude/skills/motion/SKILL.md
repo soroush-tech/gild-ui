@@ -118,11 +118,12 @@ easing, isOptional: true })` gives the props for it - of `@umber-style/motion/re
 `@gild-ui/react-native`, of `@umber-style/motion/react-hybrid/layout` in `@gild-ui/react-hybrid` (through
 `src/engine/styleEngine.ts`): the subpaths that load no animation library, so a component imports no optional
 peer. Spread them on each element whose frame changes, the one that gets the new size and the ones it
-moves, with one call so they move over one time (Collapse's root). The web half gives no props, so the web keeps its grid track; a
+moves, with one call so they move over one time (Collapse's root; a push Sidebar's root, rail and panel, so
+the rail never draws outside the root). The web half gives no props, so the web keeps its grid track; a
 phone takes the transition from the app's motion driver, and with none gives no props. `isOptional: true`
 always, in a component: an app with no driver is not warned. On a `View` or a `Flex` of ours, whose
 `layout` is the page frame, pass `prop: 'layoutTransition'`: the hook returns its value under that name,
-and the binding gives it to the platform view as `layout`, whatever the filters. Test it with
+and the binding gives it to the platform view as `layout`, whatever the filters (the Sidebar). Test it with
 `layoutTransition()` of the test drivers: the size jumps to its value, the props reach the element with a
 driver, changed options reach it after mount, and with no driver there are no props and no warning - last
 in the file, after the tests that configured a driver, which `resetForTests` forgets.
