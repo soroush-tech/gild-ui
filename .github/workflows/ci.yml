@@ -160,6 +160,11 @@ jobs:
       - name: Check ThemeComponents
         run: ${{ needs.prepare.outputs.runner }} run gen:theme-components --check
 
+      # Fail the build if a package.json `imports` no longer holds the # aliases of its tsconfig.json
+      # `paths`, which Vite reads from `imports` first (the `imports` skill).
+      - name: Check import aliases
+        run: ${{ needs.prepare.outputs.runner }} run gen:import-aliases --check
+
       # Fail the build if `npx skills add soroush-tech/design-system` would offer anything but the
       # public skill: every skill in .claude/skills marked internal, the plugin's skills/ only ours.
       - name: Check skills

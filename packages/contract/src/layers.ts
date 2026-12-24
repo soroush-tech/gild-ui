@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { pathsOf, type ImportTarget } from './importAliases'
 
 /** One guard of the layers of the packages, and what breaks it: one line each. */
 export interface LayerCheck {
@@ -45,11 +46,103 @@ const inside = (base: string, path: string): string | undefined => {
     : from.split(sep).join('/')
 }
 
-/** Each module a file names, with the file it points at when it is a relative path. */
+/** A tsconfig.json: its folder and its `paths`. */
+interface Tsconfig {
+  dir: string
+  paths: Record<string, string[]>
+}
+
+const tsconfigs = new Map<string, Tsconfig | undefined>()
+
+/** The tsconfig.json nearest to `dir`, in it or a folder above it, or `undefined` when there is none. */
+const tsconfigOf = (dir: string): Tsconfig | undefined => {
+  if (!tsconfigs.has(dir)) {
+    const file = join(dir, 'tsconfig.json')
+    const parent = dirname(dir)
+    let found: Tsconfig | undefined
+    if (existsSync(file)) {
+      found = { dir, paths: pathsOf(readFileSync(file, 'utf8')) }
+    } else if (parent !== dir) found = tsconfigOf(parent)
+    tsconfigs.set(dir, found)
+  }
+  return tsconfigs.get(dir)
+}
+
+/** A package.json: its folder and its `imports`. */
+interface PackageImports {
+  dir: string
+  imports: Record<string, ImportTarget>
+}
+
+const packageJsons = new Map<string, PackageImports | undefined>()
+
+/** The package.json nearest to `dir`, in it or a folder above it, or `undefined` when there is none. */
+const packageJsonOf = (dir: string): PackageImports | undefined => {
+  if (!packageJsons.has(dir)) {
+    const file = join(dir, 'package.json')
+    const parent = dirname(dir)
+    let found: PackageImports | undefined
+    if (existsSync(file)) {
+      const { imports } = JSON.parse(readFileSync(file, 'utf8')) as {
+        imports?: Record<string, ImportTarget>
+      }
+      found = { dir, imports: imports ?? {} }
+    } else if (parent !== dir) found = packageJsonOf(parent)
+    packageJsons.set(dir, found)
+  }
+  return packageJsons.get(dir)
+}
+
+/** Every path a target lists, in order: each of a list, and each condition's. */
+const targetPaths = (target: ImportTarget): string[] => {
+  if (target === null) return []
+  if (typeof target === 'string') return [target]
+  return (Array.isArray(target) ? target : Object.values(target)).flatMap(targetPaths)
+}
+
+/** The entry of `map` that `specifier` matches (a name, or a `prefix*`), and what its `*` stands for. */
+const matchOf = <T>(map: Record<string, T>, specifier: string): [T, string] | undefined => {
+  for (const [pattern, value] of Object.entries(map)) {
+    if (pattern === specifier) return [value, '']
+    const prefix = pattern.slice(0, -1)
+    if (pattern.endsWith('*') && specifier.startsWith(prefix))
+      return [value, specifier.slice(prefix.length)]
+  }
+  return undefined
+}
+
+/**
+ * The file an alias in `file` points at, as the checker and the bundlers read it, or `undefined` when
+ * it names none. An alias starts with `#` (the `imports` skill): it is read from the `paths` of the
+ * tsconfig.json nearest to it (`#contract/*`, `#overrides`), as tsc reads it, else from the `imports` of
+ * the nearest package.json (`#src/*`, `#root/*`). Of the paths an `imports` entry lists (one per
+ * extension for the checker, one for the bundlers), the first that exists, named as a relative import
+ * names it: without its extension, and a folder's `index` by the folder.
+ */
+export const aliasTarget = (file: string, specifier: string): string | undefined => {
+  if (!specifier.startsWith('#')) return undefined
+  const config = tsconfigOf(dirname(file))
+  const path = config === undefined ? undefined : matchOf(config.paths, specifier)
+  if (config !== undefined && path !== undefined) {
+    const [[target], star] = path
+    return resolve(config.dir, target.replace('*', star))
+  }
+  const pkg = packageJsonOf(dirname(file))
+  const entry = pkg === undefined ? undefined : matchOf(pkg.imports, specifier)
+  if (pkg === undefined || entry === undefined) return undefined
+  const [target, star] = entry
+  const paths = targetPaths(target).map((each) => resolve(pkg.dir, each.replace('*', star)))
+  const found = paths.find((candidate) => existsSync(candidate)) ?? paths.at(0)
+  return found?.replace(/(?:[\\/]index)?\.[cm]?[jt]sx?$/, '')
+}
+
+/** Each module a file names, with the file it points at when it is a relative path or an alias. */
 const importsOf = (file: string) =>
   specifiersOf(readFileSync(file, 'utf8')).map((specifier) => ({
     specifier,
-    target: specifier.startsWith('.') ? resolve(dirname(file), specifier) : undefined,
+    target: specifier.startsWith('.')
+      ? resolve(dirname(file), specifier)
+      : aliasTarget(file, specifier),
   }))
 
 /** The modules of a framework, or of a binding of the engine for one (the scoped package's or the umbrella's). */

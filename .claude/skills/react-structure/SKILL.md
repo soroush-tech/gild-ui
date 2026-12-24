@@ -92,7 +92,8 @@ extract siblings (with co-located tests) only when it grows unwieldy. Required f
 
 - Components ship on subpaths: an app or another package imports `@gild-ui/react/Button`; the root carries `styled`, `css`, `useTheme`. Never
   deep-import another package's internals.
-- App code uses the `src/`, `content/`, and `packages/` aliases - never relative `../../`.
+- App code uses the `#src/`, `content/`, and `packages/` aliases - never relative `../../`. In `packages/`,
+  the aliases and where they are kept: the `imports` skill.
   The one exception: Vike `+route.ts`/`+config.ts` run at config time without aliases and
   import their helpers relatively.
 - Package directory name == package name minus its scope (`@gild-ui/`).

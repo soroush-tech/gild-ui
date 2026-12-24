@@ -229,6 +229,11 @@ Every component lives in its own folder under `@gild-ui/react/`. The folder cont
 
 The `index.ts` barrel means all existing imports (`import { X } from '@gild-ui/react/ComponentName'`) continue to work without changes - Node/TypeScript resolves the folder to its `index.ts` automatically.
 
+Inside the package, a file names another by `./x` or `../x`, and by `#src/...` once it climbs further
+(`import { styled } from '#src/style/styled'`, never `'../../style/styled'`). `#src/*` is an entry of
+`imports` in `package.json`, not a `paths` entry, because the other platform packages compile these
+sources with their own `tsconfig.json`: the `imports` skill.
+
 ### `README.md`
 
 Documents every prop the component accepts. Rules:

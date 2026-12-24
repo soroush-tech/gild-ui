@@ -49,7 +49,7 @@ type-checks/              strictStyles.d.ts: the engine's strict style types, fo
 | a web twin (`X.tsx` with a `.native`) | `umber-style/react` (its `styled('div')`, `createCache`, `getEngine`), `react-dom`, `@umber-style/is-prop-valid/react`                                                                                                      |
 | a `.native` twin                      | `react-native`, `umber-style/react-native`, `umber-style/react-native/animated`, `@umber-style/is-prop-valid/react-native`                                                                                                  |
 | any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `packages/react/src`                                                            |
-| a test                                | `umber-style/testing`, `../../test/*`                                                                                                                                                                                       |
+| a test                                | `umber-style/testing`, `#root/test/*`                                                                                                                                                                                       |
 
 The guards of `packages/contract` hold it: `hybrid-sources` (the table, and no `styled('<tag>')` outside the web
 twins of `src/base`), `hybrid-builds` (`dist/web` imports nothing of a phone, `dist/native` nothing of the
@@ -229,9 +229,9 @@ are no part of the API.
    first.
 6. **Tests: `src/<Name>/<Name>.test.tsx`, one file, run on both platforms** (`vitest run` and
    `vitest run --mode native`), each run at 100% on the files it loads. A test reads and acts only through
-   `platform` of `../../test/platform` (`hostName`, `hostProps`, `painted`, `textOf`, `press`, `type`,
-   `layout`, `renderToString`), renders with `renderThemed` of `../../test/render` and reads a hook with
-   `probe` of `../../test/probe`. Expectations differ only through `platform.select({ web, native })`, which
+   `platform` of `#root/test/platform` (`hostName`, `hostProps`, `painted`, `textOf`, `press`, `type`,
+   `layout`, `renderToString`), renders with `renderThemed` of `#root/test/render` and reads a hook with
+   `probe` of `#root/test/probe`. Expectations differ only through `platform.select({ web, native })`, which
    is also how a test says what a platform alone does. A seam has its own tests in `src/base`.
 7. **README: `src/<Name>/README.md`**: the title, one line and "Client component."; the import
    (`import { <Name> } from '@gild-ui/react-hybrid/<Name>'`) and an example; a link to the web's README for
@@ -255,7 +255,7 @@ are no part of the API.
 
 - **One set of test files, two runs.** `vitest run` is the web (jsdom, the web binding); `vitest run --mode
   native` is a phone: `react-native` is the stand-in of `@gild-ui/react-native`'s tests (host components that
-  record their props), the hybrid entry is the binding for phones, its animated entry is `test/animated.ts`,
+  record their props; a test reads them from `#react-native-stand-in`), the hybrid entry is the binding for phones, its animated entry is `test/animated.ts`,
   and `.native` files win. Each writes its coverage to its own folder (`coverage/web`, `coverage/native`) at
   100%, leaving out the other platform's twins; `scripts/merge-lcov.mjs` writes both into
   `coverage/lcov.info`, which CI uploads.

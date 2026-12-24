@@ -119,7 +119,8 @@
     "./withStyle": "./src/entries/withStyle.ts"
   },
   "imports": {
-    "#overrides": "./src/style/overrides.ts"
+    "#overrides": "./src/style/overrides.ts",
+    "#theme-components": "./src/theme/components.ts"
   },
   "types": "./src/index.ts",
   "publishConfig": {

@@ -6,6 +6,10 @@ components over UmberStyle's Vue binding. It follows [`../packages.md`](../packa
 `publishConfig` dist-swap, 100% coverage, the lockstep version) and, for what a component is,
 [`../react/design-system.md`](../react/design-system.md).
 
+An import that climbs more than one folder goes through an alias: `#src/...` for this package's sources
+(`imports` of `package.json`), `#contract/entryTests` for the contract's entry tests (a `paths` entry of
+`tsconfig.json`, copied into `imports` by `pnpm gen:import-aliases`): the `imports` skill.
+
 ## One declaration of the props
 
 A component's own props are declared once, in `packages/shared/src/props/<Name>.ts` of `@gild-ui/shared`

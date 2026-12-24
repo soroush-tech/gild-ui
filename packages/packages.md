@@ -31,8 +31,8 @@ packages/
     src/
       index.ts            ← single entry: the plugin/util + its exported types
       index.test.ts       ← co-located unit tests (100% coverage - required)
-    package.json
-    tsconfig.json         ← bundler resolution, noEmit; NOT in the root solution
+    package.json          ← `imports` holds `#src/*` (and `#root/*`), the package's own files
+    tsconfig.json         ← bundler resolution, noEmit; NOT in the root solution; `paths` holds `#contract/*`
     .oxlintrc.json        ← extends @soroush.tech/eslint-config's base + env
     vitest.config.ts      ← v8 coverage, reporter ['text', 'lcov'], 100% thresholds
     tsdown.config.ts      ← publishable packages only
@@ -512,4 +512,11 @@ npm deprecate '@gild-ui/<name>@<badrange>' 'Broken exports; use >=<fixed>.' --ot
 ## Linting & types
 
 - Each package gets a minimal `.oxlintrc.json` extending one of the three configs in `packages/eslint-config/` - `.oxlintrc.json` (base), `.oxlintrc.react.json`, or `.oxlintrc.storybook.json` - plus its own `env` (node, browser, serviceworker). Tooling packages stay React-free and extend the base; React-shipping packages (`react`, `react-markdown`) extend the storybook layer. The React and Storybook plugins are declared once in `eslint-config`, not per package.
+- **Imports.** One that climbs more than one folder goes through an alias, never `../../` (the lint rule
+  `packages/eslint-config/.oxlintrc.imports.json` fails it): `#src/...` for the package's own sources and
+  `#root/...` for its other files, entries of `imports` in `package.json`; another package by its name;
+  `#contract/...` a `paths` entry of `tsconfig.json`, which `pnpm gen:import-aliases` copies into
+  `imports` for Vite. A `package.json` stays relative, and so do React's sources from react-hybrid,
+  react-native and react-native-markdown until `@gild-ui/react-core` (0.5). The `imports` skill has the
+  table, the exact `imports` form, the generator and the checklist for a new package.
 - `tsconfig.json` uses bundler resolution and `noEmit`. It is **not** referenced by the root solution `tsconfig.json`: packages are typechecked in isolation via `pnpm -r typecheck` and never pulled into the app's TS graph (so a backend/tooling package's types can't leak into the React/DOM build).
