@@ -9,7 +9,13 @@
 // knows the length meant: each is reported, in an app's own themes, a literal object given to
 // `createTheme` or `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's engine
 // entry.
-import type { CallExpression, Node, ObjectExpression, Statement } from '@babel/types'
+import type {
+  CallExpression,
+  ImportDeclaration,
+  Node,
+  ObjectExpression,
+  Statement,
+} from '@babel/types'
 import type { Change, MigrationApp } from '../../step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { isSourceFile, lineAt, nameOfKey, parseSource, walk } from '../gild-ui-0.1.0/source'
@@ -60,6 +66,13 @@ const THEME_FUNCTIONS: Record<string, readonly string[]> = {
   ),
 }
 
+/** The name a specifier imports, empty for a default or a namespace import. */
+function importedName(specifier: ImportDeclaration['specifiers'][number]): string {
+  if (specifier.type !== 'ImportSpecifier') return ''
+  const name = specifier.imported
+  return name.type === 'Identifier' ? name.name : name.value
+}
+
 /** What a file's imports bind: each theme function's local name, and every name imported from Gild UI. */
 function readImports(statements: readonly Statement[]) {
   const themes = new Map<string, string>()
@@ -70,11 +83,7 @@ function readImports(statements: readonly Statement[]) {
     if (!source.value.startsWith('@gild-ui/')) continue
     for (const specifier of specifiers) {
       gild.add(specifier.local.name)
-      let imported = ''
-      if (specifier.type === 'ImportSpecifier') {
-        const name = specifier.imported
-        imported = name.type === 'Identifier' ? name.name : name.value
-      }
+      const imported = importedName(specifier)
       if (THEME_FUNCTIONS[source.value]?.includes(imported)) {
         themes.set(specifier.local.name, imported)
       }
@@ -158,7 +167,7 @@ class ScalePlan {
 /** The reports of one source file. */
 function planFile(path: string, text: string): Change[] {
   if (!text.includes('@gild-ui/')) return []
-  const named = SCALES.filter(({ key }) => new RegExp(`\\b${key}\\b`).test(text))
+  const named = SCALES.filter(({ key }) => new RegExp(String.raw`\b${key}\b`).test(text))
   if (named.length === 0) return []
   const ast = parseSource(path, text)
   if (!ast) {

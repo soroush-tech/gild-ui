@@ -50,7 +50,7 @@ function findTagEnd(source: string, from: number): number {
 /** Every opening tag of the element `name`, or `null` when one never closes. */
 function findOpeningTags(source: string, name: string): OpeningTag[] | null {
   const tags: OpeningTag[] = []
-  for (const match of source.matchAll(new RegExp(`<${name}(?=[\\s/>])`, 'g'))) {
+  for (const match of source.matchAll(new RegExp(String.raw`<${name}(?=[\s/>])`, 'g'))) {
     const end = findTagEnd(source, match.index + match[0].length)
     if (end === -1) return null
     tags.push({ start: match.index, end, isSelfClosing: source[end - 1] === '/' })
@@ -108,15 +108,21 @@ function addHtmlAttribute(source: string, html: OpeningTag): string {
   return source.slice(0, at) + attribute + source.slice(at)
 }
 
+/** The standard shape of a root layout, its body's content included. */
+interface LayoutShape {
+  html: OpeningTag
+  body: OpeningTag
+  head: OpeningTag | undefined
+  /** The index of `</body>`. */
+  close: number
+  content: string
+}
+
 /**
- * The root layout set up for Gild UI, or `undefined` when it is not the standard shape. What it has
- * already is kept: the registry, the providers, the theme script and the attribute are each added
- * only when missing.
+ * The layout's `<html>`, `<body>` and `<head>`, or `undefined` when it is not the standard shape: one
+ * `<html>`, one `<body>` that holds something and closes once, at most one `<head>` before it.
  */
-export function editNextLayout(
-  source: string,
-  { providers, scheme }: LayoutOptions
-): string | undefined {
+function readShape(source: string): LayoutShape | undefined {
   const htmlTags = findOpeningTags(source, 'html')
   const bodyTags = findOpeningTags(source, 'body')
   const headTags = findOpeningTags(source, 'head')
@@ -128,14 +134,49 @@ export function editNextLayout(
   const close = source.indexOf('</body>')
   if (html.isSelfClosing || body.isSelfClosing || head?.isSelfClosing) return undefined
   if (head && head.start > body.start) return undefined
-  if (close < body.end || source.indexOf('</body>', close + 1) !== -1) return undefined
+  if (close < body.end || source.includes('</body>', close + 1)) return undefined
   const content = source.slice(body.end + 1, close)
   if (content.trim() === '') return undefined
+  return { html, body, head, close, content }
+}
+
+/** `edited` with `script` in the head of `source`, or in a new `<head>` before `<body>` when it has none. */
+function addThemeScript(
+  edited: string,
+  source: string,
+  { head, body }: LayoutShape,
+  script: string
+): string {
+  if (head) {
+    const at = head.end + 1
+    const indentation = indentationAt(source, head.start)
+    return `${edited.slice(0, at)}\n${indentation}${stepOf(indentation)}${script}${edited.slice(at)}`
+  }
+  // Before <body>: on lines of their own when <body> starts its line, else inline.
+  const indentation = source.slice(source.lastIndexOf('\n', body.start - 1) + 1, body.start)
+  const block =
+    indentation.trim() === ''
+      ? `<head>\n${indentation}${stepOf(indentation)}${script}\n${indentation}</head>\n${indentation}`
+      : `<head>${script}</head>`
+  return edited.slice(0, body.start) + block + edited.slice(body.start)
+}
+
+/**
+ * The root layout set up for Gild UI, or `undefined` when it is not the standard shape. What it has
+ * already is kept: the registry, the providers, the theme script and the attribute are each added
+ * only when missing.
+ */
+export function editNextLayout(
+  source: string,
+  { providers, scheme }: LayoutOptions
+): string | undefined {
+  const shape = readShape(source)
+  if (!shape) return undefined
+  const { html, body, close, content } = shape
 
   const hasRegistry = isImported(source, NEXT_PACKAGE) || source.includes('<StyleRegistry')
   const hasProviders = isImported(source, providers)
   const hasScript = source.includes('<ThemeScript')
-  const quote = readQuote(source)
   let edited = source
 
   // From the end of the file back, so each edit leaves the places of the ones before it.
@@ -145,20 +186,7 @@ export function editNextLayout(
     edited = edited.slice(0, body.end + 1) + wrapped + edited.slice(close)
   }
   if (!hasScript) {
-    const script = createThemeScript(scheme, quote)
-    if (head) {
-      const at = head.end + 1
-      const indentation = indentationAt(source, head.start)
-      edited = `${edited.slice(0, at)}\n${indentation}${stepOf(indentation)}${script}${edited.slice(at)}`
-    } else {
-      // Before <body>: on lines of their own when <body> starts its line, else inline.
-      const indentation = source.slice(source.lastIndexOf('\n', body.start - 1) + 1, body.start)
-      const block =
-        indentation.trim() === ''
-          ? `<head>\n${indentation}${stepOf(indentation)}${script}\n${indentation}</head>\n${indentation}`
-          : `<head>${script}</head>`
-      edited = edited.slice(0, body.start) + block + edited.slice(body.start)
-    }
+    edited = addThemeScript(edited, source, shape, createThemeScript(scheme, readQuote(source)))
   }
   if (!/\bsuppressHydrationWarning\b/.test(source.slice(html.start, html.end))) {
     edited = addHtmlAttribute(edited, html)

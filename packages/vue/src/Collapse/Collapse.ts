@@ -69,14 +69,17 @@ export const Collapse = defineComponent<
 
     // A styled component renders its element alone: its ref is the element.
     const root = ref<HTMLElement | null>(null)
+    // One event of the six, each emitted with the node: Vue types `emit` as one overload for each.
+    const emitEvent = emit as (name: TransitionEvent, node: HTMLElement) => void
     const { status, duration } = useTransition(
       resolved,
       () => root.value,
       (event, node) => {
         // The closed track is drawn before it opens, so the browser has a size to move from.
-        if (event === 'enter') node.getBoundingClientRect()
-        // One event of the six, each emitted with the node: Vue types `emit` as one overload for each.
-        ;(emit as (name: TransitionEvent, node: HTMLElement) => void)(event, node)
+        if (event === 'enter') {
+          node.getBoundingClientRect()
+        }
+        emitEvent(event, node)
       }
     )
 

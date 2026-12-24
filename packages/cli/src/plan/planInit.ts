@@ -275,7 +275,9 @@ function planNextLayout(
   base: string,
   { providersPath, setupPath }: { providersPath: string; setupPath: string | undefined }
 ): void {
-  const layout = files.find((path) => new RegExp(`^${base}app/layout\\.[jt]sx?$`).test(path))
+  const layout = files.find((path) =>
+    new RegExp(String.raw`^${base}app/layout\.[jt]sx?$`).test(path)
+  )
   const path = layout ?? `${base}app/layout.${facts.isTypeScript ? 'tsx' : 'jsx'}`
   const source = layout === undefined ? '' : facts.readFile(layout)!
   const style = readExtensionStyle(source)

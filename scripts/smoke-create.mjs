@@ -97,11 +97,15 @@ const PAGES_DIR = (isAstro && !isServer) || isSpa ? 'dist' : 'dist/client'
 // In Next.js, the registry writes the base styles and the client components' classes in one
 // `<style data-umber>` element, and React writes the server components' classes as Astro's are.
 const STYLE_KEY = 'gild'
-const BASE_STYLES = isAstro
-  ? new RegExp(`<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-global-`)
-  : isNext
-    ? new RegExp(`<style data-umber="${STYLE_KEY} [^"]*${STYLE_KEY}-global-`)
-    : new RegExp(`<style data-umber="${STYLE_KEY}-global `)
+/** The element that holds the base styles, by framework. */
+function baseStylesPattern() {
+  if (isAstro) {
+    return new RegExp(`<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-global-`)
+  }
+  if (isNext) return new RegExp(`<style data-umber="${STYLE_KEY} [^"]*${STYLE_KEY}-global-`)
+  return new RegExp(`<style data-umber="${STYLE_KEY}-global `)
+}
+const BASE_STYLES = baseStylesPattern()
 const COMPONENT_STYLES =
   isAstro || isNext
     ? new RegExp(
@@ -201,14 +205,19 @@ function useTarballs(rootDir, appDir, tarballs) {
 // Where Next.js writes the HTML of a prerendered page: `.next/server/app/<route>.html`.
 const NEXT_PAGES_DIR = '.next/server/app'
 
+/** The name Next.js gives the prerendered page of `route`. */
+function nextPageName(route) {
+  if (route === '/') return 'index'
+  if (route === '404') return '_not-found'
+  return route.slice(1)
+}
+
 /** The file the build prerendered for `route` (`/`, `/about`, `/items/<id>`; `404` for the 404 page). */
 function prerenderedFile(route) {
-  if (isNext) {
-    const name = route === '/' ? 'index' : route === '404' ? '_not-found' : route.slice(1)
-    return `${NEXT_PAGES_DIR}/${name}.html`
-  }
+  if (isNext) return `${NEXT_PAGES_DIR}/${nextPageName(route)}.html`
   if (route === '404') return `${PAGES_DIR}/404.html`
-  return `${PAGES_DIR}/${route === '/' ? '' : `${route.slice(1)}/`}index.html`
+  const folder = route === '/' ? '' : `${route.slice(1)}/`
+  return `${PAGES_DIR}/${folder}index.html`
 }
 
 /** Throws unless `condition` holds. */
@@ -569,10 +578,11 @@ The app is kept in ${workDir}`)
       // Windows can hold a file of the served build a moment longer: the folder is only temp.
       console.warn(`Could not remove ${workDir}; it is a temp folder, so it can stay.`)
     }
+    const language = lang === 'ts' ? 'TypeScript' : 'JavaScript'
     console.log(
       isInit
         ? `\nThe app of create-next-app that init set up, with ${pm}, works.`
-        : `\nThe ${framework} app in ${lang === 'ts' ? 'TypeScript' : 'JavaScript'} (${layout}), with ${pm}, works.`
+        : `\nThe ${framework} app in ${language} (${layout}), with ${pm}, works.`
     )
   } else {
     console.error(`\nThe smoke test failed. Its files are in ${workDir}`)
