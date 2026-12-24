@@ -1,6 +1,6 @@
 import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
 import type { OnRenderClientSync } from 'vike/types'
-import { Bootstrap } from 'src/common/Bootstrap'
+import { Bootstrap } from '#src/common/Bootstrap'
 import { applyHead } from './buildHead'
 
 let root: Root

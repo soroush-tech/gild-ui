@@ -1,7 +1,7 @@
 import { Typography } from '@gild-ui/react/Typography'
-import { DocsNav } from 'src/common/DocsNav/DocsNav'
-import { Layout } from 'src/common/Layout'
-import { ReleaseNotes } from 'src/common/ReleaseNotes/ReleaseNotes'
+import { DocsNav } from '#src/common/DocsNav/DocsNav'
+import { Layout } from '#src/common/Layout'
+import { ReleaseNotes } from '#src/common/ReleaseNotes/ReleaseNotes'
 
 export default function Page() {
   return (

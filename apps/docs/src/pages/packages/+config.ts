@@ -1,6 +1,5 @@
 import type { Config } from 'vike/types'
-// Vike config-time file: the src alias is unavailable here, so the import is relative.
-import { docsSection } from '../../common/sectionRoute'
+import { docsSection } from '#src/common/sectionRoute'
 
 export default {
   // Snapshot builds carry a single section - the packages page stays live-only.

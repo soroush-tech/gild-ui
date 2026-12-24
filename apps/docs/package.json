@@ -4,6 +4,18 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Documentation and demo site of Gild UI, served at gild-ui.soroush.design.",
+  "imports": {
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    },
+    "#repo/*": "./../../*"
+  },
   "scripts": {
     "dev": "vite",
     "build:deps": "pnpm --filter \"@soroush.design/docs^...\" build",

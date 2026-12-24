@@ -1,6 +1,6 @@
 import { View } from '@gild-ui/react/View'
 import { Preview } from '@gild-ui/react-markdown/Preview'
-import type { DocsSection } from 'src/common/nav'
+import type { DocsSection } from '#src/common/nav'
 import { formerReleaseNotesFor, releaseNotesFor } from './utils/releaseNotesFor'
 import { titleByVersion } from './utils/titleByVersion'
 

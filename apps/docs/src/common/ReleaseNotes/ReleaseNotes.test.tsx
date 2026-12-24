@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { PACKAGE_VERSIONS } from 'src/common/packageVersions'
-import { renderWithTheme } from 'src/test/utils/wrapper'
+import { PACKAGE_VERSIONS } from '#src/common/packageVersions'
+import { renderWithTheme } from '#src/test/utils/wrapper'
 import { ReleaseNotes } from './ReleaseNotes'
 import { formerReleaseNotesFor, releaseNotesFor } from './utils/releaseNotesFor'
 

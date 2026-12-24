@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { useTheme } from '@gild-ui/react'
 import { describe, it, expect } from 'vitest'
 import type { ReactNode } from 'react'
-import { dark, light } from 'src/theme/themes'
+import { dark, light } from '#src/theme/themes'
 import { ThemeModeProvider } from './ThemeModeProvider'
 import { useThemeMode } from './useThemeMode'
 

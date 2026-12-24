@@ -6,7 +6,7 @@
 // its entry of `defineThemes` or the name of its variable; anything else it reports. It never copies the
 // colour of the text.
 import type { Node, ObjectExpression, ObjectProperty, Statement } from '@babel/types'
-import type { Change, MigrationApp } from '../../step'
+import type { Change, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import {
   applyEdits,

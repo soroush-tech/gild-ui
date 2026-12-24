@@ -6,9 +6,9 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { startPackages } from '../../chain'
-import { compareVersions } from '../../versions'
-import type { Change, MigrationApp } from '../../step'
+import { startPackages } from '#src/migrate/chain'
+import { compareVersions } from '#src/migrate/versions'
+import type { Change, MigrationApp } from '#src/migrate/step'
 import { STEPS } from '../index'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
 import {
@@ -21,7 +21,7 @@ import {
   runFixture,
   writeFixture,
   type Tree,
-} from '../../testFixtures'
+} from '#src/migrate/testFixtures'
 import { CLI_CODE, planCli } from './cli'
 import { ADDRESS, ADDRESS_CODE, PACKAGE_CODE, planMcp, readJsonStrings } from './mcp'
 import { FAMILY, step } from './index'

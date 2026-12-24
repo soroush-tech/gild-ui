@@ -6,8 +6,8 @@
 // to package.json in the range style of `@gild-ui/react`. The old path anywhere else in code is
 // reported: only a person knows what it is there for.
 import type { Node, StringLiteral, TemplateLiteral } from '@babel/types'
-import type { Change, DependencySection, MigrationApp } from '../../step'
-import { rangeFor } from '../../versions'
+import type { Change, DependencySection, MigrationApp } from '#src/migrate/step'
+import { rangeFor } from '#src/migrate/versions'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import {
   applyEdits,

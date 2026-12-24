@@ -6,9 +6,9 @@
 // the type of the themes it is part of: each takes the type of its own scale (THM-012).
 import { posix } from 'node:path'
 import type { ImportDeclaration, ImportSpecifier, Node, TSIndexedAccessType } from '@babel/types'
-import { createRegistration } from '../../../templates/templates'
-import type { Change, DependencySection, MigrationApp } from '../../step'
-import { rangeFor } from '../../versions'
+import { createRegistration } from '#src/templates/templates'
+import type { Change, DependencySection, MigrationApp } from '#src/migrate/step'
+import { rangeFor } from '#src/migrate/versions'
 import { CORE, docsLink, inventoryFinding, STYLED_SYSTEM, STYLED_SYSTEM_VERSION } from './data'
 import { applyEdits, type Edit, isSourceFile, lineAt, parseSource, walk } from './source'
 

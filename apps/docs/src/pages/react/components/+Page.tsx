@@ -1,10 +1,10 @@
 import { Grid } from '@gild-ui/react/Grid'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { componentCategories, kebabCase } from 'src/common/nav'
-import { ComponentCard } from 'src/common/ComponentCard/ComponentCard'
-import { DocsNav } from 'src/common/DocsNav/DocsNav'
-import { Layout } from 'src/common/Layout'
+import { componentCategories, kebabCase } from '#src/common/nav'
+import { ComponentCard } from '#src/common/ComponentCard/ComponentCard'
+import { DocsNav } from '#src/common/DocsNav/DocsNav'
+import { Layout } from '#src/common/Layout'
 
 export default function Page() {
   return (

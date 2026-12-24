@@ -3,7 +3,7 @@ import { alpha, styled } from '@gild-ui/react'
 import { get } from '@soroush.tech/styled-system'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { PlainList } from 'src/common/PlainList/PlainList'
+import { PlainList } from '#src/common/PlainList/PlainList'
 
 interface Heading {
   id: string

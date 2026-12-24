@@ -1,7 +1,7 @@
-import { allDocComponents, readmeFileOf } from 'src/common/nav'
-import { Readme } from 'src/common/Readme/Readme'
+import { allDocComponents, readmeFileOf } from '#src/common/nav'
+import { Readme } from '#src/common/Readme/Readme'
 import { splitReadme } from '@gild-ui/docs-content'
-import { splitAccessibility } from 'src/common/readmeText'
+import { splitAccessibility } from '#src/common/readmeText'
 import { readmeForSlug } from './readmeSources'
 
 export interface MdxReadmeProps {

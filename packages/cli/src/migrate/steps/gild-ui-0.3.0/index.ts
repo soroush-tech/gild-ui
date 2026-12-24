@@ -6,8 +6,8 @@
 // writes its lengths with px() and rem(), and configure takes no lengthKeys (lengths.ts). A theme that
 // sets its skeleton in full sets skeleton.base, the Skeleton's fill (skeleton.ts). The rest of 0.3 joins
 // this step as it lands (see README.md here).
-import type { Change, MigrationApp, MigrationStep } from '../../step'
-import { rangeFor } from '../../versions'
+import type { Change, MigrationApp, MigrationStep } from '#src/migrate/step'
+import { rangeFor } from '#src/migrate/versions'
 import { planCli } from './cli'
 import { planLengths } from './lengths'
 import { planMcp } from './mcp'

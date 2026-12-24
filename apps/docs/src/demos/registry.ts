@@ -4,7 +4,7 @@ import {
   APP_PACKAGE_VERSION,
   CORE_PACKAGE,
   CORE_PACKAGE_VERSION,
-} from 'src/common/packageVersions'
+} from '#src/common/packageVersions'
 import { requireMatches } from './requireMatches'
 
 // Every Gild UI stories module, resolved at build time - once as a namespace
@@ -82,4 +82,4 @@ export const demoVersions: Record<string, string> = {
 }
 
 /** The react / react-dom pin for sandbox exports. */
-export { COMPONENT_LIBRARY_REACT_RANGE as demoReactVersion } from 'src/common/packageVersions'
+export { COMPONENT_LIBRARY_REACT_RANGE as demoReactVersion } from '#src/common/packageVersions'

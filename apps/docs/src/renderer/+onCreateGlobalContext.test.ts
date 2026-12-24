@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react'
 import { useTheme } from '@gild-ui/react/useTheme'
 import { describe, expect, it } from 'vitest'
-import themes from 'src/theme/themes'
+import themes from '#src/theme/themes'
 import { onCreateGlobalContext } from './+onCreateGlobalContext'
 
 describe('onCreateGlobalContext', () => {

@@ -5,8 +5,8 @@
 // `icon` is a length in px or rem, a step of its `letterSpacings` one in em or px, and one that is not
 // is reported (scales.ts). The registry of the Next.js App Router is `@gild-ui/next` now, not
 // `@gild-ui/react/next` (next.ts). The rest of 0.4 joins this step as it lands (see README.md here).
-import type { Change, MigrationApp, MigrationStep } from '../../step'
-import { rangeFor } from '../../versions'
+import type { Change, MigrationApp, MigrationStep } from '#src/migrate/step'
+import { rangeFor } from '#src/migrate/versions'
 import { FAMILY } from '../gild-ui-0.3.0'
 import { CLI_PACKAGE } from '../gild-ui-0.3.0/cli'
 import { planScales } from './scales'

@@ -2,7 +2,7 @@
 // and Gild UI 0.1.0 (`inventory/`, made for #171). What the step reports reads its text from
 // `inventory.json`, and where an old import goes comes from `imports.json`, so neither can drift
 // from the other.
-import { compareText } from '../../../compareText'
+import { compareText } from '#src/compareText'
 import importsJson from './inventory/imports.json'
 import inventoryJson from './inventory/inventory.json'
 
@@ -88,7 +88,7 @@ export const HOOKS = '@gild-ui/hooks'
 export const MARKDOWN = '@gild-ui/react-markdown'
 export const STYLED_SYSTEM = '@soroush.tech/styled-system'
 /** The version of it Gild UI depends on: an app that has none gets it, in the style of its `.npmrc`. */
-export { STYLED_SYSTEM_VERSION } from '../../../designSystemPackage'
+export { STYLED_SYSTEM_VERSION } from '#src/designSystemPackage'
 
 /**
  * The entry of `@gild-ui/react` each styling-system name is imported from: one entry per name. A

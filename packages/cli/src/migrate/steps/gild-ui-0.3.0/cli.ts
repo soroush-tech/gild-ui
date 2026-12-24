@@ -2,10 +2,10 @@
 // `@soroush.design/cli`, which stays at 0.3.2), released with the family at its version; its bin,
 // `soroush-design`, is the same. The step moves the dependency, and reports each place that runs the
 // command line by its former package: a script of package.json, or a line of another file.
-import type { Change, DependencySection, MigrationApp } from '../../step'
+import type { Change, DependencySection, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { lineAt } from '../gild-ui-0.1.0/source'
-import { rangeFor } from '../../versions'
+import { rangeFor } from '#src/migrate/versions'
 import { LOCKFILES } from './mcp'
 
 export const CLI_PACKAGE = '@gild-ui/cli'

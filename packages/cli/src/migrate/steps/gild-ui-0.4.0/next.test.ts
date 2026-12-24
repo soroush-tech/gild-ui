@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Change, MigrationApp } from '../../step'
-import { FIXTURE_PM } from '../../testFixtures'
+import type { Change, MigrationApp } from '#src/migrate/step'
+import { FIXTURE_PM } from '#src/migrate/testFixtures'
 import { NEXT_CODE, NEXT_PACKAGE, OLD_ENTRY, planNext } from './next'
 
 const DEFAULT_MANIFEST = { dependencies: { '@gild-ui/react': '^0.3.0' } }

@@ -5,7 +5,7 @@
 // `reports.json` from the output, to be read in the diff.
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { MigrationApp } from '../../step'
+import type { MigrationApp } from '#src/migrate/step'
 import { STEPS } from '../index'
 import { FAMILY } from '../gild-ui-0.3.0'
 import {
@@ -17,7 +17,7 @@ import {
   rangesOf,
   runFixture,
   writeFixture,
-} from '../../testFixtures'
+} from '#src/migrate/testFixtures'
 import { MOVED, step } from './index'
 
 const ROOT = join(import.meta.dirname, 'fixtures')

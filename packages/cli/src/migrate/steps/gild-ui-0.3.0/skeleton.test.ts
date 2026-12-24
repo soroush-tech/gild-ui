@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
-import type { Change } from '../../step'
+import type { Change } from '#src/migrate/step'
 import { SKELETON_BASE, SKELETON_CODE, planSkeleton } from './skeleton'
 
 const PATH = 'src/theme.ts'

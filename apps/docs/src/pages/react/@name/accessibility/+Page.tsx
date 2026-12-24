@@ -1,10 +1,10 @@
-import { componentOfRoute, componentPageParts } from 'src/common/componentPage'
-import { ComponentHero } from 'src/common/ComponentHero/ComponentHero'
-import { DocsNav } from 'src/common/DocsNav/DocsNav'
-import { Layout } from 'src/common/Layout'
-import { Readme } from 'src/common/Readme/Readme'
-import { readmeFileOf } from 'src/common/nav'
-import { usePageContext } from 'src/hooks/usePageContext'
+import { componentOfRoute, componentPageParts } from '#src/common/componentPage'
+import { ComponentHero } from '#src/common/ComponentHero/ComponentHero'
+import { DocsNav } from '#src/common/DocsNav/DocsNav'
+import { Layout } from '#src/common/Layout'
+import { Readme } from '#src/common/Readme/Readme'
+import { readmeFileOf } from '#src/common/nav'
+import { usePageContext } from '#src/hooks/usePageContext'
 
 export default function Page() {
   const item = componentOfRoute(usePageContext().routeParams)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
-import { dark } from 'src/theme/themes'
+import { dark } from '#src/theme/themes'
 import { PlainList } from './PlainList'
 
 describe('PlainList', () => {

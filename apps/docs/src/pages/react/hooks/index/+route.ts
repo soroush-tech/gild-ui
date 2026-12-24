@@ -1,3 +1,3 @@
-import { sectionRoute } from '../../../../common/sectionRoute'
+import { sectionRoute } from '#src/common/sectionRoute'
 
 export default sectionRoute('react', '/hooks')

@@ -2,13 +2,13 @@
 // at build time. Its files are the templates in templates/next/ (see templates/templates.md); this
 // module adds what is computed: package.json, and the themes, Providers and setup `init` writes too -
 // Providers as a client component, as init writes it in an app of Next.js.
-import { APP_PACKAGE, CORE_PACKAGE, NEXT_PACKAGE } from '../../designSystemPackage'
-import { toDeclaredRange } from '../../migrate/versions'
+import { APP_PACKAGE, CORE_PACKAGE, NEXT_PACKAGE } from '#src/designSystemPackage'
+import { toDeclaredRange } from '#src/migrate/versions'
 import {
   createProvidersSource,
   createSetupSource,
   createThemesSource,
-} from '../../templates/templates'
+} from '#src/templates/templates'
 import type { Starter, StarterFacts, StarterFile } from '../starters'
 import { createTemplateFiles } from '../template/starterFiles'
 import { pickVersions, TEST_PACKAGES } from '../versions'

@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { PageContext as VikePageContext } from 'vike/types'
-import { PageContext } from 'src/common/PageContext'
-import { ThemeModeProvider } from 'src/theme/ThemeModeProvider'
+import { PageContext } from '#src/common/PageContext'
+import { ThemeModeProvider } from '#src/theme/ThemeModeProvider'
 import { Layout } from './Layout'
 
 const renderLayout = (sidebar?: React.ReactNode, urlPathname = '/react/', hasToc = false) =>

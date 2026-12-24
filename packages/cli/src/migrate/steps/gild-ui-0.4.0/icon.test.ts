@@ -2,7 +2,7 @@
 // fixtures run the same over whole apps (step.test.ts).
 import { describe, expect, it } from 'vitest'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
-import type { Change } from '../../step'
+import type { Change } from '#src/migrate/step'
 import { ICON_CODE, planScales } from './scales'
 
 /** The changes of one file, `src/theme.ts`. */

@@ -1,9 +1,14 @@
 // package.json: the packages the app needs after the move, and the ones it no longer does. The
 // runner itself puts `@gild-ui/react` where `@soroush.tech/design-system` was, so this adds the
 // rest: what the imports now reach, and takes out what the old packages brought in.
-import type { PackageJson } from '../../../detect/detect'
-import { compareVersions, readNpmrcPrefix, readRangeMinimum, toAppRange } from '../../versions'
-import type { Change, DependencySection } from '../../step'
+import type { PackageJson } from '#src/detect/detect'
+import {
+  compareVersions,
+  readNpmrcPrefix,
+  readRangeMinimum,
+  toAppRange,
+} from '#src/migrate/versions'
+import type { Change, DependencySection } from '#src/migrate/step'
 import type { FileReport } from './imports'
 import {
   CORE,

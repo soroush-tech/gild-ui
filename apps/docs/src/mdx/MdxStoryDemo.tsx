@@ -1,7 +1,7 @@
 import { StoryDemo } from '@gild-ui/story-demo/StoryDemo'
-import { demoByPath, demoReactVersion, demoVersions } from 'src/demos/registry'
-import { APP_PACKAGE } from 'src/common/packageVersions'
-import { loadDemoScope } from 'src/demos/scopeLoader'
+import { demoByPath, demoReactVersion, demoVersions } from '#src/demos/registry'
+import { APP_PACKAGE } from '#src/common/packageVersions'
+import { loadDemoScope } from '#src/demos/scopeLoader'
 
 export interface MdxStoryDemoProps {
   /** Registry path of the demo's story: `ButtonGroup/Default`. */

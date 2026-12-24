@@ -1,8 +1,8 @@
 // The step on small sources: one behaviour each, written out. The fixtures (fixtures.test.ts) hold
 // whole apps; these hold the shapes a whole app has no reason to repeat.
 import { describe, expect, it } from 'vitest'
-import { planChain } from '../../simulate'
-import type { Change } from '../../step'
+import { planChain } from '#src/migrate/simulate'
+import type { Change } from '#src/migrate/step'
 import { inventoryMessage, resolveName, ruleOfPath, targetsOfPath } from './data'
 import { step } from './index'
 import { findReferences } from './names'

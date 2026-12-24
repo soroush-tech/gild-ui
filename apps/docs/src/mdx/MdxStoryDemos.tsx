@@ -1,4 +1,4 @@
-import { demosForComponent } from 'src/demos/registry'
+import { demosForComponent } from '#src/demos/registry'
 import { MdxStoryDemo } from './MdxStoryDemo'
 
 export interface MdxStoryDemosProps {
