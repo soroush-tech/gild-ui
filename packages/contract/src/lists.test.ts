@@ -87,6 +87,27 @@ describe('checkList', () => {
     expect(checkList(join(dir, 'patterned.json'), pkg)).toEqual([])
   })
 
+  it('reads no entry point for a pattern with no workspace target, another path to the entries beside it', () => {
+    const pkg = join(dir, 'mirrored')
+    mkdirSync(join(pkg, 'dist', 'web'), { recursive: true })
+    writeFileSync(
+      join(pkg, 'package.json'),
+      JSON.stringify({
+        exports: { './Flex': './src/Flex/index.ts' },
+        publishConfig: {
+          exports: {
+            './Flex': { import: { types: './dist/web/Flex.d.mts' } },
+            './native/*': { import: { types: './dist/web/*.d.mts' } },
+          },
+        },
+      })
+    )
+    writeFileSync(join(pkg, 'dist', 'web', 'Flex.d.mts'), 'export declare const Flex: number\n')
+    expect(publishedDeclarations(pkg)).toEqual({
+      './Flex': join(pkg, 'dist', 'web', 'Flex.d.mts'),
+    })
+  })
+
   it('reads no module for a pattern whose folder is missing', () => {
     const pkg = join(dir, 'unbuilt')
     mkdirSync(pkg, { recursive: true })

@@ -237,7 +237,13 @@ without a migration.
   re-export what they take from here, so an app's imports do not change.
 - **Two builds, one set of declarations**, as `@gild-ui/react-hybrid`: `dist/web` over the web's binding,
   and `dist/native`, where `@umber-style/react` and `@umber-style/styled` are the modules of `src/platform`
-  over the binding for phones, picked by the `react-native` condition. The bindings and `react-native`
+  over the binding for phones, picked by the `react-native` condition. The pattern `./native/*` of
+  `publishConfig.exports` names the second by path, with no condition (`@gild-ui/react-core/native/style/styled`,
+  the declarations of the web's entry): a bundle of the web sets no `react-native` condition, so the
+  builds of `@gild-ui/react-native` import react-core so (its `tsdown.config.ts` writes the path after
+  the build), and run in Expo's web bundle with no resolver of the app. The guard `phone-builds` holds
+  that the built code of a phone's package reaches no entry of the family by that condition; the
+  contract reads no entry point of `./native/*`, whose declarations are those of the entries. The bindings and `react-native`
   are optional peers: the platform package that uses a build brings its own. Every test runs on the web
   binding but those of `src/platform`, which run with `--mode native` on the stand-in of `react-native`;
   each run at 100%.
@@ -331,8 +337,10 @@ React package, are in [`react-native/react-native.md`](./react-native/react-nati
   deeply different has its own `<Name>.native.tsx` over the same props.
 - **The native package depends on the shared React code; it does not depend on, or re-export, the React
   package.** It imports `@gild-ui/react-core` by name, whose build for phones (`dist/native`, the
-  `react-native` condition) answers the two engine names a shared file imports that mean something else
-  on a phone (`@umber-style/styled`, `@umber-style/react`) with its `src/platform`; its own declarations
+  `react-native` condition, and by path `@gild-ui/react-core/native/<entry>`, which this package's
+  build imports so that a bundle of the web, Expo's, runs it too) answers the two engine names a shared
+  file imports that mean something else on a phone (`@umber-style/styled`, `@umber-style/react`) with
+  its `src/platform`; its own declarations
   compile the shared types in with its `#overrides` (`src/platform/overrides.ts`). `@gild-ui/react` is
   unchanged for an app of the web.
 - **The same API is tested.** `type-tests/sameApi.ts` checks that the props of each shipped component equal the

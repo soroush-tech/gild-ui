@@ -7,13 +7,16 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 // One build entry per published export of package.json, so the list of entry points is kept once:
 // `./style/styled` is `src/style/styled.ts`, built to `dist/<platform>/style/styled.*`. The types
-// (`./*.types`) are no entry: the declarations of each package that uses them compile them in.
+// (`./*.types`) are no entry: the declarations of each package that uses them compile them in. The
+// pattern `./native/*` is no entry either: it names the phone's build of the entries above by path.
 const { publishConfig, exports } = JSON.parse(readFileSync(here('package.json'), 'utf8')) as {
   exports: Record<string, string>
   publishConfig: { exports: Record<string, unknown> }
 }
 const entry = Object.fromEntries(
-  Object.keys(publishConfig.exports).map((subpath) => [subpath.slice(2), exports[subpath]])
+  Object.keys(publishConfig.exports)
+    .filter((subpath) => !subpath.includes('*'))
+    .map((subpath) => [subpath.slice(2), exports[subpath]])
 )
 
 // A `'use client'` directive of a module that is not an entry is dropped by the bundler, and an app's
@@ -77,7 +80,9 @@ const common: UserConfig = {
 // Two builds of one source: the web's (`dist/web`, with the declarations, which both platforms use),
 // over the web's binding, and a phone's (`dist/native`), where the two engine packages are the modules
 // of `src/platform`, over the binding for phones. The `react-native` condition of
-// `publishConfig.exports` picks the second, as `@gild-ui/react-hybrid` does.
+// `publishConfig.exports` picks the second, as `@gild-ui/react-hybrid` does, and `./native/<entry>`
+// names it with no condition: the builds of `@gild-ui/react-native` import it so, because a bundle of
+// the web (Expo's, over react-native-web) sets no `react-native` condition and would take the first.
 export default defineConfig([
   { ...common, outDir: 'dist/web', dts: true },
   {

@@ -1045,6 +1045,16 @@
           "types": "./dist/web/utils/useTransition.d.cts",
           "default": "./dist/web/utils/useTransition.cjs"
         }
+      },
+      "./native/*": {
+        "import": {
+          "types": "./dist/web/*.d.mts",
+          "default": "./dist/native/*.mjs"
+        },
+        "require": {
+          "types": "./dist/web/*.d.cts",
+          "default": "./dist/native/*.cjs"
+        }
       }
     }
   },

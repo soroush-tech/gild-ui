@@ -25,7 +25,10 @@ Three kinds of file, and nothing is written twice that need not be:
   `@umber-style/react-native` by name. The type test reads `@gild-ui/react`'s build by path.
 - **A shared source is written for the web and answered for a phone.** It imports four names that
   mean something else on a phone. The two engine names are answered by react-core's build for phones
-  (`dist/native`, the `react-native` condition), and in this package's declarations (`tsdown.config.ts`)
+  (`dist/native`), which this package's built code imports by path, `@gild-ui/react-core/native/<entry>`
+  (`tsdown.config.ts` writes it after the build), not by the `react-native` condition: a bundle of the
+  web sets none, and Expo's web bundle (react-native-web) runs the package with no resolver of the app
+  (the guard `phone-builds` of `packages/contract`). They are answered in this package's declarations (`tsdown.config.ts`)
   and tests (`vitest.config.ts`) by the same modules of `react-core/src/platform`; `#overrides` and
   `#bridge` by this package's own modules in the compiler (`tsconfig.json`, `paths`), the declarations and
   the tests:

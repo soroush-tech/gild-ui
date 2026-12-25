@@ -27,8 +27,10 @@ of this package are its own and change with the family, without a migration.
 ## Two builds
 
 `dist/web` runs on the web's binding of the styling engine; `dist/native`, picked by the `react-native`
-condition, on the binding for phones. The bindings and `react-native` are optional peers: the platform
-package brings the one it uses. The declarations of each platform package compile these types in,
+condition, on the binding for phones. `@gild-ui/react-core/native/<entry>` is the same build for phones by
+path, with no condition: `@gild-ui/react-native` imports it so, because a bundle of the web (Expo's, over
+react-native-web) sets no `react-native` condition. The bindings and `react-native` are optional peers:
+the platform package brings the one it uses. The declarations of each platform package compile these types in,
 typed for that platform.
 
 ## Release notes

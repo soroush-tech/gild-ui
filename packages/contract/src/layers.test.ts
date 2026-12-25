@@ -13,6 +13,7 @@ import {
   hybridSources,
   reactSources,
   internalsDependency,
+  phoneBuilds,
   sharedIsNeutral,
   specifiersOf,
   typeOnlyOf,
@@ -604,6 +605,60 @@ describe('internalsDependency', () => {
   })
 })
 
+describe('phoneBuilds', () => {
+  it('names a module of the family that a bundle of the web resolves by no react-native condition', () => {
+    const phone = { 'react-native': { import: './dist/native/x.mjs' }, import: './dist/web/x.mjs' }
+    manifest('react-core', {
+      exports: { './style/styled': './src/style/styled.ts' },
+      publishConfig: {
+        exports: {
+          './style/styled': phone,
+          './Flex': [phone],
+          './native/*': {
+            browser: null,
+            import: { types: './dist/web/*.d.mts', default: './dist/native/*.mjs' },
+          },
+        },
+      },
+    })
+    manifest('react-native', {
+      exports: { '.': './src/index.ts', './View': './src/View/index.ts' },
+    })
+    manifest('shared', { publishConfig: {}, exports: { './hidden': null, './*': './src/*.ts' } })
+    manifest('core')
+    write(
+      'react-native/dist/a.mjs',
+      [
+        'import { styled } from "@gild-ui/react-core/native/style/styled";',
+        'import { useTheme } from "@gild-ui/react-core/style/styled";',
+        'import { themes } from "@gild-ui/shared/theme/themes";',
+        'import { hidden } from "@gild-ui/shared/hidden";',
+        'import { View } from "react-native";',
+      ].join('\n')
+    )
+    write(
+      'react-native/dist/a.cjs',
+      'require("@gild-ui/react-core/Flex");\nrequire("@gild-ui/gone");\n'
+    )
+    write('react-native/dist/a.d.mts', 'import { T } from "@gild-ui/react-core/style/styled";\n')
+    write(
+      'react-native-markdown/dist/b.mjs',
+      'import "@gild-ui/react-native";\nimport "@gild-ui/react-native/View";\nimport "@gild-ui/core/theme";\n'
+    )
+    expect(
+      phoneBuilds(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-native-markdown/dist/b.mjs imports @gild-ui/core/theme, which is not published',
+      'react-native/dist/a.cjs imports @gild-ui/gone, not a package of packages/',
+      "react-native/dist/a.cjs imports @gild-ui/react-core/Flex, which a bundle of the web resolves to the web's build",
+      "react-native/dist/a.mjs imports @gild-ui/react-core/style/styled, which a bundle of the web resolves to the web's build",
+      'react-native/dist/a.mjs imports @gild-ui/shared/hidden, which is not published',
+    ])
+  })
+})
+
 describe('checkLayers', () => {
   it('runs every guard', () => {
     for (const path of HYBRID_REACT_IMPORTS) write(`react-core/src/${path}.ts`, 'export {}\n')
@@ -615,6 +670,7 @@ describe('checkLayers', () => {
       { name: 'hybrid-react-imports', problems: [] },
       { name: 'hybrid-sources', problems: [] },
       { name: 'hybrid-builds', problems: [] },
+      { name: 'phone-builds', problems: [] },
     ])
   })
 })

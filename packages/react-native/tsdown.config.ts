@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'tsdown'
 
@@ -18,6 +19,25 @@ const platform = (file: string) => fileURLToPath(new URL(`src/platform/${file}`,
 const core = (file: string) =>
   fileURLToPath(new URL(`../react-core/src/platform/${file}`, import.meta.url))
 
+// The code imports `@gild-ui/react-core/<entry>`, whose build for phones the `react-native` condition picks,
+// and a bundle of the web sets none: Expo's, over react-native-web, would take react-core's build of the
+// web, which needs the web's binding. So the built code names `@gild-ui/react-core/native/<entry>`, the
+// same build for phones by path, which every bundler resolves alike. The declarations name no
+// react-core: its types are compiled in.
+const reactCore = '"@gild-ui/react-core/'
+const phoneBuildOfReactCore = ({
+  chunks,
+}: {
+  chunks: ReadonlyArray<{ outDir: string; fileName: string }>
+}) => {
+  for (const { outDir, fileName } of chunks) {
+    const path = join(outDir, fileName)
+    const code = readFileSync(path, 'utf8')
+    if (/\.[cm]js$/.test(fileName) && code.includes(reactCore))
+      writeFileSync(path, code.replaceAll(reactCore, '"@gild-ui/react-core/native/'))
+  }
+}
+
 export default defineConfig({
   entry: Object.fromEntries(
     Object.entries(exports).map(([subpath, file]) => [
@@ -32,6 +52,7 @@ export default defineConfig({
   // types are compiled into the declarations: the props take this package's `#overrides`, and
   // `theme.components` the map `#theme-components` below.
   deps: { dts: { alwaysBundle: [/^@gild-ui\/(?:shared|react-core)/] } },
+  hooks: { 'build:done': phoneBuildOfReactCore },
   alias: {
     '@umber-style/react': core('engine.native.ts'),
     '@umber-style/styled': core('styled.native.ts'),

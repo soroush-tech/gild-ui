@@ -474,6 +474,57 @@ export const internalsDependency = (packagesDir: string): LayerCheck => ({
     }),
 })
 
+/**
+ * The packages of a phone, whose builds a bundle of the web runs too: Expo's, over react-native-web,
+ * which sets no `react-native` condition.
+ */
+export const PHONE_PACKAGES: readonly string[] = ['react-native', 'react-native-markdown']
+
+/** A module of the family by its name: the package's folder in `packages/`, and the subpath. */
+const FAMILY_MODULE = /^@gild-ui\/([^/]+)(\/.*)?$/
+
+/** Whether a target of `exports` picks a file by the `react-native` condition, at any depth (a list's too). */
+const picksByPhone = (target: ImportTarget): boolean =>
+  target !== null &&
+  typeof target === 'object' &&
+  ('react-native' in target || Object.values(target).some(picksByPhone))
+
+/**
+ * The built code of each package of `PHONE_PACKAGES` reaches a package of the family by an entry it
+ * publishes with no `react-native` condition: a bundle of the web sets none, and would take the web's
+ * build of `@gild-ui/react-core/<entry>`, whose phone's build is `@gild-ui/react-core/native/<entry>`.
+ */
+export const phoneBuilds = (packagesDir: string): LayerCheck => ({
+  name: 'phone-builds',
+  problems: PHONE_PACKAGES.flatMap((name) =>
+    codeFiles(join(packagesDir, name, 'dist'))
+      .filter((file) => !DECLARATION.test(file))
+      .flatMap((file) => {
+        const path = inside(packagesDir, file)
+        return specifiersOf(readFileSync(file, 'utf8')).flatMap((specifier) => {
+          const module = FAMILY_MODULE.exec(specifier)
+          if (module === null) return []
+          const [, folder, subpath = ''] = module
+          const manifest = join(packagesDir, folder, 'package.json')
+          if (!existsSync(manifest))
+            return [`${path} imports ${specifier}, not a package of packages/`]
+          const { exports = {}, publishConfig } = JSON.parse(readFileSync(manifest, 'utf8')) as {
+            exports?: Record<string, ImportTarget>
+            publishConfig?: { exports?: Record<string, ImportTarget> }
+          }
+          const entry = matchOf(publishConfig?.exports ?? exports, `.${subpath}`)
+          if (entry === undefined || entry[0] === null)
+            return [`${path} imports ${specifier}, which is not published`]
+          return picksByPhone(entry[0])
+            ? [
+                `${path} imports ${specifier}, which a bundle of the web resolves to the web's build`,
+              ]
+            : []
+        })
+      })
+  ),
+})
+
 /** Every guard of the layers, over the packages in `packagesDir`. */
 export const checkLayers = (packagesDir: string): LayerCheck[] => [
   sharedIsNeutral(packagesDir),
@@ -483,4 +534,5 @@ export const checkLayers = (packagesDir: string): LayerCheck[] => [
   hybridReactImports(packagesDir),
   hybridSources(packagesDir),
   hybridBuilds(packagesDir),
+  phoneBuilds(packagesDir),
 ]

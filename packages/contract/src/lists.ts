@@ -28,22 +28,27 @@ const starsOf = (packageDir: string, target: string): string[] => {
 
 /**
  * The declaration file of each entry point a package publishes, from its `publishConfig.exports`. A
- * pattern entry (`./*`) stands for each module its workspace target in `exports` matches.
+ * pattern entry (`./*`) stands for each module its workspace target in `exports` matches. A pattern
+ * with no workspace target is another path to the entries beside it, whose declarations are its own
+ * (`./native/*` of `@gild-ui/react-core`, the phone's build of each entry with no condition): it adds
+ * no entry point, and its names are read through theirs.
  */
 export const publishedDeclarations = (packageDir: string): Record<string, string> => {
   const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')) as {
-    exports: Record<string, string>
+    exports: Record<string, string | undefined>
     publishConfig: { exports: Record<string, { import: { types: string } }> }
   }
   return Object.fromEntries(
-    Object.entries(manifest.publishConfig.exports).flatMap(([entry, target]) =>
-      entry.includes('*')
-        ? starsOf(packageDir, manifest.exports[entry]).map((star) => [
+    Object.entries(manifest.publishConfig.exports).flatMap(([entry, target]) => {
+      if (!entry.includes('*')) return [[entry, join(packageDir, target.import.types)]]
+      const workspace = manifest.exports[entry]
+      return workspace === undefined
+        ? []
+        : starsOf(packageDir, workspace).map((star) => [
             entry.replace('*', star),
             join(packageDir, target.import.types.replace('*', star)),
           ])
-        : [[entry, join(packageDir, target.import.types)]]
-    )
+    })
   )
 }
 
