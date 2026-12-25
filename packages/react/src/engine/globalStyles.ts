@@ -2,9 +2,11 @@ import { css, type SerializedStyles } from '@umber-style/react'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 
 /**
- * The base reset this package owns - box-sizing, margin/table resets, and
- * theme-driven body colors. Font-family, webfont loading, and anything else
- * app-specific are app policy - compose this into your own `Global` styles array.
+ * The base reset this package owns - box-sizing, margin/table resets, the page's
+ * font on `html` from `theme.fonts.body` (which the components inherit), and
+ * theme-driven body colors. Webfont loading and anything else app-specific are
+ * app policy - compose this into your own `Global` styles array; a font of the
+ * app's own on `body`, or on `html` in a `Global` after this one, wins.
  */
 export const globalStyles = (theme: StyleTheme): SerializedStyles => css`
   *,
@@ -24,6 +26,7 @@ export const globalStyles = (theme: StyleTheme): SerializedStyles => css`
     -webkit-text-size-adjust: 100%;
     tab-size: 4;
     color-scheme: ${theme.colorScheme};
+    font-family: ${theme.fonts.body};
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;

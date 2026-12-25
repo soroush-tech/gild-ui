@@ -76,8 +76,10 @@ describe('the platform', () => {
 })
 
 describe('globalStyles', () => {
-  it("is the reset of the page, with the theme's colours on the body", () => {
-    expect(globalStyles(darkTheme as never).body).toEqual({
+  it("is the reset of the page, with the theme's font on html and its colours on the body", () => {
+    const styles = globalStyles(darkTheme as never)
+    expect(styles.html).toMatchObject({ fontFamily: darkTheme.fonts.body })
+    expect(styles.body).toEqual({
       background: darkTheme.background.primary,
       color: darkTheme.text.initial,
     })

@@ -126,7 +126,7 @@ On React Native the same `rtl()` is given to `configure` of `@gild-ui/react-nati
 
 `Global` applies app-wide CSS. Render it inside `ThemeProvider`, so what it reads resolves against the active theme. A function in `styles` is given `StyleTheme` (from `@gild-ui/react`), as every style function is: each token is the CSS variable that holds it, and `sizes`, `typography`, `layout`, `transitions`, `breakpoints`, `components` and `defaults` are their real values.
 
-`globalStyles(theme)` is the base reset the library owns: box-sizing, margin and table resets, and theme-driven body colors. Compose it into your own styles; the font family, webfont loading and everything else app-specific stay yours.
+`globalStyles(theme)` is the base reset the library owns: box-sizing, margin and table resets, the page's font on `html` from `theme.fonts.body` (which the components inherit), and theme-driven body colors. Compose it into your own styles; webfont loading and everything else app-specific stay yours. A font of your own on `body`, or on `html` in a `Global` after it, wins.
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
