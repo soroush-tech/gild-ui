@@ -55,7 +55,7 @@ nobody edits it.
   as `^<sibling's version>`, so a prerelease run points each workspace dependency at its newest
   prerelease on the same channel, and stops with "publish X first" when there is none; a
   stable run stops the same way when the dependency's version isn't on npm. `all`
-  and `gild-ui` (the family, the root `lockstep` list) order the run themselves.
+  and `gild-ui` (the family: the root `lockstep` list, plus `releaseWithFamily` - `@gild-ui/mcp`, which keeps its own version) order the run themselves.
 - A package whose target is already on npm is skipped in every channel (alpha, rc and stable), whatever
   was dispatched, with a notice - never a failure. If every package is skipped the run ends green and
   publishes nothing. A lockstep run may hold only part of the set when each missing member is already

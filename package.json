@@ -18,6 +18,9 @@
     "@gild-ui/next",
     "@gild-ui/cli"
   ],
+  "releaseWithFamily": [
+    "@gild-ui/mcp"
+  ],
   "publishAlone": [
     "@soroush.tech/ui-spec"
   ],
