@@ -96,3 +96,22 @@ export const selectThenTell =
     select(next)
     onChange?.(next)
   }
+
+/** A divider of a menu's rows. */
+interface MenuDividerRow {
+  type: 'divider'
+}
+
+/**
+ * A tab's menu: its own rows (`contextMenuItems`), then `close` - the row that closes it, with
+ * `shouldAnnounceClose` on a closable tab - last, after a divider when the tab has rows of its own. Its
+ * close button is the pointer's alone: this row is how a screen reader closes the tab by name.
+ */
+export const tabMenuRows = <Row>(
+  rows: readonly (Row | MenuDividerRow)[] | undefined,
+  close: Row | undefined
+): readonly (Row | MenuDividerRow)[] => {
+  const own = rows ?? []
+  if (close === undefined) return own
+  return own.length === 0 ? [close] : [...own, { type: 'divider' }, close]
+}

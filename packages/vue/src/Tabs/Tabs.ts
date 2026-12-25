@@ -34,6 +34,7 @@ import {
   scrollSelectedTabIntoView,
   type TabEntry,
 } from '@gild-ui/shared/dom/tabs'
+import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
 import type { TabContextMenuRequest, TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
 import {
   tabsEndContentStyles,
@@ -191,18 +192,12 @@ interface OverflowCloseOptions {
   label: string
   slotProps: TabsProps['slotProps']
   color: TabEntry['color']
-  shouldAnnounceClose: boolean
   onClose: () => void
 }
 
-// The pointer's, as a tab's is: a menu owns rows alone, and Delete closes it.
-const overflowClose = ({
-  label,
-  slotProps,
-  color,
-  shouldAnnounceClose,
-  onClose,
-}: OverflowCloseOptions) =>
+// The pointer's, as a tab's is: a menu owns rows alone. Delete closes the row's tab, and with
+// `shouldAnnounceClose` so does the Close row of its submenu.
+const overflowClose = ({ label, slotProps, color, onClose }: OverflowCloseOptions) =>
   h(Tooltip, { title: label, isInteractive: false }, () =>
     h(
       OverflowClose,
@@ -210,8 +205,7 @@ const overflowClose = ({
         ...mergeOverrides(slotProps?.overflowClose),
         type: 'button',
         color,
-        'aria-hidden': shouldAnnounceClose ? undefined : true,
-        'aria-label': shouldAnnounceClose ? label : undefined,
+        'aria-hidden': true,
         tabindex: -1,
         onClick: onClose,
       },
@@ -438,18 +432,23 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
       }
       // A hidden tab's row of the menu chooses it. A tab with a menu of its own keeps it there, as the
       // row's submenu (Right, Enter or the pointer opens it): its first row chooses the tab, its actions
-      // follow.
+      // follow - with `shouldAnnounceClose`, a closable tab's Close row last, as in the tab's own menu.
       const overflowRow = (tab: TabRowEntry) => {
         const choose = () => select(tab.value)
+        const close = () => emit('tabClose', tab.value)
         const label = () => draw(tab.label) ?? draw(tab.icon)
-        const menuItems = tab.contextMenuItems ?? []
+        const menuItems: readonly MenuItemData[] = tabMenuRows(
+          tab.contextMenuItems,
+          shouldAnnounceClose && tab.closeLabel !== undefined
+            ? { label: tab.closeLabel, onClick: close }
+            : undefined
+        )
         return h(
           MenuItem,
           {
             key: tab.value,
             value: tab.value,
             disabled: tab.disabled,
-            shouldAnnounceSecondaryAction: shouldAnnounceClose,
             onClick: choose,
           },
           {
@@ -466,8 +465,7 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
                   label: tab.closeLabel as string,
                   slotProps,
                   color: selectedColor,
-                  shouldAnnounceClose,
-                  onClose: () => emit('tabClose', tab.value),
+                  onClose: close,
                 }),
             }),
           }

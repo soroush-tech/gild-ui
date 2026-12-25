@@ -366,15 +366,29 @@ describe('Tab', () => {
     expect(onTabClose).toHaveBeenCalledTimes(3)
   })
 
-  it('names its close button with `shouldAnnounceClose`', () => {
+  it("keeps its close button the pointer's with `shouldAnnounceClose`: Close joins its menu", async () => {
+    const onTabClose = vi.fn()
     mountThemed(() =>
-      h(Tabs, { value: 'a', shouldAnnounceClose: true }, () =>
-        h(Tab, { value: 'a', label: 'A', closeLabel: 'Close A' })
-      )
+      h(Tabs, { value: 'a', shouldAnnounceClose: true, onTabClose }, () => [
+        h(Tab, { value: 'a', label: 'A', closeLabel: 'Close A' }),
+        h(Tab, { value: 'b', label: 'B' }),
+      ])
     )
     const close = must(document.querySelector<HTMLElement>('[data-tab-close]'))
-    expect(close.getAttribute('aria-hidden')).toBeNull()
-    expect(close.getAttribute('aria-label')).toBe('Close A')
+    expect(close.getAttribute('aria-hidden')).toBe('true')
+    expect(close.getAttribute('aria-label')).toBeNull()
+    // A closable tab opens a menu of its Close row alone; no button of the pointer's opens it.
+    expect(tab('A').getAttribute('aria-haspopup')).toBe('menu')
+    expect(tab('A').getAttribute('aria-keyshortcuts')).toBe('Delete Shift+F10')
+    expect(document.querySelector('[data-tab-menu]')).toBeNull()
+    expect(tab('B').hasAttribute('aria-haspopup')).toBe(false)
+    tab('A').focus()
+    key(tab('A'), 'ContextMenu')
+    await settle()
+    const rows = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    expect(rows.map((element) => element.textContent?.trim())).toEqual(['Close A'])
+    rows[0].click()
+    expect(onTabClose).toHaveBeenCalledWith('a')
   })
 })
 
@@ -484,6 +498,22 @@ describe("a tab's menu", () => {
     expect(rename).toHaveBeenCalledTimes(1)
     expect(menu()).toBeNull()
     expect(document.activeElement).toBe(tab('Light'))
+  })
+
+  it('ends the menu with a Close row, after a divider, with `shouldAnnounceClose`', async () => {
+    const onTabClose = vi.fn()
+    mountMenu({ shouldAnnounceClose: true, onTabClose })
+    menuButton().click()
+    await settle()
+    const rows = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    expect(rows.map((element) => element.textContent?.trim())).toEqual([
+      'Rename',
+      'Delete',
+      'Close Light',
+    ])
+    expect(must(menu()).querySelectorAll('[role="separator"]')).toHaveLength(2)
+    row('Close Light').click()
+    expect(onTabClose).toHaveBeenCalledWith('light')
   })
 
   it('leaves a tab with no rows without a menu, and its keys to the tab', () => {
@@ -821,14 +851,23 @@ describe('Tabs with an overflow menu', () => {
     expect(onTabClose).toHaveBeenCalledTimes(2)
   })
 
-  it('names the close buttons of the menu with `shouldAnnounceClose`, and measures on a resize', async () => {
+  it("keeps a row's close button the pointer's with `shouldAnnounceClose`: Close is in its submenu, and measures on a resize", async () => {
     layOut(250, 100)
     const observer = observe()
-    const wrapper = mountMenu({ shouldAnnounceClose: true, onTabClose: vi.fn() })
+    const onTabClose = vi.fn()
+    const wrapper = mountMenu({ shouldAnnounceClose: true, onTabClose })
     await settle()
     more().click()
     await settle()
-    expect(document.querySelector('[aria-label="Close C"]')).not.toBeNull()
+    const close = must(row('C').parentElement?.querySelector<HTMLElement>('button[tabindex="-1"]'))
+    expect(close.getAttribute('aria-hidden')).toBe('true')
+    expect(document.querySelector('[aria-label="Close C"]')).toBeNull()
+    expect(row('C').getAttribute('aria-haspopup')).toBe('menu')
+    row('C').focus()
+    await settle()
+    expect(rowIn('C')).toBeDefined()
+    rowIn('Close C').click()
+    expect(onTabClose).toHaveBeenCalledWith('c')
     observer.calls.forEach((call) => call())
     wrapper.unmount()
     expect(observer.disconnect).toHaveBeenCalled()

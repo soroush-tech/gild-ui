@@ -383,16 +383,40 @@ describe('Tab', () => {
     expect(onTabClose).toHaveBeenCalledWith('one')
   })
 
-  it('shows the close button of the selected tab, and names it when announced', () => {
+  it("keeps the close button as it is with shouldAnnounceClose, and puts a Close row in the tab's menu", () => {
+    const onTabClose = vi.fn()
     renderThemed(
-      row({ closeLabel: 'Close One' }, { defaultValue: 'one', shouldAnnounceClose: true })
+      row(
+        { closeLabel: 'Close One' },
+        { defaultValue: 'one', shouldAnnounceClose: true, onTabClose }
+      )
     )
-    expect(platform.hostProps('close')['aria-label']).toBe('Close One')
-    expect(platform.hostProps('close')['aria-hidden']).toBeUndefined()
-    expect(platform.painted('close')).toMatchObject({ opacity: 1 })
+    expect(platform.hostProps('close')['aria-label']).toBe(
+      platform.select({ web: undefined, native: 'Close One' })
+    )
+    expect(platform.hostProps('close')['aria-hidden']).toBe(
+      platform.select<unknown>({ web: 'true', native: undefined })
+    )
+    // A closable tab has a menu of its Close row alone, and no button that opens it.
+    expect(screen.queryByTestId('menu-button')).toBeNull()
+    expect(platform.hostProps('one')['aria-haspopup']).toBe(
+      platform.select({ web: 'menu', native: undefined })
+    )
+    expect(platform.hostProps('one')['aria-keyshortcuts']).toBe(
+      platform.select({ web: 'Delete Shift+F10', native: undefined })
+    )
+    overlay.contextPress('one', { top: 120, left: 40 })
+    expect(screen.queryByText('Rename')).toBeNull()
+    expect(screen.getByText('Close One')).toBeTruthy()
+    // A row is chosen by a click on the web; a phone's rows are its menu's own.
+    platform.select({
+      web: () => fireEvent.click(screen.getByText('Close One')),
+      native: () => {},
+    })()
+    expect(onTabClose).toHaveBeenCalledTimes(platform.select({ web: 1, native: 0 }))
   })
 
-  it('shows the close button of the selected tab not announced, and leaves the others unseen', () => {
+  it('shows the close button of the selected tab, and leaves the others unseen', () => {
     const { unmount } = renderThemed(row({ closeLabel: 'Close One' }, { defaultValue: 'one' }))
     expect(platform.painted('close')).toMatchObject(
       platform.select<Record<string, unknown>>({
@@ -402,7 +426,12 @@ describe('Tab', () => {
     )
     unmount()
     renderThemed(row({ closeLabel: 'Close One' }, { shouldAnnounceClose: true }))
-    expect(platform.painted('close')).toMatchObject({ opacity: 0 })
+    expect(platform.painted('close')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { visibility: 'hidden' },
+        native: { opacity: 0 },
+      })
+    )
   })
 
   it('closes the focused tab by Delete and by a middle click, on the web', () => {

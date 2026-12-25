@@ -15,7 +15,7 @@ import { alpha, styled } from '@gild-ui/react-core/style/styled'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { TabIndexContext, useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
-import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
 import { Icon } from '../Icon'
 import { TabLayoutContext, type TabLayoutEvent } from './TabLayoutContext'
 
@@ -165,9 +165,6 @@ const TabMenuButton = styled('button', {
   shouldForwardProp: tabShouldForwardProp,
 })<Pick<Look, 'color' | 'isSelected'>>(buttonLook)
 
-/** A tab with no menu. */
-const NO_MENU_ITEMS: readonly MenuItemData[] = []
-
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
 /**
@@ -242,9 +239,18 @@ export function Tab({
   const handleFocus = () => {
     if (tabs.shouldSelectOnFocus && !disabled && !isSelected) select(value)
   }
-  // The tab's menu opens where the finger is: a long press of the tab, or a press of its button.
-  const menuItems = contextMenuItems ?? NO_MENU_ITEMS
+  // The tab's menu opens where the finger is: a long press of the tab, or a press of its button. With
+  // `shouldAnnounceClose` a closable tab's menu ends with a row that closes it.
+  const close = () => tabs.onTabClose?.(value)
+  const menuItems = tabMenuRows(
+    contextMenuItems,
+    tabs.shouldAnnounceClose && closeLabel !== undefined
+      ? { label: closeLabel, onClick: close }
+      : undefined
+  )
   const hasMenu = menuItems.length > 0
+  // The button beside the tab opens its own rows; its close button is beside it.
+  const hasMenuButton = (contextMenuItems?.length ?? 0) > 0
   // A press and a long press both tell where the finger is, in the window.
   const openMenu = ({ nativeEvent }: { nativeEvent: { pageX: number; pageY: number } }) =>
     tabs.openContextMenu({
@@ -293,7 +299,7 @@ export function Tab({
         )}
         {!isIconFirst && iconSlot}
       </TabLabel>
-      {hasMenu && (
+      {hasMenuButton && (
         <TabMenuButton
           {...mergeOverrides(slotProps?.contextMenuButton)}
           color={color}
@@ -318,7 +324,7 @@ export function Tab({
           // Unseen on the other tabs: neither pressed nor read there.
           aria-hidden={isSelected ? undefined : true}
           disabled={!isSelected}
-          onClick={() => tabs.onTabClose?.(value)}
+          onClick={close}
         >
           <Icon name="close" size="sm" color={textColor ?? 'primary'} />
         </TabClose>

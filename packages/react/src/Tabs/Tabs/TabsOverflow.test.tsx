@@ -118,18 +118,29 @@ describe('Tabs with overflowBehavior="menu"', () => {
     expect(onTabClose).toHaveBeenCalledWith('b')
   })
 
-  it("names a closable tab's close button in the menu with shouldAnnounceClose", () => {
+  it("keeps a row's close button the pointer's with shouldAnnounceClose: Close is in its submenu", () => {
     const onTabClose = vi.fn()
-    const { remeasure } = renderRow({ onTabClose, shouldAnnounceClose: true })
+    const onChange = vi.fn()
+    const { remeasure } = renderRow({ onTabClose, onChange, shouldAnnounceClose: true })
     measure(150)
     remeasure()
     openMenu()
-    const close = screen.getByRole('button', { name: 'Close Beta' })
-    expect(close).not.toHaveAttribute('aria-hidden')
-    expect(close).toHaveAttribute('tabindex', '-1')
-    expect(screen.getByRole('menuitem', { name: 'Beta' })).not.toContainElement(close)
-    fireEvent.click(close)
+    const [row] = screen.getAllByRole('menuitem', { name: 'Beta' })
+    const close = row!.parentElement!.querySelector<HTMLButtonElement>('button[tabindex="-1"]')!
+    expect(close).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByRole('button', { name: 'Close Beta' })).toBeNull()
+    // The closable tab's row opens a submenu: the tab, then its Close row.
+    expect(row).toHaveAttribute('aria-haspopup', 'menu')
+    fireEvent.pointerMove(row!)
+    const submenu = screen.getByRole('menu', { name: 'Beta' })
+    expect(
+      within(submenu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent)
+    ).toEqual(['Beta', 'Close Beta'])
+    fireEvent.click(within(submenu).getByRole('menuitem', { name: 'Close Beta' }))
     expect(onTabClose).toHaveBeenCalledWith('b')
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it("closes a closable tab's row with Delete, and leaves the others", () => {

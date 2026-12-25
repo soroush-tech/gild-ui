@@ -678,6 +678,34 @@ describe('Tab', () => {
     expect(onTabClose).toHaveBeenCalledWith('a')
   })
 
+  it("puts a Close row in a closable tab's long-press menu with shouldAnnounceClose, its button as it was", () => {
+    const onTabClose = vi.fn()
+    render(
+      <ThemeProvider theme={darkTheme}>
+        <PortalHost>
+          {row({ defaultValue: 'a', onTabClose, shouldAnnounceClose: true }, [
+            tab('a', { closeLabel: 'Close A', slotProps: { close: { 'data-testid': 'close-a' } } }),
+            tab('b'),
+          ])}
+        </PortalHost>
+      </ThemeProvider>
+    )
+    const rows = () => hostsOf('Pressable').filter((props) => props.role === 'menuitem')
+    expect(hostProps('close-a')).toMatchObject({ role: 'button', 'aria-label': 'Close A' })
+    // No button opens a menu of the Close row alone: the close button is beside the tab.
+    expect(
+      hostsOf('Pressable').filter(
+        (props) => props['aria-label'] === undefined && props.role === 'button'
+      )
+    ).toHaveLength(0)
+    expect(typeof hostProps('b').onLongPress).toBe('undefined')
+    act(() => call('a', 'onLongPress', { nativeEvent: { pageX: 40, pageY: 120 } }))
+    expect(rows()).toHaveLength(1)
+    expect(hostsOf('Text').some((props) => props.children === 'Close A')).toBe(true)
+    act(() => call(rows()[0], 'onPress', {}))
+    expect(onTabClose).toHaveBeenCalledWith('a')
+  })
+
   it('closes nothing without a listener', () => {
     renderThemed(
       row({ defaultValue: 'a' }, [

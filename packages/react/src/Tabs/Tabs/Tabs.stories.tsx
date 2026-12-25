@@ -314,6 +314,19 @@ export const Closable: Story = {
   render: (args) => <EditorTabs {...args} />,
 }
 
+// With `shouldAnnounceClose` the close buttons stay the pointer's, and a closable tab's menu ends with a
+// Close row named by its `closeLabel`: Shift+F10 on the focused tab, then Close.
+export const ClosableAnnounced: Story = {
+  args: { variant: 'boxed', size: 'sm', shouldAnnounceClose: true },
+  render: (args) => <EditorTabs {...args} />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body)
+    page.getByRole('tab', { name: 'Card' }).focus()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    await expect(await page.findByRole('menuitem', { name: 'Close Card' })).toBeVisible()
+  },
+}
+
 // Each tab's own menu, from its button or Shift+F10 on the focused tab, drawn by the row outside the
 // tablist.
 const themeActions: MenuItemData[] = [

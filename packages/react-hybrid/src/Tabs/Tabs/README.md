@@ -63,8 +63,9 @@ the indicator too.
   Delete have no form, and `shouldSelectOnFocus` acts only on the focus of a hardware keyboard or a switch
   device. A press selects a tab (after its `onClick`); a finger holding it tints it.
 - **Decision: a closable tab closes by its button.** A phone has no Delete key or middle click, so the close
-  button of the selected tab is always a named button (`closeLabel`) a screen reader finds, and
-  `shouldAnnounceClose` changes nothing. On the other tabs it keeps its room, unseen, neither pressed nor
+  button of the selected tab is always a named button (`closeLabel`) a screen reader finds;
+  `shouldAnnounceClose` adds a Close row to the tab's menu (a long press), as on the web, and leaves the
+  button as it is. On the other tabs it keeps its room, unseen, neither pressed nor
   read: select a tab to close it. A long press shows its label, as the web's tooltip does.
 - **Decision: a navigation is buttons and links.** With `as="nav"` each tab is a `button` (a `link` with
   `href`, which a press opens in the system after `onClick`, unless it called `preventDefault()`), its current

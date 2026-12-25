@@ -114,23 +114,24 @@ describe('closable tabs', () => {
     expect(tab('Canvas')).not.toHaveAttribute('aria-keyshortcuts')
   })
 
-  it('names the close button for assistive technology with shouldAnnounceClose - beside the tab, out of the tab order', () => {
+  it("keeps the close button the pointer's with shouldAnnounceClose: Close joins the tab's menu", () => {
     const onTabClose = vi.fn()
     renderEditor({ shouldAnnounceClose: true, onTabClose })
-    const button = screen.getByRole('button', { name: 'Close Button' })
-    expect(button).toBe(close('Close Button'))
-    expect(button).not.toHaveAttribute('aria-hidden')
-    expect(button).toHaveAttribute('tabindex', '-1')
-    // Not inside the tab: nothing interactive is nested in it.
-    expect(tab('Button')).not.toContainElement(button)
-    expect(button.parentElement).toHaveAttribute('role', 'presentation')
-    // A tab with no closeLabel has none, and the others are named too.
-    expect(screen.getAllByRole('button')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'Close Card' })).toBeInTheDocument()
-    fireEvent.click(button)
+    expect(close('Close Button')).toHaveAttribute('aria-hidden', 'true')
+    expect(close('Close Button')).toHaveAttribute('tabindex', '-1')
+    expect(screen.queryByRole('button')).toBeNull()
+    // A closable tab opens a menu of its own, holding its Close row; no button of the pointer's opens it.
+    expect(tab('Button')).toHaveAttribute('aria-haspopup', 'menu')
+    expect(tab('Button')).toHaveAttribute('aria-keyshortcuts', 'Delete Shift+F10')
+    expect(tab('Button').parentElement!.querySelector('[data-tab-menu]')).toBeNull()
+    expect(tab('Canvas')).not.toHaveAttribute('aria-haspopup')
+    tab('Button').focus()
+    fireEvent.keyDown(tab('Button'), { key: 'F10', shiftKey: true })
+    const rows = screen.getAllByRole('menuitem')
+    expect(rows.map((row) => row.textContent)).toEqual(['Close Button'])
+    fireEvent.click(rows[0]!)
     expect(onTabClose).toHaveBeenCalledWith('button')
-    // Delete still closes the focused tab.
-    expect(tab('Button')).toHaveAttribute('aria-keyshortcuts', 'Delete')
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 
   it('shows the close button on the selected tab, keeping its room on the others', () => {
@@ -283,6 +284,20 @@ describe("a tab's menu", () => {
     expect(rename).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('menu')).toBeNull()
     expect(tab('Light')).toHaveFocus()
+  })
+
+  it('ends the menu with a Close row, after a divider, with shouldAnnounceClose', () => {
+    const onTabClose = vi.fn()
+    renderMenu({ shouldAnnounceClose: true, onTabClose })
+    fireEvent.click(menuButton('Light'))
+    expect(screen.getAllByRole('menuitem').map((row) => row.textContent)).toEqual([
+      'Rename',
+      'Delete',
+      'Close Light',
+    ])
+    expect(menu().querySelectorAll('[role="separator"]')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Close Light' }))
+    expect(onTabClose).toHaveBeenCalledWith('light')
   })
 
   it('leaves a tab with no rows without a menu, and other keys to the tab', () => {

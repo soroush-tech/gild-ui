@@ -2,6 +2,7 @@ import { defineComponent, h, inject, type SlotsType } from 'vue'
 import { dir, keep } from '@umber-style/rtl'
 import { isContextMenuKey } from '@gild-ui/shared/dom/menu'
 import { tabMenuPoint } from '@gild-ui/shared/dom/tabs'
+import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
 import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 import {
   tabCloseStyles,
@@ -53,9 +54,6 @@ const TabMenuButton = styled('button', {
 })<TabCloseStyleProps>(tabCloseStyles)
 
 const IconSlot = styled('span', { name: 'Tab', slot: 'icon', label: 'TabIcon' })(tabIconStyles)
-
-/** A tab with no menu. */
-const NO_MENU_ITEMS: readonly MenuItemData[] = []
 
 /**
  * @description One tab of a `Tabs`. In a `tablist` it is a `tab` with `aria-selected` and
@@ -110,8 +108,16 @@ export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlot
         if (isClosable && event.button === 1) close()
       }
       // The tab's menu opens from the focused tab: its row draws it, which gives the focus back to it.
-      const menuItems = props.contextMenuItems ?? NO_MENU_ITEMS
+      // With `shouldAnnounceClose` a closable tab's menu ends with a row that closes it.
+      const menuItems: readonly MenuItemData[] = tabMenuRows(
+        props.contextMenuItems,
+        tabs.shouldAnnounceClose && isClosable
+          ? { label: props.closeLabel, onClick: close }
+          : undefined
+      )
       const hasMenu = menuItems.length > 0
+      // The pointer's button opens the tab's own rows; its close button is beside it.
+      const hasMenuButton = (props.contextMenuItems?.length ?? 0) > 0
       const openMenu = (point: PopoverPosition) => {
         document.getElementById(tabs.getTabId(value))?.focus()
         tabs.openContextMenu({ items: menuItems, label: props.contextMenuLabel, point })
@@ -209,7 +215,7 @@ export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlot
               isIconFirst ? null : icon,
             ]
           ),
-          hasMenu
+          hasMenuButton
             ? // The pointer's, as the close button is: hidden from assistive technology and out of
               // the tab order, as a tablist owns tabs alone - Shift+F10 on the focused tab opens the
               // same menu.
@@ -219,7 +225,6 @@ export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlot
                   {
                     ...mergeOverrides(slotProps?.contextMenuButton),
                     type: 'button',
-                    isAnnounced: false,
                     'aria-hidden': true,
                     tabindex: -1,
                     'data-tab-menu': true,
@@ -232,19 +237,17 @@ export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlot
               )
             : null,
           isClosable
-            ? // Out of the tab order. The pointer's alone - hidden from assistive technology, with
-              // Delete closing the focused tab (`aria-keyshortcuts`) - or, with `shouldAnnounceClose`,
-              // a button named by `closeLabel`: a sibling of the tab, so nothing interactive is
-              // inside it. Its label is shown as a hint, by a tooltip that holds nothing to use.
+            ? // The pointer's alone: out of the tab order and hidden from assistive technology, as a
+              // tablist owns tabs alone. Delete closes the focused tab (`aria-keyshortcuts`), and with
+              // `shouldAnnounceClose` so does the Close row of its menu (Shift+F10). Its label is shown
+              // as a hint, by a tooltip that holds nothing to use.
               h(Tooltip, { title: props.closeLabel, isInteractive: false }, () =>
                 h(
                   TabClose,
                   {
                     ...mergeOverrides(slotProps?.close),
                     type: 'button',
-                    isAnnounced: tabs.shouldAnnounceClose,
-                    'aria-hidden': tabs.shouldAnnounceClose ? undefined : true,
-                    'aria-label': tabs.shouldAnnounceClose ? props.closeLabel : undefined,
+                    'aria-hidden': true,
                     tabindex: -1,
                     'data-tab-close': true,
                     color,

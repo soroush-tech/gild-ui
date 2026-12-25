@@ -1,6 +1,6 @@
 import { createElement, createRef, type ComponentType } from 'react'
 import { resetForTests } from 'umber-style/testing'
-import { act, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { TabsActions } from '@gild-ui/shared/props/Tabs'
 import { hostsOf } from '#react-native-stand-in'
@@ -694,7 +694,7 @@ describe('the menu of the tabs that do not fit', () => {
     expect(onSelect).toHaveBeenCalledWith('b')
   })
 
-  it("closes a closable tab by its row's button, the pointer's unless announced", () => {
+  it("closes a closable tab by its row's button, the pointer's even announced", () => {
     const onTabClose = vi.fn()
     const { unmount } = renderThemed(menu({ onTabClose }))
     platform.press('more')
@@ -706,10 +706,35 @@ describe('the menu of the tabs that do not fit', () => {
     unmount()
     renderThemed(menu({ shouldAnnounceClose: true, orientation: 'vertical' }))
     platform.press('more')
-    expect(platform.hostProps('close b')['aria-label']).toBe('Close B')
+    expect(platform.hostProps('close b')['aria-label']).toBeUndefined()
+    expect(platform.hostProps('close b')['aria-hidden']).toBe(
+      platform.select<unknown>({ web: 'true', native: true })
+    )
     expect(platform.painted('more')).toMatchObject({ minHeight: 40 })
     // With no one to tell, a press does nothing.
     platform.press('close b')
+  })
+
+  it("ends a closable row's submenu with its Close row with shouldAnnounceClose", () => {
+    const onTabClose = vi.fn()
+    const onSelect = vi.fn()
+    renderThemed(menu({ shouldAnnounceClose: true, onTabClose, onSelect }))
+    platform.press('more')
+    // The row that cannot close has no submenu.
+    expect(platform.hostProps('row c')['aria-haspopup']).toBeUndefined()
+    expect(platform.hostProps('row b')['aria-haspopup']).toBe('menu')
+    platform.press('row b')
+    expect(screen.getAllByTestId('row undefined').map((row) => row.textContent)).toEqual([
+      'B',
+      'Close B',
+    ])
+    // Its rows have no value of their own: the web clicks the last, Close.
+    platform.select({
+      web: () => fireEvent.click(screen.getAllByTestId('row undefined')[1]!),
+      native: () => {},
+    })()
+    expect(onTabClose).toHaveBeenCalledTimes(platform.select({ web: 1, native: 0 }))
+    expect(onSelect).not.toHaveBeenCalled()
   })
 
   // A tab with a menu of its own: a row's value is the menu's, never a tab's.

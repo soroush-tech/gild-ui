@@ -89,3 +89,21 @@ export const Closable: Story = {
     </Tabs>
   ),
 }
+
+// With `shouldAnnounceClose` the close buttons stay the pointer's on the web, and a closable tab's menu
+// ends with a Close row named by its `closeLabel`: Shift+F10 on the focused tab, then Close.
+export const ClosableAnnounced: Story = {
+  args: { variant: 'enclosed', shouldAnnounceClose: true },
+  render: (args) => (
+    <Tabs {...args} onTabClose={() => {}}>
+      <Tab value="canvas" label="Canvas" closeLabel="Close Canvas" />
+      <Tab value="system" label="Design system" closeLabel="Close Design system" />
+    </Tabs>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body)
+    page.getByRole('tab', { name: 'Canvas' }).focus()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    await expect(await page.findByRole('menuitem', { name: 'Close Canvas' })).toBeVisible()
+  },
+}

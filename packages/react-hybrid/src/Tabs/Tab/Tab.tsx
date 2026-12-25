@@ -47,7 +47,7 @@ import {
   type TabStyleProps,
 } from './Tab.styles'
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
-import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
 import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 
 const TabRoot = styled(BaseView, {
@@ -75,9 +75,6 @@ const TabMenuButton = styled(BasePressable, {
   label: 'TabContextMenuButton',
   shouldForwardProp: tabShouldForwardProp,
 })<TabCloseStyleProps>(...tabCloseStyles)
-
-/** A tab with no menu. */
-const NO_MENU_ITEMS: readonly MenuItemData[] = []
 
 const TabClose = styled(BasePressable, {
   name: 'Tab',
@@ -108,20 +105,12 @@ const tabSemantics = (
 
 /**
  * The close button: the pointer's alone on the web, hidden from assistive technology (Delete closes the
- * focused tab), or when it `isAnnounced` a button named by `closeLabel`; on a phone, which has no Delete
- * key, always a named button, on the selected tab alone.
+ * focused tab, and with `shouldAnnounceClose` the Close row of its menu); on a phone, which has no
+ * Delete key, a named button, on the selected tab alone.
  */
-const closeButtonProps = (
-  isAnnounced: boolean | undefined,
-  closeLabel: TabProps['closeLabel'],
-  isSelected: boolean
-) =>
+const closeButtonProps = (closeLabel: TabProps['closeLabel'], isSelected: boolean) =>
   select({
-    web: {
-      'aria-hidden': isAnnounced ? undefined : true,
-      'aria-label': isAnnounced ? closeLabel : undefined,
-      tabIndex: -1,
-    },
+    web: { 'aria-hidden': true, tabIndex: -1 },
     native: {
       'aria-label': closeLabel,
       'aria-hidden': isSelected ? undefined : true,
@@ -218,9 +207,15 @@ export function Tab({
   // The tab's menu opens from the tab, which has the focus then: its row draws it, which gives the
   // focus back to the tab. Shift+F10, the context-menu key and a right click on the web, a long press
   // on a phone - after the tab's own keys.
+  // With `shouldAnnounceClose` a closable tab's menu ends with a row that closes it.
   const labelRef = useRef<unknown>(null)
-  const menuItems = contextMenuItems ?? NO_MENU_ITEMS
+  const menuItems = tabMenuRows(
+    contextMenuItems,
+    tabs.shouldAnnounceClose && isClosable ? { label: closeLabel, onClick: close } : undefined
+  )
   const hasMenu = menuItems.length > 0
+  // The button beside the tab opens its own rows; its close button is beside it.
+  const hasMenuButton = (contextMenuItems?.length ?? 0) > 0
   const openMenu = (point: PopoverPosition) => {
     focusNode(labelRef.current)
     tabs.openContextMenu({ items: menuItems, label: contextMenuLabel, point })
@@ -247,8 +242,7 @@ export function Tab({
   }
 
   const semantics = tabSemantics(tabs, value, isSelected)
-  const isAnnounced = tabs.shouldAnnounceClose
-  const closeProps = closeButtonProps(isAnnounced, closeLabel, isSelected)
+  const closeProps = closeButtonProps(closeLabel, isSelected)
 
   const iconSlot =
     icon == null ? null : (
@@ -309,14 +303,13 @@ export function Tab({
           {!isIconFirst && iconSlot}
         </TabLabel>
       </TextScope>
-      {hasMenu && (
+      {hasMenuButton && (
         // A sibling of the tab, as the close button is. Its label is shown as a hint, by a tooltip that
         // holds nothing to use (a long press on a phone).
         <Tooltip title={contextMenuLabel} isInteractive={false}>
           <TabMenuButton
             {...mergeOverrides(slotProps?.contextMenuButton)}
             {...menuButtonProps(contextMenuLabel, isSelected)}
-            isAnnounced={false}
             data-tab-menu
             color={color}
             isSelected={isSelected}
@@ -333,7 +326,6 @@ export function Tab({
           <TabClose
             {...mergeOverrides(slotProps?.close)}
             {...closeProps}
-            isAnnounced={isAnnounced}
             data-tab-close
             color={color}
             isSelected={isSelected}

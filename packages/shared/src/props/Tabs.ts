@@ -75,11 +75,12 @@ export interface TabsValueOwnProps {
  */
 export interface TabsOwnProps extends TabsValueOwnProps {
   /**
-   * Names each closable tab's close button for assistive technology - and the one in the overflow
-   * menu - by its `closeLabel`, so it is a button a screen reader finds and presses by name, still
-   * out of the tab order. It is a sibling of the tab, not inside it, so a tablist of tabs and their
-   * close buttons is read as one. Without it, the button is the pointer's alone and Delete closes
-   * the focused tab. Default: `false`.
+   * Gives each closable tab a Close row, named by its `closeLabel`, at the end of its menu (after a
+   * divider when it has `contextMenuItems`; a tab with none gets a menu of the Close row alone): a
+   * keyboard or screen-reader user closes the tab with Shift+F10 -> Close, and in the overflow menu from
+   * its row's submenu. The close button stays the pointer's either way - hidden from assistive
+   * technology, out of the tab order, as a tablist owns tabs alone - and Delete still closes the
+   * focused tab. Default: `false`.
    */
   shouldAnnounceClose?: boolean
   /** `'nav'` makes it a navigation of links or buttons (`aria-current="page"`) rather than a `tablist`. Default: `'div'`. */
@@ -156,7 +157,7 @@ export interface TabsContextValue<Items = unknown> {
   select: (value: TabValue) => void
   /** Asked to close a closable tab. */
   onTabClose?: (value: TabValue) => void
-  /** The close buttons are named buttons, out of the tab order, rather than the pointer's alone. */
+  /** A closable tab's menu ends with a Close row, named by its `closeLabel`. */
   shouldAnnounceClose: boolean
   /**
    * Opens a tab's menu. The row draws it after its list of tabs, never inside it: a `tablist` owns

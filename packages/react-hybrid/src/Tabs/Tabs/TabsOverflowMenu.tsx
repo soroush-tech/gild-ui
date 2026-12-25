@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { deleteOverflowRow, type TabEntry } from '@gild-ui/shared/dom/tabs'
+import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
 import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 import type { TabValue, TabsOrientation } from '@gild-ui/shared/props/Tabs'
 import { tabsShouldForwardProp } from '@gild-ui/shared/styles/Tabs'
@@ -47,6 +48,7 @@ export interface TabsOverflowMenuProps {
   onSelect: (value: TabValue) => void
   /** Asked to close a closable tab. */
   onTabClose?: (value: TabValue) => void
+  /** A closable tab's submenu ends with its Close row. */
   shouldAnnounceClose: boolean
   /** Names the button that opens the menu. */
   overflowLabel?: string
@@ -96,8 +98,15 @@ export function TabsOverflowMenu({
       >
         {hidden.map((tab) => {
           const choose = () => onSelect(tab.value)
+          const close = () => onTabClose?.(tab.value)
           const label = tab.label ?? tab.icon
-          const menuItems = tab.contextMenuItems ?? []
+          // With `shouldAnnounceClose`, a closable tab's Close row last, as in the tab's own menu.
+          const menuItems = tabMenuRows(
+            tab.contextMenuItems,
+            shouldAnnounceClose && tab.closeLabel !== undefined
+              ? { label: tab.closeLabel, onClick: close }
+              : undefined
+          )
           return (
             <MenuItem
               key={tab.value}
@@ -111,18 +120,17 @@ export function TabsOverflowMenu({
                   />
                 )
               }
-              shouldAnnounceSecondaryAction={shouldAnnounceClose}
               secondaryAction={
                 tab.closeLabel === undefined ? undefined : (
-                  // The pointer's, as a tab's is: a menu owns rows alone, and Delete closes it.
+                  // The pointer's, as a tab's is: a menu owns rows alone. Delete closes the row's tab,
+                  // and with `shouldAnnounceClose` so does the Close row of its submenu.
                   <Tooltip title={tab.closeLabel} isInteractive={false}>
                     <OverflowClose
                       {...mergeOverrides(slotProps?.overflowClose)}
                       color={color}
-                      aria-hidden={shouldAnnounceClose ? undefined : true}
-                      aria-label={shouldAnnounceClose ? tab.closeLabel : undefined}
+                      aria-hidden
                       focusable={false}
-                      onClick={() => onTabClose?.(tab.value)}
+                      onClick={close}
                     >
                       <Icon name="close" size="0.75rem" color="inherit" />
                     </OverflowClose>

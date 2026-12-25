@@ -6,12 +6,12 @@ import { Tooltip } from '#src/Tooltip'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
-import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { TabIndexContext, useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import { dir, keep } from '@umber-style/rtl'
 import { isContextMenuKey } from '@gild-ui/shared/dom/menu'
 import { tabMenuPoint } from '@gild-ui/shared/dom/tabs'
+import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
 import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 import {
   tabCloseStyles,
@@ -55,9 +55,6 @@ const TabMenuButton = styled('button', {
   shouldForwardProp,
 })<TabCloseStyleProps>(tabCloseStyles)
 
-/** A tab with no menu. */
-const NO_MENU_ITEMS: readonly MenuItemData[] = []
-
 const IconSlot = styled('span', { name: 'Tab', slot: 'icon', label: 'TabIcon' })(tabIconStyles)
 
 /**
@@ -66,7 +63,8 @@ const IconSlot = styled('span', { name: 'Tab', slot: 'icon', label: 'TabIcon' })
  * (`Tabs as="nav"`) a button or link marked `aria-current="page"` when it is the current
  * one. It takes one `icon`, which `iconPosition` places on a side of its label. Its menu
  * (`contextMenuItems`) opens from a button beside it, the pointer's, and from the focused tab by
- * Shift+F10 or the context-menu key; its row draws it, outside the `tablist`.
+ * Shift+F10 or the context-menu key; its row draws it, outside the `tablist`. Its close button is the
+ * pointer's: with `shouldAnnounceClose` on its row, a row named by `closeLabel` closes it from its menu.
  */
 export function Tab({
   value: valueProp,
@@ -145,9 +143,15 @@ export function Tab({
   }
 
   // The tab's menu opens from the focused tab: its row draws it, which gives the focus back to the tab.
+  // With `shouldAnnounceClose` a closable tab's menu ends with a row that closes it.
   const labelRef = useRef<HTMLButtonElement>(null)
-  const menuItems = contextMenuItems ?? NO_MENU_ITEMS
+  const menuItems = tabMenuRows(
+    contextMenuItems,
+    tabs.shouldAnnounceClose && isClosable ? { label: closeLabel, onClick: close } : undefined
+  )
   const hasMenu = menuItems.length > 0
+  // The pointer's button opens the tab's own rows; its close button is beside it.
+  const hasMenuButton = (contextMenuItems?.length ?? 0) > 0
   const openMenu = (point: PopoverPosition) => {
     labelRef.current?.focus()
     tabs.openContextMenu({ items: menuItems, label: contextMenuLabel, point })
@@ -236,14 +240,13 @@ export function Tab({
         {label}
         {!isIconFirst && iconSlot}
       </TabLabel>
-      {hasMenu && (
+      {hasMenuButton && (
         // The pointer's, as the close button is: hidden from assistive technology and out of the tab
         // order, as a tablist owns tabs alone - Shift+F10 on the focused tab opens the same menu.
         <Tooltip title={contextMenuLabel} isInteractive={false}>
           <TabMenuButton
             {...slotProps?.contextMenuButton}
             type="button"
-            isAnnounced={false}
             aria-hidden
             tabIndex={-1}
             data-tab-menu
@@ -258,17 +261,15 @@ export function Tab({
         </Tooltip>
       )}
       {isClosable && (
-        // Out of the tab order. The pointer's alone - hidden from assistive technology, with Delete
-        // closing the focused tab (`aria-keyshortcuts`) - or, with `shouldAnnounceClose`, a button named
-        // by `closeLabel`: a sibling of the tab, so nothing interactive is inside it.
+        // The pointer's alone: out of the tab order and hidden from assistive technology, as a tablist
+        // owns tabs alone. Delete closes the focused tab (`aria-keyshortcuts`), and with
+        // `shouldAnnounceClose` so does the Close row of its menu (Shift+F10).
         // Its label is shown as a hint, by a tooltip that holds nothing to use - not by a native `title`.
         <Tooltip title={closeLabel} isInteractive={false}>
           <TabClose
             {...slotProps?.close}
             type="button"
-            isAnnounced={tabs.shouldAnnounceClose}
-            aria-hidden={tabs.shouldAnnounceClose ? undefined : true}
-            aria-label={tabs.shouldAnnounceClose ? closeLabel : undefined}
+            aria-hidden
             tabIndex={-1}
             data-tab-close
             color={color}
