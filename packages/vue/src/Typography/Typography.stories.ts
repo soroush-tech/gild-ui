@@ -225,9 +225,10 @@ export const Composed: Story = {
       h(Flex, { as: 'article', maxWidth: '480px' }, () => [
         h(Typography, { variant: 'overline', color: 'secondary', m: 0 }, () => 'Design system'),
         h(Typography, { variant: 'h2', gutterBottom: true, mt: 0 }, () => 'Typography component'),
+        // The look of a subtitle, a paragraph under the heading: no heading of a lower level.
         h(
           Typography,
-          { variant: 'subtitle1', color: 'secondary', m: 0 },
+          { variant: 'subtitle1', as: 'p', color: 'secondary', m: 0 },
           () =>
             'A flexible text primitive with variant, alignment, truncation, and full styled-system support.'
         ),

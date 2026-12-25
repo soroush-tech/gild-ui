@@ -191,7 +191,8 @@ export const Composed: Story = {
       <Typography variant="h2" gutterBottom mt={0}>
         Typography component
       </Typography>
-      <Typography variant="subtitle1" color="secondary" m={0}>
+      {/* The look of a subtitle, a paragraph under the heading: no heading of a lower level. */}
+      <Typography variant="subtitle1" as="p" color="secondary" m={0}>
         A flexible text primitive with variant, alignment, truncation, and full styled-system
         support.
       </Typography>

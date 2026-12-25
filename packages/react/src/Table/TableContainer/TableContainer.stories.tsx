@@ -26,10 +26,12 @@ const meta: Meta<typeof TableContainer> = {
 export default meta
 type Story = StoryObj<typeof TableContainer>
 
+// A box that scrolls is reached by the keyboard too: a named region in the tab order, as a page
+// gives a wide table.
 export const WideTableScrolls: Story = {
   args: { maxWidth: '480px' },
   render: (args) => (
-    <TableContainer {...args}>
+    <TableContainer {...args} role="region" aria-label="Metrics" tabIndex={0}>
       <Table>
         <TableHead>
           <TableRow>
