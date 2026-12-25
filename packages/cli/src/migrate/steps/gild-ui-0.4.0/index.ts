@@ -5,8 +5,9 @@
 // `icon` is a length in px or rem, a step of its `letterSpacings` one in em or px, and one that is not
 // is reported (scales.ts). The registry of the Next.js App Router is `@gild-ui/next` now, not
 // `@gild-ui/react/next` (next.ts). The name of `useSwitchTheme` may be `'system'`, and a read of it
-// that `'system'` breaks is reported (system.ts). The rest of 0.4 joins this step as it lands (see
-// README.md here).
+// that `'system'` breaks is reported (system.ts). A `Tab` given `secondaryAction`, which 0.4 took
+// for a menu of rows, is reported (tab.ts). The rest of 0.4 joins this step as it lands (see README.md
+// here).
 import type { Change, MigrationApp, MigrationStep } from '#src/migrate/step'
 import { rangeFor } from '#src/migrate/versions'
 import { FAMILY } from '../gild-ui-0.3.0'
@@ -14,6 +15,7 @@ import { CLI_PACKAGE } from '../gild-ui-0.3.0/cli'
 import { planScales } from './scales'
 import { planNext } from './next'
 import { planSystem } from './system'
+import { planTab } from './tab'
 
 const VERSION = '0.4.0'
 const REACT = '@gild-ui/react'
@@ -21,7 +23,7 @@ const REACT = '@gild-ui/react'
 /** The packages the step moves besides `@gild-ui/react`: the family's, and the command line. */
 export const MOVED = [...FAMILY, CLI_PACKAGE] as const
 
-/** The packages of the family and the command line the app lists, each moved to the new version where it is, the steps of `icon` and `letterSpacings` left to a person, the imports of the Next.js registry moved to `@gild-ui/next`, and the reads of the name of the switch that `'system'` breaks left to a person. */
+/** The packages of the family and the command line the app lists, each moved to the new version where it is, the steps of `icon` and `letterSpacings` left to a person, the imports of the Next.js registry moved to `@gild-ui/next`, the reads of the name of the switch that `'system'` breaks left to a person, and each `Tab` given `secondaryAction` left to a person. */
 const plan = (app: MigrationApp): Change[] => [
   ...MOVED.filter(
     (name) =>
@@ -36,6 +38,7 @@ const plan = (app: MigrationApp): Change[] => [
   ...planScales(app),
   ...planNext(app),
   ...planSystem(app),
+  ...planTab(app),
 ]
 
 export const step: MigrationStep = {
@@ -43,6 +46,6 @@ export const step: MigrationStep = {
   from: { package: [REACT, ...FAMILY], range: '0.3.x' },
   to: { package: REACT, version: '0.4.0' },
   summary:
-    "Gild UI 0.3 to 0.4: the packages of the family move together, the command line with them, a step of a theme's icon is a length in px or rem and one of its letter spacings in em or px, the registry of the Next.js App Router is imported from @gild-ui/next, and the name of useSwitchTheme may be 'system'.",
+    "Gild UI 0.3 to 0.4: the packages of the family move together, the command line with them, a step of a theme's icon is a length in px or rem and one of its letter spacings in em or px, the registry of the Next.js App Router is imported from @gild-ui/next, the name of useSwitchTheme may be 'system', and a Tab's actions are a menu of rows (contextMenuItems) in place of secondaryAction.",
   plan,
 }

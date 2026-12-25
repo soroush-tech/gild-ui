@@ -878,12 +878,22 @@ What it reports, with the file and the line:
   nothing on `<html>` while nothing is chosen (0.3 wrote the theme the system picked), so the selector
   matches nothing then: style it with `when('dark')` or `whenScheme('dark')` of the platform's `/css`
   entry, or add the same rules under `@media (prefers-color-scheme: dark)` for `:root:not([data-theme])`.
-- **A source file with a theme, or one that names `@gild-ui/react/next` or `useSwitchTheme`, that does
-  not parse** (`PARSE`), left as it is.
+- **A `Tab` given `secondaryAction`** (`TAB-001`): the attribute of an element (`<Tab secondaryAction={...}>`
+  of `@gild-ui/react`, `@gild-ui/react-native` or `@gild-ui/react-hybrid`), the slot of a Vue template
+  (`<template #secondaryAction>`, `v-slot:secondary-action`) or of a render function
+  (`h(Tab, props, { secondaryAction })`). 0.4 took the prop: it put a control inside the tablist, which
+  owns tabs alone. Give the tab its actions as the rows of a menu, `contextMenuItems` (the entries a
+  `Menu` takes as `items`, each with its `onClick`), and name the menu with `contextMenuLabel`: the tab
+  draws the button that opens it, and Shift+F10 opens it from the focused tab. Something to show that is
+  not a control, a badge, goes in `label`; `slotProps.secondaryAction` and the theme's
+  `styleOverrides.secondaryAction` of `Tab` are `contextMenuButton`.
+- **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, or a `Tab`'s
+  `secondaryAction`, that does not parse** (`PARSE`), left as it is.
 
 The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
 0.3 with the command line, in each range style, an app with every shape of `icon`, one with steps of
 `letterSpacings` taken and reported, a Next.js app that
 imports the registry from `@gild-ui/react/next`, an app that reads a theme by the name of
-`useSwitchTheme`, one that follows the system, and two that take
+`useSwitchTheme`, one that follows the system, one whose tabs are given `secondaryAction` in React and
+Vue, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

@@ -15,6 +15,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `scales.ts`                       | The steps of a theme's `icon` and `letterSpacings` not in their units, reported   |
 | `next.ts`                         | The imports of `@gild-ui/react/next` moved to `@gild-ui/next`, the package added  |
 | `system.ts`                       | The reads of the name of `useSwitchTheme` and the selectors `'system'` breaks     |
+| `tab.ts`                          | The places that give a `Tab` `secondaryAction`, which 0.4 took for a menu         |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -90,8 +91,15 @@ rewrites no import for them.
   `.sass`, `.less`, `.styl`, `.pcss`, its comments left out) and each string of a source file that holds
   `[data-theme`: under a `'system'` default 0.4 writes nothing on `<html>` while nothing is chosen (0.3
   wrote the theme the system picked), so such a selector matches nothing then.
-- **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`, or
-  `useSwitchTheme` and Gild UI, and does not parse.
+- **`TAB-001`**: a `Tab` of `@gild-ui/react`, `@gild-ui/react-native`, `@gild-ui/react-hybrid` or
+  `@gild-ui/vue` (a package's root or its `/Tabs` entry, by any local name) given `secondaryAction`: the
+  attribute of an element, the slot of a Vue template (`#secondaryAction`, `v-slot:secondary-action`, in
+  a tag of the tab, a tag that closes itself having none) and the slot of Vue's `h()`
+  (`h(Tab, props, { secondaryAction })`). 0.4 took the prop for a menu of rows its row draws outside the `tablist`
+  (`contextMenuItems`, `contextMenuLabel`): moving a control's rows into data needs a person, so nothing is
+  edited. `MenuItem`'s `secondaryAction` is no `Tab`'s, and stays.
+- **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`,
+  `useSwitchTheme` and Gild UI, or a `Tab`'s `secondaryAction`, and does not parse.
 
 ## Fixtures
 
@@ -112,7 +120,10 @@ import, in double quotes) name `@gild-ui/react/next`, and whose `next.config.ts`
 an app on 0.3 that reads a theme by the name of `useSwitchTheme` and switches over it (reported), and
 compares, casts and gives it back to `setTheme` (left); `follows-system` one whose provider and
 `ThemeScript` follow the system, with a comparison of the name and a selector on `data-theme` in a
-stylesheet and in a style object; `system.test.ts` holds every other shape. `step.test.ts` runs
+stylesheet and in a style object; `system.test.ts` holds every other shape. `tab-menu` is an app of React
+and Vue whose tabs are given `secondaryAction` as an attribute, in a template (both spellings, past a
+comment) and in a render function, beside a `MenuItem`'s own `secondaryAction`, which stays;
+`tab.test.ts` holds every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest
