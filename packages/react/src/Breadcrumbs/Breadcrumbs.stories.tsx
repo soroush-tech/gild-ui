@@ -81,7 +81,13 @@ export const CustomSeparators: Story = {
   render: (args) => (
     <Flex gap={2}>
       {Object.entries({ '›': '›', '-': '-', chevron }).map(([name, separator]) => (
-        <Breadcrumbs key={name} {...args} separator={separator}>
+        // Trails on one page are told apart by their names.
+        <Breadcrumbs
+          key={name}
+          {...args}
+          separator={separator}
+          aria-label={`Breadcrumb, ${name} separator`}
+        >
           {ancestor('Home')}
           {ancestor('Catalog')}
           {current('Accessories')}

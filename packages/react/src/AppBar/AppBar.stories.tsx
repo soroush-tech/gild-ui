@@ -126,17 +126,20 @@ export const Default: Story = {
   ),
 }
 
+// A page has one banner: each sample is a page of its own, an article, whose header is its own.
 export const Colors: Story = {
   render: () => (
     <Flex flexDirection="column">
       {(['paper', 'primary', 'secondary', 'modal'] as const).map((color) => (
-        <AppBar key={color} color={color} mb={1}>
-          <Flex flexDirection="row" alignItems="center" px={2} py={1.5}>
-            <Typography variant="caption" color="secondary" m={0}>
-              color="{color}"
-            </Typography>
-          </Flex>
-        </AppBar>
+        <View as="article" key={color} mb={1}>
+          <AppBar color={color}>
+            <Flex flexDirection="row" alignItems="center" px={2} py={1.5}>
+              <Typography variant="caption" color="secondary" m={0}>
+                color="{color}"
+              </Typography>
+            </Flex>
+          </AppBar>
+        </View>
       ))}
     </Flex>
   ),
@@ -146,13 +149,15 @@ export const Sizes: Story = {
   render: () => (
     <Flex flexDirection="column">
       {(['sm', 'md', 'lg'] as const).map((size) => (
-        <AppBar key={size} size={size} color="paper" mb={1}>
-          <Flex flexDirection="row" alignItems="center">
-            <Typography variant="caption" color="secondary" m={0}>
-              size=&quot;{size}&quot;
-            </Typography>
-          </Flex>
-        </AppBar>
+        <View as="article" key={size} mb={1}>
+          <AppBar size={size} color="paper">
+            <Flex flexDirection="row" alignItems="center">
+              <Typography variant="caption" color="secondary" m={0}>
+                size=&quot;{size}&quot;
+              </Typography>
+            </Flex>
+          </AppBar>
+        </View>
       ))}
     </Flex>
   ),
@@ -162,16 +167,18 @@ export const Positions: Story = {
   render: () => (
     <Flex flexDirection="column">
       {(['static', 'relative', 'sticky'] as const).map((pos) => (
-        <AppBar key={pos} position={pos} color="paper" mb={1}>
-          <Flex flexDirection="row" alignItems="center" px={2} py={1.5}>
-            <Typography variant="caption" color="secondary" m={0}>
-              position=&quot;{pos}&quot;
-            </Typography>
-          </Flex>
-        </AppBar>
+        <View as="article" key={pos} mb={1}>
+          <AppBar position={pos} color="paper">
+            <Flex flexDirection="row" alignItems="center" px={2} py={1.5}>
+              <Typography variant="caption" color="secondary" m={0}>
+                position=&quot;{pos}&quot;
+              </Typography>
+            </Flex>
+          </AppBar>
+        </View>
       ))}
       {(['absolute', 'fixed'] as const).map((pos) => (
-        <Flex key={pos} position="relative" height="48px" mb={1}>
+        <Flex as="article" key={pos} position="relative" height="48px" mb={1}>
           <AppBar position={pos} color="paper">
             <Flex flexDirection="row" alignItems="center" px={2} py={1.5}>
               <Typography variant="caption" color="secondary" m={0}>
@@ -189,13 +196,15 @@ export const Elevations: Story = {
   render: () => (
     <Flex flexDirection="column">
       {([0, 4, 8, 12, 16, 24] as const).map((elevation) => (
-        <AppBar key={elevation} elevation={elevation} color="paper" mb={1}>
-          <Flex flexDirection="row" alignItems="center" px={2} py={1.5}>
-            <Typography variant="caption" color="secondary" m={0}>
-              elevation={elevation}
-            </Typography>
-          </Flex>
-        </AppBar>
+        <View as="article" key={elevation} mb={1}>
+          <AppBar elevation={elevation} color="paper">
+            <Flex flexDirection="row" alignItems="center" px={2} py={1.5}>
+              <Typography variant="caption" color="secondary" m={0}>
+                elevation={elevation}
+              </Typography>
+            </Flex>
+          </AppBar>
+        </View>
       ))}
     </Flex>
   ),

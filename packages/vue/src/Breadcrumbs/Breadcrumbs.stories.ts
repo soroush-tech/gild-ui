@@ -92,11 +92,11 @@ export const CustomSeparators: Story = {
     render: () =>
       h(Flex, { gap: 2 }, () =>
         Object.entries({ '›': '›', '-': '-', chevron }).map(([name, separator]) =>
-          trail({ ...args, key: name, separator }, () => [
-            ancestor(text('Home')),
-            ancestor(text('Catalog')),
-            current(text('Accessories')),
-          ])
+          // Trails on one page are told apart by their names.
+          trail(
+            { ...args, key: name, separator, 'aria-label': `Breadcrumb, ${name} separator` },
+            () => [ancestor(text('Home')), ancestor(text('Catalog')), current(text('Accessories'))]
+          )
         )
       ),
   }),

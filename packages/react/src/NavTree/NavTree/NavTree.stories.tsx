@@ -86,7 +86,8 @@ export const InANavigationRail: Story = {
       panelProps={{ 'aria-label': 'Components', bg: 'secondary', p: 2 }}
       panel={
         <NavTree {...args}>
-          <NavGroup label="Components">
+          {/* The panel is named "Components" itself: a region of its own needs a name of its own. */}
+          <NavGroup label="Most used">
             <NavLink href="#button" isCurrent>
               Button
             </NavLink>

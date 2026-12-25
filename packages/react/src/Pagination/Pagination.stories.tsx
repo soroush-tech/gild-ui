@@ -24,12 +24,18 @@ type Story = StoryObj<typeof Pagination>
 
 export const Default: Story = {}
 
+// Several on one page are told apart by their names, as each `nav` is a landmark.
 export const Outlined: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
-      <Pagination count={10} variant="outlined" />
-      <Pagination count={10} variant="outlined" color="secondary" />
-      <Pagination count={10} variant="outlined" disabled />
+      <Pagination count={10} variant="outlined" aria-label="Outlined" />
+      <Pagination
+        count={10}
+        variant="outlined"
+        color="secondary"
+        aria-label="Outlined, secondary"
+      />
+      <Pagination count={10} variant="outlined" disabled aria-label="Outlined, disabled" />
     </Flex>
   ),
 }
@@ -37,8 +43,8 @@ export const Outlined: Story = {
 export const Rounded: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
-      <Pagination count={10} shape="rounded" />
-      <Pagination count={10} variant="outlined" shape="rounded" />
+      <Pagination count={10} shape="rounded" aria-label="Rounded" />
+      <Pagination count={10} variant="outlined" shape="rounded" aria-label="Rounded, outlined" />
     </Flex>
   ),
 }
@@ -47,7 +53,7 @@ export const Sizes: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
       {(['sm', 'md', 'lg'] as const).map((size) => (
-        <Pagination key={size} count={10} size={size} />
+        <Pagination key={size} count={10} size={size} aria-label={`Size ${size}`} />
       ))}
     </Flex>
   ),
@@ -56,8 +62,18 @@ export const Sizes: Story = {
 export const Buttons: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
-      <Pagination count={10} shouldShowFirstButton shouldShowLastButton />
-      <Pagination count={10} shouldHidePrevButton shouldHideNextButton />
+      <Pagination
+        count={10}
+        shouldShowFirstButton
+        shouldShowLastButton
+        aria-label="With first and last"
+      />
+      <Pagination
+        count={10}
+        shouldHidePrevButton
+        shouldHideNextButton
+        aria-label="Without previous and next"
+      />
     </Flex>
   ),
 }
@@ -65,10 +81,21 @@ export const Buttons: Story = {
 export const Ranges: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
-      <Pagination count={11} defaultPage={6} siblingCount={0} />
-      <Pagination count={11} defaultPage={6} />
-      <Pagination count={11} defaultPage={6} siblingCount={0} boundaryCount={2} />
-      <Pagination count={11} defaultPage={6} boundaryCount={2} />
+      <Pagination count={11} defaultPage={6} siblingCount={0} aria-label="No siblings" />
+      <Pagination count={11} defaultPage={6} aria-label="One sibling" />
+      <Pagination
+        count={11}
+        defaultPage={6}
+        siblingCount={0}
+        boundaryCount={2}
+        aria-label="No siblings, two at each end"
+      />
+      <Pagination
+        count={11}
+        defaultPage={6}
+        boundaryCount={2}
+        aria-label="One sibling, two at each end"
+      />
     </Flex>
   ),
 }

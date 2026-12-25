@@ -1,6 +1,6 @@
 import { placeholderAvatar } from '@gild-ui/core/catalog'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { h, ref } from 'vue'
+import { h, ref, type VNode } from 'vue'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { appBarArgTypes, appBarControls } from '@gild-ui/shared/stories/AppBar'
@@ -144,12 +144,16 @@ const barCaption = (text: string, padding: { px?: number; py?: number } = CAPTIO
     h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => text)
   )
 
+// A page has one banner: each sample is a page of its own, an article, whose header is its own.
+const sample = (key: string | number, bar: () => VNode) =>
+  h(View, { as: 'article', key, mb: 1 }, bar)
+
 export const Colors: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column' }, () =>
         (['paper', 'primary', 'secondary', 'modal'] as const).map((color) =>
-          h(AppBar, { key: color, color, mb: 1 }, () => barCaption(`color="${color}"`))
+          sample(color, () => h(AppBar, { color }, () => barCaption(`color="${color}"`)))
         )
       ),
   }),
@@ -160,8 +164,8 @@ export const Sizes: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column' }, () =>
         (['sm', 'md', 'lg'] as const).map((size) =>
-          h(AppBar, { key: size, size, color: 'paper', mb: 1 }, () =>
-            barCaption(`size="${size}"`, {})
+          sample(size, () =>
+            h(AppBar, { size, color: 'paper' }, () => barCaption(`size="${size}"`, {}))
           )
         )
       ),
@@ -172,7 +176,7 @@ const positionLabel = (pos: string) => barCaption(`position="${pos}"`)
 
 // An absolute or fixed bar, in a box of its own so it stays in the story.
 const positionedBar = (pos: 'absolute' | 'fixed') =>
-  h(Flex, { key: pos, position: 'relative', height: '48px', mb: 1 }, () =>
+  h(Flex, { as: 'article', key: pos, position: 'relative', height: '48px', mb: 1 }, () =>
     h(AppBar, { position: pos, color: 'paper' }, () => positionLabel(pos))
   )
 
@@ -181,7 +185,7 @@ export const Positions: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column' }, () => [
         ...(['static', 'relative', 'sticky'] as const).map((pos) =>
-          h(AppBar, { key: pos, position: pos, color: 'paper', mb: 1 }, () => positionLabel(pos))
+          sample(pos, () => h(AppBar, { position: pos, color: 'paper' }, () => positionLabel(pos)))
         ),
         ...(['absolute', 'fixed'] as const).map((pos) => positionedBar(pos)),
       ]),
@@ -193,8 +197,8 @@ export const Elevations: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column' }, () =>
         ([0, 4, 8, 12, 16, 24] as const).map((elevation) =>
-          h(AppBar, { key: elevation, elevation, color: 'paper', mb: 1 }, () =>
-            barCaption(`elevation=${elevation}`)
+          sample(elevation, () =>
+            h(AppBar, { elevation, color: 'paper' }, () => barCaption(`elevation=${elevation}`))
           )
         )
       ),
