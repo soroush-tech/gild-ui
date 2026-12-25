@@ -1,6 +1,6 @@
 # ToggleButton
 
-Toggle buttons, as in `@gild-ui/react`: `ToggleButton`, an outlined `Button` that shows whether it is on (`aria-pressed`), alone or in a `ToggleButtonGroup`, a `ButtonGroup` with single (`isExclusive`) or multiple selection. A selected button is filled with a translucent tone of its color, its text and border in that color; an unselected one is neutral. The group gives its buttons their selection, and its `color`, `size`, `disabled` and `fullWidth` (a button's own prop wins).
+Toggle buttons, as in `@gild-ui/react`: `ToggleButton`, an outlined `Button` that shows whether it is on (`aria-pressed`), alone or in a `ToggleButtonGroup`, a `ButtonGroup` with single (`isExclusive`) or multiple selection. A selected button is filled with a translucent tone of its color, its text and border in that color (in `default`, a surface tone too faint to read, its text is the theme's); an unselected one is neutral. The group gives its buttons their selection, and its `color`, `size`, `disabled` and `fullWidth` (a button's own prop wins).
 
 ```vue
 <script setup lang="ts">

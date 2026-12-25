@@ -96,6 +96,18 @@ describe('ToggleButton', () => {
     expect(fill).toMatch(/^(rgba|color)\(/)
   })
 
+  it('writes a selected toggle in the neutral colour in the theme text, not the faint surface tone', () => {
+    const tone = probe(useColorScope)
+    renderThemed(
+      <ToggleButton data-testid="toggle" value="bold" isSelected>
+        Bold
+        <tone.Probe />
+      </ToggleButton>
+    )
+    expect(platform.painted('toggle').borderColor).toBe(lower(darkTheme.palette.default.main))
+    expect(textColor('toggle', tone.last())).toBe(lower(String(darkTheme.text.primary)))
+  })
+
   it('shows no stronger fill while it is disabled', () => {
     renderThemed(<ToggleButton data-testid="toggle" value="bold" isSelected disabled />)
     const fill = platform.painted('toggle').backgroundColor

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { alpha } from '@umber-style/core'
+import { lightTheme } from '@gild-ui/core/theme'
+import { contrastRatio } from '@gild-ui/core/utils'
 import { darkTheme, type StyleTheme } from '../theme/themes'
 import {
   toggleButtonColors,
@@ -48,5 +50,30 @@ describe('the styles of ToggleButton', () => {
       text: darkTheme.text.primary,
       border: darkTheme.border.light,
     })
+  })
+
+  // `default` is a surface tone: as text on its own fill it would not be read (WCAG 1.4.3, 4.5:1).
+  it('writes a selected toggle in the neutral color in the theme text, readable on its fill', () => {
+    // The fill painted over the page, as the browser paints it.
+    const over = (color: string, opacity: number, surface: string) =>
+      `#${[1, 3, 5]
+        .map((at) => {
+          const [top, bottom] = [color, surface].map((hex) =>
+            Number.parseInt(hex.slice(at, at + 2), 16)
+          )
+          return Math.round(top * opacity + bottom * (1 - opacity))
+            .toString(16)
+            .padStart(2, '0')
+        })
+        .join('')}`
+    for (const each of [lightTheme, darkTheme]) {
+      const page = each.background.primary
+      const colors = toggleButtonColors(each, 'default', true, (fill, opacity) =>
+        over(fill, opacity, page)
+      )
+      expect(colors.text).toBe(each.text.primary)
+      expect(contrastRatio(colors.text, colors.fill)).toBeGreaterThanOrEqual(4.5)
+    }
+    expect(toggleButtonStyles({ theme, isSelected: true }).color).toBe(darkTheme.text.primary)
   })
 })

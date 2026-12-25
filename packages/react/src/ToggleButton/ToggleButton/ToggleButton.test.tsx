@@ -27,6 +27,18 @@ describe('ToggleButton', () => {
     })
   })
 
+  it('writes a selected toggle in the neutral color in the theme text, not the faint surface tone', () => {
+    renderWithTheme(
+      <ToggleButton value="bold" isSelected>
+        Bold
+      </ToggleButton>
+    )
+    expect(screen.getByRole('button', { name: 'Bold' })).toHaveStyle({
+      color: darkTheme.text.primary,
+      borderColor: darkTheme.palette.default.main,
+    })
+  })
+
   it('fires onChange with its value when toggled standalone', () => {
     const onChange = vi.fn()
     renderWithTheme(

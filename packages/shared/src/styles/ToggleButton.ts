@@ -17,8 +17,9 @@ export interface ToggleButtonStyleProps {
 /**
  * The colors of a toggle, for each platform to draw: selected, a translucent fill in the active
  * color (`fill`, and `activeFill` under the pointer or a finger), its text and border in that color;
- * unselected, neutral text and border. `translucent` makes the fills: the engine's `alpha`, or a
- * platform's own.
+ * unselected, neutral text and border. `default` is a surface tone, too faint to read as text, so a
+ * selected toggle in it takes the theme's text. `translucent` makes the fills: the engine's `alpha`,
+ * or a platform's own.
  */
 export const toggleButtonColors = <Fill>(
   theme: Pick<Theme, 'palette' | 'text' | 'border'>,
@@ -31,7 +32,7 @@ export const toggleButtonColors = <Fill>(
     return {
       fill: translucent(main, 0.16),
       activeFill: translucent(main, 0.24),
-      text: main,
+      text: color === 'default' ? get(theme, 'text.primary') : main,
       border: main,
     }
   }

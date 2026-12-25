@@ -21,7 +21,8 @@ The props, slots (`root` of each), owner states and `ToggleButtonGroupContext` o
 ([ToggleButton](../../../react/src/ToggleButton/ToggleButton/README.md),
 [ToggleButtonGroup](../../../react/src/ToggleButton/ToggleButtonGroup/README.md)), over this package's
 [`Button`](../Button/README.md) and [`ButtonGroup`](../ButtonGroup/README.md). A selected button is filled
-with a translucent tone of its colour, its label and border in that colour; an unselected one is neutral.
+with a translucent tone of its colour, its label and border in that colour (in `default`, a surface tone too
+faint to read, its label is the theme's text); an unselected one is neutral.
 A press calls `onClick`, then the group's `onChange` with the next selection and the button's `onChange`
 with its `value`. A toggle of this package reads only a group of this package.
 
