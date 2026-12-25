@@ -171,8 +171,42 @@ describe('Switch', () => {
       expect(root()).toHaveStyle({ color: darkTheme.selectionControl.color })
     })
 
-    it('draws a checked neutral track in palette.default.dark and its mark in contrastText, as any color', () => {
+    it("draws a checked switch with no color in the selection controls' group, as a Checkbox", () => {
       const { container } = renderWithTheme(<Switch variant="inside" marked defaultChecked />)
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.selectionControl.color,
+      })
+      expect(container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.selectionControl.thumb,
+      })
+      // A surface reads on the group's colour.
+      expect(container.querySelector('.sw-track-check')).toHaveStyle({
+        color: darkTheme.background.paper,
+      })
+    })
+
+    it("marks the thumb of a checked switch with no color in the thumb's shadow colour", () => {
+      const { container } = renderWithTheme(<Switch marked defaultChecked />)
+      expect(container.querySelector('.sw-checked-icon')).toHaveStyle({
+        color: darkTheme.shadow.color,
+      })
+    })
+
+    it("draws a checked neutral track in the theme's defaults.neutralColor when it names one", () => {
+      const { container } = render(
+        <ThemeProvider theme={themeWith({}, { defaults: { neutralColor: 'secondary' } })}>
+          <Switch variant="inside" defaultChecked />
+        </ThemeProvider>
+      )
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.palette.secondary.dark,
+      })
+    })
+
+    it('draws a checked default track in palette.default.dark and its mark in contrastText, as any color', () => {
+      const { container } = renderWithTheme(
+        <Switch variant="inside" marked color="default" defaultChecked />
+      )
       expect(container.querySelector('.sw-track')).toHaveStyle({
         backgroundColor: darkTheme.palette.default.dark,
       })

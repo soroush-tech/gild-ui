@@ -150,9 +150,17 @@ describe('Switch', () => {
     const [start, end] = marksOf()
     expect(painted(start)).toMatchObject({ start: 8 })
     expect(painted(end)).toMatchObject({ end: 8 })
+    // No color: the selection controls' neutral group, as a Checkbox and a Radio.
     press('switch')
-    expect(painted('track').backgroundColor).toBe(palette.default.dark)
-    expect(painted('track').borderColor).toBe(palette.default.dark)
+    expect(painted('track').backgroundColor).toBe(selectionControl.color)
+    expect(painted('track').borderColor).toBe(selectionControl.color)
+    expect(painted('thumb').backgroundColor).toBe(selectionControl.thumb)
+  })
+
+  it('draws `default` checked in the palette, as any other color', () => {
+    renderThemed(<Switch data-testid="switch" color="default" checked slotProps={parts} />)
+    expect(painted(pill()!).backgroundColor).toBe(palette.default.dark)
+    expect(painted('thumb').backgroundColor).toBe(palette.default.main)
   })
 
   it('takes its icons in the thumb, for their state', () => {

@@ -10,6 +10,7 @@ import type {
 import {
   SWITCH_TRACK_EDGE,
   switchColors,
+  type SwitchTheme,
   switchMarks,
   switchMetrics,
   switchShouldForwardProp,
@@ -53,20 +54,17 @@ interface PartProps {
   isChecked: boolean
 }
 
-/** The colors of a switch, its own or the theme's neutral color, and its surface or the theme's. */
+/**
+ * The colors of a switch - its own, else the theme's `defaults.neutralColor`, else the selection
+ * controls' neutral group - and its surface or the theme's.
+ */
 const colorsOf = ({
   theme,
   color,
   bg,
 }: Pick<PartProps, 'color' | 'bg'> & {
-  theme: Pick<Theme, 'background' | 'text' | 'palette' | 'selectionControl' | 'defaults'>
-}) =>
-  switchColors(
-    theme,
-    color ?? themeDefault(theme, 'neutralColor', 'default'),
-    bg ?? theme.defaults?.bg,
-    alpha
-  )
+  theme: SwitchTheme
+}) => switchColors(theme, color, bg ?? theme.defaults?.bg, alpha)
 
 /**
  * The edge of an unchecked track in a surface of its own, so it reads on the same surface: a border of

@@ -13,7 +13,8 @@ import { Switch } from '.'
 
 const { palette, text } = darkTheme
 const hex = (color: string | undefined) => String(color).toLowerCase()
-const colors = (color: 'primary' | 'default' = 'default', bg?: 'paper') =>
+/** The colors `switchColors` gives a switch of `color`, none for the selection controls' group. */
+const colors = (color?: 'primary' | 'default', bg?: 'paper') =>
   switchColors(darkTheme as unknown as SharedStyleTheme, color, bg, (tone, opacity) =>
     String(alpha(tone, opacity))
   )
@@ -115,12 +116,12 @@ describe('Switch', () => {
     expect(platform.painted('track')).toMatchObject({
       width: trackWidth,
       height: trackHeight,
-      backgroundColor: hex(colors('default', 'paper').track),
+      backgroundColor: hex(colors(undefined, 'paper').track),
     })
   })
 
   it('edges a track in a surface of its own, so it reads on the same surface', () => {
-    const { trackEdge, checkedTrack } = colors('default', 'paper')
+    const { trackEdge, checkedTrack } = colors(undefined, 'paper')
     const { rerender } = renderThemed(
       <Switch data-testid="sw" slotProps={slots} variant="inside" bg="paper" />
     )
@@ -152,6 +153,33 @@ describe('Switch', () => {
         expect(platform.painted('track').borderWidth).toBeUndefined()
         expect(platform.painted('thumb').marginInlineStart).toBe(thumbStart)
       },
+    })()
+  })
+
+  it("draws a switch with no color checked in the selection controls' group, `default` in the palette's", () => {
+    const { rerender } = renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />)
+    const { selectionControl } = darkTheme
+    platform.select({
+      web: () => {
+        // The theme's colours are its CSS variables on the web.
+        expect(webRules()).toContain('background-color: var(--gild-selection-control-color)')
+      },
+      native: () => {
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(selectionControl.thumb))
+      },
+    })()
+    // Its marks read on the group's track and thumb: a surface, and the thumb's shadow colour.
+    expect(colors()).toMatchObject({
+      checkedTrack: selectionControl.color,
+      checkedThumb: selectionControl.thumb,
+      trackMark: darkTheme.background.paper,
+      checkedIcon: darkTheme.shadow.color,
+    })
+    rerender(<Switch data-testid="sw" slotProps={slots} defaultChecked color="default" />)
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-palette-default-dark)'),
+      native: () =>
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.default.main)),
     })()
   })
 

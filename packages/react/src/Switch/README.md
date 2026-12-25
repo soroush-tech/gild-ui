@@ -38,6 +38,7 @@ Track color in the checked state.
 
 | Token         | Checked track                  | Mark on the track (`inside`)           |
 | ------------- | ------------------------------ | -------------------------------------- |
+| none          | `theme.selectionControl.color` | `theme.background.paper`               |
 | `"default"`   | `theme.palette.default.dark`   | `theme.palette.default.contrastText`   |
 | `"primary"`   | `theme.palette.primary.dark`   | `theme.palette.primary.contrastText`   |
 | `"secondary"` | `theme.palette.secondary.dark` | `theme.palette.secondary.contrastText` |
@@ -46,12 +47,15 @@ Track color in the checked state.
 | `"info"`      | `theme.palette.info.dark`      | `theme.palette.info.contrastText`      |
 | `"warning"`   | `theme.palette.warning.dark`   | `theme.palette.warning.contrastText`   |
 
-The neutral `default` is drawn as every other color. In `lightTheme` and `darkTheme` the neutral and the
-primary checked tracks hold 3:1 against every surface.
+With no `color` (and no `defaults.neutralColor` in the theme, which takes its place) a switch is drawn in
+the selection controls' neutral group, as a Checkbox and a Radio are: its checked track in
+`theme.selectionControl.color` and its thumb in `theme.selectionControl.thumb`, the thumb's mark
+(`outside`) in `theme.shadow.color`. The neutral `default` is drawn as every other color. In `lightTheme`
+and `darkTheme` the group's, the neutral and the primary checked tracks hold 3:1 against every surface.
 
 In the unchecked state, the track is `theme.selectionControl.color` at 70% (3:1 on every surface of `lightTheme` and `darkTheme`), or `theme.background[bg]` when `bg` is set, edged by a 1px ring of the same veil so it reads on that surface.
 
-Default: `"default"`.
+Default: none - the selection controls' group, or the theme's `defaults.neutralColor`.
 
 ---
 

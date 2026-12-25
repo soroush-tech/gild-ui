@@ -112,6 +112,21 @@ describe('Switch', () => {
     expect(css()).toMatch(/input:checked ~ \.sw-track\{[^}]*box-shadow:none/)
   })
 
+  it("draws a checked switch with no color in the selection controls' group, `default` in the palette", () => {
+    mountComponent(Switch, { variant: 'inside' })
+    expect(css()).toContain(
+      'input:checked ~ .sw-track{background-color:var(--gild-selection-control-color)'
+    )
+    expect(css()).toContain('background-color:var(--gild-selection-control-thumb)')
+    expect(css()).toContain('.sw-checked-icon{color:var(--gild-shadow-color)')
+    expect(css()).toContain('color:var(--gild-background-paper)')
+    document.body.innerHTML = ''
+    mountComponent(Switch, { variant: 'inside', color: 'default' })
+    expect(css()).toContain(
+      'input:checked ~ .sw-track{background-color:var(--gild-palette-default-dark)'
+    )
+  })
+
   it('takes its thumb icons as slots, and the variant of the theme', () => {
     const theme = createTheme(darkTheme, { defaults: { switchVariant: 'inside' } })
     mountComponent(

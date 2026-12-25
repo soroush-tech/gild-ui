@@ -39,7 +39,8 @@ moves toward the end of the track right to left too, turned around with the dire
   shadow is the platform's (elevation 1).
 - An unchecked track with no `bg` (its own or the theme's) is the web's veil of `selectionControl.color`;
   with one, it is that surface, edged in the veil by a 1px border (the thumb drawn in by as much). Checked, it
-  is the color's `dark`, and the thumb the color's `main`.
+  is the color's `dark`, and the thumb the color's `main`; with no color (and no `defaults.neutralColor`),
+  `selectionControl.color` and `selectionControl.thumb`.
 - With no label of its own, it is named by its field's [`FormLabel`](../FormLabel/README.md)
   (`aria-labelledby`), unless it has an `aria-labelledby` of its own.
 - `required` has no form to go to on a phone. A phone has no Enter key, `aria-describedby` (accepted and not

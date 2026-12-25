@@ -45,18 +45,15 @@ export interface SwitchRootStyleProps {
 type PartStyle = SharedStyleFunction<StyleTheme, SwitchPartProps>
 type RootStyle = SharedStyleFunction<StyleTheme, SwitchRootStyleProps>
 
-/** The colors of a switch, its own or the theme's neutral color, on its surface or the theme's, with the engine's `alpha`. */
+/**
+ * The colors of a switch - its own, else the theme's `defaults.neutralColor`, else the selection
+ * controls' neutral group - on its surface or the theme's, with the engine's `alpha`.
+ */
 export const switchColorsOf = (
   theme: StyleTheme,
   color: SwitchColor | undefined,
   bg?: keyof Theme['background']
-) =>
-  switchColors(
-    theme,
-    color ?? themeDefault(theme, 'neutralColor', 'default'),
-    bg ?? theme.defaults?.bg,
-    alpha
-  )
+) => switchColors(theme, color, bg ?? theme.defaults?.bg, alpha)
 
 const hidden = { display: 'none' } as const
 

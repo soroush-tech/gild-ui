@@ -69,6 +69,26 @@ describe('the styles of Switch', () => {
     })
   })
 
+  it("draws a switch with no color in the selection controls' group, unless the theme names one", () => {
+    expect(switchColors(theme, undefined, undefined, alpha)).toMatchObject({
+      checkedTrack: selectionControl.color,
+      checkedThumb: selectionControl.thumb,
+      // A surface on the group's grey, and the thumb's shadow colour on the thumb.
+      trackMark: darkTheme.background.paper,
+      checkedIcon: darkTheme.shadow.color,
+    })
+    const named = createTheme(darkTheme, { defaults: { neutralColor: 'secondary' } })
+    expect(switchColors(named, undefined, undefined, alpha)).toMatchObject({
+      checkedTrack: palette.secondary.dark,
+      checkedThumb: palette.secondary.main,
+    })
+    // `default` is a palette color as any other.
+    expect(switchColors(theme, 'default', undefined, alpha)).toMatchObject({
+      checkedTrack: palette.default.dark,
+      checkedThumb: palette.default.main,
+    })
+  })
+
   it('draws an outside track as a pill behind a wrapper of the thumb height', () => {
     const track = switchTrackStyles({ theme, size: 'md' })
     expect(track).toMatchObject({ width: '44px', height: '24px' })
@@ -125,9 +145,13 @@ describe('the styles of Switch', () => {
     const inside = switchBaseStyles({ theme, size: 'md', variant: 'inside', disabled: true })
     expect(inside).not.toHaveProperty('paddingLeft')
     expect(inside).toMatchObject({ cursor: 'not-allowed', opacity: 0.5 })
+    // No color: the selection controls' neutral group, as a Checkbox and a Radio.
     expect(inside['& input:checked ~ .sw-track']).toEqual({
-      backgroundColor: palette.default.dark,
+      backgroundColor: selectionControl.color,
       boxShadow: 'none',
+    })
+    expect(inside['& input:checked ~ .sw-track .sw-thumb']).toMatchObject({
+      backgroundColor: selectionControl.thumb,
     })
     expect(inside['&:has(input:focus-visible) .sw-track']).toMatchObject({ borderRadius: '999px' })
     expect(switchClasses.track).toBe('sw-track')
@@ -177,6 +201,25 @@ describe.each([lightTheme, darkTheme])('the contrast of a Switch in $name', (shi
       const painted = paint(track as { color: string; opacity: number }, surfaceOf(surface))
       expect(contrastRatio(painted, surfaceOf(surface))).toBeGreaterThanOrEqual(NON_TEXT)
       expect(contrastRatio(thumb as string, painted)).toBeGreaterThanOrEqual(NON_TEXT)
+    }
+  )
+
+  it('marks a switch checked with no color on its track and its thumb, at 4.5:1', () => {
+    const { checkedTrack, trackMark, checkedThumb, checkedIcon } = switchColors(
+      shipped,
+      undefined,
+      undefined,
+      translucent
+    )
+    expect(contrastRatio(trackMark, checkedTrack)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(checkedIcon, checkedThumb)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(SURFACES)(
+    'draws the checked track of a switch with no color at 3:1 on background.%s',
+    (surface) => {
+      const { checkedTrack } = switchColors(shipped, undefined, undefined, translucent)
+      expect(contrastRatio(checkedTrack, surfaceOf(surface))).toBeGreaterThanOrEqual(NON_TEXT)
     }
   )
 
