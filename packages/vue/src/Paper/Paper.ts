@@ -1,7 +1,7 @@
 import { defineComponent, h, type SlotsType } from 'vue'
 import { useTheme } from '@umber-style/vue'
 import { themeDefault } from '@gild-ui/core/theme'
-import { paperShouldForwardProp, paperStyles } from '@gild-ui/shared/styles/Paper'
+import { paperShouldForwardProp, paperStyles, paperTextStyles } from '@gild-ui/shared/styles/Paper'
 import { styled } from '../styled'
 import { declare, rootProps } from '../props'
 import { FlexRoot } from '../Flex/FlexRoot'
@@ -11,7 +11,7 @@ const PaperRoot = styled(FlexRoot, {
   name: 'Paper',
   label: 'paper',
   shouldForwardProp: paperShouldForwardProp,
-})(paperStyles)
+})(paperTextStyles, paperStyles)
 
 /** @description A surface of the theme: its background, its corners, its padding and its shadow. */
 export const Paper = defineComponent<

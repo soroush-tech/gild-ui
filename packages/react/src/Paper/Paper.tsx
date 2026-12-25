@@ -1,6 +1,6 @@
 import { styled } from '@gild-ui/react-core/style/styled'
 import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
-import { paperShouldForwardProp, paperStyles } from '@gild-ui/shared/styles/Paper'
+import { paperShouldForwardProp, paperStyles, paperTextStyles } from '@gild-ui/shared/styles/Paper'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { Flex } from '@gild-ui/react-core/Flex'
 import { themeDefault } from '@gild-ui/core/theme'
@@ -10,7 +10,7 @@ const PaperRoot = styled(Flex, {
   name: 'Paper',
   label: 'paper',
   shouldForwardProp: paperShouldForwardProp,
-})<PaperProps>(paperStyles)
+})<PaperProps>(paperTextStyles, paperStyles)
 
 export function Paper({
   elevation = 1,

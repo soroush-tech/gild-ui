@@ -1672,7 +1672,7 @@
       "types": ["PaginationItemStyleProps"]
     },
     "./styles/Paper": {
-      "values": ["paperShouldForwardProp", "paperStyles"],
+      "values": ["paperShouldForwardProp", "paperStyles", "paperTextStyles"],
       "types": []
     },
     "./styles/Popover": {

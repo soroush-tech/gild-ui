@@ -23,6 +23,15 @@ describe('Paper', () => {
     expect(platform.textOf('paper')).toBe('Content')
   })
 
+  // A surface in a theme other than the page's is read in its own: the browser would inherit the page's
+  // text; a phone's texts read their theme already.
+  it("sets its theme's text on the web", () => {
+    renderThemed(<Paper data-testid="paper">Content</Paper>)
+    expect(platform.painted('paper').color).toBe(
+      platform.select({ web: darkTheme.text.initial.toLowerCase(), native: undefined })
+    )
+  })
+
   // jsdom computes no `box-shadow`: the web's shadow is the theme's `shadows[elevation]`, as in `@gild-ui/react`.
   it('casts the shadow of its elevation on a phone: the platform shadow', () => {
     renderThemed(
