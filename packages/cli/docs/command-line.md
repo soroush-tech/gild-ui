@@ -879,15 +879,15 @@ What it reports, with the file and the line:
   `@gild-ui/react` if the app does not list it.
 - **A step of a theme's `icon` that is not a length in px or rem** (`ICON-001`): another unit
   (`'1.5em'`, `'2vw'`), a value the browser computes (`calc()`, `var()`), a bare number, or a value
-  computed in the app (a variable, a call, a template with a value in it) - in a literal theme given to
-  `createTheme`, `defineThemes` or a platform's `defineTheme`. 0.4 takes a step of `icon` in px or rem
-  only, which a phone reads as a number: write the length meant with `px()` or `rem()`
-  (`px(20)`, `rem(1.25)`). `'20px'` and `'1.25rem'` as text are taken as they are.
+  computed in the app (a variable, a call, a template with a value in it), or a call of `em()` - in a
+  literal theme given to `createTheme`, `defineThemes` or a platform's `defineTheme`. 0.4 takes a step
+  of `icon` in px or rem only, which a phone reads as a number: write the length meant with `px()` or
+  `rem()` (`px(20)`, `rem(1.25)`). `'20px'` and `'1.25rem'` as text are taken as they are.
 - **A step of a theme's `letterSpacings` that is not a length in em or px** (`LSP-001`): a keyword
-  (`'normal'`), another unit (`'0.1rem'`), a bare number, or a value computed in the app, in the same
-  themes. 0.4 takes a step of `letterSpacings` in em or px only, which a phone reads against the size of
-  the text, or as a number: write the length meant with `em()` or `px()` (`em(0.05)`, `px(1)`). `'0.05em'`
-  and `'1px'` as text are taken as they are.
+  (`'normal'`), another unit (`'0.1rem'`, or `rem(0.1)` under any name you import it by), a bare
+  number, or a value computed in the app, in the same themes. 0.4 takes a step of `letterSpacings` in em
+  or px only, which a phone reads against the size of the text, or as a number: write the length meant
+  with `em()` or `px()` (`em(0.05)`, `px(1)`). `'0.05em'` and `'1px'` as text are taken as they are.
 - **The name of `useSwitchTheme` where `'system'` breaks it** (`SWITCH-001`). 0.4 names `'system'` in
   the switch: while it follows the system's colour scheme the name is `'system'`, and the type of the
   name, and of what `setTheme` takes, includes it. Reported: a theme read by the name

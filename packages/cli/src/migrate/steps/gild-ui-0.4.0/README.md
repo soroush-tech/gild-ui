@@ -79,16 +79,20 @@ rewrites no import for them.
   `@gild-ui/core/theme`, or to `defineTheme` of a platform's `/engine`, a step in another unit, a value
   the browser computes, a bare number, or a value computed in the app (a variable, a call that is not
   Gild UI's, a template with a value in it, a spread from elsewhere than Gild UI) is reported: only a
-  person knows the length meant. A step in px or rem as text, a helper's call and a value of Gild UI's
-  themes (`...lightTheme.icon`) are taken. The step `gild-ui-0.3.0` wrote px and rem text with the
+  person knows the length meant. So is a call of a unit helper of Gild UI in another unit, by any local
+  name: `em()` of `@gild-ui/core/theme`, and `ms()` of a platform's root or `@gild-ui/react/css`. A step
+  in px or rem as text, a call of `px()` or `rem()` and a value of Gild UI's themes
+  (`...lightTheme.icon`) are taken. The step `gild-ui-0.3.0` wrote px and rem text with the
   helpers already, and left any other unit to the web.
 - **`LSP-001`**: a step of a theme's `letterSpacings` that is not a length in em or px. 0.4 types a
   step of `letterSpacings` as `` `${number}em` `` or `` `${number}px` `` (what `em()` and `px()` write), which a
   phone reads against the size of the text (UmberStyle 0.22), or as a number; it took any text. The same
   themes are read as for `ICON-001`, and the same shapes are taken and reported: a keyword (`'normal'`),
-  another unit (`'0.1rem'`), a bare number or a value computed in the app is reported. A step in em or
-  px as text (`'0.06em'`) is taken as it is: the web reads it as before, and a phone reads it as it reads
-  `em()`.
+  another unit (`'0.1rem'`, or `rem(0.1)`, a call of the helper of `@gild-ui/core/theme`, a platform's
+  root or `@gild-ui/react/css` by any local name, which the step `gild-ui-0.3.0` wrote for `'0.1rem'`), a
+  bare number or a value computed in the app is reported. A step in em or px as text (`'0.06em'`) or
+  written with `em()` or `px()` is taken as it is: the web reads it as before, and a phone reads it as
+  it reads `em()`.
 - **`NEXT-001`**: `@gild-ui/react/next` in code anywhere else - a string in a setting
   (`optimizePackageImports`), a path below the entry, a template with a value in it, a call that is not
   one of the above: only a person knows whether it names the registry's module. The step adds no package
@@ -176,8 +180,8 @@ its bin, the `before` of the fixtures of the same names of `gild-ui-0.3.0`: one 
 from there to 0.4.0 in order, and `reports.json` names each report's step. `icon` is an app on 0.3
 with every shape of a step of `icon`: taken, in another unit, computed, a bare number, and a theme of
 React Hybrid's `defineTheme` given its sizes by name. `letter-spacings` is a React Native app on 0.3
-with steps of `letterSpacings` taken (em and px text, `px()`, the base's own) and reported (a keyword,
-rem, a value by name). `next` is a Next.js app on 0.3 at `~` ranges
+with steps of `letterSpacings` taken (em and px text, `px()`, `em()`, the base's own) and reported (a
+keyword, rem as text and as `rem()`, a value by name). `next` is a Next.js app on 0.3 at `~` ranges
 whose root layout, a test's mock and a module of its own (a re-export, a type's `import()`, a dynamic
 import, in double quotes) name `@gild-ui/react/next`, and whose `next.config.ts` lists it in
 `optimizePackageImports`, which is reported; `next.test.ts` holds every other shape. `switch-name` is

@@ -1,4 +1,4 @@
-import { createTheme, defineThemes, lightTheme, darkTheme, px } from '@gild-ui/core/theme'
+import { createTheme, defineThemes, lightTheme, darkTheme, em, px, rem } from '@gild-ui/core/theme'
 
 const loose = '0.3em'
 
@@ -13,4 +13,9 @@ export const themes = defineThemes({
   dark: createTheme(darkTheme, {
     letterSpacings: { normal: 'normal', wide: '0.1rem', widest: loose },
   }),
+})
+
+// Steps written with rem(), a length a phone does not read against the size of the text: each is reported.
+export const studio = createTheme(lightTheme, {
+  letterSpacings: { tight: rem(-0.01), wide: rem(0.05), wider: rem(0.1), label: em(0.06) },
 })

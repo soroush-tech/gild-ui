@@ -34,6 +34,16 @@ describe('the icon of a theme', () => {
     ).toEqual([])
   })
 
+  it('reports a call of a unit helper of Gild UI in another unit, by any local name', () => {
+    expect(
+      reports(
+        "import { createTheme, lightTheme, em as relative, rem } from '@gild-ui/core/theme'",
+        "import { ms, px } from '@gild-ui/vue'",
+        'createTheme(lightTheme, { icon: { sm: relative(1), md: rem(1.25), lg: px(24), xl: ms(2), xxl: own.px(3) } })'
+      )
+    ).toEqual([`3 ${ICON_CODE}`, `3 ${ICON_CODE}`, `3 ${ICON_CODE}`])
+  })
+
   it('reports a step in another unit, computed, a bare number, or not written in the theme, each on its line', () => {
     expect(
       reports(

@@ -64,6 +64,30 @@ describe('the letter spacings of a theme', () => {
     )
   })
 
+  it('reports a call of a unit helper of Gild UI in another unit, by any local name', () => {
+    expect(
+      reports(
+        "import { createTheme, lightTheme, em, rem, rem as size } from '@gild-ui/core/theme'",
+        "import { ms, px as pixels } from '@gild-ui/react'",
+        "import { rem as cssRem } from '@gild-ui/react/css'",
+        'createTheme(lightTheme, { letterSpacings: { wide: rem(0.1), wider: size(0.2) } })',
+        'createTheme(lightTheme, { letterSpacings: { tight: em(-0.02), hair: pixels(1) } })',
+        'createTheme(lightTheme, { letterSpacings: { odd: ms(2), loose: cssRem(0.3) } })'
+      )
+    ).toEqual([
+      `4 ${LETTER_SPACING_CODE}`,
+      `4 ${LETTER_SPACING_CODE}`,
+      `6 ${LETTER_SPACING_CODE}`,
+      `6 ${LETTER_SPACING_CODE}`,
+    ])
+    const [report] = plan(
+      "import { createTheme, lightTheme, rem } from '@gild-ui/core/theme'\ncreateTheme(lightTheme, { letterSpacings: { wide: rem(0.1) } })\n"
+    )
+    expect(report.kind === 'report' && report.message).toMatch(
+      /^\[LSP-001\] `rem\(0\.1\)` in `letterSpacings` is not a length in em or px\. Gild UI 0\.4 takes/
+    )
+  })
+
   it('reads the icon and the letter spacings of one theme, in the order they are written', () => {
     expect(
       reports(

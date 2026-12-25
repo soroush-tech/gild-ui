@@ -8,7 +8,8 @@
 // (`'normal'`), a bare number and a step computed in the app no longer type-check, and only a person
 // knows the length meant: each is reported, in an app's own themes, a literal object given to
 // `createTheme` or `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's engine
-// entry.
+// entry. So is a call of a unit helper of Gild UI in another unit (`rem(0.1)` in `letterSpacings`, `em(1)`
+// in `icon`), by any local name.
 import type {
   CallExpression,
   ImportDeclaration,
@@ -36,6 +37,8 @@ interface Scale {
   length: RegExp
   /** The units, in words. */
   units: string
+  /** The unit helpers that write a length in the units. */
+  helpers: readonly string[]
   fix: string
 }
 
@@ -45,6 +48,7 @@ const SCALES: readonly Scale[] = [
     code: ICON_CODE,
     length: /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem)$/,
     units: 'px or rem',
+    helpers: ['px', 'rem'],
     fix: `Gild UI 0.4 takes a step of \`icon\` in px or rem only, which a phone reads as a number: write the length meant with px() or rem() of ${CORE_THEME} (px(20), rem(1.25)).`,
   },
   {
@@ -52,6 +56,7 @@ const SCALES: readonly Scale[] = [
     code: LETTER_SPACING_CODE,
     length: /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:em|px)$/,
     units: 'em or px',
+    helpers: ['em', 'px'],
     fix: `Gild UI 0.4 takes a step of \`letterSpacings\` in em or px only, which a phone reads against the size of the text, or as a number: write the length meant with em() or px() of ${CORE_THEME} (em(0.05), px(1)).`,
   },
 ]
@@ -66,6 +71,20 @@ const THEME_FUNCTIONS: Record<string, readonly string[]> = {
   ),
 }
 
+/** The unit helpers of Gild UI, by the module they come from: a call of one writes a length in its unit (`ms`, a time). */
+const UNIT_HELPERS: Record<string, readonly string[]> = {
+  [CORE_THEME]: ['em', 'px', 'rem'],
+  ...Object.fromEntries(
+    [
+      '@gild-ui/react',
+      '@gild-ui/react/css',
+      '@gild-ui/vue',
+      '@gild-ui/react-native',
+      '@gild-ui/react-hybrid',
+    ].map((name) => [name, ['ms', 'px', 'rem']])
+  ),
+}
+
 /** The name a specifier imports, empty for a default or a namespace import. */
 function importedName(specifier: ImportDeclaration['specifiers'][number]): string {
   if (specifier.type !== 'ImportSpecifier') return ''
@@ -73,9 +92,10 @@ function importedName(specifier: ImportDeclaration['specifiers'][number]): strin
   return name.type === 'Identifier' ? name.name : name.value
 }
 
-/** What a file's imports bind: each theme function's local name, and every name imported from Gild UI. */
+/** What a file's imports bind: each theme function's and unit helper's local name, and every name imported from Gild UI. */
 export function readImports(statements: readonly Statement[]) {
   const themes = new Map<string, string>()
+  const units = new Map<string, string>()
   const gild = new Set<string>()
   for (const statement of statements) {
     if (statement.type !== 'ImportDeclaration') continue
@@ -87,9 +107,12 @@ export function readImports(statements: readonly Statement[]) {
       if (THEME_FUNCTIONS[source.value]?.includes(imported)) {
         themes.set(specifier.local.name, imported)
       }
+      if (UNIT_HELPERS[source.value]?.includes(imported)) {
+        units.set(specifier.local.name, imported)
+      }
     }
   }
-  return { themes, gild }
+  return { themes, units, gild }
 }
 
 /** The themes a call of a theme function is given as literal objects: its arguments, `defineThemes`' entries. */
@@ -113,7 +136,8 @@ class ScalePlan {
 
   constructor(
     private readonly text: string,
-    private readonly gild: ReadonlySet<string>
+    private readonly gild: ReadonlySet<string>,
+    private readonly units: ReadonlyMap<string, string>
   ) {}
 
   /** Whether `node` is a value of Gild UI: a call of a name it imports (`px(20)`), or a member of one (`lightTheme.icon`). */
@@ -132,10 +156,21 @@ class ScalePlan {
     return undefined
   }
 
-  /** One step: a length in the scale's units, or a value of Gild UI, else reported. */
+  /** The unit of a call of a unit helper of Gild UI (`rem` of `rem(0.1)`), else `undefined`. */
+  private unitOf(node: Node): string | undefined {
+    if (node.type !== 'CallExpression' || node.callee.type !== 'Identifier') return undefined
+    return this.units.get(node.callee.name)
+  }
+
+  /** One step: a length in the scale's units, or a value of Gild UI that is no helper of another unit, else reported. */
   private visitStep(node: Node, scale: Scale) {
     const text = ScalePlan.textOf(node)
-    if (text === undefined ? this.isGild(node) : scale.length.test(text.trim())) return
+    const unit = this.unitOf(node)
+    const isTaken =
+      text === undefined
+        ? this.isGild(node) && (unit === undefined || scale.helpers.includes(unit))
+        : scale.length.test(text.trim())
+    if (isTaken) return
     const written = this.text.slice(node.start!, node.end!)
     this.found.push({
       offset: node.start!,
@@ -180,8 +215,8 @@ function planFile(path: string, text: string): Change[] {
     const message = `[PARSE] ${path} could not be read as source, so the scales of its themes were not looked at: write ${steps}, with the helpers of ${CORE_THEME}, by hand. The guide: ${GUIDE}`
     return [{ kind: 'report', path, line: 1, code: 'PARSE', message }]
   }
-  const { themes, gild } = readImports(ast.program.body)
-  const plan = new ScalePlan(text, gild)
+  const { themes, units, gild } = readImports(ast.program.body)
+  const plan = new ScalePlan(text, gild, units)
   walk(ast.program, (node) => {
     if (node.type !== 'CallExpression' || node.callee.type !== 'Identifier') return
     const imported = themes.get(node.callee.name)
