@@ -64,19 +64,23 @@ function readPlaces(body: Parameters<typeof readImports>[0], program: Node): Pla
       places.push({ offset: node.start!, how: `\`${OLD_TYPE}\` is augmented here.` })
     } else if (isThumbRead(node)) {
       places.push({ offset: node.start!, how: '`switch.thumb` of a theme is read here.' })
-    } else if (node.type === 'CallExpression' && node.callee.type === 'Identifier') {
-      const imported = themes.get(node.callee.name)
-      if (imported === undefined) return
-      for (const theme of themeObjects(node, imported)) {
-        for (const member of theme.properties) {
-          if (member.type === 'ObjectProperty' && nameOfKey(member.key) === 'switch') {
-            places.push({ offset: member.start!, how: 'A theme sets the group `switch` here.' })
-          }
-        }
-      }
+    } else {
+      places.push(...switchGroupsSetBy(node, themes))
     }
   })
   return places
+}
+
+/** The places where a call of a theme function of `@gild-ui/core/theme` sets the group `switch`. */
+function switchGroupsSetBy(node: Node, themes: ReturnType<typeof readImports>['themes']): Place[] {
+  if (node.type !== 'CallExpression' || node.callee.type !== 'Identifier') return []
+  const imported = themes.get(node.callee.name)
+  if (imported === undefined) return []
+  return themeObjects(node, imported).flatMap((theme) =>
+    theme.properties
+      .filter((member) => member.type === 'ObjectProperty' && nameOfKey(member.key) === 'switch')
+      .map((member) => ({ offset: member.start!, how: 'A theme sets the group `switch` here.' }))
+  )
 }
 
 /** The report items of one source file. */
