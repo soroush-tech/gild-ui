@@ -132,7 +132,8 @@
         "./../contract/src/*/index.tsx"
       ],
       "default": "./../contract/src/*"
-    }
+    },
+    "#bridge": "./src/bridge.ts"
   },
   "types": "./src/index.ts",
   "publishConfig": {
@@ -893,7 +894,7 @@
     "react-dom": "^19.3.1",
     "react-native": "0.89.1",
     "react-native-svg": "^15.16.2",
-    "tsdown": "^0.23.9",
+    "tsdown": "^0.23.12",
     "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }

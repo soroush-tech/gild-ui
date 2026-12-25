@@ -15,6 +15,7 @@
     "paths": {
       "@gild-ui/shared/*": ["../shared/src/*"],
       "#theme-components": ["./src/theme/components.ts"],
+      "#bridge": ["./src/theme/bridge.ts"],
       "#react-native-stand-in": ["../react-native/vitest.react-native.ts"]
     }
   },

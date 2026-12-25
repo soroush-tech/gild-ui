@@ -4,7 +4,9 @@ import type {
   GildStyleRegister,
 } from '@gild-ui/shared/theme/themes'
 
-// The one bridge to the engine: this package fills the engine's two registries (an augmentation of the React binding, which exports them), here and nowhere else.
+// The bridge to the web's engine: this package fills the engine's two registries (an augmentation of the
+// React binding, which exports them), here and nowhere else. `styleEngine.ts` takes it as `#bridge`, which
+// `@gild-ui/react-native` answers with its own bridge, so its declarations augment no binding of the web.
 // `Register` is the themes an app registers once, in Gild UI (`Register` of `@gild-ui/core/theme`),
 // which the engine reads to type `useTheme`, `withTheme`, `StyleSheet`, `styled`, `Global` and
 // `ThemeProvider`; `Theme` is what the engine falls back to when the app registers none (the

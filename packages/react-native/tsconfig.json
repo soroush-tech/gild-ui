@@ -14,6 +14,7 @@
     "types": ["node", "vitest/globals"],
     "paths": {
       "#overrides": ["./src/platform/overrides.ts"],
+      "#bridge": ["./src/bridge.ts"],
       "@gild-ui/shared/*": ["../shared/src/*"],
       "@gild-ui/react-core/*": ["../react-core/src/*"],
       "#theme-components": ["../react-core/src/theme/components.ts"],

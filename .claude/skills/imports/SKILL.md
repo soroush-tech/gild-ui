@@ -38,8 +38,8 @@ One thing stays relative at any depth: **a package.json** (`import { version } f
 | `#contract/...`           | the private contract's shared entry tests                                  | `tsconfig.json` `paths`: `"#contract/*": ["../contract/src/*"]`, copied to imports |
 | `#react-native-stand-in`  | react-native's stand-in of `react-native`, in react-hybrid's tests         | react-hybrid's `tsconfig.json` `paths` (one file), copied to `imports`             |
 
-The single-file maps keep their names and places: `#overrides`, `#theme-components` (`paths`, and
-`imports` where the package has them). The docs app has `#repo/...` for the repository's root
+The single-file maps keep their names and places: `#overrides`, `#theme-components` and react-core's
+`#bridge` (`paths`, and `imports` where the package has them). The docs app has `#repo/...` for the repository's root
 (`#repo/scripts/check-skills.mjs`), by hand in its `imports`.
 
 Which package may import which sources of another is not this skill's: the layer guards of

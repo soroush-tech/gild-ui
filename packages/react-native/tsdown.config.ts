@@ -10,8 +10,10 @@ const { exports } = JSON.parse(
 
 // The code of `@gild-ui/react-core` is a dependency, imported by name; its types are compiled into the
 // declarations of this build, over the binding for phones: the two engine packages they import are
-// answered by the modules of `react-core/src/platform`, and `#overrides`, the one module of those
-// sources that has a form for each platform, by `src/platform/overrides.ts`.
+// answered by the modules of `react-core/src/platform`, and the two modules of those sources that have a
+// form for each platform by this package's: `#overrides` by `src/platform/overrides.ts`, and `#bridge`,
+// the registration of the themes with the engine, by `src/bridge.ts`, so the declarations augment no
+// binding of the web, whose types they compile in.
 const platform = (file: string) => fileURLToPath(new URL(`src/platform/${file}`, import.meta.url))
 const core = (file: string) =>
   fileURLToPath(new URL(`../react-core/src/platform/${file}`, import.meta.url))
@@ -34,6 +36,7 @@ export default defineConfig({
     '@umber-style/react': core('engine.native.ts'),
     '@umber-style/styled': core('styled.native.ts'),
     '#overrides': platform('overrides.ts'),
+    '#bridge': fileURLToPath(new URL('src/bridge.ts', import.meta.url)),
     // The theme types of `@gild-ui/shared` type `theme.components` by this map: the web's components,
     // whose types this package's are.
     '#theme-components': fileURLToPath(

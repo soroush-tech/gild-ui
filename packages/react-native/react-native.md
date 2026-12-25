@@ -23,21 +23,26 @@ Three kinds of file, and nothing is written twice that need not be:
   imports the shared source from `@gild-ui/react-core` by name (`@gild-ui/react-core/style/styled`), and
   depends on it, `@gild-ui/core`, `@gild-ui/shared`, `@soroush.tech/styled-system` and
   `@umber-style/react-native` by name. The type test reads `@gild-ui/react`'s build by path.
-- **A shared source is written for the web and answered for a phone.** It imports three names that
+- **A shared source is written for the web and answered for a phone.** It imports four names that
   mean something else on a phone. The two engine names are answered by react-core's build for phones
   (`dist/native`, the `react-native` condition), and in this package's declarations (`tsdown.config.ts`)
-  and tests (`vitest.config.ts`) by the same modules of `react-core/src/platform`; `#overrides` by this
-  package's `src/platform` in the compiler (`tsconfig.json`, `paths`), the declarations and the tests:
+  and tests (`vitest.config.ts`) by the same modules of `react-core/src/platform`; `#overrides` and
+  `#bridge` by this package's own modules in the compiler (`tsconfig.json`, `paths`), the declarations and
+  the tests:
 
   | Imported by the shared source                     | Answered by                       | What it is                                                                                              |
   | ------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------- |
   | `@umber-style/styled`                             | `react-core/.../styled.native.ts` | `styled` over the base elements, with `as`, `data-testid`, `onClick` and text input props mapped        |
   | `@umber-style/react`                              | `react-core/.../engine.native.ts` | the binding for phones (`useTheme`, `alpha`, ...); `getEngine`, `useStyleValue` and `ThemeScript` throw |
   | `#overrides` (`imports` of `@gild-ui/react-core`) | `platform/overrides.ts`           | `style` and `slotProps`: the same shapes, with the binding's own style entries                          |
+  | `#bridge` (`imports` of `@gild-ui/react-core`)    | `bridge.ts`                       | the registration of the themes with the engine and the style props, read by `styleEngine`               |
 
-  `#overrides` is the one module whose _types_ differ between platforms, so a shared file takes it by a
-  subpath import. A new shared file imports `mergeOverrides` and the override types from `#overrides`,
-  never from `../style/overrides`.
+  `#overrides` and `#bridge` are the modules whose _types_ differ between platforms, so a shared file
+  takes them by a subpath import. A new shared file imports `mergeOverrides` and the override types from
+  `#overrides`, never from `../style/overrides`. `#bridge` keeps react-core's registration with the web's
+  binding (`theme/bridge.ts`) out of this package's declarations, which compile in the web binding's
+  types: an augmentation of a package bundled into the declarations reaches nothing, and the build
+  rejects it.
 
 - **A prop's meaning on a phone is the base element's job.** Mapping a web prop to a native one
   (`onClick` to `onPress`, `type="password"` to `secureTextEntry`) goes in react-core's

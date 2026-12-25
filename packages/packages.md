@@ -227,14 +227,14 @@ without a migration.
 - **What it holds.** The props of every component (`<Name>/<Name>.types.ts`, with `Fade`, `Grow`, `Slide`
   and `Zoom`'s), the generated map `theme/components.ts` (`#theme-components`), the overrides
   (`style/overrides.ts`, the default `#overrides`), the theme-aware `styled` (`style/styled.ts`), the one
-  door to the engine (`styleEngine.ts`, with the registration `theme/bridge.ts`), `useDefaultProps`, the
-  props of `ThemeProvider` and the options of `configure` (types), the contexts of the component families
-  and the logic hooks (`usePagination`, the table's hooks and `TableControl`, `useNumberInput`,
-  `useHoldRepeat`, `useSelectPopover`, `getOptionsFromChildren`, `useAutoHide`, `useTransition`,
-  `TabContext`), and the components React Native renders from the web's source (`Typography`, `View`,
-  `Flex`, `FormControl`, `FormHelperText`, `NavTree`). The rest of a component - its implementation, its
-  README, docs page and stories - stays in `@gild-ui/react`, whose entries re-export what they take from
-  here, so an app's imports do not change.
+  door to the engine (`styleEngine.ts`, with the registration `theme/bridge.ts`, the default `#bridge`),
+  `useDefaultProps`, the props of `ThemeProvider` and the options of `configure` (types), the contexts of
+  the component families and the logic hooks (`usePagination`, the table's hooks and `TableControl`,
+  `useNumberInput`, `useHoldRepeat`, `useSelectPopover`, `getOptionsFromChildren`, `useAutoHide`,
+  `useTransition`, `TabContext`), and the components React Native renders from the web's source
+  (`Typography`, `View`, `Flex`, `FormControl`, `FormHelperText`, `NavTree`). The rest of a component -
+  its implementation, its README, docs page and stories - stays in `@gild-ui/react`, whose entries
+  re-export what they take from here, so an app's imports do not change.
 - **Two builds, one set of declarations**, as `@gild-ui/react-hybrid`: `dist/web` over the web's binding,
   and `dist/native`, where `@umber-style/react` and `@umber-style/styled` are the modules of `src/platform`
   over the binding for phones, picked by the `react-native` condition. The bindings and `react-native`

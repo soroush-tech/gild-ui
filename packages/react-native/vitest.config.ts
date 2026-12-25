@@ -9,14 +9,14 @@ const styled = fileURLToPath(
   new URL('../react-core/src/platform/styled.native.ts', import.meta.url)
 )
 const overrides = fileURLToPath(new URL('./src/platform/overrides.ts', import.meta.url))
+const bridge = fileURLToPath(new URL('./src/bridge.ts', import.meta.url))
 const svg = fileURLToPath(new URL('./src/testing/svg.tsx', import.meta.url))
 const reanimated = fileURLToPath(new URL('./vitest.reanimated.ts', import.meta.url))
 
 // The platform and the web engine as the build resolves them: `react-native` is the stand-in of
 // `vitest.react-native.ts`, the two engine packages the sources of `@gild-ui/react-core` import are
-// the modules of its `src/platform`, as its build for phones resolves them, and `#overrides`, the one
-// module of those sources that
-// has a form for each platform (see `tsdown.config.ts`). The vector drawing library is
+// the modules of its `src/platform`, as its build for phones resolves them, and `#overrides` and
+// `#bridge`, the two modules of those sources that have a form for each platform (see `tsdown.config.ts`). The vector drawing library is
 // `src/testing/svg.tsx`, whose elements record the props they were given. The animation library and
 // its worklets, which the motion hooks of `/motion` run on, are `vitest.reanimated.ts`.
 const platform: Plugin = {
@@ -27,6 +27,7 @@ const platform: Plugin = {
     if (source === '@umber-style/react') return engine
     if (source === '@umber-style/styled') return styled
     if (source === '#overrides') return overrides
+    if (source === '#bridge') return bridge
     if (source === 'react-native-svg') return svg
     if (source === 'react-native-reanimated' || source === 'react-native-worklets')
       return reanimated

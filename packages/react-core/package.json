@@ -100,7 +100,8 @@
       "default": "./*"
     },
     "#theme-components": "./src/theme/components.ts",
-    "#react-native-stand-in": "./../react-native/vitest.react-native.ts"
+    "#react-native-stand-in": "./../react-native/vitest.react-native.ts",
+    "#bridge": "./src/theme/bridge.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -1099,7 +1100,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-native": "0.89.1",
-    "tsdown": "^0.23.9",
+    "tsdown": "^0.23.12",
     "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }

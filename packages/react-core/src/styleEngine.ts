@@ -5,7 +5,9 @@
 //
 // Only names the engine's server components build also has are here: a client-only name
 // (`CacheProvider`, `useMediaQuery`) is imported by a client module of its own.
-import './theme/bridge'
+// The registration of the themes with the engine is the platform's: `#bridge` is `theme/bridge.ts` (the
+// web's binding) here and in `@gild-ui/react`, and the bridge of `@gild-ui/react-native` in its build.
+import '#bridge'
 
 export {
   alpha,
