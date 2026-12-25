@@ -8,7 +8,13 @@
 // as the first step writes a light theme of `@soroush.tech/design-system` 2.x) would take a fill for
 // the other scheme's surfaces: where it sets `skeleton` with no `base`, the step adds the fill of its own
 // scheme. It never copies the colour of the text.
-import type { Node, ObjectExpression, ObjectProperty, Statement } from '@babel/types'
+import type {
+  CallExpression,
+  Node,
+  ObjectExpression,
+  ObjectProperty,
+  Statement,
+} from '@babel/types'
 import type { Change, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import {
@@ -263,6 +269,41 @@ const report = (path: string, text: string, { offset, detail }: Found): Change =
   message: `[${SKELETON_CODE}] ${detail} ${FIX} The guide: ${GUIDE}`,
 })
 
+/** A call of `createTheme`: a theme on the other scheme's theme, or one on `baseTheme` that sets every color. */
+function visitCreateTheme(
+  plan: SkeletonPlan,
+  bindings: Bindings,
+  call: CallExpression,
+  ancestors: readonly Node[]
+) {
+  const [base, overrides] = call.arguments
+  if (base?.type !== 'Identifier') return
+  const onScheme = bindings.schemes.get(base.name)
+  if (onScheme !== undefined && overrides?.type === 'ObjectExpression') {
+    plan.visitOtherScheme(overrides, onScheme)
+  }
+  if (!bindings.baseThemes.has(base.name)) return
+  const hint = schemeOfName(nameOfPlace(call, ancestors, bindings.defineThemes))
+  if (overrides?.type === 'ObjectExpression') plan.visitTheme(overrides, hint, true)
+  else if (overrides !== undefined) {
+    plan.found.push({
+      offset: overrides.start!,
+      detail:
+        'The theme given to `createTheme(baseTheme, ...)` is not written in the call, so the step cannot see whether its `skeleton` has `base`.',
+    })
+  }
+}
+
+/** A call of `defineThemes`: each theme it is given as a literal object, its scheme guessed from its key. */
+function visitDefineThemes(plan: SkeletonPlan, call: CallExpression) {
+  const [themes] = call.arguments
+  if (themes?.type !== 'ObjectExpression') return
+  for (const member of themes.properties) {
+    if (member.type !== 'ObjectProperty' || member.value.type !== 'ObjectExpression') continue
+    plan.visitTheme(member.value, schemeOfName(nameOfKey(member.key)), false)
+  }
+}
+
 /** The `base` of the skeletons of one source file, and what it leaves to a person. */
 function planFile(path: string, text: string): Change[] {
   if (!text.includes(CORE_THEME) || !/\b(?:createTheme|defineThemes)\b/.test(text)) return []
@@ -276,31 +317,8 @@ function planFile(path: string, text: string): Change[] {
   walk(ast.program, (node, ancestors) => {
     if (node.type !== 'CallExpression' || node.callee.type !== 'Identifier') return
     const { name } = node.callee
-    if (bindings.createThemes.has(name)) {
-      const [base, overrides] = node.arguments
-      if (base?.type !== 'Identifier') return
-      const onScheme = bindings.schemes.get(base.name)
-      if (onScheme !== undefined && overrides?.type === 'ObjectExpression') {
-        plan.visitOtherScheme(overrides, onScheme)
-      }
-      if (!bindings.baseThemes.has(base.name)) return
-      const hint = schemeOfName(nameOfPlace(node, ancestors, bindings.defineThemes))
-      if (overrides?.type === 'ObjectExpression') plan.visitTheme(overrides, hint, true)
-      else if (overrides !== undefined) {
-        plan.found.push({
-          offset: overrides.start!,
-          detail:
-            'The theme given to `createTheme(baseTheme, ...)` is not written in the call, so the step cannot see whether its `skeleton` has `base`.',
-        })
-      }
-    } else if (bindings.defineThemes.has(name)) {
-      const [themes] = node.arguments
-      if (themes?.type !== 'ObjectExpression') return
-      for (const member of themes.properties) {
-        if (member.type !== 'ObjectProperty' || member.value.type !== 'ObjectExpression') continue
-        plan.visitTheme(member.value, schemeOfName(nameOfKey(member.key)), false)
-      }
-    }
+    if (bindings.createThemes.has(name)) visitCreateTheme(plan, bindings, node, ancestors)
+    else if (bindings.defineThemes.has(name)) visitDefineThemes(plan, node)
   })
   plan.found.sort((a, b) => a.offset - b.offset)
   const reports = plan.found.map((found) => report(path, text, found))

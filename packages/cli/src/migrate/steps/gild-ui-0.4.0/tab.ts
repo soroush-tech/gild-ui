@@ -5,7 +5,7 @@
 // a `Tab` of Gild UI is given `secondaryAction`: the attribute of an element (React), the slot of a
 // Vue template (`#secondaryAction`, `v-slot:secondary-action`), and the slot of a render function
 // (`h(Tab, props, { secondaryAction })`).
-import type { File, Node } from '@babel/types'
+import type { CallExpression, File, JSXOpeningElement, Node, Statement } from '@babel/types'
 import type { Change, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { isSourceFile, lineAt, nameOfKey, parseSource, walk } from '../gild-ui-0.1.0/source'
@@ -33,21 +33,72 @@ interface Place {
   how: string
 }
 
+/** A name a statement imports as a value: the module, the name it has there and the local name. */
+interface ValueImport {
+  module: string
+  imported: string | undefined
+  local: string
+}
+
+/** The names an `import` of values brings in by name; none from another statement. */
+function valueImports(statement: Statement): ValueImport[] {
+  if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type') return []
+  return statement.specifiers.flatMap((specifier) =>
+    specifier.type === 'ImportSpecifier' && specifier.importKind !== 'type'
+      ? [
+          {
+            module: statement.source.value,
+            imported: nameOfKey(specifier.imported),
+            local: specifier.local.name,
+          },
+        ]
+      : []
+  )
+}
+
 /** The local names a script imports `Tab` under from Gild UI, and the name of Vue's `h`. */
 function readImports(ast: File) {
   const tabs = new Set<string>()
   const renders = new Set<string>()
-  for (const statement of ast.program.body) {
-    if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type') continue
-    const module = statement.source.value
-    for (const specifier of statement.specifiers) {
-      if (specifier.type !== 'ImportSpecifier' || specifier.importKind === 'type') continue
-      const imported = nameOfKey(specifier.imported)
-      if (MODULES.has(module) && imported === NAME) tabs.add(specifier.local.name)
-      if (module === 'vue' && imported === 'h') renders.add(specifier.local.name)
-    }
+  for (const { module, imported, local } of ast.program.body.flatMap(valueImports)) {
+    if (MODULES.has(module) && imported === NAME) tabs.add(local)
+    if (module === 'vue' && imported === 'h') renders.add(local)
   }
   return { tabs, renders }
+}
+
+/** A node that gives a `Tab` `secondaryAction`, and how it is written there. */
+interface Found {
+  node: Node
+  how: string
+}
+
+/** The attributes `secondaryAction` of an element of an imported `Tab`. */
+function attributesOf(element: JSXOpeningElement, tabs: ReadonlySet<string>): Found[] {
+  if (element.name.type !== 'JSXIdentifier' || !tabs.has(element.name.name)) return []
+  const name = element.name.name
+  return element.attributes.flatMap((attribute) =>
+    attribute.type === 'JSXAttribute' && attribute.name.name === PROP
+      ? [{ node: attribute, how: `\`<${name}>\` is given \`${PROP}\` here.` }]
+      : []
+  )
+}
+
+/** The slots `secondaryAction` of Vue's `h(Tab, props, { ... })`, an imported `Tab` given to the imported `h`. */
+function slotsOf(
+  call: CallExpression,
+  tabs: ReadonlySet<string>,
+  renders: ReadonlySet<string>
+): Found[] {
+  const [component, , children] = call.arguments
+  if (call.callee.type !== 'Identifier' || !renders.has(call.callee.name)) return []
+  if (component?.type !== 'Identifier' || !tabs.has(component.name)) return []
+  if (children?.type !== 'ObjectExpression') return []
+  return children.properties.flatMap((property) =>
+    property.type !== 'SpreadElement' && nameOfKey(property.key) === PROP
+      ? [{ node: property, how: `\`${component.name}\` is given the slot \`${PROP}\` here.` }]
+      : []
+  )
 }
 
 /** The places of one script, `offset` lines below the top of its file, and the names it imports `Tab` under. */
@@ -55,25 +106,11 @@ function readScript(ast: File, offset: number): { places: Place[]; tabs: Set<str
   const { tabs, renders } = readImports(ast)
   const places: Place[] = []
   if (tabs.size === 0) return { places, tabs }
-  const at = (node: Node, how: string) => places.push({ line: node.loc!.start.line + offset, how })
   walk(ast.program, (node) => {
-    if (node.type === 'JSXOpeningElement' && node.name.type === 'JSXIdentifier') {
-      if (!tabs.has(node.name.name)) return
-      for (const attribute of node.attributes) {
-        if (attribute.type === 'JSXAttribute' && attribute.name.name === PROP) {
-          at(attribute, `\`<${node.name.name}>\` is given \`${PROP}\` here.`)
-        }
-      }
-    } else if (node.type === 'CallExpression' && node.callee.type === 'Identifier') {
-      const [component, , children] = node.arguments
-      if (!renders.has(node.callee.name) || component?.type !== 'Identifier') return
-      if (!tabs.has(component.name) || children?.type !== 'ObjectExpression') return
-      for (const property of children.properties) {
-        if (property.type !== 'SpreadElement' && nameOfKey(property.key) === PROP) {
-          at(property, `\`${component.name}\` is given the slot \`${PROP}\` here.`)
-        }
-      }
-    }
+    let found: Found[] = []
+    if (node.type === 'JSXOpeningElement') found = attributesOf(node, tabs)
+    else if (node.type === 'CallExpression') found = slotsOf(node, tabs, renders)
+    for (const { node: at, how } of found) places.push({ line: at.loc!.start.line + offset, how })
   })
   return { places, tabs }
 }
@@ -148,7 +185,7 @@ export function reportTab(path: string, text: string): Change[] {
     return [{ kind: 'report', path, line: read.failed, code: 'PARSE', message }]
   }
   return read.places
-    .sort((a, b) => a.line - b.line)
+    .toSorted((a, b) => a.line - b.line)
     .map(({ line, how }) => ({
       kind: 'report',
       path,

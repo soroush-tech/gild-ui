@@ -337,12 +337,66 @@ function narrowCallee(script: Script, call: Node, argument: Node): string | unde
   if (call.type !== 'CallExpression' || call.callee.type !== 'Identifier') return undefined
   const { functions, aliases } = readDeclarations(script.ast)
   const name = call.callee.name
-  const param = functions.get(name)?.[call.arguments.findIndex((item) => item === argument)]
+  const args: readonly Node[] = call.arguments
+  const param = functions.get(name)?.[args.indexOf(argument)]
   const target = param?.type === 'AssignmentPattern' ? param.left : param
   if (target?.type !== 'Identifier' || target.typeAnnotation?.type !== 'TSTypeAnnotation') {
     return undefined
   }
   return admitsSystem(target.typeAnnotation.typeAnnotation, aliases, new Set()) ? undefined : name
+}
+
+/** What a reported read of the name is used for: the words for it, and the code to show. */
+interface Judged {
+  what: string
+  shown: string
+}
+
+/** Whether `node` is the key a theme is read by: `themes[name]`, `themes?.[name]`. */
+const isIndexOf = (parent: Node, node: Node) =>
+  (parent.type === 'MemberExpression' || parent.type === 'OptionalMemberExpression') &&
+  parent.computed &&
+  parent.property === node
+
+/** Whether `name` is read anywhere in `statement`. */
+function isNamedIn(statement: Node, name: string): boolean {
+  let isNamed = false
+  walk(statement, (inner) => {
+    if (inner.type === 'Identifier' && inner.name === name) isNamed = true
+  })
+  return isNamed
+}
+
+/**
+ * A switch over the name with no case for `'system'`: reported in an app that follows the system, and in
+ * TypeScript where it returns for each case or its default reads the name (a check that all are covered).
+ */
+function judgeSwitch(
+  statement: SwitchStatement,
+  node: Node,
+  binding: Binding,
+  script: Script,
+  isFollowing: boolean
+): Judged | undefined {
+  const { hasSystem, fallback, isReturning } = readSwitch(statement)
+  if (hasSystem) return undefined
+  const isChecked = fallback?.consequent.some((inner) => isNamedIn(inner, binding.name)) ?? false
+  const isBroken = isFollowing || (script.isTypeScript && (isReturning || isChecked))
+  const what = "goes over the names `useSwitchTheme` returns, with no case for 'system'"
+  return isBroken ? { what, shown: `switch (${snippet(script.text, node)})` } : undefined
+}
+
+/** In an app that follows the system, whether a read is reported: not the name given back to the setter, nor a comparison with nothing. */
+function isOtherReadReported(parent: Node, node: Node, binding: Binding): boolean {
+  if (
+    parent.type === 'CallExpression' &&
+    parent.callee.type === 'Identifier' &&
+    parent.callee.name === binding.setter
+  ) {
+    return false
+  }
+  if (parent.type !== 'BinaryExpression' || !/^[!=]==?$/.test(parent.operator)) return true
+  return !isNothing(parent.left === node ? parent.right : parent.left)
 }
 
 /** What a read of the name is used for, when it is reported: the words for it, and the code to show. */
@@ -352,50 +406,22 @@ function judge(
   binding: Binding,
   script: Script,
   isFollowing: boolean
-): { what: string; shown: string } | undefined {
+): Judged | undefined {
   const { node, parent, isCast } = climb(read, ancestors)
   const shown = snippet(script.text, parent)
-  if (
-    (parent.type === 'MemberExpression' || parent.type === 'OptionalMemberExpression') &&
-    parent.computed &&
-    parent.property === node
-  ) {
+  if (isIndexOf(parent, node)) {
     const isBroken = isFollowing || (script.isTypeScript && !isCast)
     const what = 'reads a theme by the name `useSwitchTheme` returns'
     return isBroken ? { what, shown } : undefined
   }
   if (parent.type === 'SwitchStatement' && parent.discriminant === node) {
-    const { hasSystem, fallback, isReturning } = readSwitch(parent)
-    if (hasSystem) return undefined
-    const isChecked =
-      fallback !== undefined &&
-      fallback.consequent.some((statement) => {
-        let isNamed = false
-        walk(statement, (inner) => {
-          if (inner.type === 'Identifier' && inner.name === binding.name) isNamed = true
-        })
-        return isNamed
-      })
-    const isBroken = isFollowing || (script.isTypeScript && (isReturning || isChecked))
-    const what = "goes over the names `useSwitchTheme` returns, with no case for 'system'"
-    return isBroken ? { what, shown: `switch (${snippet(script.text, node)})` } : undefined
+    return judgeSwitch(parent, node, binding, script, isFollowing)
   }
   const callee = script.isTypeScript ? narrowCallee(script, parent, node) : undefined
   if (callee !== undefined) {
     return { what: `is given to \`${callee}\`, which takes the names of the themes alone`, shown }
   }
-  if (!isFollowing) return undefined
-  if (
-    parent.type === 'CallExpression' &&
-    parent.callee.type === 'Identifier' &&
-    parent.callee.name === binding.setter
-  ) {
-    return undefined
-  }
-  if (parent.type === 'BinaryExpression' && /^[!=]==?$/.test(parent.operator)) {
-    const other = parent.left === node ? parent.right : parent.left
-    if (isNothing(other)) return undefined
-  }
+  if (!isFollowing || !isOtherReadReported(parent, node, binding)) return undefined
   return { what: 'reads the name `useSwitchTheme` returns', shown }
 }
 
@@ -445,7 +471,8 @@ function planNameReads(
       const line = read.loc!.start.line + script.offset
       if (found.has(line)) return
       const detail = `\`${judged.shown}\` ${judged.what}.`
-      const message = `[${NAME_CODE}] ${detail} ${NAME_FIX}${isFollowing ? ` ${FOLLOWS}` : ''} The guide: ${GUIDE}`
+      const follows = isFollowing ? ` ${FOLLOWS}` : ''
+      const message = `[${NAME_CODE}] ${detail} ${NAME_FIX}${follows} The guide: ${GUIDE}`
       found.set(line, { kind: 'report', path, line, code: NAME_CODE, message })
     })
   }
@@ -458,17 +485,18 @@ function stylesheetLines(text: string): number[] {
   return code.split('\n').flatMap((line, index) => (line.includes(SELECTOR) ? [index + 1] : []))
 }
 
+/** The text of a string, or of the parts of a template; none for another node. */
+function rawOf(node: Node): string | undefined {
+  if (node.type === 'StringLiteral') return node.value
+  if (node.type === 'TemplateLiteral') return node.quasis.map((quasi) => quasi.value.raw).join('')
+  return undefined
+}
+
 /** The lines of a script whose strings select on the attribute. */
 function scriptLines(script: Script): number[] {
   const lines = new Set<number>()
   walk(script.ast.program, (node) => {
-    const raw =
-      node.type === 'StringLiteral'
-        ? node.value
-        : node.type === 'TemplateLiteral'
-          ? node.quasis.map((quasi) => quasi.value.raw).join('')
-          : undefined
-    if (raw?.includes(SELECTOR)) lines.add(node.loc!.start.line + script.offset)
+    if (rawOf(node)?.includes(SELECTOR)) lines.add(node.loc!.start.line + script.offset)
   })
   return [...lines]
 }
@@ -481,6 +509,27 @@ const selectorReport = (path: string, line: number): Change => ({
   message: `[${SELECTOR_CODE}] A selector on \`data-theme\`, the attribute of the theme switch. ${SELECTOR_FIX} The guide: ${GUIDE}`,
 })
 
+/** The reports of one source file: its reads of the name and, in an app that follows the system, its selectors. */
+function planSource(path: string, text: string, isFollowing: boolean): Change[] {
+  const isNamed = text.includes(HOOK) && text.includes('@gild-ui/')
+  const hasSelector = isFollowing && text.includes(SELECTOR)
+  if (!isNamed && !hasSelector) return []
+  const scripts = scriptsOf(path, text)
+  if (!scripts) {
+    const message = `[PARSE] ${path} could not be read as source, so its reads of the name of \`${HOOK}\` were not looked at. ${NAME_FIX} The guide: ${GUIDE}`
+    return [{ kind: 'report', path, line: 1, code: 'PARSE', message }]
+  }
+  const found = new Map<number, Change>()
+  for (const script of scripts) {
+    if (isNamed) planNameReads(path, script, isFollowing, found)
+    if (!hasSelector) continue
+    for (const line of scriptLines(script)) {
+      found.set(line, found.get(line) ?? selectorReport(path, line))
+    }
+  }
+  return [...found].toSorted(([a], [b]) => a - b).map(([, change]) => change)
+}
+
 /** The reads of the name of the switch and, in an app that follows the system, the selectors on its attribute. */
 export function planSystem(app: MigrationApp): Change[] {
   const paths = app.listFiles()
@@ -488,33 +537,13 @@ export function planSystem(app: MigrationApp): Change[] {
     .filter((path) => isSourceFile(path) || path.endsWith('.vue'))
     .map((path) => ({ path, text: app.readFile(path)! }))
   const isFollowing = followsSystem(sources)
-  const changes: Change[] = []
-  for (const { path, text } of sources) {
-    const isNamed = text.includes(HOOK) && text.includes('@gild-ui/')
-    const hasSelector = isFollowing && text.includes(SELECTOR)
-    if (!isNamed && !hasSelector) continue
-    const scripts = scriptsOf(path, text)
-    if (!scripts) {
-      const message = `[PARSE] ${path} could not be read as source, so its reads of the name of \`${HOOK}\` were not looked at. ${NAME_FIX} The guide: ${GUIDE}`
-      changes.push({ kind: 'report', path, line: 1, code: 'PARSE', message })
-      continue
-    }
-    const found = new Map<number, Change>()
-    for (const script of scripts) {
-      if (isNamed) planNameReads(path, script, isFollowing, found)
-      if (hasSelector) {
-        for (const line of scriptLines(script))
-          found.set(line, found.get(line) ?? selectorReport(path, line))
-      }
-    }
-    changes.push(...[...found].sort(([a], [b]) => a - b).map(([, change]) => change))
-  }
-  if (isFollowing) {
-    for (const path of paths.filter((file) => STYLESHEET.test(file))) {
-      changes.push(
-        ...stylesheetLines(app.readFile(path)!).map((line) => selectorReport(path, line))
-      )
-    }
-  }
-  return changes
+  const changes = sources.flatMap(({ path, text }) => planSource(path, text, isFollowing))
+  if (!isFollowing) return changes
+  const stylesheets = paths.filter((file) => STYLESHEET.test(file))
+  return [
+    ...changes,
+    ...stylesheets.flatMap((path) =>
+      stylesheetLines(app.readFile(path)!).map((line) => selectorReport(path, line))
+    ),
+  ]
 }

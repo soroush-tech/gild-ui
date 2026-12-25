@@ -1,4 +1,4 @@
-import { computed, defineComponent, h } from 'vue'
+import { computed, defineComponent, h, type PropType } from 'vue'
 import { useTheme } from '#src/useTheme'
 import { ThemeProvider } from '#src/ThemeProvider'
 import type { ThemeComponents } from '#src/themeComponents'
@@ -13,5 +13,8 @@ export const WithComponents = defineComponent<{ components: ThemeComponents }>(
     const customized = computed(() => ({ ...theme.value, components: props.components }))
     return () => h(ThemeProvider, { theme: customized.value }, slots)
   },
-  { name: 'WithComponents', props: ['components'] }
+  {
+    name: 'WithComponents',
+    props: { components: { type: Object as PropType<ThemeComponents>, required: true } },
+  }
 )

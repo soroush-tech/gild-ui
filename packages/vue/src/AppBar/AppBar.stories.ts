@@ -148,27 +148,34 @@ const barCaption = (text: string, padding: { px?: number; py?: number } = CAPTIO
 const sample = (key: string | number, bar: () => VNode) =>
   h(View, { as: 'article', key, mb: 1 }, bar)
 
+// A sample of a bar given `props`, captioned by `caption`.
+const barSample = (
+  key: string | number,
+  props: Record<string, unknown>,
+  caption: string,
+  padding?: { px?: number; py?: number }
+) => sample(key, () => h(AppBar, props, () => barCaption(caption, padding)))
+
+// The column the samples of a story stand in.
+const column = (samples: () => VNode[]) => () => h(Flex, { flexDirection: 'column' }, samples)
+
 export const Colors: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column' }, () =>
-        (['paper', 'primary', 'secondary', 'modal'] as const).map((color) =>
-          sample(color, () => h(AppBar, { color }, () => barCaption(`color="${color}"`)))
-        )
-      ),
+    render: column(() =>
+      (['paper', 'primary', 'secondary', 'modal'] as const).map((color) =>
+        barSample(color, { color }, `color="${color}"`)
+      )
+    ),
   }),
 }
 
 export const Sizes: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column' }, () =>
-        (['sm', 'md', 'lg'] as const).map((size) =>
-          sample(size, () =>
-            h(AppBar, { size, color: 'paper' }, () => barCaption(`size="${size}"`, {}))
-          )
-        )
-      ),
+    render: column(() =>
+      (['sm', 'md', 'lg'] as const).map((size) =>
+        barSample(size, { size, color: 'paper' }, `size="${size}"`, {})
+      )
+    ),
   }),
 }
 
@@ -182,26 +189,22 @@ const positionedBar = (pos: 'absolute' | 'fixed') =>
 
 export const Positions: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column' }, () => [
-        ...(['static', 'relative', 'sticky'] as const).map((pos) =>
-          sample(pos, () => h(AppBar, { position: pos, color: 'paper' }, () => positionLabel(pos)))
-        ),
-        ...(['absolute', 'fixed'] as const).map((pos) => positionedBar(pos)),
-      ]),
+    render: column(() => [
+      ...(['static', 'relative', 'sticky'] as const).map((pos) =>
+        barSample(pos, { position: pos, color: 'paper' }, `position="${pos}"`)
+      ),
+      ...(['absolute', 'fixed'] as const).map((pos) => positionedBar(pos)),
+    ]),
   }),
 }
 
 export const Elevations: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column' }, () =>
-        ([0, 4, 8, 12, 16, 24] as const).map((elevation) =>
-          sample(elevation, () =>
-            h(AppBar, { elevation, color: 'paper' }, () => barCaption(`elevation=${elevation}`))
-          )
-        )
-      ),
+    render: column(() =>
+      ([0, 4, 8, 12, 16, 24] as const).map((elevation) =>
+        barSample(elevation, { elevation, color: 'paper' }, `elevation=${elevation}`)
+      )
+    ),
   }),
 }
 

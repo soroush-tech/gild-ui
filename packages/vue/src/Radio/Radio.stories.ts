@@ -55,23 +55,21 @@ export const WithLabel: Story = {
   args: { children: 'Option A', color: 'primary' },
 }
 
+// The states of a radio, each in a captioned row.
+const STATES = [
+  { label: 'Unchecked', props: {} },
+  { label: 'Checked', props: { checked: true } },
+  { label: 'Disabled unchecked', props: { disabled: true } },
+  { label: 'Disabled checked', props: { disabled: true, checked: true } },
+] as const
+
+// A captioned row holding a radio in one state.
+const stateRow = ({ label, props }: (typeof STATES)[number]) =>
+  captionRow(label, '10rem', 2, () => [h(Radio, { color: 'primary', ...props }, () => label)])
+
 export const States: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column', gap: 2 }, () =>
-        (
-          [
-            { label: 'Unchecked', props: {} },
-            { label: 'Checked', props: { checked: true } },
-            { label: 'Disabled unchecked', props: { disabled: true } },
-            { label: 'Disabled checked', props: { disabled: true, checked: true } },
-          ] as const
-        ).map(({ label, props }) =>
-          captionRow(label, '10rem', 2, () => [
-            h(Radio, { color: 'primary', ...props }, () => label),
-          ])
-        )
-      ),
+    render: () => h(Flex, { flexDirection: 'column', gap: 2 }, () => STATES.map(stateRow)),
   }),
 }
 
