@@ -1,8 +1,10 @@
 // Set up by @soroush.tech/design-system init. Your themes: change any value, or add a theme.
-import { darkTheme, createTheme, defineThemes } from '@gild-ui/core/theme'
+import { darkTheme, createTheme, defineThemes, lightTheme } from '@gild-ui/core/theme'
 
 export const themes = defineThemes({
   light: createTheme(darkTheme, {
+    selectionControl: lightTheme.selectionControl,
+    palette: { default: lightTheme.palette.default },
     name: 'light',
     colorScheme: 'light',
     background: { default: '#EEEEEE', paper: '#FFFFFF' },

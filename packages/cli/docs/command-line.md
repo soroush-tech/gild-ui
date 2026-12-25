@@ -845,6 +845,32 @@ The registry of the Next.js App Router is a package of its own in 0.4, `@gild-ui
 rewrote one, adds `@gild-ui/next` at `0.4.0` to package.json, in the section and range style of
 `@gild-ui/react`.
 
+`lightTheme` and `darkTheme` of 0.4 carry neutrals made for their own surfaces: `selectionControl`,
+which Checkbox, Radio and Switch draw their label and lines in, and `palette.default`, which text and
+icons in the neutral color are drawn in. A theme on one of them that is the other scheme - a light theme
+on `darkTheme`, as `migrate` writes every light theme of `@soroush.tech/design-system` 2.x - takes both
+for the other scheme's surfaces: a Switch's label drawn in `#B8B8B8` on a light page reads at 1.9:1,
+where 0.3 drew it in the theme's `text.secondary`. The theme is the other scheme by its own
+`colorScheme` (`'light'` on `darkTheme`), or by its own `text` or `background` taken from the other
+theme (`text: lightTheme.text`). In a theme written in a call of `createTheme`, `defineThemes` or a
+platform's `defineTheme`, on `lightTheme` or `darkTheme` (`createTheme`'s first argument, or
+`...darkTheme` in the theme), the step writes what the theme does not set itself:
+
+```ts
+export const light = createTheme(darkTheme, {
+  selectionControl: lightTheme.selectionControl,
+  palette: { default: lightTheme.palette.default },
+  colorScheme: 'light',
+  background: lightTheme.background,
+  text: lightTheme.text,
+})
+```
+
+`darkTheme`'s in a dark theme on `lightTheme`, and `palette` only where the theme sets none
+(`createTheme` merges it into its base's). It imports the theme of the scheme from
+`@gild-ui/core/theme` where the file does not. To keep the look of 0.3 on the selection controls, give
+`selectionControl` the theme's `text.secondary` as its `color` afterwards.
+
 What it reports, with the file and the line:
 
 - **`@gild-ui/react/next` anywhere else in code** (`NEXT-001`): a string in a setting
@@ -910,6 +936,12 @@ What it reports, with the file and the line:
   `@gild-ui/vue` (`color="default"`, `:color="'default'"`). 0.4 draws it in `palette.default`, as any
   palette color, where 0.3 drew it in `text.secondary`. To keep the look of 0.3, drop `color` and set the
   theme's `selectionControl.color` to its `text.secondary`; to take `palette.default`, leave it.
+- **A theme on the other scheme's theme that the step cannot give its scheme's neutrals** (`SCHEME-001`),
+  one report a group: a theme with a spread of your own, which may set it; a `palette` of its own with no
+  `default`; a group `switch`, which becomes its `selectionControl` (`SEL-001`); or a file whose code
+  names `lightTheme` (or `darkTheme`) itself. Set `selectionControl: lightTheme.selectionControl` (its
+  `color` the theme's `text.secondary` to keep the look of 0.3) and
+  `palette: { ...its palette, default: lightTheme.palette.default }` - `darkTheme`'s in a dark theme.
 - **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, a `Tab`'s
   `secondaryAction`, the theme group `switch`, a `palette` or `color="default"`, that does not parse**
   (`PARSE`), left as it is.
@@ -920,5 +952,6 @@ The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an ap
 imports the registry from `@gild-ui/react/next`, an app that reads a theme by the name of
 `useSwitchTheme`, one that follows the system, one whose tabs are given `secondaryAction` in React and
 Vue, one whose themes set and read the group `switch`, one whose themes keep the neutral of 0.3, one
-whose checkboxes, radios and switches are given `color="default"` in React and Vue, and two that take
+whose checkboxes, radios and switches are given `color="default"` in React and Vue, one whose themes
+on the other scheme's theme are given its neutrals or reported, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

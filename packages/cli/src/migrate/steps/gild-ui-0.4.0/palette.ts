@@ -32,7 +32,7 @@ export const BASE_SURFACES = {
   lightTheme: { default: '#EEEEEE', paper: '#FFFFFF' },
   darkTheme: { default: '#262626', paper: '#131313' },
 } as const
-type BaseName = keyof typeof BASE_SURFACES
+export type BaseName = keyof typeof BASE_SURFACES
 type Surface = keyof (typeof BASE_SURFACES)[BaseName]
 const SURFACES: readonly Surface[] = ['default', 'paper']
 
@@ -57,7 +57,7 @@ function hexOf(node: Node | undefined): string | undefined {
 }
 
 /** The local names of `lightTheme` and `darkTheme` of `@gild-ui/core/theme`, each with its name there. */
-function readBases(statements: readonly Statement[]): Map<string, BaseName> {
+export function readBases(statements: readonly Statement[]): Map<string, BaseName> {
   const bases = new Map<string, BaseName>()
   for (const { module, imported, local } of statements.flatMap(valueImports)) {
     if (module === CORE_THEME && (imported === 'lightTheme' || imported === 'darkTheme')) {

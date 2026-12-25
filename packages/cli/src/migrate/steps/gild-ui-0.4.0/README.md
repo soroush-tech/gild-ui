@@ -19,6 +19,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `selectionControl.ts`             | The theme group `switch`, which 0.4 replaced with `selectionControl`              |
 | `palette.ts`                      | A theme's own `palette.default` that does not read as text on its surfaces        |
 | `defaultColor.ts`                 | `color="default"` on Checkbox, Radio and Switch, `text.secondary` in 0.3          |
+| `scheme.ts`                       | A theme on the other scheme's Gild theme: its own neutrals written, or reported   |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -46,6 +47,22 @@ alone is not moved.
 - **package.json**: when the step rewrote one of those, it adds `@gild-ui/next` at `0.4.0`, in the
   section and range style of `@gild-ui/react` (`rangeFor`: `^0.3.0` -> `^0.4.0`, `0.3.0` -> `0.4.0`),
   unless the app lists it already.
+- **Themes on the other scheme's theme**: a theme built on `lightTheme` or `darkTheme` that is the other
+  scheme takes that theme's `selectionControl` and `palette.default`, which 0.4 made for its own
+  surfaces: a light theme on `darkTheme` draws the label of a Switch in `#B8B8B8`, 1.9:1 on its page,
+  where 0.3 drew it in the theme's `text.secondary`. The theme is the other scheme by its own
+  `colorScheme`, a string (as the step `gild-ui-0.3.0` reads it for the skeleton), else by its own
+  `text` or `background` taken from the other theme (`text: lightTheme.text`, or spread in its own
+  object). In a literal theme given to `createTheme`, `defineThemes` or a platform's `defineTheme`, on
+  `lightTheme` or `darkTheme` (`createTheme`'s first argument, or a spread of it), the step writes what
+  the theme does not set itself: `selectionControl: lightTheme.selectionControl` (`darkTheme`'s in a
+  dark theme), and `palette: { default: lightTheme.palette.default }` where the theme sets no `palette`,
+  which `createTheme` merges into its base's. Both are written first in the theme, or after the theme of
+  Gild UI it spreads, on lines of their own where the theme has its keys on lines, and the theme of the
+  scheme is imported from `@gild-ui/core/theme` where the file does not import it. Both are a property
+  the theme lacks, so nothing it wrote changes, and the scheme's own neutral is the one answer the themes
+  of Gild UI give; the look of 0.3 (`text.secondary`) is the person's to choose after. Each report of
+  the step in a file it edits moves to the line of the edited text.
 
 ## What it leaves
 
@@ -134,9 +151,19 @@ rewrites no import for them.
   drop `color` and set the theme's `selectionControl.color` to its `text.secondary`. Which look the app
   wants only a person knows: nothing is edited. Another color, a value of the app's own, and another
   component's `color="default"` stay.
+- **`SCHEME-001`**: what the step cannot write cleanly in such a theme, one report a group, with the
+  reason and the fix - `selectionControl: lightTheme.selectionControl`, or its `color` set to the theme's
+  `text.secondary` to keep the look of 0.3, and `palette.default` of `lightTheme` beside the theme's own
+  palette. The reasons: a spread of the app's own in the theme, which may set the group; a `palette` of
+  its own with no `default` (by name, or as the palette of the theme of its scheme, `lightTheme.palette`
+  as a value or spread), where an insert would edit what the app wrote; a group `switch`, which becomes
+  its `selectionControl` (`SEL-001`) and would clash with a new one; a file whose code names `lightTheme`
+  itself, so the step cannot import it. A theme of its own scheme, one that sets `selectionControl` and
+  `palette.default` itself, and one on `baseTheme` or a theme of the app's own stay.
 - **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`,
   `useSwitchTheme` and Gild UI, a `Tab`'s `secondaryAction`, the theme group `switch` and Gild UI, a
-  `palette` and Gild UI, or `color` and `default` and Gild UI, and does not parse.
+  `palette` and Gild UI, or `color` and `default` and Gild UI, or `@gild-ui/core/theme` and `lightTheme` or `darkTheme`, and
+  does not parse.
 
 ## Fixtures
 
@@ -168,7 +195,12 @@ and `darkTheme` keep the neutral of 0.3 (reported), beside a neutral that reads 
 its own (left), and a theme on `baseTheme` with surfaces of its own (reported as not measured);
 `palette.test.ts` holds every other shape. `ctrl-default-color` is an app of React and Vue whose
 checkboxes, radios and switches are given `color="default"` (as text, in braces and bound in a template)
-beside other colors, which stay; `defaultColor.test.ts` holds every other shape. `step.test.ts` runs
+beside other colors, which stay; `defaultColor.test.ts` holds every other shape. `scheme-neutrals` is an
+app whose light theme on `darkTheme` takes `lightTheme`'s surfaces and text (the design studio's) and is
+given both groups, whose dark theme on `lightTheme`, known by its text, is given its selection controls and
+reported for the neutral its own `palette` lacks, beside a theme that sets both and a light theme on
+`lightTheme` (left), and a file that imports `darkTheme` alone, to which `lightTheme` is added; the light
+theme of `from-2x` is given both too; `scheme.test.ts` holds every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest

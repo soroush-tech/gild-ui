@@ -77,6 +77,7 @@ const FIXTURES: Fixture[] = [
   { name: 'selection-control', chain: ['gild-ui-0.4.0'] },
   { name: 'pal-neutral', chain: ['gild-ui-0.4.0'] },
   { name: 'ctrl-default-color', chain: ['gild-ui-0.4.0'] },
+  { name: 'scheme-neutrals', chain: ['gild-ui-0.4.0'] },
   { name: 'from-0.1', chain: ['gild-ui-0.2.0', 'gild-ui-0.3.0', 'gild-ui-0.4.0'] },
   { name: 'from-2x', chain: ['gild-ui-0.1.0', 'gild-ui-0.2.0', 'gild-ui-0.3.0', 'gild-ui-0.4.0'] },
 ]

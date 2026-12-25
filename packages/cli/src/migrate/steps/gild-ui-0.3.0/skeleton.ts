@@ -32,7 +32,7 @@ export const SKELETON_CODE = 'SKEL-001'
 
 /** `skeleton.base` of `lightTheme` and `darkTheme`: `alpha('#1A1A1A', 0.11)` and `alpha('#F2F2F2', 0.11)`. */
 export const SKELETON_BASE = { light: '#1A1A1A1C', dark: '#F2F2F21C' } as const
-type Scheme = keyof typeof SKELETON_BASE
+export type Scheme = keyof typeof SKELETON_BASE
 
 const CORE_THEME = '@gild-ui/core/theme'
 /** The themes of Gild UI whose `skeleton` has a `base`. */
@@ -110,17 +110,24 @@ function schemeOfName(name: string | undefined): Scheme | undefined {
 }
 
 /** The property `name` of an object literal, written by name. */
-const propertyOf = (object: ObjectExpression, name: string): ObjectProperty | undefined =>
+export const propertyOf = (object: ObjectExpression, name: string): ObjectProperty | undefined =>
   object.properties.find(
     (member): member is ObjectProperty =>
       member.type === 'ObjectProperty' && !member.computed && nameOfKey(member.key) === name
   )
 
 /** The spaces and tabs `text` ends with. */
-function trailingIndent(text: string): string {
+export function trailingIndent(text: string): string {
   let start = text.length
   while (start > 0 && (text[start - 1] === ' ' || text[start - 1] === '\t')) start -= 1
   return text.slice(start)
+}
+
+/** `light` or `dark` when the theme says so with its own `colorScheme`, a string. */
+export function colorSchemeOf(theme: ObjectExpression): Scheme | undefined {
+  const value = propertyOf(theme, 'colorScheme')?.value
+  if (value?.type !== 'StringLiteral') return undefined
+  return value.value === 'light' || value.value === 'dark' ? value.value : undefined
 }
 
 interface Found {
@@ -189,7 +196,7 @@ class SkeletonPlan {
       )
       return
     }
-    const scheme = SkeletonPlan.colorSchemeOf(theme) ?? hint
+    const scheme = colorSchemeOf(theme) ?? hint
     if (scheme === undefined) {
       this.report(
         skeleton,
@@ -208,19 +215,12 @@ class SkeletonPlan {
    * written; anything else is left as it is.
    */
   visitOtherScheme(theme: ObjectExpression, onScheme: Scheme) {
-    const scheme = SkeletonPlan.colorSchemeOf(theme)
+    const scheme = colorSchemeOf(theme)
     if (scheme === undefined || scheme === onScheme) return
     const value = propertyOf(theme, 'skeleton')?.value
     if (value?.type !== 'ObjectExpression' || propertyOf(value, 'base')) return
     if (value.properties.some((member) => member.type === 'SpreadElement')) return
     this.edits.push(this.insertBase(value, SKELETON_BASE[scheme]))
-  }
-
-  /** `light` or `dark` when the theme says so with `colorScheme`. */
-  private static colorSchemeOf(theme: ObjectExpression): Scheme | undefined {
-    const value = propertyOf(theme, 'colorScheme')?.value
-    if (value?.type !== 'StringLiteral') return undefined
-    return value.value === 'light' || value.value === 'dark' ? value.value : undefined
   }
 
   /** The edit that writes `base` first in `skeleton`: on a line of its own when the object has its keys on lines. */
