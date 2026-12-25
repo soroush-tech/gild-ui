@@ -48,11 +48,12 @@ const lightTheme = createTheme(baseTheme, {
   portraitOpacity: 1,
   shadow: { color: carbonBlack[900], opacity: 0.1 },
   palette: {
+    // The neutral color reads as text (0.4): on every surface at 4.5:1, its text on its three shades.
     default: {
-      main: carbonBlack[500],
-      light: carbonBlack[400],
-      dark: carbonBlack[800],
-      contrastText: lightSurface[950],
+      main: lightSurface[900], // #444748
+      light: carbonBlack[500], // #5E6065
+      dark: carbonBlack[600], // #323337
+      contrastText: carbonBlack[100], // #F2F3F4
     },
     primary: {
       main: docsBlue[700], // #0768CF
@@ -152,11 +153,12 @@ const darkTheme = createTheme(baseTheme, {
   portraitOpacity: 0.8,
   shadow: { color: carbonBlack[900], opacity: 0.4 },
   palette: {
+    // The neutral color reads as text (0.4): on every surface at 4.5:1, its text on its three shades.
     default: {
-      main: kineticSurface[600],
-      light: kineticSurface[500],
-      dark: kineticSurface[900],
-      contrastText: carbonBlack[100],
+      main: carbonBlack[300], // #B8B9BC
+      light: carbonBlack[200], // #D7D8DA
+      dark: kineticSurface[300], // #9C9C9C
+      contrastText: kineticSurface[700], // #1A1A1A
     },
     primary: {
       main: docsBlue[400], // #66B2FF
