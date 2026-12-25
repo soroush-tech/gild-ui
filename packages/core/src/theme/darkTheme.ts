@@ -20,13 +20,14 @@ export const darkTheme: ThemeShape = createTheme(baseTheme, {
   // The thumb stays light on any track color.
   switch: { thumb: '#FFFFFF' },
   palette: {
-    // The neutral color: a fill with black text, and a text color of its own, read on every surface
+    // The neutral color: a fill with near-black text, and a text color of its own, read on every surface
     // and on a 16% tint of itself.
     default: {
       main: '#B8B8B8',
       light: '#C7C7C7',
       dark: '#A3A3A3',
-      contrastText: '#000000',
+      // The light theme's text: a near-black, not pure black.
+      contrastText: '#1A1A1A',
     },
     primary: {
       main: '#E0E0E0',

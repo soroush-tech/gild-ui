@@ -234,7 +234,7 @@ Reference tokens through the theme; a literal value in a component is a bug.
 - `theme.palette.default.main` - #B8B8B8
 - `theme.palette.default.light` - #C7C7C7
 - `theme.palette.default.dark` - #A3A3A3
-- `theme.palette.default.contrastText` - #000000
+- `theme.palette.default.contrastText` - #1A1A1A
 - `theme.palette.primary.main` - #E0E0E0
 - `theme.palette.primary.light` - #F5F5F5
 - `theme.palette.primary.dark` - #BDBDBD

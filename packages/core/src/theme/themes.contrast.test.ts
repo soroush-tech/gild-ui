@@ -114,3 +114,10 @@ describe.each([lightTheme, darkTheme])('$name theme contrast', (theme) => {
     expect(disabled).toBeGreaterThan(1)
   })
 })
+
+// The neutral colour's text is the other theme's text - near-white on the light theme's dark grey,
+// near-black on the dark theme's light grey - rather than pure white or black.
+it("gives the neutral color the other theme's text, not pure white or black", () => {
+  expect(lightTheme.palette.default.contrastText).toBe(darkTheme.text.primary)
+  expect(darkTheme.palette.default.contrastText).toBe(lightTheme.text.primary)
+})
