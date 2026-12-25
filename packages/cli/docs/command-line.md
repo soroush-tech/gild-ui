@@ -892,7 +892,8 @@ What it reports, with the file and the line:
   of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `selectionControl`, one
   group for Checkbox, Radio and Switch: rename it (`thumb` keeps its name, `ThemeSwitch` is
   `ThemeSelectionControl`), and in a theme built on `baseTheme` add `color`, the neutral color the three
-  draw with no color of their own.
+  draw with no color of their own: the theme's `text.secondary` keeps the look of 0.3, which drew them in
+  it, and its `palette.default.main` matches `lightTheme` and `darkTheme`.
 - **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, a `Tab`'s
   `secondaryAction` or the theme group `switch`, that does not parse** (`PARSE`), left as it is.
 

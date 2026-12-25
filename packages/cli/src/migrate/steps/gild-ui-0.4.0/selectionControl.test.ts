@@ -43,6 +43,10 @@ describe('reportSelectionControl', () => {
     expect(first.kind === 'report' && first.message).toMatch(
       /^\[SEL-001\] A theme sets the group `switch` here\. .*selectionControl.*The guide: /
     )
+    // A theme on baseTheme keeps the look of 0.3 with text.secondary, or takes the shipped themes' grey.
+    expect(first.kind === 'report' && first.message).toContain(
+      "to keep the look of 0.3, which drew them in text.secondary, set it to the theme's text.secondary; to match lightTheme and darkTheme, to its palette.default.main."
+    )
   })
 
   it('reports a read of switch.thumb, and the type ThemeSwitch imported or augmented', () => {

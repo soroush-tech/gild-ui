@@ -19,7 +19,7 @@ const CORE_THEME = '@gild-ui/core/theme'
 const OLD_TYPE = 'ThemeSwitch'
 const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-03-to-04')
 const FIX =
-  'Gild UI 0.4 replaced the theme group `switch` with `selectionControl`, one group for Checkbox, Radio and Switch: rename it - `thumb` keeps its name, `theme.switch.thumb` is `theme.selectionControl.thumb` and the type `ThemeSwitch` is `ThemeSelectionControl` - and in a theme built on baseTheme add `color`, the neutral color the three draw with no color of their own (lightTheme and darkTheme take palette.default.main).'
+  "Gild UI 0.4 replaced the theme group `switch` with `selectionControl`, one group for Checkbox, Radio and Switch: rename it - `thumb` keeps its name, `theme.switch.thumb` is `theme.selectionControl.thumb` and the type `ThemeSwitch` is `ThemeSelectionControl` - and in a theme built on baseTheme add `color`, the neutral color the three draw with no color of their own: to keep the look of 0.3, which drew them in text.secondary, set it to the theme's text.secondary; to match lightTheme and darkTheme, to its palette.default.main."
 
 /** A place to report: where it starts in the file, and what is there. */
 interface Place {

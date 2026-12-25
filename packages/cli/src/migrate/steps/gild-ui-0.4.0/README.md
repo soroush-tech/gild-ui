@@ -105,8 +105,10 @@ rewrites no import for them.
   as for `ICON-001`); a read of `.switch.thumb`; and the type `ThemeSwitch` imported from
   `@gild-ui/core/theme` or declared in its `declare module`. A theme on `lightTheme` or `darkTheme` only
   renames the group, but one on `baseTheme` must set `color` as well, which only a person can choose, and a
-  read of `.switch.thumb` is not always a theme's: nothing is edited. A `switch` statement, a key of an
-  object that is no theme, and an interface `ThemeSwitch` of the app's own stay.
+  read of `.switch.thumb` is not always a theme's: nothing is edited. The message names the two choices
+  of `color`: the theme's `text.secondary` keeps the look of 0.3, which drew the three in it, and its
+  `palette.default.main` matches `lightTheme` and `darkTheme`. A `switch` statement, a key of an object
+  that is no theme, and an interface `ThemeSwitch` of the app's own stay.
 - **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`,
   `useSwitchTheme` and Gild UI, a `Tab`'s `secondaryAction`, or the theme group `switch` and Gild UI, and
   does not parse.
