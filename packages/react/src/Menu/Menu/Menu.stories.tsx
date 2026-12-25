@@ -122,7 +122,12 @@ function MenuBar(args: Readonly<Partial<MenuProps>>) {
           onOpen={() => setOpenIndex(index)}
           onClose={() => setOpenIndex(null)}
           onStep={step(index)}
-          trigger={<Button variant="text">{name}</Button>}
+          // A menu bar holds menu items: each trigger is one, which opens its menu.
+          trigger={
+            <Button variant="text" role="menuitem">
+              {name}
+            </Button>
+          }
         >
           <MenuItem>{name} one</MenuItem>
           <MenuItem>{name} two</MenuItem>

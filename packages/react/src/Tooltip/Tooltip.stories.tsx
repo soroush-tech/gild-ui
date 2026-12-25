@@ -32,7 +32,9 @@ const meta: Meta<typeof Tooltip> = {
 export default meta
 type Story = StoryObj<typeof Tooltip>
 
+// A button with a text of its own keeps it as its name: the tooltip describes it.
 export const Default: Story = {
+  args: { shouldDescribeChild: true },
   render: (args) => (
     <Tooltip {...args}>
       <Button variant="outlined">Hover or focus me</Button>
@@ -41,7 +43,7 @@ export const Default: Story = {
 }
 
 export const WithAnArrow: Story = {
-  args: { hasArrow: true, placement: 'bottom' },
+  args: { hasArrow: true, placement: 'bottom', shouldDescribeChild: true },
   render: (args) => (
     <Tooltip {...args}>
       <Button variant="outlined">Arrow</Button>
@@ -93,7 +95,7 @@ export const OverADisabledButton: Story = {
 
 // A text hint over a neighbor: a click goes through it to the button it covers.
 export const NotInteractive: Story = {
-  args: { isInteractive: false, placement: 'right', title: 'Layers' },
+  args: { isInteractive: false, placement: 'right', title: 'Layers', shouldDescribeChild: true },
   render: (args) => (
     <Flex gap={1} alignItems="center">
       <Tooltip {...args}>
@@ -169,6 +171,7 @@ export const DescribesAButton: Story = {
 
 export const Open: Story = {
   parameters: { controls: { include: [] } },
+  args: { shouldDescribeChild: true },
   // Room above and below the button, so the open tooltip stays inside the example.
   render: (args) => (
     <Flex height="200px" alignItems="center" justifyContent="center">
