@@ -284,6 +284,10 @@ describe('TransferList', () => {
   it('turns every checkbox and button off when disabled', () => {
     renderThemed(transfer({ disabled: true, shouldShowMoveAll: true }))
     expect(platform.painted('transfer').opacity).toBe(0.5)
+    // Its dimmed text is that of a control that is off, and assistive technology hears the state.
+    expect(platform.hostProps('transfer')['aria-disabled']).toBe(
+      platform.select<unknown>({ web: 'true', native: true })
+    )
     for (const name of ['Move all right', 'Move right', 'Move left', 'Move all left'])
       expect(isOff(name)).toBe(true)
     expect(isOff('Apple')).toBe(true)

@@ -313,6 +313,8 @@ export function TransferList({
       id={fc.id}
       role="group"
       isDisabled={fc.disabled}
+      // Disabled, the group says so: its dimmed text is that of a control that is off.
+      aria-disabled={fc.disabled || undefined}
       {...mergeOverrides(slotProps?.root, { style, className })}
       aria-labelledby={ariaLabelledby ?? fc.labelId}
       aria-describedby={ariaDescribedby ?? fc['aria-describedby']}

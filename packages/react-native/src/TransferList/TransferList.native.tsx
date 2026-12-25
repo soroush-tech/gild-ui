@@ -296,6 +296,8 @@ export function TransferList({
       id={fc.id}
       role="group"
       isDisabled={fc.disabled}
+      // Disabled, the group says so: its dimmed text is that of a control that is off.
+      aria-disabled={fc.disabled || undefined}
       {...mergeOverrides(slotProps?.root, { style, className })}
       // A phone has no `<label for>`: the group names itself by its FormLabel while it is rendered.
       aria-labelledby={ariaLabelledby ?? fc.labelId}

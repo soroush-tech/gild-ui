@@ -218,6 +218,14 @@ describe('TransferList', () => {
       screen.getAllByRole('checkbox').forEach((checkbox) => expect(checkbox).toBeDisabled())
       screen.getAllByRole('button').forEach((control) => expect(control).toBeDisabled())
     })
+
+    // Its dimmed text is that of a control that is off, and assistive technology hears the state.
+    it('says so on its group, and not while enabled', () => {
+      const { rerender } = renderWithTheme(list({ disabled: true }))
+      expect(screen.getByRole('group')).toHaveAttribute('aria-disabled', 'true')
+      rerender(list())
+      expect(screen.getByRole('group')).not.toHaveAttribute('aria-disabled')
+    })
   })
 
   describe('error', () => {

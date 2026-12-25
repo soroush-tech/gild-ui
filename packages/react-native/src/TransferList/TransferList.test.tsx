@@ -154,6 +154,8 @@ describe('TransferList', () => {
       })
     )
     expect(painted('transfer').opacity).toBe(0.5)
+    // Its dimmed text is that of a control that is off, and assistive technology hears the state.
+    expect(hostProps('transfer')['aria-disabled']).toBe(true)
     expect(painted('list')).toMatchObject({ borderColor: darkTheme.palette.error.main })
     for (const name of ['Move all right', 'Move right', 'Move left', 'Move all left'])
       expect(button(name).disabled).toBe(true)
