@@ -12,7 +12,7 @@ How the theme is built, how components are structured, and the conventions every
 | Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                                                                                                       |
 | Custom prop→scale mapping | `styled-system` `system()`                                                                                                                                                                                   |
 | Prop filtering            | `@styled-system/should-forward-prop`                                                                                                                                                                         |
-| Component stories         | Storybook v10 (`@storybook/react-vite`)                                                                                                                                                                      |
+| Component stories         | Storybook v11 (`@storybook/react-vite`)                                                                                                                                                                      |
 | Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                                                                                                     |
 
 ---

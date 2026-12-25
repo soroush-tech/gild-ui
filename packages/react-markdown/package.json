@@ -167,7 +167,7 @@
   "devDependencies": {
     "@gild-ui/react": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
-    "@storybook/react-vite": "^10.6.10",
+    "@storybook/react-vite": "^11.1.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/hast": "^3.0.5",
@@ -181,7 +181,7 @@
     "react-dom": "^19.3.1",
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
-    "storybook": "^10.6.10",
+    "storybook": "^11.1.0",
     "tsdown": "^0.23.12",
     "typescript": "~7.1.2",
     "vitest": "^5.1.2"

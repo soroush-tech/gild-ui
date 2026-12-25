@@ -56,7 +56,6 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: resolve(__dirname, '.storybook') })],
         test: {
           name: 'storybook',
-          setupFiles: ['./.storybook/vitest.setup.ts'],
           // Vitest's default API port (63315) can land in a Windows Hyper-V excluded port range,
           // failing with listen EACCES; these are beside, and apart from, `@gild-ui/react`'s.
           api: { port: 51328 },
@@ -70,10 +69,14 @@ export default defineConfig({
       },
       {
         // The story tier again, in `lightTheme` (the toolbar's other theme).
-        plugins: [storybookTest({ configDir: resolve(__dirname, '.storybook') })],
+        plugins: [
+          storybookTest({
+            configDir: resolve(__dirname, '.storybook'),
+            initialGlobals: { theme: 'light' },
+          }),
+        ],
         test: {
           name: 'storybook-light',
-          setupFiles: ['./.storybook/vitest.light.setup.ts'],
           api: { port: 51329 },
           browser: {
             enabled: true,
