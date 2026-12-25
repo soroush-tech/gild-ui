@@ -894,13 +894,31 @@ What it reports, with the file and the line:
   `ThemeSelectionControl`), and in a theme built on `baseTheme` add `color`, the neutral color the three
   draw with no color of their own: the theme's `text.secondary` keeps the look of 0.3, which drew them in
   it, and its `palette.default.main` matches `lightTheme` and `darkTheme`.
+- **A theme's own `palette.default` that does not read as text** (`PAL-001`). 0.4 made `palette.default`
+  a color that reads as text: an outlined or a text Button, a MenuItem, the value of a field, a selected
+  Tab, and Checkbox, Radio and Switch given `color="default"` draw their text and icons in it. A theme that
+  sets its own keeps it, and the surface tone of 0.3 (`#C4C4C4` on a light page) reads at 1.5:1. The step
+  measures a `main` written as a hex color, in a literal theme given to `createTheme`, `defineThemes` or a
+  platform's `defineTheme`, on the theme's `background.default` and `background.paper` - its own where it
+  writes them as hex colors, else those of the `lightTheme` or `darkTheme` it is built on - and reports one
+  under 4.5:1 with each ratio, or one it could not measure (surfaces of the app's own). Give it a neutral
+  darker than the surfaces in a light theme and lighter in a dark one, with a `contrastText` that reads at
+  4.5:1 on its `main`, `light` and `dark`: `lightTheme` takes `#545454` and `#F2F2F2`, `darkTheme`
+  `#B8B8B8` and `#1A1A1A`.
+- **`color="default"` on a Checkbox, Radio or Switch** (`CTRL-001`): the attribute of an element of
+  `@gild-ui/react`, `@gild-ui/react-native` or `@gild-ui/react-hybrid`, and of a tag of a template of
+  `@gild-ui/vue` (`color="default"`, `:color="'default'"`). 0.4 draws it in `palette.default`, as any
+  palette color, where 0.3 drew it in `text.secondary`. To keep the look of 0.3, drop `color` and set the
+  theme's `selectionControl.color` to its `text.secondary`; to take `palette.default`, leave it.
 - **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, a `Tab`'s
-  `secondaryAction` or the theme group `switch`, that does not parse** (`PARSE`), left as it is.
+  `secondaryAction`, the theme group `switch`, a `palette` or `color="default"`, that does not parse**
+  (`PARSE`), left as it is.
 
 The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
 0.3 with the command line, in each range style, an app with every shape of `icon`, one with steps of
 `letterSpacings` taken and reported, a Next.js app that
 imports the registry from `@gild-ui/react/next`, an app that reads a theme by the name of
 `useSwitchTheme`, one that follows the system, one whose tabs are given `secondaryAction` in React and
-Vue, one whose themes set and read the group `switch`, and two that take
+Vue, one whose themes set and read the group `switch`, one whose themes keep the neutral of 0.3, one
+whose checkboxes, radios and switches are given `color="default"` in React and Vue, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

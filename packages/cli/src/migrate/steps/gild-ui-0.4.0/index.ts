@@ -7,14 +7,18 @@
 // `@gild-ui/react/next` (next.ts). The name of `useSwitchTheme` may be `'system'`, and a read of it
 // that `'system'` breaks is reported (system.ts). A `Tab` given `secondaryAction`, which 0.4 took
 // for a menu of rows, is reported (tab.ts), and so is the theme group `switch`, which 0.4 replaced with
-// `selectionControl` (selectionControl.ts). The rest of 0.4 joins this step as it lands (see README.md
+// `selectionControl` (selectionControl.ts). `palette.default` reads as text in 0.4: a theme's own that
+// does not is reported (palette.ts), and so is `color="default"` on Checkbox, Radio and Switch, which 0.3
+// drew in `text.secondary` (defaultColor.ts). The rest of 0.4 joins this step as it lands (see README.md
 // here).
 import type { Change, MigrationApp, MigrationStep } from '#src/migrate/step'
 import { rangeFor } from '#src/migrate/versions'
 import { FAMILY } from '../gild-ui-0.3.0'
 import { CLI_PACKAGE } from '../gild-ui-0.3.0/cli'
 import { planScales } from './scales'
+import { planDefaultColor } from './defaultColor'
 import { planNext } from './next'
+import { planPalette } from './palette'
 import { planSelectionControl } from './selectionControl'
 import { planSystem } from './system'
 import { planTab } from './tab'
@@ -25,7 +29,7 @@ const REACT = '@gild-ui/react'
 /** The packages the step moves besides `@gild-ui/react`: the family's, and the command line. */
 export const MOVED = [...FAMILY, CLI_PACKAGE] as const
 
-/** The packages of the family and the command line the app lists, each moved to the new version where it is, the steps of `icon` and `letterSpacings` left to a person, the imports of the Next.js registry moved to `@gild-ui/next`, the reads of the name of the switch that `'system'` breaks left to a person, each `Tab` given `secondaryAction` left to a person, and the theme group `switch` left to a person. */
+/** The packages of the family and the command line the app lists, each moved to the new version where it is, the steps of `icon` and `letterSpacings` left to a person, the imports of the Next.js registry moved to `@gild-ui/next`, the reads of the name of the switch that `'system'` breaks left to a person, each `Tab` given `secondaryAction` left to a person, the theme group `switch` left to a person, and a theme's `palette.default` that does not read as text and `color="default"` on the selection controls left to a person. */
 const plan = (app: MigrationApp): Change[] => [
   ...MOVED.filter(
     (name) =>
@@ -42,6 +46,8 @@ const plan = (app: MigrationApp): Change[] => [
   ...planSystem(app),
   ...planTab(app),
   ...planSelectionControl(app),
+  ...planPalette(app),
+  ...planDefaultColor(app),
 ]
 
 export const step: MigrationStep = {
@@ -49,6 +55,6 @@ export const step: MigrationStep = {
   from: { package: [REACT, ...FAMILY], range: '0.3.x' },
   to: { package: REACT, version: '0.4.0' },
   summary:
-    "Gild UI 0.3 to 0.4: the packages of the family move together, the command line with them, a step of a theme's icon is a length in px or rem and one of its letter spacings in em or px, the registry of the Next.js App Router is imported from @gild-ui/next, the name of useSwitchTheme may be 'system', a Tab's actions are a menu of rows (contextMenuItems) in place of secondaryAction, and the theme group switch is selectionControl, shared by Checkbox, Radio and Switch.",
+    "Gild UI 0.3 to 0.4: the packages of the family move together, the command line with them, a step of a theme's icon is a length in px or rem and one of its letter spacings in em or px, the registry of the Next.js App Router is imported from @gild-ui/next, the name of useSwitchTheme may be 'system', a Tab's actions are a menu of rows (contextMenuItems) in place of secondaryAction, the theme group switch is selectionControl, shared by Checkbox, Radio and Switch, and palette.default is a color that reads as text, which color=\"default\" of Checkbox, Radio and Switch draws.",
   plan,
 }

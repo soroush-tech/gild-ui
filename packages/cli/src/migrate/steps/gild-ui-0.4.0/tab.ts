@@ -27,10 +27,16 @@ const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-03-to-04'
 const FIX =
   "Gild UI 0.4 took `secondaryAction` from `Tab`, as it put a control inside the tablist: give the tab its actions as the rows of a menu, `contextMenuItems` (the entries a Menu takes as `items`, each with its `onClick`), and name the menu with `contextMenuLabel`. The tab draws the button that opens it, and Shift+F10 opens it from the focused tab. Something to show that is not a control, a badge, goes in `label`; `slotProps.secondaryAction` and the theme's `styleOverrides.secondaryAction` of `Tab` are `contextMenuButton` now."
 
-/** Where a file gives `secondaryAction` to a `Tab`, and how it is written there. */
-interface Place {
+/** A place a file gives a component a prop, and how it is written there. */
+export interface Place {
   line: number
   how: string
+}
+
+/** What one script of a file holds: its places, and the local names it imports the component under. */
+export interface ScriptRead {
+  places: Place[]
+  names: Set<string>
 }
 
 /** A name a statement imports as a value: the module, the name it has there and the local name. */
@@ -41,7 +47,7 @@ interface ValueImport {
 }
 
 /** The names an `import` of values brings in by name; none from another statement. */
-function valueImports(statement: Statement): ValueImport[] {
+export function valueImports(statement: Statement): ValueImport[] {
   if (statement.type !== 'ImportDeclaration' || statement.importKind === 'type') return []
   return statement.specifiers.flatMap((specifier) =>
     specifier.type === 'ImportSpecifier' && specifier.importKind !== 'type'
@@ -102,21 +108,21 @@ function slotsOf(
 }
 
 /** The places of one script, `offset` lines below the top of its file, and the names it imports `Tab` under. */
-function readScript(ast: File, offset: number): { places: Place[]; tabs: Set<string> } {
+function readScript(ast: File, offset: number): ScriptRead {
   const { tabs, renders } = readImports(ast)
   const places: Place[] = []
-  if (tabs.size === 0) return { places, tabs }
+  if (tabs.size === 0) return { places, names: tabs }
   walk(ast.program, (node) => {
     let found: Found[] = []
     if (node.type === 'JSXOpeningElement') found = attributesOf(node, tabs)
     else if (node.type === 'CallExpression') found = slotsOf(node, tabs, renders)
     for (const { node: at, how } of found) places.push({ line: at.loc!.start.line + offset, how })
   })
-  return { places, tabs }
+  return { places, names: tabs }
 }
 
 /** A component's name as a template may write it too: `tab`. */
-const kebab = (name: string) =>
+export const kebab = (name: string) =>
   name.replace(
     /[A-Z]/g,
     (letter: string, index: number) => (index ? '-' : '') + letter.toLowerCase()
@@ -153,14 +159,23 @@ function readTemplate(text: string, tabs: ReadonlySet<string>): Place[] {
 
 const SCRIPTS = /<script\b([^>]*)>([\s\S]*?)<\/script>/g
 
-/** The places of a file; the line of a script that does not parse, if one does not. */
-function readFile(path: string, text: string): { places: Place[] } | { failed: number } {
+/**
+ * The places of a file, each script read by `readScript`, and a Vue file's template by `readTemplate` with
+ * the names its scripts import the component under; the line of a script that does not parse, if one does
+ * not.
+ */
+export function readComponentFile(
+  path: string,
+  text: string,
+  readScript: (ast: File, offset: number) => ScriptRead,
+  readTemplate: (text: string, names: ReadonlySet<string>) => Place[]
+): { places: Place[] } | { failed: number } {
   if (!path.endsWith('.vue')) {
     const ast = parseSource(path, text)
     return ast ? { places: readScript(ast, 0).places } : { failed: 1 }
   }
   const places: Place[] = []
-  const tabs = new Set<string>()
+  const names = new Set<string>()
   for (const match of text.matchAll(SCRIPTS)) {
     const offset = lineAt(text, match.index + match[0].indexOf('>') + 1) - 1
     const lang = /\blang\s*=\s*["']?(\w+)/.exec(match[1])?.[1]
@@ -169,9 +184,9 @@ function readFile(path: string, text: string): { places: Place[] } | { failed: n
     if (!ast) return { failed: offset + 1 }
     const script = readScript(ast, offset)
     places.push(...script.places)
-    for (const name of script.tabs) tabs.add(name)
+    for (const name of script.names) names.add(name)
   }
-  return { places: [...places, ...readTemplate(text, tabs)] }
+  return { places: [...places, ...readTemplate(text, names)] }
 }
 
 /** The report items of one file: each place that gives a `Tab` of Gild UI `secondaryAction`. */
@@ -179,7 +194,7 @@ export function reportTab(path: string, text: string): Change[] {
   const isRead = path.endsWith('.vue') || isSourceFile(path)
   const isNamed = text.includes(PROP) || text.includes('secondary-action')
   if (!isRead || !isNamed || !text.includes('@gild-ui/')) return []
-  const read = readFile(path, text)
+  const read = readComponentFile(path, text, readScript, readTemplate)
   if ('failed' in read) {
     const message = `[PARSE] ${path} could not be read as TypeScript or JavaScript, so its tabs given \`${PROP}\` were not looked for: find them by hand. ${FIX}`
     return [{ kind: 'report', path, line: read.failed, code: 'PARSE', message }]

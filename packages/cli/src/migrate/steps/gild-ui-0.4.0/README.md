@@ -17,6 +17,8 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `system.ts`                       | The reads of the name of `useSwitchTheme` and the selectors `'system'` breaks     |
 | `tab.ts`                          | The places that give a `Tab` `secondaryAction`, which 0.4 took for a menu         |
 | `selectionControl.ts`             | The theme group `switch`, which 0.4 replaced with `selectionControl`              |
+| `palette.ts`                      | A theme's own `palette.default` that does not read as text on its surfaces        |
+| `defaultColor.ts`                 | `color="default"` on Checkbox, Radio and Switch, `text.secondary` in 0.3          |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -109,9 +111,32 @@ rewrites no import for them.
   of `color`: the theme's `text.secondary` keeps the look of 0.3, which drew the three in it, and its
   `palette.default.main` matches `lightTheme` and `darkTheme`. A `switch` statement, a key of an object
   that is no theme, and an interface `ThemeSwitch` of the app's own stay.
+- **`PAL-001`**: a theme's own `palette.default.main` that does not read as text. 0.4 made
+  `palette.default` a color that reads as text - an outlined or a text Button, a MenuItem, the value of a
+  field, a selected Tab, and Checkbox, Radio and Switch given `color="default"` draw their text and icons in
+  it - and a theme that sets its own keeps it, so the surface tone of 0.3 (`#C4C4C4` on a light page) reads
+  at 1.5:1. In the same themes as for `ICON-001`, a `main` written as a hex color is measured with
+  `contrastRatio` of `@gild-ui/core/utils` on the theme's `background.default` and `background.paper`: the
+  theme's own where it writes them as opaque hex colors, else those of the `lightTheme` or `darkTheme` it is
+  built on (`createTheme`'s first argument, or `background: lightTheme.background`, as a value or spread).
+  One under 4.5:1 is reported with each ratio; one whose surfaces are neither (`baseTheme` with surfaces of
+  the app's own, a theme of `defineThemes` written in place) is reported as not measured. The message gives
+  the fix: a neutral darker than the surfaces in a light theme and lighter in a dark one, with a
+  `contrastText` that reads on it (`lightTheme` takes `#545454` and `#F2F2F2`, `darkTheme` `#B8B8B8` and
+  `#1A1A1A`). A theme with no `palette.default` of its own, a `main` that reads, one that is no hex color
+  or a value of the app's own, and the other colors of the palette stay. Only a person picks a color:
+  nothing is edited.
+- **`CTRL-001`**: a `Checkbox`, `Radio` or `Switch` of `@gild-ui/react`, `@gild-ui/react-native`,
+  `@gild-ui/react-hybrid` or `@gild-ui/vue` (a package's root or the control's own entry, by any local
+  name) given `color="default"`: the attribute of an element (`color="default"`, `color={'default'}`) and
+  of a tag of a Vue template (`color="default"`, `:color="'default'"`). 0.4 draws it in `palette.default`,
+  as any palette color, where 0.3 drew it in `text.secondary`; to keep the look of 0.3 the message says to
+  drop `color` and set the theme's `selectionControl.color` to its `text.secondary`. Which look the app
+  wants only a person knows: nothing is edited. Another color, a value of the app's own, and another
+  component's `color="default"` stay.
 - **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`,
-  `useSwitchTheme` and Gild UI, a `Tab`'s `secondaryAction`, or the theme group `switch` and Gild UI, and
-  does not parse.
+  `useSwitchTheme` and Gild UI, a `Tab`'s `secondaryAction`, the theme group `switch` and Gild UI, a
+  `palette` and Gild UI, or `color` and `default` and Gild UI, and does not parse.
 
 ## Fixtures
 
@@ -138,7 +163,12 @@ comment) and in a render function, beside a `MenuItem`'s own `secondaryAction`, 
 `tab.test.ts` holds every other shape. `selection-control` is an app whose themes set the group `switch`
 (on `lightTheme`, and on `baseTheme` in `defineThemes`), a hook that reads `theme.switch.thumb` beside a
 `switch` statement of its own, and a declaration file that imports and augments `ThemeSwitch`;
-`selectionControl.test.ts` holds every other shape. `step.test.ts` runs
+`selectionControl.test.ts` holds every other shape. `pal-neutral` is an app whose themes on `lightTheme`
+and `darkTheme` keep the neutral of 0.3 (reported), beside a neutral that reads and a theme with none of
+its own (left), and a theme on `baseTheme` with surfaces of its own (reported as not measured);
+`palette.test.ts` holds every other shape. `ctrl-default-color` is an app of React and Vue whose
+checkboxes, radios and switches are given `color="default"` (as text, in braces and bound in a template)
+beside other colors, which stay; `defaultColor.test.ts` holds every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest
