@@ -2,6 +2,7 @@
 
 import {
   useContext,
+  useRef,
   type AriaAttributes,
   type HTMLAttributes,
   type MouseEvent,
@@ -15,7 +16,10 @@ import {
   BaseText,
   BaseView,
   TextScope,
+  focusNode,
+  pressPoint,
   select,
+  useContextPress,
   useKeyActions,
   type LayoutEvent,
 } from '#src/base'
@@ -38,12 +42,13 @@ import {
   tabLabelColor,
   tabLabelStyles,
   tabRootStyles,
-  tabSecondaryActionStyles,
   tabTextStyles,
   type TabCloseStyleProps,
   type TabStyleProps,
 } from './Tab.styles'
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 
 const TabRoot = styled(BaseView, {
   name: 'Tab',
@@ -63,11 +68,16 @@ const TabText = styled(BaseText, { label: 'TabText' })(tabTextStyles)
 
 const IconSlot = styled(BaseInline, { name: 'Tab', slot: 'icon', label: 'TabIcon' })(tabIconStyles)
 
-const SecondaryActionSlot = styled(BaseView, {
+// The button that opens the tab's menu: the close button's look, beside it.
+const TabMenuButton = styled(BasePressable, {
   name: 'Tab',
-  slot: 'secondaryAction',
-  label: 'TabSecondaryAction',
-})(tabSecondaryActionStyles)
+  slot: 'contextMenuButton',
+  label: 'TabContextMenuButton',
+  shouldForwardProp: tabShouldForwardProp,
+})<TabCloseStyleProps>(...tabCloseStyles)
+
+/** A tab with no menu. */
+const NO_MENU_ITEMS: readonly MenuItemData[] = []
 
 const TabClose = styled(BasePressable, {
   name: 'Tab',
@@ -120,11 +130,28 @@ const closeButtonProps = (
   })
 
 /**
+ * The button that opens the tab's menu: the pointer's alone on the web, hidden from assistive technology
+ * (Shift+F10 on the focused tab opens the same menu); on a phone, as its close button, a named button,
+ * on the selected tab alone (a long press of the tab opens the menu too).
+ */
+const menuButtonProps = (contextMenuLabel: TabProps['contextMenuLabel'], isSelected: boolean) =>
+  select({
+    web: { 'aria-hidden': true, tabIndex: -1 },
+    native: {
+      'aria-label': contextMenuLabel,
+      'aria-hidden': isSelected ? undefined : true,
+      disabled: !isSelected,
+    },
+  })
+
+/**
  * One tab of a `Tabs`. In a `tablist` it is a `tab` with `aria-selected` and `aria-controls`, the
  * selected one alone in the page's tab order on the web; in a navigation (`Tabs as="nav"`) a button or
  * a link marked `aria-current="page"` when it is the current one (`aria-selected` to a phone's screen
  * reader). It takes one `icon`, which `iconPosition` places on a side of its label. It tells its row
- * where it was laid out, for the indicator. Its props are `@gild-ui/react`'s.
+ * where it was laid out, for the indicator. Its menu (`contextMenuItems`) opens from a button beside it,
+ * from the focused tab by Shift+F10 or the context-menu key on the web, and by a long press on a phone;
+ * its row draws it, outside the `tablist`. Its props are `@gild-ui/react`'s.
  */
 export function Tab({
   value: valueProp,
@@ -144,7 +171,8 @@ export function Tab({
   onClick,
   title,
   closeLabel,
-  secondaryAction,
+  contextMenuItems,
+  contextMenuLabel,
   className,
   style,
   slotProps,
@@ -187,6 +215,17 @@ export function Tab({
   const close = () => tabs.onTabClose?.(value)
   // Delete closes the focused closable tab, on the web; a phone closes it by its button.
   const keys = useKeyActions(isClosable ? { Delete: close } : {})
+  // The tab's menu opens from the tab, which has the focus then: its row draws it, which gives the
+  // focus back to the tab. Shift+F10, the context-menu key and a right click on the web, a long press
+  // on a phone - after the tab's own keys.
+  const labelRef = useRef<unknown>(null)
+  const menuItems = contextMenuItems ?? NO_MENU_ITEMS
+  const hasMenu = menuItems.length > 0
+  const openMenu = (point: PopoverPosition) => {
+    focusNode(labelRef.current)
+    tabs.openContextMenu({ items: menuItems, label: contextMenuLabel, point })
+  }
+  const menuPress = useContextPress({ isEnabled: hasMenu, own: { ...keys }, onPress: openMenu })
 
   const styleProps: TabStyleProps = {
     variant: tabs.variant,
@@ -248,13 +287,21 @@ export function Tab({
           // A phone has no hover to show a title on, and no Delete key.
           title={select({ web: title, native: undefined })}
           aria-disabled={disabled || undefined}
-          aria-keyshortcuts={select({ web: isClosable ? 'Delete' : undefined, native: undefined })}
+          aria-haspopup={select({ web: hasMenu ? 'menu' : undefined, native: undefined })}
+          aria-keyshortcuts={select({
+            web:
+              [isClosable && 'Delete', hasMenu && 'Shift+F10'].filter(Boolean).join(' ') ||
+              undefined,
+            native: undefined,
+          })}
           disabled={select({ web: undefined, native: disabled })}
           data-tab
           {...styleProps}
+          ref={labelRef}
           onClick={handleClick}
           onFocus={handleFocus}
           {...keys}
+          {...menuPress}
           {...select({ web: middleClickClose(isClosable ? close : undefined), native: {} })}
         >
           {isIconFirst && iconSlot}
@@ -262,10 +309,22 @@ export function Tab({
           {!isIconFirst && iconSlot}
         </TabLabel>
       </TextScope>
-      {secondaryAction != null && (
-        <SecondaryActionSlot {...mergeOverrides(slotProps?.secondaryAction)}>
-          {secondaryAction}
-        </SecondaryActionSlot>
+      {hasMenu && (
+        // A sibling of the tab, as the close button is. Its label is shown as a hint, by a tooltip that
+        // holds nothing to use (a long press on a phone).
+        <Tooltip title={contextMenuLabel} isInteractive={false}>
+          <TabMenuButton
+            {...mergeOverrides(slotProps?.contextMenuButton)}
+            {...menuButtonProps(contextMenuLabel, isSelected)}
+            isAnnounced={false}
+            data-tab-menu
+            color={color}
+            isSelected={isSelected}
+            onClick={(event: MouseEvent<HTMLElement>) => openMenu(pressPoint(event))}
+          >
+            <Icon name="more_vert" size="0.75rem" color="inherit" />
+          </TabMenuButton>
+        </Tooltip>
       )}
       {isClosable && (
         // A sibling of the tab, so nothing interactive is inside it. Its label is shown as a hint, by a

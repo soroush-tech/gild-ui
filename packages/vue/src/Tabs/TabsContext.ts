@@ -10,9 +10,13 @@ import {
 import type {
   TabValue,
   TabListContextValue,
-  TabsContextValue,
+  TabsContextValue as SharedTabsContextValue,
   TabsValueContextValue,
 } from '@gild-ui/shared/props/Tabs'
+import type { MenuItemData } from '../Menu/MenuItems.types'
+
+/** What a `Tab` reads from the `Tabs` it sits in, a tab's menu in rows of `MenuItemData`. */
+export type TabsContextValue = SharedTabsContextValue<readonly MenuItemData[]>
 
 // What the parts of a row of tabs give each other: the Vue form of the web's contexts, under these
 // keys. Internal - not exported from the entry.

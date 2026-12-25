@@ -1,20 +1,23 @@
 'use client'
 
-import { useContext, type KeyboardEvent, type MouseEvent } from 'react'
+import { useContext, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 import { Icon } from '#src/Icon'
 import { Tooltip } from '#src/Tooltip'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { TabIndexContext, useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import { dir, keep } from '@umber-style/rtl'
+import { isContextMenuKey } from '@gild-ui/shared/dom/menu'
+import { tabMenuPoint } from '@gild-ui/shared/dom/tabs'
+import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 import {
   tabCloseStyles,
   tabIconStyles,
   tabLabelStyles,
   tabRootStyles,
-  tabSecondaryActionStyles,
   tabShouldForwardProp,
   type TabCloseStyleProps,
   type TabStyleProps,
@@ -37,12 +40,6 @@ const TabLabel = styled('button', {
   shouldForwardProp,
 })<TabStyleProps & { href?: string }>(tabLabelStyles)
 
-const SecondaryActionSlot = styled('div', {
-  name: 'Tab',
-  slot: 'secondaryAction',
-  label: 'TabSecondaryAction',
-})(tabSecondaryActionStyles)
-
 const TabClose = styled('button', {
   name: 'Tab',
   slot: 'close',
@@ -50,13 +47,26 @@ const TabClose = styled('button', {
   shouldForwardProp,
 })<TabCloseStyleProps>(tabCloseStyles)
 
+// The button that opens the tab's menu: the close button's look, beside it.
+const TabMenuButton = styled('button', {
+  name: 'Tab',
+  slot: 'contextMenuButton',
+  label: 'TabContextMenuButton',
+  shouldForwardProp,
+})<TabCloseStyleProps>(tabCloseStyles)
+
+/** A tab with no menu. */
+const NO_MENU_ITEMS: readonly MenuItemData[] = []
+
 const IconSlot = styled('span', { name: 'Tab', slot: 'icon', label: 'TabIcon' })(tabIconStyles)
 
 /**
  * @description One tab of a `Tabs`. In a `tablist` it is a `tab` with `aria-selected` and
  * `aria-controls`, the selected one alone in the page's tab order; in a navigation
  * (`Tabs as="nav"`) a button or link marked `aria-current="page"` when it is the current
- * one. It takes one `icon`, which `iconPosition` places on a side of its label.
+ * one. It takes one `icon`, which `iconPosition` places on a side of its label. Its menu
+ * (`contextMenuItems`) opens from a button beside it, the pointer's, and from the focused tab by
+ * Shift+F10 or the context-menu key; its row draws it, outside the `tablist`.
  */
 export function Tab({
   value: valueProp,
@@ -76,7 +86,8 @@ export function Tab({
   onClick,
   title,
   closeLabel,
-  secondaryAction,
+  contextMenuItems,
+  contextMenuLabel,
   className,
   style,
   slotProps,
@@ -133,11 +144,31 @@ export function Tab({
     if (isClosable && event.button === 1) close()
   }
 
+  // The tab's menu opens from the focused tab: its row draws it, which gives the focus back to the tab.
+  const labelRef = useRef<HTMLButtonElement>(null)
+  const menuItems = contextMenuItems ?? NO_MENU_ITEMS
+  const hasMenu = menuItems.length > 0
+  const openMenu = (point: PopoverPosition) => {
+    labelRef.current?.focus()
+    tabs.openContextMenu({ items: menuItems, label: contextMenuLabel, point })
+  }
+
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (isClosable && event.key === 'Delete') {
       event.preventDefault()
       close()
     }
+    if (hasMenu && isContextMenuKey(event)) {
+      event.preventDefault()
+      openMenu(tabMenuPoint(event.currentTarget))
+    }
+  }
+
+  // A right click opens the tab's menu at the pointer, the browser's own held back.
+  const handleContextMenu = (event: MouseEvent<HTMLElement>) => {
+    if (!hasMenu) return
+    event.preventDefault()
+    openMenu({ top: event.clientY, left: event.clientX })
   }
 
   const element = as ?? (href === undefined ? 'button' : 'a')
@@ -187,10 +218,15 @@ export function Tab({
         href={href}
         title={title}
         aria-disabled={disabled || undefined}
-        aria-keyshortcuts={isClosable ? 'Delete' : undefined}
+        aria-haspopup={hasMenu ? 'menu' : undefined}
+        aria-keyshortcuts={
+          [isClosable && 'Delete', hasMenu && 'Shift+F10'].filter(Boolean).join(' ') || undefined
+        }
         data-tab
         {...styleProps}
+        ref={labelRef}
         onClick={handleClick}
+        onContextMenu={handleContextMenu}
         onFocus={handleFocus}
         onMouseDown={handleMouseDown}
         onAuxClick={handleAuxClick}
@@ -200,8 +236,26 @@ export function Tab({
         {label}
         {!isIconFirst && iconSlot}
       </TabLabel>
-      {secondaryAction != null && (
-        <SecondaryActionSlot {...slotProps?.secondaryAction}>{secondaryAction}</SecondaryActionSlot>
+      {hasMenu && (
+        // The pointer's, as the close button is: hidden from assistive technology and out of the tab
+        // order, as a tablist owns tabs alone - Shift+F10 on the focused tab opens the same menu.
+        <Tooltip title={contextMenuLabel} isInteractive={false}>
+          <TabMenuButton
+            {...slotProps?.contextMenuButton}
+            type="button"
+            isAnnounced={false}
+            aria-hidden
+            tabIndex={-1}
+            data-tab-menu
+            color={color}
+            isSelected={isSelected}
+            onClick={(event: MouseEvent<HTMLElement>) =>
+              openMenu(tabMenuPoint(event.currentTarget))
+            }
+          >
+            <Icon name="more_vert" size="0.75rem" color="inherit" />
+          </TabMenuButton>
+        </Tooltip>
       )}
       {isClosable && (
         // Out of the tab order. The pointer's alone - hidden from assistive technology, with Delete

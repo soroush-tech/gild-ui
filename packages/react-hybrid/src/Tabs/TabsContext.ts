@@ -4,16 +4,20 @@ import { createContext, useContext } from 'react'
 import type {
   TabListContextValue,
   TabValue,
-  TabsContextValue,
+  TabsContextValue as SharedTabsContextValue,
   TabsValueContextValue,
 } from '@gild-ui/shared/props/Tabs'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 import type { LayoutRectangle } from '../base'
 
 // The contexts of the Tabs family, the web's, with one more a phone has today and the web now shares:
 // each tab tells its row where it was laid out, which places the indicator, scrolls a scrolling row to
 // the selected tab and fits a row's tabs before its menu.
 
-export type { TabRowProps, TabValue, TabsContextValue } from '@gild-ui/shared/props/Tabs'
+export type { TabContextMenuRequest, TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
+
+/** What a `Tab` reads from the `Tabs` it sits in, a tab's menu in rows of `MenuItemData`. */
+export type TabsContextValue = SharedTabsContextValue<readonly MenuItemData[]>
 
 export const TabsContext = createContext<TabsContextValue | null>(null)
 

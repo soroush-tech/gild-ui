@@ -160,8 +160,9 @@ const tabRootLook: TabStyle = (props) => {
     web: {
       ...corners.web,
       ...(outline !== 'transparent' && open.web),
-      // The close button shows on the selected tab and under the pointer, keeping its room.
+      // The menu and close buttons show on the selected tab and under the pointer, keeping their room.
       '&:hover [data-tab-close]': { visibility: 'visible', opacity: 1 },
+      '&:hover [data-tab-menu]': { visibility: 'visible' },
     },
     native: { ...corners.native, ...(outline !== 'transparent' && open.native) },
   }
@@ -230,15 +231,7 @@ export const tabIconStyles: SharedStyleObject = {
   flexShrink: 0,
 }
 
-/** A control of the tab's own after its label. */
-export const tabSecondaryActionStyles: SharedStyleObject = {
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  flexShrink: 0,
-}
-
-/** What the close button reads. */
+/** What the close button reads - and the button that opens the tab's menu, never announced on the web. */
 export interface TabCloseStyleProps {
   color: Palette
   isSelected: boolean

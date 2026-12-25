@@ -1,11 +1,13 @@
 import { defineComponent, h, inject, type SlotsType } from 'vue'
 import { dir, keep } from '@umber-style/rtl'
+import { isContextMenuKey } from '@gild-ui/shared/dom/menu'
+import { tabMenuPoint } from '@gild-ui/shared/dom/tabs'
+import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 import {
   tabCloseStyles,
   tabIconStyles,
   tabLabelStyles,
   tabRootStyles,
-  tabSecondaryActionStyles,
   tabShouldForwardProp,
   type TabCloseStyleProps,
   type TabStyleProps,
@@ -18,6 +20,7 @@ import { Icon } from '../Icon'
 import { Tooltip } from '../Tooltip'
 import { TabIndexContext, useTabsContext } from './TabsContext'
 import type { TabEmits, TabProps, TabSlots } from './Tab.types'
+import type { MenuItemData } from '../Menu/MenuItems.types'
 
 const shouldForwardProp = tabShouldForwardProp
 
@@ -34,12 +37,6 @@ const TabLabel = styled('button', {
   shouldForwardProp,
 })<TabStyleProps>(tabLabelStyles)
 
-const SecondaryActionSlot = styled('div', {
-  name: 'Tab',
-  slot: 'secondaryAction',
-  label: 'TabSecondaryAction',
-})(tabSecondaryActionStyles)
-
 const TabClose = styled('button', {
   name: 'Tab',
   slot: 'close',
@@ -47,13 +44,26 @@ const TabClose = styled('button', {
   shouldForwardProp,
 })<TabCloseStyleProps>(tabCloseStyles)
 
+// The button that opens the tab's menu: the close button's look, beside it.
+const TabMenuButton = styled('button', {
+  name: 'Tab',
+  slot: 'contextMenuButton',
+  label: 'TabContextMenuButton',
+  shouldForwardProp,
+})<TabCloseStyleProps>(tabCloseStyles)
+
 const IconSlot = styled('span', { name: 'Tab', slot: 'icon', label: 'TabIcon' })(tabIconStyles)
+
+/** A tab with no menu. */
+const NO_MENU_ITEMS: readonly MenuItemData[] = []
 
 /**
  * @description One tab of a `Tabs`. In a `tablist` it is a `tab` with `aria-selected` and
  * `aria-controls`, the selected one alone in the page's tab order; in a navigation
  * (`Tabs as="nav"`) a button or link marked `aria-current="page"` when it is the current
  * one. It takes one icon (the `icon` slot), which `iconPosition` places on a side of its label.
+ * Its menu (`contextMenuItems`) opens from a button beside it, the pointer's, and from the focused tab
+ * by Shift+F10 or the context-menu key; its row draws it, outside the `tablist`.
  */
 export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlots>>(
   (props, { attrs, emit, slots }) => {
@@ -99,11 +109,28 @@ export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlot
       const handleAuxClick = (event: MouseEvent) => {
         if (isClosable && event.button === 1) close()
       }
+      // The tab's menu opens from the focused tab: its row draws it, which gives the focus back to it.
+      const menuItems = props.contextMenuItems ?? NO_MENU_ITEMS
+      const hasMenu = menuItems.length > 0
+      const openMenu = (point: PopoverPosition) => {
+        document.getElementById(tabs.getTabId(value))?.focus()
+        tabs.openContextMenu({ items: menuItems, label: props.contextMenuLabel, point })
+      }
       const handleKeyDown = (event: KeyboardEvent) => {
         if (isClosable && event.key === 'Delete') {
           event.preventDefault()
           close()
         }
+        if (hasMenu && isContextMenuKey(event)) {
+          event.preventDefault()
+          openMenu(tabMenuPoint(event.currentTarget))
+        }
+      }
+      // A right click opens the tab's menu at the pointer, the browser's own held back.
+      const handleContextMenu = (event: MouseEvent) => {
+        if (!hasMenu) return
+        event.preventDefault()
+        openMenu({ top: event.clientY, left: event.clientX })
       }
 
       const element = props.as ?? (props.href === undefined ? 'button' : 'a')
@@ -163,10 +190,14 @@ export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlot
               href: props.href,
               title: props.title,
               'aria-disabled': disabled || undefined,
-              'aria-keyshortcuts': isClosable ? 'Delete' : undefined,
+              'aria-haspopup': hasMenu ? 'menu' : undefined,
+              'aria-keyshortcuts':
+                [isClosable && 'Delete', hasMenu && 'Shift+F10'].filter(Boolean).join(' ') ||
+                undefined,
               'data-tab': true,
               ...styleProps,
               onClick: handleClick,
+              onContextmenu: handleContextMenu,
               onFocus: handleFocus,
               onMousedown: handleMouseDown,
               onAuxclick: handleAuxClick,
@@ -178,11 +209,26 @@ export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlot
               isIconFirst ? null : icon,
             ]
           ),
-          slots.secondaryAction
-            ? h(
-                SecondaryActionSlot,
-                mergeOverrides(slotProps?.secondaryAction),
-                slots.secondaryAction
+          hasMenu
+            ? // The pointer's, as the close button is: hidden from assistive technology and out of
+              // the tab order, as a tablist owns tabs alone - Shift+F10 on the focused tab opens the
+              // same menu.
+              h(Tooltip, { title: props.contextMenuLabel, isInteractive: false }, () =>
+                h(
+                  TabMenuButton,
+                  {
+                    ...mergeOverrides(slotProps?.contextMenuButton),
+                    type: 'button',
+                    isAnnounced: false,
+                    'aria-hidden': true,
+                    tabindex: -1,
+                    'data-tab-menu': true,
+                    color,
+                    isSelected,
+                    onClick: (event: MouseEvent) => openMenu(tabMenuPoint(event.currentTarget)),
+                  },
+                  () => h(Icon, { name: 'more_vert', size: '0.75rem', color: 'inherit' })
+                )
               )
             : null,
           isClosable
@@ -231,6 +277,8 @@ export const Tab = defineComponent<TabProps, TabEmits, string, SlotsType<TabSlot
         'as',
         'title',
         'closeLabel',
+        'contextMenuItems',
+        'contextMenuLabel',
         'slotProps',
         'style'
       ),

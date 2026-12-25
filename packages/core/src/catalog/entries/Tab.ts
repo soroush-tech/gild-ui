@@ -3,7 +3,8 @@ import { defineCatalogEntry } from '../defineCatalogEntry'
 export const tabIconPositionValues = ['top', 'start', 'end', 'bottom'] as const
 
 export const tabCatalog = defineCatalogEntry({
-  summary: 'One tab of a `Tabs` row - a label, an icon on any side, and an optional close button.',
+  summary:
+    'One tab of a `Tabs` row - a label, an icon on any side, an optional close button, and an optional menu of its own.',
   isPlaceable: false,
   example: { component: 'Tab', props: { value: 'canvas', label: 'Canvas' }, children: [] },
   variants: [],
@@ -21,7 +22,7 @@ export const tabCatalog = defineCatalogEntry({
   content: {
     label: 'text',
     icon: 'child',
-    secondaryAction: 'child',
+    contextMenuItems: 'none',
   },
   domEvents: ['onClick'],
 })

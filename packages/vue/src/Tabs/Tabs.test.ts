@@ -324,10 +324,7 @@ describe('Tab', () => {
         h(
           Tab,
           { 'data-x': '1', 'aria-describedby': 'hint', class: 'box', as: 'div', title: 'Hint' },
-          {
-            label: () => h('b', null, 'Bold'),
-            secondaryAction: () => h('button', { id: 'more' }, '...'),
-          }
+          { label: () => h('b', null, 'Bold') }
         )
       )
     )
@@ -338,9 +335,6 @@ describe('Tab', () => {
     expect(label.getAttribute('type')).toBeNull()
     expect(label.title).toBe('Hint')
     expect(must(label.parentElement).classList.contains('box')).toBe(true)
-    expect(must(document.querySelector('#more')).parentElement?.className).toContain(
-      'TabSecondaryAction'
-    )
   })
 
   it('closes from its button, a middle click and Delete, hidden from assistive technology', async () => {
@@ -381,6 +375,132 @@ describe('Tab', () => {
     const close = must(document.querySelector<HTMLElement>('[data-tab-close]'))
     expect(close.getAttribute('aria-hidden')).toBeNull()
     expect(close.getAttribute('aria-label')).toBe('Close A')
+  })
+})
+
+describe("a tab's menu", () => {
+  const rename = vi.fn()
+  const mountMenu = (props: Record<string, unknown> = {}) =>
+    mountThemed(() =>
+      h(Tabs, { 'aria-label': 'Themes', defaultValue: 'light', ...props }, () => [
+        h(Tab, {
+          value: 'light',
+          label: 'Light',
+          closeLabel: 'Close Light',
+          contextMenuItems: [
+            { value: 'rename', label: 'Rename', onClick: rename },
+            { type: 'divider' },
+            { value: 'delete', label: 'Delete' },
+          ],
+          contextMenuLabel: 'Light actions',
+          slotProps: { contextMenuButton: { 'data-testid': 'menu-button' } },
+        }),
+        h(Tab, { value: 'dark', label: 'Dark' }),
+      ])
+    )
+  const menuButton = () => must(document.querySelector<HTMLElement>('[data-tab-menu]'))
+  const menu = () => document.querySelector<HTMLElement>('[role="menu"]')
+  const row = (label: string) =>
+    must(
+      [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+        (element) => element.textContent?.trim() === label
+      )
+    )
+
+  it("gives the tab a button of its own beside it, the pointer's - hidden from assistive technology and out of the tab order", () => {
+    mountMenu()
+    const button = menuButton()
+    expect(tab('Light').contains(button)).toBe(false)
+    expect(button.getAttribute('aria-hidden')).toBe('true')
+    expect(button.getAttribute('tabindex')).toBe('-1')
+    expect(button.dataset.testid).toBe('menu-button')
+    expect(button.previousElementSibling).toBe(tab('Light'))
+    expect(must(button.nextElementSibling).hasAttribute('data-tab-close')).toBe(true)
+    expect(document.querySelectorAll('[data-tab-menu]')).toHaveLength(1)
+    expect(rulesOf(button)).toContain('visibility:visible')
+  })
+
+  it('tells assistive technology the focused tab opens a menu, by Shift+F10 beside Delete', () => {
+    mountMenu()
+    expect(tab('Light').getAttribute('aria-haspopup')).toBe('menu')
+    expect(tab('Light').getAttribute('aria-keyshortcuts')).toBe('Delete Shift+F10')
+    expect(tab('Dark').hasAttribute('aria-haspopup')).toBe(false)
+    expect(tab('Dark').hasAttribute('aria-keyshortcuts')).toBe(false)
+  })
+
+  it('keeps the tablist to its tabs: nothing else in it is interactive to assistive technology', async () => {
+    mountMenu()
+    menuButton().click()
+    await settle()
+    const controls = list().querySelectorAll('button, a, input, [tabindex], [role="menu"]')
+    const announced = [...controls].filter(
+      (element) =>
+        element.getAttribute('role') !== 'tab' && !element.closest('[aria-hidden="true"]')
+    )
+    expect(announced).toEqual([])
+    expect(list().contains(menu())).toBe(false)
+  })
+
+  it('opens from its button, the focus going into the menu and back to the tab as it closes', async () => {
+    mountMenu()
+    menuButton().click()
+    await settle()
+    expect(menu()?.getAttribute('aria-label')).toBe('Light actions')
+    expect(document.activeElement).toBe(row('Rename'))
+    key(must(menu()), 'Escape')
+    await settle()
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(tab('Light'))
+  })
+
+  it.each([
+    ['Shift+F10', { key: 'F10', shiftKey: true }],
+    ['the context-menu key', { key: 'ContextMenu' }],
+  ])('opens from the focused tab with %s', async (_, init) => {
+    mountMenu()
+    tab('Light').focus()
+    const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true })
+    tab('Light').dispatchEvent(event)
+    await settle()
+    expect(event.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(row('Rename'))
+  })
+
+  it("opens on a right click at the pointer, the browser's own menu held back", async () => {
+    mountMenu()
+    expect(mouse(tab('Light'), 'contextmenu', 2).defaultPrevented).toBe(true)
+    await settle()
+    expect(menu()).not.toBeNull()
+    expect(mouse(tab('Dark'), 'contextmenu', 2).defaultPrevented).toBe(false)
+  })
+
+  it('calls a chosen row, closes and gives the focus back to the tab', async () => {
+    rename.mockClear()
+    mountMenu()
+    menuButton().click()
+    await settle()
+    row('Rename').click()
+    await settle()
+    expect(rename).toHaveBeenCalledTimes(1)
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(tab('Light'))
+  })
+
+  it('leaves a tab with no rows without a menu, and its keys to the tab', () => {
+    mountThemed(() =>
+      h(Tabs, { 'aria-label': 'Themes' }, () =>
+        h(Tab, { value: 'light', label: 'Light', contextMenuItems: [] })
+      )
+    )
+    expect(document.querySelector('[data-tab-menu]')).toBeNull()
+    const event = new KeyboardEvent('keydown', {
+      key: 'F10',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    tab('Light').dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
   })
 })
 

@@ -10,6 +10,7 @@ import {
   BasePressable,
   BaseView,
   useContextPress,
+  pressPoint,
   focusedNode,
   focusNode,
   useMenuFocusLeave,
@@ -48,6 +49,16 @@ describe('the seam of a menu', () => {
     render(<Target />)
     overlay.contextPress('target', { top: 20, left: 30 })
     expect(onPress).toHaveBeenCalledWith({ top: 20, left: 30 })
+  })
+
+  it('opens a menu from a press of its button: at its bottom start corner on the web, the finger on a phone', () => {
+    const onPoint = vi.fn()
+    render(<Item data-testid="button" onClick={(event: never) => onPoint(pressPoint(event))} />)
+    overlay.placeHost('button', { top: 10, left: 20, width: 24, height: 30 })
+    platform.press('button')
+    expect(onPoint).toHaveBeenCalledWith(
+      platform.select({ web: { top: 40, left: 20 }, native: { top: 0, left: 0 } })
+    )
   })
 
   it('moves the focus to a node and tells where it is, on the web', () => {

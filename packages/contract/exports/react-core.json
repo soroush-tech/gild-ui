@@ -152,7 +152,7 @@
     },
     "./Tabs/TabsContext": {
       "values": ["TabIndexContext", "TabsContext", "useTabsContext"],
-      "types": ["TabRowProps", "TabValue", "TabsContextValue"]
+      "types": ["TabContextMenuRequest", "TabRowProps", "TabValue", "TabsContextValue"]
     },
     "./Tabs/TabsValueContext": {
       "values": ["TabsValueContext", "useTabsValue"],

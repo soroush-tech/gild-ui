@@ -128,7 +128,7 @@ With `overflowBehavior="menu"` the row draws the tabs that fit **whole** and lis
 
 ## Tab, TabContext, TabList and TabPanel
 
-- `Tab` - one tab: its label, icons, and close button.
+- `Tab` - one tab: its label, icons, close button and menu.
 - `TabContext` - holds the value for a `TabList` and its panels.
 - `TabList` - the `Tabs` of a `TabContext`, each tab linked to its panel.
 - `TabPanel` - the content a tab shows.

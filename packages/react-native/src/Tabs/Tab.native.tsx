@@ -15,6 +15,7 @@ import { alpha, styled } from '@gild-ui/react-core/style/styled'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { TabIndexContext, useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 import { Icon } from '../Icon'
 import { TabLayoutContext, type TabLayoutEvent } from './TabLayoutContext'
 
@@ -23,7 +24,9 @@ import { TabLayoutContext, type TabLayoutEvent } from './TabLayoutContext'
 // the same way: a phone has no `aria-current`), in a box with the tab's own controls beside it. It
 // tells its `Tabs` where it was laid out, for the indicator. A press selects it; a finger holding it
 // tints it. A phone has no keys or middle button: Delete and a middle click do not close a closable
-// tab, so its close button is always a named button a screen reader finds, on the selected tab.
+// tab, so its close button is always a named button a screen reader finds, on the selected tab. Its menu
+// (`contextMenuItems`) opens by a long press of the tab, or a press of its button, a named button on the
+// selected tab as the close button is; its row draws it over the screens.
 
 type Styled<Props> = Props & { theme: StyleTheme }
 
@@ -132,33 +135,38 @@ const IconSlot = styled('div', { name: 'Tab', slot: 'icon', label: 'TabIcon' })(
   flexShrink: 0,
 })
 
-const SecondaryActionSlot = styled('div', {
-  name: 'Tab',
-  slot: 'secondaryAction',
-  label: 'TabSecondaryAction',
-})({ flexDirection: 'row', alignItems: 'center', flexShrink: 0 })
+// The close button, and the button that opens the tab's menu: on the selected tab, their room kept on
+// the others.
+const buttonLook = ({ theme, color, isSelected }: Styled<Pick<Look, 'color' | 'isSelected'>>) => ({
+  ...at(state('pressed'), {}),
+  alignSelf: 'center' as const,
+  alignItems: 'center' as const,
+  justifyContent: 'center' as const,
+  flexShrink: 0,
+  width: theme.icon.sm,
+  height: theme.icon.sm,
+  marginEnd: theme.space[0.5],
+  borderRadius: theme.radii.sm,
+  opacity: isSelected ? 1 : 0,
+  ...at(state('pressed'), { backgroundColor: alpha(theme.palette[color].main, 0.12) }),
+})
 
-// The close button: on the selected tab, its room kept on the others.
 const TabClose = styled('button', {
   name: 'Tab',
   slot: 'close',
   label: 'TabClose',
   shouldForwardProp: tabShouldForwardProp,
-})<Pick<Look, 'color' | 'isSelected'>>(
-  ({ theme, color, isSelected }: Styled<Pick<Look, 'color' | 'isSelected'>>) => ({
-    ...at(state('pressed'), {}),
-    alignSelf: 'center' as const,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    flexShrink: 0,
-    width: theme.icon.sm,
-    height: theme.icon.sm,
-    marginEnd: theme.space[0.5],
-    borderRadius: theme.radii.sm,
-    opacity: isSelected ? 1 : 0,
-    ...at(state('pressed'), { backgroundColor: alpha(theme.palette[color].main, 0.12) }),
-  })
-)
+})<Pick<Look, 'color' | 'isSelected'>>(buttonLook)
+
+const TabMenuButton = styled('button', {
+  name: 'Tab',
+  slot: 'contextMenuButton',
+  label: 'TabContextMenuButton',
+  shouldForwardProp: tabShouldForwardProp,
+})<Pick<Look, 'color' | 'isSelected'>>(buttonLook)
+
+/** A tab with no menu. */
+const NO_MENU_ITEMS: readonly MenuItemData[] = []
 
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
@@ -183,7 +191,8 @@ export function Tab({
   as,
   onClick,
   closeLabel,
-  secondaryAction,
+  contextMenuItems,
+  contextMenuLabel,
   className,
   style,
   slotProps,
@@ -233,6 +242,16 @@ export function Tab({
   const handleFocus = () => {
     if (tabs.shouldSelectOnFocus && !disabled && !isSelected) select(value)
   }
+  // The tab's menu opens where the finger is: a long press of the tab, or a press of its button.
+  const menuItems = contextMenuItems ?? NO_MENU_ITEMS
+  const hasMenu = menuItems.length > 0
+  // A press and a long press both tell where the finger is, in the window.
+  const openMenu = ({ nativeEvent }: { nativeEvent: { pageX: number; pageY: number } }) =>
+    tabs.openContextMenu({
+      items: menuItems,
+      label: contextMenuLabel,
+      point: { top: nativeEvent.pageY, left: nativeEvent.pageX },
+    })
 
   const iconSlot =
     icon == null ? null : (
@@ -262,6 +281,7 @@ export function Tab({
         disabled={disabled}
         onClick={handlePress}
         onFocus={handleFocus}
+        {...(hasMenu ? { onLongPress: openMenu } : {})}
       >
         {isIconFirst && iconSlot}
         {isText(label) ? (
@@ -273,10 +293,20 @@ export function Tab({
         )}
         {!isIconFirst && iconSlot}
       </TabLabel>
-      {secondaryAction != null && (
-        <SecondaryActionSlot {...mergeOverrides(slotProps?.secondaryAction)}>
-          {secondaryAction}
-        </SecondaryActionSlot>
+      {hasMenu && (
+        <TabMenuButton
+          {...mergeOverrides(slotProps?.contextMenuButton)}
+          color={color}
+          isSelected={isSelected}
+          role="button"
+          aria-label={contextMenuLabel}
+          // Unseen on the other tabs: neither pressed nor read there.
+          aria-hidden={isSelected ? undefined : true}
+          disabled={!isSelected}
+          onClick={openMenu}
+        >
+          <Icon name="more_vert" size="sm" color={textColor ?? 'primary'} />
+        </TabMenuButton>
       )}
       {closeLabel !== undefined && (
         <TabClose

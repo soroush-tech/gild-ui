@@ -1,4 +1,5 @@
 import { isRtl } from './isRtl'
+import type { PopoverPosition } from '../props/Popover'
 import type { TabValue } from '../props/Tabs'
 import type { Theme } from '../theme/themes'
 
@@ -137,6 +138,19 @@ export const deleteOverflowRow =
     if (tab?.closeLabel === undefined) return false
     close?.(tab.value)
   }
+
+// --- A tab's menu -----------------------------------------------------------------
+
+/**
+ * Where a tab's menu opens from what opened it - the focused tab, or the menu's button: at its bottom
+ * start corner, a point of the window (as a context menu opens from the keyboard). The window's corner
+ * for what is no element.
+ */
+export function tabMenuPoint(opener: EventTarget | null): PopoverPosition {
+  if (!(opener instanceof Element)) return { top: 0, left: 0 }
+  const { bottom, left } = opener.getBoundingClientRect()
+  return { top: bottom, left }
+}
 
 // --- The tabs that fit ------------------------------------------------------------
 

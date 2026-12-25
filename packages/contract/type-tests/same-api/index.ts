@@ -604,6 +604,8 @@ interface OwnForms {
   Menu: 'items'
   ContextMenu: 'items'
   MenuItems: 'items'
+  /** The rows of its menu as data, as a menu's `items`. */
+  Tab: 'contextMenuItems'
   /** What the rows label says: a function that returns each framework's node. */
   TablePagination: 'displayedRowsLabel'
   TableSortLabel: 'iconProps'

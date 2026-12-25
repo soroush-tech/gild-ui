@@ -30,7 +30,14 @@ import {
   tabsShouldForwardProp,
   tabsSurfaceSystem,
 } from '@gild-ui/shared/styles/Tabs'
-import type { TabRowProps, TabValue, TabsVariant } from '@gild-ui/shared/props/Tabs'
+import type {
+  TabContextMenuRequest,
+  TabRowProps,
+  TabValue,
+  TabsVariant,
+} from '@gild-ui/shared/props/Tabs'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import { ContextMenu } from '../Menu/ContextMenu.native'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
@@ -320,14 +327,21 @@ export function Tabs({
     tabDp: useDefaultProps('Tab'),
   })
 
+  // A tab's menu, opened by a long press of the tab or its button, drawn over the screens.
+  const [contextMenu, setContextMenu] = useState<TabContextMenuRequest<
+    readonly MenuItemData[]
+  > | null>(null)
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
+
   // The context keeps its identity until one of its parts changes.
-  const [contextOf] = useState(() => shallowMemo(tabsContextValue))
+  const [contextOf] = useState(() => shallowMemo(tabsContextValue<readonly MenuItemData[]>))
   const context = contextOf({
     selectedValue,
     focusableValue,
     select,
     onTabClose,
     shouldAnnounceClose,
+    openContextMenu: setContextMenu,
     baseId,
     isLinked: tabList !== null,
     isNavigation,
@@ -484,6 +498,15 @@ export function Tabs({
             <EndContent {...mergeOverrides(slotProps?.endContent)} {...look}>
               {endContent}
             </EndContent>
+          )}
+          {contextMenu && (
+            <ContextMenu
+              isOpen
+              anchorPosition={contextMenu.point}
+              items={contextMenu.items}
+              aria-label={contextMenu.label}
+              onClose={closeContextMenu}
+            />
           )}
         </TabsRoot>
       </TabLayoutContext.Provider>

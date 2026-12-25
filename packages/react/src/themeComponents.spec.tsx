@@ -295,7 +295,7 @@ const breadcrumbs = (
 
 const tabs = (
   <Tabs startContent={<span>s</span>} endContent={<span>e</span>}>
-    <Tab label="t" icon={<span>i</span>} closeLabel="c" secondaryAction={<span>a</span>} />
+    <Tab label="t" icon={<span>i</span>} closeLabel="c" contextMenuItems={[{ label: 'a' }]} />
   </Tabs>
 )
 
@@ -997,7 +997,7 @@ const cases: Case[] = [
   },
   { name: 'Tab', slot: 'label', label: 'TabLabel', ui: tabs },
   { name: 'Tab', slot: 'icon', label: 'TabIcon', ui: tabs },
-  { name: 'Tab', slot: 'secondaryAction', label: 'TabSecondaryAction', ui: tabs },
+  { name: 'Tab', slot: 'contextMenuButton', label: 'TabContextMenuButton', ui: tabs },
   { name: 'Tab', slot: 'close', label: 'TabClose', ui: tabs },
 ]
 

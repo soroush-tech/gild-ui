@@ -59,7 +59,10 @@ export function tabsRowLook(
 }
 
 /** What `tabsContextValue` makes the value of `TabsContext` from. */
-export type TabsContextParts = Omit<TabsContextValue, 'getTabId' | 'getPanelId'> & {
+export type TabsContextParts<Items = unknown> = Omit<
+  TabsContextValue<Items>,
+  'getTabId' | 'getPanelId'
+> & {
   baseId: string
   /** The tabs are a `TabList`'s, linked to the panels of its `TabContext`. */
   isLinked: boolean
@@ -69,11 +72,11 @@ export type TabsContextParts = Omit<TabsContextValue, 'getTabId' | 'getPanelId'>
  * The value of `TabsContext`: its parts, and the ids of a tab and its panel made from `baseId`. Only
  * a `TabList`'s `TabContext` holds panels: without one, there is no panel to point at.
  */
-export function tabsContextValue({
+export function tabsContextValue<Items>({
   baseId,
   isLinked,
   ...parts
-}: TabsContextParts): TabsContextValue {
+}: TabsContextParts<Items>): TabsContextValue<Items> {
   return {
     ...parts,
     getTabId: (value) => getTabId(baseId, value),

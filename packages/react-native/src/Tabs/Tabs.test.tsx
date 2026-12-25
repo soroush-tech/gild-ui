@@ -7,6 +7,7 @@ import { rtl } from '@umber-style/rtl'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Direction } from '../Direction'
+import { PortalHost } from '../Portal'
 import { configure } from '../engine'
 import { configureWithAnimation } from '../testing/animation'
 import { call, forgetHosts, hostProps, hostsOf, painted } from '#root/vitest.react-native'
@@ -614,17 +615,47 @@ describe('Tab', () => {
     expect(painted('y-box').backgroundColor).toBe('transparent')
   })
 
-  it('has a secondary action of its own beside it', () => {
-    renderThemed(
-      row({}, [
-        tab('a', {
-          secondaryAction: <span data-testid="action" />,
-          slotProps: { secondaryAction: { 'data-testid': 'slot' } },
-        }),
-      ])
+  it('opens its menu by a long press of the tab or a press of its button, named on the selected tab, over the screens', () => {
+    const rename = vi.fn()
+    const actions = {
+      contextMenuItems: [
+        { value: 'rename', label: 'Rename', onClick: rename },
+        { value: 'delete', label: 'Delete' },
+      ],
+      contextMenuLabel: 'A actions',
+    }
+    render(
+      <ThemeProvider theme={darkTheme}>
+        <PortalHost>
+          {row({ defaultValue: 'a' }, [
+            tab('a', { ...actions, slotProps: { contextMenuButton: { 'data-testid': 'menu-a' } } }),
+            tab('b', { ...actions, slotProps: { contextMenuButton: { 'data-testid': 'menu-b' } } }),
+            tab('c'),
+          ])}
+        </PortalHost>
+      </ThemeProvider>
     )
-    expect(painted('slot')).toMatchObject({ flexDirection: 'row', alignItems: 'center' })
-    expect(document.querySelector('[data-testid="action"]')).not.toBeNull()
+    const rows = () => hostsOf('Pressable').filter((props) => props.role === 'menuitem')
+    expect(hostProps('menu-a')).toMatchObject({
+      role: 'button',
+      'aria-label': 'A actions',
+      disabled: false,
+    })
+    expect(painted('menu-a').opacity).toBe(1)
+    expect(hostProps('menu-b')).toMatchObject({ 'aria-hidden': true, disabled: true })
+    expect(painted('menu-b').opacity).toBe(0)
+    expect(typeof hostProps('c').onLongPress).toBe('undefined')
+    expect(rows()).toHaveLength(0)
+    act(() => call('a', 'onLongPress', { nativeEvent: { pageX: 40, pageY: 120 } }))
+    expect(hostsOf('Text').some((props) => props.children === 'Rename')).toBe(true)
+    act(() => call(rows()[0], 'onPress', {}))
+    expect(rename).toHaveBeenCalledOnce()
+    // Chosen, the menu closes.
+    expect(document.body.textContent).not.toContain('Rename')
+    const button = hostProps('menu-a')
+    forgetHosts()
+    act(() => call(button, 'onPress', { nativeEvent: { pageX: 60, pageY: 30 } }))
+    expect(rows()).toHaveLength(2)
   })
 
   it('has a named close button on the selected tab, which asks the row to close it', () => {

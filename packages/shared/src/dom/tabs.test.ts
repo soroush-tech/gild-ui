@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  tabMenuPoint,
   TABS_AT_REST,
   deleteOverflowRow,
   fitTabs,
@@ -215,6 +216,16 @@ describe('deleteOverflowRow', () => {
     expect(close).not.toHaveBeenCalled()
     // With no one to tell, it does nothing.
     expect(deleteOverflowRow(hidden, undefined)(rowOf('a'))).toBeUndefined()
+  })
+})
+
+describe('tabMenuPoint', () => {
+  it('opens at the bottom start corner of what opened it, the window corner for no element', () => {
+    const tab = document.createElement('button')
+    vi.spyOn(tab, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 10, 100, 30))
+    expect(tabMenuPoint(tab)).toEqual({ top: 40, left: 40 })
+    expect(tabMenuPoint(null)).toEqual({ top: 0, left: 0 })
+    expect(tabMenuPoint(window)).toEqual({ top: 0, left: 0 })
   })
 })
 

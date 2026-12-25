@@ -25,7 +25,9 @@ import {
 } from '@gild-ui/shared/dom/tabs'
 import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
 import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
-import type { TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
+import type { TabContextMenuRequest, TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import { ContextMenu } from '#src/Menu/ContextMenu'
 import {
   tabsListShouldForwardProp,
   tabsShouldForwardProp,
@@ -125,6 +127,9 @@ const EndContent = styled(BaseView, {
   label: 'TabsEnd',
   shouldForwardProp: tabsShouldForwardProp,
 })(tabsEndContentStyles)
+
+/** A tab's menu, as the tab asked for it. */
+type TabContextMenu = TabContextMenuRequest<readonly MenuItemData[]>
 
 /** The tabs of a tablist and the keys that walk them: the enabled ones, by the arrows of a row. */
 const TAB_ITEMS = '[data-tab]:not([aria-disabled="true"])'
@@ -271,14 +276,20 @@ export function Tabs({
     [colorProp, textColor, sizeProp, selectedBgProp]
   )
 
+  // A tab's menu, drawn here, after the list: a tablist owns tabs alone. It opens from the tab, which
+  // has the focus then, so the menu gives it back as it closes.
+  const [contextMenu, setContextMenu] = useState<TabContextMenu | null>(null)
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
+
   // The context keeps its identity until one of its parts changes.
-  const [contextOf] = useState(() => shallowMemo(tabsContextValue))
+  const [contextOf] = useState(() => shallowMemo(tabsContextValue<readonly MenuItemData[]>))
   const context = contextOf({
     selectedValue,
     focusableValue,
     select: choose,
     onTabClose,
     shouldAnnounceClose,
+    openContextMenu: setContextMenu,
     baseId,
     isLinked: tabList !== null,
     isNavigation,
@@ -487,6 +498,15 @@ export function Tabs({
             <EndContent {...mergeOverrides(slotProps?.endContent)} orientation={orientation}>
               {endContent}
             </EndContent>
+          )}
+          {contextMenu && (
+            <ContextMenu
+              isOpen
+              anchorPosition={contextMenu.point}
+              items={contextMenu.items}
+              aria-label={contextMenu.label}
+              onClose={closeContextMenu}
+            />
           )}
         </TabsRoot>
       </TabLayoutContext.Provider>

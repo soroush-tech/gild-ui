@@ -168,8 +168,8 @@ export const tabLabelColor = (
 }
 
 /**
- * The tab's box: the tab itself and its own controls beside it - a secondary action and the close
- * button - inside one outline. Every tab keeps its border, transparent until selected, so selecting
+ * The tab's box: the tab itself and its own buttons beside it - the one that opens its menu and the
+ * close button - inside one outline. Every tab keeps its border, transparent until selected, so selecting
  * one moves nothing.
  */
 export const tabRootStyles =
@@ -219,8 +219,9 @@ export const tabRootStyles =
       ...(isDisabled
         ? {}
         : { '&:hover': { backgroundColor: isBoxed ? raised : alpha(main, 0.08) } }),
-      // The close button shows on the selected tab and under the pointer, keeping its room.
+      // The menu and close buttons show on the selected tab and under the pointer, keeping their room.
       '&:hover [data-tab-close]': { visibility: 'visible' as const, opacity: 1 },
+      '&:hover [data-tab-menu]': { visibility: 'visible' as const },
     }
   }
 
@@ -283,14 +284,7 @@ export const tabLabelStyles = ({
   }
 }
 
-/** A control of the tab's own after its label. */
-export const tabSecondaryActionStyles = {
-  display: 'flex',
-  alignItems: 'center',
-  flexShrink: 0,
-} as const
-
-/** What the close button reads. */
+/** What the close button reads - and the button that opens the tab's menu, never announced. */
 export interface TabCloseStyleProps {
   color: keyof Theme['palette']
   isSelected: boolean

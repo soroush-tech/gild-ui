@@ -3,8 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { tabsVariantTokens } from '#src/utils/test/storiesOptions'
 import { Button } from '#src/Button'
 import { Icon } from '#src/Icon'
-import { Menu, MenuDivider } from '#src/Menu'
-import { MenuItem } from '#src/MenuItem'
+import type { MenuItemData } from '#src/Menu'
 import { TabPanel } from '../TabPanel'
 import { Typography } from '@gild-ui/react-core/Typography'
 import { Flex } from '@gild-ui/react-core/Flex'
@@ -314,31 +313,31 @@ export const Closable: Story = {
   render: (args) => <EditorTabs {...args} />,
 }
 
-// A tab's own menu, opened from its secondary action.
-function ThemeMenu({ name }: Readonly<{ name: string }>) {
-  return (
-    <Menu
-      align="end"
-      trigger={
-        <Button size="sm" variant="text" aria-label={`${name} theme options`}>
-          ⋮
-        </Button>
-      }
-    >
-      <MenuItem value="rename">Rename...</MenuItem>
-      <MenuItem value="duplicate">Duplicate</MenuItem>
-      <MenuDivider />
-      <MenuItem value="delete">Delete</MenuItem>
-    </Menu>
-  )
-}
+// Each tab's own menu, from its button or Shift+F10 on the focused tab, drawn by the row outside the
+// tablist.
+const themeActions: MenuItemData[] = [
+  { value: 'rename', label: 'Rename...' },
+  { value: 'duplicate', label: 'Duplicate' },
+  { type: 'divider' },
+  { value: 'delete', label: 'Delete' },
+]
 
-export const SecondaryAction: Story = {
+export const ContextMenu: Story = {
   args: { variant: 'boxed', size: 'sm', defaultValue: 'light' },
   render: (args) => (
     <Tabs {...args} aria-label="Themes">
-      <Tab value="light" label="Light" secondaryAction={<ThemeMenu name="Light" />} />
-      <Tab value="dark" label="Dark" secondaryAction={<ThemeMenu name="Dark" />} />
+      <Tab
+        value="light"
+        label="Light"
+        contextMenuItems={themeActions}
+        contextMenuLabel="Light theme actions"
+      />
+      <Tab
+        value="dark"
+        label="Dark"
+        contextMenuItems={themeActions}
+        contextMenuLabel="Dark theme actions"
+      />
     </Tabs>
   ),
 }

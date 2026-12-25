@@ -115,6 +115,7 @@
         "readScroll",
         "scrollSelectedTabIntoView",
         "scrollTabsByView",
+        "tabMenuPoint",
         "tabsIndicatorMove"
       ],
       "types": ["TabEntry", "TabStep", "TabsIndicatorMove", "TabsScrollState"]
@@ -1065,6 +1066,7 @@
     "./props/Tabs": {
       "values": [],
       "types": [
+        "TabContextMenuRequest",
         "TabListContextValue",
         "TabRowProps",
         "TabValue",
@@ -1918,7 +1920,6 @@
         "tabLabelStyles",
         "tabRadius",
         "tabRootStyles",
-        "tabSecondaryActionStyles",
         "tabShouldForwardProp"
       ],
       "types": ["TabCloseStyleProps", "TabLookProps", "TabStyleProps"]

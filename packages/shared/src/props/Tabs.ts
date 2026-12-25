@@ -1,5 +1,6 @@
 import type { ThemeColor, ThemeSize, VariantOf, ThemeBackground } from '@gild-ui/core/theme'
 import type { ComponentConfig, Theme } from '../theme/themes'
+import type { PopoverPosition } from './Popover'
 
 /** A tab's value: what it is chosen as. A `Tab` without one takes its position. */
 export type TabValue = string | number
@@ -137,8 +138,18 @@ export interface TabRowProps {
   selectedBg?: keyof Theme['background']
 }
 
-/** What a `Tab` reads from the `Tabs` it sits in. */
-export interface TabsContextValue {
+/** A tab's menu, asked of its row: its rows, its name, and where it opens. */
+export interface TabContextMenuRequest<Items> {
+  /** The rows: the tab's `contextMenuItems`. */
+  items: Items
+  /** Names the menu: the tab's `contextMenuLabel`. */
+  label?: string
+  /** Where it opens: a point of the window (client coordinates, as Popover's). */
+  point: PopoverPosition
+}
+
+/** What a `Tab` reads from the `Tabs` it sits in. `Items` are a platform's rows of a menu. */
+export interface TabsContextValue<Items = unknown> {
   selectedValue: TabValue | null
   /** The one tab in the page's tab order - the selected tab, or the first enabled one. */
   focusableValue: TabValue | null
@@ -147,6 +158,11 @@ export interface TabsContextValue {
   onTabClose?: (value: TabValue) => void
   /** The close buttons are named buttons, out of the tab order, rather than the pointer's alone. */
   shouldAnnounceClose: boolean
+  /**
+   * Opens a tab's menu. The row draws it after its list of tabs, never inside it: a `tablist` owns
+   * tabs alone.
+   */
+  openContextMenu: (request: TabContextMenuRequest<Items>) => void
   getTabId: (value: TabValue) => string
   /** The id of the tab's panel - none when these tabs aren't linked to a `TabContext`. */
   getPanelId: (value: TabValue) => string | undefined

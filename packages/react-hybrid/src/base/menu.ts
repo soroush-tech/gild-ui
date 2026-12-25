@@ -20,9 +20,11 @@ import {
   menuOutwardKey,
 } from '@gild-ui/shared/dom/menu'
 import { isTooltipKeyboardFocus } from '@gild-ui/shared/dom/tooltip'
+import { tabMenuPoint } from '@gild-ui/shared/dom/tabs'
 import { joinMenuItemClassNames } from '@gild-ui/shared/styles/MenuItem'
 import type {
   UseContextPress,
+  PressPoint,
   FocusedNode,
   FocusNode,
   UseMenuFocusLeave,
@@ -87,6 +89,9 @@ export const useContextPress: UseContextPress = ({ isEnabled, own, onPress }) =>
     onPress({ top: bottom, left })
   },
 })
+
+/** At the bottom start corner of the button pressed, as a context menu opens from the keyboard. */
+export const pressPoint: PressPoint = (event) => tabMenuPoint(event.currentTarget)
 
 /** Focuses the element, when there is one. */
 export const focusNode: FocusNode = (node) => (node as HTMLElement | null)?.focus()

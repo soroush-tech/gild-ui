@@ -5,11 +5,9 @@ import { StyleSheet, type ThemeComponents } from '..'
 import { tabsArgs, tabsArgTypes, tabsControls } from '@gild-ui/shared/stories/Tabs'
 import { tabsVariantTokens } from '../testing/stories/storiesOptions'
 import { exampleArgs, exampleChildren, storyComponent } from '../testing/stories/renderExample'
-import { tabMenu } from '../testing/stories/tabsStories'
 import { Button } from '../Button'
 import { Icon, type IconName } from '../Icon'
-import { MenuDivider } from '../Menu'
-import { MenuItem } from '../MenuItem'
+import type { MenuItemData } from '../Menu'
 import { Typography } from '../Typography'
 import { Flex } from '../Flex'
 import { View } from '../View'
@@ -344,24 +342,33 @@ export const Closable: Story = {
   render: (args) => editorTabs(args),
 }
 
-const themeRows = () => [
-  h(MenuItem, { value: 'rename' }, () => 'Rename...'),
-  h(MenuItem, { value: 'duplicate' }, () => 'Duplicate'),
-  h(MenuDivider),
-  h(MenuItem, { value: 'delete' }, () => 'Delete'),
+// Each tab's own menu, from its button or Shift+F10 on the focused tab, drawn by the row outside the
+// tablist.
+const themeActions: MenuItemData[] = [
+  { value: 'rename', label: 'Rename...' },
+  { value: 'duplicate', label: 'Duplicate' },
+  { type: 'divider' },
+  { value: 'delete', label: 'Delete' },
 ]
 
-// A tab's own menu, opened from its secondary action.
-const themeMenu = (name: string) => tabMenu(`${name} theme options`, themeRows)
-
-export const SecondaryAction: Story = {
+export const ContextMenu: Story = {
   args: { variant: 'boxed', size: 'sm', defaultValue: 'light' },
   render: (args: Args) => ({
     render: () => {
       const { children: _children, ...props } = args
       return h(Tabs, { ...props, 'aria-label': 'Themes' }, () => [
-        h(Tab, { value: 'light', label: 'Light' }, { secondaryAction: themeMenu('Light') }),
-        h(Tab, { value: 'dark', label: 'Dark' }, { secondaryAction: themeMenu('Dark') }),
+        h(Tab, {
+          value: 'light',
+          label: 'Light',
+          contextMenuItems: themeActions,
+          contextMenuLabel: 'Light theme actions',
+        }),
+        h(Tab, {
+          value: 'dark',
+          label: 'Dark',
+          contextMenuItems: themeActions,
+          contextMenuLabel: 'Dark theme actions',
+        }),
       ])
     },
   }),

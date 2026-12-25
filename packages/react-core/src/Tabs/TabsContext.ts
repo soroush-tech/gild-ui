@@ -1,9 +1,13 @@
 'use client'
 
 import { createContext, useContext } from 'react'
-import type { TabsContextValue } from '@gild-ui/shared/props/Tabs'
+import type { TabsContextValue as SharedTabsContextValue } from '@gild-ui/shared/props/Tabs'
+import type { MenuItemData } from '../Menu/MenuItems/MenuItems.types'
 
-export type { TabRowProps, TabValue, TabsContextValue } from '@gild-ui/shared/props/Tabs'
+export type { TabContextMenuRequest, TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
+
+/** What a `Tab` reads from the `Tabs` it sits in, a tab's menu in rows of `MenuItemData`. */
+export type TabsContextValue = SharedTabsContextValue<readonly MenuItemData[]>
 
 export const TabsContext = createContext<TabsContextValue | null>(null)
 

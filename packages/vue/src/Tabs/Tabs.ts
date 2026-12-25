@@ -10,6 +10,7 @@ import {
   onMounted,
   onUpdated,
   ref,
+  shallowRef,
   useId,
   watch,
   type ComponentPublicInstance,
@@ -33,7 +34,7 @@ import {
   scrollSelectedTabIntoView,
   type TabEntry,
 } from '@gild-ui/shared/dom/tabs'
-import type { TabRowProps, TabValue, TabsContextValue } from '@gild-ui/shared/props/Tabs'
+import type { TabContextMenuRequest, TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
 import {
   tabsEndContentStyles,
   tabsIndicatorShouldForwardProp,
@@ -56,13 +57,20 @@ import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
 import { useDefaultProps } from '../useDefaultProps'
 import { Icon } from '../Icon'
-import { Menu } from '../Menu'
+import { ContextMenu, Menu } from '../Menu'
+import type { MenuItemData } from '../Menu/MenuItems.types'
 import { MenuItem } from '../MenuItem'
 import { Tooltip } from '../Tooltip'
 import { elementOf, isDisabled } from '../Tooltip/element'
 import { View } from '../View'
 import { TabScrollButton } from './TabScrollButton'
-import { TabIndexProvider, TabListContext, TabsProvider, selectionOf } from './TabsContext'
+import {
+  TabIndexProvider,
+  TabListContext,
+  TabsProvider,
+  selectionOf,
+  type TabsContextValue,
+} from './TabsContext'
 import { useTabsOverflow } from './useTabsOverflow'
 import { useTabsScroll } from './useTabsScroll'
 import type { TabsEmits, TabsProps, TabsSlots } from './Tabs.types'
@@ -257,6 +265,15 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
       emit('update:modelValue', next)
       emit('change', next)
     }
+    // A tab's menu, drawn here, after the list: a tablist owns tabs alone. It opens from the tab, which
+    // has the focus then, so the menu gives it back as it closes.
+    const contextMenu = shallowRef<TabContextMenuRequest<readonly MenuItemData[]> | null>(null)
+    const openContextMenu = (request: TabContextMenuRequest<readonly MenuItemData[]>) => {
+      contextMenu.value = request
+    }
+    const closeContextMenu = () => {
+      contextMenu.value = null
+    }
 
     // What the last render read of the children, for the measurements after it.
     let tabs: TabEntry<Content>[] = []
@@ -344,6 +361,7 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
         select,
         onTabClose: (value) => emit('tabClose', value),
         shouldAnnounceClose,
+        openContextMenu,
         getTabId: (value) => getTabId(baseId, value),
         // Only a TabList's TabContext holds TabPanels: without one, there is no panel to point at.
         getPanelId: (value) => (tabList ? getPanelId(baseId, value) : undefined),
@@ -509,6 +527,15 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
                 { ...mergeOverrides(slotProps?.endContent), ...styleProps },
                 slots.endContent
               )
+            : null,
+          contextMenu.value
+            ? h(ContextMenu, {
+                isOpen: true,
+                anchorPosition: contextMenu.value.point,
+                items: contextMenu.value.items,
+                'aria-label': contextMenu.value.label,
+                onClose: closeContextMenu,
+              })
             : null,
         ]
       )

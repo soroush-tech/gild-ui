@@ -81,7 +81,7 @@ Import every component from its own subpath.
 - **NavGroup** - A group of a [`NavTree`](https://gild-ui.soroush.design/react/NavTree/): a name over a list of [`NavLink`](https://gild-ui.soroush.design/react/NavTree/NavLink/)s.
 - **NavLink** - A link to a page of the site, a row of a [`NavTree`](https://gild-ui.soroush.design/react/NavTree/): its name, an optional note beside it, and a fill when it is the current page.
 - **Tabs** - A row of tabs.
-- **Tab** - One tab of a `Tabs` row: a label, an icon on any side of it, and - with a `closeLabel` - a close button of its own.
+- **Tab** - One tab of a `Tabs` row: a label, an icon on any side of it, and - with a `closeLabel` - a close button of its own, and with `contextMenuItems` a menu of its own.
 - **TabContext** - Holds the selected value for a `TabList` and the `TabPanel`s beside it, wherever they sit - the tabs in a toolbar, the panels further down the page.
 - **TabList** - The `Tabs` of a `TabContext`: it shows the context's value and chooses through it, and links each tab to its `TabPanel` - the tab `aria-controls` its panel, and the panel is named by its tab.
 - **TabPanel** - The content a tab shows: a `role="tabpanel"` named by its tab, which in turn `aria-controls` it.
