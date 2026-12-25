@@ -59,10 +59,10 @@ describe('Switch', () => {
     expect(painted('thumb')).toMatchObject({
       width: 24,
       marginHorizontal: -2,
-      backgroundColor: darkTheme.switch.thumb,
+      backgroundColor: darkTheme.selectionControl.thumb,
       shadowColor: darkTheme.shadow.color,
     })
-    expect(painted('label').color).toBe(text.secondary)
+    expect(painted('label').color).toBe(darkTheme.selectionControl.color)
   })
 
   it('keeps its own state from defaultChecked, the thumb at the end, and gives onChange the state', () => {

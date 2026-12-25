@@ -58,7 +58,7 @@ const colorsOf = ({
   color,
   bg,
 }: Pick<PartProps, 'color' | 'bg'> & {
-  theme: Pick<Theme, 'background' | 'text' | 'palette' | 'switch' | 'defaults'>
+  theme: Pick<Theme, 'background' | 'text' | 'palette' | 'selectionControl' | 'defaults'>
 }) =>
   switchColors(
     theme,

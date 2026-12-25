@@ -74,7 +74,7 @@ function importedName(specifier: ImportDeclaration['specifiers'][number]): strin
 }
 
 /** What a file's imports bind: each theme function's local name, and every name imported from Gild UI. */
-function readImports(statements: readonly Statement[]) {
+export function readImports(statements: readonly Statement[]) {
   const themes = new Map<string, string>()
   const gild = new Set<string>()
   for (const statement of statements) {
@@ -90,6 +90,21 @@ function readImports(statements: readonly Statement[]) {
     }
   }
   return { themes, gild }
+}
+
+/** The themes a call of a theme function is given as literal objects: its arguments, `defineThemes`' entries. */
+export function themeObjects(call: CallExpression, imported: string): ObjectExpression[] {
+  const [first] = call.arguments
+  let themes: readonly Node[] = call.arguments
+  if (imported === 'defineThemes') {
+    themes =
+      first?.type === 'ObjectExpression'
+        ? first.properties.flatMap((member) =>
+            member.type === 'ObjectProperty' ? [member.value] : []
+          )
+        : []
+  }
+  return themes.filter((theme) => theme.type === 'ObjectExpression')
 }
 
 /** Reads the steps of the scales of each theme of one file. */
@@ -150,17 +165,7 @@ class ScalePlan {
 
   /** A call of a theme function: each theme it is given as a literal object. */
   visitThemeCall(call: CallExpression, imported: string) {
-    const [first] = call.arguments
-    let themes: readonly Node[] = call.arguments
-    if (imported === 'defineThemes') {
-      themes =
-        first?.type === 'ObjectExpression'
-          ? first.properties.flatMap((member) =>
-              member.type === 'ObjectProperty' ? [member.value] : []
-            )
-          : []
-    }
-    for (const theme of themes) if (theme.type === 'ObjectExpression') this.visitTheme(theme)
+    for (const theme of themeObjects(call, imported)) this.visitTheme(theme)
   }
 }
 

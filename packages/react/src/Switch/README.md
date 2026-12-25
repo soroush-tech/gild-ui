@@ -237,8 +237,10 @@ The hidden input carries `role="switch"` for screen reader semantics. `aria-chec
 ```
 
 In a `Form` it takes the form's `size`, `color` and `disabled` state; in a `FormControl`, the field's
-those too, and its `id`, `required` and helper text as the description - an own prop winning. The neutral `default`
-color is the label's `text.secondary`; the others are the palette's accent.
+those too, and its `id`, `required` and helper text as the description - an own prop winning. With no
+`color` the label is drawn in the theme's neutral color for Checkbox, Radio and Switch,
+`theme.selectionControl.color`; with one, in the palette's `main`. A switch that is off draws its thumb in
+`theme.selectionControl.thumb`.
 
 ## Overriding the CSS
 

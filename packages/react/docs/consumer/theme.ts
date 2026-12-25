@@ -210,7 +210,7 @@ const lightTheme = createTheme(baseTheme, {
     highlight: alpha(lightSurface[100], 0.65),
   },
   shadows: lightShadows,
-  switch: { thumb: lightSurface[100] },
+  selectionControl: { color: lightSurface[900], thumb: lightSurface[100] },
 })
 
 const darkTheme = createTheme(baseTheme, {
@@ -302,7 +302,7 @@ const darkTheme = createTheme(baseTheme, {
     highlight: alpha(kineticSurface[500], 0.65),
   },
   shadows: darkShadows,
-  switch: { thumb: kineticSurface[100] },
+  selectionControl: { color: kineticSurface[300], thumb: kineticSurface[100] },
 })
 
 export const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)

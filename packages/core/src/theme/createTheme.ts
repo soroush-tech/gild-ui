@@ -107,7 +107,7 @@ type ColorsToSet<T> = T extends ThemeColors
  *
  * - On a theme with colors (`lightTheme`, `darkTheme`) any part may be set. On `baseTheme`, which has
  *   none, every color group must be set in full (`palette` with each of its colors, `background`,
- *   `text`, `border`, `skeleton`, `switch`, `shadow`, `shadows`, `colorScheme`, `logoFilter`,
+ *   `text`, `border`, `skeleton`, `selectionControl`, `shadow`, `shadows`, `colorScheme`, `logoFilter`,
  *   `portraitBlend`); the types name a group left out.
  * - Recurses only where both sides are plain objects; arrays (`shadows`,
  *   `fontSizes`) and functions replace wholesale.

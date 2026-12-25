@@ -72,11 +72,23 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
   )
 
   // An unchecked Switch with no surface chosen: its track is the text colour at half strength
-  // (`80` is 50% alpha), laid over each surface.
-  const uncheckedSwitch: Pair[] = onSurfaces(
-    'unchecked Switch track (text.primary at 50%)',
-    `${text.primary}80`,
-    NON_TEXT
+  // (`80` is 50% alpha), laid over each surface - and its thumb, `selectionControl.thumb`, on that track.
+  const uncheckedSwitch: Pair[] = [
+    ...onSurfaces('unchecked Switch track (text.primary at 50%)', `${text.primary}80`, NON_TEXT),
+    ...surfaces.map((surface) => ({
+      pair: `selectionControl.thumb on the unchecked Switch track over background.${surface}`,
+      foreground: theme.selectionControl.thumb,
+      background: tint(text.primary, 128 / 255, surfaceColor(theme, surface)),
+      min: NON_TEXT,
+    })),
+  ]
+
+  // The neutral color of Checkbox, Radio and Switch with no color set: a box's or a ring's line and
+  // mark (3:1), and the label beside the control (4.5:1), on every surface.
+  const selectionControl: Pair[] = onSurfaces(
+    'selectionControl.color',
+    theme.selectionControl.color,
+    TEXT
   )
 
   // The neutral palette colour is a text colour too - an outlined or a text Button, a MenuItem, the
@@ -98,6 +110,7 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     ...focusAndActive,
     ...checkedSwitch,
     ...uncheckedSwitch,
+    ...selectionControl,
     ...neutralText,
   ]
 }

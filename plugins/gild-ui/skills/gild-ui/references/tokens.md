@@ -225,9 +225,10 @@ Reference tokens through the theme; a literal value in a component is a bug.
 
 - `theme.portraitOpacity` - 0.8
 
-## switch
+## selectionControl
 
-- `theme.switch.thumb` - #FFFFFF
+- `theme.selectionControl.color` - #B8B8B8
+- `theme.selectionControl.thumb` - #FFFFFF
 
 ## palette
 

@@ -92,9 +92,12 @@ describe('Radio', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it('default color resolves to theme.text.secondary', () => {
+    it("draws the theme's selectionControl.color with no color, and palette.default.main with default", () => {
+      const { unmount } = renderWithTheme(<Radio />)
+      expect(root()).toHaveStyle({ color: darkTheme.selectionControl.color })
+      unmount()
       renderWithTheme(<Radio color="default" />)
-      expect(root()).toHaveStyle({ color: darkTheme.text.secondary })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.default.main })
     })
 
     it('resolves theme.palette[color].main for named colors', () => {

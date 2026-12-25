@@ -75,7 +75,7 @@ export const switchClasses = {
  * unchecked track with no surface: the engine's `alpha`, or a platform's own.
  */
 export const switchColors = <Fill>(
-  theme: Pick<Theme, 'background' | 'text' | 'palette' | 'switch'>,
+  theme: Pick<Theme, 'background' | 'text' | 'palette' | 'selectionControl'>,
   color: SwitchColor,
   bg: keyof Theme['background'] | undefined,
   translucent: (color: string, opacity: number) => Fill
@@ -88,7 +88,7 @@ export const switchColors = <Fill>(
     checkedTrack: theme.palette[color].dark,
     trackMark: theme.palette[color].contrastText,
     trackX: theme.palette.default.contrastText,
-    thumb: theme.switch.thumb,
+    thumb: theme.selectionControl.thumb,
     checkedThumb: theme.palette[color].main,
     icon: theme.palette.default.contrastText,
     checkedIcon: theme.palette[color].contrastText,
@@ -176,7 +176,7 @@ export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchTh
     width: thumbSize,
     height: thumbSize,
     borderRadius: '50%',
-    backgroundColor: theme.switch.thumb,
+    backgroundColor: theme.selectionControl.thumb,
     boxShadow: `0px 2px 1px -1px ${alpha(theme.shadow.color, 0.2)},0px 1px 1px 0px ${alpha(theme.shadow.color, 0.14)},0px 1px 3px 0px ${alpha(theme.shadow.color, 0.12)}`,
     ...transitions([
       transition({ property: 'transform', duration, easing: 'ease' }),

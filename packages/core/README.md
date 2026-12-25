@@ -35,7 +35,7 @@ Three themes ship, hex values inlined:
 - `baseTheme` - the structure of both, with no color: space, sizes, breakpoints, layout,
   typography, fonts, radii, border widths, transitions, the stacking order and `defaults` (the
   default radius of a rounded control is `md`). `createTheme(baseTheme, ...)` asks for every color
-  group in full (`colorScheme`, `palette`, `background`, `text`, `border`, `skeleton`, `switch`,
+  group in full (`colorScheme`, `palette`, `background`, `text`, `border`, `skeleton`, `selectionControl`,
   `shadow`, `shadows`, `logoFilter`, `portraitBlend`), and names one left out.
 
 ```ts

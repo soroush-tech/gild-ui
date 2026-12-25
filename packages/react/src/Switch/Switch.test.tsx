@@ -150,7 +150,7 @@ describe('Switch', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it('resolves theme.palette[color].main for the color tokens, and text.secondary for the neutral one', () => {
+    it('resolves theme.palette[color].main for every color, default too, and selectionControl.color for none', () => {
       const colors = [
         'default',
         'primary',
@@ -163,10 +163,12 @@ describe('Switch', () => {
       colors.forEach((color) => {
         const { unmount } = renderWithTheme(<Switch color={color} />)
         expect(root()).toHaveStyle({
-          color: color === 'default' ? darkTheme.text.secondary : darkTheme.palette[color].main,
+          color: darkTheme.palette[color].main,
         })
         unmount()
       })
+      renderWithTheme(<Switch />)
+      expect(root()).toHaveStyle({ color: darkTheme.selectionControl.color })
     })
 
     it('draws a checked neutral track in palette.default.dark and its mark in contrastText, as any color', () => {

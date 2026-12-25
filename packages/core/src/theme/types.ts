@@ -86,9 +86,17 @@ export interface ThemeSkeleton {
   base: string
   highlight: string
 }
-/** Switch control tokens. The thumb stays light in both modes so it reads on any track. */
-export interface ThemeSwitch {
-  /** Thumb fill. Its elevation shadow composites from `theme.shadow.color`. */
+/**
+ * The tokens Checkbox, Radio and Switch share - the selection controls, which a user checks, chooses
+ * or turns on.
+ */
+export interface ThemeSelectionControl {
+  /**
+   * The neutral color the three draw with no `color` of their own (and no `defaults.neutralColor`):
+   * a Checkbox's and a Radio's box or ring and mark, and the label of all three.
+   */
+  color: string
+  /** The thumb of a Switch that is off. Its elevation shadow composites from `theme.shadow.color`. */
   thumb: string
 }
 /**
@@ -368,7 +376,10 @@ export interface ThemeDefaults {
   compactSize?: keyof ThemeSizes
   /** Accent palette color (buttons, links, progress, pagination...). Fallback: `'primary'`. */
   color?: keyof ThemePalette
-  /** Neutral palette color for toggle controls (checkbox, radio, switch...). Fallback: `'default'`. */
+  /**
+   * Neutral palette color for toggle controls (checkbox, radio, switch, toggle button). Fallback:
+   * `'default'` - for the color of a Checkbox, a Radio and a Switch's label, `selectionControl.color`.
+   */
   neutralColor?: keyof ThemePalette
   /** Body text color. Fallback: `'initial'`. */
   textColor?: keyof ThemeText

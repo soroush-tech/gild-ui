@@ -51,7 +51,7 @@ describe('the styles of Switch', () => {
       checkedTrack: palette.primary.dark,
       trackMark: palette.primary.contrastText,
       trackX: palette.default.contrastText,
-      thumb: darkTheme.switch.thumb,
+      thumb: darkTheme.selectionControl.thumb,
       checkedThumb: palette.primary.main,
       icon: palette.default.contrastText,
       checkedIcon: palette.primary.contrastText,
@@ -91,7 +91,7 @@ describe('the styles of Switch', () => {
     expect(switchThumbStyles({ theme, size: 'md' })).toMatchObject({
       left: '-2px',
       width: '24px',
-      backgroundColor: darkTheme.switch.thumb,
+      backgroundColor: darkTheme.selectionControl.thumb,
       transition: 'transform 150ms ease, background-color 150ms ease',
     })
     expect(switchThumbStyles({ theme, size: 'md', variant: 'inside' })).toMatchObject({

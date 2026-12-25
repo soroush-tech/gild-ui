@@ -27,27 +27,27 @@ Rgba opacity is expressed via hex suffix - `#FFFFFFB3` = rgba(255,255,255,0.7). 
 
 Each scale is a named, consumer-extensible interface (declared in `src/theme/themes.ts`); the `Theme` composition wraps them in `OpenScale<...>` mapped types so styled-system's Record-based constraint is satisfied while `keyof` keeps the literal keys.
 
-| Scale           | Key in Theme           | Interface                 | Prop type                       |
-| --------------- | ---------------------- | ------------------------- | ------------------------------- |
-| Defaults        | `theme.defaults`       | `ThemeDefaults`           | - (component prop fallbacks)    |
-| Palette         | `theme.palette`        | `ThemePalette`            | `PaletteColor`                  |
-| Text colors     | `theme.text`           | `ThemeText`               | `keyof Theme['text']`           |
-| Backgrounds     | `theme.background`     | `ThemeBackground`         | `keyof Theme['background']`     |
-| Borders         | `theme.border`         | `ThemeBorder`             | `keyof Theme['border']`         |
-| Space           | `theme.space`          | `ThemeSpace`              | `keyof Theme['space']`          |
-| Breakpoints     | `theme.breakpoints`    | `ThemeBreakpoints`        | responsive prop keys            |
-| Layout          | `theme.layout`         | `ThemeLayout`             | - (page layout per breakpoint)  |
-| Sizes           | `theme.sizes`          | `ThemeSizes`              | `keyof Theme['sizes']`          |
-| Font sizes      | `theme.fontSizes`      | `number[]`                | index (number)                  |
-| Font weights    | `theme.fontWeights`    | `ThemeFontWeights`        | `keyof Theme['fontWeights']`    |
-| Line heights    | `theme.lineHeights`    | `ThemeLineHeights`        | `keyof Theme['lineHeights']`    |
-| Letter spacings | `theme.letterSpacings` | `ThemeLetterSpacings`     | `keyof Theme['letterSpacings']` |
-| Fonts           | `theme.fonts`          | `ThemeFonts`              | `keyof Theme['fonts']`          |
-| Radii           | `theme.radii`          | `ThemeRadii`              | `keyof Theme['radii']`          |
-| Typography      | `theme.typography`     | `ThemeTypographyVariants` | `TypographyVariant`             |
-| Icon sizes      | `theme.icon`           | `ThemeIconSizes`          | `keyof Theme['icon']`           |
-| Switch tokens   | `theme.switch`         | `ThemeSwitch`             | -                               |
-| Shadow tokens   | `theme.shadow`         | `ThemeShadow`             | -                               |
+| Scale                    | Key in Theme             | Interface                 | Prop type                       |
+| ------------------------ | ------------------------ | ------------------------- | ------------------------------- |
+| Defaults                 | `theme.defaults`         | `ThemeDefaults`           | - (component prop fallbacks)    |
+| Palette                  | `theme.palette`          | `ThemePalette`            | `PaletteColor`                  |
+| Text colors              | `theme.text`             | `ThemeText`               | `keyof Theme['text']`           |
+| Backgrounds              | `theme.background`       | `ThemeBackground`         | `keyof Theme['background']`     |
+| Borders                  | `theme.border`           | `ThemeBorder`             | `keyof Theme['border']`         |
+| Space                    | `theme.space`            | `ThemeSpace`              | `keyof Theme['space']`          |
+| Breakpoints              | `theme.breakpoints`      | `ThemeBreakpoints`        | responsive prop keys            |
+| Layout                   | `theme.layout`           | `ThemeLayout`             | - (page layout per breakpoint)  |
+| Sizes                    | `theme.sizes`            | `ThemeSizes`              | `keyof Theme['sizes']`          |
+| Font sizes               | `theme.fontSizes`        | `number[]`                | index (number)                  |
+| Font weights             | `theme.fontWeights`      | `ThemeFontWeights`        | `keyof Theme['fontWeights']`    |
+| Line heights             | `theme.lineHeights`      | `ThemeLineHeights`        | `keyof Theme['lineHeights']`    |
+| Letter spacings          | `theme.letterSpacings`   | `ThemeLetterSpacings`     | `keyof Theme['letterSpacings']` |
+| Fonts                    | `theme.fonts`            | `ThemeFonts`              | `keyof Theme['fonts']`          |
+| Radii                    | `theme.radii`            | `ThemeRadii`              | `keyof Theme['radii']`          |
+| Typography               | `theme.typography`       | `ThemeTypographyVariants` | `TypographyVariant`             |
+| Icon sizes               | `theme.icon`             | `ThemeIconSizes`          | `keyof Theme['icon']`           |
+| Selection control tokens | `theme.selectionControl` | `ThemeSelectionControl`   | -                               |
+| Shadow tokens            | `theme.shadow`           | `ThemeShadow`             | -                               |
 
 ### Theme augmentation
 

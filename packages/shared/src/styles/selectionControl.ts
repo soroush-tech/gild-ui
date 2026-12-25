@@ -56,15 +56,16 @@ export const selectionLabelStyles = ({
 }) => (textColor ? { color: get(theme, `text.${textColor}`) } : {})
 
 /**
- * The color of a control: the neutral color is the label's grey (`theme.text.secondary`), the others
- * the palette's `main`. No color is the theme's `neutralColor`, else `'default'`.
+ * The color of a control: a palette color's `main` - its own `color`, else the theme's
+ * `defaults.neutralColor` - and with neither the theme's neutral color for the three,
+ * `selectionControl.color`.
  */
 export const selectionColor = (
-  theme: Pick<Theme, 'defaults' | 'text' | 'palette'>,
+  theme: Pick<Theme, 'defaults' | 'palette' | 'selectionControl'>,
   color?: PaletteColor
 ): string => {
-  const resolved = color ?? themeDefault(theme, 'neutralColor', 'default')
-  return resolved === 'default' ? theme.text.secondary : theme.palette[resolved].main
+  const resolved = color ?? theme.defaults?.neutralColor
+  return resolved === undefined ? theme.selectionControl.color : theme.palette[resolved].main
 }
 
 /** The root's color, which its icon and its label take. */

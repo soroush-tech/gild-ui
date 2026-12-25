@@ -887,13 +887,19 @@ What it reports, with the file and the line:
   draws the button that opens it, and Shift+F10 opens it from the focused tab. Something to show that is
   not a control, a badge, goes in `label`; `slotProps.secondaryAction` and the theme's
   `styleOverrides.secondaryAction` of `Tab` are `contextMenuButton`.
-- **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, or a `Tab`'s
-  `secondaryAction`, that does not parse** (`PARSE`), left as it is.
+- **The theme group `switch`** (`SEL-001`): the group of a literal theme given to `createTheme`,
+  `defineThemes` or a platform's `defineTheme`, a read of `theme.switch.thumb`, and the type `ThemeSwitch`
+  of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `selectionControl`, one
+  group for Checkbox, Radio and Switch: rename it (`thumb` keeps its name, `ThemeSwitch` is
+  `ThemeSelectionControl`), and in a theme built on `baseTheme` add `color`, the neutral color the three
+  draw with no color of their own.
+- **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, a `Tab`'s
+  `secondaryAction` or the theme group `switch`, that does not parse** (`PARSE`), left as it is.
 
 The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
 0.3 with the command line, in each range style, an app with every shape of `icon`, one with steps of
 `letterSpacings` taken and reported, a Next.js app that
 imports the registry from `@gild-ui/react/next`, an app that reads a theme by the name of
 `useSwitchTheme`, one that follows the system, one whose tabs are given `secondaryAction` in React and
-Vue, and two that take
+Vue, one whose themes set and read the group `switch`, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

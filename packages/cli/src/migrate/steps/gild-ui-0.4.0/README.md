@@ -16,6 +16,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `next.ts`                         | The imports of `@gild-ui/react/next` moved to `@gild-ui/next`, the package added  |
 | `system.ts`                       | The reads of the name of `useSwitchTheme` and the selectors `'system'` breaks     |
 | `tab.ts`                          | The places that give a `Tab` `secondaryAction`, which 0.4 took for a menu         |
+| `selectionControl.ts`             | The theme group `switch`, which 0.4 replaced with `selectionControl`              |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -98,8 +99,17 @@ rewrites no import for them.
   (`h(Tab, props, { secondaryAction })`). 0.4 took the prop for a menu of rows its row draws outside the `tablist`
   (`contextMenuItems`, `contextMenuLabel`): moving a control's rows into data needs a person, so nothing is
   edited. `MenuItem`'s `secondaryAction` is no `Tab`'s, and stays.
+- **`SEL-001`**: the theme group `switch`, which 0.4 replaced with `selectionControl` (`{ color, thumb }`),
+  one group for Checkbox, Radio and Switch: a `switch` group of a literal theme given to `createTheme` or
+  `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's `/engine` (the same themes
+  as for `ICON-001`); a read of `.switch.thumb`; and the type `ThemeSwitch` imported from
+  `@gild-ui/core/theme` or declared in its `declare module`. A theme on `lightTheme` or `darkTheme` only
+  renames the group, but one on `baseTheme` must set `color` as well, which only a person can choose, and a
+  read of `.switch.thumb` is not always a theme's: nothing is edited. A `switch` statement, a key of an
+  object that is no theme, and an interface `ThemeSwitch` of the app's own stay.
 - **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`,
-  `useSwitchTheme` and Gild UI, or a `Tab`'s `secondaryAction`, and does not parse.
+  `useSwitchTheme` and Gild UI, a `Tab`'s `secondaryAction`, or the theme group `switch` and Gild UI, and
+  does not parse.
 
 ## Fixtures
 
@@ -123,7 +133,10 @@ compares, casts and gives it back to `setTheme` (left); `follows-system` one who
 stylesheet and in a style object; `system.test.ts` holds every other shape. `tab-menu` is an app of React
 and Vue whose tabs are given `secondaryAction` as an attribute, in a template (both spellings, past a
 comment) and in a render function, beside a `MenuItem`'s own `secondaryAction`, which stays;
-`tab.test.ts` holds every other shape. `step.test.ts` runs
+`tab.test.ts` holds every other shape. `selection-control` is an app whose themes set the group `switch`
+(on `lightTheme`, and on `baseTheme` in `defineThemes`), a hook that reads `theme.switch.thumb` beside a
+`switch` statement of its own, and a declaration file that imports and augments `ThemeSwitch`;
+`selectionControl.test.ts` holds every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest

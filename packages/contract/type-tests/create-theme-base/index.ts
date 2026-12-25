@@ -22,7 +22,7 @@ const full = createTheme(baseTheme, {
   shadows: Array.from({ length: 25 }, (_, elevation) =>
     generateBoxShadow(elevation, alpha('#000000', 0.1))
   ),
-  switch: { thumb: '#ffffff' },
+  selectionControl: { color: '#616161', thumb: '#ffffff' },
   palette: {
     default: entry('#5e6065', '#8f9094', '#111214', '#ffffff'),
     primary: entry('#0768cf', '#3394f0', '#0b2d50', '#ffffff'),

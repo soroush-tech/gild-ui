@@ -28,17 +28,20 @@ Default: `false`.
 
 Stroke/fill color of the radio icon.
 
-| Token         | Dark source                                    | Light source                                 |
-| ------------- | ---------------------------------------------- | -------------------------------------------- |
-| `"default"`   | `theme.text.secondary` (`kineticSurface[400]`) | `theme.text.secondary` (`kineticGreen[800]`) |
-| `"primary"`   | `kineticGreen[500]`                            | `kineticGreen[600]`                          |
-| `"secondary"` | `cyberCyan[500]`                               | `cyberCyan[700]`                             |
-| `"success"`   | `kineticGreen[700]`                            | `kineticGreen[700]`                          |
-| `"error"`     | `neonRed[500]`                                 | `neonRed[700]`                               |
-| `"info"`      | `cyberCyan[500]`                               | `cyberCyan[800]`                             |
-| `"warning"`   | `solarAmber[400]`                              | `solarAmber[500]`                            |
+| Token         | Dark source                  | Light source                 |
+| ------------- | ---------------------------- | ---------------------------- |
+| `"default"`   | `theme.palette.default.main` | `theme.palette.default.main` |
+| `"primary"`   | `kineticGreen[500]`          | `kineticGreen[600]`          |
+| `"secondary"` | `cyberCyan[500]`             | `cyberCyan[700]`             |
+| `"success"`   | `kineticGreen[700]`          | `kineticGreen[700]`          |
+| `"error"`     | `neonRed[500]`               | `neonRed[700]`               |
+| `"info"`      | `cyberCyan[500]`             | `cyberCyan[800]`             |
+| `"warning"`   | `solarAmber[400]`            | `solarAmber[500]`            |
 
-Default: `"default"`.
+With no `color` (and no `defaults.neutralColor` in the theme) the radio is drawn in the theme's
+neutral color for Checkbox, Radio and Switch, `theme.selectionControl.color` - its icon and its label.
+
+Default: none - `theme.selectionControl.color`.
 
 ---
 
