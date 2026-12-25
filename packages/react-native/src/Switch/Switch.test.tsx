@@ -8,6 +8,7 @@ import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import { SWITCH_TRACK_VEIL } from '@gild-ui/shared/styles/Switch'
 import { Switch } from '.'
 
 /** A length of the theme in points, as the binding reads it. */
@@ -23,7 +24,7 @@ const parts = {
   label: { 'data-testid': 'label' },
 }
 
-const { palette, text } = darkTheme
+const { palette, text, selectionControl } = darkTheme
 /** The views drawn so far, the latest last; the pill of an outside track, and the marks of an inside one. */
 const views = () => hostsOf('View')
 const pill = () =>
@@ -54,8 +55,10 @@ describe('Switch', () => {
       top: 3,
       height: 18,
       borderRadius: 9999,
-      backgroundColor: alpha(text.primary, 0.5),
+      // A veil of the selection controls' neutral colour, as strong as the shared styles draw it.
+      backgroundColor: alpha(selectionControl.color, SWITCH_TRACK_VEIL),
     })
+    expect(painted(pill()!)).not.toHaveProperty('borderWidth')
     expect(painted('thumb')).toMatchObject({
       width: 24,
       marginHorizontal: -2,
@@ -137,14 +140,19 @@ describe('Switch', () => {
       height: 20,
       borderRadius: 9999,
       backgroundColor: darkTheme.background.paper,
+      // A surface of its own is edged in the veil, so it reads on the same surface.
+      borderWidth: 1,
+      borderColor: alpha(selectionControl.color, SWITCH_TRACK_VEIL),
     })
     expect(pill()).toBeUndefined()
-    expect(painted('thumb')).toMatchObject({ width: 16, marginHorizontal: 2 })
+    // Laid out inside the edge, the thumb keeps its place from the outer edge.
+    expect(painted('thumb')).toMatchObject({ width: 16, marginHorizontal: 1 })
     const [start, end] = marksOf()
     expect(painted(start)).toMatchObject({ start: 8 })
     expect(painted(end)).toMatchObject({ end: 8 })
     press('switch')
     expect(painted('track').backgroundColor).toBe(palette.default.dark)
+    expect(painted('track').borderColor).toBe(palette.default.dark)
   })
 
   it('takes its icons in the thumb, for their state', () => {
@@ -232,7 +240,9 @@ describe('Switch', () => {
     expect(
       views().some(
         (view) =>
-          painted(view).left === 0 && painted(view).backgroundColor === darkTheme.background.default
+          painted(view).left === 0 &&
+          painted(view).backgroundColor === darkTheme.background.default &&
+          painted(view).borderWidth === 1
       )
     ).toBe(true)
   })

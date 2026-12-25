@@ -37,7 +37,8 @@ moves toward the end of the track right to left too, turned around with the dire
 - The thumb is laid out at the end of its track when checked, rather than moved by a transform: under
   `Direction` it starts on the right with no plugin. It moves at once: the web's transition is not run. Its
   shadow is the platform's (elevation 1).
-- An unchecked track with no `bg` (its own or the theme's) is the web's veil of the text color; checked, it
+- An unchecked track with no `bg` (its own or the theme's) is the web's veil of `selectionControl.color`;
+  with one, it is that surface, edged in the veil by a 1px border (the thumb drawn in by as much). Checked, it
   is the color's `dark`, and the thumb the color's `main`.
 - With no label of its own, it is named by its field's [`FormLabel`](../FormLabel/README.md)
   (`aria-labelledby`), unless it has an `aria-labelledby` of its own.

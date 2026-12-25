@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { alpha } from '@umber-style/core'
-import { createTheme } from '@gild-ui/core/theme'
+import { createTheme, lightTheme } from '@gild-ui/core/theme'
+import { contrastRatio } from '@gild-ui/core/utils'
 import { darkTheme, type StyleTheme } from '../theme/themes'
 import {
   isSwitchToggleKey,
@@ -15,10 +16,13 @@ import {
   switchThumbStyles,
   switchTrackShouldForwardProp,
   switchTrackStyles,
+  SWITCH_TRACK_VEIL,
 } from './Switch'
 
 const theme = darkTheme as unknown as StyleTheme
-const { palette, text } = darkTheme
+const { palette, selectionControl } = darkTheme
+// An unchecked track with no surface: the selection controls' neutral colour, veiled.
+const veil = alpha(selectionControl.color, SWITCH_TRACK_VEIL)
 
 describe('the styles of Switch', () => {
   it('measures each size and variant, an added size as md', () => {
@@ -47,7 +51,8 @@ describe('the styles of Switch', () => {
 
   it('colors the track, the thumb and the marks; a neutral checked track is the label grey', () => {
     expect(switchColors(theme, 'primary', undefined, alpha)).toEqual({
-      track: alpha(text.primary, 0.5),
+      track: veil,
+      trackEdge: undefined,
       checkedTrack: palette.primary.dark,
       trackMark: palette.primary.contrastText,
       trackX: palette.default.contrastText,
@@ -58,6 +63,7 @@ describe('the styles of Switch', () => {
     })
     expect(switchColors(theme, 'default', 'paper', alpha)).toMatchObject({
       track: darkTheme.background.paper,
+      trackEdge: veil,
       checkedTrack: palette.default.dark,
       trackMark: palette.default.contrastText,
     })
@@ -68,11 +74,14 @@ describe('the styles of Switch', () => {
     expect(track).toMatchObject({ width: '44px', height: '24px' })
     expect(track['&::before']).toMatchObject({
       height: '18px',
-      backgroundColor: alpha(text.primary, 0.5),
+      backgroundColor: veil,
     })
+    expect(track['&::before']).not.toHaveProperty('boxShadow')
     const themed = createTheme(darkTheme, { defaults: { bg: 'paper' } }) as unknown as StyleTheme
     expect(switchTrackStyles({ theme: themed, size: 'md' })['&::before']).toMatchObject({
       backgroundColor: darkTheme.background.paper,
+      // The surface is ringed in the veil, so it reads on the same surface.
+      boxShadow: `inset 0 0 0 1px ${veil}`,
     })
   })
 
@@ -84,6 +93,7 @@ describe('the styles of Switch', () => {
       height: '20px',
       borderRadius: '999px',
       backgroundColor: darkTheme.background.default,
+      boxShadow: `inset 0 0 0 1px ${veil}`,
     })
   })
 
@@ -110,11 +120,15 @@ describe('the styles of Switch', () => {
     })
     expect(outside['& input:checked ~ .sw-track::before']).toEqual({
       backgroundColor: palette.primary.dark,
+      boxShadow: 'none',
     })
     const inside = switchBaseStyles({ theme, size: 'md', variant: 'inside', disabled: true })
     expect(inside).not.toHaveProperty('paddingLeft')
     expect(inside).toMatchObject({ cursor: 'not-allowed', opacity: 0.5 })
-    expect(inside['& input:checked ~ .sw-track']).toEqual({ backgroundColor: palette.default.dark })
+    expect(inside['& input:checked ~ .sw-track']).toEqual({
+      backgroundColor: palette.default.dark,
+      boxShadow: 'none',
+    })
     expect(inside['&:has(input:focus-visible) .sw-track']).toMatchObject({ borderRadius: '999px' })
     expect(switchClasses.track).toBe('sw-track')
   })
@@ -132,4 +146,47 @@ describe('the styles of Switch', () => {
     expect(isSwitchToggleKey('Enter')).toBe(true)
     expect(isSwitchToggleKey(' ')).toBe(false)
   })
+})
+
+// WCAG 2.x AA, SC 1.4.11: a control's boundary and the marks of its state, 3:1 on what is next to them.
+const NON_TEXT = 3
+// The opaque surfaces a switch is set on.
+const SURFACES = ['default', 'primary', 'secondary', 'paper', 'modal'] as const
+
+/** `color` at `opacity` painted over `surface`, as the browser paints it: an opaque hex. */
+const paint = ({ color, opacity }: { color: string; opacity: number }, surface: string) =>
+  `#${[1, 3, 5]
+    .map((at) => {
+      const [top, bottom] = [color, surface].map((hex) =>
+        Number.parseInt(hex.slice(at, at + 2), 16)
+      )
+      return Math.round(top * opacity + bottom * (1 - opacity))
+        .toString(16)
+        .padStart(2, '0')
+    })
+    .join('')}`
+
+describe.each([lightTheme, darkTheme])('the contrast of a Switch in $name', (shipped) => {
+  const translucent = (color: string, opacity: number) => ({ color, opacity })
+  const surfaceOf = (surface: (typeof SURFACES)[number]) => shipped.background[surface]!
+
+  it.each(SURFACES)(
+    'draws an unchecked track that stands out from background.%s, and a thumb that stands out from it',
+    (surface) => {
+      const { track, thumb } = switchColors(shipped, 'primary', undefined, translucent)
+      const painted = paint(track as { color: string; opacity: number }, surfaceOf(surface))
+      expect(contrastRatio(painted, surfaceOf(surface))).toBeGreaterThanOrEqual(NON_TEXT)
+      expect(contrastRatio(thumb as string, painted)).toBeGreaterThanOrEqual(NON_TEXT)
+    }
+  )
+
+  it.each(SURFACES)(
+    'edges an unchecked track in background.%s with a line that stands out from it',
+    (surface) => {
+      const { track, trackEdge } = switchColors(shipped, 'primary', surface, translucent)
+      expect(track).toBe(surfaceOf(surface))
+      const edge = paint(trackEdge as { color: string; opacity: number }, surfaceOf(surface))
+      expect(contrastRatio(edge, surfaceOf(surface))).toBeGreaterThanOrEqual(NON_TEXT)
+    }
+  )
 })

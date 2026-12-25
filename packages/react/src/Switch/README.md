@@ -49,7 +49,7 @@ Track color in the checked state.
 The neutral `default` is drawn as every other color. In `lightTheme` and `darkTheme` the neutral and the
 primary checked tracks hold 3:1 against every surface.
 
-In the unchecked state, the track uses `theme.background[bg]` when `bg` is set, or `theme.text.disabled` by default.
+In the unchecked state, the track is `theme.selectionControl.color` at 70% (3:1 on every surface of `lightTheme` and `darkTheme`), or `theme.background[bg]` when `bg` is set, edged by a 1px ring of the same veil so it reads on that surface.
 
 Default: `"default"`.
 

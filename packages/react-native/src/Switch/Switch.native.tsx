@@ -8,6 +8,7 @@ import type {
   SwitchVariant,
 } from '@gild-ui/shared/props/Switch'
 import {
+  SWITCH_TRACK_EDGE,
   switchColors,
   switchMarks,
   switchMetrics,
@@ -67,6 +68,18 @@ const colorsOf = ({
     alpha
   )
 
+/**
+ * The edge of an unchecked track in a surface of its own, so it reads on the same surface: a border of
+ * the veil, in the checked colour once checked, so the thumb stays where it is. None with no surface.
+ */
+const edgeOf = (colors: ReturnType<typeof colorsOf>, isChecked: boolean) =>
+  colors.trackEdge === undefined
+    ? {}
+    : {
+        borderWidth: SWITCH_TRACK_EDGE,
+        borderColor: isChecked ? colors.checkedTrack : colors.trackEdge,
+      }
+
 const SwitchRoot = styled('button', {
   name: 'Switch',
   label: 'Switch',
@@ -109,6 +122,7 @@ const SwitchTrack = styled('div', { name: 'Switch', slot: 'track', label: 'Switc
     height: trackHeight,
     borderRadius: 9999,
     backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
+    ...edgeOf(colors, props.isChecked),
   }
 })
 
@@ -123,6 +137,7 @@ const SwitchPill = styled('div', { label: 'SwitchPill' })((props: PartProps) => 
     height: trackHeight,
     borderRadius: 9999,
     backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
+    ...edgeOf(colors, props.isChecked),
   }
 })
 
@@ -131,10 +146,12 @@ const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'Switc
 ) => {
   const { thumb, thumbStart } = switchMetrics(props.size, props.variant)
   const colors = colorsOf(props)
+  // An inside track lays the thumb out inside its edge: it keeps its place from the outer edge.
+  const hasEdge = props.variant === 'inside' && colors.trackEdge !== undefined
   return {
     width: thumb,
     height: thumb,
-    marginHorizontal: thumbStart,
+    marginHorizontal: hasEdge ? thumbStart - SWITCH_TRACK_EDGE : thumbStart,
     borderRadius: 9999,
     backgroundColor: props.isChecked ? colors.checkedThumb : colors.thumb,
     alignItems: 'center',

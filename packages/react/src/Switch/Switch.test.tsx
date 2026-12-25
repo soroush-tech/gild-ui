@@ -300,13 +300,26 @@ describe('Switch', () => {
     })
 
     // A surface colour vanished on that same surface: with none chosen, the track is a veil of the
-    // text colour, which shows on any surface.
-    it('inside variant: is a veil of the text colour when no surface is chosen', () => {
+    // selection controls' neutral colour, which shows on any surface.
+    it("inside variant: is a veil of the selection controls' colour when no surface is chosen", () => {
       const { container } = renderWithTheme(<Switch variant="inside" />)
-      const fills = getStyleRulesFor(container.querySelector('.sw-track')!)
-        .filter((rule) => !rule.selectorText.includes('checked'))
-        .map((rule) => rule.style.backgroundColor)
-      expect(fills.find(Boolean)).toMatch(/text-primary.*50%/)
+      const rules = getStyleRulesFor(container.querySelector('.sw-track')!).filter(
+        (rule) => !rule.selectorText.includes('checked')
+      )
+      expect(rules.map((rule) => rule.style.backgroundColor).find(Boolean)).toMatch(
+        /selection-control-color.*70%/
+      )
+      expect(rules.some((rule) => rule.style.boxShadow)).toBe(false)
+    })
+
+    it('inside variant: edges a track in a surface of its own with a ring of the veil', () => {
+      const { container } = renderWithTheme(<Switch variant="inside" bg="paper" />)
+      const rules = getStyleRulesFor(container.querySelector('.sw-track')!).filter(
+        (rule) => !rule.selectorText.includes('checked')
+      )
+      expect(rules.map((rule) => rule.style.boxShadow).find(Boolean)).toMatch(
+        /^inset 0 0 0 1px color-mix\(.*selection-control-color.*70%/
+      )
     })
 
     it("takes the theme's default surface when it sets one", () => {

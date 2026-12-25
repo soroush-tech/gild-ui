@@ -119,6 +119,42 @@ describe('Switch', () => {
     })
   })
 
+  it('edges a track in a surface of its own, so it reads on the same surface', () => {
+    const { trackEdge, checkedTrack } = colors('default', 'paper')
+    const { rerender } = renderThemed(
+      <Switch data-testid="sw" slotProps={slots} variant="inside" bg="paper" />
+    )
+    const { thumbStart } = switchMetrics('md', 'inside')
+    platform.select({
+      // A ring inside the track, which moves nothing; gone once checked.
+      web: () => {
+        expect(webRules()).toMatch(/box-shadow: inset 0 0 0 1px/)
+        expect(webRules()).toMatch(/input:checked ~ \.sw-track[^}]*box-shadow: none/)
+      },
+      // A border, the thumb drawn in by as much less, in the checked colour once checked.
+      native: () => {
+        expect(platform.painted('track')).toMatchObject({
+          borderWidth: 1,
+          borderColor: hex(trackEdge),
+        })
+        expect(platform.painted('thumb').marginInlineStart).toBe(thumbStart - 1)
+        platform.press('sw')
+        expect(platform.painted('track').borderColor).toBe(hex(checkedTrack))
+      },
+    })()
+    // Outside, the pill is edged, checked too; a track with no surface has no edge.
+    rerender(<Switch data-testid="sw" slotProps={slots} bg="paper" />)
+    rerender(<Switch data-testid="sw" slotProps={slots} bg="paper" checked onChange={() => {}} />)
+    rerender(<Switch data-testid="sw" slotProps={slots} variant="inside" />)
+    platform.select({
+      web: () => {},
+      native: () => {
+        expect(platform.painted('track').borderWidth).toBeUndefined()
+        expect(platform.painted('thumb').marginInlineStart).toBe(thumbStart)
+      },
+    })()
+  })
+
   it('draws marks in the thumb outside, and on the track inside, with `marked`', () => {
     const { rerender } = renderThemed(<Switch slotProps={slots} marked />)
     expect(platform.painted('thumb')).toBeDefined()

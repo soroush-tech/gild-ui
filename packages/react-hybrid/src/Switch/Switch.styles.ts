@@ -6,7 +6,7 @@ import type {
   SwitchSize,
   SwitchVariant,
 } from '@gild-ui/shared/props/Switch'
-import { switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
+import { SWITCH_TRACK_EDGE, switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
 import {
@@ -60,6 +60,28 @@ export const switchColorsOf = (
 
 const hidden = { display: 'none' } as const
 
+/**
+ * The edge of an unchecked track in a surface of its own (`trackEdge`), so it reads on the same surface:
+ * a ring inside it on the web, which moves nothing; a border on a phone, in the checked colour once
+ * checked, so the thumb stays where it is. None with no surface chosen.
+ */
+const trackEdge = (colors: ReturnType<typeof switchColorsOf>, isChecked: boolean) =>
+  colors.trackEdge === undefined
+    ? {}
+    : {
+        web: { boxShadow: `inset 0 0 0 ${SWITCH_TRACK_EDGE}px ${String(colors.trackEdge)}` },
+        native: {
+          borderWidth: SWITCH_TRACK_EDGE,
+          borderColor: isChecked ? colors.checkedTrack : colors.trackEdge,
+        },
+      }
+
+/** The checked track of the web: its colour, and no edge. */
+const checkedTrackOf = (colors: ReturnType<typeof switchColorsOf>) => ({
+  backgroundColor: colors.checkedTrack,
+  boxShadow: 'none',
+})
+
 /** The keyboard's ring of the web, round a pill. */
 const ring = (theme: StyleTheme) => ({
   outlineWidth: 2,
@@ -98,11 +120,11 @@ export const switchRootStyles: RootStyle = ({ theme, color, size, variant, disab
       color: controlTone(theme, color),
       ...(variant === 'outside'
         ? {
-            '& input:checked ~ .sw-track > .sw-pill': { backgroundColor: colors.checkedTrack },
+            '& input:checked ~ .sw-track > .sw-pill': checkedTrackOf(colors),
             '&:has(input:focus-visible) .sw-pill': ring(theme),
           }
         : {
-            '& input:checked ~ .sw-track': { backgroundColor: colors.checkedTrack },
+            '& input:checked ~ .sw-track': checkedTrackOf(colors),
             '&:has(input:focus-visible) .sw-track': ring(theme),
           }),
       '& input:checked ~ .sw-track .sw-thumb': {
@@ -138,13 +160,21 @@ export const switchTrackStyles: PartStyle = ({ theme, size, variant, color, bg, 
     native: { justifyContent: isChecked ? 'flex-end' : 'flex-start' },
   } as const
   if (variant === 'outside') return { ...layout, height: thumb }
+  const edge = trackEdge(colors, isChecked)
   return {
     ...layout,
     height: trackHeight,
     borderRadius: 9999,
     backgroundColor: colors.track,
-    native: { ...layout.native, ...(isChecked && { backgroundColor: colors.checkedTrack }) },
-    web: transition({ property: 'background-color', duration: duration(variant), easing: 'ease' }),
+    native: {
+      ...layout.native,
+      ...edge.native,
+      ...(isChecked && { backgroundColor: colors.checkedTrack }),
+    },
+    web: {
+      ...edge.web,
+      ...transition({ property: 'background-color', duration: duration(variant), easing: 'ease' }),
+    },
   }
 }
 
@@ -152,6 +182,7 @@ export const switchTrackStyles: PartStyle = ({ theme, size, variant, color, bg, 
 export const switchPillStyles: PartStyle = ({ theme, size, variant, color, bg, isChecked }) => {
   const { trackHeight, thumb } = switchMetrics(size, variant)
   const colors = switchColorsOf(theme, color, bg)
+  const edge = trackEdge(colors, isChecked)
   return {
     display: 'flex',
     position: 'absolute',
@@ -161,16 +192,25 @@ export const switchPillStyles: PartStyle = ({ theme, size, variant, color, bg, i
     height: trackHeight,
     borderRadius: 9999,
     backgroundColor: colors.track,
-    native: isChecked && { backgroundColor: colors.checkedTrack },
-    web: transition({ property: 'background-color', duration: duration(variant), easing: 'ease' }),
+    native: { ...edge.native, ...(isChecked && { backgroundColor: colors.checkedTrack }) },
+    web: {
+      ...edge.web,
+      ...transition({ property: 'background-color', duration: duration(variant), easing: 'ease' }),
+    },
   }
 }
 
 /** The thumb: a disc that centres its mark, over the track and its marks. */
-export const switchThumbStyles: PartStyle = ({ theme, size, variant, color, isChecked }) => {
+export const switchThumbStyles: PartStyle = ({ theme, size, variant, color, bg, isChecked }) => {
   const { thumb, thumbStart } = switchMetrics(size, variant)
-  const colors = switchColorsOf(theme, color)
+  const colors = switchColorsOf(theme, color, bg)
   const time = duration(variant)
+  // A phone's inside track lays the thumb out inside its edge: the thumb keeps its place from the
+  // track's outer edge.
+  const inset =
+    variant === 'inside' && colors.trackEdge !== undefined
+      ? thumbStart - SWITCH_TRACK_EDGE
+      : thumbStart
   return {
     display: 'flex',
     width: thumb,
@@ -183,7 +223,11 @@ export const switchThumbStyles: PartStyle = ({ theme, size, variant, color, isCh
     justifyContent: 'center',
     overflow: 'hidden',
     zIndex: 1,
-    native: isChecked && { backgroundColor: colors.checkedThumb },
+    native: {
+      marginInlineStart: inset,
+      marginInlineEnd: inset,
+      ...(isChecked && { backgroundColor: colors.checkedThumb }),
+    },
     web: transitions([
       transition({ property: 'transform', duration: time, easing: 'ease' }),
       transition({ property: 'background-color', duration: time, easing: 'ease' }),
