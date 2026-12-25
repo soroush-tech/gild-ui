@@ -27,14 +27,14 @@ describe('ToggleButton', () => {
     expect(rulesOf(button.element)).toContain('border-color:var(--gild-palette-primary-main)')
   })
 
-  it('writes a selected toggle in the neutral color in the theme text, not the faint surface tone', () => {
+  it('writes a selected toggle in the neutral color in that color', () => {
     const wrapper = mountComponent(
       ToggleButton,
       { value: 'bold', isSelected: true },
       { default: () => 'Bold' }
     )
     const rules = rulesOf(wrapper.find('button').element)
-    expect(rules).toContain('color:var(--gild-text-primary)')
+    expect(rules).toContain('color:var(--gild-palette-default-main)')
     expect(rules).toContain('border-color:var(--gild-palette-default-main)')
   })
 

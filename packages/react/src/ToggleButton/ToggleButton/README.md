@@ -2,10 +2,8 @@
 
 An individual toggle button (text or icon) - usable standalone or inside a `ToggleButtonGroup`.
 Built on `Button`: it pins `variant="outlined"` and layers selected/unselected color styles on
-top (a selected one is filled with a tone of its color, its text and border in that color; in
-`default`, a surface tone too faint to read, its text is the theme's), so everything else (`size`,
-`shape`, `gap`, `startIcon` / `endIcon`, `loading`, `fullWidth`, space/layout/border/typography
-props) is inherited. `variant`, `href`, `target`, and `rel` are
+top, so everything else (`size`, `shape`, `gap`, `startIcon` / `endIcon`, `loading`, `fullWidth`,
+space/layout/border/typography props) is inherited. `variant`, `href`, `target`, and `rel` are
 not part of the API. Reflects its active state via `aria-pressed`; when grouped, selection comes
 from `ToggleButtonGroupContext` and color / size / disabled / fullWidth from `ButtonGroupContext`
 (explicit props always win).

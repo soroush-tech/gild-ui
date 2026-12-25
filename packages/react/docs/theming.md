@@ -89,7 +89,7 @@ export const brandLight = createTheme(baseTheme, {
   name: 'brand-light',
   colorScheme: 'light',
   palette: {
-    default: color('#C4C4C4', '#D0D0D0', '#BDBDBD', '#1A1A1A'),
+    default: color('#545454', '#5E5E5E', '#424242', '#FFFFFF'),
     primary: color('#0A7A5A', '#3D9B80', '#075640', '#FFFFFF'),
     secondary: color('#5B4B8A', '#7E6FAA', '#40346A', '#FFFFFF'),
     success: color('#2E7D32', '#4CAF50', '#1B5E20', '#FFFFFF'),

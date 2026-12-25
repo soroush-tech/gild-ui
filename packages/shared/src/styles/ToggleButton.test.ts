@@ -52,8 +52,9 @@ describe('the styles of ToggleButton', () => {
     })
   })
 
-  // `default` is a surface tone: as text on its own fill it would not be read (WCAG 1.4.3, 4.5:1).
-  it('writes a selected toggle in the neutral color in the theme text, readable on its fill', () => {
+  // The theme's neutral color is a text color too: a selected toggle in it reads on its own fill
+  // (WCAG 1.4.3, 4.5:1).
+  it('writes a selected toggle in the neutral color in that color, readable on its fill', () => {
     // The fill painted over the page, as the browser paints it.
     const over = (color: string, opacity: number, surface: string) =>
       `#${[1, 3, 5]
@@ -71,9 +72,11 @@ describe('the styles of ToggleButton', () => {
       const colors = toggleButtonColors(each, 'default', true, (fill, opacity) =>
         over(fill, opacity, page)
       )
-      expect(colors.text).toBe(each.text.primary)
+      expect(colors.text).toBe(each.palette.default.main)
       expect(contrastRatio(colors.text, colors.fill)).toBeGreaterThanOrEqual(4.5)
     }
-    expect(toggleButtonStyles({ theme, isSelected: true }).color).toBe(darkTheme.text.primary)
+    expect(toggleButtonStyles({ theme, isSelected: true }).color).toBe(
+      darkTheme.palette.default.main
+    )
   })
 })

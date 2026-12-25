@@ -46,14 +46,14 @@ describe('ToggleButton', () => {
     expect(textColor('Bold')).toMatchObject({ color: palette.primary.main })
   })
 
-  it('writes a selected toggle in the neutral color in the theme text, not the faint surface tone', () => {
+  it('writes a selected toggle in the neutral color in that color', () => {
     renderThemed(
       <ToggleButton data-testid="toggle" value="bold" isSelected>
         Bold
       </ToggleButton>
     )
     expect(painted('toggle')).toMatchObject({ borderColor: palette.default.main })
-    expect(textColor('Bold')).toMatchObject({ color: text.primary })
+    expect(textColor('Bold')).toMatchObject({ color: palette.default.main })
   })
 
   it("writes its joined edge in a group after its border: the group's seam, or its color when selected", () => {

@@ -58,8 +58,8 @@ describe('the styles of Switch', () => {
     })
     expect(switchColors(theme, 'default', 'paper', alpha)).toMatchObject({
       track: darkTheme.background.paper,
-      checkedTrack: text.secondary,
-      trackMark: palette.default.main,
+      checkedTrack: palette.default.dark,
+      trackMark: palette.default.contrastText,
     })
   })
 
@@ -114,7 +114,7 @@ describe('the styles of Switch', () => {
     const inside = switchBaseStyles({ theme, size: 'md', variant: 'inside', disabled: true })
     expect(inside).not.toHaveProperty('paddingLeft')
     expect(inside).toMatchObject({ cursor: 'not-allowed', opacity: 0.5 })
-    expect(inside['& input:checked ~ .sw-track']).toEqual({ backgroundColor: text.secondary })
+    expect(inside['& input:checked ~ .sw-track']).toEqual({ backgroundColor: palette.default.dark })
     expect(inside['&:has(input:focus-visible) .sw-track']).toMatchObject({ borderRadius: '999px' })
     expect(switchClasses.track).toBe('sw-track')
   })

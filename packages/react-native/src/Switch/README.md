@@ -20,7 +20,7 @@ Same props, slots (`root`, `input`, `track`, `thumb`, `label`) and owner state a
 - The root is a platform `Pressable`, a switch to the screen reader: `role="switch"` and `aria-checked`. A phone has no `<input>`: the `Pressable` is the element with the role, so the `data-*` and `aria-*` attributes, and those of `slotProps.input` (its `style` and `className` have no element to go to), are its own.
 - Its state is `checked` when given, else its own, from `defaultChecked`, which each press toggles. `onChange` gets the press event with `event.target` (and `currentTarget`) as an input's: `{ checked, id }`.
 - The thumb sits at the start of the track and at its end when checked, laid out by the track rather than moved by a transform: under `Direction` it starts on the right with no plugin. It moves at once: a phone runs no transition. Its shadow is the platform's (elevation 1).
-- An unchecked track with no `bg` (its own or the theme's) is the web's veil of the text color; checked, it is the color's `dark` (the label's grey for the neutral color), and the thumb the color's `main`.
+- An unchecked track with no `bg` (its own or the theme's) is the web's veil of the text color; checked, it is the color's `dark`, and the thumb the color's `main`.
 - The marks are drawn with views; `icon` and `checkedIcon` take the place of the thumb's mark of their state. `edge` pulls the switch to its start or its end (`marginStart`, `marginEnd`).
 - The label is a `Text` in the field's `textColor`, else in the control's color: a phone's text does not take its parent's color.
 - With no label of its own, it is named by its field's [`FormLabel`](../FormLabel/README.md) (`aria-labelledby`), unless it has an `aria-labelledby` of its own.

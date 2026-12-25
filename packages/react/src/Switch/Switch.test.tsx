@@ -169,13 +169,13 @@ describe('Switch', () => {
       })
     })
 
-    it('draws a checked neutral track in text.secondary and its mark in palette.default.main', () => {
+    it('draws a checked neutral track in palette.default.dark and its mark in contrastText, as any color', () => {
       const { container } = renderWithTheme(<Switch variant="inside" marked defaultChecked />)
       expect(container.querySelector('.sw-track')).toHaveStyle({
-        backgroundColor: darkTheme.text.secondary,
+        backgroundColor: darkTheme.palette.default.dark,
       })
       expect(container.querySelector('.sw-track-check')).toHaveStyle({
-        color: darkTheme.palette.default.main,
+        color: darkTheme.palette.default.contrastText,
       })
     })
 

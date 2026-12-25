@@ -80,17 +80,13 @@ export const switchColors = <Fill>(
   bg: keyof Theme['background'] | undefined,
   translucent: (color: string, opacity: number) => Fill
 ) => {
-  // A neutral checked track is the label's grey, as Checkbox and Radio draw their neutral color:
-  // palette.default is a surface tone, so its dark shade disappears into a dark page. The mark
-  // drawn on that track takes the thumb's tone.
-  const isNeutral = color === 'default'
   return {
     // With no surface chosen (the prop, or the theme's default), an unchecked track is a veil of the
     // text colour: a surface colour vanished on that same surface. At half strength it stands out
     // from every surface of the light and the dark theme at 3:1, as a control's boundary must.
     track: bg ? theme.background[bg] : translucent(theme.text.primary, 0.5),
-    checkedTrack: isNeutral ? theme.text.secondary : theme.palette[color].dark,
-    trackMark: isNeutral ? theme.palette.default.main : theme.palette[color].contrastText,
+    checkedTrack: theme.palette[color].dark,
+    trackMark: theme.palette[color].contrastText,
     trackX: theme.palette.default.contrastText,
     thumb: theme.switch.thumb,
     checkedThumb: theme.palette[color].main,

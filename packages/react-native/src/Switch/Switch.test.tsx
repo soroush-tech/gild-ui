@@ -144,7 +144,7 @@ describe('Switch', () => {
     expect(painted(start)).toMatchObject({ start: 8 })
     expect(painted(end)).toMatchObject({ end: 8 })
     press('switch')
-    expect(painted('track').backgroundColor).toBe(text.secondary)
+    expect(painted('track').backgroundColor).toBe(palette.default.dark)
   })
 
   it('takes its icons in the thumb, for their state', () => {

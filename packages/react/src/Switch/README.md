@@ -38,7 +38,7 @@ Track color in the checked state.
 
 | Token         | Checked track                  | Mark on the track (`inside`)           |
 | ------------- | ------------------------------ | -------------------------------------- |
-| `"default"`   | `theme.text.secondary`         | `theme.palette.default.main`           |
+| `"default"`   | `theme.palette.default.dark`   | `theme.palette.default.contrastText`   |
 | `"primary"`   | `theme.palette.primary.dark`   | `theme.palette.primary.contrastText`   |
 | `"secondary"` | `theme.palette.secondary.dark` | `theme.palette.secondary.contrastText` |
 | `"success"`   | `theme.palette.success.dark`   | `theme.palette.success.contrastText`   |
@@ -46,9 +46,8 @@ Track color in the checked state.
 | `"info"`      | `theme.palette.info.dark`      | `theme.palette.info.contrastText`      |
 | `"warning"`   | `theme.palette.warning.dark`   | `theme.palette.warning.contrastText`   |
 
-The neutral `default` is drawn as `Checkbox` and `Radio` draw it, in the label's grey: `palette.default`
-is a surface tone. In `lightTheme` and `darkTheme` the neutral and the primary checked tracks hold
-3:1 against every surface.
+The neutral `default` is drawn as every other color. In `lightTheme` and `darkTheme` the neutral and the
+primary checked tracks hold 3:1 against every surface.
 
 In the unchecked state, the track uses `theme.background[bg]` when `bg` is set, or `theme.text.disabled` by default.
 

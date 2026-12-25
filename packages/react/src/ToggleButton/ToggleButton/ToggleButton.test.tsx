@@ -27,14 +27,14 @@ describe('ToggleButton', () => {
     })
   })
 
-  it('writes a selected toggle in the neutral color in the theme text, not the faint surface tone', () => {
+  it('writes a selected toggle in the neutral color in that color', () => {
     renderWithTheme(
       <ToggleButton value="bold" isSelected>
         Bold
       </ToggleButton>
     )
     expect(screen.getByRole('button', { name: 'Bold' })).toHaveStyle({
-      color: darkTheme.text.primary,
+      color: darkTheme.palette.default.main,
       borderColor: darkTheme.palette.default.main,
     })
   })

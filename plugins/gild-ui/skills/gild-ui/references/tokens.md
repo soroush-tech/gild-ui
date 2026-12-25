@@ -231,10 +231,10 @@ Reference tokens through the theme; a literal value in a component is a bug.
 
 ## palette
 
-- `theme.palette.default.main` - #424242
-- `theme.palette.default.light` - #4D4D4D
-- `theme.palette.default.dark` - #383838
-- `theme.palette.default.contrastText` - #F2F3F4
+- `theme.palette.default.main` - #B8B8B8
+- `theme.palette.default.light` - #C7C7C7
+- `theme.palette.default.dark` - #A3A3A3
+- `theme.palette.default.contrastText` - #000000
 - `theme.palette.primary.main` - #E0E0E0
 - `theme.palette.primary.light` - #F5F5F5
 - `theme.palette.primary.dark` - #BDBDBD

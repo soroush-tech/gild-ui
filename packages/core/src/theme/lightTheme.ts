@@ -10,8 +10,8 @@ const shadow = { color: '#000000', opacity: 0.2 }
 
 /**
  * `baseTheme` with neutral light colors, the mirror of `darkTheme`: a near-black `primary`, a
- * mid-grey `secondary`, a light-grey `default`, and status colors deep enough for white text and
- * for text on a light page. An app sets its brand with
+ * mid-grey `secondary`, a dark-grey `default` (a text color as well as a fill), and status colors
+ * deep enough for white text and for text on a light page. An app sets its brand with
  * `createTheme(lightTheme, { palette: { primary: ... } })`. Every text pair holds 4.5:1 and every
  * line of a control 3:1 (themes.contrast.test.ts).
  */
@@ -21,11 +21,13 @@ export const lightTheme: ThemeShape = createTheme(baseTheme, {
   // The thumb stays light on any track color.
   switch: { thumb: '#FFFFFF' },
   palette: {
+    // The neutral color: a fill with white text, and a text color of its own, read on every surface
+    // and on a 16% tint of itself.
     default: {
-      main: '#C4C4C4',
-      light: '#D0D0D0',
-      dark: '#BDBDBD',
-      contrastText: '#1A1A1A',
+      main: '#545454',
+      light: '#5E5E5E',
+      dark: '#424242',
+      contrastText: '#FFFFFF',
     },
     primary: {
       main: '#212121',
