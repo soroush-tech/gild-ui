@@ -296,7 +296,8 @@ export const Frosted: Story = {
       h(
         AppBar,
         {
-          color: 'backdrop',
+          // The app bar's own translucent surface: `backdrop` is a scrim, dark in every theme.
+          color: 'appBar',
           blur: true,
           borderBottom: '1px solid rgba(0,0,0,0.1)',
           flexDirection: 'row',
@@ -311,7 +312,7 @@ export const Frosted: Story = {
           h(
             Typography,
             { variant: 'caption', color: 'secondary', m: 0 },
-            () => 'blur + color="backdrop"'
+            () => 'blur + color="appBar"'
           ),
         ]
       ),

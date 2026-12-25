@@ -73,7 +73,9 @@ export const WithAnAction: Story = {
       {...args}
       severity="error"
       action={
-        <Button size="sm" variant="outlined" color="error">
+        // Filled: its label on the severity's main is a pair the theme holds to 4.5:1; the
+        // severity's color as text on the alert's own tint is not.
+        <Button size="sm" variant="contained" color="error">
           Retry
         </Button>
       }

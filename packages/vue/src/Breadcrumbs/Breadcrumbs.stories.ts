@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, type VNodeChild } from 'vue'
-import { darkTheme } from '@gild-ui/core/theme'
 import { breadcrumbsCatalog } from '@gild-ui/core/catalog/entries'
 import type { ThemeComponents } from '..'
 import { Button } from '../Button'
@@ -11,7 +10,7 @@ import { Menu } from '../Menu'
 import { MenuItem } from '../MenuItem'
 import { Typography } from '../Typography'
 import { View } from '../View'
-import { ThemeProvider } from '../ThemeProvider'
+import { WithComponents } from '../testing/stories/storiesTheme'
 import { breadcrumbsArgTypes, breadcrumbsControls } from '@gild-ui/shared/stories/Breadcrumbs'
 import { breadcrumbsSeparatorTokens } from '../testing/stories/storiesOptions'
 import { exampleArgs, exampleChildren, storyComponent } from '../testing/stories/renderExample'
@@ -162,24 +161,21 @@ export const CondensedWithMenu: Story = {
 }
 
 const customized = {
-  ...darkTheme,
-  components: {
-    Breadcrumbs: {
-      defaultProps: { separator: '›', color: 'primary' },
-      styleOverrides: {
-        separator: ({ theme }) => ({ marginInline: theme.space[2] }),
-        item: { fontWeight: 600 },
-      },
+  Breadcrumbs: {
+    defaultProps: { separator: '›', color: 'primary' },
+    styleOverrides: {
+      separator: ({ theme }) => ({ marginInline: theme.space[2] }),
+      item: { fontWeight: 600 },
     },
-  } satisfies ThemeComponents,
-}
+  },
+} satisfies ThemeComponents
 
-// Through the theme: every trail's separator, color and spacing.
+// Through the theme of the page: every trail's separator, color and spacing.
 export const Customized: Story = {
   parameters: { controls: { include: [] } },
   render: (args: { 'aria-label'?: string }) => ({
     render: () =>
-      h(ThemeProvider, { theme: customized }, () =>
+      h(WithComponents, { components: customized }, () =>
         h(Breadcrumbs, { 'aria-label': args['aria-label'] }, () => [
           ancestor(text('Home')),
           ancestor(text('Catalog')),

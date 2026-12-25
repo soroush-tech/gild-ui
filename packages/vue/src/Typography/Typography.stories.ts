@@ -105,7 +105,12 @@ const colorRow = (c: TextColorToken) =>
       { variant: 'caption', color: 'secondary', width: '6rem', flexShrink: 0, m: 0 },
       () => c
     ),
-    h(Typography, { variant: 'body1', color: c, m: 0 }, () => 'The quick brown fox'),
+    // The disabled color is the text of a control that is off (WCAG 1.4.3 exempts it), and says so.
+    h(
+      Typography,
+      { variant: 'body1', color: c, m: 0, 'aria-disabled': c === 'disabled' || undefined },
+      () => 'The quick brown fox'
+    ),
   ])
 
 export const Colors: Story = {

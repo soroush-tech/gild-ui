@@ -111,7 +111,8 @@ export const Colors: Story = {
           <Typography variant="caption" color="secondary" width="6rem" flexShrink={0} m={0}>
             {c}
           </Typography>
-          <Typography variant="body1" color={c} m={0}>
+          {/* The disabled color is the text of a control that is off (WCAG 1.4.3 exempts it), and says so. */}
+          <Typography variant="body1" color={c} m={0} aria-disabled={c === 'disabled' || undefined}>
             The quick brown fox
           </Typography>
         </Flex>

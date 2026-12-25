@@ -6,8 +6,7 @@ import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { FormLabel } from '../FormLabel'
 import { Typography } from '@gild-ui/react-core/Typography'
 import { View } from '@gild-ui/react-core/View'
-import { ThemeProvider } from '../theme/ThemeProvider'
-import { darkTheme } from '@gild-ui/core/theme'
+import { WithComponents } from '../utils/test/storiesTheme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { exampleArgs } from '../utils/test/renderExample'
 import { transferListCatalog } from '@gild-ui/core/catalog/entries'
@@ -144,26 +143,23 @@ export const RightToLeft: Story = {
 }
 
 const customized = {
-  ...darkTheme,
-  components: {
-    TransferList: {
-      defaultProps: {
-        shouldShowMoveAll: true,
-        hasSelectAll: true,
-        moveAllRightLabel: 'Move all right',
-        moveAllLeftLabel: 'Move all left',
-        color: 'secondary',
-      },
-      styleOverrides: { items: { height: '8rem' } },
+  TransferList: {
+    defaultProps: {
+      shouldShowMoveAll: true,
+      hasSelectAll: true,
+      moveAllRightLabel: 'Move all right',
+      moveAllLeftLabel: 'Move all left',
+      color: 'secondary',
     },
-  } satisfies ThemeComponents,
-}
+    styleOverrides: { items: { height: '8rem' } },
+  },
+} satisfies ThemeComponents
 
-// Through the theme: every list's buttons, header and color, and any part's style.
+// Through the theme of the page: every list's buttons, header and color, and any part's style.
 export const Customized: Story = {
   parameters: { controls: { include: [] } },
   render: (args) => (
-    <ThemeProvider theme={customized}>
+    <WithComponents components={customized}>
       <TransferList
         items={args.items}
         leftLabel={args.leftLabel}
@@ -171,6 +167,6 @@ export const Customized: Story = {
         moveRightLabel={args.moveRightLabel}
         moveLeftLabel={args.moveLeftLabel}
       />
-    </ThemeProvider>
+    </WithComponents>
   ),
 }

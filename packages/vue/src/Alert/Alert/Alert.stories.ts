@@ -85,8 +85,10 @@ export const WithAnAction: Story = {
         Alert,
         { ...alertProps(args), severity: 'error' },
         {
+          // Filled: its label on the severity's main is a pair the theme holds to 4.5:1; the
+          // severity's color as text on the alert's own tint is not.
           action: () =>
-            h(Button, { size: 'sm', variant: 'outlined', color: 'error' }, () => 'Retry'),
+            h(Button, { size: 'sm', variant: 'contained', color: 'error' }, () => 'Retry'),
           default: () => 'The upload failed.',
         }
       ),

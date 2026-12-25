@@ -1,6 +1,5 @@
 import type { Args, Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref, type FunctionalComponent, type Ref, type VNode } from 'vue'
-import { darkTheme } from '@gild-ui/core/theme'
 import { tabsCatalog } from '@gild-ui/core/catalog/entries'
 import { StyleSheet, type ThemeComponents } from '..'
 import { tabsArgs, tabsArgTypes, tabsControls } from '@gild-ui/shared/stories/Tabs'
@@ -14,7 +13,7 @@ import { MenuItem } from '../MenuItem'
 import { Typography } from '../Typography'
 import { Flex } from '../Flex'
 import { View } from '../View'
-import { ThemeProvider } from '../ThemeProvider'
+import { WithComponents } from '../testing/stories/storiesTheme'
 import { Tab } from './Tab'
 import { TabContext } from './TabContext'
 import { TabList } from './TabList'
@@ -494,40 +493,38 @@ export const VerticalScrolling: Story = {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Customization - every part of the row through the theme, and a scroll button of your own.
+// Customization - every part of the row through the theme of the page, and a scroll button of your
+// own.
 
-const customTheme = {
-  ...darkTheme,
-  components: {
-    Tabs: {
-      defaultProps: { color: 'secondary' },
-      styleOverrides: {
-        // A short bar centred under the selected tab, in place of the full-width indicator.
-        indicator: ({ theme }) => ({
-          backgroundColor: 'transparent',
-          '&::after': {
-            content: '""',
-            display: 'block',
-            width: theme.space[5],
-            height: '100%',
-            marginInline: 'auto',
-            backgroundColor: theme.palette.secondary.main,
-            borderRadius: theme.radii.sm,
-          },
-        }),
-      },
+const customComponents = {
+  Tabs: {
+    defaultProps: { color: 'secondary' },
+    styleOverrides: {
+      // A short bar centred under the selected tab, in place of the full-width indicator.
+      indicator: ({ theme }) => ({
+        backgroundColor: 'transparent',
+        '&::after': {
+          content: '""',
+          display: 'block',
+          width: theme.space[5],
+          height: '100%',
+          marginInline: 'auto',
+          backgroundColor: theme.palette.secondary.main,
+          borderRadius: theme.radii.sm,
+        },
+      }),
     },
-    Tab: {
-      styleOverrides: {
-        label: ({ theme }) => ({
-          fontWeight: theme.fontWeights.normal,
-          '&[aria-selected="true"]': { fontWeight: theme.fontWeights.bold },
-          '&:hover': { color: theme.palette.secondary.light },
-        }),
-      },
+  },
+  Tab: {
+    styleOverrides: {
+      label: ({ theme }) => ({
+        fontWeight: theme.fontWeights.normal,
+        '&[aria-selected="true"]': { fontWeight: theme.fontWeights.bold },
+        '&:hover': { color: theme.palette.secondary.light },
+      }),
     },
-  } satisfies ThemeComponents,
-}
+  },
+} satisfies ThemeComponents
 
 // A scroll button of your own - the Tabs hands it the same props as its own, and a `click` listener.
 const ArrowButton: FunctionalComponent<TabScrollButtonProps> = (props, { attrs }) =>
@@ -543,7 +540,7 @@ const customizedTabs = () =>
 export const Customized: Story = {
   render: () => ({
     render: () =>
-      h(ThemeProvider, { theme: customTheme }, () =>
+      h(WithComponents, { components: customComponents }, () =>
         h(View, { width: '30rem', maxWidth: '100%' }, () =>
           h(
             Tabs,
