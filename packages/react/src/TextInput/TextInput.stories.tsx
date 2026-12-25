@@ -64,7 +64,7 @@ export const States: Story = {
           <Typography variant="caption" color="secondary" width="8rem" flexShrink={0} m={0}>
             {label}
           </Typography>
-          <TextInput color="primary" fullWidth {...props} />
+          <TextInput color="primary" fullWidth aria-label={label} {...props} />
         </Flex>
       ))}
     </Flex>

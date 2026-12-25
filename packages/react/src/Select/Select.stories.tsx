@@ -31,7 +31,8 @@ const meta: Meta<typeof Select> = {
     layout: 'padded',
     controls: { include: selectControls },
   },
-  args: exampleArgs(selectCatalog.example),
+  // Named as a field is: a select of its own has no label of the catalog's.
+  args: { ...exampleArgs(selectCatalog.example), 'aria-label': 'Platform' },
   argTypes: selectArgTypes,
 }
 
@@ -48,7 +49,7 @@ export const Variants: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
       {(['outlined', 'default', 'underline', 'text'] as const).map((variant) => (
-        <Select key={variant} variant={variant} placeholder={variant}>
+        <Select key={variant} variant={variant} placeholder={variant} aria-label={variant}>
           {platformItems}
         </Select>
       ))}
@@ -60,7 +61,7 @@ export const Sizes: Story = {
   render: () => (
     <Flex gap={3} alignItems="center">
       {(['sm', 'md', 'lg'] as const).map((size) => (
-        <Select key={size} size={size} variant="outlined" placeholder={size}>
+        <Select key={size} size={size} variant="outlined" placeholder={size} aria-label={size}>
           {platformItems}
         </Select>
       ))}
@@ -96,7 +97,7 @@ function ControlledSelect(props: Readonly<Partial<SelectProps>>) {
       <Typography variant="caption" color="secondary">
         Selected: {String(value)}
       </Typography>
-      <Select variant="outlined" value={value} onChange={setValue} {...props}>
+      <Select variant="outlined" value={value} onChange={setValue} aria-label="Platform" {...props}>
         {platformItems}
       </Select>
     </Flex>
@@ -120,6 +121,7 @@ function MultiSelect() {
         placeholder="Pick platforms"
         value={value}
         onChange={setValue}
+        aria-label="Platforms"
       >
         {platformItems}
       </Select>

@@ -38,11 +38,11 @@ export default meta
 type Story = StoryObj<typeof Radio>
 
 export const Default: Story = {
-  args: { color: 'default', size: 'md' },
+  args: { color: 'default', size: 'md', 'aria-label': 'Radio' },
 }
 
 export const Checked: Story = {
-  args: { checked: true, color: 'primary' },
+  args: { checked: true, color: 'primary', 'aria-label': 'Radio' },
   render: (args) => <Radio {...args} onChange={() => {}} />,
 }
 
@@ -68,7 +68,9 @@ export const States: Story = {
           <Typography variant="caption" color="secondary" width="10rem" flexShrink={0} m={0}>
             {label}
           </Typography>
-          <Radio color="primary" {...props} />
+          <Radio color="primary" {...props}>
+            {label}
+          </Radio>
         </Flex>
       ))}
     </Flex>
@@ -80,8 +82,8 @@ export const Colors: Story = {
     <ColorSwatchRows
       controls={(color) => (
         <>
-          <Radio color={color} />
-          <Radio color={color} checked onChange={() => {}} />
+          <Radio color={color} aria-label={`${color} unchecked`} />
+          <Radio color={color} checked onChange={() => {}} aria-label={`${color} checked`} />
         </>
       )}
     />
@@ -93,7 +95,7 @@ export const Sizes: Story = {
     <Flex flexDirection="row" gap={4} alignItems="center">
       {(['sm', 'md', 'lg'] as const).map((size) => (
         <Flex key={size} flexDirection="column" alignItems="center" gap={1}>
-          <Radio size={size} color="primary" checked onChange={() => {}} />
+          <Radio size={size} color="primary" checked onChange={() => {}} aria-label={size} />
           <Typography variant="caption" color="secondary" m={0}>
             {size}
           </Typography>

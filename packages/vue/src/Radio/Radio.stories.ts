@@ -44,11 +44,11 @@ export default meta
 type Story = StoryObj
 
 export const Default: Story = {
-  args: { color: 'default', size: 'md' },
+  args: { color: 'default', size: 'md', 'aria-label': 'Radio' },
 }
 
 export const Checked: Story = {
-  args: { checked: true, color: 'primary' },
+  args: { checked: true, color: 'primary', 'aria-label': 'Radio' },
 }
 
 export const WithLabel: Story = {
@@ -67,7 +67,9 @@ export const States: Story = {
             { label: 'Disabled checked', props: { disabled: true, checked: true } },
           ] as const
         ).map(({ label, props }) =>
-          captionRow(label, '10rem', 2, () => [h(Radio, { color: 'primary', ...props })])
+          captionRow(label, '10rem', 2, () => [
+            h(Radio, { color: 'primary', ...props }, () => label),
+          ])
         )
       ),
   }),
@@ -76,7 +78,10 @@ export const States: Story = {
 export const Colors: Story = {
   render: () => ({
     render: () =>
-      colorSwatchRows((color) => [h(Radio, { color }), h(Radio, { color, checked: true })]),
+      colorSwatchRows((color) => [
+        h(Radio, { color, 'aria-label': `${color} unchecked` }),
+        h(Radio, { color, checked: true, 'aria-label': `${color} checked` }),
+      ]),
   }),
 }
 
@@ -85,7 +90,9 @@ export const Sizes: Story = {
     render: () =>
       h(Flex, { flexDirection: 'row', gap: 4, alignItems: 'center' }, () =>
         (['sm', 'md', 'lg'] as const).map((size) =>
-          sizeColumn(size, () => h(Radio, { size, color: 'primary', checked: true }))
+          sizeColumn(size, () =>
+            h(Radio, { size, color: 'primary', checked: true, 'aria-label': size })
+          )
         )
       ),
   }),

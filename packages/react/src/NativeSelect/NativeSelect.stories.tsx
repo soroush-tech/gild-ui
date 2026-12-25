@@ -28,7 +28,8 @@ const meta: Meta<typeof NativeSelect> = {
     layout: 'padded',
     controls: { include: nativeSelectControls },
   },
-  args: exampleArgs(nativeSelectCatalog.example),
+  // Named as a field is: a select of its own has no label of the catalog's.
+  args: { ...exampleArgs(nativeSelectCatalog.example), 'aria-label': 'Platform' },
   argTypes: nativeSelectArgTypes,
 }
 
@@ -46,6 +47,7 @@ export const Variants: Story = {
           variant={variant}
           options={platformOptions}
           placeholder={variant}
+          aria-label={variant}
         />
       ))}
     </Flex>
@@ -62,6 +64,7 @@ export const Sizes: Story = {
           variant="outlined"
           options={platformOptions}
           placeholder={size}
+          aria-label={size}
         />
       ))}
     </Flex>
@@ -84,6 +87,7 @@ function ControlledNativeSelect(props: Readonly<Partial<NativeSelectProps>>) {
         options={rowsOptions}
         value={rowsPerPage}
         onChange={setRowsPerPage}
+        aria-label="Rows per page"
         {...props}
       />
     </Flex>
