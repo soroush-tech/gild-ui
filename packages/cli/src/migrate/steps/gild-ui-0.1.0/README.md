@@ -168,7 +168,7 @@ things this step has to do.
 - **package.json**: `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and
   `@soroush.tech/styled-system` where an import reaches them, as the app's `.npmrc` says (the markdown
   and hooks packages in the range style of the old ones they replace; `@soroush.tech/styled-system`
-  exactly at the version `@gild-ui/react` pins, `6.1.0`, read from `packages/react/package.json` when
+  exactly at the version `@gild-ui/react` pins, `6.1.1`, read from `packages/react/package.json` when
   the command line is built), and an app's own `@soroush.tech/styled-system` at that version or below
   (`6.0.0`, `^6.1.0`) set to exactly that version, so the app and Gild UI share one copy and its
   registration (a caret or a tilde would install a newer patch beside Gild UI's pinned one; a range

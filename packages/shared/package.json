@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@gild-ui/core": "workspace:*",
-    "@soroush.tech/styled-system": "6.1.0",
+    "@soroush.tech/styled-system": "6.1.1",
     "@types/hast": "^3.0.5",
     "@umber-style/core": "0.23.0",
     "@umber-style/motion": "0.23.0",

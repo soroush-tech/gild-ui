@@ -504,9 +504,9 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   range style;
   `@gild-ui/core`, `@gild-ui/hooks` and `@gild-ui/react-markdown` are added where an import reaches
   them, as your `.npmrc` says (the moved markdown and hooks packages in the style of the ones they
-  replace), and `@soroush.tech/styled-system` at exactly the version `@gild-ui/react` pins, `6.1.0`;
+  replace), and `@soroush.tech/styled-system` at exactly the version `@gild-ui/react` pins, `6.1.1`;
   a `@soroush.tech/styled-system` you list at that version or below (`6.0.0`, `^6.1.0`) becomes exactly
-  `6.1.0`, so your app and Gild UI share one copy, which the registration of the style props reaches
+  `6.1.1`, so your app and Gild UI share one copy, which the registration of the style props reaches
   (a caret would install a newer patch beside Gild UI's); `@soroush.tech/markdown`, `@soroush.tech/hooks`
   and every `@emotion/*` package no file names after the step (the engine, its server, its Babel plugin, its
   Jest serializer) are removed; `react` and
