@@ -53,7 +53,7 @@ const MERMAID_CONFIG = [
   'config:',
   "  theme: 'base'",
   '  themeVariables:',
-  "    primaryColor: '#BB2528'",
+  "    mainBkg: '#BB2528'",
   "    primaryTextColor: '#fff'",
   "    primaryBorderColor: '#7C0000'",
   "    lineColor: '#F8B229'",

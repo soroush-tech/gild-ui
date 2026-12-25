@@ -46,13 +46,6 @@ async function toSvg(id: string, chart: string, theme: Theme): Promise<string> {
   return svg
 }
 
-// The draws of the page so far: each draw gets an id of its own. Up to mermaid 12, `mermaid.render`
-// first removed any element of the page with the id it drew to, so a diagram drawn again under the id
-// of the SVG it shows would delete that SVG, and the identical text it returns would not be written
-// back; mermaid 13 draws without the page, and the ids stay unique all the same. Effects run in the
-// browser alone, so the server never counts.
-let draws = 0
-
 /**
  * Renders a mermaid diagram. Until the client renders the SVG - and if the source is
  * invalid - it falls back to the diagram source in a `CodeBlock`, so server output and
@@ -60,13 +53,14 @@ let draws = 0
  */
 export function Mermaid({ chart, diagram }: Readonly<MermaidProps>) {
   const theme = useTheme()
+  // Unique on the page, and the same on every draw: mermaid 13 draws without the page, so a diagram
+  // drawn again under its own id leaves the SVG it shows in place.
   const id = `mermaid-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`
   const [svg, setSvg] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
-    draws += 1
-    toSvg(`${id}-${draws}`, chart, theme)
+    toSvg(id, chart, theme)
       .then((rendered) => {
         if (active) setSvg(rendered)
       })
