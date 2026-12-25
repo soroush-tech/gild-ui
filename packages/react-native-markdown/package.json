@@ -112,7 +112,7 @@
     "@types/hast": "^3.0.5"
   },
   "peerDependencies": {
-    "@gild-ui/react-native": "^0.4.0",
+    "@gild-ui/react-native": "workspace:^",
     "react": "^19.2.8",
     "react-native": ">=0.76.0"
   },

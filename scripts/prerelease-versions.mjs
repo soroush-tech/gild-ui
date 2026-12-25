@@ -115,10 +115,20 @@ const visit = (entry) => {
 run.forEach(visit)
 
 if (channel !== 'stable') {
+  // The lockstep packages share one N, one above the highest any of them has: a run that left one
+  // behind (a failed publish) must not leave the family on different versions, since each names the
+  // others at its own version (the command line's starters do).
+  const lockstep = new Set(JSON.parse(readFileSync('package.json', 'utf8')).lockstep)
+  const nextNumber = (entries) => {
+    const numbers = entries.flatMap((entry) =>
+      prereleaseNumbers(publishedVersions(entry.pkg.name), entry.pkg.version)
+    )
+    return numbers.length ? Math.max(...numbers) + 1 : 0
+  }
+  const lockstepNumber = nextNumber(ordered.filter(({ pkg }) => lockstep.has(pkg.name)))
   for (const entry of ordered) {
-    const target = entry.pkg.version
-    const numbers = prereleaseNumbers(publishedVersions(entry.pkg.name), target)
-    setVersion(entry, `${target}-${channel}.${numbers.length ? Math.max(...numbers) + 1 : 0}`)
+    const number = lockstep.has(entry.pkg.name) ? lockstepNumber : nextNumber([entry])
+    setVersion(entry, `${entry.pkg.version}-${channel}.${number}`)
   }
 
   const pointed = new Set()

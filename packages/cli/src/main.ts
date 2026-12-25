@@ -97,7 +97,8 @@ Options:
                           apps and services; or standalone: the app alone
       --render <name>     how pages render: isomorphic (the default), ssr, ssg, or spa, which
                           React Router writes
-      --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}
+      --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}; not on an
+                          ssg or Next.js app, which take none yet
       --scheme <name>     the default color scheme: light (the default) or dark
       --sample-data       add a list of sample items, and a page for each
       --tag <tag>         the Gild UI version the app gets: alpha or rc (that tag's version on
