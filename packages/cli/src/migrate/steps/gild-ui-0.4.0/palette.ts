@@ -129,7 +129,8 @@ class PalettePlan {
       if (ratio >= TEXT_CONTRAST) return []
       // Rounded down, so a ratio just under 4.5 never reads as 4.5.
       const shown = (Math.floor(ratio * 10) / 10).toFixed(1)
-      return [`${shown}:1 on background.${surface} (${on}${whose ? `, of ${whose}` : ''})`]
+      const owner = whose ? `, of ${whose}` : ''
+      return [`${shown}:1 on background.${surface} (${on}${owner})`]
     })
     const unknown = surfaces.flatMap(({ surface, color: on }) =>
       on === undefined ? [`background.${surface}`] : []

@@ -249,6 +249,7 @@ describe('a theme on the other scheme of Gild UI', () => {
           "createTheme(darkTheme, { name: 'plain', colorScheme: scheme, text: brandText })",
           "createTheme(darkTheme, { text: { ...brandText }, background: lightTheme['background'] })",
           'createTheme(darkTheme, { text: lightTheme.background })',
+          'createTheme(darkTheme, { text: brands.light.text })',
           "createTheme(darkTheme, { colorScheme: 'light', selectionControl: { thumb: '#FFFFFF' }, palette: { default: { main: '#545454' } } })",
           "createTheme(darkTheme, { colorScheme: 'light', selectionControl: brandControls, palette: { ...lightTheme.palette, primary: { main: '#0A7A5A' } } })",
           'createTheme(lightTheme, { background: darkTheme.background, selectionControl: darkTheme.selectionControl, palette: darkTheme.palette })',
