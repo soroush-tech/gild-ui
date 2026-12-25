@@ -48,7 +48,10 @@ export const useTabList = (): TabListContextValue | null => useContext(TabListCo
  * size (one before it grew) tells its new place too.
  */
 export interface TabLayoutReport {
+  /** Tells where a tab's box - the tab and the buttons beside it - was laid out in the list. */
   report: (value: TabValue, layout: LayoutRectangle) => void
+  /** Tells where the tab itself - its label, which the indicator spans - was laid out in its box. */
+  reportLabel: (value: TabValue, layout: LayoutRectangle) => void
   /** Where each tab was laid out, as told so far. */
   layouts: ReadonlyMap<TabValue, LayoutRectangle>
 }

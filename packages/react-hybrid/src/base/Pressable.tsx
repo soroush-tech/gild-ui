@@ -7,6 +7,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { getAnchorRel } from '@gild-ui/core/utils'
+import { withLayout } from './layout'
 import type { Base, BasePressableProps, PressEvent } from './types'
 
 // The element, unstyled: `styled` writes a component's styles in one rule and gives it the class.
@@ -136,5 +137,12 @@ function WebPressable({
   )
 }
 
-/** What can be pressed: a `button` on the web, an anchor with `href`, or the element `as` names. */
-export const BasePressable = WebPressable as Base<BasePressableProps>
+// The pressable that tells its layout, as a phone's `Pressable` does.
+const LaidPressable = withLayout(WebPressable)
+
+/**
+ * What can be pressed: a `button` on the web, an anchor with `href`, or the element `as` names. It takes
+ * `onLayout`, as a phone's `Pressable` does.
+ */
+export const BasePressable: Base<BasePressableProps> = (props) =>
+  createElement(LaidPressable, props)

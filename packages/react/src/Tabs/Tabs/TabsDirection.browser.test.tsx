@@ -42,8 +42,8 @@ describe.each([
   })
 
   const expectUnder = (name: string) => {
-    // Under the whole tab - its box, the label and its own controls.
-    const tab = screen.getByRole('tab', { name }).parentElement!.getBoundingClientRect()
+    // Under the tab itself, its label.
+    const tab = screen.getByRole('tab', { name }).getBoundingClientRect()
     const line = indicator().getBoundingClientRect()
     expect(Math.abs(line.left - tab.left)).toBeLessThanOrEqual(1)
     expect(Math.abs(line.right - tab.right)).toBeLessThanOrEqual(1)
@@ -108,8 +108,7 @@ describe.each([
       document.documentElement.dir = dir
       show('canvas', '400px', orientation)
       await nextFrame()
-      const box = (name: string) =>
-        screen.getByRole('tab', { name }).parentElement!.getBoundingClientRect()
+      const box = (name: string) => screen.getByRole('tab', { name }).getBoundingClientRect()
       const from = box('Canvas')
       const to = box('Tokens')
       // A click of the DOM, its update flushed at once: no frame passes before the move is read, so

@@ -1,5 +1,5 @@
 import { createRef, type ComponentType } from 'react'
-import { render, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
@@ -317,6 +317,31 @@ describe('onLayout', () => {
     platform.layout('box', { x: 12, y: 4, width: 10, height: 20 })
     expect(onLayout).toHaveBeenLastCalledWith({
       nativeEvent: { layout: { x: 12, y: 4, width: 10, height: 20 } },
+    })
+  })
+
+  it("tells its place from the parent's outer edge, its border included, as a phone's", () => {
+    const onLayout = vi.fn()
+    renderThemed(<Box data-testid="box" onLayout={onLayout} />)
+    // The web's offset starts inside the offset parent's border; a phone tells it from the outer edge.
+    platform.select({
+      web: () => {
+        const parent = document.createElement('div')
+        Object.defineProperty(parent, 'clientLeft', { configurable: true, value: 1 })
+        Object.defineProperty(parent, 'clientTop', { configurable: true, value: 2 })
+        const box = screen.getByTestId('box')
+        Object.defineProperty(box, 'offsetParent', { configurable: true, value: parent })
+      },
+      native: () => {},
+    })()
+    platform.layout('box', {
+      x: platform.select({ web: 12, native: 13 }),
+      y: platform.select({ web: 4, native: 6 }),
+      width: 10,
+      height: 20,
+    })
+    expect(onLayout).toHaveBeenLastCalledWith({
+      nativeEvent: { layout: { x: 13, y: 6, width: 10, height: 20 } },
     })
   })
 

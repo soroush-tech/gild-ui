@@ -142,6 +142,22 @@ const isSameLayout = (before: LayoutRectangle | undefined, after: LayoutRectangl
   before.width === after.width &&
   before.height === after.height
 
+/** The layouts with `value`'s told: the same map when it did not change, so nothing renders. */
+const keepLayout = (
+  before: ReadonlyMap<TabValue, LayoutRectangle>,
+  value: TabValue,
+  layout: LayoutRectangle
+) => (isSameLayout(before.get(value), layout) ? before : new Map(before).set(value, layout))
+
+/**
+ * Where the indicator goes: the selected tab's label, at its place in the tab's box, laid out in the
+ * list - the whole box until the label has told its place.
+ */
+const indicatorPlace = (box: LayoutRectangle, label: LayoutRectangle | undefined) =>
+  label === undefined
+    ? box
+    : { x: box.x + label.x, y: box.y + label.y, width: label.width, height: label.height }
+
 type TabEntryProps = Partial<Omit<TabRowEntry, 'disabled'>> & { disabled?: boolean }
 
 /** A tab's value: its own, else its position among the children. */
@@ -308,12 +324,19 @@ export function Tabs({
   // room grows. A new layout is a new value of the context, so every tab is read again.
   const [layouts, setLayouts] = useState(NO_LAYOUTS)
   const report = useCallback((value: TabValue, layout: LayoutRectangle) => {
-    setLayouts((before) =>
-      isSameLayout(before.get(value), layout) ? before : new Map(before).set(value, layout)
-    )
+    setLayouts((before) => keepLayout(before, value, layout))
   }, [])
-  const layoutReport = useMemo<TabLayoutReport>(() => ({ report, layouts }), [report, layouts])
+  // Where each tab's label sits in its box: the indicator spans the label, not the buttons beside it.
+  const [labels, setLabels] = useState(NO_LAYOUTS)
+  const reportLabel = useCallback((value: TabValue, layout: LayoutRectangle) => {
+    setLabels((before) => keepLayout(before, value, layout))
+  }, [])
+  const layoutReport = useMemo<TabLayoutReport>(
+    () => ({ report, reportLabel, layouts }),
+    [report, reportLabel, layouts]
+  )
   const selectedLayout = selectedValue === null ? undefined : layouts.get(selectedValue)
+  const selectedLabel = selectedValue === null ? undefined : labels.get(selectedValue)
   // Read again on demand (a font loaded, a label changed): a new value of the report renders the row
   // and every tab again, and the web reads where each now sits, the list's room too, which re-places
   // the indicator and fits the row again. A phone tells each change of a layout itself: the indicator
@@ -422,7 +445,7 @@ export function Tabs({
           {...mergeOverrides(slotProps?.indicator)}
           color={selectedColor}
           orientation={orientation}
-          place={selectedLayout}
+          place={indicatorPlace(selectedLayout, selectedLabel)}
           room={room}
           isVertical={isVertical}
           aria-hidden

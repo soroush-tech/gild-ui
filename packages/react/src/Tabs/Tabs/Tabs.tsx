@@ -46,6 +46,8 @@ import {
   getFocusableValue,
   moveTabFocus,
   placeTabsIndicator,
+  watchTabsIndicator,
+  type TabsIndicatorWatch,
   scrollSelectedTabIntoView,
   type TabEntry,
 } from '@gild-ui/shared/dom/tabs'
@@ -307,7 +309,26 @@ export function Tabs({
     })
   }, [isVertical, setShift, setScale])
 
-  useLayoutEffect(updateIndicator)
+  // A size that changes with no render - a web font arriving late, the container resizing - places it
+  // again: the list and the selected tab are watched, the tab selected after each render.
+  const indicatorWatch = useRef<TabsIndicatorWatch | null>(null)
+  const placeIndicator = useRef(updateIndicator)
+  useLayoutEffect(() => {
+    placeIndicator.current = updateIndicator
+    updateIndicator()
+    indicatorWatch.current?.follow()
+  })
+  useLayoutEffect(() => {
+    const watch = watchTabsIndicator(listRef.current as HTMLDivElement, () =>
+      placeIndicator.current()
+    )
+    indicatorWatch.current = watch
+    watch.follow()
+    return () => {
+      watch.stop()
+      indicatorWatch.current = null
+    }
+  }, [])
 
   const isScrolling = overflowBehavior === 'scroll'
   const scroll = useTabsScroll(listRef, isScrolling, isVertical)

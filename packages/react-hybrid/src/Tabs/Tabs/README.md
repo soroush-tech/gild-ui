@@ -32,8 +32,9 @@ The props, slots (`root`, `list`, `indicator`, `startContent`, `endContent`, `sc
 
 ## The indicator, the scroll and the menu
 
-Each tab tells its row where it was laid out (`onLayout`), on both platforms: the indicator is a view placed
-under the selected tab by that place (beside it at its end side, down a column), a scrolling row brings the
+Each tab tells its row where it was laid out (`onLayout`), on both platforms, and where its label sits in it:
+the indicator is a view placed under the selected tab's label by those places (beside it at its end side, down
+a column), not under the buttons beside the label (its menu's, its close), a scrolling row brings the
 selected tab into view by it, and a row with a menu fits its tabs by their sizes. On the web a tab is read
 again after each render of the row, so a tab that moved without changing its size (one before it grew) moves
 the indicator too.

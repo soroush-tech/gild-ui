@@ -100,6 +100,8 @@ export interface BasePressableProps
   onPressIn?: (event: PressEvent) => void
   /** A press ends: the button or the finger goes up, or leaves it. */
   onPressOut?: (event: PressEvent) => void
+  /** Called with the layout of the pressable once it is laid out, and when its size changes. */
+  onLayout?: (event: LayoutEvent) => void
 }
 
 /** How an image fills its box. */

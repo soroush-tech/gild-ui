@@ -10,9 +10,11 @@ import { written } from '#root/test/written'
 import { animated } from '#src/animated'
 import { configure, rtl } from '#src/engine'
 import { overlay } from '#root/test/overlay'
-import { scrollTo } from '#src/base'
+import { BaseView, scrollTo, type LayoutEvent } from '#src/base'
+import { styled } from '#src/style/styled'
 import { Direction } from '#src/Direction'
 import { Tab } from '../Tab'
+import { useTabLayout } from '../TabsContext'
 import { TabScrollButton } from '../TabScrollButton'
 import { TabsOverflowMenu } from './TabsOverflowMenu'
 import { Tabs, type TabsProps } from '.'
@@ -30,6 +32,9 @@ vi.mock('#src/MenuItem/MenuItem', async (importOriginal) => {
       createElement(real.MenuItem, { 'data-testid': `row ${String(props.value)}`, ...props }),
   }
 })
+
+// A view a test gives a test id, on either platform.
+const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
 
 const { palette, border, background } = darkTheme
 const hex = (color: string | undefined) => String(color).toLowerCase()
@@ -57,7 +62,7 @@ const row = (props: Partial<TabsProps> = {}) => (
 const ROOM = 300
 /**
  * Lays the tabs out along the row, one after the other, each `width` long (or `height` down a column),
- * in a list `ROOM` long.
+ * in a list `ROOM` long; each label fills its tab, which has no buttons beside it.
  */
 const layOut = (widths: readonly number[], isVertical = false) => {
   let at = 0
@@ -66,6 +71,10 @@ const layOut = (widths: readonly number[], isVertical = false) => {
     platform.layout(
       `${value} root`,
       isVertical ? { y: at, width: 100, height: along } : { x: at, width: along, height: 40 }
+    )
+    platform.layout(
+      value,
+      isVertical ? { width: 100, height: along } : { width: along, height: 40 }
     )
     at += along
   })
@@ -216,6 +225,39 @@ describe('Tabs', () => {
     // A layout told again as it was changes nothing.
     platform.layout('c root', { x: 110, width: 70, height: 40 })
     expect(stretch()).toEqual({ start: 110, length: 70 })
+  })
+
+  it('spans the label of the selected tab, not the buttons beside it in its box', () => {
+    renderThemed(row({ defaultValue: 'b' }))
+    layOut([50, 60, 70])
+    // The label sits a border in from its box's start, and its menu's and close buttons after it.
+    platform.layout('b', { x: 1, y: 1, width: 40, height: 38 })
+    expect(stretch()).toEqual({ start: 51, length: 40 })
+    // Another tab, its label as far in.
+    platform.press('c')
+    platform.layout('c', { x: 1, y: 1, width: 30, height: 38 })
+    expect(stretch()).toEqual({ start: 111, length: 30 })
+  })
+
+  it("spans a tab's whole box until its label tells its place", () => {
+    // A tab that tells its box alone, as a phone's tab does before its label is laid out.
+    function BoxOnly({ value }: Readonly<{ value: string }>) {
+      const { report } = useTabLayout()
+      return (
+        <Box
+          data-testid="box only"
+          onLayout={(event: LayoutEvent) => report(value, event.nativeEvent.layout)}
+        />
+      )
+    }
+    renderThemed(
+      <Tabs aria-label="Items" data-testid="list" slotProps={slotProps} defaultValue="z">
+        <BoxOnly value="z" />
+      </Tabs>
+    )
+    platform.layout('box only', { x: 50, width: 60, height: 40 })
+    platform.layout('list', { width: ROOM, height: 40 })
+    expect(stretch()).toEqual({ start: 50, length: 60 })
   })
 
   it('moves the indicator with a tab that moved without changing its size', () => {
@@ -444,8 +486,13 @@ describe('Tabs', () => {
         const tab = screen.getByTestId('b root')
         Object.defineProperty(tab, 'offsetLeft', { configurable: true, value: 56 })
         Object.defineProperty(tab, 'offsetWidth', { configurable: true, value: 64 })
+        const label = screen.getByTestId('b')
+        Object.defineProperty(label, 'offsetWidth', { configurable: true, value: 64 })
       },
-      native: () => platform.layout('b root', { x: 56, width: 64, height: 40 }),
+      native: () => {
+        platform.layout('b root', { x: 56, width: 64, height: 40 })
+        platform.layout('b', { width: 64, height: 40 })
+      },
     })()
     act(() => action.current?.updateIndicator())
     expect(stretch()).toEqual({ start: 56, length: 64 })

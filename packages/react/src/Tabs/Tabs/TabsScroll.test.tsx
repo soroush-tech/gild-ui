@@ -221,7 +221,8 @@ describe('scrolling Tabs', () => {
     expect(button('end')).not.toBeNull()
 
     measure({ clientWidth: 400, scrollWidth: 400, scrollLeft: 0 })
-    act(() => observed[0]())
+    // The row's observers - the scroll's, and the indicator's.
+    act(() => observed.forEach((callback) => callback()))
     expect(button('end')).toBeNull()
 
     measure({ clientWidth: 100, scrollWidth: 400, scrollLeft: 0 })

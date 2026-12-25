@@ -246,16 +246,38 @@ export const tabsIndicatorMove = (
 /** The length of the web's indicator box, in pixels: the move scales it to the selected tab's. */
 export const TABS_INDICATOR_LENGTH = 1
 
-/** Where `tab` starts in `list`: from its top down a column, from its start edge along a row. */
-function tabStart(list: HTMLElement, tab: HTMLElement, isVertical: boolean): number {
-  if (isVertical) return tab.offsetTop
-  return isRtl(list) ? list.clientWidth - tab.offsetLeft - tab.offsetWidth : tab.offsetLeft
+/**
+ * How far `element` is from the padding edge of `list` - the box an indicator is placed in - along
+ * the row (from the left) or down a column: its offset from each positioned box it sits in, and each
+ * box's border, up to the list. Transforms aside, as the offsets are.
+ */
+function offsetIn(list: HTMLElement, element: HTMLElement, isVertical: boolean): number {
+  let at = 0
+  let node: HTMLElement | null = element
+  while (node && node !== list) {
+    at += isVertical ? node.offsetTop : node.offsetLeft
+    const parent = node.offsetParent as HTMLElement | null
+    if (parent && parent !== list) at += isVertical ? parent.clientTop : parent.clientLeft
+    node = parent
+  }
+  return at
+}
+
+/**
+ * The tab itself of the selected tab of `list` (`data-tab-selected`): its `data-tab` element, the label
+ * or the control, without the buttons beside it in the same root (its menu's, its close). The root
+ * itself when it is the tab; `null` while no tab is selected.
+ */
+export function selectedTabOf(list: HTMLElement): HTMLElement | null {
+  const root = list.querySelector<HTMLElement>('[data-tab-selected]')
+  return root?.querySelector<HTMLElement>('[data-tab]') ?? root
 }
 
 /**
  * Places the indicator under (or beside) the selected tab of `list` (`data-tab-selected`), measured
- * after layout, by giving `move` its move - or hides it while no tab is selected. The box is
- * `TABS_INDICATOR_LENGTH` long, at the list's start edge (its top down a column).
+ * after layout, by giving `move` its move - or hides it while no tab is selected. It spans the tab
+ * itself (`selectedTabOf`): the buttons beside it - its menu's, its close - are not under the line. The
+ * box is `TABS_INDICATOR_LENGTH` long, at the list's start edge (its top down a column).
  */
 export function placeTabsIndicator(
   indicator: HTMLElement,
@@ -263,21 +285,54 @@ export function placeTabsIndicator(
   isVertical: boolean,
   move: (to: TabsIndicatorMove) => void
 ) {
-  const selected = list.querySelector<HTMLElement>('[data-tab-selected]')
-  if (!selected) {
+  const tab = selectedTabOf(list)
+  if (!tab) {
     indicator.style.display = 'none'
     return
   }
+  const length = isVertical ? tab.offsetHeight : tab.offsetWidth
   // A row's is placed from the list's start edge - the right, right to left - by the tabs before the
   // selected one, which is the same length in both directions: a direction set after this with no
   // render (an app's `dir`, a page that sets its own after its children) or a list that grows keeps
   // the line under its tab.
-  const start = tabStart(list, selected, isVertical)
-  const length = isVertical ? selected.offsetHeight : selected.offsetWidth
+  const left = offsetIn(list, tab, isVertical)
+  const start = isVertical || !isRtl(list) ? left : list.clientWidth - left - length
   // Written after every read, so the line is shown in its place at once, with no move from where it
   // stood hidden.
   move(tabsIndicatorMove(start, length, TABS_INDICATOR_LENGTH))
   indicator.style.display = 'block'
+}
+
+/** What follows the sizes the indicator is placed by: `follow` after each render, `stop` at the end. */
+export interface TabsIndicatorWatch {
+  /** Watches the selected tab of now, in place of the one before. */
+  follow: () => void
+  /** Watches nothing more. */
+  stop: () => void
+}
+
+const WATCHING_NOTHING: TabsIndicatorWatch = { follow: () => {}, stop: () => {} }
+
+/**
+ * Calls `place` whenever `list` or its selected tab (`selectedTabOf`) changes size with no render: a
+ * web font that arrives late, a container that resizes. `follow` moves the watch to the tab selected
+ * after a render. Nothing where there is no `ResizeObserver` (a server).
+ */
+export function watchTabsIndicator(list: HTMLElement, place: () => void): TabsIndicatorWatch {
+  if (typeof ResizeObserver === 'undefined') return WATCHING_NOTHING
+  const observer = new ResizeObserver(() => place())
+  observer.observe(list)
+  let watched: HTMLElement | null = null
+  return {
+    follow: () => {
+      const tab = selectedTabOf(list)
+      if (tab === watched) return
+      if (watched) observer.unobserve(watched)
+      if (tab) observer.observe(tab)
+      watched = tab
+    },
+    stop: () => observer.disconnect(),
+  }
 }
 
 // --- Scrolling --------------------------------------------------------------------

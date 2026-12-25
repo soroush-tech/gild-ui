@@ -138,7 +138,7 @@ const menuButtonProps = (contextMenuLabel: TabProps['contextMenuLabel'], isSelec
  * selected one alone in the page's tab order on the web; in a navigation (`Tabs as="nav"`) a button or
  * a link marked `aria-current="page"` when it is the current one (`aria-selected` to a phone's screen
  * reader). It takes one `icon`, which `iconPosition` places on a side of its label. It tells its row
- * where it was laid out, for the indicator. Its menu (`contextMenuItems`) opens from a button beside it,
+ * where it was laid out, and where its label sits in it, for the indicator. Its menu (`contextMenuItems`) opens from a button beside it,
  * from the focused tab by Shift+F10 or the context-menu key on the web, and by a long press on a phone;
  * its row draws it, outside the `tablist`. Its props are `@gild-ui/react`'s.
  */
@@ -171,7 +171,7 @@ export function Tab({
   const theme = useTheme()
   const dp = useDefaultProps('Tab')
   const tabs = useTabsContext()
-  const { report } = useTabLayout()
+  const { report, reportLabel } = useTabLayout()
   const index = useContext(TabIndexContext)
   const value = valueProp ?? index
   const isSelected = tabs.selectedValue === value
@@ -292,6 +292,7 @@ export function Tab({
           data-tab
           {...styleProps}
           ref={labelRef}
+          onLayout={(event: LayoutEvent) => reportLabel(value, event.nativeEvent.layout)}
           onClick={handleClick}
           onFocus={handleFocus}
           {...keys}

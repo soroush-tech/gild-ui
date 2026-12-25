@@ -7,6 +7,7 @@ import {
   h,
   inject,
   isVNode,
+  onBeforeUnmount,
   onMounted,
   onUpdated,
   ref,
@@ -31,6 +32,8 @@ import {
   getTabId,
   moveTabFocus,
   placeTabsIndicator,
+  watchTabsIndicator,
+  type TabsIndicatorWatch,
   scrollSelectedTabIntoView,
   type TabEntry,
 } from '@gild-ui/shared/dom/tabs'
@@ -304,6 +307,15 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
     expose({ updateIndicator, updateOverflow })
     onMounted(updateIndicator)
     onUpdated(updateIndicator)
+    // A size that changes with no render - a web font arriving late, the container resizing - places it
+    // again: the list and the selected tab are watched, the tab selected after each render.
+    let indicatorWatch: TabsIndicatorWatch | undefined
+    onMounted(() => {
+      indicatorWatch = watchTabsIndicator(listElement.value as HTMLElement, updateIndicator)
+      indicatorWatch.follow()
+    })
+    onUpdated(() => indicatorWatch?.follow())
+    onBeforeUnmount(() => indicatorWatch?.stop())
     // A scrolling row brings the selected tab fully into view whenever the selection changes - by
     // scrolling the row alone: scrollIntoView would scroll the page to the row as well.
     const bringSelectedIntoView = () => {

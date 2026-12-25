@@ -18,7 +18,9 @@ import {
   moveTabFocus,
   overshoot,
   placeTabsIndicator,
+  selectedTabOf,
   tabsIndicatorMove,
+  watchTabsIndicator,
   TABS_INDICATOR_LENGTH,
   type TabsIndicatorMove,
   readScroll,
@@ -428,6 +430,147 @@ describe('placeTabsIndicator', () => {
       expect(indicator.style.display).toBe('none')
     })
     expect(indicator.style.display).toBe('block')
+  })
+
+  // A root (`data-tab-selected`, positioned, with a border) that holds the tab (`data-tab`) and the
+  // buttons beside it: 121px of label in a 162px root, as measured on the docs site.
+  const setUpRoot = (dir = 'ltr') => {
+    const list = measure(document.createElement('div'), { clientWidth: 400, clientTop: 0 })
+    list.setAttribute('dir', dir)
+    const root = measure(document.createElement('div'), {
+      offsetLeft: 50,
+      offsetTop: 10,
+      offsetWidth: 162,
+      offsetHeight: 40,
+      offsetParent: list,
+      clientLeft: 1,
+      clientTop: 1,
+    })
+    root.dataset.tabSelected = ''
+    const tab = measure(document.createElement('button'), {
+      offsetLeft: 0,
+      offsetTop: 0,
+      offsetWidth: 121,
+      offsetHeight: 38,
+      offsetParent: root,
+    })
+    tab.dataset.tab = ''
+    const menu = document.createElement('button')
+    menu.dataset.tabMenu = ''
+    root.append(tab, menu)
+    const indicator = document.createElement('span')
+    list.append(root, indicator)
+    document.body.append(list)
+    return { list, root, tab, indicator }
+  }
+
+  it('spans the tab itself, not the buttons beside it in its root', () => {
+    const { list, indicator } = setUpRoot()
+    const move = vi.fn()
+    placeTabsIndicator(indicator, list, false, move)
+    // The root's offset, its border, then the tab's offset in it.
+    expect(stretchOf(move.mock.calls[0][0])).toEqual({ start: 51, length: 121 })
+  })
+
+  it('spans the tab itself right to left and down a column', () => {
+    const rtl = setUpRoot('rtl')
+    const move = vi.fn()
+    placeTabsIndicator(rtl.indicator, rtl.list, false, move)
+    expect(stretchOf(move.mock.calls[0][0])).toEqual({ start: 400 - 51 - 121, length: 121 })
+    document.body.replaceChildren()
+    const column = setUpRoot()
+    placeTabsIndicator(column.indicator, column.list, true, move)
+    expect(stretchOf(move.mock.calls[1][0])).toEqual({ start: 11, length: 38 })
+  })
+
+  it('stops at a box that is not positioned in the list, as a layout with none gives', () => {
+    const { list, tab, indicator } = setUpRoot()
+    measure(tab, { offsetParent: null })
+    const move = vi.fn()
+    placeTabsIndicator(indicator, list, false, move)
+    expect(stretchOf(move.mock.calls[0][0])).toEqual({ start: 0, length: 121 })
+  })
+})
+
+describe('selectedTabOf', () => {
+  it('is the tab inside the selected root, else the root itself, else none', () => {
+    const list = document.createElement('div')
+    expect(selectedTabOf(list)).toBeNull()
+    const root = document.createElement('div')
+    root.dataset.tabSelected = ''
+    list.append(root)
+    expect(selectedTabOf(list)).toBe(root)
+    const tab = document.createElement('button')
+    tab.dataset.tab = ''
+    root.append(tab)
+    expect(selectedTabOf(list)).toBe(tab)
+  })
+})
+
+describe('watchTabsIndicator', () => {
+  class Observer {
+    static last: Observer
+    readonly observed = new Set<Element>()
+    isConnected = true
+    constructor(readonly callback: () => void) {
+      Observer.last = this
+    }
+    observe(element: Element) {
+      this.observed.add(element)
+    }
+    unobserve(element: Element) {
+      this.observed.delete(element)
+    }
+    disconnect() {
+      this.observed.clear()
+      this.isConnected = false
+    }
+  }
+
+  const tabIn = (list: HTMLElement, isSelected: boolean) => {
+    const root = document.createElement('div')
+    if (isSelected) root.dataset.tabSelected = ''
+    const tab = document.createElement('button')
+    tab.dataset.tab = ''
+    root.append(tab)
+    list.append(root)
+    return { root, tab }
+  }
+
+  it('places the line again when the list or the selected tab resizes, and follows the selection', () => {
+    vi.stubGlobal('ResizeObserver', Observer)
+    const list = document.createElement('div')
+    const first = tabIn(list, true)
+    const second = tabIn(list, false)
+    const place = vi.fn()
+    const watch = watchTabsIndicator(list, place)
+    const observer = Observer.last
+    expect([...observer.observed]).toEqual([list])
+    watch.follow()
+    expect([...observer.observed]).toEqual([list, first.tab])
+    observer.callback()
+    expect(place).toHaveBeenCalledTimes(1)
+    // The same tab is watched once.
+    watch.follow()
+    expect([...observer.observed]).toEqual([list, first.tab])
+    delete first.root.dataset.tabSelected
+    second.root.dataset.tabSelected = ''
+    watch.follow()
+    expect([...observer.observed]).toEqual([list, second.tab])
+    delete second.root.dataset.tabSelected
+    watch.follow()
+    expect([...observer.observed]).toEqual([list])
+    watch.stop()
+    expect(observer.isConnected).toBe(false)
+  })
+
+  it('watches nothing where there is no ResizeObserver, as on a server', () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    const watch = watchTabsIndicator(document.createElement('div'), vi.fn())
+    expect(() => {
+      watch.follow()
+      watch.stop()
+    }).not.toThrow()
   })
 })
 
