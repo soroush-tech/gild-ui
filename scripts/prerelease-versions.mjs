@@ -103,7 +103,15 @@ const lockstepProblem = lockstepRunProblem(
 )
 if (lockstepProblem) fail(lockstepProblem)
 
-// Dependencies first, so a dependent never points at a version not yet on npm.
+// Dependencies first, so a dependent never points at a version not yet on npm. The lockstep set goes in
+// the order of its list, the command line last: it names every package of the family at its version
+// without depending on them, so no dependency edge would put it after them.
+const lockstepOrder = JSON.parse(readFileSync('package.json', 'utf8')).lockstep
+const rank = ({ pkg }) => {
+  const index = lockstepOrder.indexOf(pkg.name)
+  return index === -1 ? lockstepOrder.length : index
+}
+run.sort((a, b) => rank(a) - rank(b))
 const ordered = []
 const visit = (entry) => {
   if (ordered.includes(entry)) return

@@ -255,11 +255,12 @@ jobs:
                 echo "::notice::$name has no stable release yet, so latest stays on $latest until one ships." ;;
               *) ;; # a release on `latest`: as it should be
               esac
-              # The registry must serve what was published before the next package names it.
-              for attempt in 1 2 3 4 5 6; do
+              # The registry must serve what was published before the next package names it. npm can take
+              # a few minutes to process a publish ("may take a few minutes to become available").
+              for attempt in $(seq 1 40); do
                 npm view --prefer-online "$name@$version" version >/dev/null 2>&1 && break
-                [ "$attempt" = 6 ] && { echo "::error::$name@$version is not on npm after publishing"; exit 1; }
-                sleep 10
+                [ "$attempt" = 40 ] && { echo "::error::$name@$version is not on npm 10 minutes after publishing"; exit 1; }
+                sleep 15
               done
               echo "### 📦 Published \`$name@$version\` (\`$tag\`)" >> "$GITHUB_STEP_SUMMARY"
               echo "https://www.npmjs.com/package/$name/v/$version" >> "$GITHUB_STEP_SUMMARY"
