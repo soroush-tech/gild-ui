@@ -44,6 +44,9 @@ describe('Chip', () => {
       paddingLeft: points(darkTheme.space[size.paddingLeft]),
       gap: points(darkTheme.space[1]),
       backgroundColor: darkTheme.palette.default.main,
+      // A border as thick as an outlined chip's, in its fill: selecting a chip moves nothing.
+      borderWidth: points(darkTheme.borderWidths.thin),
+      borderColor: darkTheme.palette.default.main,
     })
     // `data-testid` names the body, the element the user works.
     expect(document.querySelector('[data-host="View"][data-testid="chip"]')).not.toBeNull()
