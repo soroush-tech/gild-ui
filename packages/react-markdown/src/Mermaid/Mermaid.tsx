@@ -46,10 +46,11 @@ async function toSvg(id: string, chart: string, theme: Theme): Promise<string> {
   return svg
 }
 
-// The draws of the page so far: each draw gets an id of its own. `mermaid.render` first removes any
-// element of the page with the id it draws to, so a diagram drawn again under the id of the SVG it
-// shows would delete that SVG, and the identical text it returns would not be written back. Effects
-// run in the browser alone, so the server never counts.
+// The draws of the page so far: each draw gets an id of its own. Up to mermaid 12, `mermaid.render`
+// first removed any element of the page with the id it drew to, so a diagram drawn again under the id
+// of the SVG it shows would delete that SVG, and the identical text it returns would not be written
+// back; mermaid 13 draws without the page, and the ids stay unique all the same. Effects run in the
+// browser alone, so the server never counts.
 let draws = 0
 
 /**

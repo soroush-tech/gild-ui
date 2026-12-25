@@ -102,7 +102,7 @@ describe('Mermaid', () => {
   })
 
   // mermaid.render first removes any element of the page with the id it draws to, as mermaid 12
-  // does: drawn again under the same id, a diagram would delete its own SVG on the page, and the
+  // did: drawn again under the same id, a diagram would delete its own SVG on the page, and the
   // identical SVG text it returns would not be written back.
   it('keeps every diagram on the page when they are drawn again', async () => {
     render.mockImplementation(async (id: string, chart: string) => {

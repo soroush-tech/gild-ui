@@ -149,7 +149,7 @@
     "@gild-ui/hooks": "workspace:^",
     "@gild-ui/shared": "workspace:^",
     "@umber-style/motion": "0.23.0",
-    "mermaid": "^12.4.0",
+    "mermaid": "^13.0.0",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
     "rehype-parse": "^9.0.1",
