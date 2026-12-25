@@ -1,5 +1,6 @@
 import { Children, isValidElement, useState, type ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { tabsVariantTokens } from '#src/utils/test/storiesOptions'
 import { Button } from '#src/Button'
 import { Icon } from '#src/Icon'
@@ -379,8 +380,12 @@ export const VisibleScrollbar: Story = {
 }
 
 // A row whose tabs don't fit: the ones that do are drawn whole, the rest are listed behind the
-// button at its end - closable there too. Drag the box's corner to give it more or less room.
-function OverflowRow(args: Readonly<Partial<TabsProps>>) {
+// button at its end - closable there too, and with their own menus as `tabMenu` gives them. Drag the
+// box's corner to give it more or less room.
+function OverflowRow({
+  tabMenu,
+  ...args
+}: Readonly<Partial<TabsProps> & { tabMenu?: readonly MenuItemData[] }>) {
   const [open, setOpen] = useState(() => Array.from({ length: 20 }, (_, index) => index))
   const isVertical = args.orientation === 'vertical'
   return (
@@ -401,6 +406,8 @@ function OverflowRow(args: Readonly<Partial<TabsProps>>) {
             value={index}
             label={`Component ${index + 1}`}
             closeLabel={`Close Component ${index + 1}`}
+            contextMenuItems={tabMenu}
+            contextMenuLabel={tabMenu && `Component ${index + 1} actions`}
           />
         ))}
       </Tabs>
@@ -411,6 +418,21 @@ function OverflowRow(args: Readonly<Partial<TabsProps>>) {
 export const OverflowMenu: Story = {
   args: { defaultValue: 0, overflowBehavior: 'menu', overflowLabel: 'More tabs' },
   render: (args) => <OverflowRow {...args} />,
+}
+
+// A tab with a menu of its own keeps it in the overflow menu, as the submenu of its row: Right, Enter
+// or the pointer opens it, its first row chooses the tab and the tab's actions follow.
+export const OverflowMenuWithTabMenus: Story = {
+  args: { defaultValue: 0, overflowBehavior: 'menu', overflowLabel: 'More tabs' },
+  render: (args) => <OverflowRow {...args} tabMenu={themeActions} />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await page.findByRole('button', { name: 'More tabs' }))
+    const [row] = await page.findAllByRole('menuitem', { name: 'Component 20' })
+    row?.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(await page.findByRole('menu', { name: 'Component 20' })).toBeVisible()
+  },
 }
 
 // Down a column: the tabs that fit its height are drawn, the rest are behind the button below.

@@ -98,6 +98,10 @@ keys, Shift+F10 or the context-menu key opens it at the focused tab, which says 
 The focus goes into the menu, and back to the tab as it closes; Escape closes it, and so does the
 focus leaving it. `contextMenuLabel` also names the menu. With no rows (`[]`) the tab has no menu.
 
+A tab the row puts in its menu of the tabs that don't fit (`overflowBehavior="menu"`) keeps its menu
+there, as the submenu of its row: Right, Enter or the pointer opens it, Left or Escape comes back. Its
+first row chooses the tab, and the tab's rows follow after a divider.
+
 Something to show beside the label that is not a control - a badge, a count, an unsaved dot - goes in
 `label`, which is inside the tab, so it is part of its name:
 

@@ -16,13 +16,7 @@ import {
 } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
-import {
-  fitTabs,
-  getFocusableValue,
-  overshoot,
-  tabsIndicatorMove,
-  type TabEntry,
-} from '@gild-ui/shared/dom/tabs'
+import { fitTabs, getFocusableValue, overshoot, tabsIndicatorMove } from '@gild-ui/shared/dom/tabs'
 import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
 import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
 import type { TabContextMenuRequest, TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
@@ -66,7 +60,7 @@ import {
   tabsScrollerStyles,
   tabsStartContentStyles,
 } from './Tabs.styles'
-import { TabsOverflowMenu } from './TabsOverflowMenu'
+import { TabsOverflowMenu, type TabRowEntry } from './TabsOverflowMenu'
 import type { TabsProps } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'
 
 const TabsRoot = styled(BaseView, {
@@ -148,7 +142,7 @@ const isSameLayout = (before: LayoutRectangle | undefined, after: LayoutRectangl
   before.width === after.width &&
   before.height === after.height
 
-type TabEntryProps = Partial<Omit<TabEntry<ReactNode>, 'disabled'>> & { disabled?: boolean }
+type TabEntryProps = Partial<Omit<TabRowEntry, 'disabled'>> & { disabled?: boolean }
 
 /** A tab's value: its own, else its position among the children. */
 const valueOf = (child: ReactNode, index: number): TabValue =>
@@ -157,10 +151,10 @@ const valueOf = (child: ReactNode, index: number): TabValue =>
 // What the tabs are, read from the children: each tab's value (its position when it has none), whether
 // it can be reached, and what its menu row shows. Positions count every child, as `TabIndexContext`
 // does.
-const readTabs = (children: ReactNode): TabEntry<ReactNode>[] =>
+const readTabs = (children: ReactNode): TabRowEntry[] =>
   Children.toArray(children).flatMap((child, index) => {
     if (!isValidElement(child)) return []
-    const { disabled, label, icon, closeLabel, color, size } = (
+    const { disabled, label, icon, closeLabel, contextMenuItems, color, size } = (
       child as ReactElement<TabEntryProps>
     ).props
     return [
@@ -170,6 +164,7 @@ const readTabs = (children: ReactNode): TabEntry<ReactNode>[] =>
         label,
         icon,
         closeLabel,
+        contextMenuItems,
         color,
         size,
       },

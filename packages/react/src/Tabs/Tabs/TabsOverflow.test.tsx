@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createRef } from 'react'
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Tabs, type TabsActions, type TabsProps } from './Tabs'
 import { Tab } from '../Tab'
@@ -171,5 +171,90 @@ describe('Tabs with overflowBehavior="menu"', () => {
       expect(chevron()).toBeNull()
       unmount()
     }
+  })
+})
+
+describe('An overflowed Tab with a menu of its own', () => {
+  const renderMenuRow = (props: Partial<TabsProps> = {}) => {
+    const action = createRef<TabsActions>()
+    const onRename = vi.fn()
+    renderWithTheme(
+      <Tabs
+        aria-label="Files"
+        overflowBehavior="menu"
+        overflowLabel="More tabs"
+        defaultValue="a"
+        action={action}
+        {...props}
+      >
+        <Tab value="a" label="Alpha" />
+        <Tab
+          value="b"
+          label="Beta"
+          contextMenuItems={[
+            { label: 'Rename', onClick: onRename },
+            { type: 'divider' },
+            // A row's value is the menu's, never a tab's.
+            { value: 'a', label: 'Pin' },
+          ]}
+          contextMenuLabel="Beta actions"
+        />
+      </Tabs>
+    )
+    measure(150)
+    act(() => action.current!.updateOverflow())
+    openMenu()
+    return { onRename }
+  }
+  // The row of the overflow menu: the first of the two named Beta once its submenu is open.
+  const beta = () => screen.getAllByRole('menuitem', { name: 'Beta' })[0]!
+  const submenu = () => screen.queryByRole('menu', { name: 'Beta' })
+
+  it('keeps its menu as the submenu of its row, whose first row chooses the tab', () => {
+    const onChange = vi.fn()
+    const { onRename } = renderMenuRow({ onChange })
+    expect(beta()).toHaveAttribute('aria-haspopup', 'menu')
+    // The pointer opens it as it moves onto the row.
+    fireEvent.pointerMove(beta())
+    const rows = within(submenu()!).getAllByRole('menuitem')
+    expect(rows.map((row) => row.textContent)).toEqual(['Beta', 'Rename', 'Pin'])
+    fireEvent.click(within(submenu()!).getByRole('menuitem', { name: 'Rename' }))
+    expect(onRename).toHaveBeenCalledTimes(1)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('chooses the tab from the first row of its submenu, not from a row of its actions', () => {
+    const onChange = vi.fn()
+    renderMenuRow({ onChange })
+    fireEvent.pointerMove(beta())
+    fireEvent.click(within(submenu()!).getByRole('menuitem', { name: 'Pin' }))
+    expect(onChange).not.toHaveBeenCalled()
+    openMenu()
+    fireEvent.pointerMove(beta())
+    fireEvent.click(within(submenu()!).getByRole('menuitem', { name: 'Beta' }))
+    expect(onChange).toHaveBeenCalledWith('b')
+  })
+
+  it('opens it with Right or Enter and comes back with Left or Escape', () => {
+    const { onRename } = renderMenuRow()
+    // The submenu's first row: the tab's own.
+    const first = () => within(submenu()!).getByRole('menuitem', { name: 'Beta' })
+    act(() => beta().focus())
+    fireEvent.keyDown(beta(), { key: 'ArrowRight' })
+    expect(first()).toHaveFocus()
+    fireEvent.keyDown(first(), { key: 'ArrowLeft' })
+    expect(beta()).toHaveFocus()
+    expect(submenu()).toBeNull()
+    fireEvent.keyDown(beta(), { key: 'Enter' })
+    expect(first()).toHaveFocus()
+    fireEvent.keyDown(first(), { key: 'Escape' })
+    expect(beta()).toHaveFocus()
+    expect(submenu()).toBeNull()
+    fireEvent.keyDown(beta(), { key: 'Enter' })
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' })
+    const rename = within(submenu()!).getByRole('menuitem', { name: 'Rename' })
+    expect(rename).toHaveFocus()
+    fireEvent.keyDown(rename, { key: 'Enter' })
+    expect(onRename).toHaveBeenCalledTimes(1)
   })
 })

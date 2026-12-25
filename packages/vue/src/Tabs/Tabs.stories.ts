@@ -1,5 +1,6 @@
 import type { Args, Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref, type FunctionalComponent, type Ref, type VNode } from 'vue'
+import { expect, userEvent, within } from 'storybook/test'
 import { tabsCatalog } from '@gild-ui/core/catalog/entries'
 import { StyleSheet, type ThemeComponents } from '..'
 import { tabsArgs, tabsArgTypes, tabsControls } from '@gild-ui/shared/stories/Tabs'
@@ -414,8 +415,13 @@ export const VisibleScrollbar: Story = {
   }),
 }
 
-// The tabs of overflowRow: the `open` ones, each closable.
-const overflowTabs = (open: Ref<number[]>, props: Args, endContent: unknown) =>
+// The tabs of overflowRow: the `open` ones, each closable, with their own menus as `tabMenu` gives them.
+const overflowTabs = (
+  open: Ref<number[]>,
+  props: Args,
+  endContent: unknown,
+  tabMenu?: readonly MenuItemData[]
+) =>
   h(
     Tabs,
     {
@@ -433,6 +439,8 @@ const overflowTabs = (open: Ref<number[]>, props: Args, endContent: unknown) =>
             value: index,
             label: `Component ${index + 1}`,
             closeLabel: `Close Component ${index + 1}`,
+            contextMenuItems: tabMenu,
+            contextMenuLabel: tabMenu && `Component ${index + 1} actions`,
           })
         ),
       endContent,
@@ -445,7 +453,7 @@ const overflowRow = (args: Args, extra: Args = {}) => ({
   setup() {
     const open = ref(Array.from({ length: 20 }, (_, index) => index))
     return () => {
-      const { children: _children, endContent, ...props } = { ...args, ...extra }
+      const { children: _children, endContent, tabMenu, ...props } = { ...args, ...extra }
       const isVertical = props.orientation === 'vertical'
       return h(
         View,
@@ -455,7 +463,7 @@ const overflowRow = (args: Args, extra: Args = {}) => ({
           overflow: 'hidden',
           style: isVertical ? resizable.vertical : resizable.horizontal,
         },
-        () => overflowTabs(open, props, endContent)
+        () => overflowTabs(open, props, endContent, tabMenu)
       )
     }
   },
@@ -464,6 +472,21 @@ const overflowRow = (args: Args, extra: Args = {}) => ({
 export const OverflowMenu: Story = {
   args: { defaultValue: 0, overflowBehavior: 'menu', overflowLabel: 'More tabs' },
   render: (args) => overflowRow(args),
+}
+
+// A tab with a menu of its own keeps it in the overflow menu, as the submenu of its row: Right, Enter
+// or the pointer opens it, its first row chooses the tab and the tab's actions follow.
+export const OverflowMenuWithTabMenus: Story = {
+  args: { defaultValue: 0, overflowBehavior: 'menu', overflowLabel: 'More tabs' },
+  render: (args) => overflowRow(args, { tabMenu: themeActions }),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await page.findByRole('button', { name: 'More tabs' }))
+    const [row] = await page.findAllByRole('menuitem', { name: 'Component 20' })
+    row?.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(await page.findByRole('menu', { name: 'Component 20' })).toBeVisible()
+  },
 }
 
 // Down a column: the tabs that fit its height are drawn, the rest are behind the button below.

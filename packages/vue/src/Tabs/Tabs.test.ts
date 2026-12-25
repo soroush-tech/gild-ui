@@ -779,6 +779,13 @@ describe('Tabs with an overflow menu', () => {
         element.textContent?.includes(label)
       )
     )
+  // A row of the open submenu.
+  const rowIn = (label: string) =>
+    must(
+      [
+        ...document.querySelectorAll<HTMLElement>('[role="menu"] [role="menu"] [role="menuitem"]'),
+      ].find((element) => element.textContent?.trim() === label)
+    )
 
   it('lists the tabs that do not fit in a menu, and chooses one from it', async () => {
     layOut(250, 100)
@@ -825,6 +832,86 @@ describe('Tabs with an overflow menu', () => {
     observer.calls.forEach((call) => call())
     wrapper.unmount()
     expect(observer.disconnect).toHaveBeenCalled()
+  })
+
+  it("keeps an overflowed tab's menu as its row's submenu: the pointer runs a row", async () => {
+    layOut(250, 100)
+    const onChange = vi.fn()
+    const onRename = vi.fn()
+    mountMenu({ onChange }, () => [
+      h(Tab, { value: 'a', label: 'A' }),
+      h(Tab, { value: 'b', label: 'B' }),
+      h(Tab, {
+        value: 'c',
+        label: 'Gamma',
+        contextMenuLabel: 'Gamma actions',
+        // A row's value is the menu's, never a tab's.
+        contextMenuItems: [
+          { label: 'Rename', onClick: onRename },
+          { value: 'a', label: 'Pin' },
+        ],
+      }),
+    ])
+    await settle()
+    more().click()
+    await settle()
+    // The menu focused its first row, the overflowed tab's, as it opened: its submenu is open.
+    const gamma = row('Gamma')
+    expect(gamma.getAttribute('aria-haspopup')).toBe('menu')
+    expect(gamma.getAttribute('aria-expanded')).toBe('true')
+    const submenu = must(document.getElementById(must(gamma.getAttribute('aria-controls'))))
+    const rows = [...submenu.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+    expect(rows.map((element) => element.textContent?.trim())).toEqual(['Gamma', 'Rename', 'Pin'])
+    rows[1].click()
+    expect(onRename).toHaveBeenCalledTimes(1)
+    more().click()
+    await settle()
+    row('Gamma').focus()
+    await settle()
+    rowIn('Pin').click()
+    expect(onChange).not.toHaveBeenCalled()
+    more().click()
+    await settle()
+    row('Gamma').focus()
+    await settle()
+    rowIn('Gamma').click()
+    expect(onChange).toHaveBeenCalledWith('c')
+  })
+
+  it("opens an overflowed tab's submenu with Right or Enter, and leaves it with Left or Escape", async () => {
+    layOut(250, 100)
+    const onRename = vi.fn()
+    mountMenu({}, () => [
+      h(Tab, { value: 'a', label: 'A' }),
+      h(Tab, { value: 'b', label: 'B' }),
+      h(Tab, {
+        value: 'c',
+        label: 'Gamma',
+        contextMenuItems: [{ label: 'Rename', onClick: onRename }],
+      }),
+    ])
+    await settle()
+    more().click()
+    await settle()
+    const gamma = row('Gamma')
+    gamma.focus()
+    key(gamma, 'ArrowRight')
+    await settle()
+    expect(document.activeElement).toBe(rowIn('Gamma'))
+    key(rowIn('Gamma'), 'ArrowLeft')
+    await settle()
+    expect(document.activeElement).toBe(gamma)
+    key(gamma, 'Enter')
+    await settle()
+    key(rowIn('Gamma'), 'Escape')
+    await settle()
+    expect(document.activeElement).toBe(gamma)
+    key(gamma, 'Enter')
+    await settle()
+    key(rowIn('Gamma'), 'ArrowDown')
+    expect(document.activeElement).toBe(rowIn('Rename'))
+    key(rowIn('Rename'), 'Enter')
+    expect(onRename).toHaveBeenCalledTimes(1)
   })
 
   it('puts every tab back when the room grows', async () => {

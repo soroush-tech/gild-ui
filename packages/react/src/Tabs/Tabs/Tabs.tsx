@@ -29,6 +29,7 @@ import { View } from '@gild-ui/react-core/View'
 import { Menu } from '#src/Menu/Menu'
 import { ContextMenu } from '#src/Menu/ContextMenu'
 import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import { MenuItems } from '#src/Menu/MenuItems'
 import { MenuItem } from '#src/MenuItem'
 import { TabScrollButton } from '../TabScrollButton'
 import { useTabsOverflow } from '../hooks/useTabsOverflow'
@@ -135,19 +136,31 @@ const OverflowClose = styled('button', {
 /** A tab's menu, as the tab asked for it. */
 type TabContextMenu = TabContextMenuRequest<readonly MenuItemData[]>
 
-type TabEntryProps = Partial<Omit<TabEntry<ReactNode>, 'disabled'>> & { disabled?: boolean }
+/** What the row reads of a tab: its menu rows are `MenuItemData`. */
+type TabRowEntry = TabEntry<ReactNode, readonly MenuItemData[]>
+
+type TabEntryProps = Partial<Omit<TabRowEntry, 'disabled'>> & { disabled?: boolean }
 
 // What the tabs are, read from the children: each tab's value (its position when it has
 // none), whether it can be reached, and what its menu row shows. Positions count every child,
 // as `TabIndexContext` does.
-const readTabs = (children: ReactNode): TabEntry<ReactNode>[] =>
+const readTabs = (children: ReactNode): TabRowEntry[] =>
   Children.toArray(children).flatMap((child, index) => {
     if (!isValidElement(child)) return []
-    const { value, disabled, label, icon, closeLabel, color, size } = (
+    const { value, disabled, label, icon, closeLabel, contextMenuItems, color, size } = (
       child as ReactElement<TabEntryProps>
     ).props
     return [
-      { value: value ?? index, disabled: disabled ?? false, label, icon, closeLabel, color, size },
+      {
+        value: value ?? index,
+        disabled: disabled ?? false,
+        label,
+        icon,
+        closeLabel,
+        contextMenuItems,
+        color,
+        size,
+      },
     ]
   })
 
@@ -319,6 +332,47 @@ export function Tabs({
     event.preventDefault()
     onTabClose?.(tab.value)
   }
+  // A hidden tab's row of the menu chooses it. A tab with a menu of its own keeps it there, as the row's
+  // submenu (Right, Enter or the pointer opens it): its first row chooses the tab, its actions follow.
+  const renderOverflowRow = (tab: TabRowEntry) => {
+    const choose = () => select(tab.value)
+    const label = tab.label ?? tab.icon
+    const menuItems = tab.contextMenuItems ?? []
+    return (
+      <MenuItem
+        key={tab.value}
+        value={tab.value}
+        disabled={tab.disabled}
+        onClick={choose}
+        submenu={
+          menuItems.length === 0 ? undefined : (
+            <MenuItems items={[{ label, onClick: choose }, { type: 'divider' }, ...menuItems]} />
+          )
+        }
+        shouldAnnounceSecondaryAction={shouldAnnounceClose}
+        secondaryAction={
+          tab.closeLabel === undefined ? undefined : (
+            // The pointer's, as a tab's is: a menu owns rows alone, and Delete closes it.
+            <Tooltip title={tab.closeLabel} isInteractive={false}>
+              <OverflowClose
+                {...slotProps?.overflowClose}
+                type="button"
+                color={selectedColor}
+                aria-hidden={shouldAnnounceClose ? undefined : true}
+                aria-label={shouldAnnounceClose ? tab.closeLabel : undefined}
+                tabIndex={-1}
+                onClick={() => onTabClose?.(tab.value)}
+              >
+                <Icon name="close" size="0.75rem" color="inherit" />
+              </OverflowClose>
+            </Tooltip>
+          )
+        }
+      >
+        {label}
+      </MenuItem>
+    )
+  }
   const updateOverflow = isFitting ? overflow.update : scroll.update
   useImperativeHandle(action, () => ({ updateIndicator, updateOverflow }), [
     updateIndicator,
@@ -415,7 +469,6 @@ export function Tabs({
           <View display="contents" onKeyDown={handleOverflowKeyDown}>
             <Menu
               align="end"
-              onSelect={select}
               trigger={
                 // The label is shown as a hint by a tooltip, not a native `title`; the tooltip hands
                 // the menu's clone on to the button.
@@ -431,34 +484,7 @@ export function Tabs({
                 </Tooltip>
               }
             >
-              {hiddenTabs.map((tab) => (
-                <MenuItem
-                  key={tab.value}
-                  value={tab.value}
-                  disabled={tab.disabled}
-                  shouldAnnounceSecondaryAction={shouldAnnounceClose}
-                  secondaryAction={
-                    tab.closeLabel === undefined ? undefined : (
-                      // The pointer's, as a tab's is: a menu owns rows alone, and Delete closes it.
-                      <Tooltip title={tab.closeLabel} isInteractive={false}>
-                        <OverflowClose
-                          {...slotProps?.overflowClose}
-                          type="button"
-                          color={selectedColor}
-                          aria-hidden={shouldAnnounceClose ? undefined : true}
-                          aria-label={shouldAnnounceClose ? tab.closeLabel : undefined}
-                          tabIndex={-1}
-                          onClick={() => onTabClose?.(tab.value)}
-                        >
-                          <Icon name="close" size="0.75rem" color="inherit" />
-                        </OverflowClose>
-                      </Tooltip>
-                    )
-                  }
-                >
-                  {tab.label ?? tab.icon}
-                </MenuItem>
-              ))}
+              {hiddenTabs.map(renderOverflowRow)}
             </Menu>
           </View>
         )}

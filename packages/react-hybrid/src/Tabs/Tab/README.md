@@ -34,5 +34,6 @@ The props, slots (`root`, `label`, `icon`, `contextMenuButton`, `close`), owner 
   its button is, as the close button, a named button (`contextMenuLabel`) on the selected tab alone. On
   the web the button is the pointer's, hidden from assistive technology, and Shift+F10, the context-menu
   key and a right click open the menu from the tab, as `@gild-ui/react`'s; the row draws it after its
-  `tablist`.
+  `tablist`. In the web's menu of the tabs that don't fit, the tab's row opens it as a submenu, whose
+  first row chooses the tab.
 - `title` is accepted and not used; `className` and `data-*` but `data-testid` are accepted and ignored.

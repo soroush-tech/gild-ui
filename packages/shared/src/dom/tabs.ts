@@ -17,13 +17,17 @@ export const getPanelId = (baseId: string, value: TabValue): string => `${baseId
 
 // --- The tabs, as read from the children ------------------------------------------
 
-/** What the row knows of a tab from its props: its value, and what its menu row shows. */
-export interface TabEntry<Node = unknown> {
+/**
+ * What the row knows of a tab from its props: its value, and what its row of the overflow menu shows -
+ * with the rows of the tab's own menu, which open from it there as a submenu.
+ */
+export interface TabEntry<Node = unknown, Items = unknown> {
   value: TabValue
   disabled: boolean
   label?: Node
   icon?: Node
   closeLabel?: string
+  contextMenuItems?: Items
   color?: keyof Theme['palette']
   size?: keyof Theme['sizes']
 }

@@ -57,7 +57,7 @@ import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
 import { useDefaultProps } from '../useDefaultProps'
 import { Icon } from '../Icon'
-import { ContextMenu, Menu } from '../Menu'
+import { ContextMenu, Menu, MenuItems } from '../Menu'
 import type { MenuItemData } from '../Menu/MenuItems.types'
 import { MenuItem } from '../MenuItem'
 import { Tooltip } from '../Tooltip'
@@ -156,10 +156,13 @@ const slotOf = (node: VNode, name: string): VueSlot | undefined =>
 const valueOf = (child: VNodeChild, index: number): TabValue =>
   isVNode(child) ? ((propsOf(child).value as TabValue | undefined) ?? index) : index
 
+/** What the row reads of a tab: its menu rows are `MenuItemData`. */
+type TabRowEntry = TabEntry<Content, readonly MenuItemData[]>
+
 // What the tabs are, read from the children: each tab's value (its position when it has none),
 // whether it can be reached, and what its menu row shows. Positions count every child, as the
 // tabs' own positions do.
-const readTabs = (children: VNodeChild[]): TabEntry<Content>[] =>
+const readTabs = (children: VNodeChild[]): TabRowEntry[] =>
   children.flatMap((child, index) => {
     if (!isVNode(child) || typeof child.type === 'symbol') return []
     const props = propsOf(child)
@@ -170,6 +173,7 @@ const readTabs = (children: VNodeChild[]): TabEntry<Content>[] =>
         label: slotOf(child, 'label') ?? (props.label as string | undefined),
         icon: slotOf(child, 'icon'),
         closeLabel: props.closeLabel as string | undefined,
+        contextMenuItems: props.contextMenuItems as readonly MenuItemData[] | undefined,
         color: props.color as TabEntry['color'],
         size: props.size as TabEntry['size'],
       },
@@ -276,7 +280,7 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
     }
 
     // What the last render read of the children, for the measurements after it.
-    let tabs: TabEntry<Content>[] = []
+    let tabs: TabRowEntry[] = []
     let focusableValue: TabValue | null = null
 
     const scroll = useTabsScroll(listElement, isScrolling, isVertical)
@@ -432,17 +436,30 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
         event.preventDefault()
         emit('tabClose', tab.value)
       }
-      const overflowRow = (tab: TabEntry<Content>) =>
-        h(
+      // A hidden tab's row of the menu chooses it. A tab with a menu of its own keeps it there, as the
+      // row's submenu (Right, Enter or the pointer opens it): its first row chooses the tab, its actions
+      // follow.
+      const overflowRow = (tab: TabRowEntry) => {
+        const choose = () => select(tab.value)
+        const label = () => draw(tab.label) ?? draw(tab.icon)
+        const menuItems = tab.contextMenuItems ?? []
+        return h(
           MenuItem,
           {
             key: tab.value,
             value: tab.value,
             disabled: tab.disabled,
             shouldAnnounceSecondaryAction: shouldAnnounceClose,
+            onClick: choose,
           },
           {
-            default: () => draw(tab.label) ?? draw(tab.icon),
+            default: label,
+            ...(menuItems.length > 0 && {
+              submenu: () =>
+                h(MenuItems, {
+                  items: [{ label: label(), onClick: choose }, { type: 'divider' }, ...menuItems],
+                }),
+            }),
             ...(tab.closeLabel !== undefined && {
               secondaryAction: () =>
                 overflowClose({
@@ -455,6 +472,7 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
             }),
           }
         )
+      }
 
       const root = h(
         TabsRoot,
@@ -513,7 +531,7 @@ export const Tabs = defineComponent<TabsProps, TabsEmits, string, SlotsType<Tabs
             ? h(View, { display: 'contents', onKeydown: handleOverflowKeyDown }, () =>
                 h(
                   Menu,
-                  { align: 'end', onSelect: select },
+                  { align: 'end' },
                   {
                     trigger: () => overflowTrigger(props.overflowLabel, slotProps, styleProps),
                     default: () => hiddenTabs.map(overflowRow),

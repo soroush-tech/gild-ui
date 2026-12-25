@@ -118,6 +118,9 @@ With `overflowBehavior="menu"` the row draws the tabs that fit **whole** and lis
   `endContent` and the button take theirs first. Each tab's size is remembered from when it was
   drawn, so one put in the menu comes back when the room grows; the row is measured after every
   render and whenever the list resizes. Vertical tabs fit down the column.
+- **A tab's own menu** (`contextMenuItems`) is reachable in the menu too: the tab's row opens it as a
+  submenu (Right, Enter or the pointer; Left or Escape comes back), whose first row chooses the tab and
+  whose other rows are the tab's.
 - **The menu** lines up with the list's end, mirrored right to left. Each hidden tab is a row -
   its label, or its icon - and choosing one selects it, which brings it into the row. A closable
   tab's row has its ✕ beside it (`MenuItem`'s `secondaryAction`) - the pointer's, hidden from

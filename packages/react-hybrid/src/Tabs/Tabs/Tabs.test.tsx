@@ -20,9 +20,9 @@ import { Tabs, type TabsProps } from '.'
 // The scrolls a row asks for, recorded: a phone's stand-in scroll view holds no instance to scroll.
 vi.mock('#src/base/scrollTo', () => ({ scrollTo: vi.fn(), scrollIntoView: vi.fn() }))
 
-// A row of the menu of the tabs that don't fit is given a test id by its value.
-vi.mock('#src/MenuItem', async (importOriginal) => {
-  const real = await importOriginal<typeof import('#src/MenuItem')>()
+// A row of the menu of the tabs that don't fit, or of a submenu there, is given a test id by its value.
+vi.mock('#src/MenuItem/MenuItem', async (importOriginal) => {
+  const real = await importOriginal<typeof import('#src/MenuItem/MenuItem')>()
   type Props = Parameters<typeof real.MenuItem>[0]
   return {
     ...real,
@@ -710,6 +710,67 @@ describe('the menu of the tabs that do not fit', () => {
     expect(platform.painted('more')).toMatchObject({ minHeight: 40 })
     // With no one to tell, a press does nothing.
     platform.press('close b')
+  })
+
+  // A tab with a menu of its own: a row's value is the menu's, never a tab's.
+  const withMenu = (onRename: () => void) => [
+    {
+      value: 'd',
+      disabled: false,
+      label: 'D',
+      contextMenuItems: [
+        { value: 'rename', label: 'Rename', onClick: onRename },
+        { type: 'divider' as const },
+        { value: 'b', label: 'Pin' },
+      ],
+    },
+  ]
+
+  it("keeps a tab's own menu as its row's submenu, whose first row chooses the tab", () => {
+    const onSelect = vi.fn()
+    const onRename = vi.fn()
+    renderThemed(menu({ onSelect, hidden: withMenu(onRename) }))
+    platform.press('more')
+    expect(platform.hostProps('row d')['aria-haspopup']).toBe('menu')
+    platform.press('row d')
+    platform.press('row rename')
+    expect(onRename).toHaveBeenCalledTimes(1)
+    platform.press('more')
+    platform.press('row d')
+    platform.press('row b')
+    expect(onSelect).not.toHaveBeenCalled()
+    platform.press('more')
+    platform.press('row d')
+    // The submenu's first row, the tab's own, has no value of its own.
+    expect(platform.textOf('row undefined')).toBe('D')
+    platform.press('row undefined')
+    expect(onSelect).toHaveBeenCalledWith('d')
+  })
+
+  it("opens a tab's submenu by Right or Enter on the web, and leaves it by Left or Escape", () => {
+    const onRename = vi.fn()
+    renderThemed(menu({ hidden: withMenu(onRename) }))
+    platform.press('more')
+    // The keys are the web's: a phone opens the submenu by a press.
+    platform.select({
+      web: () => {
+        const focused = () => document.activeElement?.getAttribute('data-testid')
+        platform.focus('row d')
+        platform.keyDown('row d', 'ArrowRight')
+        expect(focused()).toBe('row undefined')
+        platform.keyDown('row undefined', 'ArrowLeft')
+        expect(focused()).toBe('row d')
+        platform.keyDown('row d', 'Enter')
+        platform.keyDown('row undefined', 'Escape')
+        expect(focused()).toBe('row d')
+        platform.keyDown('row d', 'Enter')
+        platform.keyDown('row undefined', 'ArrowDown')
+        expect(focused()).toBe('row rename')
+        platform.keyDown('row rename', 'Enter')
+        expect(onRename).toHaveBeenCalledTimes(1)
+      },
+      native: () => {},
+    })()
   })
 
   it('closes a closable row by Delete on the web, and leaves the key on any other', () => {
