@@ -1,12 +1,13 @@
-// Gild UI 0.4 made `palette.default` a color that reads as text: an outlined or a text Button, a MenuItem,
-// the value of a field, a selected Tab, and Checkbox, Radio and Switch given `color="default"` draw their
-// text and icons in it. `lightTheme` and `darkTheme` hold 4.5:1 on every surface, but a theme that sets its
+// Gild UI 0.4 made `palette.default` a color that reads as text: a component whose color is 'default' (given,
+// or the theme's `defaults.color`) - an outlined or a text Button, a MenuItem, the value of a field, a
+// selected Tab, and Checkbox, Radio and Switch given `color="default"` - draws its text and icons in it. `lightTheme` and `darkTheme` hold 4.5:1 on every surface, but a theme that sets its
 // own `palette.default` keeps it, and the surface tone of 0.3 (`#C4C4C4` on a light page) reads at under
-// 2:1. The step measures the `palette.default.main` a literal theme writes as a hex color - in a literal
+// 2:1. The step measures the `palette.default.main` a literal theme writes - in a literal
 // theme given to `createTheme` or `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a
 // platform's engine entry - on the theme's `background.default` and `background.paper`: the theme's own
 // where it writes them as hex colors, else those of `lightTheme` or `darkTheme` it is built on. It reports
-// one under 4.5:1, and one whose surfaces it cannot know; only a person picks a color, so it edits nothing.
+// one under 4.5:1, and one it cannot measure - a `main` that is no hex color (a variable, a call), or
+// surfaces it cannot know; only a person picks a color, so it edits nothing.
 import type {
   CallExpression,
   Node,
@@ -39,7 +40,7 @@ const SURFACES: readonly Surface[] = ['default', 'paper']
 const CORE_THEME = '@gild-ui/core/theme'
 const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-03-to-04')
 const FIX =
-  'Gild UI 0.4 draws text and icons in palette.default - an outlined or a text Button, a MenuItem, the value of a field, a selected Tab, and Checkbox, Radio and Switch given `color="default"` - so it must read as text, at 4.5:1 on the surfaces of the theme: give it a neutral darker than them in a light theme and lighter in a dark one, with a `contrastText` that reads at 4.5:1 on its `main`, `light` and `dark` (lightTheme takes #545454 and #F2F2F2, darkTheme #B8B8B8 and #1A1A1A).'
+  "Gild UI 0.4 draws text and icons in palette.default where a component's color is 'default' (given, or the theme's defaults.color): an outlined or a text Button, a MenuItem, the value of a field, a selected Tab, and Checkbox, Radio and Switch given `color=\"default\"`. So it must read as text, at 4.5:1 on the surfaces of the theme: give it a neutral darker than them in a light theme and lighter in a dark one, with a `contrastText` that reads at 4.5:1 on its `main`, `light` and `dark` (lightTheme takes #545454 and #F2F2F2, darkTheme #B8B8B8 and #1A1A1A)."
 
 /** The value of the property `name` an object literal writes by name; the last, as it wins. */
 const valueOf = (object: ObjectExpression, name: string): Node | undefined =>
@@ -114,14 +115,20 @@ class PalettePlan {
     })
   }
 
-  /** A theme written as a literal object, built on `base`: its `palette.default.main`, if it writes one as a hex color. */
+  /** A theme written as a literal object, built on `base`: its `palette.default.main`, if it writes one. */
   visitTheme(theme: ObjectExpression, base: BaseName | undefined) {
     const palette = valueOf(theme, 'palette')
     const neutral = palette?.type === 'ObjectExpression' ? valueOf(palette, 'default') : undefined
     const main = neutral?.type === 'ObjectExpression' ? valueOf(neutral, 'main') : undefined
+    if (main === undefined) return
+    const written = `\`palette.default.main\` is ${this.text.slice(main.start!, main.end!)}`
     const color = hexOf(main)
-    if (color === undefined) return
-    const written = `\`palette.default.main\` is ${this.text.slice(main!.start!, main!.end!)}`
+    if (color === undefined) {
+      // A value of the app's own - a variable, a call - is no color to measure.
+      const detail = `${written}, which could not be measured: it is no hex color. Check by hand that it reads at 4.5:1 on background.default and background.paper.`
+      this.found.push({ offset: main.start!, detail })
+      return
+    }
     const surfaces = this.surfacesOf(theme, base)
     const low = surfaces.flatMap(({ surface, color: on, base: whose }) => {
       if (on === undefined) return []
@@ -143,7 +150,7 @@ class PalettePlan {
     } else {
       return
     }
-    this.found.push({ offset: main!.start!, detail })
+    this.found.push({ offset: main.start!, detail })
   }
 
   /** A call of a theme function: each theme it is given as a literal object, and the base `createTheme` builds it on. */

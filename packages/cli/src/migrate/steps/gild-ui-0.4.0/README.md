@@ -133,15 +133,16 @@ rewrites no import for them.
   `palette.default.main` matches `lightTheme` and `darkTheme`. A `switch` statement, a key of an object
   that is no theme, and an interface `ThemeSwitch` of the app's own stay.
 - **`PAL-001`**: a theme's own `palette.default.main` that does not read as text. 0.4 made
-  `palette.default` a color that reads as text - an outlined or a text Button, a MenuItem, the value of a
-  field, a selected Tab, and Checkbox, Radio and Switch given `color="default"` draw their text and icons in
-  it - and a theme that sets its own keeps it, so the surface tone of 0.3 (`#C4C4C4` on a light page) reads
+  `palette.default` a color that reads as text - a component whose color is `'default'` (given, or the
+  theme's `defaults.color`) draws its text and icons in it: an outlined or a text Button, a MenuItem, the
+  value of a field, a selected Tab, and Checkbox, Radio and Switch given `color="default"` - and a theme that sets its own keeps it, so the surface tone of 0.3 (`#C4C4C4` on a light page) reads
   at 1.5:1. In the same themes as for `ICON-001`, a `main` written as a hex color is measured with
   `contrastRatio` of `@gild-ui/core/utils` on the theme's `background.default` and `background.paper`: the
   theme's own where it writes them as opaque hex colors, else those of the `lightTheme` or `darkTheme` it is
   built on (`createTheme`'s first argument, or `background: lightTheme.background`, as a value or spread).
   One under 4.5:1 is reported with each ratio; one whose surfaces are neither (`baseTheme` with surfaces of
-  the app's own, a theme of `defineThemes` written in place) is reported as not measured. The message gives
+  the app's own, a theme of `defineThemes` written in place) is reported as not measured, and so is a
+  `main` that is no hex color (a variable, a call, a name). The message gives
   the fix: a neutral darker than the surfaces in a light theme and lighter in a dark one, with a
   `contrastText` that reads on it (`lightTheme` takes `#545454` and `#F2F2F2`, `darkTheme` `#B8B8B8` and
   `#1A1A1A`). A theme with no `palette.default` of its own, a `main` that reads, one that is no hex color

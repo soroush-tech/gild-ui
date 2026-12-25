@@ -150,7 +150,28 @@ describe('reportPalette', () => {
     ])
   })
 
-  it('reports nothing for a palette.default that reads, is not its own, or is no hex color, nor other colors', () => {
+  it('reports a palette.default.main that is no hex color - a variable, a call, a name - as not measured', () => {
+    const text = [
+      CORE,
+      "import { kineticSurface } from './colors'",
+      'export const a = createTheme(darkTheme, {',
+      '  palette: { default: { main: kineticSurface[600], contrastText: kineticSurface[100] } },',
+      '})',
+      "export const b = createTheme(lightTheme, { palette: { default: { main: 'grey' } } })",
+      'export const c = createTheme(lightTheme, { palette: { default: { main: shade } } })',
+    ].join('\n')
+    expect(report(text)).toEqual([
+      {
+        line: 4,
+        detail:
+          '[PAL-001] `palette.default.main` is kineticSurface[600], which could not be measured: it is no hex color. Check by hand that it reads at 4.5:1 on background.default and background.paper.',
+      },
+      { line: 6, detail: expect.stringContaining("is 'grey', which could not be measured") },
+      { line: 7, detail: expect.stringContaining('is shade, which could not be measured') },
+    ])
+  })
+
+  it('reports nothing for a palette.default that reads or is not its own, nor other colors', () => {
     const text = [
       CORE,
       "import { defineTheme } from '@gild-ui/react/engine'",
@@ -160,8 +181,6 @@ describe('reportPalette', () => {
       "export const c = createTheme(lightTheme, { palette: { primary: { main: '#C4C4C4' } } })",
       'export const d = createTheme(lightTheme, { palette: { default: darkTheme.palette.default } })',
       'export const e = createTheme(lightTheme, { palette: darkTheme.palette })',
-      "export const f = createTheme(lightTheme, { palette: { default: { main: 'grey' } } })",
-      'export const g = createTheme(lightTheme, { palette: { default: { main: shade } } })',
       "export const h = createTheme(lightTheme, { palette: { default: { light: '#C4C4C4' } } })",
       "export const i = other(lightTheme, { palette: { default: { main: '#C4C4C4' } } })",
       "export const j = defineTheme({ background: { default: '#FFFFFF', paper: '#FFFFFF' }, palette: { default: { main: '#545454' } } })",

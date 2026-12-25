@@ -242,14 +242,18 @@ its own unless the app sets `agentRules: false`.
 ## How `migrate` works, and how to add a step
 
 `migrate` moves an app forward, from `@soroush.tech/design-system` 2.x or any released Gild UI
-version, to the latest version the command line carries (or `--to <version>`). It reuses init's
+version, to the latest version the command line carries (or `--to <version>`; with none, a
+prerelease command line moves the app to its own version, `defaultTarget` of `chain.ts`, as the release
+it leads to is not on npm yet). It reuses init's
 safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`,
 `applyPlans` (`applyPlan` for several plans, with one undo list) and the install command.
 
 1. **Detect** (`detectVersion.ts`, `detectStart`): the oldest version the app is on. A package's
-   version is the one in `node_modules/<package>/package.json`, or the lowest version of the range
-   in `package.json`, whichever is higher (an install behind `package.json` means the app was moved
-   and not installed yet, which keeps a second run a no-op). The steps are tried by `to.version`,
+   version is the lowest version of the range in `package.json`, or the one in
+   `node_modules/<package>/package.json` when that is later on the same line of releases (its major,
+   below 1.0 its minor); an install behind `package.json` means the app was moved and not installed
+   yet, which keeps a second run a no-op. An install on a later line than `package.json` asks for
+   stops the run before any step is chosen: the user installs first. The steps are tried by `to.version`,
    the earliest first, and a step's packages in its own order: the first step whose `from` matches a
    package the app lists is where the run starts, so an app on `@soroush.tech/design-system` 2.x
    and `@gild-ui/vue` 0.1 starts at 2.x, not 0.1. A step the app took is passed over: it lists the

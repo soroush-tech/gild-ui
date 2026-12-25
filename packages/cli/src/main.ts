@@ -1,4 +1,4 @@
-import { APP_PACKAGE } from './designSystemPackage'
+import { APP_PACKAGE, APP_PACKAGE_VERSION } from './designSystemPackage'
 import { parseArgs } from 'node:util'
 import { runCreate } from './create/create'
 import { LIBRARY_NAMES, type Library } from './create/libraries'
@@ -301,7 +301,16 @@ async function runCommandLine(
   if (command === 'migrate') {
     // Loaded only for migrate: its steps carry a source parser that init and create do not need.
     const { runMigrate } = await import('./migrate/migrate')
-    return runMigrate({ isConfirmed, isDryRun, isJson: Boolean(values.json), to: values.to }, io)
+    return runMigrate(
+      {
+        isConfirmed,
+        isDryRun,
+        isJson: Boolean(values.json),
+        to: values.to,
+        ownVersion: APP_PACKAGE_VERSION,
+      },
+      io
+    )
   }
   return runInit({ isConfirmed, isDryRun, scheme, tag }, io, designSystem)
 }

@@ -21,6 +21,11 @@ export const contrast = createTheme(lightTheme, {
 })
 export const brand = createTheme(lightTheme, { palette: { primary: { main: '#0A7A5A' } } })
 
+// A neutral of the app's own scale, no hex color: it cannot be measured.
+export const scaled = createTheme(darkTheme, {
+  palette: { default: { main: surfaces.ink, contrastText: surfaces.paper } },
+})
+
 // Surfaces of the app's own: the neutral cannot be measured on them.
 export const themes = defineThemes(
   {

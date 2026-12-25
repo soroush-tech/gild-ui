@@ -354,8 +354,11 @@ npx @gild-ui/cli migrate
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
 the latest version the command line knows, step by step: 2.x to Gild UI 0.1.0, then 0.2.0, then
 0.3.0, then 0.4.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
-of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from
-`node_modules`, or from the range in `package.json` - and starts from the oldest: an app that
+of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from the
+range in `package.json` (or the version in `node_modules` when it is later on the same line, as
+`0.3.2` for `^0.3.0`) - and starts from the oldest. When `node_modules` holds a later line than
+`package.json` asks for (`0.4.0-alpha.2` for `^0.3.0`, as after `package.json` and the lockfile were put
+back), it stops and asks you to run your install first: an app that
 lists `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1 takes the step to 0.1.0 first.
 An app that lists `@soroush.tech/design-system` 2.x and `@gild-ui/react` 0.1 or later has taken
 that step unless a file still imports a module of the old package: the step can keep the package,
@@ -384,6 +387,11 @@ version takes that step, since its changes are in the prerelease. With the steps
 | `0.3.0-alpha.1` | 0.2.0, 0.3.0        | `0.3.0-alpha.1`     |
 | `0.3.2`         | 0.2.0, 0.3.0        | `^0.3.2`            |
 | `0.4.0`         | 0.2.0, 0.3.0, 0.4.0 | `^0.4.0`            |
+
+With no `--to` the target is the latest version the command line carries, except on a prerelease
+of the command line: `@gild-ui/cli@alpha` at `0.4.0-alpha.4` moves the app to `0.4.0-alpha.4`, its own
+version, released with it, as `0.4.0` is not on npm until it ships, and says so; give `--to` for
+another.
 
 The ranges keep your style (see below), and a prerelease is written exactly. A version before the
 first step, or before the one the app is on, is refused: migrate moves an app forward only. An app
@@ -921,13 +929,15 @@ What it reports, with the file and the line:
   draw with no color of their own: the theme's `text.secondary` keeps the look of 0.3, which drew them in
   it, and its `palette.default.main` matches `lightTheme` and `darkTheme`.
 - **A theme's own `palette.default` that does not read as text** (`PAL-001`). 0.4 made `palette.default`
-  a color that reads as text: an outlined or a text Button, a MenuItem, the value of a field, a selected
-  Tab, and Checkbox, Radio and Switch given `color="default"` draw their text and icons in it. A theme that
+  a color that reads as text: a component whose color is `'default'` (given, or the theme's
+  `defaults.color`) draws its text and icons in it - an outlined or a text Button, a MenuItem, the value
+  of a field, a selected Tab, and Checkbox, Radio and Switch given `color="default"`. A theme that
   sets its own keeps it, and the surface tone of 0.3 (`#C4C4C4` on a light page) reads at 1.5:1. The step
   measures a `main` written as a hex color, in a literal theme given to `createTheme`, `defineThemes` or a
   platform's `defineTheme`, on the theme's `background.default` and `background.paper` - its own where it
   writes them as hex colors, else those of the `lightTheme` or `darkTheme` it is built on - and reports one
-  under 4.5:1 with each ratio, or one it could not measure (surfaces of the app's own). Give it a neutral
+  under 4.5:1 with each ratio, or one it could not measure: a `main` that is no hex color (a variable of
+  the app's own scale, `kineticSurface[600]`), or surfaces of the app's own. Give it a neutral
   darker than the surfaces in a light theme and lighter in a dark one, with a `contrastText` that reads at
   4.5:1 on its `main`, `light` and `dark`: `lightTheme` takes `#545454` and `#F2F2F2`, `darkTheme`
   `#B8B8B8` and `#1A1A1A`.
