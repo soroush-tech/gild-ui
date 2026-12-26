@@ -14,22 +14,26 @@
 // `palette` (createTheme merges it into the base's), importing `lightTheme` when the file does not.
 // What it cannot add cleanly - a theme with a spread of the app's own, which may set the group, a
 // `palette` of its own with no `default`, a group `switch` that becomes its `control`, or a file
-// whose code names `lightTheme` itself - is reported with the fix.
-import type { Node, ObjectExpression, Program, SpreadElement } from '@babel/types'
+// whose code names `lightTheme` itself - is reported with the fix. A theme on another theme of the
+// app (a `const` of its file, or a theme it imports from a file of the app by a relative path) whose
+// own `colorScheme` literal is not the scheme that theme resolves to (baseScheme.ts) takes the neutrals
+// of the other scheme too - a dark theme on a light one the step gave lightTheme's - and is reported
+// with the groups it does not set, never edited.
+import type { Identifier, Node, ObjectExpression, SpreadElement } from '@babel/types'
 import type { Change, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import {
   applyEdits,
   isSourceFile,
   lineAt,
-  parseSource,
   shiftLine,
   walk,
   type Edit,
 } from '../gild-ui-0.1.0/source'
 import { colorSchemeOf, propertyOf, trailingIndent, type Scheme } from '../gild-ui-0.3.0/skeleton'
-import { readBases, type BaseName } from './palette'
-import { readImports, themeObjects } from './scales'
+import { BaseSchemes, type Module, type Resolved } from './baseScheme'
+import type { BaseName } from './palette'
+import { themeObjects } from './scales'
 
 /** The code of the report items. */
 export const SCHEME_CODE = 'SCHEME-001'
@@ -83,11 +87,15 @@ class SchemePlan {
   /** The theme of each scheme the step imports, to import it once. */
   private readonly imported = new Set<BaseName>()
 
+  private readonly bases: ReadonlyMap<string, BaseName>
+
   constructor(
     private readonly text: string,
-    private readonly bases: ReadonlyMap<string, BaseName>,
-    private readonly program: Program
-  ) {}
+    private readonly module: Module,
+    private readonly schemes: BaseSchemes
+  ) {
+    this.bases = module.bases
+  }
 
   /** The theme of Gild UI `node` is (`darkTheme`), or, with `group`, whose group it reads (`lightTheme.text`). */
   private gildOf(node: Node, group?: string): BaseName | undefined {
@@ -126,7 +134,7 @@ class SchemePlan {
   /** Whether the code of the file names `name`: a binding of its own, a reference, a key or a type. */
   private isNamed(name: string): boolean {
     let isNamed = false
-    walk(this.program, (node) => {
+    walk(this.module.program, (node) => {
       if (node.type === 'Identifier' && node.name === name) isNamed = true
     })
     return isNamed
@@ -137,7 +145,7 @@ class SchemePlan {
     for (const [local, base] of this.bases) if (base === name) return local
     if (this.imported.has(name)) return name
     if (this.isNamed(name)) return undefined
-    const declaration = this.program.body.find(
+    const declaration = this.module.program.body.find(
       (statement) =>
         statement.type === 'ImportDeclaration' &&
         statement.source.value === CORE_THEME &&
@@ -191,11 +199,14 @@ class SchemePlan {
   }
 
   /** A theme written as a literal object, on `onBase` (`createTheme`'s first argument) or a theme it spreads. */
-  visitTheme(theme: ObjectExpression, onBase: BaseName | undefined) {
+  visitTheme(theme: ObjectExpression, onBase: Node | undefined) {
     const spreads = theme.properties.filter((member) => member.type === 'SpreadElement')
     const spread = spreads.findLast((member) => this.gildOf(member.argument) !== undefined)
-    const base = spread ? this.gildOf(spread.argument) : onBase
-    if (base === undefined) return
+    const base = spread ? this.gildOf(spread.argument) : onBase && this.gildOf(onBase)
+    if (base === undefined) {
+      this.visitOnApp(theme, spreads, onBase ?? spreads.at(-1)?.argument)
+      return
+    }
     const said = this.schemeOf(theme)
     if (said === undefined || said.scheme === SCHEME_OF[base]) return
     const target = THEME_OF[said.scheme]
@@ -216,6 +227,39 @@ class SchemePlan {
     if (written.length > 0) this.edits.push(this.insert(theme, spread, written))
   }
 
+  /**
+   * A theme on a theme of the app, `base` (`createTheme`'s first argument, else the theme it spreads),
+   * whose own `colorScheme` is not the scheme `base` resolves to: each group it does not set is reported.
+   * None when `base` is not a name, cannot be followed, or a spread of its own may set the groups.
+   */
+  private visitOnApp(theme: ObjectExpression, spreads: SpreadElement[], base: Node | undefined) {
+    if (base?.type !== 'Identifier') return
+    if (spreads.some((spread) => spread.argument !== base)) return
+    const scheme = colorSchemeOf(theme)
+    if (scheme === undefined) return
+    const resolved = this.schemes.ofName(this.module, base.name)
+    if (resolved === undefined || resolved.scheme === scheme) return
+    const target = THEME_OF[scheme]
+    const missing: { group: Group; offset: number }[] = []
+    // A group `switch` becomes its `control` (SEL-001).
+    if (!propertyOf(theme, 'control') && !propertyOf(theme, 'switch')) {
+      missing.push({ group: CONTROL, offset: theme.start! })
+    }
+    const palette = propertyOf(theme, 'palette')
+    if (!palette || !this.setsDefault(palette.value, target)) {
+      missing.push({ group: PALETTE_DEFAULT, offset: (palette ?? theme).start! })
+    }
+    for (const { group, offset } of missing) {
+      this.found.push({ offset, detail: this.onAppDetail(base, resolved, scheme, group) })
+    }
+  }
+
+  /** What a report of a theme on a theme of the app says: the two schemes, the group and its fix. */
+  private onAppDetail(base: Identifier, resolved: Resolved, scheme: Scheme, group: Group) {
+    const { name } = base
+    return `This theme on ${name}, a theme of the app that is ${resolved.scheme} (${resolved.how}), is ${scheme} (its colorScheme is '${scheme}') and sets no ${group.name}, so it takes ${name}'s, made for ${resolved.scheme} surfaces; the step did not add it, as its base is a theme of the app. ${group.fix(THEME_OF[scheme])}`
+  }
+
   /** The edit that writes `properties` in a theme: after the theme of Gild UI it spreads, else first; on lines of their own when the theme has its keys on lines. */
   private insert(theme: ObjectExpression, spread: SpreadElement | undefined, properties: string[]) {
     const { text } = this
@@ -232,26 +276,26 @@ class SchemePlan {
 }
 
 /** The groups of one source file's themes on the other scheme's theme, and what it leaves to a person, on the lines of the edited text. */
-function planFile(path: string, text: string): { edits: Edit[]; reports: Change[] } {
+function planFile(
+  path: string,
+  text: string,
+  schemes: BaseSchemes
+): { edits: Edit[]; reports: Change[] } {
   const none = { edits: [], reports: [] }
-  if (!text.includes(CORE_THEME) || !/\b(?:lightTheme|darkTheme)\b/.test(text)) return none
-  const ast = parseSource(path, text)
-  if (!ast) {
+  if (!text.includes('@gild-ui/')) return none
+  const module = schemes.module(path)
+  if (!module) {
+    if (!text.includes(CORE_THEME) || !/\b(?:lightTheme|darkTheme)\b/.test(text)) return none
     const message = `[PARSE] ${path} could not be read as source, so its themes on lightTheme or darkTheme were not looked at for the scheme they are: a light theme on darkTheme, or a dark one on lightTheme, sets the control and the palette.default of its own scheme by hand (control: lightTheme.control, palette: { ...its palette, default: lightTheme.palette.default }). The guide: ${GUIDE}`
     return { edits: [], reports: [{ kind: 'report', path, line: 1, code: 'PARSE', message }] }
   }
-  const { body } = ast.program
-  const bases = readBases(body)
-  if (bases.size === 0) return none
-  const { themes } = readImports(body)
-  const plan = new SchemePlan(text, bases, ast.program)
-  walk(ast.program, (node) => {
+  const plan = new SchemePlan(text, module, schemes)
+  walk(module.program, (node) => {
     if (node.type !== 'CallExpression' || node.callee.type !== 'Identifier') return
-    const imported = themes.get(node.callee.name)
+    const imported = module.themes.get(node.callee.name)
     if (imported === undefined) return
     const [first] = node.arguments
-    const onBase =
-      imported === 'createTheme' && first?.type === 'Identifier' ? bases.get(first.name) : undefined
+    const onBase = imported === 'createTheme' ? first : undefined
     for (const theme of themeObjects(node, imported)) {
       plan.visitTheme(theme, theme === first ? undefined : onBase)
     }
@@ -275,13 +319,21 @@ function planFile(path: string, text: string): { edits: Edit[]; reports: Change[
  */
 export function planScheme(app: MigrationApp, changes: Change[]): Change[] {
   const planned: Change[] = []
-  for (const path of app.listFiles().filter(isSourceFile)) {
-    const earlier = changes.find(
+  const files = app.listFiles()
+  const editOf = (path: string) =>
+    changes.find(
       (change): change is Extract<Change, { kind: 'edit' }> =>
         change.kind === 'edit' && change.path === path
     )
+  // A theme of the app another is built on is read as the step leaves it.
+  const schemes = new BaseSchemes(
+    new Set(files),
+    (path) => editOf(path)?.after ?? app.readFile(path)
+  )
+  for (const path of files.filter(isSourceFile)) {
+    const earlier = editOf(path)
     const text = earlier?.after ?? app.readFile(path)!
-    const { edits, reports } = planFile(path, text)
+    const { edits, reports } = planFile(path, text, schemes)
     if (edits.length > 0) {
       for (const change of changes) {
         if (change.kind === 'report' && change.path === path && change.line !== undefined) {

@@ -955,6 +955,24 @@ What it reports, with the file and the line:
   names `lightTheme` (or `darkTheme`) itself. Set `control: lightTheme.control` (its
   `color` the theme's `text.secondary` to keep the look of 0.3) and
   `palette: { ...its palette, default: lightTheme.palette.default }` - `darkTheme`'s in a dark theme.
+  Reported the same, and never edited: **a theme on another theme of your app whose scheme differs** - a
+  `colorScheme` literal of its own that is not the scheme its base comes to - with no `control` or
+  `palette.default` of its own. Its base is a theme of the same file (a `const` bound to a call of
+  `createTheme` or a platform's `defineTheme`) or one it imports from a file of your app by a relative
+  path, followed to a `colorScheme` literal or to `lightTheme` or `darkTheme`. A dark theme on your light
+  one takes the light neutrals (the ones the step writes in the light theme, or your own), and its labels
+  turn pale:
+
+  ```ts
+  const light = createTheme(darkTheme, { colorScheme: 'light' }) // given lightTheme's neutrals
+  const dark = createTheme(light, { colorScheme: 'dark' }) // reported
+  ```
+
+  Set `control: darkTheme.control` and `palette: { ...its palette, default: darkTheme.palette.default }`
+  in the dark theme (`lightTheme`'s in a light theme on a dark one). A base the step cannot follow - a
+  call, a module of a package or an alias, a file that is not there or does not parse, a `colorScheme`
+  that is not a literal - and a theme with a spread of its own besides its base are not reported.
+
 - **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, a `Tab`'s
   `secondaryAction`, the theme group `switch`, a `palette` or `color="default"`, that does not parse**
   (`PARSE`), left as it is.
@@ -966,5 +984,6 @@ imports the registry from `@gild-ui/react/next`, an app that reads a theme by th
 `useSwitchTheme`, one that follows the system, one whose tabs are given `secondaryAction` in React and
 Vue, one whose themes set and read the group `switch`, one whose themes keep the neutral of 0.3, one
 whose checkboxes, radios and switches are given `color="default"` in React and Vue, one whose themes
-on the other scheme's theme are given its neutrals or reported, and two that take
+on the other scheme's theme are given its neutrals or reported, one whose dark theme is built on its
+light one, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

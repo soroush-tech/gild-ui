@@ -20,6 +20,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `palette.ts`                      | A theme's own `palette.default` that does not read as text on its surfaces        |
 | `defaultColor.ts`                 | `color="default"` on Checkbox, Radio and Switch, `text.secondary` in 0.3          |
 | `scheme.ts`                       | A theme on the other scheme's Gild theme: its own neutrals written, or reported   |
+| `baseScheme.ts`                   | The scheme of a theme of the app another is built on, for `scheme.ts`             |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -166,7 +167,21 @@ rewrites no import for them.
   as a value or spread), where an insert would edit what the app wrote; a group `switch`, which becomes
   its `control` (`SEL-001`) and would clash with a new one; a file whose code names `lightTheme`
   itself, so the step cannot import it. A theme of its own scheme, one that sets `control` and
-  `palette.default` itself, and one on `baseTheme` or a theme of the app's own stay.
+  `palette.default` itself, and one on `baseTheme` stay. A theme on a theme of the app's own is
+  reported, never edited, where its own `colorScheme` literal is not the scheme of its base and it does
+  not set a group (a group `switch` counts as its `control`; `palette.default` as for a theme on
+  `lightTheme`): the dark theme of a chain, `createTheme(light, { colorScheme: 'dark' })`, takes the
+  light neutrals of `light`, which the step may just have written. Its base is `createTheme`'s first
+  argument, else the theme it spreads, and must be a name: a `const` of the file's top level, or a name
+  it imports from a file of the app by a relative path (`resolveRelative` of the step `gild-ui-0.1.0`),
+  exported there as `export const` or `export { local as name }`. `baseScheme.ts` follows it, through
+  every file of the app on the way, to a `colorScheme` literal (the last override of `createTheme` that
+  says one) or to `lightTheme` or `darkTheme`. The message names both schemes, how the base's is known
+  and the fix of the theme's own scheme (`control: darkTheme.control`,
+  `palette: { ...its palette, default: darkTheme.palette.default }`). A base it cannot follow - a call,
+  a module of a package or an alias, a file that is not there or does not parse, a name it does not
+  export, a `colorScheme` that is not a literal or that a spread may set, a cycle - and a theme with a
+  spread of its own besides its base, which may set the groups, have no report.
 - **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`,
   `useSwitchTheme` and Gild UI, a `Tab`'s `secondaryAction`, the theme group `switch` and Gild UI, a
   `palette` and Gild UI, or `color` and `default` and Gild UI, or `@gild-ui/core/theme` and `lightTheme` or `darkTheme`, and
@@ -207,7 +222,11 @@ app whose light theme on `darkTheme` takes `lightTheme`'s surfaces and text (the
 given both groups, whose dark theme on `lightTheme`, known by its text, is given its selection controls and
 reported for the neutral its own `palette` lacks, beside a theme that sets both and a light theme on
 `lightTheme` (left), and a file that imports `darkTheme` alone, to which `lightTheme` is added; the light
-theme of `from-2x` is given both too; `scheme.test.ts` holds every other shape. `step.test.ts` runs
+theme of `from-2x` is given both too. `scheme-chain` is the studio's chain: a light theme on
+`darkTheme` (given both groups) in one file and a dark theme on it in another, which imports it
+(reported, both groups), the same chain in one file, beside a chain of one scheme, a dark theme on the
+light one that sets both groups, and bases the step cannot follow (a call, an alias, a missing file),
+left; `scheme.test.ts` and `baseScheme.test.ts` hold every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest

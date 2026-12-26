@@ -333,3 +333,109 @@ describe('a theme on the other scheme of Gild UI', () => {
     expect(inventory.map(({ id }) => id)).not.toContain(SCHEME_CODE)
   })
 })
+
+/** The changes of an app of these source files. */
+const planApp = (files: Record<string, string>): Change[] =>
+  planScheme(
+    {
+      packageJson: {},
+      packageManager: FIXTURE_PM,
+      readFile: (file) => files[file],
+      listFiles: () => Object.keys(files),
+    },
+    []
+  )
+
+const ON_APP = 'its base is a theme of the app'
+
+describe('a theme on another theme of the app', () => {
+  it("reports the groups a dark theme on the app's light theme does not set, and fixes the light one", () => {
+    const changes = plan(
+      [
+        CORE,
+        "const light = createTheme(darkTheme, { colorScheme: 'light' })",
+        'export const dark = createTheme(light, {',
+        "  colorScheme: 'dark',",
+        '  text: darkTheme.text,',
+        '})',
+        '',
+      ].join('\n')
+    )
+    const [edit, ...rest] = changes
+    expect(edit.kind === 'edit' && edit.after.split('\n')[1]).toBe(
+      "const light = createTheme(darkTheme, { control: lightTheme.control, palette: { default: lightTheme.palette.default }, colorScheme: 'light' })"
+    )
+    expect(reportsOf(rest)).toEqual([
+      { line: 3, group: 'control', reason: ON_APP },
+      { line: 3, group: 'palette.default', reason: ON_APP },
+    ])
+    const [control, palette] = rest
+    expect(control).toMatchObject({ kind: 'report', path: PATH, code: SCHEME_CODE })
+    expect(control.kind === 'report' && control.message).toMatch(
+      /^\[SCHEME-001\] This theme on light, a theme of the app that is light \(its colorScheme is 'light'\), is dark \(its colorScheme is 'dark'\) and sets no control, so it takes light's, made for light surfaces; the step did not add it, as its base is a theme of the app\. Checkbox, Radio and Switch draw their label and lines in control\.color, and a switch that is off its track in control\.track: give the theme control: darkTheme\.control, or, to keep the look of 0\.3, which drew them in text\.secondary, \{ \.\.\.darkTheme\.control, color: <its text\.secondary> \}\. The guide: /
+    )
+    expect(palette.kind === 'report' && palette.message).toMatch(
+      /give the theme palette: \{ \.\.\.its palette, default: darkTheme\.palette\.default \}\. The guide: /
+    )
+  })
+
+  it('follows a theme imported from a file of the app, and a theme a platform defineTheme spreads', () => {
+    const changes = planApp({
+      'src/light.ts': `${CORE}\nexport const light = createTheme(lightTheme, { name: 'brand' })\n`,
+      'src/dark.ts': [
+        "import { createTheme } from '@gild-ui/core/theme'",
+        "import { defineTheme } from '@gild-ui/react/engine'",
+        "import { light } from './light'",
+        "export const dark = createTheme(light, { colorScheme: 'dark', palette: { primary: { main: '#7FD1B9' } } })",
+        "export const dim = defineTheme({ ...light, colorScheme: 'dark', control: { color: '#B8B8B8', track: '#707070', thumb: '#FFFFFF' } })",
+        '',
+      ].join('\n'),
+    })
+    expect(
+      changes.every((change) => change.kind === 'report' && change.path === 'src/dark.ts')
+    ).toBe(true)
+    expect(reportsOf(changes)).toEqual([
+      { line: 4, group: 'control', reason: ON_APP },
+      { line: 4, group: 'palette.default', reason: ON_APP },
+      { line: 5, group: 'palette.default', reason: ON_APP },
+    ])
+    expect(changes[0].kind === 'report' && changes[0].message).toContain(
+      'This theme on light, a theme of the app that is light (it is built on lightTheme), is dark'
+    )
+  })
+
+  it('leaves a chain of one scheme, a theme that sets both groups, and a base it cannot follow or keys a spread may set', () => {
+    expect(
+      plan(
+        [
+          CORE,
+          "import { brand } from '@brand/themes'",
+          "const light = createTheme(lightTheme, { colorScheme: 'light' })",
+          "createTheme(light, { colorScheme: 'light', name: 'dusk' })",
+          "createTheme(light, { colorScheme: 'dark', control: darkTheme.control, palette: { default: darkTheme.palette.default } })",
+          "createTheme(light, { colorScheme: 'dark', switch: { thumb: '#FFFFFF' }, palette: { ...darkTheme.palette } })",
+          "createTheme(light, { colorScheme: 'dark', control: darkTheme.control, palette: darkTheme.palette })",
+          "createTheme(light, { ...shared, colorScheme: 'dark' })",
+          "createTheme(light, { name: 'unsaid' })",
+          "createTheme(createTheme(lightTheme, {}), { colorScheme: 'dark' })",
+          "createTheme(brand, { colorScheme: 'dark' })",
+          "createTheme(unknown, { colorScheme: 'dark' })",
+          '',
+        ].join('\n')
+      )
+    ).toEqual([])
+    // A file that names no theme of Gild UI is read for a chain too, and one with no theme function left.
+    expect(
+      planApp({
+        'src/a.ts': "import { Box } from '@gild-ui/react/Box'\n",
+        'src/b.ts': 'export {}\n',
+      })
+    ).toEqual([])
+    expect(
+      planApp({
+        'src/broken.ts':
+          "import { createTheme } from '@gild-ui/core/theme'\ncreateTheme(light, {\n",
+      })
+    ).toEqual([])
+  })
+})

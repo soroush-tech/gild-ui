@@ -66,7 +66,7 @@ declare module ${quote}${STYLED_SYSTEM}${quote} {
 `
 
 /** The file of the app a relative specifier names, as the bundler finds it, or `undefined`. */
-function resolveRelative(files: ReadonlySet<string>, from: string, specifier: string) {
+export function resolveRelative(files: ReadonlySet<string>, from: string, specifier: string) {
   const base = posix.join(posix.dirname(from), specifier)
   const stem = base.replace(/\.[cm]?jsx?$/, '')
   return ['', '.ts', '.tsx', '.mts', '.cts', '/index.ts', '/index.tsx']
