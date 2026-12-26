@@ -1,4 +1,4 @@
-import { useContext, type MouseEvent, type ReactNode } from 'react'
+import { useContext, useRef, type MouseEvent, type ReactNode } from 'react'
 import { Linking } from 'react-native'
 import { at, state } from '@umber-style/react-native'
 import {
@@ -17,7 +17,7 @@ import { TabIndexContext, useTabsContext } from '@gild-ui/react-core/Tabs/TabsCo
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
 import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
 import { Icon } from '../Icon'
-import { TabLayoutContext, type TabLayoutEvent } from './TabLayoutContext'
+import { TabLayoutContext, type Layout, type TabLayoutEvent } from './TabLayoutContext'
 
 // The phone's Tab, over the same props as the web's: a platform `Pressable`, a `tab` to the screen
 // reader with `aria-selected` (in a navigation, a `button` - a `link` with `href` - marked selected
@@ -89,7 +89,7 @@ const TabLabel = styled('button', {
   slot: 'label',
   label: 'TabLabel',
   shouldForwardProp: tabShouldForwardProp,
-})<Look>(({
+})<Look & { onLayout?: (event: TabLayoutEvent) => void }>(({
   theme,
   color,
   sizeToken,
@@ -200,6 +200,13 @@ export function Tab({
   const dp = useDefaultProps('Tab')
   const tabs = useTabsContext()
   const report = useContext(TabLayoutContext)
+  // Where the box was laid out in the list and the tab in the box, told together as either changes.
+  const box = useRef<Layout | null>(null)
+  const tabBox = useRef<Layout | null>(null)
+  const tell = () => {
+    if (box.current)
+      report(value, { ...box.current, ...(tabBox.current && { label: tabBox.current }) })
+  }
   const index = useContext(TabIndexContext)
   const value = valueProp ?? index
   const isSelected = tabs.selectedValue === value
@@ -273,7 +280,10 @@ export function Tab({
     <TabRoot
       {...look}
       {...mergeOverrides(slotProps?.root, { style, className })}
-      onLayout={(event: TabLayoutEvent) => report(value, event.nativeEvent.layout)}
+      onLayout={(event: TabLayoutEvent) => {
+        box.current = event.nativeEvent.layout
+        tell()
+      }}
     >
       <TabLabel
         {...mergeOverrides(slotProps?.label)}
@@ -287,6 +297,10 @@ export function Tab({
         disabled={disabled}
         onClick={handlePress}
         onFocus={handleFocus}
+        onLayout={(event: TabLayoutEvent) => {
+          tabBox.current = event.nativeEvent.layout
+          tell()
+        }}
         {...(hasMenu ? { onLongPress: openMenu } : {})}
       >
         {isIconFirst && iconSlot}

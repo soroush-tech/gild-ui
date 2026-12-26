@@ -187,6 +187,26 @@ describe('Tabs', () => {
     expect(stretch()).toEqual({ start: 0, length: 80 })
   })
 
+  it('spans the selected tab itself, not the buttons beside it in its box, once the tab is laid out', () => {
+    // Until the tab tells where it sits in its box, the line spans the box (the cases above).
+    renderThemed(
+      row({ defaultValue: 'b', onTabClose: () => {} }, [
+        tab('a'),
+        tab('b', { closeLabel: 'Close b', contextMenuItems: [{ label: 'Rename' }] }),
+      ])
+    )
+    layOut('a-box', 0, 80)
+    layOutList()
+    // A tab laid out before its box tells nothing yet.
+    layOut('b', 1, 100, 1, 38)
+    expect(() => hostProps('indicator')).toThrow()
+    layOut('b-box', 80, 160)
+    expect(stretch()).toEqual({ start: 81, length: 100 })
+    // A new place of the box keeps the tab's place in it.
+    layOut('b-box', 90, 160)
+    expect(stretch()).toEqual({ start: 91, length: 100 })
+  })
+
   it('keeps its move as it is right to left: the tab is told from the left, and the box is the same from either side', () => {
     // Neither the `rtl()` plugin under a Direction, which flips a translation, nor the platform, which
     // never mirrors a transform, turns the move.

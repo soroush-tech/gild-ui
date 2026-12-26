@@ -144,42 +144,45 @@ const TabsList = styled('div', {
 )
 
 // The underline under the selected tab (beside it, down a column): a view as long as the list, moved
-// and stretched over the tab by a transform alone, which lays nothing out again on a frame.
+// and stretched over the tab by a transform alone, which lays nothing out again on a frame. Its
+// transition is in the object style, so the binding draws an animated view from the first render.
 const TabsIndicator = styled('div', {
   name: 'Tabs',
   slot: 'indicator',
   label: 'TabsIndicator',
   shouldForwardProp: (prop: string) => tabsShouldForwardProp(prop) && prop !== 'move',
-})<RowLook & { move: TabsIndicatorMove }>(({
-  theme,
-  color,
-  orientation,
-  move: { shift, scale },
-}: Styled<RowLook & { move: TabsIndicatorMove }>) => {
-  const thickness = theme.borderWidths.base
-  const base = {
-    position: 'absolute' as const,
-    backgroundColor: theme.palette[color].main,
+})<RowLook & { move: TabsIndicatorMove }>(
+  {
+    position: 'absolute',
     ...transition({ property: 'transform', duration: 150, easing: 'ease' }),
+  },
+  ({
+    theme,
+    color,
+    orientation,
+    move: { shift, scale },
+  }: Styled<RowLook & { move: TabsIndicatorMove }>) => {
+    const thickness = theme.borderWidths.base
+    const base = { backgroundColor: theme.palette[color].main }
+    return orientation === 'vertical'
+      ? {
+          ...base,
+          top: 0,
+          bottom: 0,
+          end: 0,
+          width: thickness,
+          transform: keep([{ translateY: shift }, { scaleY: scale }] as never),
+        }
+      : {
+          ...base,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: thickness,
+          transform: keep([{ translateX: shift }, { scaleX: scale }] as never),
+        }
   }
-  return orientation === 'vertical'
-    ? {
-        ...base,
-        top: 0,
-        bottom: 0,
-        end: 0,
-        width: thickness,
-        transform: keep([{ translateY: shift }, { scaleY: scale }] as never),
-      }
-    : {
-        ...base,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        height: thickness,
-        transform: keep([{ translateX: shift }, { scaleX: scale }] as never),
-      }
-})
+)
 
 // The row's own content keeps a space between itself and the tabs, along the row or down a column.
 const contentStyles =
@@ -367,6 +370,16 @@ export function Tabs({
     setLayouts((before) => new Map(before).set(value, layout))
   }, [])
   const selectedLayout = selectedValue === null ? undefined : layouts.get(selectedValue)
+  // The indicator spans the selected tab itself, not the buttons beside it in its box; the whole box
+  // until the tab is laid out.
+  const line = selectedLayout?.label
+    ? {
+        x: selectedLayout.x + selectedLayout.label.x,
+        y: selectedLayout.y + selectedLayout.label.y,
+        width: selectedLayout.label.width,
+        height: selectedLayout.label.height,
+      }
+    : selectedLayout
   // How long the list is laid out, along the row: the indicator's box, which its move stretches.
   const [room, setRoom] = useState(0)
 
@@ -433,14 +446,14 @@ export function Tabs({
           {child}
         </TabIndexContext.Provider>
       ))}
-      {variant === 'underline' && selectedLayout && room > 0 && (
+      {variant === 'underline' && line && room > 0 && (
         <TabsIndicator
           {...mergeOverrides(slotProps?.indicator)}
           {...look}
           move={
             isVertical
-              ? tabsIndicatorMove(selectedLayout.y, selectedLayout.height, room)
-              : tabsIndicatorMove(selectedLayout.x, selectedLayout.width, room)
+              ? tabsIndicatorMove(line.y, line.height, room)
+              : tabsIndicatorMove(line.x, line.width, room)
           }
           aria-hidden
         />
