@@ -4,11 +4,10 @@ import { tabCatalog } from '@gild-ui/core/catalog/entries'
 import { tabArgs, tabArgTypes, tabControls } from '@gild-ui/shared/stories/Tab'
 import { exampleArgs, storyComponent } from '../testing/stories/renderExample'
 import { tabIconPositionTokens } from '../testing/stories/storiesOptions'
-import { tabMenu } from '../testing/stories/tabsStories'
+import { expect, userEvent, within } from 'storybook/test'
 import { Flex } from '../Flex'
 import { Icon, icons, type IconName, type IconProps } from '../Icon'
-import { MenuDivider } from '../Menu'
-import { MenuItem } from '../MenuItem'
+import type { MenuItemData } from '../Menu'
 import { Typography } from '../Typography'
 import { Tabs } from './Tabs'
 import { Tab } from './Tab'
@@ -106,26 +105,35 @@ export const WithIcon: Story = {
   }),
 }
 
-const canvasRows = () => [
-  h(MenuItem, { value: 'rename' }, () => 'Rename...'),
-  h(MenuItem, { value: 'duplicate' }, () => 'Duplicate'),
-  h(MenuDivider),
-  h(MenuItem, { value: 'close' }, () => 'Close'),
+const canvasActions: MenuItemData[] = [
+  { value: 'rename', label: 'Rename...' },
+  { value: 'duplicate', label: 'Duplicate' },
+  { type: 'divider' },
+  { value: 'close', label: 'Close' },
 ]
 
-// The tab's own menu, opened from its secondary action - its keys stay the menu's.
-export const SecondaryAction: Story = {
+// The tab's own menu: from its button beside it, the pointer's, or from the focused tab with
+// Shift+F10 or the context-menu key. The row draws it after the tablist, which owns tabs alone; here it
+// is opened from the keyboard.
+export const ContextMenu: Story = {
+  args: { contextMenuLabel: 'Canvas actions' },
   render: (args: Args) => ({
     render: () =>
       h(
         Tabs,
         { 'aria-label': 'Views', defaultValue: 'canvas', variant: 'boxed', size: 'sm' },
         () => [
-          argsTab(args, { secondaryAction: tabMenu('Canvas options', canvasRows) }),
+          argsTab({ ...args, contextMenuItems: canvasActions }),
           h(Tab, { value: 'system', label: 'Design system' }),
         ]
       ),
   }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    canvas.getByRole('tab', { name: 'Canvas' }).focus()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    await expect(await canvas.findByRole('menu', { name: 'Canvas actions' })).toBeVisible()
+  },
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -374,8 +382,6 @@ const wrappedTabs = () => [
   ),
 ]
 
-const renameRow = () => h(MenuItem, { value: 'rename' }, () => 'Rename...')
-
 export const IconsWithEveryState: Story = {
   parameters: fixed,
   render: () => ({
@@ -427,22 +433,21 @@ export const IconsWithEveryState: Story = {
             ]
           )
         ),
-        scenario('secondaryAction - a menu, with an icon', () =>
+        scenario('contextMenuItems - a menu, with an icon', () =>
           h(
             Tabs,
-            {
-              'aria-label': 'Secondary action with icons',
-              variant: 'boxed',
-              defaultValue: 'light',
-            },
+            { 'aria-label': 'A menu with icons', variant: 'boxed', defaultValue: 'light' },
             () => [
               h(
                 Tab,
-                { value: 'light', label: 'Light', iconPosition: 'start' },
                 {
-                  icon: icon('visibility', 'sm'),
-                  secondaryAction: tabMenu('Light options', renameRow),
-                }
+                  value: 'light',
+                  label: 'Light',
+                  iconPosition: 'start',
+                  contextMenuItems: [{ value: 'rename', label: 'Rename...' }],
+                  contextMenuLabel: 'Light actions',
+                },
+                { icon: icon('visibility', 'sm') }
               ),
               h(Tab, { value: 'dark', label: 'Dark' }, { icon: icon('visibility', 'sm') }),
             ]

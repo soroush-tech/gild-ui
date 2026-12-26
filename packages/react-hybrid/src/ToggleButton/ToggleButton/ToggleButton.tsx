@@ -1,28 +1,26 @@
 'use client'
 
-import { useContext, type ComponentType, type MouseEvent } from 'react'
+import { useContext, type MouseEvent } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
   toggleButtonColors,
   toggleButtonShouldForwardProp,
 } from '@gild-ui/shared/styles/ToggleButton'
 import { isToggleValueSelected } from '@gild-ui/shared/styles/ToggleButtonGroup'
-import { ButtonFrame } from '../../Button/ButtonFrame'
-import { ButtonRoot } from '../../Button/buttonParts'
-import { ButtonGroupContext } from '../../ButtonGroup/ButtonGroupContext'
-import { alpha, useTheme } from '../../engine/styleEngine'
-import { styled } from '../../style/styled'
+import { ButtonFrame } from '#src/Button/ButtonFrame'
+import { ButtonRoot } from '#src/Button/buttonParts'
+import { ButtonGroupContext } from '#src/ButtonGroup/ButtonGroupContext'
+import { alpha, useTheme } from '#src/engine/styleEngine'
+import { styled } from '#src/style/styled'
 import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
 import { toggleButtonStyles, type ToggleButtonStyleProps } from '../ToggleButton.styles'
-import type { ToggleButtonProps } from '../../../../react/src/ToggleButton/ToggleButton/ToggleButton.types'
+import type { ToggleButtonProps } from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'
 
 const ToggleButtonRoot = styled(ButtonRoot, {
   name: 'ToggleButton',
   label: 'ToggleButton',
   shouldForwardProp: toggleButtonShouldForwardProp,
-})<ToggleButtonStyleProps>(...toggleButtonStyles) as unknown as ComponentType<
-  Record<string, unknown>
->
+})<ToggleButtonStyleProps>(...toggleButtonStyles)
 
 /**
  * An outlined `Button` that is on or off, in the colours of its state: `aria-pressed` on the web, a
@@ -46,12 +44,7 @@ export function ToggleButton({
   const selected = isSelected ?? isToggleValueSelected(value, group.value)
   const resolvedColor = color ?? buttonGroup.color ?? themeDefault(theme, 'neutralColor', 'default')
   // The colour of its text and icons on a phone; the shared colours read the theme's colours alone.
-  const { text } = toggleButtonColors(
-    theme as unknown as Parameters<typeof toggleButtonColors>[0],
-    resolvedColor,
-    selected,
-    alpha
-  )
+  const { text } = toggleButtonColors(theme, resolvedColor, selected, alpha)
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event)

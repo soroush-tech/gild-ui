@@ -1,19 +1,19 @@
 'use client'
 
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { type Theme } from '@gild-ui/shared/theme/themes'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { useTabsValue } from '../TabsValueContext'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTabsValue } from '@gild-ui/react-core/Tabs/TabsValueContext'
 import { getPanelId, getTabId } from '@gild-ui/shared/dom/tabs'
 import {
   tabPanelShouldForwardProp,
   tabPanelStyles,
   tabPanelSystemProps,
 } from '@gild-ui/shared/styles/TabPanel'
-import type { TabPanelProps } from './TabPanel.types'
+import type { TabPanelProps } from '@gild-ui/react-core/Tabs/TabPanel/TabPanel.types'
 
-export type { TabPanelProps } from './TabPanel.types'
+export type { TabPanelProps } from '@gild-ui/react-core/Tabs/TabPanel/TabPanel.types'
 
 const TabPanelRoot = styled('div', {
   name: 'TabPanel',

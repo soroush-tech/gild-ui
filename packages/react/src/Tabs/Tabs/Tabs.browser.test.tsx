@@ -1,15 +1,15 @@
 import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { Tabs, type TabsProps } from './Tabs'
 import { Tab } from '../Tab'
 import { TabContext } from '../TabContext'
 import { TabList } from '../TabList'
 import { TabPanel } from '../TabPanel'
-import { themeWith } from '../../utils/test/themeWith'
+import { themeWith } from '#src/utils/test/themeWith'
 
 // The indicator is measured from real layout, which jsdom doesn't have.
 
@@ -24,8 +24,8 @@ describe('Tabs in a browser', () => {
       </Tabs>
     )
     const under = (name: string) => {
-      // Under the whole tab - its box, the label and its own controls.
-      const tab = screen.getByRole('tab', { name }).parentElement!.getBoundingClientRect()
+      // Under the tab itself, its label.
+      const tab = screen.getByRole('tab', { name }).getBoundingClientRect()
       const line = indicator().getBoundingClientRect()
       expect(Math.round(line.left)).toBe(Math.round(tab.left))
       expect(Math.round(line.width)).toBe(Math.round(tab.width))
@@ -36,6 +36,51 @@ describe('Tabs in a browser', () => {
     await userEvent.keyboard('{ArrowLeft}')
     expect(screen.getByRole('tab', { name: 'Canvas' })).toHaveFocus()
     await vi.waitFor(() => under('Canvas'))
+  })
+
+  it('spans the label alone of a tab with a menu and a close button, not the buttons beside it', async () => {
+    renderWithTheme(
+      <Tabs aria-label="Files" defaultValue="readme" onTabClose={() => {}}>
+        <Tab
+          value="readme"
+          label="README.md"
+          closeLabel="Close README.md"
+          contextMenuItems={[{ label: 'Rename' }]}
+          contextMenuLabel="README.md actions"
+        />
+        <Tab value="notes" label="Notes" />
+      </Tabs>
+    )
+    const label = screen.getByRole('tab', { name: 'README.md' })
+    // The buttons beside the label are hidden from assistive technology too: the line by its class.
+    const line = () =>
+      screen.getByRole('tablist').querySelector<HTMLElement>('[class*="TabsIndicator"]')!
+    await vi.waitFor(() => {
+      const tab = label.getBoundingClientRect()
+      const box = line().getBoundingClientRect()
+      expect(Math.round(box.left)).toBe(Math.round(tab.left))
+      expect(Math.round(box.width)).toBe(Math.round(tab.width))
+    })
+    // The root is wider: the menu's button and the close button are beside the label.
+    const root = label.parentElement!.getBoundingClientRect()
+    expect(root.width).toBeGreaterThan(label.getBoundingClientRect().width + 10)
+  })
+
+  it('places the line again when the selected label changes size with no render', async () => {
+    renderWithTheme(
+      <Tabs aria-label="Views" defaultValue="canvas">
+        <Tab value="canvas" label="Canvas" />
+        <Tab value="system" label="Design system" />
+      </Tabs>
+    )
+    const label = screen.getByRole('tab', { name: 'Canvas' })
+    const width = () => Math.round(indicator().getBoundingClientRect().width)
+    await vi.waitFor(() => expect(width()).toBe(Math.round(label.getBoundingClientRect().width)))
+    const before = width()
+    // A late web font, as the page sees it: the label grows, and React renders nothing.
+    label.style.letterSpacing = '4px'
+    await vi.waitFor(() => expect(width()).toBe(Math.round(label.getBoundingClientRect().width)))
+    expect(width()).toBeGreaterThan(before)
   })
 
   it('puts the tabs that no longer fit in the menu as the row narrows, and back as it widens', async () => {

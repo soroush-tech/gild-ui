@@ -2,14 +2,16 @@ import { forwardRef, type ForwardedRef } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { get, space } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { nativeShadow } from '../Paper/elevation'
+import { IconToneContext } from '../Icon/IconTone'
 import { fabLabelShouldForwardProp, fabShouldForwardProp } from '@gild-ui/shared/styles/Fab'
 import type { FabVariant } from '@gild-ui/shared/props/Fab'
 import type { ButtonColor, ButtonSize } from '@gild-ui/shared/props/Button'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { FabProps } from '../../../react/src/Fab/Fab.types'
+import type { FabProps } from '@gild-ui/react-core/Fab/Fab.types'
 
 // The phone's Fab, over the same props as the web's: a platform `Pressable` with the look of a
 // contained button - the web's fab is a `Button` - as tall as an avatar of its size, raised on the
@@ -110,6 +112,15 @@ const FabContent = styled('span', { label: 'FabContent', shouldForwardProp: isTe
 
 const FabLabelText = styled('span', { name: 'Fab', slot: 'labelText', label: 'FabLabelText' })()
 
+// A circular fab's icon, in a view: inside a `Text`, iOS sets a view on the text's baseline, below the
+// middle of the fab.
+const FabIconContent = styled('div', { label: 'FabIconContent' })({
+  alignItems: 'center',
+  justifyContent: 'center',
+})
+
+const isText = (node: unknown) => typeof node === 'string' || typeof node === 'number'
+
 /**
  * A floating action button: the one main action of a screen, circular - its icon - or extended, a
  * pill with a label. Where it floats is the screen's: no position is built in. A fab with no text -
@@ -131,6 +142,7 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
   }: Readonly<FabProps>,
   ref: ForwardedRef<HTMLButtonElement>
 ) {
+  const theme = useTheme()
   const dp = useDefaultProps('Fab')
   const variant = variantProp ?? dp.variant ?? 'circular'
   const color = colorProp ?? dp.color ?? 'primary'
@@ -138,36 +150,38 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
   const isExtended = variant === 'extended'
   const isFolded = isExtended && isCollapsed
   const isNamed = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined
-  const name =
-    isFolded && !isNamed && (typeof children === 'string' || typeof children === 'number')
-      ? String(children)
-      : undefined
+  const name = isFolded && !isNamed && isText(children) ? String(children) : undefined
   const label = (
     <FabLabel color={color} size={size} {...mergeOverrides(slotProps?.label)}>
       <FabLabelText {...mergeOverrides(slotProps?.labelText)}>{children}</FabLabelText>
     </FabLabel>
   )
+  // An icon given `color="inherit"` takes the color of the fab's text, its contrast color.
   return (
-    <FabRoot
-      ref={ref}
-      role="button"
-      fabVariant={variant}
-      isCollapsed={isFolded}
-      color={color}
-      size={size}
-      disabled={disabled}
-      aria-label={name}
-      {...rest}
-      {...mergeOverrides(slotProps?.root, { style, className })}
-    >
-      {isExtended && startIcon != null && <FabIcon>{startIcon}</FabIcon>}
-      {isExtended ? (
-        !isFolded && label
-      ) : (
-        <FabContent color={color} size={size}>
-          {children}
-        </FabContent>
-      )}
-    </FabRoot>
+    <IconToneContext.Provider value={theme.palette[color].contrastText}>
+      <FabRoot
+        ref={ref}
+        role="button"
+        fabVariant={variant}
+        isCollapsed={isFolded}
+        color={color}
+        size={size}
+        disabled={disabled}
+        aria-label={name}
+        {...rest}
+        {...mergeOverrides(slotProps?.root, { style, className })}
+      >
+        {isExtended && startIcon != null && <FabIcon>{startIcon}</FabIcon>}
+        {isExtended ? (
+          !isFolded && label
+        ) : isText(children) ? (
+          <FabContent color={color} size={size}>
+            {children}
+          </FabContent>
+        ) : (
+          <FabIconContent>{children}</FabIconContent>
+        )}
+      </FabRoot>
+    </IconToneContext.Provider>
   )
 })

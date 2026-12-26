@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, type ComponentType } from 'react'
+import { useContext, type TdHTMLAttributes, type ThHTMLAttributes } from 'react'
 import { border, space, system, typography } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { resolveTableCell, tableCellShouldForwardProp } from '@gild-ui/shared/styles/TableCell'
@@ -12,9 +12,15 @@ import { onWeb, systemParsers } from '../style/systemProps'
 import { tableCellStyles, type TableCellStyleProps } from './Table.styles'
 import { TableContext, TableSectionContext } from './TableContext'
 import { TableLookContext } from './TableLook'
-import type { TableCellProps } from '../../../react/src/Table/TableCell/TableCell.types'
+import type { TableCellProps } from '@gild-ui/react-core/Table/TableCell/TableCell.types'
 
 const OWN = new Set(['span', 'rowAlign', 'dividerColor'])
+
+/** What a cell's element takes beyond a view's: a header's `scope`, its span, its sort to a phone's screen reader. */
+type CellElementProps = Pick<ThHTMLAttributes<HTMLTableCellElement>, 'scope'> &
+  Pick<TdHTMLAttributes<HTMLTableCellElement>, 'colSpan'> & {
+    accessibilityValue?: { text: string }
+  }
 
 const CellRoot = styled(BaseView, {
   name: 'TableCell',
@@ -34,7 +40,7 @@ const CellRoot = styled(BaseView, {
     ]),
     ...onWeb([typography, system({ color: { property: 'color', scale: 'text' } })]),
   ],
-})<TableCellStyleProps>(tableCellStyles) as unknown as ComponentType<Record<string, unknown>>
+})<TableCellStyleProps & CellElementProps>(tableCellStyles)
 
 /** The role of a cell to a phone's screen reader: the web's is its tag's (`th` with its `scope`, `td`). */
 const roleOf = (isHead: boolean, scope: string | undefined) => {

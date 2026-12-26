@@ -1,6 +1,6 @@
-import { drawing } from '../../test/drawing'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { drawing } from '#root/test/drawing'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import { BaseCircle, BaseLine, BasePath, BasePolyline, BaseRect, BaseSvg } from './Svg'
 

@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref } from 'vue'
-import { darkTheme } from '@gild-ui/core/theme'
 import { transferListCatalog } from '@gild-ui/core/catalog/entries'
 import { transferListArgTypes, transferListControls } from '@gild-ui/shared/stories/TransferList'
 import type { ThemeComponents } from '..'
@@ -11,7 +10,7 @@ import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
 import { Typography } from '../Typography'
 import { View } from '../View'
-import { ThemeProvider } from '../ThemeProvider'
+import { WithComponents } from '../testing/stories/storiesTheme'
 import { TransferList } from './TransferList'
 import type { TransferListProps, TransferListValue } from './TransferList.types'
 
@@ -157,27 +156,24 @@ export const RightToLeft: Story = {
 }
 
 const customized = {
-  ...darkTheme,
-  components: {
-    TransferList: {
-      defaultProps: {
-        shouldShowMoveAll: true,
-        hasSelectAll: true,
-        moveAllRightLabel: 'Move all right',
-        moveAllLeftLabel: 'Move all left',
-        color: 'secondary',
-      },
-      styleOverrides: { items: { height: '8rem' } },
+  TransferList: {
+    defaultProps: {
+      shouldShowMoveAll: true,
+      hasSelectAll: true,
+      moveAllRightLabel: 'Move all right',
+      moveAllLeftLabel: 'Move all left',
+      color: 'secondary',
     },
-  } satisfies ThemeComponents,
-}
+    styleOverrides: { items: { height: '8rem' } },
+  },
+} satisfies ThemeComponents
 
-// Through the theme: every list's buttons, header and color, and any part's style.
+// Through the theme of the page: every list's buttons, header and color, and any part's style.
 export const Customized: Story = {
   parameters: { controls: { include: [] } },
   render: (args) => ({
     render: () =>
-      h(ThemeProvider, { theme: customized }, () =>
+      h(WithComponents, { components: customized }, () =>
         h(TransferList, {
           items: args.items,
           leftLabel: args.leftLabel,

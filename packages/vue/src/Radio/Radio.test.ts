@@ -28,7 +28,7 @@ describe('Radio', () => {
     ])
     expect(icon().querySelectorAll('circle')).toHaveLength(3)
     expect(label()?.textContent).toBe('Apple')
-    expect(rulesOf(root())).toContain('color:var(--gild-text-secondary)')
+    expect(rulesOf(root())).toContain('color:var(--gild-selection-control-color)')
     expect(rulesOf(icon())).toContain('font-size:var(--gild-icon-md)')
     expect(styleCache.extract().css).toContain('input:checked ~ span > .rb-unchecked{display:none')
   })

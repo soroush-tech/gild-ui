@@ -228,11 +228,13 @@ const popup: SharedStyleFunction<StyleTheme, AutocompletePopupStyleProps> = ({
 }) => ({
   zIndex: theme.zOrder[layer],
   boxSizing: 'border-box',
-  overflow: 'hidden',
   borderRadius: theme.radii[borderRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')],
   backgroundColor: theme.background[bg ?? 'modal'],
   ...(placed !== null && { minWidth: placed.minWidth }),
+  // It cuts off the list on the web. A phone's draws the shadow, so it does not (iOS draws no shadow
+  // outside a view that clips): the list cuts itself off to the same corners.
   web: {
+    overflow: 'hidden',
     position: 'fixed',
     top: 0,
     left: keep(0),
@@ -253,12 +255,27 @@ const popupShadow: SharedStyleFunction<StyleTheme, object> = ({ theme }) => elev
 /** The styles of the list's surface, in the order they are written. */
 export const autocompletePopupStyles = [popup, popupShadow] as const
 
-/** The list itself, which scrolls past 16rem (256 points on a phone), no taller than its options. */
-export const autocompleteListboxStyles: SharedStyleObject = {
+/** What the list is drawn from: the corners of the popup around it, which a phone cuts it off to. */
+export interface AutocompleteListboxStyleProps {
+  borderRadius?: keyof Theme['radii']
+}
+
+/**
+ * The list itself, which scrolls past 16rem (256 points on a phone), no taller than its options. On a
+ * phone it is cut off to the popup's corners, which the popup, drawing the shadow, does not do.
+ */
+export const autocompleteListboxStyles: SharedStyleFunction<
+  StyleTheme,
+  AutocompleteListboxStyleProps
+> = ({ theme, borderRadius }) => ({
   flexGrow: 0,
   web: { maxHeight: '16rem' },
-  native: { maxHeight: 256 },
-}
+  native: {
+    maxHeight: 256,
+    overflow: 'hidden',
+    borderRadius: theme.radii[borderRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')],
+  },
+})
 
 /** The heading of a group: semi-bold, in the secondary text colour. */
 export const autocompleteGroupLabelStyles: SharedStyleFunction<StyleTheme, object> = ({

@@ -1,0 +1,26 @@
+[
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/Filters.vue",
+    "line": 7,
+    "id": "CTRL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/Filters.vue",
+    "line": 8,
+    "id": "CTRL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/Settings.tsx",
+    "line": 6,
+    "id": "CTRL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/Settings.tsx",
+    "line": 8,
+    "id": "CTRL-001"
+  }
+]

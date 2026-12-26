@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, userEvent, within } from 'storybook/test'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
-import { Icon } from '../../Icon'
+import { Button } from '#src/Button'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Icon } from '#src/Icon'
 import { MenuDivider } from '../MenuDivider'
-import { MenuItem } from '../../MenuItem'
-import { Typography } from '../../Typography'
-import { View } from '../../View'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { MenuItem } from '#src/MenuItem'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { View } from '@gild-ui/react-core/View'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { menuCatalog } from '@gild-ui/core/catalog/entries'
 import { menuArgs, menuArgTypes, menuControls } from '@gild-ui/shared/stories/Menu'
 import { Menu, type MenuProps, type MenuStep } from './Menu'
@@ -122,7 +122,12 @@ function MenuBar(args: Readonly<Partial<MenuProps>>) {
           onOpen={() => setOpenIndex(index)}
           onClose={() => setOpenIndex(null)}
           onStep={step(index)}
-          trigger={<Button variant="text">{name}</Button>}
+          // A menu bar holds menu items: each trigger is one, which opens its menu.
+          trigger={
+            <Button variant="text" role="menuitem">
+              {name}
+            </Button>
+          }
         >
           <MenuItem>{name} one</MenuItem>
           <MenuItem>{name} two</MenuItem>

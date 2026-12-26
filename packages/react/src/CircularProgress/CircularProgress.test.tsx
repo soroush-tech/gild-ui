@@ -109,6 +109,17 @@ describe('CircularProgress', () => {
       })
     })
 
+    it('shows a new value at once with disableTransition: no transition on the arc', () => {
+      const { container } = renderWithTheme(
+        <CircularProgress variant="determinate" value={40} disableTransition />
+      )
+      const circle = container.querySelector('circle')!
+      expect(getComputedStyle(circle).transition).not.toMatch(/stroke-dashoffset/)
+      expect(circle).toHaveStyle({ strokeDashoffset: `${circumference * 0.6}px` })
+      expect(circle).not.toHaveAttribute('disableTransition')
+      expect(container.firstElementChild).not.toHaveAttribute('disableTransition')
+    })
+
     it('draws a full ring when max is 0, as the offset is not a number', () => {
       const { container } = renderWithTheme(
         <CircularProgress variant="determinate" value={0} max={0} />

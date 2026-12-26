@@ -101,6 +101,16 @@ Default: `"linear"`.
 
 ---
 
+### `disableTransition`
+
+`boolean` - shows a new `value` (and `valueBuffer`) at once: the bars of a `"determinate"` progress follow it with no transition. Use it for a value driven continuously - set on every animation frame, or every few milliseconds (a media player's time, a scroll position) - where each change would start the 400 ms transition again before the last one ends, and the bar would lag behind the value. Leave it off for a value that changes now and then (a file uploaded in steps), which the transition smooths.
+
+Has no effect on `"indeterminate"` and `"query"`, whose animation has no value to follow.
+
+Default: `false`.
+
+---
+
 ### `showTrack`
 
 `boolean` - renders the faint background track (20% opacity `currentColor`), or the dotted leading edge when `buffer` is set. Disable it for a bar that floats on the page background.

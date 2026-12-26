@@ -1,6 +1,6 @@
 import type { PageContext } from 'vike/types'
-import { entryGuides } from 'src/common/nav'
-import { componentOfRoute } from 'src/common/componentPage'
+import { entryGuides } from '#src/common/nav'
+import { componentOfRoute } from '#src/common/componentPage'
 
 const title = ({ routeParams }: PageContext): string =>
   routeParams.name in entryGuides

@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import type { SlotOverride, StyleOverride } from '#overrides'
+import type { SlotOverride, StyleOverride } from '@gild-ui/react-core/style/overrides'
 import { getStyleRulesFor } from './getStyleRulesFor'
 import { overrides, type OverrideCase } from './overrides'
 import { renderWithTheme } from './renderWithTheme'

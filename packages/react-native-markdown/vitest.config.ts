@@ -3,14 +3,15 @@ import { defineConfig, type Plugin } from 'vitest/config'
 
 const here = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 const standIn = here('./vitest.react-native.ts')
-const engine = here('../react-native/src/platform/engine.ts')
-const styled = here('../react-native/src/platform/styled.ts')
+const engine = here('../react-core/src/platform/engine.native.ts')
+const styled = here('../react-core/src/platform/styled.native.ts')
 const overrides = here('../react-native/src/platform/overrides.ts')
 
 // The platform as `@gild-ui/react-native` resolves it for its own tests: `react-native` is the
-// stand-in of `vitest.react-native.ts`, and the two engine packages and `#overrides`, which the shared
-// sources of `@gild-ui/react` that package compiles in name, are the modules of its `src/platform`. The
-// tests read that package from its source, so they resolve what it does.
+// stand-in of `vitest.react-native.ts`, the two engine packages the sources of `@gild-ui/react-core`
+// name are the modules of its `src/platform` (its build for phones), and `#overrides` is
+// `@gild-ui/react-native`'s. The tests read those packages from their sources, so they resolve what
+// they do.
 const platform: Plugin = {
   name: 'platform',
   enforce: 'pre',
@@ -25,6 +26,8 @@ const platform: Plugin = {
 
 export default defineConfig({
   plugins: [platform],
+  // The aliases are the `paths` of tsconfig.json, read by Vite (the `imports` skill).
+  resolve: { tsconfigPaths: true },
   test: {
     globals: true,
     environment: 'jsdom',

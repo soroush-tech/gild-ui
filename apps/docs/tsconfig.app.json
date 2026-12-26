@@ -29,7 +29,6 @@
        themes this app registers reach every type. Vite still reads their source. Build them first
        (`pnpm build`); `pnpm typecheck` at the root does, in dependency order. */
     "paths": {
-      "src/*": ["./src/*"],
       "content/*": ["./content/*"],
       "packages/*": ["../../packages/*"],
       "@gild-ui/react/utils/test/*": ["./@types/demoHelpers.d.ts"],

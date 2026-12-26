@@ -1,2 +1,2 @@
 export * from './TableHead'
-export * from './TableHead.types'
+export type * from '@gild-ui/react-core/Table/TableHead/TableHead.types'

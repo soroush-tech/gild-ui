@@ -2,12 +2,12 @@
 
 import { type KeyboardEvent } from 'react'
 import { space, type SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { useTheme } from '../styleEngine'
-import { useFormControl } from '../FormControl'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   isSwitchToggleKey,
   switchBaseStyles,
@@ -27,10 +27,10 @@ import {
   type SwitchThumbStyleProps,
   type SwitchTrackStyleProps,
 } from '@gild-ui/shared/styles/Switch'
-import type { SwitchProps } from './Switch.types'
+import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 
-export type { SwitchProps } from './Switch.types'
+export type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 
 // ─── Mark icons (outside + marked) ───────────────────────────────────────────
 

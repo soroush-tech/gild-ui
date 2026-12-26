@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { skeletonShouldForwardProp, skeletonSystemProps } from '@gild-ui/shared/styles/Skeleton'
 import { BaseInline } from '../base/Inline'
 import { BaseText } from '../base/Text'
@@ -15,9 +14,7 @@ import {
   skeletonStyles,
   skeletonWaveStyles,
 } from './Skeleton.styles'
-import type { SkeletonProps } from '../../../react/src/Skeleton/Skeleton.types'
-
-type Props = Record<string, unknown>
+import type { SkeletonProps } from '@gild-ui/react-core/Skeleton/Skeleton.types'
 
 const rootShouldForwardProp: ShouldForwardProp = (prop, isAttribute) =>
   prop !== 'hasChildren' && skeletonShouldForwardProp(prop, isAttribute)
@@ -27,24 +24,22 @@ const SkeletonRoot = styled(BaseInline, {
   label: 'skeleton',
   shouldForwardProp: rootShouldForwardProp,
   systemProps: systemParsers(skeletonSystemProps),
-})(...skeletonStyles) as unknown as ComponentType<Props>
+})(...skeletonStyles)
 
 // Sizes the skeleton to its children while keeping them unseen.
 const SkeletonContent = styled(BaseInline, {
   name: 'Skeleton',
   slot: 'content',
   label: 'SkeletonContent',
-})(skeletonContentStyles) as unknown as ComponentType<Props>
+})(skeletonContentStyles)
 
-const SkeletonLine = styled(BaseText, { label: 'SkeletonLine' })(
-  skeletonLineStyles
-) as unknown as ComponentType<Props>
+const SkeletonLine = styled(BaseText, { label: 'SkeletonLine' })(skeletonLineStyles)
 
 const SkeletonWave = styled(BaseInline, { label: 'SkeletonWave' })(
   skeletonMotion,
   skeletonWaveStyles,
   skeletonReducedMotion
-) as unknown as ComponentType<Props>
+)
 
 /** A space that is a line of text, and shows nothing. */
 const NO_BREAK_SPACE = String.fromCodePoint(0xa0)

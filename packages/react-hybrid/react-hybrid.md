@@ -43,37 +43,40 @@ type-checks/              strictStyles.d.ts: the engine's strict style types, fo
 
 ### Imports by kind of file
 
-| File                                  | May import                                                                                                                                                                                                                  |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/engine/styleEngine.ts`           | `umber-style/react-hybrid` (with `src/engine/bridge.ts`, which augments it): the only door to the engine, but `src/engine/themeScript.ts` (below); and `transition`, `transitions` and `animation` of `@umber-style/motion` |
-| a web twin (`X.tsx` with a `.native`) | `umber-style/react` (its `styled('div')`, `createCache`, `getEngine`), `react-dom`, `@umber-style/is-prop-valid/react`                                                                                                      |
-| a `.native` twin                      | `react-native`, `umber-style/react-native`, `umber-style/react-native/animated`, `@umber-style/is-prop-valid/react-native`                                                                                                  |
-| any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `packages/react/src`                                                            |
-| a test                                | `umber-style/testing`, `../../test/*`                                                                                                                                                                                       |
+| File                                  | May import                                                                                                                                                                                                                                                                                      |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/engine/styleEngine.ts`           | `umber-style/react-hybrid` (with `src/engine/bridge.ts`, which augments it): the only door to the engine, but `src/engine/themeScript.ts` (below); and `transition`, `transitions` and `animation` of `@umber-style/motion`, `useLayoutTransition` of `@umber-style/motion/react-hybrid/layout` |
+| a web twin (`X.tsx` with a `.native`) | `umber-style/react` (its `styled('div')`, `createCache`, `getEngine`), `react-dom`, `@umber-style/is-prop-valid/react`                                                                                                                                                                          |
+| a `.native` twin                      | `react-native`, `umber-style/react-native`, `umber-style/react-native/animated`, `@umber-style/is-prop-valid/react-native`                                                                                                                                                                      |
+| any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `@gild-ui/react-core`                                                                                                                               |
+| a test                                | `umber-style/testing`, `#root/test/*`                                                                                                                                                                                                                                                           |
 
 The guards of `packages/contract` hold it: `hybrid-sources` (the table, and no `styled('<tag>')` outside the web
 twins of `src/base`), `hybrid-builds` (`dist/web` imports nothing of a phone, `dist/native` nothing of the
-web's binding or `react-dom`), `react-sources` (only `<Name>.types`, type-only, of `packages/react/src`, and the
+web's binding or `react-dom`), `react-sources` (only `<Name>.types`, type-only, of `@gild-ui/react-core`, and the
 runtime modules listed in `HYBRID_REACT_IMPORTS`, each checked to reach no DOM, no engine and no web styling)
 and `engine-imports` (no README, doc or story names `umber-style`).
 
 ## The engine bridge (`src/engine`)
 
-- `styleEngine.ts` re-exports the engine's names and types and re-types those that hand a style function the
-  theme (`styled`, `StyleSheet`, `keyframes`, `Global`) with **`StyleTheme`**: the app's theme with its length
-  scales (`space`, `radii`, `fontSizes`, `borderWidths`, `letterSpacings`) typed as numbers
-  (`HybridTheme` of `@gild-ui/shared/hybrid/theme`). It configures nothing.
+- `styleEngine.ts` re-exports the engine's names and types; those that hand a style function the theme
+  (`styled`, `StyleSheet`, `keyframes`, `Global`) are the engine's own, typed with the registered theme as the
+  engine's `SharedTheme` maps it, which **`StyleTheme`** names (`HybridTheme` of
+  `@gild-ui/shared/hybrid/theme`): a length written with `px()` or `rem()` (`icon` among them) and each step
+  of `space`, `radii`, `fontSizes` and `borderWidths` is a number. A letter spacing in em stays its text,
+  which a styled component of a phone reads against its own font size, as the browser does; a length a
+  style writes in em is `em()` (`marginBottom: em(0.5)`). It configures nothing.
 - `bridge.ts` gives the engine's `Register` and `Theme` the same bases as `@gild-ui/react`'s bridge, so one
   registration in `@gild-ui/core/theme` types both packages.
 - `themeScript.ts` takes `ThemeScript` (nothing on a phone) from the hybrid entry, and `themeScript` from the
   engine's core, apart from `styleEngine.ts`: the `ThemeScript` entry loads none of the engine's hooks, so a
   server component renders it.
-- `configure` (pair): the web's options (`serverTheme`, `cache`, `plugins`) and `animated`. The web gives the
-  engine Gild UI's prefixed cache; a phone gives its binding the theme with its letter spacings in points, and
-  ignores `cache`. No `lengthKeys`: the theme writes its lengths with `px()` and `rem()`, which the binding
+- `configure` (pair): the web's options (`serverTheme`, `cache`, `plugins`, `hasInputMemo`, `hasStyleMemo`, `hasServerStyleElements`) and
+  `animated`. `hasInputMemo` reaches the engine of both platforms. The web gives the engine Gild UI's prefixed cache; a phone gives its binding the theme as it is,
+  and ignores `cache`, `hasStyleMemo` (the web sets it on its cache) and `hasServerStyleElements`. No `lengthKeys`: the theme writes its lengths with `px()` and `rem()`, which the binding
   turns into numbers wherever they sit.
-- `ThemeProvider` is one file (`src/ThemeProvider/ThemeProvider.tsx`) over the pairs `platformTheme` (a phone
-  reads letter spacings in points) and `servedTheme` (the web's hydration rule; nothing on a phone).
+- `ThemeProvider` is one file (`src/ThemeProvider/ThemeProvider.tsx`) over the pair `servedTheme` (the web's
+  hydration rule; nothing on a phone).
 
 ## The base elements and seams (`src/base`)
 
@@ -84,7 +87,7 @@ A component never styles a tag: it styles a **base element**, which is what a ta
 | `BaseView`                                                                                                    | a `div`, with `onLayout` (told again after a render that moved it, a sibling before it grown)                                                                                                                     | the platform's `View`                                                                                                                                                                                                                                                                                                               | `BaseViewProps` (`as`, `onLayout`)                                                                                                                                                  |
 | `BaseInline`                                                                                                  | a `span` (a box that may sit in a line of text, a paragraph or a button)                                                                                                                                          | `BaseView` itself                                                                                                                                                                                                                                                                                                                   | `BaseViewProps`                                                                                                                                                                     |
 | `BaseText`                                                                                                    | a `span`, with `lines` and `onLayout`; an anchor's `href`, `target` and `rel` with `as="a"`                                                                                                                       | the platform's `Text`, in `text.initial` unless inside another; `href` opens on a press                                                                                                                                                                                                                                             | `BaseTextProps` (`lines`, `BaseLinkProps`)                                                                                                                                          |
-| `BasePressable`                                                                                               | the element `as` names, else an `a` with `href`, else a `button`; any other element a button to the keyboard (`role`, a tab stop, Enter and Space unless its own `onKeyDown` held the key back, `aria-disabled`)  | the platform's `Pressable` itself: `role` `button` (`link` with `href`), `aria-pressed` as `aria-checked`, `href` opened by `Linking` after `onClick` unless it called `preventDefault()`                                                                                                                                           | `BasePressableProps` (`focusable`, `onPressIn`/`onPressOut` with a `PressEvent`, `BaseLinkProps`)                                                                                   |
+| `BasePressable`                                                                                               | the element `as` names, else an `a` with `href`, else a `button`; any other element a button to the keyboard (`role`, a tab stop, Enter and Space unless its own `onKeyDown` held the key back, `aria-disabled`)  | the platform's `Pressable` itself: `role` `button` (`link` with `href`), `aria-pressed` as `aria-checked`, `href` opened by `Linking` after `onClick` unless it called `preventDefault()`                                                                                                                                           | `BasePressableProps` (`focusable`, `onPressIn`/`onPressOut` with a `PressEvent`, `onLayout`, `BaseLinkProps`)                                                                       |
 | `BaseImage`                                                                                                   | an `img`, with `fit`                                                                                                                                                                                              | the platform's `Image`                                                                                                                                                                                                                                                                                                              | `BaseImageProps` (`fit`)                                                                                                                                                            |
 | `BaseTextInput`                                                                                               | an `input` (`as="textarea"`, or the element `host` names); grows with `autoResize`, `minRows`, `maxRows`; `onWheelStep`                                                                                           | the platform's `TextInput`: keyboard from `type`, `editable`, `onChange` with `event.target.value`, `onKeyDown` with `{ key }` (the return key of a field of one line once, from its submit), `onSubmitEditing`, `onAdjust` for the screen reader's increment and decrement                                                         | `BaseTextInputProps` (`host`, `autoResize`, `minRows`, `maxRows`, `inputSize`, `onSubmitEditing`, `onAdjust`, `onWheelStep`, `placeholderTextColor`)                                |
 | `BaseScrollView`                                                                                              | a `div` (or the tag of a box `as` names: a list that scrolls is its `ul`) that scrolls along `axes` (`y`, `x`, `both`; `horizontal` is `x`), with `onLayout`; it sticks a child by its style (`position: sticky`) | the platform's `ScrollView` (`both`: one inside the other); `keyboardShouldPersistTaps="handled"` lets a press reach its content while the keyboard is up; `stickyHeaderIndices` keeps children at its top, `nestedScrollEnabled` scrolls it inside another (Android); `as` a box's tag keeps it a scroll view, with the tag's role | `BaseScrollViewProps` (`axes`, `hidesScrollbar`, `onScroll` with a `ScrollEvent`, `onContentSizeChange`, `keyboardShouldPersistTaps`, `stickyHeaderIndices`, `nestedScrollEnabled`) |
@@ -115,6 +118,7 @@ The seams (each a pair, or a module both platforms share, in `src/base`):
 | `useScrollbarDrag`                                                                                                                                         | the drag of a drawn scrollbar's thumb and the press of its track on the web; nothing on a phone, where the finger scrolls the content                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `useGridTracks`                                                                                                                                            | a grid's items: as they are on the web (CSS grid); rows of flex cells on a phone, from the columns, the spans and the gaps at the window's breakpoint                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `elevationStyle`                                                                                                                                           | a surface's shadow: `theme.shadows[n]` on the web, the platform's shadow (iOS's props and Android's `elevation`) on a phone                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `surfaceRadiusOf`                                                                                                                                          | the corners a phone's style gives a surface, for the view inside it that cuts its content off (iOS draws no shadow outside a view that clips); none on the web, whose surface clips itself                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `useRovingFocus`, `focusFirstIn`, `useKeyActions` (`./focus`)                                                                                              | the keys of a group move the focus among its items; the focus to the first element a keyboard reaches; keys an element acts on (an action that returns `false` leaves its key to the browser): on the web; a row's `isMirrored` keys swap `next` and `previous` right to left (its nearest `dir`); nothing on a phone, whose screen reader moves by its own gestures                                                                                                                                                                                                                                                                         |
 | `TextScope`, `useTextScopeStyle`, `useTextScopeLines`                                                                                                      | the colour, the type (size, line height, family, weight, spacing), the alignment (`textAlign`) and the most lines (`lines`, the rest ending in an ellipsis) the texts inside take: inherited by CSS on the web (whose frame clips its own text); a context the outermost text of a phone reads, under its own style (its own `lines` win)                                                                                                                                                                                                                                                                                                    |
 | `withTarget`                                                                                                                                               | an event with `target` (and `currentTarget`) of its own, as a form library reads an input's change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -150,7 +154,9 @@ and `onWeb(parsers)` (style props only the web draws, put in the `web` part). Th
 - **What a phone reads differently is mapped once, in `src/base/platform.native.ts`** (`mapProps`, which the
   engine runs before anything else): `as` with a tag becomes the host of the tag (a heading a text with
   `role="heading"`, `button` a pressable, `img` an image, `input` and `textarea` a text input, any other tag a
-  view; the table is `@gild-ui/shared/hybrid/hosts`), `data-testid` is `testID`, `onClick` is `onPress` (and
+  view; the table is `@gild-ui/shared/hybrid/hosts`), `data-testid` is `testID`, the other `data-*` are one
+  `dataSet` (`@gild-ui/shared/hybrid/dataSet`, which the web build of an app writes back as `data-*`
+  attributes and a native view ignores), `onClick` is `onPress` (and
   makes a view with no `as` pressable), text and numbers among a view's children are wrapped in a text, a text
   field's props are the native ones (`@gild-ui/shared/hybrid/textInput`, `onChange` with `event.target.value`),
   an image's `src`, `alt` and `fit` are `source`, `accessible` and `resizeMode`, `lines` is `numberOfLines`,
@@ -178,6 +184,13 @@ and `onWeb(parsers)` (style props only the web draws, put in the `web` part). Th
   an element's style gives its transition only that way, never with `transition*` longhands beside it, but a
   `transitionProperty: 'none'` that stops it on the web for a user who asked for less motion. An animation
   is `animation()`'s longhands, with `reduce: 'none'` where the style says itself what less motion does.
+  A size that pushes content moves a grid track in `web` and is written at once in `native`, where
+  `useLayoutTransition({ duration, easing, isOptional: true })` (from `../engine/styleEngine`) gives the props
+  that make the platform animate the change of the frame, spread on each element whose frame changes
+  (Collapse's root; the Sidebar's root, rail and panel); the web's are none. The native run maps the hook's
+  subpath to its file for phones (`vitest.config.ts`), and `test/animated.ts` gives `layoutTransition()`. On
+  a `View` or a `Flex`, whose `layout` is the page frame, the hook takes `prop: 'layoutTransition'`, and the
+  binding gives the value to the platform view as `layout` (the Sidebar).
 - **A state is `at(state('pressed' | 'hovered' | 'focused'), {...})`**, never `'&:hover'`.
 - **Arithmetic on a token** is the engine's `multiply`, `add`, `subtract`, `divide` and `negate` (a `calc()`
   on the web, a number on a phone), never `*`, `+` or a string built from tokens (`` `${space} ${space}` ``).
@@ -201,13 +214,13 @@ are no part of the API.
 ## Adding a component (`<Name>`)
 
 1. **Props.** `src/<Name>/index.ts` is `export * from './<Name>'` and
-   `export type * from '../../../react/src/<Name>/<Name>.types'`: the web's declaration, type-only. Never
+   `export type * from '@gild-ui/react-core/<Name>/<Name>.types'`: the web's declaration, type-only. Never
    declare a web prop again. Own props, unions, owner state, slots and filters come from
    `@gild-ui/shared/props/<Name>` and `@gild-ui/shared/styles/<Name>`. A web component with no `.types.ts`
    gets its props declared in `src/<Name>/<Name>.types.ts` of this package, from the shared own props, and a
    row in `type-tests/sameApi.ts` holds them equal.
 2. **Logic.** Neutral logic from `@gild-ui/shared/logic/<Name>`; a DOM-free hook or context of
-   `packages/react/src` only when it is in `HYBRID_REACT_IMPORTS` of `packages/contract/src/layers.ts` (add the
+   `@gild-ui/react-core` only when it is in `HYBRID_REACT_IMPORTS` of `packages/contract/src/layers.ts` (add the
    line, with its reason); otherwise in `src/hooks/` or the component's folder. Anything that touches the
    document, the window or a native module is a seam in `src/base` (above).
 3. **Implementation: `src/<Name>/<Name>.tsx`, one file**, `'use client'` on its first line, built from
@@ -226,9 +239,9 @@ are no part of the API.
    first.
 6. **Tests: `src/<Name>/<Name>.test.tsx`, one file, run on both platforms** (`vitest run` and
    `vitest run --mode native`), each run at 100% on the files it loads. A test reads and acts only through
-   `platform` of `../../test/platform` (`hostName`, `hostProps`, `painted`, `textOf`, `press`, `type`,
-   `layout`, `renderToString`), renders with `renderThemed` of `../../test/render` and reads a hook with
-   `probe` of `../../test/probe`. Expectations differ only through `platform.select({ web, native })`, which
+   `platform` of `#root/test/platform` (`hostName`, `hostProps`, `painted`, `textOf`, `press`, `type`,
+   `layout`, `renderToString`), renders with `renderThemed` of `#root/test/render` and reads a hook with
+   `probe` of `#root/test/probe`. Expectations differ only through `platform.select({ web, native })`, which
    is also how a test says what a platform alone does. A seam has its own tests in `src/base`.
 7. **README: `src/<Name>/README.md`**: the title, one line and "Client component."; the import
    (`import { <Name> } from '@gild-ui/react-hybrid/<Name>'`) and an example; a link to the web's README for
@@ -252,7 +265,7 @@ are no part of the API.
 
 - **One set of test files, two runs.** `vitest run` is the web (jsdom, the web binding); `vitest run --mode
   native` is a phone: `react-native` is the stand-in of `@gild-ui/react-native`'s tests (host components that
-  record their props), the hybrid entry is the binding for phones, its animated entry is `test/animated.ts`,
+  record their props; a test reads them from `#react-native-stand-in`), the hybrid entry is the binding for phones, its animated entry is `test/animated.ts`,
   and `.native` files win. Each writes its coverage to its own folder (`coverage/web`, `coverage/native`) at
   100%, leaving out the other platform's twins; `scripts/merge-lcov.mjs` writes both into
   `coverage/lcov.info`, which CI uploads.
@@ -283,9 +296,9 @@ The web build has a Storybook of its own, set up as `@gild-ui/react`'s
 
 ## Known limits
 
-- **The style types need the types of `react-native`**, on the web too: the engine's shared style types
-  read its view, text and image styles. Without them a style one platform alone draws is no longer an error,
-  so `react-native` is a peer that is not optional.
+- **The `native` part of a style is checked against the types of `react-native` under the `react-native`
+  condition only**: the package's own native check (`tsconfig.native.json`) and a phone's app. A web app
+  installs no `react-native` (an optional peer) and type-checks without it, its `native` parts unchecked.
 
 - **The types lie in two known places**, as in `@gild-ui/react-native`: `useTheme()` is typed as the web's
   theme (`'16px'`) and gives numbers on a phone; an `onClick` handler is typed with a mouse event and gets the

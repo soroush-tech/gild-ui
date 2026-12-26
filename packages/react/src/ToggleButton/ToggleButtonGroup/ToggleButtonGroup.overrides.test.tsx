@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { rootCases } from '../../utils/test/rootCases'
+import { rootCases } from '#src/utils/test/rootCases'
 import { ToggleButton } from '../ToggleButton'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 

@@ -3,6 +3,7 @@ import { h } from 'vue'
 import { resetForTests } from '@umber-style/vue/testing'
 import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { View } from '../View'
+import { styled } from '../styled'
 import { mountComponent, mountThemed } from '../testing/css'
 import { Direction } from '../Direction'
 import * as engine from '.'
@@ -39,6 +40,38 @@ describe('configure', () => {
     resetForTests()
     const foreign = { ...createCache(), key: 'mine' }
     expect(() => configure({ cache: foreign })).toThrow(/starts with "gild"/)
+  })
+
+  it('gives the engine the input memo: the second element with the same props calls no style function with it on', () => {
+    const callsWith = (hasInputMemo?: boolean) => {
+      resetForTests()
+      configure({ hasInputMemo })
+      const style = vi.fn(({ tone }: { tone: string }) => ({ color: tone }))
+      const Box = styled('div', { shouldForwardProp: (prop) => prop !== 'tone' })(style)
+      mountThemed(() => [h(Box, { tone: 'red' }), h(Box, { tone: 'red' })])
+      return style.mock.calls.length
+    }
+    // The second element, with the props of the first, calls none of them with the memo on.
+    expect(callsWith(false) - callsWith(true)).toBe(1)
+    expect(callsWith()).toBe(callsWith(false))
+  })
+
+  // The engine is made, and given its options, at its first style.
+  it("sets the style memo the app asks for on the library's cache, and leaves it on otherwise", () => {
+    const setStyleMemo = vi.spyOn(styleCache, 'setStyleMemo')
+    resetForTests()
+    configure()
+    classOf()
+    expect(setStyleMemo).not.toHaveBeenCalled()
+    resetForTests()
+    configure({ hasStyleMemo: false })
+    classOf()
+    expect(setStyleMemo).toHaveBeenLastCalledWith(false)
+    resetForTests()
+    configure({ hasStyleMemo: true })
+    classOf()
+    expect(setStyleMemo).toHaveBeenLastCalledWith(true)
+    setStyleMemo.mockRestore()
   })
 
   it('takes the theme of anything with no provider above it', () => {

@@ -10,8 +10,8 @@ import {
   collapsePartShouldForwardProp,
   collapseRootStyles,
   collapseShouldForwardProp,
-  collapseSizeOf,
   collapseWrapperStyles,
+  isCollapsedToNothing,
 } from '@gild-ui/shared/styles/Collapse'
 import type { CollapseEmits, CollapseProps, CollapseSlots } from './Collapse.types'
 
@@ -36,10 +36,11 @@ const CollapseInner = styled('div', {
 })(collapseInnerStyles)
 
 /**
- * @description Opens and closes its content by its height - or, horizontal, its width - as the web's.
- * The size it moves to is measured from the content, and left to the content once it is open, so
- * content that grows keeps showing. Closed, it keeps `collapsedSize` and is hidden when that is
- * nothing. A user who asked for less motion sees it change at once. The content is the default slot.
+ * @description Opens and closes its content by its height - or, horizontal, its width - as the web's:
+ * a grid track that moves from nothing to the size of its content, so content that grows keeps showing
+ * and what follows moves with it. Closed, it keeps `collapsedSize`, and its content is `inert` when
+ * that is nothing. A user who asked for less motion sees it change at once. The content is the default
+ * slot.
  */
 export const Collapse = defineComponent<
   CollapseProps,
@@ -62,47 +63,23 @@ export const Collapse = defineComponent<
         timeout: props.timeout ?? dp.timeout ?? theme.value.transitions.duration.standard,
         easing: props.easing ?? dp.easing ?? 'standard',
         orientation,
-        size: collapseSizeOf(orientation),
         collapsed: typeof collapsedSize === 'number' ? `${collapsedSize}px` : collapsedSize,
       }
     }
 
     // A styled component renders its element alone: its ref is the element.
     const root = ref<HTMLElement | null>(null)
-    const wrapper = ref<HTMLElement | null>(null)
-    // The content's size now - what the root moves to or from.
-    const measure = () => {
-      const element = wrapper.value!
-      return `${resolved().orientation === 'horizontal' ? element.clientWidth : element.clientHeight}px`
-    }
-    // What the root's size is set to at each moment, before the event is emitted.
-    const own: Record<TransitionEvent, (node: HTMLElement) => void> = {
-      // The closed size is drawn before it opens, so the browser has a size to move from.
-      enter: (node) => node.getBoundingClientRect(),
-      entering: (node) => {
-        node.style[resolved().size] = measure()
-      },
-      entered: (node) => {
-        node.style[resolved().size] = ''
-      },
-      exit: (node) => {
-        node.style[resolved().size] = measure()
-        node.getBoundingClientRect()
-      },
-      exiting: (node) => {
-        node.style[resolved().size] = resolved().collapsed
-      },
-      exited: (node) => {
-        node.style[resolved().size] = ''
-      },
-    }
+    // One event of the six, each emitted with the node: Vue types `emit` as one overload for each.
+    const emitEvent = emit as (name: TransitionEvent, node: HTMLElement) => void
     const { status, duration } = useTransition(
       resolved,
       () => root.value,
       (event, node) => {
-        own[event](node)
-        // One event of the six, each emitted with the node: Vue types `emit` as one overload for each.
-        ;(emit as (name: TransitionEvent, node: HTMLElement) => void)(event, node)
+        // The closed track is drawn before it opens, so the browser has a size to move from.
+        if (event === 'enter') {
+          node.getBoundingClientRect()
+        }
+        emitEvent(event, node)
       }
     )
 
@@ -127,7 +104,14 @@ export const Collapse = defineComponent<
         () =>
           h(
             CollapseWrapper,
-            { ref: wrapper, orientation, ...mergeOverrides(slotProps?.wrapper) },
+            {
+              orientation,
+              collapsedSize: collapsed,
+              ...mergeOverrides(slotProps?.wrapper),
+              // After the app's props: closed at nothing, the content is out of the focus order and
+              // the accessibility tree.
+              inert: (status.value === 'exited' && isCollapsedToNothing(collapsed)) || undefined,
+            },
             () =>
               h(CollapseInner, { orientation, ...mergeOverrides(slotProps?.inner) }, () =>
                 slots.default?.()

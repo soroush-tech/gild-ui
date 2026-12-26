@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { keyframes as engineKeyframes } from '../entries/keyframes'
 import styleCache from '../engine/styleCache'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import * as motion from '.'
 

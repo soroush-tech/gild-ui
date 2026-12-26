@@ -1,5 +1,5 @@
 import { useContext, useState, type ReactNode } from 'react'
-import { Linking } from 'react-native'
+import { I18nManager, Linking } from 'react-native'
 import { act, render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { resetForTests } from '@umber-style/react-native/testing'
@@ -7,9 +7,10 @@ import { rtl } from '@umber-style/rtl'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Direction } from '../Direction'
+import { PortalHost } from '../Portal'
 import { configure } from '../engine'
 import { configureWithAnimation } from '../testing/animation'
-import { call, forgetHosts, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, forgetHosts, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import {
   Tab,
   TabContext,
@@ -21,7 +22,7 @@ import {
   type TabsActions,
   type TabsProps,
 } from '.'
-import { useTabsContext } from '../../../react/src/Tabs/TabsContext'
+import { useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import { TabLayoutContext } from './TabLayoutContext'
 
 const renderThemed = (ui: ReactNode) =>
@@ -38,6 +39,21 @@ const layout = (x: number, y: number, width: number, height: number) => ({
 /** Lays a tab out where the platform would, by the `testID` of its root. */
 const layOut = (testID: string, x: number, width: number, y = 0, height = 40) =>
   act(() => call(testID, 'onLayout', layout(x, y, width, height)))
+/** How long the list is laid out, along the row (or down a column). */
+const ROOM = 300
+/** Lays the list out `ROOM` long, as the platform does with its tabs. */
+const layOutList = (isVertical = false) =>
+  act(() => call('list', 'onLayout', layout(0, 0, isVertical ? 200 : ROOM, isVertical ? ROOM : 40)))
+/**
+ * The stretch of the list the indicator covers: its box is as long as the list, scaled about its
+ * middle and shifted.
+ */
+const stretch = () => {
+  const [shift, scale] = (painted('indicator').transform as Record<string, number>[]).map(
+    (step) => Object.values(step)[0]
+  )
+  return { start: ROOM / 2 + shift - (ROOM * scale) / 2, length: ROOM * scale }
+}
 
 const tab = (value: string, props: Record<string, unknown> = {}) => (
   <Tab
@@ -152,24 +168,70 @@ describe('Tabs', () => {
     expect(() => hostProps('indicator')).toThrow()
     layOut('a-box', 0, 80)
     layOut('b-box', 80, 120)
+    // The box is the list's: nothing is drawn before the list is laid out.
+    expect(() => hostProps('indicator')).toThrow()
+    layOutList()
     expect(painted('indicator')).toMatchObject({
       position: 'absolute',
       bottom: 0,
-      left: 80,
-      width: 120,
+      left: 0,
+      right: 0,
       height: pt(darkTheme.borderWidths.base),
       backgroundColor: palette.primary.main,
+      transform: [{ translateX: -10 }, { scaleX: 0.4 }],
     })
+    // Where left: 80 and width: 120 put it.
+    expect(stretch()).toEqual({ start: 80, length: 120 })
     expect(hostProps('indicator')['aria-hidden']).toBe(true)
     act(() => call('a', 'onPress', {}))
-    expect(painted('indicator')).toMatchObject({ left: 0, width: 80 })
+    expect(stretch()).toEqual({ start: 0, length: 80 })
+  })
+
+  it('spans the selected tab itself, not the buttons beside it in its box, once the tab is laid out', () => {
+    // Until the tab tells where it sits in its box, the line spans the box (the cases above).
+    renderThemed(
+      row({ defaultValue: 'b', onTabClose: () => {} }, [
+        tab('a'),
+        tab('b', { closeLabel: 'Close b', contextMenuItems: [{ label: 'Rename' }] }),
+      ])
+    )
+    layOut('a-box', 0, 80)
+    layOutList()
+    // A tab laid out before its box tells nothing yet.
+    layOut('b', 1, 100, 1, 38)
+    expect(() => hostProps('indicator')).toThrow()
+    layOut('b-box', 80, 160)
+    expect(stretch()).toEqual({ start: 81, length: 100 })
+    // A new place of the box keeps the tab's place in it.
+    layOut('b-box', 90, 160)
+    expect(stretch()).toEqual({ start: 91, length: 100 })
+  })
+
+  it('keeps its move as it is right to left: the tab is told from the left, and the box is the same from either side', () => {
+    // Neither the `rtl()` plugin under a Direction, which flips a translation, nor the platform, which
+    // never mirrors a transform, turns the move.
+    resetForTests()
+    configure({ serverTheme: darkTheme, plugins: [rtl()] })
+    vi.spyOn(I18nManager, 'getConstants').mockReturnValue({
+      isRTL: true,
+      doLeftAndRightSwapInRTL: true,
+    })
+    renderThemed(<Direction dir="rtl">{row({ defaultValue: 'b' })}</Direction>)
+    layOut('a-box', 0, 80)
+    layOut('b-box', 80, 120)
+    layOutList()
+    expect(painted('indicator')).toMatchObject({ left: 0, right: 0 })
+    expect(stretch()).toEqual({ start: 80, length: 120 })
   })
 
   it('places the indicator beside the selected tab of a column', () => {
     renderThemed(row({ defaultValue: 'a', orientation: 'vertical' }))
     layOut('a-box', 0, 200, 40, 48)
+    layOutList(true)
     expect(hostProps('list')['aria-orientation']).toBe('vertical')
-    expect(painted('indicator')).toMatchObject({ end: 0, top: 40, height: 48 })
+    expect(painted('indicator')).toMatchObject({ end: 0, top: 0, bottom: 0 })
+    // Where top: 40 and height: 48 put it.
+    expect(stretch()).toEqual({ start: 40, length: 48 })
     expect(painted('root')).toMatchObject({
       flexDirection: 'column',
       borderEndColor: border.light,
@@ -179,6 +241,7 @@ describe('Tabs', () => {
   it('draws the indicator in the selected tab color, and none in the other looks', () => {
     renderThemed(row({ defaultValue: 'a' }, [tab('a', { color: 'error' }), tab('b')]))
     layOut('a-box', 0, 80)
+    layOutList()
     expect(painted('indicator').backgroundColor).toBe(palette.error.main)
   })
 
@@ -456,16 +519,18 @@ describe('Tabs', () => {
   describe('with the motion driver', () => {
     beforeEach(configureWithAnimation)
 
-    it('eases the indicator to its new place', () => {
+    it('eases the indicator to its new place by its transform alone', () => {
       renderThemed(row({ defaultValue: 'a' }))
       layOut('a-box', 0, 80)
-      expect(painted('indicator').transition).toBe('left 150ms ease, width 150ms ease')
+      layOutList()
+      expect(painted('indicator').transition).toBe('transform 150ms ease')
     })
 
     it('eases it down a column', () => {
       renderThemed(row({ defaultValue: 'a', orientation: 'vertical' }))
       layOut('a-box', 0, 200, 0, 40)
-      expect(painted('indicator').transition).toBe('top 150ms ease, height 150ms ease')
+      layOutList(true)
+      expect(painted('indicator').transition).toBe('transform 150ms ease')
     })
   })
 })
@@ -570,17 +635,47 @@ describe('Tab', () => {
     expect(painted('y-box').backgroundColor).toBe('transparent')
   })
 
-  it('has a secondary action of its own beside it', () => {
-    renderThemed(
-      row({}, [
-        tab('a', {
-          secondaryAction: <span data-testid="action" />,
-          slotProps: { secondaryAction: { 'data-testid': 'slot' } },
-        }),
-      ])
+  it('opens its menu by a long press of the tab or a press of its button, named on the selected tab, over the screens', () => {
+    const rename = vi.fn()
+    const actions = {
+      contextMenuItems: [
+        { value: 'rename', label: 'Rename', onClick: rename },
+        { value: 'delete', label: 'Delete' },
+      ],
+      contextMenuLabel: 'A actions',
+    }
+    render(
+      <ThemeProvider theme={darkTheme}>
+        <PortalHost>
+          {row({ defaultValue: 'a' }, [
+            tab('a', { ...actions, slotProps: { contextMenuButton: { 'data-testid': 'menu-a' } } }),
+            tab('b', { ...actions, slotProps: { contextMenuButton: { 'data-testid': 'menu-b' } } }),
+            tab('c'),
+          ])}
+        </PortalHost>
+      </ThemeProvider>
     )
-    expect(painted('slot')).toMatchObject({ flexDirection: 'row', alignItems: 'center' })
-    expect(document.querySelector('[data-testid="action"]')).not.toBeNull()
+    const rows = () => hostsOf('Pressable').filter((props) => props.role === 'menuitem')
+    expect(hostProps('menu-a')).toMatchObject({
+      role: 'button',
+      'aria-label': 'A actions',
+      disabled: false,
+    })
+    expect(painted('menu-a').opacity).toBe(1)
+    expect(hostProps('menu-b')).toMatchObject({ 'aria-hidden': true, disabled: true })
+    expect(painted('menu-b').opacity).toBe(0)
+    expect(typeof hostProps('c').onLongPress).toBe('undefined')
+    expect(rows()).toHaveLength(0)
+    act(() => call('a', 'onLongPress', { nativeEvent: { pageX: 40, pageY: 120 } }))
+    expect(hostsOf('Text').some((props) => props.children === 'Rename')).toBe(true)
+    act(() => call(rows()[0], 'onPress', {}))
+    expect(rename).toHaveBeenCalledOnce()
+    // Chosen, the menu closes.
+    expect(document.body.textContent).not.toContain('Rename')
+    const button = hostProps('menu-a')
+    forgetHosts()
+    act(() => call(button, 'onPress', { nativeEvent: { pageX: 60, pageY: 30 } }))
+    expect(rows()).toHaveLength(2)
   })
 
   it('has a named close button on the selected tab, which asks the row to close it', () => {
@@ -600,6 +695,34 @@ describe('Tab', () => {
     expect(hostProps('close-b')).toMatchObject({ 'aria-hidden': true, disabled: true })
     expect(painted('close-b').opacity).toBe(0)
     act(() => call('close-a', 'onPress', {}))
+    expect(onTabClose).toHaveBeenCalledWith('a')
+  })
+
+  it("puts a Close row in a closable tab's long-press menu with shouldAnnounceClose, its button as it was", () => {
+    const onTabClose = vi.fn()
+    render(
+      <ThemeProvider theme={darkTheme}>
+        <PortalHost>
+          {row({ defaultValue: 'a', onTabClose, shouldAnnounceClose: true }, [
+            tab('a', { closeLabel: 'Close A', slotProps: { close: { 'data-testid': 'close-a' } } }),
+            tab('b'),
+          ])}
+        </PortalHost>
+      </ThemeProvider>
+    )
+    const rows = () => hostsOf('Pressable').filter((props) => props.role === 'menuitem')
+    expect(hostProps('close-a')).toMatchObject({ role: 'button', 'aria-label': 'Close A' })
+    // No button opens a menu of the Close row alone: the close button is beside the tab.
+    expect(
+      hostsOf('Pressable').filter(
+        (props) => props['aria-label'] === undefined && props.role === 'button'
+      )
+    ).toHaveLength(0)
+    expect(typeof hostProps('b').onLongPress).toBe('undefined')
+    act(() => call('a', 'onLongPress', { nativeEvent: { pageX: 40, pageY: 120 } }))
+    expect(rows()).toHaveLength(1)
+    expect(hostsOf('Text').some((props) => props.children === 'Close A')).toBe(true)
+    act(() => call(rows()[0], 'onPress', {}))
     expect(onTabClose).toHaveBeenCalledWith('a')
   })
 

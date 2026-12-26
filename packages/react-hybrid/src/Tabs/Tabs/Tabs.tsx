@@ -10,16 +10,18 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
+  type ComponentProps,
   type ReactElement,
   type ReactNode,
 } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
-import { fitTabs, getFocusableValue, overshoot, type TabEntry } from '@gild-ui/shared/dom/tabs'
+import { fitTabs, getFocusableValue, overshoot, tabsIndicatorMove } from '@gild-ui/shared/dom/tabs'
 import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
 import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
-import type { TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
+import type { TabContextMenuRequest, TabRowProps, TabValue } from '@gild-ui/shared/props/Tabs'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import { ContextMenu } from '#src/Menu/ContextMenu'
 import {
   tabsListShouldForwardProp,
   tabsShouldForwardProp,
@@ -36,12 +38,12 @@ import {
   type LayoutRectangle,
   type RovingKeys,
   type ScrollEvent,
-} from '../../base'
-import { useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+} from '#src/base'
+import { useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import { TabScrollButton } from '../TabScrollButton/TabScrollButton'
 import {
   TabIndexContext,
@@ -58,48 +60,52 @@ import {
   tabsScrollerStyles,
   tabsStartContentStyles,
 } from './Tabs.styles'
-import { TabsOverflowMenu } from './TabsOverflowMenu'
-import type { TabsProps } from '../../../../react/src/Tabs/Tabs/Tabs.types'
-
-type Loose = ComponentType<Record<string, unknown>>
+import { TabsOverflowMenu, type TabRowEntry } from './TabsOverflowMenu'
+import type { TabsProps } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'
 
 const TabsRoot = styled(BaseView, {
   name: 'Tabs',
   label: 'Tabs',
   shouldForwardProp: tabsShouldForwardProp,
   systemProps: systemParsers([space, tabsSurfaceSystem]),
-})(tabsRootStyles) as unknown as Loose
+})(tabsRootStyles)
 
 const TabsList = styled(BaseView, {
   name: 'Tabs',
   slot: 'list',
   label: 'TabsList',
   shouldForwardProp: tabsListShouldForwardProp,
-})(tabsListStyles) as unknown as Loose
+})(tabsListStyles)
 
-const TabsScroller = styled(BaseScrollView, { label: 'TabsScroller' })(
-  tabsScrollerStyles
-) as unknown as Loose
+const TabsScroller = styled(BaseScrollView, { label: 'TabsScroller' })(tabsScrollerStyles)
 
 const TabsIndicator = styled(BaseView, {
   name: 'Tabs',
   slot: 'indicator',
   label: 'TabsIndicator',
   shouldForwardProp: (prop, isAttribute) =>
-    prop !== 'place' && tabsShouldForwardProp(prop, isAttribute),
-})(tabsIndicatorStyles) as unknown as Loose
+    prop !== 'move' && tabsShouldForwardProp(prop, isAttribute),
+})(tabsIndicatorStyles)
 
-// The indicator at the selected tab's place: each length a CSS variable on the web, from the place it
-// first shows at, so its class stays the same as it moves.
+// The indicator, as long as the list (`room`), moved over the selected tab's place: each number of
+// the move a CSS variable on the web, from the place it first shows at, so its class stays the same as
+// it moves.
 function PlacedIndicator({
   place,
+  room,
+  isVertical,
   ...rest
-}: Readonly<{ place: LayoutRectangle } & Record<string, unknown>>) {
-  const x = useLiveNumber(place.x)
-  const y = useLiveNumber(place.y)
-  const width = useLiveNumber(place.width)
-  const height = useLiveNumber(place.height)
-  return <TabsIndicator {...rest} place={{ x, y, width, height }} />
+}: Readonly<
+  { place: LayoutRectangle; room: number; isVertical: boolean } & Omit<
+    ComponentProps<typeof TabsIndicator>,
+    'move'
+  >
+>) {
+  const { shift, scale } = isVertical
+    ? tabsIndicatorMove(place.y, place.height, room)
+    : tabsIndicatorMove(place.x, place.width, room)
+  const move = { shift: useLiveNumber(shift), scale: useLiveNumber(scale) }
+  return <TabsIndicator {...rest} move={move} />
 }
 
 const StartContent = styled(BaseView, {
@@ -107,14 +113,17 @@ const StartContent = styled(BaseView, {
   slot: 'startContent',
   label: 'TabsStart',
   shouldForwardProp: tabsShouldForwardProp,
-})(tabsStartContentStyles) as unknown as Loose
+})(tabsStartContentStyles)
 
 const EndContent = styled(BaseView, {
   name: 'Tabs',
   slot: 'endContent',
   label: 'TabsEnd',
   shouldForwardProp: tabsShouldForwardProp,
-})(tabsEndContentStyles) as unknown as Loose
+})(tabsEndContentStyles)
+
+/** A tab's menu, as the tab asked for it. */
+type TabContextMenu = TabContextMenuRequest<readonly MenuItemData[]>
 
 /** The tabs of a tablist and the keys that walk them: the enabled ones, by the arrows of a row. */
 const TAB_ITEMS = '[data-tab]:not([aria-disabled="true"])'
@@ -133,7 +142,23 @@ const isSameLayout = (before: LayoutRectangle | undefined, after: LayoutRectangl
   before.width === after.width &&
   before.height === after.height
 
-type TabEntryProps = Partial<Omit<TabEntry<ReactNode>, 'disabled'>> & { disabled?: boolean }
+/** The layouts with `value`'s told: the same map when it did not change, so nothing renders. */
+const keepLayout = (
+  before: ReadonlyMap<TabValue, LayoutRectangle>,
+  value: TabValue,
+  layout: LayoutRectangle
+) => (isSameLayout(before.get(value), layout) ? before : new Map(before).set(value, layout))
+
+/**
+ * Where the indicator goes: the selected tab's label, at its place in the tab's box, laid out in the
+ * list - the whole box until the label has told its place.
+ */
+const indicatorPlace = (box: LayoutRectangle, label: LayoutRectangle | undefined) =>
+  label === undefined
+    ? box
+    : { x: box.x + label.x, y: box.y + label.y, width: label.width, height: label.height }
+
+type TabEntryProps = Partial<Omit<TabRowEntry, 'disabled'>> & { disabled?: boolean }
 
 /** A tab's value: its own, else its position among the children. */
 const valueOf = (child: ReactNode, index: number): TabValue =>
@@ -142,10 +167,10 @@ const valueOf = (child: ReactNode, index: number): TabValue =>
 // What the tabs are, read from the children: each tab's value (its position when it has none), whether
 // it can be reached, and what its menu row shows. Positions count every child, as `TabIndexContext`
 // does.
-const readTabs = (children: ReactNode): TabEntry<ReactNode>[] =>
+const readTabs = (children: ReactNode): TabRowEntry[] =>
   Children.toArray(children).flatMap((child, index) => {
     if (!isValidElement(child)) return []
-    const { disabled, label, icon, closeLabel, color, size } = (
+    const { disabled, label, icon, closeLabel, contextMenuItems, color, size } = (
       child as ReactElement<TabEntryProps>
     ).props
     return [
@@ -155,6 +180,7 @@ const readTabs = (children: ReactNode): TabEntry<ReactNode>[] =>
         label,
         icon,
         closeLabel,
+        contextMenuItems,
         color,
         size,
       },
@@ -261,14 +287,20 @@ export function Tabs({
     [colorProp, textColor, sizeProp, selectedBgProp]
   )
 
+  // A tab's menu, drawn here, after the list: a tablist owns tabs alone. It opens from the tab, which
+  // has the focus then, so the menu gives it back as it closes.
+  const [contextMenu, setContextMenu] = useState<TabContextMenu | null>(null)
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
+
   // The context keeps its identity until one of its parts changes.
-  const [contextOf] = useState(() => shallowMemo(tabsContextValue))
+  const [contextOf] = useState(() => shallowMemo(tabsContextValue<readonly MenuItemData[]>))
   const context = contextOf({
     selectedValue,
     focusableValue,
     select: choose,
     onTabClose,
     shouldAnnounceClose,
+    openContextMenu: setContextMenu,
     baseId,
     isLinked: tabList !== null,
     isNavigation,
@@ -292,12 +324,19 @@ export function Tabs({
   // room grows. A new layout is a new value of the context, so every tab is read again.
   const [layouts, setLayouts] = useState(NO_LAYOUTS)
   const report = useCallback((value: TabValue, layout: LayoutRectangle) => {
-    setLayouts((before) =>
-      isSameLayout(before.get(value), layout) ? before : new Map(before).set(value, layout)
-    )
+    setLayouts((before) => keepLayout(before, value, layout))
   }, [])
-  const layoutReport = useMemo<TabLayoutReport>(() => ({ report, layouts }), [report, layouts])
+  // Where each tab's label sits in its box: the indicator spans the label, not the buttons beside it.
+  const [labels, setLabels] = useState(NO_LAYOUTS)
+  const reportLabel = useCallback((value: TabValue, layout: LayoutRectangle) => {
+    setLabels((before) => keepLayout(before, value, layout))
+  }, [])
+  const layoutReport = useMemo<TabLayoutReport>(
+    () => ({ report, reportLabel, layouts }),
+    [report, reportLabel, layouts]
+  )
   const selectedLayout = selectedValue === null ? undefined : layouts.get(selectedValue)
+  const selectedLabel = selectedValue === null ? undefined : labels.get(selectedValue)
   // Read again on demand (a font loaded, a label changed): a new value of the report renders the row
   // and every tab again, and the web reads where each now sits, the list's room too, which re-places
   // the indicator and fits the row again. A phone tells each change of a layout itself: the indicator
@@ -401,12 +440,14 @@ export function Tabs({
             {child}
           </TabIndexContext.Provider>
         ))}
-      {variant === 'underline' && selectedLayout && (
+      {variant === 'underline' && selectedLayout && room > 0 && (
         <PlacedIndicator
           {...mergeOverrides(slotProps?.indicator)}
           color={selectedColor}
           orientation={orientation}
-          place={selectedLayout}
+          place={indicatorPlace(selectedLayout, selectedLabel)}
+          room={room}
+          isVertical={isVertical}
           aria-hidden
         />
       )}
@@ -475,6 +516,15 @@ export function Tabs({
             <EndContent {...mergeOverrides(slotProps?.endContent)} orientation={orientation}>
               {endContent}
             </EndContent>
+          )}
+          {contextMenu && (
+            <ContextMenu
+              isOpen
+              anchorPosition={contextMenu.point}
+              items={contextMenu.items}
+              aria-label={contextMenu.label}
+              onClose={closeContextMenu}
+            />
           )}
         </TabsRoot>
       </TabLayoutContext.Provider>

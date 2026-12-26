@@ -3,7 +3,7 @@ import { Grid } from '@gild-ui/react/Grid'
 import { Paper } from '@gild-ui/react/Paper'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import type { ControlModel } from '../../utils/controlsFor'
+import type { ControlModel } from '#src/utils/controlsFor'
 import { ArgControl } from '../ArgControl'
 
 export interface ControlsPanelProps {

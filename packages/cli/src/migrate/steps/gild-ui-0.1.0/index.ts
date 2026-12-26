@@ -2,7 +2,7 @@
 // and what is left to people, is the inventory in `inventory/` (see README.md here); this file
 // reads each file of the app once, makes the edits the inventory marks mechanical, and reports
 // the rest with its file and line.
-import type { Change, MigrationApp, MigrationStep } from '../../step'
+import type { Change, MigrationApp, MigrationStep } from '#src/migrate/step'
 import { BaseThemeMigrator } from './baseTheme'
 import { docsLink, finding, OLD_PACKAGES, RELEVANT } from './data'
 import { planManifest, sectionOf, type AppFacts } from './dependencies'

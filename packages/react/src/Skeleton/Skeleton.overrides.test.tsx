@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { slotCases } from '../utils/test/slotCases'
 import { Skeleton } from './Skeleton'
-import type { SkeletonProps } from './Skeleton.types'
+import type { SkeletonProps } from '@gild-ui/react-core/Skeleton/Skeleton.types'
 
 const root = () => document.querySelector('span')!
 

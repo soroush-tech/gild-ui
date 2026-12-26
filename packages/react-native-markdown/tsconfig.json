@@ -13,10 +13,11 @@
     "jsx": "react-jsx",
     "types": ["node", "vitest/globals"],
     "paths": {
-      "@umber-style/react-native": ["../react-native/node_modules/@umber-style/react-native"],
       "#overrides": ["../react-native/src/platform/overrides.ts"],
-      "#theme-components": ["../react/src/theme/components.ts"],
-      "@gild-ui/shared/*": ["../shared/src/*"]
+      "#theme-components": ["../react-core/src/theme/components.ts"],
+      "@gild-ui/shared/*": ["../shared/src/*"],
+      "@gild-ui/react-core/*": ["../react-core/src/*"],
+      "#contract/*": ["../contract/src/*"]
     }
   },
   "include": ["src", "vitest.setup.ts", "vitest.react-native.ts"]

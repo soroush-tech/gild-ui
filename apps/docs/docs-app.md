@@ -43,7 +43,7 @@ frozen from the first publish of the site, so no route is renamed after it.
 | `@gild-ui/react/Table` and its `TableCell`                          | `/react/Table/TableCell/`               | the member's README                               |
 | `@gild-ui/react/useTheme` and the other names of the styling system | `/react/theme/`, `/react/style/`        | `docs/theming.md`, `docs/style.md` of the package |
 | `@gild-ui/react/engine`                                             | `/react/engine/`                        | `docs/engine.md` of the package                   |
-| `@gild-ui/react/server`, `@gild-ui/react/next`                      | `/react/server/`, `/react/next/`        | `docs/server.md`, `docs/next.md` of the package   |
+| `@gild-ui/react/server`, and `@gild-ui/next`                        | `/react/server/`, `/react/next/`        | `docs/server.md`, `docs/next.md` of the package   |
 | `@gild-ui/react-markdown/Editor`                                    | `/react/markdown/Editor/`               | the markdown package's README                     |
 | `@gild-ui/hooks/useDebounce`                                        | `/react/hooks/useDebounce/`             | its section of the hooks README                   |
 | `@gild-ui/vue/Button`, `@gild-ui/react-native/Button`               | `/vue/Button/`, `/react-native/Button/` | the component's README                            |
@@ -96,8 +96,8 @@ frozen from the first publish of the site, so no route is renamed after it.
 - `src/pages/<section>/...` - one folder per route (`react/@name/specs` is `/react/Button/specs/`). Pages are **e2e-only**: excluded from
   unit coverage; co-located `*.e2e.ts` cover them against the built output. Every section
   page's `+route.ts` goes through `sectionRoute()` and its `+config.ts` through
-  `sectionPrerender()` (both read `process.env.DOCS_SECTION` at Vike config time - the
-  `src` alias is unavailable there, so those two files import it **relatively**).
+  `sectionPrerender()` (both read `process.env.DOCS_SECTION` at Vike config time, where
+  Vike's bundler resolves `#src/...` and the `packages/` path of `tsconfig.app.json`).
 - `src/common/` - app chrome and helpers, unit-tested to 100%: `Layout`, `Navbar`,
   `DocsNav`, `DocPage`, `Readme` (+ link rewriting), `ReleaseNotes`, `VersionSwitcher`,
   `sectionPath`, `sectionRoute`.
@@ -138,8 +138,12 @@ from the section's release tag (`<npm name>@<version>`, found per section from `
 
 ## Rules
 
-- Imports use the `src/`, `content/`, and `packages/` aliases. Never relative `../../`
-  (the `+route.ts`/`+config.ts` exception above aside).
+- An import that climbs more than one folder goes through an alias, never a relative `../../`:
+  `#src/...` for the app's own `src/` (the `imports` of its `package.json`, read by tsc, Vite and
+  Vike; `#repo/...` there is the repository's root, for `scripts/checkSkills.test.js`), `content/...` and `packages/...` for the rest (`paths` of `tsconfig.app.json`, and
+  `resolve.alias` of `vite.config.ts` and `vitest.config.ts`: `import.meta.glob('packages/...')`
+  reads only `resolve.alias`). There is no bare `src/...` alias: Vite's aliases are global and
+  would capture the `src/...` of a package the app compiles.
 - Design-system imports use per-component subpaths (`@gild-ui/react/Button`).
 - All prose content - MDX included - must use ASCII punctuation (the repo-wide `aiwg`
   guard scans it).

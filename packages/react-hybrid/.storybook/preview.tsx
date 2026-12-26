@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react-vite'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
-import { Global, type StyleTheme } from '@gild-ui/react-hybrid'
+import { Global } from '@gild-ui/react-hybrid'
 import { configure, globalStyles, rtl } from '@gild-ui/react-hybrid/engine'
 import { ThemeProvider } from '@gild-ui/react-hybrid/ThemeProvider'
 import { PageDirection } from './PageDirection'
@@ -64,11 +64,6 @@ configure({ serverTheme: darkTheme, ...(isPluginOn && { plugins: [rtl()] }) })
 // frame on a docs page; the rest of a docs page keeps Storybook's look. Written as a rule of the
 // story's own, as the frame is outside the story: the value is the theme's, never a variable.
 const storyFrame = (selector: string, color: string) => ({ [selector]: { background: color } })
-
-// Font-family is consumer policy, not part of the package's reset - the site loads the
-// webfonts itself. Here only the family is applied, so text falls back to the generic
-// stack in `theme.fonts`, which is exactly what an unstyled consumer gets.
-const fontFamily = (theme: StyleTheme) => ({ html: { fontFamily: theme.fonts.body } })
 
 const preview: Preview = {
   parameters: {
@@ -145,9 +140,7 @@ const preview: Preview = {
       return (
         <PageDirection dir={globals.direction === 'rtl' ? 'rtl' : 'ltr'}>
           <ThemeProvider theme={theme}>
-            <Global
-              styles={[fontFamily, globalStyles, storyFrame(frame, theme.background.default)]}
-            />
+            <Global styles={[globalStyles, storyFrame(frame, theme.background.default)]} />
             <Story />
           </ThemeProvider>
         </PageDirection>

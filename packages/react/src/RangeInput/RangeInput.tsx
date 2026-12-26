@@ -1,11 +1,11 @@
 'use client'
 
 import { Fragment, useId, useRef, type ComponentProps } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { dir } from '@umber-style/rtl'
 import { useLiveValue } from '../style/hooks/useLiveValue'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useFormControl } from '../FormControl'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { useRangeInput } from './hooks/useRangeInput'
 import {
   isRangeMarkActive,
@@ -37,12 +37,12 @@ import {
 } from '@gild-ui/shared/styles/RangeInput'
 import type { RangeInputOrientation as Orientation } from '@gild-ui/shared/props/RangeInput'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/RangeInput'
-import type { RangeInputProps } from './RangeInput.types'
+import type { RangeInputProps } from '@gild-ui/react-core/RangeInput/RangeInput.types'
 
-export type { RangeInputProps } from './RangeInput.types'
+export type { RangeInputProps } from '@gild-ui/react-core/RangeInput/RangeInput.types'
 
 const RangeInputRoot = styled('span', {
   name: 'RangeInput',

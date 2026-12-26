@@ -119,10 +119,11 @@ export const Folding: Story = {
   }),
 }
 
-// The one group of the rail's panel.
+// The one group of the rail's panel, which is named "Components" itself: a region of its own needs a
+// name of its own.
 const railGroup = () =>
   h(NavGroup, null, {
-    label: () => 'Components',
+    label: () => 'Most used',
     default: () => [
       h(NavLink, { href: '#button', isCurrent: true }, () => 'Button'),
       h(NavLink, { href: '#tabs' }, () => 'Tabs'),

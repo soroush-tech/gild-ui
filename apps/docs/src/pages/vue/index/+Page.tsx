@@ -1,8 +1,8 @@
 import readme from 'packages/vue/README.md?raw'
 import { Typography } from '@gild-ui/react/Typography'
-import { DocsNav } from 'src/common/DocsNav/DocsNav'
-import { Layout } from 'src/common/Layout'
-import { Readme } from 'src/common/Readme/Readme'
+import { DocsNav } from '#src/common/DocsNav/DocsNav'
+import { Layout } from '#src/common/Layout'
+import { Readme } from '#src/common/Readme/Readme'
 
 export default function Page() {
   return (

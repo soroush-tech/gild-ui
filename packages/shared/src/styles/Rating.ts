@@ -125,7 +125,7 @@ export const ratingIconShouldForwardProp = createShouldForwardProp([
 
 /** A filled item is in the rating's color; an empty one is quiet, or in the error color. */
 export const getRatingIconColor = (
-  theme: StyleTheme,
+  theme: Pick<Theme, 'palette' | 'text'>,
   { color, isFilled, isError }: Pick<RatingIconStyleProps, 'color' | 'isFilled' | 'isError'>
 ) => {
   if (isFilled) return get(theme, `palette.${color}.main`)

@@ -311,6 +311,13 @@ export const rangeInputThumbStyles: SharedStyleFunction<StyleTheme, RangeInputTh
     },
     native: {
       pointerEvents: 'none',
+      // Its value label is laid out from a row, centred on it. In a column the layout engine (Yoga)
+      // keeps an absolute child no wider than the column: the label was as narrow as the thumb's
+      // inside, its padding took all of it, and its number had no room. From a row it is as wide as
+      // its text.
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
       ...(isActive && { borderWidth: theme.space[1], borderColor: alpha(main, 0.2) }),
     },
   }
@@ -343,7 +350,7 @@ export const rangeInputInputStyles: SharedStyleFunction<
 
 /**
  * A thumb's value label, over it (beside it when vertical), centred on it: the web by its own size, a
- * phone by the thumb's layout. Shown while it is open; the web also shows it under the pointer and with
+ * phone by the thumb's layout (a row that centres it, so the label is as wide as its text). Shown while it is open; the web also shows it under the pointer and with
  * the focus for `valueLabel="auto"` (the thumb's styles).
  */
 export const rangeInputValueLabelStyles: SharedStyleFunction<
@@ -370,7 +377,7 @@ export const rangeInputValueLabelStyles: SharedStyleFunction<
         ? { top: '50%', transform: 'translateY(-50%)' }
         : { insetInlineStart: '50%', transform: dir(rangeInputCenteredTranslate) }),
     },
-    native: { display: isOpen ? 'flex' : 'none', ...(!isVertical && { alignSelf: 'center' }) },
+    native: { display: isOpen ? 'flex' : 'none' },
   }
 }
 

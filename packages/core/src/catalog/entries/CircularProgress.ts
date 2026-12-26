@@ -46,6 +46,7 @@ export const circularProgressCatalog = defineCatalogEntry({
     disableShrink: { values: [true, false], default: false },
     spinning: { values: [true, false], default: false },
     easing: { values: circularProgressEasingValues, default: 'linear' },
+    disableTransition: { values: [true, false], default: false },
     showTrack: { values: [true, false], default: false },
   },
   content: {},

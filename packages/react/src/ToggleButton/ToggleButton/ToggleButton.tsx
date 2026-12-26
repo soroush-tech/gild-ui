@@ -1,11 +1,11 @@
 'use client'
 
 import { useContext, type MouseEvent } from 'react'
-import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
-import { Button } from '../../Button'
-import { ButtonGroupContext } from '../../ButtonGroup'
-import { styled } from '../../style/styled'
-import { useTheme } from '../../styleEngine'
+import { ToggleButtonGroupContext } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
+import { Button } from '#src/Button'
+import { ButtonGroupContext } from '#src/ButtonGroup'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import type { ButtonColor } from '@gild-ui/shared/props/Button'
 import {
@@ -13,9 +13,9 @@ import {
   toggleButtonStyles,
 } from '@gild-ui/shared/styles/ToggleButton'
 import { isToggleValueSelected } from '@gild-ui/shared/styles/ToggleButtonGroup'
-import type { ToggleButtonProps } from './ToggleButton.types'
+import type { ToggleButtonProps } from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'
 
-export type { ToggleButtonProps } from './ToggleButton.types'
+export type { ToggleButtonProps } from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'
 
 interface ToggleButtonRootProps {
   isSelected?: boolean

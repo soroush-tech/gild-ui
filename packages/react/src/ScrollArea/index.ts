@@ -1,2 +1,2 @@
 export * from './ScrollArea'
-export * from './ScrollArea.types'
+export type * from '@gild-ui/react-core/ScrollArea/ScrollArea.types'

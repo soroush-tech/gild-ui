@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { ToggleButtonGroup } from '../ToggleButtonGroup'
 import { ToggleButton } from './ToggleButton'
@@ -24,6 +24,18 @@ describe('ToggleButton', () => {
     expect(button).toHaveStyle({
       color: darkTheme.palette.primary.main,
       borderColor: darkTheme.palette.primary.main,
+    })
+  })
+
+  it('writes a selected toggle in the neutral color in that color', () => {
+    renderWithTheme(
+      <ToggleButton value="bold" isSelected>
+        Bold
+      </ToggleButton>
+    )
+    expect(screen.getByRole('button', { name: 'Bold' })).toHaveStyle({
+      color: darkTheme.palette.default.main,
+      borderColor: darkTheme.palette.default.main,
     })
   })
 

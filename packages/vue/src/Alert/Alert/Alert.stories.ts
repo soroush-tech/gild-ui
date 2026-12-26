@@ -6,9 +6,9 @@ import {
   alertVariantValues,
 } from '@gild-ui/core/catalog/entries'
 import { alertArgTypes, alertControls } from '@gild-ui/shared/stories/Alert'
-import { exampleArgs, storyComponent } from '../../testing/stories/renderExample'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
+import { exampleArgs, storyComponent } from '#src/testing/stories/renderExample'
+import { Button } from '#src/Button'
+import { Flex } from '#src/Flex'
 import { AlertTitle } from '../AlertTitle'
 import { Alert } from './Alert'
 
@@ -85,8 +85,10 @@ export const WithAnAction: Story = {
         Alert,
         { ...alertProps(args), severity: 'error' },
         {
+          // Filled: its label on the severity's main is a pair the theme holds to 4.5:1; the
+          // severity's color as text on the alert's own tint is not.
           action: () =>
-            h(Button, { size: 'sm', variant: 'outlined', color: 'error' }, () => 'Retry'),
+            h(Button, { size: 'sm', variant: 'contained', color: 'error' }, () => 'Retry'),
           default: () => 'The upload failed.',
         }
       ),

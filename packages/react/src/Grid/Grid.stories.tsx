@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { gridArgTypes, gridControls, gridDocs } from '@gild-ui/shared/stories/Grid'
-import { Flex } from '../Flex'
-import { View } from '../View'
-import { Typography } from '../Typography'
-import { StyleSheet } from '../style/styled'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { View } from '@gild-ui/react-core/View'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
 import { Grid } from './Grid'
 
 const Cell = ({ label }: { label: string }) => (
@@ -49,6 +49,8 @@ export const Default: Story = {
   ),
 }
 
+// Each item on a tint of the theme's own (`grid`), so the overlaps show and the text keeps its contrast:
+// `backdrop` is a scrim, dark in every theme.
 export const PlacementExample: Story = {
   render: () => (
     <Grid
@@ -60,7 +62,7 @@ export const PlacementExample: Story = {
       <Grid
         gridColumn="1 / 3"
         gridRow="1"
-        bg="backdrop"
+        bg="grid"
         borderColor="primary"
         borderWidth="thin"
         borderStyle="solid"
@@ -72,7 +74,7 @@ export const PlacementExample: Story = {
       <Grid
         gridColumn="2 / 4"
         gridRow="1 / 3"
-        bg="backdrop"
+        bg="grid"
         borderColor="primary"
         borderWidth="thin"
         borderStyle="solid"
@@ -84,7 +86,7 @@ export const PlacementExample: Story = {
       <Grid
         gridColumn="1"
         gridRow="2 / 5"
-        bg="backdrop"
+        bg="grid"
         borderColor="primary"
         borderWidth="thin"
         borderStyle="solid"
@@ -96,7 +98,7 @@ export const PlacementExample: Story = {
       <Grid
         gridColumn="3"
         gridRow="3"
-        bg="backdrop"
+        bg="grid"
         borderColor="primary"
         borderWidth="thin"
         borderStyle="solid"
@@ -108,7 +110,7 @@ export const PlacementExample: Story = {
       <Grid
         gridColumn="2"
         gridRow="4"
-        bg="backdrop"
+        bg="grid"
         borderColor="primary"
         borderWidth="thin"
         borderStyle="solid"
@@ -120,7 +122,7 @@ export const PlacementExample: Story = {
       <Grid
         gridColumn="3"
         gridRow="4"
-        bg="backdrop"
+        bg="grid"
         borderColor="primary"
         borderWidth="thin"
         borderStyle="solid"

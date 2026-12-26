@@ -3,21 +3,19 @@
 // phones under the `react-native` condition; for the compiler it is one set of declarations. It
 // configures nothing: the app does, once, with `configure` of `@gild-ui/react-hybrid/engine`.
 import './bridge'
-import {
-  Global as engineGlobal,
-  keyframes as engineKeyframes,
-  StyleSheet as engineStyleSheet,
-  styled as engineStyled,
-} from 'umber-style/react-hybrid'
-import type { SharedStyleBase, SharedStyled } from 'umber-style/react-hybrid'
 import type { HybridTheme } from '@gild-ui/shared/hybrid/theme'
 
 // The transitions of a style, from the engine's motion package, which knows no framework.
 export { animation, transition, transitions } from '@umber-style/motion'
+// The props that make a phone animate a change of layout (none on the web, whose style moves a grid
+// track): from the subpath that loads no animation library, its file for phones under the `react-native`
+// condition.
+export { useLayoutTransition } from '@umber-style/motion/react-hybrid/layout'
 
 export {
   add,
   alpha,
+  apply,
   asIs,
   at,
   configure as configureEngine,
@@ -25,6 +23,7 @@ export {
   defineTheme,
   Direction,
   divide,
+  em,
   fallback,
   ms,
   multiply,
@@ -33,6 +32,7 @@ export {
   rem,
   state,
   subtract,
+  themeClass,
   ThemeProvider as EngineThemeProvider,
   ThemeScope,
   useMediaQuery,
@@ -49,9 +49,11 @@ export {
 } from 'umber-style/react-hybrid'
 export type {
   CachePlugin,
+  SharedAnyStyleInput,
   DirectionProps,
   MotionOptions,
   GlobalStyleObject,
+  SharedEm,
   SharedEntry,
   SharedPercent,
   SharedProperties,
@@ -75,13 +77,9 @@ export type {
  */
 export type StyleTheme = HybridTheme
 
-// The engine's names that hand a style function the theme, typed with `StyleTheme`. The engine types them
-// with the theme as the app wrote it (lengths in `px`), which a phone never hands a style function.
-/** Makes a styled component; Gild UI's `styled` (`../style/styled`) is the one caller. */
-export const styled = engineStyled as unknown as SharedStyled<StyleTheme>
-/** Makes sheets of named styles. */
-export const StyleSheet = engineStyleSheet as unknown as SharedStyleBase<StyleTheme>['StyleSheet']
-/** Registers an animation and returns its name, for the `web` part of a style. */
-export const keyframes = engineKeyframes as unknown as SharedStyleBase<StyleTheme>['keyframes']
-/** Writes global styles while it is rendered, on the web; renders nothing on a phone. */
-export const Global = engineGlobal as unknown as SharedStyleBase<StyleTheme>['Global']
+// The engine's names that hand a style function the theme, which the engine types as a style function
+// receives it (`SharedTheme` of the app's theme): `styled` makes a styled component (Gild UI's `styled`,
+// `../style/styled`, is the one caller), `StyleSheet` makes sheets of named styles, `keyframes` registers
+// an animation and returns its name, for the `web` part of a style, and `Global` writes global styles
+// while it is rendered, on the web, and renders nothing on a phone.
+export { Global, keyframes, StyleSheet, styled } from 'umber-style/react-hybrid'

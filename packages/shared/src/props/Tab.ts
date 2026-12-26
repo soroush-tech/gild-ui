@@ -14,8 +14,9 @@ export type { TabValue } from './Tabs'
 export type TabIconPosition = 'start' | 'end' | 'top' | 'bottom'
 
 /**
- * Tab's own props. Each platform adds the label, the icon and the secondary action (nodes, or slots),
- * `as`, its `onClick` (Vue: the `click` emit), `className`, `style` and `slotProps`.
+ * Tab's own props. Each platform adds the label and the icon (nodes, or slots), the rows of its menu
+ * (`contextMenuItems`, the platform's `MenuItemData`), `as`, its `onClick` (Vue: the `click` emit),
+ * `className`, `style` and `slotProps`.
  */
 export interface TabOwnProps {
   /** What the tab is chosen as. Default: its position among the tabs. */
@@ -51,6 +52,8 @@ export interface TabOwnProps {
   title?: string
   /** Makes the tab closable: its close button's tooltip (`Close Button`). The button is the pointer's - a tablist owns tabs alone, so it is hidden from assistive technology - and Delete closes the focused tab. `Tabs`' `onTabClose` hears either. */
   closeLabel?: string
+  /** The tooltip of the button that opens the tab's menu (`contextMenuItems`), and the menu's name (`Tab actions`). */
+  contextMenuLabel?: string
 }
 
 /** The defaults a theme may set for every `Tab`. */
@@ -65,7 +68,7 @@ export interface TabOwnerState {
 }
 
 /** The slots of Tab a theme can style with `styleOverrides`. */
-export type TabSlot = 'root' | 'label' | 'icon' | 'secondaryAction' | 'close'
+export type TabSlot = 'root' | 'label' | 'icon' | 'contextMenuButton' | 'close'
 
 /** What `theme.components.Tab` takes. */
 export type TabThemeConfig = ComponentConfig<TabOwnerState, TabSlot>

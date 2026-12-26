@@ -1,7 +1,7 @@
 import { resetForTests } from 'umber-style/testing'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { animated } from '../animated'
 import { configure } from '../engine'
@@ -23,6 +23,15 @@ describe('Paper', () => {
     expect(platform.textOf('paper')).toBe('Content')
   })
 
+  // A surface in a theme other than the page's is read in its own: the browser would inherit the page's
+  // text; a phone's texts read their theme already.
+  it("sets its theme's text on the web", () => {
+    renderThemed(<Paper data-testid="paper">Content</Paper>)
+    expect(platform.painted('paper').color).toBe(
+      platform.select({ web: darkTheme.text.initial.toLowerCase(), native: undefined })
+    )
+  })
+
   // jsdom computes no `box-shadow`: the web's shadow is the theme's `shadows[elevation]`, as in `@gild-ui/react`.
   it('casts the shadow of its elevation on a phone: the platform shadow', () => {
     renderThemed(
@@ -36,7 +45,7 @@ describe('Paper', () => {
         web: {},
         native: {
           shadowColor: darkTheme.shadow.color.toLowerCase(),
-          shadowOffset: { width: 0, height: 3 },
+          shadowOffset: { width: 0, height: 1.5 },
           shadowOpacity: darkTheme.shadow.opacity,
           shadowRadius: 3,
           elevation: 3,

@@ -5,7 +5,7 @@ import { border, space, layout, typography } from '@soroush.tech/styled-system'
 import type { TypographyProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { themeDefault } from '@gild-ui/core/theme'
-import { ButtonGroupContext } from '../../../react/src/ButtonGroup/ButtonGroupContext'
+import { ButtonGroupContext } from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
 import {
   ButtonGroupItemContext,
   buttonGroupItemStyles,
@@ -13,12 +13,12 @@ import {
 } from '../ButtonGroup/ButtonGroupItemContext'
 import { FormSubmitContext } from '../Form/FormSubmitContext'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import type { ButtonSize } from '@gild-ui/shared/props/Button'
-import type { ButtonProps } from '../../../react/src/Button/Button.types'
+import type { ButtonProps } from '@gild-ui/react-core/Button/Button.types'
 
 // The phone's Button, over the same props as the web's: a `Pressable` for the root, a `Text` for the
 // label (text takes its color and size from its own element, not from the one around it) and an

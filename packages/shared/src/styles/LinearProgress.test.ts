@@ -96,6 +96,19 @@ describe('the styles of LinearProgress', () => {
     })
   })
 
+  it('eases no value with disableTransition: the bars follow it at once', () => {
+    const bar = linearProgressBarStyles({ variant: 'determinate', disableTransition: true })
+    expect(bar).toMatchObject({ width: '100%' })
+    expect(Object.keys(bar).filter((key) => key.startsWith('transition'))).toEqual([])
+    const buffer = linearProgressSecondaryBarStyles({ buffer: true, disableTransition: true })
+    expect(buffer).toMatchObject({ opacity: 0.4 })
+    expect(Object.keys(buffer).filter((key) => key.startsWith('transition'))).toEqual([])
+    // An indeterminate bar keeps its animation: it has no value to follow.
+    expect(linearProgressBarStyles({ disableTransition: true })).toMatchObject({
+      animationDuration: 2100,
+    })
+  })
+
   it('moves the bars by a transform alone, as wide as the track', () => {
     for (const steps of [
       linearProgressBarSteps,
@@ -178,6 +191,8 @@ describe('the styles of LinearProgress', () => {
     expect(linearProgressBarShouldForwardProp('buffer')).toBe(false)
     expect(linearProgressBarShouldForwardProp('variant')).toBe(false)
     expect(linearProgressBarShouldForwardProp('easing')).toBe(false)
+    expect(linearProgressBarShouldForwardProp('disableTransition')).toBe(false)
+    expect(linearProgressShouldForwardProp('disableTransition')).toBe(false)
     expect(linearProgressBarShouldForwardProp('id')).toBe(true)
     expect(linearProgressSegmentShouldForwardProp('percent')).toBe(false)
     expect(linearProgressSegmentShouldForwardProp('isCopy')).toBe(false)

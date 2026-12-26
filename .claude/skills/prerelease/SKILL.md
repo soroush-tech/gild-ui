@@ -48,20 +48,35 @@ nobody edits it.
   the run if `latest` ever points at a prerelease. That is also why the
   `check:release-notes` gate keeps passing: it compares `package.json` with `latest` only.
 - The `lockstep` packages (root `package.json`: core, hooks, react, react-markdown, react-native, react-native-markdown,
-  react-hybrid, vue, vue-markdown, and the command line, cli) share one
+  react-hybrid, vue, vue-markdown, next, and the command line, cli) share one
   version and publish together: dispatching one of them publishes the set, and a run with only
   some of them fails unless the rest is already on npm. Bump all of them and add each one's notes file.
 - Publish dependencies first (a package before the ones that depend on it): `workspace:^` publishes
   as `^<sibling's version>`, so a prerelease run points each workspace dependency at its newest
   prerelease on the same channel, and stops with "publish X first" when there is none; a
   stable run stops the same way when the dependency's version isn't on npm. `all`
-  and `gild-ui` (the family, the root `lockstep` list) order the run themselves.
+  and `gild-ui` (the family: the root `lockstep` list, plus `releaseWithFamily` - `@gild-ui/mcp`, which keeps its own version) order the run themselves.
 - A package whose target is already on npm is skipped in every channel (alpha, rc and stable), whatever
   was dispatched, with a notice - never a failure. If every package is skipped the run ends green and
   publishes nothing. A lockstep run may hold only part of the set when each missing member is already
   on npm at the shared version (react-native alone, when core, hooks and react are released).
 - Consumers never get a prerelease by accident: `^1.3.4`, `^2.0.0` and `@latest` skip
   prereleases. An app opts in by tag or exact version.
+
+## A new package: its name on npm first
+
+The workflow publishes through npm's trusted publisher, with no token, and npm sets one up only for a
+package that exists. So before the first alpha of a new package:
+
+1. `pnpm placeholder '@gild-ui/<name>'` (quoted in PowerShell) writes its `0.0.0` - a package.json, a
+   README saying the name is reserved for Gild UI, the license - into a temporary folder and prints
+   the `npm publish` command. It publishes nothing: Claude never publishes.
+2. The owner runs that command (npm asks for the one-time code).
+3. The owner sets up the trusted publisher of the package on npmjs.com: organization `soroush-tech`,
+   repository `gild-ui`, workflow `cd-packages.yml`, environment `cd-packages`.
+
+Then its alphas go as any other package's; `pnpm gen:publish-options` has put it in the `package`
+list of the workflow.
 
 ## Publish an alpha (test a PR before it merges)
 
@@ -90,6 +105,10 @@ nobody edits it.
 3. Consumers move from the tag to `^X.Y.Z`. The next change needs a new target.
 4. `pnpm deprecate-alpha`: deprecates every alpha whose release is now on npm, in every
    package, pointing each at `^X.Y.Z` (it asks for npm's one-time code; `--dry-run` only lists).
+5. For a stable release of the family, keep its docs for the MCP server: on `main`, run
+   `pnpm --filter @gild-ui/mcp snapshot` and commit `packages/mcp/versions/X.Y.Z.json`, so a tool
+   given `version: "X.Y.Z"` still serves them after the repo moves on (`packages/mcp/mcp.md`,
+   "Keeping a release's docs").
 
 ## Once per repo
 

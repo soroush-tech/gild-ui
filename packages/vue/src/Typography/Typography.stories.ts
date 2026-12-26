@@ -105,7 +105,12 @@ const colorRow = (c: TextColorToken) =>
       { variant: 'caption', color: 'secondary', width: '6rem', flexShrink: 0, m: 0 },
       () => c
     ),
-    h(Typography, { variant: 'body1', color: c, m: 0 }, () => 'The quick brown fox'),
+    // The disabled color is the text of a control that is off (WCAG 1.4.3 exempts it), and says so.
+    h(
+      Typography,
+      { variant: 'body1', color: c, m: 0, 'aria-disabled': c === 'disabled' || undefined },
+      () => 'The quick brown fox'
+    ),
   ])
 
 export const Colors: Story = {
@@ -220,9 +225,10 @@ export const Composed: Story = {
       h(Flex, { as: 'article', maxWidth: '480px' }, () => [
         h(Typography, { variant: 'overline', color: 'secondary', m: 0 }, () => 'Design system'),
         h(Typography, { variant: 'h2', gutterBottom: true, mt: 0 }, () => 'Typography component'),
+        // The look of a subtitle, a paragraph under the heading: no heading of a lower level.
         h(
           Typography,
-          { variant: 'subtitle1', color: 'secondary', m: 0 },
+          { variant: 'subtitle1', as: 'p', color: 'secondary', m: 0 },
           () =>
             'A flexible text primitive with variant, alignment, truncation, and full styled-system support.'
         ),

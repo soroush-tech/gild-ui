@@ -1,2 +1,2 @@
 export * from './Grid'
-export type * from '../../../react/src/Grid/Grid.types'
+export type * from '@gild-ui/react-core/Grid/Grid.types'

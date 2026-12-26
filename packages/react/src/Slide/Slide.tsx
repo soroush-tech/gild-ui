@@ -1,16 +1,14 @@
 'use client'
 
 import { useRef } from 'react'
-import type { SlideDirection, SlideOwnProps } from '@gild-ui/shared/props/Slide'
+import type { SlideDirection } from '@gild-ui/shared/props/Slide'
 import { getSlideMove, slideStyles, type SlideAxis } from '@gild-ui/shared/styles/Slide'
-import { useStyleValue } from '../style/styled'
+import { useStyleValue } from '@gild-ui/react-core/style/styled'
 import { isRtl } from '../utils/isRtl'
 import { useTransitionChild } from '../utils/useTransitionChild'
-import type { TransitionProps } from '../utils/useTransition'
+import type { SlideProps } from '@gild-ui/react-core/Slide/Slide.types'
 
-export type { SlideDirection } from '@gild-ui/shared/props/Slide'
-
-export interface SlideProps extends TransitionProps, SlideOwnProps {}
+export type { SlideDirection, SlideProps } from '@gild-ui/react-core/Slide/Slide.types'
 
 // How far the node must move to be wholly outside the window, from where it is now, and along which axis.
 const getMove = (node: HTMLElement, direction: SlideDirection) =>

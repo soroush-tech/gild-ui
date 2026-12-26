@@ -1,8 +1,8 @@
 'use client'
 
 import { useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { styled } from '../../style/styled'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import {
   createTypeahead,
   getMenuAutoFocusRow,
@@ -14,12 +14,16 @@ import {
   menuListStyles,
   menuListSystemProps,
 } from '@gild-ui/shared/styles/MenuList'
-import { MenuActivationContext } from '../MenuActivationContext'
-import { MenuListContext, useMenuListContext, type MenuListContextValue } from '../MenuListContext'
-import type { MenuListProps } from './MenuList.types'
+import { MenuActivationContext } from '@gild-ui/react-core/Menu/MenuActivationContext'
+import {
+  MenuListContext,
+  useMenuListContext,
+  type MenuListContextValue,
+} from '@gild-ui/react-core/Menu/MenuListContext'
+import type { MenuListProps } from '@gild-ui/react-core/Menu/MenuList/MenuList.types'
 
-export type { MenuItemValue } from '../MenuListContext'
-export type { MenuListProps } from './MenuList.types'
+export type { MenuItemValue } from '@gild-ui/react-core/Menu/MenuListContext'
+export type { MenuListProps } from '@gild-ui/react-core/Menu/MenuList/MenuList.types'
 
 // The space and layout props come after the list's own styles, so an instance's `p` or
 // `m` wins over the defaults.

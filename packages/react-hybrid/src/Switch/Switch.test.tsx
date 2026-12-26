@@ -2,9 +2,9 @@ import { createElement } from 'react'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
 import type { StyleTheme as SharedStyleTheme } from '@gild-ui/shared/theme/themes'
-import { controls } from '../../test/controls'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { controls } from '#root/test/controls'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { alpha } from '../engine/styleEngine'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
@@ -13,7 +13,8 @@ import { Switch } from '.'
 
 const { palette, text } = darkTheme
 const hex = (color: string | undefined) => String(color).toLowerCase()
-const colors = (color: 'primary' | 'default' = 'default', bg?: 'paper') =>
+/** The colors `switchColors` gives a switch of `color`, none for the selection controls' group. */
+const colors = (color?: 'primary' | 'default', bg?: 'paper') =>
   switchColors(darkTheme as unknown as SharedStyleTheme, color, bg, (tone, opacity) =>
     String(alpha(tone, opacity))
   )
@@ -93,6 +94,23 @@ describe('Switch', () => {
     ).toBe(true)
   })
 
+  // iOS draws no shadow outside a view that cuts off its content, and a light thumb on a light page is
+  // outlined by its shadow alone: a phone's thumb does not clip (its marks fit inside it).
+  it("draws the thumb's shadow, and clips the thumb on the web only", () => {
+    renderThemed(<Switch data-testid="sw" slotProps={slots} />)
+    expect(platform.painted('thumb').overflow).toBe(
+      platform.select({ web: 'hidden', native: undefined })
+    )
+    platform.select({
+      web: () => {},
+      native: () =>
+        expect(platform.painted('thumb')).toMatchObject({
+          shadowColor: darkTheme.shadow.color.toLowerCase(),
+          elevation: 1,
+        }),
+    })()
+  })
+
   it('draws the colors of its state: a veiled track off, the color on', () => {
     renderThemed(<Switch data-testid="sw" color="primary" slotProps={slots} variant="inside" />)
     const { track, checkedTrack } = colors('primary')
@@ -115,8 +133,71 @@ describe('Switch', () => {
     expect(platform.painted('track')).toMatchObject({
       width: trackWidth,
       height: trackHeight,
-      backgroundColor: hex(colors('default', 'paper').track),
+      backgroundColor: hex(colors(undefined, 'paper').track),
     })
+  })
+
+  it('edges a track in a surface of its own, so it reads on the same surface', () => {
+    const { trackEdge, checkedTrack } = colors(undefined, 'paper')
+    const { rerender } = renderThemed(
+      <Switch data-testid="sw" slotProps={slots} variant="inside" bg="paper" />
+    )
+    const { thumbStart } = switchMetrics('md', 'inside')
+    platform.select({
+      // A ring inside the track, which moves nothing; gone once checked.
+      web: () => {
+        expect(webRules()).toMatch(/box-shadow: inset 0 0 0 1px/)
+        expect(webRules()).toMatch(/input:checked ~ \.sw-track[^}]*box-shadow: none/)
+      },
+      // A border, the thumb drawn in by as much less, in the checked colour once checked.
+      native: () => {
+        expect(platform.painted('track')).toMatchObject({
+          borderWidth: 1,
+          borderColor: hex(trackEdge),
+        })
+        expect(platform.painted('thumb').marginInlineStart).toBe(thumbStart - 1)
+        platform.press('sw')
+        expect(platform.painted('track').borderColor).toBe(hex(checkedTrack))
+      },
+    })()
+    // Outside, the pill is edged, checked too; a track with no surface has no edge.
+    rerender(<Switch data-testid="sw" slotProps={slots} bg="paper" />)
+    rerender(<Switch data-testid="sw" slotProps={slots} bg="paper" checked onChange={() => {}} />)
+    rerender(<Switch data-testid="sw" slotProps={slots} variant="inside" />)
+    platform.select({
+      web: () => {},
+      native: () => {
+        expect(platform.painted('track').borderWidth).toBeUndefined()
+        expect(platform.painted('thumb').marginInlineStart).toBe(thumbStart)
+      },
+    })()
+  })
+
+  it("draws a switch with no color checked in the selection controls' group, `default` in the palette's", () => {
+    const { rerender } = renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />)
+    const { selectionControl } = darkTheme
+    platform.select({
+      web: () => {
+        // The theme's colours are its CSS variables on the web.
+        expect(webRules()).toContain('background-color: var(--gild-selection-control-color)')
+      },
+      native: () => {
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(selectionControl.thumb))
+      },
+    })()
+    // Its marks read on the group's track and thumb: a surface, and the thumb's shadow colour.
+    expect(colors()).toMatchObject({
+      checkedTrack: selectionControl.color,
+      checkedThumb: selectionControl.thumb,
+      trackMark: darkTheme.background.paper,
+      checkedIcon: darkTheme.shadow.color,
+    })
+    rerender(<Switch data-testid="sw" slotProps={slots} defaultChecked color="default" />)
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-palette-default-dark)'),
+      native: () =>
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.default.main)),
+    })()
   })
 
   it('draws marks in the thumb outside, and on the track inside, with `marked`', () => {

@@ -9,8 +9,8 @@ const derives: Derive[] = []
 
 // The engine merges the theme it is given into a new object of its own, so what the provider
 // hands it is read here, in place of the engine's provider.
-vi.mock('../styleEngine', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../styleEngine')>()),
+vi.mock('@gild-ui/react-core/styleEngine', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gild-ui/react-core/styleEngine')>()),
   ThemeProvider: ({ theme }: { theme: Derive }) => {
     derives.push(theme)
     return null

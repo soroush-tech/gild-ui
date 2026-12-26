@@ -1,2 +1,2 @@
 export * from './Chip'
-export * from './Chip.types'
+export type * from '@gild-ui/react-core/Chip/Chip.types'

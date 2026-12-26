@@ -3,7 +3,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Typography } from '../Typography'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { Quote } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

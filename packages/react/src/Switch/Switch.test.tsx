@@ -7,8 +7,8 @@ import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { Switch, type SwitchSize } from '../Switch'
 import { Form } from '../Form'
-import { FormControl } from '../FormControl'
-import { FormHelperText } from '../FormHelperText'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { describeMain } from '../utils/test/describeMain'
 
 // The label around the input: the root, which takes `style`, `className` and the style props.
@@ -150,7 +150,7 @@ describe('Switch', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it('resolves theme.palette[color].main for the color tokens, and text.secondary for the neutral one', () => {
+    it('resolves theme.palette[color].main for every color, default too, and selectionControl.color for none', () => {
       const colors = [
         'default',
         'primary',
@@ -163,19 +163,55 @@ describe('Switch', () => {
       colors.forEach((color) => {
         const { unmount } = renderWithTheme(<Switch color={color} />)
         expect(root()).toHaveStyle({
-          color: color === 'default' ? darkTheme.text.secondary : darkTheme.palette[color].main,
+          color: darkTheme.palette[color].main,
         })
         unmount()
       })
+      renderWithTheme(<Switch />)
+      expect(root()).toHaveStyle({ color: darkTheme.selectionControl.color })
     })
 
-    it('draws a checked neutral track in text.secondary and its mark in palette.default.main', () => {
+    it("draws a checked switch with no color in the selection controls' group, as a Checkbox", () => {
       const { container } = renderWithTheme(<Switch variant="inside" marked defaultChecked />)
       expect(container.querySelector('.sw-track')).toHaveStyle({
-        backgroundColor: darkTheme.text.secondary,
+        backgroundColor: darkTheme.selectionControl.color,
+      })
+      expect(container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.selectionControl.thumb,
+      })
+      // A surface reads on the group's colour.
+      expect(container.querySelector('.sw-track-check')).toHaveStyle({
+        color: darkTheme.background.paper,
+      })
+    })
+
+    it("marks the thumb of a checked switch with no color in the thumb's shadow colour", () => {
+      const { container } = renderWithTheme(<Switch marked defaultChecked />)
+      expect(container.querySelector('.sw-checked-icon')).toHaveStyle({
+        color: darkTheme.shadow.color,
+      })
+    })
+
+    it("draws a checked neutral track in the theme's defaults.neutralColor when it names one", () => {
+      const { container } = render(
+        <ThemeProvider theme={themeWith({}, { defaults: { neutralColor: 'secondary' } })}>
+          <Switch variant="inside" defaultChecked />
+        </ThemeProvider>
+      )
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.palette.secondary.dark,
+      })
+    })
+
+    it('draws a checked default track in palette.default.dark and its mark in contrastText, as any color', () => {
+      const { container } = renderWithTheme(
+        <Switch variant="inside" marked color="default" defaultChecked />
+      )
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.palette.default.dark,
       })
       expect(container.querySelector('.sw-track-check')).toHaveStyle({
-        color: darkTheme.palette.default.main,
+        color: darkTheme.palette.default.contrastText,
       })
     })
 
@@ -298,13 +334,26 @@ describe('Switch', () => {
     })
 
     // A surface colour vanished on that same surface: with none chosen, the track is a veil of the
-    // text colour, which shows on any surface.
-    it('inside variant: is a veil of the text colour when no surface is chosen', () => {
+    // selection controls' neutral colour, which shows on any surface.
+    it("inside variant: is a veil of the selection controls' colour when no surface is chosen", () => {
       const { container } = renderWithTheme(<Switch variant="inside" />)
-      const fills = getStyleRulesFor(container.querySelector('.sw-track')!)
-        .filter((rule) => !rule.selectorText.includes('checked'))
-        .map((rule) => rule.style.backgroundColor)
-      expect(fills.find(Boolean)).toMatch(/text-primary.*50%/)
+      const rules = getStyleRulesFor(container.querySelector('.sw-track')!).filter(
+        (rule) => !rule.selectorText.includes('checked')
+      )
+      expect(rules.map((rule) => rule.style.backgroundColor).find(Boolean)).toMatch(
+        /selection-control-color.*70%/
+      )
+      expect(rules.some((rule) => rule.style.boxShadow)).toBe(false)
+    })
+
+    it('inside variant: edges a track in a surface of its own with a ring of the veil', () => {
+      const { container } = renderWithTheme(<Switch variant="inside" bg="paper" />)
+      const rules = getStyleRulesFor(container.querySelector('.sw-track')!).filter(
+        (rule) => !rule.selectorText.includes('checked')
+      )
+      expect(rules.map((rule) => rule.style.boxShadow).find(Boolean)).toMatch(
+        /^inset 0 0 0 1px color-mix\(.*selection-control-color.*70%/
+      )
     })
 
     it("takes the theme's default surface when it sets one", () => {

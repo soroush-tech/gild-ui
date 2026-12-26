@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { PACKAGE_VERSIONS } from 'src/common/packageVersions'
-import { ThemeModeProvider } from 'src/theme/ThemeModeProvider'
+import { PACKAGE_VERSIONS } from '#src/common/packageVersions'
+import { ThemeModeProvider } from '#src/theme/ThemeModeProvider'
 import { Navbar } from './Navbar'
 
 const renderNavbar = (props?: Parameters<typeof Navbar>[0]) =>

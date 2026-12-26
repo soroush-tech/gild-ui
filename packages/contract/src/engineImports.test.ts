@@ -60,6 +60,10 @@ describe('findEngineImports', () => {
         file('packages/react/src/style/styled.ts', "import { css } from '@umber-style/react'"),
         file('apps/docs/a.ts', "import { x } from 'umber-styles'"),
         file('apps/docs/b.ts', "import { y } from 'my-umber-style'"),
+        file(
+          'apps/docs/.oxlintrc.json',
+          '  "settings": { "umber-style": { "sources": ["@gild-ui/react"] } },'
+        ),
       ])
     ).toEqual([])
   })

@@ -12,16 +12,16 @@ import {
 import type { NumberInputVariant } from '@gild-ui/shared/props/NumberInput'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides, type SlotOverride } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useFormControl } from '../../../react/src/FormControl/useFormControl'
-import { useHoldRepeat } from '../../../react/src/NumberInput/hooks/useHoldRepeat'
-import { useNumberInput } from '../../../react/src/NumberInput/hooks/useNumberInput'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
+import { useHoldRepeat } from '@gild-ui/react-core/NumberInput/hooks/useHoldRepeat'
+import { useNumberInput } from '@gild-ui/react-core/NumberInput/hooks/useNumberInput'
 import { resolveNumberInput } from '@gild-ui/shared/logic/NumberInput'
 import { Icon } from '../Icon'
 import { fieldBorderColor, fieldSurface } from '../TextInput/fieldSurface'
-import type { NumberInputProps } from '../../../react/src/NumberInput/NumberInput.types'
+import type { NumberInputProps } from '@gild-ui/react-core/NumberInput/NumberInput.types'
 
 // The phone's NumberInput, over the same props as the web's: a `View` for the frame (its border, its
 // background, its focus color) around the platform's `TextInput`, on a numeric keyboard, and step

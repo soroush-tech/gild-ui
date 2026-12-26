@@ -163,8 +163,10 @@ export const selectValueStyles: SharedStyleObject = { minWidth: 0 }
  * The surface of the list, on the modal layer, with the field's ground and corners (the theme's
  * `surfaceRadius` by default) and the eighth shadow, at least as wide as the field. On the web it is
  * fixed in the window and placed by `left` in the window's pixels (which the right-to-left plugin
- * leaves, `keep`), hidden until placed, its least width from a CSS variable. On a phone it is absolute
- * in its layer, placed from the style, see-through until placed.
+ * leaves, `keep`), hidden until placed, its least width from a CSS variable, and cuts off the list. On
+ * a phone it is absolute in its layer, placed from the style, see-through until placed; it draws the
+ * shadow, so it does not cut off the list (iOS draws no shadow outside a view that clips): the list cuts
+ * itself off to the same corners.
  */
 const selectPaper: SharedStyleFunction<StyleTheme, SelectPaperStyleProps> = ({
   theme,
@@ -175,11 +177,11 @@ const selectPaper: SharedStyleFunction<StyleTheme, SelectPaperStyleProps> = ({
   zIndex: theme.zOrder.modal,
   boxSizing: 'border-box',
   flexDirection: 'column',
-  overflow: 'hidden',
   borderRadius: theme.radii[surfaceRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')],
   backgroundColor: theme.background[bg],
   web: {
     display: 'flex',
+    overflow: 'hidden',
     position: 'fixed',
     top: 0,
     left: keep(0),
@@ -203,11 +205,20 @@ const selectPaperShadow: SharedStyleFunction<StyleTheme, object> = ({ theme }) =
 /** The styles of the list's surface, in the order they are written. */
 export const selectPaperStyles = [selectPaper, selectPaperShadow] as const
 
+/** What the list is drawn from: the corners of the surface around it, which a phone cuts it off to. */
+export interface SelectListboxStyleProps {
+  surfaceRadius?: keyof Theme['radii']
+}
+
 /**
  * The list, which scrolls inside the surface: a column of its options past 16rem (256 points on a
- * phone), a little room above and below them, no bullets on the web.
+ * phone), a little room above and below them, no bullets on the web. On a phone it is cut off to the
+ * surface's corners, which the surface, drawing the shadow, does not do.
  */
-export const selectListboxStyles: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
+export const selectListboxStyles: SharedStyleFunction<StyleTheme, SelectListboxStyleProps> = ({
+  theme,
+  surfaceRadius,
+}) => ({
   flexGrow: 0,
   flexShrink: 1,
   flexDirection: 'column',
@@ -220,5 +231,9 @@ export const selectListboxStyles: SharedStyleFunction<StyleTheme, object> = ({ t
   paddingTop: theme.space[1],
   paddingBottom: theme.space[1],
   web: { display: 'flex', listStyle: 'none', maxHeight: '16rem' },
-  native: { maxHeight: 256 },
+  native: {
+    maxHeight: 256,
+    overflow: 'hidden',
+    borderRadius: theme.radii[surfaceRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')],
+  },
 })

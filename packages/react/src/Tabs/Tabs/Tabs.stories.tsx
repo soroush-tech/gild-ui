@@ -1,23 +1,22 @@
 import { Children, isValidElement, useState, type ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { tabsVariantTokens } from '../../utils/test/storiesOptions'
-import { Button } from '../../Button'
-import { Icon } from '../../Icon'
-import { Menu, MenuDivider } from '../../Menu'
-import { MenuItem } from '../../MenuItem'
+import { expect, userEvent, within } from 'storybook/test'
+import { tabsVariantTokens } from '#src/utils/test/storiesOptions'
+import { Button } from '#src/Button'
+import { Icon } from '#src/Icon'
+import type { MenuItemData } from '#src/Menu'
 import { TabPanel } from '../TabPanel'
-import { Typography } from '../../Typography'
-import { Flex } from '../../Flex'
-import { StyleSheet } from '../../style/styled'
-import { View } from '../../View'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
+import { View } from '@gild-ui/react-core/View'
 import { Tab, type TabProps } from '../Tab'
 import { TabContext } from '../TabContext'
 import { TabList } from '../TabList'
 import { TabScrollButton, type TabScrollButtonProps } from '../TabScrollButton'
-import { darkTheme } from '@gild-ui/core/theme'
 import type { ThemeComponents } from '@gild-ui/react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { WithComponents } from '#src/utils/test/storiesTheme'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { tabsCatalog } from '@gild-ui/core/catalog/entries'
 import { tabsArgs, tabsArgTypes, tabsControls } from '@gild-ui/shared/stories/Tabs'
 import { Tabs, type TabsProps } from './Tabs'
@@ -315,31 +314,44 @@ export const Closable: Story = {
   render: (args) => <EditorTabs {...args} />,
 }
 
-// A tab's own menu, opened from its secondary action.
-function ThemeMenu({ name }: Readonly<{ name: string }>) {
-  return (
-    <Menu
-      align="end"
-      trigger={
-        <Button size="sm" variant="text" aria-label={`${name} theme options`}>
-          ⋮
-        </Button>
-      }
-    >
-      <MenuItem value="rename">Rename...</MenuItem>
-      <MenuItem value="duplicate">Duplicate</MenuItem>
-      <MenuDivider />
-      <MenuItem value="delete">Delete</MenuItem>
-    </Menu>
-  )
+// With `shouldAnnounceClose` the close buttons stay the pointer's, and a closable tab's menu ends with a
+// Close row named by its `closeLabel`: Shift+F10 on the focused tab, then Close.
+export const ClosableAnnounced: Story = {
+  args: { variant: 'boxed', size: 'sm', shouldAnnounceClose: true },
+  render: (args) => <EditorTabs {...args} />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body)
+    page.getByRole('tab', { name: 'Card' }).focus()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    await expect(await page.findByRole('menuitem', { name: 'Close Card' })).toBeVisible()
+  },
 }
 
-export const SecondaryAction: Story = {
+// Each tab's own menu, from its button or Shift+F10 on the focused tab, drawn by the row outside the
+// tablist.
+const themeActions: MenuItemData[] = [
+  { value: 'rename', label: 'Rename...' },
+  { value: 'duplicate', label: 'Duplicate' },
+  { type: 'divider' },
+  { value: 'delete', label: 'Delete' },
+]
+
+export const ContextMenu: Story = {
   args: { variant: 'boxed', size: 'sm', defaultValue: 'light' },
   render: (args) => (
     <Tabs {...args} aria-label="Themes">
-      <Tab value="light" label="Light" secondaryAction={<ThemeMenu name="Light" />} />
-      <Tab value="dark" label="Dark" secondaryAction={<ThemeMenu name="Dark" />} />
+      <Tab
+        value="light"
+        label="Light"
+        contextMenuItems={themeActions}
+        contextMenuLabel="Light theme actions"
+      />
+      <Tab
+        value="dark"
+        label="Dark"
+        contextMenuItems={themeActions}
+        contextMenuLabel="Dark theme actions"
+      />
     </Tabs>
   ),
 }
@@ -381,8 +393,12 @@ export const VisibleScrollbar: Story = {
 }
 
 // A row whose tabs don't fit: the ones that do are drawn whole, the rest are listed behind the
-// button at its end - closable there too. Drag the box's corner to give it more or less room.
-function OverflowRow(args: Readonly<Partial<TabsProps>>) {
+// button at its end - closable there too, and with their own menus as `tabMenu` gives them. Drag the
+// box's corner to give it more or less room.
+function OverflowRow({
+  tabMenu,
+  ...args
+}: Readonly<Partial<TabsProps> & { tabMenu?: readonly MenuItemData[] }>) {
   const [open, setOpen] = useState(() => Array.from({ length: 20 }, (_, index) => index))
   const isVertical = args.orientation === 'vertical'
   return (
@@ -403,6 +419,8 @@ function OverflowRow(args: Readonly<Partial<TabsProps>>) {
             value={index}
             label={`Component ${index + 1}`}
             closeLabel={`Close Component ${index + 1}`}
+            contextMenuItems={tabMenu}
+            contextMenuLabel={tabMenu && `Component ${index + 1} actions`}
           />
         ))}
       </Tabs>
@@ -413,6 +431,21 @@ function OverflowRow(args: Readonly<Partial<TabsProps>>) {
 export const OverflowMenu: Story = {
   args: { defaultValue: 0, overflowBehavior: 'menu', overflowLabel: 'More tabs' },
   render: (args) => <OverflowRow {...args} />,
+}
+
+// A tab with a menu of its own keeps it in the overflow menu, as the submenu of its row: Right, Enter
+// or the pointer opens it, its first row chooses the tab and the tab's actions follow.
+export const OverflowMenuWithTabMenus: Story = {
+  args: { defaultValue: 0, overflowBehavior: 'menu', overflowLabel: 'More tabs' },
+  render: (args) => <OverflowRow {...args} tabMenu={themeActions} />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body)
+    await userEvent.click(await page.findByRole('button', { name: 'More tabs' }))
+    const [row] = await page.findAllByRole('menuitem', { name: 'Component 20' })
+    row?.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(await page.findByRole('menu', { name: 'Component 20' })).toBeVisible()
+  },
 }
 
 // Down a column: the tabs that fit its height are drawn, the rest are behind the button below.
@@ -457,40 +490,38 @@ export const VerticalScrolling: Story = {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Customization - every part of the row through the theme, and a scroll button of your own.
+// Customization - every part of the row through the theme of the page, and a scroll button of your
+// own.
 
-const customTheme = {
-  ...darkTheme,
-  components: {
-    Tabs: {
-      defaultProps: { color: 'secondary' },
-      styleOverrides: {
-        // A short bar centred under the selected tab, in place of the full-width indicator.
-        indicator: ({ theme }) => ({
-          backgroundColor: 'transparent',
-          '&::after': {
-            content: '""',
-            display: 'block',
-            width: theme.space[5],
-            height: '100%',
-            marginInline: 'auto',
-            backgroundColor: theme.palette.secondary.main,
-            borderRadius: theme.radii.sm,
-          },
-        }),
-      },
+const customComponents = {
+  Tabs: {
+    defaultProps: { color: 'secondary' },
+    styleOverrides: {
+      // A short bar centred under the selected tab, in place of the full-width indicator.
+      indicator: ({ theme }) => ({
+        backgroundColor: 'transparent',
+        '&::after': {
+          content: '""',
+          display: 'block',
+          width: theme.space[5],
+          height: '100%',
+          marginInline: 'auto',
+          backgroundColor: theme.palette.secondary.main,
+          borderRadius: theme.radii.sm,
+        },
+      }),
     },
-    Tab: {
-      styleOverrides: {
-        label: ({ theme }) => ({
-          fontWeight: theme.fontWeights.normal,
-          '&[aria-selected="true"]': { fontWeight: theme.fontWeights.bold },
-          '&:hover': { color: theme.palette.secondary.light },
-        }),
-      },
+  },
+  Tab: {
+    styleOverrides: {
+      label: ({ theme }) => ({
+        fontWeight: theme.fontWeights.normal,
+        '&[aria-selected="true"]': { fontWeight: theme.fontWeights.bold },
+        '&:hover': { color: theme.palette.secondary.light },
+      }),
     },
-  } satisfies ThemeComponents,
-}
+  },
+} satisfies ThemeComponents
 
 // A scroll button of your own - the Tabs hands it the same props as its own.
 function ArrowButton(props: Readonly<TabScrollButtonProps>) {
@@ -499,7 +530,7 @@ function ArrowButton(props: Readonly<TabScrollButtonProps>) {
 
 export const Customized: Story = {
   render: () => (
-    <ThemeProvider theme={customTheme}>
+    <WithComponents components={customComponents}>
       <View width="30rem" maxWidth="100%">
         <Tabs
           aria-label="Customized"
@@ -513,7 +544,7 @@ export const Customized: Story = {
           ))}
         </Tabs>
       </View>
-    </ThemeProvider>
+    </WithComponents>
   ),
 }
 

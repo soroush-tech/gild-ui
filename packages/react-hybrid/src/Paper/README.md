@@ -2,7 +2,8 @@
 
 A surface of the theme, written once for the web and a phone: a column with the background
 (`theme.defaults.surfaceBg`), the corners (`theme.defaults.surfaceRadius`), a padding of `2` and the shadow of
-its `elevation` (`0` to `24`, `1` by default). Client component.
+its `elevation` (`0` to `24`, `1` by default). On the web its text is its theme's `text.initial`, so a
+`Paper` under a provider of another theme than the page's is read in its own. Client component.
 
 ```tsx
 import { Paper } from '@gild-ui/react-hybrid/Paper'

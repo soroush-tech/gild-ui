@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react'
 import type { ComponentType } from 'react'
 import { installPopover } from '@gild-ui/shared/dom/installPopover'
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import { BaseView } from '.'
 import { panelToggleProps, usePopoverPanel } from './popoverPanel'

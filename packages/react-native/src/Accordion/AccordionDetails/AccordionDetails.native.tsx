@@ -1,8 +1,8 @@
 import { accordionDetailsShouldForwardProp } from '@gild-ui/shared/styles/AccordionDetails'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '../../platform/overrides'
-import { styled } from '../../../../react/src/style/styled'
-import type { AccordionDetailsProps } from '../../../../react/src/Accordion/AccordionDetails/AccordionDetails.types'
+import { mergeOverrides } from '#src/platform/overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { AccordionDetailsProps } from '@gild-ui/react-core/Accordion/AccordionDetails/AccordionDetails.types'
 import { inText, useAccordion } from '../AccordionContext'
 
 // The phone's AccordionDetails, over the same props as the web's: a platform `View` padded as the web's,

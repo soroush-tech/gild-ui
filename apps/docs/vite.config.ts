@@ -43,7 +43,6 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      src: resolve(__dirname, './src'),
       content: resolve(__dirname, './content'),
       // Repo-root packages dir, so docs pages can import a package's README or
       // release notes as a raw string (`packages/<name>/README.md?raw`).

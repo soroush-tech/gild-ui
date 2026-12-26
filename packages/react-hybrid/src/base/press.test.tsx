@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { fireEvent, screen } from '@testing-library/react'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import { BasePressable, BaseText } from '.'
 
@@ -26,6 +26,15 @@ describe('BasePressable', () => {
         native: { role: 'button' },
       })
     )
+  })
+
+  it('tells its layout, as a view does', () => {
+    const onLayout = vi.fn()
+    renderThemed(<Press data-testid="press" onLayout={onLayout} />)
+    platform.layout('press', { x: 4, y: 2, width: 30, height: 20 })
+    expect(onLayout).toHaveBeenLastCalledWith({
+      nativeEvent: { layout: { x: 4, y: 2, width: 30, height: 20 } },
+    })
   })
 
   it('keeps the type it is given, and gives it to a button only', () => {

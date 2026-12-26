@@ -1,14 +1,14 @@
 'use client'
 
-import { PaginationItem } from '../../Pagination'
-import { styled } from '../../style/styled'
-import { useTheme } from '../../styleEngine'
+import { PaginationItem } from '#src/Pagination'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import { tablePaginationActionsStyles } from '@gild-ui/shared/styles/TablePagination'
 import { tablePaginationButtons } from '@gild-ui/shared/logic/TablePaginationActions'
-import type { TablePaginationActionsProps } from './TablePaginationActions.types'
+import type { TablePaginationActionsProps } from '@gild-ui/react-core/Table/TablePaginationActions/TablePaginationActions.types'
 
-export type { TablePaginationActionsProps } from './TablePaginationActions.types'
+export type { TablePaginationActionsProps } from '@gild-ui/react-core/Table/TablePaginationActions/TablePaginationActions.types'
 
 const ActionsRoot = styled('div', {
   name: 'TablePaginationActions',

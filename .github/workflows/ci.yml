@@ -160,6 +160,11 @@ jobs:
       - name: Check ThemeComponents
         run: ${{ needs.prepare.outputs.runner }} run gen:theme-components --check
 
+      # Fail the build if a package.json `imports` no longer holds the # aliases of its tsconfig.json
+      # `paths`, which Vite reads from `imports` first (the `imports` skill).
+      - name: Check import aliases
+        run: ${{ needs.prepare.outputs.runner }} run gen:import-aliases --check
+
       # Fail the build if `npx skills add soroush-tech/design-system` would offer anything but the
       # public skill: every skill in .claude/skills marked internal, the plugin's skills/ only ours.
       - name: Check skills
@@ -358,6 +363,17 @@ jobs:
           - lang: ts
             pm: pnpm
             flags: --layout workspace --sample-data --with swr,msw,redux-toolkit,react-hook-form
+          # Next.js: a full `next build` of the starter, and of the app create-next-app writes once
+          # init has set it up (--init), each served by `next start`.
+          - lang: ts
+            pm: npm
+            flags: --framework next --sample-data
+          - lang: js
+            pm: pnpm
+            flags: --framework next --layout workspace
+          - lang: ts
+            pm: npm
+            flags: --init
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -462,7 +478,8 @@ jobs:
 
   # The Next.js App Router fixture (apps/next-fixture): a server component page renders the static
   # components with the app's theme, and a Playwright run against its production build checks the
-  # computed styles with and without JavaScript, then the hydration and the interactive components.
+  # computed styles with and without JavaScript, then the hydration and the interactive components;
+  # a second run against `next dev` checks that every page hydrates with no mismatch.
   # Its types are checked against the built declarations, as an app sees them.
   next-fixture:
     needs: [prepare, lint]
@@ -522,13 +539,20 @@ jobs:
         run: >-
           ${{ needs.prepare.outputs.runner }}
           --filter @gild-ui/core --filter @gild-ui/hooks
-          --filter @gild-ui/react --filter @gild-ui/react-markdown build
+          --filter @gild-ui/react --filter @gild-ui/react-markdown
+          --filter @gild-ui/next build
 
       - name: Check types
         run: ${{ needs.prepare.outputs.runner }} --filter @soroush.design/next-fixture test:types
 
       - name: Run E2E
         run: ${{ needs.prepare.outputs.runner }} --filter @soroush.design/next-fixture test:e2e
+        env:
+          CI: true
+
+      # React reports a hydration mismatch only in a development build: every page under `next dev`.
+      - name: Run E2E (next dev)
+        run: ${{ needs.prepare.outputs.runner }} --filter @soroush.design/next-fixture test:e2e:dev
         env:
           CI: true
 

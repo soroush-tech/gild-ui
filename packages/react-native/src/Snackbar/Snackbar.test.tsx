@@ -2,11 +2,11 @@ import { useEffect } from 'react'
 import { act, render } from '@testing-library/react'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import type { TransitionProps } from '../../../react/src/utils/useTransition'
+import type { TransitionProps } from '@gild-ui/react-core/utils/useTransition'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Snackbar, useAutoHide, type SnackbarProps } from '.'
 
 const standard = darkTheme.transitions.duration.standard

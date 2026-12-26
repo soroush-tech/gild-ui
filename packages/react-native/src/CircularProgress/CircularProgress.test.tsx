@@ -4,7 +4,7 @@ import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { configureWithAnimation } from '../testing/animation'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { CircularProgress } from '.'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))
@@ -83,18 +83,34 @@ describe('CircularProgress', () => {
         m={1}
         style={sheet.own}
         disableShrink
+        disableTransition
         slotProps={{ root: { 'aria-label': 'Uploading' } }}
       />
     )
     expect(painted('progress')).toMatchObject({ margin: 8, opacity: 0.5 })
     expect(hostProps('progress')['aria-label']).toBe('Uploading')
-    for (const name of ['variant', 'size', 'thickness', 'spinning', 'easing', 'disableShrink']) {
+    for (const name of [
+      'variant',
+      'size',
+      'thickness',
+      'spinning',
+      'easing',
+      'disableShrink',
+      'disableTransition',
+    ]) {
       expect(hostProps('progress')).not.toHaveProperty(name)
     }
   })
 
   describe('with the motion driver', () => {
     beforeEach(configureWithAnimation)
+
+    // A motion key named in an object style: the binding draws an animated view from the first render,
+    // so the turn, a style of the props, mounts nothing again (its late-motion warning).
+    it('names a motion key in an object style, turning or not', () => {
+      renderThemed(<CircularProgress data-testid="still" variant="determinate" value={30} />)
+      expect(painted('still')).toMatchObject({ transition: 'none 0ms ease' })
+    })
 
     it('turns while indeterminate, or spinning, and stands still with a value', () => {
       renderThemed(

@@ -1,10 +1,10 @@
 'use client'
 
-import { useFormControl } from '../FormControl'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { space, type SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   radioBaseStyles,
   radioColorStyles,
@@ -17,10 +17,10 @@ import {
   radioShouldForwardProp,
   type RadioStyleProps,
 } from '@gild-ui/shared/styles/Radio'
-import type { RadioProps, RadioSize } from './Radio.types'
+import type { RadioProps, RadioSize } from '@gild-ui/react-core/Radio/Radio.types'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 
-export type { RadioProps } from './Radio.types'
+export type { RadioProps } from '@gild-ui/react-core/Radio/Radio.types'
 
 // Glyph size comes from theme.icon - mapped over theme.sizes, so augmenting a
 // size key forces the matching icon size to be supplied by the theme.
@@ -104,7 +104,7 @@ export function Radio({
     textColor: textColorProp,
   })
   const { id, disabled, required, size } = fc
-  // Left unresolved when unset - the styled layer falls back to themeDefault(theme, 'neutralColor', 'default').
+  // Left unresolved when unset - the styled layer falls back to the theme's neutralColor, else its selectionControl.color.
   const color = colorProp ?? fc.color
   const describedBy = ariaDescribedby ?? inputProps?.['aria-describedby'] ?? fc['aria-describedby']
 

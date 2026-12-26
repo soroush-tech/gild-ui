@@ -1,7 +1,7 @@
 'use client'
 
-import { styled } from '../../style/styled'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   accordionSummaryButtonShouldForwardProp,
   accordionSummaryButtonStyles,
@@ -11,10 +11,10 @@ import {
   accordionSummaryIconStyles,
 } from '@gild-ui/shared/styles/AccordionSummary'
 import { getRegionId, getSummaryId } from '@gild-ui/shared/styles/Accordion'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { Icon } from '../../Icon'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
 import { useAccordion } from '../AccordionContext'
-import type { AccordionSummaryProps } from './AccordionSummary.types'
+import type { AccordionSummaryProps } from '@gild-ui/react-core/Accordion/AccordionSummary/AccordionSummary.types'
 
 const SummaryHeading = styled('div', {
   name: 'AccordionSummary',

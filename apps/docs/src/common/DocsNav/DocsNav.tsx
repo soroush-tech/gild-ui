@@ -2,9 +2,9 @@ import { MenuItem } from '@gild-ui/react/MenuItem'
 import { NavGroup, NavLink, NavTree } from '@gild-ui/react/NavTree'
 import { Select } from '@gild-ui/react/Select'
 import { View } from '@gild-ui/react/View'
-import { railItemFor, sectionFor, sitePath, type NavGroup as DocsNavGroup } from 'src/common/nav'
-import { PACKAGES as PACKAGE_LIST } from 'src/common/packages'
-import { usePageContext } from 'src/hooks/usePageContext'
+import { railItemFor, sectionFor, sitePath, type NavGroup as DocsNavGroup } from '#src/common/nav'
+import { PACKAGES as PACKAGE_LIST } from '#src/common/packages'
+import { usePageContext } from '#src/hooks/usePageContext'
 
 const normalize = (path: string): string => (path.endsWith('/') ? path : `${path}/`)
 

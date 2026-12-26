@@ -532,24 +532,26 @@ export const emits: [
 ] = [true, true]
 
 // The types that name a component's parts for the theme, the options of `configure` and the props of
-// the provider are the same declarations, given the same theme.
+// the provider are the same declarations, given the same theme. `configure` of React has one option more,
+// `hasServerStyleElements`: the style elements of a server render, which Vue's engine never writes.
 export const sameThemeTypes: [
   Equal<WebViewOwnerState, VueViewOwnerState>,
   Equal<WebViewSlot, VueViewSlot>,
   Equal<WebViewColorToken, VueViewColorToken>,
-  Equal<WebConfigureOptions<Theme>, VueConfigureOptions<Theme>>,
+  Equal<Omit<WebConfigureOptions<Theme>, 'hasServerStyleElements'>, VueConfigureOptions<Theme>>,
   // The provider is generic in its theme on both: the same theme, checked the same way.
   Equal<
     Parameters<typeof WebThemeProvider<Theme>>[0]['theme'],
     VueThemeProviderProps<Theme>['theme']
   >,
   Equal<Parameters<typeof WebThemeProvider>[0]['defaults'], VueThemeProviderProps['defaults']>,
+  Equal<Parameters<typeof WebThemeProvider>[0]['isRoot'], VueThemeProviderProps['isRoot']>,
   // The provider given `themes`: the same props on both, but React's `children` (Vue's default slot).
   Equal<
     Omit<SetForm<typeof WebThemeProvider>, 'children'>,
     Readonly<VueThemeSetProviderProps<object>>
   >,
-] = [true, true, true, true, true, true, true]
+] = [true, true, true, true, true, true, true, true]
 
 /** The props of the provider's first form, the one given `themes`. */
 type SetForm<Provider> = Provider extends {
@@ -602,6 +604,8 @@ interface OwnForms {
   Menu: 'items'
   ContextMenu: 'items'
   MenuItems: 'items'
+  /** The rows of its menu as data, as a menu's `items`. */
+  Tab: 'contextMenuItems'
   /** What the rows label says: a function that returns each framework's node. */
   TablePagination: 'displayedRowsLabel'
   TableSortLabel: 'iconProps'

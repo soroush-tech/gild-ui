@@ -3,8 +3,8 @@ import {
   formHelperTextArgTypes,
   formHelperTextControls,
 } from '@gild-ui/shared/stories/FormHelperText'
-import { FormControl } from '../FormControl'
-import { FormHelperText } from './FormHelperText'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText/FormHelperText'
 
 const meta: Meta<typeof FormHelperText> = {
   title: 'Theme/FormHelperText',

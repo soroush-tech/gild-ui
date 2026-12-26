@@ -36,8 +36,8 @@ describe('platformBuild', () => {
       format: ['esm', 'cjs'],
       dts: true,
       clean: true,
-      deps: { alwaysBundle: [/^@gild-ui\/shared/] },
+      deps: { dts: { alwaysBundle: [/^@gild-ui\/shared/] } },
     })
-    expect(build.deps.alwaysBundle[0].test('@gild-ui/shared/styles/Button')).toBe(true)
+    expect(build.deps.dts.alwaysBundle[0].test('@gild-ui/shared/styles/Button')).toBe(true)
   })
 })

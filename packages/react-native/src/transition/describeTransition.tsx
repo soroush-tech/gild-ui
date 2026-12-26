@@ -4,10 +4,9 @@ import { configure as configureNative, type AnimatedDriver } from '@umber-style/
 import { resetForTests } from '@umber-style/react-native/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import type { ComponentType, ReactElement } from 'react'
-import type { TransitionProps } from '../../../react/src/utils/useTransition'
+import type { TransitionProps } from '@gild-ui/react-core/utils/useTransition'
 import { ThemeProvider } from '../ThemeProvider'
-import { phoneTheme } from '../phoneTheme'
-import { hostsOf, painted } from '../../vitest.react-native'
+import { hostsOf, painted } from '#root/vitest.react-native'
 
 type Style = Record<string, unknown>
 
@@ -18,16 +17,19 @@ export const testDriver: AnimatedDriver = {
     reduce: (style) =>
       Object.fromEntries(Object.entries(style).filter(([key]) => !key.startsWith('transition'))),
     wrap: (component) => component,
+    isAnimated: vi.fn().mockReturnValue(false),
     // No shared value in these tests.
     useValue: vi.fn(),
     isValue: vi.fn().mockReturnValue(false),
   }),
+  // The layout transition of a change of layout: its timing, a new object each time, as the library's.
+  layoutTransition: vi.fn((timing) => ({ ...timing })),
 }
 
 /** Configures the binding as `configure` does, with the motion driver of the tests on. */
 export const configureWithMotion = () => {
   resetForTests()
-  configureNative({ theme: phoneTheme(darkTheme), animated: testDriver })
+  configureNative({ theme: darkTheme, animated: testDriver })
 }
 
 /** Lets `ms` of the fake timers pass. */
@@ -134,9 +136,32 @@ export function transitionCases(
     expect(view()['aria-hidden']).toBe(true)
   })
 
+  it('is drawn as one picture while it moves, so a shadow inside it fades along', () => {
+    const { rerender } = mountTransition(ui())
+    expect(view().needsOffscreenAlphaCompositing).toBe(false)
+    rerender(ui({ isShown: true }))
+    expect(view().needsOffscreenAlphaCompositing).toBe(true)
+    tick(standard)
+    expect(view().needsOffscreenAlphaCompositing).toBe(false)
+    rerender(ui({ isShown: false }))
+    expect(view().needsOffscreenAlphaCompositing).toBe(true)
+    tick(standard)
+    expect(view().needsOffscreenAlphaCompositing).toBe(false)
+  })
+
   it('draws its child as it is, in its view', () => {
     const { container } = mountTransition(ui({ isShown: true }))
     expect(container.querySelector('[data-host="View"]')?.textContent).toBe('Hello')
+  })
+
+  it('gives its view the `data-*` attributes it is given, as a `dataSet`', () => {
+    mountTransition(
+      <Transition isShown data-source-line="12">
+        <span>Hello</span>
+      </Transition>
+    )
+    expect(view().dataSet).toEqual({ sourceLine: '12' })
+    expect(view()).not.toHaveProperty('data-source-line')
   })
 
   it('leaves the tree until shown, and once out', () => expectInTreeWhileShown(ui, 'Hello'))

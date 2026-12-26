@@ -9,7 +9,7 @@ export const themes = defineThemes(
       syntax: syntaxLight,
       portraitOpacity: 1,
       palette: {
-        default: { main: '#5E6065', light: '#8F9094', dark: '#111214', contrastText: '#FFFFFF' },
+        default: { main: '#545454', light: '#5E5E5E', dark: '#424242', contrastText: '#F2F2F2' },
         primary: { main: '#006E17', light: '#D4F9D2', dark: '#00530F', contrastText: '#FFFFFF' },
         secondary: { main: '#5ACC57', light: '#D4F9D2', dark: '#3AAA37', contrastText: '#FFFFFF' },
         success: { main: '#009928', light: '#E8FFE5', dark: '#006413', contrastText: '#FFFFFF' },

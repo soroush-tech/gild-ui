@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
   LINEAR_PROGRESS_THICKNESS,
@@ -25,24 +24,21 @@ import {
   linearProgressStyles,
   linearProgressTrackStyles,
   linearProgressTravelerStyles,
-  type LinearProgressPartProps,
 } from './LinearProgress.styles'
-import type { LinearProgressProps } from '../../../react/src/LinearProgress/LinearProgress.types'
-
-type Props = Record<string, unknown>
+import type { LinearProgressProps } from '@gild-ui/react-core/LinearProgress/LinearProgress.types'
 
 /** A part of the bar, a theme's slot: a `span` on the web, a view on a phone. */
-const part = (
+const part = <P extends object>(
   slot: string,
   label: string,
-  styles: SharedStyleFunction<StyleTheme, LinearProgressPartProps>
+  styles: SharedStyleFunction<StyleTheme, P>
 ) =>
   styled(BaseInline, {
     name: 'LinearProgress',
     slot,
     label,
     shouldForwardProp: linearProgressPartShouldForwardProp,
-  })(linearProgressPartMotion, styles) as unknown as ComponentType<Props>
+  })(linearProgressPartMotion, styles)
 
 const LinearProgressTrack = part('track', 'LinearProgressTrack', linearProgressTrackStyles)
 const LinearProgressDash = part('dash', 'LinearProgressDash', linearProgressDashStyles)
@@ -64,7 +60,7 @@ const LinearProgressRoot = styled(BaseInline, {
   label: 'LinearProgress',
   shouldForwardProp: linearProgressShouldForwardProp,
   systemProps: systemParsers(linearProgressSystemProps),
-})(...linearProgressStyles) as unknown as ComponentType<Props>
+})(...linearProgressStyles)
 
 /**
  * A linear progress bar, indeterminate, query or determinate, with a buffer or a spinning segment, and
@@ -81,6 +77,7 @@ export function LinearProgress({
   max = 100,
   spinning = false,
   easing = 'linear',
+  disableTransition = false,
   showTrack = true,
   round = false,
   style,
@@ -126,6 +123,7 @@ export function LinearProgress({
           tone={tone}
           buffer={isBuffer}
           easing={easing}
+          disableTransition={disableTransition}
           percent={bufferLive}
           {...mergeOverrides(slotProps?.secondaryBar)}
         />
@@ -149,6 +147,7 @@ export function LinearProgress({
           tone={tone}
           variant={variant}
           easing={easing}
+          disableTransition={disableTransition}
           percent={valueLive}
           {...mergeOverrides(slotProps?.bar)}
         />

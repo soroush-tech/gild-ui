@@ -1,6 +1,6 @@
 import { sections } from '@gild-ui/docs-content'
-import type { DocsSection } from 'src/common/nav'
-import { compareSemver } from 'src/common/Readme/utils/compareSemver'
+import type { DocsSection } from '#src/common/nav'
+import { compareSemver } from '#src/common/Readme/utils/compareSemver'
 
 // Every package's release notes. Filename is the version - the same contract
 // cd-packages.yml publishes from.

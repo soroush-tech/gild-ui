@@ -1,5 +1,5 @@
 import type { SyntheticEvent } from 'react'
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { isTriggerTarget, useTriggerEvents } from '.'
 
 type Handler = (event: unknown) => void

@@ -1,2 +1,2 @@
 export * from './Card.native'
-export type * from '../../../react/src/Card/Card.types'
+export type * from '@gild-ui/react-core/Card/Card.types'

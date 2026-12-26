@@ -3,7 +3,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Button } from '../Button'
-import { hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Badge } from '.'
 
 /** A length of the theme in points, as the binding reads it. */
@@ -36,14 +36,16 @@ describe('Badge', () => {
       end: 0,
       width: 0,
       height: 0,
+      flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
     })
     expect(painted('mark')).toMatchObject({
+      position: 'absolute',
       backgroundColor: darkTheme.palette.error.main,
       borderRadius: 9999,
       minWidth: 20,
-      height: 20,
+      minHeight: 20,
       paddingHorizontal: points(darkTheme.space[1]),
     })
     expect(painted(count()!)).toMatchObject({
@@ -51,6 +53,21 @@ describe('Badge', () => {
       fontSize: points(darkTheme.fontSizes[0]),
     })
     expect(count()?.children).toBe(4)
+  })
+
+  // jsdom lays nothing out, so what is checked is the cause of the cropped count a phone drew: the layout
+  // engine keeps a child of a point of no size no wider than it, in its flow or absolute in a column,
+  // so the badge was its least width and cut "99+" off. Absolute in the anchor's row, it is as wide as
+  // its count; it has no fixed height and clips nothing, and its text has no font padding to push it
+  // off the middle.
+  it('is as wide as its count, three characters or more, and clips none of it', () => {
+    renderThemed(<Badge badgeContent={120} slotProps={mark} />)
+    expect(count()?.children).toBe('99+')
+    expect(painted('mark')).not.toHaveProperty('width')
+    expect(painted('mark')).not.toHaveProperty('height')
+    expect(painted('mark')).not.toHaveProperty('overflow')
+    expect(painted(count()!)).toMatchObject({ includeFontPadding: false })
+    expect(painted(count()!)).not.toHaveProperty('lineHeight')
   })
 
   it('shows a count past max as max+, and nothing for zero unless asked', () => {

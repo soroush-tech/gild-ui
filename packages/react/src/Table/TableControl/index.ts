@@ -1,1 +1,1 @@
-export * from './TableControl'
+export * from '@gild-ui/react-core/Table/TableControl/TableControl'

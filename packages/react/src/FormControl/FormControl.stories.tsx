@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { formControlArgTypes, formControlControls } from '@gild-ui/shared/stories/FormControl'
 import { FormLabel } from '../FormLabel'
-import { FormHelperText } from '../FormHelperText'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { TextInput } from '../TextInput'
-import { Flex } from '../Flex'
-import { FormControl } from './FormControl'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { FormControl } from '@gild-ui/react-core/FormControl/FormControl'
 
 const meta: Meta<typeof FormControl> = {
   title: 'Theme/FormControl',

@@ -6,9 +6,8 @@
 // the type of the themes it is part of: each takes the type of its own scale (THM-012).
 import { posix } from 'node:path'
 import type { ImportDeclaration, ImportSpecifier, Node, TSIndexedAccessType } from '@babel/types'
-import { createRegistration } from '../../../templates/templates'
-import type { Change, DependencySection, MigrationApp } from '../../step'
-import { rangeFor } from '../../versions'
+import { createRegistration } from '#src/templates/templates'
+import type { Change, DependencySection, MigrationApp } from '#src/migrate/step'
 import { CORE, docsLink, inventoryFinding, STYLED_SYSTEM, STYLED_SYSTEM_VERSION } from './data'
 import { applyEdits, type Edit, isSourceFile, lineAt, parseSource, walk } from './source'
 
@@ -242,14 +241,15 @@ export function planRegistration(
   const added = createRegistration(registrable.binding, quote) + (isWide ? wideValues(quote) : '')
   const lineBreak = source.includes('\r\n') ? '\r\n' : '\n'
   write(registrable.path, `${source.trimEnd()}${lineBreak}${added.replaceAll('\n', lineBreak)}`)
-  // The opt-out augments the style props' package: the app names it, so it resolves.
+  // The opt-out augments the style props' package: the app names it, so it resolves, at exactly the
+  // version Gild UI pins, so the registration reaches the copy Gild UI reads.
   const { dependencies, devDependencies } = app.packageJson
   if (isWide && !dependencies?.[STYLED_SYSTEM] && !devDependencies?.[STYLED_SYSTEM]) {
     kept.push({
       kind: 'dependency',
       action: 'add',
       name: STYLED_SYSTEM,
-      range: rangeFor(app, STYLED_SYSTEM, STYLED_SYSTEM_VERSION),
+      range: STYLED_SYSTEM_VERSION,
       section,
     })
   }

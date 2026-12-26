@@ -5,7 +5,7 @@ import { Button } from '../Button'
 import { Typography } from '../Typography'
 import { View } from '../View'
 import { Popover } from './Popover'
-import type { PopoverOrigin, PopoverProps } from '../../../react/src/Popover/Popover.types'
+import type { PopoverOrigin, PopoverProps } from '@gild-ui/react-core/Popover/Popover.types'
 
 /** Story-only args: the object origins are split into one select a side. */
 interface PopoverStoryArgs extends PopoverProps {

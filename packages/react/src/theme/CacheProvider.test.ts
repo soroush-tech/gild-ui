@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createCache } from '@umber-style/cache'
-import { getEngine } from '../styleEngine'
+import { getEngine } from '@gild-ui/react-core/styleEngine'
 import { CacheProvider } from './CacheProvider'
 
 describe('CacheProvider', () => {

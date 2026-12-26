@@ -1,8 +1,8 @@
-import { animation as motionAnimation } from '@umber-style/motion'
+import { animation as motionAnimation, transition } from '@umber-style/motion'
 import type { ReactNode } from 'react'
-import { I18nManager } from 'react-native'
+import { isLeftMirrored } from '../platform/leftSide'
 import { mergeOverrides } from '../platform/overrides'
-import { keyframes, styled } from '../../../react/src/style/styled'
+import { keyframes, styled } from '@gild-ui/react-core/style/styled'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { SkeletonAnimation } from '@gild-ui/shared/props/Skeleton'
 import {
@@ -14,13 +14,13 @@ import {
   skeletonSweepSteps,
   skeletonSystemProps,
 } from '@gild-ui/shared/styles/Skeleton'
-import type { SkeletonProps } from '../../../react/src/Skeleton/Skeleton.types'
+import type { SkeletonProps } from '@gild-ui/react-core/Skeleton/Skeleton.types'
 
 // The phone's Skeleton, over the same props as the web's: a `View` filled with the theme's
 // `skeleton.base`, with the shapes of the web. The pulse is the web's, run by the motion driver; the
 // wave, a gradient fixed to the page on the web, is a band of the theme's highlight that sweeps across
-// the skeleton. With reduced motion asked for, nothing moves. A content is drawn invisible, and sizes
-// the skeleton.
+// the skeleton, fading in and out at its edges as the web's gradient does. With reduced motion asked
+// for, nothing moves. A content is drawn invisible, and sizes the skeleton.
 
 type Size = number | string
 
@@ -31,6 +31,10 @@ interface SkeletonStyleProps {
   hasChildren?: boolean
   theme: StyleTheme
 }
+
+// Naming a motion key in an object style makes the binding draw an animated view from the first
+// render, so the pulse, a style of the props, does not mount the skeleton again.
+const skeletonMotion = transition({ property: 'none', duration: 0 })
 
 // The theme's fill of a placeholder, which shows on any surface; it clips the band of the wave.
 const baseStyle = ({ theme }: SkeletonStyleProps) => ({
@@ -55,6 +59,7 @@ const SkeletonRoot = styled('div', {
   shouldForwardProp: (prop) => prop !== 'hasChildren' && skeletonShouldForwardProp(prop),
   systemProps: skeletonSystemProps,
 })<SkeletonProps & { hasChildren: boolean }>(
+  skeletonMotion,
   baseStyle,
   ...skeletonShapeStyles,
   pulseStyle,
@@ -76,34 +81,47 @@ const SkeletonLine = styled('span', { label: 'SkeletonLine' })({ opacity: 0 })
 const sweep = keyframes(skeletonSweepSteps)
 const mirroredSweep = keyframes(skeletonMirroredSweepSteps)
 
-/**
- * Whether the platform lays a `left` out from the right: a right-to-left app that swaps left and right,
- * its default. A `Direction` inside a left-to-right app does not.
- */
-const isLeftMirrored = () => {
-  const { isRTL, doLeftAndRightSwapInRTL } = I18nManager.getConstants()
-  return isRTL && doLeftAndRightSwapInRTL
-}
+const sweepOf = (steps: typeof sweep) =>
+  motionAnimation({
+    keyframes: steps,
+    duration: 1600,
+    easing: 'linear',
+    iterations: 'infinite',
+    reduce: 'none',
+  })
 
 // The band of the wave: half the skeleton wide, set at its left, from before its start to past its end;
-// where `left` is laid out from the right, from the right, as the `left` it once animated was.
+// where `left` is laid out from the right, from the right, as the `left` it once animated was. Its
+// animation is named in the object style, so the band is an animated view from the first render.
 const SkeletonWave = styled('div', { label: 'SkeletonWave' })(
-  ({ theme }: { theme: StyleTheme }) => ({
-    position: 'absolute' as const,
+  {
+    position: 'absolute',
     top: 0,
     bottom: 0,
     left: 0,
     width: '50%',
-    backgroundColor: theme.skeleton.highlight,
-    ...motionAnimation({
-      keyframes: isLeftMirrored() ? mirroredSweep : sweep,
-      duration: 1600,
-      easing: 'linear',
-      iterations: 'infinite',
-      reduce: 'none',
-    }),
-  }),
+    flexDirection: 'row',
+    ...sweepOf(sweep),
+  },
+  () => (isLeftMirrored() ? sweepOf(mirroredSweep) : {}),
   skeletonReducedMotion
+)
+
+// The web's band is a gradient, clear at its edges and the highlight at its middle; a phone draws no
+// gradient, so the band is slices of the highlight, each as opaque as the gradient is on average over it.
+const SLICES = 12
+const waveSlices = Array.from({ length: SLICES }, (_, index) => ({
+  key: `slice-${index}`,
+  strength: 1 - Math.abs((2 * index + 1) / SLICES - 1),
+}))
+
+// `strength` is not a prop the platform's view knows: the base element keeps it from the view.
+const SkeletonWaveSlice = styled('div', { label: 'SkeletonWaveSlice' })<{ strength: number }>(
+  ({ theme, strength }: { theme: StyleTheme; strength: number }) => ({
+    flex: 1,
+    backgroundColor: theme.skeleton.highlight,
+    opacity: strength,
+  })
 )
 
 /** A space that is a line of text, and shows nothing. */
@@ -134,7 +152,13 @@ export function Skeleton({
       {...rest}
       {...mergeOverrides(slotProps?.root, { style, className })}
     >
-      {animation === 'wave' && <SkeletonWave />}
+      {animation === 'wave' && (
+        <SkeletonWave>
+          {waveSlices.map(({ key, strength }) => (
+            <SkeletonWaveSlice key={key} strength={strength} />
+          ))}
+        </SkeletonWave>
+      )}
       {hasChildren && (
         <HiddenContent
           as={isText(children) ? 'span' : undefined}

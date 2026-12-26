@@ -14,10 +14,10 @@ import {
 import { Dimensions, type LayoutChangeEvent } from 'react-native'
 import { dir } from '@umber-style/rtl'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { FabMenuContext } from '../../../react/src/FabMenu/FabMenuContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { FabMenuContext } from '@gild-ui/react-core/FabMenu/FabMenuContext'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
   fabMenuAskedLayout,
@@ -30,7 +30,7 @@ import {
   isSameFabMenuLayout,
   type FabMenuLayout,
 } from '@gild-ui/shared/styles/FabMenu'
-import type { FabMenuProps } from '../../../react/src/FabMenu/FabMenu/FabMenu.types'
+import type { FabMenuProps } from '@gild-ui/react-core/FabMenu/FabMenu/FabMenu.types'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { Fab } from '../Fab'
 import { Icon } from '../Icon'

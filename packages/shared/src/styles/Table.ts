@@ -1,7 +1,7 @@
 import { border, get, layout, space, system } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import type { TableAlign, TableBorderColorToken } from '../props/Table'
-import type { StyleTheme } from '../theme/themes'
+import type { StyleTheme, Theme } from '../theme/themes'
 
 // The styles of `Table`, of its sections (`TableHead`, `TableBody`, `TableFooter`) and of
 // `TableContainer`, for every platform.
@@ -39,7 +39,10 @@ export const tableCollapseStyles = ({ borderRadius }: TableStyleProps) =>
     : ({ borderCollapse: 'collapse' } as const)
 
 /** The color of the frame and of every border inside the table: `theme.border[borderColor]`. */
-export const tableBorderColor = ({ theme, borderColor = 'light' }: TableStyleProps): string =>
+export const tableBorderColor = ({
+  theme,
+  borderColor = 'light',
+}: Pick<TableStyleProps, 'borderColor'> & { theme?: Pick<Theme, 'border'> }): string =>
   get(theme, `border.${borderColor}`)
 
 /**

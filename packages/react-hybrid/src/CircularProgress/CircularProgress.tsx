@@ -24,7 +24,7 @@ import {
   circularProgressStyles,
   circularProgressTrackStyles,
 } from './CircularProgress.styles'
-import type { CircularProgressProps } from '../../../react/src/CircularProgress/CircularProgress.types'
+import type { CircularProgressProps } from '@gild-ui/react-core/CircularProgress/CircularProgress.types'
 
 type Props = Record<string, unknown>
 
@@ -39,7 +39,7 @@ const CircularProgressCircle = styled(BaseCircle, {
   slot: 'circle',
   label: 'CircularProgressCircle',
   shouldForwardProp: circularProgressCircleShouldForwardProp,
-})(circularProgressCircleStyles) as unknown as ComponentType<Props>
+})(circularProgressCircleStyles)
 
 const CircularProgressRoot = styled(BaseInline, {
   name: 'CircularProgress',
@@ -64,6 +64,7 @@ export function CircularProgress({
   disableShrink = false,
   spinning = false,
   easing = 'linear',
+  disableTransition = false,
   showTrack = false,
   style,
   className,
@@ -119,13 +120,14 @@ export function CircularProgress({
         )}
         <CircularProgressCircle
           {...ring}
-          strokeDasharray={isDeterminate ? [circumference] : [80, 200]}
+          strokeDasharray={isDeterminate ? circumference : '80,200'}
           strokeDashoffset={isDeterminate ? dashOffset : 0}
           variant={variant}
           disableShrink={disableShrink}
           circumference={circumference}
           dashOffset={offset}
           easing={easing}
+          disableTransition={disableTransition}
           {...mergeOverrides(slotProps?.circle)}
         />
       </BaseSvg>

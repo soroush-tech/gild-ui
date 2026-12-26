@@ -5,11 +5,16 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { filterAppFiles } from '../../../detect/ignore'
-import { planChain } from '../../simulate'
-import { runMigrate } from '../../migrate'
-import { expectSecondRunChangesNothing, readTree, writeTree, type Tree } from '../../testFixtures'
-import { createTestApp, createTestIo } from '../../../testApp'
+import { filterAppFiles } from '#src/detect/ignore'
+import { planChain } from '#src/migrate/simulate'
+import { runMigrate } from '#src/migrate/migrate'
+import {
+  expectSecondRunChangesNothing,
+  readTree,
+  writeTree,
+  type Tree,
+} from '#src/migrate/testFixtures'
+import { createTestApp, createTestIo } from '#src/testApp'
 import { PREVIOUS_ENGINE } from './data'
 import inventory from './inventory/inventory.json'
 import { step } from './index'

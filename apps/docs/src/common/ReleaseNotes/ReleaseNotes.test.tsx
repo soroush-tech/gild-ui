@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { PACKAGE_VERSIONS } from 'src/common/packageVersions'
-import { renderWithTheme } from 'src/test/utils/wrapper'
+import { PACKAGE_VERSIONS } from '#src/common/packageVersions'
+import { renderWithTheme } from '#src/test/utils/wrapper'
 import { ReleaseNotes } from './ReleaseNotes'
 import { formerReleaseNotesFor, releaseNotesFor } from './utils/releaseNotesFor'
 
@@ -98,6 +98,13 @@ describe('ReleaseNotes', () => {
     renderWithTheme(<ReleaseNotes pkg="cli" />)
     const names = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
     expect(names[0]).toBe(`v${PACKAGE_VERSIONS.cli}`)
-    expect(names).toEqual(['v0.3.0'])
+    // 0.3.0 is the first release under the name @gild-ui/cli.
+    expect(names.at(-1)).toBe('v0.3.0')
+    const parts = (name: string | null) => name!.slice(1).split('.').map(Number)
+    const newestFirst = [...names].sort((a, b) => {
+      const [x, y] = [parts(a), parts(b)]
+      return y[0] - x[0] || y[1] - x[1] || y[2] - x[2]
+    })
+    expect(names).toEqual(newestFirst)
   })
 })

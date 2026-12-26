@@ -1,0 +1,20 @@
+[
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/Root.tsx",
+    "line": 10,
+    "id": "SWITCH-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/styles.ts",
+    "line": 3,
+    "id": "SWITCH-002"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/app.css",
+    "line": 6,
+    "id": "SWITCH-002"
+  }
+]

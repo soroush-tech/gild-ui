@@ -101,6 +101,16 @@ Default: `"linear"`.
 
 ---
 
+### `disableTransition`
+
+`boolean` - shows a new `value` at once: the arc of a `"determinate"` ring follows it with no transition. Use it for a value driven continuously - set on every animation frame, or every few milliseconds - where each change would start the 300 ms transition again before the last one ends, and the arc would lag behind the value. Leave it off for a value that changes now and then, which the transition smooths.
+
+Has no effect on `"indeterminate"`, and on the turn of `spinning`.
+
+Default: `false`.
+
+---
+
 ### `showTrack`
 
 `boolean` - renders a faint full-ring circle (20% opacity, same `r` and `strokeWidth`) behind the progress arc. Color inherits from the `color` prop automatically. Useful for `"determinate"` to show remaining distance.

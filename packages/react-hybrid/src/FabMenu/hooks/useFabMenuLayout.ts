@@ -10,8 +10,8 @@ import {
   type FabMenuLayout,
 } from '@gild-ui/shared/styles/FabMenu'
 import type { FabMenuAlign, FabMenuDirection } from '@gild-ui/shared/props/FabMenu'
-import { measureInWindow, useLiveNumber, usePageScroll, useWindowSize } from '../../base'
-import { useTheme } from '../../engine/styleEngine'
+import { measureInWindow, useLiveNumber, usePageScroll, useWindowSize } from '#src/base'
+import { useTheme } from '#src/engine/styleEngine'
 import type { FabMenuLayouts, FabMenuLiveLayout } from '../FabMenu.styles'
 
 /** Where the actions go in each direction, and the direction the trigger was last measured in. */

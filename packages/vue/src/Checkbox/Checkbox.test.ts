@@ -30,7 +30,7 @@ describe('Checkbox', () => {
     expect(icon().querySelectorAll('svg')).toHaveLength(3)
     expect(icon().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     expect(label()?.textContent).toBe('Accept')
-    expect(rulesOf(root())).toContain(`color:var(--gild-text-secondary)`)
+    expect(rulesOf(root())).toContain(`color:var(--gild-selection-control-color)`)
     expect(rulesOf(root())).toContain('cursor:pointer')
     expect(rulesOf(icon())).toContain('font-size:var(--gild-icon-md)')
     expect(rulesOf(input())).toContain('opacity:0')

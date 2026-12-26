@@ -14,7 +14,8 @@ const meta: Meta<typeof ScrollArea> = {
     layout: 'padded',
     controls: { include: ['axes', 'maxHeight'] },
   },
-  args: { axes: 'y', maxHeight: '240px', 'aria-label': 'Notes', children: null },
+  // Named and in the tab order, so the keyboard scrolls it too.
+  args: { axes: 'y', maxHeight: '240px', 'aria-label': 'Notes', tabIndex: 0, children: null },
   argTypes: {
     axes: {
       control: { type: 'inline-radio' },

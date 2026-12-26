@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Editor } from 'react-live'
 import { styled, useTheme } from '@gild-ui/react'
-import { prismTheme } from '../../utils/prismTheme'
+import { prismTheme } from '#src/utils/prismTheme'
 
 export interface CodePanelProps {
   /** The demo source to display. */

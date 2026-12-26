@@ -5,7 +5,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Direction } from '../Direction'
 import { configure, rtl } from '../engine'
 import { resetForTests } from '@umber-style/react-native/testing'
-import { call, finger, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, finger, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Pagination, PaginationItem, usePagination } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

@@ -1,7 +1,7 @@
-import { render } from '@testing-library/react'
+import { render, renderHook } from '@testing-library/react'
 import { keyframes as rootKeyframes, styled } from '..'
 import { configureWithAnimation } from '../testing/animation'
-import { painted } from '../../vitest.react-native'
+import { painted } from '#root/vitest.react-native'
 import * as motion from '.'
 
 // `@gild-ui/react-native/motion`: the builders of the engine's motion package, its hooks for phones
@@ -18,6 +18,7 @@ describe('the motion entry', () => {
   it.each([
     'useAnimate',
     'useInView',
+    'useLayoutTransition',
     'useMotionValue',
     'useScrollProgress',
     'useSpringValue',
@@ -30,6 +31,16 @@ describe('the motion entry', () => {
 
   it("has the binding's keyframes, the root's", () => {
     expect(motion.keyframes).toBe(rootKeyframes)
+  })
+
+  it('gives the layout transition of the motion driver, with the timing it is given', () => {
+    configureWithAnimation()
+    const { result } = renderHook(() => motion.useLayoutTransition({ duration: 120, delay: 30 }))
+    expect(result.current.layout).toMatchObject({
+      duration: 120,
+      easing: expect.any(Function),
+      delay: 30,
+    })
   })
 
   it("gives a styled component's animation and transition to the motion driver", () => {

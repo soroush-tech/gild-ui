@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   avatarImage,
   avatarImgStyles,
@@ -13,9 +13,9 @@ import {
 } from '@gild-ui/shared/styles/Avatar'
 import { resolveAvatar } from '@gild-ui/shared/logic/Avatar'
 import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
-import { useTheme } from '../styleEngine'
-import { Flex } from '../Flex'
-import type { AvatarProps } from './Avatar.types'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { Flex } from '@gild-ui/react-core/Flex'
+import type { AvatarProps } from '@gild-ui/react-core/Avatar/Avatar.types'
 
 const AvatarRoot = styled(Flex, {
   name: 'Avatar',

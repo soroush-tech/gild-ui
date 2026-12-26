@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { useRef, type ComponentType } from 'react'
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import {
   BasePressable,

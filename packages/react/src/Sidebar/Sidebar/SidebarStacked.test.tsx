@@ -1,15 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { screen, within } from '@testing-library/react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Sidebar } from './Sidebar'
 import { SidebarItem } from '../SidebarItem'
-import { toPx } from '../../utils/test/toPx'
+import { toPx } from '#src/utils/test/toPx'
 
 // What jsdom answers for a `transparent` background.
 const CLEAR = 'rgba(0, 0, 0, 0)'
+/** The columns of the landmark's grid: the rail's width, then the panel's. */
+const columnsOf = (nav: Element) => getComputedStyle(nav).getPropertyValue('grid-template-columns')
 
 describe('Sidebar stacked layout', () => {
   it('shows every label while the rail is not open, each under its icon', () => {
@@ -52,9 +54,10 @@ describe('Sidebar stacked layout', () => {
         <SidebarItem icon="home" label="Home" />
       </Sidebar>
     )
-    const rail = screen.getByRole('navigation', { name: 'Primary' }).firstElementChild
-    expect(rail).toHaveStyle({ width: toPx('5.5rem') })
-    expect(getComputedStyle(rail!).transition).not.toContain('width')
+    const nav = screen.getByRole('navigation', { name: 'Primary' })
+    expect(columnsOf(nav)).toBe(`${toPx('5.5rem')} auto`)
+    expect(getComputedStyle(nav).transition).not.toContain('grid')
+    expect(getComputedStyle(nav.firstElementChild!).transition).not.toContain('width')
   })
 
   it('takes the width of the rail as stackedWidth', () => {
@@ -63,9 +66,9 @@ describe('Sidebar stacked layout', () => {
         <SidebarItem icon="home" label="Home" />
       </Sidebar>
     )
-    expect(screen.getByRole('navigation', { name: 'Primary' }).firstElementChild).toHaveStyle({
-      width: toPx('7rem'),
-    })
+    expect(columnsOf(screen.getByRole('navigation', { name: 'Primary' }))).toBe(
+      `${toPx('7rem')} auto`
+    )
   })
 
   it('leaves the inline rail as it was: a label only while open, a width that animates', () => {
@@ -75,9 +78,9 @@ describe('Sidebar stacked layout', () => {
       </Sidebar>
     )
     expect(screen.queryByText('Home')).not.toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Primary' }).firstElementChild).toHaveStyle({
-      width: toPx('3.5rem'),
-    })
+    const nav = screen.getByRole('navigation', { name: 'Primary' })
+    expect(columnsOf(nav)).toBe(`${toPx('3.5rem')} auto`)
+    expect(getComputedStyle(nav).transitionProperty).toBe('grid-template-columns')
   })
 
   it('marks the selected item on its pill, and not on the row', () => {

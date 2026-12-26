@@ -9,7 +9,7 @@ export interface PlatformBuild {
   format: ('esm' | 'cjs')[]
   dts: boolean
   clean: boolean
-  deps: { alwaysBundle: RegExp[] }
+  deps: { dts: { alwaysBundle: RegExp[] } }
 }
 
 /**
@@ -34,6 +34,7 @@ export const platformBuild = (packageJson: URL): PlatformBuild => ({
   format: ['esm', 'cjs'],
   dts: true,
   clean: true,
-  // `@gild-ui/shared` is never installed by an app: its sources are compiled in.
-  deps: { alwaysBundle: [/^@gild-ui\/shared/] },
+  // `@gild-ui/shared` is a dependency: the code imports it by name. Its types are compiled into the
+  // declarations, so `theme.components` is typed by this package's own map (`#theme-components`).
+  deps: { dts: { alwaysBundle: [/^@gild-ui\/shared/] } },
 })

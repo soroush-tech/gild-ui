@@ -38,7 +38,6 @@ const tab: TabStyleProps = {
 describe('the look of a tab', () => {
   it('keeps its look to itself', () => {
     expect(tabShouldForwardProp('isSelected')).toBe(false)
-    expect(tabShouldForwardProp('isAnnounced')).toBe(false)
     expect(tabShouldForwardProp('role')).toBe(true)
   })
 
@@ -151,13 +150,9 @@ describe('the styles of Tab', () => {
     })
   })
 
-  it('shows the close button on the selected tab: unseen or hidden on the others', () => {
-    const close = { theme, color: 'primary' as const, isSelected: false, isAnnounced: false }
+  it('shows the close button on the selected tab, and hides it on the others', () => {
+    const close = { theme, color: 'primary' as const, isSelected: false }
     expect(tabCloseStyles(close)).toMatchObject({ visibility: 'hidden' })
     expect(tabCloseStyles({ ...close, isSelected: true })).toMatchObject({ visibility: 'visible' })
-    expect(tabCloseStyles({ ...close, isAnnounced: true })).toMatchObject({ opacity: 0 })
-    expect(tabCloseStyles({ ...close, isAnnounced: true, isSelected: true })).toMatchObject({
-      opacity: 1,
-    })
   })
 })

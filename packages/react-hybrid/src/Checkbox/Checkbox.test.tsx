@@ -1,8 +1,8 @@
 import { createElement } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { controls } from '../../test/controls'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { controls } from '#root/test/controls'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
@@ -11,7 +11,7 @@ import { FormLabel } from '../FormLabel'
 import { View } from '../View'
 import { Checkbox } from '.'
 
-const { palette, text } = darkTheme
+const { palette, text, selectionControl } = darkTheme
 const hex = (color: string) => color.toLowerCase()
 const { padded, other } = StyleSheet.create({
   padded: { paddingTop: 6 },
@@ -173,7 +173,7 @@ describe('Checkbox', () => {
     )
     expect(platform.painted('own').color).toBe(hex(palette.secondary.main))
     expect(platform.painted('text').color).toBe(hex(text.success))
-    expect(platform.painted('neutral').color).toBe(hex(text.secondary))
+    expect(platform.painted('neutral').color).toBe(hex(selectionControl.color))
   })
 
   it('takes `style` over `slotProps.root.style`, and the style props', () => {

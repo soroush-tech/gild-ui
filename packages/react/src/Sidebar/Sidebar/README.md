@@ -138,12 +138,16 @@ Also accepts every `Flex` prop (`bg`, spacing, layout, ...).
 | Slot    | Element                                                            |
 | ------- | ------------------------------------------------------------------ |
 | `root`  | The `<nav>` landmark wrapping the rail and, when shown, the panel. |
-| `rail`  | The animating icon column.                                         |
+| `rail`  | The icon column, in the root's animating rail column.              |
 | `panel` | The `<section>` column shown by `hasPanel`.                        |
 
-The root holds no width of its own - it is sized by its contents, which is what lets `bg` and the
-other `Flex` props cover the panel as well as the rail rather than stopping at the rail's edge.
-The width animation lives on `rail`, runs 200ms, and honors `prefers-reduced-motion`.
+The root holds no width of its own - it is a grid of two columns, the rail's and the panel's, sized
+by its contents, which is what lets `bg` and the other `Flex` props cover the panel as well as the
+rail rather than stopping at the rail's edge. The rail's column moves between `collapsedWidth` and
+`expandedWidth` (a transition of `grid-template-columns` on `root`, 200ms, none under
+`prefers-reduced-motion`), and the rail fills it, clipping its labels: what the app lays out beside
+the sidebar follows the track. A padding or a border on `rail` stays visible while it is narrow: put
+it on an element inside.
 
 Customize via `theme.components.Sidebar.styleOverrides`.
 

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { transition } from '@umber-style/motion'
 import type { PressableProps } from 'react-native'
 import { roundToPrecision } from '@gild-ui/core/utils'
 import { space } from '@soroush.tech/styled-system'
@@ -11,12 +12,13 @@ import {
 } from '@gild-ui/shared/styles/Rating'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides, type SlotOverride } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useFormControl } from '../../../react/src/FormControl/useFormControl'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
 import { icons } from '../Icon'
-import type { RatingProps } from '../../../react/src/Rating/Rating.types'
+import { namesMotion } from '../transition/motion'
+import type { RatingProps } from '@gild-ui/react-core/Rating/Rating.types'
 
 // The phone's Rating, over the same props as the web's: a row of items, each an icon of the theme's
 // size with one platform `Pressable` over each of its steps (the whole item, or its halves at a
@@ -43,16 +45,20 @@ interface ItemStyle {
   isActive: boolean
 }
 
-// An item: its icon's room, grown while its step is under the finger.
+// An item: its icon's room, grown while its step is under the finger, as the web's grows under the
+// pointer: a transform the motion driver eases over the web's time, at once for a user who asked for
+// less motion. The motion is named in an object style, so the item is an animated view from the first
+// render.
 const RatingItem = styled('div', {
   name: 'Rating',
   slot: 'item',
   label: 'RatingItem',
   shouldForwardProp: (prop: string) => prop !== 'sizeToken' && prop !== 'isActive',
-})<ItemStyle>(({ theme, sizeToken, isActive }) => ({
+})<ItemStyle>(namesMotion, ({ theme, sizeToken, isActive }) => ({
   width: theme.icon[sizeToken],
   height: theme.icon[sizeToken],
-  ...(isActive ? { transform: 'scale(1.2)' } : {}),
+  transform: isActive ? 'scale(1.2)' : 'scale(1)',
+  ...transition({ property: 'transform', duration: 200 }),
 }))
 
 // The part of an item that is filled: from its start edge, as wide as the rating covers of it.
@@ -162,7 +168,7 @@ export function Rating({
   'aria-describedby': ariaDescribedby,
   ...rest
 }: Readonly<RatingProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const dp = useDefaultProps('Rating')
   const fc = useFormControl({
     id: idProp,

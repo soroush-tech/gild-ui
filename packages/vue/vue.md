@@ -6,6 +6,10 @@ components over UmberStyle's Vue binding. It follows [`../packages.md`](../packa
 `publishConfig` dist-swap, 100% coverage, the lockstep version) and, for what a component is,
 [`../react/design-system.md`](../react/design-system.md).
 
+An import that climbs more than one folder goes through an alias: `#src/...` for this package's sources
+(`imports` of `package.json`), `#contract/entryTests` for the contract's entry tests (a `paths` entry of
+`tsconfig.json`, copied into `imports` by `pnpm gen:import-aliases`): the `imports` skill.
+
 ## One declaration of the props
 
 A component's own props are declared once, in `packages/shared/src/props/<Name>.ts` of `@gild-ui/shared`
@@ -14,8 +18,8 @@ A component's own props are declared once, in `packages/shared/src/props/<Name>.
 - **No React here.** `@gild-ui/vue` has no React in its `dependencies` or `devDependencies`, and its sources,
   tests and built files name none (`react`, `react-dom`, `@types/react`, `@gild-ui/react*`,
   `@umber-style/react`); an app that installs it installs none of them. It depends on `@gild-ui/core`,
-  `@soroush.tech/styled-system` and the engine's packages by name, and compiles `@gild-ui/shared` in (its
-  props, styles, theme types and DOM helpers). The guard `vue-without-react` of `packages/contract` fails the
+  `@soroush.tech/styled-system`, the engine's packages and `@gild-ui/shared` (its props, styles, theme
+  types and DOM helpers, whose types its declarations compile in) by name. The guard `vue-without-react` of `packages/contract` fails the
   run when anything names React.
 - **`src/<Name>/<Name>.types.ts` is this package's part**: `<Name>OwnProps` of the shared props, Vue's own
   attributes of the element (`import type { ButtonHTMLAttributes } from 'vue'`), `style` and `slotProps`
@@ -83,9 +87,11 @@ Decided once; every component follows it.
 
 ## The theme and the engine
 
-- **`ThemeProvider`** takes `theme` and `defaults` as the web's, and the content as the default slot. The
-  outermost provider renders no element and declares its theme on `:root`; a nested one renders a wrapper
-  (`as`, `class`, `id`). `Modal` repeats the wrapper around its teleported content (`ThemeScope`). Given
+- **`ThemeProvider`** takes `theme`, `defaults` and `isRoot` as the web's, and the content as the default
+  slot. The outermost provider renders no element and declares its theme on `:root`; a nested one renders a
+  wrapper (`as`, `class`, `id`). With `isRoot` it renders no element, no class and no rule: the app puts
+  `themeClass(theme)` (of `@gild-ui/vue`) on an element above it, usually `<html>`, which declares the theme,
+  and a provider below it is a nested one. `Modal` repeats the wrapper around its teleported content (`ThemeScope`). Given
   `themes` (and `defaultTheme`, `switchKey`, `colorSchemes`, `system`, `attribute`, `storageKey`), it holds
   every theme of the app, keyed by an attribute: `useSwitchTheme()` (a composable, its name a ref) switches
   it and `ThemeScript` applies the stored choice before the first paint, as the web's do.
@@ -100,21 +106,50 @@ Decided once; every component follows it.
   engine's view of it, whose tokens are variable references. `theme.components` is read from the real theme.
 - **No inline styles, no `style` attribute.** `style` takes entries of `StyleSheet.create` (or a list of
   them), which become classes; a style object is a type error.
+- **A plain element takes entries through `apply`** (of `@gild-ui/vue`): `apply(...entries)` returns
+  `{ class }`, the entries merged into one class, the last winning, with foreign class names passed through,
+  and its rule is written as a component's. Bind it with `v-bind` (`<img v-bind="apply(styles.hero)" />`) or
+  spread it in a render function. An entry of a function sheet is read with `useStyle` first. Reading
+  `entry.className` gives the same class, but `apply` is the API: it merges, drops what is off and keeps
+  the class names you add.
+- **`at(key, style)`** (of `@gild-ui/vue`) writes a key made at run time in an object style - a media query
+  from `theme.breakpoints`, a selector with a component - which the engine's strict style types reject when
+  it is computed in the literal:
+
+  ```ts
+  import { StyleSheet, at } from '@gild-ui/vue'
+
+  const sheet = StyleSheet.create((theme) => ({
+    card: {
+      display: 'grid',
+      ...at(`@media (width >= ${theme.breakpoints.md})`, { columnGap: 20 }),
+    },
+  }))
+  ```
 
 ## Server rendering
 
 `renderToString` of `vue/server-renderer` renders the components with their classes. The CSS is the
-cache's: `styleCache.extract().css` for all of it, or `extractPageStyles(styleCache, html)` for the rules
-the page's markup uses (both from `@gild-ui/vue/engine`); write it in a `<style>` in the head:
+cache's: `styleCache.extract().css` for all of it, or `extractPageStyles(styleCache, html, { context })` for
+the rules the page's markup uses (both from `@gild-ui/vue/engine`); write it in a `<style>` in the head. A
+Vue server render writes no style element of its own, so `configure` has no `hasServerStyleElements`, the React
+option that turns those off:
 
 ```ts
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
 
-const html = await renderToString(createSSRApp(App))
-const head = extractPageStyles(styleCache, html).tag
+const context = {}
+const html = await renderToString(createSSRApp(App), context)
+const head = extractPageStyles(styleCache, html, { context }).tag
 ```
+
+`context` is the object the page was rendered with, a new one for each page, given to `renderToString` and
+to `extractPageStyles` (UmberStyle 0.20): with it the page's CSS holds exactly the root themes that render
+declared, so pages rendered one after another on one engine each get their own root theme. Without it the
+root theme is the one declared last - on a server that renders pages one after another, possibly the
+previous page's.
 
 A `Modal` that teleports renders nothing on a server (the body is not known); one with
 `shouldUsePortal` off renders in place. Call `configure` in a module the server and the browser both import

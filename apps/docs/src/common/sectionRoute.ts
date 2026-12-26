@@ -1,6 +1,6 @@
-import type { DocsSection } from 'src/common/nav'
-// Relative, and a file of its own: the `src` alias and the workspace packages are unavailable here.
-import { sectionRoutes } from '../../../../packages/docs-content/src/sectionRoutes'
+import type { DocsSection } from '#src/common/nav'
+// A file of its own: the workspace packages are unavailable here, so docs-content is read from its source.
+import { sectionRoutes } from 'packages/docs-content/src/sectionRoutes'
 
 // These helpers run at Vike config time (in +route.ts / +config.ts), which executes in
 // plain Node - process.env, not import.meta.env. Production builds evaluate them once

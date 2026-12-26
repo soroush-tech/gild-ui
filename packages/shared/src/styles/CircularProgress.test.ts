@@ -83,6 +83,15 @@ describe('the styles of CircularProgress', () => {
       strokeDashoffset: dashOffset,
       transition: 'stroke-dashoffset 300ms linear',
     })
+    // With disableTransition the arc follows its value at once.
+    expect(
+      circularProgressCircleStyles({ variant: 'determinate', disableTransition: true, ...geometry })
+    ).toEqual({
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeDasharray: '100px',
+      strokeDashoffset: dashOffset,
+    })
     expect(circularProgressTrackStyles).toEqual({
       fill: 'none',
       stroke: 'currentColor',
@@ -94,6 +103,8 @@ describe('the styles of CircularProgress', () => {
     expect(circularProgressShouldForwardProp('thickness')).toBe(false)
     expect(circularProgressShouldForwardProp('role')).toBe(true)
     expect(circularProgressCircleShouldForwardProp('dashOffset')).toBe(false)
+    expect(circularProgressCircleShouldForwardProp('disableTransition')).toBe(false)
+    expect(circularProgressShouldForwardProp('disableTransition')).toBe(false)
     expect(circularProgressCircleShouldForwardProp('cx')).toBe(true)
     const [, layout] = circularProgressSystemProps
     expect(layout({ theme: darkTheme, size: 40, width: 10 })).toEqual({ width: 10 })

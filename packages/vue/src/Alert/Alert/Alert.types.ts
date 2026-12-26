@@ -1,6 +1,6 @@
 import type { AlertOwnProps, AlertSlot } from '@gild-ui/shared/props/Alert'
-import type { SlotProps, StyleOverride } from '../../overrides'
-import type { Slot } from '../../props'
+import type { SlotProps, StyleOverride } from '#src/overrides'
+import type { Slot } from '#src/props'
 
 export type {
   AlertOwnerState,

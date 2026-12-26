@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { styled } from '@umber-style/react-native'
 import { fadeStyles } from '@gild-ui/shared/styles/Fade'
 import type { TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
-import type { FadeProps } from '../../../react/src/Fade/Fade'
+import type { FadeProps } from '@gild-ui/react-core/Fade/Fade.types'
 import { toNative, transitionShouldForwardProp } from '../transition/motion'
 import { TransitionView } from '../transition/TransitionView'
 

@@ -5,8 +5,8 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { createTheme } from '@gild-ui/core/theme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { FormControl } from '../FormControl'
-import { FormHelperText } from '../FormHelperText'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { Checkbox, type CheckboxSize } from '../Checkbox'
 import { toPx } from '../utils/test/toPx'
 import { describeMain } from '../utils/test/describeMain'
@@ -128,9 +128,12 @@ describe('Checkbox', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it('default color resolves to theme.text.secondary', () => {
+    it("draws the theme's selectionControl.color with no color, and palette.default.main with default", () => {
+      const { unmount } = renderWithTheme(<Checkbox />)
+      expect(root()).toHaveStyle({ color: darkTheme.selectionControl.color })
+      unmount()
       renderWithTheme(<Checkbox color="default" />)
-      expect(root()).toHaveStyle({ color: darkTheme.text.secondary })
+      expect(root()).toHaveStyle({ color: darkTheme.palette.default.main })
     })
 
     it('resolves theme.palette[color].main for named colors', () => {

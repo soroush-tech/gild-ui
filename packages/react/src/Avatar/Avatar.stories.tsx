@@ -7,8 +7,8 @@ import {
   avatarWithImageArgs,
   avatarWithRingArgs,
 } from '@gild-ui/shared/stories/Avatar'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { exampleArgs } from '../utils/test/renderExample'
 import { Avatar } from './Avatar'
 import { avatarCatalog } from '@gild-ui/core/catalog/entries'

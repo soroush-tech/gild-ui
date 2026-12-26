@@ -8,11 +8,16 @@
 //    serves the build, and checks the HTML: Gild UI's styles and the starter's content
 //    on `/` and `/about`, and the 404 page. With `--sample-data`, the list of sample items and the
 //    page of each, too. An SPA's HTML is the same shell on every path: its pages render in the
-//    browser.
+//    browser. A Next.js app is served by `next start`, as it runs.
 //
-//   node scripts/smoke-create.mjs [--lang ts|js] [--pm npm|pnpm] [--framework vike|astro|react-router]
-//     [--layout standalone|workspace] [--render isomorphic|spa|ssg] [--with <libraries>]
-//     [--sample-data] [--keep]
+// With `--init`, it runs `init` instead, on a copy of packages/cli/fixtures/next-app (the app
+// create-next-app writes, in TypeScript), installing the packed packages, then builds the app,
+// serves it, and checks that its pages carry Gild UI's base styles and the theme script.
+//
+//   node scripts/smoke-create.mjs [--lang ts|js] [--pm npm|pnpm]
+//     [--framework vike|astro|react-router|next] [--layout standalone|workspace]
+//     [--render isomorphic|spa|ssg] [--with <libraries>] [--sample-data] [--keep]
+//   node scripts/smoke-create.mjs --init [--pm npm|pnpm] [--keep]
 //
 // In a workspace, the app is apps/web, and its scripts run from the workspace's root.
 //
@@ -20,6 +25,7 @@
 // fails, or with --keep.
 import { spawn, spawnSync } from 'node:child_process'
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -38,6 +44,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 // command line that runs `create`: built, never packed, since an app does not install it.
 const APP_PACKAGE = '@gild-ui/react'
 const CLI_PACKAGE = '@gild-ui/cli'
+// The style registry of the Next.js App Router, which a Next.js app installs next to the React package.
+const NEXT_PACKAGE = '@gild-ui/next'
 const APP = 'smokeApp'
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -50,26 +58,31 @@ const { values } = parseArgs({
     render: { type: 'string', default: 'isomorphic' },
     with: { type: 'string', default: '' },
     'sample-data': { type: 'boolean', default: false },
+    init: { type: 'boolean', default: false },
     keep: { type: 'boolean', default: false },
   },
 })
-const { lang, pm, framework, layout, render, with: libraries } = values
+const { lang, pm, layout, render, with: libraries } = values
+const isInit = values.init
+// init is tried on an app of Next.js.
+const framework = isInit ? 'next' : values.framework
 const hasSampleData = values['sample-data']
 if (
   !['ts', 'js'].includes(lang) ||
   !['npm', 'pnpm'].includes(pm) ||
-  !['vike', 'astro', 'react-router'].includes(framework) ||
+  !['vike', 'astro', 'react-router', 'next'].includes(framework) ||
   !['standalone', 'workspace'].includes(layout) ||
   !['isomorphic', 'ssr', 'spa', 'ssg'].includes(render)
 ) {
   console.error(
-    '--lang is ts or js, --pm is npm or pnpm, --framework is vike, astro or react-router, --layout is standalone or workspace, and --render is isomorphic, ssr, spa or ssg.'
+    '--lang is ts or js, --pm is npm or pnpm, --framework is vike, astro, react-router or next, --layout is standalone or workspace, and --render is isomorphic, ssr, spa or ssg.'
   )
   process.exit(1)
 }
 const isSpa = render === 'spa'
 const isWorkspace = layout === 'workspace'
 const isAstro = framework === 'astro'
+const isNext = framework === 'next'
 // An SSR app renders each page on its own server, which the build writes.
 const isServer = render === 'ssr'
 const SERVER_ENTRY = isAstro ? 'dist/server/entry.mjs' : 'dist/server/index.mjs'
@@ -81,15 +94,27 @@ const PAGES_DIR = (isAstro && !isServer) || isSpa ? 'dist' : 'dist/client'
 // classes. An Astro island is rendered by React alone, which writes one
 // `<style data-precedence data-href>` element in front of it: its `data-href` lists the base styles
 // (the root theme and the global rules) and the classes.
+// In Next.js, the registry writes the base styles and the client components' classes in one
+// `<style data-umber>` element, and React writes the server components' classes as Astro's are.
 const STYLE_KEY = 'gild'
-const BASE_STYLES = isAstro
-  ? new RegExp(`<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-global-`)
-  : new RegExp(`<style data-umber="${STYLE_KEY}-global `)
-const COMPONENT_STYLES = isAstro
-  ? new RegExp(
-      `<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-(?!root-|global-)[^" ]`
-    )
-  : new RegExp(`<style data-umber="${STYLE_KEY} [^"]`)
+/** The element that holds the base styles, by framework. */
+function baseStylesPattern() {
+  if (isAstro) {
+    return new RegExp(`<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-global-`)
+  }
+  if (isNext) return new RegExp(`<style data-umber="${STYLE_KEY} [^"]*${STYLE_KEY}-global-`)
+  return new RegExp(`<style data-umber="${STYLE_KEY}-global `)
+}
+const BASE_STYLES = baseStylesPattern()
+const COMPONENT_STYLES =
+  isAstro || isNext
+    ? new RegExp(
+        `<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-(?!root-|global-)[^" ]`
+      )
+    : new RegExp(`<style data-umber="${STYLE_KEY} [^"]`)
+
+// ThemeScript, in the head of a page rendered ahead, puts the stored theme on <html>.
+const THEME_SCRIPT = /<script[^>]*>[^<]*localStorage/
 
 /** Runs a command, showing its output, and throws when it fails. */
 function run(command, args, cwd) {
@@ -124,7 +149,10 @@ function readWorkspacePackages() {
   return packages
 }
 
-/** The React package and every workspace package it depends on, however deep. */
+/**
+ * The React package and every workspace package it depends on, however deep, and the registry of
+ * Next.js with its own for an app of Next.js.
+ */
 function collectShipped(packages) {
   const names = new Set()
   const visit = (name) => {
@@ -136,6 +164,7 @@ function collectShipped(packages) {
     }
   }
   visit(APP_PACKAGE)
+  if (isNext) visit(NEXT_PACKAGE)
   return [...names]
 }
 
@@ -173,6 +202,24 @@ function useTarballs(rootDir, appDir, tarballs) {
   writeJson(join(rootDir, 'package.json'), rootManifest)
 }
 
+// Where Next.js writes the HTML of a prerendered page: `.next/server/app/<route>.html`.
+const NEXT_PAGES_DIR = '.next/server/app'
+
+/** The name Next.js gives the prerendered page of `route`. */
+function nextPageName(route) {
+  if (route === '/') return 'index'
+  if (route === '404') return '_not-found'
+  return route.slice(1)
+}
+
+/** The file the build prerendered for `route` (`/`, `/about`, `/items/<id>`; `404` for the 404 page). */
+function prerenderedFile(route) {
+  if (isNext) return `${NEXT_PAGES_DIR}/${nextPageName(route)}.html`
+  if (route === '404') return `${PAGES_DIR}/404.html`
+  const folder = route === '/' ? '' : `${route.slice(1)}/`
+  return `${PAGES_DIR}/${folder}index.html`
+}
+
 /** Throws unless `condition` holds. */
 function check(condition, message) {
   if (!condition) throw new Error(message)
@@ -201,10 +248,8 @@ async function checkSampleDataPages(appDir, fetchPage) {
     // A server renders each item as it is asked for, and an SPA in the browser; a build writes
     // them all.
     if (!isServer && !isSpa) {
-      check(
-        existsSync(join(appDir, PAGES_DIR, 'items', id, 'index.html')),
-        `the build prerendered items/${id}/index.html`
-      )
+      const file = prerenderedFile(`/items/${id}`)
+      check(existsSync(join(appDir, file)), `the build prerendered ${file}`)
     }
     const item = items[index]
     check(
@@ -233,7 +278,11 @@ function readSampleData(appDir) {
  */
 async function startBuiltServer(appDir) {
   const port = 4500 + Math.floor(Math.random() * 400)
-  const server = spawn(process.execPath, [SERVER_ENTRY], {
+  // Next.js serves its build with `next start`, as the app's `npm start` does.
+  const entry = isNext
+    ? [createRequire(join(appDir, 'package.json')).resolve('next/dist/bin/next'), 'start']
+    : [SERVER_ENTRY]
+  const server = spawn(process.execPath, entry, {
     cwd: appDir,
     env: { ...process.env, NODE_ENV: 'production', HOST: 'localhost', PORT: String(port) },
     stdio: 'inherit',
@@ -246,7 +295,7 @@ async function startBuiltServer(appDir) {
     } catch (error) {
       if (attempt === 60 || server.exitCode !== null) {
         server.kill()
-        throw new Error(`The server at ${SERVER_ENTRY} did not answer: ${error}`)
+        throw new Error(`The server of the build did not answer: ${error}`)
       }
       await new Promise((resolve) => setTimeout(resolve, 500))
       await waitForAnswer(attempt + 1)
@@ -301,7 +350,7 @@ function checkHome(home) {
  * and returns its address and how to stop it.
  */
 async function startServer(appDir) {
-  if (isServer) return startBuiltServer(appDir)
+  if (isServer || isNext) return startBuiltServer(appDir)
   const require = createRequire(join(appDir, 'package.json'))
   if (isAstro) {
     const { preview } = await import(pathToFileURL(require.resolve('astro')).href)
@@ -354,23 +403,8 @@ async function checkServedPages(appDir) {
   }
 }
 
-const workDir = mkdtempSync(join(tmpdir(), 'smoke-create-'))
-let isPassed = false
-try {
-  const packages = readWorkspacePackages()
-  const shipped = collectShipped(packages)
-  run(
-    'pnpm',
-    [...[...shipped, CLI_PACKAGE].flatMap((name) => ['--filter', name]), 'build'],
-    repoRoot
-  )
-  const packDir = join(workDir, 'packs')
-  mkdirSync(packDir)
-  const tarballs = pack(shipped, packages, packDir)
-
-  const cli = await import(
-    pathToFileURL(join(packages.get(CLI_PACKAGE).dir, 'dist/index.mjs')).href
-  )
+/** Runs `create` with the built cli, then checks, builds and serves the app it wrote. */
+async function smokeCreate(cli, tarballs, designSystem) {
   // create reads the package manager that ran it from here.
   process.env.npm_config_user_agent = `${pm}/10.0.0 node/${process.version}`
   const nodeIo = cli.createNodeIo({ cwd: workDir })
@@ -387,12 +421,11 @@ try {
       return nodeIo.run(command, args, options)
     },
   }
-  const { name, peerDependencies } = packages.get(APP_PACKAGE).manifest
   const argv = ['create', APP, '--yes', `--${lang}`, '--framework', framework, '--no-git']
   argv.push('--layout', layout, '--render', render, '--with', libraries)
   if (hasSampleData) argv.push('--sample-data')
   console.log(`\n$ create ${argv.slice(1).join(' ')}   (with ${pm})`)
-  const code = await cli.default(argv, io, { name, peerDependencies })
+  const code = await cli.default(argv, io, designSystem)
   if (code !== 0) throw new Error(`create exited with ${code}`)
 
   const rootDir = join(workDir, APP)
@@ -423,10 +456,10 @@ try {
   } else if (isSpa) {
     check(existsSync(join(appDir, PAGES_DIR, 'index.html')), "the build wrote the SPA's shell")
   } else {
-    const pages = ['index.html', 'about/index.html', '404.html']
-    if (hasSampleData) pages.push('items/index.html')
-    for (const page of pages) {
-      check(existsSync(join(appDir, PAGES_DIR, page)), `the build prerendered ${page}`)
+    const routes = ['/', '/about', '404']
+    if (hasSampleData) routes.push('/items')
+    for (const file of routes.map(prerenderedFile)) {
+      check(existsSync(join(appDir, file)), `the build prerendered ${file}`)
     }
   }
   // msw's plugin ships the mock API's worker with the build.
@@ -437,6 +470,102 @@ try {
     )
   }
   await checkServedPages(appDir)
+}
+
+/**
+ * Runs `init` with the built cli on a copy of the app create-next-app writes, installing the packed
+ * packages, then builds and serves it.
+ */
+async function smokeInit(cli, tarballs, designSystem) {
+  const appDir = join(workDir, APP)
+  cpSync(join(repoRoot, 'packages/cli/fixtures/next-app'), appDir, { recursive: true })
+  // The app is pnpm's when its package.json says so: it has no lockfile yet.
+  if (pm === 'pnpm') {
+    writeJson(join(appDir, 'package.json'), {
+      ...readJson(join(appDir, 'package.json')),
+      packageManager: 'pnpm@10.13.1',
+    })
+  }
+  const nodeIo = cli.createNodeIo({ cwd: appDir })
+  const toSpec = (name) => `${name}@file:${tarballs[name].replaceAll('\\', '/')}`
+  const io = {
+    ...nodeIo,
+    // init adds Gild UI at its released version: the packed packages take its place, and the
+    // overrides point the packages they depend on at theirs.
+    run: (command, args, options) => {
+      if (command === pm && ['install', 'add'].includes(args[0])) {
+        const added = args.map((arg) => /^(@gild-ui\/[^@]+)@/.exec(arg)?.[1])
+        // npm refuses an override of a package the command adds itself.
+        const overrides = Object.fromEntries(
+          Object.keys(tarballs)
+            .filter((name) => !added.includes(name))
+            .map((name) => [name, `file:${tarballs[name].replaceAll('\\', '/')}`])
+        )
+        const manifest = readJson(join(appDir, 'package.json'))
+        if (pm === 'pnpm') manifest.pnpm = { overrides }
+        else manifest.overrides = overrides
+        writeJson(join(appDir, 'package.json'), manifest)
+        const packed = args.map((arg, index) =>
+          added[index] && added[index] in tarballs ? toSpec(added[index]) : arg
+        )
+        return nodeIo.run(command, packed, options)
+      }
+      return nodeIo.run(command, args, options)
+    },
+  }
+  console.log(`\n$ init --yes   (with ${pm}, in a copy of fixtures/next-app)`)
+  const code = await cli.default(['init', '--yes'], io, designSystem)
+  if (code !== 0) throw new Error(`init exited with ${code}`)
+
+  console.log('\nChecking what init wrote:')
+  for (const file of ['theme/setup.ts', 'instrumentation.ts', 'instrumentation-client.ts']) {
+    check(existsSync(join(appDir, file)), `init wrote ${file}`)
+  }
+  const layout = readFileSync(join(appDir, 'app/layout.tsx'), 'utf8')
+  check(layout.includes('<StyleRegistry>'), 'init put the style registry in the root layout')
+  const manifest = readJson(join(appDir, 'package.json'))
+  check(NEXT_PACKAGE in manifest.dependencies, `the app depends on ${NEXT_PACKAGE}`)
+  // next build typechecks the app, which has no script of its own for it.
+  run(pm, ['run', 'build'], appDir)
+  console.log('\nChecking the build:')
+  check(
+    existsSync(join(appDir, prerenderedFile('/'))),
+    `the build prerendered ${prerenderedFile('/')}`
+  )
+  const { base, stop } = await startServer(appDir)
+  try {
+    console.log(`\nChecking the pages ${base} serves:`)
+    const response = await fetch(base)
+    const html = await response.text()
+    check(response.status === 200, '/ answers 200')
+    check(BASE_STYLES.test(html), "/ carries the page's base styles")
+    check(THEME_SCRIPT.test(html), '/ carries the script of the stored theme')
+    check(html.includes('To get started'), "/ has the app's own page")
+  } finally {
+    await stop()
+  }
+}
+
+const workDir = mkdtempSync(join(tmpdir(), 'smoke-create-'))
+let isPassed = false
+try {
+  const packages = readWorkspacePackages()
+  const shipped = collectShipped(packages)
+  run(
+    'pnpm',
+    [...[...shipped, CLI_PACKAGE].flatMap((name) => ['--filter', name]), 'build'],
+    repoRoot
+  )
+  const packDir = join(workDir, 'packs')
+  mkdirSync(packDir)
+  const tarballs = pack(shipped, packages, packDir)
+
+  const cli = await import(
+    pathToFileURL(join(packages.get(CLI_PACKAGE).dir, 'dist/index.mjs')).href
+  )
+  const { name, peerDependencies } = packages.get(APP_PACKAGE).manifest
+  const designSystem = { name, peerDependencies }
+  await (isInit ? smokeInit : smokeCreate)(cli, tarballs, designSystem)
   isPassed = true
 } finally {
   if (isPassed && values.keep) {
@@ -449,8 +578,11 @@ The app is kept in ${workDir}`)
       // Windows can hold a file of the served build a moment longer: the folder is only temp.
       console.warn(`Could not remove ${workDir}; it is a temp folder, so it can stay.`)
     }
+    const language = lang === 'ts' ? 'TypeScript' : 'JavaScript'
     console.log(
-      `\nThe ${framework} app in ${lang === 'ts' ? 'TypeScript' : 'JavaScript'} (${layout}), with ${pm}, works.`
+      isInit
+        ? `\nThe app of create-next-app that init set up, with ${pm}, works.`
+        : `\nThe ${framework} app in ${language} (${layout}), with ${pm}, works.`
     )
   } else {
     console.error(`\nThe smoke test failed. Its files are in ${workDir}`)

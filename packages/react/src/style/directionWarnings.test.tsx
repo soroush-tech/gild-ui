@@ -10,7 +10,7 @@ import { NavGroup } from '../NavTree'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { Tooltip } from '../Tooltip'
 import { SidedComponents } from '../utils/test/SidedComponents'
-import { styled } from './styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 // In development the engine reports a rule that names a direction under rtl() (it would flip its
 // value twice) and a mark no plugin reads. The components that have a side of their own write

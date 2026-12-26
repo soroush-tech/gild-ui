@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { act, render } from '@testing-library/react'
+import { AccessibilityInfo } from 'react-native'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { alpha } from '@umber-style/react-native'
 import { StyleSheet } from '..'
@@ -7,7 +8,9 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import { SWITCH_TRACK_VEIL } from '@gild-ui/shared/styles/Switch'
+import { configureWithMotion, testDriver } from '../transition/describeTransition'
 import { Switch } from '.'
 
 /** A length of the theme in points, as the binding reads it. */
@@ -23,13 +26,16 @@ const parts = {
   label: { 'data-testid': 'label' },
 }
 
-const { palette, text } = darkTheme
+const { palette, text, selectionControl } = darkTheme
 /** The views drawn so far, the latest last; the pill of an outside track, and the marks of an inside one. */
 const views = () => hostsOf('View')
 const pill = () =>
   views().findLast((view) => painted(view).position === 'absolute' && painted(view).left === 0)
 const marksOf = () =>
   views().filter((view) => painted(view).position === 'absolute' && painted(view).top === 0)
+
+/** The layout transition the thumb is given for the change of its frame. */
+const thumbMove = () => hostProps('thumb').layout
 
 describe('Switch', () => {
   it('is a pressable switch to the screen reader: an outside track, its thumb at the start, its label', () => {
@@ -54,15 +60,25 @@ describe('Switch', () => {
       top: 3,
       height: 18,
       borderRadius: 9999,
-      backgroundColor: alpha(text.primary, 0.5),
+      // A veil of the selection controls' neutral colour, as strong as the shared styles draw it.
+      backgroundColor: alpha(selectionControl.color, SWITCH_TRACK_VEIL),
     })
+    expect(painted(pill()!)).not.toHaveProperty('borderWidth')
     expect(painted('thumb')).toMatchObject({
       width: 24,
       marginHorizontal: -2,
-      backgroundColor: darkTheme.switch.thumb,
+      backgroundColor: darkTheme.selectionControl.thumb,
       shadowColor: darkTheme.shadow.color,
     })
-    expect(painted('label').color).toBe(text.secondary)
+    expect(painted('label').color).toBe(darkTheme.selectionControl.color)
+  })
+
+  // iOS draws no shadow outside a view that cuts off its content, and a light thumb on a light page is
+  // outlined by its shadow alone: the thumb draws its shadow and does not clip (its marks fit inside it).
+  it('draws the shadow of its thumb, which does not cut off its content', () => {
+    renderThemed(<Switch slotProps={parts} />)
+    expect(painted('thumb')).toMatchObject({ shadowColor: darkTheme.shadow.color, elevation: 1 })
+    expect(painted('thumb').overflow).toBeUndefined()
   })
 
   it('keeps its own state from defaultChecked, the thumb at the end, and gives onChange the state', () => {
@@ -137,14 +153,27 @@ describe('Switch', () => {
       height: 20,
       borderRadius: 9999,
       backgroundColor: darkTheme.background.paper,
+      // A surface of its own is edged in the veil, so it reads on the same surface.
+      borderWidth: 1,
+      borderColor: alpha(selectionControl.color, SWITCH_TRACK_VEIL),
     })
     expect(pill()).toBeUndefined()
-    expect(painted('thumb')).toMatchObject({ width: 16, marginHorizontal: 2 })
+    // Laid out inside the edge, the thumb keeps its place from the outer edge.
+    expect(painted('thumb')).toMatchObject({ width: 16, marginHorizontal: 1 })
     const [start, end] = marksOf()
     expect(painted(start)).toMatchObject({ start: 8 })
     expect(painted(end)).toMatchObject({ end: 8 })
+    // No color: the selection controls' neutral group, as a Checkbox and a Radio.
     press('switch')
-    expect(painted('track').backgroundColor).toBe(text.secondary)
+    expect(painted('track').backgroundColor).toBe(selectionControl.color)
+    expect(painted('track').borderColor).toBe(selectionControl.color)
+    expect(painted('thumb').backgroundColor).toBe(selectionControl.thumb)
+  })
+
+  it('draws `default` checked in the palette, as any other color', () => {
+    renderThemed(<Switch data-testid="switch" color="default" checked slotProps={parts} />)
+    expect(painted(pill()!).backgroundColor).toBe(palette.default.dark)
+    expect(painted('thumb').backgroundColor).toBe(palette.default.main)
   })
 
   it('takes its icons in the thumb, for their state', () => {
@@ -232,8 +261,65 @@ describe('Switch', () => {
     expect(
       views().some(
         (view) =>
-          painted(view).left === 0 && painted(view).backgroundColor === darkTheme.background.default
+          painted(view).left === 0 &&
+          painted(view).backgroundColor === darkTheme.background.default &&
+          painted(view).borderWidth === 1
       )
     ).toBe(true)
+  })
+
+  // On the web the thumb moves by a transform; a phone lays it out at the start or the end of its track
+  // (so it follows the direction), and the platform animates the change of its frame.
+  describe('with the motion driver', () => {
+    beforeEach(configureWithMotion)
+    afterEach(() => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false)
+    })
+
+    it("moves its thumb as the platform animates the change of its frame, over the web's time", () => {
+      renderThemed(<Switch data-testid="sw" slotProps={parts} />)
+      expect(thumbMove()).toMatchObject({ duration: 150 })
+      press('sw')
+      expect(painted('track').justifyContent).toBe('flex-end')
+      expect(thumbMove()).toMatchObject({ duration: 150 })
+      expect(testDriver.layoutTransition).toHaveBeenLastCalledWith({
+        duration: 150,
+        easing: expect.any(Function),
+        delay: 0,
+      })
+      // Its thumb is laid out, not moved by a transform, which a phone would not mirror.
+      expect(painted('thumb').transform).toBeUndefined()
+    })
+
+    it('moves an inside thumb over the longer time of the web', () => {
+      renderThemed(<Switch slotProps={parts} variant="inside" />)
+      expect(thumbMove()).toMatchObject({ duration: 300 })
+    })
+
+    it('fades the colours of its track and its thumb, as the web does', () => {
+      renderThemed(<Switch data-testid="sw" slotProps={parts} />)
+      expect(painted('thumb').transition).toBe('background-color 150ms ease')
+      expect(painted(pill()!).transition).toBe('background-color 150ms ease')
+      // An outside track draws no colour of its own: its pill does.
+      expect(painted('track').transition).toBe('none 0ms ease')
+      renderThemed(<Switch slotProps={{ track: { 'data-testid': 'inside' } }} variant="inside" />)
+      expect(painted('inside').transition).toBe('background-color 300ms ease')
+    })
+
+    it('moves and fades at once for a user who asked for less motion', async () => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(true)
+      renderThemed(<Switch data-testid="sw" slotProps={parts} />)
+      await act(async () => {})
+      expect(thumbMove()).toMatchObject({ duration: 0 })
+      expect(painted('thumb').transition).toBeUndefined()
+    })
+  })
+
+  // Last: the engine, reset for each test, keeps no driver of the tests above.
+  it('moves its thumb at once with no motion driver, given no layout transition', () => {
+    renderThemed(<Switch data-testid="sw" slotProps={parts} />)
+    press('sw')
+    expect(painted('track').justifyContent).toBe('flex-end')
+    expect(thumbMove()).toBeUndefined()
   })
 })

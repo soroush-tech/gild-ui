@@ -2,7 +2,7 @@
 
 import { MenuItem } from '../MenuItem/MenuItem'
 import { Select } from '../Select/Select'
-import type { SelectProps } from '../../../react/src/Select/Select.types'
+import type { SelectProps } from '@gild-ui/react-core/Select/Select.types'
 import type { NativeSelectComponent } from './NativeSelect.types'
 
 /**

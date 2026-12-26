@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, createElement, useContext, type ReactElement, type ReactNode } from 'react'
+import { createContext, useContext, type ReactElement, type ReactNode } from 'react'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
 import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
@@ -9,10 +9,9 @@ import type { ProviderTheme } from '@gild-ui/shared/theme/exact'
 import {
   colorSchemesOf,
   type NamedThemes,
-  type ThemeSetOptions,
+  type ThemeProviderGivenProps,
 } from '@gild-ui/shared/theme/themeSet'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { platformTheme } from '../engine/platformTheme'
 import { useServedTheme, warnIfUnconfigured } from '../engine/servedTheme'
 import { EngineThemeProvider } from '../engine/styleEngine'
 import type { ThemeProviderProps, ThemeSetProviderProps } from './ThemeProvider.types'
@@ -32,11 +31,11 @@ const sameDefaults = (defaults: ThemeDefaults) => {
 
 // One derived theme for each theme and `defaults`: the engine sees the same object on every render (on
 // a server too, where `useMemo` keeps nothing between renders), and a phone's binding converts a theme
-// once for each object. A theme that needs nothing added is its own derived theme on the web, so the
+// once for each object. A theme that needs nothing added is its own derived theme, so the
 // theme the app gave `configure` is the very object its provider gives the engine.
 const withDefaults = derivedBy((theme: Theme, defaults: ThemeDefaults) => {
-  if (defaults !== noDefaults) return platformTheme(createTheme(theme, { defaults }))
-  return platformTheme('up' in theme.breakpoints ? theme : createTheme(theme, {}))
+  if (defaults !== noDefaults) return createTheme(theme, { defaults })
+  return 'up' in theme.breakpoints ? theme : createTheme(theme, {})
 })
 
 // The same for each theme of a set: one record for each record of themes and `defaults`.
@@ -85,14 +84,9 @@ export function ThemeProvider({
   themes,
   defaults,
   colorSchemes,
+  isRoot,
   ...set
-}: Readonly<
-  Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
-    children?: ReactNode
-    theme?: Theme | string
-    themes?: Readonly<Record<string, Theme>>
-  }
->) {
+}: Readonly<ThemeProviderGivenProps & { children?: ReactNode }>) {
   const given = typeof theme === 'object' ? theme : undefined
   if (process.env.NODE_ENV !== 'production') {
     for (const each of themes ? Object.values(themes) : [given]) {
@@ -104,17 +98,25 @@ export function ThemeProvider({
   const served = useServedTheme(useContext(Nesting))
   const derivedDefaults = defaults ? sameDefaults(defaults) : noDefaults
   // With themes every theme is on the page (on a phone, in memory) and the engine shows the chosen one.
-  const props = themes
-    ? {
-        ...set,
-        themes: allWithDefaults(themes, derivedDefaults),
-        theme,
-        colorSchemes: colorSchemesOf(themes, colorSchemes),
-      }
-    : { theme: withDefaults(served ?? given ?? darkTheme, derivedDefaults) }
-  return createElement(
-    Nesting.Provider,
-    { value: true },
-    createElement(EngineThemeProvider, props as never, children)
+  return (
+    <Nesting.Provider value>
+      {themes ? (
+        <EngineThemeProvider
+          {...set}
+          themes={allWithDefaults(themes, derivedDefaults)}
+          theme={typeof theme === 'string' ? theme : undefined}
+          colorSchemes={colorSchemesOf(themes, colorSchemes)}
+        >
+          {children}
+        </EngineThemeProvider>
+      ) : (
+        <EngineThemeProvider
+          theme={withDefaults(served ?? given ?? darkTheme, derivedDefaults)}
+          isRoot={isRoot}
+        >
+          {children}
+        </EngineThemeProvider>
+      )}
+    </Nesting.Provider>
   )
 }

@@ -160,6 +160,8 @@ export const ExtendedWithAMenu: Story = {
 // The label stays on one line and is cut where the container ends.
 export const ExtendedLongLabel: Story = {
   parameters: { controls: { include: [] } },
+  // Its label is its name: the catalog's `aria-label` is for a Fab of an icon alone.
+  args: { 'aria-label': undefined },
   render: (args) => ({
     render: () =>
       h(View, { width: '12rem' }, () =>
@@ -178,6 +180,8 @@ export const ExtendedLongLabel: Story = {
 // Margin and padding are theme space keys.
 export const Spacing: Story = {
   parameters: { controls: { include: [] } },
+  // Its label is its name: the catalog's `aria-label` is for a Fab of an icon alone.
+  args: { 'aria-label': undefined },
   render: (args) => ({
     render: () =>
       h(

@@ -22,7 +22,9 @@ coverage:
           - hooks
           - lab
           - mcp
+          - next
           - react
+          - react-core
           - react-hybrid
           - react-markdown
           - react-native
@@ -68,9 +70,15 @@ flag_management:
     - name: mcp
       paths:
         - packages/mcp/
+    - name: next
+      paths:
+        - packages/next/
     - name: react
       paths:
         - packages/react/
+    - name: react-core
+      paths:
+        - packages/react-core/
     - name: react-hybrid
       paths:
         - packages/react-hybrid/
@@ -145,10 +153,18 @@ component_management:
       name: mcp
       paths:
         - packages/mcp/**
+    - component_id: next
+      name: next
+      paths:
+        - packages/next/**
     - component_id: react
       name: react
       paths:
         - packages/react/**
+    - component_id: react-core
+      name: react-core
+      paths:
+        - packages/react-core/**
     - component_id: react-hybrid
       name: react-hybrid
       paths:

@@ -38,6 +38,22 @@ test.describe('a page in each direction', () => {
     await context.close()
   })
 
+  // The server render of client components is a module graph of its own, with its own copy of the
+  // engine: `rtl()` of `configure` reaches it too, so the server's CSS holds the mirrored rules of the
+  // classes it gives a client component. A production build never patches a class that differs from
+  // the browser's, so the server's class is the one the page keeps.
+  test('a client component rendered on the server has its right-to-left rules', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false })
+    const page = await context.newPage()
+    await page.goto('/rtl?dir=rtl')
+    const classes = (await page.getByTestId('counter').getAttribute('class'))?.split(' ') ?? []
+    const css = (await page.locator('style').allTextContents()).join('\n')
+    expect(classes.some((name) => css.includes(`.${name}:where(:dir(rtl))`))).toBe(true)
+    await context.close()
+  })
+
   test('hydrates a right-to-left page with no console error or hydration warning', async ({
     page,
   }) => {

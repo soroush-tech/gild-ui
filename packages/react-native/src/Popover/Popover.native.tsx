@@ -8,11 +8,12 @@ import {
   type PositioningStyle,
 } from '@gild-ui/shared/dom/popoverPosition'
 import { popoverMargin, popoverOriginDefault } from '@gild-ui/shared/styles/Popover'
+import { getSurfaceRadius } from '@gild-ui/core/utils'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import type { PopoverProps } from '../../../react/src/Popover/Popover.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import type { PopoverProps } from '@gild-ui/react-core/Popover/Popover.types'
 import { Paper } from '../Paper'
 import { Portal } from '../Portal'
 
@@ -71,22 +72,42 @@ const Positioner = styled('div', {
     // key that is `undefined` replaces an earlier value.
     ...(placement?.top == null ? {} : { top: placement.top }),
     ...(placement?.left == null ? {} : { left: placement.left }),
-    // The placement's origin is CSS text (`'12px 0px'`); a phone takes its points as a list.
+    // The placement's origin is CSS text (`'12px 0px'`); a phone takes it as a list of exactly three
+    // points, x, y and z, and throws on two.
     ...(placement
-      ? { transformOrigin: placement.transformOrigin.split(' ').map(Number.parseFloat) }
+      ? { transformOrigin: [...placement.transformOrigin.split(' ').map(Number.parseFloat), 0] }
       : {}),
   })
 )
 
 // The surface: a phone has no `calc()` or `vw`, so it is kept inside the layer by its size; content
-// that may be taller scrolls in a `ScrollView` of the app's.
+// that may be taller scrolls in a `ScrollView` of the app's. It draws the shadow, so it does not cut off
+// its content: iOS draws no shadow outside a view that clips. The view inside it does.
 const Surface = styled(Paper, { name: 'Popover', label: 'Popover' })({
   minWidth: 16,
   minHeight: 16,
   maxWidth: '100%',
   maxHeight: '100%',
-  overflow: 'hidden',
 })
+
+// Inside the surface, the content cut off to the surface's corners and kept inside its size.
+const SurfaceClip = styled('div', {
+  label: 'PopoverClip',
+  shouldForwardProp: createShouldForwardProp(['radius']),
+})(({ radius }: { radius: number | string }) => ({
+  flexShrink: 1,
+  overflow: 'hidden' as const,
+  borderRadius: radius,
+}))
+
+/** The corner radius a style gives, the last one written; none when it gives none. */
+const radiusIn = (style: unknown): number | undefined => {
+  if (Array.isArray(style))
+    return style.reduce<number | undefined>((found, item) => radiusIn(item) ?? found, undefined)
+  if (typeof style === 'object' && style !== null && 'borderRadius' in style)
+    return typeof style.borderRadius === 'number' ? style.borderRadius : undefined
+  return undefined
+}
 
 // The platform gives a press outside no event of the web's: the close is the one `onClose` is told of.
 const closeEvent = () => new Event('backdropClick')
@@ -182,6 +203,9 @@ export function Popover({
 
   if (!open && !shouldKeepMounted) return null
 
+  const surfaceProps = mergeOverrides(slotProps?.root, { style, className })
+  // The surface's corners, which its content is cut off to: a style's (a Select's), else a Paper's.
+  const radius = radiusIn(surfaceProps.style) ?? getSurfaceRadius(theme)
   return (
     <Portal>
       <PopoverLayer
@@ -207,12 +231,8 @@ export function Popover({
           {...mergeOverrides(slotProps?.positioner)}
         >
           {/* The surface is the popover: its own `data-*` and `aria-*` go there, as its `style` does. */}
-          <Surface
-            elevation={elevation}
-            {...mergeOverrides(slotProps?.root, { style, className })}
-            {...rest}
-          >
-            {children}
+          <Surface elevation={elevation} {...surfaceProps} {...rest}>
+            <SurfaceClip radius={radius}>{children}</SurfaceClip>
           </Surface>
         </Positioner>
       </PopoverLayer>

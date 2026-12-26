@@ -5,7 +5,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, painted } from '../../vitest.react-native'
+import { call, hostProps, painted } from '#root/vitest.react-native'
 import { TextInput } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

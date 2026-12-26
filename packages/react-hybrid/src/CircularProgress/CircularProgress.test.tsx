@@ -2,11 +2,11 @@ import { render } from '@testing-library/react'
 import { resetForTests } from 'umber-style/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ColorScope } from '../base/ColorScope'
-import { animationOf } from '../../test/animation'
-import { drawing } from '../../test/drawing'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
-import { sheetText, written } from '../../test/written'
+import { animationOf } from '#root/test/animation'
+import { drawing } from '#root/test/drawing'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
+import { sheetText, written } from '#root/test/written'
 import { StyleSheet } from '..'
 import { animated } from '../animated'
 import { configure } from '../engine'
@@ -58,7 +58,7 @@ describe('CircularProgress', () => {
         strokeWidth: 3.6,
         stroke: 'currentColor',
         fill: 'none',
-        strokeDasharray: platform.select<unknown>({ web: '80,200', native: [80, 200] }),
+        strokeDasharray: '80,200',
         strokeDashoffset: 0,
       },
     })
@@ -87,9 +87,7 @@ describe('CircularProgress', () => {
     )
     const [, arc] = drawing('progress')
     const circumference = 2 * Math.PI * 18.4
-    expect(arc.props.strokeDasharray).toEqual(
-      platform.select<unknown>({ web: circumference, native: [circumference] })
-    )
+    expect(arc.props.strokeDasharray).toEqual(circumference)
     expect(arc.props.strokeDashoffset).toBeCloseTo(circumference / 2)
   })
 
@@ -128,6 +126,28 @@ describe('CircularProgress', () => {
         native: {},
       })
     )
+  })
+
+  it('draws a new value at once with disableTransition: the web eases it no more, a phone never did', () => {
+    renderThemed(
+      <CircularProgress
+        variant="determinate"
+        value={40}
+        disableTransition
+        data-testid="progress"
+        slotProps={{ circle: { 'data-testid': 'arc' } }}
+      />
+    )
+    const circumference = 2 * Math.PI * 18.4
+    expect(drawing('progress')[1].props.strokeDashoffset).toBeCloseTo(circumference * 0.6)
+    expect(
+      platform.select({
+        web: () => platform.painted('arc').transitionProperty,
+        native: () => 'all',
+      })()
+    ).toBe('all')
+    expect(platform.hostProps('progress')).not.toHaveProperty('disableTransition')
+    expect(drawing('progress')[1].props).not.toHaveProperty('disableTransition')
   })
 
   it('draws a full ring when `max` is 0, as the offset is not a number', () => {

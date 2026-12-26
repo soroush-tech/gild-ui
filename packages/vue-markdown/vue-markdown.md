@@ -23,9 +23,9 @@ takes (`markdown/elements`: the props of `Typography` and `View` for each tag, t
 check of an address). `@gild-ui/react-markdown` renders its tree through `react-markdown` and does not
 import them; this package walks the same tree itself.
 
-- **No package re-exports another, and no React.** As `@gild-ui/vue` does, this package _compiles_ those
-  modules in (`@gild-ui/shared` is a dev dependency, bundled by `tsdown.config.ts`) and depends on the parser
-  libraries by name. `markdown/codeBlockSyntax` (the CSS of the highlight tokens) and `markdown/codeBlockData`
+- **No package re-exports another, and no React.** As `@gild-ui/vue` does, this package _imports_ those
+  modules (`@gild-ui/shared` is a dependency, its types compiled into the declarations by
+  `tsdown.config.ts`), and gets the parser libraries through it. `markdown/codeBlockSyntax` (the CSS of the highlight tokens) and `markdown/codeBlockData`
   (`ThemeSyntax`, `syntaxDark`, `syntaxLight`) are shared the same way. It has no React in its dependencies,
   sources, tests or built files: the guard `vue-without-react` of `packages/contract` holds it.
 - **The tree walker is `src/Preview/render.ts`**: one function for each kind of node, `h` of Vue, and

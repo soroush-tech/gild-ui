@@ -18,5 +18,5 @@ Same props, slots and owner state as the [web's](../../../react/src/LinearProgre
 ## Vue
 
 - It has no slots: the bars are drawn by the component.
-- `buffer`, `spinning`, `showTrack` and `round` are booleans: `<LinearProgress round>` is `round="true"`. Props take kebab-case in a template (`value-buffer`, `show-track`).
+- `buffer`, `spinning`, `disableTransition`, `showTrack` and `round` are booleans: `<LinearProgress round>` is `round="true"`. Props take kebab-case in a template (`value-buffer`, `disable-transition`, `show-track`).
 - The style props of the space and the layout are attributes on the root, in camelCase. The other attributes and the listeners go to the root; `aria-label` replaces `Loading`.

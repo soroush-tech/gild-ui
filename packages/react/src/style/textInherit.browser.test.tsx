@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { Icon } from '../Icon'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { styled } from './styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 // `text.inherit` is the keyword `inherit`. As a CSS variable it would take the value of the same
 // variable on the parent - nothing - so a property other than `color` would fall back to its

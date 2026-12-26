@@ -120,6 +120,7 @@ export const LinearProgress = defineComponent<
         min = 0,
         max = 100,
         easing = 'linear',
+        disableTransition = false,
         showTrack = true,
         round = false,
         slotProps,
@@ -139,6 +140,7 @@ export const LinearProgress = defineComponent<
         h(LinearProgressBarSecondary, {
           buffer: isBuffer,
           easing,
+          disableTransition,
           ...withOwn(
             slotProps?.secondaryBar,
             isBuffer ? linearProgressShift(bufferLive) : undefined
@@ -158,6 +160,7 @@ export const LinearProgress = defineComponent<
         : h(LinearProgressBar, {
             variant,
             easing,
+            disableTransition,
             ...withOwn(slotProps?.bar, isDeterminate ? linearProgressShift(valueLive) : undefined),
           })
 
@@ -195,6 +198,7 @@ export const LinearProgress = defineComponent<
       ),
       buffer: flag,
       spinning: flag,
+      disableTransition: flag,
       showTrack: flag,
       round: flag,
     },

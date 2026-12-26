@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
-import { getEngine } from '../styleEngine'
+import { getEngine } from '@gild-ui/react-core/styleEngine'
 
 const instance = vi.hoisted(() => ({
   extractCritical: vi.fn(() => 'critical'),

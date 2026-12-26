@@ -1,9 +1,10 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, parse } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  aliasTarget,
   checkLayers,
   codeFiles,
   HYBRID_REACT_IMPORTS,
@@ -11,7 +12,8 @@ import {
   hybridReactImports,
   hybridSources,
   reactSources,
-  sharedBundled,
+  internalsDependency,
+  phoneBuilds,
   sharedIsNeutral,
   specifiersOf,
   typeOnlyOf,
@@ -73,6 +75,88 @@ describe('specifiersOf', () => {
       "from ('g')",
     ].join('\n')
     expect(specifiersOf(text)).toEqual([])
+  })
+})
+
+describe('aliasTarget', () => {
+  const at = (path: string) => join(root, path)
+
+  it('reads the paths of the nearest tsconfig.json: a pattern, an exact name, a comment', () => {
+    write(
+      'p/tsconfig.json',
+      [
+        '{',
+        '  // The aliases of the package, as the `imports` skill writes them.',
+        '  "compilerOptions": {',
+        '    "paths": {',
+        '      "#contract/*": ["../contract/src/*"], /* another package\'s sources */',
+        '      "#stand-in": ["../native/vitest.native.ts"],',
+        '      "#overrides": ["./src/style/overrides.ts"],',
+        '      "@gild-ui/shared/*": ["../shared/src/*"]',
+        '    }',
+        '  }',
+        '}',
+      ].join('\n')
+    )
+    const file = at('p/src/A/B/b.ts')
+    expect(aliasTarget(file, '#contract/entryTests')).toBe(at('contract/src/entryTests'))
+    expect(aliasTarget(file, '#stand-in')).toBe(at('native/vitest.native.ts'))
+    expect(aliasTarget(file, '#overrides')).toBe(at('p/src/style/overrides.ts'))
+    expect(aliasTarget(file, '#overridesX')).toBeUndefined()
+    expect(aliasTarget(file, '#vue/x')).toBeUndefined()
+  })
+
+  it('names nothing for a package name, or without a tsconfig.json or its paths', () => {
+    write('p/tsconfig.json', '{ "compilerOptions": { "paths": { "@gild-ui/shared/*": ["x/*"] } } }')
+    write('q/tsconfig.json', '{}')
+    write('r/tsconfig.json', '{ "compilerOptions": {} }')
+    expect(aliasTarget(at('p/src/a.ts'), '@gild-ui/shared/x')).toBeUndefined()
+    expect(aliasTarget(at('q/src/a.ts'), '#x')).toBeUndefined()
+    expect(aliasTarget(at('r/src/a.ts'), '#x')).toBeUndefined()
+    expect(aliasTarget(at('s/src/a.ts'), '#x')).toBeUndefined()
+  })
+
+  it('reads a `#...` from the imports of the nearest package.json, as a relative import names it', () => {
+    manifest('p', {
+      imports: {
+        '#root/*': { types: ['./*.ts', './*'], default: './*' },
+        '#src/*': {
+          types: ['./src/*.ts', './src/*.tsx', './src/*/index.ts', './src/*/index.tsx'],
+          default: './src/*',
+        },
+        '#none': null,
+        '#empty': [],
+      },
+    })
+    write('p/src/utils/x.ts', '')
+    write('p/src/Button/Button.tsx', '')
+    write('p/src/Button/index.ts', '')
+    write('p/scripts/gen.mjs', '')
+    const file = at('p/src/A/B/b.ts')
+    expect(aliasTarget(file, '#src/utils/x')).toBe(at('p/src/utils/x'))
+    expect(aliasTarget(file, '#src/Button/Button')).toBe(at('p/src/Button/Button'))
+    expect(aliasTarget(file, '#src/Button')).toBe(at('p/src/Button'))
+    expect(aliasTarget(file, '#src/Missing')).toBe(at('p/src/Missing'))
+    expect(aliasTarget(file, '#root/scripts/gen.mjs')).toBe(at('p/scripts/gen'))
+    expect(aliasTarget(file, '#none')).toBeUndefined()
+    expect(aliasTarget(file, '#empty')).toBeUndefined()
+    expect(aliasTarget(file, '#other/x')).toBeUndefined()
+    expect(aliasTarget(file, 'src/utils/x')).toBeUndefined()
+  })
+
+  it('takes the paths of tsconfig.json before the imports, and names nothing without a package.json', () => {
+    manifest('p', { imports: { '#src/*': './src/*' } })
+    write(
+      'p/tsconfig.json',
+      '{ "compilerOptions": { "paths": { "#contract/*": ["../contract/src/*"] } } }'
+    )
+    manifest('q')
+    const file = at('p/src/a.ts')
+    expect(aliasTarget(file, '#contract/entryTests')).toBe(at('contract/src/entryTests'))
+    expect(aliasTarget(file, '#src/b')).toBe(at('p/src/b'))
+    expect(aliasTarget(at('q/src/a.ts'), '#src/b')).toBeUndefined()
+    // A folder with no package.json above it, up to the root of the file system.
+    expect(aliasTarget(join(parse(root).root, 'a.ts'), '#src/b')).toBeUndefined()
   })
 })
 
@@ -165,6 +249,18 @@ describe('withoutReact', () => {
     )
   })
 
+  it('names React by an alias of its sources', () => {
+    write('react/src/Button/Button.types.ts', '')
+    write(
+      'vue/tsconfig.json',
+      '{ "compilerOptions": { "paths": { "#web/*": ["../react/src/*"] } } }'
+    )
+    write('vue/src/a.ts', "import type { A } from '#web/Button/Button.types'\n")
+    expect(withoutReact(root).problems.map((line) => line.replaceAll('\\', '/'))).toEqual([
+      'vue/src/a.ts imports #web/Button/Button.types',
+    ])
+  })
+
   it('passes a package that names no React', () => {
     write('vue/src/a.ts', "import { h } from 'vue'\nimport { b } from './b'\n")
     manifest('vue', { dependencies: { vue: '3' } })
@@ -173,7 +269,7 @@ describe('withoutReact', () => {
 })
 
 describe('reactSources', () => {
-  it('names an import of the sources of React, or of React markdown, by a package not listed', () => {
+  it('names an import of the sources of React, or of React markdown, by any package', () => {
     write('react/src/Flex/index.ts', '')
     write('react/src/Paper/Paper.tsx', '')
     write('react/src/a.ts', "import '../../react-native/src/x'\n")
@@ -181,18 +277,10 @@ describe('reactSources', () => {
       'react-native/src/a.ts',
       [
         "export * from '../../react/src/Flex'",
-        "export * from '../../react/src/Flex/index.ts'",
-        "import { styled } from '../../react/src/style/styled'",
-        "import { Paper } from '../../react/src/Paper/Paper'",
-        "import * as all from '../../react/src'",
-        "import { ok } from '../../react/package.json'",
         "import type { AProps } from '../../react/src/A/A.types'",
-        "import type { BProps } from '../../react/src/A/B/B.types.ts'",
-        "import { useA } from '../../react/src/A/useA'",
-        "import { types } from '../../react/src/a.types'",
-        "import type { FadeProps } from '../../react/src/Fade/Fade'",
-        "import { AContext } from '../../react/src/A/AContext'",
-        "import { context } from '../../react/src/A/context'",
+        "import { ok } from '../../react/package.json'",
+        "import { styled } from '@gild-ui/react-core/style/styled'",
+        "import { Button } from '@gild-ui/react/Button'",
       ].join('\n')
     )
     write('react-native/dist/a.mjs', "import '../../react/src/Paper/Paper'\n")
@@ -207,13 +295,30 @@ describe('reactSources', () => {
         .sort()
     ).toEqual([
       'cli/src/a.ts imports ../../react-markdown/src/tree/elements',
-      'react-native/src/a.ts imports ../../react/src',
-      'react-native/src/a.ts imports ../../react/src/A/context',
-      'react-native/src/a.ts imports ../../react/src/A/useA',
-      'react-native/src/a.ts imports ../../react/src/Paper/Paper',
-      'react-native/src/a.ts imports ../../react/src/a.types',
+      'react-native/src/a.ts imports ../../react/src/A/A.types',
+      'react-native/src/a.ts imports ../../react/src/Flex',
       'vue-markdown/src/a.ts imports ../../react-markdown/src/tree/elements',
       'vue/src/a.ts imports ../../react/src/Paper/Paper',
+    ])
+  })
+
+  it('names an import of the React package by the code the React packages share', () => {
+    write(
+      'react-core/src/a.ts',
+      [
+        "import { Button } from '@gild-ui/react/Button'",
+        "import { useTheme } from '@gild-ui/react'",
+        "import { x } from '@gild-ui/react-native'",
+        "import { theme } from '@gild-ui/core/theme'",
+      ].join('\n')
+    )
+    expect(
+      reactSources(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-core/src/a.ts imports @gild-ui/react',
+      'react-core/src/a.ts imports @gild-ui/react/Button',
     ])
   })
 })
@@ -235,16 +340,22 @@ describe('typeOnlyOf', () => {
 
 describe('reactSources, for the hybrid package', () => {
   // A module named at run time anywhere in a file is not type-only in it: each line that names it is named.
-  it('lets it import the types of a component, type-only, and nothing else of the web', () => {
-    write('react/src/View/View.types.ts', '')
-    write('react/src/Tabs/TabsContext.ts', '')
+  it('lets it import the listed modules of react-core, and the types of a component, type-only', () => {
     write(
       'react-hybrid/src/View/index.ts',
       [
-        "export type * from '../../../react/src/View/View.types'",
-        "import type { ViewProps } from '../../../react/src/View/View.types.ts'",
-        "import { TabsContext } from '../../../react/src/Tabs/TabsContext'",
-        "import { types } from '../../../react/src/View/View.types'",
+        "export type * from '@gild-ui/react-core/View/View.types'",
+        "import type { ViewProps } from '@gild-ui/react-core/View/View.types'",
+        "import { usePagination } from '@gild-ui/react-core/Pagination/hooks/usePagination'",
+        "import { TabsContext } from '@gild-ui/react-core/Tabs/TabsContext'",
+        "import { styled } from 'umber-style/react-hybrid'",
+      ].join('\n')
+    )
+    write(
+      'react-hybrid/src/Tabs/index.ts',
+      [
+        "import type { TabsProps } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'",
+        "import { types } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'",
       ].join('\n')
     )
     expect(
@@ -252,9 +363,37 @@ describe('reactSources, for the hybrid package', () => {
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
-      'react-hybrid/src/View/index.ts imports ../../../react/src/Tabs/TabsContext',
-      'react-hybrid/src/View/index.ts imports ../../../react/src/View/View.types',
-      'react-hybrid/src/View/index.ts imports ../../../react/src/View/View.types',
+      'react-hybrid/src/Tabs/index.ts imports @gild-ui/react-core/Tabs/Tabs/Tabs.types',
+      'react-hybrid/src/Tabs/index.ts imports @gild-ui/react-core/Tabs/Tabs/Tabs.types',
+      'react-hybrid/src/View/index.ts imports @gild-ui/react-core/Tabs/TabsContext',
+    ])
+  })
+})
+
+describe('reactSources, by the aliases', () => {
+  it('reads an alias of tsconfig.json or package.json as the file it names', () => {
+    write('react/src/View/View.types.ts', '')
+    write(
+      'react-hybrid/tsconfig.json',
+      '{ "compilerOptions": { "paths": { "#web/*": ["../react/src/*"] } } }'
+    )
+    manifest('react-hybrid', { imports: { '#src/*': './src/*' } })
+    write(
+      'react-hybrid/src/View/index.ts',
+      [
+        "export type * from '#web/View/View.types'",
+        "import { useTheme } from '#src/engine/styleEngine'",
+      ].join('\n')
+    )
+    manifest('react-native', { imports: { '#web/*': './../react/src/*' } })
+    write('react-native/src/a.ts', "import { Paper } from '#web/Paper/Paper'\n")
+    expect(
+      reactSources(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-hybrid/src/View/index.ts imports #web/View/View.types',
+      'react-native/src/a.ts imports #web/Paper/Paper',
     ])
   })
 })
@@ -262,19 +401,19 @@ describe('reactSources, for the hybrid package', () => {
 describe('hybridReactImports', () => {
   it('holds each listed module, and all it runs, to touch no DOM and no engine', () => {
     write(
-      'react/src/ok/useOk.ts',
+      'react-core/src/ok/useOk.ts',
       "import { useState } from 'react'\nimport { pure } from './pure'\n"
     )
     write(
-      'react/src/ok/pure.ts',
+      'react-core/src/ok/pure.ts',
       "import type { T } from '../styleEngine'\nexport const pure = 1\n"
     )
-    write('react/src/ok/index.tsx', "export * from './useOk'\nexport * from './pure'\n")
-    write('react/src/dom/useDom.ts', "import { createPortal } from 'react-dom'\n")
-    write('react/src/dom/useWindow.ts', 'export const width = () => window.innerWidth\n')
-    write('react/src/dom/useStyle.ts', "import { styled } from '../style/styled'\n")
-    write('react/src/dom/useEngine.ts', "import { css } from 'umber-style/react'\n")
-    write('react/src/dom/useOutside.ts', "import { x } from '../../../shared/src/x'\n")
+    write('react-core/src/ok/index.tsx', "export * from './useOk'\nexport * from './pure'\n")
+    write('react-core/src/dom/useDom.ts', "import { createPortal } from 'react-dom'\n")
+    write('react-core/src/dom/useWindow.ts', 'export const width = () => window.innerWidth\n')
+    write('react-core/src/dom/useStyle.ts', "import { styled } from '../style/styled'\n")
+    write('react-core/src/dom/useEngine.ts', "import { css } from 'umber-style/react'\n")
+    write('react-core/src/dom/useOutside.ts', "import { x } from '../../../shared/src/x'\n")
     expect(
       hybridReactImports(root, [
         'ok',
@@ -287,12 +426,24 @@ describe('hybridReactImports', () => {
         'missing/useMissing',
       ]).problems
     ).toEqual([
-      'react/src/dom/useDom imports react-dom',
-      'react/src/dom/useWindow reads the browser',
-      'react/src/dom/useStyle imports ../style/styled',
-      'react/src/dom/useEngine imports umber-style/react',
-      'react/src/dom/useOutside imports ../../../shared/src/x',
-      'react/src/missing/useMissing is not a module',
+      'react-core/src/dom/useDom imports react-dom',
+      'react-core/src/dom/useWindow reads the browser',
+      'react-core/src/dom/useStyle imports ../style/styled',
+      'react-core/src/dom/useEngine imports umber-style/react',
+      'react-core/src/dom/useOutside imports ../../../shared/src/x',
+      'react-core/src/missing/useMissing is not a module',
+    ])
+  })
+
+  it('follows the aliases of the React package', () => {
+    manifest('react-core', { imports: { '#src/*': './src/*' } })
+    write('react-core/src/ok/useOk.ts', "import { pure } from '#src/ok/pure'\n")
+    write('react-core/src/ok/pure.ts', "import { styled } from '#src/style/styled'\n")
+    write('react-core/src/dom/useDom.ts', "import { x } from '#src/dom/x'\n")
+    write('react-core/src/dom/x.ts', 'export const x = document.body\n')
+    expect(hybridReactImports(root, ['ok/useOk', 'dom/useDom']).problems).toEqual([
+      'react-core/src/ok/pure imports #src/style/styled',
+      'react-core/src/dom/x reads the browser',
     ])
   })
 
@@ -324,6 +475,14 @@ describe('hybridSources', () => {
       "import { call } from '../../react-native/vitest.react-native'\nimport 'react-native'\n"
     )
     write('react-hybrid/test/wrong.ts', "import { x } from '../../react-native/src/x'\n")
+    write(
+      'react-hybrid/tsconfig.json',
+      '{ "compilerOptions": { "paths": { "#stand-in": ["../react-native/vitest.react-native.ts"], "#native/*": ["../react-native/src/*"] } } }'
+    )
+    write(
+      'react-hybrid/test/aliased.ts',
+      "import { x } from '#native/x'\nimport { y } from '#stand-in'\n"
+    )
     write(
       'react-hybrid/src/base/View.tsx',
       "import { styled } from 'umber-style/react'\nconst Div = styled('div')()\n"
@@ -380,6 +539,7 @@ describe('hybridSources', () => {
       'src/View/View.tsx imports umber-style/react-hybrid',
       'src/View/View.tsx imports umber-style/testing',
       'src/View/View.tsx styles the tag section',
+      'test/aliased.ts imports #native/x',
       'test/wrong.ts imports ../../react-native/src/x',
     ])
   })
@@ -416,33 +576,101 @@ describe('hybridBuilds', () => {
   })
 })
 
-describe('sharedBundled', () => {
-  it('names a built file that imports @gild-ui/shared or its map', () => {
+describe('internalsDependency', () => {
+  it('names a built file that imports an internal package it does not depend on, or names it in a declaration', () => {
+    manifest('react', { dependencies: { '@gild-ui/shared': 'workspace:^' } })
     write('react/dist/a.mjs', 'import { x } from "@gild-ui/shared/theme/themes";\n')
-    write('vue/dist/b.d.mts', 'import { T } from "#theme-components";\nimport "@gild-ui/core";\n')
+    write('react/dist/a.d.mts', 'import { T } from "@gild-ui/shared/theme/themes";\n')
+    write('vue/dist/b.mjs', 'import { x } from "@gild-ui/shared";\nimport "@gild-ui/core";\n')
+    write('vue/dist/b.d.mts', 'import { T } from "#theme-components";\n')
     write('vue/src/c.ts', "import { x } from '@gild-ui/shared/theme/themes'\n")
+    write('notes.txt', '')
     expect(
-      sharedBundled(root)
+      internalsDependency(root)
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
-      'react/dist/a.mjs imports @gild-ui/shared/theme/themes',
+      'react/dist/a.d.mts names @gild-ui/shared/theme/themes: compile its types in',
       'vue/dist/b.d.mts imports #theme-components',
+      'vue/dist/b.mjs imports @gild-ui/shared, not in the dependencies of vue',
+    ])
+  })
+
+  it('takes a built package that lists no dependencies', () => {
+    write('next/package.json', '{}')
+    write('next/dist/a.mjs', 'import "@gild-ui/shared/x";\n')
+    expect(internalsDependency(root).problems.map((line) => line.replaceAll('\\', '/'))).toEqual([
+      'next/dist/a.mjs imports @gild-ui/shared/x, not in the dependencies of next',
+    ])
+  })
+})
+
+describe('phoneBuilds', () => {
+  it('names a module of the family that a bundle of the web resolves by no react-native condition', () => {
+    const phone = { 'react-native': { import: './dist/native/x.mjs' }, import: './dist/web/x.mjs' }
+    manifest('react-core', {
+      exports: { './style/styled': './src/style/styled.ts' },
+      publishConfig: {
+        exports: {
+          './style/styled': phone,
+          './Flex': [phone],
+          './native/*': {
+            browser: null,
+            import: { types: './dist/web/*.d.mts', default: './dist/native/*.mjs' },
+          },
+        },
+      },
+    })
+    manifest('react-native', {
+      exports: { '.': './src/index.ts', './View': './src/View/index.ts' },
+    })
+    manifest('shared', { publishConfig: {}, exports: { './hidden': null, './*': './src/*.ts' } })
+    manifest('core')
+    write(
+      'react-native/dist/a.mjs',
+      [
+        'import { styled } from "@gild-ui/react-core/native/style/styled";',
+        'import { useTheme } from "@gild-ui/react-core/style/styled";',
+        'import { themes } from "@gild-ui/shared/theme/themes";',
+        'import { hidden } from "@gild-ui/shared/hidden";',
+        'import { View } from "react-native";',
+      ].join('\n')
+    )
+    write(
+      'react-native/dist/a.cjs',
+      'require("@gild-ui/react-core/Flex");\nrequire("@gild-ui/gone");\n'
+    )
+    write('react-native/dist/a.d.mts', 'import { T } from "@gild-ui/react-core/style/styled";\n')
+    write(
+      'react-native-markdown/dist/b.mjs',
+      'import "@gild-ui/react-native";\nimport "@gild-ui/react-native/View";\nimport "@gild-ui/core/theme";\n'
+    )
+    expect(
+      phoneBuilds(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-native-markdown/dist/b.mjs imports @gild-ui/core/theme, which is not published',
+      'react-native/dist/a.cjs imports @gild-ui/gone, not a package of packages/',
+      "react-native/dist/a.cjs imports @gild-ui/react-core/Flex, which a bundle of the web resolves to the web's build",
+      "react-native/dist/a.mjs imports @gild-ui/react-core/style/styled, which a bundle of the web resolves to the web's build",
+      'react-native/dist/a.mjs imports @gild-ui/shared/hidden, which is not published',
     ])
   })
 })
 
 describe('checkLayers', () => {
   it('runs every guard', () => {
-    for (const path of HYBRID_REACT_IMPORTS) write(`react/src/${path}.ts`, 'export {}\n')
+    for (const path of HYBRID_REACT_IMPORTS) write(`react-core/src/${path}.ts`, 'export {}\n')
     expect(checkLayers(root)).toEqual([
       { name: 'shared-is-neutral', problems: [] },
       { name: 'vue-without-react', problems: [] },
       { name: 'react-sources', problems: [] },
-      { name: 'shared-bundled', problems: [] },
+      { name: 'internals-dependency', problems: [] },
       { name: 'hybrid-react-imports', problems: [] },
       { name: 'hybrid-sources', problems: [] },
       { name: 'hybrid-builds', problems: [] },
+      { name: 'phone-builds', problems: [] },
     ])
   })
 })

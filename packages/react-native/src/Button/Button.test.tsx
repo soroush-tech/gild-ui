@@ -3,8 +3,8 @@ import { act, render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { ButtonGroupContext } from '../../../react/src/ButtonGroup/ButtonGroupContext'
-import { call, Linking, finger, hostProps, painted } from '../../vitest.react-native'
+import { ButtonGroupContext } from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
+import { call, Linking, finger, hostProps, painted } from '#root/vitest.react-native'
 import { Button } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
@@ -31,7 +31,8 @@ describe('Button', () => {
       color: darkTheme.palette.primary.contrastText,
       fontSize: 14,
       fontWeight: 700,
-      letterSpacing: -0.4,
+      // `tight` is -0.025em of the label's 14 points.
+      letterSpacing: -0.35,
       textTransform: 'uppercase',
     })
   })

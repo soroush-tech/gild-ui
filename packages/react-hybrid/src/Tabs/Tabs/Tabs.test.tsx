@@ -1,24 +1,30 @@
 import { createElement, createRef, type ComponentType } from 'react'
-import { act, screen } from '@testing-library/react'
+import { resetForTests } from 'umber-style/testing'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { TabsActions } from '@gild-ui/shared/props/Tabs'
-import { hostsOf } from '../../../../react-native/vitest.react-native'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
-import { written } from '../../../test/written'
-import { scrollTo } from '../../base'
-import { Direction } from '../../Direction'
+import { hostsOf } from '#react-native-stand-in'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
+import { written } from '#root/test/written'
+import { animated } from '#src/animated'
+import { configure, rtl } from '#src/engine'
+import { overlay } from '#root/test/overlay'
+import { BaseView, scrollTo, type LayoutEvent } from '#src/base'
+import { styled } from '#src/style/styled'
+import { Direction } from '#src/Direction'
 import { Tab } from '../Tab'
+import { useTabLayout } from '../TabsContext'
 import { TabScrollButton } from '../TabScrollButton'
 import { TabsOverflowMenu } from './TabsOverflowMenu'
 import { Tabs, type TabsProps } from '.'
 
 // The scrolls a row asks for, recorded: a phone's stand-in scroll view holds no instance to scroll.
-vi.mock('../../base/scrollTo', () => ({ scrollTo: vi.fn(), scrollIntoView: vi.fn() }))
+vi.mock('#src/base/scrollTo', () => ({ scrollTo: vi.fn(), scrollIntoView: vi.fn() }))
 
-// A row of the menu of the tabs that don't fit is given a test id by its value.
-vi.mock('../../MenuItem', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../../MenuItem')>()
+// A row of the menu of the tabs that don't fit, or of a submenu there, is given a test id by its value.
+vi.mock('#src/MenuItem/MenuItem', async (importOriginal) => {
+  const real = await importOriginal<typeof import('#src/MenuItem/MenuItem')>()
   type Props = Parameters<typeof real.MenuItem>[0]
   return {
     ...real,
@@ -26,6 +32,9 @@ vi.mock('../../MenuItem', async (importOriginal) => {
       createElement(real.MenuItem, { 'data-testid': `row ${String(props.value)}`, ...props }),
   }
 })
+
+// A view a test gives a test id, on either platform.
+const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
 
 const { palette, border, background } = darkTheme
 const hex = (color: string | undefined) => String(color).toLowerCase()
@@ -49,7 +58,12 @@ const row = (props: Partial<TabsProps> = {}) => (
   </Tabs>
 )
 
-/** Lays the tabs out along the row, one after the other, each `width` long (or `height` down a column). */
+/** How long the list is laid out, along the row (or down a column). */
+const ROOM = 300
+/**
+ * Lays the tabs out along the row, one after the other, each `width` long (or `height` down a column),
+ * in a list `ROOM` long; each label fills its tab, which has no buttons beside it.
+ */
 const layOut = (widths: readonly number[], isVertical = false) => {
   let at = 0
   VALUES.forEach((value, index) => {
@@ -58,8 +72,32 @@ const layOut = (widths: readonly number[], isVertical = false) => {
       `${value} root`,
       isVertical ? { y: at, width: 100, height: along } : { x: at, width: along, height: 40 }
     )
+    platform.layout(
+      value,
+      isVertical ? { width: 100, height: along } : { width: along, height: 40 }
+    )
     at += along
   })
+  platform.layout('list', isVertical ? { width: 100, height: ROOM } : { width: ROOM, height: 40 })
+}
+/**
+ * The stretch of the list the indicator covers: its box is as long as the list, scaled about its
+ * middle and shifted, by a transform the web computes as text and a phone keeps as a list.
+ */
+const stretch = (room = ROOM) => {
+  const { transform } = platform.painted('indicator')
+  const [shift, scale] = platform.select({
+    web: () => {
+      const [, by, times] = /^translate[XY]\((-?[\d.]+)px\) scale[XY]\(([\d.]+)\)$/.exec(
+        String(transform)
+      )!
+      return [Number(by), Number(times)]
+    },
+    native: () => (transform as Record<string, number>[]).map((step) => Object.values(step)[0]),
+  })()
+  // To a thousandth of a pixel: jsdom computes a number of a transform to six figures.
+  const near = (value: number) => Math.round(value * 1000) / 1000
+  return { start: near(room / 2 + shift - (room * scale) / 2), length: near(room * scale) }
 }
 
 /** The test id of the element the keyboard's focus is on: none on a phone. */
@@ -173,18 +211,53 @@ describe('Tabs', () => {
       position: 'absolute',
       bottom: 0,
       height: 2,
-      left: 50,
-      width: 60,
+      left: 0,
+      right: 0,
       backgroundColor: hex(palette.primary.main),
     })
+    // Where left: 50 and width: 60 put it.
+    expect(stretch()).toEqual({ start: 50, length: 60 })
     expect(platform.hostProps('indicator')['aria-hidden']).toBe(
       platform.select<unknown>({ web: 'true', native: true })
     )
     platform.press('c')
-    expect(platform.painted('indicator')).toMatchObject({ left: 110, width: 70 })
+    expect(stretch()).toEqual({ start: 110, length: 70 })
     // A layout told again as it was changes nothing.
     platform.layout('c root', { x: 110, width: 70, height: 40 })
-    expect(platform.painted('indicator')).toMatchObject({ left: 110, width: 70 })
+    expect(stretch()).toEqual({ start: 110, length: 70 })
+  })
+
+  it('spans the label of the selected tab, not the buttons beside it in its box', () => {
+    renderThemed(row({ defaultValue: 'b' }))
+    layOut([50, 60, 70])
+    // The label sits a border in from its box's start, and its menu's and close buttons after it.
+    platform.layout('b', { x: 1, y: 1, width: 40, height: 38 })
+    expect(stretch()).toEqual({ start: 51, length: 40 })
+    // Another tab, its label as far in.
+    platform.press('c')
+    platform.layout('c', { x: 1, y: 1, width: 30, height: 38 })
+    expect(stretch()).toEqual({ start: 111, length: 30 })
+  })
+
+  it("spans a tab's whole box until its label tells its place", () => {
+    // A tab that tells its box alone, as a phone's tab does before its label is laid out.
+    function BoxOnly({ value }: Readonly<{ value: string }>) {
+      const { report } = useTabLayout()
+      return (
+        <Box
+          data-testid="box only"
+          onLayout={(event: LayoutEvent) => report(value, event.nativeEvent.layout)}
+        />
+      )
+    }
+    renderThemed(
+      <Tabs aria-label="Items" data-testid="list" slotProps={slotProps} defaultValue="z">
+        <BoxOnly value="z" />
+      </Tabs>
+    )
+    platform.layout('box only', { x: 50, width: 60, height: 40 })
+    platform.layout('list', { width: ROOM, height: 40 })
+    expect(stretch()).toEqual({ start: 50, length: 60 })
   })
 
   it('moves the indicator with a tab that moved without changing its size', () => {
@@ -201,7 +274,7 @@ describe('Tabs', () => {
       native: () => platform.layout('b root', { x: 80, width: 60, height: 40 }),
     })()
     platform.layout('a root', { width: 80, height: 40 })
-    expect(platform.painted('indicator')).toMatchObject({ left: 80, width: 60 })
+    expect(stretch()).toEqual({ start: 80, length: 60 })
   })
 
   it('moves the indicator through CSS variables on the web, writing no rule as it moves', () => {
@@ -216,9 +289,9 @@ describe('Tabs', () => {
     expect(writtenOnWeb()).toEqual(before)
     expect(classesOf('indicator')).toBe(indicatorClasses)
     // Its place is told from the left edge, right to left too, and kept there.
-    expect(platform.painted('indicator')).toMatchObject({ left: 60, width: 80 })
+    expect(stretch()).toEqual({ start: 60, length: 80 })
     platform.press('c')
-    expect(platform.painted('indicator')).toMatchObject({ left: 140, width: 70 })
+    expect(stretch()).toEqual({ start: 140, length: 70 })
   })
 
   it('moves the indicator over a short time, but none on the web when less motion is asked', () => {
@@ -226,11 +299,42 @@ describe('Tabs', () => {
     layOut([50, 60, 70])
     expect(platform.painted('indicator')).toMatchObject(
       platform.select<Record<string, unknown>>({
-        web: { transitionProperty: 'left, width', transitionDuration: '0.15s, 0.15s' },
+        web: { transitionProperty: 'transform', transitionDuration: '0.15s' },
         // Without the engine's motion, a phone moves it at once.
         native: {},
       })
     )
+  })
+
+  it('moves the indicator by a transform alone: CSS on the web, the motion driver on a phone', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme, animated })
+    for (const orientation of ['horizontal', 'vertical'] as const) {
+      const { unmount } = renderThemed(row({ defaultValue: 'b', orientation }))
+      layOut([50, 60, 70], orientation === 'vertical')
+      const painted = platform.painted('indicator')
+      expect(platform.select({ web: painted.transitionProperty, native: painted.transition })).toBe(
+        platform.select({ web: 'transform', native: 'transform 150ms ease' })
+      )
+      expect(stretch()).toEqual({ start: 50, length: 60 })
+      unmount()
+    }
+  })
+
+  it('keeps the move as it is right to left: the tab is told from the left, and the box is the same from either side', () => {
+    // The page's (or the app's) direction, and the plugin that flips a translation under a Direction:
+    // neither turns the move, which is a transform the platform never mirrors either.
+    resetForTests()
+    configure({ serverTheme: darkTheme, plugins: [rtl()] })
+    overlay.setRtl()
+    try {
+      renderThemed(<Direction dir="rtl">{row({ defaultValue: 'b' })}</Direction>)
+      layOut([50, 60, 70])
+      expect(platform.painted('indicator')).toMatchObject({ left: 0, right: 0 })
+      expect(stretch()).toEqual({ start: 50, length: 60 })
+    } finally {
+      overlay.setLtr()
+    }
   })
 
   it('down a column places the indicator beside the selected tab, at its end side', () => {
@@ -245,7 +349,9 @@ describe('Tabs', () => {
       }),
     })
     expect(platform.painted('list')).toMatchObject({ flexDirection: 'column' })
-    expect(platform.painted('indicator')).toMatchObject({ top: 40, height: 50, width: 2 })
+    expect(platform.painted('indicator')).toMatchObject({ top: 0, bottom: 0, width: 2 })
+    // Where top: 40 and height: 50 put it.
+    expect(stretch()).toEqual({ start: 40, length: 50 })
   })
 
   it('draws no indicator in the other looks', () => {
@@ -380,11 +486,16 @@ describe('Tabs', () => {
         const tab = screen.getByTestId('b root')
         Object.defineProperty(tab, 'offsetLeft', { configurable: true, value: 56 })
         Object.defineProperty(tab, 'offsetWidth', { configurable: true, value: 64 })
+        const label = screen.getByTestId('b')
+        Object.defineProperty(label, 'offsetWidth', { configurable: true, value: 64 })
       },
-      native: () => platform.layout('b root', { x: 56, width: 64, height: 40 }),
+      native: () => {
+        platform.layout('b root', { x: 56, width: 64, height: 40 })
+        platform.layout('b', { width: 64, height: 40 })
+      },
     })()
     act(() => action.current?.updateIndicator())
-    expect(platform.painted('indicator')).toMatchObject({ left: 56, width: 64 })
+    expect(stretch()).toEqual({ start: 56, length: 64 })
   })
 
   it('takes its defaults from the theme', () => {
@@ -630,7 +741,7 @@ describe('the menu of the tabs that do not fit', () => {
     expect(onSelect).toHaveBeenCalledWith('b')
   })
 
-  it("closes a closable tab by its row's button, the pointer's unless announced", () => {
+  it("closes a closable tab by its row's button, the pointer's even announced", () => {
     const onTabClose = vi.fn()
     const { unmount } = renderThemed(menu({ onTabClose }))
     platform.press('more')
@@ -642,10 +753,96 @@ describe('the menu of the tabs that do not fit', () => {
     unmount()
     renderThemed(menu({ shouldAnnounceClose: true, orientation: 'vertical' }))
     platform.press('more')
-    expect(platform.hostProps('close b')['aria-label']).toBe('Close B')
+    expect(platform.hostProps('close b')['aria-label']).toBeUndefined()
+    expect(platform.hostProps('close b')['aria-hidden']).toBe(
+      platform.select<unknown>({ web: 'true', native: true })
+    )
     expect(platform.painted('more')).toMatchObject({ minHeight: 40 })
     // With no one to tell, a press does nothing.
     platform.press('close b')
+  })
+
+  it("ends a closable row's submenu with its Close row with shouldAnnounceClose", () => {
+    const onTabClose = vi.fn()
+    const onSelect = vi.fn()
+    renderThemed(menu({ shouldAnnounceClose: true, onTabClose, onSelect }))
+    platform.press('more')
+    // The row that cannot close has no submenu.
+    expect(platform.hostProps('row c')['aria-haspopup']).toBeUndefined()
+    expect(platform.hostProps('row b')['aria-haspopup']).toBe('menu')
+    platform.press('row b')
+    expect(screen.getAllByTestId('row undefined').map((row) => row.textContent)).toEqual([
+      'B',
+      'Close B',
+    ])
+    // Its rows have no value of their own: the web clicks the last, Close.
+    platform.select({
+      web: () => fireEvent.click(screen.getAllByTestId('row undefined')[1]!),
+      native: () => {},
+    })()
+    expect(onTabClose).toHaveBeenCalledTimes(platform.select({ web: 1, native: 0 }))
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  // A tab with a menu of its own: a row's value is the menu's, never a tab's.
+  const withMenu = (onRename: () => void) => [
+    {
+      value: 'd',
+      disabled: false,
+      label: 'D',
+      contextMenuItems: [
+        { value: 'rename', label: 'Rename', onClick: onRename },
+        { type: 'divider' as const },
+        { value: 'b', label: 'Pin' },
+      ],
+    },
+  ]
+
+  it("keeps a tab's own menu as its row's submenu, whose first row chooses the tab", () => {
+    const onSelect = vi.fn()
+    const onRename = vi.fn()
+    renderThemed(menu({ onSelect, hidden: withMenu(onRename) }))
+    platform.press('more')
+    expect(platform.hostProps('row d')['aria-haspopup']).toBe('menu')
+    platform.press('row d')
+    platform.press('row rename')
+    expect(onRename).toHaveBeenCalledTimes(1)
+    platform.press('more')
+    platform.press('row d')
+    platform.press('row b')
+    expect(onSelect).not.toHaveBeenCalled()
+    platform.press('more')
+    platform.press('row d')
+    // The submenu's first row, the tab's own, has no value of its own.
+    expect(platform.textOf('row undefined')).toBe('D')
+    platform.press('row undefined')
+    expect(onSelect).toHaveBeenCalledWith('d')
+  })
+
+  it("opens a tab's submenu by Right or Enter on the web, and leaves it by Left or Escape", () => {
+    const onRename = vi.fn()
+    renderThemed(menu({ hidden: withMenu(onRename) }))
+    platform.press('more')
+    // The keys are the web's: a phone opens the submenu by a press.
+    platform.select({
+      web: () => {
+        const focused = () => document.activeElement?.getAttribute('data-testid')
+        platform.focus('row d')
+        platform.keyDown('row d', 'ArrowRight')
+        expect(focused()).toBe('row undefined')
+        platform.keyDown('row undefined', 'ArrowLeft')
+        expect(focused()).toBe('row d')
+        platform.keyDown('row d', 'Enter')
+        platform.keyDown('row undefined', 'Escape')
+        expect(focused()).toBe('row d')
+        platform.keyDown('row d', 'Enter')
+        platform.keyDown('row undefined', 'ArrowDown')
+        expect(focused()).toBe('row rename')
+        platform.keyDown('row rename', 'Enter')
+        expect(onRename).toHaveBeenCalledTimes(1)
+      },
+      native: () => {},
+    })()
   })
 
   it('closes a closable row by Delete on the web, and leaves the key on any other', () => {

@@ -7,8 +7,8 @@ import {
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
-} from '../../engine/styleEngine'
-import { focusRing, namesStates, onState } from '../../style/states'
+} from '#src/engine/styleEngine'
+import { focusRing, namesStates, onState } from '#src/style/states'
 
 /** What the styles of the root and the icon read: the look the component resolved. */
 export interface AlertStyleProps {

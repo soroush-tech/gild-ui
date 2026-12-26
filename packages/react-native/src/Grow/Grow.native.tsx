@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { styled } from '@umber-style/react-native'
 import { growOutScale, growStyles } from '@gild-ui/shared/styles/Grow'
 import { isTransitionIn, type TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
-import type { GrowProps } from '../../../react/src/Grow/Grow'
+import type { GrowProps } from '@gild-ui/react-core/Grow/Grow.types'
 import { toNative, transitionShouldForwardProp } from '../transition/motion'
 import { TransitionView } from '../transition/TransitionView'
 

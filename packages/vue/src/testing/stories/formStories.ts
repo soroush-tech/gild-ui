@@ -1,6 +1,6 @@
 import { h, type VNodeChild } from 'vue'
-import { Flex } from '../../Flex'
-import { Typography } from '../../Typography'
+import { Flex } from '#src/Flex'
+import { Typography } from '#src/Typography'
 
 // The layouts the stories of the form inputs repeat, written once so no story nests them deeper.
 

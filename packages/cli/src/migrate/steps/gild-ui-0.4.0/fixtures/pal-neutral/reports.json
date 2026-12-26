@@ -1,0 +1,26 @@
+[
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/themes.ts",
+    "line": 8,
+    "id": "PAL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/themes.ts",
+    "line": 14,
+    "id": "PAL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/themes.ts",
+    "line": 26,
+    "id": "PAL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/themes.ts",
+    "line": 37,
+    "id": "PAL-001"
+  }
+]

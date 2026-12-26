@@ -30,7 +30,7 @@ import {
   type SwitchPartProps,
   type SwitchRootStyleProps,
 } from './Switch.styles'
-import type { SwitchProps } from '../../../react/src/Switch/Switch.types'
+import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 
 // The parts read their props to draw, and give them no element.
 const isPart = createShouldForwardProp(['size', 'variant', 'color', 'bg', 'isChecked', 'side'])
@@ -107,7 +107,7 @@ export function Switch({
   'aria-describedby': ariaDescribedby,
   ...rest
 }: Readonly<SwitchProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   // The `data-*` and `aria-*` attributes go to the element with the role (the input on the web, the
   // pressable on a phone); the style props place the root.
   const [attributes, spaceProps] = splitAttributes(rest)

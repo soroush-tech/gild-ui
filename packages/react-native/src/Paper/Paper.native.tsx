@@ -4,9 +4,9 @@ import { paperShouldForwardProp } from '@gild-ui/shared/styles/Paper'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
 import { flexRootSystemProps, forwardsOwn } from '../platform/flexRoot'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import type { PaperProps } from '../../../react/src/Paper/Paper.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import type { PaperProps } from '@gild-ui/react-core/Paper/Paper.types'
 import { nativeShadow } from './elevation'
 
 // The phone's Paper, over the same props as the web's: the same surface, with its elevation drawn as the

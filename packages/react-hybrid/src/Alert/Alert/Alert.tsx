@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import {
   ALERT_SEVERITY_ICONS,
@@ -9,13 +8,13 @@ import {
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
-import { BaseInline, BasePressable, BaseView, ColorScope, TextScope } from '../../base'
-import { multiply, useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { Icon } from '../../Icon'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+import { BaseInline, BasePressable, BaseView, ColorScope, TextScope } from '#src/base'
+import { multiply, useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import {
   alertActionStyles,
   alertCloseStyles,
@@ -26,37 +25,35 @@ import {
   alertTone,
   type AlertStyleProps,
 } from './Alert.styles'
-import type { AlertProps } from '../../../../react/src/Alert/Alert/Alert.types'
-
-type Props = Record<string, unknown>
+import type { AlertProps } from '@gild-ui/react-core/Alert/Alert/Alert.types'
 
 const AlertRoot = styled(BaseView, {
   name: 'Alert',
   label: 'Alert',
   shouldForwardProp: alertShouldForwardProp,
   systemProps: systemParsers([space]),
-})<AlertStyleProps>(alertRootStyles) as unknown as ComponentType<Props>
+})<AlertStyleProps>(alertRootStyles)
 
 const AlertIcon = styled(BaseInline, {
   name: 'Alert',
   slot: 'icon',
   label: 'AlertIcon',
   shouldForwardProp: alertIconShouldForwardProp,
-})<AlertStyleProps>(alertIconStyles) as unknown as ComponentType<Props>
+})<AlertStyleProps>(alertIconStyles)
 
 const AlertMessage = styled(BaseView, { name: 'Alert', slot: 'message', label: 'AlertMessage' })(
   alertMessageStyles
-) as unknown as ComponentType<Props>
+)
 
 const AlertAction = styled(BaseView, { name: 'Alert', slot: 'action', label: 'AlertAction' })(
   alertActionStyles
-) as unknown as ComponentType<Props>
+)
 
 const AlertClose = styled(BasePressable, {
   name: 'Alert',
   slot: 'closeButton',
   label: 'AlertCloseButton',
-})(...alertCloseStyles) as unknown as ComponentType<Props>
+})(...alertCloseStyles)
 
 /**
  * An inline message with a severity: an icon, the message, an optional `AlertTitle`, an action and a

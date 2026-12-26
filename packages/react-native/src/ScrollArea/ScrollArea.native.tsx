@@ -1,14 +1,14 @@
 import type { Ref } from 'react'
 import { ScrollView } from 'react-native'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
   scrollAreaShouldForwardProp,
   scrollAreaSystemProps,
 } from '@gild-ui/shared/styles/ScrollArea'
-import type { ScrollAreaProps } from '../../../react/src/ScrollArea/ScrollArea.types'
+import type { ScrollAreaProps } from '@gild-ui/react-core/ScrollArea/ScrollArea.types'
 
 // The phone's ScrollArea, over the same props as the web's: the platform's `ScrollView`, whose
 // scrollbar is the platform's own - thin, drawn over the content while it scrolls, and gone after, as

@@ -13,6 +13,8 @@ export { PortalHost } from './Portal'
 export type { PortalHostProps } from './Portal'
 export {
   alpha,
+  apply,
+  at,
   css,
   Global,
   keyframes,
@@ -21,6 +23,7 @@ export {
   px,
   rem,
   StyleSheet,
+  themeClass,
   useMediaQuery,
   useStyle,
   useStyleValue,

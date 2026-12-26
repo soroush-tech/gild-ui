@@ -1,2 +1,2 @@
 export * from './TablePagination'
-export * from './TablePagination.types'
+export type * from '@gild-ui/react-core/Table/TablePagination/TablePagination.types'

@@ -1,5 +1,5 @@
 import { StyleSheet } from '@gild-ui/react-native'
-import { hostsOf, painted } from '../../vitest.react-native'
+import { hostsOf, painted } from '#root/vitest.react-native'
 import { darkSyntax, renderThemed, withComponents } from '../testing/render'
 import { CodeBlock, syntaxDark, syntaxLight } from '.'
 

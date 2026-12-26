@@ -1,3 +1,5 @@
+import { transition } from '@umber-style/motion'
+import { useLayoutTransition } from '@umber-style/motion/react-native/layout'
 import { space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
@@ -8,7 +10,9 @@ import type {
   SwitchVariant,
 } from '@gild-ui/shared/props/Switch'
 import {
+  SWITCH_TRACK_EDGE,
   switchColors,
+  type SwitchTheme,
   switchMarks,
   switchMetrics,
   switchShouldForwardProp,
@@ -16,10 +20,10 @@ import {
 import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useFormControl } from '../../../react/src/FormControl'
-import type { SwitchProps } from '../../../react/src/Switch/Switch.types'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 import { nativeShadow } from '../Paper/elevation'
 import {
   changeEvent,
@@ -30,6 +34,7 @@ import {
   useChecked,
 } from '../Checkbox/selectionControl'
 import { CheckMark, CrossMark } from '../Checkbox/marks'
+import { namesMotion, useReducedMotion } from '../transition/motion'
 
 // The phone's Switch, over the same props as the web's: a platform `Pressable`, a switch to the screen
 // reader (`role="switch"`, `aria-checked`), a row of its track and its label, in the web's sizes and
@@ -39,8 +44,18 @@ import { CheckMark, CrossMark } from '../Checkbox/marks'
 // its end when checked, laid out by the track (so it follows `Direction` with no transform); `edge`
 // pulls the switch to the start or the end. The marks and the thumb's shadow are drawn with views and
 // the platform's shadow. The label is a `Text` in the field's text color, else the control's. `id`
-// reaches `onChange` as `event.target`. A phone has no `aria-describedby`, Enter key, focus ring or
-// transition: the thumb moves at once. `disableRipple` is accepted and not used, as on the web.
+// reaches `onChange` as `event.target`. A phone has no `aria-describedby`, Enter key or focus ring.
+// The thumb's move is animated by the platform, as a change of its frame (the layout transition of the
+// motion driver, over the web's time), so it moves the way the track lays it out in either direction;
+// the colours of the track and the thumb fade over the same time, as on the web. A user who asked for
+// less motion sees both at once. `disableRipple` is accepted and not used, as on the web.
+
+/** The time of the moves of a variant, the web's: the thumb's, and the fade of the colours. */
+const moveTime = (variant: SwitchVariant) => (variant === 'inside' ? 300 : 150)
+
+/** The fade of a part's colour, over the time of its variant. */
+const colorFade = (variant: SwitchVariant) =>
+  transition({ property: 'background-color', duration: moveTime(variant), easing: 'ease' })
 
 /** What the parts of a switch read to draw it. */
 interface PartProps {
@@ -52,14 +67,29 @@ interface PartProps {
   isChecked: boolean
 }
 
-/** The colors of a switch, its own or the theme's neutral color, and its surface or the theme's. */
-const colorsOf = ({ theme, color, bg }: Pick<PartProps, 'theme' | 'color' | 'bg'>) =>
-  switchColors(
-    theme,
-    color ?? themeDefault(theme, 'neutralColor', 'default'),
-    bg ?? theme.defaults?.bg,
-    alpha
-  )
+/**
+ * The colors of a switch - its own, else the theme's `defaults.neutralColor`, else the selection
+ * controls' neutral group - and its surface or the theme's.
+ */
+const colorsOf = ({
+  theme,
+  color,
+  bg,
+}: Pick<PartProps, 'color' | 'bg'> & {
+  theme: SwitchTheme
+}) => switchColors(theme, color, bg ?? theme.defaults?.bg, alpha)
+
+/**
+ * The edge of an unchecked track in a surface of its own, so it reads on the same surface: a border of
+ * the veil, in the checked colour once checked, so the thumb stays where it is. None with no surface.
+ */
+const edgeOf = (colors: ReturnType<typeof colorsOf>, isChecked: boolean) =>
+  colors.trackEdge === undefined
+    ? {}
+    : {
+        borderWidth: SWITCH_TRACK_EDGE,
+        borderColor: isChecked ? colors.checkedTrack : colors.trackEdge,
+      }
 
 const SwitchRoot = styled('button', {
   name: 'Switch',
@@ -85,28 +115,31 @@ const SwitchRoot = styled('button', {
 
 // The track lays the thumb out: at its start, or at its end when checked. An outside track is the
 // thumb's height, the pill drawn behind; an inside one is the pill.
-const SwitchTrack = styled('div', { name: 'Switch', slot: 'track', label: 'SwitchTrack' })((
-  props: PartProps
-) => {
-  const { trackWidth, trackHeight, thumb } = switchMetrics(props.size, props.variant)
-  const colors = colorsOf(props)
-  const layout = {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: props.isChecked ? 'flex-end' : 'flex-start',
-    flexShrink: 0,
-    width: trackWidth,
+const SwitchTrack = styled('div', { name: 'Switch', slot: 'track', label: 'SwitchTrack' })(
+  namesMotion,
+  (props: PartProps) => {
+    const { trackWidth, trackHeight, thumb } = switchMetrics(props.size, props.variant)
+    const colors = colorsOf(props)
+    const layout = {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: props.isChecked ? 'flex-end' : 'flex-start',
+      flexShrink: 0,
+      width: trackWidth,
+    }
+    if (props.variant === 'outside') return { ...layout, height: thumb }
+    return {
+      ...layout,
+      height: trackHeight,
+      borderRadius: 9999,
+      backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
+      ...edgeOf(colors, props.isChecked),
+      ...colorFade(props.variant),
+    }
   }
-  if (props.variant === 'outside') return { ...layout, height: thumb }
-  return {
-    ...layout,
-    height: trackHeight,
-    borderRadius: 9999,
-    backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
-  }
-})
+)
 
-const SwitchPill = styled('div', { label: 'SwitchPill' })((props: PartProps) => {
+const SwitchPill = styled('div', { label: 'SwitchPill' })(namesMotion, (props: PartProps) => {
   const { trackHeight, thumb } = switchMetrics(props.size, props.variant)
   const colors = colorsOf(props)
   return {
@@ -117,27 +150,34 @@ const SwitchPill = styled('div', { label: 'SwitchPill' })((props: PartProps) => 
     height: trackHeight,
     borderRadius: 9999,
     backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
+    ...edgeOf(colors, props.isChecked),
+    ...colorFade(props.variant),
   }
 })
 
-const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'SwitchThumb' })((
-  props: PartProps
-) => {
-  const { thumb, thumbStart } = switchMetrics(props.size, props.variant)
-  const colors = colorsOf(props)
-  return {
-    width: thumb,
-    height: thumb,
-    marginHorizontal: thumbStart,
-    borderRadius: 9999,
-    backgroundColor: props.isChecked ? colors.checkedThumb : colors.thumb,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    zIndex: 1,
-    ...nativeShadow(props.theme, 1),
+const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'SwitchThumb' })(
+  namesMotion,
+  (props: PartProps) => {
+    const { thumb, thumbStart } = switchMetrics(props.size, props.variant)
+    const colors = colorsOf(props)
+    // An inside track lays the thumb out inside its edge: it keeps its place from the outer edge.
+    const hasEdge = props.variant === 'inside' && colors.trackEdge !== undefined
+    return {
+      width: thumb,
+      height: thumb,
+      marginHorizontal: hasEdge ? thumbStart - SWITCH_TRACK_EDGE : thumbStart,
+      borderRadius: 9999,
+      backgroundColor: props.isChecked ? colors.checkedThumb : colors.thumb,
+      alignItems: 'center',
+      justifyContent: 'center',
+      // No `overflow: 'hidden'`: iOS draws no shadow outside a view that clips, and a light thumb on a
+      // light page is outlined by its shadow alone. Its marks fit inside it.
+      zIndex: 1,
+      ...nativeShadow(props.theme, 1),
+      ...colorFade(props.variant),
+    }
   }
-})
+)
 
 /** A mark of an inside track, at its start or its end, centered across it. */
 const TrackMark = styled('div', {
@@ -191,7 +231,7 @@ export function Switch({
   'aria-labelledby': ariaLabelledby,
   ...rest
 }: Readonly<SwitchProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   // The `data-*` and `aria-*` attributes go to the Pressable, the element with the role; the style
   // props place it.
   const [attributes, spaceProps] = splitAttributes(rest)
@@ -211,6 +251,15 @@ export function Switch({
   const { thumb } = switchMetrics(size, variant)
   const { style: _inputStyle, className: _inputClass, ...inputAttributes } = slotProps?.input ?? {}
   const part = { size, variant, color, bg, isChecked: checked }
+  // The platform animates the thumb's move from one end of the track to the other, a change of its
+  // frame. Optional: an app with no motion driver sees it move at once, and is not warned.
+  const isReduced = useReducedMotion()
+  const thumbMove = useLayoutTransition({
+    duration: isReduced ? 0 : moveTime(variant),
+    easing: 'ease',
+    isOptional: true,
+    prop: 'layoutTransition',
+  })
 
   const toggle = (press: object) => {
     const next = !checked
@@ -253,7 +302,7 @@ export function Switch({
             </TrackMark>
           </>
         )}
-        <SwitchThumb {...part} {...mergeOverrides(slotProps?.thumb)}>
+        <SwitchThumb {...part} {...thumbMove} {...mergeOverrides(slotProps?.thumb)}>
           {thumbIcon}
         </SwitchThumb>
       </SwitchTrack>

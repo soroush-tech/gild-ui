@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Sidebar, SidebarItem } from '../../Sidebar'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { Sidebar, SidebarItem } from '#src/Sidebar'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { navTreeArgTypes, navTreeControls } from '@gild-ui/shared/stories/NavTree'
 import { NavGroup } from '../NavGroup'
 import { NavLink } from '../NavLink'
-import { NavTree } from './NavTree'
+import { NavTree } from '@gild-ui/react-core/NavTree/NavTree/NavTree'
 import { navTreeCatalog } from '@gild-ui/core/catalog/entries'
 
 const meta: Meta<typeof NavTree> = {
@@ -86,7 +86,8 @@ export const InANavigationRail: Story = {
       panelProps={{ 'aria-label': 'Components', bg: 'secondary', p: 2 }}
       panel={
         <NavTree {...args}>
-          <NavGroup label="Components">
+          {/* The panel is named "Components" itself: a region of its own needs a name of its own. */}
+          <NavGroup label="Most used">
             <NavLink href="#button" isCurrent>
               Button
             </NavLink>

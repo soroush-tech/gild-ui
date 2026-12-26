@@ -63,13 +63,10 @@ configure({ serverTheme: darkTheme, ...(isPluginOn && { plugins: [rtl()] }) })
 // story's own, as the frame is outside the story: the value is the theme's, never a variable.
 const storyFrame = (selector: string, color: string) => ({ [selector]: { background: color } })
 
-// Font-family is consumer policy, not part of the reset - the site loads the webfonts itself. Here
-// only the family is applied, so text falls back to the generic stack in `theme.fonts`, which is
-// exactly what an unstyled consumer gets.
-const fontFamily = (theme: StyleTheme) => ({ html: { fontFamily: theme.fonts.body } })
-
 // The base reset of `@gild-ui/react`'s Storybook (its `globalStyles`), so a story here and its twin
-// there are drawn on the same page: box-sizing, the margin and table resets, the body's colors.
+// there are drawn on the same page: box-sizing, the margin and table resets, the page's font on `html`
+// from `theme.fonts.body` (no web font is loaded, so text falls back to the generic stack in
+// `theme.fonts`, as an app's that loads none does), the body's colors.
 const reset = (theme: StyleTheme) => ({
   '*, *::before, *::after': { boxSizing: 'border-box' },
   'html, body': { margin: 0, padding: 0 },
@@ -78,6 +75,7 @@ const reset = (theme: StyleTheme) => ({
     WebkitTextSizeAdjust: '100%',
     tabSize: 4,
     colorScheme: theme.colorScheme,
+    fontFamily: theme.fonts.body,
     fontSynthesis: 'none',
     textRendering: 'optimizeLegibility',
     WebkitFontSmoothing: 'antialiased',
@@ -168,7 +166,7 @@ const preview: Preview = {
           h(PageDirection, { dir: globals.direction === 'rtl' ? 'rtl' : 'ltr' }, () =>
             h(ThemeProvider, { theme }, () => [
               h(Global, {
-                styles: [fontFamily, reset, storyFrame(frame, theme.background.default)],
+                styles: [reset, storyFrame(frame, theme.background.default)],
               }),
               h(Story),
             ])

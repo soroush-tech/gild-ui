@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import type { SnackbarAnchorOrigin, SnackbarCloseReason } from '@gild-ui/shared/props/Snackbar'
 import {
@@ -13,20 +13,20 @@ import {
   snackbarRootShouldForwardProp,
   snackbarRootStyles,
 } from '@gild-ui/shared/styles/Snackbar'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { Grow } from '../Grow'
 import { Portal } from '../Portal'
 import { useControlled } from '@gild-ui/hooks/useControlled'
-import { useAutoHide } from './hooks/useAutoHide'
-import { mergeOverrides } from '#overrides'
-import type { SnackbarProps, SnackbarShape } from './Snackbar.types'
+import { useAutoHide } from '@gild-ui/react-core/Snackbar/hooks/useAutoHide'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type { SnackbarProps, SnackbarShape } from '@gild-ui/react-core/Snackbar/Snackbar.types'
 
 export type {
   SnackbarAnchorOrigin,
   SnackbarCloseReason,
   SnackbarProps,
   SnackbarShape,
-} from './Snackbar.types'
+} from '@gild-ui/react-core/Snackbar/Snackbar.types'
 
 const SnackbarRoot = styled('div', {
   name: 'Snackbar',

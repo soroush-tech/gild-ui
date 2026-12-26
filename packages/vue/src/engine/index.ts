@@ -4,6 +4,7 @@
 // strict style policy, `globalStyles`, and the marks that say how a part of a theme of your own is
 // written (see `$modes` in theming.md). `rtl` is the plugin that mirrors the app
 // (`configure({ plugins: [rtl()] })`), `dir` gives a property a value for each direction, and `keep` a value that is never flipped.
+import '../bridge'
 export { createCache } from './createCache'
 export { dir, keep, rtl } from '@umber-style/rtl'
 export type { DirValues, RtlOptions } from '@umber-style/rtl'

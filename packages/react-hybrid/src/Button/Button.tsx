@@ -1,11 +1,9 @@
 'use client'
 
-import type { ComponentType, Ref } from 'react'
+import type { Ref } from 'react'
 import { ButtonFrame } from './ButtonFrame'
 import { ButtonRoot } from './buttonParts'
-import type { ButtonProps } from '../../../react/src/Button/Button.types'
-
-const root = ButtonRoot as unknown as ComponentType<Record<string, unknown>>
+import type { ButtonProps } from '@gild-ui/react-core/Button/Button.types'
 
 /**
  * A button in one of the theme's variants (`contained`, `outlined`, `text`), colours, sizes and shapes,
@@ -14,5 +12,5 @@ const root = ButtonRoot as unknown as ComponentType<Record<string, unknown>>
  * props are `@gild-ui/react`'s; `ref` is the element (a phone's pressable on a phone).
  */
 export function Button(props: Readonly<ButtonProps & { ref?: Ref<HTMLButtonElement> }>) {
-  return <ButtonFrame root={root} {...props} />
+  return <ButtonFrame root={ButtonRoot} {...props} />
 }

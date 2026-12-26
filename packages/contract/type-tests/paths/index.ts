@@ -6,6 +6,8 @@ import {
   StyleSheet,
   ThemeProvider,
   ThemeScript,
+  apply,
+  at,
   css,
   keyframes,
   ms,
@@ -106,7 +108,6 @@ import * as cssEntry from '@gild-ui/react/css'
 import * as engineEntry from '@gild-ui/react/engine'
 import * as keyframesEntry from '@gild-ui/react/keyframes'
 import * as motionEntry from '@gild-ui/react/motion'
-import * as nextEntry from '@gild-ui/react/next'
 import * as serverEntry from '@gild-ui/react/server'
 import * as styledEntry from '@gild-ui/react/styled'
 import * as testingEntry from '@gild-ui/react/testing'
@@ -192,7 +193,6 @@ export const entries = [
   engineEntry,
   keyframesEntry,
   motionEntry,
-  nextEntry,
   serverEntry,
   styledEntry,
   testingEntry,
@@ -211,6 +211,8 @@ export const rootNames = [
   StyleSheet,
   ThemeProvider,
   ThemeScript,
+  apply,
+  at,
   css,
   keyframes,
   ms,

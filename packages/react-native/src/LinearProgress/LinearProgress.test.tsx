@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react'
+import { I18nManager } from 'react-native'
 import { keyframes } from '@umber-style/core'
 import {
   linearProgressBarSteps,
@@ -8,7 +9,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { configureWithAnimation } from '../testing/animation'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { LinearProgress } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
@@ -47,15 +48,39 @@ describe('LinearProgress', () => {
     expect(painted('secondaryBar')).toMatchObject({ backgroundColor: primary })
   })
 
-  it('shows its value as the width of the bar, and says it', () => {
+  it('shows its value as the scale of the bar from the start edge of the track, and says it', () => {
     renderThemed(<LinearProgress variant="determinate" value={150} max={200} slotProps={slots} />)
     expect(hostProps('root')).toMatchObject({
       'aria-valuenow': 150,
       'aria-valuemin': 0,
       'aria-valuemax': 200,
     })
-    expect(painted('bar')).toMatchObject({ width: '75%', backgroundColor: primary })
+    // As wide as the track and scaled about its left edge: it covers the 75% that width: 75% did.
+    expect(painted('bar')).toMatchObject({
+      left: 0,
+      width: '100%',
+      transformOrigin: 'left',
+      transform: [{ scaleX: 0.75 }],
+      backgroundColor: primary,
+    })
+    expect(painted('bar')).not.toHaveProperty('right')
     expect(document.querySelector('[data-testid="secondaryBar"]')).toBeNull()
+  })
+
+  it('scales the bar from the right where the app lays a `left` out from the right, as its width grew', () => {
+    // A right-to-left app swaps left and right: the bar's `left` is laid out from the right, as the
+    // `left` of the bar that once grew was, and it is scaled about its right edge.
+    vi.spyOn(I18nManager, 'getConstants').mockReturnValue({
+      isRTL: true,
+      doLeftAndRightSwapInRTL: true,
+    })
+    renderThemed(<LinearProgress variant="determinate" value={40} slotProps={slots} />)
+    expect(painted('bar')).toMatchObject({
+      left: 0,
+      width: '100%',
+      transformOrigin: 'right',
+      transform: [{ scaleX: 0.4 }],
+    })
   })
 
   it('draws the buffer behind the value, on the faint track', () => {
@@ -71,8 +96,12 @@ describe('LinearProgress', () => {
     )
     const error = darkTheme.palette.error.main
     expect(painted('dash')).toMatchObject({ backgroundColor: error, opacity: 0.2 })
-    expect(painted('secondaryBar')).toMatchObject({ width: '60%', opacity: 0.4 })
-    expect(painted('bar').width).toBe('30%')
+    expect(painted('secondaryBar')).toMatchObject({
+      width: '100%',
+      transform: [{ scaleX: 0.6 }],
+      opacity: 0.4,
+    })
+    expect(painted('bar').transform).toEqual([{ scaleX: 0.3 }])
   })
 
   it('carries two segments of the value along the track while spinning', () => {
@@ -142,7 +171,31 @@ describe('LinearProgress', () => {
       })
     })
 
-    it('eases a value to its width, and carries the spinning segments', () => {
+    // A motion key named in an object style: the binding draws an animated view from the first render,
+    // so a bar whose animation is a style of its props mounts nothing again (its late-motion warning).
+    it('names a motion key in an object style of each moving bar, whatever it does', () => {
+      renderThemed(
+        <>
+          <LinearProgress
+            variant="determinate"
+            buffer
+            value={30}
+            valueBuffer={60}
+            disableTransition
+            slotProps={slots}
+          />
+          <LinearProgress
+            variant="determinate"
+            spinning
+            slotProps={{ traveler: { 'data-testid': 'spinning' } }}
+          />
+        </>
+      )
+      for (const part of ['bar', 'secondaryBar', 'spinning'])
+        expect(painted(part)).toHaveProperty('transition')
+    })
+
+    it('eases a value by its transform alone, and carries the spinning segments', () => {
       renderThemed(
         <>
           <LinearProgress variant="determinate" value={10} easing="ease" slotProps={slots} />
@@ -153,12 +206,31 @@ describe('LinearProgress', () => {
           />
         </>
       )
-      expect(painted('bar').transition).toBe('width 400ms ease')
+      expect(painted('bar').transition).toBe('transform 400ms ease')
       expect(painted('spinning')).toMatchObject({
         animationDuration: 1400,
         animationTimingFunction: 'linear',
         animationIterationCount: 'infinite',
       })
+    })
+
+    it('sets a value at once with disableTransition: no transition on either bar', () => {
+      renderThemed(
+        <LinearProgress
+          variant="determinate"
+          buffer
+          value={30}
+          valueBuffer={60}
+          disableTransition
+          slotProps={slots}
+        />
+      )
+      expect(painted('bar').transform).toEqual([{ scaleX: 0.3 }])
+      expect(painted('secondaryBar').transform).toEqual([{ scaleX: 0.6 }])
+      // No transition of the transform: only the motion key every moving bar names, which eases nothing.
+      expect(painted('bar').transition).toBe('none 0ms ease')
+      expect(painted('secondaryBar').transition).toBe('none 0ms ease')
+      expect(hostProps('bar')).not.toHaveProperty('disableTransition')
     })
   })
 })

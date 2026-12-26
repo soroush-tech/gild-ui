@@ -3,7 +3,7 @@
 import { useCallback, useId, useMemo, useState } from 'react'
 import type { TabValue } from '@gild-ui/shared/props/Tabs'
 import { TabsValueContext } from '../TabsContext'
-import type { TabContextProps } from '../../../../react/src/Tabs/TabContext/TabContext.types'
+import type { TabContextProps } from '@gild-ui/react-core/Tabs/TabContext/TabContext.types'
 
 /**
  * Holds which tab is selected for a `Tabs` and the `TabPanel`s beside it, so the two can sit apart in

@@ -1,6 +1,13 @@
 'use client'
 
-import { useContext, type ComponentType, type MouseEvent, type ReactNode } from 'react'
+import {
+  useContext,
+  useRef,
+  type AriaAttributes,
+  type HTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
 import { middleClickClose } from '@gild-ui/shared/dom/tabs'
 import { tabShouldForwardProp } from '@gild-ui/shared/styles/Tab'
 import {
@@ -9,16 +16,19 @@ import {
   BaseText,
   BaseView,
   TextScope,
+  focusNode,
+  pressPoint,
   select,
+  useContextPress,
   useKeyActions,
   type LayoutEvent,
-} from '../../base'
-import { useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { Icon } from '../../Icon'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { Tooltip } from '../../Tooltip'
+} from '#src/base'
+import { useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { Tooltip } from '#src/Tooltip'
 import {
   TabIndexContext,
   useTabLayout,
@@ -32,20 +42,19 @@ import {
   tabLabelColor,
   tabLabelStyles,
   tabRootStyles,
-  tabSecondaryActionStyles,
   tabTextStyles,
   type TabCloseStyleProps,
   type TabStyleProps,
 } from './Tab.styles'
-import type { TabProps } from '../../../../react/src/Tabs/Tab/Tab.types'
-
-type Loose = ComponentType<Record<string, unknown>>
+import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
+import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
+import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 
 const TabRoot = styled(BaseView, {
   name: 'Tab',
   label: 'Tab',
   shouldForwardProp: tabShouldForwardProp,
-})<TabStyleProps>(...tabRootStyles) as unknown as Loose
+})<TabStyleProps>(...tabRootStyles)
 
 // The tab itself: a pressable, which a phone's pressed state needs as it is.
 const TabLabel = styled(BasePressable, {
@@ -53,26 +62,26 @@ const TabLabel = styled(BasePressable, {
   slot: 'label',
   label: 'TabLabel',
   shouldForwardProp: tabShouldForwardProp,
-})<TabStyleProps>(...tabLabelStyles) as unknown as Loose
+})<TabStyleProps>(...tabLabelStyles)
 
-const TabText = styled(BaseText, { label: 'TabText' })(tabTextStyles) as unknown as Loose
+const TabText = styled(BaseText, { label: 'TabText' })(tabTextStyles)
 
-const IconSlot = styled(BaseInline, { name: 'Tab', slot: 'icon', label: 'TabIcon' })(
-  tabIconStyles
-) as unknown as Loose
+const IconSlot = styled(BaseInline, { name: 'Tab', slot: 'icon', label: 'TabIcon' })(tabIconStyles)
 
-const SecondaryActionSlot = styled(BaseView, {
+// The button that opens the tab's menu: the close button's look, beside it.
+const TabMenuButton = styled(BasePressable, {
   name: 'Tab',
-  slot: 'secondaryAction',
-  label: 'TabSecondaryAction',
-})(tabSecondaryActionStyles) as unknown as Loose
+  slot: 'contextMenuButton',
+  label: 'TabContextMenuButton',
+  shouldForwardProp: tabShouldForwardProp,
+})<TabCloseStyleProps>(...tabCloseStyles)
 
 const TabClose = styled(BasePressable, {
   name: 'Tab',
   slot: 'close',
   label: 'TabClose',
   shouldForwardProp: tabShouldForwardProp,
-})<TabCloseStyleProps>(...tabCloseStyles) as unknown as Loose
+})<TabCloseStyleProps>(...tabCloseStyles)
 
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
@@ -80,7 +89,11 @@ const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 
  * What a tab is to assistive technology: in a tablist a `tab`, the selected one alone in the web's tab
  * order (the arrows move between them); in a navigation a button or a link, its current page marked.
  */
-const tabSemantics = (tabs: TabsContextValue, value: TabValue, isSelected: boolean) =>
+const tabSemantics = (
+  tabs: TabsContextValue,
+  value: TabValue,
+  isSelected: boolean
+): AriaAttributes & Pick<HTMLAttributes<HTMLElement>, 'role' | 'tabIndex'> =>
   tabs.isNavigation
     ? { 'aria-current': isSelected ? 'page' : undefined }
     : {
@@ -92,22 +105,29 @@ const tabSemantics = (tabs: TabsContextValue, value: TabValue, isSelected: boole
 
 /**
  * The close button: the pointer's alone on the web, hidden from assistive technology (Delete closes the
- * focused tab), or when it `isAnnounced` a button named by `closeLabel`; on a phone, which has no Delete
- * key, always a named button, on the selected tab alone.
+ * focused tab, and with `shouldAnnounceClose` the Close row of its menu); on a phone, which has no
+ * Delete key, a named button, on the selected tab alone.
  */
-const closeButtonProps = (
-  isAnnounced: boolean | undefined,
-  closeLabel: TabProps['closeLabel'],
-  isSelected: boolean
-) =>
+const closeButtonProps = (closeLabel: TabProps['closeLabel'], isSelected: boolean) =>
   select({
-    web: {
-      'aria-hidden': isAnnounced ? undefined : true,
-      'aria-label': isAnnounced ? closeLabel : undefined,
-      tabIndex: -1,
-    },
+    web: { 'aria-hidden': true, tabIndex: -1 },
     native: {
       'aria-label': closeLabel,
+      'aria-hidden': isSelected ? undefined : true,
+      disabled: !isSelected,
+    },
+  })
+
+/**
+ * The button that opens the tab's menu: the pointer's alone on the web, hidden from assistive technology
+ * (Shift+F10 on the focused tab opens the same menu); on a phone, as its close button, a named button,
+ * on the selected tab alone (a long press of the tab opens the menu too).
+ */
+const menuButtonProps = (contextMenuLabel: TabProps['contextMenuLabel'], isSelected: boolean) =>
+  select({
+    web: { 'aria-hidden': true, tabIndex: -1 },
+    native: {
+      'aria-label': contextMenuLabel,
       'aria-hidden': isSelected ? undefined : true,
       disabled: !isSelected,
     },
@@ -118,7 +138,9 @@ const closeButtonProps = (
  * selected one alone in the page's tab order on the web; in a navigation (`Tabs as="nav"`) a button or
  * a link marked `aria-current="page"` when it is the current one (`aria-selected` to a phone's screen
  * reader). It takes one `icon`, which `iconPosition` places on a side of its label. It tells its row
- * where it was laid out, for the indicator. Its props are `@gild-ui/react`'s.
+ * where it was laid out, and where its label sits in it, for the indicator. Its menu (`contextMenuItems`) opens from a button beside it,
+ * from the focused tab by Shift+F10 or the context-menu key on the web, and by a long press on a phone;
+ * its row draws it, outside the `tablist`. Its props are `@gild-ui/react`'s.
  */
 export function Tab({
   value: valueProp,
@@ -138,7 +160,8 @@ export function Tab({
   onClick,
   title,
   closeLabel,
-  secondaryAction,
+  contextMenuItems,
+  contextMenuLabel,
   className,
   style,
   slotProps,
@@ -148,7 +171,7 @@ export function Tab({
   const theme = useTheme()
   const dp = useDefaultProps('Tab')
   const tabs = useTabsContext()
-  const { report } = useTabLayout()
+  const { report, reportLabel } = useTabLayout()
   const index = useContext(TabIndexContext)
   const value = valueProp ?? index
   const isSelected = tabs.selectedValue === value
@@ -181,6 +204,23 @@ export function Tab({
   const close = () => tabs.onTabClose?.(value)
   // Delete closes the focused closable tab, on the web; a phone closes it by its button.
   const keys = useKeyActions(isClosable ? { Delete: close } : {})
+  // The tab's menu opens from the tab, which has the focus then: its row draws it, which gives the
+  // focus back to the tab. Shift+F10, the context-menu key and a right click on the web, a long press
+  // on a phone - after the tab's own keys.
+  // With `shouldAnnounceClose` a closable tab's menu ends with a row that closes it.
+  const labelRef = useRef<unknown>(null)
+  const menuItems = tabMenuRows(
+    contextMenuItems,
+    tabs.shouldAnnounceClose && isClosable ? { label: closeLabel, onClick: close } : undefined
+  )
+  const hasMenu = menuItems.length > 0
+  // The button beside the tab opens its own rows; its close button is beside it.
+  const hasMenuButton = (contextMenuItems?.length ?? 0) > 0
+  const openMenu = (point: PopoverPosition) => {
+    focusNode(labelRef.current)
+    tabs.openContextMenu({ items: menuItems, label: contextMenuLabel, point })
+  }
+  const menuPress = useContextPress({ isEnabled: hasMenu, own: { ...keys }, onPress: openMenu })
 
   const styleProps: TabStyleProps = {
     variant: tabs.variant,
@@ -202,8 +242,7 @@ export function Tab({
   }
 
   const semantics = tabSemantics(tabs, value, isSelected)
-  const isAnnounced = tabs.shouldAnnounceClose
-  const closeProps = closeButtonProps(isAnnounced, closeLabel, isSelected)
+  const closeProps = closeButtonProps(closeLabel, isSelected)
 
   const iconSlot =
     icon == null ? null : (
@@ -227,7 +266,7 @@ export function Tab({
       onLayout={(event: LayoutEvent) => report(value, event.nativeEvent.layout)}
     >
       <TextScope
-        color={tabLabelColor(theme as never, styleProps)}
+        color={tabLabelColor(theme, styleProps)}
         fontSize={theme.sizes[size].fontSize}
         lineHeight="base"
         fontFamily="body"
@@ -242,13 +281,22 @@ export function Tab({
           // A phone has no hover to show a title on, and no Delete key.
           title={select({ web: title, native: undefined })}
           aria-disabled={disabled || undefined}
-          aria-keyshortcuts={select({ web: isClosable ? 'Delete' : undefined, native: undefined })}
+          aria-haspopup={select({ web: hasMenu ? 'menu' : undefined, native: undefined })}
+          aria-keyshortcuts={select({
+            web:
+              [isClosable && 'Delete', hasMenu && 'Shift+F10'].filter(Boolean).join(' ') ||
+              undefined,
+            native: undefined,
+          })}
           disabled={select({ web: undefined, native: disabled })}
           data-tab
           {...styleProps}
+          ref={labelRef}
+          onLayout={(event: LayoutEvent) => reportLabel(value, event.nativeEvent.layout)}
           onClick={handleClick}
           onFocus={handleFocus}
           {...keys}
+          {...menuPress}
           {...select({ web: middleClickClose(isClosable ? close : undefined), native: {} })}
         >
           {isIconFirst && iconSlot}
@@ -256,10 +304,21 @@ export function Tab({
           {!isIconFirst && iconSlot}
         </TabLabel>
       </TextScope>
-      {secondaryAction != null && (
-        <SecondaryActionSlot {...mergeOverrides(slotProps?.secondaryAction)}>
-          {secondaryAction}
-        </SecondaryActionSlot>
+      {hasMenuButton && (
+        // A sibling of the tab, as the close button is. Its label is shown as a hint, by a tooltip that
+        // holds nothing to use (a long press on a phone).
+        <Tooltip title={contextMenuLabel} isInteractive={false}>
+          <TabMenuButton
+            {...mergeOverrides(slotProps?.contextMenuButton)}
+            {...menuButtonProps(contextMenuLabel, isSelected)}
+            data-tab-menu
+            color={color}
+            isSelected={isSelected}
+            onClick={(event: MouseEvent<HTMLElement>) => openMenu(pressPoint(event))}
+          >
+            <Icon name="more_vert" size="0.75rem" color="inherit" />
+          </TabMenuButton>
+        </Tooltip>
       )}
       {isClosable && (
         // A sibling of the tab, so nothing interactive is inside it. Its label is shown as a hint, by a
@@ -268,7 +327,6 @@ export function Tab({
           <TabClose
             {...mergeOverrides(slotProps?.close)}
             {...closeProps}
-            isAnnounced={isAnnounced}
             data-tab-close
             color={color}
             isSelected={isSelected}

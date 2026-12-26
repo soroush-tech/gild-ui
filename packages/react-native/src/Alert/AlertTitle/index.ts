@@ -1,2 +1,2 @@
 export * from './AlertTitle.native'
-export type * from '../../../../react/src/Alert/AlertTitle/AlertTitle.types'
+export type * from '@gild-ui/react-core/Alert/AlertTitle/AlertTitle.types'

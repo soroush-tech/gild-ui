@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
 import { catalog } from '@gild-ui/core/catalog'
-import { renderWithTheme } from 'src/test/utils/wrapper'
+import { renderWithTheme } from '#src/test/utils/wrapper'
 import { SlotsTable } from './SlotsTable'
 
 describe('SlotsTable', () => {

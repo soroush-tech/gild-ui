@@ -7,7 +7,7 @@ import {
   type RefObject,
   type SyntheticEvent,
 } from 'react'
-import { isRtl } from '../../utils/isRtl'
+import { isRtl } from '#src/utils/isRtl'
 import { useControlled } from '@gild-ui/hooks/useControlled'
 import { roundToPrecision } from '@gild-ui/core/utils'
 import {

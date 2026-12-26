@@ -1,0 +1,17 @@
+{
+  // The Next.js app create writes, under the app's own tsconfig.json: create-next/ is the starter's
+  // output, kept in sync by src/create/next/next.test.ts. It reads the design system's built types
+  // next to this package, as an app reads the published ones, and the rest from this package's
+  // devDependencies, which are the versions the starter installs.
+  "extends": "./create-next/tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "paths": {
+      "@gild-ui/react": ["../../react/dist/index.d.mts"],
+      "@gild-ui/react/*": ["../../react/dist/*.d.mts"],
+      "@gild-ui/core/*": ["../../core/dist/*.d.mts"],
+      "@gild-ui/hooks/*": ["../../hooks/dist/*.d.mts"],
+      "@gild-ui/next": ["../../next/dist/index.d.mts"]
+    }
+  }
+}

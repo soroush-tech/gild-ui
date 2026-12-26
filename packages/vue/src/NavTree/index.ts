@@ -1,3 +1,4 @@
+import '../bridge'
 export * from './NavTree'
 export * from './NavTree.types'
 export * from './NavGroup'

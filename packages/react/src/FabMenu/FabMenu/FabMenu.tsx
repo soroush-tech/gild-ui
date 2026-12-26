@@ -15,18 +15,22 @@ import {
   type ReactElement,
   type SyntheticEvent,
 } from 'react'
-import { styled, type LiveValue } from '../../style/styled'
-import { useLiveValue } from '../../style/hooks/useLiveValue'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { Fab } from '../../Fab'
-import { Icon } from '../../Icon'
-import { Zoom } from '../../Zoom'
-import { isRtl } from '../../utils/isRtl'
+import { styled, type LiveValue } from '@gild-ui/react-core/style/styled'
+import { useLiveValue } from '#src/style/hooks/useLiveValue'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { Fab } from '#src/Fab'
+import { Icon } from '#src/Icon'
+import { Zoom } from '#src/Zoom'
+import { isRtl } from '#src/utils/isRtl'
 import { useControlled } from '@gild-ui/hooks/useControlled'
-import { FabMenuContext } from '../FabMenuContext'
+import { FabMenuContext } from '@gild-ui/react-core/FabMenu/FabMenuContext'
 import { useFabMenuLayout } from '../hooks/useFabMenuLayout'
-import { mergeOverrides } from '#overrides'
-import type { FabMenuAlign, FabMenuDirection, FabMenuProps } from './FabMenu.types'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type {
+  FabMenuAlign,
+  FabMenuDirection,
+  FabMenuProps,
+} from '@gild-ui/react-core/FabMenu/FabMenu/FabMenu.types'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
   fabMenuDrawn,
@@ -41,7 +45,7 @@ import {
   fabMenuSystemProps,
 } from '@gild-ui/shared/styles/FabMenu'
 
-export type { FabMenuProps } from './FabMenu.types'
+export type { FabMenuProps } from '@gild-ui/react-core/FabMenu/FabMenu/FabMenu.types'
 
 interface ListStyle {
   direction: FabMenuDirection

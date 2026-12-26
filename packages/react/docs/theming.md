@@ -43,7 +43,7 @@ Without it, a theme that adds keys is rejected by `ThemeProvider` (`Your themes 
 There are two ways to build your themes (2026-12-06: the structure an app rarely changes is kept apart from the colors it always sets):
 
 - **Your brand on a neutral theme.** `createTheme(lightTheme, ...)` and `createTheme(darkTheme, ...)` take any part: set what is yours (`palette.primary`, ...), and the rest stays neutral.
-- **Every color yours.** `createTheme(baseTheme, ...)` asks for every color group in full: `colorScheme`, `palette` with each of its colors, `background`, `text`, `border`, `skeleton`, `switch`, `shadow`, `shadows`, `logoFilter` and `portraitBlend`. A group left out is a type error that names it: `Property 'text' is missing in type '{ ... }' but required in type '{ ... }'`.
+- **Every color yours.** `createTheme(baseTheme, ...)` asks for every color group in full: `colorScheme`, `palette` with each of its colors, `background`, `text`, `border`, `skeleton`, `selectionControl`, `shadow`, `shadows`, `logoFilter` and `portraitBlend`. A group left out is a type error that names it: `Property 'text' is missing in type '{ ... }' but required in type '{ ... }'`.
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
@@ -89,7 +89,7 @@ export const brandLight = createTheme(baseTheme, {
   name: 'brand-light',
   colorScheme: 'light',
   palette: {
-    default: color('#C4C4C4', '#D0D0D0', '#BDBDBD', '#1A1A1A'),
+    default: color('#545454', '#5E5E5E', '#424242', '#F2F2F2'),
     primary: color('#0A7A5A', '#3D9B80', '#075640', '#FFFFFF'),
     secondary: color('#5B4B8A', '#7E6FAA', '#40346A', '#FFFFFF'),
     success: color('#2E7D32', '#4CAF50', '#1B5E20', '#FFFFFF'),
@@ -130,7 +130,7 @@ export const brandLight = createTheme(baseTheme, {
     dark: '#9E9E9E',
   },
   skeleton: { base: alpha('#1A1A1A', 0.11), highlight: alpha('#FFFFFF', 0.65) },
-  switch: { thumb: '#FFFFFF' },
+  selectionControl: { color: '#545454', thumb: '#FFFFFF' },
   shadow,
   shadows: Array.from({ length: 25 }, (_, elevation) =>
     generateBoxShadow(elevation, alpha(shadow.color, shadow.opacity))
@@ -244,6 +244,8 @@ Pass the themes to `ThemeProvider` as usual: the tokens are CSS variables, so th
 
 **Nested providers.** A `ThemeProvider` gives its theme to what is below it, and a provider inside another one renders its own theme at all times; only the outermost one stands in for the server theme until the browser has hydrated (below).
 
+**The app's element as the root.** The outermost provider declares its theme on `:root`. Given `isRoot`, a provider of one theme renders no element, no class and no rule, and the app puts `themeClass(theme)` (from `@gild-ui/react`) on an element above it, usually `<html>`: that class declares the theme, which still reaches every component below the provider. See [the provider's page](../src/theme/README.md#the-apps-element-as-the-root).
+
 In development, the first `ThemeProvider` on an engine that `configure` never set up warns once: `[gild-ui] configure(...) was never called: call it once, in the setup module of your app, with your default theme (configure({ serverTheme: themes.light })).` There is no warning in production.
 
 **The server renders the default theme.** The server never knows which theme the browser chose (no cookie, no request header carries it), so it always renders your default theme. Given one `theme`, the outermost `ThemeProvider` does the same while the browser hydrates, whatever its `theme` prop is, so the HTML matches and React warns of nothing; right after hydration it renders its `theme` prop, once, and a visitor whose theme is not the default sees the default for a moment first. A page whose visitor chooses the theme gives the provider every theme instead (`themes`, below): the server's HTML holds them all, a script in the head shows the chosen one before the first paint, and nothing is corrected. A provider inside another one renders its own theme at all times.
@@ -290,10 +292,10 @@ An app that registers no themes keeps the loose types.
 
 ## Several themes and a switch
 
-Give the outermost `ThemeProvider` all of your themes, `themes` (the record `defineThemes` returns), and the name to show while the visitor has chosen none, `defaultTheme` (`'system'` follows the system's colour scheme). Every theme is then in the page's CSS, keyed by an attribute on `<html>` (`data-theme="dark"`):
+Give the outermost `ThemeProvider` all of your themes, `themes` (the record `defineThemes` returns), and the name to show while the visitor has chosen none, `defaultTheme` (`'system'` follows the system's colour scheme; left out, it is `'system'` with `system`, else the first name). Following the system is opt-in: `defaultTheme="system"`, or `system` (`true` for the themes named `light` and `dark`) beside a named default, which lets the visitor choose `'system'`. Every theme is then in the page's CSS, keyed by an attribute on `<html>` (`data-theme="dark"`):
 
 - **`ThemeScript`**, in the head of the page, puts the stored choice on `<html>` before the first paint. The server's HTML is the same for every visitor and holds every theme, so a server-rendered page and a statically built one both show the chosen theme from their first frame, and the browser hydrates on that HTML with nothing to correct.
-- **`useSwitchTheme()`** returns `[name, setTheme]`. `setTheme('dark')` stores the choice in `localStorage` and writes the attribute: the whole page switches through CSS, and no styled component renders again (what reads `name` or `useTheme()` does).
+- **`useSwitchTheme()`** returns `[name, setTheme]`. `setTheme('dark')` stores the choice in `localStorage` and writes the attribute: the whole page switches through CSS, and no styled component renders again (what reads `name` or `useTheme()` does). `setTheme('system')` follows the system again.
 
 The page, in any framework that renders its HTML on a server or at build time (Vike, Next.js, Astro, ...):
 
@@ -327,10 +329,12 @@ export function Providers({ children }: { children: ReactNode }) {
 
 // The switch, anywhere below it.
 import { useSwitchTheme } from '@gild-ui/react/useSwitchTheme'
+import { useTheme } from '@gild-ui/react/useTheme'
 
 export function ThemeSwitch() {
-  const [name, setTheme] = useSwitchTheme()
-  const isDark = name === 'dark'
+  const [, setTheme] = useSwitchTheme()
+  // The theme shown: the system's while the switch follows it, when `name` is 'system'.
+  const isDark = useTheme().colorScheme === 'dark'
   return (
     <Switch
       checked={isDark}
@@ -343,7 +347,7 @@ export function ThemeSwitch() {
 
 - **The same names for both.** `ThemeScript` takes the names of `themes` and the same `defaultTheme`, and the same `attribute`, `storageKey` and `system` when the provider changes them. `nonce` is the nonce of a strict script policy.
 - **`suppressHydrationWarning` on `<html>`**: the script adds an attribute the server did not render. A page that renders `<html>` outside React (a string the server writes) needs nothing.
-- **`name` is `undefined` on the server and while the page hydrates**, then the name the script applied. A control that shows it (the switch above) shows the default for that moment. What CSS decides is right at the first paint (every token, `color-scheme`, a style under `when(name)`); what JavaScript decides follows the hydration (`name`, `useTheme()`, markup chosen from them). To draw one thing or another with no wait, draw both and show one with `when`: `styled('span')({ display: 'inline', [when('dark')]: { display: 'none' } })`.
+- **`name` is `undefined` on the server and while the page hydrates**, then the name the script applied (on a page rendered only on the client, the default's name from its mount while nothing is chosen), or `'system'` while the switch follows the system (a `'system'` default with nothing chosen: no attribute is written then, so CSS of your own matches the scheme with `when('dark')`, not `[data-theme="dark"]`). A control that shows it (the switch above) shows the default for that moment. What CSS decides is right at the first paint (every token, `color-scheme`, a style under `when(name)`); what JavaScript decides follows the hydration (`name`, `useTheme()`, markup chosen from them). To draw one thing or another with no wait, draw both and show one with `when`: `styled('span')({ display: 'inline', [when('dark')]: { display: 'none' } })`.
 - **The names are the registered themes'**: `setTheme` takes `'light' | 'dark'` once `Register` holds `typeof themes`, and `useSwitchTheme<typeof otherThemes>()` names another set. `color="brand"` and every other key the themes add stay typed as with one theme.
 - **The colour scheme of a name** is its theme's `colorScheme`: `whenScheme('dark')` matches a name of your own (`brand`, `night`) by its theme. Give `colorSchemes` where a name shows another scheme than its theme says.
 - **Keep raw tokens the same in every theme.** A switch changes CSS variables only: a raw token (breakpoints, sizes, typography, layout, transitions, `defaults`, `components`) is written with the default theme's values. `defineThemes` warns in development when two themes differ in one, and so does the provider for themes that did not pass through it (anywhere but production, so a test run sees it too).
@@ -574,28 +578,28 @@ names.
 
 ## The scale interfaces
 
-| Scale           | Key in Theme           | Interface                 |
-| --------------- | ---------------------- | ------------------------- |
-| Palette         | `theme.palette`        | `ThemePalette`            |
-| Text colors     | `theme.text`           | `ThemeText`               |
-| Backgrounds     | `theme.background`     | `ThemeBackground`         |
-| Borders         | `theme.border`         | `ThemeBorder`             |
-| Space           | `theme.space`          | `ThemeSpace`              |
-| Breakpoints     | `theme.breakpoints`    | `ThemeBreakpoints`        |
-| Layout          | `theme.layout`         | `ThemeLayout`             |
-| Sizes           | `theme.sizes`          | `ThemeSizes`              |
-| Radii           | `theme.radii`          | `ThemeRadii`              |
-| Border widths   | `theme.borderWidths`   | `ThemeBorderWidths`       |
-| Fonts           | `theme.fonts`          | `ThemeFonts`              |
-| Font weights    | `theme.fontWeights`    | `ThemeFontWeights`        |
-| Line heights    | `theme.lineHeights`    | `ThemeLineHeights`        |
-| Letter spacings | `theme.letterSpacings` | `ThemeLetterSpacings`     |
-| Typography      | `theme.typography`     | `ThemeTypographyVariants` |
-| Avatar sizes    | `theme.avatar`         | `ThemeAvatarSizes`        |
-| Icon sizes      | `theme.icon`           | `ThemeIconSizes`          |
-| Skeleton tokens | `theme.skeleton`       | `ThemeSkeleton`           |
-| Switch tokens   | `theme.switch`         | `ThemeSwitch`             |
-| Shadow tokens   | `theme.shadow`         | `ThemeShadow`             |
+| Scale                    | Key in Theme             | Interface                 |
+| ------------------------ | ------------------------ | ------------------------- |
+| Palette                  | `theme.palette`          | `ThemePalette`            |
+| Text colors              | `theme.text`             | `ThemeText`               |
+| Backgrounds              | `theme.background`       | `ThemeBackground`         |
+| Borders                  | `theme.border`           | `ThemeBorder`             |
+| Space                    | `theme.space`            | `ThemeSpace`              |
+| Breakpoints              | `theme.breakpoints`      | `ThemeBreakpoints`        |
+| Layout                   | `theme.layout`           | `ThemeLayout`             |
+| Sizes                    | `theme.sizes`            | `ThemeSizes`              |
+| Radii                    | `theme.radii`            | `ThemeRadii`              |
+| Border widths            | `theme.borderWidths`     | `ThemeBorderWidths`       |
+| Fonts                    | `theme.fonts`            | `ThemeFonts`              |
+| Font weights             | `theme.fontWeights`      | `ThemeFontWeights`        |
+| Line heights             | `theme.lineHeights`      | `ThemeLineHeights`        |
+| Letter spacings          | `theme.letterSpacings`   | `ThemeLetterSpacings`     |
+| Typography               | `theme.typography`       | `ThemeTypographyVariants` |
+| Avatar sizes             | `theme.avatar`           | `ThemeAvatarSizes`        |
+| Icon sizes               | `theme.icon`             | `ThemeIconSizes`          |
+| Skeleton tokens          | `theme.skeleton`         | `ThemeSkeleton`           |
+| Selection control tokens | `theme.selectionControl` | `ThemeSelectionControl`   |
+| Shadow tokens            | `theme.shadow`           | `ThemeShadow`             |
 
 ## The spacing scale
 

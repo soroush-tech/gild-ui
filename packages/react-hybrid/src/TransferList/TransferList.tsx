@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type ComponentType } from 'react'
+import { useId, useState } from 'react'
 import { dir } from '@umber-style/rtl'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { transferListElements } from '@gild-ui/shared/elements/TransferList'
@@ -48,9 +48,7 @@ import {
   type TransferListListStyleProps,
   type TransferListRootStyleProps,
 } from './TransferList.styles'
-import type { TransferListProps } from '../../../react/src/TransferList/TransferList.types'
-
-type Props = Record<string, unknown>
+import type { TransferListProps } from '@gild-ui/react-core/TransferList/TransferList.types'
 
 const TransferListRoot = styled(BaseView, {
   ...transferListElements.root,
@@ -61,7 +59,7 @@ const TransferListRoot = styled(BaseView, {
 const TransferListList = styled(
   Paper,
   transferListElements.list
-)<TransferListListStyleProps>(transferListListStyles) as unknown as ComponentType<Props>
+)<TransferListListStyleProps>(transferListListStyles)
 
 const TransferListHeader = styled(BaseView, transferListElements.header)(transferListHeaderStyles)
 
@@ -76,9 +74,7 @@ const TransferListItems = styled(
 
 const TransferListRow = styled(BaseView, transferListElements.item)(transferListItemStyles)
 
-const TransferListCheck = styled(Checkbox, { label: 'TransferListCheck' })(
-  transferListCheckStyles
-) as unknown as typeof Checkbox
+const TransferListCheck = styled(Checkbox, { label: 'TransferListCheck' })(transferListCheckStyles)
 
 const TransferListControls = styled(
   BaseView,
@@ -317,6 +313,8 @@ export function TransferList({
       id={fc.id}
       role="group"
       isDisabled={fc.disabled}
+      // Disabled, the group says so: its dimmed text is that of a control that is off.
+      aria-disabled={fc.disabled || undefined}
       {...mergeOverrides(slotProps?.root, { style, className })}
       aria-labelledby={ariaLabelledby ?? fc.labelId}
       aria-describedby={ariaDescribedby ?? fc['aria-describedby']}

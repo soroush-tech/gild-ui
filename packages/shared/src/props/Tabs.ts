@@ -1,5 +1,6 @@
 import type { ThemeColor, ThemeSize, VariantOf, ThemeBackground } from '@gild-ui/core/theme'
 import type { ComponentConfig, Theme } from '../theme/themes'
+import type { PopoverPosition } from './Popover'
 
 /** A tab's value: what it is chosen as. A `Tab` without one takes its position. */
 export type TabValue = string | number
@@ -74,11 +75,12 @@ export interface TabsValueOwnProps {
  */
 export interface TabsOwnProps extends TabsValueOwnProps {
   /**
-   * Names each closable tab's close button for assistive technology - and the one in the overflow
-   * menu - by its `closeLabel`, so it is a button a screen reader finds and presses by name, still
-   * out of the tab order. It is a sibling of the tab, not inside it, so a tablist of tabs and their
-   * close buttons is read as one. Without it, the button is the pointer's alone and Delete closes
-   * the focused tab. Default: `false`.
+   * Gives each closable tab a Close row, named by its `closeLabel`, at the end of its menu (after a
+   * divider when it has `contextMenuItems`; a tab with none gets a menu of the Close row alone): a
+   * keyboard or screen-reader user closes the tab with Shift+F10 -> Close, and in the overflow menu from
+   * its row's submenu. The close button stays the pointer's either way - hidden from assistive
+   * technology, out of the tab order, as a tablist owns tabs alone - and Delete still closes the
+   * focused tab. Default: `false`.
    */
   shouldAnnounceClose?: boolean
   /** `'nav'` makes it a navigation of links or buttons (`aria-current="page"`) rather than a `tablist`. Default: `'div'`. */
@@ -137,16 +139,31 @@ export interface TabRowProps {
   selectedBg?: keyof Theme['background']
 }
 
-/** What a `Tab` reads from the `Tabs` it sits in. */
-export interface TabsContextValue {
+/** A tab's menu, asked of its row: its rows, its name, and where it opens. */
+export interface TabContextMenuRequest<Items> {
+  /** The rows: the tab's `contextMenuItems`. */
+  items: Items
+  /** Names the menu: the tab's `contextMenuLabel`. */
+  label?: string
+  /** Where it opens: a point of the window (client coordinates, as Popover's). */
+  point: PopoverPosition
+}
+
+/** What a `Tab` reads from the `Tabs` it sits in. `Items` are a platform's rows of a menu. */
+export interface TabsContextValue<Items = unknown> {
   selectedValue: TabValue | null
   /** The one tab in the page's tab order - the selected tab, or the first enabled one. */
   focusableValue: TabValue | null
   select: (value: TabValue) => void
   /** Asked to close a closable tab. */
   onTabClose?: (value: TabValue) => void
-  /** The close buttons are named buttons, out of the tab order, rather than the pointer's alone. */
+  /** A closable tab's menu ends with a Close row, named by its `closeLabel`. */
   shouldAnnounceClose: boolean
+  /**
+   * Opens a tab's menu. The row draws it after its list of tabs, never inside it: a `tablist` owns
+   * tabs alone.
+   */
+  openContextMenu: (request: TabContextMenuRequest<Items>) => void
   getTabId: (value: TabValue) => string
   /** The id of the tab's panel - none when these tabs aren't linked to a `TabContext`. */
   getPanelId: (value: TabValue) => string | undefined

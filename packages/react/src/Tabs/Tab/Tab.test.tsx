@@ -1,15 +1,13 @@
 import { describe, it, expect, vi } from 'vitest'
 import { act, fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Tabs, type TabsProps } from '../Tabs'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import type { ReactNode } from 'react'
-import { Menu } from '../../Menu'
-import { MenuItem } from '../../MenuItem'
 import { Tab } from './Tab'
-import { toRgb } from '../../utils/test/toRgb'
-import { themeWith } from '../../utils/test/themeWith'
+import { toRgb } from '#src/utils/test/toRgb'
+import { themeWith } from '#src/utils/test/themeWith'
 
 const renderEditor = (props: Partial<TabsProps> = {}) =>
   renderWithTheme(
@@ -116,23 +114,24 @@ describe('closable tabs', () => {
     expect(tab('Canvas')).not.toHaveAttribute('aria-keyshortcuts')
   })
 
-  it('names the close button for assistive technology with shouldAnnounceClose - beside the tab, out of the tab order', () => {
+  it("keeps the close button the pointer's with shouldAnnounceClose: Close joins the tab's menu", () => {
     const onTabClose = vi.fn()
     renderEditor({ shouldAnnounceClose: true, onTabClose })
-    const button = screen.getByRole('button', { name: 'Close Button' })
-    expect(button).toBe(close('Close Button'))
-    expect(button).not.toHaveAttribute('aria-hidden')
-    expect(button).toHaveAttribute('tabindex', '-1')
-    // Not inside the tab: nothing interactive is nested in it.
-    expect(tab('Button')).not.toContainElement(button)
-    expect(button.parentElement).toHaveAttribute('role', 'presentation')
-    // A tab with no closeLabel has none, and the others are named too.
-    expect(screen.getAllByRole('button')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'Close Card' })).toBeInTheDocument()
-    fireEvent.click(button)
+    expect(close('Close Button')).toHaveAttribute('aria-hidden', 'true')
+    expect(close('Close Button')).toHaveAttribute('tabindex', '-1')
+    expect(screen.queryByRole('button')).toBeNull()
+    // A closable tab opens a menu of its own, holding its Close row; no button of the pointer's opens it.
+    expect(tab('Button')).toHaveAttribute('aria-haspopup', 'menu')
+    expect(tab('Button')).toHaveAttribute('aria-keyshortcuts', 'Delete Shift+F10')
+    expect(tab('Button').parentElement!.querySelector('[data-tab-menu]')).toBeNull()
+    expect(tab('Canvas')).not.toHaveAttribute('aria-haspopup')
+    tab('Button').focus()
+    fireEvent.keyDown(tab('Button'), { key: 'F10', shiftKey: true })
+    const rows = screen.getAllByRole('menuitem')
+    expect(rows.map((row) => row.textContent)).toEqual(['Close Button'])
+    fireEvent.click(rows[0]!)
     expect(onTabClose).toHaveBeenCalledWith('button')
-    // Delete still closes the focused tab.
-    expect(tab('Button')).toHaveAttribute('aria-keyshortcuts', 'Delete')
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 
   it('shows the close button on the selected tab, keeping its room on the others', () => {
@@ -189,46 +188,153 @@ describe('closable tabs', () => {
   })
 })
 
-describe('secondaryAction', () => {
-  it('renders a control of its own after the label, before the close button', () => {
+describe("a tab's menu", () => {
+  const rename = vi.fn()
+  const renderMenu = (props: Partial<TabsProps> = {}) =>
     renderWithTheme(
-      <Tabs defaultValue="light">
+      <Tabs aria-label="Themes" defaultValue="light" {...props}>
         <Tab
           value="light"
           label="Light"
           closeLabel="Close Light"
-          secondaryAction={<button type="button">Theme options</button>}
-        />
-      </Tabs>
-    )
-    const action = screen.getByRole('button', { name: 'Theme options' })
-    expect(tab('Light')).not.toContainElement(action)
-    expect(action.parentElement!.previousElementSibling).toBe(tab('Light'))
-    expect(action.parentElement!.nextElementSibling).toBe(close('Close Light'))
-  })
-
-  it('keeps its own keys - a menu there moves through its rows, not the tabs', () => {
-    renderWithTheme(
-      <Tabs defaultValue="light">
-        <Tab
-          value="light"
-          label="Light"
-          secondaryAction={
-            <Menu trigger={<button type="button">Theme options</button>}>
-              <MenuItem>Rename</MenuItem>
-              <MenuItem>Delete</MenuItem>
-            </Menu>
-          }
+          contextMenuItems={[
+            { value: 'rename', label: 'Rename', onClick: rename },
+            { type: 'divider' },
+            { value: 'delete', label: 'Delete' },
+          ]}
+          contextMenuLabel="Light actions"
         />
         <Tab value="dark" label="Dark" />
       </Tabs>
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Theme options' }))
-    const rename = screen.getByRole('menuitem', { name: 'Rename' })
-    rename.focus()
-    for (const key of ['ArrowRight', 'ArrowDown', 'End', 'Home']) fireEvent.keyDown(rename, { key })
-    expect(tab('Dark')).not.toHaveFocus()
+  // The menu's button is the pointer's, hidden from assistive technology: found beside its tab.
+  const menuButton = (name: string) =>
+    tab(name).parentElement!.querySelector<HTMLButtonElement>('[data-tab-menu]')!
+  const menu = () => screen.getByRole('menu', { name: 'Light actions' })
+  const list = () => screen.getByRole('tablist')
+
+  it("gives the tab a button of its own beside it, the pointer's - hidden from assistive technology and out of the tab order", () => {
+    renderMenu()
+    const button = menuButton('Light')
+    expect(tab('Light')).not.toContainElement(button)
+    expect(button).toHaveAttribute('aria-hidden', 'true')
+    expect(button).toHaveAttribute('tabindex', '-1')
+    expect(button).not.toHaveAttribute('title')
+    // After the tab, before its close button.
+    expect(button.previousElementSibling).toBe(tab('Light'))
+    expect(button.nextElementSibling).toBe(close('Close Light'))
+    expect(menuButton('Dark')).toBeNull()
+    expect(button).toHaveStyle({ visibility: 'visible' })
+  })
+
+  it('tells assistive technology the focused tab opens a menu, by Shift+F10 beside Delete', () => {
+    renderMenu()
+    expect(tab('Light')).toHaveAttribute('aria-haspopup', 'menu')
+    expect(tab('Light')).toHaveAttribute('aria-keyshortcuts', 'Delete Shift+F10')
+    expect(tab('Dark')).not.toHaveAttribute('aria-haspopup')
+    expect(tab('Dark')).not.toHaveAttribute('aria-keyshortcuts')
+  })
+
+  it('keeps the tablist to its tabs: nothing else in it is interactive to assistive technology', () => {
+    renderMenu()
+    fireEvent.click(menuButton('Light'))
+    const controls = list().querySelectorAll('button, a, input, [tabindex], [role="menu"]')
+    const announced = [...controls].filter(
+      (element) =>
+        element.getAttribute('role') !== 'tab' && !element.closest('[aria-hidden="true"]')
+    )
+    expect(announced).toEqual([])
+    // The menu is the row's, after the list.
+    expect(list()).not.toContainElement(menu())
+  })
+
+  it('opens from its button, the focus going into the menu and back to the tab as it closes', () => {
+    renderMenu()
+    fireEvent.click(menuButton('Light'))
+    expect(menu()).toBeInTheDocument()
     expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus()
+    fireEvent.keyDown(menu(), { key: 'Escape' })
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(tab('Light')).toHaveFocus()
+  })
+
+  it.each([
+    ['Shift+F10', { key: 'F10', shiftKey: true }],
+    ['the context-menu key', { key: 'ContextMenu' }],
+  ])('opens from the focused tab with %s, at its bottom start corner', (_, key) => {
+    renderMenu()
+    tab('Light').focus()
+    expect(fireEvent.keyDown(tab('Light'), key)).toBe(false)
+    expect(menu()).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus()
+  })
+
+  it("opens on a right click at the pointer, the browser's own menu held back", () => {
+    renderMenu()
+    expect(fireEvent.contextMenu(tab('Light'), { clientX: 40, clientY: 30 })).toBe(false)
+    expect(menu()).toBeInTheDocument()
+    expect(fireEvent.contextMenu(tab('Dark'))).toBe(true)
+  })
+
+  it('calls a chosen row, closes and gives the focus back to the tab', () => {
+    rename.mockClear()
+    renderMenu()
+    fireEvent.click(menuButton('Light'))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Rename' }))
+    expect(rename).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(tab('Light')).toHaveFocus()
+  })
+
+  it('ends the menu with a Close row, after a divider, with shouldAnnounceClose', () => {
+    const onTabClose = vi.fn()
+    renderMenu({ shouldAnnounceClose: true, onTabClose })
+    fireEvent.click(menuButton('Light'))
+    expect(screen.getAllByRole('menuitem').map((row) => row.textContent)).toEqual([
+      'Rename',
+      'Delete',
+      'Close Light',
+    ])
+    expect(menu().querySelectorAll('[role="separator"]')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Close Light' }))
+    expect(onTabClose).toHaveBeenCalledWith('light')
+  })
+
+  it('leaves a tab with no rows without a menu, and other keys to the tab', () => {
+    renderWithTheme(
+      <Tabs aria-label="Themes" defaultValue="light">
+        <Tab value="light" label="Light" contextMenuItems={[]} />
+      </Tabs>
+    )
+    expect(tab('Light').parentElement!.querySelector('[data-tab-menu]')).toBeNull()
+    expect(fireEvent.keyDown(tab('Light'), { key: 'F10', shiftKey: true })).toBe(true)
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('opens in a navigation too', () => {
+    renderWithTheme(
+      <Tabs aria-label="Pages" as="nav" defaultValue="home">
+        <Tab
+          value="home"
+          label="Home"
+          contextMenuItems={[{ label: 'Pin' }]}
+          contextMenuLabel="Home actions"
+        />
+      </Tabs>
+    )
+    const home = screen.getByRole('button', { name: 'Home' })
+    expect(home).toHaveAttribute('aria-haspopup', 'menu')
+    fireEvent.keyDown(home, { key: 'ContextMenu' })
+    expect(screen.getByRole('menu', { name: 'Home actions' })).toBeInTheDocument()
+  })
+
+  it('shows its label as a tooltip on its button', () => {
+    vi.useFakeTimers()
+    renderMenu()
+    fireEvent.mouseEnter(menuButton('Light'))
+    act(() => vi.advanceTimersByTime(100))
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Light actions')
+    vi.useRealTimers()
   })
 })
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { allComponents } from 'src/common/nav'
+import { allComponents } from '#src/common/nav'
 import { componentOfRoute, componentPageParts } from './componentPage'
 
 describe('componentPageParts', () => {

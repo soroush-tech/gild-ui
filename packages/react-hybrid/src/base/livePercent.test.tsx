@@ -1,6 +1,6 @@
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { ThemeProvider } from '../ThemeProvider'
 import { styled } from '../style/styled'
 import { BaseView, useLivePercent, type LivePercent } from '.'

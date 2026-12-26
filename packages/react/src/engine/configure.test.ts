@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // The setup of the tests already loaded `configure` with the real engine: each case loads it, and
 // what it is compared with, afresh, over a mock of the engine.
 const configureEngine = vi.hoisted(() => vi.fn())
-vi.mock('../styleEngine', () => ({ configureEngine }))
+vi.mock('@gild-ui/react-core/styleEngine', () => ({ configureEngine }))
 
 const given = () => configureEngine.mock.calls.at(-1)![0]
 let lib: Awaited<ReturnType<typeof load>>
@@ -61,6 +61,24 @@ describe('configure', () => {
     expect(given().plugins).toBe(plugins)
     lib.configure()
     expect(given().plugins).toBeUndefined()
+  })
+
+  it('gives the engine the input memo the app asks for, and leaves it to the engine otherwise', () => {
+    lib.configure({ hasInputMemo: true })
+    expect(given().hasInputMemo).toBe(true)
+    lib.configure({ hasInputMemo: false })
+    expect(given().hasInputMemo).toBe(false)
+    lib.configure()
+    expect(given().hasInputMemo).toBeUndefined()
+  })
+
+  it('gives the engine the style memo the app asks for, and leaves it out otherwise', () => {
+    lib.configure({ hasStyleMemo: false })
+    expect(given().hasStyleMemo).toBe(false)
+    lib.configure({ hasStyleMemo: true })
+    expect(given().hasStyleMemo).toBe(true)
+    lib.configure()
+    expect(given().hasStyleMemo).toBeUndefined()
   })
 
   it('passes the raw parts of the theme as they are: its $modes decides, not an option', () => {

@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import type { StoriesModule } from '@gild-ui/story-demo/StoryDemo'
-import { renderWithTheme } from 'src/test/utils/wrapper'
+import { renderWithTheme } from '#src/test/utils/wrapper'
 import { MdxStoryDemo } from './MdxStoryDemo'
 
 // The real registry eagerly bundles every Gild UI stories module - far too heavy
 // for a unit test. A single synthetic entry exercises the same lookup and wiring.
-vi.mock('src/demos/registry', () => {
+vi.mock('#src/demos/registry', () => {
   const stories: StoriesModule = {
     default: { component: () => null },
     Basic: { render: () => <button type="button">One</button> },
@@ -26,7 +26,7 @@ vi.mock('src/demos/registry', () => {
   }
 })
 
-vi.mock('src/demos/scopeLoader', () => ({ loadDemoScope: () => Promise.resolve({}) }))
+vi.mock('#src/demos/scopeLoader', () => ({ loadDemoScope: () => Promise.resolve({}) }))
 
 describe('MdxStoryDemo', () => {
   it('renders a registered demo with the story-derived heading', () => {

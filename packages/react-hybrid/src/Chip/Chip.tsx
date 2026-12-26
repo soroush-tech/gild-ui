@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
@@ -28,16 +27,14 @@ import {
   type ChipBodyStyleProps,
   type ChipStyleProps,
 } from './Chip.styles'
-import type { ChipProps } from '../../../react/src/Chip/Chip.types'
-
-type Props = Record<string, unknown>
+import type { ChipProps } from '@gild-ui/react-core/Chip/Chip.types'
 
 const ChipRoot = styled(BaseView, {
   name: 'Chip',
   label: 'Chip',
   shouldForwardProp: chipShouldForwardProp,
   systemProps: systemParsers([space]),
-})<ChipStyleProps>(chipRootStyles) as unknown as ComponentType<Props>
+})<ChipStyleProps>(chipRootStyles)
 
 // The body is the platform's pressable when the chip is clickable, and a box in the line otherwise: one
 // look for both.
@@ -47,35 +44,29 @@ const bodyOptions = {
   label: 'ChipBody',
   shouldForwardProp: chipBodyShouldForwardProp,
 }
-const ChipButton = styled(
-  BasePressable,
-  bodyOptions
-)<ChipBodyStyleProps>(...chipBodyStyles) as unknown as ComponentType<Props>
-const ChipBody = styled(
-  BaseInline,
-  bodyOptions
-)<ChipBodyStyleProps>(...chipBodyStyles) as unknown as ComponentType<Props>
+const ChipButton = styled(BasePressable, bodyOptions)<ChipBodyStyleProps>(...chipBodyStyles)
+const ChipBody = styled(BaseInline, bodyOptions)<ChipBodyStyleProps>(...chipBodyStyles)
 
 const ChipLabel = styled(BaseText, { name: 'Chip', slot: 'label', label: 'ChipLabel' })(
   chipLabelStyles
-) as unknown as ComponentType<Props>
+)
 
 const ChipIconBox = styled(BaseInline, { name: 'Chip', slot: 'icon', label: 'ChipIcon' })(
   chipIconStyles
-) as unknown as ComponentType<Props>
+)
 
 const ChipAvatar = styled(BaseInline, {
   name: 'Chip',
   slot: 'avatar',
   label: 'ChipAvatar',
   shouldForwardProp: (prop) => prop !== 'chipSize',
-})<ChipAvatarStyleProps>(chipAvatarStyles) as unknown as ComponentType<Props>
+})<ChipAvatarStyleProps>(chipAvatarStyles)
 
 const ChipDelete = styled(BasePressable, {
   name: 'Chip',
   slot: 'deleteIcon',
   label: 'ChipDeleteIcon',
-})(...chipDeleteStyles) as unknown as ComponentType<Props>
+})(...chipDeleteStyles)
 
 /**
  * A compact tag: a label, an icon or an avatar, and, given `onClick`, a button, and, given `onDelete`, a

@@ -5,7 +5,7 @@ import { FormHost } from '../base'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { FormContext } from './FormContext'
-import type { FormProps } from '../../../react/src/Form/Form.types'
+import type { FormProps } from '@gild-ui/react-core/Form/Form.types'
 
 // Named styled root - theme-customizable via `theme.components.Form.styleOverrides.root`. Its host is
 // the web's `form`, or a phone's view with `role="form"` that gives the controls in it their submit.

@@ -2,12 +2,11 @@ import { space } from '@soroush.tech/styled-system'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { radioShouldForwardProp } from '@gild-ui/shared/styles/Radio'
 import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
-import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useFormControl } from '../../../react/src/FormControl'
-import type { RadioColor, RadioProps, RadioSize } from '../../../react/src/Radio/Radio.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import type { RadioColor, RadioProps, RadioSize } from '@gild-ui/react-core/Radio/Radio.types'
 import {
   changeEvent,
   controlIconStyles,
@@ -98,7 +97,7 @@ export function Radio({
   'aria-labelledby': ariaLabelledby,
   ...rest
 }: Readonly<RadioProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   // The `data-*` and `aria-*` attributes go to the Pressable, the element with the role; the style
   // props place it.
   const [attributes, spaceProps] = splitAttributes(rest)

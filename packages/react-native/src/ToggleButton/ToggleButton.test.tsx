@@ -4,7 +4,7 @@ import { alpha } from '@umber-style/react-native'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { ButtonGroup } from '../ButtonGroup'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { ToggleButton } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
@@ -44,6 +44,16 @@ describe('ToggleButton', () => {
     expect(painted('toggle')).not.toHaveProperty('borderStartColor')
     expect(painted('toggle')).not.toHaveProperty('borderTopColor')
     expect(textColor('Bold')).toMatchObject({ color: palette.primary.main })
+  })
+
+  it('writes a selected toggle in the neutral color in that color', () => {
+    renderThemed(
+      <ToggleButton data-testid="toggle" value="bold" isSelected>
+        Bold
+      </ToggleButton>
+    )
+    expect(painted('toggle')).toMatchObject({ borderColor: palette.default.main })
+    expect(textColor('Bold')).toMatchObject({ color: palette.default.main })
   })
 
   it("writes its joined edge in a group after its border: the group's seam, or its color when selected", () => {

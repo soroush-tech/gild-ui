@@ -1,9 +1,9 @@
 import { useContext } from 'react'
 import { get } from '@soroush.tech/styled-system'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '../../platform/overrides'
-import { styled } from '../../../../react/src/style/styled'
-import type { AlertTitleProps } from '../../../../react/src/Alert/AlertTitle/AlertTitle.types'
+import { mergeOverrides } from '#src/platform/overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { AlertTitleProps } from '@gild-ui/react-core/Alert/AlertTitle/AlertTitle.types'
 import { AlertToneContext, type AlertTone } from '../AlertContext'
 
 // The phone's AlertTitle, over the same props as the web's: a platform `Text` on a line of its own, in

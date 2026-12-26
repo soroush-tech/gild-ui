@@ -4,13 +4,12 @@ import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   alpha,
   transition,
-  transitions,
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
-} from '../../engine/styleEngine'
-import { focusRing, namesStates, onState } from '../../style/states'
-import type { LayoutRectangle, LiveNumber } from '../../base'
+} from '#src/engine/styleEngine'
+import { focusRing, namesStates, onState } from '#src/style/states'
+import type { LiveNumber } from '#src/base'
 
 type Palette = keyof Theme['palette']
 
@@ -121,61 +120,68 @@ export const tabsListStyles: SharedStyleFunction<StyleTheme, TabsListStyleProps>
 export const tabsScrollerStyles: SharedStyleObject = { flexGrow: 1, flexShrink: 1, minWidth: 0 }
 
 /**
- * Where the selected tab was laid out in the list, in pixels: each a live value on the web, so the
- * indicator is one class wherever it goes; the number on a phone.
+ * How the indicator's box, as long as the list, is moved over the selected tab (`tabsIndicatorMove`):
+ * each number a live value on the web, so the indicator is one class wherever it goes; the number on a
+ * phone.
  */
-export interface TabsIndicatorPlace {
-  x: LiveNumber
-  y: LiveNumber
-  width: LiveNumber
-  height: LiveNumber
+export interface TabsIndicatorMove {
+  /** How far the box is shifted along the list, in pixels. */
+  shift: LiveNumber
+  /** How many times its own length the box is drawn. */
+  scale: LiveNumber
 }
 
-/** What the indicator reads: where the selected tab was laid out in the list. */
+/** What the indicator reads: how its box is moved over the selected tab. */
 export interface TabsIndicatorStyleProps extends Pick<TabsStyleProps, 'color' | 'orientation'> {
-  place: TabsIndicatorPlace
+  move: TabsIndicatorMove
 }
 
 /** A length in pixels on the web, from a CSS variable that holds the number. */
 const pixels = (value: LiveNumber) => `calc(${value} * 1px)`
 
 /**
- * The underline: under the selected tab (beside it at its end side, down a column), placed by where
- * the tab was laid out. Its place is told from the list's left edge on both platforms, right to left
- * too, so it is kept as it is (`keep()`). It moves to a new place over a short time: on the web, and on
- * a phone through the engine's motion (`configure({ animated })`), at once without it. On the web the
- * place reads CSS variables, so the indicator's class stays the same as it moves.
+ * The underline: under the selected tab (beside it at its end side, down a column). Its box is as long
+ * as the list, and a transform alone moves and stretches it over the tab, which lays nothing out again
+ * on a frame. The tab's place is told from the list's left edge on both platforms, right to left too,
+ * and the box is the same from either side, so the move is kept as it is (`keep()`). It moves to a new
+ * place over a short time: on the web, and on a phone through the engine's motion
+ * (`configure({ animated })`), at once without it. On the web the move reads CSS variables, so the
+ * indicator's class stays the same as it moves.
  */
 export const tabsIndicatorStyles: SharedStyleFunction<StyleTheme, TabsIndicatorStyleProps> = ({
   theme,
   color,
   orientation,
-  place,
+  move,
 }) => {
   const thickness = theme.borderWidths.base
   const isVertical = orientation === 'vertical'
-  const along: SharedStyleObject = isVertical
-    ? { insetInlineEnd: 0, width: thickness }
-    : { bottom: 0, height: thickness }
-  // A phone's place is the numbers themselves (`useLiveNumber`), never live values.
-  const { x, y, width, height } = place as LayoutRectangle
+  const across: SharedStyleObject = isVertical
+    ? { top: 0, bottom: 0, insetInlineEnd: 0, width: thickness }
+    : { left: 0, right: 0, bottom: 0, height: thickness }
+  // A phone's move is the numbers themselves (`useLiveNumber`), never live values.
+  const { shift, scale } = move as { shift: number; scale: number }
   return {
     position: 'absolute',
     backgroundColor: theme.palette[color].main,
     pointerEvents: 'none',
-    ...transitions(
-      (isVertical ? ['top', 'height'] : ['left', 'width']).map((property) =>
-        transition({ property, duration: 150, easing: 'ease' })
-      )
-    ),
-    ...along,
+    ...transition({ property: 'transform', duration: 150, easing: 'ease' }),
+    ...across,
     web: {
-      ...(isVertical
-        ? { top: pixels(place.y), height: pixels(place.height) }
-        : { left: keep(pixels(place.x)), width: pixels(place.width) }),
+      transform: keep(
+        isVertical
+          ? `translateY(${pixels(move.shift)}) scaleY(${move.scale})`
+          : `translateX(${pixels(move.shift)}) scaleX(${move.scale})`
+      ),
       '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
     },
-    native: isVertical ? { top: y, height } : { left: keep(x), width },
+    native: {
+      transform: keep(
+        (isVertical
+          ? [{ translateY: shift }, { scaleY: scale }]
+          : [{ translateX: shift }, { scaleX: scale }]) as never
+      ),
+    },
   }
 }
 

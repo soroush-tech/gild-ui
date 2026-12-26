@@ -3,6 +3,8 @@ import {
   APP_PACKAGE_VERSION,
   HYBRID_PACKAGE,
   HYBRID_REACT_RANGE,
+  NEXT_PACKAGE,
+  NEXT_RANGE,
 } from './designSystemPackage'
 import { existsSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,12 +14,15 @@ import { AGENT_STEPS, FONTS_STEP, SETUP_DOCS } from './closing'
 import {
   detectPackageManager,
   findPackageFolder,
+  findPackageVersion,
   findReactVersion,
   findRootFiles,
   findUnsupportedFramework,
   getDependency,
   isHybridApp,
+  isNextApp,
   isWorkspaceRoot,
+  listAppFiles,
   needsParcelPackageExports,
   readPackageJson,
   readText,
@@ -27,6 +32,7 @@ import {
 import type { Io } from './io'
 import { formatPlan } from './plan/formatPlan'
 import { isPlanEmpty, planInit, type InitFacts, type Plan } from './plan/planInit'
+import { findNextBase } from './plan/setupWiring'
 import { fetchVersions, resolveTag, type ReadVersions } from './registry'
 import type { Scheme } from './templates/templates'
 
@@ -60,14 +66,36 @@ ${AGENT_STEPS}`
 const HYBRID_DOCS = 'https://gild-ui.soroush.design/react-hybrid/'
 
 /**
+ * Why init refuses an app of Next.js, or `undefined` when it can set it up: it sets up the App Router
+ * (an `app` folder, or `src/app`), on a Next.js the registry supports.
+ */
+function findNextRefusal(
+  root: string,
+  packageJson: PackageJson,
+  files: readonly string[]
+): string | undefined {
+  const base = findNextBase(files)
+  if (!files.some((path) => path.startsWith(`${base}app/`))) {
+    return `This looks like a Next.js app with the Pages Router only. init sets up the App Router (an app folder), so it changes nothing here. To set it up by hand, see ${SETUP_DOCS}`
+  }
+  const version = findPackageVersion(root, packageJson, 'next')
+  if (version && !satisfiesRange(version, NEXT_RANGE)) {
+    return `This app has Next.js ${version}, and ${NEXT_PACKAGE} needs Next.js ${NEXT_RANGE}. init changes nothing, and never upgrades Next.js.`
+  }
+  return undefined
+}
+
+/**
  * Why init refuses this app, or `undefined` when it can set it up. An app of React Native that runs on
- * the web too (`isHybrid`) is checked against the React range of the hybrid package.
+ * the web too (`isHybrid`) is checked against the React range of the hybrid package, and an app of
+ * Next.js (`nextFiles`, its files) against what the registry needs.
  */
 function findRefusal(
   root: string,
   packageJson: PackageJson,
   reactRange: string,
-  isHybrid: boolean
+  isHybrid: boolean,
+  nextFiles: readonly string[] | undefined
 ): string | undefined {
   const framework = isHybrid ? undefined : findUnsupportedFramework(packageJson)
   if (framework === 'Expo' || framework === 'React Native') {
@@ -83,7 +111,7 @@ function findRefusal(
   if (!satisfiesRange(reactVersion, reactRange)) {
     return `This app has React ${reactVersion}, and Gild UI needs React ${reactRange}. init changes nothing, and never upgrades React.`
   }
-  return undefined
+  return nextFiles && findNextRefusal(root, packageJson, nextFiles)
 }
 
 interface App {
@@ -103,6 +131,8 @@ interface App {
 function findApp(cwd: string): App | string {
   const packageJson = readPackageJson(cwd)
   if (!packageJson) return "There is no package.json in this folder. Run init in your app's folder."
+  // An app of Next.js starts in its framework's entries, not in a root file.
+  if (isNextApp(packageJson)) return { root: cwd, packageJson, rootCandidates: [], folder: '' }
   const rootFilesByFolder = new Map<string, string[]>()
   for (const path of findRootFiles(cwd)) {
     const folder = findPackageFolder(cwd, path)
@@ -140,9 +170,29 @@ function collectFacts(
   app: App,
   scheme: Scheme | undefined,
   version: string,
-  isHybrid: boolean
+  isHybrid: boolean,
+  nextFiles: readonly string[] | undefined
 ): InitFacts {
   const { root, packageJson, rootCandidates } = app
+  if (nextFiles) {
+    return {
+      isTypeScript: existsSync(join(root, 'tsconfig.json')),
+      hasSrcFolder: findNextBase(nextFiles) === 'src/',
+      root: undefined,
+      rootCandidates: [],
+      hasDesignSystem: Boolean(getDependency(packageJson, APP_PACKAGE)),
+      needsParcelPackageExports: false,
+      packageManager: detectPackageManager(root, packageJson),
+      version,
+      scheme: scheme ?? 'light',
+      readFile: (path) => readText(join(root, path)),
+      next: {
+        packageJson,
+        files: nextFiles,
+        hasRegistry: Boolean(getDependency(packageJson, NEXT_PACKAGE)),
+      },
+    }
+  }
   if (isHybrid) {
     return {
       isTypeScript: existsSync(join(root, 'tsconfig.json')),
@@ -258,7 +308,8 @@ export async function runInit(
   const isHybrid = isHybridApp(packageJson)
   const appPackage = isHybrid ? HYBRID_PACKAGE : APP_PACKAGE
   const reactRange = isHybrid ? HYBRID_REACT_RANGE : designSystem.peerDependencies!.react
-  const refusal = findRefusal(root, packageJson, reactRange, isHybrid)
+  const nextFiles = isNextApp(packageJson) ? listAppFiles(root) : undefined
+  const refusal = findRefusal(root, packageJson, reactRange, isHybrid, nextFiles)
   if (refusal) {
     io.write(`${refusal}\n`)
     return 1
@@ -273,7 +324,7 @@ export async function runInit(
   }
   const isPreviewOnly = options.isDryRun || (!io.isInteractive && !options.isConfirmed)
 
-  const facts = collectFacts(app, options.scheme, release.version, isHybrid)
+  const facts = collectFacts(app, options.scheme, release.version, isHybrid, nextFiles)
   const canAsk = !options.scheme && !isPreviewOnly && !options.isConfirmed
   const plan = await planWithScheme(facts, canAsk, io)
 

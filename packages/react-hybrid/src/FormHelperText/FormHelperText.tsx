@@ -9,7 +9,7 @@ import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { Typography } from '../Typography'
 import { formHelperTextStyles } from './FormHelperText.styles'
-import type { FormHelperTextProps } from '../../../react/src/FormHelperText/FormHelperText.types'
+import type { FormHelperTextProps } from '@gild-ui/react-core/FormHelperText/FormHelperText.types'
 
 // Named styled root - theme-customizable via `theme.components.FormHelperText.styleOverrides.root`.
 const FormHelperTextRoot = styled(Typography, {

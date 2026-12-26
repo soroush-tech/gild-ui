@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Radio } from '.'
 
 /** A length of the theme in points, as the binding reads it. */
@@ -41,9 +41,9 @@ describe('Radio', () => {
     expect(painted('icon')).toMatchObject({ width: 20, height: 20 })
     expect(painted(rings()[0])).toMatchObject({
       borderWidth: 1.5,
-      borderColor: darkTheme.text.secondary,
+      borderColor: darkTheme.selectionControl.color,
     })
-    expect(painted('label').color).toBe(darkTheme.text.secondary)
+    expect(painted('label').color).toBe(darkTheme.selectionControl.color)
   })
 
   it('is chosen once pressed, keeps it, and gives onChange the state as an input would', () => {

@@ -1,6 +1,9 @@
 import { useState, type ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 import { sidebarArgTypes, sidebarControls, sidebarStoryArgs } from '@gild-ui/shared/stories/Sidebar'
+import { Button } from '../Button'
+import { Flex } from '../Flex'
 import { Typography } from '../Typography'
 import { Sidebar } from './Sidebar'
 import { SidebarItem } from './SidebarItem'
@@ -83,3 +86,78 @@ export const WithPanel: Story = {
   args: sidebarStoryArgs.panelOpenRail,
   render: (args) => <PanelDemo {...args} />,
 }
+
+// The page's content beside a sidebar follows its rail: a button opens the rail, and the content moves.
+const PushDemo = (args: SidebarArgs) => {
+  const [isOpen, setIsOpen] = useState(false)
+  return (
+    <Flex flexDirection="column" gap={2}>
+      <Button onClick={() => setIsOpen(!isOpen)}>Toggle</Button>
+      <Flex data-testid="shell" flexDirection="row" width="40rem" height="12rem">
+        <Sidebar {...args} aria-label="Primary" isOpen={isOpen}>
+          <SidebarItem icon="folder" label="Directory" isSelected />
+          <SidebarItem icon="history" label="Gist history" />
+        </Sidebar>
+        <Flex data-testid="content" flexGrow={1} bg="paper" p={2}>
+          Content
+        </Flex>
+      </Flex>
+    </Flex>
+  )
+}
+
+/**
+ * Opens the rail; in a browser the move is paused midway and measured: the root's rail column is the
+ * only thing that moves, the rail is as wide as the column, and the content beside it starts where the
+ * rail ends - from the left, or from the right in a right-to-left page.
+ */
+export const PushesContent: Story = {
+  render: (args) => <PushDemo {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const nav = canvas.getByRole('navigation', { name: 'Primary' })
+    const rail = nav.firstElementChild!
+    const isRtl = getComputedStyle(nav).direction === 'rtl'
+    const shell = canvas.getByTestId('shell').getBoundingClientRect()
+    // The rail's width, and the content's start edge and width, against the shell's start edge.
+    const geometry = () => {
+      const main = canvas.getByTestId('content').getBoundingClientRect()
+      return {
+        rail: rail.getBoundingClientRect().width,
+        start: isRtl ? shell.right - main.right : main.left - shell.left,
+        width: main.width,
+      }
+    }
+    const collapsed = 56 // 3.5rem
+    const expanded = 224 // 14rem
+    await expect(geometry()).toEqual({ rail: collapsed, start: collapsed, width: 640 - collapsed })
+    await userEvent.click(canvas.getByRole('button', { name: 'Toggle' }))
+    await waitFor(() => expect(nav.getAnimations()).toHaveLength(1))
+    const moves = nav.getAnimations()
+    await expect(moves.map((move) => (move as CSSTransition).transitionProperty)).toEqual([
+      'grid-template-columns',
+    ])
+    // Nothing inside the rail moves a width.
+    await expect(
+      rail
+        .getAnimations({ subtree: true })
+        .filter((move) =>
+          /width|left|right|margin|padding/.test((move as CSSTransition).transitionProperty)
+        )
+    ).toEqual([])
+    moves[0].pause()
+    moves[0].currentTime = 100
+    const progress = moves[0].effect!.getComputedTiming().progress!
+    await expect(progress).toBeGreaterThan(0)
+    await expect(progress).toBeLessThan(1)
+    const open = collapsed + (expanded - collapsed) * progress
+    const midway = geometry()
+    await expect(Math.abs(midway.rail - open)).toBeLessThan(1)
+    await expect(Math.abs(midway.start - open)).toBeLessThan(1)
+    await expect(Math.abs(midway.width - (640 - open))).toBeLessThan(1)
+    moves[0].finish()
+    await expect(geometry()).toEqual({ rail: expanded, start: expanded, width: 640 - expanded })
+  },
+}
+
+export const PushesContentRightToLeft: Story = { ...PushesContent, globals: { direction: 'rtl' } }

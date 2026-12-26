@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, useEffect, type ComponentType, type MouseEvent } from 'react'
+import { useContext, useEffect, type MouseEvent } from 'react'
 import { pressableShouldForwardProp } from '@gild-ui/shared/styles/Pressable'
 import { sidebarItemShouldForwardProp } from '@gild-ui/shared/styles/SidebarItem'
 import { border, layout as layoutProps, space, typography } from '@soroush.tech/styled-system'
@@ -23,7 +23,7 @@ import {
   type SidebarItemRowStyleProps,
   type SidebarItemStyleProps,
 } from './Sidebar.styles'
-import type { SidebarItemProps } from '../../../react/src/Sidebar/SidebarItem/SidebarItem.types'
+import type { SidebarItemProps } from '@gild-ui/react-core/Sidebar/SidebarItem/SidebarItem.types'
 
 // A `Pressable` of this package, as the web's item is one: the platform's pressable itself on a phone,
 // so its styles follow the press, with the press feedback, the focus ring, the style props and the
@@ -41,9 +41,7 @@ const SidebarItemRoot = styled(ItemPressable, {
   shouldForwardProp: (prop, isAttribute) => sidebarItemShouldForwardProp(prop) && isAttribute(prop),
   // Its sizes are the theme's density (`sm`, `md`), which `layout` would read as a width and a height.
   ownProps: ['size'],
-})<SidebarItemStyleProps>(...sidebarItemStyles) as unknown as ComponentType<
-  SidebarItemStyleProps & PressableStyleProps & Record<string, unknown>
->
+})<SidebarItemStyleProps>(...sidebarItemStyles)
 
 const SidebarItemRow = styled(BaseInline, {
   label: 'SidebarItemRow',

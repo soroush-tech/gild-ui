@@ -6,14 +6,14 @@ How the theme is built, how components are structured, and the conventions every
 
 ## Stack
 
-| Concern                   | Library                                                                                                                                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| CSS-in-JS                 | UmberStyle: `@umber-style/styled` + `@umber-style/react` (internal only - re-exported by `packages/react/src/styleEngine.ts`, configured by the app with `configure` from `/engine`, in its `setup()`) |
-| Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                                                                                                 |
-| Custom prop→scale mapping | `styled-system` `system()`                                                                                                                                                                             |
-| Prop filtering            | `@styled-system/should-forward-prop`                                                                                                                                                                   |
-| Component stories         | Storybook v10 (`@storybook/react-vite`)                                                                                                                                                                |
-| Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                                                                                               |
+| Concern                   | Library                                                                                                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CSS-in-JS                 | UmberStyle: `@umber-style/styled` + `@umber-style/react` (internal only - re-exported by `styleEngine.ts` of `@gild-ui/react-core`, configured by the app with `configure` from `/engine`, in its `setup()`) |
+| Theme tokens              | `styled-system` (space, layout, typography, flexbox, border, position)                                                                                                                                       |
+| Custom prop→scale mapping | `styled-system` `system()`                                                                                                                                                                                   |
+| Prop filtering            | `@styled-system/should-forward-prop`                                                                                                                                                                         |
+| Component stories         | Storybook v11 (`@storybook/react-vite`)                                                                                                                                                                      |
+| Theme augmentation        | native interfaces owned by `src/theme/themes.ts`, augmentable via `declare module '@gild-ui/core/theme'`                                                                                                     |
 
 ---
 
@@ -27,27 +27,27 @@ Rgba opacity is expressed via hex suffix - `#FFFFFFB3` = rgba(255,255,255,0.7). 
 
 Each scale is a named, consumer-extensible interface (declared in `src/theme/themes.ts`); the `Theme` composition wraps them in `OpenScale<...>` mapped types so styled-system's Record-based constraint is satisfied while `keyof` keeps the literal keys.
 
-| Scale           | Key in Theme           | Interface                 | Prop type                       |
-| --------------- | ---------------------- | ------------------------- | ------------------------------- |
-| Defaults        | `theme.defaults`       | `ThemeDefaults`           | - (component prop fallbacks)    |
-| Palette         | `theme.palette`        | `ThemePalette`            | `PaletteColor`                  |
-| Text colors     | `theme.text`           | `ThemeText`               | `keyof Theme['text']`           |
-| Backgrounds     | `theme.background`     | `ThemeBackground`         | `keyof Theme['background']`     |
-| Borders         | `theme.border`         | `ThemeBorder`             | `keyof Theme['border']`         |
-| Space           | `theme.space`          | `ThemeSpace`              | `keyof Theme['space']`          |
-| Breakpoints     | `theme.breakpoints`    | `ThemeBreakpoints`        | responsive prop keys            |
-| Layout          | `theme.layout`         | `ThemeLayout`             | - (page layout per breakpoint)  |
-| Sizes           | `theme.sizes`          | `ThemeSizes`              | `keyof Theme['sizes']`          |
-| Font sizes      | `theme.fontSizes`      | `number[]`                | index (number)                  |
-| Font weights    | `theme.fontWeights`    | `ThemeFontWeights`        | `keyof Theme['fontWeights']`    |
-| Line heights    | `theme.lineHeights`    | `ThemeLineHeights`        | `keyof Theme['lineHeights']`    |
-| Letter spacings | `theme.letterSpacings` | `ThemeLetterSpacings`     | `keyof Theme['letterSpacings']` |
-| Fonts           | `theme.fonts`          | `ThemeFonts`              | `keyof Theme['fonts']`          |
-| Radii           | `theme.radii`          | `ThemeRadii`              | `keyof Theme['radii']`          |
-| Typography      | `theme.typography`     | `ThemeTypographyVariants` | `TypographyVariant`             |
-| Icon sizes      | `theme.icon`           | `ThemeIconSizes`          | `keyof Theme['icon']`           |
-| Switch tokens   | `theme.switch`         | `ThemeSwitch`             | -                               |
-| Shadow tokens   | `theme.shadow`         | `ThemeShadow`             | -                               |
+| Scale                    | Key in Theme             | Interface                 | Prop type                       |
+| ------------------------ | ------------------------ | ------------------------- | ------------------------------- |
+| Defaults                 | `theme.defaults`         | `ThemeDefaults`           | - (component prop fallbacks)    |
+| Palette                  | `theme.palette`          | `ThemePalette`            | `PaletteColor`                  |
+| Text colors              | `theme.text`             | `ThemeText`               | `keyof Theme['text']`           |
+| Backgrounds              | `theme.background`       | `ThemeBackground`         | `keyof Theme['background']`     |
+| Borders                  | `theme.border`           | `ThemeBorder`             | `keyof Theme['border']`         |
+| Space                    | `theme.space`            | `ThemeSpace`              | `keyof Theme['space']`          |
+| Breakpoints              | `theme.breakpoints`      | `ThemeBreakpoints`        | responsive prop keys            |
+| Layout                   | `theme.layout`           | `ThemeLayout`             | - (page layout per breakpoint)  |
+| Sizes                    | `theme.sizes`            | `ThemeSizes`              | `keyof Theme['sizes']`          |
+| Font sizes               | `theme.fontSizes`        | `number[]`                | index (number)                  |
+| Font weights             | `theme.fontWeights`      | `ThemeFontWeights`        | `keyof Theme['fontWeights']`    |
+| Line heights             | `theme.lineHeights`      | `ThemeLineHeights`        | `keyof Theme['lineHeights']`    |
+| Letter spacings          | `theme.letterSpacings`   | `ThemeLetterSpacings`     | `keyof Theme['letterSpacings']` |
+| Fonts                    | `theme.fonts`            | `ThemeFonts`              | `keyof Theme['fonts']`          |
+| Radii                    | `theme.radii`            | `ThemeRadii`              | `keyof Theme['radii']`          |
+| Typography               | `theme.typography`       | `ThemeTypographyVariants` | `TypographyVariant`             |
+| Icon sizes               | `theme.icon`             | `ThemeIconSizes`          | `keyof Theme['icon']`           |
+| Selection control tokens | `theme.selectionControl` | `ThemeSelectionControl`   | -                               |
+| Shadow tokens            | `theme.shadow`           | `ThemeShadow`             | -                               |
 
 ### Theme augmentation
 
@@ -70,7 +70,7 @@ type MyBgProp = keyof Theme['background'] // 'backdrop' | 'modal' | 'primary' | 
 
 Full consumer guide: [`docs/customization.md`](./docs/customization.md); theming overview: [`docs/theming.md`](./docs/theming.md).
 
-The engine `styled` (in `packages/react/src/style/styled.ts`, exported from the root and from `@gild-ui/react/styled`) accepts `name`/`slot`/`systemProps` options. A named root reads `theme.components[name]` and appends the matching `styleOverrides[slot]` and `variants` after the component's own styles - but before `systemProps`, so per-instance props always win. Zero-config themes bail out on the first check.
+The engine `styled` (in `packages/react-core/src/style/styled.ts`, exported from the root and from `@gild-ui/react/styled`) accepts `name`/`slot`/`systemProps` options. A named root reads `theme.components[name]` and appends the matching `styleOverrides[slot]` and `variants` after the component's own styles - but before `systemProps`, so per-instance props always win. Zero-config themes bail out on the first check.
 
 Rules when converting a component:
 
@@ -87,7 +87,7 @@ Rules when converting a component:
 
 ## Component Architecture
 
-**Every component lives in its own folder** `packages/react/src/ComponentName/` with: `index.ts` (`export * from './ComponentName'`) · `ComponentName.tsx` · `README.md` · `ComponentName.mdx` · `ComponentName.stories.tsx` · `ComponentName.test.tsx`
+**Every component lives in its own folder** `packages/react/src/ComponentName/` with: `index.ts` (`export * from './ComponentName'`) · `ComponentName.tsx` · `README.md` · `ComponentName.mdx` · `ComponentName.stories.tsx` · `ComponentName.test.tsx`. Its props (`ComponentName.types.ts`) are in the same folder of `@gild-ui/react-core` (`packages/react-core/src/ComponentName/`), which `@gild-ui/react-native` and `@gild-ui/react-hybrid` share; so is the whole component when React Native renders the web's source (`Typography`, `View`, `Flex`, `FormControl`, `FormHelperText`, `NavTree`), and the folder here keeps its README, docs page, stories and an `index.ts` that re-exports it.
 
 **Prop types** - derive from `Theme` (this package's own type, owned by `src/theme/themes.ts` - the styling engine is internal-only), never write manual unions:
 
@@ -157,6 +157,8 @@ Decided 2026-12-05. A component may draw more than one element: its **root** is 
 | `aria-*`, `data-*` (`data-testid` too), `id`, form attributes, event handlers, `ref` where the component takes one | the main element    |
 | `style`, `className`, the style props (`m`, `width`, ...)                                                          | the root            |
 | `slotProps.<slot>`                                                                                                 | that slot's element |
+
+On a phone (`@gild-ui/react-native`, the native build of `@gild-ui/react-hybrid`) a view has no `data-*` props: `data-testid` is the element's `testID`, and the other `data-*` are its `dataSet`, which the web build of a React Native app writes back as `data-*` attributes and a native view ignores.
 
 `slotProps` reaches the other side: `slotProps.root` puts attributes on a wrapper, `slotProps.input` a look on an inner element. A component that draws one element - its root is its main element, and nothing else - takes no `slotProps`. Assistive technology reads a name and a state from the element with the role, a form and a test need the real control, layout works on the outermost box only, and a `style` on a visually hidden native input does nothing. Two kinds keep their look on a box that is not the root's element by name: a frame-style field (`TextInput`, `NumberInput`, `Autocomplete`, `NativeSelect`) has its border on the root frame and a borderless input inside, so `style` and `className` stay on the frame; a `MenuItem` takes `style` on its row (its `root` slot), as the outer `entry` exists only with a submenu or a note. `splitAttributes` (`utils/splitAttributes.ts`) takes the `data-*` and `aria-*` out of a component's rest props for its main element; `describeMain` (`utils/test/describeMain.tsx`) tests it, and `themeComponents.spec.tsx` holds every component of the catalog to the rule.
 
@@ -228,6 +230,11 @@ Every component lives in its own folder under `@gild-ui/react/`. The folder cont
 ```
 
 The `index.ts` barrel means all existing imports (`import { X } from '@gild-ui/react/ComponentName'`) continue to work without changes - Node/TypeScript resolves the folder to its `index.ts` automatically.
+
+Inside the package, a file names another by `./x` or `../x`, and by `#src/...` once it climbs further
+(`import { styled } from '#src/style/styled'`, never `'../../style/styled'`). `#src/*` is an entry of
+`imports` in `package.json`, not a `paths` entry, because the other platform packages compile these
+sources with their own `tsconfig.json`: the `imports` skill.
 
 ### `README.md`
 

@@ -1,5 +1,5 @@
-import { styled, type LiveValue } from '../style/styled'
-import { mergeOverrides, type StyleOverride } from '#overrides'
+import { styled, type LiveValue } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides, type StyleOverride } from '@gild-ui/react-core/style/overrides'
 import { useRenderedValue } from '../style/hooks/useRenderedValue'
 import {
   LINEAR_PROGRESS_THICKNESS,
@@ -18,7 +18,7 @@ import {
   linearProgressValues,
   type LinearProgressBarStyleProps,
 } from '@gild-ui/shared/styles/LinearProgress'
-import type { LinearProgressProps } from './LinearProgress.types'
+import type { LinearProgressProps } from '@gild-ui/react-core/LinearProgress/LinearProgress.types'
 
 // ─── Internal sub-components ──────────────────────────────────────────────────
 
@@ -88,6 +88,7 @@ export function LinearProgress({
   max = 100,
   spinning = false,
   easing = 'linear',
+  disableTransition = false,
   showTrack = true,
   round = false,
   style,
@@ -130,6 +131,7 @@ export function LinearProgress({
         <LinearProgressBarSecondary
           buffer={isBuffer}
           easing={easing}
+          disableTransition={disableTransition}
           {...slotProps?.secondaryBar}
           style={withOwn(bufferBarStyle, slotProps?.secondaryBar?.style)}
         />
@@ -143,6 +145,7 @@ export function LinearProgress({
         <LinearProgressBar
           variant={variant}
           easing={easing}
+          disableTransition={disableTransition}
           {...slotProps?.bar}
           style={withOwn(barStyle, slotProps?.bar?.style)}
         />

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { exampleArgs } from '../utils/test/renderExample'
 import { NativeSelect, type NativeSelectProps } from './NativeSelect'
 import { nativeSelectCatalog } from '@gild-ui/core/catalog/entries'
@@ -28,7 +28,8 @@ const meta: Meta<typeof NativeSelect> = {
     layout: 'padded',
     controls: { include: nativeSelectControls },
   },
-  args: exampleArgs(nativeSelectCatalog.example),
+  // Named as a field is: a select of its own has no label of the catalog's.
+  args: { ...exampleArgs(nativeSelectCatalog.example), 'aria-label': 'Platform' },
   argTypes: nativeSelectArgTypes,
 }
 
@@ -46,6 +47,7 @@ export const Variants: Story = {
           variant={variant}
           options={platformOptions}
           placeholder={variant}
+          aria-label={variant}
         />
       ))}
     </Flex>
@@ -62,6 +64,7 @@ export const Sizes: Story = {
           variant="outlined"
           options={platformOptions}
           placeholder={size}
+          aria-label={size}
         />
       ))}
     </Flex>
@@ -84,6 +87,7 @@ function ControlledNativeSelect(props: Readonly<Partial<NativeSelectProps>>) {
         options={rowsOptions}
         value={rowsPerPage}
         onChange={setRowsPerPage}
+        aria-label="Rows per page"
         {...props}
       />
     </Flex>

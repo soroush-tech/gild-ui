@@ -3,7 +3,7 @@ import { userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { Fab, type FabProps } from './Fab'
 
 // Real layout and pointer: the touch target past the drawn fab, the label cut on one line, and the

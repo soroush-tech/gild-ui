@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { menuPaperShouldForwardProp } from '@gild-ui/shared/styles/Menu'
 import { BaseScrollView, BaseView } from '../base'
 import { styled } from '../style/styled'
@@ -18,9 +17,7 @@ export const MenuPaper = styled(BaseView, {
   slot: 'paper',
   label: 'MenuPaper',
   shouldForwardProp: (prop) => prop !== 'placed' && menuPaperShouldForwardProp(prop),
-})(...menuPaperStyles) as unknown as ComponentType<MenuPaperProps>
+})(...menuPaperStyles)
 
 // What scrolls inside the surface: the rows past the height the surface may take.
-export const MenuScroll = styled(BaseScrollView, { label: 'MenuScroll' })(
-  menuScrollStyles
-) as unknown as ComponentType<Record<string, unknown>>
+export const MenuScroll = styled(BaseScrollView, { label: 'MenuScroll' })(menuScrollStyles)

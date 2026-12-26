@@ -1,2 +1,2 @@
 export * from './TransferList'
-export * from './TransferList.types'
+export type * from '@gild-ui/react-core/TransferList/TransferList.types'

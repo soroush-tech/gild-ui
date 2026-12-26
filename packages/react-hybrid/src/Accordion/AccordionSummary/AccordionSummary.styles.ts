@@ -5,8 +5,8 @@ import {
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
-} from '../../engine/styleEngine'
-import { focusRing, namesStates, onState } from '../../style/states'
+} from '#src/engine/styleEngine'
+import { focusRing, namesStates, onState } from '#src/style/states'
 
 /** The heading the summary's button sits in: no margin of its own. */
 export const accordionSummaryHeadingStyles: SharedStyleObject = { margin: 0 }

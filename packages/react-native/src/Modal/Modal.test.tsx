@@ -3,7 +3,7 @@ import { act, render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Modal } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

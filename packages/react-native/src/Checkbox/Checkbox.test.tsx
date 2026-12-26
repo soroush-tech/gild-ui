@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Checkbox } from '.'
 
 /** A length of the theme in points, as the binding reads it. */
@@ -44,11 +44,11 @@ describe('Checkbox', () => {
       gap: points(darkTheme.space[1]),
     })
     expect(painted('icon')).toMatchObject({ width: 20, height: 20 })
-    expect(painted('label').color).toBe(darkTheme.text.secondary)
+    expect(painted('label').color).toBe(darkTheme.selectionControl.color)
     expect(document.querySelector('[data-testid="label"]')?.textContent).toBe('Accept')
     expect(painted(boxes()[0])).toMatchObject({
       borderWidth: 1.5,
-      borderColor: darkTheme.text.secondary,
+      borderColor: darkTheme.selectionControl.color,
     })
   })
 
@@ -58,7 +58,7 @@ describe('Checkbox', () => {
       <Checkbox data-testid="box" defaultChecked name="terms" value="yes" onChange={onChange} />
     )
     expect(hostProps('box')['aria-checked']).toBe(true)
-    expect(painted(boxes()[0]).backgroundColor).toBe(darkTheme.text.secondary)
+    expect(painted(boxes()[0]).backgroundColor).toBe(darkTheme.selectionControl.color)
     expect(painted(checkMark()!)).toMatchObject({
       borderColor: 'white',
       width: '30%',

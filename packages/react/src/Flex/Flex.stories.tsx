@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { flexArgTypes, flexControls, flexDocs, flexStoryArgs } from '@gild-ui/shared/stories/Flex'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { exampleArgs } from '../utils/test/renderExample'
-import { Flex } from './Flex'
+import { Flex } from '@gild-ui/react-core/Flex/Flex'
 import { flexCatalog } from '@gild-ui/core/catalog/entries'
 
 const meta: Meta<typeof Flex> = {

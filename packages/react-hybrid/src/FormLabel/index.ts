@@ -1,2 +1,2 @@
 export * from './FormLabel'
-export type * from '../../../react/src/FormLabel/FormLabel.types'
+export type * from '@gild-ui/react-core/FormLabel/FormLabel.types'

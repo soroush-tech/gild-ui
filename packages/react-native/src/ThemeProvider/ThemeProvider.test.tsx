@@ -42,6 +42,16 @@ describe('ThemeProvider', () => {
     expect(last().borderWidths.thin).toBe(1)
   })
 
+  it('takes `isRoot` of the web and ignores it: a phone has no class to put on a root', () => {
+    const { container } = render(
+      <ThemeProvider theme={darkTheme} isRoot>
+        <Probe />
+      </ThemeProvider>
+    )
+    expect(last().palette.primary.main).toBe('#E0E0E0')
+    expect(container.innerHTML).toBe('')
+  })
+
   it('is the built-in theme without a `theme`', () => {
     render(
       <ThemeProvider>
@@ -51,15 +61,14 @@ describe('ThemeProvider', () => {
     expect(last().palette.primary.main).toBe(darkTheme.palette.primary.main)
   })
 
-  it('turns the letter spacings from em to points, and keeps the ones in other units', () => {
+  it('keeps a letter spacing in em as its text, and reads one in px as points', () => {
     const theme = createTheme(darkTheme, { letterSpacings: { wide: '2px' } })
     render(
       <ThemeProvider theme={theme}>
         <Probe />
       </ThemeProvider>
     )
-    expect(last().letterSpacings.tight).toBe(-0.4)
-    expect(last().letterSpacings.wider).toBe(1.6)
+    expect(last().letterSpacings.tight).toBe('-0.025em')
     expect(last().letterSpacings.wide).toBe(2)
   })
 

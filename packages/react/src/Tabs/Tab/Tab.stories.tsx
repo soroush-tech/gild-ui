@@ -1,14 +1,13 @@
 import type { ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
-import { Icon, type IconName, type IconProps } from '../../Icon'
-import { icons } from '../../Icon/icons'
-import { Menu, MenuDivider } from '../../Menu'
-import { MenuItem } from '../../MenuItem'
-import { Typography } from '../../Typography'
-import { exampleArgs } from '../../utils/test/renderExample'
-import { tabIconPositionTokens } from '../../utils/test/storiesOptions'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Icon, type IconName, type IconProps } from '#src/Icon'
+import { icons } from '#src/Icon/icons'
+import type { MenuItemData } from '#src/Menu'
+import { expect, userEvent, within } from 'storybook/test'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { exampleArgs } from '#src/utils/test/renderExample'
+import { tabIconPositionTokens } from '#src/utils/test/storiesOptions'
 import { Tabs } from '../Tabs'
 import { tabCatalog } from '@gild-ui/core/catalog/entries'
 import { tabArgs, tabArgTypes, tabControls } from '@gild-ui/shared/stories/Tab'
@@ -86,31 +85,30 @@ export const WithIcon: Story = {
   ),
 }
 
-// The tab's own menu, opened from its secondary action - its keys stay the menu's.
-export const SecondaryAction: Story = {
+const canvasActions: MenuItemData[] = [
+  { value: 'rename', label: 'Rename...' },
+  { value: 'duplicate', label: 'Duplicate' },
+  { type: 'divider' },
+  { value: 'close', label: 'Close' },
+]
+
+// The tab's own menu: from its button beside it, the pointer's, or from the focused tab with
+// Shift+F10 or the context-menu key. The row draws it after the tablist, which owns tabs alone; here it
+// is opened from the keyboard.
+export const ContextMenu: Story = {
+  args: { contextMenuLabel: 'Canvas actions' },
   render: (args) => (
     <Tabs aria-label="Views" defaultValue="canvas" variant="boxed" size="sm">
-      <Tab
-        {...args}
-        secondaryAction={
-          <Menu
-            align="end"
-            trigger={
-              <Button size="sm" variant="text" aria-label="Canvas options">
-                ⋮
-              </Button>
-            }
-          >
-            <MenuItem value="rename">Rename...</MenuItem>
-            <MenuItem value="duplicate">Duplicate</MenuItem>
-            <MenuDivider />
-            <MenuItem value="close">Close</MenuItem>
-          </Menu>
-        }
-      />
+      <Tab {...args} contextMenuItems={canvasActions} />
       <Tab value="system" label="Design system" />
     </Tabs>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    canvas.getByRole('tab', { name: 'Canvas' }).focus()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    await expect(await canvas.findByRole('menu', { name: 'Canvas actions' })).toBeVisible()
+  },
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -322,25 +320,15 @@ export const IconsWithEveryState: Story = {
           <Tab value="card" label="Card" icon={icon('table', 'sm')} closeLabel="Close Card" />
         </Tabs>
       </Scenario>
-      <Scenario title="secondaryAction - a menu, with an icon">
-        <Tabs aria-label="Secondary action with icons" variant="boxed" defaultValue="light">
+      <Scenario title="contextMenuItems - a menu, with an icon">
+        <Tabs aria-label="A menu with icons" variant="boxed" defaultValue="light">
           <Tab
             value="light"
             label="Light"
             icon={icon('visibility', 'sm')}
             iconPosition="start"
-            secondaryAction={
-              <Menu
-                align="end"
-                trigger={
-                  <Button size="sm" variant="text" aria-label="Light options">
-                    ⋮
-                  </Button>
-                }
-              >
-                <MenuItem value="rename">Rename...</MenuItem>
-              </Menu>
-            }
+            contextMenuItems={[{ value: 'rename', label: 'Rename...' }]}
+            contextMenuLabel="Light actions"
           />
           <Tab value="dark" label="Dark" icon={icon('visibility', 'sm')} />
         </Tabs>

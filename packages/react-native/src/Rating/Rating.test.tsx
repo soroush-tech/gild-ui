@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react'
+import { AccessibilityInfo } from 'react-native'
 import { useState } from 'react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
@@ -7,7 +8,8 @@ import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import { configureWithMotion } from '../transition/describeTransition'
 import { Rating } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
@@ -78,6 +80,32 @@ describe('Rating', () => {
     expect(painted(grown.at(-4)!).transform).toBe('scale(1.2)')
     act(() => call(step('2'), 'onPressOut', {}))
     expect(onChangeActive).toHaveBeenLastCalledWith({}, -1)
+  })
+
+  // The web grows the item under the pointer over 200ms; a phone grew it at once. The motion driver eases
+  // the transform now, and the system's ask for less motion drops the transition.
+  describe('with the motion driver', () => {
+    beforeEach(configureWithMotion)
+    afterEach(() => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false)
+    })
+
+    const item = () => hostsOf('View').findLast((props) => props.testID === 'item')!
+
+    it('grows the item under the finger over the time of the web, and shrinks it back', () => {
+      renderThemed(<Rating slotProps={{ item: { 'data-testid': 'item' } }} />)
+      expect(painted(item())).toMatchObject({
+        transform: 'scale(1)',
+        transition: 'transform 200ms ease',
+      })
+    })
+
+    it('grows it at once for a user who asked for less motion', async () => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(true)
+      renderThemed(<Rating slotProps={{ item: { 'data-testid': 'item' } }} />)
+      await act(async () => {})
+      expect(painted(item()).transition).toBeUndefined()
+    })
   })
 
   it('follows a controlled value', () => {

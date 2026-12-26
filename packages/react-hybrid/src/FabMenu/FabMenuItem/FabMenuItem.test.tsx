@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react'
 import { createRef, type ReactNode } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { overlay } from '../../../test/overlay'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { FabMenuContext, FabMenuPlaceContext, type FabMenuContextValue } from '../FabMenuContext'
 import { FabMenuItem } from '.'
 

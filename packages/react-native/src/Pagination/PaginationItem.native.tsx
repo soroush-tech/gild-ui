@@ -3,7 +3,7 @@ import { dir } from '@umber-style/rtl'
 import { get, space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { Icon } from '../Icon'
 import { isPaginationEllipsis } from '@gild-ui/shared/styles/Pagination'
 import {
@@ -14,7 +14,7 @@ import {
 } from '@gild-ui/shared/styles/PaginationItem'
 import type { PaginationItemSize } from '@gild-ui/shared/props/PaginationItem'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { PaginationItemProps } from '../../../react/src/Pagination/PaginationItem/PaginationItem.types'
+import type { PaginationItemProps } from '@gild-ui/react-core/Pagination/PaginationItem/PaginationItem.types'
 
 // The phone's PaginationItem, over the same props as the web's: a platform `Pressable`, a button to
 // the screen reader, with the page's text in it or the glyph of a control, and an ellipsis as a text

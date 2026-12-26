@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { MenuItem } from '../../MenuItem'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
+import { MenuItem } from '#src/MenuItem'
 import { Menu } from './Menu'
 
 // Real layout, focus and pointer: where the list lands in the window, and that a click

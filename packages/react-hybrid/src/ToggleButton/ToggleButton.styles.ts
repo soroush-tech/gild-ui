@@ -44,12 +44,7 @@ const toggleButtonState: SharedStyleFunction<StyleTheme, ToggleButtonStyleProps>
 }) => {
   // The shared colours read the theme's palette, text and border colours, the same in both themes'
   // types (only the lengths differ).
-  const colors = toggleButtonColors(
-    theme as unknown as Parameters<typeof toggleButtonColors>[0],
-    color,
-    isSelected,
-    alpha
-  )
+  const colors = toggleButtonColors(theme, color, isSelected, alpha)
   const edge = joinedEdge(groupItem, isSelected ? colors.border : 'transparent')
   return {
     borderColor: colors.border,

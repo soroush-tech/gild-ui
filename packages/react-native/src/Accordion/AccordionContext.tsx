@@ -1,13 +1,7 @@
-import {
-  Children,
-  createContext,
-  isValidElement,
-  useContext,
-  type ReactNode,
-  type SyntheticEvent,
-} from 'react'
+import { createContext, useContext, type ReactNode, type SyntheticEvent } from 'react'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { inTextRuns } from '#src/platform/textRuns'
 
 // The phone's contexts of the Accordion family. The web's accordion gives its parts its state, and its
 // text color cascades to them; a phone's text takes its color from its own element, so the accordion
@@ -64,8 +58,14 @@ const PlainText = styled('span', {
   })
 )
 
-/** The children of a part, a text that is no element put in a platform `Text` of the accordion's color: a phone draws no text outside one. */
+/**
+ * The children of a part, each run of text between its elements put in one platform `Text` of the
+ * accordion's color: a phone draws no text outside one, and a text for each string would stack them in
+ * lines.
+ */
 export const inText = (children: ReactNode, textColor: keyof Theme['text']) =>
-  Children.map(children, (child) =>
-    isValidElement(child) ? child : <PlainText textColor={textColor}>{child}</PlainText>
-  )
+  inTextRuns(children, (text, key) => (
+    <PlainText key={key} textColor={textColor}>
+      {text}
+    </PlainText>
+  ))

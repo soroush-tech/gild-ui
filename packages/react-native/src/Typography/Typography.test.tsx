@@ -3,7 +3,7 @@ import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { Typography } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
@@ -31,14 +31,24 @@ describe('Typography', () => {
     })
   })
 
-  it('turns the letter spacing of a variant from em to points', () => {
+  it('reads the letter spacing of a variant in em against its own size', () => {
     renderThemed(
       <Typography data-testid="text" variant="button">
         Go
       </Typography>
     )
-    // `wide` is 0.05em: 0.8 points at 16 points an em.
-    expect(painted('text').letterSpacing).toBe(0.8)
+    // `wide` is 0.05em of the button's 14 points.
+    expect(painted('text').letterSpacing).toBeCloseTo(0.7)
+  })
+
+  it('leaves half its own size below it with `gutterBottom`', () => {
+    renderThemed(
+      <Typography data-testid="title" variant="h1" gutterBottom>
+        Title
+      </Typography>
+    )
+    // `0.5em` of the variant's 48 points.
+    expect(painted('title').marginBottom).toBe(24)
   })
 
   it('says a heading to the screen reader when it is one', () => {

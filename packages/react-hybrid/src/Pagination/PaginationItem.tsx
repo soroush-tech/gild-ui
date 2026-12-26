@@ -22,7 +22,7 @@ import {
   paginationItemTextStyles,
   type PaginationItemStyleProps,
 } from './PaginationItem.styles'
-import type { PaginationItemProps } from '../../../react/src/Pagination/PaginationItem/PaginationItem.types'
+import type { PaginationItemProps } from '@gild-ui/react-core/Pagination/PaginationItem/PaginationItem.types'
 
 const ItemRoot = styled(BasePressable, {
   name: 'PaginationItem',

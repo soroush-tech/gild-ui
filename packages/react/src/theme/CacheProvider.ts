@@ -5,7 +5,7 @@
 // cache of the configured engine.
 import { createElement } from 'react'
 import { CacheProvider as EngineCacheProvider } from '@umber-style/react'
-import { getEngine } from '../styleEngine'
+import { getEngine } from '@gild-ui/react-core/styleEngine'
 
 type Props = Parameters<typeof EngineCacheProvider>[0]
 

@@ -232,8 +232,12 @@ export function getNumberSyntax(locale?: string, format?: Intl.NumberFormatOptio
     maximumFractionDigits: 1,
   })
   const digitFormat = new Intl.NumberFormat(locale, { useGrouping: false })
+  // The mark is what stands between the two ones of `1.1`. Read from plain `format`, not
+  // `formatToParts`, which Hermes on iOS does not have.
+  const one = digitFormat.format(1)
+  const probed = probe.format(1.1)
   return {
-    decimal: probe.formatToParts(1.1).find((part) => part.type === 'decimal')!.value,
+    decimal: probed.slice(one.length, probed.length - one.length),
     digits: Array.from({ length: 10 }, (_, digit) => digitFormat.format(digit)),
     isPercent: format?.style === 'percent',
   }

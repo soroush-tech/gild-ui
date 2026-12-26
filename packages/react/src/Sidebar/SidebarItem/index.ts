@@ -1,2 +1,2 @@
 export * from './SidebarItem'
-export * from './SidebarItem.types'
+export type * from '@gild-ui/react-core/Sidebar/SidebarItem/SidebarItem.types'

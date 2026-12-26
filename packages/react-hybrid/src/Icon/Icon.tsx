@@ -16,7 +16,7 @@ import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import { iconShapes } from './icons'
 import { iconStyles } from './Icon.styles'
-import type { IconProps } from '../../../react/src/Icon/Icon.types'
+import type { IconProps } from '@gild-ui/react-core/Icon/Icon.types'
 
 const IconRoot = styled(BaseSvg, {
   name: 'Icon',

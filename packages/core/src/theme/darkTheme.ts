@@ -17,14 +17,18 @@ const shadow = { color: '#000000', opacity: 0.4 }
 export const darkTheme: ThemeShape = createTheme(baseTheme, {
   name: 'dark',
   colorScheme: 'dark',
-  // The thumb stays light on any track color.
-  switch: { thumb: '#FFFFFF' },
+  // Checkbox, Radio and Switch: their neutral color, `palette.default.main`'s grey, read on every
+  // surface as text and as a control's line; the thumb of a switch that is off, light on its track.
+  selectionControl: { color: '#B8B8B8', thumb: '#FFFFFF' },
   palette: {
+    // The neutral color: a fill with near-black text, and a text color of its own, read on every surface
+    // and on a 16% tint of itself.
     default: {
-      main: '#424242',
-      light: '#4D4D4D',
-      dark: '#383838',
-      contrastText: '#F2F3F4',
+      main: '#B8B8B8',
+      light: '#C7C7C7',
+      dark: '#A3A3A3',
+      // The light theme's text: a near-black, not pure black.
+      contrastText: '#1A1A1A',
     },
     primary: {
       main: '#E0E0E0',

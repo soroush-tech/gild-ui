@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type ComponentType } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   imageShouldForwardProp,
   imageSources,
@@ -10,7 +10,7 @@ import {
 } from '@gild-ui/shared/styles/Image'
 import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
 import { imageErrorHandler } from '@gild-ui/shared/logic/Image'
-import type { ImageProps } from './Image.types'
+import type { ImageProps } from '@gild-ui/react-core/Image/Image.types'
 
 const StyledImg = styled('img', {
   name: 'Image',

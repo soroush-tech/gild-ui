@@ -1,7 +1,7 @@
 import { isPropValid } from '@umber-style/is-prop-valid/react'
 import { hostKindOf } from './bases'
-import type { WebStyleObject } from 'umber-style/react'
 import type { HybridHost } from '@gild-ui/shared/hybrid/hosts'
+import type { SharedAnyStyleInput, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
 import type { PlatformOptions, ScrollViewAxes } from './types'
 
 // The props each base element of the web takes besides the attributes of its tag: the component's `as`
@@ -22,16 +22,19 @@ const BASE_PROPS: Record<HybridHost, ReadonlySet<string>> = {
 const anyProp = () => true
 
 /** What `lines` draws: one line with an ellipsis, or a clamp of several. */
-const clamp = ({ lines }: { lines?: number }): WebStyleObject | null => {
+const clamp = ({ lines }: { lines?: number }): SharedStyleObject | null => {
   if (lines === undefined) return null
-  if (lines === 1) return { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
-  // A clamp of lines works in every browser only on the prefixed box, a value the engine's types do not list.
+  if (lines === 1)
+    return { web: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }
+  // A clamp of lines works in every browser only on the prefixed box.
   return {
-    overflow: 'hidden',
-    display: '-webkit-box',
-    WebkitBoxOrient: 'vertical',
-    WebkitLineClamp: lines,
-  } as unknown as WebStyleObject
+    web: {
+      overflow: 'hidden',
+      display: '-webkit-box',
+      WebkitBoxOrient: 'vertical',
+      WebkitLineClamp: lines,
+    },
+  }
 }
 
 /** The overflow of each way a scroll view scrolls, and the platform's scrollbar hidden on request. */
@@ -43,16 +46,18 @@ const scrolls = ({
   horizontal?: boolean
   axes?: ScrollViewAxes
   hidesScrollbar?: boolean
-}): WebStyleObject => ({
-  overflowX: axes === 'y' ? 'hidden' : 'auto',
-  overflowY: axes === 'x' ? 'hidden' : 'auto',
-  ...(hidesScrollbar && { scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }),
+}): SharedStyleObject => ({
+  web: {
+    overflowX: axes === 'y' ? 'hidden' : 'auto',
+    overflowY: axes === 'x' ? 'hidden' : 'auto',
+    ...(hidesScrollbar && { scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }),
+  },
 })
 
 // The styles of a base element of the web, which renders its element unstyled: a class of the engine
 // that a styled element is given is written again, among the overrides, so `styled` writes these first,
 // in the component's own rule.
-const OWN_STYLES: Partial<Record<HybridHost, readonly unknown[]>> = {
+const OWN_STYLES: Partial<Record<HybridHost, readonly SharedAnyStyleInput<StyleTheme>[]>> = {
   text: [clamp],
   scrollView: [scrolls],
 }

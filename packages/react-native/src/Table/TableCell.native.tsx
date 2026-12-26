@@ -1,11 +1,12 @@
-import { Children, useContext, type ComponentType, type ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { border, space, system, typography } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { TableContext } from '../../../react/src/Table/TableContext'
-import { TableSectionContext } from '../../../react/src/Table/TableSectionContext'
+import { inTextRuns } from '../platform/textRuns'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
+import { TableSectionContext } from '@gild-ui/react-core/Table/TableSectionContext'
 import {
   resolveTableCell,
   tableCellShouldForwardProp,
@@ -15,7 +16,7 @@ import {
 } from '@gild-ui/shared/styles/TableCell'
 import type { TableAlign } from '@gild-ui/shared/props/Table'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import type { TableCellProps } from '../../../react/src/Table/TableCell/TableCell.types'
+import type { TableCellProps } from '@gild-ui/react-core/Table/TableCell/TableCell.types'
 import { TableLookContext, TableToneContext } from './TableLook'
 
 // The phone's TableCell, over the same props as the web's: a view in its row, a column header, a row
@@ -33,9 +34,11 @@ const justify: Record<TableAlign, string> = {
 }
 
 interface CellRootProps extends TableCellStyleProps {
+  /** Its sort, to the screen reader. */
+  accessibilityValue?: { text: string }
   span: number
   align: TableAlign
-  dividerColor: string
+  dividerColor?: string
 }
 
 const ownProps = new Set(['span', 'align', 'dividerColor'])
@@ -70,7 +73,7 @@ const CellRoot = styled('td', {
     borderBottomColor: dividerColor,
     ...(isSticky && { backgroundColor: tableCellStickyBackground(theme) }),
   }
-}) as unknown as ComponentType<Record<string, unknown>>
+})
 
 interface CellTextProps {
   theme: StyleTheme
@@ -84,7 +87,7 @@ interface CellTextProps {
 const CellText = styled('span', {
   label: 'TableCellText',
   shouldForwardProp: (prop: string) => !['sizeToken', 'isHead', 'align', 'tone'].includes(prop),
-})<Omit<CellTextProps, 'theme'>>(
+})<Omit<CellTextProps, 'theme'> & { numberOfLines?: number }>(
   ({ theme, sizeToken, isHead, align, tone }: CellTextProps) => ({
     flexShrink: 1,
     fontSize: theme.fontSizes[theme.sizes[sizeToken].fontSize],
@@ -94,7 +97,7 @@ const CellText = styled('span', {
     ...(tone !== undefined && { color: tone }),
   }),
   typography
-) as unknown as ComponentType<Record<string, unknown>>
+)
 
 /** The names of the typography props, which go to the text. */
 const typographyNames = new Set<string>(typography.propNames)
@@ -131,7 +134,7 @@ export function TableCell({
   className,
   ...rest
 }: Readonly<TableCellProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const section = useContext(TableSectionContext)
   const table = useContext(TableContext)
   const look = useContext(TableLookContext)
@@ -148,8 +151,9 @@ export function TableCell({
   const [textProps, viewProps] = splitTypography(rest)
   let role = 'cell'
   if (cell.isHead) role = cell.scope === 'row' ? 'rowheader' : 'columnheader'
-  const text = (content: ReactNode) => (
+  const text = (content: ReactNode, key: string) => (
     <CellText
+      key={key}
       sizeToken={sizeToken}
       isHead={cell.isHead}
       align={resolvedAlign}
@@ -173,9 +177,8 @@ export function TableCell({
       {...viewProps}
       {...mergeOverrides({ style, className })}
     >
-      {Children.map(children, (child) =>
-        typeof child === 'string' || typeof child === 'number' ? text(child) : child
-      )}
+      {/* Each run of text in one text: a text for each string would stack them in lines. */}
+      {inTextRuns(children, text)}
     </CellRoot>
   )
 }

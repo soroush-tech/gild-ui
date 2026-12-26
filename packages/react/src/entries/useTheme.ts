@@ -1,1 +1,1 @@
-export { useTheme } from '../styleEngine'
+export { useTheme } from '@gild-ui/react-core/styleEngine'

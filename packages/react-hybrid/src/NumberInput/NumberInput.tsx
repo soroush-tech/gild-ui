@@ -57,8 +57,8 @@ import {
   type NumberInputToneProps,
 } from './NumberInput.styles'
 import { useHoldRepeat } from './useHoldRepeat'
-import { useNumberInput } from '../../../react/src/NumberInput/hooks/useNumberInput'
-import type { NumberInputProps } from '../../../react/src/NumberInput/NumberInput.types'
+import { useNumberInput } from '@gild-ui/react-core/NumberInput/hooks/useNumberInput'
+import type { NumberInputProps } from '@gild-ui/react-core/NumberInput/NumberInput.types'
 
 // The frame: the visible box with the border, which a phone tells of the field's focus (`focused`).
 const NumberInputRoot = styled(BaseView, {

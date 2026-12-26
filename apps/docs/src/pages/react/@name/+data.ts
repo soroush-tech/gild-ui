@@ -1,7 +1,7 @@
 import type { PageContext } from 'vike/types'
-import { entryGuides } from 'src/common/nav'
-import { componentOfRoute } from 'src/common/componentPage'
-import { socialMeta, type HeadMeta } from 'src/renderer/head'
+import { entryGuides } from '#src/common/nav'
+import { componentOfRoute } from '#src/common/componentPage'
+import { socialMeta, type HeadMeta } from '#src/renderer/head'
 
 export function data({ routeParams }: PageContext): HeadMeta {
   if (routeParams.name in entryGuides) {

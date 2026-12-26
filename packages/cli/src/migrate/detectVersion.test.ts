@@ -28,6 +28,23 @@ describe('detectAppVersion', () => {
     })
   })
 
+  it('says to install first when node_modules holds a later line of releases than package.json asks for', () => {
+    const root = createTestApp({
+      ...installed('@test/a', '0.4.0-alpha.2'),
+      'pnpm-lock.yaml': '',
+    })
+    expect(detectAppVersion(root, { dependencies: { '@test/a': '^0.3.0' } }, PACKAGES)).toBe(
+      'package.json asks for @test/a ^0.3.0, but node_modules holds 0.4.0-alpha.2: migrate moves the app from what package.json says, and the install is not that. Run your install (pnpm install) first, then run migrate again.'
+    )
+    // A later version on the same line agrees: below 1.0, the same minor.
+    expect(
+      detectAppVersion(root, { dependencies: { '@test/a': '^0.4.0-alpha.1' } }, PACKAGES)
+    ).toEqual({
+      package: '@test/a',
+      version: '0.4.0-alpha.2',
+    })
+  })
+
   it('takes the installed version when the range names none', () => {
     const root = createTestApp(installed('@test/a', '1.4.0'))
     expect(detectAppVersion(root, { dependencies: { '@test/a': 'latest' } }, PACKAGES)).toEqual({
@@ -136,6 +153,15 @@ describe('detectStart', () => {
     expect(
       startOver({ '.gitignore': 'old/\n', 'old/a.ts': "import { z } from '@test/z'\n" })
     ).toMatchObject({ package: '@test/a' })
+  })
+
+  it('stops on any package of the steps whose install is ahead of package.json, before choosing a step', () => {
+    const root = createTestApp(installed('@test/b', '4.0.0'))
+    expect(
+      detectStart(root, { dependencies: { '@test/z': '^1.0.0', '@test/b': '^3.0.0' } }, STEPS)
+    ).toBe(
+      'package.json asks for @test/b ^3.0.0, but node_modules holds 4.0.0: migrate moves the app from what package.json says, and the install is not that. Run your install (npm install) first, then run migrate again.'
+    )
   })
 
   it('falls back to the newest package the app lists when no step starts from it', () => {

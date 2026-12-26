@@ -59,7 +59,7 @@ export const States: Story = {
           ] as const
         ).map(({ label, props }) =>
           captionRow(label, '8rem', 3, () => [
-            h(TextInput, { color: 'primary', fullWidth: true, ...props }),
+            h(TextInput, { color: 'primary', fullWidth: true, 'aria-label': label, ...props }),
           ])
         )
       ),

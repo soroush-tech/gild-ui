@@ -5,12 +5,15 @@ import { describe, expect, it } from 'vitest'
 import { createTestApp, VITE_ROOT } from '../testApp'
 import {
   detectPackageManager,
+  findFramework,
   findInstalledVersion,
+  findPackageVersion,
   findReactVersion,
   findRootFiles,
   findPackageFolder,
   findUnsupportedFramework,
   isHybridApp,
+  isNextApp,
   getDependency,
   isWorkspaceRoot,
   listAppFiles,
@@ -103,6 +106,18 @@ describe('findReactVersion', () => {
     expect(findReactVersion(root, { devDependencies: { react: '17' } })).toBe('17.0.0')
     expect(findReactVersion(root, { dependencies: { react: 'latest' } })).toBeUndefined()
     expect(findReactVersion(root, {})).toBeUndefined()
+  })
+})
+
+describe('findPackageVersion', () => {
+  it("reads any package's installed version, else the lowest of its range", () => {
+    const root = createTestApp({
+      'node_modules/next/package.json': JSON.stringify({ name: 'next', version: '16.5.3' }),
+    })
+    expect(findPackageVersion(root, { dependencies: { next: '^16.0.0' } }, 'next')).toBe('16.5.3')
+    expect(findPackageVersion(createTestApp(), { dependencies: { next: '^15.3' } }, 'next')).toBe(
+      '15.3.0'
+    )
   })
 })
 
@@ -216,13 +231,23 @@ describe('listAppFiles', () => {
 
 describe('findUnsupportedFramework', () => {
   it('names a framework init does not set up yet', () => {
-    expect(findUnsupportedFramework({ dependencies: { next: '15.0.0' } })).toBe('Next.js')
+    expect(findUnsupportedFramework({ dependencies: { vike: '0.4.270' } })).toBe('Vike')
     expect(findUnsupportedFramework({ devDependencies: { '@react-router/dev': '7.0.0' } })).toBe(
       'React Router in framework mode'
     )
     expect(
       findUnsupportedFramework({ dependencies: { react: '19.0.0', vite: '7.0.0' } })
     ).toBeUndefined()
+  })
+})
+
+describe('isNextApp', () => {
+  it('takes an app with next, which init sets up, and names no framework init refuses', () => {
+    expect(isNextApp({ dependencies: { next: '16.5.3' } })).toBe(true)
+    expect(findUnsupportedFramework({ dependencies: { next: '16.5.3' } })).toBeUndefined()
+    expect(findFramework({ dependencies: { next: '16.5.3' } })).toEqual(['next', 'Next.js'])
+    expect(isNextApp({ dependencies: { vike: '0.4.270' } })).toBe(false)
+    expect(isNextApp({})).toBe(false)
   })
 })
 

@@ -86,9 +86,17 @@ export interface ThemeSkeleton {
   base: string
   highlight: string
 }
-/** Switch control tokens. The thumb stays light in both modes so it reads on any track. */
-export interface ThemeSwitch {
-  /** Thumb fill. Its elevation shadow composites from `theme.shadow.color`. */
+/**
+ * The tokens Checkbox, Radio and Switch share - the selection controls, which a user checks, chooses
+ * or turns on.
+ */
+export interface ThemeSelectionControl {
+  /**
+   * The neutral color the three draw with no `color` of their own (and no `defaults.neutralColor`):
+   * a Checkbox's and a Radio's box or ring and mark, and the label of all three.
+   */
+  color: string
+  /** The thumb of a Switch that is off. Its elevation shadow composites from `theme.shadow.color`. */
   thumb: string
 }
 /**
@@ -163,13 +171,17 @@ export interface ThemeLineHeights {
   relaxed: number
   loose: number
 }
+/**
+ * Each step a length in em (`em(0.05)`, `'0.05em'`), a share of the text's own size on the web and on a phone,
+ * or in px (`px(1)`, `'1px'`), a number of points on a phone.
+ */
 export interface ThemeLetterSpacings {
-  tighter: string
-  tight: string
-  normal: string
-  wide: string
-  wider: string
-  widest: string
+  tighter: `${number}em` | `${number}px`
+  tight: `${number}em` | `${number}px`
+  normal: `${number}em` | `${number}px`
+  wide: `${number}em` | `${number}px`
+  wider: `${number}em` | `${number}px`
+  widest: `${number}em` | `${number}px`
 }
 export interface ThemeSpace {
   /** The keyword, not a length: a phone keeps it as `auto` too. */
@@ -210,9 +222,10 @@ export interface ThemeSizes {
 /**
  * Square glyph dimension per density key - Icon token sizes and the
  * Checkbox/Radio glyphs. Mapped over `ThemeSizes` so augmenting a size key
- * forces the matching icon size to be supplied.
+ * forces the matching icon size to be supplied. A length in px or rem, written with `px()` or `rem()`:
+ * a phone reads it as a number.
  */
-export type ThemeIconSizes = { [K in keyof ThemeSizes]: string }
+export type ThemeIconSizes = { [K in keyof ThemeSizes]: `${number}px` | `${number}rem` }
 /** The default breakpoint names - Material 3's window classes. */
 export interface DefaultBreakpoints {
   /** compact: 0-599px - the base, applies everywhere until `sm` overrides it. */
@@ -363,7 +376,10 @@ export interface ThemeDefaults {
   compactSize?: keyof ThemeSizes
   /** Accent palette color (buttons, links, progress, pagination...). Fallback: `'primary'`. */
   color?: keyof ThemePalette
-  /** Neutral palette color for toggle controls (checkbox, radio, switch...). Fallback: `'default'`. */
+  /**
+   * Neutral palette color for toggle controls (checkbox, radio, switch, toggle button). Fallback:
+   * `'default'` - for the color of a Checkbox, a Radio and a Switch's label, `selectionControl.color`.
+   */
   neutralColor?: keyof ThemePalette
   /** Body text color. Fallback: `'initial'`. */
   textColor?: keyof ThemeText

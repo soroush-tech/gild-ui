@@ -4,7 +4,7 @@ import { darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { call, finger, hostProps, hostsOf, Linking, painted } from '../../vitest.react-native'
+import { call, finger, hostProps, hostsOf, Linking, painted } from '#root/vitest.react-native'
 import { Sidebar, SidebarItem } from '.'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))
@@ -47,6 +47,22 @@ describe('SidebarItem', () => {
     })
     expect(document.body.textContent).toBe('')
     expect(glyphTone()).toBe(darkTheme.text.primary)
+  })
+
+  it("draws its glyph at the icon's size, in a rail and stacked", () => {
+    renderThemed(
+      <>
+        <SidebarItem icon="home" label="Home" />
+        <Sidebar aria-label="Stacked" layout="stacked">
+          <SidebarItem icon="search" label="Search" />
+        </Sidebar>
+      </>
+    )
+    const boxes = hostsOf('View').filter((view) => view['aria-hidden'] === true)
+    expect(boxes.map((box) => painted(box))).toEqual([
+      expect.objectContaining({ width: 20, height: 20, flexShrink: 0 }),
+      expect.objectContaining({ width: 24, height: 24, flexShrink: 0 }),
+    ])
   })
 
   it('shows its label, or its content, away from the anchored edge in an open rail', () => {

@@ -6,7 +6,7 @@ import { configure } from './engine/configure'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
-import { styled } from './style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 const brand = createTheme(darkTheme, { palette: { primary: { main: '#0a7a5a' } } })
 beforeAll(() => {

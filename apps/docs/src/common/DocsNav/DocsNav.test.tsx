@@ -4,9 +4,9 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import type { PageContext as VikePageContext } from 'vike/types'
 import { ThemeProvider } from '@gild-ui/react'
-import { PageContext } from 'src/common/PageContext'
-import { componentCategories } from 'src/common/nav'
-import { dark } from 'src/theme/themes'
+import { PageContext } from '#src/common/PageContext'
+import { componentCategories } from '#src/common/nav'
+import { dark } from '#src/theme/themes'
 import { DocsNav } from './DocsNav'
 
 const renderNav = (urlPathname: string) => {

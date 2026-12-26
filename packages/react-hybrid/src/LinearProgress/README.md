@@ -19,11 +19,13 @@ The props, slots (`root`, `track`, `dash`, `bar`, `traveler`, `segment`, `second
   (`Loading`) and, when determinate, `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Each part is a
   view, styled through its slot.
 - The bars move as the web's do, on the motion driver of `configure({ animated })`: the indeterminate and
-  query bars, the spinning segment, and a new value or buffer, which eases the width of its bar. Without the
-  driver nothing moves, and the engine warns in development that the move is dropped. A user who asked for
-  less motion sees them stand still.
-- A value is the width of its bar (the web shifts a bar as wide as the track); the buffer bar is as wide as
-  `valueBuffer`.
+  query bars, the spinning segment, and a new value or buffer, which eases the transform of its bar.
+  Without the driver nothing moves, and the engine warns in development that the move is dropped. A user
+  who asked for less motion sees them stand still.
+- A bar of a value is as wide as the track and scaled to the value from the track's start edge (`scaleX`; the
+  web shifts it), so a new value lays nothing out again on a frame: from the right in a right-to-left app
+  that swaps left and right, as a bar of its width grew. The buffer bar is scaled to `valueBuffer` the same
+  way. With `disableTransition` both follow their value at once, on the web and on a phone.
 - A phone has no `currentColor`: each part is painted with the colour of the palette, and `inherit` is the
   colour its frame gives its content (a button's text colour), else `theme.text.initial`.
 - The dotted, moving edge of a buffer (a gradient on the web) is the faint track, under the `dash` slot.

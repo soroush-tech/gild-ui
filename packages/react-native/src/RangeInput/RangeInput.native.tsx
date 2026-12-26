@@ -20,10 +20,10 @@ import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/Range
 import { clamp } from '@gild-ui/core/utils'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useFormControl } from '../../../react/src/FormControl/useFormControl'
-import type { RangeInputProps } from '../../../react/src/RangeInput/RangeInput.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
+import type { RangeInputProps } from '@gild-ui/react-core/RangeInput/RangeInput.types'
 
 // The phone's RangeInput, over the same props as the web's: a view as long as its room - and, along a
 // column, 12rem high - with a rail, a track, the marks and their labels, and a round thumb for each
@@ -217,6 +217,12 @@ const RangeInputThumb = styled('div', {
     height: thumb,
     borderRadius: thumb / 2,
     backgroundColor: main,
+    // Its value label is laid out from a row, centred on it. In a column the layout engine (Yoga) keeps
+    // an absolute child no wider than the column: the label was as narrow as the thumb's inside, its
+    // padding took all of it, and its number had no room. From a row it is as wide as its text.
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
     // The ring of the pressed thumb: the web's shadow, as a border of its tint.
     ...(isActive ? { borderWidth: theme.space[1], borderColor: alpha(main, 0.2) } : {}),
     ...(isLifted ? { zIndex: 1 } : {}),
@@ -246,9 +252,10 @@ const RangeInputValueLabel = styled('div', {
     paddingHorizontal: theme.space[1],
     borderRadius: theme.radii.sm,
     backgroundColor: theme.palette[color].main,
+    // Centred on the thumb by the thumb's row (`justifyContent` across it, `alignItems` down it).
     ...(orientation === 'vertical'
       ? { start: '100%', marginStart: theme.space[1] }
-      : { bottom: '100%', marginBottom: theme.space[1], alignSelf: 'center' }),
+      : { bottom: '100%', marginBottom: theme.space[1] }),
   })
 )
 

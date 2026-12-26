@@ -1,6 +1,6 @@
 import type { CheckboxColor, CheckboxSize } from '@gild-ui/shared/props/Checkbox'
 import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
-import type { StyleTheme as SharedStyleTheme, Theme } from '@gild-ui/shared/theme/themes'
+import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   transition,
   type SharedStyleFunction,
@@ -31,9 +31,9 @@ export interface ControlLabelStyleProps {
   textColor?: keyof Theme['text']
 }
 
-/** The color of a control: the label's grey for the neutral color, else the palette's `main`. */
+/** The color of a control: a palette color's `main`, else the theme's `selectionControl.color`. */
 export const controlTone = (theme: StyleTheme, color: CheckboxColor | undefined): string =>
-  selectionColor(theme as unknown as SharedStyleTheme, color)
+  selectionColor(theme, color)
 
 const hidden = { display: 'none' } as const
 

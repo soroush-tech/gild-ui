@@ -2,7 +2,6 @@ import type { Preview } from '@storybook/react-vite'
 import { ThemeProvider } from '@gild-ui/react/ThemeProvider'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { Global } from '@gild-ui/react/Global'
-import type { StyleTheme } from '@gild-ui/react'
 import { configure, globalStyles, rtl } from '@gild-ui/react/engine'
 import { css } from '@gild-ui/react/css'
 import { PageDirection } from './PageDirection'
@@ -68,15 +67,6 @@ const storyFrame = (selector: string, color: string) => () =>
       background: ${color};
     }
   `
-
-// Font-family is consumer policy, not part of the package's reset - the site loads the
-// webfonts itself. Here only the family is applied, so text falls back to the generic
-// stack in `theme.fonts`, which is exactly what an unstyled consumer gets.
-const fontFamily = (theme: StyleTheme) => css`
-  html {
-    font-family: ${theme.fonts.body};
-  }
-`
 
 const preview: Preview = {
   parameters: {
@@ -153,9 +143,7 @@ const preview: Preview = {
       return (
         <PageDirection dir={globals.direction === 'rtl' ? 'rtl' : 'ltr'}>
           <ThemeProvider theme={theme}>
-            <Global
-              styles={[fontFamily, globalStyles, storyFrame(frame, theme.background.default)]}
-            />
+            <Global styles={[globalStyles, storyFrame(frame, theme.background.default)]} />
             <Story />
           </ThemeProvider>
         </PageDirection>

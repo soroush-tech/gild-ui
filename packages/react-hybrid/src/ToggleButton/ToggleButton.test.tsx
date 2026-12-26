@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { probe } from '../../test/probe'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { probe } from '#root/test/probe'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { useColorScope } from '../base'
 import { ButtonGroup } from '../ButtonGroup'
@@ -94,6 +94,18 @@ describe('ToggleButton', () => {
       platform.select<unknown>({ web: true, native: expect.not.stringMatching(String(fill)) })
     )
     expect(fill).toMatch(/^(rgba|color)\(/)
+  })
+
+  it('writes a selected toggle in the neutral colour in that colour', () => {
+    const tone = probe(useColorScope)
+    renderThemed(
+      <ToggleButton data-testid="toggle" value="bold" isSelected>
+        Bold
+        <tone.Probe />
+      </ToggleButton>
+    )
+    expect(platform.painted('toggle').borderColor).toBe(lower(darkTheme.palette.default.main))
+    expect(textColor('toggle', tone.last())).toBe(lower(darkTheme.palette.default.main))
   })
 
   it('shows no stronger fill while it is disabled', () => {

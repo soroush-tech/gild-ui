@@ -1,9 +1,9 @@
 import { useState, type ComponentType } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../Button'
-import { Typography } from '../Typography'
-import { View } from '../View'
-import { StyleSheet } from '../style/styled'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { View } from '@gild-ui/react-core/View'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
 import {
   popoverArgTypes,
   popoverArgs,

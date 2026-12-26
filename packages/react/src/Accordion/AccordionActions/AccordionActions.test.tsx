@@ -1,14 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from '../AccordionSummary'
 import { AccordionActions } from './AccordionActions'
-import { themeWith } from '../../utils/test/themeWith'
-import { rootCases } from '../../utils/test/rootCases'
+import { themeWith } from '#src/utils/test/themeWith'
+import { rootCases } from '#src/utils/test/rootCases'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {

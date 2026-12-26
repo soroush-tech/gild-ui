@@ -11,11 +11,11 @@ import {
   alertShouldForwardProp,
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
-import { styled } from '../../styled'
-import { declare } from '../../props'
-import { mergeOverrides } from '../../overrides'
-import { useDefaultProps } from '../../useDefaultProps'
-import { Icon } from '../../Icon'
+import { styled } from '#src/styled'
+import { declare } from '#src/props'
+import { mergeOverrides } from '#src/overrides'
+import { useDefaultProps } from '#src/useDefaultProps'
+import { Icon } from '#src/Icon'
 import type { AlertProps, AlertSlots } from './Alert.types'
 
 const AlertRoot = styled('div', {

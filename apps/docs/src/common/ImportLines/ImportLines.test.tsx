@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { renderWithTheme } from 'src/test/utils/wrapper'
-import { allComponents, componentImportLine, hookImportLine } from 'src/common/nav'
+import { renderWithTheme } from '#src/test/utils/wrapper'
+import { allComponents, componentImportLine, hookImportLine } from '#src/common/nav'
 import { ImportLines } from './ImportLines'
 
 describe('ImportLines', () => {

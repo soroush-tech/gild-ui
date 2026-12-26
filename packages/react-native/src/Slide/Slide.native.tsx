@@ -1,12 +1,11 @@
 import { transition } from '@umber-style/motion'
 import { Dimensions, View } from 'react-native'
 import { styled } from '@umber-style/react-native'
-import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import type { SlideDirection } from '@gild-ui/shared/props/Slide'
 import { slideStyles } from '@gild-ui/shared/styles/Slide'
 import { isTransitionIn, type TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
-import type { SlideProps } from '../../../react/src/Slide/Slide'
-import { toNative } from '../transition/motion'
+import type { SlideProps } from '@gild-ui/react-core/Slide/Slide.types'
+import { toNative, transitionViewShouldForwardProp } from '../transition/motion'
 import { TransitionView } from '../transition/TransitionView'
 
 // The phone's Slide, over the same props as the web's: a `View` around the child that the motion
@@ -30,7 +29,13 @@ const outOf = (direction: SlideDirection, { width, height }: WindowSize) => {
 
 const SlideRoot = styled(View, {
   name: 'Slide',
-  shouldForwardProp: createShouldForwardProp(['status', 'duration', 'easing', 'direction', 'size']),
+  shouldForwardProp: transitionViewShouldForwardProp([
+    'status',
+    'duration',
+    'easing',
+    'direction',
+    'size',
+  ]),
 })(
   transition({ property: 'transform', duration: 0 }),
   ({

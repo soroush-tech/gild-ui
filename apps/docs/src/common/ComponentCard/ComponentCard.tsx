@@ -3,8 +3,8 @@ import { Flex } from '@gild-ui/react/Flex'
 import { Link } from '@gild-ui/react/Link'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { sectionPath } from 'src/common/sectionPath'
-import { componentPagePath, type ComponentNavItem } from 'src/common/nav'
+import { sectionPath } from '#src/common/sectionPath'
+import { componentPagePath, type ComponentNavItem } from '#src/common/nav'
 import { ComponentIllustration } from './ComponentIllustration'
 
 /** One component of the components page: its drawing on a tile, its name under it, a link to its page. */

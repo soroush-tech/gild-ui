@@ -1,1 +1,1 @@
-export { withStyle } from '../styleEngine'
+export { withStyle } from '@gild-ui/react-core/styleEngine'

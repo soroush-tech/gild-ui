@@ -11,5 +11,6 @@ const theme = useTheme()
 
 ## On a phone
 
-The lengths of the theme are numbers (`theme.space[2]` is `16`, not `'16px'`), and a letter spacing in
-`em` is points; the type is the theme as the app wrote it.
+The lengths of the theme are numbers (`theme.space[2]` is `16`, not `'16px'`); a letter spacing in `em`
+is its text (`'0.05em'`), which a styled component reads against its font size. The type is the theme
+as the app wrote it.

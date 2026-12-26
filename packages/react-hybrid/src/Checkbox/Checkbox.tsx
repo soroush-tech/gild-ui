@@ -26,7 +26,7 @@ import {
   type ControlRootStyleProps,
 } from './Checkbox.styles'
 import { Box, CheckMark, Dash, Mark } from './marks'
-import type { CheckboxProps } from '../../../react/src/Checkbox/Checkbox.types'
+import type { CheckboxProps } from '@gild-ui/react-core/Checkbox/Checkbox.types'
 
 // The root keeps its look props off the element, but `disabled`, which the control reads.
 const CheckboxRoot = styled(ControlRoot, {

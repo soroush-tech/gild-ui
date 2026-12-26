@@ -3,7 +3,7 @@
 import { useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import { MenuListSlot } from '../Menu/MenuListSlot'
 import { MenuPaper } from '../Menu/MenuPaper'
-import { MenuContext, useMenuContext } from '../Menu/MenuContext'
+import { MenuContext, useMenuContext } from '@gild-ui/react-core/Menu/MenuContext'
 import { useMenuPlacement } from '../Menu/hooks/useMenuPlacement'
 import { flipMenuAlign } from '@gild-ui/shared/dom/menu'
 

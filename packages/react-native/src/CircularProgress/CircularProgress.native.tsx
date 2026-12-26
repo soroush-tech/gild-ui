@@ -1,9 +1,10 @@
 import type { ComponentType } from 'react'
+import { transition } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
 import { Circle, Svg } from '../platform/svg'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import {
   CIRCULAR_PROGRESS_SIZE,
   CIRCULAR_PROGRESS_THICKNESS,
@@ -13,7 +14,7 @@ import {
   circularProgressShouldForwardProp,
   circularProgressSystemProps,
 } from '@gild-ui/shared/styles/CircularProgress'
-import type { CircularProgressProps } from '../../../react/src/CircularProgress/CircularProgress.types'
+import type { CircularProgressProps } from '@gild-ui/react-core/CircularProgress/CircularProgress.types'
 
 // The phone's CircularProgress, over the same props as the web's: a view of its size that turns with
 // the motion driver, as the web's turns, and the ring drawn in it. A phone has no `currentColor`: the
@@ -32,9 +33,13 @@ const CircularProgressRoot = styled('div', {
   label: 'CircularProgress',
   shouldForwardProp: circularProgressShouldForwardProp,
   systemProps: circularProgressSystemProps,
-})<CircularProgressProps>(sizeStyle, circularProgressRotation) as ComponentType<
-  Record<string, unknown>
->
+})<CircularProgressProps>(
+  // A motion key named in an object style: the binding draws an animated view from the first render,
+  // so the turn, a style of the props, does not mount the ring again.
+  transition({ property: 'none', duration: 0 }),
+  sizeStyle,
+  circularProgressRotation
+) as ComponentType<Record<string, unknown>>
 
 export function CircularProgress({
   variant = 'indeterminate',
@@ -45,6 +50,8 @@ export function CircularProgress({
   min = 0,
   max = 100,
   disableShrink: _disableShrink,
+  // A phone draws the arc of a value at once already: it has no transition to turn off.
+  disableTransition: _disableTransition,
   spinning = false,
   easing = 'linear',
   showTrack = false,

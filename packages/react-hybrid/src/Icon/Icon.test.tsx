@@ -1,8 +1,8 @@
 import { darkTheme } from '@gild-ui/core/theme'
 import { ColorScope } from '../base/ColorScope'
-import { drawing } from '../../test/drawing'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { drawing } from '#root/test/drawing'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { Icon, icons, type IconName } from '.'
 

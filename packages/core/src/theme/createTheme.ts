@@ -107,7 +107,7 @@ type ColorsToSet<T> = T extends ThemeColors
  *
  * - On a theme with colors (`lightTheme`, `darkTheme`) any part may be set. On `baseTheme`, which has
  *   none, every color group must be set in full (`palette` with each of its colors, `background`,
- *   `text`, `border`, `skeleton`, `switch`, `shadow`, `shadows`, `colorScheme`, `logoFilter`,
+ *   `text`, `border`, `skeleton`, `selectionControl`, `shadow`, `shadows`, `colorScheme`, `logoFilter`,
  *   `portraitBlend`); the types name a group left out.
  * - Recurses only where both sides are plain objects; arrays (`shadows`,
  *   `fontSizes`) and functions replace wholesale.
@@ -124,15 +124,20 @@ export const createTheme = <
   base: T,
   overrides: O
 ): ThemeMerge<WithColors<T>, O> => {
-  const theme = deepMerge(
-    base as unknown as Record<string, unknown>,
-    overrides as Record<string, unknown>
-  ) as unknown as ThemeMerge<WithColors<T>, O>
-  return withHelpers(theme as unknown as ThemeShape) as unknown as ThemeMerge<WithColors<T>, O>
+  // The one assertion: the runtime merges key by key, as `ThemeMerge` describes, which the compiler
+  // cannot follow through the records `deepMerge` works on.
+  return withHelpers(deepMerge(base, overrides)) as ThemeMerge<WithColors<T>, O>
 }
 
+/** A scale of breakpoints as a theme sets it: sizes, with no query helpers (`up`, ...) yet. */
+const isBareScale = (value: unknown): value is Record<string, string> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !('up' in value) &&
+  Object.values(value).every((size) => typeof size === 'string')
+
 /** A theme whose `breakpoints` carry the query helpers - added when a hand-built theme lacks them. */
-const withHelpers = <T extends ThemeShape>(theme: T): T =>
-  theme.breakpoints && !('up' in theme.breakpoints)
-    ? ({ ...theme, breakpoints: withBreakpointHelpers(theme.breakpoints) } as T)
+const withHelpers = (theme: Record<string, unknown>): Record<string, unknown> =>
+  isBareScale(theme.breakpoints)
+    ? { ...theme, breakpoints: withBreakpointHelpers(theme.breakpoints) }
     : theme

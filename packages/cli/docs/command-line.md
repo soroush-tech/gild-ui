@@ -2,8 +2,8 @@
 
 `@gild-ui/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
 three commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
-providers and a few pages in place - `init` sets Gild UI up in an existing React app, and
-`migrate` moves an app to the latest version.
+providers and a few pages in place - `init` sets Gild UI up in an existing React app, a Next.js app
+of the App Router among them, and `migrate` moves an app to the latest version.
 
 ```sh
 npx @gild-ui/cli create my-app
@@ -15,8 +15,8 @@ Each shows every change first, and writes nothing until you say yes. `--help` af
 lists its options. In PowerShell, quote the package name, since `@` starts a splat there:
 `npx '@gild-ui/cli' create my-app`.
 
-The command line is released with Gild UI, at its version: `@gild-ui/cli` 0.3.0 is the one of Gild
-UI 0.3.0, and `npx @gild-ui/cli` runs the latest. Up to 0.3.2 it was published as
+The command line is released with Gild UI, at its version: `@gild-ui/cli` 0.4.0 is the one of Gild
+UI 0.4.0, and `npx @gild-ui/cli` runs the latest. Up to 0.3.2 it was published as
 `@soroush.design/cli`, with versions of its own; its bin, `soroush-design`, is the same, so a script
 that calls the bin keeps working, and `migrate` moves an app's own dependency on it.
 
@@ -38,10 +38,10 @@ arrow keys:
    `pnpm dlx`, `yarn dlx`, `bunx`). One you pick must be installed.
 3. The repository: a workspace (recommended) or the app alone - see below.
 4. The rendering: isomorphic, SSR, SSG or SPA - see below.
-5. The framework: Vike (recommended) or Astro, of the ones that render as picked; an SPA is
-   React Router's, so it asks nothing - see below.
+5. The framework: Vike (recommended), Astro or Next.js, of the ones that render as picked; an SPA
+   is React Router's, so it asks nothing - see below.
 6. The libraries, by job - see below: one for data fetching, one for state management (each, or
-   none), then the rest, toggled with space. An SSG app is offered none.
+   none), then the rest, toggled with space. An SSG app and a Next.js app are offered none.
 7. The default color scheme: light or dark.
 8. Whether to add the sample data pages.
 
@@ -55,7 +55,7 @@ it takes the new app away. Ctrl+C at a question stops it with nothing written.
 | `-y`, `--yes`        | Create without asking: TypeScript, a workspace, isomorphic, light |
 | `--dry-run`          | Show the files and exit                                           |
 | `--title <text>`     | What the app's pages call it: the name when not given             |
-| `--framework <name>` | `vike` (the default), `astro` or `react-router`                   |
+| `--framework <name>` | `vike` (the default), `astro`, `react-router` or `next`           |
 | `--ts`, `--js`       | TypeScript (the default) or JavaScript                            |
 | `--pm <name>`        | `npm`, `pnpm`, `yarn` or `bun`: the one that ran it, if not given |
 | `--layout <name>`    | `workspace` (the default) or `standalone`                         |
@@ -110,7 +110,8 @@ testApp/
 
 Isomorphic, SPA and SSG build to static files that any static host serves - an SPA's, once the host
 answers every path with `index.html`; SSR needs a Node host. Vike renders isomorphic, SSR or
-SSG, Astro SSR (its default) or SSG, and React Router an SPA. Astro has no isomorphic rendering:
+SSG, Astro SSR (its default) or SSG, React Router an SPA, and Next.js isomorphic: its pages are
+prerendered at build time, and `next start` serves them, on a Node host. Astro has no isomorphic rendering:
 its pages render on the server or at build time only, so moving between them always fetches the
 next page's HTML. For pages that render in the browser after the first, pick Vike.
 
@@ -120,6 +121,7 @@ next page's HTML. For pages that render in the browser after the first, pick Vik
 - **Astro**: HTML pages whose React parts are islands - see the Astro app below.
 - **React Router**: a single-page app, in React Router's data mode on Vite - see the React Router
   app below.
+- **Next.js** (`next`): the App Router, its pages server components - see the Next.js app below.
 
 ### Libraries
 
@@ -131,7 +133,8 @@ The libraries are asked by job, as each app takes one library per job:
 | State management | None, zustand, Jotai or Redux Toolkit       |
 | More             | msw, React Hook Form + Zod: either, or both |
 
-`--with` takes the same names, by comma, and refuses two of one job. Each library comes
+`--with` takes the same names, by comma, and refuses two of one job. The Next.js app takes no
+library yet, and refuses `--with`. Each library comes
 installed, wired in, and with an example of its use - and each choice shows in the app:
 
 - **A counter** on the home page, in any app with JavaScript in the browser: its count lives in
@@ -225,6 +228,30 @@ With sample data pages, it also shows how data gets onto a page, with no data li
 The switch does not remember the scheme across a reload, and the theme's fonts are not loaded: see
 the [fonts guide](https://gild-ui.soroush.design/react/installation/#fonts).
 
+### The Next.js app
+
+- `src/app/` holds the pages of the App Router - a home page, a second page and a 404 page
+  (`not-found`) - each a server component, prerendered at build time with its styles in the HTML.
+  The interactive parts (the counter, the switch, the links) are client components they render.
+- `src/app/layout` is the root layout, a server component: `ThemeScript` in its head puts the
+  stored scheme on `<html>` before the first paint, and its body renders `StyleRegistry` of
+  [`@gild-ui/next`](https://gild-ui.soroush.design/react/next/), which writes the styles of each page
+  with its HTML, then `<Providers>`, the header and the page.
+- `src/theme/themes`, `setup` and `Providers` are the ones `init` writes; `Providers` is a client
+  component, since the themes hold functions, which cannot cross from the server.
+- `setup()` configures the engine once in each place Next.js runs the app: `src/instrumentation`
+  (`register()`, the server), `src/instrumentation-client` (the browser) and the root layout, since
+  `next build` prerenders the pages without `register()`.
+- `src/components/Header` is the app bar, with the light and dark switch
+  (`src/components/SchemeSwitch`, `useSwitchTheme`), and `src/components/RouterLink` is Gild UI's
+  `Link` moving to a page with no reload.
+- With sample data pages, `/items` and `/items/<id>` read `src/data/items` at build time;
+  `generateStaticParams` lists one page per item, and an unknown id is the 404 page.
+- `npm run dev` starts it, `npm run build` builds it, and `npm start` runs the server the build
+  wrote; `npm run typecheck` runs `next typegen` first, for the types of the routes.
+- Next.js needs no option for Gild UI: its `next.config` is empty, and `create` writes no
+  `AGENTS.md` (`next dev` adds its own unless `agentRules` is `false`).
+
 ## Set up an existing app: `init`
 
 Run it in your app's folder, or in a workspace's root that holds one app:
@@ -269,8 +296,31 @@ It is careful with your app:
 - It checks your React against Gild UI's peer range, and never upgrades React.
 - It reaches no network but the install, and with `--tag` the npm registry, to read the version.
 
-Next.js, Vike and React Router apps are refused for now, with a pointer to the
+Vike and React Router apps are refused for now, with a pointer to the
 [setup guide](https://gild-ui.soroush.design/react/installation/).
+
+### A Next.js app
+
+An app with `next` in its dependencies and an `app` folder (or `src/app`), the App Router, is set up
+with the registry of the App Router, [`@gild-ui/next`](https://gild-ui.soroush.design/react/next/),
+too. It checks your Next.js against that package's range (`^16.3.3`) and never upgrades it; an app
+of the Pages Router alone is refused, with a pointer to the guide.
+
+- It writes `src/theme/` (`theme/` in an app with no `src`): `themes` and `setup`, as for React, and
+  `Providers`, a client component (`'use client'`).
+- It calls `setup()` in `instrumentation.ts` (in `register()`, which it adds to a file that has
+  none of its own shape only as lines to add), in `instrumentation-client.ts`, creating either
+  when the app has none, and at the top of the root layout, since `next build` never calls
+  `register()`.
+- In the root layout it puts `ThemeScript` in `<head>` (adding one when there is none), adds
+  `suppressHydrationWarning` to `<html>`, and wraps what `<body>` holds in
+  `<StyleRegistry><Providers>...</Providers></StyleRegistry>`, each only when missing. A layout that
+  is not the standard shape - one `<html>`, one `<body>` that holds the page - is left as it is,
+  with the lines to add.
+- It installs `@gild-ui/react`, `@gild-ui/core` and `@gild-ui/next`, or only what the app lacks.
+- It leaves `next.config` alone: the published packages need no `transpilePackages`. An app whose
+  `proxy`, `middleware` or `next.config` sets a Content-Security-Policy is told how to pass the
+  nonce on (`setNonceSource` and `ThemeScript`'s `nonce`); `init` adds no policy of its own.
 
 ### An app of React Native that runs on the web too
 
@@ -303,9 +353,12 @@ npx @gild-ui/cli migrate
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
 the latest version the command line knows, step by step: 2.x to Gild UI 0.1.0, then 0.2.0, then
-0.3.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
-of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from
-`node_modules`, or from the range in `package.json` - and starts from the oldest: an app that
+0.3.0, then 0.4.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
+of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from the
+range in `package.json` (or the version in `node_modules` when it is later on the same line, as
+`0.3.2` for `^0.3.0`) - and starts from the oldest. When `node_modules` holds a later line than
+`package.json` asks for (`0.4.0-alpha.2` for `^0.3.0`, as after `package.json` and the lockfile were put
+back), it stops and asks you to run your install first: an app that
 lists `@soroush.tech/design-system` 2.x and `@gild-ui/vue` 0.1 takes the step to 0.1.0 first.
 An app that lists `@soroush.tech/design-system` 2.x and `@gild-ui/react` 0.1 or later has taken
 that step unless a file still imports a module of the old package: the step can keep the package,
@@ -323,16 +376,22 @@ every step in turn, in one run.
 
 `--to` takes any version from the first step on: migrate runs every step that ends on it or before
 it, and the last of them sets the family's ranges to the version itself. A prerelease of a step's
-version takes that step, since its changes are in the prerelease. With the steps 0.1.0, 0.2.0 and
-0.3.0, from an app on 0.1:
+version takes that step, since its changes are in the prerelease. With the steps 0.1.0, 0.2.0,
+0.3.0 and 0.4.0, from an app on 0.1:
 
-| `--to`          | Steps        | The family's ranges |
-| --------------- | ------------ | ------------------- |
-| `0.2.0`         | 0.2.0        | `^0.2.0`            |
-| `0.2.1`         | 0.2.0        | `^0.2.1`            |
-| `0.2.1-alpha.0` | 0.2.0        | `0.2.1-alpha.0`     |
-| `0.3.0-alpha.1` | 0.2.0, 0.3.0 | `0.3.0-alpha.1`     |
-| `0.3.2`         | 0.2.0, 0.3.0 | `^0.3.2`            |
+| `--to`          | Steps               | The family's ranges |
+| --------------- | ------------------- | ------------------- |
+| `0.2.0`         | 0.2.0               | `^0.2.0`            |
+| `0.2.1`         | 0.2.0               | `^0.2.1`            |
+| `0.2.1-alpha.0` | 0.2.0               | `0.2.1-alpha.0`     |
+| `0.3.0-alpha.1` | 0.2.0, 0.3.0        | `0.3.0-alpha.1`     |
+| `0.3.2`         | 0.2.0, 0.3.0        | `^0.3.2`            |
+| `0.4.0`         | 0.2.0, 0.3.0, 0.4.0 | `^0.4.0`            |
+
+With no `--to` the target is the latest version the command line carries, except on a prerelease
+of the command line: `@gild-ui/cli@alpha` at `0.4.0-alpha.4` moves the app to `0.4.0-alpha.4`, its own
+version, released with it, as `0.4.0` is not on npm until it ships, and says so; give `--to` for
+another.
 
 The ranges keep your style (see below), and a prerelease is written exactly. A version before the
 first step, or before the one the app is on, is refused: migrate moves an app forward only. An app
@@ -451,11 +510,12 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `declare module '...'` and the paths named in comments.
 - **Dependencies.** `@gild-ui/react` takes the place of the design system, in the same section and
   range style;
-  `@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-markdown` and `@soroush.tech/styled-system`
-  (the version `@gild-ui/react` depends on, `6.1.0`) are added where an import reaches them, as your
-  `.npmrc` says (the moved markdown and hooks packages in the style of the ones they replace), and
-  a `@soroush.tech/styled-system` you list is raised to that version, in your range style (`6.0.0`
-  becomes `6.1.0`), so your app and Gild UI share one copy; `@soroush.tech/markdown`, `@soroush.tech/hooks`
+  `@gild-ui/core`, `@gild-ui/hooks` and `@gild-ui/react-markdown` are added where an import reaches
+  them, as your `.npmrc` says (the moved markdown and hooks packages in the style of the ones they
+  replace), and `@soroush.tech/styled-system` at exactly the version `@gild-ui/react` pins, `6.1.1`;
+  a `@soroush.tech/styled-system` you list at that version or below (`6.0.0`, `^6.1.0`) becomes exactly
+  `6.1.1`, so your app and Gild UI share one copy, which the registration of the style props reaches
+  (a caret would install a newer patch beside Gild UI's); `@soroush.tech/markdown`, `@soroush.tech/hooks`
   and every `@emotion/*` package no file names after the step (the engine, its server, its Babel plugin, its
   Jest serializer) are removed; `react` and
   `react-dom` are raised to `19.2.8` where lower, in your range style. An old package a file still reads a file of by
@@ -491,7 +551,8 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   writes it, so `color="brand"` and the other values your themes add type-check. Beside it goes the
   opt-out of the style props, `declare module '@soroush.tech/styled-system' { interface Register {
   values: 'wide' } }`, so `p="13px"` and the other raw values keep working as in 2.x: remove it and the
-  style props take only your themes' tokens. A piece of the themes typed with a key of `Theme`
+  style props take only your themes' tokens. An app that lists no `@soroush.tech/styled-system` gets it
+  at exactly the version `@gild-ui/react` pins, so the declaration resolves to Gild UI's copy. A piece of the themes typed with a key of `Theme`
   (`const layout: Theme['layout'] = ...`), in that file or one it imports, takes the type of its
   scale (`ThemeLayout`): `Theme` is the registered themes now, and the annotation would read the
   themes it is part of. It adds none of this when a file of your app declares `Register` already,
@@ -728,7 +789,10 @@ or a theme of `defineThemes` written as a literal object whose `skeleton` has no
 UI's own: `'#1A1A1A1C'` (`alpha('#1A1A1A', 0.11)`) in a light theme and `'#F2F2F21C'`
 (`alpha('#F2F2F2', 0.11)`) in a dark one. A theme is light or dark by its `colorScheme`, its entry of
 `defineThemes` (`light`, `dark`), or the name of its variable (`brandDark`); it never takes the colour
-of the text.
+of the text. A theme on `lightTheme` or `darkTheme` whose own `colorScheme` is the other scheme -
+`createTheme(darkTheme, { colorScheme: 'light', ... })`, which is how the first step writes a light
+theme of `@soroush.tech/design-system` 2.x - would take a fill for the other scheme's surfaces: where it
+sets `skeleton` with no `base`, the step writes the `base` of its own scheme.
 
 **What it leaves to you**
 
@@ -742,7 +806,9 @@ of the text.
   `ContentBundle` passed to `createMcpServer` carries a `serverVersion` now.
 - **The former package of the command line** (`CLI-001`): a script of package.json or a line of
   another file that names `@soroush.design/cli` (`npx @soroush.design/cli migrate`). Write
-  `@gild-ui/cli` in its place; a script that calls the bin `soroush-design` needs nothing.
+  `@gild-ui/cli` in its place; a script that calls the bin `soroush-design` needs nothing, and nor does
+  the first line of a file `init` wrote (`// Set up by Gild UI (@soroush.design/cli init).`), by which
+  `init` still knows the file.
 - **A length of a theme it does not rewrite** (`LEN-001`): a computed one (`` `${step * 2}px` ``, a
   variable, a call), a spread into a scale from elsewhere than Gild UI's own themes, a theme passed
   to `createTheme` by name, or a file that names `px` or `rem` already. If it holds a length in px or
@@ -768,3 +834,134 @@ The step's folder, `src/migrate/steps/gild-ui-0.3.0/`, holds its fixtures: an ap
 every shape of the MCP move, the command line pinned exactly, and a theme, an app of only React Hybrid, an app with every shape of the
 lengths, an app whose themes on `baseTheme` set the skeleton's highlight alone, and two that take every step to 0.3.0 in one run: one on 0.1, and one on
 `@soroush.tech/design-system` 2.x.
+
+### From Gild UI 0.3 to 0.4
+
+The step `gild-ui-0.4.0` moves an app on any package of the family at 0.3: `@gild-ui/react`,
+`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-hybrid`, `@gild-ui/react-markdown`,
+`@gild-ui/react-native`, `@gild-ui/react-native-markdown`, `@gild-ui/vue` or `@gild-ui/vue-markdown`.
+Every one of them the app lists goes to `0.4.0`, in the section and range style it is in, and so does
+`@gild-ui/cli`, released with the family at its version. An app on 0.2, 0.1, or on
+`@soroush.tech/design-system` 2.x, takes the steps before it first, in the same run.
+
+0.4 is still being written: what else it changes joins this section, and the step, as it lands.
+
+The registry of the Next.js App Router is a package of its own in 0.4, `@gild-ui/next`, and
+`@gild-ui/react/next` is gone. The step rewrites every place a source file names that module - an
+`import`, an `export ... from`, a dynamic `import()`, a `require()`, a test's `vi.mock()` or
+`jest.mock()`, a type's `import()` - to `@gild-ui/next`, in the quote the file wrote, and when it
+rewrote one, adds `@gild-ui/next` at `0.4.0` to package.json, in the section and range style of
+`@gild-ui/react`.
+
+`lightTheme` and `darkTheme` of 0.4 carry neutrals made for their own surfaces: `selectionControl`,
+which Checkbox, Radio and Switch draw their label and lines in, and `palette.default`, which text and
+icons in the neutral color are drawn in. A theme on one of them that is the other scheme - a light theme
+on `darkTheme`, as `migrate` writes every light theme of `@soroush.tech/design-system` 2.x - takes both
+for the other scheme's surfaces: a Switch's label drawn in `#B8B8B8` on a light page reads at 1.9:1,
+where 0.3 drew it in the theme's `text.secondary`. The theme is the other scheme by its own
+`colorScheme` (`'light'` on `darkTheme`), or by its own `text` or `background` taken from the other
+theme (`text: lightTheme.text`). In a theme written in a call of `createTheme`, `defineThemes` or a
+platform's `defineTheme`, on `lightTheme` or `darkTheme` (`createTheme`'s first argument, or
+`...darkTheme` in the theme), the step writes what the theme does not set itself:
+
+```ts
+export const light = createTheme(darkTheme, {
+  selectionControl: lightTheme.selectionControl,
+  palette: { default: lightTheme.palette.default },
+  colorScheme: 'light',
+  background: lightTheme.background,
+  text: lightTheme.text,
+})
+```
+
+`darkTheme`'s in a dark theme on `lightTheme`, and `palette` only where the theme sets none
+(`createTheme` merges it into its base's). It imports the theme of the scheme from
+`@gild-ui/core/theme` where the file does not. To keep the look of 0.3 on the selection controls, give
+`selectionControl` the theme's `text.secondary` as its `color` afterwards.
+
+What it reports, with the file and the line:
+
+- **`@gild-ui/react/next` anywhere else in code** (`NEXT-001`): a string in a setting
+  (`optimizePackageImports`), a path below the entry, a template with a value in it. If it names the
+  registry's module, write `@gild-ui/next` in its place, and add `@gild-ui/next` at the version of
+  `@gild-ui/react` if the app does not list it.
+- **A step of a theme's `icon` that is not a length in px or rem** (`ICON-001`): another unit
+  (`'1.5em'`, `'2vw'`), a value the browser computes (`calc()`, `var()`), a bare number, or a value
+  computed in the app (a variable, a call, a template with a value in it), or a call of `em()` - in a
+  literal theme given to `createTheme`, `defineThemes` or a platform's `defineTheme`. 0.4 takes a step
+  of `icon` in px or rem only, which a phone reads as a number: write the length meant with `px()` or
+  `rem()` (`px(20)`, `rem(1.25)`). `'20px'` and `'1.25rem'` as text are taken as they are.
+- **A step of a theme's `letterSpacings` that is not a length in em or px** (`LSP-001`): a keyword
+  (`'normal'`), another unit (`'0.1rem'`, or `rem(0.1)` under any name you import it by), a bare
+  number, or a value computed in the app, in the same themes. 0.4 takes a step of `letterSpacings` in em
+  or px only, which a phone reads against the size of the text, or as a number: write the length meant
+  with `em()` or `px()` (`em(0.05)`, `px(1)`). `'0.05em'` and `'1px'` as text are taken as they are.
+- **The name of `useSwitchTheme` where `'system'` breaks it** (`SWITCH-001`). 0.4 names `'system'` in
+  the switch: while it follows the system's colour scheme the name is `'system'`, and the type of the
+  name, and of what `setTheme` takes, includes it. Reported: a theme read by the name
+  (`themes[name ?? 'light']`) and a switch over the names that returns for each, or checks it covered
+  them all, with no case for `'system'` - in TypeScript neither type-checks any more (a cast,
+  `themes[name as Name]`, still does, and is left). In an app that follows the system
+  (`defaultTheme="system"` on a provider, `ThemeScript` or a wrapper of its own), where 0.3 gave the name
+  of the theme the system picked and 0.4 gives `'system'` until a theme is chosen, every read of the name
+  is reported but `setTheme(name)` and a check for `undefined`. Leave `'system'` out first, or read the
+  theme shown with `useTheme()` (its `colorScheme`). Anything else that takes a theme's name alone, an
+  argument of a function of yours, shows in your type check.
+- **A selector on `data-theme` in an app that follows the system** (`SWITCH-002`): a line of a stylesheet
+  (`[data-theme="dark"] a { ... }`) or a string of a source file. Under `defaultTheme="system"` 0.4 writes
+  nothing on `<html>` while nothing is chosen (0.3 wrote the theme the system picked), so the selector
+  matches nothing then: style it with `when('dark')` or `whenScheme('dark')` of the platform's `/css`
+  entry, or add the same rules under `@media (prefers-color-scheme: dark)` for `:root:not([data-theme])`.
+- **A `Tab` given `secondaryAction`** (`TAB-001`): the attribute of an element (`<Tab secondaryAction={...}>`
+  of `@gild-ui/react`, `@gild-ui/react-native` or `@gild-ui/react-hybrid`), the slot of a Vue template
+  (`<template #secondaryAction>`, `v-slot:secondary-action`) or of a render function
+  (`h(Tab, props, { secondaryAction })`). 0.4 took the prop: it put a control inside the tablist, which
+  owns tabs alone. Give the tab its actions as the rows of a menu, `contextMenuItems` (the entries a
+  `Menu` takes as `items`, each with its `onClick`), and name the menu with `contextMenuLabel`: the tab
+  draws the button that opens it, and Shift+F10 opens it from the focused tab. Something to show that is
+  not a control, a badge, goes in `label`; `slotProps.secondaryAction` and the theme's
+  `styleOverrides.secondaryAction` of `Tab` are `contextMenuButton`.
+- **The theme group `switch`** (`SEL-001`): the group of a literal theme given to `createTheme`,
+  `defineThemes` or a platform's `defineTheme`, a read of `theme.switch.thumb`, and the type `ThemeSwitch`
+  of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `selectionControl`, one
+  group for Checkbox, Radio and Switch: rename it (`thumb` keeps its name, `ThemeSwitch` is
+  `ThemeSelectionControl`), and in a theme built on `baseTheme` add `color`, the neutral color the three
+  draw with no color of their own: the theme's `text.secondary` keeps the look of 0.3, which drew them in
+  it, and its `palette.default.main` matches `lightTheme` and `darkTheme`.
+- **A theme's own `palette.default` that does not read as text** (`PAL-001`). 0.4 made `palette.default`
+  a color that reads as text: a component whose color is `'default'` (given, or the theme's
+  `defaults.color`) draws its text and icons in it - an outlined or a text Button, a MenuItem, the value
+  of a field, a selected Tab, and Checkbox, Radio and Switch given `color="default"`. A theme that
+  sets its own keeps it, and the surface tone of 0.3 (`#C4C4C4` on a light page) reads at 1.5:1. The step
+  measures a `main` written as a hex color, in a literal theme given to `createTheme`, `defineThemes` or a
+  platform's `defineTheme`, on the theme's `background.default` and `background.paper` - its own where it
+  writes them as hex colors, else those of the `lightTheme` or `darkTheme` it is built on - and reports one
+  under 4.5:1 with each ratio, or one it could not measure: a `main` that is no hex color (a variable of
+  the app's own scale, `kineticSurface[600]`), or surfaces of the app's own. Give it a neutral
+  darker than the surfaces in a light theme and lighter in a dark one, with a `contrastText` that reads at
+  4.5:1 on its `main`, `light` and `dark`: `lightTheme` takes `#545454` and `#F2F2F2`, `darkTheme`
+  `#B8B8B8` and `#1A1A1A`.
+- **`color="default"` on a Checkbox, Radio or Switch** (`CTRL-001`): the attribute of an element of
+  `@gild-ui/react`, `@gild-ui/react-native` or `@gild-ui/react-hybrid`, and of a tag of a template of
+  `@gild-ui/vue` (`color="default"`, `:color="'default'"`). 0.4 draws it in `palette.default`, as any
+  palette color, where 0.3 drew it in `text.secondary`. To keep the look of 0.3, drop `color` and set the
+  theme's `selectionControl.color` to its `text.secondary`; to take `palette.default`, leave it.
+- **A theme on the other scheme's theme that the step cannot give its scheme's neutrals** (`SCHEME-001`),
+  one report a group: a theme with a spread of your own, which may set it; a `palette` of its own with no
+  `default`; a group `switch`, which becomes its `selectionControl` (`SEL-001`); or a file whose code
+  names `lightTheme` (or `darkTheme`) itself. Set `selectionControl: lightTheme.selectionControl` (its
+  `color` the theme's `text.secondary` to keep the look of 0.3) and
+  `palette: { ...its palette, default: lightTheme.palette.default }` - `darkTheme`'s in a dark theme.
+- **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, a `Tab`'s
+  `secondaryAction`, the theme group `switch`, a `palette` or `color="default"`, that does not parse**
+  (`PARSE`), left as it is.
+
+The step's folder, `src/migrate/steps/gild-ui-0.4.0/`, holds its fixtures: an app of the family on
+0.3 with the command line, in each range style, an app with every shape of `icon`, one with steps of
+`letterSpacings` taken and reported, a Next.js app that
+imports the registry from `@gild-ui/react/next`, an app that reads a theme by the name of
+`useSwitchTheme`, one that follows the system, one whose tabs are given `secondaryAction` in React and
+Vue, one whose themes set and read the group `switch`, one whose themes keep the neutral of 0.3, one
+whose checkboxes, radios and switches are given `color="default"` in React and Vue, one whose themes
+on the other scheme's theme are given its neutrals or reported, and two that take
+every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.

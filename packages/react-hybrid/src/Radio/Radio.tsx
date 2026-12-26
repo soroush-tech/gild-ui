@@ -22,7 +22,7 @@ import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import { radioMarkRules } from './Radio.styles'
-import type { RadioProps } from '../../../react/src/Radio/Radio.types'
+import type { RadioProps } from '@gild-ui/react-core/Radio/Radio.types'
 
 // The root keeps its look props off the element, but `disabled`, which the control reads.
 const RadioRoot = styled(ControlRoot, {

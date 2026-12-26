@@ -40,7 +40,7 @@ import {
   type ScrollAreaThumbStyleProps,
   type ScrollAreaTrackStyleProps,
 } from './ScrollArea.styles'
-import type { ScrollAreaProps } from '../../../react/src/ScrollArea/ScrollArea.types'
+import type { ScrollAreaProps } from '@gild-ui/react-core/ScrollArea/ScrollArea.types'
 
 const ScrollAreaRoot = styled(BaseView, {
   name: 'ScrollArea',

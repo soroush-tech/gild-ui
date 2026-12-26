@@ -1,19 +1,19 @@
 'use client'
 
 import { Children, useId } from 'react'
-import { styled } from '../../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { keep } from '@umber-style/rtl'
-import { Typography } from '../../Typography'
-import { mergeOverrides } from '#overrides'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   navGroupHeadingStyles,
   navGroupListStyles,
   navGroupSummaryStyles,
 } from '@gild-ui/shared/styles/NavGroup'
 import { navGroupElements } from '@gild-ui/shared/elements/NavGroup'
-import type { NavGroupProps } from './NavGroup.types'
+import type { NavGroupProps } from '@gild-ui/react-core/NavTree/NavGroup/NavGroup.types'
 
-export type { NavGroupProps } from './NavGroup.types'
+export type { NavGroupProps } from '@gild-ui/react-core/NavTree/NavGroup/NavGroup.types'
 
 const NavGroupRoot = styled('section', navGroupElements.root)({})
 

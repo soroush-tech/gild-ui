@@ -1,10 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { overlay } from '../../test/overlay'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
-import { written } from '../../test/written'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
+import { hostsOf, painted } from '#react-native-stand-in'
+import { renderThemed } from '#root/test/render'
+import { written } from '#root/test/written'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
@@ -295,6 +296,26 @@ describe('Select', () => {
       native: () => {},
     })()
     expect(onClose).toHaveBeenCalledTimes(2)
+  })
+
+  // iOS draws no shadow outside a view that cuts off its content: a phone's surface draws the shadow and
+  // does not clip, and the list cuts itself off to its corners. The web's surface clips, as before.
+  it('draws the shadow on a surface that does not clip on a phone, the list cut off to its corners', () => {
+    mount(field())
+    platform.press('field')
+    overlay.placeHost('field', trigger)
+    overlay.layOutAround('listbox', { surface, layer: window })
+    platform.select({
+      web: () => {},
+      native: () => {
+        const paper = hostsOf('View').findLast((props) => painted(props).elevation === 8)!
+        expect(painted(paper).overflow).toBeUndefined()
+        expect(platform.painted('listbox')).toMatchObject({
+          overflow: 'hidden',
+          borderRadius: painted(paper).borderRadius,
+        })
+      },
+    })()
   })
 
   it('places the list under the field, along its start edge', () => {

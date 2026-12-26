@@ -1,7 +1,8 @@
-import { transition, transitions } from '@umber-style/motion'
-import { alpha, negate } from '@umber-style/core'
+import { transition } from '@umber-style/motion'
+import { alpha, negate, type AnyLiveValue } from '@umber-style/core'
 import { get, system } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
+import { TABS_INDICATOR_LENGTH } from '../dom/tabs'
 import type { TabsOrientation, TabsVariant } from '../props/Tabs'
 import type { StyleTheme, Theme } from '../theme/themes'
 
@@ -200,24 +201,66 @@ export const tabsListStyles =
     }
   }
 
-/** The underline under (or beside) the selected tab, moved by the component. */
-export const tabsIndicatorStyles = ({ theme, color, orientation }: Styled<TabsStyleProps>) => {
-  const isVertical = orientation === 'vertical'
-  return {
-    position: 'absolute' as const,
-    backgroundColor: get(theme, `palette.${color}.main`),
-    pointerEvents: 'none' as const,
-    ...transitions(
-      ['inset-inline-start', 'width', 'top', 'height'].map((property) =>
-        transition({ property, duration: 150, easing: 'ease' })
-      )
-    ),
-    ...(isVertical
-      ? { insetInlineEnd: 0, width: theme.borderWidths.base }
-      : { bottom: 0, height: theme.borderWidths.base }),
-    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-  }
+/** Where the indicator is: the two numbers of its move, each a live value of the engine. */
+export interface TabsIndicatorProps {
+  /** How far its box is moved along the list, in pixels. */
+  shift: AnyLiveValue
+  /** How many times its own length its box is drawn. */
+  scale: AnyLiveValue
 }
+
+/** The indicator keeps the row's look and its move to itself. */
+export const tabsIndicatorShouldForwardProp = createShouldForwardProp([
+  ...props,
+  'variant',
+  'color',
+  'size',
+  'orientation',
+  'fullWidth',
+  'hasDivider',
+  'isCentered',
+  'shift',
+  'scale',
+])
+
+/**
+ * The underline under (or beside, at the end side of a column) the selected tab. Its box is
+ * `TABS_INDICATOR_LENGTH` pixels long at the list's start edge, and a transform alone moves and
+ * stretches it over the selected tab, which the browser composites: no layout and no paint on a frame.
+ * The numbers of the move are live values the component sets as it measures, so its class stays the
+ * same wherever it goes. A row's move is told from the start edge: right to left it runs the other way,
+ * with the plugin or without it. Hidden until the component shows it in its place.
+ */
+export const tabsIndicatorStyles =
+  (direction: Pick<TabsDirection, 'dir'>) =>
+  ({ theme, color, orientation, shift, scale }: Styled<TabsStyleProps & TabsIndicatorProps>) => {
+    const thickness = theme.borderWidths.base
+    const length = `${TABS_INDICATOR_LENGTH}px`
+    const along = (sign: 1 | -1) => `translateX(calc(${shift} * ${sign}px)) scaleX(${scale})`
+    return {
+      position: 'absolute' as const,
+      display: 'none',
+      backgroundColor: get(theme, `palette.${color}.main`),
+      pointerEvents: 'none' as const,
+      ...transition({ property: 'transform', duration: 150, easing: 'ease' }),
+      ...(orientation === 'vertical'
+        ? {
+            top: 0,
+            insetInlineEnd: 0,
+            width: thickness,
+            height: length,
+            transform: `translateY(calc(${shift} * 1px)) scaleY(${scale})`,
+          }
+        : {
+            bottom: 0,
+            insetInlineStart: 0,
+            width: length,
+            height: thickness,
+            transform: direction.dir({ ltr: along(1), rtl: along(-1) }),
+          }),
+      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+    }
+  }
 
 // The row's own content keeps a space between itself and the tabs - before them, after them -
 // along the row, or down a column. Padding, not margin, so the divider runs on under the space.

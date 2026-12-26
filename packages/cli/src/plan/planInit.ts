@@ -1,5 +1,6 @@
-import { APP_PACKAGE, CORE_PACKAGE, HYBRID_PACKAGE } from '../designSystemPackage'
+import { APP_PACKAGE, CORE_PACKAGE, HYBRID_PACKAGE, NEXT_PACKAGE } from '../designSystemPackage'
 import { posix } from 'node:path'
+import type { PackageJson } from '../detect/detect'
 import {
   createHybridProvidersSource,
   createHybridSetupSource,
@@ -10,8 +11,9 @@ import {
   type Scheme,
 } from '../templates/templates'
 import { readExtensionStyle, toImportSpecifier, type ExtensionStyle } from './importPath'
+import { createThemeScript, editNextLayout, REGISTRY_IMPORT, SCRIPT_IMPORT } from './nextLayout'
 import { wrapRoot } from './rootEdit'
-import { addSetupCall } from './setupWiring'
+import { addSetupCall, findNextBase, wireNextEntries } from './setupWiring'
 
 export type PackageManagerName = 'npm' | 'pnpm' | 'yarn' | 'bun'
 
@@ -59,19 +61,40 @@ export interface InitFacts {
    * `react-native-svg`, which draws the vector shapes on a phone. `undefined` for a React app.
    */
   hybrid?: { hasSvg: boolean }
+  /** For an app of Next.js with the App Router, which init sets up with `@gild-ui/next` too. */
+  next?: NextFacts
+}
+
+/** What init reads of an app of Next.js. */
+export interface NextFacts {
+  packageJson: PackageJson
+  /** Every file of the app's own, by its path from its root. */
+  files: readonly string[]
+  /** Whether it has `@gild-ui/next`, the style registry. */
+  hasRegistry: boolean
 }
 
 const SETUP_DOCS = 'https://gild-ui.soroush.design/react/installation/'
 const HYBRID_DOCS = 'https://gild-ui.soroush.design/react-hybrid/'
+const NEXT_DOCS = 'https://gild-ui.soroush.design/react/next/'
 
 /** The command that adds Gild UI with the app's own package manager, running no scripts. */
 export function createInstallCommand(
-  { name, isYarnBerry }: PackageManager,
+  packageManager: PackageManager,
   version: string,
   appPackage = APP_PACKAGE
 ): InstallCommand {
+  return createAddCommand(packageManager, version, [appPackage, CORE_PACKAGE])
+}
+
+/** The command that adds `packages` of Gild UI at `version`, with the app's package manager, running no scripts. */
+export function createAddCommand(
+  { name, isYarnBerry }: PackageManager,
+  version: string,
+  packages: readonly string[]
+): InstallCommand {
   const range = version.includes('-') ? version : `^${version}`
-  const specs = [`${appPackage}@${range}`, `${CORE_PACKAGE}@${range}`]
+  const specs = packages.map((name) => `${name}@${range}`)
   if (name === 'yarn' && isYarnBerry) {
     return { command: 'yarn', args: ['add', ...specs], env: { YARN_ENABLE_SCRIPTS: 'false' } }
   }
@@ -97,6 +120,7 @@ function describeRootProblem(facts: InitFacts): string {
 /** Works out the changes, reading files through `facts.readFile` and writing nothing. */
 export function planInit(facts: InitFacts): Plan {
   if (facts.hybrid) return planHybridInit(facts, facts.hybrid)
+  if (facts.next) return planNextInit(facts, facts.next)
   const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
   const extension = facts.isTypeScript ? 'ts' : 'js'
   const themeDir =
@@ -179,6 +203,107 @@ function planHybridInit(facts: InitFacts, { hasSvg }: { hasSvg: boolean }): Plan
     plan.install = createInstallCommand(facts.packageManager, facts.version, HYBRID_PACKAGE)
   }
   return plan
+}
+
+/**
+ * Sets up an app of Next.js's App Router: the themes, the providers (a client component) and the
+ * setup in `src/theme` (`theme` in an app with no `src`), `setup()` in `instrumentation.ts`,
+ * `instrumentation-client.ts` and the root layout, and in that layout the theme script, the style
+ * registry and the providers. A policy of the app's own (a Content-Security-Policy) is left as it is.
+ */
+function planNextInit(facts: InitFacts, next: NextFacts): Plan {
+  const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
+  const extension = facts.isTypeScript ? 'ts' : 'js'
+  const base = findNextBase(next.files)
+  const paths: ThemePaths = {
+    themesPath: `${base}theme/themes.${extension}`,
+    providersPath: `${base}theme/Providers.${extension}`,
+    setupPath: `${base}theme/setup.${extension}`,
+    style: '',
+  }
+  const templates: ThemeTemplates = {
+    themes: createThemesSource(facts),
+    providers: (themesImport) =>
+      createProvidersSource({ ...facts, themesImport, isClientComponent: true }),
+    setup: (themesImport) =>
+      createSetupSource({ ...facts, themesImport, theme: `themes.${facts.scheme}` }),
+  }
+
+  if (planThemeFiles(plan, facts, paths, templates)) {
+    const hasSetup =
+      getOwnership(facts, paths.setupPath) === 'ours' ||
+      plan.creates.some((file) => file.path === paths.setupPath)
+    if (hasSetup) {
+      const app = { ...next, readFile: facts.readFile, listFiles: () => [...next.files] }
+      const wiring = wireNextEntries(app, paths.setupPath)
+      plan.creates.push(...wiring.creates)
+      plan.edits.push(...wiring.edits)
+      plan.manual.push(...wiring.manual.map(({ text }) => text))
+    }
+    planNextLayout(plan, facts, next.files, base, {
+      providersPath: paths.providersPath,
+      setupPath: hasSetup ? paths.setupPath : undefined,
+    })
+  } else {
+    plan.manual.push(`Set up the theme by hand: ${NEXT_DOCS}`)
+  }
+  const policy = next.files.find(
+    (path) =>
+      /^(?:(?:src\/)?(?:proxy|middleware)|next\.config)\.[cm]?[jt]s$/.test(path) &&
+      /content-security-policy/i.test(facts.readFile(path)!)
+  )
+  if (policy) {
+    plan.manual.push(
+      `${policy} sets a Content-Security-Policy, which init leaves as it is. With a nonce in its style-src, give the engine the nonce of each request (setNonceSource of ${APP_PACKAGE}/engine) and pass it to ThemeScript in the root layout: ${NEXT_DOCS}`
+    )
+  }
+  const packages = [
+    ...(facts.hasDesignSystem ? [] : [APP_PACKAGE, CORE_PACKAGE]),
+    ...(next.hasRegistry ? [] : [NEXT_PACKAGE]),
+  ]
+  if (packages.length > 0) {
+    plan.install = createAddCommand(facts.packageManager, facts.version, packages)
+  }
+  return plan
+}
+
+/** Plans the root layout's edit, or the lines to add by hand when init cannot make it. */
+function planNextLayout(
+  plan: Plan,
+  facts: InitFacts,
+  files: readonly string[],
+  base: string,
+  { providersPath, setupPath }: { providersPath: string; setupPath: string | undefined }
+): void {
+  const layout = files.find((path) =>
+    new RegExp(String.raw`^${base}app/layout\.[jt]sx?$`).test(path)
+  )
+  const path = layout ?? `${base}app/layout.${facts.isTypeScript ? 'tsx' : 'jsx'}`
+  const source = layout === undefined ? '' : facts.readFile(layout)!
+  const style = readExtensionStyle(source)
+  const providers = toImportSpecifier(path, providersPath, style)
+  const setup = setupPath && toImportSpecifier(path, setupPath, style)
+  const edited =
+    layout === undefined ? undefined : editNextLayout(source, { providers, scheme: facts.scheme })
+  const after = edited !== undefined && setup ? addSetupCall(edited, setup) : edited
+  if (after === undefined) {
+    const found =
+      layout === undefined
+        ? `init found no root layout (${path}).`
+        : `${path} is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is.`
+    const setupLines = setup ? `import { setup } from '${setup}'\n\nsetup()\n` : ''
+    plan.manual.push(
+      `${found} In the root layout:
+
+${REGISTRY_IMPORT}
+${SCRIPT_IMPORT}
+import { Providers } from '${providers}'
+${setupLines}
+Put ${createThemeScript(facts.scheme)} in <head>, add suppressHydrationWarning to <html>, and wrap what <body> holds: <StyleRegistry><Providers>{children}</Providers></StyleRegistry>.`
+    )
+  } else if (after !== source) {
+    plan.edits.push({ path, before: source, after })
+  }
 }
 
 interface ThemePaths {

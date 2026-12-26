@@ -89,8 +89,10 @@ describe('CodeBlock', () => {
     const wrapper = draw()
     await wrapper.find('button').trigger('click')
     await flushPromises()
+    // Counted from what is pending, as the page's style elements queue tasks of their own.
+    const pending = vi.getTimerCount()
     wrapper.unmount()
-    expect(vi.getTimerCount()).toBe(0)
+    expect(vi.getTimerCount()).toBe(pending - 1)
   })
 
   it('takes the style, class and attributes of its slots', () => {

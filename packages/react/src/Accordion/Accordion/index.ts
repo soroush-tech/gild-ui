@@ -1,2 +1,2 @@
 export * from './Accordion'
-export * from './Accordion.types'
+export type * from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'

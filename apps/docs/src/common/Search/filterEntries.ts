@@ -1,4 +1,4 @@
-import type { SearchEntry } from 'src/common/nav'
+import type { SearchEntry } from '#src/common/nav'
 
 const MAX_RESULTS = 20
 

@@ -1,6 +1,5 @@
 import type { Config } from 'vike/types'
 import vikeReact from 'vike-react/config'
-// Vike config-time file: the src alias is unavailable here, so the import is relative.
 import { readNodeEnv } from '../common/sectionRoute'
 
 // https://vike.dev/config

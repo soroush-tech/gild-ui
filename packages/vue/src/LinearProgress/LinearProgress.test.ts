@@ -87,6 +87,22 @@ describe('LinearProgress', () => {
     )
   })
 
+  it('shows a new value at once with disableTransition: no transition on the bars', () => {
+    const { root, children } = parts({
+      variant: 'determinate',
+      buffer: true,
+      value: 30,
+      valueBuffer: 60,
+      disableTransition: true,
+    })
+    expect(root.attributes()).not.toHaveProperty('disabletransition')
+    for (const bar of [children[1], children[2]]) {
+      expect(rulesOf(bar.element)).toMatch(/transform:translateX\(/)
+      expect(rulesOf(bar.element)).not.toContain('transition')
+      expect(bar.attributes()).not.toHaveProperty('disabletransition')
+    }
+  })
+
   it('moves the bar and the buffer bar through CSS variables, writing no rule for a value', async () => {
     const step = ref(0)
     const root = mountThemed(() =>

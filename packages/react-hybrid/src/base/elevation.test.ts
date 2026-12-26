@@ -11,11 +11,22 @@ describe('elevationStyle', () => {
       web: { boxShadow: darkTheme.shadows[3] },
       native: {
         shadowColor: darkTheme.shadow.color,
-        shadowOffset: { width: 0, height: 3 },
+        shadowOffset: { width: 0, height: 1.5 },
         shadowOpacity: darkTheme.shadow.opacity,
         shadowRadius: 3,
         elevation: 3,
       },
+    })
+  })
+
+  it('falls half its elevation below a surface on a phone, as Android draws it, and 1 at least', () => {
+    expect(elevationStyle(theme, 8).native).toMatchObject({
+      shadowOffset: { width: 0, height: 4 },
+      shadowRadius: 8,
+    })
+    expect(elevationStyle(theme, 1).native).toMatchObject({
+      shadowOffset: { width: 0, height: 1 },
+      shadowRadius: 1,
     })
   })
 

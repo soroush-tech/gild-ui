@@ -7,8 +7,8 @@ import {
   type SharedStyleFunction,
   type SharedStyleObject,
   type StyleTheme,
-} from '../../engine/styleEngine'
-import { focusRing, namesStates, onState } from '../../style/states'
+} from '#src/engine/styleEngine'
+import { focusRing, namesStates, onState } from '#src/style/states'
 import { TONAL_RADIUS } from '../Tabs/Tabs.styles'
 
 type Palette = keyof Theme['palette']
@@ -51,7 +51,7 @@ export const tabRadius = (
 
 /** The label's colour: the accent while selected (the text's own in the boxed look), muted when off. */
 export const tabLabelColor = (
-  theme: StyleTheme,
+  theme: Pick<StyleTheme, 'text' | 'palette'>,
   {
     variant,
     color,
@@ -160,8 +160,9 @@ const tabRootLook: TabStyle = (props) => {
     web: {
       ...corners.web,
       ...(outline !== 'transparent' && open.web),
-      // The close button shows on the selected tab and under the pointer, keeping its room.
-      '&:hover [data-tab-close]': { visibility: 'visible', opacity: 1 },
+      // The menu and close buttons show on the selected tab and under the pointer, keeping their room.
+      '&:hover [data-tab-close]': { visibility: 'visible' },
+      '&:hover [data-tab-menu]': { visibility: 'visible' },
     },
     native: { ...corners.native, ...(outline !== 'transparent' && open.native) },
   }
@@ -230,31 +231,20 @@ export const tabIconStyles: SharedStyleObject = {
   flexShrink: 0,
 }
 
-/** A control of the tab's own after its label. */
-export const tabSecondaryActionStyles: SharedStyleObject = {
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  flexShrink: 0,
-}
-
-/** What the close button reads. */
+/** What the close button reads - and the button that opens the tab's menu: the pointer's on the web. */
 export interface TabCloseStyleProps {
   color: Palette
   isSelected: boolean
-  /** A named button on the web, found by a screen reader: unseen rather than hidden. */
-  isAnnounced: boolean
 }
 
 /**
  * A closable tab's close button: shown on the selected tab, and on the web under the pointer; its room
- * kept on the others. Announced on the web, it stays in the tree, only unseen.
+ * kept on the others.
  */
 const tabCloseLook: SharedStyleFunction<StyleTheme, TabCloseStyleProps> = ({
   theme,
   color,
   isSelected,
-  isAnnounced,
 }) => {
   const wash = alpha(theme.palette[color].main, 0.12)
   const seen = isSelected ? 1 : 0
@@ -280,9 +270,7 @@ const tabCloseLook: SharedStyleFunction<StyleTheme, TabCloseStyleProps> = ({
       appearance: 'none',
       borderStyle: 'none',
       color: 'inherit',
-      ...(isAnnounced
-        ? { opacity: seen, '&:focus-visible': { opacity: 1 } }
-        : { visibility: isSelected ? 'visible' : 'hidden' }),
+      visibility: isSelected ? 'visible' : 'hidden',
     },
     native: { opacity: seen },
   }

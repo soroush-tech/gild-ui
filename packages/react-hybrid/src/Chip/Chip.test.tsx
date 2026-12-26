@@ -1,7 +1,7 @@
 import { darkTheme } from '@gild-ui/core/theme'
-import { drawing } from '../../test/drawing'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { drawing } from '#root/test/drawing'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { Chip } from '.'
 
@@ -40,6 +40,9 @@ describe('Chip', () => {
       paddingLeft: 16,
       borderRadius: 9999,
       backgroundColor: hex(darkTheme.palette.primary.main),
+      // A border as thick as an outlined chip's, in its fill: selecting a chip moves nothing.
+      [width]: 1,
+      [line]: hex(darkTheme.palette.primary.main),
       ...platform.select({ web: {}, native: { alignSelf: 'flex-start' } }),
     })
     expect(textOf('chip', 'label')).toMatchObject({

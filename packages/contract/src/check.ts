@@ -14,7 +14,9 @@ const packagesDir = join(contractDir, '..')
 /** The packages with an export list. */
 export const LISTED = [
   'core',
+  'shared',
   'hooks',
+  'react-core',
   'react',
   'react-markdown',
   'react-native',
@@ -22,6 +24,7 @@ export const LISTED = [
   'react-hybrid',
   'vue',
   'vue-markdown',
+  'next',
 ]
 
 /** The packages whose build the checks read, dependencies first. */

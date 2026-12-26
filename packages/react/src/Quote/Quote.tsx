@@ -1,7 +1,7 @@
-import { styled } from '../style/styled'
-import type { StrictStyled } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { StrictStyled } from '@gild-ui/react-core/style/overrides'
 import { quoteStyles } from '@gild-ui/shared/styles/Quote'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 
 /**
  * A View with a 2px primary border on the side its text starts - the left, the right in a

@@ -1,17 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button, type ButtonVariant } from '../Button'
 import { ButtonGroup } from '../ButtonGroup'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
-import type { ThemeComponents as Components } from './components'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
+import type { ThemeComponents as Components } from '@gild-ui/react-core/theme/components'
 import { ThemeProvider } from './ThemeProvider'
-import { themeWith } from '../utils/test/themeWith'
+import { WithComponents } from '../utils/test/storiesTheme'
 
 // Living documentation for theme-level component customization
 // (`theme.components`): defaultProps, styleOverrides, and theme-contributed
-// variants - the story tests render it in both themes and run its accessibility check.
+// variants, on the theme of the page - the story tests render it in both themes and run its
+// accessibility check.
 
-const customized = themeWith({
+const customized = {
   Button: {
     defaultProps: { size: 'sm', shape: 'rounded' },
     styleOverrides: {
@@ -31,7 +32,7 @@ const customized = themeWith({
       },
     ],
   },
-} satisfies Components)
+} satisfies Components
 
 const meta: Meta<typeof ThemeProvider> = {
   title: 'Theme/Customization',
@@ -48,7 +49,7 @@ type Story = StoryObj<typeof ThemeProvider>
 
 export const ThemeComponents: Story = {
   render: () => (
-    <ThemeProvider theme={customized}>
+    <WithComponents components={customized}>
       <Flex flexDirection="column" gap={3} p={2}>
         <Flex flexDirection="column" gap={1}>
           <Typography variant="overline" color="secondary" m={0}>
@@ -82,6 +83,6 @@ export const ThemeComponents: Story = {
           </ButtonGroup>
         </Flex>
       </Flex>
-    </ThemeProvider>
+    </WithComponents>
   ),
 }

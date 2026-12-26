@@ -41,9 +41,11 @@ export const addedInSet = new ThemeProvider({ themes: { light, brand }, defaultT
 export function useSwitch() {
   const [name, setTheme] = useSwitchTheme<typeof themes>()
   setTheme('dark')
+  // Back to the system's colour scheme, which the name reports while the switch follows it.
+  setTheme('system')
   // @ts-expect-error -- not a name of the set
   setTheme('nope')
-  const shown: 'light' | 'dark' | undefined = name.value
+  const shown: 'light' | 'dark' | 'system' | undefined = name.value
   return shown
 }
 export const keys: string[] = [when('dark'), whenScheme('dark')]

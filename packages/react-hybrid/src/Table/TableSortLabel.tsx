@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, type ComponentType } from 'react'
+import { useContext } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
   resolveTableSortIconHidden,
@@ -21,23 +21,21 @@ import {
   type TableSortLabelStyleProps,
 } from './Table.styles'
 import { TableContext } from './TableContext'
-import type { TableSortLabelProps } from '../../../react/src/Table/TableSortLabel/TableSortLabel.types'
-
-type Props = Record<string, unknown>
+import type { TableSortLabelProps } from '@gild-ui/react-core/Table/TableSortLabel/TableSortLabel.types'
 
 const SortLabelRoot = styled(BasePressable, {
   name: 'TableSortLabel',
   label: 'TableSortLabel',
   shouldForwardProp: tableSortLabelShouldForwardProp,
   systemProps: systemParsers(tableSortLabelSystemProps),
-})<TableSortLabelStyleProps>(...tableSortLabelStyles) as unknown as ComponentType<Props>
+})<TableSortLabelStyleProps>(...tableSortLabelStyles)
 
 const SortIcon = styled(Icon, {
   name: 'TableSortLabel',
   slot: 'icon',
   label: 'TableSortLabelIcon',
   shouldForwardProp: tableSortLabelIconShouldForwardProp,
-})<TableSortIconStyleProps>(tableSortIconStyles) as unknown as ComponentType<Props>
+})<TableSortIconStyleProps>(tableSortIconStyles)
 
 /**
  * The sort control of a column header: a `button` on the web, the platform's pressable on a phone, with

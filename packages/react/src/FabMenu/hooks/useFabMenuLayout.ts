@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useState, type RefObject } from 'react'
-import { useTheme } from '../../styleEngine'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import {
   fabMenuAskedLayout,
   fabMenuSpacing,

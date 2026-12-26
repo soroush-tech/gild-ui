@@ -1,9 +1,10 @@
 import { fireEvent, screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { hostsOf } from '../../../../react-native/vitest.react-native'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
-import { Typography } from '../../Typography'
+import { hostsOf } from '#react-native-stand-in'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
+import { Typography } from '#src/Typography'
 import { Tabs, type TabsProps } from '../Tabs'
 import { Tab, type TabProps } from '.'
 
@@ -17,7 +18,7 @@ const sidePadding = (size: 'sm' | 'lg') =>
 const slots = {
   root: { 'data-testid': 'root' },
   icon: { 'data-testid': 'icon' },
-  secondaryAction: { 'data-testid': 'action' },
+  contextMenuButton: { 'data-testid': 'menu-button' },
   close: { 'data-testid': 'close' },
 }
 
@@ -242,10 +243,118 @@ describe('Tab', () => {
     expect(String(platform.hostProps('one').id)).toMatch(/-tab-one$/)
   })
 
-  it('holds a control of its own after its label', () => {
-    renderThemed(row({ secondaryAction: 'Kebab' }))
-    expect(platform.textOf('action')).toBe('Kebab')
-    expect(platform.painted('action')).toMatchObject({ flexShrink: 0, alignItems: 'center' })
+  describe('its menu', () => {
+    const rename = vi.fn()
+    const actions = {
+      contextMenuItems: [
+        { value: 'rename', label: 'Rename', onClick: rename },
+        { value: 'delete', label: 'Delete' },
+      ],
+      contextMenuLabel: 'One actions',
+    }
+    const isOpen = () => screen.queryByText('Rename') !== null
+
+    it("gives it a button beside the tab: the pointer's on the web, a named button on the selected tab on a phone", () => {
+      renderThemed(row({ ...actions, closeLabel: 'Close One' }, { defaultValue: 'one' }))
+      expect(platform.hostProps('menu-button')).toMatchObject(
+        platform.select<Record<string, unknown>>({
+          web: { 'aria-hidden': 'true', tabindex: '-1' },
+          native: { 'aria-label': 'One actions', disabled: false },
+        })
+      )
+      expect(platform.hostProps('menu-button')['aria-label']).toBe(
+        platform.select({ web: undefined, native: 'One actions' })
+      )
+      expect(platform.hostProps('one')['aria-haspopup']).toBe(
+        platform.select({ web: 'menu', native: undefined })
+      )
+      expect(platform.hostProps('one')['aria-keyshortcuts']).toBe(
+        platform.select({ web: 'Delete Shift+F10', native: undefined })
+      )
+      expect(platform.hostProps('two')['aria-haspopup']).toBeUndefined()
+    })
+
+    it('leaves the button unseen on a tab that is not selected, and unpressed on a phone', () => {
+      renderThemed(row(actions, { defaultValue: 'two' }))
+      expect(platform.painted('menu-button')).toMatchObject(
+        platform.select<Record<string, unknown>>({
+          web: { visibility: 'hidden' },
+          native: { opacity: 0 },
+        })
+      )
+      expect(platform.hostProps('menu-button')['aria-hidden']).toBe(
+        platform.select<unknown>({ web: 'true', native: true })
+      )
+    })
+
+    it('opens from its button, and closes by Escape (the back button) with the focus back on the tab', () => {
+      renderThemed(row(actions, { defaultValue: 'one' }))
+      expect(isOpen()).toBe(false)
+      platform.press('menu-button')
+      expect(isOpen()).toBe(true)
+      platform.select({
+        web: () => expect(document.activeElement?.textContent).toBe('Rename'),
+        native: () => {},
+      })()
+      overlay.escape()
+      expect(isOpen()).toBe(false)
+      platform.select({
+        web: () => expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'One' })),
+        native: () => {},
+      })()
+    })
+
+    it('opens by a right click on the web, a long press on a phone, where it was asked for', () => {
+      renderThemed(row(actions, { defaultValue: 'one' }))
+      overlay.contextPress('one', { top: 120, left: 40 })
+      expect(isOpen()).toBe(true)
+    })
+
+    it('opens from the focused tab with Shift+F10 or the context-menu key, on the web', () => {
+      platform.select({
+        web: () => {
+          renderThemed(row(actions, { defaultValue: 'one' }))
+          const tab = screen.getByRole('tab', { name: 'One' })
+          tab.focus()
+          expect(fireEvent.keyDown(tab, { key: 'F10', shiftKey: true })).toBe(false)
+          expect(isOpen()).toBe(true)
+          expect(document.activeElement?.textContent).toBe('Rename')
+          fireEvent.click(screen.getByText('Rename'))
+          expect(rename).toHaveBeenCalledOnce()
+          expect(isOpen()).toBe(false)
+          expect(document.activeElement).toBe(tab)
+          fireEvent.keyDown(tab, { key: 'ContextMenu' })
+          expect(isOpen()).toBe(true)
+        },
+        native: () => {},
+      })()
+    })
+
+    it('keeps the tablist to its tabs, the menu drawn after it, on the web', () => {
+      renderThemed(row(actions, { defaultValue: 'one' }))
+      platform.press('menu-button')
+      platform.select({
+        web: () => {
+          const list = screen.getByRole('tablist')
+          const announced = [
+            ...list.querySelectorAll('button, a, input, [tabindex], [role="menu"]'),
+          ].filter(
+            (element) =>
+              element.getAttribute('role') !== 'tab' && !element.closest('[aria-hidden="true"]')
+          )
+          expect(announced).toEqual([])
+          expect(list.contains(screen.getByRole('menu', { name: 'One actions' }))).toBe(false)
+        },
+        native: () => {},
+      })()
+    })
+
+    it('has no menu with no rows', () => {
+      renderThemed(row({ contextMenuItems: [] }, { defaultValue: 'one' }))
+      expect(screen.queryByTestId('menu-button')).toBeNull()
+      overlay.contextPress('one', { top: 120, left: 40 })
+      expect(screen.queryByRole('menu')).toBeNull()
+    })
   })
 
   it("closes by its button: the pointer's alone on the web, a named button on a phone", () => {
@@ -274,16 +383,40 @@ describe('Tab', () => {
     expect(onTabClose).toHaveBeenCalledWith('one')
   })
 
-  it('shows the close button of the selected tab, and names it when announced', () => {
+  it("keeps the close button as it is with shouldAnnounceClose, and puts a Close row in the tab's menu", () => {
+    const onTabClose = vi.fn()
     renderThemed(
-      row({ closeLabel: 'Close One' }, { defaultValue: 'one', shouldAnnounceClose: true })
+      row(
+        { closeLabel: 'Close One' },
+        { defaultValue: 'one', shouldAnnounceClose: true, onTabClose }
+      )
     )
-    expect(platform.hostProps('close')['aria-label']).toBe('Close One')
-    expect(platform.hostProps('close')['aria-hidden']).toBeUndefined()
-    expect(platform.painted('close')).toMatchObject({ opacity: 1 })
+    expect(platform.hostProps('close')['aria-label']).toBe(
+      platform.select({ web: undefined, native: 'Close One' })
+    )
+    expect(platform.hostProps('close')['aria-hidden']).toBe(
+      platform.select<unknown>({ web: 'true', native: undefined })
+    )
+    // A closable tab has a menu of its Close row alone, and no button that opens it.
+    expect(screen.queryByTestId('menu-button')).toBeNull()
+    expect(platform.hostProps('one')['aria-haspopup']).toBe(
+      platform.select({ web: 'menu', native: undefined })
+    )
+    expect(platform.hostProps('one')['aria-keyshortcuts']).toBe(
+      platform.select({ web: 'Delete Shift+F10', native: undefined })
+    )
+    overlay.contextPress('one', { top: 120, left: 40 })
+    expect(screen.queryByText('Rename')).toBeNull()
+    expect(screen.getByText('Close One')).toBeTruthy()
+    // A row is chosen by a click on the web; a phone's rows are its menu's own.
+    platform.select({
+      web: () => fireEvent.click(screen.getByText('Close One')),
+      native: () => {},
+    })()
+    expect(onTabClose).toHaveBeenCalledTimes(platform.select({ web: 1, native: 0 }))
   })
 
-  it('shows the close button of the selected tab not announced, and leaves the others unseen', () => {
+  it('shows the close button of the selected tab, and leaves the others unseen', () => {
     const { unmount } = renderThemed(row({ closeLabel: 'Close One' }, { defaultValue: 'one' }))
     expect(platform.painted('close')).toMatchObject(
       platform.select<Record<string, unknown>>({
@@ -293,7 +426,12 @@ describe('Tab', () => {
     )
     unmount()
     renderThemed(row({ closeLabel: 'Close One' }, { shouldAnnounceClose: true }))
-    expect(platform.painted('close')).toMatchObject({ opacity: 0 })
+    expect(platform.painted('close')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { visibility: 'hidden' },
+        native: { opacity: 0 },
+      })
+    )
   })
 
   it('closes the focused tab by Delete and by a middle click, on the web', () => {

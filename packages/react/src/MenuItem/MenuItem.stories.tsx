@@ -3,7 +3,8 @@ import { Icon, type IconName } from '../Icon'
 import { icons } from '../Icon/icons'
 import { MenuList } from '../Menu'
 import { Paper } from '../Paper'
-import { StyleSheet } from '../style/styled'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
+import { View } from '@gild-ui/react-core/View'
 import { exampleArgs } from '../utils/test/renderExample'
 import { MenuItem } from './MenuItem'
 import { menuItemCatalog } from '@gild-ui/core/catalog/entries'
@@ -38,7 +39,10 @@ const submenuMapping = {
   empty: [],
 }
 
-const sheet = StyleSheet.create({ paper: { width: 220 } })
+const sheet = StyleSheet.create({
+  paper: { width: 220 },
+  list: { margin: 0, padding: '0.25rem 0', listStyle: 'none' },
+})
 
 const meta: Meta<typeof MenuItem> = {
   title: 'Theme/MenuItem',
@@ -80,9 +84,9 @@ const meta: Meta<typeof MenuItem> = {
         {parameters.isInMenu ? (
           <Story />
         ) : (
-          <ul style={{ margin: 0, padding: '0.25rem 0', listStyle: 'none' }}>
+          <View as="ul" role="listbox" aria-label="Platform" style={sheet.list}>
             <Story />
-          </ul>
+          </View>
         )}
       </Paper>
     ),

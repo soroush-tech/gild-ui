@@ -1,7 +1,7 @@
-import { styled } from '../style/styled'
-import { View } from '../View'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { View } from '@gild-ui/react-core/View'
 import { backdropStyles } from '@gild-ui/shared/styles/Backdrop'
-import type { BackdropProps } from './Backdrop.types'
+import type { BackdropProps } from '@gild-ui/react-core/Backdrop/Backdrop.types'
 
 // Full-viewport scrim, behind the modal content and purely visual (see the shared styles).
 const BackdropRoot = styled(View, { name: 'Backdrop', label: 'Backdrop' })(backdropStyles)

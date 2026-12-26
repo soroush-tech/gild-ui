@@ -9,10 +9,11 @@
  * Bare package specifiers are exempt: their layout is fixed by the dependency's own
  * exports map, and some published ESM libraries only resolve with the extension
  * spelled out (`@modelcontextprotocol/sdk/server/mcp.js`). The rule is about the
- * paths we choose - our own files - not the ones a dependency dictates.
+ * paths we choose - our own files, relative or by a `#` alias (`#src/...`, the
+ * `imports` skill) - not the ones a dependency dictates.
  */
 const EXTENSION = /\.(?:ts|tsx|js|jsx)$/
-const RELATIVE = /^[./]/
+const RELATIVE = /^[./#]/
 
 /** @type {import('oxlint').Plugin} */
 const plugin = {

@@ -1,4 +1,4 @@
-import { APP_PACKAGE } from './designSystemPackage'
+import { APP_PACKAGE, APP_PACKAGE_VERSION } from './designSystemPackage'
 import { parseArgs } from 'node:util'
 import { runCreate } from './create/create'
 import { LIBRARY_NAMES, type Library } from './create/libraries'
@@ -34,9 +34,10 @@ export const HELP: Readonly<Record<string, string>> = {
   init: `Usage: ${BIN} init [options]
 
 Sets Gild UI up in the React app in this folder, or in a workspace's root that holds
-one app: @gild-ui/react, or in an app of React Native that runs on the web too
-(react-dom), @gild-ui/react-hybrid. It shows every change first, and writes nothing until
-you say yes.
+one app: @gild-ui/react; in an app of Next.js's App Router, @gild-ui/next too, with the
+theme in its root layout and its instrumentation; or in an app of React Native that runs on
+the web too (react-dom), @gild-ui/react-hybrid. It shows every change first, and writes
+nothing until you say yes.
 
 Options:
   -y, --yes               apply without asking
@@ -96,7 +97,8 @@ Options:
                           apps and services; or standalone: the app alone
       --render <name>     how pages render: isomorphic (the default), ssr, ssg, or spa, which
                           React Router writes
-      --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}
+      --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}; not on an
+                          ssg or Next.js app, which take none yet
       --scheme <name>     the default color scheme: light (the default) or dark
       --sample-data       add a list of sample items, and a page for each
       --tag <tag>         the Gild UI version the app gets: alpha or rc (that tag's version on
@@ -299,7 +301,16 @@ async function runCommandLine(
   if (command === 'migrate') {
     // Loaded only for migrate: its steps carry a source parser that init and create do not need.
     const { runMigrate } = await import('./migrate/migrate')
-    return runMigrate({ isConfirmed, isDryRun, isJson: Boolean(values.json), to: values.to }, io)
+    return runMigrate(
+      {
+        isConfirmed,
+        isDryRun,
+        isJson: Boolean(values.json),
+        to: values.to,
+        ownVersion: APP_PACKAGE_VERSION,
+      },
+      io
+    )
   }
   return runInit({ isConfirmed, isDryRun, scheme, tag }, io, designSystem)
 }

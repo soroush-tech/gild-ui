@@ -70,32 +70,78 @@ export const switchClasses = {
 // ─── Colors ───────────────────────────────────────────────────────────────────
 
 /**
- * The colors of a switch, for each platform to draw: the track off and on, the thumb off and on, the
- * mark drawn on the track when on, and the marks of the thumb. `translucent` makes the veil of an
- * unchecked track with no surface: the engine's `alpha`, or a platform's own.
+ * The strength of the veil of `selectionControl.color` an unchecked track is drawn in: at 0.7 it stands
+ * out from every surface of lightTheme and darkTheme at 3:1, as a control's boundary must, and their
+ * thumb stands out from it at 3:1 (themes.contrast.test.ts of `@gild-ui/core`). Half strength, as the
+ * text colour's veil was, reads at 2.2:1 on the light theme's surfaces in the group's grey.
+ */
+export const SWITCH_TRACK_VEIL = 0.7
+
+/** The width, in pixels, of the edge of an unchecked track drawn in a surface of its own (`bg`). */
+export const SWITCH_TRACK_EDGE = 1
+
+/** What the colors of a switch read of a theme: of its shadow, the colour alone. */
+export type SwitchTheme = Pick<
+  Theme,
+  'background' | 'palette' | 'selectionControl' | 'defaults'
+> & {
+  shadow: Pick<Theme['shadow'], 'color'>
+}
+
+/**
+ * What a switch is checked in: its color's `dark` track, `main` thumb and `contrastText` marks - its own
+ * `color`, else the theme's `defaults.neutralColor`. With neither, the selection controls' neutral
+ * group, as a Checkbox and a Radio: a track of `selectionControl.color`, marked in `background.paper`
+ * (the group's colour reads at 4.5:1 on every surface, so a surface reads on it), and a thumb of
+ * `selectionControl.thumb`, marked in `shadow.color` - the thumb's own shadow, which a light thumb is
+ * set against. The web's theme is CSS variables, one class for every theme, so a mark is a token, never
+ * a colour chosen by measuring.
+ */
+const checkedColors = (theme: SwitchTheme, color: SwitchColor | undefined) => {
+  const resolved = color ?? theme.defaults?.neutralColor
+  if (resolved === undefined) {
+    return {
+      checkedTrack: theme.selectionControl.color,
+      trackMark: theme.background.paper,
+      checkedThumb: theme.selectionControl.thumb,
+      checkedIcon: theme.shadow.color,
+    }
+  }
+  const palette = theme.palette[resolved]
+  return {
+    checkedTrack: palette.dark,
+    trackMark: palette.contrastText,
+    checkedThumb: palette.main,
+    checkedIcon: palette.contrastText,
+  }
+}
+
+/**
+ * The colors of a switch, for each platform to draw: the track off and on, the edge of a track off in a
+ * surface of its own, the thumb off and on, the mark drawn on the track when on, and the marks of the
+ * thumb. `translucent` makes the veil of an unchecked track: the engine's `alpha`, or a platform's own.
  */
 export const switchColors = <Fill>(
-  theme: StyleTheme,
-  color: SwitchColor,
+  theme: SwitchTheme,
+  color: SwitchColor | undefined,
   bg: keyof Theme['background'] | undefined,
   translucent: (color: string, opacity: number) => Fill
 ) => {
-  // A neutral checked track is the label's grey, as Checkbox and Radio draw their neutral color:
-  // palette.default is a surface tone, so its dark shade disappears into a dark page. The mark
-  // drawn on that track takes the thumb's tone.
-  const isNeutral = color === 'default'
+  // With no surface chosen (the prop, or the theme's default), an unchecked track is a veil of the
+  // selection controls' neutral colour - not of the text colour, which a brand theme may tint. With a
+  // surface chosen the track is that surface, which vanishes on the same surface: its edge is the veil.
+  const veil = translucent(theme.selectionControl.color, SWITCH_TRACK_VEIL)
+  const { checkedTrack, trackMark, checkedThumb, checkedIcon } = checkedColors(theme, color)
   return {
-    // With no surface chosen (the prop, or the theme's default), an unchecked track is a veil of the
-    // text colour: a surface colour vanished on that same surface. At half strength it stands out
-    // from every surface of the light and the dark theme at 3:1, as a control's boundary must.
-    track: bg ? theme.background[bg] : translucent(theme.text.primary, 0.5),
-    checkedTrack: isNeutral ? theme.text.secondary : theme.palette[color].dark,
-    trackMark: isNeutral ? theme.palette.default.main : theme.palette[color].contrastText,
+    track: bg ? theme.background[bg] : veil,
+    trackEdge: bg ? veil : undefined,
+    checkedTrack,
+    trackMark,
     trackX: theme.palette.default.contrastText,
-    thumb: theme.switch.thumb,
-    checkedThumb: theme.palette[color].main,
+    thumb: theme.selectionControl.thumb,
+    checkedThumb,
     icon: theme.palette.default.contrastText,
-    checkedIcon: theme.palette[color].contrastText,
+    checkedIcon,
   }
 }
 
@@ -117,7 +163,10 @@ export const switchTrackStyles = ({
   variant = 'outside',
   bg = theme.defaults?.bg,
 }: SwitchTrackStyleProps) => {
-  const trackBg = bg ? theme.background[bg] : alpha(theme.text.primary, 0.5)
+  const veil = alpha(theme.selectionControl.color, SWITCH_TRACK_VEIL)
+  const trackBg = bg ? theme.background[bg] : veil
+  // A track in a surface of its own is ringed in the veil, inside its edge, which moves nothing.
+  const edge = bg && { boxShadow: `inset 0 0 0 ${px(SWITCH_TRACK_EDGE)} ${veil}` }
   const metrics = switchMetrics(size, variant)
   if (variant === 'outside') {
     // Track element is a wrapper (height = thumbSize).
@@ -138,6 +187,7 @@ export const switchTrackStyles = ({
         transform: 'translateY(-50%)',
         borderRadius: '999px',
         backgroundColor: trackBg,
+        ...edge,
         ...transition({ property: 'background-color', duration: 150, easing: 'ease' }),
       },
     }
@@ -152,6 +202,7 @@ export const switchTrackStyles = ({
     height: px(metrics.trackHeight),
     borderRadius: '999px',
     backgroundColor: trackBg,
+    ...edge,
     ...transition({ property: 'background-color', duration: 300, easing: 'ease' }),
   }
 }
@@ -180,7 +231,7 @@ export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchTh
     width: thumbSize,
     height: thumbSize,
     borderRadius: '50%',
-    backgroundColor: theme.switch.thumb,
+    backgroundColor: theme.selectionControl.thumb,
     boxShadow: `0px 2px 1px -1px ${alpha(theme.shadow.color, 0.2)},0px 1px 1px 0px ${alpha(theme.shadow.color, 0.14)},0px 1px 3px 0px ${alpha(theme.shadow.color, 0.12)}`,
     ...transitions([
       transition({ property: 'transform', duration, easing: 'ease' }),
@@ -222,7 +273,7 @@ export const switchBaseStyles = ({
   size,
   variant = 'outside',
   theme,
-  color = themeDefault(theme, 'neutralColor', 'default'),
+  color,
 }: SwitchStyleProps) => {
   const focusRing = theme.palette[themeDefault(theme, 'color', 'primary')].main
   const colors = switchColors(theme, color, undefined, alpha)
@@ -245,7 +296,11 @@ export const switchBaseStyles = ({
     ...(disabled && { opacity: 0.5 }),
     ...(variant === 'outside'
       ? {
-          '& input:checked ~ .sw-track::before': { backgroundColor: colors.checkedTrack },
+          // A checked track is its colour alone: the edge of an unchecked one in a surface goes.
+          '& input:checked ~ .sw-track::before': {
+            backgroundColor: colors.checkedTrack,
+            boxShadow: 'none',
+          },
           '&:has(input:focus-visible) .sw-track::before': {
             outline: `2px solid ${focusRing}`,
             outlineOffset: '2px',
@@ -253,7 +308,10 @@ export const switchBaseStyles = ({
           },
         }
       : {
-          '& input:checked ~ .sw-track': { backgroundColor: colors.checkedTrack },
+          '& input:checked ~ .sw-track': {
+            backgroundColor: colors.checkedTrack,
+            boxShadow: 'none',
+          },
           '&:has(input:focus-visible) .sw-track': {
             outline: `2px solid ${focusRing}`,
             outlineOffset: '2px',

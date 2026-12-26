@@ -1,5 +1,5 @@
 import type { PageContext } from 'vike/types'
-import { SITE_URL } from 'src/config'
+import { SITE_URL } from '#src/config'
 import type { HeadMeta, MetaTag } from './head'
 import { SITE_NAME, documentTitle, pageDescription } from './seo'
 

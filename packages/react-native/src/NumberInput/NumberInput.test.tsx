@@ -7,7 +7,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
-import { call, finger, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, finger, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { NumberInput, useHoldRepeat } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

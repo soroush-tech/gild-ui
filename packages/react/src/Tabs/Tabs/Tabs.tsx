@@ -16,34 +16,46 @@ import {
   type ReactNode,
 } from 'react'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
+import { styled, useStyleValue } from '@gild-ui/react-core/style/styled'
 import { type Theme } from '@gild-ui/shared/theme/themes'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { useTheme } from '../../styleEngine'
-import type { TabsProps } from './Tabs.types'
-import { mergeOverrides } from '#overrides'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import type { TabsProps } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { dir, keep } from '@umber-style/rtl'
-import { Icon } from '../../Icon'
-import { Tooltip } from '../../Tooltip'
-import { View } from '../../View'
-import { Menu } from '../../Menu/Menu'
-import { MenuItem } from '../../MenuItem'
+import { Icon } from '#src/Icon'
+import { Tooltip } from '#src/Tooltip'
+import { View } from '@gild-ui/react-core/View'
+import { Menu } from '#src/Menu/Menu'
+import { ContextMenu } from '#src/Menu/ContextMenu'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import { MenuItems } from '#src/Menu/MenuItems'
+import { MenuItem } from '#src/MenuItem'
 import { TabScrollButton } from '../TabScrollButton'
 import { useTabsOverflow } from '../hooks/useTabsOverflow'
 import { useTabsScroll } from '../hooks/useTabsScroll'
-import { TabIndexContext, TabsContext, type TabRowProps, type TabValue } from '../TabsContext'
-import { useTabList } from '../TabListContext'
+import {
+  TabIndexContext,
+  TabsContext,
+  type TabContextMenuRequest,
+  type TabRowProps,
+  type TabValue,
+} from '@gild-ui/react-core/Tabs/TabsContext'
+import { useTabList } from '@gild-ui/react-core/Tabs/TabListContext'
 import {
   getFocusableValue,
   moveTabFocus,
   placeTabsIndicator,
+  watchTabsIndicator,
+  type TabsIndicatorWatch,
   scrollSelectedTabIntoView,
   type TabEntry,
 } from '@gild-ui/shared/dom/tabs'
-import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
+import { resolveTabs, tabMenuRows, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
 import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
 import {
   tabsEndContentStyles,
+  tabsIndicatorShouldForwardProp,
   tabsIndicatorStyles,
   tabsListShouldForwardProp,
   tabsListStyles,
@@ -53,6 +65,7 @@ import {
   tabsShouldForwardProp,
   tabsStartContentStyles,
   tabsSurfaceSystem,
+  type TabsIndicatorProps,
   type TabsListProps,
   type TabsStyleProps,
 } from '@gild-ui/shared/styles/Tabs'
@@ -66,7 +79,7 @@ export type {
   TabsOverflowBehavior,
   TabsProps,
   TabsScrollButtons,
-} from './Tabs.types'
+} from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'
 
 const tabsDirection = { dir, keep }
 const shouldForwardProp = tabsShouldForwardProp
@@ -89,8 +102,8 @@ const TabsIndicator = styled('span', {
   name: 'Tabs',
   slot: 'indicator',
   label: 'TabsIndicator',
-  shouldForwardProp,
-})<TabsStyleProps>(tabsIndicatorStyles)
+  shouldForwardProp: tabsIndicatorShouldForwardProp,
+})<TabsStyleProps & TabsIndicatorProps>(tabsIndicatorStyles(tabsDirection))
 
 const StartContent = styled('div', {
   name: 'Tabs',
@@ -122,19 +135,34 @@ const OverflowClose = styled('button', {
   shouldForwardProp,
 })<Pick<TabsStyleProps, 'color'>>(tabsOverflowCloseStyles)
 
-type TabEntryProps = Partial<Omit<TabEntry<ReactNode>, 'disabled'>> & { disabled?: boolean }
+/** A tab's menu, as the tab asked for it. */
+type TabContextMenu = TabContextMenuRequest<readonly MenuItemData[]>
+
+/** What the row reads of a tab: its menu rows are `MenuItemData`. */
+type TabRowEntry = TabEntry<ReactNode, readonly MenuItemData[]>
+
+type TabEntryProps = Partial<Omit<TabRowEntry, 'disabled'>> & { disabled?: boolean }
 
 // What the tabs are, read from the children: each tab's value (its position when it has
 // none), whether it can be reached, and what its menu row shows. Positions count every child,
 // as `TabIndexContext` does.
-const readTabs = (children: ReactNode): TabEntry<ReactNode>[] =>
+const readTabs = (children: ReactNode): TabRowEntry[] =>
   Children.toArray(children).flatMap((child, index) => {
     if (!isValidElement(child)) return []
-    const { value, disabled, label, icon, closeLabel, color, size } = (
+    const { value, disabled, label, icon, closeLabel, contextMenuItems, color, size } = (
       child as ReactElement<TabEntryProps>
     ).props
     return [
-      { value: value ?? index, disabled: disabled ?? false, label, icon, closeLabel, color, size },
+      {
+        value: value ?? index,
+        disabled: disabled ?? false,
+        label,
+        icon,
+        closeLabel,
+        contextMenuItems,
+        color,
+        size,
+      },
     ]
   })
 
@@ -235,14 +263,20 @@ export function Tabs({
     [colorProp, textColor, sizeProp, selectedBgProp]
   )
 
+  // A tab's menu, drawn here, after the list: a tablist owns tabs alone. It opens from the tab, which
+  // has the focus then, so the menu gives it back as it closes.
+  const [contextMenu, setContextMenu] = useState<TabContextMenu | null>(null)
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
+
   // The context keeps its identity until one of its parts changes.
-  const [contextOf] = useState(() => shallowMemo(tabsContextValue))
+  const [contextOf] = useState(() => shallowMemo(tabsContextValue<readonly MenuItemData[]>))
   const context = contextOf({
     selectedValue,
     focusableValue,
     select,
     onTabClose,
     shouldAnnounceClose,
+    openContextMenu: setContextMenu,
     baseId,
     isLinked: tabList !== null,
     isNavigation,
@@ -262,13 +296,39 @@ export function Tabs({
     shouldShowScrollButtonsOnMobile,
   })
 
-  // The indicator sits under (or beside) the selected tab, measured after layout.
+  // The indicator sits under (or beside) the selected tab, measured after layout. Its move is two
+  // live values: the indicator's class stays the same wherever it goes.
+  const [shift, setShift] = useStyleValue(0)
+  const [scale, setScale] = useStyleValue(0)
   const updateIndicator = useCallback(() => {
     const indicator = indicatorRef.current
-    if (indicator) placeTabsIndicator(indicator, listRef.current as HTMLDivElement, isVertical)
-  }, [isVertical])
+    if (!indicator) return
+    placeTabsIndicator(indicator, listRef.current as HTMLDivElement, isVertical, (to) => {
+      setShift(to.shift)
+      setScale(to.scale)
+    })
+  }, [isVertical, setShift, setScale])
 
-  useLayoutEffect(updateIndicator)
+  // A size that changes with no render - a web font arriving late, the container resizing - places it
+  // again: the list and the selected tab are watched, the tab selected after each render.
+  const indicatorWatch = useRef<TabsIndicatorWatch | null>(null)
+  const placeIndicator = useRef(updateIndicator)
+  useLayoutEffect(() => {
+    placeIndicator.current = updateIndicator
+    updateIndicator()
+    indicatorWatch.current?.follow()
+  })
+  useLayoutEffect(() => {
+    const watch = watchTabsIndicator(listRef.current as HTMLDivElement, () =>
+      placeIndicator.current()
+    )
+    indicatorWatch.current = watch
+    watch.follow()
+    return () => {
+      watch.stop()
+      indicatorWatch.current = null
+    }
+  }, [])
 
   const isScrolling = overflowBehavior === 'scroll'
   const scroll = useTabsScroll(listRef, isScrolling, isVertical)
@@ -292,6 +352,53 @@ export function Tabs({
     if (tab?.closeLabel === undefined) return
     event.preventDefault()
     onTabClose?.(tab.value)
+  }
+  // A hidden tab's row of the menu chooses it. A tab with a menu of its own keeps it there, as the row's
+  // submenu (Right, Enter or the pointer opens it): its first row chooses the tab, its actions follow -
+  // with `shouldAnnounceClose`, a closable tab's Close row last, as in the tab's own menu.
+  const renderOverflowRow = (tab: TabRowEntry) => {
+    const choose = () => select(tab.value)
+    const close = () => onTabClose?.(tab.value)
+    const label = tab.label ?? tab.icon
+    const menuItems = tabMenuRows(
+      tab.contextMenuItems,
+      shouldAnnounceClose && tab.closeLabel !== undefined
+        ? { label: tab.closeLabel, onClick: close }
+        : undefined
+    )
+    return (
+      <MenuItem
+        key={tab.value}
+        value={tab.value}
+        disabled={tab.disabled}
+        onClick={choose}
+        submenu={
+          menuItems.length === 0 ? undefined : (
+            <MenuItems items={[{ label, onClick: choose }, { type: 'divider' }, ...menuItems]} />
+          )
+        }
+        secondaryAction={
+          tab.closeLabel === undefined ? undefined : (
+            // The pointer's, as a tab's is: a menu owns rows alone. Delete closes the row's tab, and with
+            // `shouldAnnounceClose` so does the Close row of its submenu.
+            <Tooltip title={tab.closeLabel} isInteractive={false}>
+              <OverflowClose
+                {...slotProps?.overflowClose}
+                type="button"
+                color={selectedColor}
+                aria-hidden
+                tabIndex={-1}
+                onClick={close}
+              >
+                <Icon name="close" size="0.75rem" color="inherit" />
+              </OverflowClose>
+            </Tooltip>
+          )
+        }
+      >
+        {label}
+      </MenuItem>
+    )
   }
   const updateOverflow = isFitting ? overflow.update : scroll.update
   useImperativeHandle(action, () => ({ updateIndicator, updateOverflow }), [
@@ -377,6 +484,8 @@ export function Tabs({
             <TabsIndicator
               {...slotProps?.indicator}
               {...styleProps}
+              shift={shift}
+              scale={scale}
               ref={indicatorRef}
               aria-hidden
             />
@@ -387,7 +496,6 @@ export function Tabs({
           <View display="contents" onKeyDown={handleOverflowKeyDown}>
             <Menu
               align="end"
-              onSelect={select}
               trigger={
                 // The label is shown as a hint by a tooltip, not a native `title`; the tooltip hands
                 // the menu's clone on to the button.
@@ -403,34 +511,7 @@ export function Tabs({
                 </Tooltip>
               }
             >
-              {hiddenTabs.map((tab) => (
-                <MenuItem
-                  key={tab.value}
-                  value={tab.value}
-                  disabled={tab.disabled}
-                  shouldAnnounceSecondaryAction={shouldAnnounceClose}
-                  secondaryAction={
-                    tab.closeLabel === undefined ? undefined : (
-                      // The pointer's, as a tab's is: a menu owns rows alone, and Delete closes it.
-                      <Tooltip title={tab.closeLabel} isInteractive={false}>
-                        <OverflowClose
-                          {...slotProps?.overflowClose}
-                          type="button"
-                          color={selectedColor}
-                          aria-hidden={shouldAnnounceClose ? undefined : true}
-                          aria-label={shouldAnnounceClose ? tab.closeLabel : undefined}
-                          tabIndex={-1}
-                          onClick={() => onTabClose?.(tab.value)}
-                        >
-                          <Icon name="close" size="0.75rem" color="inherit" />
-                        </OverflowClose>
-                      </Tooltip>
-                    )
-                  }
-                >
-                  {tab.label ?? tab.icon}
-                </MenuItem>
-              ))}
+              {hiddenTabs.map(renderOverflowRow)}
             </Menu>
           </View>
         )}
@@ -438,6 +519,15 @@ export function Tabs({
           <EndContent {...slotProps?.endContent} {...styleProps}>
             {endContent}
           </EndContent>
+        )}
+        {contextMenu && (
+          <ContextMenu
+            isOpen
+            anchorPosition={contextMenu.point}
+            items={contextMenu.items}
+            aria-label={contextMenu.label}
+            onClose={closeContextMenu}
+          />
         )}
       </TabsRoot>
     </TabsContext.Provider>

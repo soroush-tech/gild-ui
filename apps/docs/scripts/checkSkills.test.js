@@ -9,7 +9,7 @@ import {
   reportSkills,
   INTERNAL_DIR,
   PUBLIC_DIR,
-} from '../../../scripts/check-skills.mjs'
+} from '#repo/scripts/check-skills.mjs'
 
 // The check reads the repository root: its tests build a small tree of that shape in a temporary
 // folder.

@@ -1,8 +1,8 @@
 import { defineComponent, h, nextTick, reactive, type VNodeChild } from 'vue'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '../..'
-import { mountThemed, rulesOf } from '../../testing/css'
-import { tick } from '../../testing/transition'
+import { mountThemed, rulesOf } from '#src/testing/css'
+import { tick } from '#src/testing/transition'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionSummary } from '../AccordionSummary'
 import { Accordion } from './Accordion'
@@ -60,7 +60,7 @@ describe('Accordion', () => {
       expect(region()!.textContent).toBe('Body')
       const collapse = root().children[1] as HTMLElement
       expect(collapse.contains(region())).toBe(true)
-      expect(rulesOf(collapse)).toContain('visibility:hidden')
+      expect(region()!.closest('[inert]')).toBe(collapse.firstElementChild)
     })
 
     it('opens and closes as the summary is pressed, and says so', async () => {
@@ -70,7 +70,7 @@ describe('Accordion', () => {
       await press()
       await tick(standard + 1)
       expect(button().getAttribute('aria-expanded')).toBe('true')
-      expect(rulesOf(root().children[1])).not.toContain('visibility:hidden')
+      expect(region()!.closest('[inert]')).toBeNull()
       expect(onChange).toHaveBeenLastCalledWith(expect.any(MouseEvent), true)
       expect(onUpdate).toHaveBeenLastCalledWith(true)
       await press()

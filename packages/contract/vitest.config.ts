@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // The aliases are the `paths` of each package's tsconfig.json, read by Vite for the sources it
+  // reads (the `imports` skill).
+  resolve: { tsconfigPaths: true },
   test: {
     globals: true,
     environment: 'node',

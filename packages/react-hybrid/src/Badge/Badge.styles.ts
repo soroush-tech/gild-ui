@@ -27,6 +27,10 @@ export const badgeAnchorStyles: SharedStyleFunction<
     ...(horizontal === 'end' ? { insetInlineEnd: offset } : { insetInlineStart: offset }),
     width: 0,
     height: 0,
+    // A row, whose badge a phone lays out absolute, as wide as its count: the layout engine (Yoga)
+    // keeps a child of a point of no size no wider than it, in its flow or absolute in a column, and so
+    // cropped the count to the badge's least width.
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     pointerEvents: 'none',
@@ -51,11 +55,14 @@ export const badgeMarkStyles: SharedStyleFunction<
     ? { width: 8, height: 8, minWidth: 8 }
     : {
         minWidth: 20,
-        height: 20,
         paddingLeft: theme.space[1],
         paddingRight: theme.space[1],
       }),
+  // A phone's is absolute, centred on the point by its row, and as wide as its count; a count is at
+  // least as tall as the web's pill, and taller for a text that is (a larger text size).
+  native: { position: 'absolute', ...(variant !== 'dot' && { minHeight: 20 }) },
   web: {
+    ...(variant !== 'dot' && { height: 20 }),
     boxSizing: 'border-box',
     display: 'inline-flex',
     fontFamily: theme.fonts.body,
@@ -79,6 +86,8 @@ export const badgeCountStyles: SharedStyleFunction<StyleTheme, Pick<MarkProps, '
   native: {
     color: theme.palette[color].contrastText,
     fontSize: theme.fontSizes[0],
+    // Android's padding of the font above and below would push the count off the pill's middle.
+    includeFontPadding: false,
   },
 })
 

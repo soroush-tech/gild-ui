@@ -1,11 +1,12 @@
 import { resetForTests } from '@umber-style/react/testing'
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import { useLayoutEffect, type ReactNode } from 'react'
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import { darkTheme } from '@gild-ui/core/theme'
-import { configure, rtl } from '../../engine'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { View } from '../../View'
+import { expectIndicatorMove } from '@gild-ui/shared/testing/tabsIndicator'
+import { configure, rtl } from '#src/engine'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
+import { View } from '@gild-ui/react-core/View'
 import { Tab } from '../Tab'
 import { Tabs, type TabsProps } from './Tabs'
 
@@ -41,8 +42,8 @@ describe.each([
   })
 
   const expectUnder = (name: string) => {
-    // Under the whole tab - its box, the label and its own controls.
-    const tab = screen.getByRole('tab', { name }).parentElement!.getBoundingClientRect()
+    // Under the tab itself, its label.
+    const tab = screen.getByRole('tab', { name }).getBoundingClientRect()
     const line = indicator().getBoundingClientRect()
     expect(Math.abs(line.left - tab.left)).toBeLessThanOrEqual(1)
     expect(Math.abs(line.right - tab.right)).toBeLessThanOrEqual(1)
@@ -95,6 +96,27 @@ describe.each([
     await nextFrame()
     expectUnder('Design system')
   })
+
+  // The line moves by a transform about its middle: halfway through a move both its edges are as far
+  // along their way, as when its start and its length moved.
+  it.each([
+    ['horizontal', 'left', 'right'],
+    ['vertical', 'top', 'bottom'],
+  ] as const)(
+    'moves a %s line over the stretches its edges would pass',
+    async (orientation, a, b) => {
+      document.documentElement.dir = dir
+      show('canvas', '400px', orientation)
+      await nextFrame()
+      const box = (name: string) => screen.getByRole('tab', { name }).getBoundingClientRect()
+      const from = box('Canvas')
+      const to = box('Tokens')
+      // A click of the DOM, its update flushed at once: no frame passes before the move is read, so
+      // it has only begun, however busy the machine is.
+      act(() => screen.getByRole('tab', { name: 'Tokens' }).click())
+      expectIndicatorMove(indicator, from, to, [a, b])
+    }
+  )
 
   // A column's line - the divider, the indicator, the opening of the enclosed look's selected tab
   // - is on its end side, toward what the tabs show: the left, right to left.

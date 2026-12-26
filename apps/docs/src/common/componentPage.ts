@@ -1,6 +1,6 @@
-import { componentByName, type ComponentNavItem } from 'src/common/nav'
+import { componentByName, type ComponentNavItem } from '#src/common/nav'
 import { splitReadme } from '@gild-ui/docs-content'
-import { readmeForSlug } from 'src/mdx/readmeSources'
+import { readmeForSlug } from '#src/mdx/readmeSources'
 import { leadOf, splitAccessibility } from './readmeText'
 
 /** What a component's pages are made of: its README, the line under its name, its a11y notes. */

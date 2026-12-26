@@ -54,7 +54,6 @@ export const tabShouldForwardProp = createShouldForwardProp([
   'lineColor',
   'rowPaddingTop',
   'rowPaddingBottom',
-  'isAnnounced',
 ])
 
 // The enclosed look: the selected tab outlined, its corners away from the divider rounded - open
@@ -168,8 +167,8 @@ export const tabLabelColor = (
 }
 
 /**
- * The tab's box: the tab itself and its own controls beside it - a secondary action and the close
- * button - inside one outline. Every tab keeps its border, transparent until selected, so selecting
+ * The tab's box: the tab itself and its own buttons beside it - the one that opens its menu and the
+ * close button - inside one outline. Every tab keeps its border, transparent until selected, so selecting
  * one moves nothing.
  */
 export const tabRootStyles =
@@ -219,8 +218,9 @@ export const tabRootStyles =
       ...(isDisabled
         ? {}
         : { '&:hover': { backgroundColor: isBoxed ? raised : alpha(main, 0.08) } }),
-      // The close button shows on the selected tab and under the pointer, keeping its room.
-      '&:hover [data-tab-close]': { visibility: 'visible' as const, opacity: 1 },
+      // The menu and close buttons show on the selected tab and under the pointer, keeping their room.
+      '&:hover [data-tab-close]': { visibility: 'visible' as const },
+      '&:hover [data-tab-menu]': { visibility: 'visible' as const },
     }
   }
 
@@ -283,28 +283,14 @@ export const tabLabelStyles = ({
   }
 }
 
-/** A control of the tab's own after its label. */
-export const tabSecondaryActionStyles = {
-  display: 'flex',
-  alignItems: 'center',
-  flexShrink: 0,
-} as const
-
-/** What the close button reads. */
+/** What the close button reads - and the button that opens the tab's menu: the pointer's, both. */
 export interface TabCloseStyleProps {
   color: keyof Theme['palette']
   isSelected: boolean
-  /** A named button, found by a screen reader: unseen rather than hidden. */
-  isAnnounced: boolean
 }
 
 /** A closable tab's close button: shown on the selected tab, and under the pointer. */
-export const tabCloseStyles = ({
-  theme,
-  color,
-  isSelected,
-  isAnnounced,
-}: Styled<TabCloseStyleProps>) => {
+export const tabCloseStyles = ({ theme, color, isSelected }: Styled<TabCloseStyleProps>) => {
   const main = get(theme, `palette.${color}.main`)
   return {
     appearance: 'none' as const,
@@ -321,10 +307,7 @@ export const tabCloseStyles = ({
     backgroundColor: 'transparent',
     color: 'inherit',
     cursor: 'pointer',
-    // Announced, it stays in the tree - found by a screen reader by name - and is only unseen.
-    ...(isAnnounced
-      ? { opacity: isSelected ? 1 : 0, '&:focus-visible': { opacity: 1 } }
-      : { visibility: isSelected ? ('visible' as const) : ('hidden' as const) }),
+    visibility: isSelected ? ('visible' as const) : ('hidden' as const),
     '&:hover': { backgroundColor: alpha(main, 0.12) },
   }
 }

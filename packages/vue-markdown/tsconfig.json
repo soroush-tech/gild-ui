@@ -12,7 +12,8 @@
     "skipLibCheck": true,
     "types": ["node", "vitest/globals"],
     "paths": {
-      "@gild-ui/shared/*": ["../shared/src/*"]
+      "@gild-ui/shared/*": ["../shared/src/*"],
+      "#contract/*": ["../contract/src/*"]
     }
   },
   "include": ["src", "vitest.setup.ts"]

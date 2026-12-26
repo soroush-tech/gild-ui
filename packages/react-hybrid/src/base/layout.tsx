@@ -7,13 +7,19 @@ const assign = <T,>(ref: Ref<T> | undefined, node: T | null) => {
   else if (ref) ref.current = node
 }
 
-/** The element's box, transforms aside, from its offset parent. */
-const layoutOf = (element: HTMLElement): LayoutRectangle => ({
-  x: element.offsetLeft,
-  y: element.offsetTop,
-  width: element.offsetWidth,
-  height: element.offsetHeight,
-})
+/**
+ * The element's box, transforms aside, from its offset parent's outer edge, as a phone's layout is told
+ * from its parent's: the offset, which starts inside the parent's border, and that border.
+ */
+const layoutOf = (element: HTMLElement): LayoutRectangle => {
+  const parent = element.offsetParent as HTMLElement | null
+  return {
+    x: element.offsetLeft + (parent?.clientLeft ?? 0),
+    y: element.offsetTop + (parent?.clientTop ?? 0),
+    width: element.offsetWidth,
+    height: element.offsetHeight,
+  }
+}
 
 /** What a view that is not listening reads again after a render: nothing. */
 const doNothing = () => {}
@@ -24,7 +30,8 @@ const isSameLayout = (a: LayoutRectangle, b: LayoutRectangle) =>
 /**
  * `onLayout` on the web, as React Native calls it: once from a layout effect, then whenever the element
  * changes size, and after a render that moved it (a sibling before it grew, which no resize of its own
- * tells). The layout is the element's box, transforms aside, from its offset parent.
+ * tells). The layout is the element's box, transforms aside, from its offset parent's outer edge (its
+ * border included, as a phone's).
  */
 export const withLayout: WithLayout = (component) => {
   function Laid({

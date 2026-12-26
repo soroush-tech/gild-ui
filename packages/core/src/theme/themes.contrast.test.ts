@@ -7,11 +7,21 @@ import type { ThemeShape } from './shape'
 // WCAG 2.x AA: 4.5:1 for text (SC 1.4.3), 3:1 for a control's state and a focus line (SC 1.4.11).
 const TEXT = 4.5
 const NON_TEXT = 3
-// No WCAG ratio: a neutral fill (a default Button or Chip) is told apart from the surface it sits on
-// by its label, but it must not be that surface's own colour (decided 2026-12-06).
-const FILL = 1.5
 
 type Pair = { pair: string; foreground: string; background: string; min: number }
+
+/** `color` at `opacity` painted over `surface`, as the browser paints a tint: an opaque hex. */
+const tint = (color: string, opacity: number, surface: string): string =>
+  `#${[1, 3, 5]
+    .map((at) => {
+      const [top, bottom] = [color, surface].map((hex) =>
+        Number.parseInt(hex.slice(at, at + 2), 16)
+      )
+      return Math.round(top * opacity + bottom * (1 - opacity))
+        .toString(16)
+        .padStart(2, '0')
+    })
+    .join('')}`
 
 // The opaque surfaces text is set on: the page is `primary`, a card or a menu `paper`.
 const surfaces = ['default', 'primary', 'secondary', 'paper', 'modal'] as const
@@ -56,41 +66,42 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     ...onSurfaces('border.primary', border.primary, NON_TEXT),
   ]
 
-  // A checked Switch: a neutral one draws its track in text.secondary and its thumb in
-  // palette.default.main; a colored one draws its track in palette[color].dark.
-  const checkedSwitch: Pair[] = [
-    ...onSurfaces('checked Switch track (neutral, text.secondary)', text.secondary, NON_TEXT),
-    ...onSurfaces(
-      'checked Switch track (primary, palette.primary.dark)',
-      palette.primary.dark,
-      NON_TEXT
-    ),
-    {
-      pair: 'checked Switch thumb (neutral, palette.default.main) on its track (text.secondary)',
-      foreground: palette.default.main,
-      background: text.secondary,
-      min: NON_TEXT,
-    },
-  ]
-
-  // An unchecked Switch with no surface chosen: its track is the text colour at half strength
-  // (`80` is 50% alpha), laid over each surface.
-  const uncheckedSwitch: Pair[] = onSurfaces(
-    'unchecked Switch track (text.primary at 50%)',
-    `${text.primary}80`,
-    NON_TEXT
+  // A checked Switch draws its track in palette[color].dark: the neutral one as any other.
+  const checkedSwitch: Pair[] = (['default', 'primary'] as const).flatMap((color) =>
+    onSurfaces(`checked Switch track (palette.${color}.dark)`, palette[color].dark, NON_TEXT)
   )
 
-  // The neutral palette colour is a control's fill, never a surface's colour.
-  const neutralFill: Pair[] = onSurfaces('palette.default.main', palette.default.main, FILL)
+  // An unchecked Switch's track - a veil of `selectionControl.color` - and the marks of a checked one
+  // with no color are drawn by `switchColors`, and held to 3:1 in its test (`@gild-ui/shared`).
+
+  // The neutral color of Checkbox, Radio and Switch with no color set: a box's or a ring's line and
+  // mark (3:1), and the label beside the control (4.5:1), on every surface.
+  const selectionControl: Pair[] = onSurfaces(
+    'selectionControl.color',
+    theme.selectionControl.color,
+    TEXT
+  )
+
+  // The neutral palette colour is a text colour too - an outlined or a text Button, a MenuItem, the
+  // value of a field, a selected Tab or ToggleButton, a filled Rating: on every surface, and on the 16%
+  // tint of itself a selected row, tab or toggle is filled with.
+  const neutralText: Pair[] = [
+    ...onSurfaces('palette.default.main', palette.default.main, TEXT),
+    ...surfaces.map((surface) => ({
+      pair: `palette.default.main on its 16% tint over background.${surface}`,
+      foreground: palette.default.main,
+      background: tint(palette.default.main, 0.16, surfaceColor(theme, surface)),
+      min: TEXT,
+    })),
+  ]
 
   return [
     ...paletteText,
     ...textOnSurfaces,
     ...focusAndActive,
     ...checkedSwitch,
-    ...uncheckedSwitch,
-    ...neutralFill,
+    ...selectionControl,
+    ...neutralText,
   ]
 }
 
@@ -105,4 +116,11 @@ describe.each([lightTheme, darkTheme])('$name theme contrast', (theme) => {
     expect(disabled).toBeLessThan(contrastRatio(theme.text.secondary, surfaceColor(theme, surface)))
     expect(disabled).toBeGreaterThan(1)
   })
+})
+
+// The neutral colour's text is the other theme's text - near-white on the light theme's dark grey,
+// near-black on the dark theme's light grey - rather than pure white or black.
+it("gives the neutral color the other theme's text, not pure white or black", () => {
+  expect(lightTheme.palette.default.contrastText).toBe(darkTheme.text.primary)
+  expect(darkTheme.palette.default.contrastText).toBe(lightTheme.text.primary)
 })

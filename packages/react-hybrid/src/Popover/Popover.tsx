@@ -1,22 +1,29 @@
 'use client'
 
-import { useCallback, useImperativeHandle, type ComponentType } from 'react'
+import { useCallback, useImperativeHandle } from 'react'
+import { createShouldForwardProp } from '@gild-ui/shared/styles/shouldForwardProp'
 import { computePopoverPosition } from '@gild-ui/shared/dom/popoverPosition'
 import {
   popoverMargin,
   popoverOriginDefault,
   popoverPositionerShouldForwardProp,
 } from '@gild-ui/shared/styles/Popover'
-import { AnchorLayer, BaseView, useAnchoredLayout, type AnchoredLayoutContext } from '../base'
+import { getSurfaceRadius } from '@gild-ui/core/utils'
+import {
+  AnchorLayer,
+  BaseView,
+  select,
+  surfaceRadiusOf,
+  useAnchoredLayout,
+  type AnchoredLayoutContext,
+} from '../base'
 import { useTheme } from '../engine/styleEngine'
 import { Modal } from '../Modal'
 import { Paper } from '../Paper'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
-import { popoverPositionerStyles, popoverSurfaceStyles } from './Popover.styles'
-import type { PopoverProps } from '../../../react/src/Popover/Popover.types'
-
-type Loose = ComponentType<Record<string, unknown>>
+import { popoverClipStyles, popoverPositionerStyles, popoverSurfaceStyles } from './Popover.styles'
+import type { PopoverProps } from '@gild-ui/react-core/Popover/Popover.types'
 
 const Positioner = styled(BaseView, {
   name: 'Popover',
@@ -24,11 +31,15 @@ const Positioner = styled(BaseView, {
   label: 'PopoverPositioner',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'placement' && popoverPositionerShouldForwardProp(prop) && isAttribute(prop),
-})(popoverPositionerStyles) as unknown as Loose
+})(popoverPositionerStyles)
 
-const Surface = styled(Paper, { name: 'Popover', label: 'Popover' })(
-  popoverSurfaceStyles
-) as unknown as Loose
+const Surface = styled(Paper, { name: 'Popover', label: 'Popover' })(popoverSurfaceStyles)
+
+// A phone's view inside the surface, which cuts the content off (the surface draws the shadow).
+const SurfaceClip = styled(BaseView, {
+  label: 'PopoverClip',
+  shouldForwardProp: createShouldForwardProp(['radius']),
+})(popoverClipStyles)
 
 /**
  * Floating content next to an anchor, over the page. It is built on `Modal`, so it has its layer, its
@@ -90,6 +101,16 @@ export function Popover({
   })
   useImperativeHandle(action, () => ({ updatePosition: update }), [update])
 
+  const ownSurfaceProps = mergeOverrides(slotProps?.root, { style, className })
+  // A phone cuts the content off to the surface's corners: a style's, else a Paper's.
+  const content = select({
+    web: children,
+    native: (
+      <SurfaceClip radius={surfaceRadiusOf(ownSurfaceProps.style) ?? getSurfaceRadius(theme)}>
+        {children}
+      </SurfaceClip>
+    ),
+  })
   return (
     <Modal
       isOpen={open}
@@ -113,12 +134,8 @@ export function Popover({
           {...surfaceProps}
         >
           {/* The surface is the popover: its own `data-*` and `aria-*` go there, as its `style` does. */}
-          <Surface
-            elevation={elevation}
-            {...mergeOverrides(slotProps?.root, { style, className })}
-            {...rest}
-          >
-            {children}
+          <Surface elevation={elevation} {...ownSurfaceProps} {...rest}>
+            {content}
           </Surface>
         </Positioner>
       </AnchorLayer>

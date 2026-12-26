@@ -2,13 +2,13 @@
 // mode on Vite. Its files are the templates in templates/react-router/ (see templates/templates.md);
 // this module adds what is computed: package.json, from the libraries picked, and the themes and
 // Providers `init` writes too.
-import { APP_PACKAGE, CORE_PACKAGE } from '../../designSystemPackage'
-import { toDeclaredRange } from '../../migrate/versions'
+import { APP_PACKAGE, CORE_PACKAGE } from '#src/designSystemPackage'
+import { toDeclaredRange } from '#src/migrate/versions'
 import {
   createProvidersSource,
   createSetupSource,
   createThemesSource,
-} from '../../templates/templates'
+} from '#src/templates/templates'
 import type { Starter, StarterFacts, StarterFile } from '../starters'
 import { createTemplateFiles } from '../template/starterFiles'
 import { getLibraryPackages, pickVersions, TEST_PACKAGES } from '../versions'

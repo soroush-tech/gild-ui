@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { modalShouldForwardProp } from '@gild-ui/shared/styles/Modal'
 import { Backdrop } from '../Backdrop'
 import { ModalLayer, type DismissEvent } from '../base'
@@ -11,13 +10,13 @@ import { styled } from '../style/styled'
 import { View } from '../View'
 import { modalBackdropStyles, modalContentStyles, modalRootStyles } from './Modal.styles'
 import { useModal } from './useModal'
-import type { ModalCloseReason, ModalProps } from '../../../react/src/Modal/Modal.types'
+import type { ModalCloseReason, ModalProps } from '@gild-ui/react-core/Modal/Modal.types'
 
 const ModalRoot = styled(View, {
   name: 'Modal',
   label: 'Modal',
   shouldForwardProp: modalShouldForwardProp,
-})(modalRootStyles) as unknown as ComponentType<Record<string, unknown>>
+})(modalRootStyles)
 
 const sheet = StyleSheet.create({ ...modalBackdropStyles, content: modalContentStyles })
 

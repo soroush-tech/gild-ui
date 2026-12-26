@@ -1,2 +1,2 @@
 export * from './NativeSelect'
-export * from './NativeSelect.types'
+export type * from '@gild-ui/react-core/NativeSelect/NativeSelect.types'

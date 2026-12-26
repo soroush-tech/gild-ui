@@ -2,8 +2,8 @@ import { act, render } from '@testing-library/react'
 import { useState, type ReactNode } from 'react'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '../..'
-import { ThemeProvider } from '../../ThemeProvider'
-import { call, hostProps, hostsOf, painted } from '../../../vitest.react-native'
+import { ThemeProvider } from '#src/ThemeProvider'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import type { AccordionProps, AccordionTransitionProps } from '.'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionSummary } from '../AccordionSummary'
@@ -57,6 +57,27 @@ describe('Accordion', () => {
     press()
     expect(expanded()).toBe(false)
     expect(onChange).toHaveBeenLastCalledWith({ type: 'press' }, false)
+  })
+
+  // The region opens through Collapse: on a phone its root cuts off by scrolling, so the layout engine
+  // lays the region out at its own height (under a root that does not scroll it would be 0, and the
+  // accordion would never open), and the root opens to that height.
+  it('opens its region to the height it is laid out at, in a Collapse that cuts off by scrolling', () => {
+    renderThemed(view())
+    // The root as it was rendered last: each render of a view is recorded.
+    const collapseRoot = () =>
+      hostsOf('View')
+        .map(painted)
+        .findLast((style) => style.overflow === 'scroll')
+    expect(collapseRoot()).toMatchObject({ height: 0 })
+    press()
+    // Collapse starts to open at the next frame.
+    act(() => vi.advanceTimersByTime(0))
+    const wrapper = hostsOf('View').findLast((props) => props.onLayout !== undefined)!
+    act(() =>
+      call(wrapper, 'onLayout', { nativeEvent: { layout: { x: 0, y: 0, width: 200, height: 64 } } })
+    )
+    expect(collapseRoot()).toMatchObject({ height: 64 })
   })
 
   it('is open at once with defaultExpanded', () => {

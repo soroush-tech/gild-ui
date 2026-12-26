@@ -1,3 +1,4 @@
+import '../bridge'
 export * from './FabMenu'
 export * from './FabMenu.types'
 export * from './FabMenuItem'

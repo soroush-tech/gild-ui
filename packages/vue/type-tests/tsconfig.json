@@ -16,5 +16,6 @@
       "@gild-ui/core/*": ["../../core/dist/*.d.mts"]
     }
   },
-  "include": ["."]
+  "include": ["."],
+  "exclude": ["entry-bridge"]
 }

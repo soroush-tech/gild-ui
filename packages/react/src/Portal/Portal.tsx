@@ -3,7 +3,7 @@
 import { ThemeScope } from '@umber-style/react'
 import { createPortal } from 'react-dom'
 import { resolveContainer } from '@gild-ui/shared/dom/resolveContainer'
-import type { PortalProps } from './Portal.types'
+import type { PortalProps } from '@gild-ui/react-core/Portal/Portal.types'
 
 /**
  * Renders its children into a DOM node outside the parent hierarchy (the document

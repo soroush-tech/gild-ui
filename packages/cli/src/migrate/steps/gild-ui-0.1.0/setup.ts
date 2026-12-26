@@ -4,10 +4,10 @@
 // and wires its call into the entry of the app's framework (`plan/setupWiring.ts`, the code `init`
 // uses too): where an entry is not the standard shape, the lines to add are reported.
 import { posix } from 'node:path'
-import { readExtensionStyle, toImportSpecifier } from '../../../plan/importPath'
-import { wireSetup, wireTestEntries } from '../../../plan/setupWiring'
-import { createSetupSource } from '../../../templates/templates'
-import type { Change, MigrationApp } from '../../step'
+import { readExtensionStyle, toImportSpecifier } from '#src/plan/importPath'
+import { wireSetup, wireTestEntries } from '#src/plan/setupWiring'
+import { createSetupSource } from '#src/templates/templates'
+import type { Change, MigrationApp } from '#src/migrate/step'
 import { inventoryFinding, type Finding } from './data'
 import type { CollectedThemes } from './theme'
 
