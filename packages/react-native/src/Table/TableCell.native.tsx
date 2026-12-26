@@ -1,7 +1,8 @@
-import { Children, useContext, type ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { border, space, system, typography } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
+import { inTextRuns } from '../platform/textRuns'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { TableContext } from '@gild-ui/react-core/Table/TableContext'
@@ -150,8 +151,9 @@ export function TableCell({
   const [textProps, viewProps] = splitTypography(rest)
   let role = 'cell'
   if (cell.isHead) role = cell.scope === 'row' ? 'rowheader' : 'columnheader'
-  const text = (content: ReactNode) => (
+  const text = (content: ReactNode, key: string) => (
     <CellText
+      key={key}
       sizeToken={sizeToken}
       isHead={cell.isHead}
       align={resolvedAlign}
@@ -175,9 +177,8 @@ export function TableCell({
       {...viewProps}
       {...mergeOverrides({ style, className })}
     >
-      {Children.map(children, (child) =>
-        typeof child === 'string' || typeof child === 'number' ? text(child) : child
-      )}
+      {/* Each run of text in one text: a text for each string would stack them in lines. */}
+      {inTextRuns(children, text)}
     </CellRoot>
   )
 }

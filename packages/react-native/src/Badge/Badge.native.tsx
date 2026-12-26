@@ -28,7 +28,10 @@ const BadgeRoot = styled('div', {
   systemProps: [space],
 })({ position: 'relative', flexDirection: 'row', alignSelf: 'flex-start', flexShrink: 0 })
 
-// The corner the badge sits on: on its curve for a circle, on the side the text starts or ends.
+// The corner the badge sits on: on its curve for a circle, on the side the text starts or ends. A row,
+// whose absolute badge is as wide as its count: the layout engine (Yoga) keeps a child of a point of no
+// size no wider than it, in its flow or absolute in a column, and so cropped the count to the badge's
+// least width.
 const BadgeAnchor = styled('div', {
   label: 'BadgeAnchor',
   shouldForwardProp: badgeMarkShouldForwardProp,
@@ -40,6 +43,7 @@ const BadgeAnchor = styled('div', {
     [anchorOrigin.horizontal]: offset,
     width: 0,
     height: 0,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     pointerEvents: 'none',
@@ -52,13 +56,16 @@ const BadgeMark = styled('div', {
   label: 'BadgeMark',
   shouldForwardProp: badgeMarkShouldForwardProp,
 })<Pick<MarkProps, 'variant' | 'color'>>(({ theme, variant, color }) => ({
+  // Absolute, centred on the point by its row, and as wide as its count.
+  position: 'absolute',
   alignItems: 'center',
   justifyContent: 'center',
   backgroundColor: theme.palette[color].main,
   borderRadius: 9999,
+  // A count is at least as tall as the web's pill, and taller for a text that is (a larger text size).
   ...(variant === 'dot'
     ? { width: 8, height: 8, minWidth: 8, padding: 0 }
-    : { minWidth: 20, height: 20, paddingHorizontal: theme.space[1] }),
+    : { minWidth: 20, minHeight: 20, paddingHorizontal: theme.space[1] }),
 }))
 
 const BadgeCount = styled('span', {
@@ -68,6 +75,8 @@ const BadgeCount = styled('span', {
   color: theme.palette[color].contrastText,
   fontSize: theme.fontSizes[0],
   fontWeight: theme.fontWeights.medium,
+  // Android's padding of the font above and below would push the count off the pill's middle.
+  includeFontPadding: false,
 }))
 
 // Heard by a screen reader, not seen.

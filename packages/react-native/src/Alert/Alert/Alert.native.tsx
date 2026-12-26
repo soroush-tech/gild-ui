@@ -1,4 +1,4 @@
-import { Children, useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { space } from '@soroush.tech/styled-system'
 import { getSurfaceRadius } from '@gild-ui/core/utils'
@@ -12,6 +12,7 @@ import {
 } from '@gild-ui/shared/styles/Alert'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '#src/platform/overrides'
+import { inTextRuns } from '#src/platform/textRuns'
 import { alpha, styled } from '@gild-ui/react-core/style/styled'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
@@ -111,15 +112,16 @@ const AlertText = styled('span', {
   lineHeight: tone.lineHeight,
 }))
 
-/** The content of a part, its strings drawn as texts of the alert: a phone's view holds no bare string. */
+/**
+ * The content of a part, each run of its text drawn as one text of the alert: a phone's view holds no
+ * bare string, and a text for each string would stack `A {variant} alert.` in lines.
+ */
 const toText = (content: ReactNode, tone: AlertTone) =>
-  Children.map(content, (child) =>
-    typeof child === 'string' || typeof child === 'number' ? (
-      <AlertText tone={tone}>{child}</AlertText>
-    ) : (
-      child
-    )
-  )
+  inTextRuns(content, (text, key) => (
+    <AlertText key={key} tone={tone}>
+      {text}
+    </AlertText>
+  ))
 
 /**
  * @description An inline message with a severity: an icon, the message, an optional `AlertTitle`,
