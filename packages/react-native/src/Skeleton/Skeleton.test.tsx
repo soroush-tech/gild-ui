@@ -100,6 +100,13 @@ describe('Skeleton', () => {
       vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false)
     })
 
+    // A motion key named in an object style: the binding draws an animated view from the first render,
+    // so the pulse, a style of the props, mounts nothing again (its late-motion warning).
+    it('names a motion key in an object style, whatever its animation', () => {
+      renderThemed(<Skeleton data-testid="still" animation={false} />)
+      expect(painted('still')).toMatchObject({ transition: 'none 0ms ease' })
+    })
+
     it('pulses by default, and stands still without an animation', () => {
       renderThemed(
         <>
@@ -116,14 +123,24 @@ describe('Skeleton', () => {
       expect(painted('still')).not.toHaveProperty('animationName')
     })
 
-    it('sweeps a band of the highlight across for a wave', () => {
+    it('sweeps a band of the highlight across for a wave, clear at its edges as the gradient is', () => {
       renderThemed(<Skeleton data-testid="wave" animation="wave" />)
       expect(painted('wave')).not.toHaveProperty('animation')
       const band = hostsOf('View').find((host) => painted(host).width === '50%')
-      expect(painted(band!)).toMatchObject({
-        position: 'absolute',
-        backgroundColor: darkTheme.skeleton.highlight,
-      })
+      expect(painted(band!)).toMatchObject({ position: 'absolute', flexDirection: 'row' })
+      const slices = hostsOf('View').filter((host) => painted(host).flex === 1)
+      // Each slice as opaque as the gradient is on average over it: rising to the middle, and back.
+      const strengths = slices.map((slice) => painted(slice).opacity as number)
+      expect(strengths).toHaveLength(12)
+      for (const [index, strength] of strengths.entries())
+        expect(strength).toBeCloseTo(strengths[strengths.length - 1 - index])
+      expect(strengths.slice(0, 6)).toEqual(strengths.slice(0, 6).toSorted((a, b) => a - b))
+      expect(strengths[0]).toBeCloseTo(1 / 12)
+      expect(strengths[5]).toBeCloseTo(11 / 12)
+      for (const slice of slices) {
+        expect(painted(slice).backgroundColor).toBe(darkTheme.skeleton.highlight)
+        expect(slice).not.toHaveProperty('strength')
+      }
       expect(painted(band!)).toMatchObject({
         animationDuration: 1600,
         animationTimingFunction: 'linear',
