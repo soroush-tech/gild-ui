@@ -4,7 +4,11 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { call, finger, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import { Icon } from '../Icon'
+import { drawn, forgetDrawings } from '../testing/svg'
 import { Fab } from '.'
+
+vi.mock('../platform/svg', () => import('../testing/svg'))
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
   render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
@@ -37,6 +41,24 @@ describe('Fab', () => {
       color: primary.contrastText,
       textTransform: 'uppercase',
     })
+  })
+
+  it('draws an icon of `color="inherit"` in its contrast color, circular or extended', () => {
+    renderThemed(
+      <>
+        <Fab aria-label="Add" color="secondary">
+          <Icon name="add" color="inherit" />
+        </Fab>
+        <Fab variant="extended" startIcon={<Icon name="close" color="inherit" />}>
+          Edit
+        </Fab>
+      </>
+    )
+    expect(drawn('Svg').map((svg) => svg.color)).toEqual([
+      darkTheme.palette.secondary.contrastText,
+      darkTheme.palette.primary.contrastText,
+    ])
+    forgetDrawings()
   })
 
   it('is a pill with its icon and its label when extended', () => {

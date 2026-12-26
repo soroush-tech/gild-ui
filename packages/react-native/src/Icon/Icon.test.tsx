@@ -5,6 +5,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { drawn, forgetDrawings } from '../testing/svg'
 import { hostProps, painted } from '#root/vitest.react-native'
 import { Icon, icons, type IconName } from '.'
+import { IconToneContext } from './IconTone'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))
 
@@ -33,6 +34,23 @@ describe('Icon', () => {
     expect(painted('sm')).toMatchObject({ width: 16, height: 16 })
     expect(painted('rem').width).toBe(32)
     expect(painted('number').height).toBe(20)
+  })
+
+  it("draws `inherit` in a real color: the one a component around it gives, else the text's", () => {
+    renderThemed(
+      <>
+        <Icon name="add" color="inherit" />
+        <IconToneContext.Provider value="#123456">
+          <Icon name="add" color="inherit" />
+          <Icon name="add" color="secondary" />
+        </IconToneContext.Provider>
+      </>
+    )
+    expect(drawn('Svg').map((svg) => svg.color)).toEqual([
+      darkTheme.text.initial,
+      '#123456',
+      darkTheme.text.secondary,
+    ])
   })
 
   it('draws the icon of its name, filled with the color of the text', () => {

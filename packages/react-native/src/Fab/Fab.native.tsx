@@ -4,7 +4,9 @@ import { get, space } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { nativeShadow } from '../Paper/elevation'
+import { IconToneContext } from '../Icon/IconTone'
 import { fabLabelShouldForwardProp, fabShouldForwardProp } from '@gild-ui/shared/styles/Fab'
 import type { FabVariant } from '@gild-ui/shared/props/Fab'
 import type { ButtonColor, ButtonSize } from '@gild-ui/shared/props/Button'
@@ -131,6 +133,7 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
   }: Readonly<FabProps>,
   ref: ForwardedRef<HTMLButtonElement>
 ) {
+  const theme = useTheme()
   const dp = useDefaultProps('Fab')
   const variant = variantProp ?? dp.variant ?? 'circular'
   const color = colorProp ?? dp.color ?? 'primary'
@@ -147,27 +150,30 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
       <FabLabelText {...mergeOverrides(slotProps?.labelText)}>{children}</FabLabelText>
     </FabLabel>
   )
+  // An icon given `color="inherit"` takes the color of the fab's text, its contrast color.
   return (
-    <FabRoot
-      ref={ref}
-      role="button"
-      fabVariant={variant}
-      isCollapsed={isFolded}
-      color={color}
-      size={size}
-      disabled={disabled}
-      aria-label={name}
-      {...rest}
-      {...mergeOverrides(slotProps?.root, { style, className })}
-    >
-      {isExtended && startIcon != null && <FabIcon>{startIcon}</FabIcon>}
-      {isExtended ? (
-        !isFolded && label
-      ) : (
-        <FabContent color={color} size={size}>
-          {children}
-        </FabContent>
-      )}
-    </FabRoot>
+    <IconToneContext.Provider value={theme.palette[color].contrastText}>
+      <FabRoot
+        ref={ref}
+        role="button"
+        fabVariant={variant}
+        isCollapsed={isFolded}
+        color={color}
+        size={size}
+        disabled={disabled}
+        aria-label={name}
+        {...rest}
+        {...mergeOverrides(slotProps?.root, { style, className })}
+      >
+        {isExtended && startIcon != null && <FabIcon>{startIcon}</FabIcon>}
+        {isExtended ? (
+          !isFolded && label
+        ) : (
+          <FabContent color={color} size={size}>
+            {children}
+          </FabContent>
+        )}
+      </FabRoot>
+    </IconToneContext.Provider>
   )
 })
