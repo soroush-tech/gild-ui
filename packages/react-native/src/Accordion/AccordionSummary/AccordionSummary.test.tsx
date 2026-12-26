@@ -1,10 +1,12 @@
 import { act, render } from '@testing-library/react'
+import { AccessibilityInfo } from 'react-native'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '../..'
 import { ThemeProvider } from '#src/ThemeProvider'
 import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Accordion } from '../Accordion'
 import type { AccordionProps } from '../Accordion'
+import { configureWithMotion } from '#src/transition/describeTransition'
 import { AccordionSummary, type AccordionSummaryProps } from '.'
 
 const slots = {
@@ -58,11 +60,36 @@ describe('AccordionSummary', () => {
   it('draws an icon hidden from the screen reader, turned over while open, or the one it is given', () => {
     renderSummary()
     expect(hostProps('icon')['aria-hidden']).toBe(true)
-    expect(painted('icon').transform).toBeUndefined()
+    expect(painted('icon').transform).toBe('rotate(0deg)')
     act(() => call('summary', 'onPress', {}))
     expect(painted('icon').transform).toBe('rotate(180deg)')
     renderSummary({ expandIcon: <span data-testid="own">+</span> })
     expect(document.querySelector('[data-testid="own"]')).not.toBeNull()
+  })
+
+  // The web turns the icon over the theme's short time; a phone did at once. The motion driver eases the
+  // transform now, and the system's ask for less motion drops the transition.
+  describe('with the motion driver', () => {
+    beforeEach(configureWithMotion)
+    afterEach(() => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false)
+    })
+
+    it("turns its icon over the theme's short time, as the web does", () => {
+      renderSummary()
+      expect(painted('icon').transition).toBe(
+        `transform ${darkTheme.transitions.duration.short}ms ease`
+      )
+      act(() => call('summary', 'onPress', {}))
+      expect(painted('icon').transform).toBe('rotate(180deg)')
+    })
+
+    it('turns it at once for a user who asked for less motion', async () => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(true)
+      renderSummary()
+      await act(async () => {})
+      expect(painted('icon').transition).toBeUndefined()
+    })
   })
 
   it('says whether it is open, and takes its attributes on the button, its own winning', () => {

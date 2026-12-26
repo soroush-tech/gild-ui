@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react'
+import { AccessibilityInfo } from 'react-native'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
@@ -22,6 +23,7 @@ import {
   useTableSelection,
   useTableSort,
 } from '.'
+import { configureWithMotion } from '../transition/describeTransition'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
   render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
@@ -397,6 +399,42 @@ describe('TableSortLabel', () => {
     expect(painted('b').opacity).toBe(0.5)
     expect(painted(textOf('A'))).toMatchObject({ fontSize: fontSizes[sizes.lg.fontSize] })
     expect(painted(textOf('A')).fontWeight).toBeUndefined()
+  })
+
+  // The web turns and fades the arrow over 200ms; a phone did at once. The motion driver eases both now,
+  // and the system's ask for less motion drops the transition.
+  describe('with the motion driver', () => {
+    beforeEach(configureWithMotion)
+    afterEach(() => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false)
+    })
+
+    const sorted = (direction: 'asc' | 'desc') => (
+      <TableSortLabel
+        isActive
+        direction={direction}
+        slotProps={{ icon: { 'data-testid': 'arrow' } }}
+      >
+        Name
+      </TableSortLabel>
+    )
+
+    it('turns and fades its arrow over the time of the web', () => {
+      const { rerender } = renderThemed(sorted('asc'))
+      expect(painted('arrow')).toMatchObject({
+        transform: 'rotate(0deg)',
+        transition: 'transform 200ms ease, opacity 200ms ease',
+      })
+      rerender(<ThemeProvider theme={darkTheme}>{sorted('desc')}</ThemeProvider>)
+      expect(painted('arrow').transform).toBe('rotate(180deg)')
+    })
+
+    it('turns it at once for a user who asked for less motion', async () => {
+      vi.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(true)
+      renderThemed(sorted('desc'))
+      await act(async () => {})
+      expect(painted('arrow').transition).toBeUndefined()
+    })
   })
 
   it('takes a press, an element as its label, and the overrides of its slots', () => {

@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { transition, transitions } from '@umber-style/motion'
 import { at, state } from '@umber-style/react-native'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
@@ -17,6 +18,7 @@ import {
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import type { TableSortLabelProps } from '@gild-ui/react-core/Table/TableSortLabel/TableSortLabel.types'
 import { Icon } from '../Icon'
+import { namesMotion } from '../transition/motion'
 import { TableToneContext } from './TableLook'
 
 // The phone's TableSortLabel, over the same props as the web's: a pressable, a button to the screen
@@ -59,9 +61,16 @@ const SortIcon = styled(Icon, {
   slot: 'icon',
   label: 'TableSortLabelIcon',
   shouldForwardProp: tableSortLabelIconShouldForwardProp,
-})<TableSortIconStyleProps>((props: TableSortIconStyleProps) => ({
+})<TableSortIconStyleProps>(namesMotion, (props: TableSortIconStyleProps) => ({
   opacity: tableSortIconOpacity(props),
   transform: props.isDescending ? 'rotate(180deg)' : 'rotate(0deg)',
+  // It turns and fades as the web's does, over the same time: the motion driver eases both, at once
+  // for a user who asked for less motion. The motion is named in an object style, so the arrow is an
+  // animated view from the first render.
+  ...transitions([
+    transition({ property: 'transform', duration: 200, easing: 'ease' }),
+    transition({ property: 'opacity', duration: 200, easing: 'ease' }),
+  ]),
 }))
 
 /** The sort control of a column header: the label and an arrow that turns for a descending sort. */

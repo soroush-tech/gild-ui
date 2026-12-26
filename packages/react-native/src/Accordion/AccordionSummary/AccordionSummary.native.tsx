@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { at, state } from '@umber-style/react-native'
 import {
   accordionSummaryButtonShouldForwardProp,
@@ -10,6 +11,7 @@ import { styled } from '@gild-ui/react-core/style/styled'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type { AccordionSummaryProps } from '@gild-ui/react-core/Accordion/AccordionSummary/AccordionSummary.types'
 import { Icon } from '#src/Icon'
+import { namesMotion } from '#src/transition/motion'
 import { useAccordion } from '../AccordionContext'
 
 // The phone's AccordionSummary, over the same props as the web's: a platform `Pressable` in a view
@@ -55,15 +57,22 @@ const SummaryContent = styled('span', {
   })
 )
 
+// The icon turns over while open, as the web's does, over the theme's short time: a transform the
+// motion driver eases. The turn is named in an object style, so the icon is an animated view from its
+// first render; a user who asked for less motion sees it turn at once.
 const SummaryIcon = styled('div', {
   name: 'AccordionSummary',
   slot: 'icon',
   label: 'AccordionSummaryIcon',
   shouldForwardProp: accordionSummaryIconShouldForwardProp,
-})<{ isExpanded: boolean }>(({ isExpanded }: { isExpanded: boolean }) => ({
-  flexShrink: 0,
-  ...(isExpanded && { transform: 'rotate(180deg)' }),
-}))
+})<{ isExpanded: boolean }>(
+  namesMotion,
+  ({ theme, isExpanded }: { theme: StyleTheme; isExpanded: boolean }) => ({
+    flexShrink: 0,
+    transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+    ...transition({ property: 'transform', duration: theme.transitions.duration.short }),
+  })
+)
 
 /**
  * @description The header of an `Accordion`: a button in a heading that opens and closes it, and

@@ -1,3 +1,4 @@
+import { transition } from '@umber-style/motion'
 import { isPropValid as isNativeProp } from '@umber-style/is-prop-valid/react-native'
 import { useMediaQuery } from '@umber-style/react-native'
 import { createShouldForwardProp } from '@gild-ui/shared/styles/shouldForwardProp'
@@ -28,6 +29,14 @@ export const toNative = <S extends { visibility?: 'hidden' }>({ visibility, ...s
   ...style,
   ...(visibility && { pointerEvents: 'none' as const }),
 })
+
+/**
+ * A motion key that eases nothing, for the object style of a part whose transition is a style of its
+ * props: named there, it makes the binding draw an animated view from the first render, so the part
+ * does not mount again (and warn) the first time its transition shows. The style after it writes the
+ * real one.
+ */
+export const namesMotion = transition({ property: 'none', duration: 0 })
 
 /** Whether the screen asks for less motion: a transition then ends at once, and so do its timers. */
 export const useReducedMotion = () => useMediaQuery(REDUCED_MOTION_QUERY)
