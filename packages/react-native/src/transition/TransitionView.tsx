@@ -26,6 +26,8 @@ export interface TransitionViewProps {
   'aria-hidden'?: boolean
   /** The `data-*` attributes given to the transition, which the web build of an app writes on the view. */
   dataSet?: Readonly<Record<string, unknown>>
+  /** Drawn as one picture while it moves, so a fade takes the shadows inside it along. */
+  needsOffscreenAlphaCompositing?: boolean
   children: ReactNode
 }
 
@@ -81,6 +83,10 @@ export function TransitionView<Extra extends object>({
       duration={duration}
       easing={theme.transitions.easing[easing]}
       aria-hidden={status === 'exited' || undefined}
+      // While it moves, the view and what it holds are drawn as one picture and faded as one: Android
+      // fades a view's content with its opacity but not the shadow of a raised surface inside it (an
+      // elevation), which stayed behind while a Snackbar or a Menu faded out.
+      needsOffscreenAlphaCompositing={status === 'entering' || status === 'exiting'}
     >
       {children}
     </Root>

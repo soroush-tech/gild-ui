@@ -136,6 +136,19 @@ export function transitionCases(
     expect(view()['aria-hidden']).toBe(true)
   })
 
+  it('is drawn as one picture while it moves, so a shadow inside it fades along', () => {
+    const { rerender } = mountTransition(ui())
+    expect(view().needsOffscreenAlphaCompositing).toBe(false)
+    rerender(ui({ isShown: true }))
+    expect(view().needsOffscreenAlphaCompositing).toBe(true)
+    tick(standard)
+    expect(view().needsOffscreenAlphaCompositing).toBe(false)
+    rerender(ui({ isShown: false }))
+    expect(view().needsOffscreenAlphaCompositing).toBe(true)
+    tick(standard)
+    expect(view().needsOffscreenAlphaCompositing).toBe(false)
+  })
+
   it('draws its child as it is, in its view', () => {
     const { container } = mountTransition(ui({ isShown: true }))
     expect(container.querySelector('[data-host="View"]')?.textContent).toBe('Hello')
