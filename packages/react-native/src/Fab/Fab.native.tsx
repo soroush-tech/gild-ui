@@ -150,10 +150,7 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
   const isExtended = variant === 'extended'
   const isFolded = isExtended && isCollapsed
   const isNamed = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined
-  const name =
-    isFolded && !isNamed && isText(children)
-      ? String(children)
-      : undefined
+  const name = isFolded && !isNamed && isText(children) ? String(children) : undefined
   const label = (
     <FabLabel color={color} size={size} {...mergeOverrides(slotProps?.label)}>
       <FabLabelText {...mergeOverrides(slotProps?.labelText)}>{children}</FabLabelText>
@@ -177,14 +174,12 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
         {isExtended && startIcon != null && <FabIcon>{startIcon}</FabIcon>}
         {isExtended ? (
           !isFolded && label
+        ) : isText(children) ? (
+          <FabContent color={color} size={size}>
+            {children}
+          </FabContent>
         ) : (
-          isText(children) ? (
-            <FabContent color={color} size={size}>
-              {children}
-            </FabContent>
-          ) : (
-            <FabIconContent>{children}</FabIconContent>
-          )
+          <FabIconContent>{children}</FabIconContent>
         )}
       </FabRoot>
     </IconToneContext.Provider>

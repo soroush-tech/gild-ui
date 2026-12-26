@@ -115,10 +115,12 @@
         "readScroll",
         "scrollSelectedTabIntoView",
         "scrollTabsByView",
+        "selectedTabOf",
         "tabMenuPoint",
-        "tabsIndicatorMove"
+        "tabsIndicatorMove",
+        "watchTabsIndicator"
       ],
-      "types": ["TabEntry", "TabStep", "TabsIndicatorMove", "TabsScrollState"]
+      "types": ["TabEntry", "TabStep", "TabsIndicatorMove", "TabsIndicatorWatch", "TabsScrollState"]
     },
     "./dom/tooltip": {
       "values": [
@@ -1892,6 +1894,8 @@
     },
     "./styles/Switch": {
       "values": [
+        "SWITCH_TRACK_EDGE",
+        "SWITCH_TRACK_VEIL",
         "isSwitchToggleKey",
         "switchBaseStyles",
         "switchClasses",
@@ -1912,6 +1916,7 @@
       "types": [
         "SwitchMetrics",
         "SwitchStyleProps",
+        "SwitchTheme",
         "SwitchThumbStyleProps",
         "SwitchTrackStyleProps"
       ]
