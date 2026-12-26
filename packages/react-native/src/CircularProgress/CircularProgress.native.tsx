@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { transition } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
 import { Circle, Svg } from '../platform/svg'
@@ -32,9 +33,13 @@ const CircularProgressRoot = styled('div', {
   label: 'CircularProgress',
   shouldForwardProp: circularProgressShouldForwardProp,
   systemProps: circularProgressSystemProps,
-})<CircularProgressProps>(sizeStyle, circularProgressRotation) as ComponentType<
-  Record<string, unknown>
->
+})<CircularProgressProps>(
+  // A motion key named in an object style: the binding draws an animated view from the first render,
+  // so the turn, a style of the props, does not mount the ring again.
+  transition({ property: 'none', duration: 0 }),
+  sizeStyle,
+  circularProgressRotation
+) as ComponentType<Record<string, unknown>>
 
 export function CircularProgress({
   variant = 'indeterminate',

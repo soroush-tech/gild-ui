@@ -105,6 +105,13 @@ describe('CircularProgress', () => {
   describe('with the motion driver', () => {
     beforeEach(configureWithAnimation)
 
+    // A motion key named in an object style: the binding draws an animated view from the first render,
+    // so the turn, a style of the props, mounts nothing again (its late-motion warning).
+    it('names a motion key in an object style, turning or not', () => {
+      renderThemed(<CircularProgress data-testid="still" variant="determinate" value={30} />)
+      expect(painted('still')).toMatchObject({ transition: 'none 0ms ease' })
+    })
+
     it('turns while indeterminate, or spinning, and stands still with a value', () => {
       renderThemed(
         <>

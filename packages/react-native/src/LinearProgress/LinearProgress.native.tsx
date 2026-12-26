@@ -88,31 +88,33 @@ const valueBar = (
   ...(!disableTransition && transition({ property: 'transform', duration: 400, easing })),
 })
 
+// Naming a motion key in an object style makes the binding draw an animated view from the first
+// render, so a bar whose animation or transition is a style of its props does not mount again.
+const moving = transition({ property: 'none', duration: 0 })
+
 const LinearProgressTrack = styled('div', options('track', 'LinearProgressTrack'))<PartProps>(track)
 const LinearProgressDash = styled('div', options('dash', 'LinearProgressDash'))<PartProps>(track)
 
-const LinearProgressBar = styled(
-  'div',
-  options('bar', 'LinearProgressBar')
-)<PartProps>(({ variant, easing = 'linear', disableTransition, percent = 0, tone }) =>
-  variant === 'determinate'
-    ? valueBar(percent, easing, tone, disableTransition)
-    : { ...linearProgressBarStyles({ variant, easing }), backgroundColor: tone }
+const LinearProgressBar = styled('div', options('bar', 'LinearProgressBar'))<PartProps>(
+  moving,
+  ({ variant, easing = 'linear', disableTransition, percent = 0, tone }) =>
+    variant === 'determinate'
+      ? valueBar(percent, easing, tone, disableTransition)
+      : { ...linearProgressBarStyles({ variant, easing }), backgroundColor: tone }
 )
 
 const LinearProgressBarSecondary = styled(
   'div',
   options('secondaryBar', 'LinearProgressBarSecondary')
-)<PartProps>(({ buffer, easing = 'linear', disableTransition, percent = 0, tone }) =>
+)<PartProps>(moving, ({ buffer, easing = 'linear', disableTransition, percent = 0, tone }) =>
   buffer
     ? { ...valueBar(percent, easing, tone, disableTransition), opacity: 0.4 }
     : { ...linearProgressSecondaryBarStyles({ easing }), backgroundColor: tone }
 )
 
-const LinearProgressTraveler = styled(
-  'div',
-  options('traveler', 'LinearProgressTraveler')
-)<Pick<PartProps, 'easing'>>(linearProgressTravelerStyles)
+const LinearProgressTraveler = styled('div', options('traveler', 'LinearProgressTraveler'))<
+  Pick<PartProps, 'easing'>
+>(moving, linearProgressTravelerStyles)
 
 const LinearProgressSegment = styled(
   'div',

@@ -171,6 +171,30 @@ describe('LinearProgress', () => {
       })
     })
 
+    // A motion key named in an object style: the binding draws an animated view from the first render,
+    // so a bar whose animation is a style of its props mounts nothing again (its late-motion warning).
+    it('names a motion key in an object style of each moving bar, whatever it does', () => {
+      renderThemed(
+        <>
+          <LinearProgress
+            variant="determinate"
+            buffer
+            value={30}
+            valueBuffer={60}
+            disableTransition
+            slotProps={slots}
+          />
+          <LinearProgress
+            variant="determinate"
+            spinning
+            slotProps={{ traveler: { 'data-testid': 'spinning' } }}
+          />
+        </>
+      )
+      for (const part of ['bar', 'secondaryBar', 'spinning'])
+        expect(painted(part)).toHaveProperty('transition')
+    })
+
     it('eases a value by its transform alone, and carries the spinning segments', () => {
       renderThemed(
         <>
@@ -203,8 +227,9 @@ describe('LinearProgress', () => {
       )
       expect(painted('bar').transform).toEqual([{ scaleX: 0.3 }])
       expect(painted('secondaryBar').transform).toEqual([{ scaleX: 0.6 }])
-      expect(painted('bar')).not.toHaveProperty('transition')
-      expect(painted('secondaryBar')).not.toHaveProperty('transition')
+      // No transition of the transform: only the motion key every moving bar names, which eases nothing.
+      expect(painted('bar').transition).toBe('none 0ms ease')
+      expect(painted('secondaryBar').transition).toBe('none 0ms ease')
       expect(hostProps('bar')).not.toHaveProperty('disableTransition')
     })
   })
