@@ -176,6 +176,10 @@ functions gave for the props they read and the theme, and skip them for the same
 Off by default. A component of the app's whose functions read anything besides their props and the theme
 turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](../react/docs/engine.md#configure)).
 
+The web's cache remembers the class of a style by its contents (the style memo), on by default;
+`configure({ serverTheme: themes.light, hasStyleMemo: false })` turns it off. A phone has no style cache, and
+ignores the option.
+
 ## Animation
 
 On the web a transition runs with CSS. On a phone it runs through `react-native-reanimated`, which is

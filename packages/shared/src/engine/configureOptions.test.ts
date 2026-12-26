@@ -30,6 +30,12 @@ describe('withDefaults', () => {
     expect(withDefaults({}, styleCache).hasInputMemo).toBeUndefined()
   })
 
+  it('passes hasStyleMemo on as it is given, and leaves it out when it is not', () => {
+    expect(withDefaults({ hasStyleMemo: false }, styleCache)).toHaveProperty('hasStyleMemo', false)
+    expect(withDefaults({ hasStyleMemo: true }, styleCache)).toHaveProperty('hasStyleMemo', true)
+    expect(withDefaults({}, styleCache).hasStyleMemo).toBeUndefined()
+  })
+
   it('passes hasServerStyleElements on when it is given, and has no such key when it is not', () => {
     expect(withDefaults({ hasServerStyleElements: false }, styleCache)).toHaveProperty(
       'hasServerStyleElements',

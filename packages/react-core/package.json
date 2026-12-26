@@ -1070,12 +1070,12 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.1",
-    "@umber-style/is-prop-valid": "0.24.0"
+    "@umber-style/is-prop-valid": "0.24.1"
   },
   "peerDependencies": {
-    "@umber-style/react": "0.24.0",
-    "@umber-style/react-native": "0.24.0",
-    "@umber-style/styled": "0.24.0",
+    "@umber-style/react": "0.24.1",
+    "@umber-style/react-native": "0.24.1",
+    "@umber-style/styled": "0.24.1",
     "react": "^19.2.8",
     "react-native": ">=0.76.0"
   },
@@ -1100,10 +1100,10 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@umber-style/cache": "0.24.0",
-    "@umber-style/react": "0.24.0",
-    "@umber-style/react-native": "0.24.0",
-    "@umber-style/styled": "0.24.0",
+    "@umber-style/cache": "0.24.1",
+    "@umber-style/react": "0.24.1",
+    "@umber-style/react-native": "0.24.1",
+    "@umber-style/styled": "0.24.1",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "oxlint": "^1.99.0",

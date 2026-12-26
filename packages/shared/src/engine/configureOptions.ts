@@ -23,6 +23,14 @@ export interface ConfigureOwnProps<T, Cache, Plugin> {
    * result for props it had seen.
    */
   hasInputMemo?: boolean
+  /**
+   * Whether the cache `configure` writes to remembers the class of a style by its contents, and does not
+   * compile a style it has seen again (the engine's `hasStyleMemo`, set with `setStyleMemo` of the cache).
+   * Gild UI's own cache has it on, and keeps it on when this is left out; `false` turns it off. On a cache
+   * of your own it overrides what `createCache` was given. The classes and the rules are the same either
+   * way, and in development no memo is used. A phone has no style cache: it ignores the option.
+   */
+  hasStyleMemo?: boolean
 }
 
 /** The options once the app registers its themes: it has no built-in theme to fall back to, so `serverTheme` is required. */
@@ -77,6 +85,7 @@ export const withDefaults = <T, Cache extends object, Plugin>(
     cache,
     plugins,
     hasInputMemo,
+    hasStyleMemo,
     hasServerStyleElements,
   }: Readonly<ConfigureOwnProps<T, Cache, Plugin> & ServerStyleProps>,
   styleCache: Cache
@@ -88,6 +97,8 @@ export const withDefaults = <T, Cache extends object, Plugin>(
     plugins,
     serverTheme: serverTheme ?? darkTheme,
     hasInputMemo,
+    // Left out, the engine leaves the memo of the cache as it is: on, in Gild UI's own.
+    hasStyleMemo,
     // Only a binding that has the option is given it: the engine of Vue takes no such key.
     ...(hasServerStyleElements !== undefined && { hasServerStyleElements }),
   }

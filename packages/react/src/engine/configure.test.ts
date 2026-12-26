@@ -72,6 +72,15 @@ describe('configure', () => {
     expect(given().hasInputMemo).toBeUndefined()
   })
 
+  it('gives the engine the style memo the app asks for, and leaves it out otherwise', () => {
+    lib.configure({ hasStyleMemo: false })
+    expect(given().hasStyleMemo).toBe(false)
+    lib.configure({ hasStyleMemo: true })
+    expect(given().hasStyleMemo).toBe(true)
+    lib.configure()
+    expect(given().hasStyleMemo).toBeUndefined()
+  })
+
   it('passes the raw parts of the theme as they are: its $modes decides, not an option', () => {
     lib.configure({ serverTheme: lib.darkTheme })
     expect(given()).not.toHaveProperty('modes')

@@ -7,8 +7,8 @@ import type { Configure } from './types'
  * writes with `px()` and `rem()` into numbers wherever they sit, and a styled component reads one in
  * `em` against its font size), the plugins (`rtl()` has a part for a phone), the motion driver and the
  * input memo (`hasInputMemo`, as on the web).
- * `cache` and `hasServerStyleElements` are accepted and ignored: a phone has no style sheet and is not
- * served.
+ * `cache`, `hasStyleMemo` and `hasServerStyleElements` are accepted and ignored: a phone has no style
+ * sheet or style cache, and is not served.
  */
 export const configure: Configure = (...[options = {}]) => {
   const { serverTheme, plugins, animated, hasInputMemo } = options

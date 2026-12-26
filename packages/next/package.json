@@ -59,7 +59,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/next": "0.24.0"
+    "@umber-style/next": "0.24.1"
   },
   "peerDependencies": {
     "@gild-ui/react": "workspace:^",

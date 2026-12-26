@@ -29,9 +29,9 @@ export type ConfigureOptions<T = Theme> = Omit<WebConfigureOptions<T>, 'plugins'
  * it. `plugins` is the list of plugins of a phone (`rtl()` is one), and `animated` the motion driver of
  * `@gild-ui/react-native/animated`, which runs the transitions and animations. `hasInputMemo` turns on
  * the input memo of the binding, as on the web: a styled component does not call its style functions
- * again for props it has seen. `cache` and
- * `hasServerStyleElements` are accepted and ignored: there is no style sheet to write on a phone, and
- * nothing is served.
+ * again for props it has seen. `cache`, `hasStyleMemo` and
+ * `hasServerStyleElements` are accepted and ignored: there is no style sheet to write on a phone, no
+ * style cache to remember them, and nothing is served.
  */
 export function configure<T extends Theme = Theme>(
   ...args: Register extends { themes: unknown }

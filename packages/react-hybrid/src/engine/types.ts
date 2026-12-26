@@ -30,8 +30,8 @@ export type ConfigureOptions<T = Theme> = ConfigureOptionsOf<
  * Configures the styling, once for the whole program, in the `setup` module of the app:
  * `configure({ serverTheme: themes.light })`, on the web and on a phone. `serverTheme` is the theme of
  * anything with no provider above it; `plugins` the plugins of the style (`rtl()` is one, and works on
- * both); `animated` the motion driver of a phone. `cache` and `hasServerStyleElements` are the web's, and
- * a phone ignores them.
+ * both); `animated` the motion driver of a phone. `cache`, `hasStyleMemo` and `hasServerStyleElements` are
+ * the web's, and a phone ignores them.
  */
 export type Configure = <T extends Theme = Theme>(
   ...args: Register extends { themes: unknown }

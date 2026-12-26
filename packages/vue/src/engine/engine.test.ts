@@ -56,6 +56,24 @@ describe('configure', () => {
     expect(callsWith()).toBe(callsWith(false))
   })
 
+  // The engine is made, and given its options, at its first style.
+  it("sets the style memo the app asks for on the library's cache, and leaves it on otherwise", () => {
+    const setStyleMemo = vi.spyOn(styleCache, 'setStyleMemo')
+    resetForTests()
+    configure()
+    classOf()
+    expect(setStyleMemo).not.toHaveBeenCalled()
+    resetForTests()
+    configure({ hasStyleMemo: false })
+    classOf()
+    expect(setStyleMemo).toHaveBeenLastCalledWith(false)
+    resetForTests()
+    configure({ hasStyleMemo: true })
+    classOf()
+    expect(setStyleMemo).toHaveBeenLastCalledWith(true)
+    setStyleMemo.mockRestore()
+  })
+
   it('takes the theme of anything with no provider above it', () => {
     resetForTests()
     configure({ serverTheme: createTheme(darkTheme, { name: 'server' }) })
