@@ -3,7 +3,7 @@ import { darkTheme, createTheme, defineThemes, lightTheme } from '@gild-ui/core/
 
 export const themes = defineThemes({
   light: createTheme(darkTheme, {
-    selectionControl: lightTheme.selectionControl,
+    control: lightTheme.control,
     palette: { default: lightTheme.palette.default },
     name: 'light',
     colorScheme: 'light',

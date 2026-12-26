@@ -128,9 +128,9 @@ describe('Checkbox', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it("draws the theme's selectionControl.color with no color, and palette.default.main with default", () => {
+    it("draws the theme's control.color with no color, and palette.default.main with default", () => {
       const { unmount } = renderWithTheme(<Checkbox />)
-      expect(root()).toHaveStyle({ color: darkTheme.selectionControl.color })
+      expect(root()).toHaveStyle({ color: darkTheme.control.color })
       unmount()
       renderWithTheme(<Checkbox color="default" />)
       expect(root()).toHaveStyle({ color: darkTheme.palette.default.main })

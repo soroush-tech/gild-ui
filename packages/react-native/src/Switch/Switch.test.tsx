@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { act, render } from '@testing-library/react'
 import { AccessibilityInfo } from 'react-native'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { alpha } from '@umber-style/react-native'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
-import { SWITCH_TRACK_VEIL } from '@gild-ui/shared/styles/Switch'
 import { configureWithMotion, testDriver } from '../transition/describeTransition'
 import { Switch } from '.'
 
@@ -26,7 +24,7 @@ const parts = {
   label: { 'data-testid': 'label' },
 }
 
-const { palette, text, selectionControl } = darkTheme
+const { palette, text, control } = darkTheme
 /** The views drawn so far, the latest last; the pill of an outside track, and the marks of an inside one. */
 const views = () => hostsOf('View')
 const pill = () =>
@@ -60,17 +58,17 @@ describe('Switch', () => {
       top: 3,
       height: 18,
       borderRadius: 9999,
-      // A veil of the selection controls' neutral colour, as strong as the shared styles draw it.
-      backgroundColor: alpha(selectionControl.color, SWITCH_TRACK_VEIL),
+      // The controls' own track colour, as the shared styles draw it.
+      backgroundColor: control.track,
     })
     expect(painted(pill()!)).not.toHaveProperty('borderWidth')
     expect(painted('thumb')).toMatchObject({
       width: 24,
       marginHorizontal: -2,
-      backgroundColor: darkTheme.selectionControl.thumb,
+      backgroundColor: darkTheme.control.thumb,
       shadowColor: darkTheme.shadow.color,
     })
-    expect(painted('label').color).toBe(darkTheme.selectionControl.color)
+    expect(painted('label').color).toBe(darkTheme.control.color)
   })
 
   // iOS draws no shadow outside a view that cuts off its content, and a light thumb on a light page is
@@ -153,9 +151,9 @@ describe('Switch', () => {
       height: 20,
       borderRadius: 9999,
       backgroundColor: darkTheme.background.paper,
-      // A surface of its own is edged in the veil, so it reads on the same surface.
+      // A surface of its own is edged in the track colour, so it reads on the same surface.
       borderWidth: 1,
-      borderColor: alpha(selectionControl.color, SWITCH_TRACK_VEIL),
+      borderColor: control.track,
     })
     expect(pill()).toBeUndefined()
     // Laid out inside the edge, the thumb keeps its place from the outer edge.
@@ -165,9 +163,9 @@ describe('Switch', () => {
     expect(painted(end)).toMatchObject({ end: 8 })
     // No color: the selection controls' neutral group, as a Checkbox and a Radio.
     press('switch')
-    expect(painted('track').backgroundColor).toBe(selectionControl.color)
-    expect(painted('track').borderColor).toBe(selectionControl.color)
-    expect(painted('thumb').backgroundColor).toBe(selectionControl.thumb)
+    expect(painted('track').backgroundColor).toBe(control.color)
+    expect(painted('track').borderColor).toBe(control.color)
+    expect(painted('thumb').backgroundColor).toBe(control.thumb)
   })
 
   it('draws `default` checked in the palette, as any other color', () => {

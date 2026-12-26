@@ -26,7 +26,7 @@ const MODULES = new Set(
 )
 const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-03-to-04')
 const FIX =
-  'Gild UI 0.4 draws `color="default"` in the theme\'s palette.default, as any palette color, on Checkbox, Radio and Switch too, which 0.3 drew in text.secondary: to keep the look of 0.3, drop `color` and set the theme\'s selectionControl.color, the color the three draw with no color of their own, to its text.secondary; to take palette.default, leave it.'
+  'Gild UI 0.4 draws `color="default"` in the theme\'s palette.default, as any palette color, on Checkbox, Radio and Switch too, which 0.3 drew in text.secondary: to keep the look of 0.3, drop `color` and set the theme\'s control.color, the color the three draw with no color of their own, to its text.secondary; to take palette.default, leave it.'
 
 /** Whether a JSX attribute is `color="default"`, the string written as it is or in braces. */
 function isDefaultColor(attribute: JSXOpeningElement['attributes'][number]): boolean {

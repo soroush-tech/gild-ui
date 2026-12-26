@@ -51,7 +51,7 @@ describe('the neutrals of the themes of Gild UI', () => {
   it('are the groups the step writes, in each scheme', () => {
     expect(lightTheme.colorScheme).toBe('light')
     expect(darkTheme.colorScheme).toBe('dark')
-    expect(lightTheme.selectionControl).not.toEqual(darkTheme.selectionControl)
+    expect(lightTheme.control).not.toEqual(darkTheme.control)
     expect(lightTheme.palette.default).not.toEqual(darkTheme.palette.default)
   })
 })
@@ -73,7 +73,7 @@ describe('a theme on the other scheme of Gild UI', () => {
       "import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'",
       '',
       'const theme = createTheme(darkTheme, {',
-      '  selectionControl: lightTheme.selectionControl,',
+      '  control: lightTheme.control,',
       '  palette: { default: lightTheme.palette.default },',
       "  name: 'light-on-dark',",
       "  colorScheme: 'light',",
@@ -101,8 +101,8 @@ describe('a theme on the other scheme of Gild UI', () => {
       "import type { Theme } from '@gild-ui/core/theme'",
       "import * as gild from '@gild-ui/core/theme'",
       "import { createTheme, darkTheme as dark, lightTheme } from '@gild-ui/core/theme'",
-      "export const light = createTheme(dark, { selectionControl: lightTheme.selectionControl, palette: { default: lightTheme.palette.default }, colorScheme: 'light' })",
-      "export const brand = createTheme(dark, { selectionControl: lightTheme.selectionControl, colorScheme: 'light', palette: { primary: { main: '#0A7A5A' } } })",
+      "export const light = createTheme(dark, { control: lightTheme.control, palette: { default: lightTheme.palette.default }, colorScheme: 'light' })",
+      "export const brand = createTheme(dark, { control: lightTheme.control, colorScheme: 'light', palette: { primary: { main: '#0A7A5A' } } })",
       '// A comment that names lightTheme does not take the name.',
     ])
   })
@@ -111,13 +111,13 @@ describe('a theme on the other scheme of Gild UI', () => {
     expect(
       after(
         CORE,
-        "createTheme(lightTheme, { text: { ...darkTheme.text, primary: '#FFFFFF' }, selectionControl: darkTheme.selectionControl })",
+        "createTheme(lightTheme, { text: { ...darkTheme.text, primary: '#FFFFFF' }, control: darkTheme.control })",
         'createTheme(lightTheme, { background: darkTheme.background, palette: { ...darkTheme.palette } })'
       )
     ).toEqual([
       CORE,
-      "createTheme(lightTheme, { palette: { default: darkTheme.palette.default }, text: { ...darkTheme.text, primary: '#FFFFFF' }, selectionControl: darkTheme.selectionControl })",
-      'createTheme(lightTheme, { selectionControl: darkTheme.selectionControl, background: darkTheme.background, palette: { ...darkTheme.palette } })',
+      "createTheme(lightTheme, { palette: { default: darkTheme.palette.default }, text: { ...darkTheme.text, primary: '#FFFFFF' }, control: darkTheme.control })",
+      'createTheme(lightTheme, { control: darkTheme.control, background: darkTheme.background, palette: { ...darkTheme.palette } })',
     ])
   })
 
@@ -139,7 +139,7 @@ describe('a theme on the other scheme of Gild UI', () => {
       'export const themes = defineThemes({',
       '  light: {',
       '    ...darkTheme,',
-      '    selectionControl: lightTheme.selectionControl,',
+      '    control: lightTheme.control,',
       '    palette: { default: lightTheme.palette.default },',
       "    colorScheme: 'light',",
       '    text: lightTheme.text,',
@@ -151,12 +151,12 @@ describe('a theme on the other scheme of Gild UI', () => {
       after(
         "import { defineTheme } from '@gild-ui/react-native/engine'",
         "import { lightTheme } from '@gild-ui/core/theme'",
-        "export const dim = defineTheme({ ...lightTheme, colorScheme: 'dark', selectionControl: { color: '#B8B8B8', thumb: '#FFFFFF' } })"
+        "export const dim = defineTheme({ ...lightTheme, colorScheme: 'dark', control: { color: '#B8B8B8', thumb: '#FFFFFF' } })"
       )
     ).toEqual([
       "import { defineTheme } from '@gild-ui/react-native/engine'",
       "import { lightTheme, darkTheme } from '@gild-ui/core/theme'",
-      "export const dim = defineTheme({ ...lightTheme, palette: { default: darkTheme.palette.default }, colorScheme: 'dark', selectionControl: { color: '#B8B8B8', thumb: '#FFFFFF' } })",
+      "export const dim = defineTheme({ ...lightTheme, palette: { default: darkTheme.palette.default }, colorScheme: 'dark', control: { color: '#B8B8B8', thumb: '#FFFFFF' } })",
     ])
   })
 
@@ -175,7 +175,7 @@ describe('a theme on the other scheme of Gild UI', () => {
         after: [
           CORE,
           'export const light = createTheme(darkTheme, {',
-          '  selectionControl: lightTheme.selectionControl,',
+          '  control: lightTheme.control,',
           '  palette: { default: lightTheme.palette.default },',
           "  colorScheme: 'light',",
           '})',
@@ -193,24 +193,24 @@ describe('a theme on the other scheme of Gild UI', () => {
         CORE,
         "createTheme(darkTheme, { ...shared, colorScheme: 'light' })",
         "createTheme(darkTheme, { colorScheme: 'light', switch: { thumb: '#FFFFFF' }, palette: lightTheme.palette })",
-        "createTheme(darkTheme, { colorScheme: 'light', selectionControl: lightTheme.selectionControl, palette: brandPalette })",
-        "createTheme(darkTheme, { colorScheme: 'light', selectionControl: lightTheme.selectionControl, palette: { ...darkTheme.palette, primary: { main: '#0A7A5A' } } })",
+        "createTheme(darkTheme, { colorScheme: 'light', control: lightTheme.control, palette: brandPalette })",
+        "createTheme(darkTheme, { colorScheme: 'light', control: lightTheme.control, palette: { ...darkTheme.palette, primary: { main: '#0A7A5A' } } })",
         'createTheme(darkTheme, {',
         "  colorScheme: 'light',",
         "  palette: { primary: { main: '#0A7A5A' } },",
         '})'
       )
     ).toEqual([
-      { line: 2, group: 'selectionControl', reason: spread },
+      { line: 2, group: 'control', reason: spread },
       { line: 2, group: 'palette.default', reason: spread },
       {
         line: 3,
-        group: 'selectionControl',
-        reason: 'it sets the group switch, which becomes its selectionControl (SEL-001)',
+        group: 'control',
+        reason: 'it sets the group switch, which becomes its control (SEL-001)',
       },
       { line: 4, group: 'palette.default', reason: own },
       { line: 5, group: 'palette.default', reason: own },
-      // `selectionControl` is written on a line of its own above it.
+      // `control` is written on a line of its own above it.
       { line: 9, group: 'palette.default', reason: own },
     ])
   })
@@ -226,13 +226,13 @@ describe('a theme on the other scheme of Gild UI', () => {
       ].join('\n')
     )
     expect(reportsOf(changes)).toEqual([
-      { line: 3, group: 'selectionControl', reason: taken },
+      { line: 3, group: 'control', reason: taken },
       { line: 3, group: 'palette.default', reason: taken },
     ])
     const [first, second] = changes
     expect(first).toMatchObject({ kind: 'report', path: PATH, code: SCHEME_CODE })
     expect(first.kind === 'report' && first.message).toMatch(
-      /^\[SCHEME-001\] This theme on darkTheme is light \(its colorScheme is 'light'\) and sets no selectionControl, so it takes darkTheme's, made for dark surfaces; the step did not add it, as the name lightTheme is taken in this file\. Checkbox, Radio and Switch draw their label and lines in selectionControl\.color: give the theme selectionControl: lightTheme\.selectionControl, or, to keep the look of 0\.3, which drew them in text\.secondary, \{ \.\.\.lightTheme\.selectionControl, color: <its text\.secondary> \}\. The guide: /
+      /^\[SCHEME-001\] This theme on darkTheme is light \(its colorScheme is 'light'\) and sets no control, so it takes darkTheme's, made for dark surfaces; the step did not add it, as the name lightTheme is taken in this file\. Checkbox, Radio and Switch draw their label and lines in control\.color, and a switch that is off its track in control\.track: give the theme control: lightTheme\.control, or, to keep the look of 0\.3, which drew them in text\.secondary, \{ \.\.\.lightTheme\.control, color: <its text\.secondary> \}\. The guide: /
     )
     expect(second.kind === 'report' && second.message).toMatch(
       /Text and icons in palette\.default .+ give the theme palette: \{ \.\.\.its palette, default: lightTheme\.palette\.default \}\. The guide: /
@@ -250,9 +250,9 @@ describe('a theme on the other scheme of Gild UI', () => {
           "createTheme(darkTheme, { text: { ...brandText }, background: lightTheme['background'] })",
           'createTheme(darkTheme, { text: lightTheme.background })',
           'createTheme(darkTheme, { text: brands.light.text })',
-          "createTheme(darkTheme, { colorScheme: 'light', selectionControl: { thumb: '#FFFFFF' }, palette: { default: { main: '#545454' } } })",
-          "createTheme(darkTheme, { colorScheme: 'light', selectionControl: brandControls, palette: { ...lightTheme.palette, primary: { main: '#0A7A5A' } } })",
-          'createTheme(lightTheme, { background: darkTheme.background, selectionControl: darkTheme.selectionControl, palette: darkTheme.palette })',
+          "createTheme(darkTheme, { colorScheme: 'light', control: { thumb: '#FFFFFF' }, palette: { default: { main: '#545454' } } })",
+          "createTheme(darkTheme, { colorScheme: 'light', control: brandControls, palette: { ...lightTheme.palette, primary: { main: '#0A7A5A' } } })",
+          'createTheme(lightTheme, { background: darkTheme.background, control: darkTheme.control, palette: darkTheme.palette })',
           "createTheme(baseTheme, { colorScheme: 'light' })",
           "createTheme({ ...darkTheme, colorScheme: 'dark' }, { name: 'dim' })",
           'createTheme(brand, { colorScheme: lightTheme.colorScheme })',
@@ -314,7 +314,7 @@ describe('a theme on the other scheme of Gild UI', () => {
       after: [
         CORE,
         'export const light = createTheme(darkTheme, {',
-        '  selectionControl: lightTheme.selectionControl,',
+        '  control: lightTheme.control,',
         "  colorScheme: 'light',",
         "  palette: { primary: { main: '#0A7A5A' } },",
         '})',

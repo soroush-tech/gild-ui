@@ -71,16 +71,23 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     onSurfaces(`checked Switch track (palette.${color}.dark)`, palette[color].dark, NON_TEXT)
   )
 
-  // An unchecked Switch's track - a veil of `selectionControl.color` - and the marks of a checked one
-  // with no color are drawn by `switchColors`, and held to 3:1 in its test (`@gild-ui/shared`).
+  // The marks of a checked Switch with no color are drawn by `switchColors`, and held to their ratios
+  // in its test (`@gild-ui/shared`).
 
   // The neutral color of Checkbox, Radio and Switch with no color set: a box's or a ring's line and
   // mark (3:1), and the label beside the control (4.5:1), on every surface.
-  const selectionControl: Pair[] = onSurfaces(
-    'selectionControl.color',
-    theme.selectionControl.color,
-    TEXT
-  )
+  const controlColor: Pair[] = onSurfaces('control.color', theme.control.color, TEXT)
+
+  // The track of a Switch that is off - a control's boundary - on every surface, and the thumb on it.
+  const uncheckedSwitch: Pair[] = [
+    ...onSurfaces('control.track', theme.control.track, NON_TEXT),
+    {
+      pair: 'control.thumb on control.track',
+      foreground: theme.control.thumb,
+      background: theme.control.track,
+      min: NON_TEXT,
+    },
+  ]
 
   // The neutral palette colour is a text colour too - an outlined or a text Button, a MenuItem, the
   // value of a field, a selected Tab or ToggleButton, a filled Rating: on every surface, and on the 16%
@@ -100,7 +107,8 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     ...textOnSurfaces,
     ...focusAndActive,
     ...checkedSwitch,
-    ...selectionControl,
+    ...controlColor,
+    ...uncheckedSwitch,
     ...neutralText,
   ]
 }
@@ -115,6 +123,22 @@ describe.each([lightTheme, darkTheme])('$name theme contrast', (theme) => {
     const disabled = contrastRatio(theme.text.disabled, surfaceColor(theme, surface))
     expect(disabled).toBeLessThan(contrastRatio(theme.text.secondary, surfaceColor(theme, surface)))
     expect(disabled).toBeGreaterThan(1)
+  })
+})
+
+// An unchecked track is told from a checked one by its tone as well as by where the thumb is: off is
+// well apart from every neutral checked track - with no color (`control.color`), and in `default` and
+// in `primary` (their `dark`), which are greys too. The veil of `control.color` it replaced came as
+// close as 1.3:1 to them in the dark theme.
+const DISTINCT = 1.9
+
+describe.each([lightTheme, darkTheme])('the unchecked Switch of the $name theme', (theme) => {
+  it.each([
+    ['control.color', theme.control.color],
+    ['palette.default.dark', theme.palette.default.dark],
+    ['palette.primary.dark', theme.palette.primary.dark],
+  ])(`draws a track at >= ${DISTINCT}:1 to a checked track in %s`, (_, checked) => {
+    expect(contrastRatio(theme.control.track, checked)).toBeGreaterThanOrEqual(DISTINCT)
   })
 })
 

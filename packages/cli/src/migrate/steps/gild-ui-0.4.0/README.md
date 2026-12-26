@@ -16,7 +16,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `next.ts`                         | The imports of `@gild-ui/react/next` moved to `@gild-ui/next`, the package added  |
 | `system.ts`                       | The reads of the name of `useSwitchTheme` and the selectors `'system'` breaks     |
 | `tab.ts`                          | The places that give a `Tab` `secondaryAction`, which 0.4 took for a menu         |
-| `selectionControl.ts`             | The theme group `switch`, which 0.4 replaced with `selectionControl`              |
+| `control.ts`                      | The theme group `switch`, which 0.4 replaced with `control`                       |
 | `palette.ts`                      | A theme's own `palette.default` that does not read as text on its surfaces        |
 | `defaultColor.ts`                 | `color="default"` on Checkbox, Radio and Switch, `text.secondary` in 0.3          |
 | `scheme.ts`                       | A theme on the other scheme's Gild theme: its own neutrals written, or reported   |
@@ -48,14 +48,14 @@ alone is not moved.
   section and range style of `@gild-ui/react` (`rangeFor`: `^0.3.0` -> `^0.4.0`, `0.3.0` -> `0.4.0`),
   unless the app lists it already.
 - **Themes on the other scheme's theme**: a theme built on `lightTheme` or `darkTheme` that is the other
-  scheme takes that theme's `selectionControl` and `palette.default`, which 0.4 made for its own
+  scheme takes that theme's `control` and `palette.default`, which 0.4 made for its own
   surfaces: a light theme on `darkTheme` draws the label of a Switch in `#B8B8B8`, 1.9:1 on its page,
   where 0.3 drew it in the theme's `text.secondary`. The theme is the other scheme by its own
   `colorScheme`, a string (as the step `gild-ui-0.3.0` reads it for the skeleton), else by its own
   `text` or `background` taken from the other theme (`text: lightTheme.text`, or spread in its own
   object). In a literal theme given to `createTheme`, `defineThemes` or a platform's `defineTheme`, on
   `lightTheme` or `darkTheme` (`createTheme`'s first argument, or a spread of it), the step writes what
-  the theme does not set itself: `selectionControl: lightTheme.selectionControl` (`darkTheme`'s in a
+  the theme does not set itself: `control: lightTheme.control` (`darkTheme`'s in a
   dark theme), and `palette: { default: lightTheme.palette.default }` where the theme sets no `palette`,
   which `createTheme` merges into its base's. Both are written first in the theme, or after the theme of
   Gild UI it spreads, on lines of their own where the theme has its keys on lines, and the theme of the
@@ -122,15 +122,17 @@ rewrites no import for them.
   (`h(Tab, props, { secondaryAction })`). 0.4 took the prop for a menu of rows its row draws outside the `tablist`
   (`contextMenuItems`, `contextMenuLabel`): moving a control's rows into data needs a person, so nothing is
   edited. `MenuItem`'s `secondaryAction` is no `Tab`'s, and stays.
-- **`SEL-001`**: the theme group `switch`, which 0.4 replaced with `selectionControl` (`{ color, thumb }`),
+- **`SEL-001`**: the theme group `switch`, which 0.4 replaced with `control` (`{ color, track, thumb }`),
   one group for Checkbox, Radio and Switch: a `switch` group of a literal theme given to `createTheme` or
   `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's `/engine` (the same themes
   as for `ICON-001`); a read of `.switch.thumb`; and the type `ThemeSwitch` imported from
   `@gild-ui/core/theme` or declared in its `declare module`. A theme on `lightTheme` or `darkTheme` only
-  renames the group, but one on `baseTheme` must set `color` as well, which only a person can choose, and a
-  read of `.switch.thumb` is not always a theme's: nothing is edited. The message names the two choices
-  of `color`: the theme's `text.secondary` keeps the look of 0.3, which drew the three in it, and its
-  `palette.default.main` matches `lightTheme` and `darkTheme`. A `switch` statement, a key of an object
+  renames the group, but one on `baseTheme` must set `color` and `track` as well, which only a person can
+  choose, and a read of `.switch.thumb` is not always a theme's: nothing is edited. The message names the
+  two choices of `color`: the theme's `text.secondary` keeps the look of 0.3, which drew the three in it,
+  and its `palette.default.main` matches `lightTheme` and `darkTheme`; and what `track`, the track of a
+  switch that is off, must hold: 3:1 on every surface, the thumb 3:1 on it, and apart from a checked
+  track. A `switch` statement, a key of an object
   that is no theme, and an interface `ThemeSwitch` of the app's own stay.
 - **`PAL-001`**: a theme's own `palette.default.main` that does not read as text. 0.4 made
   `palette.default` a color that reads as text - a component whose color is `'default'` (given, or the
@@ -153,17 +155,17 @@ rewrites no import for them.
   name) given `color="default"`: the attribute of an element (`color="default"`, `color={'default'}`) and
   of a tag of a Vue template (`color="default"`, `:color="'default'"`). 0.4 draws it in `palette.default`,
   as any palette color, where 0.3 drew it in `text.secondary`; to keep the look of 0.3 the message says to
-  drop `color` and set the theme's `selectionControl.color` to its `text.secondary`. Which look the app
+  drop `color` and set the theme's `control.color` to its `text.secondary`. Which look the app
   wants only a person knows: nothing is edited. Another color, a value of the app's own, and another
   component's `color="default"` stay.
 - **`SCHEME-001`**: what the step cannot write cleanly in such a theme, one report a group, with the
-  reason and the fix - `selectionControl: lightTheme.selectionControl`, or its `color` set to the theme's
+  reason and the fix - `control: lightTheme.control`, or its `color` set to the theme's
   `text.secondary` to keep the look of 0.3, and `palette.default` of `lightTheme` beside the theme's own
   palette. The reasons: a spread of the app's own in the theme, which may set the group; a `palette` of
   its own with no `default` (by name, or as the palette of the theme of its scheme, `lightTheme.palette`
   as a value or spread), where an insert would edit what the app wrote; a group `switch`, which becomes
-  its `selectionControl` (`SEL-001`) and would clash with a new one; a file whose code names `lightTheme`
-  itself, so the step cannot import it. A theme of its own scheme, one that sets `selectionControl` and
+  its `control` (`SEL-001`) and would clash with a new one; a file whose code names `lightTheme`
+  itself, so the step cannot import it. A theme of its own scheme, one that sets `control` and
   `palette.default` itself, and one on `baseTheme` or a theme of the app's own stay.
 - **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`,
   `useSwitchTheme` and Gild UI, a `Tab`'s `secondaryAction`, the theme group `switch` and Gild UI, a
@@ -195,7 +197,7 @@ comment) and in a render function, beside a `MenuItem`'s own `secondaryAction`, 
 `tab.test.ts` holds every other shape. `selection-control` is an app whose themes set the group `switch`
 (on `lightTheme`, and on `baseTheme` in `defineThemes`), a hook that reads `theme.switch.thumb` beside a
 `switch` statement of its own, and a declaration file that imports and augments `ThemeSwitch`;
-`selectionControl.test.ts` holds every other shape. `pal-neutral` is an app whose themes on `lightTheme`
+`control.test.ts` holds every other shape. `pal-neutral` is an app whose themes on `lightTheme`
 and `darkTheme` keep the neutral of 0.3 (reported), beside a neutral that reads and a theme with none of
 its own (left), and a theme on `baseTheme` with surfaces of its own (reported as not measured);
 `palette.test.ts` holds every other shape. `ctrl-default-color` is an app of React and Vue whose

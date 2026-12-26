@@ -3,7 +3,7 @@ import { createTheme, darkTheme, defineThemes, lightTheme } from '@gild-ui/core/
 // A light theme on darkTheme with lightTheme's surfaces and text, as the design studio wrote one on 0.3:
 // it takes darkTheme's selection controls and neutral, made for dark surfaces.
 export const studio = createTheme(darkTheme, {
-  selectionControl: lightTheme.selectionControl,
+  control: lightTheme.control,
   palette: { default: lightTheme.palette.default },
   name: 'light-on-dark',
   colorScheme: 'light',
@@ -14,7 +14,7 @@ export const studio = createTheme(darkTheme, {
 // A dark theme on lightTheme, known by its text, with a palette of its own that sets no neutral: its
 // selection controls are written, its neutral reported.
 export const night = createTheme(lightTheme, {
-  selectionControl: darkTheme.selectionControl,
+  control: darkTheme.control,
   text: darkTheme.text,
   palette: { primary: { main: '#7FD1B9' } },
 })
@@ -22,7 +22,7 @@ export const night = createTheme(lightTheme, {
 // A light theme on darkTheme that sets both groups itself, and a light theme on lightTheme: both stay.
 export const settled = createTheme(darkTheme, {
   colorScheme: 'light',
-  selectionControl: { ...lightTheme.selectionControl, color: '#616161' },
+  control: { ...lightTheme.control, color: '#616161' },
   palette: { default: lightTheme.palette.default },
 })
 export const brand = createTheme(lightTheme, { colorScheme: 'light' })

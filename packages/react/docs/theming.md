@@ -37,13 +37,13 @@ Without it, a theme that adds keys is rejected by `ThemeProvider` (`Your themes 
 
 `ThemeProvider` provides one theme (`theme`), or all of your themes and a switch between them (`themes`, see [Several themes and a switch](#several-themes-and-a-switch)). The package ships three, from `@gild-ui/core/theme`:
 
-- **`lightTheme` and `darkTheme`** - complete and neutral: grey `default`, `primary` and `secondary`, and status colors (`success`, `error`, `info`, `warning`) that keep their hues, since grey cannot say a status. Every text pair holds 4.5:1, and the focus line and a checked control's track 3:1, which a test holds for both. An app that sets no colors looks unbranded.
+- **`lightTheme` and `darkTheme`** - complete and neutral: grey `default`, `primary` and `secondary`, and status colors (`success`, `error`, `info`, `warning`) that keep their hues, since grey cannot say a status. Every text pair holds 4.5:1, and the focus line, a checked control's track and an unchecked Switch's track (`control.track`, with its thumb on it) 3:1, which a test holds for both. An app that sets no colors looks unbranded.
 - **`baseTheme`** - the structure of every theme with no color: space, sizes, breakpoints, layout, typography, fonts, radii, border widths, transitions, the stacking order and `defaults`, what an app rarely changes. `lightTheme` and `darkTheme` are `baseTheme` with their colors.
 
 There are two ways to build your themes (2026-12-06: the structure an app rarely changes is kept apart from the colors it always sets):
 
 - **Your brand on a neutral theme.** `createTheme(lightTheme, ...)` and `createTheme(darkTheme, ...)` take any part: set what is yours (`palette.primary`, ...), and the rest stays neutral.
-- **Every color yours.** `createTheme(baseTheme, ...)` asks for every color group in full: `colorScheme`, `palette` with each of its colors, `background`, `text`, `border`, `skeleton`, `selectionControl`, `shadow`, `shadows`, `logoFilter` and `portraitBlend`. A group left out is a type error that names it: `Property 'text' is missing in type '{ ... }' but required in type '{ ... }'`.
+- **Every color yours.** `createTheme(baseTheme, ...)` asks for every color group in full: `colorScheme`, `palette` with each of its colors, `background`, `text`, `border`, `skeleton`, `control`, `shadow`, `shadows`, `logoFilter` and `portraitBlend`. A group left out is a type error that names it: `Property 'text' is missing in type '{ ... }' but required in type '{ ... }'`.
 
 ```tsx
 import { ThemeProvider } from '@gild-ui/react'
@@ -130,7 +130,7 @@ export const brandLight = createTheme(baseTheme, {
     dark: '#9E9E9E',
   },
   skeleton: { base: alpha('#1A1A1A', 0.11), highlight: alpha('#FFFFFF', 0.65) },
-  selectionControl: { color: '#545454', thumb: '#FFFFFF' },
+  control: { color: '#545454', track: '#868686', thumb: '#FFFFFF' },
   shadow,
   shadows: Array.from({ length: 25 }, (_, elevation) =>
     generateBoxShadow(elevation, alpha(shadow.color, shadow.opacity))
@@ -578,28 +578,28 @@ names.
 
 ## The scale interfaces
 
-| Scale                    | Key in Theme             | Interface                 |
-| ------------------------ | ------------------------ | ------------------------- |
-| Palette                  | `theme.palette`          | `ThemePalette`            |
-| Text colors              | `theme.text`             | `ThemeText`               |
-| Backgrounds              | `theme.background`       | `ThemeBackground`         |
-| Borders                  | `theme.border`           | `ThemeBorder`             |
-| Space                    | `theme.space`            | `ThemeSpace`              |
-| Breakpoints              | `theme.breakpoints`      | `ThemeBreakpoints`        |
-| Layout                   | `theme.layout`           | `ThemeLayout`             |
-| Sizes                    | `theme.sizes`            | `ThemeSizes`              |
-| Radii                    | `theme.radii`            | `ThemeRadii`              |
-| Border widths            | `theme.borderWidths`     | `ThemeBorderWidths`       |
-| Fonts                    | `theme.fonts`            | `ThemeFonts`              |
-| Font weights             | `theme.fontWeights`      | `ThemeFontWeights`        |
-| Line heights             | `theme.lineHeights`      | `ThemeLineHeights`        |
-| Letter spacings          | `theme.letterSpacings`   | `ThemeLetterSpacings`     |
-| Typography               | `theme.typography`       | `ThemeTypographyVariants` |
-| Avatar sizes             | `theme.avatar`           | `ThemeAvatarSizes`        |
-| Icon sizes               | `theme.icon`             | `ThemeIconSizes`          |
-| Skeleton tokens          | `theme.skeleton`         | `ThemeSkeleton`           |
-| Selection control tokens | `theme.selectionControl` | `ThemeSelectionControl`   |
-| Shadow tokens            | `theme.shadow`           | `ThemeShadow`             |
+| Scale           | Key in Theme           | Interface                 |
+| --------------- | ---------------------- | ------------------------- |
+| Palette         | `theme.palette`        | `ThemePalette`            |
+| Text colors     | `theme.text`           | `ThemeText`               |
+| Backgrounds     | `theme.background`     | `ThemeBackground`         |
+| Borders         | `theme.border`         | `ThemeBorder`             |
+| Space           | `theme.space`          | `ThemeSpace`              |
+| Breakpoints     | `theme.breakpoints`    | `ThemeBreakpoints`        |
+| Layout          | `theme.layout`         | `ThemeLayout`             |
+| Sizes           | `theme.sizes`          | `ThemeSizes`              |
+| Radii           | `theme.radii`          | `ThemeRadii`              |
+| Border widths   | `theme.borderWidths`   | `ThemeBorderWidths`       |
+| Fonts           | `theme.fonts`          | `ThemeFonts`              |
+| Font weights    | `theme.fontWeights`    | `ThemeFontWeights`        |
+| Line heights    | `theme.lineHeights`    | `ThemeLineHeights`        |
+| Letter spacings | `theme.letterSpacings` | `ThemeLetterSpacings`     |
+| Typography      | `theme.typography`     | `ThemeTypographyVariants` |
+| Avatar sizes    | `theme.avatar`         | `ThemeAvatarSizes`        |
+| Icon sizes      | `theme.icon`           | `ThemeIconSizes`          |
+| Skeleton tokens | `theme.skeleton`       | `ThemeSkeleton`           |
+| Control tokens  | `theme.control`        | `ThemeControl`            |
+| Shadow tokens   | `theme.shadow`         | `ThemeShadow`             |
 
 ## The spacing scale
 

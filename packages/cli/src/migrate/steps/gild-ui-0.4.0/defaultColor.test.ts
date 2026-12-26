@@ -55,7 +55,7 @@ describe('reportDefaultColor', () => {
     expect(linesOf(reportDefaultColor('src/Form.tsx', text))).toEqual([9, 10, 11, 14])
     const [first] = reportDefaultColor('src/Form.tsx', text)
     expect(first.kind === 'report' && first.message).toBe(
-      '[CTRL-001] `<Checkbox>` is given `color="default"` here. Gild UI 0.4 draws `color="default"` in the theme\'s palette.default, as any palette color, on Checkbox, Radio and Switch too, which 0.3 drew in text.secondary: to keep the look of 0.3, drop `color` and set the theme\'s selectionControl.color, the color the three draw with no color of their own, to its text.secondary; to take palette.default, leave it. The guide: https://github.com/soroush-tech/gild-ui/blob/main/packages/cli/docs/command-line.md#from-gild-ui-03-to-04'
+      '[CTRL-001] `<Checkbox>` is given `color="default"` here. Gild UI 0.4 draws `color="default"` in the theme\'s palette.default, as any palette color, on Checkbox, Radio and Switch too, which 0.3 drew in text.secondary: to keep the look of 0.3, drop `color` and set the theme\'s control.color, the color the three draw with no color of their own, to its text.secondary; to take palette.default, leave it. The guide: https://github.com/soroush-tech/gild-ui/blob/main/packages/cli/docs/command-line.md#from-gild-ui-03-to-04'
     )
   })
 

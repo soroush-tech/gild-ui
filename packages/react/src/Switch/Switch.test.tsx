@@ -150,7 +150,7 @@ describe('Switch', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it('resolves theme.palette[color].main for every color, default too, and selectionControl.color for none', () => {
+    it('resolves theme.palette[color].main for every color, default too, and control.color for none', () => {
       const colors = [
         'default',
         'primary',
@@ -168,16 +168,16 @@ describe('Switch', () => {
         unmount()
       })
       renderWithTheme(<Switch />)
-      expect(root()).toHaveStyle({ color: darkTheme.selectionControl.color })
+      expect(root()).toHaveStyle({ color: darkTheme.control.color })
     })
 
     it("draws a checked switch with no color in the selection controls' group, as a Checkbox", () => {
       const { container } = renderWithTheme(<Switch variant="inside" marked defaultChecked />)
       expect(container.querySelector('.sw-track')).toHaveStyle({
-        backgroundColor: darkTheme.selectionControl.color,
+        backgroundColor: darkTheme.control.color,
       })
       expect(container.querySelector('.sw-thumb')).toHaveStyle({
-        backgroundColor: darkTheme.selectionControl.thumb,
+        backgroundColor: darkTheme.control.thumb,
       })
       // A surface reads on the group's colour.
       expect(container.querySelector('.sw-track-check')).toHaveStyle({
@@ -333,26 +333,26 @@ describe('Switch', () => {
       })
     })
 
-    // A surface colour vanished on that same surface: with none chosen, the track is a veil of the
-    // selection controls' neutral colour, which shows on any surface.
-    it("inside variant: is a veil of the selection controls' colour when no surface is chosen", () => {
+    // A surface colour vanished on that same surface: with none chosen, the track is the controls' own
+    // track colour, which shows on any surface.
+    it("inside variant: is the controls' track colour when no surface is chosen", () => {
       const { container } = renderWithTheme(<Switch variant="inside" />)
       const rules = getStyleRulesFor(container.querySelector('.sw-track')!).filter(
         (rule) => !rule.selectorText.includes('checked')
       )
-      expect(rules.map((rule) => rule.style.backgroundColor).find(Boolean)).toMatch(
-        /selection-control-color.*70%/
+      expect(rules.map((rule) => rule.style.backgroundColor).find(Boolean)).toBe(
+        'var(--gild-control-track)'
       )
       expect(rules.some((rule) => rule.style.boxShadow)).toBe(false)
     })
 
-    it('inside variant: edges a track in a surface of its own with a ring of the veil', () => {
+    it('inside variant: edges a track in a surface of its own with a ring of the track colour', () => {
       const { container } = renderWithTheme(<Switch variant="inside" bg="paper" />)
       const rules = getStyleRulesFor(container.querySelector('.sw-track')!).filter(
         (rule) => !rule.selectorText.includes('checked')
       )
-      expect(rules.map((rule) => rule.style.boxShadow).find(Boolean)).toMatch(
-        /^inset 0 0 0 1px color-mix\(.*selection-control-color.*70%/
+      expect(rules.map((rule) => rule.style.boxShadow).find(Boolean)).toBe(
+        'inset 0 0 0 1px var(--gild-control-track)'
       )
     })
 

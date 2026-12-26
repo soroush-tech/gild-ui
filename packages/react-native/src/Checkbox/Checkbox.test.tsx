@@ -44,11 +44,11 @@ describe('Checkbox', () => {
       gap: points(darkTheme.space[1]),
     })
     expect(painted('icon')).toMatchObject({ width: 20, height: 20 })
-    expect(painted('label').color).toBe(darkTheme.selectionControl.color)
+    expect(painted('label').color).toBe(darkTheme.control.color)
     expect(document.querySelector('[data-testid="label"]')?.textContent).toBe('Accept')
     expect(painted(boxes()[0])).toMatchObject({
       borderWidth: 1.5,
-      borderColor: darkTheme.selectionControl.color,
+      borderColor: darkTheme.control.color,
     })
   })
 
@@ -58,7 +58,7 @@ describe('Checkbox', () => {
       <Checkbox data-testid="box" defaultChecked name="terms" value="yes" onChange={onChange} />
     )
     expect(hostProps('box')['aria-checked']).toBe(true)
-    expect(painted(boxes()[0]).backgroundColor).toBe(darkTheme.selectionControl.color)
+    expect(painted(boxes()[0]).backgroundColor).toBe(darkTheme.control.color)
     expect(painted(checkMark()!)).toMatchObject({
       borderColor: 'white',
       width: '30%',

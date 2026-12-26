@@ -90,12 +90,18 @@ export interface ThemeSkeleton {
  * The tokens Checkbox, Radio and Switch share - the selection controls, which a user checks, chooses
  * or turns on.
  */
-export interface ThemeSelectionControl {
+export interface ThemeControl {
   /**
    * The neutral color the three draw with no `color` of their own (and no `defaults.neutralColor`):
    * a Checkbox's and a Radio's box or ring and mark, and the label of all three.
    */
   color: string
+  /**
+   * The track of a Switch that is off: a color of its own, which stands out from every surface and
+   * from the tracks of a checked Switch, with `thumb` on it. A track drawn in a surface (`bg`) is
+   * edged in it.
+   */
+  track: string
   /** The thumb of a Switch that is off. Its elevation shadow composites from `theme.shadow.color`. */
   thumb: string
 }
@@ -378,7 +384,7 @@ export interface ThemeDefaults {
   color?: keyof ThemePalette
   /**
    * Neutral palette color for toggle controls (checkbox, radio, switch, toggle button). Fallback:
-   * `'default'` - for the color of a Checkbox, a Radio and a Switch's label, `selectionControl.color`.
+   * `'default'` - for the color of a Checkbox, a Radio and a Switch's label, `control.color`.
    */
   neutralColor?: keyof ThemePalette
   /** Body text color. Fallback: `'initial'`. */

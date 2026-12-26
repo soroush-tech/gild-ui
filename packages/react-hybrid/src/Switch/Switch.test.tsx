@@ -5,7 +5,6 @@ import type { StyleTheme as SharedStyleTheme } from '@gild-ui/shared/theme/theme
 import { controls } from '#root/test/controls'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
-import { alpha } from '../engine/styleEngine'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { View } from '../View'
@@ -15,9 +14,7 @@ const { palette, text } = darkTheme
 const hex = (color: string | undefined) => String(color).toLowerCase()
 /** The colors `switchColors` gives a switch of `color`, none for the selection controls' group. */
 const colors = (color?: 'primary' | 'default', bg?: 'paper') =>
-  switchColors(darkTheme as unknown as SharedStyleTheme, color, bg, (tone, opacity) =>
-    String(alpha(tone, opacity))
-  )
+  switchColors(darkTheme as unknown as SharedStyleTheme, color, bg)
 
 /** The test ids of the slots. */
 const slots = {
@@ -111,13 +108,11 @@ describe('Switch', () => {
     })()
   })
 
-  it('draws the colors of its state: a veiled track off, the color on', () => {
+  it("draws the colors of its state: the controls' track off, the color on", () => {
     renderThemed(<Switch data-testid="sw" color="primary" slotProps={slots} variant="inside" />)
     const { track, checkedTrack } = colors('primary')
-    // The veil is the engine's `alpha`: a colour mix on the web, `rgba()` on a phone.
-    expect(platform.painted('track').backgroundColor).toEqual(
-      platform.select<unknown>({ web: expect.stringContaining('color('), native: hex(track) })
-    )
+    expect(track).toBe(darkTheme.control.track)
+    expect(hex(String(platform.painted('track').backgroundColor))).toBe(hex(track))
     platform.press('sw')
     expect(
       platform.select({
@@ -175,20 +170,20 @@ describe('Switch', () => {
 
   it("draws a switch with no color checked in the selection controls' group, `default` in the palette's", () => {
     const { rerender } = renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />)
-    const { selectionControl } = darkTheme
+    const { control } = darkTheme
     platform.select({
       web: () => {
         // The theme's colours are its CSS variables on the web.
-        expect(webRules()).toContain('background-color: var(--gild-selection-control-color)')
+        expect(webRules()).toContain('background-color: var(--gild-control-color)')
       },
       native: () => {
-        expect(platform.painted('thumb').backgroundColor).toBe(hex(selectionControl.thumb))
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(control.thumb))
       },
     })()
     // Its marks read on the group's track and thumb: a surface, and the thumb's shadow colour.
     expect(colors()).toMatchObject({
-      checkedTrack: selectionControl.color,
-      checkedThumb: selectionControl.thumb,
+      checkedTrack: control.color,
+      checkedThumb: control.thumb,
       trackMark: darkTheme.background.paper,
       checkedIcon: darkTheme.shadow.color,
     })

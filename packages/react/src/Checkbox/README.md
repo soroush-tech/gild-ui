@@ -47,9 +47,9 @@ Stroke/fill color of the checkbox icon.
 | `"warning"`   | `solarAmber[400]`            | `solarAmber[500]`            |
 
 With no `color` (and no `defaults.neutralColor` in the theme) the checkbox is drawn in the theme's
-neutral color for Checkbox, Radio and Switch, `theme.selectionControl.color` - its icon and its label.
+neutral color for Checkbox, Radio and Switch, `theme.control.color` - its icon and its label.
 
-Default: none - `theme.selectionControl.color`.
+Default: none - `theme.control.color`.
 
 ---
 

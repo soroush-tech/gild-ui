@@ -38,7 +38,7 @@ Track color in the checked state.
 
 | Token         | Checked track                  | Mark on the track (`inside`)           |
 | ------------- | ------------------------------ | -------------------------------------- |
-| none          | `theme.selectionControl.color` | `theme.background.paper`               |
+| none          | `theme.control.color`          | `theme.background.paper`               |
 | `"default"`   | `theme.palette.default.dark`   | `theme.palette.default.contrastText`   |
 | `"primary"`   | `theme.palette.primary.dark`   | `theme.palette.primary.contrastText`   |
 | `"secondary"` | `theme.palette.secondary.dark` | `theme.palette.secondary.contrastText` |
@@ -49,11 +49,11 @@ Track color in the checked state.
 
 With no `color` (and no `defaults.neutralColor` in the theme, which takes its place) a switch is drawn in
 the selection controls' neutral group, as a Checkbox and a Radio are: its checked track in
-`theme.selectionControl.color` and its thumb in `theme.selectionControl.thumb`, the thumb's mark
+`theme.control.color` and its thumb in `theme.control.thumb`, the thumb's mark
 (`outside`) in `theme.shadow.color`. The neutral `default` is drawn as every other color. In `lightTheme`
 and `darkTheme` the group's, the neutral and the primary checked tracks hold 3:1 against every surface.
 
-In the unchecked state, the track is `theme.selectionControl.color` at 70% (3:1 on every surface of `lightTheme` and `darkTheme`), or `theme.background[bg]` when `bg` is set, edged by a 1px ring of the same veil so it reads on that surface.
+In the unchecked state, the track is `theme.control.track` (3:1 on every surface of `lightTheme` and `darkTheme`, its thumb 3:1 on it), or `theme.background[bg]` when `bg` is set, edged by a 1px ring of `theme.control.track` so it reads on that surface.
 
 Default: none - the selection controls' group, or the theme's `defaults.neutralColor`.
 
@@ -243,8 +243,8 @@ The hidden input carries `role="switch"` for screen reader semantics. `aria-chec
 In a `Form` it takes the form's `size`, `color` and `disabled` state; in a `FormControl`, the field's
 those too, and its `id`, `required` and helper text as the description - an own prop winning. With no
 `color` the label is drawn in the theme's neutral color for Checkbox, Radio and Switch,
-`theme.selectionControl.color`; with one, in the palette's `main`. A switch that is off draws its thumb in
-`theme.selectionControl.thumb`.
+`theme.control.color`; with one, in the palette's `main`. A switch that is off draws its thumb in
+`theme.control.thumb`.
 
 ## Overriding the CSS
 

@@ -58,14 +58,14 @@ export const selectionLabelStyles = ({
 /**
  * The color of a control: a palette color's `main` - its own `color`, else the theme's
  * `defaults.neutralColor` - and with neither the theme's neutral color for the three,
- * `selectionControl.color`.
+ * `control.color`.
  */
 export const selectionColor = (
-  theme: Pick<Theme, 'defaults' | 'palette' | 'selectionControl'>,
+  theme: Pick<Theme, 'defaults' | 'palette' | 'control'>,
   color?: PaletteColor
 ): string => {
   const resolved = color ?? theme.defaults?.neutralColor
-  return resolved === undefined ? theme.selectionControl.color : theme.palette[resolved].main
+  return resolved === undefined ? theme.control.color : theme.palette[resolved].main
 }
 
 /** The root's color, which its icon and its label take. */

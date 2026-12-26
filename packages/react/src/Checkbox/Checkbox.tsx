@@ -129,7 +129,7 @@ export function Checkbox({
     textColor: textColorProp,
   })
   const { id, disabled, required, size, fullWidth } = fc
-  // Left unresolved when unset - the styled layer falls back to the theme's neutralColor, else its selectionControl.color.
+  // Left unresolved when unset - the styled layer falls back to the theme's neutralColor, else its control.color.
   const color = colorProp ?? fc.color
   const describedBy = ariaDescribedby ?? fc['aria-describedby']
 

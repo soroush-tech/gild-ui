@@ -1,11 +1,11 @@
-// Gild UI 0.4 replaced the theme group `switch` (`{ thumb }`) with `selectionControl` (`{ color, thumb }`),
+// Gild UI 0.4 replaced the theme group `switch` (`{ thumb }`) with `control` (`{ color, track, thumb }`),
 // one group for Checkbox, Radio and Switch: `color` is the neutral color the three draw with no color of
-// their own, `thumb` the thumb of a switch that is off. A theme built on `lightTheme` or `darkTheme` only
-// renames the group, but one built on `baseTheme` must set `color` too, which only a person can choose,
-// and a read of `.switch.thumb` is not always a theme's: so the step edits nothing, and reports each place
-// - the group `switch` of a literal theme given to `createTheme` or `defineThemes` of
-// `@gild-ui/core/theme`, or to `defineTheme` of a platform's engine entry; a read of `.switch.thumb`; and
-// the type `ThemeSwitch` of `@gild-ui/core/theme`, imported or augmented.
+// their own, `track` the track of a switch that is off, `thumb` its thumb. A theme built on `lightTheme`
+// or `darkTheme` only renames the group, but one built on `baseTheme` must set `color` and `track` too,
+// which only a person can choose, and a read of `.switch.thumb` is not always a theme's: so the step
+// edits nothing, and reports each place - the group `switch` of a literal theme given to `createTheme`
+// or `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's engine entry; a read
+// of `.switch.thumb`; and the type `ThemeSwitch` of `@gild-ui/core/theme`, imported or augmented.
 import type { Node } from '@babel/types'
 import type { Change, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
@@ -13,13 +13,13 @@ import { isSourceFile, lineAt, nameOfKey, parseSource, walk } from '../gild-ui-0
 import { readImports, themeObjects } from './scales'
 
 /** The code of the report items. */
-export const SELECTION_CONTROL_CODE = 'SEL-001'
+export const CONTROL_CODE = 'SEL-001'
 
 const CORE_THEME = '@gild-ui/core/theme'
 const OLD_TYPE = 'ThemeSwitch'
 const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-03-to-04')
 const FIX =
-  "Gild UI 0.4 replaced the theme group `switch` with `selectionControl`, one group for Checkbox, Radio and Switch: rename it - `thumb` keeps its name, `theme.switch.thumb` is `theme.selectionControl.thumb` and the type `ThemeSwitch` is `ThemeSelectionControl` - and in a theme built on baseTheme add `color`, the neutral color the three draw with no color of their own: to keep the look of 0.3, which drew them in text.secondary, set it to the theme's text.secondary; to match lightTheme and darkTheme, to its palette.default.main."
+  "Gild UI 0.4 replaced the theme group `switch` with `control`, one group for Checkbox, Radio and Switch: rename it - `thumb` keeps its name, `theme.switch.thumb` is `theme.control.thumb` and the type `ThemeSwitch` is `ThemeControl` - and in a theme built on baseTheme add `color`, the neutral color the three draw with no color of their own (to keep the look of 0.3, which drew them in text.secondary, set it to the theme's text.secondary; to match lightTheme and darkTheme, to its palette.default.main), and `track`, the track of a switch that is off: a color that stands out at 3:1 from every surface of the theme, with `thumb` at 3:1 on it, and apart from the track of a checked switch, as lightTheme's #868686 and darkTheme's #707070 are."
 
 /** A place to report: where it starts in the file, and what is there. */
 interface Place {
@@ -84,7 +84,7 @@ function switchGroupsSetBy(node: Node, themes: ReturnType<typeof readImports>['t
 }
 
 /** The report items of one source file. */
-export function reportSelectionControl(path: string, text: string): Change[] {
+export function reportControl(path: string, text: string): Change[] {
   if (!isSourceFile(path) || !text.includes('@gild-ui/')) return []
   if (!/\bswitch\b|\bThemeSwitch\b/.test(text)) return []
   const ast = parseSource(path, text)
@@ -98,11 +98,11 @@ export function reportSelectionControl(path: string, text: string): Change[] {
       kind: 'report',
       path,
       line: lineAt(text, offset),
-      code: SELECTION_CONTROL_CODE,
-      message: `[${SELECTION_CONTROL_CODE}] ${how} ${FIX} The guide: ${GUIDE}`,
+      code: CONTROL_CODE,
+      message: `[${CONTROL_CODE}] ${how} ${FIX} The guide: ${GUIDE}`,
     }))
 }
 
 /** Each place of the app's source files that sets or reads the theme group `switch`, reported. */
-export const planSelectionControl = (app: MigrationApp): Change[] =>
-  app.listFiles().flatMap((path) => reportSelectionControl(path, app.readFile(path)!))
+export const planControl = (app: MigrationApp): Change[] =>
+  app.listFiles().flatMap((path) => reportControl(path, app.readFile(path)!))

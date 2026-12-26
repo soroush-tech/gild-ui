@@ -853,20 +853,21 @@ The registry of the Next.js App Router is a package of its own in 0.4, `@gild-ui
 rewrote one, adds `@gild-ui/next` at `0.4.0` to package.json, in the section and range style of
 `@gild-ui/react`.
 
-`lightTheme` and `darkTheme` of 0.4 carry neutrals made for their own surfaces: `selectionControl`,
-which Checkbox, Radio and Switch draw their label and lines in, and `palette.default`, which text and
-icons in the neutral color are drawn in. A theme on one of them that is the other scheme - a light theme
-on `darkTheme`, as `migrate` writes every light theme of `@soroush.tech/design-system` 2.x - takes both
-for the other scheme's surfaces: a Switch's label drawn in `#B8B8B8` on a light page reads at 1.9:1,
-where 0.3 drew it in the theme's `text.secondary`. The theme is the other scheme by its own
-`colorScheme` (`'light'` on `darkTheme`), or by its own `text` or `background` taken from the other
-theme (`text: lightTheme.text`). In a theme written in a call of `createTheme`, `defineThemes` or a
-platform's `defineTheme`, on `lightTheme` or `darkTheme` (`createTheme`'s first argument, or
-`...darkTheme` in the theme), the step writes what the theme does not set itself:
+`lightTheme` and `darkTheme` of 0.4 carry neutrals made for their own surfaces: `control`, which
+Checkbox, Radio and Switch draw their label and lines in (and a Switch that is off its track), and
+`palette.default`, which text and icons in the neutral color are drawn in. A theme on one of them that
+is the other scheme - a light theme on `darkTheme`, as `migrate` writes every light theme of
+`@soroush.tech/design-system` 2.x - takes both for the other scheme's surfaces: a Switch's label drawn
+in `#B8B8B8` on a light page reads at 1.9:1, where 0.3 drew it in the theme's `text.secondary`. The
+theme is the other scheme by its own `colorScheme` (`'light'` on `darkTheme`), or by its own `text` or
+`background` taken from the other theme (`text: lightTheme.text`). In a theme written in a call of
+`createTheme`, `defineThemes` or a platform's `defineTheme`, on `lightTheme` or `darkTheme`
+(`createTheme`'s first argument, or `...darkTheme` in the theme), the step writes what the theme does
+not set itself:
 
 ```ts
 export const light = createTheme(darkTheme, {
-  selectionControl: lightTheme.selectionControl,
+  control: lightTheme.control,
   palette: { default: lightTheme.palette.default },
   colorScheme: 'light',
   background: lightTheme.background,
@@ -877,7 +878,7 @@ export const light = createTheme(darkTheme, {
 `darkTheme`'s in a dark theme on `lightTheme`, and `palette` only where the theme sets none
 (`createTheme` merges it into its base's). It imports the theme of the scheme from
 `@gild-ui/core/theme` where the file does not. To keep the look of 0.3 on the selection controls, give
-`selectionControl` the theme's `text.secondary` as its `color` afterwards.
+`control` the theme's `text.secondary` as its `color` afterwards.
 
 What it reports, with the file and the line:
 
@@ -923,11 +924,13 @@ What it reports, with the file and the line:
   `styleOverrides.secondaryAction` of `Tab` are `contextMenuButton`.
 - **The theme group `switch`** (`SEL-001`): the group of a literal theme given to `createTheme`,
   `defineThemes` or a platform's `defineTheme`, a read of `theme.switch.thumb`, and the type `ThemeSwitch`
-  of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `selectionControl`, one
+  of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `control`, one
   group for Checkbox, Radio and Switch: rename it (`thumb` keeps its name, `ThemeSwitch` is
-  `ThemeSelectionControl`), and in a theme built on `baseTheme` add `color`, the neutral color the three
-  draw with no color of their own: the theme's `text.secondary` keeps the look of 0.3, which drew them in
-  it, and its `palette.default.main` matches `lightTheme` and `darkTheme`.
+  `ThemeControl`), and in a theme built on `baseTheme` add `color`, the neutral color the three
+  draw with no color of their own - the theme's `text.secondary` keeps the look of 0.3, which drew them in
+  it, and its `palette.default.main` matches `lightTheme` and `darkTheme` - and `track`, the track of a
+  switch that is off: a color that stands out at 3:1 from every surface of the theme, with the thumb at
+  3:1 on it, and apart from the track of a checked switch, as `lightTheme`'s and `darkTheme`'s are.
 - **A theme's own `palette.default` that does not read as text** (`PAL-001`). 0.4 made `palette.default`
   a color that reads as text: a component whose color is `'default'` (given, or the theme's
   `defaults.color`) draws its text and icons in it - an outlined or a text Button, a MenuItem, the value
@@ -945,11 +948,11 @@ What it reports, with the file and the line:
   `@gild-ui/react`, `@gild-ui/react-native` or `@gild-ui/react-hybrid`, and of a tag of a template of
   `@gild-ui/vue` (`color="default"`, `:color="'default'"`). 0.4 draws it in `palette.default`, as any
   palette color, where 0.3 drew it in `text.secondary`. To keep the look of 0.3, drop `color` and set the
-  theme's `selectionControl.color` to its `text.secondary`; to take `palette.default`, leave it.
+  theme's `control.color` to its `text.secondary`; to take `palette.default`, leave it.
 - **A theme on the other scheme's theme that the step cannot give its scheme's neutrals** (`SCHEME-001`),
   one report a group: a theme with a spread of your own, which may set it; a `palette` of its own with no
-  `default`; a group `switch`, which becomes its `selectionControl` (`SEL-001`); or a file whose code
-  names `lightTheme` (or `darkTheme`) itself. Set `selectionControl: lightTheme.selectionControl` (its
+  `default`; a group `switch`, which becomes its `control` (`SEL-001`); or a file whose code
+  names `lightTheme` (or `darkTheme`) itself. Set `control: lightTheme.control` (its
   `color` the theme's `text.secondary` to keep the look of 0.3) and
   `palette: { ...its palette, default: lightTheme.palette.default }` - `darkTheme`'s in a dark theme.
 - **A source file with a theme, or one that names `@gild-ui/react/next`, `useSwitchTheme`, a `Tab`'s

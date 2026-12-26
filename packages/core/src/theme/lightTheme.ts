@@ -19,8 +19,9 @@ export const lightTheme: ThemeShape = createTheme(baseTheme, {
   name: 'light',
   colorScheme: 'light',
   // Checkbox, Radio and Switch: their neutral color, `palette.default.main`'s grey, read on every
-  // surface as text and as a control's line; the thumb of a switch that is off, light on its track.
-  selectionControl: { color: '#545454', thumb: '#FFFFFF' },
+  // surface as text and as a control's line; the track of a switch that is off, a grey that stands out
+  // from every surface and well above the dark greys of a checked track; and its thumb, light on it.
+  control: { color: '#545454', track: '#868686', thumb: '#FFFFFF' },
   palette: {
     // The neutral color: a fill with near-white text, and a text color of its own, read on every surface
     // and on a 16% tint of itself.

@@ -30,12 +30,13 @@ Three themes ship, hex values inlined:
 
 - `lightTheme` and `darkTheme` - complete and neutral: grey `default`, `primary` and `secondary`,
   and colored only where grey cannot speak (`success`, `error`, `info`, `warning`). Every text pair
-  holds 4.5:1, and the focus line and a checked control's track 3:1, which a test holds for both. An
+  holds 4.5:1, and the focus line, a checked control's track and an unchecked Switch's track
+  (`control.track`, its thumb on it) 3:1, which a test holds for both. An
   app that sets no colors looks unbranded; an app sets its brand on one of them, any part.
 - `baseTheme` - the structure of both, with no color: space, sizes, breakpoints, layout,
   typography, fonts, radii, border widths, transitions, the stacking order and `defaults` (the
   default radius of a rounded control is `md`). `createTheme(baseTheme, ...)` asks for every color
-  group in full (`colorScheme`, `palette`, `background`, `text`, `border`, `skeleton`, `selectionControl`,
+  group in full (`colorScheme`, `palette`, `background`, `text`, `border`, `skeleton`, `control`,
   `shadow`, `shadows`, `logoFilter`, `portraitBlend`), and names one left out.
 
 ```ts

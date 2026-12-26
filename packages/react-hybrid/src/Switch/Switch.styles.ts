@@ -10,7 +10,6 @@ import { SWITCH_TRACK_EDGE, switchColors, switchMetrics } from '@gild-ui/shared/
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
 import {
-  alpha,
   transition,
   transitions,
   type SharedStyleFunction,
@@ -47,13 +46,13 @@ type RootStyle = SharedStyleFunction<StyleTheme, SwitchRootStyleProps>
 
 /**
  * The colors of a switch - its own, else the theme's `defaults.neutralColor`, else the selection
- * controls' neutral group - on its surface or the theme's, with the engine's `alpha`.
+ * controls' neutral group - on its surface or the theme's.
  */
 export const switchColorsOf = (
   theme: StyleTheme,
   color: SwitchColor | undefined,
   bg?: keyof Theme['background']
-) => switchColors(theme, color, bg ?? theme.defaults?.bg, alpha)
+) => switchColors(theme, color, bg ?? theme.defaults?.bg)
 
 const hidden = { display: 'none' } as const
 
@@ -66,7 +65,7 @@ const trackEdge = (colors: ReturnType<typeof switchColorsOf>, isChecked: boolean
   colors.trackEdge === undefined
     ? {}
     : {
-        web: { boxShadow: `inset 0 0 0 ${SWITCH_TRACK_EDGE}px ${String(colors.trackEdge)}` },
+        web: { boxShadow: `inset 0 0 0 ${SWITCH_TRACK_EDGE}px ${colors.trackEdge}` },
         native: {
           borderWidth: SWITCH_TRACK_EDGE,
           borderColor: isChecked ? colors.checkedTrack : colors.trackEdge,

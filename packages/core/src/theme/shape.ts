@@ -18,6 +18,7 @@ import type {
   ThemeBorder,
   ThemeBorderWidths,
   ThemeBreakpoints,
+  ThemeControl,
   ThemeDefaults,
   ThemeFontWeights,
   ThemeFonts,
@@ -27,7 +28,6 @@ import type {
   ThemeLineHeights,
   ThemePalette,
   ThemeRadii,
-  ThemeSelectionControl,
   ThemeShadow,
   ThemeSizes,
   ThemeSkeleton,
@@ -63,7 +63,7 @@ export interface ThemeShape {
   avatar: OpenScale<ThemeAvatarSizes>
   icon: ThemeIconSizes
   skeleton: OpenScale<ThemeSkeleton>
-  selectionControl: OpenScale<ThemeSelectionControl>
+  control: OpenScale<ThemeControl>
   shadow: OpenScale<ThemeShadow>
   sizes: { [K in keyof ThemeSizes]: OpenScale<ThemeSizes[K]> }
   colorScheme: 'light' | 'dark'
@@ -92,7 +92,7 @@ export type ThemeColorKey =
   | 'text'
   | 'border'
   | 'skeleton'
-  | 'selectionControl'
+  | 'control'
   | 'shadow'
   | 'shadows'
   | 'logoFilter'

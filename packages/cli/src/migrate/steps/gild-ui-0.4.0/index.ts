@@ -7,10 +7,10 @@
 // `@gild-ui/react/next` (next.ts). The name of `useSwitchTheme` may be `'system'`, and a read of it
 // that `'system'` breaks is reported (system.ts). A `Tab` given `secondaryAction`, which 0.4 took
 // for a menu of rows, is reported (tab.ts), and so is the theme group `switch`, which 0.4 replaced with
-// `selectionControl` (selectionControl.ts). `palette.default` reads as text in 0.4: a theme's own that
+// `control` (control.ts). `palette.default` reads as text in 0.4: a theme's own that
 // does not is reported (palette.ts), and so is `color="default"` on Checkbox, Radio and Switch, which 0.3
 // drew in `text.secondary` (defaultColor.ts). A theme on the other scheme's theme of Gild UI (a light
-// theme on `darkTheme`) is given its own scheme's `selectionControl` and `palette.default` where it sets
+// theme on `darkTheme`) is given its own scheme's `control` and `palette.default` where it sets
 // neither, and what cannot be written cleanly is reported (scheme.ts). The rest of 0.4 joins this step as
 // it lands (see README.md here).
 import type { Change, MigrationApp, MigrationStep } from '#src/migrate/step'
@@ -18,11 +18,11 @@ import { rangeFor } from '#src/migrate/versions'
 import { FAMILY } from '../gild-ui-0.3.0'
 import { CLI_PACKAGE } from '../gild-ui-0.3.0/cli'
 import { planScales } from './scales'
+import { planControl } from './control'
 import { planDefaultColor } from './defaultColor'
 import { planNext } from './next'
 import { planPalette } from './palette'
 import { planScheme } from './scheme'
-import { planSelectionControl } from './selectionControl'
 import { planSystem } from './system'
 import { planTab } from './tab'
 
@@ -49,7 +49,7 @@ const plan = (app: MigrationApp): Change[] => {
     ...planNext(app),
     ...planSystem(app),
     ...planTab(app),
-    ...planSelectionControl(app),
+    ...planControl(app),
     ...planPalette(app),
     ...planDefaultColor(app),
   ]
@@ -61,6 +61,6 @@ export const step: MigrationStep = {
   from: { package: [REACT, ...FAMILY], range: '0.3.x' },
   to: { package: REACT, version: '0.4.0' },
   summary:
-    "Gild UI 0.3 to 0.4: the packages of the family move together, the command line with them, a step of a theme's icon is a length in px or rem and one of its letter spacings in em or px, the registry of the Next.js App Router is imported from @gild-ui/next, the name of useSwitchTheme may be 'system', a Tab's actions are a menu of rows (contextMenuItems) in place of secondaryAction, the theme group switch is selectionControl, shared by Checkbox, Radio and Switch, and palette.default is a color that reads as text, which color=\"default\" of Checkbox, Radio and Switch draws, and a theme on the other scheme's theme takes its own scheme's selectionControl and palette.default.",
+    "Gild UI 0.3 to 0.4: the packages of the family move together, the command line with them, a step of a theme's icon is a length in px or rem and one of its letter spacings in em or px, the registry of the Next.js App Router is imported from @gild-ui/next, the name of useSwitchTheme may be 'system', a Tab's actions are a menu of rows (contextMenuItems) in place of secondaryAction, the theme group switch is control, shared by Checkbox, Radio and Switch, and palette.default is a color that reads as text, which color=\"default\" of Checkbox, Radio and Switch draws, and a theme on the other scheme's theme takes its own scheme's control and palette.default.",
   plan,
 }

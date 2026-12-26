@@ -1,18 +1,19 @@
-// Gild UI 0.4 gave `lightTheme` and `darkTheme` neutrals made for their own surfaces: `selectionControl`,
-// which Checkbox, Radio and Switch draw their label and lines in, and `palette.default`, which text and
-// icons in the neutral color are drawn in. A theme built on one of them that is the other scheme - a light
-// theme on `darkTheme`, as the step `gild-ui-0.1.0` writes every light theme of
-// `@soroush.tech/design-system` 2.x - takes both for the other scheme's surfaces, where 0.3 drew the three
-// in its own `text.secondary`. The theme is the other scheme by its own `colorScheme` (a string, as the
-// step `gild-ui-0.3.0` reads it for the skeleton), else by its own `text` or `background` taken from the
-// other theme (`lightTheme.text`, as a value or spread). Where such a theme - a literal object given to
-// `createTheme` or `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's engine
-// entry, on `lightTheme` or `darkTheme` as `createTheme`'s first argument or a spread - does not set a
-// group, the step writes its scheme's: `selectionControl: lightTheme.selectionControl`, a property no key
-// of the theme can clash with, and `palette: { default: lightTheme.palette.default }` where the theme sets
-// no `palette` (createTheme merges it into the base's), importing `lightTheme` when the file does not.
+// Gild UI 0.4 gave `lightTheme` and `darkTheme` neutrals made for their own surfaces: `control`,
+// which Checkbox, Radio and Switch draw their label and lines in (and a switch that is off its
+// track), and `palette.default`, which text and icons in the neutral color are drawn in. A theme
+// built on one of them that is the other scheme - a light theme on `darkTheme`, as the step
+// `gild-ui-0.1.0` writes every light theme of `@soroush.tech/design-system` 2.x - takes both for
+// the other scheme's surfaces, where 0.3 drew the three in its own `text.secondary`. The theme is
+// the other scheme by its own `colorScheme` (a string, as the step `gild-ui-0.3.0` reads it for the
+// skeleton), else by its own `text` or `background` taken from the other theme (`lightTheme.text`,
+// as a value or spread). Where such a theme - a literal object given to `createTheme` or
+// `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's engine entry, on
+// `lightTheme` or `darkTheme` as `createTheme`'s first argument or a spread - does not set a group,
+// the step writes its scheme's: `control: lightTheme.control`, a property no key of the theme can
+// clash with, and `palette: { default: lightTheme.palette.default }` where the theme sets no
+// `palette` (createTheme merges it into the base's), importing `lightTheme` when the file does not.
 // What it cannot add cleanly - a theme with a spread of the app's own, which may set the group, a
-// `palette` of its own with no `default`, a group `switch` that becomes its `selectionControl`, or a file
+// `palette` of its own with no `default`, a group `switch` that becomes its `control`, or a file
 // whose code names `lightTheme` itself - is reported with the fix.
 import type { Node, ObjectExpression, Program, SpreadElement } from '@babel/types'
 import type { Change, MigrationApp } from '#src/migrate/step'
@@ -48,11 +49,11 @@ interface Group {
   fix: (theme: BaseName) => string
 }
 
-const SELECTION_CONTROL: Group = {
-  name: 'selectionControl',
-  write: (theme) => `selectionControl: ${theme}.selectionControl`,
+const CONTROL: Group = {
+  name: 'control',
+  write: (theme) => `control: ${theme}.control`,
   fix: (theme) =>
-    `Checkbox, Radio and Switch draw their label and lines in selectionControl.color: give the theme selectionControl: ${theme}.selectionControl, or, to keep the look of 0.3, which drew them in text.secondary, { ...${theme}.selectionControl, color: <its text.secondary> }.`,
+    `Checkbox, Radio and Switch draw their label and lines in control.color, and a switch that is off its track in control.track: give the theme control: ${theme}.control, or, to keep the look of 0.3, which drew them in text.secondary, { ...${theme}.control, color: <its text.secondary> }.`,
 }
 
 const PALETTE_DEFAULT: Group = {
@@ -155,12 +156,12 @@ class SchemePlan {
     const hidden = spreads.some((spread) => this.gildOf(spread.argument) === undefined)
     const fromSpread = 'it takes keys from a spread, which may set it'
     const inherited: Inherited[] = []
-    if (!propertyOf(theme, 'selectionControl')) {
+    if (!propertyOf(theme, 'control')) {
       let reason: string | undefined
       if (propertyOf(theme, 'switch')) {
-        reason = 'it sets the group switch, which becomes its selectionControl (SEL-001)'
+        reason = 'it sets the group switch, which becomes its control (SEL-001)'
       } else if (hidden) reason = fromSpread
-      inherited.push({ group: SELECTION_CONTROL, offset: theme.start!, reason })
+      inherited.push({ group: CONTROL, offset: theme.start!, reason })
     }
     const palette = propertyOf(theme, 'palette')
     if (palette === undefined) {
@@ -236,7 +237,7 @@ function planFile(path: string, text: string): { edits: Edit[]; reports: Change[
   if (!text.includes(CORE_THEME) || !/\b(?:lightTheme|darkTheme)\b/.test(text)) return none
   const ast = parseSource(path, text)
   if (!ast) {
-    const message = `[PARSE] ${path} could not be read as source, so its themes on lightTheme or darkTheme were not looked at for the scheme they are: a light theme on darkTheme, or a dark one on lightTheme, sets the selectionControl and the palette.default of its own scheme by hand (selectionControl: lightTheme.selectionControl, palette: { ...its palette, default: lightTheme.palette.default }). The guide: ${GUIDE}`
+    const message = `[PARSE] ${path} could not be read as source, so its themes on lightTheme or darkTheme were not looked at for the scheme they are: a light theme on darkTheme, or a dark one on lightTheme, sets the control and the palette.default of its own scheme by hand (control: lightTheme.control, palette: { ...its palette, default: lightTheme.palette.default }). The guide: ${GUIDE}`
     return { edits: [], reports: [{ kind: 'report', path, line: 1, code: 'PARSE', message }] }
   }
   const { body } = ast.program

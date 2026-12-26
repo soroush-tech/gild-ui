@@ -87,7 +87,7 @@ describe('createTheme', () => {
       text: colors.text,
       border: colors.border,
       skeleton: colors.skeleton,
-      selectionControl: colors.selectionControl,
+      control: colors.control,
       shadow: colors.shadow,
       shadows: colors.shadows,
       logoFilter: colors.logoFilter,

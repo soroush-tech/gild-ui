@@ -96,28 +96,22 @@ describe('Switch', () => {
     expect(rulesOf(root())).not.toContain('padding-left')
   })
 
-  it("draws an unchecked track as a veil of the selection controls' colour, edged in a surface", () => {
+  it("draws an unchecked track in the controls' track colour, edged in it in a surface", () => {
     mountComponent(Switch, { variant: 'inside' })
-    expect(rulesOf(track())).toMatch(
-      /background-color:color-mix\([^;]*selection-control-color[^;]*70%/
-    )
+    expect(rulesOf(track())).toContain('background-color:var(--gild-control-track)')
     expect(rulesOf(track())).not.toContain('box-shadow:inset')
     document.body.innerHTML = ''
     mountComponent(Switch, { variant: 'inside', bg: 'paper' })
     expect(rulesOf(track())).toContain('background-color:var(--gild-background-paper)')
-    expect(rulesOf(track())).toMatch(
-      /box-shadow:inset 0 0 0 1px color-mix\([^;]*selection-control-color/
-    )
+    expect(rulesOf(track())).toContain('box-shadow:inset 0 0 0 1px var(--gild-control-track)')
     // Checked, the track is its colour alone.
     expect(css()).toMatch(/input:checked ~ \.sw-track\{[^}]*box-shadow:none/)
   })
 
   it("draws a checked switch with no color in the selection controls' group, `default` in the palette", () => {
     mountComponent(Switch, { variant: 'inside' })
-    expect(css()).toContain(
-      'input:checked ~ .sw-track{background-color:var(--gild-selection-control-color)'
-    )
-    expect(css()).toContain('background-color:var(--gild-selection-control-thumb)')
+    expect(css()).toContain('input:checked ~ .sw-track{background-color:var(--gild-control-color)')
+    expect(css()).toContain('background-color:var(--gild-control-thumb)')
     expect(css()).toContain('.sw-checked-icon{color:var(--gild-shadow-color)')
     expect(css()).toContain('color:var(--gild-background-paper)')
     document.body.innerHTML = ''

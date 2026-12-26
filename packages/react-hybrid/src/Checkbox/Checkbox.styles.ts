@@ -31,7 +31,7 @@ export interface ControlLabelStyleProps {
   textColor?: keyof Theme['text']
 }
 
-/** The color of a control: a palette color's `main`, else the theme's `selectionControl.color`. */
+/** The color of a control: a palette color's `main`, else the theme's `control.color`. */
 export const controlTone = (theme: StyleTheme, color: CheckboxColor | undefined): string =>
   selectionColor(theme, color)
 

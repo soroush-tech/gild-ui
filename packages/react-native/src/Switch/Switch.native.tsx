@@ -20,7 +20,7 @@ import {
 import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { useFormControl } from '@gild-ui/react-core/FormControl'
 import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
@@ -77,11 +77,11 @@ const colorsOf = ({
   bg,
 }: Pick<PartProps, 'color' | 'bg'> & {
   theme: SwitchTheme
-}) => switchColors(theme, color, bg ?? theme.defaults?.bg, alpha)
+}) => switchColors(theme, color, bg ?? theme.defaults?.bg)
 
 /**
  * The edge of an unchecked track in a surface of its own, so it reads on the same surface: a border of
- * the veil, in the checked colour once checked, so the thumb stays where it is. None with no surface.
+ * `control.track`, in the checked colour once checked, so the thumb stays where it is. None with no surface.
  */
 const edgeOf = (colors: ReturnType<typeof colorsOf>, isChecked: boolean) =>
   colors.trackEdge === undefined

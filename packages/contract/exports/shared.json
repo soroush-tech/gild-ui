@@ -1895,7 +1895,6 @@
     "./styles/Switch": {
       "values": [
         "SWITCH_TRACK_EDGE",
-        "SWITCH_TRACK_VEIL",
         "isSwitchToggleKey",
         "switchBaseStyles",
         "switchClasses",
