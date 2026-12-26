@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react'
-import { AccessibilityInfo } from 'react-native'
+import { AccessibilityInfo, Platform } from 'react-native'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
@@ -47,9 +47,28 @@ describe('Collapse', () => {
   describe('closed', () => {
     it('is nothing tall, cut off and hidden, with its content in the tree', () => {
       const { container } = mountTransition(ui())
-      expect(root()).toMatchObject({ height: 0, overflow: 'hidden', pointerEvents: 'none' })
+      expect(root()).toMatchObject({ height: 0, overflow: 'scroll', pointerEvents: 'none' })
       expect(hostProps('collapse')['aria-hidden']).toBe(true)
       expect(container.textContent).toBe('Content')
+    })
+
+    // jsdom runs no layout engine, so the bug - Yoga lays the wrapper of a root that does not scroll out
+    // at most as tall as the root, 0, and the root never opens - shows on a phone only. What is checked is
+    // its cause: on a phone the root cuts off by scrolling, which keeps the wrapper at its content's size.
+    it('cuts off by scrolling on a phone, so the content it measures is not squeezed to its size', () => {
+      mountTransition(ui())
+      expect(root().overflow).toBe('scroll')
+      expect(painted(wrapper()).position).toBeUndefined()
+    })
+
+    it('cuts off with hidden on the web, where scroll would draw scroll bars', () => {
+      Platform.OS = 'web'
+      try {
+        mountTransition(ui())
+        expect(root().overflow).toBe('hidden')
+      } finally {
+        Platform.OS = 'ios'
+      }
     })
 
     it('keeps a collapsed size, and stays visible', () => {

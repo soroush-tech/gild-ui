@@ -67,12 +67,17 @@ const webLength = (collapsedSize: string | number) =>
  * once: the collapsed size closed, the content's as it was laid out open, so content that grows while
  * open is followed. The platform animates the change of its frame (the layout transition the component
  * gives it), so no size moves frame by frame. Closed at nothing, it takes no touch.
+ *
+ * It cuts off its content: with `hidden` on the web, with `scroll` on a phone. Both clip on iOS and
+ * Android, but the layout engine (Yoga) lays a child of a view that does not scroll out at most as big
+ * as the view along both axes: under a root 0 tall the wrapper would be 0 tall, report 0, and the root
+ * would never open. Under a view that scrolls a child keeps its content's size, as a browser keeps it.
  */
 export const collapseRootStyles: readonly [
   SharedStyleObject,
   SharedStyleFunction<StyleTheme, CollapseRootStyleProps>,
 ] = [
-  { overflow: 'hidden', web: { display: 'grid' } },
+  { web: { display: 'grid', overflow: 'hidden' }, native: { overflow: 'scroll' } },
   ({ status, duration, easing, orientation, collapsedSize, contentSize }) => {
     const size = collapseSizeOf(orientation)
     const isClosed = status === 'exited' || status === 'exiting'
@@ -105,7 +110,7 @@ export interface CollapseWrapperStyleProps {
 
 /**
  * The wrapper, which holds the content and is laid out at its size on a phone, where it never shrinks
- * with the root. On the web it is the root's grid item: no smaller than the collapsed size and no bigger
+ * with the root, which scrolls. On the web it is the root's grid item: no smaller than the collapsed size and no bigger
  * than the track, its content overflowing it for the root to cut off, and laid out at the top, so its
  * inner box keeps the size of its content.
  */

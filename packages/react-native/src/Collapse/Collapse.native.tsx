@@ -1,6 +1,6 @@
 import { useLayoutTransition } from '@umber-style/motion/react-native/layout'
 import { useRef, useState } from 'react'
-import type { LayoutChangeEvent } from 'react-native'
+import { Platform, type LayoutChangeEvent } from 'react-native'
 import { createShouldForwardProp } from '@soroush.tech/styled-system/should-forward-prop'
 import type { CollapseOrientation } from '@gild-ui/shared/props/Collapse'
 import type { TransitionStatus } from '@gild-ui/shared/props/Transition'
@@ -19,6 +19,12 @@ import { useReducedMotion } from '../transition/motion'
 // open - so a content that grows while open is followed. The platform animates the change of the
 // root's frame, with the layout transition of the motion driver (`useLayoutTransition`): no size is
 // moved frame by frame. Closed with no collapsed size, it is hidden from touch and the screen reader.
+//
+// On a phone the root cuts off with `overflow: 'scroll'`, not `'hidden'`. Both clip on iOS and
+// Android, but the layout engine (Yoga) lays a child of a root that does not scroll out at most as
+// big as the root along both axes: in a root 0 tall the wrapper is 0 tall too, reports 0, and the
+// root never opens. Under a root that scrolls a child keeps its content's size, as a browser keeps
+// it under `hidden`. On the web (react-native-web) `scroll` would draw scroll bars: `hidden` there.
 
 interface RootStyle {
   status: TransitionStatus
@@ -40,7 +46,7 @@ const CollapseRoot = styled('div', {
   const size = collapseSizeOf(orientation)
   const isClosed = status === 'exited' || status === 'exiting'
   return {
-    overflow: 'hidden' as const,
+    overflow: Platform.OS === 'web' ? ('hidden' as const) : ('scroll' as const),
     // Horizontal, the wrapper sits in a row: it keeps the width of its content, not the root's.
     flexDirection: orientation === 'horizontal' ? ('row' as const) : ('column' as const),
     ...(isClosed && { [size]: collapsedSize }),
@@ -50,7 +56,7 @@ const CollapseRoot = styled('div', {
   }
 })
 
-// Along the way it opens, a view keeps the size of its content (it does not shrink on a phone).
+// Along the way it opens, it keeps the size of its content: the root over it scrolls (see above).
 const CollapseWrapper = styled('div', {
   name: 'Collapse',
   slot: 'wrapper',

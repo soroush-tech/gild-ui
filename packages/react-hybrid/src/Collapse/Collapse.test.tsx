@@ -92,7 +92,10 @@ describe('Collapse', () => {
   it('is closed at nothing, and hidden, with its content in the tree', () => {
     mountTransition(ui())
     expect(root()).toMatchObject({
-      overflow: 'hidden',
+      // A phone's root cuts off by scrolling: under a root that does not scroll, the layout engine lays
+      // the wrapper out no taller than the root, 0, and the root never opens. jsdom lays nothing out, so
+      // the cause is what is checked.
+      overflow: platform.select({ web: 'hidden', native: 'scroll' }),
       flexDirection: 'column',
       pointerEvents: 'none',
       // The web's root is a grid of one track, of nothing closed.
