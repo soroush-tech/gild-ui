@@ -36,7 +36,12 @@ describe('Fab', () => {
       shadowOffset: { width: 0, height: 3 },
       elevation: 6,
     })
-    // Its content is in the color of a contained button's label.
+    // Its icon is in a view, not a Text: inside a Text, iOS sets a view on the baseline, below the middle.
+    expect(hostsOf('Text')).toHaveLength(0)
+  })
+
+  it("sets a circular fab's text, a character or a number, in the color of a contained button's label", () => {
+    renderThemed(<Fab aria-label="Add">+</Fab>)
     expect(painted(hostsOf('Text').at(-1) ?? {})).toMatchObject({
       color: primary.contrastText,
       textTransform: 'uppercase',

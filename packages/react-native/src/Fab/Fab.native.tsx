@@ -112,6 +112,15 @@ const FabContent = styled('span', { label: 'FabContent', shouldForwardProp: isTe
 
 const FabLabelText = styled('span', { name: 'Fab', slot: 'labelText', label: 'FabLabelText' })()
 
+// A circular fab's icon, in a view: inside a `Text`, iOS sets a view on the text's baseline, below the
+// middle of the fab.
+const FabIconContent = styled('div', { label: 'FabIconContent' })({
+  alignItems: 'center',
+  justifyContent: 'center',
+})
+
+const isText = (node: unknown) => typeof node === 'string' || typeof node === 'number'
+
 /**
  * A floating action button: the one main action of a screen, circular - its icon - or extended, a
  * pill with a label. Where it floats is the screen's: no position is built in. A fab with no text -
@@ -142,7 +151,7 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
   const isFolded = isExtended && isCollapsed
   const isNamed = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined
   const name =
-    isFolded && !isNamed && (typeof children === 'string' || typeof children === 'number')
+    isFolded && !isNamed && isText(children)
       ? String(children)
       : undefined
   const label = (
@@ -169,9 +178,13 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
         {isExtended ? (
           !isFolded && label
         ) : (
-          <FabContent color={color} size={size}>
-            {children}
-          </FabContent>
+          isText(children) ? (
+            <FabContent color={color} size={size}>
+              {children}
+            </FabContent>
+          ) : (
+            <FabIconContent>{children}</FabIconContent>
+          )
         )}
       </FabRoot>
     </IconToneContext.Provider>
