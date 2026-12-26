@@ -252,6 +252,17 @@ describe('Autocomplete', () => {
     const onChange = vi.fn()
     const { rerender } = mount(field({ clearLabel: 'Clear', defaultValue: 'Oslo', onChange }))
     expect(attribute('clear', 'aria-label')).toBe('Clear')
+    // On a phone the clear and the arrow are each a box a fingertip wide round the glyph, and a
+    // fingertip tall.
+    for (const id of ['clear', 'arrow']) {
+      platform.select({
+        web: () => {},
+        native: () => expect(platform.painted(id)).toMatchObject({ width: 44, height: 24 }),
+      })()
+      expect(platform.pressArea(id, platform.select({ web: 24, native: 44 }), 24)).toEqual(
+        platform.select({ web: { width: 24, height: 24 }, native: { width: 44, height: 44 } })
+      )
+    }
     platform.press('clear')
     expect(onChange.mock.calls[0].slice(1)).toEqual([null, 'clear'])
     expect(valueOf()).toBe('')

@@ -82,6 +82,11 @@ export const platform: PlatformTest = {
         .map(([name, value]) => [name, drawn(value)])
     )
   },
+  pressArea: (testId, width, height) => {
+    if (screen.getByTestId(testId).hasAttribute('hitslop'))
+      throw new Error(`The element "${testId}" was given a phone's hitSlop.`)
+    return { width, height }
+  },
   textOf: (testId) => screen.getByTestId(testId).textContent ?? '',
   press: (testId) => {
     fireEvent.click(screen.getByTestId(testId))

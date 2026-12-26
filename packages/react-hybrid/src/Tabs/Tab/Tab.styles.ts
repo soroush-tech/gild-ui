@@ -1,5 +1,6 @@
 import type { TabIconPosition } from '@gild-ui/shared/props/Tab'
 import type { TabsVariant } from '@gild-ui/shared/props/Tabs'
+import { TOUCH_TARGET } from '@gild-ui/shared/hybrid/touch'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   alpha,
@@ -239,7 +240,8 @@ export interface TabCloseStyleProps {
 
 /**
  * A closable tab's close button: shown on the selected tab, and on the web under the pointer; its room
- * kept on the others.
+ * kept on the others. On a phone it is a fingertip wide - a box round its icon that draws nothing until
+ * pressed, so the menu button beside it never takes its presses - and its `hitSlop` makes it one tall.
  */
 const tabCloseLook: SharedStyleFunction<StyleTheme, TabCloseStyleProps> = ({
   theme,
@@ -272,7 +274,7 @@ const tabCloseLook: SharedStyleFunction<StyleTheme, TabCloseStyleProps> = ({
       color: 'inherit',
       visibility: isSelected ? 'visible' : 'hidden',
     },
-    native: { opacity: seen },
+    native: { width: TOUCH_TARGET, opacity: seen },
   }
 }
 

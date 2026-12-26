@@ -16,6 +16,12 @@ export interface PlatformTest {
   hostProps(testId: string): Record<string, unknown>
   /** The style as drawn: lengths as numbers, colours as lower-case hex. */
   painted(testId: string): Record<string, unknown>
+  /**
+   * The area a press is felt over, of an element drawn `width` by `height`: that on the web, where a
+   * pointer presses what is drawn (and no `hitSlop` reaches the element); with the host's `hitSlop`
+   * round it on a phone.
+   */
+  pressArea(testId: string, width: number, height: number): { width: number; height: number }
   /** The text the element holds. */
   textOf(testId: string): string
   /** A press: a click on the web, a finger down and up on a phone. */

@@ -10,6 +10,8 @@ import {
 } from 'react'
 import { middleClickClose } from '@gild-ui/shared/dom/tabs'
 import { tabShouldForwardProp } from '@gild-ui/shared/styles/Tab'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
 import {
   BaseInline,
   BasePressable,
@@ -169,6 +171,8 @@ export function Tab({
   ...attributes
 }: Readonly<TabProps>) {
   const theme = useTheme()
+  // On a phone, the buttons beside the tab are a fingertip tall: the press is felt above and below them.
+  const buttonSlop = touchSlop(TOUCH_TARGET, lengthInPoints(theme.icon.sm))
   const dp = useDefaultProps('Tab')
   const tabs = useTabsContext()
   const { report, reportLabel } = useTabLayout()
@@ -314,6 +318,7 @@ export function Tab({
             data-tab-menu
             color={color}
             isSelected={isSelected}
+            hitSlop={buttonSlop}
             onClick={(event: MouseEvent<HTMLElement>) => openMenu(pressPoint(event))}
           >
             <Icon name="more_vert" size="0.75rem" color="inherit" />
@@ -330,6 +335,7 @@ export function Tab({
             data-tab-close
             color={color}
             isSelected={isSelected}
+            hitSlop={buttonSlop}
             onClick={close}
           >
             <Icon name="close" size="0.75rem" color="inherit" />

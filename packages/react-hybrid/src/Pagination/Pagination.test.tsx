@@ -114,6 +114,10 @@ describe('PaginationItem', () => {
     expect(platform.hostProps('item')['aria-current']).toBeUndefined()
     expect(platform.textOf('item')).toBe('3')
     expect(platform.painted('item')).toMatchObject({ minWidth: 32, height: 32, borderRadius: 9999 })
+    // On a phone a fingertip tall; as wide as drawn, as the pages of a row sit a hairline apart.
+    expect(platform.pressArea('item', 32, 32)).toEqual(
+      platform.select({ web: { width: 32, height: 32 }, native: { width: 32, height: 44 } })
+    )
     platform.press('item')
     expect(onClick).toHaveBeenCalledTimes(1)
   })

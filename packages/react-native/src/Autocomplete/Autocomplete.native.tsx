@@ -1,3 +1,4 @@
+import type { PressableProps } from 'react-native'
 import { useCallback, useEffect, useId, useState, type SyntheticEvent } from 'react'
 import { ScrollView } from 'react-native'
 import { at, state as pressState } from '@umber-style/react-native'
@@ -24,6 +25,8 @@ import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
 import { alpha, styled } from '@gild-ui/react-core/style/styled'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { useFormControl } from '@gild-ui/react-core/FormControl'
 import type { AutocompleteProps } from '@gild-ui/react-core/Autocomplete/Autocomplete.types'
@@ -162,10 +165,12 @@ const AutocompleteInput = styled('input', {
   }
 })
 
+// A fingertip wide, a box round the glyph that draws nothing, so the clear and the pop-up indicator side
+// by side never take each other's presses; their `hitSlop` makes each a fingertip tall.
 const indicatorStyles = ({ theme }: { theme: StyleTheme }) => ({
   alignItems: 'center' as const,
   justifyContent: 'center' as const,
-  width: theme.icon.lg,
+  width: TOUCH_TARGET,
   height: theme.icon.lg,
   borderRadius: 999,
   opacity: 0.8,
@@ -176,13 +181,13 @@ const AutocompleteClear = styled('button', {
   name: 'Autocomplete',
   slot: 'clearIndicator',
   label: 'AutocompleteClearIndicator',
-})(indicatorStyles)
+})<Pick<PressableProps, 'hitSlop'>>(indicatorStyles)
 
 const AutocompletePopupIndicator = styled('button', {
   name: 'Autocomplete',
   slot: 'popupIndicator',
   label: 'AutocompletePopupIndicator',
-})(indicatorStyles)
+})<Pick<PressableProps, 'hitSlop'>>(indicatorStyles)
 
 // Over the whole of the host, letting a touch through where the list is not.
 const AutocompleteLayer = styled('div', {
@@ -356,6 +361,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
   // `style` and `className` to the frame.
   const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
+  const indicatorSlop = touchSlop(TOUCH_TARGET, lengthInPoints(theme.icon.lg))
   const dp = useDefaultProps('Autocomplete')
   const fc = useFormControl({
     id,
@@ -574,6 +580,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
           <AutocompleteClear
             {...mergeOverrides(slotProps?.clearIndicator)}
             aria-label={settings.clearLabel}
+            hitSlop={indicatorSlop}
             onClick={(event: SyntheticEvent) => state.clear(event)}
           >
             <Icon name="close" size={fc.size} color={fc.textColor} />
@@ -583,6 +590,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
           {...mergeOverrides(slotProps?.popupIndicator)}
           {...autocompleteIndicatorLabel(isShown, settings.closeLabel, settings.openLabel)}
           disabled={fc.disabled}
+          hitSlop={indicatorSlop}
           onClick={state.toggle}
         >
           <Icon

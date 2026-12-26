@@ -1,4 +1,5 @@
 import { darkTheme } from '@gild-ui/core/theme'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { drawing } from '#root/test/drawing'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
@@ -166,6 +167,11 @@ describe('Chip', () => {
       opacity: 0.7,
       borderRadius: platform.select<unknown>({ web: '50%', native: 9999 }),
     })
+    // Its glyph is the text's size: on a phone it is pressed over a fingertip round it.
+    const glyph = lengthInPoints(darkTheme.fontSizes[darkTheme.sizes.md.fontSize])
+    expect(platform.pressArea('delete', glyph, glyph)).toEqual(
+      platform.select({ web: { width: glyph, height: glyph }, native: { width: 44, height: 44 } })
+    )
     platform.press('delete')
     platform.key('body', 'Backspace')
     platform.key('body', 'Delete')

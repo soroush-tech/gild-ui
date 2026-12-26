@@ -1,3 +1,4 @@
+import type { PressableProps } from 'react-native'
 import { useContext, useRef, type MouseEvent, type ReactNode } from 'react'
 import { Linking } from 'react-native'
 import { at, state } from '@umber-style/react-native'
@@ -16,6 +17,9 @@ import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps
 import { TabIndexContext, useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'
 import { tabMenuRows } from '@gild-ui/shared/logic/Tabs'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { Icon } from '../Icon'
 import { TabLayoutContext, type Layout, type TabLayoutEvent } from './TabLayoutContext'
 
@@ -136,14 +140,15 @@ const IconSlot = styled('div', { name: 'Tab', slot: 'icon', label: 'TabIcon' })(
 })
 
 // The close button, and the button that opens the tab's menu: on the selected tab, their room kept on
-// the others.
+// the others. Each is a fingertip wide - a box round its icon that draws nothing until pressed, so the two
+// side by side never take each other's presses - and its `hitSlop` makes it a fingertip tall.
 const buttonLook = ({ theme, color, isSelected }: Styled<Pick<Look, 'color' | 'isSelected'>>) => ({
   ...at(state('pressed'), {}),
   alignSelf: 'center' as const,
   alignItems: 'center' as const,
   justifyContent: 'center' as const,
   flexShrink: 0,
-  width: theme.icon.sm,
+  width: TOUCH_TARGET,
   height: theme.icon.sm,
   marginEnd: theme.space[0.5],
   borderRadius: theme.radii.sm,
@@ -151,19 +156,22 @@ const buttonLook = ({ theme, color, isSelected }: Styled<Pick<Look, 'color' | 'i
   ...at(state('pressed'), { backgroundColor: alpha(theme.palette[color].main, 0.12) }),
 })
 
+/** What the two buttons beside a tab take: their look, and their area of press. */
+type ButtonProps = Pick<Look, 'color' | 'isSelected'> & Pick<PressableProps, 'hitSlop'>
+
 const TabClose = styled('button', {
   name: 'Tab',
   slot: 'close',
   label: 'TabClose',
   shouldForwardProp: tabShouldForwardProp,
-})<Pick<Look, 'color' | 'isSelected'>>(buttonLook)
+})<ButtonProps>(buttonLook)
 
 const TabMenuButton = styled('button', {
   name: 'Tab',
   slot: 'contextMenuButton',
   label: 'TabContextMenuButton',
   shouldForwardProp: tabShouldForwardProp,
-})<Pick<Look, 'color' | 'isSelected'>>(buttonLook)
+})<ButtonProps>(buttonLook)
 
 const isText = (node: ReactNode) => typeof node === 'string' || typeof node === 'number'
 
@@ -199,6 +207,9 @@ export function Tab({
 }: Readonly<TabProps>) {
   const dp = useDefaultProps('Tab')
   const tabs = useTabsContext()
+  const theme = useTheme()
+  // As tall as a fingertip: the press is felt above and below the icon's height.
+  const buttonSlop = touchSlop(TOUCH_TARGET, lengthInPoints(theme.icon.sm))
   const report = useContext(TabLayoutContext)
   // Where the box was laid out in the list and the tab in the box, told together as either changes.
   const box = useRef<Layout | null>(null)
@@ -323,6 +334,7 @@ export function Tab({
           // Unseen on the other tabs: neither pressed nor read there.
           aria-hidden={isSelected ? undefined : true}
           disabled={!isSelected}
+          hitSlop={buttonSlop}
           onClick={openMenu}
         >
           <Icon name="more_vert" size="sm" color={textColor ?? 'primary'} />
@@ -338,6 +350,7 @@ export function Tab({
           // Unseen on the other tabs: neither pressed nor read there.
           aria-hidden={isSelected ? undefined : true}
           disabled={!isSelected}
+          hitSlop={buttonSlop}
           onClick={close}
         >
           <Icon name="close" size="sm" color={textColor ?? 'primary'} />

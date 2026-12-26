@@ -3,7 +3,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '../..'
 import { ThemeProvider } from '#src/ThemeProvider'
 import { drawn, forgetDrawings } from '#src/testing/svg'
-import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import { call, hostProps, hostsOf, painted, pressArea } from '#root/vitest.react-native'
 import { Alert, AlertTitle } from '..'
 
 vi.mock('#src/platform/svg', () => import('#src/testing/svg'))
@@ -144,6 +144,9 @@ describe('Alert', () => {
     expect(closeIcon).toMatchObject({ width: 14, color: darkTheme.text.initial })
     call('close', 'onPress', { type: 'press' })
     expect(onClose).toHaveBeenCalledWith({ type: 'press' })
+    // Its glyph in its padding, pressed over a fingertip round them.
+    const side = 14 + 2 * points(darkTheme.space[1])
+    expect(pressArea('close', side, side)).toEqual({ width: 44, height: 44 })
   })
 
   it('shows its action alone, without a close control', () => {

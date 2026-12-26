@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import { call, hostProps, hostsOf, painted, pressArea } from '#root/vitest.react-native'
 import { Autocomplete } from '.'
 import type { AutocompleteProps } from '.'
 
@@ -170,6 +170,12 @@ describe('Autocomplete', () => {
     renderThemed(field({ defaultValue: 'Oslo', clearLabel: 'Clear', onChange }))
     expect(hostProps('input').value).toBe('Oslo')
     expect(hostProps('clear')['aria-label']).toBe('Clear')
+    // The clear and the arrow: each a box a fingertip wide round its glyph, and a fingertip tall.
+    const glyph = Number.parseFloat(String(darkTheme.icon.lg)) * 16
+    for (const id of ['clear', 'arrow']) {
+      expect(painted(id)).toMatchObject({ width: 44, height: glyph })
+      expect(pressArea(id, 44, glyph)).toEqual({ width: 44, height: 44 })
+    }
     press('clear')
     expect(onChange.mock.calls[0].slice(1)).toEqual([null, 'clear'])
     expect(hostProps('input').value).toBe('')

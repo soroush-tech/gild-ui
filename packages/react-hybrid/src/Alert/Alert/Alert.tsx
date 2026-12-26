@@ -8,6 +8,7 @@ import {
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { BaseInline, BasePressable, BaseView, ColorScope, TextScope } from '#src/base'
 import { multiply, useTheme } from '#src/engine/styleEngine'
 import { useDefaultProps } from '#src/hooks/useDefaultProps'
@@ -132,6 +133,8 @@ export function Alert({
               <AlertClose
                 {...mergeOverrides(slotProps?.closeButton)}
                 aria-label={closeLabel}
+                // Its glyph in its padding: on a phone the press is felt round them, a fingertip each way.
+                hitSlop={touchSlop(textSize + 2 * lengthInPoints(theme.space[1]))}
                 onClick={onClose}
               >
                 <Icon name="close" size={textSize} color="inherit" />

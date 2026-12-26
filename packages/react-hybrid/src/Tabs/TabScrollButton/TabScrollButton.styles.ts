@@ -1,4 +1,5 @@
 import { dir } from '@umber-style/rtl'
+import { TOUCH_TARGET } from '@gild-ui/shared/hybrid/touch'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   at,
@@ -58,7 +59,8 @@ const stretchOf = (theme: StyleTheme, isVertical: boolean, line: string): Shared
 /**
  * A scroll button of a row of tabs: a strip beside it as wide as an icon, or across a column as tall as
  * a tab. Hidden, it keeps its room. Where swiping does the job - a narrow window, and a phone - it
- * gives its room to the tabs unless asked to show.
+ * gives its room to the tabs unless asked to show. On a phone it is a fingertip along the row, and its
+ * `hitSlop` makes it one across.
  */
 const tabScrollButtonLook: SharedStyleFunction<StyleTheme, TabScrollButtonStyleProps> = ({
   theme,
@@ -88,6 +90,7 @@ const tabScrollButtonLook: SharedStyleFunction<StyleTheme, TabScrollButtonStyleP
     ...(!shouldShowOnMobile && { [theme.breakpoints.down('sm')]: { display: 'none' } }),
   },
   native: {
+    ...(isVertical ? { minHeight: TOUCH_TARGET } : { minWidth: TOUCH_TARGET }),
     opacity: isHidden ? 0 : 1,
     ...at(state('pressed'), { opacity: isHidden ? 0 : 0.6 }),
     ...(!shouldShowOnMobile && { display: 'none' }),

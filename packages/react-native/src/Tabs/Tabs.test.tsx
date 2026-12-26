@@ -10,7 +10,14 @@ import { Direction } from '../Direction'
 import { PortalHost } from '../Portal'
 import { configure } from '../engine'
 import { configureWithAnimation } from '../testing/animation'
-import { call, forgetHosts, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import {
+  call,
+  forgetHosts,
+  hostProps,
+  hostsOf,
+  painted,
+  pressArea,
+} from '#root/vitest.react-native'
 import {
   Tab,
   TabContext,
@@ -477,6 +484,9 @@ describe('Tabs', () => {
         .slice(-2)
       act(() => call(backward, 'onPress', {}))
       expect(scrollTo).toHaveBeenLastCalledWith({ x: 0, animated: true })
+      // A fingertip along the row, and across it round its chevron.
+      expect(painted(end).minWidth).toBe(44)
+      expect(pressArea(end, 44, pt(darkTheme.icon.sm))).toEqual({ width: 44, height: 44 })
     })
 
     it('keeps both buttons with `always`, off at an end, and takes a button of the app', () => {
@@ -698,6 +708,28 @@ describe('Tab', () => {
     expect(onTabClose).toHaveBeenCalledWith('a')
   })
 
+  // A 16 point icon beside a tab is pressed over a fingertip: a box 44 points wide round it, which
+  // draws nothing until pressed, so the two buttons never take each other's presses; and 44 tall.
+  it('gives the close button and the menu button a fingertip to press, their icons as drawn', () => {
+    renderThemed(
+      row({ defaultValue: 'a' }, [
+        tab('a', {
+          closeLabel: 'Close A',
+          contextMenuItems: [{ label: 'Rename' }],
+          contextMenuLabel: 'A actions',
+          slotProps: {
+            close: { 'data-testid': 'close' },
+            contextMenuButton: { 'data-testid': 'menu' },
+          },
+        }),
+      ])
+    )
+    for (const id of ['close', 'menu']) {
+      expect(painted(id)).toMatchObject({ width: 44, height: pt(darkTheme.icon.sm) })
+      expect(pressArea(id, 44, pt(darkTheme.icon.sm))).toEqual({ width: 44, height: 44 })
+    }
+  })
+
   it("puts a Close row in a closable tab's long-press menu with shouldAnnounceClose, its button as it was", () => {
     const onTabClose = vi.fn()
     render(
@@ -838,10 +870,13 @@ describe('TabScrollButton', () => {
       </>
     )
     expect(hostProps('end')).toMatchObject({ 'aria-hidden': true, disabled: false })
-    expect(painted('end')).toMatchObject({ minWidth: pt(darkTheme.icon.lg), opacity: 0.5 })
+    // A fingertip along its row, and across it round its chevron; a column's the other way round.
+    expect(painted('end')).toMatchObject({ minWidth: 44, opacity: 0.5 })
+    expect(pressArea('end', 44, pt(darkTheme.icon.sm))).toEqual({ width: 44, height: 44 })
     act(() => call('end', 'onPress', {}))
     expect(onClick).toHaveBeenCalledOnce()
-    expect(painted('up')).toMatchObject({ minHeight: pt(darkTheme.space[5]) })
+    expect(painted('up')).toMatchObject({ minHeight: 44 })
+    expect(pressArea('up', pt(darkTheme.icon.sm), 44)).toEqual({ width: 44, height: 44 })
     expect(hostProps('up').disabled).toBe(true)
     expect(hostProps('hidden').disabled).toBe(true)
     expect(painted('hidden').opacity).toBe(0)
@@ -882,7 +917,7 @@ describe('TabScrollButton', () => {
         <TabScrollButton direction="end" data-testid="alone" />
       </ThemeProvider>
     )
-    expect(painted('in-row')).toMatchObject({ minHeight: pt(darkTheme.space[5]) })
-    expect(painted('alone')).toMatchObject({ minWidth: pt(darkTheme.icon.lg) })
+    expect(painted('in-row')).toMatchObject({ minHeight: 44 })
+    expect(painted('alone')).toMatchObject({ minWidth: 44 })
   })
 })

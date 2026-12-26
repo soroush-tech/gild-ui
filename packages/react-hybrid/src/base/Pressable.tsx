@@ -59,6 +59,8 @@ function WebPressable({
   onPointerUp,
   onPointerLeave,
   onPointerCancel,
+  // A phone's area of press: a pointer presses what is drawn.
+  hitSlop: _hitSlop,
   ...props
 }: Readonly<BasePressableProps>) {
   const isPressing = useRef(false)

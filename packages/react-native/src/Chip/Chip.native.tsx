@@ -1,6 +1,8 @@
+import type { PressableProps } from 'react-native'
 import { at, state } from '@umber-style/react-native'
 import { space } from '@soroush.tech/styled-system'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import type { ChipColor, ChipVariant } from '@gild-ui/shared/props/Chip'
 import {
@@ -111,7 +113,7 @@ const ChipDelete = styled('button', {
   name: 'Chip',
   slot: 'deleteIcon',
   label: 'ChipDeleteIcon',
-})({
+})<Pick<PressableProps, 'hitSlop'>>({
   flexShrink: 0,
   alignItems: 'center',
   justifyContent: 'center',
@@ -205,6 +207,8 @@ export function Chip({
           role="button"
           aria-label={deleteLabel}
           disabled={disabled}
+          // Its glyph is the text's size: the press is felt round it, a fingertip each way.
+          hitSlop={touchSlop(fontSize)}
           onClick={onDelete}
           {...mergeOverrides(slotProps?.deleteIcon)}
         >

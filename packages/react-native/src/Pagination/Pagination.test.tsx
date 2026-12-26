@@ -5,7 +5,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Direction } from '../Direction'
 import { configure, rtl } from '../engine'
 import { resetForTests } from '@umber-style/react-native/testing'
-import { call, finger, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import { call, finger, hostProps, hostsOf, painted, pressArea } from '#root/vitest.react-native'
 import { Pagination, PaginationItem, usePagination } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
@@ -130,6 +130,8 @@ describe('PaginationItem', () => {
     expect(held('item').backgroundColor).toBe(alpha(primary.main, 0.08))
     act(() => call('item', 'onPress'))
     expect(onClick).toHaveBeenCalledOnce()
+    // A fingertip tall; as wide as drawn, as the pages of a row sit a hairline apart.
+    expect(pressArea('item', 32, 32)).toEqual({ width: 32, height: 44 })
   })
 
   it('fills the selected page with its color, stroked when outlined', () => {

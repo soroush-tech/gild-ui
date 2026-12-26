@@ -2,6 +2,7 @@
 
 import { space } from '@soroush.tech/styled-system'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
   chipBodyShouldForwardProp,
@@ -155,6 +156,8 @@ export function Chip({
             tabIndex={-1}
             aria-label={deleteLabel}
             disabled={disabled}
+            // Its glyph is the text's size: on a phone the press is felt round it, a fingertip each way.
+            hitSlop={touchSlop(lengthInPoints(theme.fontSizes[fontSize]))}
             onClick={onDelete}
             {...mergeOverrides(slotProps?.deleteIcon)}
           >

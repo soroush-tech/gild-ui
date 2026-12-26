@@ -103,6 +103,17 @@ export const platform: PlatformTest = {
   hostName: (testId) => hostOf(testId).dataset.host ?? '',
   hostProps: (testId) => hostProps(testId),
   painted: (testId) => drawnStyle(painted(testId)),
+  pressArea: (testId, width, height) => {
+    const { hitSlop } = hostProps(testId)
+    const side = (name: 'top' | 'bottom' | 'left' | 'right') =>
+      typeof hitSlop === 'object' && hitSlop !== null && name in hitSlop
+        ? Number(Reflect.get(hitSlop, name))
+        : 0
+    return {
+      width: width + side('left') + side('right'),
+      height: height + side('top') + side('bottom'),
+    }
+  },
   textOf: (testId) => hostOf(testId).textContent ?? '',
   press: (testId) => {
     act(() => {

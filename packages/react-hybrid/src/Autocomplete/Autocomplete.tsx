@@ -48,6 +48,8 @@ import {
 } from '../base'
 import { Chip } from '../Chip'
 import { alpha, useTheme } from '../engine/styleEngine'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { FormControlContext } from '../FormControl/FormControlContext'
 import { useFormControl } from '../FormControl/useFormControl'
 import { useDefaultProps } from '../hooks/useDefaultProps'
@@ -273,6 +275,8 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
   // and `style` and `className` go to the frame, the visible box around it.
   const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
+  // On a phone, the clear and the arrow are a fingertip tall: the press is felt above and below them.
+  const indicatorSlop = touchSlop(TOUCH_TARGET, lengthInPoints(theme.icon.lg))
   const dp = useDefaultProps('Autocomplete')
   const field = useContext(FormControlContext)
   const fc = useFormControl({
@@ -483,6 +487,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
             {...mergeOverrides(slotProps?.clearIndicator)}
             focusable={false}
             aria-label={clearLabel}
+            hitSlop={indicatorSlop}
             onClick={state.clear}
           >
             <ColorScope color={tone}>
@@ -495,6 +500,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
           focusable={false}
           {...autocompleteIndicatorLabel(isShown, closeLabel, openLabel)}
           disabled={fc.disabled}
+          hitSlop={indicatorSlop}
           onClick={state.toggle}
         >
           <ColorScope color={tone}>

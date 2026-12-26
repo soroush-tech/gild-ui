@@ -208,6 +208,10 @@
       "values": ["lengthInPoints"],
       "types": ["HybridTheme"]
     },
+    "./hybrid/touch": {
+      "values": ["TOUCH_TARGET", "touchSlop"],
+      "types": ["TouchSlop"]
+    },
     "./icons/icons": {
       "values": ["camelCased", "iconData"],
       "types": ["IconAttributes", "IconData", "IconName", "IconShape"]

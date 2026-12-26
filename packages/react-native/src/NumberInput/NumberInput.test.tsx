@@ -7,7 +7,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
-import { call, finger, hostProps, hostsOf, painted } from '#root/vitest.react-native'
+import { call, finger, hostProps, hostsOf, painted, pressArea } from '#root/vitest.react-native'
 import { NumberInput, useHoldRepeat } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
@@ -113,6 +113,12 @@ describe('NumberInput', () => {
       expect(
         document.querySelector('[data-testid="column"] [data-testid="up"] + [data-testid="down"]')
       ).not.toBeNull()
+      // Each is pressed over a fingertip: across its width, and away from the other down its height,
+      // which holds a glyph of 16 points at the least - the increase upwards, the decrease downwards.
+      expect(pressArea('up', 24, 16)).toEqual({ width: 44, height: 44 })
+      expect(pressArea('down', 24, 16)).toEqual({ width: 44, height: 44 })
+      expect(hostProps('up').hitSlop).toMatchObject({ top: 28, bottom: 0 })
+      expect(hostProps('down').hitSlop).toMatchObject({ top: 0, bottom: 28 })
     })
 
     it('are either side of the field, divided from it, or none', () => {
@@ -122,6 +128,10 @@ describe('NumberInput', () => {
       expect(painted('up')).toMatchObject({ flex: 0, borderStartWidth: 1 })
       expect(painted('down')).toMatchObject({ flex: 0, borderEndWidth: 1 })
       expect(painted('field').textAlign).toBe('center')
+      // Either side, each is pressed over a fingertip round it.
+      for (const id of ['up', 'down']) {
+        expect(pressArea(id, 40, 16)).toEqual({ width: 44, height: 44 })
+      }
       const order = hostsOf('Pressable').map((props) => props.testID)
       expect(order.slice(-2)).toEqual(['down', 'up'])
       unmount()

@@ -1,6 +1,7 @@
 import { keep } from '@umber-style/rtl'
 import { themeDefault } from '@gild-ui/core/theme'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET } from '@gild-ui/shared/hybrid/touch'
 import type { AutocompleteVariant } from '@gild-ui/shared/props/Autocomplete'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
@@ -185,7 +186,11 @@ export const autocompleteInputStyles: SharedStyleFunction<
 /** Named, so a phone's pressable reports the pointer over it and the press to the styles. */
 const indicatorStates: SharedStyleObject = namesStates('hovered', 'pressed')
 
-/** The clear control and the arrow that opens the list: a round button of the icon's size, clearer under the pointer and while pressed. */
+/**
+ * The clear control and the arrow that opens the list: a round button of the icon's size, clearer under
+ * the pointer and while pressed. On a phone each is a fingertip wide - a box round its glyph that draws
+ * nothing, so the two side by side never take each other's presses - and its `hitSlop` makes it one tall.
+ */
 const indicator: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
@@ -207,6 +212,7 @@ const indicator: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
     color: 'inherit',
     cursor: 'pointer',
   },
+  native: { width: TOUCH_TARGET },
 })
 
 /** The styles of a control of the field, in the order they are written. */

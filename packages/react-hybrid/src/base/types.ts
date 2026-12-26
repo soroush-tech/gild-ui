@@ -11,6 +11,7 @@ import type {
   TextareaHTMLAttributes,
 } from 'react'
 import type { PortalContainer } from '@gild-ui/shared/props/Portal'
+import type { TouchSlop } from '@gild-ui/shared/hybrid/touch'
 import type { SharedAnyStyleInput, StyleTheme } from '../engine/styleEngine'
 
 // The one declaration of each base element and seam: the web file and the `.native` file of a pair
@@ -102,6 +103,11 @@ export interface BasePressableProps
   onPressOut?: (event: PressEvent) => void
   /** Called with the layout of the pressable once it is laid out, and when its size changes. */
   onLayout?: (event: LayoutEvent) => void
+  /**
+   * How far, in points, a press is felt outside each edge, on a phone: its `Pressable`'s `hitSlop`, which
+   * grows a small control to a fingertip and draws nothing. The web takes no such area.
+   */
+  hitSlop?: TouchSlop
 }
 
 /** How an image fills its box. */

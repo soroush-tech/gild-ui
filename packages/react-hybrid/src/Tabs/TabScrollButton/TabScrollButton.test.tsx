@@ -33,7 +33,6 @@ describe('TabScrollButton', () => {
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
-      minWidth: 24,
     })
     expect(isOff()).toBe(false)
   })
@@ -42,6 +41,21 @@ describe('TabScrollButton', () => {
     renderThemed(button())
     expect(platform.painted('button').display).toBe(
       platform.select({ web: 'flex', native: 'none' })
+    )
+  })
+
+  // On a phone, a fingertip along its row, and across it round its chevron; a column's the other way.
+  it('is pressed over a fingertip on a phone', () => {
+    const { unmount } = renderThemed(button())
+    expect(platform.painted('button').minWidth).toBe(platform.select({ web: 24, native: 44 }))
+    expect(platform.pressArea('button', platform.select({ web: 24, native: 44 }), 16)).toEqual(
+      platform.select({ web: { width: 24, height: 16 }, native: { width: 44, height: 44 } })
+    )
+    unmount()
+    renderThemed(button({ orientation: 'vertical' }))
+    expect(platform.painted('button').minHeight).toBe(platform.select({ web: 40, native: 44 }))
+    expect(platform.pressArea('button', 16, platform.select({ web: 40, native: 44 }))).toEqual(
+      platform.select({ web: { width: 16, height: 40 }, native: { width: 44, height: 44 } })
     )
   })
 
@@ -78,7 +92,7 @@ describe('TabScrollButton', () => {
       </Tabs>
     )
     expect(platform.painted('button')).toMatchObject({
-      minHeight: 40,
+      minHeight: platform.select({ web: 40, native: 44 }),
       display: 'flex',
       ...platform.select<Record<string, unknown>>({
         web: { color: hex(text.secondary) },

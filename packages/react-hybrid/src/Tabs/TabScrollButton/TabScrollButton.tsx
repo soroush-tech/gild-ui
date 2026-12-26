@@ -6,6 +6,8 @@ import {
   tabScrollButtonShouldForwardProp,
 } from '@gild-ui/shared/styles/TabScrollButton'
 import { BaseInline, BasePressable, select } from '#src/base'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { useTheme } from '#src/engine/styleEngine'
 import { useDefaultProps } from '#src/hooks/useDefaultProps'
 import { Icon } from '#src/Icon'
@@ -75,6 +77,7 @@ export function TabScrollButton({
     textColorProp ?? tabs?.rowProps.textColor ?? dp.textColor ?? tabs?.textColor ?? 'primary'
   const resolved = orientation ?? (tabs?.isVertical ? 'vertical' : 'horizontal')
   const isVertical = resolved === 'vertical'
+  const icon = lengthInPoints(theme.icon.sm)
   return (
     <TabScrollButtonRoot
       {...attributes}
@@ -88,6 +91,7 @@ export function TabScrollButton({
       line={line}
       shouldShowOnMobile={tabs?.shouldShowScrollButtonsOnMobile ?? false}
       data-scroll-direction={direction}
+      hitSlop={isVertical ? touchSlop(icon, TOUCH_TARGET) : touchSlop(TOUCH_TARGET, icon)}
       {...mergeOverrides({ style, className })}
       onClick={onClick}
     >

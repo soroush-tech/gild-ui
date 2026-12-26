@@ -1,8 +1,10 @@
+import type { PressableProps } from 'react-native'
 import { useMemo, type ReactNode } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { space } from '@soroush.tech/styled-system'
 import { getSurfaceRadius } from '@gild-ui/core/utils'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { touchSlop } from '@gild-ui/shared/hybrid/touch'
 import type { AlertSeverity, AlertVariant } from '@gild-ui/shared/props/Alert'
 import {
   ALERT_SEVERITY_ICONS,
@@ -93,7 +95,7 @@ const AlertClose = styled('button', {
   name: 'Alert',
   slot: 'closeButton',
   label: 'AlertCloseButton',
-})(({ theme }: { theme: StyleTheme }) => ({
+})<Pick<PressableProps, 'hitSlop'>>(({ theme }: { theme: StyleTheme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
   padding: theme.space[1],
@@ -203,6 +205,8 @@ export function Alert({
                 {...mergeOverrides(slotProps?.closeButton)}
                 role="button"
                 aria-label={closeLabel}
+                // Its glyph and its padding: the press is felt round them, a fingertip each way.
+                hitSlop={touchSlop(fontSize + 2 * lengthInPoints(theme.space[1]))}
                 onClick={onClose}
               >
                 <Glyph name="close" size={fontSize} color={tone.color} />

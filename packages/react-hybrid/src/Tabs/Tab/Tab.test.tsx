@@ -383,6 +383,31 @@ describe('Tab', () => {
     expect(onTabClose).toHaveBeenCalledWith('one')
   })
 
+  // On a phone a 16 point button beside a tab is pressed over a fingertip: a box 44 points wide round its
+  // icon, which draws nothing until pressed, so the two never take each other's presses; and 44 tall.
+  it('gives the close button and the menu button a fingertip to press on a phone, their icons as drawn', () => {
+    renderThemed(
+      row(
+        {
+          closeLabel: 'Close One',
+          contextMenuItems: [{ label: 'Rename' }],
+          contextMenuLabel: 'Do',
+        },
+        { defaultValue: 'one' }
+      )
+    )
+    const icon = 16
+    for (const id of ['close', 'menu-button']) {
+      platform.select({
+        web: () => {},
+        native: () => expect(platform.painted(id)).toMatchObject({ width: 44, height: icon }),
+      })()
+      expect(platform.pressArea(id, platform.select({ web: icon, native: 44 }), icon)).toEqual(
+        platform.select({ web: { width: icon, height: icon }, native: { width: 44, height: 44 } })
+      )
+    }
+  })
+
   it("keeps the close button as it is with shouldAnnounceClose, and puts a Close row in the tab's menu", () => {
     const onTabClose = vi.fn()
     renderThemed(
