@@ -36,17 +36,16 @@ const slideDirection: Record<DrawerAnchor, SlideDirection> = {
 const DrawerLayer = styled('div', {
   label: 'DrawerLayer',
   shouldForwardProp: createShouldForwardProp(['anchor']),
-})(({ theme, anchor }: { theme: StyleTheme; anchor: DrawerAnchor }) => ({
-  position: 'absolute' as const,
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-  zIndex: theme.zOrder.drawer,
-  pointerEvents: 'box-none' as const,
-  flexDirection: anchor === 'left' || anchor === 'right' ? ('row' as const) : ('column' as const),
-  justifyContent: anchor === 'left' || anchor === 'top' ? 'flex-start' : 'flex-end',
-}))
+})(
+  // The touch rule in the object style: react-native-web draws `box-none` from a style it compiles,
+  // and drops it from one a function gives, so a closed drawer's layer took every press there.
+  { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'box-none' },
+  ({ theme, anchor }: { theme: StyleTheme; anchor: DrawerAnchor }) => ({
+    zIndex: theme.zOrder.drawer,
+    flexDirection: anchor === 'left' || anchor === 'right' ? ('row' as const) : ('column' as const),
+    justifyContent: anchor === 'left' || anchor === 'top' ? 'flex-start' : 'flex-end',
+  })
+)
 
 // Over the whole host, behind the panel, while it is open: a press on it is a press outside.
 const DrawerBackdrop = styled('button', {

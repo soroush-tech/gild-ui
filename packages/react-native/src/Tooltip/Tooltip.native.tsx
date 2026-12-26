@@ -69,15 +69,12 @@ type Press = (event: SyntheticEvent) => void
 const TooltipLayer = styled('div', {
   label: 'TooltipLayer',
   shouldForwardProp: createShouldForwardProp(['layer']),
-})<{ layer: keyof Theme['zOrder']; onLayout: () => void }>(({ theme, layer }) => ({
-  position: 'absolute' as const,
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-  zIndex: theme.zOrder[layer],
-  pointerEvents: 'box-none' as const,
-}))
+})<{ layer: keyof Theme['zOrder']; onLayout: () => void }>(
+  // The touch rule in the object style: react-native-web draws `box-none` from a style it compiles,
+  // and drops it from one a function gives.
+  { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'box-none' },
+  ({ theme, layer }) => ({ zIndex: theme.zOrder[layer] })
+)
 
 interface SurfaceProps {
   theme: StyleTheme

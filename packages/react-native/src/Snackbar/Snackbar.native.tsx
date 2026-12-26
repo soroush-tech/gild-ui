@@ -32,6 +32,9 @@ const SnackbarRoot = styled('div', {
   label: 'Snackbar',
   shouldForwardProp: createShouldForwardProp(['anchorOrigin', 'layer']),
 })(
+  // The root is only a place: a touch goes through it to the screen, and to the content. The touch rule
+  // is in the object style: react-native-web draws `box-none` from a style it compiles, not a function's.
+  { position: 'absolute', flexDirection: 'row', pointerEvents: 'box-none' },
   ({
     theme,
     anchorOrigin,
@@ -41,11 +44,7 @@ const SnackbarRoot = styled('div', {
     anchorOrigin: SnackbarAnchorOrigin
     layer: keyof Theme['zOrder']
   }) => ({
-    position: 'absolute' as const,
     zIndex: theme.zOrder[layer],
-    flexDirection: 'row' as const,
-    // The root is only a place: a touch goes through it to the screen, and to the content.
-    pointerEvents: 'box-none' as const,
     [anchorOrigin.vertical]: theme.space[3],
     left: theme.space[3],
     right: theme.space[3],
