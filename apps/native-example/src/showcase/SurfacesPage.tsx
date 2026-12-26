@@ -202,28 +202,34 @@ export function SurfacesPage({ label }: Readonly<{ label: string }>) {
       >
         <Row>
           <Fab aria-label="Add" onClick={() => setLastFab('Add')}>
-            <Icon name="add" />
+            <Icon name="add" color="inherit" />
           </Fab>
           <Fab aria-label="Edit" color="secondary" size="sm" onClick={() => setLastFab('Edit')}>
-            <Icon name="edit_note" />
+            <Icon name="edit_note" color="inherit" />
           </Fab>
           <Fab
             variant="extended"
-            startIcon={<Icon name="add" />}
+            startIcon={<Icon name="add" color="inherit" />}
             onClick={() => setLastFab('Create')}
           >
             Create
           </Fab>
           <Fab aria-label="Disabled" disabled>
-            <Icon name="lock" />
+            <Icon name="lock" color="inherit" />
           </Fab>
         </Row>
         <Flex height={220} justifyContent="flex-end" alignItems="flex-end">
           <FabMenu aria-label="Create">
-            <FabMenuItem icon={<Icon name="article" />} onClick={() => setLastFab('New document')}>
+            <FabMenuItem
+              icon={<Icon name="article" color="inherit" />}
+              onClick={() => setLastFab('New document')}
+            >
               New document
             </FabMenuItem>
-            <FabMenuItem icon={<Icon name="folder" />} onClick={() => setLastFab('New folder')}>
+            <FabMenuItem
+              icon={<Icon name="folder" color="inherit" />}
+              onClick={() => setLastFab('New folder')}
+            >
               New folder
             </FabMenuItem>
           </FabMenu>
