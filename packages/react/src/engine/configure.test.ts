@@ -63,6 +63,15 @@ describe('configure', () => {
     expect(given().plugins).toBeUndefined()
   })
 
+  it('gives the engine the input memo the app asks for, and leaves it to the engine otherwise', () => {
+    lib.configure({ hasInputMemo: true })
+    expect(given().hasInputMemo).toBe(true)
+    lib.configure({ hasInputMemo: false })
+    expect(given().hasInputMemo).toBe(false)
+    lib.configure()
+    expect(given().hasInputMemo).toBeUndefined()
+  })
+
   it('passes the raw parts of the theme as they are: its $modes decides, not an option', () => {
     lib.configure({ serverTheme: lib.darkTheme })
     expect(given()).not.toHaveProperty('modes')

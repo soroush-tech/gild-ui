@@ -8,6 +8,8 @@ import { animated } from '../animated'
 import { Global } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { useTheme } from '../useTheme'
+import { BaseView } from '../base'
+import { styled } from '../style/styled'
 import { configure, globalStyles, rtl } from '.'
 
 describe('configure', () => {
@@ -28,6 +30,30 @@ describe('configure', () => {
       web: () => expect(withCache).toThrow(/"gild"/),
       native: () => expect(withCache).not.toThrow(),
     })()
+  })
+
+  it('gives the engine the input memo on both platforms: the second element with the same props calls no style function with it on', () => {
+    const callsWith = (hasInputMemo?: boolean) => {
+      resetForTests()
+      configure({ serverTheme: darkTheme, hasInputMemo })
+      // A phone's memo never answers in development (it only checks the functions): a production build.
+      vi.stubEnv('NODE_ENV', 'production')
+      const style = vi.fn(({ tone }: { tone: string }) => ({ color: tone }))
+      const Box = styled(BaseView, { shouldForwardProp: (prop) => prop !== 'tone' })<{
+        tone: string
+      }>(style)
+      render(
+        <>
+          <Box tone="red" />
+          <Box tone="red" />
+        </>
+      )
+      vi.unstubAllEnvs()
+      return style.mock.calls.length
+    }
+    // The second element, with the props of the first, calls none of them with the memo on.
+    expect(callsWith(false) - callsWith(true)).toBe(1)
+    expect(callsWith()).toBe(callsWith(false))
   })
 
   it('gives what has no provider the theme it was given, with lengths as numbers on a phone', () => {

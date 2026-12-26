@@ -27,7 +27,9 @@ export type ConfigureOptions<T = Theme> = Omit<WebConfigureOptions<T>, 'plugins'
  * `configure({ serverTheme: themes.light })`, the call `@gild-ui/react/engine` takes, so one setup
  * module runs on the web and on a phone. `serverTheme` is the theme of anything with no provider above
  * it. `plugins` is the list of plugins of a phone (`rtl()` is one), and `animated` the motion driver of
- * `@gild-ui/react-native/animated`, which runs the transitions and animations. `cache` and
+ * `@gild-ui/react-native/animated`, which runs the transitions and animations. `hasInputMemo` turns on
+ * the input memo of the binding, as on the web: a styled component does not call its style functions
+ * again for props it has seen. `cache` and
  * `hasServerStyleElements` are accepted and ignored: there is no style sheet to write on a phone, and
  * nothing is served.
  */
@@ -40,7 +42,13 @@ export function configure({
   serverTheme,
   plugins,
   animated,
-}: { serverTheme?: Theme; plugins?: readonly NativePlugin[]; animated?: AnimatedDriver } = {}) {
+  hasInputMemo,
+}: {
+  serverTheme?: Theme
+  plugins?: readonly NativePlugin[]
+  animated?: AnimatedDriver
+  hasInputMemo?: boolean
+} = {}) {
   configureNative({
     // The theme writes its lengths with `px()` and `rem()`, which the binding turns into numbers wherever
     // they sit, and its letter spacings in em, which a styled component reads against its font size: no
@@ -48,5 +56,6 @@ export function configure({
     serverTheme: serverTheme ?? darkTheme,
     plugins,
     animated,
+    hasInputMemo,
   })
 }

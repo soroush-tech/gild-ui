@@ -114,6 +114,8 @@ Server rendering with critical CSS (a Vike or other static or server renderer) i
 
 Right to left is opt-in: `configure({ serverTheme, plugins: [rtl()] })` (`rtl` and `dir` are exported by `@gild-ui/react/engine`) has every class hold both directions, the page picks by the `dir` attribute of `<html>`, and `Direction` (`@gild-ui/react/Direction`) keeps an area in its own direction ([docs](./docs/engine.md#right-to-left)).
 
+The input memo is opt-in: `configure({ serverTheme, hasInputMemo: true })` has a styled component keep the class its style functions gave for the props they read and the theme, and skip them for the same props. Gild UI's own style functions depend on their props and the theme alone; a component of the app's whose functions read anything else turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](./docs/engine.md#configure)).
+
 The cache key and class prefix is `gild`, in every app; it is not an option. Server-rendered style elements carry `data-umber="gild ..."`, and the live element in the browser is `<style data-style="gild">`.
 
 Motion is `@gild-ui/react/motion`: `keyframes` with `animation()` for a loop or an entrance, `transition()` for a change, the easings and `spring()`, which return plain style objects a server component uses, and the hooks for a value that moves every frame (`useMotionValue`, `useSpringValue`, `useInView`, ...), which client components call. Animate `transform` and `opacity` only ([docs](./docs/motion.md)).

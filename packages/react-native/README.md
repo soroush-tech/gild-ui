@@ -102,6 +102,8 @@ points at `Select`. Each component's README says what a phone does with each pro
 
 Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/react-native/engine`. `Direction` (`@gild-ui/react-native/Direction`) lays a subtree out in its direction at once; with the plugin, what the platform does not mirror (a `translateX`, the width of a shadow offset, `textAlign`) flips as well, and `dir({ ltr, rtl })` picks its side from the nearest `Direction`; `keep(value)` is the value itself. The plugin never flips layout: the platform does that under `direction`.
 
+The input memo is opt-in: `configure({ serverTheme, hasInputMemo: true })` has a styled component keep the style its style functions gave for the props they read and the theme, and skip them for the same props. Gild UI's own style functions depend on their props and the theme alone; a component of the app's whose functions read anything else turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](../react/docs/engine.md#configure)). In development the memo never answers: it checks the functions and warns once about one that read something else.
+
 ## Animation
 
 A transition or an animation in a style (`transition`, `animation`, the keys of `keyframes`) runs through

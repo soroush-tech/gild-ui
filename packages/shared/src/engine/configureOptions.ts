@@ -14,6 +14,15 @@ export interface ConfigureOwnProps<T, Cache, Plugin> {
   cache?: Cache
   /** What each declaration goes through before it is written, in order: `[rtl()]` writes both directions of a style in one class. None by default. */
   plugins?: readonly Plugin[]
+  /**
+   * Whether a styled component remembers the class its style functions gave for the props they read and
+   * the theme, and does not call them again for the same props (the engine's `hasInputMemo`). Off by
+   * default. A style function must then depend on its props and the theme alone; a component whose
+   * functions read anything else turns it off for itself (`styled(tag, { inputMemo: false })`). In
+   * development the memo never answers: it runs the functions and warns once when one gave another
+   * result for props it had seen.
+   */
+  hasInputMemo?: boolean
 }
 
 /** The options once the app registers its themes: it has no built-in theme to fall back to, so `serverTheme` is required. */
@@ -67,6 +76,7 @@ export const withDefaults = <T, Cache extends object, Plugin>(
     serverTheme,
     cache,
     plugins,
+    hasInputMemo,
     hasServerStyleElements,
   }: Readonly<ConfigureOwnProps<T, Cache, Plugin> & ServerStyleProps>,
   styleCache: Cache
@@ -77,6 +87,7 @@ export const withDefaults = <T, Cache extends object, Plugin>(
     cache: cache ?? styleCache,
     plugins,
     serverTheme: serverTheme ?? darkTheme,
+    hasInputMemo,
     // Only a binding that has the option is given it: the engine of Vue takes no such key.
     ...(hasServerStyleElements !== undefined && { hasServerStyleElements }),
   }

@@ -24,6 +24,12 @@ describe('withDefaults', () => {
     })
   })
 
+  it('passes hasInputMemo on as it is given', () => {
+    expect(withDefaults({ hasInputMemo: true }, styleCache)).toHaveProperty('hasInputMemo', true)
+    expect(withDefaults({ hasInputMemo: false }, styleCache)).toHaveProperty('hasInputMemo', false)
+    expect(withDefaults({}, styleCache).hasInputMemo).toBeUndefined()
+  })
+
   it('passes hasServerStyleElements on when it is given, and has no such key when it is not', () => {
     expect(withDefaults({ hasServerStyleElements: false }, styleCache)).toHaveProperty(
       'hasServerStyleElements',

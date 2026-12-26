@@ -130,6 +130,8 @@ component's README says how its props map to Vue; [`vue.md`](./vue.md) has the r
 
 Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/vue/engine`. Every class then holds both directions and the browser picks by the `dir` attribute of `<html>`; `Direction` (`@gild-ui/vue/Direction`) keeps an area in its own direction, `dir({ ltr, rtl })` gives a property a value for each, and `keep(value)` one that is never flipped. The rules are those of the web's, in [the engine docs](../react/docs/engine.md#right-to-left).
 
+The input memo is opt-in: `configure({ serverTheme, hasInputMemo: true })` has a styled component keep the class its style functions gave for the props they read and the theme, and skip them for the same props. Gild UI's own style functions depend on their props and the theme alone; a component of the app's whose functions read anything else turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](../react/docs/engine.md#configure)).
+
 ## Motion
 
 `@gild-ui/vue/motion` is how an app animates: `keyframes` with `animation()` for a loop or an entrance, `transition()` for a change, the easings and `spring()`, which return plain style objects, and composables for a value that moves every frame (`useMotionValue`, `useSpringValue`, `useInView`, ...). A value from props that the style eases is one CSS variable from `useStyleValue` of the root. Animate `transform` and `opacity` only ([its page](./src/motion/README.md)).

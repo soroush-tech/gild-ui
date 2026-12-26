@@ -1,4 +1,6 @@
 import { render } from '@testing-library/react'
+import { View } from 'react-native'
+import { styled } from '..'
 import { resetForTests } from '@umber-style/react-native/testing'
 import { dir, keep, rtl } from '@umber-style/rtl'
 import { darkTheme, createTheme } from '@gild-ui/core/theme'
@@ -50,6 +52,28 @@ describe('configure', () => {
       14, 20, 40, 12,
     ])
     expect([theme.breakpoints.sm, theme.layout.xs?.panels?.start?.width]).toEqual([600, 280])
+  })
+
+  it('gives the binding the input memo: the second element with the same props calls no style function with it on', () => {
+    const callsWith = (hasInputMemo?: boolean) => {
+      resetForTests()
+      configure({ hasInputMemo })
+      // In development the memo never answers (it only checks the functions): a production build.
+      vi.stubEnv('NODE_ENV', 'production')
+      const style = vi.fn(({ tone }: { tone: string }) => ({ color: tone }))
+      const Box = styled(View)<{ tone: string }>(style)
+      render(
+        <>
+          <Box tone="red" />
+          <Box tone="red" />
+        </>
+      )
+      vi.unstubAllEnvs()
+      return style.mock.calls.length
+    }
+    // The second element, with the props of the first, calls none of them with the memo on.
+    expect(callsWith(false) - callsWith(true)).toBe(1)
+    expect(callsWith()).toBe(callsWith(false))
   })
 
   it('takes the built-in theme without a `serverTheme`', () => {
