@@ -42,6 +42,9 @@ describe('Portal', () => {
       bottom: 0,
       left: 0,
       pointerEvents: 'box-none',
+      // Over an app bar of the screens: on top of the stacking order, and raised over any surface.
+      zIndex: darkTheme.zOrder.tooltip,
+      elevation: 24,
     })
   })
 

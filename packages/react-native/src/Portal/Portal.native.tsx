@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import type { PortalProps } from '@gild-ui/react-core/Portal/Portal.types'
 
 // A phone has no document to render into: the phone's Portal renders its content into a `PortalHost`,
@@ -24,15 +25,29 @@ interface PortalHostValue {
 
 const PortalHostContext = createContext<PortalHostValue | null>(null)
 
-// Over the whole of the host, taking no touch of its own: its children do.
-const PortalLayer = styled('div', { label: 'PortalLayer' })({
-  position: 'absolute',
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-  pointerEvents: 'box-none',
-})
+/** The highest elevation of a surface (a `Paper`'s 24), which no screen raises a view above. */
+const TOP_ELEVATION = 24
+
+// Over the whole of the host, taking no touch of its own: its children do. It stacks over every view of
+// the screens, whatever they are raised by: on the top of the theme's stacking order (iOS stacks the
+// views of a parent by `zIndex`, and an app bar's is the theme's `appBar`), and raised above any
+// surface (Android draws a higher elevation over its siblings, whatever their `zIndex`). With no
+// background it casts no shadow.
+const PortalLayer = styled('div', {
+  label: 'PortalLayer',
+  shouldForwardProp: (prop) => prop !== 'layer',
+})<{ layer: number }>(
+  {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    pointerEvents: 'box-none',
+    elevation: TOP_ELEVATION,
+  },
+  ({ layer }: { layer: number }) => ({ zIndex: layer })
+)
 
 export interface PortalHostProps {
   /** The app: its screens, which the content of the portals is laid over. */
@@ -44,6 +59,7 @@ export interface PortalHostProps {
  * the app, inside its `ThemeProvider`. Not on the web, where a portal renders into the document.
  */
 export function PortalHost({ children }: Readonly<PortalHostProps>) {
+  const theme = useTheme()
   const [entries, setEntries] = useState<ReadonlyArray<readonly [string, ReactNode]>>([])
   const value = useMemo<PortalHostValue>(
     () => ({
@@ -60,7 +76,7 @@ export function PortalHost({ children }: Readonly<PortalHostProps>) {
     <PortalHostContext.Provider value={value}>
       {children}
       {entries.length > 0 && (
-        <PortalLayer>
+        <PortalLayer layer={Math.max(...Object.values(theme.zOrder))}>
           {entries.map(([key, content]) => (
             <Fragment key={key}>{content}</Fragment>
           ))}
