@@ -27,7 +27,9 @@ export const popoverPositionerStyles: SharedStyleFunction<
 
 /**
  * The surface: it scrolls what does not fit, and keeps a gap to the window's edges, on the web; a
- * phone's keeps inside its layer and clips (content that may be taller goes in a `ScrollView`).
+ * phone's keeps inside its layer (content that may be taller goes in a `ScrollView`). A phone's draws
+ * the shadow, so it does not cut off its content (iOS draws no shadow outside a view that clips): the
+ * view inside it does (`popoverClipStyles`).
  */
 export const popoverSurfaceStyles: SharedStyleObject = {
   minWidth: 16,
@@ -39,5 +41,13 @@ export const popoverSurfaceStyles: SharedStyleObject = {
     maxHeight: 'calc(100vh - 32px)',
     outlineWidth: 0,
   },
-  native: { overflow: 'hidden', maxWidth: '100%', maxHeight: '100%' },
+  native: { maxWidth: '100%', maxHeight: '100%' },
 }
+
+/**
+ * A phone's view inside the surface: the content cut off to the surface's corners (`radius`), and kept
+ * inside its size. The web has none: its surface cuts off and scrolls its content itself.
+ */
+export const popoverClipStyles = ({ radius }: { radius: number | string }): SharedStyleObject => ({
+  native: { flexShrink: 1, overflow: 'hidden', borderRadius: radius },
+})

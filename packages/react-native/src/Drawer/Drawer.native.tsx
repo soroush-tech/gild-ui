@@ -7,6 +7,7 @@ import type {
 } from '@gild-ui/shared/props/Drawer'
 import type { SlideDirection } from '@gild-ui/shared/props/Slide'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
+import { getSurfaceRadius } from '@gild-ui/core/utils'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
 import type { DrawerProps } from '@gild-ui/react-core/Drawer/Drawer.types'
@@ -69,6 +70,15 @@ const DrawerPanel = styled('div', {
 })(({ anchor }: { anchor: DrawerAnchor }) =>
   anchor === 'left' || anchor === 'right' ? { height: '100%' } : { width: '100%' }
 )
+
+// Inside the panel's Paper, which draws the shadow and so does not cut off its content (iOS draws no
+// shadow outside a view that clips): the content, cut off to the Paper's corners.
+const DrawerClip = styled('div', { label: 'DrawerClip' })(({ theme }: { theme: StyleTheme }) => ({
+  flexGrow: 1,
+  flexShrink: 1,
+  overflow: 'hidden' as const,
+  borderRadius: getSurfaceRadius(theme),
+}))
 
 /**
  * @description A panel that slides in from an edge of the screen, over the screens, through the app's
@@ -134,15 +144,17 @@ export function Drawer({
         ) : null}
         <Slide isShown={isShown} direction={slideDirection[anchor]} timeout={transitionDuration}>
           <DrawerPanel {...rest} id={id} anchor={anchor} {...mergeOverrides({ style, className })}>
-            <Paper elevation={elevation} width="100%" height="100%" overflow="hidden">
-              <FocusTrap
-                isEnabled={isShown}
-                shouldAutoFocus={shouldAutoFocus}
-                shouldTrapFocus={shouldTrapFocus}
-                shouldEnforceFocus={false}
-              >
-                {children}
-              </FocusTrap>
+            <Paper elevation={elevation} width="100%" height="100%">
+              <DrawerClip>
+                <FocusTrap
+                  isEnabled={isShown}
+                  shouldAutoFocus={shouldAutoFocus}
+                  shouldTrapFocus={shouldTrapFocus}
+                  shouldEnforceFocus={false}
+                >
+                  {children}
+                </FocusTrap>
+              </DrawerClip>
             </Paper>
           </DrawerPanel>
         </Slide>

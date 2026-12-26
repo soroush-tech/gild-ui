@@ -124,6 +124,7 @@ const ListBox = styled(BaseScrollView, {
   name: 'Select',
   slot: 'listbox',
   label: 'SelectListbox',
+  shouldForwardProp: createShouldForwardProp(['surfaceRadius']),
 })(selectListboxStyles)
 
 /** The options of `MenuItem` children: each child with a `value`, in order, its label and whether it is off. */
@@ -412,6 +413,7 @@ export function Select({
             >
               <ListBox
                 {...mergeOverrides(slotProps?.listbox)}
+                surfaceRadius={borderRadius}
                 as="ul"
                 id={listboxId}
                 role={nativeRole('listbox')}

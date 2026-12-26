@@ -168,6 +168,12 @@ describe('Select', () => {
       borderRadius: 8,
       padding: 0,
     })
+    // The surface draws the list's shadow, so it does not clip (iOS would draw none); the view inside
+    // it cuts the list off to the field's corners.
+    expect(painted(surface)).toMatchObject({ elevation: 8 })
+    expect(painted(surface).overflow).toBeUndefined()
+    const clip = hostsOf('View').findLast((props) => painted(props).overflow === 'hidden')!
+    expect(painted(clip)).toMatchObject({ borderRadius: 8 })
     const backdrop = hostsOf('Pressable').findLast((props) => props['aria-hidden'] === true)!
     press(backdrop)
     expect(onClose).toHaveBeenCalledTimes(1)

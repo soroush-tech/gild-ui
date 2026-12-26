@@ -68,6 +68,14 @@ describe('Switch', () => {
     expect(painted('label').color).toBe(darkTheme.selectionControl.color)
   })
 
+  // iOS draws no shadow outside a view that cuts off its content, and a light thumb on a light page is
+  // outlined by its shadow alone: the thumb draws its shadow and does not clip (its marks fit inside it).
+  it('draws the shadow of its thumb, which does not cut off its content', () => {
+    renderThemed(<Switch slotProps={parts} />)
+    expect(painted('thumb')).toMatchObject({ shadowColor: darkTheme.shadow.color, elevation: 1 })
+    expect(painted('thumb').overflow).toBeUndefined()
+  })
+
   it('keeps its own state from defaultChecked, the thumb at the end, and gives onChange the state', () => {
     const onChange = vi.fn()
     renderThemed(

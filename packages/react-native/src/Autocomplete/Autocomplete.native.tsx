@@ -219,18 +219,25 @@ const AutocompletePopup = styled('div', {
       : { top: placement.top, left: placement.left, minWidth: placement.width }),
     // The web's 16rem.
     maxHeight: 256,
-    overflow: 'hidden' as const,
+    // It draws the shadow, so it does not cut off its list: iOS draws no shadow outside a view that
+    // clips. The list cuts itself off to the same corners.
     borderRadius: getSurfaceRadius(theme, borderRadius),
     backgroundColor: theme.background[bg ?? 'modal'],
     ...nativeShadow(theme, 8),
   })
 )
 
+// The list, cut off to the corners of the popup around it.
 const AutocompleteListbox = styled(ScrollView, {
   name: 'Autocomplete',
   slot: 'listbox',
   label: 'AutocompleteListbox',
-})({ flexGrow: 0 })
+  shouldForwardProp: createShouldForwardProp(['borderRadius']),
+})(({ theme, borderRadius }: { theme: StyleTheme; borderRadius?: keyof Theme['radii'] }) => ({
+  flexGrow: 0,
+  overflow: 'hidden' as const,
+  borderRadius: getSurfaceRadius(theme, borderRadius),
+}))
 
 const AutocompleteGroup = styled('div', {
   name: 'Autocomplete',
@@ -601,6 +608,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
             >
               <AutocompleteListbox
                 {...mergeOverrides(slotProps?.listbox)}
+                borderRadius={settings.borderRadius}
                 // A phone has no listbox role: its options are a list.
                 role="list"
                 aria-multiselectable={multiple === true ? true : undefined}

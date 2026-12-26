@@ -35,7 +35,7 @@ describe('AppBar', () => {
         <AppBar data-testid="flat" elevation={0} />
       </>
     )
-    expect(painted('bar')).toMatchObject({ shadowOffset: { width: 0, height: 4 }, elevation: 4 })
+    expect(painted('bar')).toMatchObject({ shadowOffset: { width: 0, height: 2 }, elevation: 4 })
     expect(painted('flat')).not.toHaveProperty('elevation')
   })
 

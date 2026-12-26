@@ -45,7 +45,7 @@ describe('Paper', () => {
         web: {},
         native: {
           shadowColor: darkTheme.shadow.color.toLowerCase(),
-          shadowOffset: { width: 0, height: 3 },
+          shadowOffset: { width: 0, height: 1.5 },
           shadowOpacity: darkTheme.shadow.opacity,
           shadowRadius: 3,
           elevation: 3,

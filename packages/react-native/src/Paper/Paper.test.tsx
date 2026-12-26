@@ -40,7 +40,11 @@ describe('Paper', () => {
         <Paper data-testid="flat" elevation={0} />
       </>
     )
-    expect(painted('high')).toMatchObject({ shadowOffset: { width: 0, height: 8 }, elevation: 8 })
+    expect(painted('high')).toMatchObject({
+      shadowOffset: { width: 0, height: 4 },
+      shadowRadius: 8,
+      elevation: 8,
+    })
     expect(painted('flat')).not.toHaveProperty('elevation')
     expect(painted('flat')).not.toHaveProperty('shadowColor')
   })

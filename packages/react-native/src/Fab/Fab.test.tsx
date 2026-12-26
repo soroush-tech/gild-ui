@@ -33,7 +33,7 @@ describe('Fab', () => {
       paddingTop: 0,
       paddingLeft: 0,
       paddingRight: 0,
-      shadowOffset: { width: 0, height: 6 },
+      shadowOffset: { width: 0, height: 3 },
       elevation: 6,
     })
     // Its content is in the color of a contained button's label.

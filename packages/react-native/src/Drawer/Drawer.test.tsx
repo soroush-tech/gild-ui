@@ -88,6 +88,15 @@ describe('Drawer', () => {
     expect(hostProps('panel')['aria-label']).toBe('Navigation')
     const paper = hostsOf('View').findLast((props) => painted(props).elevation === 4)
     expect(paper).toBeDefined()
+    // The Paper draws the shadow, so it does not clip (iOS would draw none); a view inside it cuts the
+    // content off to its corners.
+    expect(painted(paper!)).toMatchObject({ shadowColor: darkTheme.shadow.color })
+    expect(painted(paper!).overflow).toBeUndefined()
+    const clip = hostsOf('View').findLast((props) => painted(props).overflow === 'hidden')!
+    expect(painted(clip)).toMatchObject({
+      flexGrow: 1,
+      borderRadius: painted(paper!).borderRadius,
+    })
   })
 
   it('opens and closes from isOpen without reporting its own close', () => {

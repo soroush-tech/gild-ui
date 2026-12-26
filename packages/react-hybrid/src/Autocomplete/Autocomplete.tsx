@@ -126,6 +126,7 @@ const AutocompleteListbox = styled(BaseScrollView, {
   name: 'Autocomplete',
   slot: 'listbox',
   label: 'AutocompleteListbox',
+  shouldForwardProp: createShouldForwardProp(['borderRadius']),
 })(autocompleteListboxStyles)
 
 const AutocompleteGroup = styled(BaseView, {
@@ -517,6 +518,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
             >
               <AutocompleteListbox
                 {...mergeOverrides(slotProps?.listbox)}
+                borderRadius={borderRadius}
                 id={listboxId}
                 role={nativeRole('listbox')}
                 aria-multiselectable={multiple === true ? true : undefined}

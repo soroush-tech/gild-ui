@@ -94,6 +94,23 @@ describe('Switch', () => {
     ).toBe(true)
   })
 
+  // iOS draws no shadow outside a view that cuts off its content, and a light thumb on a light page is
+  // outlined by its shadow alone: a phone's thumb does not clip (its marks fit inside it).
+  it("draws the thumb's shadow, and clips the thumb on the web only", () => {
+    renderThemed(<Switch data-testid="sw" slotProps={slots} />)
+    expect(platform.painted('thumb').overflow).toBe(
+      platform.select({ web: 'hidden', native: undefined })
+    )
+    platform.select({
+      web: () => {},
+      native: () =>
+        expect(platform.painted('thumb')).toMatchObject({
+          shadowColor: darkTheme.shadow.color.toLowerCase(),
+          elevation: 1,
+        }),
+    })()
+  })
+
   it('draws the colors of its state: a veiled track off, the color on', () => {
     renderThemed(<Switch data-testid="sw" color="primary" slotProps={slots} variant="inside" />)
     const { track, checkedTrack } = colors('primary')

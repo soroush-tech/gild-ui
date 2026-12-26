@@ -154,7 +154,8 @@ const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'Switc
     backgroundColor: props.isChecked ? colors.checkedThumb : colors.thumb,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
+    // No `overflow: 'hidden'`: iOS draws no shadow outside a view that clips, and a light thumb on a
+    // light page is outlined by its shadow alone. Its marks fit inside it.
     zIndex: 1,
     ...nativeShadow(props.theme, 1),
   }

@@ -133,6 +133,14 @@ describe('Autocomplete', () => {
     expect(painted('popup')).toMatchObject({ top: 110, left: 40, minWidth: 200, maxHeight: 256 })
     expect(painted('popup')).not.toHaveProperty('opacity')
     expect(painted(layerView)).toMatchObject({ zIndex: darkTheme.zOrder.modal })
+    // The popup draws the list's shadow, so it does not clip (iOS would draw none); the list cuts itself
+    // off to the popup's corners.
+    expect(painted('popup')).toMatchObject({ shadowColor: darkTheme.shadow.color, elevation: 8 })
+    expect(painted('popup').overflow).toBeUndefined()
+    expect(painted('listbox')).toMatchObject({
+      overflow: 'hidden',
+      borderRadius: painted('popup').borderRadius,
+    })
     frame.measureInWindow.mockClear()
     act(() => call('frame', 'onLayout'))
     act(() =>

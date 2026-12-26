@@ -218,17 +218,21 @@ export const switchThumbStyles: PartStyle = ({ theme, size, variant, color, bg, 
     backgroundColor: colors.thumb,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
     zIndex: 1,
+    // No `overflow: 'hidden'` on a phone: iOS draws no shadow outside a view that clips, and a light
+    // thumb on a light page is outlined by its shadow alone. Its marks fit inside it.
     native: {
       marginInlineStart: inset,
       marginInlineEnd: inset,
       ...(isChecked && { backgroundColor: colors.checkedThumb }),
     },
-    web: transitions([
-      transition({ property: 'transform', duration: time, easing: 'ease' }),
-      transition({ property: 'background-color', duration: time, easing: 'ease' }),
-    ]),
+    web: {
+      overflow: 'hidden',
+      ...transitions([
+        transition({ property: 'transform', duration: time, easing: 'ease' }),
+        transition({ property: 'background-color', duration: time, easing: 'ease' }),
+      ]),
+    },
   }
 }
 

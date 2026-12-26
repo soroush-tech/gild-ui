@@ -198,12 +198,52 @@ describe('Popover', () => {
     expect(painted('surface')).toMatchObject({
       backgroundColor: darkTheme.background.paper,
       elevation: 2,
-      overflow: 'hidden',
       opacity: 0.5,
       margin: 4,
     })
     expect(hostProps('surface')).toMatchObject({ role: 'dialog', 'aria-label': 'Details' })
     expect(painted('positioner')).toMatchObject({ padding: 2 })
+  })
+
+  // iOS draws no shadow outside a view that cuts off its content: the surface, which draws the shadow,
+  // does not; a view inside it cuts the content off to its corners.
+  describe('the shadow and the clip', () => {
+    /** The view inside the surface that cuts its content off. */
+    const clip = () => painted(hostsOf('View').findLast((props) => painted(props).overflow)!)
+
+    it('draws the shadow on a surface that does not clip, and clips inside it to its corners', () => {
+      renderThemed(popover())
+      expect(painted('surface')).toMatchObject({
+        shadowColor: darkTheme.shadow.color,
+        elevation: 8,
+      })
+      expect(painted('surface').overflow).toBeUndefined()
+      expect(clip()).toMatchObject({
+        overflow: 'hidden',
+        flexShrink: 1,
+        borderRadius: painted('surface').borderRadius,
+      })
+    })
+
+    it('clips to the corners a style gives the surface, the last one written', () => {
+      const sheet = StyleSheet.create({
+        round: { borderRadius: 12 },
+        rounder: { borderRadius: 20 },
+      })
+      renderThemed(popover({ style: sheet.rounder, slotProps: { root: { style: sheet.round } } }))
+      expect(painted('surface').borderRadius).toBe(20)
+      expect(clip().borderRadius).toBe(20)
+    })
+
+    it('keeps the earlier corners when a later style gives none, or not as a number', () => {
+      const sheet = StyleSheet.create({
+        round: { borderRadius: 12 },
+        plain: { opacity: 0.5 },
+        percent: { borderRadius: '50%' },
+      })
+      renderThemed(popover({ style: [sheet.round, sheet.plain, sheet.percent, null] }))
+      expect(clip().borderRadius).toBe(12)
+    })
   })
 
   it('accepts the props of a document and uses none of them', () => {

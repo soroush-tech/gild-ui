@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { call, hostsOf } from '#react-native-stand-in'
+import { call, hostsOf, painted } from '#react-native-stand-in'
 import { overlay } from '#root/test/overlay'
 import { platform } from '#root/test/platform'
 import { StyleSheet } from '..'
@@ -330,6 +330,19 @@ describe('Autocomplete', () => {
       zIndex: darkTheme.zOrder.modal,
       backgroundColor: hex(darkTheme.background.modal),
     })
+    // iOS draws no shadow outside a view that cuts off its content: a phone's popup draws the shadow and
+    // does not clip, and the list cuts itself off to its corners. The web's popup clips, as before.
+    platform.select({
+      web: () => expect(platform.painted('popup').overflow).toBe('hidden'),
+      native: () => {
+        const popup = hostsOf('View').findLast((props) => painted(props).elevation === 8)!
+        expect(painted(popup).overflow).toBeUndefined()
+        expect(platform.painted('listbox')).toMatchObject({
+          overflow: 'hidden',
+          borderRadius: painted(popup).borderRadius,
+        })
+      },
+    })()
     overlay.setRtl()
     overlay.layOut('popup', sizes)
     expect(overlay.placedAt('popup')).toMatchObject({ top: 132, left: 90 })
