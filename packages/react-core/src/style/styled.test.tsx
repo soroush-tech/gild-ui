@@ -135,6 +135,14 @@ describe('styled (theme customization wrapper)', () => {
     expect(screen.getByTestId('b')).toHaveStyle({ marginTop: '2px' })
   })
 
+  it('applies the system props of a root with no name', () => {
+    const Sized = styled('div', {
+      systemProps: [({ side }: { side?: string }) => ({ width: side })],
+    })<{ side?: string }>({ padding: '1px' })
+    render(<Sized data-testid="sized" side="24px" />)
+    expect(screen.getByTestId('sized')).toHaveStyle({ width: '24px', padding: '1px' })
+  })
+
   it('keeps the tag shortcuts working', () => {
     const Plain = styled.div({ padding: '3px' })
     render(<Plain data-testid="plain" />)

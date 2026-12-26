@@ -153,8 +153,9 @@ const createThemedStyled = (
         ),
     }),
   })
+  // With no name there is no theme config to read, but the system props still apply.
   if (name === undefined) {
-    return create
+    return (...styles: ReadonlyArray<Interpolation<never>>) => create(...styles, ...systemProps)
   }
 
   // Appended after the component's own styles (theme wins) and before

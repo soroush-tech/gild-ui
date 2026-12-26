@@ -49,6 +49,22 @@ describe('SidebarItem', () => {
     expect(glyphTone()).toBe(darkTheme.text.primary)
   })
 
+  it("draws its glyph at the icon's size, in a rail and stacked", () => {
+    renderThemed(
+      <>
+        <SidebarItem icon="home" label="Home" />
+        <Sidebar aria-label="Stacked" layout="stacked">
+          <SidebarItem icon="search" label="Search" />
+        </Sidebar>
+      </>
+    )
+    const boxes = hostsOf('View').filter((view) => view['aria-hidden'] === true)
+    expect(boxes.map((box) => painted(box))).toEqual([
+      expect.objectContaining({ width: 20, height: 20, flexShrink: 0 }),
+      expect.objectContaining({ width: 24, height: 24, flexShrink: 0 }),
+    ])
+  })
+
   it('shows its label, or its content, away from the anchored edge in an open rail', () => {
     renderThemed(
       <Sidebar aria-label="Rail" isOpen anchor="right" variant="outlined">
