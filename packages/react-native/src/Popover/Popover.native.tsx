@@ -71,9 +71,10 @@ const Positioner = styled('div', {
     // key that is `undefined` replaces an earlier value.
     ...(placement?.top == null ? {} : { top: placement.top }),
     ...(placement?.left == null ? {} : { left: placement.left }),
-    // The placement's origin is CSS text (`'12px 0px'`); a phone takes its points as a list.
+    // The placement's origin is CSS text (`'12px 0px'`); a phone takes it as a list of exactly three
+    // points, x, y and z, and throws on two.
     ...(placement
-      ? { transformOrigin: placement.transformOrigin.split(' ').map(Number.parseFloat) }
+      ? { transformOrigin: [...placement.transformOrigin.split(' ').map(Number.parseFloat), 0] }
       : {}),
   })
 )

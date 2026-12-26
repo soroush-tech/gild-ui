@@ -65,7 +65,7 @@ describe('Popover', () => {
     renderThemed(popover({ anchorOrigin: { vertical: 'bottom', horizontal: 'left' } }))
     layOut()
     // The anchor's bottom (130 in the window) is 110 in a layer 20 down.
-    expect(painted('positioner')).toMatchObject({ top: 110, left: 40, transformOrigin: [0, 0] })
+    expect(painted('positioner')).toMatchObject({ top: 110, left: 40, transformOrigin: [0, 0, 0] })
     expect(painted('positioner')).not.toHaveProperty('opacity')
   })
 
@@ -74,7 +74,7 @@ describe('Popover', () => {
     // An origin of its own, so the binding, which warns once for each message, has not warned for it.
     renderThemed(popover({ transformOrigin: { vertical: 7, horizontal: 3 } }))
     layOut()
-    expect(painted('positioner')).toMatchObject({ transformOrigin: [3, 7] })
+    expect(painted('positioner')).toMatchObject({ transformOrigin: [3, 7, 0] })
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
   })
@@ -120,7 +120,7 @@ describe('Popover', () => {
     expect(painted('positioner')).toMatchObject({ top: 200, left: 30 })
     expect(painted('free')).not.toHaveProperty('top')
     expect(painted('free')).not.toHaveProperty('left')
-    expect(painted('free')).toMatchObject({ transformOrigin: [0, 0] })
+    expect(painted('free')).toMatchObject({ transformOrigin: [0, 0, 0] })
   })
 
   it('falls back to the corner of its layer without an anchor', () => {
