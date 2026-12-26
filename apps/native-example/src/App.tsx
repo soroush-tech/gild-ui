@@ -4,7 +4,7 @@ import { Direction } from '@gild-ui/react-native/Direction'
 import { Providers } from './theme/Providers'
 import { setup } from './theme/setup'
 import themes from './theme/themes'
-import { Screen } from './Screen'
+import { Showcase } from './showcase/Showcase'
 
 // The one call before the first render.
 setup()
@@ -16,7 +16,7 @@ export default function App() {
     <Providers theme={themes[scheme]}>
       <StatusBar style={scheme === 'light' ? 'dark' : 'light'} />
       <Direction dir={dir}>
-        <Screen
+        <Showcase
           scheme={scheme}
           dir={dir}
           onSwitch={() => setScheme(scheme === 'light' ? 'dark' : 'light')}
