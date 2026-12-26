@@ -36,6 +36,7 @@ import { useDefaultProps } from '../hooks/useDefaultProps'
 import { Icon } from '../Icon'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
+import { namesMotion } from '../style/motion'
 import { systemParsers } from '../style/systemProps'
 import {
   ratingCover,
@@ -66,7 +67,7 @@ const RatingItem = styled(BaseInline, {
   slot: 'item',
   label: 'RatingItem',
   shouldForwardProp: createShouldForwardProp(['size', 'isActive']),
-})<RatingItemProps>(ratingItemStyles)
+})<RatingItemProps>(namesMotion, ratingItemStyles)
 
 const RatingFill = styled(BaseInline, {
   name: 'Rating',

@@ -10,17 +10,31 @@ import { BaseView } from './View'
 const MotionView = styled(BaseView, {
   label: 'MotionTarget',
   shouldForwardProp: (prop) => prop !== 'motion',
-})<{ motion: SharedStyleObject }>(
+})<{ motion: SharedStyleObject; needsOffscreenAlphaCompositing: boolean }>(
   transition({ property: 'all', duration: 0 }),
   ({ motion }) => motion
 )
 
 /**
  * What a transition moves, on a phone: a view around its one child, which `nodeRef` is given, drawn with
- * the move and hidden from the screen reader while out.
+ * the move and hidden from the screen reader while out. While it moves, the view and what it holds are
+ * drawn as one picture and faded as one: Android fades a view's content with its opacity but not the
+ * shadow of a raised surface inside it (an elevation), which stayed behind while a Snackbar or a Menu
+ * faded out.
  */
-export const MotionTarget: Base<MotionTargetProps> = ({ children, nodeRef, motion, isHidden }) => (
-  <MotionView ref={nodeRef} motion={motion} aria-hidden={isHidden || undefined}>
+export const MotionTarget: Base<MotionTargetProps> = ({
+  children,
+  nodeRef,
+  motion,
+  isHidden,
+  isMoving = false,
+}) => (
+  <MotionView
+    ref={nodeRef}
+    motion={motion}
+    aria-hidden={isHidden || undefined}
+    needsOffscreenAlphaCompositing={isMoving}
+  >
     {children}
   </MotionView>
 )

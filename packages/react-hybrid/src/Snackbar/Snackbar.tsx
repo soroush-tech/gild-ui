@@ -22,6 +22,7 @@ import {
   snackbarActionStyles,
   snackbarContentStyles,
   snackbarMessageStyles,
+  snackbarRootPlace,
   snackbarRootStyles,
   snackbarShadowStyles,
   snackbarTextColor,
@@ -32,7 +33,7 @@ const SnackbarRoot = styled(BaseView, {
   name: 'Snackbar',
   label: 'Snackbar',
   shouldForwardProp: createShouldForwardProp(['anchorOrigin', 'layer']),
-})(snackbarRootStyles)
+})(snackbarRootPlace, snackbarRootStyles)
 
 const SnackbarContent = styled(BaseView, {
   name: 'Snackbar',

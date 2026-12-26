@@ -7,6 +7,7 @@ import {
   transition,
   transitions,
   type SharedStyleFunction,
+  type SharedStyleObject,
   type StyleTheme,
 } from '../engine/styleEngine'
 
@@ -134,3 +135,11 @@ export const fabLabelTextStyles: SharedStyleFunction<StyleTheme, object> = ({ th
   web: { display: 'block', textIndent: theme.space[1.5] },
   native: { marginStart: theme.space[1.5] },
 })
+
+/**
+ * A circular fab's icon on a phone, in a view of its own that centres it: inside a text, iOS sets a view
+ * on the text's baseline, below the middle of the fab. The web's icon sits in its label.
+ */
+export const fabIconContentStyles: SharedStyleObject = {
+  native: { alignItems: 'center', justifyContent: 'center' },
+}

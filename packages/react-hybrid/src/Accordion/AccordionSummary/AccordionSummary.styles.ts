@@ -68,8 +68,10 @@ export interface AccordionSummaryIconStyleProps {
 }
 
 /**
- * The icon: turned over while open. The web turns it in the theme's short time, at once for a user who
- * asked for less motion; a phone turns it at once.
+ * The icon: turned over while open, in the theme's short time, as a transform: the web's CSS eases it, at
+ * once for a user who asked for less motion; a phone's motion driver eases it, and its binding turns it at
+ * once for such a user. Its motion is named in an object style first (`namesMotion`), so a phone draws it
+ * as an animated view from its first render.
  */
 export const accordionSummaryIconStyles: SharedStyleFunction<
   StyleTheme,
@@ -77,9 +79,9 @@ export const accordionSummaryIconStyles: SharedStyleFunction<
 > = ({ theme, isExpanded }) => ({
   flexShrink: 0,
   transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+  ...transition({ property: 'transform', duration: theme.transitions.duration.short }),
   web: {
     display: 'inline-flex',
-    ...transition({ property: 'transform', duration: theme.transitions.duration.short }),
     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
   },
 })

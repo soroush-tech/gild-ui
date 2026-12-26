@@ -54,6 +54,7 @@ import {
 } from '../TabsContext'
 import {
   tabsEndContentStyles,
+  tabsIndicatorMotion,
   tabsIndicatorStyles,
   tabsListStyles,
   tabsRootStyles,
@@ -85,7 +86,7 @@ const TabsIndicator = styled(BaseView, {
   label: 'TabsIndicator',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'move' && tabsShouldForwardProp(prop, isAttribute),
-})(tabsIndicatorStyles)
+})(tabsIndicatorMotion, tabsIndicatorStyles)
 
 // The indicator, as long as the list (`room`), moved over the selected tab's place: each number of
 // the move a CSS variable on the web, from the place it first shows at, so its class stays the same as

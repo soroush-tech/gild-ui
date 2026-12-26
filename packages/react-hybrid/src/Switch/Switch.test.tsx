@@ -1,10 +1,13 @@
 import { createElement } from 'react'
+import { resetForTests } from 'umber-style/testing'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
 import type { StyleTheme as SharedStyleTheme } from '@gild-ui/shared/theme/themes'
 import { controls } from '#root/test/controls'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
+import { configureWithMotion } from '#root/test/transition'
+import { configure } from '../engine'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { View } from '../View'
@@ -299,5 +302,80 @@ describe('Switch', () => {
 
   it('renders on a server', () => {
     expect(platform.renderToString(createElement(Switch, { children: 'On' }))).toContain('On')
+  })
+
+  // On the web the thumb moves by a transform its transition eases. A phone lays it out at the start or
+  // the end of its track, so it follows the direction with no transform, and the platform animates the
+  // change of its frame: the layout transition of the motion driver, over the web's time. Last in the
+  // file: these configure a driver, which `resetForTests` forgets.
+  describe('with the motion driver', () => {
+    beforeEach(configureWithMotion)
+    afterEach(() => {
+      platform.reduceMotion(false)
+      resetForTests()
+    })
+
+    /** The layout transition the thumb is given for the change of its frame, of `ms`: none on the web. */
+    const movedOver = (ms: number) =>
+      platform.select({
+        web: undefined,
+        native: expect.objectContaining({ duration: ms, delay: 0 }),
+      })
+    const thumbMove = () => platform.hostProps('thumb').layout
+
+    it('moves the thumb as the platform animates its frame, over the time of its variant', () => {
+      const { rerender } = renderThemed(<Switch slotProps={slots} />)
+      expect(thumbMove()).toEqual(movedOver(150))
+      rerender(<Switch slotProps={slots} variant="inside" />)
+      expect(thumbMove()).toEqual(movedOver(300))
+      // At once for a user who asked for less motion.
+      platform.reduceMotion(true)
+      rerender(<Switch slotProps={slots} variant="inside" />)
+      expect(thumbMove()).toEqual(movedOver(0))
+    })
+
+    it('fades the colours of the track and the thumb over the same time, as an animated view from its first render', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      renderThemed(
+        <>
+          <Switch slotProps={slots} variant="inside" />
+          <Switch slotProps={{ thumb: { 'data-testid': 'outside-thumb' } }} />
+        </>
+      )
+      const fade = (ms: number) =>
+        platform.select({ web: 'background-color', native: `background-color ${ms}ms ease` })
+      const drawn = (testId: string) =>
+        platform.select({
+          web: () => platform.painted(testId).transitionProperty,
+          native: () => platform.painted(testId).transition,
+        })()
+      expect(drawn('track')).toBe(fade(300))
+      // On the web the thumb's transform moves with its colour.
+      expect(drawn('thumb')).toBe(
+        platform.select({ web: 'transform, background-color', native: fade(300) })
+      )
+      expect(drawn('outside-thumb')).toBe(
+        platform.select({ web: 'transform, background-color', native: fade(150) })
+      )
+      expect(warn.mock.calls.flat().join('\n')).not.toContain(
+        'no object style of the component names one'
+      )
+      warn.mockRestore()
+    })
+  })
+
+  describe('with no motion driver', () => {
+    beforeEach(() => {
+      resetForTests()
+      configure({ serverTheme: darkTheme })
+    })
+
+    it('moves the thumb at once, with no warning', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      renderThemed(<Switch slotProps={slots} />)
+      expect(platform.hostProps('thumb').layout).toBeUndefined()
+      expect(warn.mock.calls.flat().join('\n')).not.toContain('useLayoutTransition')
+      warn.mockRestore()
+    })
   })
 })

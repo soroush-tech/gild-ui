@@ -156,7 +156,6 @@ const tabRootLook: TabStyle = (props) => {
     borderRightColor: outline,
     ...corners,
     ...(outline !== 'transparent' && open),
-    ...transition({ property: 'background-color', duration: 120, easing: 'ease' }),
     ...(!isDisabled && onState('hovered', { backgroundColor: wash })),
     web: {
       ...corners.web,
@@ -169,8 +168,18 @@ const tabRootLook: TabStyle = (props) => {
   }
 }
 
+/**
+ * The fade of a tab's ground, in an object style: named there, a phone's binding draws the box as an
+ * animated view from its first render, so selecting a tab does not mount it again.
+ */
+const tabRootMotion: SharedStyleObject = transition({
+  property: 'background-color',
+  duration: 120,
+  easing: 'ease',
+})
+
 /** The styles of a tab's box, in the order they are written. */
-export const tabRootStyles = [namesStates('hovered'), tabRootLook] as const
+export const tabRootStyles = [namesStates('hovered'), tabRootMotion, tabRootLook] as const
 
 /**
  * The tab itself: its icon and label in the row's padding, one block, which sits at the tab's foot (at

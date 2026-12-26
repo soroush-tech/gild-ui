@@ -1,10 +1,13 @@
 import { createElement } from 'react'
 import { fireEvent, screen } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
+import { resetForTests } from 'umber-style/testing'
 import { controls } from '#root/test/controls'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
+import { animated } from '../animated'
+import { configure } from '../engine'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { View } from '../View'
@@ -351,5 +354,29 @@ describe('Rating', () => {
 
   it('renders on a server', () => {
     expect(platform.renderToString(createElement(Rating, { value: 2 }))).toMatch(/svg/i)
+  })
+
+  /** The motion drawn on the element of a test id: the property on the web, the whole of it on a phone. */
+  const motionOf = (testId: string) =>
+    platform.select({
+      web: () => platform.painted(testId).transitionProperty,
+      native: () => platform.painted(testId).transition,
+    })()
+
+  // An item grows under the pointer, or a finger on a phone, by a transform the web's transition and a
+  // phone's motion driver both ease; named in an object style, an animated view from its first render.
+  it('grows an item under the pointer over 200 ms, on a phone too', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme, animated })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    renderThemed(<Rating value={2} slotProps={{ item: { 'data-testid': 'item' } }} max={1} />)
+    expect(motionOf('item')).toBe(
+      platform.select({ web: 'transform', native: 'transform 200ms ease' })
+    )
+    expect(platform.painted('item').transform).toBe('scale(1)')
+    expect(warn.mock.calls.flat().join('\n')).not.toContain(
+      'no object style of the component names one'
+    )
+    warn.mockRestore()
   })
 })

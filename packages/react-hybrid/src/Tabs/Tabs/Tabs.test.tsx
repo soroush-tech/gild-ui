@@ -309,6 +309,7 @@ describe('Tabs', () => {
   it('moves the indicator by a transform alone: CSS on the web, the motion driver on a phone', () => {
     resetForTests()
     configure({ serverTheme: darkTheme, animated })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     for (const orientation of ['horizontal', 'vertical'] as const) {
       const { unmount } = renderThemed(row({ defaultValue: 'b', orientation }))
       layOut([50, 60, 70], orientation === 'vertical')
@@ -319,6 +320,12 @@ describe('Tabs', () => {
       expect(stretch()).toEqual({ start: 50, length: 60 })
       unmount()
     }
+    // Its move is named in an object style: a phone draws it as an animated view from its first render,
+    // with no warning of a late move.
+    expect(warn.mock.calls.flat().join('\n')).not.toContain(
+      'no object style of the component names one'
+    )
+    warn.mockRestore()
   })
 
   it('keeps the move as it is right to left: the tab is told from the left, and the box is the same from either side', () => {

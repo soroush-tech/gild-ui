@@ -13,6 +13,7 @@ import {
   skeletonShouldForwardProp,
   skeletonSweepSteps,
   skeletonSystemProps,
+  skeletonWaveSlices,
 } from '@gild-ui/shared/styles/Skeleton'
 import type { SkeletonProps } from '@gild-ui/react-core/Skeleton/Skeleton.types'
 
@@ -107,14 +108,7 @@ const SkeletonWave = styled('div', { label: 'SkeletonWave' })(
   skeletonReducedMotion
 )
 
-// The web's band is a gradient, clear at its edges and the highlight at its middle; a phone draws no
-// gradient, so the band is slices of the highlight, each as opaque as the gradient is on average over it.
-const SLICES = 12
-const waveSlices = Array.from({ length: SLICES }, (_, index) => ({
-  key: `slice-${index}`,
-  strength: 1 - Math.abs((2 * index + 1) / SLICES - 1),
-}))
-
+// The band is slices of the highlight (`skeletonWaveSlices`), clear at its edges as the web's gradient.
 // `strength` is not a prop the platform's view knows: the base element keeps it from the view.
 const SkeletonWaveSlice = styled('div', { label: 'SkeletonWaveSlice' })<{ strength: number }>(
   ({ theme, strength }: { theme: StyleTheme; strength: number }) => ({
@@ -154,7 +148,7 @@ export function Skeleton({
     >
       {animation === 'wave' && (
         <SkeletonWave>
-          {waveSlices.map(({ key, strength }) => (
+          {skeletonWaveSlices.map(({ key, strength }) => (
             <SkeletonWaveSlice key={key} strength={strength} />
           ))}
         </SkeletonWave>

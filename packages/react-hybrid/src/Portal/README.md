@@ -41,7 +41,10 @@ host at the root of the app, never into a named one.
 
 - A phone has no document: the content goes into the nearest `PortalHost`, laid over the screens in a layer
   that lets a touch through where no content is, in the order the portals mounted. The layer is drawn only
-  while a portal has content.
+  while a portal has content. It stacks over every view of the screens: on the top of the theme's
+  `zOrder` (iOS stacks the views of a parent by `zIndex`, an app bar's being `zOrder.appBar`) and raised to
+  elevation 24 (Android draws a higher elevation over its siblings); with no background it casts no
+  shadow.
 - With no `PortalHost` around it, a `Portal` renders its children in place, so a component that uses one
   still works.
 - The content renders in the host, one commit after the `Portal`: it takes the context of the host (its

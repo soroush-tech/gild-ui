@@ -1876,6 +1876,7 @@
         "skeletonStyles",
         "skeletonSweepSteps",
         "skeletonSystemProps",
+        "skeletonWaveSlices",
         "skeletonWidth"
       ],
       "types": []

@@ -38,7 +38,12 @@ export function useTransitionTarget(
   if (status === 'unmounted') return null
   const motion = getMotion({ status, duration, easing: theme.transitions.easing[easing] })
   return (
-    <MotionTarget nodeRef={nodeRef} motion={motion} isHidden={status === 'exited'}>
+    <MotionTarget
+      nodeRef={nodeRef}
+      motion={motion}
+      isHidden={status === 'exited'}
+      isMoving={status === 'entering' || status === 'exiting'}
+    >
       {children}
     </MotionTarget>
   )

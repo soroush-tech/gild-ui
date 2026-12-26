@@ -111,6 +111,22 @@ export function transitionCases(
     expect(moved().painted.pointerEvents).toBe('none')
   })
 
+  it('is drawn as one picture on a phone while it moves, so a shadow inside it fades along', () => {
+    const composited = () => moved().props.needsOffscreenAlphaCompositing
+    const { rerender } = mountTransition(ui())
+    const whileMoving = platform.select({ web: undefined, native: true })
+    const still = platform.select({ web: undefined, native: false })
+    expect(composited()).toBe(still)
+    rerender(ui({ isShown: true }))
+    expect(composited()).toBe(whileMoving)
+    tick(standard)
+    expect(composited()).toBe(still)
+    rerender(ui({ isShown: false }))
+    expect(composited()).toBe(whileMoving)
+    tick(standard)
+    expect(composited()).toBe(still)
+  })
+
   it('moves over the standard time and easing of the theme, or the ones it is given', () => {
     const { rerender } = mountTransition(ui({ isShown: true }))
     expect(moved().painted).toMatchObject({

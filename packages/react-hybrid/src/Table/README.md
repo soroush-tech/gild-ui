@@ -87,7 +87,8 @@ the screen reader.
   pressable, and `isHoverable` is its pressed look (the light shade of its colour). `isSelected` fills it
   with the dark shade, as on the web.
 - **Sort labels.** `TableSortLabel` is a pressable with the role of a button, dimmed while pressed; its
-  arrow is the size of the label's text. A phone has no hover or focus to reveal a hidden arrow: an
+  arrow is the size of the label's text, and turns and fades over 200 ms as the web's (by the motion
+  driver). A phone has no hover or focus to reveal a hidden arrow: an
   inactive column's arrow stays hidden until it is active, unless `shouldHideSortIcon={false}` (on the
   label or the table) keeps it in view, dimmed.
 - **Rows per page.** `TablePagination`'s choice is a [`NativeSelect`](../NativeSelect/README.md), which

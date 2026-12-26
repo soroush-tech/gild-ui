@@ -35,8 +35,10 @@ moves toward the end of the track right to left too, turned around with the dire
 - Its state is `checked` when given, else its own, from `defaultChecked`, which each press toggles.
   `onChange` gets the press event with `event.target` (and `currentTarget`) as an input's: `{ checked, id }`.
 - The thumb is laid out at the end of its track when checked, rather than moved by a transform: under
-  `Direction` it starts on the right with no plugin. It moves at once: the web's transition is not run. Its
-  shadow is the platform's (elevation 1).
+  `Direction` it starts on the right with no plugin. The platform animates the change of its frame (the
+  layout transition of the motion driver, over the web's 150 ms, 300 ms inside), and the colours of the
+  track and the thumb fade over the same time; with no driver, or for a user who asked for less motion, it
+  moves at once. Its shadow is the platform's (elevation 1).
 - An unchecked track with no `bg` (its own or the theme's) is `control.track`;
   with one, it is that surface, edged in `control.track` by a 1px border (the thumb drawn in by as much). Checked, it
   is the color's `dark`, and the thumb the color's `main`; with no color (and no `defaults.neutralColor`),

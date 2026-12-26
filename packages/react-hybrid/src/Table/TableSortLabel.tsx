@@ -13,6 +13,7 @@ import { useTheme } from '../engine/styleEngine'
 import { Icon } from '../Icon'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
+import { namesMotion } from '../style/motion'
 import { systemParsers } from '../style/systemProps'
 import {
   tableSortIconStyles,
@@ -35,7 +36,7 @@ const SortIcon = styled(Icon, {
   slot: 'icon',
   label: 'TableSortLabelIcon',
   shouldForwardProp: tableSortLabelIconShouldForwardProp,
-})<TableSortIconStyleProps>(tableSortIconStyles)
+})<TableSortIconStyleProps>(namesMotion, tableSortIconStyles)
 
 /**
  * The sort control of a column header: a `button` on the web, the platform's pressable on a phone, with

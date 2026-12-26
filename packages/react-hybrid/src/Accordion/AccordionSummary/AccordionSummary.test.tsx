@@ -1,8 +1,11 @@
 import { darkTheme } from '@gild-ui/core/theme'
+import { resetForTests } from 'umber-style/testing'
 import { drawing } from '#root/test/drawing'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '../..'
+import { animated } from '#src/animated'
+import { configure } from '#src/engine'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from '.'
 
@@ -145,5 +148,34 @@ describe('AccordionSummary', () => {
     expect(() => renderThemed(<AccordionSummary>Alone</AccordionSummary>)).toThrow(
       'An AccordionSummary must be inside an Accordion.'
     )
+  })
+
+  /** The motion drawn on the element of a test id: the property on the web, the whole of it on a phone. */
+  const motionOf = (testId: string) =>
+    platform.select({
+      web: () => platform.painted(testId).transitionProperty,
+      native: () => platform.painted(testId).transition,
+    })()
+
+  // On the web the icon turns by a transition; a phone's motion driver eases the same transform. Named in
+  // an object style, the motion makes the icon an animated view from its first render, with no warning.
+  it("turns its icon over the theme's short time, on a phone too", () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme, animated })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    renderThemed(
+      <Accordion defaultExpanded>
+        <AccordionSummary slotProps={parts}>Open</AccordionSummary>
+      </Accordion>
+    )
+    const { short } = darkTheme.transitions.duration
+    expect(motionOf('icon')).toBe(
+      platform.select({ web: 'transform', native: `transform ${short}ms ease` })
+    )
+    expect(platform.painted('icon').transform).toBe('rotate(180deg)')
+    expect(warn.mock.calls.flat().join('\n')).not.toContain(
+      'no object style of the component names one'
+    )
+    warn.mockRestore()
   })
 })

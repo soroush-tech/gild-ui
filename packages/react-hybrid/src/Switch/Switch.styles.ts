@@ -21,7 +21,8 @@ import { controlTone } from '../Checkbox/Checkbox.styles'
 // draws it, by the root's selectors: the thumb moves along with a transform (turned around right to
 // left), the track or its pill takes the checked color, a transition eases both, and the keyboard's ring
 // goes round the pill. On a phone the component's state draws it: the track lays the thumb out at its
-// end, with no transform, and the parts take the checked colors.
+// end, with no transform (the platform animates the change of the thumb's frame, `Switch.tsx`), and the
+// parts take the checked colors, faded over the web's time.
 
 /** What the parts of a switch read to draw it: its resolved props and its state. */
 export interface SwitchPartProps {
@@ -135,8 +136,14 @@ export const switchRootStyles: RootStyle = ({ theme, color, size, variant, disab
   }
 }
 
-/** The duration of the moves of a variant, on the web. */
-const duration = (variant: SwitchVariant) => (variant === 'inside' ? 300 : 150)
+/** The duration of the moves of a variant: the thumb's, and the fade of the colours. */
+export const switchMoveTime = (variant: SwitchVariant) => (variant === 'inside' ? 300 : 150)
+
+const duration = switchMoveTime
+
+/** The fade of a part's colour, over the time of its variant. */
+const colorFade = (variant: SwitchVariant) =>
+  transition({ property: 'background-color', duration: duration(variant), easing: 'ease' })
 
 /**
  * The track lays the thumb out in a row: at its start, and on a phone at its end when checked. An
@@ -162,15 +169,13 @@ export const switchTrackStyles: PartStyle = ({ theme, size, variant, color, bg, 
     height: trackHeight,
     borderRadius: 9999,
     backgroundColor: colors.track,
+    ...colorFade(variant),
     native: {
       ...layout.native,
       ...edge.native,
       ...(isChecked && { backgroundColor: colors.checkedTrack }),
     },
-    web: {
-      ...edge.web,
-      ...transition({ property: 'background-color', duration: duration(variant), easing: 'ease' }),
-    },
+    web: edge.web,
   }
 }
 
@@ -188,11 +193,9 @@ export const switchPillStyles: PartStyle = ({ theme, size, variant, color, bg, i
     height: trackHeight,
     borderRadius: 9999,
     backgroundColor: colors.track,
+    ...colorFade(variant),
     native: { ...edge.native, ...(isChecked && { backgroundColor: colors.checkedTrack }) },
-    web: {
-      ...edge.web,
-      ...transition({ property: 'background-color', duration: duration(variant), easing: 'ease' }),
-    },
+    web: edge.web,
   }
 }
 
@@ -224,6 +227,7 @@ export const switchThumbStyles: PartStyle = ({ theme, size, variant, color, bg, 
       marginInlineStart: inset,
       marginInlineEnd: inset,
       ...(isChecked && { backgroundColor: colors.checkedThumb }),
+      ...colorFade(variant),
     },
     web: {
       overflow: 'hidden',

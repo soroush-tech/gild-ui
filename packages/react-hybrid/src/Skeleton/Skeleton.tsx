@@ -1,6 +1,11 @@
 'use client'
 
-import { skeletonShouldForwardProp, skeletonSystemProps } from '@gild-ui/shared/styles/Skeleton'
+import {
+  skeletonShouldForwardProp,
+  skeletonSystemProps,
+  skeletonWaveSlices,
+} from '@gild-ui/shared/styles/Skeleton'
+import { createShouldForwardProp } from '@gild-ui/shared/styles/shouldForwardProp'
 import { BaseInline } from '../base/Inline'
 import { BaseText } from '../base/Text'
 import { mergeOverrides } from '../style/overrides'
@@ -12,7 +17,9 @@ import {
   skeletonMotion,
   skeletonReducedMotion,
   skeletonStyles,
+  skeletonWaveSliceStyles,
   skeletonWaveStyles,
+  type SkeletonWaveSliceStyleProps,
 } from './Skeleton.styles'
 import type { SkeletonProps } from '@gild-ui/react-core/Skeleton/Skeleton.types'
 
@@ -40,6 +47,12 @@ const SkeletonWave = styled(BaseInline, { label: 'SkeletonWave' })(
   skeletonWaveStyles,
   skeletonReducedMotion
 )
+
+// `strength` is the slice's own: kept from the element.
+const SkeletonWaveSlice = styled(BaseInline, {
+  label: 'SkeletonWaveSlice',
+  shouldForwardProp: createShouldForwardProp(['strength']),
+})<SkeletonWaveSliceStyleProps>(skeletonWaveSliceStyles)
 
 /** A space that is a line of text, and shows nothing. */
 const NO_BREAK_SPACE = String.fromCodePoint(0xa0)
@@ -72,7 +85,13 @@ export function Skeleton({
       {...rest}
       {...mergeOverrides(slotProps?.root, { style, className })}
     >
-      {animation === 'wave' && <SkeletonWave />}
+      {animation === 'wave' && (
+        <SkeletonWave>
+          {skeletonWaveSlices.map(({ key, strength }) => (
+            <SkeletonWaveSlice key={key} strength={strength} />
+          ))}
+        </SkeletonWave>
+      )}
       {hasChildren && (
         <SkeletonContent {...mergeOverrides(slotProps?.content)}>{children}</SkeletonContent>
       )}

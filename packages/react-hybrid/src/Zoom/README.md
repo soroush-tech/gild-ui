@@ -33,4 +33,7 @@ The props of the [web's Zoom](../../../react/src/Zoom/README.md). The time and t
 - The callbacks (`onEnter` ... `onExited`) are told of the native view around the child, not of an
   `HTMLElement`.
 - Out, the view takes no touch (`pointerEvents: 'none'`) and is `aria-hidden`: a phone has no `visibility`.
+- While it moves, the view and what it holds are drawn as one picture (`needsOffscreenAlphaCompositing`),
+  so a fade takes the shadow of a raised surface inside it along: Android fades a view's content with its
+  opacity but not an elevation's shadow.
 - Reduced motion is the system's setting: the move and its time are nothing, so the callbacks fire at once.

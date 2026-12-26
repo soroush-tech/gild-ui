@@ -14,4 +14,9 @@ export interface MotionTargetProps {
   motion: SharedStyleObject
   /** Out, and hidden: a phone hides the view around the child from the screen reader. */
   isHidden: boolean
+  /**
+   * Moving in or out: a phone draws the view around the child and what it holds as one picture, so a
+   * fade takes the shadow of a raised surface inside it along. The web composes it so already.
+   */
+  isMoving?: boolean
 }

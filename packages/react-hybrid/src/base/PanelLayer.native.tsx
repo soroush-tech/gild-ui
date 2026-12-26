@@ -17,16 +17,13 @@ const SLIDE: Record<DrawerAnchor, SlideDirection> = {
   bottom: 'down',
 }
 
-// Over the whole host, on the drawer's layer, taking no touch of its own; the panel at its edge.
+// Over the whole host, on the drawer's layer, taking no touch of its own; the panel at its edge. The
+// touch rule is in the object style: a view of the web (react-native-web) draws `box-none` from a style
+// it compiles, and drops it from one a function gives, so a closed drawer's layer took every press.
 const Layer = styled(View, { label: 'PanelLayer' })(
+  { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'box-none' },
   ({ theme, anchor }: { theme: StyleTheme; anchor: DrawerAnchor }) => ({
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
     zIndex: theme.zOrder.drawer,
-    pointerEvents: 'box-none',
     flexDirection: anchor === 'left' || anchor === 'right' ? 'row' : 'column',
     justifyContent: anchor === 'left' || anchor === 'top' ? 'flex-start' : 'flex-end',
   })

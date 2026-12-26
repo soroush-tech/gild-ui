@@ -14,13 +14,21 @@ import {
 import { BaseInline, BaseText, ControlRoot } from '../base'
 import { controlLabelStyles, type ControlLabelStyleProps } from '../Checkbox/Checkbox.styles'
 import { CheckMark, CrossMark, Mark } from '../Checkbox/marks'
-import { useTheme, type StyleTheme } from '../engine/styleEngine'
+import { REDUCED_MOTION_QUERY } from '@gild-ui/shared/styles/Transition'
+import {
+  useLayoutTransition,
+  useMediaQuery,
+  useTheme,
+  type StyleTheme,
+} from '../engine/styleEngine'
 import { useFormControl } from '../FormControl/useFormControl'
 import { mergeOverrides } from '../style/overrides'
+import { namesMotion } from '../style/motion'
 import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import {
   switchColorsOf,
+  switchMoveTime,
   switchPillStyles,
   switchRootStyles,
   switchThumbShadow,
@@ -49,19 +57,19 @@ const SwitchTrack = styled(BaseInline, {
   slot: 'track',
   label: 'SwitchTrack',
   shouldForwardProp: isPart,
-})<SwitchPartProps>(switchTrackStyles)
+})<SwitchPartProps>(namesMotion, switchTrackStyles)
 
 const SwitchPill = styled(BaseInline, {
   label: 'SwitchPill',
   shouldForwardProp: isPart,
-})<SwitchPartProps>(switchPillStyles)
+})<SwitchPartProps>(namesMotion, switchPillStyles)
 
 const SwitchThumb = styled(BaseInline, {
   name: 'Switch',
   slot: 'thumb',
   label: 'SwitchThumb',
   shouldForwardProp: isPart,
-})<SwitchPartProps>(switchThumbStyles, switchThumbShadow)
+})<SwitchPartProps>(namesMotion, switchThumbStyles, switchThumbShadow)
 
 const TrackMark = styled(BaseInline, { label: 'SwitchTrackMark', shouldForwardProp: isPart })<{
   side: 'start' | 'end'
@@ -131,6 +139,15 @@ export function Switch({
       String(switchColorsOf(styleTheme, color, bg)[part])
   const mark = switchMetrics(size, variant).thumb * 0.6
   const part = { size, variant, color, bg, isChecked }
+  // A phone animates the thumb's move from one end of the track to the other, a change of its frame, over
+  // the web's time (none on the web, whose transform moves). Optional: an app with no motion driver sees
+  // it move at once, and is not warned; nor does a user who asked for less motion.
+  const isReduced = useMediaQuery(REDUCED_MOTION_QUERY)
+  const thumbMove = useLayoutTransition({
+    duration: isReduced ? 0 : switchMoveTime(variant),
+    easing: 'ease',
+    isOptional: true,
+  })
   // outside + marked: the default marks in the thumb, unless the app gives its own icons.
   const thumbIcon = icon ?? (marks.thumb ? <CrossMark tone={paint('icon')} side={mark} /> : null)
   const thumbCheckedIcon =
@@ -183,6 +200,7 @@ export function Switch({
         )}
         <SwitchThumb
           {...part}
+          {...thumbMove}
           {...mergeOverrides({ className: switchClasses.thumb }, slotProps?.thumb)}
         >
           {thumbIcon != null && (

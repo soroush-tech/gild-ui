@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { View } from 'react-native'
 import { styled } from 'umber-style/react-native'
+import type { StyleTheme } from '../engine/styleEngine'
 import { createHostRegistry, useNamedHost } from './portalHosts'
 import type { Base, BasePortalProps, PortalHostProps } from './types'
 
@@ -31,15 +32,26 @@ const PortalHostContext = createContext<PortalHostValue | null>(null)
 // The named hosts of the app, by name.
 const named = createHostRegistry<PortalHostValue>()
 
-// Over the whole of the host, taking no touch of its own: its children do.
-const PortalLayer = styled(View, { label: 'PortalLayer' })({
-  position: 'absolute',
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-  pointerEvents: 'box-none',
-})
+/** The highest elevation of a surface (a `Paper`'s 24), which no screen raises a view above. */
+const TOP_ELEVATION = 24
+
+// Over the whole of the host, taking no touch of its own: its children do. It stacks over every view of
+// the screens, whatever they are raised by: on the top of the theme's stacking order (iOS stacks the
+// views of a parent by `zIndex`, and an app bar's is the theme's `appBar`), and raised above any
+// surface (Android draws a higher elevation over its siblings, whatever their `zIndex`). With no
+// background it casts no shadow.
+const PortalLayer = styled(View, { label: 'PortalLayer' })(
+  {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    pointerEvents: 'box-none',
+    elevation: TOP_ELEVATION,
+  },
+  ({ theme }: { theme: StyleTheme }) => ({ zIndex: Math.max(...Object.values(theme.zOrder)) })
+)
 
 /** The content of a host's portals, in the order they mounted, and the place it gives them. */
 const useEntries = () => {

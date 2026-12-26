@@ -49,6 +49,19 @@ export const skeletonMirroredSweepSteps = {
   to: { transform: 'translateX(-200%)' },
 }
 
+/** How many slices a phone's band of the wave is drawn in. */
+const WAVE_SLICES = 12
+
+/**
+ * The slices of a phone's band of the wave, from its start to its end: the web's band is a gradient,
+ * clear at its edges and the highlight at its middle; a phone draws no gradient, so the band is slices
+ * of the highlight, each as opaque (`strength`) as the gradient is on average over it.
+ */
+export const skeletonWaveSlices = Array.from({ length: WAVE_SLICES }, (_, index) => ({
+  key: `slice-${index}`,
+  strength: 1 - Math.abs((2 * index + 1) / WAVE_SLICES - 1),
+}))
+
 /** The animation of a pulse: the opacity falls and rises. */
 export const skeletonPulse = motionAnimation({
   keyframes: pulse,

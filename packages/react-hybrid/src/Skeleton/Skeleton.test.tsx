@@ -1,6 +1,11 @@
 import { resetForTests } from 'umber-style/testing'
 import { darkTheme } from '@gild-ui/core/theme'
-import { skeletonMirroredSweepSteps, skeletonSweepSteps } from '@gild-ui/shared/styles/Skeleton'
+import {
+  skeletonMirroredSweepSteps,
+  skeletonSweepSteps,
+  skeletonWaveSlices,
+} from '@gild-ui/shared/styles/Skeleton'
+import { hostsOf, painted } from '#react-native-stand-in'
 import { animationOf } from '#root/test/animation'
 import { overlay } from '#root/test/overlay'
 import { platform } from '#root/test/platform'
@@ -136,7 +141,7 @@ describe('Skeleton', () => {
         position: 'absolute',
         left: 0,
         width: '50%',
-        backgroundColor: darkTheme.skeleton.highlight,
+        flexDirection: 'row',
         animationName: keyframes(skeletonSweepSteps),
       },
     })
@@ -154,6 +159,29 @@ describe('Skeleton', () => {
     } finally {
       overlay.setLtr()
     }
+  })
+
+  // The web's band is a gradient, clear at its edges; a phone draws none, so its band is slices of the
+  // highlight, each as opaque as the gradient is over it.
+  it("fades a phone's band in and out at its edges, in slices of the highlight", () => {
+    const { container } = renderThemed(<Skeleton animation="wave" height={20} />)
+    const slices = hostsOf('View').filter(
+      (view) => painted(view).backgroundColor === darkTheme.skeleton.highlight
+    )
+    platform.select({
+      // The root, and its band of slices, unseen (`display: none`) on the web, whose band is a gradient.
+      web: () => {
+        expect(container.querySelectorAll('span > span > span')).toHaveLength(12)
+        const band = container.querySelector('span > span')
+        expect(band && getComputedStyle(band).display).toBe('none')
+      },
+      native: () => {
+        expect(slices.map((slice) => painted(slice).opacity)).toEqual(
+          skeletonWaveSlices.map(({ strength }) => strength)
+        )
+        expect(painted(slices[0])).toMatchObject({ flexGrow: 1, flexBasis: 0 })
+      },
+    })()
   })
 
   it('keeps its own props from the element, and takes the style props, a style and `slotProps`', () => {

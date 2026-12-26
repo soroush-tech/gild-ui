@@ -8,12 +8,22 @@ import {
   skeletonShouldForwardProp,
   skeletonStyles,
   skeletonSweepSteps,
+  skeletonWaveSlices,
   skeletonWidth,
 } from './Skeleton'
 
 // The styles read the theme as the engine hands it over; its real values stand in for the variables.
 const theme = darkTheme as unknown as StyleTheme
 const [base, shape, radius, circular, animation, dimension] = skeletonStyles
+
+describe("the slices of a phone's wave", () => {
+  it('fade in to the middle and out again, as the web gradient does, each its own key', () => {
+    // In twelfths: the middle of each slice, from its start to its end.
+    const twelfths = skeletonWaveSlices.map(({ strength }) => Math.round(strength * 12))
+    expect(twelfths).toEqual([1, 3, 5, 7, 9, 11, 11, 9, 7, 5, 3, 1])
+    expect(new Set(skeletonWaveSlices.map(({ key }) => key)).size).toBe(12)
+  })
+})
 
 describe('the styles of Skeleton', () => {
   it("is a block filled with the theme's skeleton.base, whatever the colour of its text", () => {

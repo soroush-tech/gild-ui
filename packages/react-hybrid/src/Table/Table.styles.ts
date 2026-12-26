@@ -255,11 +255,16 @@ export interface TableSortIconStyleProps extends TableSortLabelStyleProps {
   isDescending?: boolean
 }
 
-/** The arrow: turned over for a descending sort, faded by its state; the web eases both. */
+/**
+ * The arrow: turned over for a descending sort, faded by its state, both eased over 200 ms - by the web's
+ * CSS, and by a phone's motion driver, which its binding skips for a user who asked for less motion. Its
+ * motion is named in an object style first (`namesMotion`), so a phone draws it as an animated view from
+ * its first render.
+ */
 export const tableSortIconStyles: ThemeStyle<TableSortIconStyleProps> = (props) => ({
   opacity: tableSortIconOpacity(props),
   transform: props.isDescending ? 'rotate(180deg)' : 'rotate(0deg)',
-  web: transitions([
+  ...transitions([
     transition({ property: 'transform', duration: 200, easing: 'ease' }),
     transition({ property: 'opacity', duration: 200, easing: 'ease' }),
   ]),

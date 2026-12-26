@@ -2,7 +2,7 @@ import { themeDefault } from '@gild-ui/core/theme'
 import type { SnackbarAnchorOrigin, SnackbarShape } from '@gild-ui/shared/props/Snackbar'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
-import type { SharedStyleFunction, StyleTheme } from '../engine/styleEngine'
+import type { SharedStyleFunction, SharedStyleObject, StyleTheme } from '../engine/styleEngine'
 
 /** What the root's styles read. */
 export interface SnackbarRootStyleProps {
@@ -11,6 +11,16 @@ export interface SnackbarRootStyleProps {
 }
 
 const ALONG = { start: 'flex-start', center: 'center', end: 'flex-end' } as const
+
+/**
+ * Where the root is, and the press it lets through: fixed on the web, absolute in its layer on a phone.
+ * In an object style, as the touch rule of a layer is a phone's: a view of the web (react-native-web)
+ * draws `box-none` from a style it compiles, and drops it from one a function gives.
+ */
+export const snackbarRootPlace: SharedStyleObject = {
+  web: { position: 'fixed', pointerEvents: 'none' },
+  native: { position: 'absolute', pointerEvents: 'box-none' },
+}
 
 /**
  * The root: a row along the top or the bottom of the window, `space[3]` in from its edges, the message
@@ -29,8 +39,6 @@ export const snackbarRootStyles: SharedStyleFunction<StyleTheme, SnackbarRootSty
   ...(vertical === 'top' ? { top: theme.space[3] } : { bottom: theme.space[3] }),
   insetInlineStart: theme.space[3],
   insetInlineEnd: theme.space[3],
-  web: { position: 'fixed', pointerEvents: 'none' },
-  native: { position: 'absolute', pointerEvents: 'box-none' },
 })
 
 /** What the content's styles read. */

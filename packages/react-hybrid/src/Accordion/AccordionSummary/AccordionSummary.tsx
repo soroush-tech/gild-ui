@@ -12,6 +12,7 @@ import { useDefaultProps } from '#src/hooks/useDefaultProps'
 import { Icon } from '#src/Icon'
 import { mergeOverrides } from '#src/style/overrides'
 import { styled } from '#src/style/styled'
+import { namesMotion } from '#src/style/motion'
 import { useAccordion } from '../AccordionContext'
 import {
   accordionSummaryButtonStyles,
@@ -47,7 +48,7 @@ const SummaryIcon = styled(BaseInline, {
   slot: 'icon',
   label: 'AccordionSummaryIcon',
   shouldForwardProp: accordionSummaryIconShouldForwardProp,
-})<AccordionSummaryIconStyleProps>(accordionSummaryIconStyles)
+})<AccordionSummaryIconStyleProps>(namesMotion, accordionSummaryIconStyles)
 
 /**
  * The header of an `Accordion`: a button in a heading that opens and closes it, with `aria-expanded` and

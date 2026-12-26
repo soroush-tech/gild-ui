@@ -1,6 +1,7 @@
 import { createRef, type ComponentType } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
+import { hostsOf, painted } from '#react-native-stand-in'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
@@ -448,6 +449,29 @@ describe('the portal', () => {
     )
     expect(platform.textOf('content')).toBe('Second')
     unmount()
+  })
+
+  // A Drawer opened under the AppBar: iOS stacks the views of a parent by `zIndex` (an app bar's is the
+  // theme's `appBar`), and Android draws a higher elevation over its siblings, whatever their `zIndex`.
+  it("lays a phone's portals over every view of the screens: on top of the stacking order, raised above any surface", () => {
+    renderThemed(
+      <PortalHost>
+        <BasePortal>
+          <Label data-testid="content">Over</Label>
+        </BasePortal>
+      </PortalHost>
+    )
+    const layer = hostsOf('View').find((view) => painted(view).pointerEvents === 'box-none')
+    expect(layer && painted(layer)).toEqual(
+      platform.select({
+        web: undefined,
+        native: expect.objectContaining({
+          position: 'absolute',
+          elevation: 24,
+          zIndex: Math.max(...Object.values(darkTheme.zOrder)),
+        }),
+      })
+    )
   })
 
   it('takes the portals of the host away when they go', () => {

@@ -140,12 +140,22 @@ export interface TabsIndicatorStyleProps extends Pick<TabsStyleProps, 'color' | 
 const pixels = (value: LiveNumber) => `calc(${value} * 1px)`
 
 /**
+ * The move of the underline, in an object style: named there, the transition makes a phone's binding draw
+ * the indicator as an animated view from its first render, so its first move does not mount it again.
+ */
+export const tabsIndicatorMotion: SharedStyleObject = {
+  position: 'absolute',
+  pointerEvents: 'none',
+  ...transition({ property: 'transform', duration: 150, easing: 'ease' }),
+}
+
+/**
  * The underline: under the selected tab (beside it at its end side, down a column). Its box is as long
  * as the list, and a transform alone moves and stretches it over the tab, which lays nothing out again
  * on a frame. The tab's place is told from the list's left edge on both platforms, right to left too,
  * and the box is the same from either side, so the move is kept as it is (`keep()`). It moves to a new
- * place over a short time: on the web, and on a phone through the engine's motion
- * (`configure({ animated })`), at once without it. On the web the move reads CSS variables, so the
+ * place over a short time (`tabsIndicatorMotion`): on the web, and on a phone through the engine's
+ * motion (`configure({ animated })`), at once without it. On the web the move reads CSS variables, so the
  * indicator's class stays the same as it moves.
  */
 export const tabsIndicatorStyles: SharedStyleFunction<StyleTheme, TabsIndicatorStyleProps> = ({
@@ -162,10 +172,7 @@ export const tabsIndicatorStyles: SharedStyleFunction<StyleTheme, TabsIndicatorS
   // A phone's move is the numbers themselves (`useLiveNumber`), never live values.
   const { shift, scale } = move as { shift: number; scale: number }
   return {
-    position: 'absolute',
     backgroundColor: theme.palette[color].main,
-    pointerEvents: 'none',
-    ...transition({ property: 'transform', duration: 150, easing: 'ease' }),
     ...across,
     web: {
       transform: keep(
