@@ -321,6 +321,34 @@ describe('RangeInput', () => {
       expect(document.querySelector('[data-testid="node"]')?.textContent).toBe('3')
     })
 
+    // jsdom lays nothing out, so what is checked is the cause of the empty box a phone drew: the layout
+    // engine keeps an absolute child of a column no wider than the column, so the label, in the thumb's
+    // column, was as narrow as the thumb and its number had no room. The thumb is a row that centres its
+    // label, which is then as wide as its text: the value, in the contrast colour on the fill.
+    it('says its value in a label as wide as its text, laid out from a row of the thumb', () => {
+      renderThemed(
+        <RangeInput
+          defaultValue={30}
+          valueLabel="on"
+          slotProps={{
+            thumb: { 'data-testid': 'thumb' },
+            valueLabel: { 'data-testid': 'label' },
+          }}
+        />
+      )
+      expect(painted('thumb')).toMatchObject({
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+      })
+      expect(painted('label')).toMatchObject({ position: 'absolute', bottom: '100%' })
+      expect(painted('label')).not.toHaveProperty('alignSelf')
+      expect(painted('label')).not.toHaveProperty('width')
+      const text = hostsOf('Text').findLast((props) => props.children === 30)!
+      expect(painted(text).color).toBe(primary.contrastText)
+      expect(painted(text).color).not.toBe(painted('label').backgroundColor)
+    })
+
     it('shows while its thumb is pressed, with auto', () => {
       renderThemed(
         <RangeInput

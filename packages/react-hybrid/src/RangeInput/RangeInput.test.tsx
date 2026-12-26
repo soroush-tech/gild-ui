@@ -317,15 +317,30 @@ describe('RangeInput', () => {
       defaultValue: 30,
       valueLabel: 'on',
       formatValueLabel: (value) => `${value}%`,
-      slotProps: { valueLabel: { 'data-testid': 'bubble' } },
+      slotProps: { valueLabel: { 'data-testid': 'bubble' }, thumb: { 'data-testid': 'disc' } },
     })
     expect(platform.textOf('bubble')).toBe('30%')
     expect(platform.painted('bubble')).toMatchObject(
       platform.select<Record<string, unknown>>({
         web: { visibility: 'visible', bottom: '100%' },
-        native: { display: 'flex', bottom: '100%', alignSelf: 'center' },
+        native: { display: 'flex', bottom: '100%' },
       })
     )
+    // A phone lays the label out from a row of the thumb, which centres it: the layout engine keeps an
+    // absolute child of a column no wider than the column, so in the thumb's column the label was as
+    // narrow as the thumb, and its number had no room (an empty box). jsdom lays nothing out: the cause
+    // is what is checked.
+    platform.select({
+      web: () => {},
+      native: () => {
+        expect(platform.painted('disc')).toMatchObject({
+          flexDirection: 'row',
+          justifyContent: 'center',
+          alignItems: 'center',
+        })
+        expect(platform.painted('bubble')).not.toHaveProperty('alignSelf')
+      },
+    })()
   })
 
   it('shows the value label of `auto` while its thumb is pressed', () => {
