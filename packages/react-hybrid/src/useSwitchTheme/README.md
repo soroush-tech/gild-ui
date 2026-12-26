@@ -15,7 +15,8 @@ The names are the registered themes' (`setTheme('nope')` is a type error), or th
 
 ## On the web
 
-`name` is `undefined` on a server and while the page hydrates, then the name `ThemeScript` applied, or
+`name` is `undefined` on a server and while the page hydrates, then the name `ThemeScript` applied (on a
+page rendered only on the client, and on a phone, the default's name while nothing is chosen), or
 `'system'` while the switch follows the system's colour scheme. Under a
 provider given `theme`, it is that name after mount, on both platforms, and follows the prop.
 `setTheme` stores the choice in `localStorage` and writes it on `<html>` (the provider's element with a

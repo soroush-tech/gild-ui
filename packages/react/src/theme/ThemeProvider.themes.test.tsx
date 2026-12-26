@@ -48,7 +48,7 @@ afterEach(() => {
 })
 
 describe('ThemeProvider given themes', () => {
-  it('shows the default, declares every name on the page, and switches with useSwitchTheme', () => {
+  it('shows the default by its name on a client-only page, declares every name on the page, and switches with useSwitchTheme', () => {
     const rendered = vi.fn()
     render(
       <ThemeProvider themes={themes} defaultTheme="light">
@@ -59,7 +59,7 @@ describe('ThemeProvider given themes', () => {
       </ThemeProvider>
     )
     expect(declared()).toMatchObject({ light: 'light', dark: 'dark' })
-    expect(screen.getByTestId('probe').textContent).toBe(`- ${lightTheme.name} -`)
+    expect(screen.getByTestId('probe').textContent).toBe(`light ${lightTheme.name} -`)
     rendered.mockClear()
 
     act(() => screen.getByTestId('probe').click())

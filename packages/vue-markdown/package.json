@@ -86,7 +86,7 @@
     "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.1",
     "@types/hast": "^3.0.5",
-    "@umber-style/motion": "0.23.0",
+    "@umber-style/motion": "0.24.0",
     "property-information": "^7.2.0"
   },
   "peerDependencies": {
@@ -97,7 +97,7 @@
     "@gild-ui/vue": "workspace:*",
     "@soroush.tech/eslint-config": "workspace:*",
     "@types/node": "^26.6.12",
-    "@umber-style/vue": "0.23.0",
+    "@umber-style/vue": "0.24.0",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.3.0",

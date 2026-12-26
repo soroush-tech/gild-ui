@@ -48,11 +48,11 @@ afterEach(() => {
 })
 
 describe('ThemeProvider given themes', () => {
-  it('shows the default, declares every name, and switches with useSwitchTheme', async () => {
+  it('shows the default by its name on a client-only page, declares every name, and switches with useSwitchTheme', async () => {
     const wrapper = mountSet({ themes, defaultTheme: 'light' })
     await nextTick()
     expect(declared()).toMatchObject({ light: 'light', dark: 'dark' })
-    expect(wrapper.find('button').text()).toBe(`- ${lightTheme.name} -`)
+    expect(wrapper.find('button').text()).toBe(`light ${lightTheme.name} -`)
     renders = 0
 
     await wrapper.find('button').trigger('click')
