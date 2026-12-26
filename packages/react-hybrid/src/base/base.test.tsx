@@ -103,6 +103,29 @@ describe('the base elements', () => {
     )
   })
 
+  it('gives `data-*` as attributes on the web and as one `dataSet` on a phone', () => {
+    renderThemed(
+      <>
+        <Box data-testid="box" data-source-line="12" />
+        <Label data-testid="label" data-source-line="3">
+          Hi
+        </Label>
+      </>
+    )
+    expect(platform.hostProps('box')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { 'data-source-line': '12' },
+        native: { testID: 'box', dataSet: { sourceLine: '12' } },
+      })
+    )
+    expect(platform.hostProps('label')).toMatchObject(
+      platform.select<Record<string, unknown>>({
+        web: { 'data-source-line': '3' },
+        native: { dataSet: { sourceLine: '3' } },
+      })
+    )
+  })
+
   it('leaves out a prop given as `undefined`', () => {
     renderThemed(<Box data-testid="box" role={undefined} />)
     expect(Object.keys(platform.hostProps('box'))).not.toContain('role')

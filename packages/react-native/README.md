@@ -149,8 +149,9 @@ const Card = styled(View, { name: 'Card' })({ borderRadius: 8 })
 - **`aria-*` and `role`** go to the native element, which takes them from React Native 0.71 (`aria-label`,
   `aria-hidden`, `aria-busy`, `aria-disabled`, `aria-live`, ... and `role`). An attribute React Native
   has no form of (`aria-describedby`, `aria-controls`) is ignored by the platform.
-- **`className` and `data-*`** are accepted and not passed on: a phone has no classes. `data-testid` is
-  `testID`.
+- **`className`** is accepted and not passed on: a phone has no classes. **`data-*`** is the element's
+  `dataSet`, which the web build of an app (Expo's, over react-native-web) writes as `data-*` attributes
+  and a native view ignores. `data-testid` is `testID`.
 - **`onClick`** is `onPress`; a text input's `onChange` gets an event with `target.value`.
 - **Lengths** in `px` and `rem` are numbers. A length in `em` in the style of a component (a letter
   spacing of the theme, `em(0.5)`) is a share of its font size, as on the web, else of the text size above

@@ -24,6 +24,7 @@ describe('ControlRoot', () => {
         id="pear"
         required
         data-testid="root"
+        data-source-line="12"
         inputProps={{ 'data-testid': 'input', 'aria-describedby': 'hint', 'data-kind': 'fruit' }}
       >
         Pear
@@ -43,6 +44,13 @@ describe('ControlRoot', () => {
     expect(platform.hostProps(role)['data-kind']).toBe(
       platform.select({ web: 'fruit', native: undefined })
     )
+    // The root's `data-*`: the label's attributes on the web, the pressable's `dataSet` on a phone.
+    expect(
+      platform.select({
+        web: () => platform.hostProps('root')['data-source-line'],
+        native: () => platform.hostProps('input').dataSet,
+      })()
+    ).toEqual(platform.select<unknown>({ web: '12', native: { sourceLine: '12' } }))
     expect(platform.select({ web: () => platform.hostName('root'), native: () => 'label' })()).toBe(
       'label'
     )

@@ -153,7 +153,9 @@ and `onWeb(parsers)` (style props only the web draws, put in the `web` part). Th
 - **What a phone reads differently is mapped once, in `src/base/platform.native.ts`** (`mapProps`, which the
   engine runs before anything else): `as` with a tag becomes the host of the tag (a heading a text with
   `role="heading"`, `button` a pressable, `img` an image, `input` and `textarea` a text input, any other tag a
-  view; the table is `@gild-ui/shared/hybrid/hosts`), `data-testid` is `testID`, `onClick` is `onPress` (and
+  view; the table is `@gild-ui/shared/hybrid/hosts`), `data-testid` is `testID`, the other `data-*` are one
+  `dataSet` (`@gild-ui/shared/hybrid/dataSet`, which the web build of an app writes back as `data-*`
+  attributes and a native view ignores), `onClick` is `onPress` (and
   makes a view with no `as` pressable), text and numbers among a view's children are wrapped in a text, a text
   field's props are the native ones (`@gild-ui/shared/hybrid/textInput`, `onChange` with `event.target.value`),
   an image's `src`, `alt` and `fit` are `source`, `accessible` and `resizeMode`, `lines` is `numberOfLines`,

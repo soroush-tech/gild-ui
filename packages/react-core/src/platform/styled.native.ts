@@ -9,6 +9,7 @@ import { Image, Pressable, Text, TextInput, View } from 'react-native'
 import { styled as nativeStyled } from '@umber-style/react-native'
 import { isPropValid as isWebProp } from '@umber-style/is-prop-valid/react'
 import { isPropValid as isNativeProp } from '@umber-style/is-prop-valid/react-native'
+import { toDataSet } from '@gild-ui/shared/hybrid/dataSet'
 
 type Tag = string | ElementType
 type NativeCreate = ReturnType<typeof nativeStyled>
@@ -50,8 +51,9 @@ export const hostOf = (tag: Tag): ElementType =>
  * `createShouldForwardProp` of the style props does), which has no `testID` and has `className`. On a
  * phone a prop reaches a native element when the native views know it, and the filter of the component
  * agrees whenever the web's list knows the prop too; a prop only the phone knows (`testID`,
- * `accessibilityLabel`) is not one the component filters out. `className` and `data-*` are not native
- * props: they are accepted and not passed on. A component that is not a native element (`Button`,
+ * `accessibilityLabel`, `dataSet`) is not one the component filters out. `className` is not a native
+ * prop: it is accepted and not passed on, and `data-*` reaches the element as `dataSet` (`withTags`). A
+ * component that is not a native element (`Button`,
  * `View` of this package) takes its own props, which no native view knows (`variant`, `bg`): the filter
  * it was given decides, but for a prop only the phone knows, which it gets.
  */
@@ -143,7 +145,8 @@ const textInputProps = (
 /**
  * What a component of the web writes and a native element reads differently: `as` takes a tag, a
  * heading tag says so to the screen reader, `data-testid` is the one `data-*` attribute that has a
- * native name (`testID`), `onClick` is `onPress`, and a text input takes its props as the native one
+ * native name (`testID`) and the others are one `dataSet` (which the web build of an app writes back as
+ * `data-*` attributes), `onClick` is `onPress`, and a text input takes its props as the native one
  * names them (`textInputProps`).
  */
 function withTags(
@@ -163,7 +166,7 @@ function withTags(
     const isInput = hostOf(target) === TextInput
     const nestedText = useContext(InText)
     const element = createElement(Styled, {
-      ...props,
+      ...toDataSet(props),
       nestedText,
       ...(isInput && textInputProps(target, props)),
       ...defined({

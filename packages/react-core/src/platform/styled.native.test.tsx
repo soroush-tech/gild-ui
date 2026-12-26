@@ -71,16 +71,9 @@ describe('styled', () => {
     expect(hostProps('native').testID).toBe('native')
   })
 
-  it('passes `aria-*`, `role` and the props the platform knows, and not `className` or `data-*`', () => {
+  it('passes `aria-*`, `role` and the props the platform knows, and not `className`', () => {
     renderThemed(
-      <Box
-        data-testid="box"
-        aria-label="x"
-        role="group"
-        accessibilityHint="hint"
-        className="c"
-        data-other="d"
-      />
+      <Box data-testid="box" aria-label="x" role="group" accessibilityHint="hint" className="c" />
     )
     expect(hostProps('box')).toMatchObject({
       'aria-label': 'x',
@@ -88,7 +81,27 @@ describe('styled', () => {
       accessibilityHint: 'hint',
     })
     expect(hostProps('box')).not.toHaveProperty('className')
-    expect(hostProps('box')).not.toHaveProperty('data-other')
+  })
+
+  it('passes `data-*` as one `dataSet`, over the `dataSet` given, and `data-testid` as `testID`', () => {
+    const Filtered = styled('div', { shouldForwardProp: (prop) => prop !== 'title' })()
+    renderThemed(
+      <>
+        <Box data-testid="box" data-source-line="12" dataSet={{ kept: 'k' }} />
+        <Filtered data-testid="filtered" data-source-line="3" />
+        <GildView data-testid="component" data-source-line="7" />
+      </>
+    )
+    expect(hostProps('box')).toMatchObject({
+      testID: 'box',
+      dataSet: { kept: 'k', sourceLine: '12' },
+    })
+    expect(hostProps('box')).not.toHaveProperty('data-source-line')
+    expect(hostProps('filtered').dataSet).toEqual({ sourceLine: '3' })
+    expect(hostProps('component')).toMatchObject({
+      testID: 'component',
+      dataSet: { sourceLine: '7' },
+    })
   })
 
   it('applies the filter of a component to the props the web knows, and not to the others', () => {

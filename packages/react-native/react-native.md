@@ -67,8 +67,12 @@ Three kinds of file, and nothing is written twice that need not be:
   `css()` or `useStyle` takes none (the value is left out, with a warning).
 - **`style` entries are the binding's** (`StyleSheet` of this package), the one member of the props
   whose type differs from the web's (`type-tests/sameApi.ts` checks the rest, `Equal`).
-- **`className` and `data-*` are accepted and ignored**, so one screen compiles for both platforms;
-  `data-testid` is `testID`.
+- **`className` is accepted and ignored**, so one screen compiles for both platforms. **`data-*` is the
+  element's `dataSet`** (`@gild-ui/shared/hybrid/dataSet`): react-native-web writes it back as `data-*`
+  attributes on the web build of an app (Expo's), so a tool finds an element there by its attributes, and a
+  native view ignores it. `data-testid` is `testID`. The base elements map it in `withTags`, and the
+  transitions (`Fade`, `Grow`, `Slide`, `Zoom`) give theirs to their `View`, whose filter is the phone's
+  list of props (`transitionViewShouldForwardProp`), not the web's.
 - **Every prop a phone cannot use is accepted and documented** in the "React Native" section of its
   component README. A prop is never removed from the type.
 

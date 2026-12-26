@@ -141,6 +141,16 @@ export function transitionCases(
     expect(container.querySelector('[data-host="View"]')?.textContent).toBe('Hello')
   })
 
+  it('gives its view the `data-*` attributes it is given, as a `dataSet`', () => {
+    mountTransition(
+      <Transition isShown data-source-line="12">
+        <span>Hello</span>
+      </Transition>
+    )
+    expect(view().dataSet).toEqual({ sourceLine: '12' })
+    expect(view()).not.toHaveProperty('data-source-line')
+  })
+
   it('leaves the tree until shown, and once out', () => expectInTreeWhileShown(ui, 'Hello'))
 
   it('tells its callbacks the native view it moves', () => expectCallbacksTold(ui, view))

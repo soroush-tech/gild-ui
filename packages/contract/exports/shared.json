@@ -185,6 +185,10 @@
       "values": ["PREFIX", "assertPrefix"],
       "types": []
     },
+    "./hybrid/dataSet": {
+      "values": ["toDataSet"],
+      "types": ["DataSetProps"]
+    },
     "./hybrid/hosts": {
       "values": ["HEADING_TAGS", "TEXT_TAGS", "hostOfTag", "isHeadingTag", "roleOfTag"],
       "types": ["HybridHost"]

@@ -7,13 +7,14 @@ import {
 } from 'react'
 import { Pressable } from 'react-native'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
+import { toDataSet } from '@gild-ui/shared/hybrid/dataSet'
 import { withTarget } from './withTarget'
 import type { ControlRootComponent, ControlRootProps } from './ControlRoot.types'
 
 /**
  * A control of a phone: the platform's pressable, with the role and the state (`aria-checked`, `'mixed'`
  * when indeterminate). A phone has no input: the input's `aria-*` attributes and `data-testid` are the
- * pressable's (but `aria-describedby`), and a press does what a click does to the web's input of
+ * pressable's (but `aria-describedby`), the root's other `data-*` attributes its `dataSet`, and a press does what a click does to the web's input of
  * `type`: `onPress`, then a checkbox toggles, and a radio is chosen unless it is, with `event.target` as
  * an input's (`{ checked, name, value, id }`); the input's `onFocus` and `onBlur` follow a hardware
  * keyboard's focus, with the same target. What only the web reads (`checked`, `defaultChecked`,
@@ -66,7 +67,7 @@ function PhoneControlRoot({
   return createElement(
     Pressable as ComponentType<Record<string, unknown>>,
     {
-      ...props,
+      ...toDataSet(props),
       testID: testId,
       role,
       'aria-checked': indeterminate ? 'mixed' : isChecked,
