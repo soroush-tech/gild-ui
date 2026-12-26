@@ -24,6 +24,8 @@ const parts = {
 const texts = () => hostsOf('Text')
 
 describe('Alert', () => {
+  afterEach(forgetDrawings)
+
   // A phone draws a text block for each Text: the strings of `A {variant} alert.` drawn as a text each
   // stacked in lines. Each run of text between elements is one text, which wraps only where its row
   // has no room, as the web's line does.
@@ -43,8 +45,6 @@ describe('Alert', () => {
     expect(children).toContain('Title')
     expect(children).not.toContain('standard')
   })
-
-  afterEach(forgetDrawings)
 
   it('is a row of its icon and its message, tinted with the info severity, announced at once', () => {
     renderThemed(

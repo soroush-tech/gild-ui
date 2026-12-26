@@ -156,6 +156,14 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
       <FabLabelText {...mergeOverrides(slotProps?.labelText)}>{children}</FabLabelText>
     </FabLabel>
   )
+  // A circular fab's content: text in the label's Text, anything else (its icon) in a centred view.
+  const circularContent = isText(children) ? (
+    <FabContent color={color} size={size}>
+      {children}
+    </FabContent>
+  ) : (
+    <FabIconContent>{children}</FabIconContent>
+  )
   // An icon given `color="inherit"` takes the color of the fab's text, its contrast color.
   return (
     <IconToneContext.Provider value={theme.palette[color].contrastText}>
@@ -172,15 +180,7 @@ export const Fab = forwardRef<HTMLButtonElement, FabProps>(function Fab(
         {...mergeOverrides(slotProps?.root, { style, className })}
       >
         {isExtended && startIcon != null && <FabIcon>{startIcon}</FabIcon>}
-        {isExtended ? (
-          !isFolded && label
-        ) : isText(children) ? (
-          <FabContent color={color} size={size}>
-            {children}
-          </FabContent>
-        ) : (
-          <FabIconContent>{children}</FabIconContent>
-        )}
+        {isExtended ? !isFolded && label : circularContent}
       </FabRoot>
     </IconToneContext.Provider>
   )
