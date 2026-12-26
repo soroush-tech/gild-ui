@@ -165,7 +165,8 @@ describe('Switch', () => {
     press('switch')
     expect(painted('track').backgroundColor).toBe(control.color)
     expect(painted('track').borderColor).toBe(control.color)
-    expect(painted('thumb').backgroundColor).toBe(control.thumb)
+    // Its thumb is the neutral's text colour, which stands out from the group's light grey.
+    expect(painted('thumb').backgroundColor).toBe(palette.default.contrastText)
   })
 
   it('draws `default` checked in the palette, as any other color', () => {

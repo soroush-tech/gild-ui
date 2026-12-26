@@ -180,15 +180,16 @@ describe('Switch', () => {
         expect(webRules()).toContain('background-color: var(--gild-control-color)')
       },
       native: () => {
-        expect(platform.painted('thumb').backgroundColor).toBe(hex(control.thumb))
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.default.contrastText))
       },
     })()
-    // Its marks read on the group's track and thumb: a surface, and the thumb's shadow colour.
+    // Its thumb is the neutral's text colour; its marks read on the group's track and the thumb: a
+    // surface, and the neutral colour.
     expect(colors()).toMatchObject({
       checkedTrack: control.color,
-      checkedThumb: control.thumb,
+      checkedThumb: palette.default.contrastText,
       trackMark: darkTheme.background.paper,
-      checkedIcon: darkTheme.shadow.color,
+      checkedIcon: palette.default.main,
     })
     rerender(<Switch data-testid="sw" slotProps={slots} defaultChecked color="default" />)
     platform.select({

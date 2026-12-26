@@ -71,8 +71,8 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     onSurfaces(`checked Switch track (palette.${color}.dark)`, palette[color].dark, NON_TEXT)
   )
 
-  // The marks of a checked Switch with no color are drawn by `switchColors`, and held to their ratios
-  // in its test (`@gild-ui/shared`).
+  // The thumb and the marks of a checked Switch with no color are drawn by `switchColors`, and held to
+  // their ratios in its test (`@gild-ui/shared`).
 
   // The neutral color of Checkbox, Radio and Switch with no color set: a box's or a ring's line and
   // mark (3:1), and the label beside the control (4.5:1), on every surface.

@@ -111,8 +111,12 @@ describe('Switch', () => {
   it("draws a checked switch with no color in the selection controls' group, `default` in the palette", () => {
     mountComponent(Switch, { variant: 'inside' })
     expect(css()).toContain('input:checked ~ .sw-track{background-color:var(--gild-control-color)')
-    expect(css()).toContain('background-color:var(--gild-control-thumb)')
-    expect(css()).toContain('.sw-checked-icon{color:var(--gild-shadow-color)')
+    // The thumb in the neutral's text colour, which stands out from the group's light grey, marked in the
+    // neutral colour.
+    expect(css()).toMatch(
+      /input:checked ~ \.sw-track \.sw-thumb\{transform:[^;]+;background-color:var\(--gild-palette-default-contrast-text\)/
+    )
+    expect(css()).toContain('.sw-checked-icon{color:var(--gild-palette-default-main)')
     expect(css()).toContain('color:var(--gild-background-paper)')
     document.body.innerHTML = ''
     mountComponent(Switch, { variant: 'inside', color: 'default' })

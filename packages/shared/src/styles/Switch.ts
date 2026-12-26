@@ -72,18 +72,17 @@ export const switchClasses = {
 /** The width, in pixels, of the edge of an unchecked track drawn in a surface of its own (`bg`). */
 export const SWITCH_TRACK_EDGE = 1
 
-/** What the colors of a switch read of a theme: of its shadow, the colour alone. */
-export type SwitchTheme = Pick<Theme, 'background' | 'palette' | 'control' | 'defaults'> & {
-  shadow: Pick<Theme['shadow'], 'color'>
-}
+/** What the colors of a switch read of a theme. */
+export type SwitchTheme = Pick<Theme, 'background' | 'palette' | 'control' | 'defaults'>
 
 /**
  * What a switch is checked in: its color's `dark` track, `main` thumb and `contrastText` marks - its own
  * `color`, else the theme's `defaults.neutralColor`. With neither, the selection controls' neutral
  * group, as a Checkbox and a Radio: a track of `control.color`, marked in `background.paper`
- * (the group's colour reads at 4.5:1 on every surface, so a surface reads on it), and a thumb of
- * `control.thumb`, marked in `shadow.color` - the thumb's own shadow, which a light thumb is
- * set against. The web's theme is CSS variables, one class for every theme, so a mark is a token, never
+ * (the group's colour reads at 4.5:1 on every surface, so a surface reads on it), and a thumb in the
+ * neutral's text colour, `palette.default.contrastText`, marked in `palette.default.main` - the pair
+ * the palette holds at 4.5:1. `control.thumb`, light in both themes, would vanish on the dark theme's
+ * light grey track. The web's theme is CSS variables, one class for every theme, so a mark is a token, never
  * a colour chosen by measuring.
  */
 const checkedColors = (theme: SwitchTheme, color: SwitchColor | undefined) => {
@@ -92,8 +91,8 @@ const checkedColors = (theme: SwitchTheme, color: SwitchColor | undefined) => {
     return {
       checkedTrack: theme.control.color,
       trackMark: theme.background.paper,
-      checkedThumb: theme.control.thumb,
-      checkedIcon: theme.shadow.color,
+      checkedThumb: theme.palette.default.contrastText,
+      checkedIcon: theme.palette.default.main,
     }
   }
   const palette = theme.palette[resolved]

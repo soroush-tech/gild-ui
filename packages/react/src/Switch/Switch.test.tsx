@@ -176,8 +176,9 @@ describe('Switch', () => {
       expect(container.querySelector('.sw-track')).toHaveStyle({
         backgroundColor: darkTheme.control.color,
       })
+      // The neutral's text colour, which stands out from the group's light grey.
       expect(container.querySelector('.sw-thumb')).toHaveStyle({
-        backgroundColor: darkTheme.control.thumb,
+        backgroundColor: darkTheme.palette.default.contrastText,
       })
       // A surface reads on the group's colour.
       expect(container.querySelector('.sw-track-check')).toHaveStyle({
@@ -185,10 +186,10 @@ describe('Switch', () => {
       })
     })
 
-    it("marks the thumb of a checked switch with no color in the thumb's shadow colour", () => {
+    it('marks the thumb of a checked switch with no color in the neutral colour', () => {
       const { container } = renderWithTheme(<Switch marked defaultChecked />)
       expect(container.querySelector('.sw-checked-icon')).toHaveStyle({
-        color: darkTheme.shadow.color,
+        color: darkTheme.palette.default.main,
       })
     })
 

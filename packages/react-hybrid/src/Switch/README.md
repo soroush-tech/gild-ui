@@ -42,7 +42,7 @@ moves toward the end of the track right to left too, turned around with the dire
 - An unchecked track with no `bg` (its own or the theme's) is `control.track`;
   with one, it is that surface, edged in `control.track` by a 1px border (the thumb drawn in by as much). Checked, it
   is the color's `dark`, and the thumb the color's `main`; with no color (and no `defaults.neutralColor`),
-  `control.color` and `control.thumb`.
+  `control.color` and `palette.default.contrastText`, the thumb's mark in `palette.default.main`.
 - With no label of its own, it is named by its field's [`FormLabel`](../FormLabel/README.md)
   (`aria-labelledby`), unless it has an `aria-labelledby` of its own.
 - `required` has no form to go to on a phone. A phone has no Enter key, `aria-describedby` (accepted and not

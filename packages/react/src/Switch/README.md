@@ -49,8 +49,9 @@ Track color in the checked state.
 
 With no `color` (and no `defaults.neutralColor` in the theme, which takes its place) a switch is drawn in
 the selection controls' neutral group, as a Checkbox and a Radio are: its checked track in
-`theme.control.color` and its thumb in `theme.control.thumb`, the thumb's mark
-(`outside`) in `theme.shadow.color`. The neutral `default` is drawn as every other color. In `lightTheme`
+`theme.control.color` and its thumb in the neutral's text colour, `theme.palette.default.contrastText`
+(8.8:1 on the track in `darkTheme`, 6.8:1 in `lightTheme`), the thumb's mark (`outside`) in
+`theme.palette.default.main`. The neutral `default` is drawn as every other color. In `lightTheme`
 and `darkTheme` the group's, the neutral and the primary checked tracks hold 3:1 against every surface.
 
 In the unchecked state, the track is `theme.control.track` (3:1 on every surface of `lightTheme` and `darkTheme`, its thumb 3:1 on it), or `theme.background[bg]` when `bg` is set, edged by a 1px ring of `theme.control.track` so it reads on that surface.
