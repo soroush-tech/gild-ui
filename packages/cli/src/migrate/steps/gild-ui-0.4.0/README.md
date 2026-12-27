@@ -21,6 +21,7 @@ own code joins the step in the commit that makes it, with its fixtures.
 | `defaultColor.ts`                 | `color="default"` on Checkbox, Radio and Switch, `text.secondary` in 0.3          |
 | `scheme.ts`                       | A theme on the other scheme's Gild theme: its own neutrals written, or reported   |
 | `baseScheme.ts`                   | The scheme of a theme of the app another is built on, for `scheme.ts`             |
+| `themeGroups.ts`                  | `defaults.neutralColor` moved to `components`; `control`'s `color` and `paper`    |
 | `fixtures/<name>/before`, `after` | An app on an earlier version and what migrate makes of it; `reports.json` is left |
 
 ## Where it starts
@@ -65,12 +66,34 @@ alone is not moved.
   of Gild UI give. Each report of
   the step in a file it edits moves to the line of the edited text.
 
+- **`defaults.neutralColor`**: 0.4 took it out, and Checkbox, Radio, Switch, ToggleButton and
+  ToggleButtonGroup are `'default'` unless given a `color`, which a theme sets with
+  `components.<Name>.defaultProps.color`. In a literal theme given to `createTheme` or `defineThemes` of
+  `@gild-ui/core/theme`, or to `defineTheme` of a platform's `/engine` (the themes of `ICON-001`), the
+  step moves its value, as written, to the `defaultProps.color` of the five: in a `components` it writes
+  first in the theme where the theme has none, or as the first entries of the theme's own literal
+  `components` where it names none of the five. `neutralColor` leaves `defaults`, and `defaults` the theme
+  when it held nothing else. What it cannot merge cleanly is reported (`NEUTRAL-001`).
+- **`control`**: 0.4 took `color` out of the group, and nothing reads it: the step takes it out of a
+  theme's own literal `control`. And a theme on `baseTheme` sets `paper`, the background of every form
+  input: where the theme's own `control` has none (and no spread, which may hold it), the step writes
+  `paper` last in it, with the value of the theme's own `background.paper`, as written, when the theme
+  sets one in its own literal `background`, and reports it otherwise (`PAPER-001`). A theme on
+  `lightTheme` or `darkTheme` takes their `paper`; the `control: lightTheme.control` that `SCHEME-001`
+  writes carries it.
+
 ## What it leaves
 
 `@gild-ui/shared` and `@gild-ui/react-core`, new in 0.4.0, are dependencies of the platform packages,
 installed with them: an app neither lists nor imports either, and every name it imports stays where it
 was (`@gild-ui/react/Typography`, `@gild-ui/react-native/Typography`), so the step adds no package and
 rewrites no import for them.
+
+What 0.4 changes in how the controls look, with no change to an app's code, is not migrated and not
+reported: the `light` and `dark` of the palettes of `lightTheme` and `darkTheme`, their `control`, the
+smaller inside and outside Switch and its `shape`, the track of a RangeInput, a LinearProgress and a
+CircularProgress in `control.track`, the inputs on `control.paper`, and the Switch that mirrors right to
+left.
 
 ## What it reports
 
@@ -181,10 +204,16 @@ rewrites no import for them.
   a module of a package or an alias, a file that is not there or does not parse, a name it does not
   export, a `colorScheme` that is not a literal or that a spread may set, a cycle - and a theme with a
   spread of its own besides its base, which may set the groups, have no report.
+- **`NEUTRAL-001`**: a theme's `defaults.neutralColor` that the step cannot move, as its `components`
+  names one of the five already, has a spread, or is no literal: the message gives the entries to merge,
+  `components: { Checkbox: { defaultProps: { color: ... } }, ... }`, and says to take `neutralColor` out.
+- **`PAPER-001`**: a theme on `baseTheme` whose own `control` has no `paper` and no spread, where the
+  theme sets no `background.paper` in its own literal `background` (surfaces kept elsewhere): the message
+  says to add `paper` to `control`, the theme's paper as a rule.
 - **`PARSE`**: a source file that names Gild UI and `icon` or `letterSpacings`, `@gild-ui/react/next`,
   `useSwitchTheme` and Gild UI, a `Tab`'s `secondaryAction`, the theme group `switch` and Gild UI, a
-  `palette` and Gild UI, or `color` and `default` and Gild UI, or `@gild-ui/core/theme` and `lightTheme` or `darkTheme`, and
-  does not parse.
+  `palette` and Gild UI, or `color` and `default` and Gild UI, or `@gild-ui/core/theme` and `lightTheme` or `darkTheme`, or Gild UI and `neutralColor` or `control`,
+  and does not parse.
 
 ## Fixtures
 
@@ -225,7 +254,11 @@ theme of `from-2x` is given both too. `scheme-chain` is the studio's chain: a li
 `darkTheme` (given both groups) in one file and a dark theme on it in another, which imports it
 (reported, both groups), the same chain in one file, beside a chain of one scheme, a dark theme on the
 light one that sets both groups, and bases the step cannot follow (a call, an alias, a missing file),
-left; `scheme.test.ts` and `baseScheme.test.ts` hold every other shape. `step.test.ts` runs
+left; `scheme.test.ts` and `baseScheme.test.ts` hold every other shape. `theme-groups` has a theme's
+`defaults.neutralColor` moved into a `components` the step writes, into its own `components`, and
+reported where its `components` sets a Switch; a theme on `baseTheme` whose `control` loses `color` and
+takes its `background.paper`, one whose surfaces are elsewhere (reported), and one on `lightTheme` whose
+`control` only loses `color`; `themeGroups.test.ts` holds every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
 fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest

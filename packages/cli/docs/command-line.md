@@ -880,6 +880,37 @@ export const light = createTheme(darkTheme, {
 (`createTheme` merges it into its base's). It imports the theme of the scheme from
 `@gild-ui/core/theme` where the file does not.
 
+`defaults.neutralColor` is gone in 0.4: Checkbox, Radio, Switch, ToggleButton and ToggleButtonGroup are
+`'default'` unless given a `color`, which a theme sets in `components`. In the same themes, the step moves
+the value to the `defaultProps.color` of the five, in a `components` it writes where the theme has none,
+or into the theme's own `components` where it names none of the five:
+
+```ts
+// before
+createTheme(lightTheme, { defaults: { neutralColor: 'secondary', size: 'md' } })
+// after
+createTheme(lightTheme, {
+  components: {
+    Checkbox: { defaultProps: { color: 'secondary' } },
+    Radio: { defaultProps: { color: 'secondary' } },
+    Switch: { defaultProps: { color: 'secondary' } },
+    ToggleButton: { defaultProps: { color: 'secondary' } },
+    ToggleButtonGroup: { defaultProps: { color: 'secondary' } },
+  },
+  defaults: { size: 'md' },
+})
+```
+
+The theme group `control` lost `color`, which nothing reads, and took `paper`, the background of every
+form input. The step takes `color` out of a theme's own `control`, and in a theme on `baseTheme` whose
+`control` has no `paper`, writes the theme's own `background.paper` there. A theme on `lightTheme` or
+`darkTheme` takes their `paper`.
+
+What 0.4 changes in how the controls look needs no change to your code, and is neither migrated nor
+reported: the `light` and `dark` shades of the palettes, the smaller Switch and its `shape`, the tracks of
+a RangeInput, a LinearProgress and a CircularProgress, the inputs on `control.paper`, and the Switch that
+mirrors right to left.
+
 What it reports, with the file and the line:
 
 - **`@gild-ui/react/next` anywhere else in code** (`NEXT-001`): a string in a setting
@@ -922,6 +953,13 @@ What it reports, with the file and the line:
   draws the button that opens it, and Shift+F10 opens it from the focused tab. Something to show that is
   not a control, a badge, goes in `label`; `slotProps.secondaryAction` and the theme's
   `styleOverrides.secondaryAction` of `Tab` are `contextMenuButton`.
+- **A `defaults.neutralColor` the step cannot move** (`NEUTRAL-001`): the theme's `components` names one
+  of the five already, has a spread, or is no literal. Merge the entries the message gives -
+  `components: { Checkbox: { defaultProps: { color: ... } }, ... }` - into its `components`, and take
+  `neutralColor` out of `defaults`.
+- **A theme on `baseTheme` whose `control` has no `paper`** (`PAPER-001`), where the theme sets no
+  `background.paper` in its own literal `background`: add `paper` to `control`, the theme's paper as a
+  rule.
 - **The theme group `switch`** (`SEL-001`): the group of a literal theme given to `createTheme`,
   `defineThemes` or a platform's `defineTheme`, a read of `theme.switch.thumb`, and the type `ThemeSwitch`
   of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `control`
