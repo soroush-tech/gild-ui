@@ -12,7 +12,12 @@ import { Switch } from './Switch'
 import { Paper } from '../Paper'
 import { Checkbox } from '../Checkbox'
 import { Radio } from '../Radio'
-import type { SwitchColor, SwitchVariant } from '@gild-ui/shared/props/Switch'
+import type {
+  SwitchColor,
+  SwitchShape,
+  SwitchSize,
+  SwitchVariant,
+} from '@gild-ui/shared/props/Switch'
 
 const SunIcon = () =>
   h(
@@ -200,32 +205,32 @@ export const WithLabel: Story = {
   args: { children: 'Enable dark mode', color: 'primary' },
 }
 
+// One look, off and on.
+const offAndOn = (variant: SwitchVariant, shape: SwitchShape) => [
+  h(Switch, { variant, shape, color: 'primary', 'aria-label': `${variant} ${shape} off` }),
+  h(Switch, {
+    variant,
+    shape,
+    color: 'primary',
+    checked: true,
+    'aria-label': `${variant} ${shape} on`,
+  }),
+]
+
+// One variant, a pill and rounded.
+const variantRow = (variant: SwitchVariant) =>
+  captionRow(variant, '5rem', 4, () =>
+    (['pill', 'rounded'] as const).map((shape) =>
+      captionRow(shape, '4rem', 2, () => offAndOn(variant, shape))
+    )
+  )
+
 // Each variant, a pill or rounded: off and on.
 export const Variants: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
-        (['outside', 'inside'] as const).map((variant) =>
-          captionRow(variant, '5rem', 4, () =>
-            (['pill', 'rounded'] as const).map((shape) =>
-              captionRow(shape, '4rem', 2, () => [
-                h(Switch, {
-                  variant,
-                  shape,
-                  color: 'primary',
-                  'aria-label': `${variant} ${shape} off`,
-                }),
-                h(Switch, {
-                  variant,
-                  shape,
-                  color: 'primary',
-                  checked: true,
-                  'aria-label': `${variant} ${shape} on`,
-                }),
-              ])
-            )
-          )
-        )
+        (['outside', 'inside'] as const).map(variantRow)
       ),
   }),
 }
@@ -260,36 +265,40 @@ export const Marked: Story = {
 // The moon when off, the sun when on.
 const themeIcons = { icon: () => MoonIcon(), checkedIcon: () => SunIcon() }
 
+type Look = (typeof looks)[number]
+
+// One look at one size, off and on, with icons in the thumb.
+const iconPair = ({ variant, shape, label }: Look, size: SwitchSize) =>
+  h(Flex, { key: size, flexDirection: 'row', alignItems: 'center', gap: 2 }, () =>
+    [false, true].map((isOn) =>
+      h(
+        Switch,
+        {
+          key: String(isOn),
+          variant,
+          shape,
+          size,
+          color: 'primary',
+          checked: isOn,
+          'aria-label': `${label} ${size} theme toggle ${isOn ? 'on' : 'off'}`,
+        },
+        themeIcons
+      )
+    )
+  )
+
+// One look at each size.
+const iconRow = (look: Look) =>
+  captionRow(look.label, '8rem', 3, () =>
+    (['sm', 'md', 'lg'] as const).map((size) => iconPair(look, size))
+  )
+
 // The four looks at each size, off and on, with icons in the thumb.
 export const WithIcons: Story = {
   render: () => ({
     render: () =>
       h(Paper, { p: 2 }, () =>
-        h(Flex, { flexDirection: 'column', gap: 3 }, () =>
-          looks.map(({ variant, shape, label }) =>
-            captionRow(label, '8rem', 3, () =>
-              (['sm', 'md', 'lg'] as const).map((size) =>
-                h(Flex, { key: size, flexDirection: 'row', alignItems: 'center', gap: 2 }, () =>
-                  [false, true].map((isOn) =>
-                    h(
-                      Switch,
-                      {
-                        key: String(isOn),
-                        variant,
-                        shape,
-                        size,
-                        color: 'primary',
-                        checked: isOn,
-                        'aria-label': `${label} ${size} theme toggle ${isOn ? 'on' : 'off'}`,
-                      },
-                      themeIcons
-                    )
-                  )
-                )
-              )
-            )
-          )
-        )
+        h(Flex, { flexDirection: 'column', gap: 3 }, () => looks.map(iconRow))
       ),
   }),
 }
@@ -299,6 +308,51 @@ interface CompareArgs {
   color: SwitchColor
   disabled: boolean
 }
+
+// What every control of a row shares: the value, the size, the colour and whether it is disabled.
+interface CompareLook {
+  checked: boolean
+  size: SwitchSize
+  color: SwitchColor
+  disabled: boolean
+}
+
+// The switches of one variant in a row.
+const compareSwitches = (variant: SwitchVariant, look: CompareLook, toggle: () => void) =>
+  looks
+    .filter((item) => item.variant === variant)
+    .map(({ shape, label }) =>
+      h(Switch, {
+        key: label,
+        ...look,
+        variant,
+        shape,
+        // An outside switch pads its sides by 8px for its thumb: pulled back, so every control stands
+        // 16px from the next.
+        mx: variant === 'outside' ? -1 : 0,
+        'onUpdate:modelValue': toggle,
+        'aria-label': `${label} ${look.size}`,
+      })
+    )
+
+// One row: the inside switches, then the Checkbox and the Radio, then the outside switches.
+const compareRow = (look: CompareLook, toggle: () => void) =>
+  h(Flex, { key: look.size, flexDirection: 'row', alignItems: 'center', gap: 2 }, () => [
+    h(
+      Typography,
+      { variant: 'caption', color: 'secondary', width: '2rem', flexShrink: 0, m: 0 },
+      () => look.size
+    ),
+    ...compareSwitches('inside', look, toggle),
+    h(Checkbox, { ...look, 'onUpdate:modelValue': toggle, 'aria-label': `checkbox ${look.size}` }),
+    h(Radio, {
+      ...look,
+      onClick: toggle,
+      name: `compare-${look.size}`,
+      'aria-label': `radio ${look.size}`,
+    }),
+    ...compareSwitches('outside', look, toggle),
+  ])
 
 // One Checkbox, one Radio and a Switch of each look at each size, sharing one value: a click on any
 // turns them all, the Radio too, which a click cannot uncheck on its own. `checked` is where they start;
@@ -328,55 +382,12 @@ export const ControlsCompare: StoryObj<CompareArgs> = {
       // Each row's controls sit on its middle line, 16px apart.
       return () =>
         h(Flex, { flexDirection: 'column', gap: 3 }, () =>
-          (['sm', 'md', 'lg'] as const).map((size) => {
-            const look = {
-              checked: checked.value,
-              size,
-              color: args.color,
-              disabled: args.disabled,
-            }
-            const switches = (variant: SwitchVariant) =>
-              looks
-                .filter((item) => item.variant === variant)
-                .map(({ shape, label }) =>
-                  h(Switch, {
-                    key: label,
-                    ...look,
-                    variant,
-                    shape,
-                    // An outside switch pads its sides by 8px for its thumb: pulled back, so every
-                    // control stands 16px from the next.
-                    mx: variant === 'outside' ? -1 : 0,
-                    'onUpdate:modelValue': toggle,
-                    'aria-label': `${label} ${size}`,
-                  })
-                )
-            // The inside switches, then the Checkbox and the Radio, then the outside switches.
-            return h(
-              Flex,
-              { key: size, flexDirection: 'row', alignItems: 'center', gap: 2 },
-              () => [
-                h(
-                  Typography,
-                  { variant: 'caption', color: 'secondary', width: '2rem', flexShrink: 0, m: 0 },
-                  () => size
-                ),
-                ...switches('inside'),
-                h(Checkbox, {
-                  ...look,
-                  'onUpdate:modelValue': toggle,
-                  'aria-label': `checkbox ${size}`,
-                }),
-                h(Radio, {
-                  ...look,
-                  onClick: toggle,
-                  name: `compare-${size}`,
-                  'aria-label': `radio ${size}`,
-                }),
-                ...switches('outside'),
-              ]
+          (['sm', 'md', 'lg'] as const).map((size) =>
+            compareRow(
+              { checked: checked.value, size, color: args.color, disabled: args.disabled },
+              toggle
             )
-          })
+          )
         )
     },
   }),

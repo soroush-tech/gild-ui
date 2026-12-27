@@ -103,11 +103,8 @@ class GroupsPlan {
       return { start: object.start! + 1, end: object.end! - 1, text: ` ${properties.join(', ')} ` }
     }
     const separator = this.separatorOf(object)
-    return {
-      start: first.start!,
-      end: first.start!,
-      text: `${properties.join(`,${separator}`)},${separator}`,
-    }
+    const joint = `,${separator}`
+    return { start: first.start!, end: first.start!, text: `${properties.join(joint)}${joint}` }
   }
 
   /** The edit that takes `neutralColor` out of `defaults`, and `defaults` out of the theme when it held nothing else. */
@@ -132,18 +129,22 @@ class GroupsPlan {
     const entries = entriesOf(color)
     if (!components) {
       const separator = this.separatorOf(theme)
+      const indent = `${separator}  `
+      const glue = `,${indent}`
       const object =
         separator === ' '
           ? `{ ${entries.join(', ')} }`
-          : `{${separator}  ${entries.join(`,${separator}  `)},${separator}}`
+          : `{${indent}${entries.join(glue)},${separator}}`
       const written = `components: ${object}`
       // A theme that held only `defaults: { neutralColor }` holds the components in its place.
       if (theme.properties.length === 1 && settings.properties.length === 1) {
         this.edits.push({ start: defaults.start!, end: defaults.end!, text: written })
         return
       }
-      this.edits.push(this.removeNeutral(theme, defaults, settings, neutral))
-      this.edits.push(this.insertFirst(theme, [written]))
+      this.edits.push(
+        this.removeNeutral(theme, defaults, settings, neutral),
+        this.insertFirst(theme, [written])
+      )
       return
     }
     const own = components.value
@@ -155,8 +156,10 @@ class GroupsPlan {
           !NEUTRAL_READERS.some((name) => propertyOf(own, name) === member)
       )
     ) {
-      this.edits.push(this.removeNeutral(theme, defaults, settings, neutral))
-      this.edits.push(this.insertFirst(own, entries))
+      this.edits.push(
+        this.removeNeutral(theme, defaults, settings, neutral),
+        this.insertFirst(own, entries)
+      )
       return
     }
     const detail = `This theme sets defaults.neutralColor, which Gild UI 0.4 took out: Checkbox, Radio, Switch, ToggleButton and ToggleButtonGroup are 'default' unless given a color. Its components may set the five already, so the step did not move it: give them the color by hand, merging into what the theme has - components: { ${entries.join(', ')} } - and take neutralColor out of defaults.`
