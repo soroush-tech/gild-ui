@@ -8,7 +8,6 @@ import type {
   SwitchVariant,
 } from '@gild-ui/shared/props/Switch'
 import {
-  SWITCH_TRACK_EDGE,
   switchColors,
   switchCorners,
   switchMetrics,
@@ -65,26 +64,9 @@ export const switchColorsOf = (
 
 const hidden = { display: 'none' } as const
 
-/**
- * The edge of an unchecked track in a surface of its own (`trackEdge`), so it reads on the same surface:
- * a ring inside it on the web, which moves nothing; a border on a phone, in the checked colour once
- * checked, so the thumb stays where it is. None with no surface chosen.
- */
-const trackEdge = (colors: ReturnType<typeof switchColorsOf>, isChecked: boolean) =>
-  colors.trackEdge === undefined
-    ? {}
-    : {
-        web: { boxShadow: `inset 0 0 0 ${SWITCH_TRACK_EDGE}px ${colors.trackEdge}` },
-        native: {
-          borderWidth: SWITCH_TRACK_EDGE,
-          borderColor: isChecked ? colors.checkedTrack : colors.trackEdge,
-        },
-      }
-
-/** The checked track of the web: its colour, and no edge. */
+/** The checked track of the web: its colour. */
 const checkedTrackOf = (colors: ReturnType<typeof switchColorsOf>) => ({
   backgroundColor: colors.checkedTrack,
-  boxShadow: 'none',
 })
 
 /**
@@ -210,7 +192,6 @@ export const switchTrackStyles: PartStyle = ({
     native: { justifyContent: isChecked ? 'flex-end' : 'flex-start' },
   } as const
   if (variant === 'outside') return { ...layout, height: thumb }
-  const edge = trackEdge(colors, isChecked)
   return {
     ...layout,
     height: trackHeight,
@@ -219,10 +200,9 @@ export const switchTrackStyles: PartStyle = ({
     ...colorFade(variant),
     native: {
       ...layout.native,
-      ...edge.native,
       ...(isChecked && { backgroundColor: colors.checkedTrack }),
     },
-    web: { ...edge.web, ...(corners.web && { borderRadius: corners.web.track }) },
+    web: corners.web && { borderRadius: corners.web.track },
   }
 }
 
@@ -241,7 +221,6 @@ export const switchPillStyles: PartStyle = ({
   const { trackHeight, thumb } = metrics
   const corners = cornersOf(theme, metrics, variant, shape)
   const colors = switchColorsOf(theme, color, bg, fixed)
-  const edge = trackEdge(colors, isChecked)
   return {
     display: 'flex',
     position: 'absolute',
@@ -252,8 +231,8 @@ export const switchPillStyles: PartStyle = ({
     borderRadius: corners.track,
     backgroundColor: colors.track,
     ...colorFade(variant),
-    native: { ...edge.native, ...(isChecked && { backgroundColor: colors.checkedTrack }) },
-    web: { ...edge.web, ...(corners.web && { borderRadius: corners.web.track }) },
+    native: isChecked && { backgroundColor: colors.checkedTrack },
+    web: corners.web && { borderRadius: corners.web.track },
   }
 }
 
@@ -273,12 +252,6 @@ export const switchThumbStyles: PartStyle = ({
   const corners = cornersOf(theme, metrics, variant, shape)
   const colors = switchColorsOf(theme, color, bg, fixed)
   const time = duration(variant)
-  // A phone's inside track lays the thumb out inside its edge: the thumb keeps its place from the
-  // track's outer edge.
-  const inset =
-    variant === 'inside' && colors.trackEdge !== undefined
-      ? thumbStart - SWITCH_TRACK_EDGE
-      : thumbStart
   return {
     display: 'flex',
     width: thumb,
@@ -293,8 +266,6 @@ export const switchThumbStyles: PartStyle = ({
     // No `overflow: 'hidden'` on a phone: iOS draws no shadow outside a view that clips, and a light
     // thumb on a light page is outlined by its shadow alone. Its marks fit inside it.
     native: {
-      marginInlineStart: inset,
-      marginInlineEnd: inset,
       ...(isChecked && { backgroundColor: colors.checkedThumb }),
       ...colorFade(variant),
     },

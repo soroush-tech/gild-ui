@@ -1900,7 +1900,6 @@
     },
     "./styles/Switch": {
       "values": [
-        "SWITCH_TRACK_EDGE",
         "isSwitchToggleKey",
         "switchBaseStyles",
         "switchCheckedThumbStyles",

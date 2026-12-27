@@ -43,7 +43,7 @@ moves toward the end of the track right to left too, turned around with the dire
   track and the thumb fade over the same time; with no driver, or for a user who asked for less motion, it
   moves at once. Its shadow is the platform's (elevation 1).
 - An unchecked track with no `bg` (its own or the theme's) is `control.track`;
-  with one, it is that surface, edged in `control.track` by a 1px border (the thumb drawn in by as much), and its
+  with one, it is that surface, and nothing else; and its
   thumb is `control.thumb`, whatever the color, its cross in `control.track`. Checked, the track is
   `palette[color].dark`, the thumb its `light` and the thumb's check its `contrastText` (`hasFixedTrack`
   and `hasFixedThumb` keep the track or the thumb as they are off, and with the track alone kept the thumb

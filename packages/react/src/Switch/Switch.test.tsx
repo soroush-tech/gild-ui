@@ -349,14 +349,10 @@ describe('Switch', () => {
       expect(rules.some((rule) => rule.style.boxShadow)).toBe(false)
     })
 
-    it('inside variant: edges a track in a surface of its own with a ring of the track colour', () => {
+    it('inside variant: draws a track in a surface of its own as that surface, with no edge', () => {
       const { container } = renderWithTheme(<Switch variant="inside" bg="paper" />)
-      const rules = getStyleRulesFor(container.querySelector('.sw-track')!).filter(
-        (rule) => !rule.selectorText.includes('checked')
-      )
-      expect(rules.map((rule) => rule.style.boxShadow).find(Boolean)).toBe(
-        'inset 0 0 0 1px var(--gild-control-track)'
-      )
+      const rules = getStyleRulesFor(container.querySelector('.sw-track')!)
+      expect(rules.some((rule) => rule.style.boxShadow)).toBe(false)
     })
 
     it("takes the theme's default surface when it sets one", () => {

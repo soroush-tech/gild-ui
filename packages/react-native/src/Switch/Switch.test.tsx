@@ -165,13 +165,11 @@ describe('Switch', () => {
       height: 18,
       borderRadius: 9999,
       backgroundColor: darkTheme.background.paper,
-      // A surface of its own is edged in the track colour, so it reads on the same surface.
-      borderWidth: 1,
-      borderColor: control.track,
     })
+    // A surface of its own, and nothing else: no edge, the thumb at its gap.
+    expect(painted('track').borderWidth).toBeUndefined()
     expect(pill()).toBeUndefined()
-    // Laid out inside the edge, the thumb keeps its place from the outer edge.
-    expect(painted('thumb')).toMatchObject({ width: 14, marginHorizontal: 1 })
+    expect(painted('thumb')).toMatchObject({ width: 14, marginHorizontal: 2 })
     const [start, end] = marksOf()
     // Each in the half the thumb leaves: a thumb wide, from the gap.
     expect(painted(start)).toMatchObject({ start: 2, width: 14, alignItems: 'center' })
@@ -179,7 +177,7 @@ describe('Switch', () => {
     // No color: `default`, checked in its pair as any color.
     press('switch')
     expect(painted('track').backgroundColor).toBe(palette.default.dark)
-    expect(painted('track').borderColor).toBe(palette.default.dark)
+    expect(painted('track').borderColor).toBeUndefined()
     expect(painted('thumb').backgroundColor).toBe(palette.default.light)
   })
 
@@ -299,7 +297,7 @@ describe('Switch', () => {
         (view) =>
           painted(view).left === 0 &&
           painted(view).backgroundColor === darkTheme.background.default &&
-          painted(view).borderWidth === 1
+          painted(view).borderWidth === undefined
       )
     ).toBe(true)
   })

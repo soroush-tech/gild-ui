@@ -56,7 +56,6 @@ describe('the styles of Switch', () => {
   it('colors the track, the thumb and the marks: off from the controls, on from the palette', () => {
     expect(switchColors(theme, 'primary', undefined)).toEqual({
       track: offTrack,
-      trackEdge: undefined,
       checkedTrack: palette.primary.dark,
       trackMark: palette.primary.contrastText,
       trackX: control.thumb,
@@ -80,7 +79,6 @@ describe('the styles of Switch', () => {
     })
     expect(switchColors(theme, 'default', 'paper')).toMatchObject({
       track: darkTheme.background.paper,
-      trackEdge: offTrack,
       // On a surface, the cross is the track colour, which stands out from every surface.
       trackX: offTrack,
       checkedTrack: palette.default.dark,
@@ -97,11 +95,10 @@ describe('the styles of Switch', () => {
     })
     expect(track['&::before']).not.toHaveProperty('boxShadow')
     const themed = createTheme(darkTheme, { defaults: { bg: 'paper' } }) as unknown as StyleTheme
-    expect(switchTrackStyles({ theme: themed, size: 'md' })['&::before']).toMatchObject({
-      backgroundColor: darkTheme.background.paper,
-      // The surface is ringed in the track colour, so it reads on the same surface.
-      boxShadow: `inset 0 0 0 1px ${offTrack}`,
-    })
+    const surfaced = switchTrackStyles({ theme: themed, size: 'md' })['&::before']
+    // A surface of its own, and nothing else: no edge.
+    expect(surfaced).toMatchObject({ backgroundColor: darkTheme.background.paper })
+    expect(surfaced).not.toHaveProperty('boxShadow')
   })
 
   it('draws an inside track as the pill itself', () => {
@@ -112,7 +109,6 @@ describe('the styles of Switch', () => {
       height: '18px',
       borderRadius: '999px',
       backgroundColor: darkTheme.background.default,
-      boxShadow: `inset 0 0 0 1px ${offTrack}`,
     })
   })
 
@@ -138,7 +134,6 @@ describe('the styles of Switch', () => {
     })
     expect(outside['& input:checked ~ .sw-track::before']).toEqual({
       backgroundColor: palette.primary.dark,
-      boxShadow: 'none',
     })
     const inside = switchBaseStyles({
       theme,
@@ -151,7 +146,6 @@ describe('the styles of Switch', () => {
     expect(inside).toMatchObject({ cursor: 'not-allowed', opacity: 0.5 })
     expect(inside['& input:checked ~ .sw-track']).toEqual({
       backgroundColor: palette.default.dark,
-      boxShadow: 'none',
     })
     expect(inside['& input:checked ~ .sw-track .sw-thumb']).toMatchObject({
       backgroundColor: palette.default.light,
@@ -305,6 +299,8 @@ const NON_TEXT = 3
 const SURFACES = ['default', 'primary', 'secondary', 'paper', 'modal'] as const
 
 describe.each([lightTheme, darkTheme])('the contrast of a Switch in $name', (shipped) => {
+  // A track given a surface of its own (`bg`) is that surface and nothing else: off, it reads by its
+  // thumb and the thumb's shadow, so no ratio of its own is held here.
   const surfaceOf = (surface: (typeof SURFACES)[number]) => shipped.background[surface]!
 
   it.each(SURFACES)(
@@ -348,18 +344,6 @@ describe.each([lightTheme, darkTheme])('the contrast of a Switch in $name', (shi
       })
       expect(contrastRatio(checkedThumb, checkedTrack)).toBeGreaterThanOrEqual(NON_TEXT)
       expect(contrastRatio(checkedIcon, checkedThumb)).toBeGreaterThanOrEqual(NON_TEXT)
-    }
-  )
-
-  it.each(SURFACES)(
-    'edges an unchecked track in background.%s with a line that stands out from it',
-    (surface) => {
-      const { track, trackEdge } = switchColors(shipped, 'primary', surface)
-      expect(track).toBe(surfaceOf(surface))
-      expect(trackEdge).toBe(shipped.control.track)
-      expect(contrastRatio(shipped.control.track, surfaceOf(surface))).toBeGreaterThanOrEqual(
-        NON_TEXT
-      )
     }
   )
 })

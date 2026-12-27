@@ -53,7 +53,7 @@ In `lightTheme` and `darkTheme` the `light` thumb holds 3:1 on the `dark` track 
 `hasFixedThumb` and `hasFixedTrack` keep the thumb or the track as they are off (with the track alone
 kept, the thumb is `main`).
 
-In the unchecked state, whatever the `color`, the track is `theme.control.track` (3:1 on every surface of `lightTheme` and `darkTheme`) and the thumb `theme.control.thumb` (3:1 on the track), each marked in the other; or the track is `theme.background[bg]` when `bg` is set, edged by a 1px ring of `theme.control.track` so it reads on that surface.
+In the unchecked state, whatever the `color`, the track is `theme.control.track` (3:1 on every surface of `lightTheme` and `darkTheme`) and the thumb `theme.control.thumb` (3:1 on the track), each marked in the other; or the track is `theme.background[bg]` when `bg` is set, and nothing else.
 
 Default: `"default"`, or the theme's `components.Switch.defaultProps.color`.
 

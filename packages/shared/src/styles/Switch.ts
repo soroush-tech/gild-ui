@@ -156,9 +156,6 @@ export const switchClasses = {
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
 
-/** The width, in pixels, of the edge of an unchecked track drawn in a surface of its own (`bg`). */
-export const SWITCH_TRACK_EDGE = 1
-
 /** What the colors of a switch read of a theme. */
 export type SwitchTheme = Pick<Theme, 'background' | 'palette' | 'control'>
 
@@ -168,16 +165,6 @@ export interface SwitchFixed {
   hasFixedTrack?: boolean
 }
 
-/**
- * The colors of a switch, for each platform to draw: the track off and on, the edge of a track off in a
- * surface of its own, the thumb off and on, the mark drawn on the track when on, and the marks of the
- * thumb. Off, whatever its color, a switch is the controls' `track` and `thumb`, each marked in the
- * other (held at 3:1 on each other, and the `track` on every surface). On, it is its palette color: a
- * `dark` track and a `light` thumb, each marked in `contrastText`, which the palette holds at 4.5:1 on
- * both. `hasFixedThumb` keeps the thumb and its mark as they are off, `hasFixedTrack` the track (the
- * controls' `track`, marked in the controls' `thumb`); with the track alone kept, the thumb is the
- * color's `main`, which shows the colour on the controls' track, its mark in `contrastText`.
- */
 /** A checked thumb: kept as it is off, the color's `main` on a kept track, else its `light`. */
 const checkedThumbOf = (
   hasFixedThumb: boolean,
@@ -190,6 +177,16 @@ const checkedThumbOf = (
   return hasFixedTrack ? main : light
 }
 
+/**
+ * The colors of a switch, for each platform to draw: the track off and on, the thumb off and on, the
+ * mark drawn on the track when on, and the marks of the thumb. Off, whatever its color, a switch is the
+ * controls' `track` and `thumb`, each marked in the other (held at 3:1 on each other, and the `track` on
+ * every surface), or the surface `bg` names, with no edge. On, it is its palette color: a `dark` track
+ * and a `light` thumb, each marked in `contrastText`, which the palette holds at 4.5:1 on both.
+ * `hasFixedThumb` keeps the thumb and its mark as they are off, `hasFixedTrack` the track (the controls'
+ * `track`, marked in the controls' `thumb`); with the track alone kept, the thumb is the color's `main`,
+ * which shows the colour on the controls' track, its mark in `contrastText`.
+ */
 export const switchColors = (
   theme: SwitchTheme,
   color: SwitchColor,
@@ -199,10 +196,9 @@ export const switchColors = (
   const { main, light, dark, contrastText } = theme.palette[color]
   // With no surface chosen (the prop, or the theme's default), an unchecked track is the controls'
   // `track` - not the text colour, which a brand theme may tint. With a surface chosen the track is that
-  // surface, which vanishes on the same surface: its edge is the `track`.
+  // surface, and nothing else.
   return {
     track: bg ? theme.background[bg] : theme.control.track,
-    trackEdge: bg ? theme.control.track : undefined,
     checkedTrack: hasFixedTrack ? theme.control.track : dark,
     trackMark: hasFixedTrack ? theme.control.thumb : contrastText,
     // The cross on a track off: the thumb's colour on the `track`, the `track` on a surface.
@@ -240,8 +236,6 @@ export const switchTrackStyles = ({
   bg = theme.defaults?.bg,
 }: SwitchTrackStyleProps) => {
   const trackBg = bg ? theme.background[bg] : theme.control.track
-  // A track in a surface of its own is ringed in the `track`, inside its edge, which moves nothing.
-  const edge = bg && { boxShadow: `inset 0 0 0 ${px(SWITCH_TRACK_EDGE)} ${theme.control.track}` }
   const metrics = switchMetrics(size, variant)
   const corners = switchCorners(switchRadius(theme), metrics, variant, shape)
   if (variant === 'outside') {
@@ -263,7 +257,6 @@ export const switchTrackStyles = ({
         transform: 'translateY(-50%)',
         borderRadius: corners.track,
         backgroundColor: trackBg,
-        ...edge,
         ...transition({ property: 'background-color', duration: 150, easing: 'ease' }),
       },
     }
@@ -278,7 +271,6 @@ export const switchTrackStyles = ({
     height: px(metrics.trackHeight),
     borderRadius: corners.track,
     backgroundColor: trackBg,
-    ...edge,
     ...transition({ property: 'background-color', duration: 300, easing: 'ease' }),
   }
 }
@@ -402,11 +394,7 @@ export const switchBaseStyles = ({
     ...(disabled && { opacity: 0.5 }),
     ...(variant === 'outside'
       ? {
-          // A checked track is its colour alone: the edge of an unchecked one in a surface goes.
-          '& input:checked ~ .sw-track::before': {
-            backgroundColor: colors.checkedTrack,
-            boxShadow: 'none',
-          },
+          '& input:checked ~ .sw-track::before': { backgroundColor: colors.checkedTrack },
           '&:has(input:focus-visible) .sw-track::before': {
             outline: `2px solid ${focusRing}`,
             outlineOffset: '2px',
@@ -414,10 +402,7 @@ export const switchBaseStyles = ({
           },
         }
       : {
-          '& input:checked ~ .sw-track': {
-            backgroundColor: colors.checkedTrack,
-            boxShadow: 'none',
-          },
+          '& input:checked ~ .sw-track': { backgroundColor: colors.checkedTrack },
           '&:has(input:focus-visible) .sw-track': {
             outline: `2px solid ${focusRing}`,
             outlineOffset: '2px',

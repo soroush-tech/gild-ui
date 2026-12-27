@@ -113,16 +113,13 @@ describe('Switch', () => {
     )
   })
 
-  it("draws an unchecked track in the controls' track colour, edged in it in a surface", () => {
+  it("draws an unchecked track in the controls' track colour, or its surface, with no edge", () => {
     mountComponent(Switch, { variant: 'inside' })
     expect(rulesOf(track())).toContain('background-color:var(--gild-control-track)')
-    expect(rulesOf(track())).not.toContain('box-shadow:inset')
     document.body.innerHTML = ''
     mountComponent(Switch, { variant: 'inside', bg: 'paper' })
     expect(rulesOf(track())).toContain('background-color:var(--gild-background-paper)')
-    expect(rulesOf(track())).toContain('box-shadow:inset 0 0 0 1px var(--gild-control-track)')
-    // Checked, the track is its colour alone.
-    expect(css()).toMatch(/input:checked ~ \.sw-track\{[^}]*box-shadow:none/)
+    expect(css()).not.toContain('box-shadow:inset')
   })
 
   it('draws a checked switch with no color in palette.default: a dark track, a light thumb', () => {
