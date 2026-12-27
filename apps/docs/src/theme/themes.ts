@@ -142,7 +142,7 @@ const lightTheme = createTheme(baseTheme, {
     font: baseTheme.fonts.mono,
   },
   shadows: lightShadows,
-  control: { color: lightSurface[900], track: lightSurface[850], thumb: neutral[100] },
+  control: { track: lightSurface[850], thumb: neutral[100] },
 })
 
 const darkTheme = createTheme(baseTheme, {
@@ -247,7 +247,7 @@ const darkTheme = createTheme(baseTheme, {
     font: baseTheme.fonts.mono,
   },
   shadows: darkShadows,
-  control: { color: kineticSurface[300], track: neutral[700], thumb: neutral[100] },
+  control: { track: neutral[700], thumb: neutral[100] },
 })
 
 const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)

@@ -16,9 +16,12 @@ export interface CheckboxOwnProps extends SpaceProps {
   defaultChecked?: boolean
   /** Disables the checkbox. */
   disabled?: boolean
-  /** Stroke/fill color. `'default'` resolves to `theme.text.secondary`. Default: `'default'`. */
+  /**
+   * The palette color of a checked or indeterminate box: filled in its `main`, marked in its
+   * `contrastText`. Unchecked, the box is `theme.control.track`. Default: `'default'`.
+   */
   color?: CheckboxColor
-  /** Text color of the label, resolves against `theme.text`. Default: the control's `FormControl` or `Form` `textColor`, else the control's color. */
+  /** Text color of the label, resolves against `theme.text`. Default: the control's `FormControl` or `Form` `textColor`, else the text around it. */
   textColor?: keyof Theme['text']
   /** Icon size. Default: `'medium'`. */
   size?: CheckboxSize
@@ -34,8 +37,10 @@ export interface CheckboxOwnProps extends SpaceProps {
   value?: string | number | readonly string[]
 }
 
-/** The resolved props Checkbox's styled elements receive - what `ownerState` exposes. */
-export type CheckboxOwnerState = Record<string, unknown>
+/** The defaults a theme may set for every `Checkbox`. */
+export interface CheckboxOwnerState {
+  color?: CheckboxColor
+}
 
 /** The slots of Checkbox a theme can style with `styleOverrides`. */
 export type CheckboxSlot = 'root' | 'input' | 'icon' | 'label'

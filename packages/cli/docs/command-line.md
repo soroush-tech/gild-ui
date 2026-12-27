@@ -854,7 +854,8 @@ rewrote one, adds `@gild-ui/next` at `0.4.0` to package.json, in the section and
 `@gild-ui/react`.
 
 `lightTheme` and `darkTheme` of 0.4 carry neutrals made for their own surfaces: `control`, which
-Checkbox, Radio and Switch draw their label and lines in (and a Switch that is off its track), and
+an unchecked Checkbox and Radio and the label of all three are drawn in (and a Switch that is off its
+track and thumb), and
 `palette.default`, which text and icons in the neutral color are drawn in. A theme on one of them that
 is the other scheme - a light theme on `darkTheme`, as `migrate` writes every light theme of
 `@soroush.tech/design-system` 2.x - takes both for the other scheme's surfaces: a Switch's label drawn
@@ -877,8 +878,7 @@ export const light = createTheme(darkTheme, {
 
 `darkTheme`'s in a dark theme on `lightTheme`, and `palette` only where the theme sets none
 (`createTheme` merges it into its base's). It imports the theme of the scheme from
-`@gild-ui/core/theme` where the file does not. To keep the look of 0.3 on the selection controls, give
-`control` the theme's `text.secondary` as its `color` afterwards.
+`@gild-ui/core/theme` where the file does not.
 
 What it reports, with the file and the line:
 
@@ -924,17 +924,17 @@ What it reports, with the file and the line:
   `styleOverrides.secondaryAction` of `Tab` are `contextMenuButton`.
 - **The theme group `switch`** (`SEL-001`): the group of a literal theme given to `createTheme`,
   `defineThemes` or a platform's `defineTheme`, a read of `theme.switch.thumb`, and the type `ThemeSwitch`
-  of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `control`, one
-  group for Checkbox, Radio and Switch: rename it (`thumb` keeps its name, `ThemeSwitch` is
-  `ThemeControl`), and in a theme built on `baseTheme` add `color`, the neutral color the three
-  draw with no color of their own - the theme's `text.secondary` keeps the look of 0.3, which drew them in
-  it, and its `palette.default.main` matches `lightTheme` and `darkTheme` - and `track`, the track of a
-  switch that is off: a color that stands out at 3:1 from every surface of the theme, with the thumb at
-  3:1 on it, and apart from the track of a checked switch, as `lightTheme`'s and `darkTheme`'s are.
+  of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `control`
+  (`{ track, thumb }`), one group for Checkbox, Radio and Switch when they are off or unchecked, whatever
+  their color (on or checked, they are drawn in their palette color):
+  rename it (`thumb` keeps its name, `ThemeSwitch` is `ThemeControl`), and in a theme built on
+  `baseTheme` add `track`, the track of a switch that is off and the line of an unchecked checkbox and
+  radio: a color that stands out at 3:1 from every surface of the theme, with the thumb at 3:1 on it, as
+  `lightTheme`'s and `darkTheme`'s are.
 - **A theme's own `palette.default` that does not read as text** (`PAL-001`). 0.4 made `palette.default`
   a color that reads as text: a component whose color is `'default'` (given, or the theme's
   `defaults.color`) draws its text and icons in it - an outlined or a text Button, a MenuItem, the value
-  of a field, a selected Tab, and Checkbox, Radio and Switch given `color="default"`. A theme that
+  of a field, a selected Tab, and a checked Checkbox, Radio or Switch, `default` unless given a color. A theme that
   sets its own keeps it, and the surface tone of 0.3 (`#C4C4C4` on a light page) reads at 1.5:1. The step
   measures a `main` written as a hex color, in a literal theme given to `createTheme`, `defineThemes` or a
   platform's `defineTheme`, on the theme's `background.default` and `background.paper` - its own where it
@@ -947,13 +947,12 @@ What it reports, with the file and the line:
 - **`color="default"` on a Checkbox, Radio or Switch** (`CTRL-001`): the attribute of an element of
   `@gild-ui/react`, `@gild-ui/react-native` or `@gild-ui/react-hybrid`, and of a tag of a template of
   `@gild-ui/vue` (`color="default"`, `:color="'default'"`). 0.4 draws it in `palette.default`, as any
-  palette color, where 0.3 drew it in `text.secondary`. To keep the look of 0.3, drop `color` and set the
-  theme's `control.color` to its `text.secondary`; to take `palette.default`, leave it.
+  palette color, where 0.3 drew it in `text.secondary`: checked or on in `palette.default`, and unchecked or off, whatever the color, in `control.track` and `control.thumb`. It is
+  their color when none is given, so it can go.
 - **A theme on the other scheme's theme that the step cannot give its scheme's neutrals** (`SCHEME-001`),
   one report a group: a theme with a spread of your own, which may set it; a `palette` of its own with no
   `default`; a group `switch`, which becomes its `control` (`SEL-001`); or a file whose code
-  names `lightTheme` (or `darkTheme`) itself. Set `control: lightTheme.control` (its
-  `color` the theme's `text.secondary` to keep the look of 0.3) and
+  names `lightTheme` (or `darkTheme`) itself. Set `control: lightTheme.control` and
   `palette: { ...its palette, default: lightTheme.palette.default }` - `darkTheme`'s in a dark theme.
   Reported the same, and never edited: **a theme on another theme of your app whose scheme differs** - a
   `colorScheme` literal of its own that is not the scheme its base comes to - with no `control` or

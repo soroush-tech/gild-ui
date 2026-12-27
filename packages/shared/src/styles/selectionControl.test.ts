@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createTheme } from '@gild-ui/core/theme'
 import { darkTheme, type StyleTheme } from '../theme/themes'
 import {
-  selectionColor,
-  selectionColorStyles,
   selectionIconShouldForwardProp,
   selectionIconStyles,
   selectionInputStyles,
@@ -34,22 +31,5 @@ describe('the styles Checkbox, Radio and Switch share', () => {
     })
     expect(selectionLabelStyles({ theme })).toEqual({})
     expect(selectionLabelShouldForwardProp('textColor')).toBe(false)
-  })
-
-  it("is the theme's control.color with no color, else the palette main; the theme picks the neutral", () => {
-    expect(selectionColor(theme)).toBe(darkTheme.control.color)
-    // `default` is a palette color as any other: a theme's own neutral for the three is apart from it.
-    const own = createTheme(darkTheme, {
-      control: { color: darkTheme.palette.info.main },
-    }) as unknown as StyleTheme
-    expect(selectionColor(own)).toBe(darkTheme.palette.info.main)
-    expect(selectionColor(own, 'default')).toBe(darkTheme.palette.default.main)
-    expect(selectionColorStyles({ theme, color: 'success' })).toEqual({
-      color: darkTheme.palette.success.main,
-    })
-    const themed = createTheme(darkTheme, {
-      defaults: { neutralColor: 'primary' },
-    }) as unknown as StyleTheme
-    expect(selectionColor(themed)).toBe(darkTheme.palette.primary.main)
   })
 })

@@ -15,6 +15,7 @@ import {
 import { styled } from '../styled'
 import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
+import { useDefaultProps } from '../useDefaultProps'
 import { useFormControl } from '../FormControl/useFormControl'
 import { isEventChecked, splitControlAttributes, useControlInput } from './selectionControl'
 import type { CheckboxEmits, CheckboxProps, CheckboxSlots } from './Checkbox.types'
@@ -45,8 +46,8 @@ const CheckedIcon = () =>
   h('svg', { viewBox: '0 0 18 18', width: '1em', height: '1em', 'aria-hidden': 'true' }, [
     h('rect', { width: '18', height: '18', rx: '3', fill: 'currentColor' }),
     h('path', {
+      class: checkboxIconClasses.mark,
       d: 'M4.5 9L7.5 12L13.5 6',
-      stroke: 'white',
       'stroke-width': '1.8',
       'stroke-linecap': 'round',
       'stroke-linejoin': 'round',
@@ -57,7 +58,14 @@ const CheckedIcon = () =>
 const IndeterminateIcon = () =>
   h('svg', { viewBox: '0 0 18 18', width: '1em', height: '1em', 'aria-hidden': 'true' }, [
     h('rect', { width: '18', height: '18', rx: '3', fill: 'currentColor' }),
-    h('rect', { x: '4.5', y: '8.1', width: '9', height: '1.8', rx: '0.9', fill: 'white' }),
+    h('rect', {
+      class: checkboxIconClasses.mark,
+      x: '4.5',
+      y: '8.1',
+      width: '9',
+      height: '1.8',
+      rx: '0.9',
+    }),
   ])
 
 // ─── Styled sub-components ────────────────────────────────────────────────────
@@ -105,7 +113,8 @@ export const Checkbox = defineComponent<
 >(
   (props, { attrs, emit, slots }) => {
     // Resolve form-field props through context (Form -> FormControl -> explicit). `color` is
-    // resolved separately to keep Checkbox's own `'default'` domain; `error` has no visual here.
+    // resolved after them: the theme's `defaultProps`, else `'default'`; `error` has no visual here.
+    const defaults = useDefaultProps('Checkbox')
     const field = useFormControl(() => ({
       id: props.id,
       disabled: props.disabled,
@@ -137,7 +146,7 @@ export const Checkbox = defineComponent<
       return h(
         CheckboxRoot,
         {
-          color: props.color ?? fc.color,
+          color: props.color ?? fc.color ?? defaults.value.color ?? 'default',
           size: fc.size,
           disabled: fc.disabled,
           fullWidth: fc.fullWidth,

@@ -9,7 +9,7 @@ import { FormLabel } from '../FormLabel'
 import { View } from '../View'
 import { Radio } from '.'
 
-const { palette, text } = darkTheme
+const { palette, text, control } = darkTheme
 const hex = (color: string) => color.toLowerCase()
 const { padded } = StyleSheet.create({ padded: { paddingTop: 6 } })
 
@@ -147,7 +147,7 @@ describe('Radio', () => {
     expect(platform.painted('icon').width).toBe(16)
   })
 
-  it('draws its label in the field text color, else in its own color', () => {
+  it("draws its label in the field text color, else in the theme's, whatever its color", () => {
     renderThemed(
       <>
         <Radio color="success" slotProps={{ label: { 'data-testid': 'own' } }}>
@@ -158,8 +158,31 @@ describe('Radio', () => {
         </Radio>
       </>
     )
-    expect(platform.painted('own').color).toBe(hex(palette.success.main))
+    expect(platform.painted('own').color).toBe(hex(text.initial))
     expect(platform.painted('text').color).toBe(hex(text.warning))
+  })
+
+  it('gives a custom icon on the web control.track unchecked, and its palette color chosen', () => {
+    renderThemed(<Radio color="success" {...icons('pear')} />)
+    platform.select({
+      web: () => {
+        expect(platform.painted('pear-off').color).toBe(hex(control.track))
+        expect(platform.painted('pear-on').color).toBe(hex(palette.success.main))
+      },
+      // A phone's view inherits no color: its drawings are given theirs.
+      native: () => {},
+    })()
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    renderThemed(<Radio checked {...icons('fig')} />, {
+      ...darkTheme,
+      components: { Radio: { defaultProps: { color: 'info' } } },
+    })
+    platform.select({
+      web: () => expect(platform.painted('fig-on').color).toBe(hex(palette.info.main)),
+      native: () => expect(isShown('fig-on')).toBe(true),
+    })()
   })
 
   it('takes `style` on its root, and the style props', () => {

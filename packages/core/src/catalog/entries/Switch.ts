@@ -22,6 +22,8 @@ export const switchCatalog = defineCatalogEntry({
     color: { scale: 'palette', default: 'default' },
     bg: { scale: 'background', default: 'default' },
     size: { scale: 'sizes', default: 'md' },
+    hasFixedThumb: { values: [true, false], default: false },
+    hasFixedTrack: { values: [true, false], default: false },
     marked: { values: [true, false], default: false },
     edge: { values: switchEdgeValues, default: false },
     disabled: { values: [true, false], default: false },

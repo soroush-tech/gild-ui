@@ -6,7 +6,6 @@ import type { SwitchColor, SwitchEdge, SwitchSize, SwitchVariant } from '../prop
 import type { StyleTheme, Theme } from '../theme/themes'
 
 export {
-  selectionColorStyles as switchColorStyles,
   selectionInputStyles as switchInputStyles,
   selectionLabelShouldForwardProp as switchLabelShouldForwardProp,
   selectionLabelStyles as switchLabelStyles,
@@ -73,61 +72,57 @@ export const switchClasses = {
 export const SWITCH_TRACK_EDGE = 1
 
 /** What the colors of a switch read of a theme. */
-export type SwitchTheme = Pick<Theme, 'background' | 'palette' | 'control' | 'defaults'>
+export type SwitchTheme = Pick<Theme, 'background' | 'palette' | 'control'>
 
-/**
- * What a switch is checked in: its color's `dark` track, `main` thumb and `contrastText` marks - its own
- * `color`, else the theme's `defaults.neutralColor`. With neither, the selection controls' neutral
- * group, as a Checkbox and a Radio: a track of `control.color`, marked in `background.paper`
- * (the group's colour reads at 4.5:1 on every surface, so a surface reads on it), and a thumb in the
- * neutral's text colour, `palette.default.contrastText`, marked in `palette.default.main` - the pair
- * the palette holds at 4.5:1. `control.thumb`, light in both themes, would vanish on the dark theme's
- * light grey track. The web's theme is CSS variables, one class for every theme, so a mark is a token, never
- * a colour chosen by measuring.
- */
-const checkedColors = (theme: SwitchTheme, color: SwitchColor | undefined) => {
-  const resolved = color ?? theme.defaults?.neutralColor
-  if (resolved === undefined) {
-    return {
-      checkedTrack: theme.control.color,
-      trackMark: theme.background.paper,
-      checkedThumb: theme.palette.default.contrastText,
-      checkedIcon: theme.palette.default.main,
-    }
-  }
-  const palette = theme.palette[resolved]
-  return {
-    checkedTrack: palette.dark,
-    trackMark: palette.contrastText,
-    checkedThumb: palette.main,
-    checkedIcon: palette.contrastText,
-  }
+/** What a switch keeps as it is off when it is on: its thumb, its track, or both. */
+export interface SwitchFixed {
+  hasFixedThumb?: boolean
+  hasFixedTrack?: boolean
 }
 
 /**
  * The colors of a switch, for each platform to draw: the track off and on, the edge of a track off in a
  * surface of its own, the thumb off and on, the mark drawn on the track when on, and the marks of the
- * thumb.
+ * thumb. Off, whatever its color, a switch is the controls' `track` and `thumb`, each marked in the
+ * other (held at 3:1 on each other, and the `track` on every surface). On, it is its palette color: a
+ * `dark` track and a `light` thumb, each marked in `contrastText`, which the palette holds at 4.5:1 on
+ * both. `hasFixedThumb` keeps the thumb and its mark as they are off, `hasFixedTrack` the track (the
+ * controls' `track`, marked in the controls' `thumb`); with the track alone kept, the thumb is the
+ * color's `main`, which shows the colour on the controls' track, its mark in `contrastText`.
  */
+/** A checked thumb: kept as it is off, the color's `main` on a kept track, else its `light`. */
+const checkedThumbOf = (
+  hasFixedThumb: boolean,
+  hasFixedTrack: boolean,
+  thumb: string,
+  main: string,
+  light: string
+) => {
+  if (hasFixedThumb) return thumb
+  return hasFixedTrack ? main : light
+}
+
 export const switchColors = (
   theme: SwitchTheme,
-  color: SwitchColor | undefined,
-  bg: keyof Theme['background'] | undefined
+  color: SwitchColor,
+  bg: keyof Theme['background'] | undefined,
+  { hasFixedThumb = false, hasFixedTrack = false }: SwitchFixed = {}
 ) => {
+  const { main, light, dark, contrastText } = theme.palette[color]
   // With no surface chosen (the prop, or the theme's default), an unchecked track is the controls'
   // `track` - not the text colour, which a brand theme may tint. With a surface chosen the track is that
   // surface, which vanishes on the same surface: its edge is the `track`.
-  const { checkedTrack, trackMark, checkedThumb, checkedIcon } = checkedColors(theme, color)
   return {
     track: bg ? theme.background[bg] : theme.control.track,
     trackEdge: bg ? theme.control.track : undefined,
-    checkedTrack,
-    trackMark,
-    trackX: theme.palette.default.contrastText,
+    checkedTrack: hasFixedTrack ? theme.control.track : dark,
+    trackMark: hasFixedTrack ? theme.control.thumb : contrastText,
+    // The cross on a track off: the thumb's colour on the `track`, the `track` on a surface.
+    trackX: bg ? theme.control.track : theme.control.thumb,
     thumb: theme.control.thumb,
-    checkedThumb,
-    icon: theme.palette.default.contrastText,
-    checkedIcon,
+    checkedThumb: checkedThumbOf(hasFixedThumb, hasFixedTrack, theme.control.thumb, main, light),
+    icon: theme.control.track,
+    checkedIcon: hasFixedThumb ? theme.control.track : contrastText,
   }
 }
 
@@ -235,9 +230,9 @@ export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchTh
 // ─── Root ─────────────────────────────────────────────────────────────────────
 
 /** What the root's styles read. */
-export interface SwitchStyleProps {
+export interface SwitchStyleProps extends SwitchFixed {
   theme: StyleTheme
-  color?: SwitchColor
+  color: SwitchColor
   size: SwitchSize
   variant?: SwitchVariant
   disabled?: boolean
@@ -247,6 +242,8 @@ export interface SwitchStyleProps {
 export const switchShouldForwardProp = createShouldForwardProp([
   ...props,
   'color',
+  'hasFixedThumb',
+  'hasFixedTrack',
   'size',
   'variant',
   'disabled',
@@ -259,9 +256,11 @@ export const switchBaseStyles = ({
   variant = 'outside',
   theme,
   color,
+  hasFixedThumb,
+  hasFixedTrack,
 }: SwitchStyleProps) => {
   const focusRing = theme.palette[themeDefault(theme, 'color', 'primary')].main
-  const colors = switchColors(theme, color, undefined)
+  const colors = switchColors(theme, color, undefined, { hasFixedThumb, hasFixedTrack })
   const thumbTranslate = px(switchMetrics(size, variant).translate)
   const gap = theme?.space?.[1]
 

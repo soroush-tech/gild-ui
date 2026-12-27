@@ -5,11 +5,12 @@ import {
   checkboxShouldForwardProp,
   checkboxState,
 } from '@gild-ui/shared/styles/Checkbox'
-import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
+import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { useFormControl } from '@gild-ui/react-core/FormControl'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type {
   CheckboxColor,
   CheckboxProps,
@@ -30,10 +31,10 @@ import { CheckMark } from './marks'
 // screen reader (`role="checkbox"`, `aria-checked`, `'mixed'` when indeterminate), a row of its box and
 // its label. A phone has no `<input>`: the Pressable is the element with the role, so the `data-*` and
 // `aria-*` attributes and `slotProps.input`'s go to it, and its state is the component's - `checked`
-// when given, else its own from `defaultChecked`. The box is drawn with views in the control's color
-// (a frame; filled, with a check or a dash); `icon` and `checkedIcon` take the place of the drawing of
-// their state. The label is a `Text` in the field's text color, else the control's: a phone's text does
-// not inherit it. `name`, `value` and `required` have no form to go to: `name`, `value` and `id` reach
+// when given, else its own from `defaultChecked`. The box is drawn with views: a frame in the controls'
+// track; filled in its palette color's `main`, with a check or a dash in its `contrastText`; `icon` and
+// `checkedIcon` take the place of the drawing of their state. The label is a `Text` in the field's text
+// color, else the theme's: a phone's text does not inherit it. `name`, `value` and `required` have no form to go to: `name`, `value` and `id` reach
 // `onChange` as `event.target`. A phone has no `aria-describedby`; the focus ring and the transition
 // have no phone form.
 
@@ -42,7 +43,7 @@ const CheckboxRoot = styled('button', {
   label: 'Checkbox',
   shouldForwardProp: controlRootShouldForwardProp(checkboxShouldForwardProp),
   systemProps: [space],
-})<{ color?: CheckboxColor; size: CheckboxSize; disabled: boolean; fullWidth: boolean }>(
+})<{ color: CheckboxColor; size: CheckboxSize; disabled: boolean; fullWidth: boolean }>(
   controlRootStyles
 )
 
@@ -57,10 +58,13 @@ const CheckboxLabel = styled('span', {
   shouldForwardProp: controlLabelShouldForwardProp,
 })(controlLabelStyles)
 
+/** The drawings keep their own props off the platform view. */
+const isViewProp = (prop: string) => prop !== 'tone' && prop !== 'filled'
+
 /** The frame of an unchecked box, or the filled box of a checked or indeterminate one. */
 const Box = styled('div', {
   label: 'CheckboxBox',
-  shouldForwardProp: (prop) => prop !== 'tone' && prop !== 'filled',
+  shouldForwardProp: isViewProp,
 })(({ tone, filled }: { tone: string; filled: boolean }) =>
   filled
     ? {
@@ -74,12 +78,15 @@ const Box = styled('div', {
     : { width: '84%', height: '84%', borderRadius: 2.5, borderWidth: 1.5, borderColor: tone }
 )
 
-const Dash = styled('div', { label: 'CheckboxDash' })({
+const Dash = styled('div', {
+  label: 'CheckboxDash',
+  shouldForwardProp: isViewProp,
+})(({ tone }: { tone: string }) => ({
   width: '50%',
   height: 2,
   borderRadius: 1,
-  backgroundColor: 'white',
-})
+  backgroundColor: tone,
+}))
 
 /**
  * @description A checkbox: its box, checked, unchecked or indeterminate, and its label. Its field's
@@ -123,10 +130,12 @@ export function Checkbox({
     textColor: textColorProp,
   })
   const { id, disabled, size, fullWidth } = fc
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Checkbox')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
   const [checked, setChecked] = useChecked(checkedProp, defaultChecked)
   const state = checkboxState(checked, indeterminate)
-  const tone = selectionColor(theme, color)
+  // Unchecked, the box in the controls' track; checked, filled in the palette color's pair.
+  const { main, contrastText } = theme.palette[color]
   const { style: _inputStyle, className: _inputClass, ...inputAttributes } = slotProps?.input ?? {}
 
   const toggle = (press: object) => {
@@ -135,17 +144,17 @@ export function Checkbox({
     onChange?.(changeEvent(press, { checked: next, name, value, id }))
   }
 
-  let drawing = icon ?? <Box tone={tone} filled={false} />
+  let drawing = icon ?? <Box tone={theme.control.track} filled={false} />
   if (state === 'checked')
     drawing = checkedIcon ?? (
-      <Box tone={tone} filled>
-        <CheckMark tone="white" />
+      <Box tone={main} filled>
+        <CheckMark tone={contrastText} />
       </Box>
     )
   if (state === 'indeterminate')
     drawing = (
-      <Box tone={tone} filled>
-        <Dash />
+      <Box tone={main} filled>
+        <Dash tone={contrastText} />
       </Box>
     )
 
@@ -169,7 +178,7 @@ export function Checkbox({
       </CheckboxIcon>
       {children != null && (
         <CheckboxLabel
-          tone={fc.textColor ? theme.text[fc.textColor] : tone}
+          tone={theme.text[fc.textColor ?? themeDefault(theme, 'textColor', 'initial')]}
           {...mergeOverrides(slotProps?.label)}
         >
           {children}

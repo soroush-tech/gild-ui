@@ -39,13 +39,10 @@ describe('reportControl', () => {
     expect(first.kind === 'report' && first.message).toMatch(
       /^\[SEL-001\] A theme sets the group `switch` here\. .*control.*The guide: /
     )
-    // A theme on baseTheme keeps the look of 0.3 with text.secondary, or takes the shipped themes' grey.
+    // The group's keys, and what a theme on baseTheme adds: the track, a color of its own.
+    expect(first.kind === 'report' && first.message).toContain('`control` (`{ track, thumb }`)')
     expect(first.kind === 'report' && first.message).toContain(
-      "to keep the look of 0.3, which drew them in text.secondary, set it to the theme's text.secondary; to match lightTheme and darkTheme, to its palette.default.main"
-    )
-    // And it sets the track of a switch that is off, a color of its own.
-    expect(first.kind === 'report' && first.message).toContain(
-      'and `track`, the track of a switch that is off: a color that stands out at 3:1 from every surface'
+      'add `track`, the track of a switch that is off and the line of an unchecked checkbox and radio: a color that stands out at 3:1 from every surface'
     )
   })
 

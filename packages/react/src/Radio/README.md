@@ -26,7 +26,7 @@ Default: `false`.
 
 ### `color`
 
-Stroke/fill color of the radio icon.
+Color of the radio icon when chosen.
 
 | Token         | Dark source                  | Light source                 |
 | ------------- | ---------------------------- | ---------------------------- |
@@ -38,16 +38,17 @@ Stroke/fill color of the radio icon.
 | `"info"`      | `cyberCyan[500]`             | `cyberCyan[800]`             |
 | `"warning"`   | `solarAmber[400]`            | `solarAmber[500]`            |
 
-With no `color` (and no `defaults.neutralColor` in the theme) the radio is drawn in the theme's
-neutral color for Checkbox, Radio and Switch, `theme.control.color` - its icon and its label.
+Chosen, the ring and its dot are `theme.palette[color].main`. Unchecked, whatever the `color`, the ring is
+`theme.control.track`, the colour of every selection control that is off (3:1 on every surface of
+`lightTheme` and `darkTheme`).
 
-Default: none - `theme.control.color`.
+Default: `"default"`, or the theme's `components.Radio.defaultProps.color`.
 
 ---
 
 ### `textColor`
 
-Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the control's `color` - so a field's text color reaches the label while the radio's mark keeps its own color. Its own slot, `label`, in `theme.components.Radio`.
+Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the text around it - so a field's text color reaches the label while the radio's mark keeps its own color. Its own slot, `label`, in `theme.components.Radio`.
 
 ---
 

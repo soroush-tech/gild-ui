@@ -1,7 +1,6 @@
 'use client'
 
 import { useContext, type MouseEvent } from 'react'
-import { themeDefault } from '@gild-ui/core/theme'
 import {
   toggleButtonColors,
   toggleButtonShouldForwardProp,
@@ -11,6 +10,7 @@ import { ButtonFrame } from '#src/Button/ButtonFrame'
 import { ButtonRoot } from '#src/Button/buttonParts'
 import { ButtonGroupContext } from '#src/ButtonGroup/ButtonGroupContext'
 import { alpha, useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
 import { styled } from '#src/style/styled'
 import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
 import { toggleButtonStyles, type ToggleButtonStyleProps } from '../ToggleButton.styles'
@@ -42,7 +42,8 @@ export function ToggleButton({
   const buttonGroup = useContext(ButtonGroupContext)
   const theme = useTheme()
   const selected = isSelected ?? isToggleValueSelected(value, group.value)
-  const resolvedColor = color ?? buttonGroup.color ?? themeDefault(theme, 'neutralColor', 'default')
+  const dp = useDefaultProps('ToggleButton')
+  const resolvedColor = color ?? buttonGroup.color ?? dp.color ?? 'default'
   // The colour of its text and icons on a phone; the shared colours read the theme's colours alone.
   const { text } = toggleButtonColors(theme, resolvedColor, selected, alpha)
 

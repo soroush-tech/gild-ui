@@ -66,18 +66,40 @@ export const Default: Story = {
   args: { color: 'default', size: 'md', variant: 'outside', 'aria-label': 'Toggle' },
 }
 
+// The controls of `Colors`: every colour is drawn, so it has no `color` of its own.
+const colorsControls = ['hasFixedThumb', 'hasFixedTrack', 'size', 'variant', 'disabled', 'bg']
+
+// Each colour off and on, with the story's controls.
+const ColorRows = (args: Story['args']) => (
+  <Flex flexDirection="column" gap={2}>
+    {switchColorTokens.map((color) => (
+      <Flex key={color} flexDirection="row" alignItems="center" gap={3}>
+        <Typography variant="caption" color="secondary" width="6rem" flexShrink={0} m={0}>
+          {color}
+        </Typography>
+        <Switch {...args} color={color} aria-label={`${color} off`} />
+        <Switch {...args} color={color} checked onChange={() => {}} aria-label={`${color} on`} />
+      </Flex>
+    ))}
+  </Flex>
+)
+
+// The same rows on the page and on a paper surface, side by side.
 export const Colors: Story = {
-  render: () => (
-    <Flex flexDirection="column" gap={2}>
-      {switchColorTokens.map((color) => (
-        <Flex key={color} flexDirection="row" alignItems="center" gap={3}>
-          <Typography variant="caption" color="secondary" width="6rem" flexShrink={0} m={0}>
-            {color}
-          </Typography>
-          <Switch color={color} aria-label={`${color} off`} />
-          <Switch color={color} checked onChange={() => {}} aria-label={`${color} on`} />
-        </Flex>
-      ))}
+  args: {
+    hasFixedThumb: false,
+    hasFixedTrack: false,
+    size: 'md',
+    variant: 'outside',
+    disabled: false,
+  },
+  parameters: { controls: { include: colorsControls } },
+  render: (args) => (
+    <Flex flexDirection="row" flexWrap="wrap" gap={4} alignItems="flex-start">
+      <ColorRows {...args} />
+      <Paper p={3}>
+        <ColorRows {...args} />
+      </Paper>
     </Flex>
   ),
 }

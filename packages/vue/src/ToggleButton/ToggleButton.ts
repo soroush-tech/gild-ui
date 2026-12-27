@@ -1,7 +1,6 @@
 import { defineComponent, h, inject, mergeProps, type SlotsType } from 'vue'
-import { useTheme } from '@umber-style/vue'
-import { themeDefault } from '@gild-ui/core/theme'
 import { styled } from '../styled'
+import { useDefaultProps } from '../useDefaultProps'
 import { declare, flag } from '../props'
 import { Button } from '../Button'
 import { ButtonGroupContext } from '../ButtonGroup/ButtonGroupContext'
@@ -35,12 +34,11 @@ export const ToggleButton = defineComponent<
     // Size / disabled / fullWidth are resolved by Button itself; color is resolved here too because
     // the selected-state styles need it. Explicit props win.
     const buttonGroup = inject(ButtonGroupContext, undefined)
-    const theme = useTheme()
+    const defaults = useDefaultProps('ToggleButton')
     return () => {
       const { value, isSelected, color, style } = props
       const selected = isSelected ?? isToggleValueSelected(value, group?.value.value)
-      const resolvedColor =
-        color ?? buttonGroup?.value.color ?? themeDefault(theme.value, 'neutralColor', 'default')
+      const resolvedColor = color ?? buttonGroup?.value.color ?? defaults.value.color ?? 'default'
       return h(
         ToggleButtonRoot,
         mergeProps(

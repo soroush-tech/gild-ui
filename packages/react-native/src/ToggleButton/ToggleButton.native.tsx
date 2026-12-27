@@ -1,10 +1,9 @@
 import { useContext, type MouseEvent, type ReactNode } from 'react'
-import { themeDefault } from '@gild-ui/core/theme'
 import { Button } from '../Button'
 import { ButtonGroupItemContext, type ButtonGroupItem } from '../ButtonGroup/ButtonGroupItemContext'
 import { mergeOverrides } from '../platform/overrides'
 import { alpha, styled } from '@gild-ui/react-core/style/styled'
-import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { ButtonGroupContext } from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
 import { ToggleButtonGroupContext } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
 import {
@@ -85,9 +84,9 @@ export function ToggleButton({
   // selected-state styles need it. Explicit props win.
   const buttonGroup = useContext(ButtonGroupContext)
   const groupItem = useContext(ButtonGroupItemContext)
-  const theme = useTheme()
+  const dp = useDefaultProps('ToggleButton')
   const selected = isSelected ?? isToggleValueSelected(value, group.value)
-  const resolvedColor = color ?? buttonGroup.color ?? themeDefault(theme, 'neutralColor', 'default')
+  const resolvedColor = color ?? buttonGroup.color ?? dp.color ?? 'default'
 
   return (
     <ToggleButtonRoot

@@ -150,69 +150,71 @@ describe('Switch', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it('resolves theme.palette[color].main for every color, default too, and control.color for none', () => {
-      const colors = [
-        'default',
-        'primary',
-        'secondary',
-        'success',
-        'error',
-        'info',
-        'warning',
-      ] as const
-      colors.forEach((color) => {
-        const { unmount } = renderWithTheme(<Switch color={color} />)
-        expect(root()).toHaveStyle({
-          color: darkTheme.palette[color].main,
-        })
-        unmount()
+    it('draws a switch that is off in the control group, whatever the color, its cross in the track', () => {
+      const { container } = renderWithTheme(<Switch variant="inside" marked color="success" />)
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.control.track,
       })
-      renderWithTheme(<Switch />)
-      expect(root()).toHaveStyle({ color: darkTheme.control.color })
+      expect(container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.control.thumb,
+      })
+      expect(container.querySelector('.sw-track-x')).toHaveStyle({ color: darkTheme.control.thumb })
     })
 
-    it("draws a checked switch with no color in the selection controls' group, as a Checkbox", () => {
+    it('draws a checked switch with no color in palette.default: a dark track, a light thumb', () => {
       const { container } = renderWithTheme(<Switch variant="inside" marked defaultChecked />)
       expect(container.querySelector('.sw-track')).toHaveStyle({
-        backgroundColor: darkTheme.control.color,
+        backgroundColor: darkTheme.palette.default.dark,
       })
-      // The neutral's text colour, which stands out from the group's light grey.
       expect(container.querySelector('.sw-thumb')).toHaveStyle({
-        backgroundColor: darkTheme.palette.default.contrastText,
+        backgroundColor: darkTheme.palette.default.light,
       })
-      // A surface reads on the group's colour.
       expect(container.querySelector('.sw-track-check')).toHaveStyle({
-        color: darkTheme.background.paper,
+        color: darkTheme.palette.default.contrastText,
       })
     })
 
-    it('marks the thumb of a checked switch with no color in the neutral colour', () => {
-      const { container } = renderWithTheme(<Switch marked defaultChecked />)
+    it('marks the thumb of a checked switch in contrastText, and of one off in the track', () => {
+      const { container } = renderWithTheme(<Switch marked defaultChecked color="primary" />)
       expect(container.querySelector('.sw-checked-icon')).toHaveStyle({
-        color: darkTheme.palette.default.main,
+        color: darkTheme.palette.primary.contrastText,
+      })
+      expect(container.querySelector('.sw-icon')).toHaveStyle({ color: darkTheme.control.track })
+    })
+
+    it('keeps a fixed thumb or track as it is off, given or from the theme', () => {
+      const { container, unmount } = renderWithTheme(
+        <Switch variant="inside" defaultChecked hasFixedThumb />
+      )
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.palette.default.dark,
+      })
+      expect(container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.control.thumb,
+      })
+      unmount()
+      const themed = render(
+        <ThemeProvider theme={themeWith({ Switch: { defaultProps: { hasFixedTrack: true } } })}>
+          <Switch variant="inside" defaultChecked />
+        </ThemeProvider>
+      )
+      expect(themed.container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.control.track,
+      })
+      // With the track alone fixed, the thumb is the color's main.
+      expect(themed.container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.palette.default.main,
       })
     })
 
-    it("draws a checked neutral track in the theme's defaults.neutralColor when it names one", () => {
+    it("takes its color from the theme's defaultProps when it has none", () => {
       const { container } = render(
-        <ThemeProvider theme={themeWith({}, { defaults: { neutralColor: 'secondary' } })}>
+        <ThemeProvider theme={themeWith({ Switch: { defaultProps: { color: 'secondary' } } })}>
           <Switch variant="inside" defaultChecked />
         </ThemeProvider>
       )
       expect(container.querySelector('.sw-track')).toHaveStyle({
         backgroundColor: darkTheme.palette.secondary.dark,
-      })
-    })
-
-    it('draws a checked default track in palette.default.dark and its mark in contrastText, as any color', () => {
-      const { container } = renderWithTheme(
-        <Switch variant="inside" marked color="default" defaultChecked />
-      )
-      expect(container.querySelector('.sw-track')).toHaveStyle({
-        backgroundColor: darkTheme.palette.default.dark,
-      })
-      expect(container.querySelector('.sw-track-check')).toHaveStyle({
-        color: darkTheme.palette.default.contrastText,
       })
     })
 
@@ -485,16 +487,14 @@ describe('Switch', () => {
     it('takes its color from the Form, an own color winning', () => {
       renderWithTheme(
         <Form color="error">
-          <Switch />
-          <Switch color="info" />
+          <Switch variant="inside" defaultChecked />
+          <Switch variant="inside" defaultChecked color="info" />
         </Form>
       )
-      expect(screen.getAllByRole('switch')[0].parentElement).toHaveStyle({
-        color: darkTheme.palette.error.main,
-      })
-      expect(screen.getAllByRole('switch')[1].parentElement).toHaveStyle({
-        color: darkTheme.palette.info.main,
-      })
+      const track = (index: number) =>
+        screen.getAllByRole('switch')[index].parentElement!.querySelector('.sw-track')
+      expect(track(0)).toHaveStyle({ backgroundColor: darkTheme.palette.error.dark })
+      expect(track(1)).toHaveStyle({ backgroundColor: darkTheme.palette.info.dark })
     })
 
     it('takes its size and disabled state from the Form', () => {

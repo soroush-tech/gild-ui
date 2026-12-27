@@ -8,11 +8,11 @@ import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import {
   isSwitchToggleKey,
   switchBaseStyles,
   switchClasses,
-  switchColorStyles,
   switchEdgeStyles,
   switchInputStyles,
   switchLabelShouldForwardProp,
@@ -72,7 +72,7 @@ const SwitchThumb = styled('span', {
   shouldForwardProp: switchThumbShouldForwardProp,
 })<Omit<SwitchThumbStyleProps, 'theme'>>(switchThumbStyles)
 
-// The label text: the control's color, unless the field has a text color of its own.
+// The label text: the text around it, unless the field has a text color of its own.
 const SwitchLabel = styled('span', {
   name: 'Switch',
   slot: 'label',
@@ -85,11 +85,7 @@ const SwitchRoot = styled('label', {
   label: 'Switch',
   shouldForwardProp: switchShouldForwardProp,
   systemProps: [space],
-})<Omit<SwitchStyleProps, 'theme'> & SpaceProps>(
-  switchBaseStyles,
-  switchColorStyles,
-  switchEdgeStyles
-)
+})<Omit<SwitchStyleProps, 'theme'> & SpaceProps>(switchBaseStyles, switchEdgeStyles)
 
 // ─── Public component ─────────────────────────────────────────────────────────
 
@@ -98,8 +94,9 @@ export function Switch({
   defaultChecked,
   disabled: disabledProp,
   disableRipple: _disableRipple,
-  // undefined color/size resolve to theme.defaults in the styled layer.
   color: colorProp,
+  hasFixedThumb: hasFixedThumbProp,
+  hasFixedTrack: hasFixedTrackProp,
   textColor: textColorProp,
   size: sizeProp,
   variant: variantProp,
@@ -122,8 +119,8 @@ export function Switch({
   // place the label around it.
   const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
-  // Resolve form-field props through context (Form -> FormControl -> explicit); `color` is left
-  // unresolved when unset, so the styled layer falls back to its own neutral default.
+  // Resolve form-field props through context (Form -> FormControl -> explicit); `color` after them
+  // takes the theme's `defaultProps`, else `'default'`.
   const fc = useFormControl({
     id: idProp,
     disabled: disabledProp,
@@ -132,7 +129,10 @@ export function Switch({
     textColor: textColorProp,
   })
   const { id, disabled, required, size } = fc
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Switch')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
+  const hasFixedThumb = hasFixedThumbProp ?? dp.hasFixedThumb ?? false
+  const hasFixedTrack = hasFixedTrackProp ?? dp.hasFixedTrack ?? false
   const describedBy = ariaDescribedby ?? fc['aria-describedby']
   const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
   // outside + marked: inject default SVG mark icons unless the caller overrides them.
@@ -150,6 +150,8 @@ export function Switch({
   return (
     <SwitchRoot
       color={color}
+      hasFixedThumb={hasFixedThumb}
+      hasFixedTrack={hasFixedTrack}
       size={size}
       variant={variant}
       disabled={disabled}

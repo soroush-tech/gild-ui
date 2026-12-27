@@ -40,9 +40,13 @@ moves toward the end of the track right to left too, turned around with the dire
   track and the thumb fade over the same time; with no driver, or for a user who asked for less motion, it
   moves at once. Its shadow is the platform's (elevation 1).
 - An unchecked track with no `bg` (its own or the theme's) is `control.track`;
-  with one, it is that surface, edged in `control.track` by a 1px border (the thumb drawn in by as much). Checked, it
-  is the color's `dark`, and the thumb the color's `main`; with no color (and no `defaults.neutralColor`),
-  `control.color` and `palette.default.contrastText`, the thumb's mark in `palette.default.main`.
+  with one, it is that surface, edged in `control.track` by a 1px border (the thumb drawn in by as much), and its
+  thumb is `control.thumb`, whatever the color, its cross in `control.track`. Checked, the track is
+  `palette[color].dark`, the thumb its `light` and the thumb's check its `contrastText` (`hasFixedTrack`
+  and `hasFixedThumb` keep the track or the thumb as they are off, and with the track alone kept the thumb
+  is `main`); `color` is
+  `'default'` unless given, or set in the theme's `components.Switch.defaultProps`. The label is the
+  field's `textColor`, else the theme's text color.
 - With no label of its own, it is named by its field's [`FormLabel`](../FormLabel/README.md)
   (`aria-labelledby`), unless it has an `aria-labelledby` of its own.
 - `required` has no form to go to on a phone. A phone has no Enter key, `aria-describedby` (accepted and not

@@ -1,6 +1,6 @@
 // Gild UI 0.4 made `palette.default` a color that reads as text: a component whose color is 'default' (given,
 // or the theme's `defaults.color`) - an outlined or a text Button, a MenuItem, the value of a field, a
-// selected Tab, and Checkbox, Radio and Switch given `color="default"` - draws its text and icons in it. `lightTheme` and `darkTheme` hold 4.5:1 on every surface, but a theme that sets its
+// selected Tab, and a checked Checkbox, Radio or Switch, `default` unless given a color - draws its text and icons in it. `lightTheme` and `darkTheme` hold 4.5:1 on every surface, but a theme that sets its
 // own `palette.default` keeps it, and the surface tone of 0.3 (`#C4C4C4` on a light page) reads at under
 // 2:1. The step measures the `palette.default.main` a literal theme writes - in a literal
 // theme given to `createTheme` or `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a
@@ -40,7 +40,7 @@ const SURFACES: readonly Surface[] = ['default', 'paper']
 const CORE_THEME = '@gild-ui/core/theme'
 const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-03-to-04')
 const FIX =
-  "Gild UI 0.4 draws text and icons in palette.default where a component's color is 'default' (given, or the theme's defaults.color): an outlined or a text Button, a MenuItem, the value of a field, a selected Tab, and Checkbox, Radio and Switch given `color=\"default\"`. So it must read as text, at 4.5:1 on the surfaces of the theme: give it a neutral darker than them in a light theme and lighter in a dark one, with a `contrastText` that reads at 4.5:1 on its `main`, `light` and `dark` (lightTheme takes #545454 and #F2F2F2, darkTheme #B8B8B8 and #1A1A1A)."
+  "Gild UI 0.4 draws text and icons in palette.default where a component's color is 'default' (given, or the theme's defaults.color): an outlined or a text Button, a MenuItem, the value of a field, a selected Tab, and a checked Checkbox, Radio or Switch, which is `default` unless given a color. So it must read as text, at 4.5:1 on the surfaces of the theme: give it a neutral darker than them in a light theme and lighter in a dark one, with a `contrastText` that reads at 4.5:1 on its `main`, `light` and `dark` (lightTheme takes #545454 and #F2F2F2, darkTheme #B8B8B8 and #1A1A1A)."
 
 /** The value of the property `name` an object literal writes by name; the last, as it wins. */
 const valueOf = (object: ObjectExpression, name: string): Node | undefined =>

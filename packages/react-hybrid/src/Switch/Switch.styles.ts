@@ -6,7 +6,12 @@ import type {
   SwitchSize,
   SwitchVariant,
 } from '@gild-ui/shared/props/Switch'
-import { SWITCH_TRACK_EDGE, switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
+import {
+  SWITCH_TRACK_EDGE,
+  switchColors,
+  switchMetrics,
+  type SwitchFixed,
+} from '@gild-ui/shared/styles/Switch'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
 import {
@@ -15,7 +20,6 @@ import {
   type SharedStyleFunction,
   type StyleTheme,
 } from '../engine/styleEngine'
-import { controlTone } from '../Checkbox/Checkbox.styles'
 
 // The styles of Switch. Its thumb sits at the start of its track. On the web the hidden input's state
 // draws it, by the root's selectors: the thumb moves along with a transform (turned around right to
@@ -25,17 +29,17 @@ import { controlTone } from '../Checkbox/Checkbox.styles'
 // parts take the checked colors, faded over the web's time.
 
 /** What the parts of a switch read to draw it: its resolved props and its state. */
-export interface SwitchPartProps {
+export interface SwitchPartProps extends SwitchFixed {
   size: SwitchSize
   variant: SwitchVariant
-  color?: SwitchColor
+  color: SwitchColor
   bg?: keyof Theme['background']
   isChecked: boolean
 }
 
 /** What the root's styles read. */
-export interface SwitchRootStyleProps {
-  color?: SwitchColor
+export interface SwitchRootStyleProps extends SwitchFixed {
+  color: SwitchColor
   size: SwitchSize
   variant: SwitchVariant
   disabled?: boolean
@@ -45,15 +49,13 @@ export interface SwitchRootStyleProps {
 type PartStyle = SharedStyleFunction<StyleTheme, SwitchPartProps>
 type RootStyle = SharedStyleFunction<StyleTheme, SwitchRootStyleProps>
 
-/**
- * The colors of a switch - its own, else the theme's `defaults.neutralColor`, else the selection
- * controls' neutral group - on its surface or the theme's.
- */
+/** The colors of a switch - off, the controls' group; on, its palette color - on its surface or the theme's. */
 export const switchColorsOf = (
   theme: StyleTheme,
-  color: SwitchColor | undefined,
-  bg?: keyof Theme['background']
-) => switchColors(theme, color, bg ?? theme.defaults?.bg)
+  color: SwitchColor,
+  bg: keyof Theme['background'] | undefined,
+  fixed: SwitchFixed
+) => switchColors(theme, color, bg ?? theme.defaults?.bg, fixed)
 
 const hidden = { display: 'none' } as const
 
@@ -92,8 +94,17 @@ const ring = (theme: StyleTheme) => ({
  * The root: the track and the label in a row, room round an outside track, pulled to its start or its
  * end by `edge`, dimmed when disabled. The web's selectors draw the input's state.
  */
-export const switchRootStyles: RootStyle = ({ theme, color, size, variant, disabled, edge }) => {
-  const colors = switchColorsOf(theme, color)
+export const switchRootStyles: RootStyle = ({
+  theme,
+  color,
+  size,
+  variant,
+  disabled,
+  edge,
+  hasFixedThumb,
+  hasFixedTrack,
+}) => {
+  const colors = switchColorsOf(theme, color, undefined, { hasFixedThumb, hasFixedTrack })
   const translate = switchMetrics(size, variant).translate
   return {
     flexDirection: 'row',
@@ -114,7 +125,6 @@ export const switchRootStyles: RootStyle = ({ theme, color, size, variant, disab
     web: {
       display: 'inline-flex',
       cursor: disabled ? 'not-allowed' : 'pointer',
-      color: controlTone(theme, color),
       ...(variant === 'outside'
         ? {
             '& input:checked ~ .sw-track > .sw-pill': checkedTrackOf(colors),
@@ -149,9 +159,17 @@ const colorFade = (variant: SwitchVariant) =>
  * The track lays the thumb out in a row: at its start, and on a phone at its end when checked. An
  * outside track is the thumb's height, its pill behind it; an inside one is the pill.
  */
-export const switchTrackStyles: PartStyle = ({ theme, size, variant, color, bg, isChecked }) => {
+export const switchTrackStyles: PartStyle = ({
+  theme,
+  size,
+  variant,
+  color,
+  bg,
+  isChecked,
+  ...fixed
+}) => {
   const { trackWidth, trackHeight, thumb } = switchMetrics(size, variant)
-  const colors = switchColorsOf(theme, color, bg)
+  const colors = switchColorsOf(theme, color, bg, fixed)
   const layout = {
     display: 'flex',
     flexDirection: 'row',
@@ -180,9 +198,17 @@ export const switchTrackStyles: PartStyle = ({ theme, size, variant, color, bg, 
 }
 
 /** The pill of an outside track, centred across it, behind the thumb. */
-export const switchPillStyles: PartStyle = ({ theme, size, variant, color, bg, isChecked }) => {
+export const switchPillStyles: PartStyle = ({
+  theme,
+  size,
+  variant,
+  color,
+  bg,
+  isChecked,
+  ...fixed
+}) => {
   const { trackHeight, thumb } = switchMetrics(size, variant)
-  const colors = switchColorsOf(theme, color, bg)
+  const colors = switchColorsOf(theme, color, bg, fixed)
   const edge = trackEdge(colors, isChecked)
   return {
     display: 'flex',
@@ -200,9 +226,17 @@ export const switchPillStyles: PartStyle = ({ theme, size, variant, color, bg, i
 }
 
 /** The thumb: a disc that centres its mark, over the track and its marks. */
-export const switchThumbStyles: PartStyle = ({ theme, size, variant, color, bg, isChecked }) => {
+export const switchThumbStyles: PartStyle = ({
+  theme,
+  size,
+  variant,
+  color,
+  bg,
+  isChecked,
+  ...fixed
+}) => {
   const { thumb, thumbStart } = switchMetrics(size, variant)
-  const colors = switchColorsOf(theme, color, bg)
+  const colors = switchColorsOf(theme, color, bg, fixed)
   const time = duration(variant)
   // A phone's inside track lays the thumb out inside its edge: the thumb keeps its place from the
   // track's outer edge.

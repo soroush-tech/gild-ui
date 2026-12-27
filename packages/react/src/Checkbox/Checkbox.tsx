@@ -6,6 +6,7 @@ import { space, type SpaceProps } from '@soroush.tech/styled-system'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import {
   checkboxBaseStyles,
   checkboxColorStyles,
@@ -39,8 +40,8 @@ const CheckedIcon = () => (
   <svg viewBox="0 0 18 18" width="1em" height="1em" aria-hidden="true">
     <rect width="18" height="18" rx="3" fill="currentColor" />
     <path
+      className={checkboxIconClasses.mark}
       d="M4.5 9L7.5 12L13.5 6"
-      stroke="white"
       strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -52,7 +53,7 @@ const CheckedIcon = () => (
 const IndeterminateIcon = () => (
   <svg viewBox="0 0 18 18" width="1em" height="1em" aria-hidden="true">
     <rect width="18" height="18" rx="3" fill="currentColor" />
-    <rect x="4.5" y="8.1" width="9" height="1.8" rx="0.9" fill="white" />
+    <rect className={checkboxIconClasses.mark} x="4.5" y="8.1" width="9" height="1.8" rx="0.9" />
   </svg>
 )
 
@@ -71,7 +72,7 @@ const CheckboxIconWrapper = styled('span', {
   shouldForwardProp: checkboxIconShouldForwardProp,
 })<{ size?: CheckboxSize }>(checkboxIconStyles)
 
-// The label text: the control's color, unless the field has a text color of its own.
+// The label text: the text around it, unless the field has a text color of its own.
 const CheckboxLabel = styled('span', {
   name: 'Checkbox',
   slot: 'label',
@@ -119,7 +120,7 @@ export function Checkbox({
   // place the label around it.
   const [attributes, spaceProps] = splitAttributes(rest)
   // Resolve form-field props through context (Form → FormControl → explicit). `color` is
-  // resolved separately to keep Checkbox's own `'default'` domain; `error` has no visual here.
+  // resolved after them: the theme's `defaultProps`, else `'default'`; `error` has no visual here.
   const fc = useFormControl({
     id: idProp,
     disabled: disabledProp,
@@ -129,8 +130,8 @@ export function Checkbox({
     textColor: textColorProp,
   })
   const { id, disabled, required, size, fullWidth } = fc
-  // Left unresolved when unset - the styled layer falls back to the theme's neutralColor, else its control.color.
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Checkbox')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
   const describedBy = ariaDescribedby ?? fc['aria-describedby']
 
   const inputRef = useRef<HTMLInputElement>(null)

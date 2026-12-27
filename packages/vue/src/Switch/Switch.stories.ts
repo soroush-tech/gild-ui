@@ -75,17 +75,36 @@ export const Default: Story = {
   args: { color: 'default', size: 'md', variant: 'outside', 'aria-label': 'Toggle' },
 }
 
+// The controls of `Colors`: every colour is drawn, so it has no `color` of its own.
+const colorsControls = ['hasFixedThumb', 'hasFixedTrack', 'size', 'variant', 'disabled', 'bg']
+
+// Each colour off and on, with the story's controls.
+const colorRows = (args: Record<string, unknown>) =>
+  h(Flex, { flexDirection: 'column', gap: 2 }, () =>
+    switchColorTokens.map((color) =>
+      captionRow(color, '6rem', 3, () => [
+        h(Switch, { ...args, color, 'aria-label': `${color} off` }),
+        h(Switch, { ...args, color, checked: true, 'aria-label': `${color} on` }),
+      ])
+    )
+  )
+
+// The same rows on the page and on a paper surface, side by side.
 export const Colors: Story = {
-  render: () => ({
+  args: {
+    hasFixedThumb: false,
+    hasFixedTrack: false,
+    size: 'md',
+    variant: 'outside',
+    disabled: false,
+  },
+  parameters: { controls: { include: colorsControls } },
+  render: (args) => ({
     render: () =>
-      h(Flex, { flexDirection: 'column', gap: 2 }, () =>
-        switchColorTokens.map((color) =>
-          captionRow(color, '6rem', 3, () => [
-            h(Switch, { color, 'aria-label': `${color} off` }),
-            h(Switch, { color, checked: true, 'aria-label': `${color} on` }),
-          ])
-        )
-      ),
+      h(Flex, { flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignItems: 'flex-start' }, () => [
+        colorRows(args),
+        h(Paper, { p: 3 }, () => colorRows(args)),
+      ]),
   }),
 }
 

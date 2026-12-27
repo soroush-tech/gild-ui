@@ -12,6 +12,7 @@ import { createShouldForwardProp } from '@gild-ui/shared/styles/shouldForwardPro
 import { BaseInline, BaseText, ControlRoot } from '../base'
 import type { StyleTheme } from '../engine/styleEngine'
 import { useFormControl } from '../FormControl/useFormControl'
+import { useDefaultProps } from '../hooks/useDefaultProps'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
@@ -20,7 +21,6 @@ import {
   controlIconStyles,
   controlLabelStyles,
   controlRootStyles,
-  controlTone,
   type ControlIconStyleProps,
   type ControlLabelStyleProps,
   type ControlRootStyleProps,
@@ -35,7 +35,13 @@ const CheckboxRoot = styled(ControlRoot, {
   shouldForwardProp: (prop, isAttribute) =>
     prop === 'disabled' || checkboxShouldForwardProp(prop, isAttribute),
   systemProps: systemParsers([space]),
-})<ControlRootStyleProps>(controlRootStyles(3), checkboxMarkRules)
+})<ControlRootStyleProps>(
+  controlRootStyles(3, checkboxIconClasses.unchecked, [
+    checkboxIconClasses.checked,
+    checkboxIconClasses.indeterminate,
+  ]),
+  checkboxMarkRules
+)
 
 const CheckboxIcon = styled(BaseInline, {
   name: 'Checkbox',
@@ -48,7 +54,7 @@ const CheckboxLabel = styled(BaseText, {
   name: 'Checkbox',
   slot: 'label',
   label: 'CheckboxLabel',
-  shouldForwardProp: createShouldForwardProp(['color', 'textColor']),
+  shouldForwardProp: createShouldForwardProp(['textColor']),
 })<ControlLabelStyleProps>(controlLabelStyles)
 
 /**
@@ -91,13 +97,17 @@ export function Checkbox({
     textColor: textColorProp,
   })
   const { id, disabled, required, size, fullWidth } = fc
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Checkbox')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
   // The state a phone draws and tells; the web's input keeps its own, which its selectors draw.
   const [own, setOwn] = useState(defaultChecked ?? false)
   const isChecked = checked ?? own
   const state = checkboxState(isChecked, indeterminate)
-  // The web's follows a switch of themes: a function of the theme of the styles.
-  const tone = (styleTheme: StyleTheme) => controlTone(styleTheme, color)
+  // Unchecked, the controls' track; checked, the palette color's pair. The web's follows a switch of
+  // themes: a function of the theme of the styles.
+  const track = (styleTheme: StyleTheme) => styleTheme.control.track
+  const main = (styleTheme: StyleTheme) => styleTheme.palette[color].main
+  const contrastText = (styleTheme: StyleTheme) => styleTheme.palette[color].contrastText
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setOwn(event.target.checked)
@@ -131,23 +141,23 @@ export function Checkbox({
     >
       <CheckboxIcon size={size} {...mergeOverrides(slotProps?.icon)}>
         <Mark className={checkboxIconClasses.unchecked} isShown={state === 'unchecked'}>
-          {icon ?? <Box tone={tone} isFilled={false} />}
+          {icon ?? <Box tone={track} isFilled={false} />}
         </Mark>
         <Mark className={checkboxIconClasses.checked} isShown={state === 'checked'}>
           {checkedIcon ?? (
-            <Box tone={tone} isFilled>
-              <CheckMark tone="white" />
+            <Box tone={main} isFilled>
+              <CheckMark tone={contrastText} />
             </Box>
           )}
         </Mark>
         <Mark className={checkboxIconClasses.indeterminate} isShown={state === 'indeterminate'}>
-          <Box tone={tone} isFilled>
-            <Dash />
+          <Box tone={main} isFilled>
+            <Dash tone={contrastText} />
           </Box>
         </Mark>
       </CheckboxIcon>
       {children != null && (
-        <CheckboxLabel color={color} textColor={fc.textColor} {...mergeOverrides(slotProps?.label)}>
+        <CheckboxLabel textColor={fc.textColor} {...mergeOverrides(slotProps?.label)}>
           {children}
         </CheckboxLabel>
       )}

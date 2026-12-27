@@ -5,8 +5,7 @@ import { ToggleButtonGroupContext } from '@gild-ui/react-core/ToggleButton/Toggl
 import { Button } from '#src/Button'
 import { ButtonGroupContext } from '#src/ButtonGroup'
 import { styled } from '@gild-ui/react-core/style/styled'
-import { useTheme } from '@gild-ui/react-core/styleEngine'
-import { themeDefault } from '@gild-ui/core/theme'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type { ButtonColor } from '@gild-ui/shared/props/Button'
 import {
   toggleButtonShouldForwardProp,
@@ -43,9 +42,9 @@ export function ToggleButton({
   // Size / disabled / fullWidth are resolved by Button itself; color is resolved
   // here too because the selected-state styles need it. Explicit props win.
   const buttonGroup = useContext(ButtonGroupContext)
-  const theme = useTheme()
+  const dp = useDefaultProps('ToggleButton')
   const selected = isSelected ?? isToggleValueSelected(value, group.value)
-  const resolvedColor = color ?? buttonGroup.color ?? themeDefault(theme, 'neutralColor', 'default')
+  const resolvedColor = color ?? buttonGroup.color ?? dp.color ?? 'default'
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event)

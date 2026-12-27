@@ -151,12 +151,12 @@ describe('a theme on the other scheme of Gild UI', () => {
       after(
         "import { defineTheme } from '@gild-ui/react-native/engine'",
         "import { lightTheme } from '@gild-ui/core/theme'",
-        "export const dim = defineTheme({ ...lightTheme, colorScheme: 'dark', control: { color: '#B8B8B8', thumb: '#FFFFFF' } })"
+        "export const dim = defineTheme({ ...lightTheme, colorScheme: 'dark', control: { track: '#707070', thumb: '#FFFFFF' } })"
       )
     ).toEqual([
       "import { defineTheme } from '@gild-ui/react-native/engine'",
       "import { lightTheme, darkTheme } from '@gild-ui/core/theme'",
-      "export const dim = defineTheme({ ...lightTheme, palette: { default: darkTheme.palette.default }, colorScheme: 'dark', control: { color: '#B8B8B8', thumb: '#FFFFFF' } })",
+      "export const dim = defineTheme({ ...lightTheme, palette: { default: darkTheme.palette.default }, colorScheme: 'dark', control: { track: '#707070', thumb: '#FFFFFF' } })",
     ])
   })
 
@@ -232,7 +232,7 @@ describe('a theme on the other scheme of Gild UI', () => {
     const [first, second] = changes
     expect(first).toMatchObject({ kind: 'report', path: PATH, code: SCHEME_CODE })
     expect(first.kind === 'report' && first.message).toMatch(
-      /^\[SCHEME-001\] This theme on darkTheme is light \(its colorScheme is 'light'\) and sets no control, so it takes darkTheme's, made for dark surfaces; the step did not add it, as the name lightTheme is taken in this file\. Checkbox, Radio and Switch draw their label and lines in control\.color, and a switch that is off its track in control\.track: give the theme control: lightTheme\.control, or, to keep the look of 0\.3, which drew them in text\.secondary, \{ \.\.\.lightTheme\.control, color: <its text\.secondary> \}\. The guide: /
+      /^\[SCHEME-001\] This theme on darkTheme is light \(its colorScheme is 'light'\) and sets no control, so it takes darkTheme's, made for dark surfaces; the step did not add it, as the name lightTheme is taken in this file\. An unchecked Checkbox and Radio and a switch that is off are drawn in control\.track and control\.thumb, made for the surfaces of a scheme: give the theme control: lightTheme\.control\. The guide: /
     )
     expect(second.kind === 'report' && second.message).toMatch(
       /Text and icons in palette\.default .+ give the theme palette: \{ \.\.\.its palette, default: lightTheme\.palette\.default \}\. The guide: /
@@ -372,7 +372,7 @@ describe('a theme on another theme of the app', () => {
     const [control, palette] = rest
     expect(control).toMatchObject({ kind: 'report', path: PATH, code: SCHEME_CODE })
     expect(control.kind === 'report' && control.message).toMatch(
-      /^\[SCHEME-001\] This theme on light, a theme of the app that is light \(its colorScheme is 'light'\), is dark \(its colorScheme is 'dark'\) and sets no control, so it takes light's, made for light surfaces; the step did not add it, as its base is a theme of the app\. Checkbox, Radio and Switch draw their label and lines in control\.color, and a switch that is off its track in control\.track: give the theme control: darkTheme\.control, or, to keep the look of 0\.3, which drew them in text\.secondary, \{ \.\.\.darkTheme\.control, color: <its text\.secondary> \}\. The guide: /
+      /^\[SCHEME-001\] This theme on light, a theme of the app that is light \(its colorScheme is 'light'\), is dark \(its colorScheme is 'dark'\) and sets no control, so it takes light's, made for light surfaces; the step did not add it, as its base is a theme of the app\. An unchecked Checkbox and Radio and a switch that is off are drawn in control\.track and control\.thumb, made for the surfaces of a scheme: give the theme control: darkTheme\.control\. The guide: /
     )
     expect(palette.kind === 'report' && palette.message).toMatch(
       /give the theme palette: \{ \.\.\.its palette, default: darkTheme\.palette\.default \}\. The guide: /
@@ -387,7 +387,7 @@ describe('a theme on another theme of the app', () => {
         "import { defineTheme } from '@gild-ui/react/engine'",
         "import { light } from './light'",
         "export const dark = createTheme(light, { colorScheme: 'dark', palette: { primary: { main: '#7FD1B9' } } })",
-        "export const dim = defineTheme({ ...light, colorScheme: 'dark', control: { color: '#B8B8B8', track: '#707070', thumb: '#FFFFFF' } })",
+        "export const dim = defineTheme({ ...light, colorScheme: 'dark', control: { track: '#707070', thumb: '#FFFFFF' } })",
         '',
       ].join('\n'),
     })

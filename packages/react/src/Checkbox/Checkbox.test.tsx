@@ -1,7 +1,8 @@
 import { lastColor, overrides } from '../utils/test/overrides'
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
+import { themeWith } from '../utils/test/themeWith'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { createTheme } from '@gild-ui/core/theme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
@@ -13,6 +14,11 @@ import { describeMain } from '../utils/test/describeMain'
 
 // The label around the input: the root, which takes `style`, `className` and the style props.
 const root = () => screen.getByRole('checkbox').parentElement!
+// The icon of each state: an unchecked one in the controls' track, the others in the palette.
+const uncheckedIcon = () => root().querySelector('.cb-unchecked')!
+const checkedIcon = () => root().querySelector('.cb-checked')!
+const indeterminateIcon = () => root().querySelector('.cb-indeterminate')!
+const markOf = (icon: Element) => icon.querySelector('.cb-mark')!
 
 describe('Checkbox', () => {
   // ─── element ─────────────────────────────────────────────────────────────────
@@ -128,21 +134,42 @@ describe('Checkbox', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it("draws the theme's control.color with no color, and palette.default.main with default", () => {
-      const { unmount } = renderWithTheme(<Checkbox />)
-      expect(root()).toHaveStyle({ color: darkTheme.control.color })
-      unmount()
-      renderWithTheme(<Checkbox color="default" />)
-      expect(root()).toHaveStyle({ color: darkTheme.palette.default.main })
+    it('draws an unchecked box in control.track and a checked one in palette.default, with no color', () => {
+      renderWithTheme(<Checkbox />)
+      expect(uncheckedIcon()).toHaveStyle({ color: darkTheme.control.track })
+      expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette.default.main })
+      expect(indeterminateIcon()).toHaveStyle({ color: darkTheme.palette.default.main })
     })
 
-    it('resolves theme.palette[color].main for named colors', () => {
-      const colors = ['primary', 'secondary', 'success', 'error', 'info', 'warning'] as const
+    it('fills a checked box in palette[color].main, marked in its contrastText', () => {
+      const colors = [
+        'default',
+        'primary',
+        'secondary',
+        'success',
+        'error',
+        'info',
+        'warning',
+      ] as const
       colors.forEach((color) => {
         const { unmount } = renderWithTheme(<Checkbox color={color} />)
-        expect(root()).toHaveStyle({ color: darkTheme.palette[color].main })
+        const { main, contrastText } = darkTheme.palette[color]
+        expect(uncheckedIcon()).toHaveStyle({ color: darkTheme.control.track })
+        expect(checkedIcon()).toHaveStyle({ color: main })
+        expect(markOf(checkedIcon())).toHaveStyle({ stroke: contrastText })
+        expect(indeterminateIcon()).toHaveStyle({ color: main })
+        expect(markOf(indeterminateIcon())).toHaveStyle({ fill: contrastText })
         unmount()
       })
+    })
+
+    it("takes its color from the theme's defaultProps when it has none", () => {
+      render(
+        <ThemeProvider theme={themeWith({ Checkbox: { defaultProps: { color: 'info' } } })}>
+          <Checkbox />
+        </ThemeProvider>
+      )
+      expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette.info.main })
     })
 
     it('does not forward color to DOM', () => {
@@ -307,7 +334,7 @@ describe('Checkbox', () => {
           <Checkbox />
         </FormControl>
       )
-      expect(root()).toHaveStyle({ color: darkTheme.palette.success.main })
+      expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette.success.main })
     })
 
     it('sets aria-describedby from the FormControl helper text', () => {
@@ -336,7 +363,7 @@ describe('Checkbox', () => {
           <Checkbox color="error" />
         </FormControl>
       )
-      expect(root()).toHaveStyle({ color: darkTheme.palette.error.main })
+      expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette.error.main })
     })
   })
 })

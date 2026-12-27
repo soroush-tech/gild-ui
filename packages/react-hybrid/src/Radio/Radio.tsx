@@ -10,7 +10,6 @@ import {
   controlIconStyles,
   controlLabelStyles,
   controlRootStyles,
-  controlTone,
   type ControlIconStyleProps,
   type ControlLabelStyleProps,
   type ControlRootStyleProps,
@@ -18,6 +17,7 @@ import {
 import { Box, Dot, Mark } from '../Checkbox/marks'
 import type { StyleTheme } from '../engine/styleEngine'
 import { useFormControl } from '../FormControl/useFormControl'
+import { useDefaultProps } from '../hooks/useDefaultProps'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
@@ -31,7 +31,10 @@ const RadioRoot = styled(ControlRoot, {
   shouldForwardProp: (prop, isAttribute) =>
     prop === 'disabled' || radioShouldForwardProp(prop, isAttribute),
   systemProps: systemParsers([space]),
-})<ControlRootStyleProps>(controlRootStyles('50%'), radioMarkRules)
+})<ControlRootStyleProps>(
+  controlRootStyles('50%', radioIconClasses.unchecked, [radioIconClasses.checked]),
+  radioMarkRules
+)
 
 const RadioIcon = styled(BaseInline, {
   name: 'Radio',
@@ -44,7 +47,7 @@ const RadioLabel = styled(BaseText, {
   name: 'Radio',
   slot: 'label',
   label: 'RadioLabel',
-  shouldForwardProp: createShouldForwardProp(['color', 'textColor']),
+  shouldForwardProp: createShouldForwardProp(['textColor']),
 })<ControlLabelStyleProps>(controlLabelStyles)
 
 /**
@@ -85,13 +88,16 @@ export function Radio({
     textColor: textColorProp,
   })
   const { id, disabled, required, size } = fc
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Radio')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
   // The state a phone draws and tells, chosen once pressed; the web's input keeps its own, which its
   // group by `name` unchecks and its selectors draw.
   const [own, setOwn] = useState(false)
   const isChecked = checked ?? own
-  // The web's follows a switch of themes: a function of the theme of the styles.
-  const tone = (styleTheme: StyleTheme) => controlTone(styleTheme, color)
+  // Unchecked, the controls' track; chosen, the ring and its dot in the palette color. The web's follows
+  // a switch of themes: a function of the theme of the styles.
+  const track = (styleTheme: StyleTheme) => styleTheme.control.track
+  const tone = (styleTheme: StyleTheme) => styleTheme.palette[color].main
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setOwn(event.target.checked)
@@ -124,18 +130,18 @@ export function Radio({
     >
       <RadioIcon size={size} {...mergeOverrides(slotProps?.icon)}>
         <Mark className={radioIconClasses.unchecked} isShown={!isChecked}>
-          {icon ?? <Box tone={tone} isFilled={false} isRound />}
+          {icon ?? <Box tone={track} isFilled={false} isRound />}
         </Mark>
         <Mark className={radioIconClasses.checked} isShown={isChecked}>
           {checkedIcon ?? (
-            <Box tone={tone} isFilled isRound>
-              <Dot />
+            <Box tone={tone} isFilled={false} isRound>
+              <Dot tone={tone} />
             </Box>
           )}
         </Mark>
       </RadioIcon>
       {children != null && (
-        <RadioLabel color={color} textColor={fc.textColor} {...mergeOverrides(slotProps?.label)}>
+        <RadioLabel textColor={fc.textColor} {...mergeOverrides(slotProps?.label)}>
           {children}
         </RadioLabel>
       )}

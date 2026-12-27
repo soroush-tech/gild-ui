@@ -12,17 +12,18 @@ import type {
 import {
   SWITCH_TRACK_EDGE,
   switchColors,
+  type SwitchFixed,
   type SwitchTheme,
   switchMarks,
   switchMetrics,
   switchShouldForwardProp,
 } from '@gild-ui/shared/styles/Switch'
-import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { useFormControl } from '@gild-ui/react-core/FormControl'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 import { nativeShadow } from '../Paper/elevation'
 import {
@@ -43,7 +44,7 @@ import { namesMotion, useReducedMotion } from '../transition/motion'
 // when given, else its own from `defaultChecked`. The thumb sits at the start of the track and moves to
 // its end when checked, laid out by the track (so it follows `Direction` with no transform); `edge`
 // pulls the switch to the start or the end. The marks and the thumb's shadow are drawn with views and
-// the platform's shadow. The label is a `Text` in the field's text color, else the control's. `id`
+// the platform's shadow. The label is a `Text` in the field's text color, else the theme's. `id`
 // reaches `onChange` as `event.target`. A phone has no `aria-describedby`, Enter key or focus ring.
 // The thumb's move is animated by the platform, as a change of its frame (the layout transition of the
 // motion driver, over the web's time), so it moves the way the track lays it out in either direction;
@@ -58,26 +59,25 @@ const colorFade = (variant: SwitchVariant) =>
   transition({ property: 'background-color', duration: moveTime(variant), easing: 'ease' })
 
 /** What the parts of a switch read to draw it. */
-interface PartProps {
+interface PartProps extends SwitchFixed {
   theme: StyleTheme
   size: SwitchSize
   variant: SwitchVariant
-  color?: SwitchColor
+  color: SwitchColor
   bg?: keyof Theme['background']
   isChecked: boolean
 }
 
-/**
- * The colors of a switch - its own, else the theme's `defaults.neutralColor`, else the selection
- * controls' neutral group - and its surface or the theme's.
- */
+/** The colors of a switch - off, the controls' group; on, its palette color - on its surface or the theme's. */
 const colorsOf = ({
   theme,
   color,
   bg,
-}: Pick<PartProps, 'color' | 'bg'> & {
-  theme: SwitchTheme
-}) => switchColors(theme, color, bg ?? theme.defaults?.bg)
+  hasFixedThumb,
+  hasFixedTrack,
+}: Pick<PartProps, 'color' | 'bg' | 'hasFixedThumb' | 'hasFixedTrack'> & {
+  theme: SwitchTheme & Pick<Theme, 'defaults'>
+}) => switchColors(theme, color, bg ?? theme.defaults?.bg, { hasFixedThumb, hasFixedTrack })
 
 /**
  * The edge of an unchecked track in a surface of its own, so it reads on the same surface: a border of
@@ -211,6 +211,8 @@ export function Switch({
   disabled: disabledProp,
   disableRipple: _disableRipple,
   color: colorProp,
+  hasFixedThumb: hasFixedThumbProp,
+  hasFixedTrack: hasFixedTrackProp,
   textColor: textColorProp,
   size: sizeProp,
   variant: variantProp,
@@ -243,14 +245,17 @@ export function Switch({
     textColor: textColorProp,
   })
   const { id, disabled, size } = fc
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Switch')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
+  const hasFixedThumb = hasFixedThumbProp ?? dp.hasFixedThumb ?? false
+  const hasFixedTrack = hasFixedTrackProp ?? dp.hasFixedTrack ?? false
   const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
   const [checked, setChecked] = useChecked(checkedProp, defaultChecked)
   const marks = switchMarks(marked, variant)
-  const colors = colorsOf({ theme, color, bg })
+  const colors = colorsOf({ theme, color, bg, hasFixedThumb, hasFixedTrack })
   const { thumb } = switchMetrics(size, variant)
   const { style: _inputStyle, className: _inputClass, ...inputAttributes } = slotProps?.input ?? {}
-  const part = { size, variant, color, bg, isChecked: checked }
+  const part = { size, variant, color, bg, hasFixedThumb, hasFixedTrack, isChecked: checked }
   // The platform animates the thumb's move from one end of the track to the other, a change of its
   // frame. Optional: an app with no motion driver sees it move at once, and is not warned.
   const isReduced = useReducedMotion()
@@ -308,7 +313,7 @@ export function Switch({
       </SwitchTrack>
       {children != null && (
         <SwitchLabel
-          tone={fc.textColor ? theme.text[fc.textColor] : selectionColor(theme, color)}
+          tone={theme.text[fc.textColor ?? themeDefault(theme, 'textColor', 'initial')]}
           {...mergeOverrides(slotProps?.label)}
         >
           {children}

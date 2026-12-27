@@ -34,7 +34,7 @@ Default: `false`.
 
 ### `color`
 
-Stroke/fill color of the checkbox icon.
+Fill color of the checkbox icon when checked or indeterminate.
 
 | Token         | Dark source                  | Light source                 |
 | ------------- | ---------------------------- | ---------------------------- |
@@ -46,16 +46,18 @@ Stroke/fill color of the checkbox icon.
 | `"info"`      | `cyberCyan[500]`             | `cyberCyan[800]`             |
 | `"warning"`   | `solarAmber[400]`            | `solarAmber[500]`            |
 
-With no `color` (and no `defaults.neutralColor` in the theme) the checkbox is drawn in the theme's
-neutral color for Checkbox, Radio and Switch, `theme.control.color` - its icon and its label.
+Checked or indeterminate, the box is filled in `theme.palette[color].main` and its check or dash drawn
+in its `contrastText`, the pair the palette holds at 4.5:1. Unchecked, whatever the `color`, the box is
+`theme.control.track`, the colour of every selection control that is off (3:1 on every surface of
+`lightTheme` and `darkTheme`).
 
-Default: none - `theme.control.color`.
+Default: `"default"`, or the theme's `components.Checkbox.defaultProps.color`.
 
 ---
 
 ### `textColor`
 
-Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the control's `color` - so a field's text color reaches the label while the checkbox's mark keeps its own color. Its own slot, `label`, in `theme.components.Checkbox`.
+Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the text around it - so a field's text color reaches the label while the checkbox's mark keeps its own color. Its own slot, `label`, in `theme.components.Checkbox`.
 
 ---
 

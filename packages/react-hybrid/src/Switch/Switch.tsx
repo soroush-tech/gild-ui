@@ -22,6 +22,7 @@ import {
   type StyleTheme,
 } from '../engine/styleEngine'
 import { useFormControl } from '../FormControl/useFormControl'
+import { useDefaultProps } from '../hooks/useDefaultProps'
 import { mergeOverrides } from '../style/overrides'
 import { namesMotion } from '../style/motion'
 import { styled } from '../style/styled'
@@ -41,7 +42,16 @@ import {
 import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 
 // The parts read their props to draw, and give them no element.
-const isPart = createShouldForwardProp(['size', 'variant', 'color', 'bg', 'isChecked', 'side'])
+const isPart = createShouldForwardProp([
+  'size',
+  'variant',
+  'color',
+  'bg',
+  'hasFixedThumb',
+  'hasFixedTrack',
+  'isChecked',
+  'side',
+])
 
 // The root keeps its look props off the element, but `disabled`, which the control reads.
 const SwitchRoot = styled(ControlRoot, {
@@ -79,7 +89,7 @@ const SwitchLabel = styled(BaseText, {
   name: 'Switch',
   slot: 'label',
   label: 'SwitchLabel',
-  shouldForwardProp: createShouldForwardProp(['color', 'textColor']),
+  shouldForwardProp: createShouldForwardProp(['textColor']),
 })<ControlLabelStyleProps>(controlLabelStyles)
 
 /** The side of a mark of the track, in pixels: the web's `0.6em` of its text. */
@@ -97,6 +107,8 @@ export function Switch({
   disabled: disabledProp,
   disableRipple: _disableRipple,
   color: colorProp,
+  hasFixedThumb: hasFixedThumbProp,
+  hasFixedTrack: hasFixedTrackProp,
   textColor: textColorProp,
   size: sizeProp,
   variant: variantProp,
@@ -127,7 +139,12 @@ export function Switch({
     textColor: textColorProp,
   })
   const { id, disabled, required, size } = fc
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Switch')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
+  const fixed = {
+    hasFixedThumb: hasFixedThumbProp ?? dp.hasFixedThumb ?? false,
+    hasFixedTrack: hasFixedTrackProp ?? dp.hasFixedTrack ?? false,
+  }
   const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
   // The state a phone draws and tells; the web's input keeps its own, which its selectors draw.
   const [own, setOwn] = useState(defaultChecked ?? false)
@@ -136,9 +153,9 @@ export function Switch({
   // The colours of the marks, as functions of the theme of the styles: the web's follow a switch of themes.
   const paint =
     (part: 'icon' | 'checkedIcon' | 'trackMark' | 'trackX') => (styleTheme: StyleTheme) =>
-      String(switchColorsOf(styleTheme, color, bg)[part])
+      String(switchColorsOf(styleTheme, color, bg, fixed)[part])
   const mark = switchMetrics(size, variant).thumb * 0.6
-  const part = { size, variant, color, bg, isChecked }
+  const part = { size, variant, color, bg, isChecked, ...fixed }
   // A phone animates the thumb's move from one end of the track to the other, a change of its frame, over
   // the web's time (none on the web, whose transform moves). Optional: an app with no motion driver sees
   // it move at once, and is not warned; nor does a user who asked for less motion.
@@ -170,6 +187,7 @@ export function Switch({
       required={required}
       id={id}
       color={color}
+      {...fixed}
       size={size}
       variant={variant}
       edge={edge}
@@ -216,7 +234,7 @@ export function Switch({
         </SwitchThumb>
       </SwitchTrack>
       {children != null && (
-        <SwitchLabel color={color} textColor={fc.textColor} {...mergeOverrides(slotProps?.label)}>
+        <SwitchLabel textColor={fc.textColor} {...mergeOverrides(slotProps?.label)}>
           {children}
         </SwitchLabel>
       )}

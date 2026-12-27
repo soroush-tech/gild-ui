@@ -19,7 +19,7 @@ export const night = createTheme(lightTheme, {
 // A light theme on darkTheme that sets both groups itself, and a light theme on lightTheme: both stay.
 export const settled = createTheme(darkTheme, {
   colorScheme: 'light',
-  control: { ...lightTheme.control, color: '#616161' },
+  control: { ...lightTheme.control, track: '#8A8A8A' },
   palette: { default: lightTheme.palette.default },
 })
 export const brand = createTheme(lightTheme, { colorScheme: 'light' })

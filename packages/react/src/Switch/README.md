@@ -36,27 +36,58 @@ Default: `false`.
 
 Track color in the checked state.
 
-| Token         | Checked track                  | Mark on the track (`inside`)           |
-| ------------- | ------------------------------ | -------------------------------------- |
-| none          | `theme.control.color`          | `theme.background.paper`               |
-| `"default"`   | `theme.palette.default.dark`   | `theme.palette.default.contrastText`   |
-| `"primary"`   | `theme.palette.primary.dark`   | `theme.palette.primary.contrastText`   |
-| `"secondary"` | `theme.palette.secondary.dark` | `theme.palette.secondary.contrastText` |
-| `"success"`   | `theme.palette.success.dark`   | `theme.palette.success.contrastText`   |
-| `"error"`     | `theme.palette.error.dark`     | `theme.palette.error.contrastText`     |
-| `"info"`      | `theme.palette.info.dark`      | `theme.palette.info.contrastText`      |
-| `"warning"`   | `theme.palette.warning.dark`   | `theme.palette.warning.contrastText`   |
+| Token         | Checked track                  | Checked thumb                   |
+| ------------- | ------------------------------ | ------------------------------- |
+| `"default"`   | `theme.palette.default.dark`   | `theme.palette.default.light`   |
+| `"primary"`   | `theme.palette.primary.dark`   | `theme.palette.primary.light`   |
+| `"secondary"` | `theme.palette.secondary.dark` | `theme.palette.secondary.light` |
+| `"success"`   | `theme.palette.success.dark`   | `theme.palette.success.light`   |
+| `"error"`     | `theme.palette.error.dark`     | `theme.palette.error.light`     |
+| `"info"`      | `theme.palette.info.dark`      | `theme.palette.info.light`      |
+| `"warning"`   | `theme.palette.warning.dark`   | `theme.palette.warning.light`   |
 
-With no `color` (and no `defaults.neutralColor` in the theme, which takes its place) a switch is drawn in
-the selection controls' neutral group, as a Checkbox and a Radio are: its checked track in
-`theme.control.color` and its thumb in the neutral's text colour, `theme.palette.default.contrastText`
-(8.8:1 on the track in `darkTheme`, 6.8:1 in `lightTheme`), the thumb's mark (`outside`) in
-`theme.palette.default.main`. The neutral `default` is drawn as every other color. In `lightTheme`
-and `darkTheme` the group's, the neutral and the primary checked tracks hold 3:1 against every surface.
+A checked switch is drawn in its palette color: its track in `dark`, its thumb in `light`, and its marks
+(the thumb's `outside`, the track's `inside`) in `contrastText`, which the palette holds at 4.5:1 on both.
+`hasFixedThumb` and `hasFixedTrack` keep the thumb or the track as they are off (with the track alone
+kept, the thumb is `main`).
 
-In the unchecked state, the track is `theme.control.track` (3:1 on every surface of `lightTheme` and `darkTheme`, its thumb 3:1 on it), or `theme.background[bg]` when `bg` is set, edged by a 1px ring of `theme.control.track` so it reads on that surface.
+In the unchecked state, whatever the `color`, the track is `theme.control.track` (3:1 on every surface of `lightTheme` and `darkTheme`) and the thumb `theme.control.thumb` (3:1 on the track), each marked in the other; or the track is `theme.background[bg]` when `bg` is set, edged by a 1px ring of `theme.control.track` so it reads on that surface.
 
-Default: none - the selection controls' group, or the theme's `defaults.neutralColor`.
+Default: `"default"`, or the theme's `components.Switch.defaultProps.color`.
+
+---
+
+### `hasFixedThumb`
+
+`boolean` - keeps the thumb in `theme.control.thumb` when checked, so only the track changes colour.
+
+Default: `false`, or the theme's `components.Switch.defaultProps.hasFixedThumb`.
+
+---
+
+### `hasFixedTrack`
+
+`boolean` - keeps the track in `theme.control.track` when checked (its mark in `theme.control.thumb`),
+and the thumb takes the color's `main` (its mark `contrastText`, 4.5:1 on it), so the thumb alone shows
+the colour. With `hasFixedThumb` too, the thumb stays `theme.control.thumb` and nothing but its place
+shows the state: allowed, but a user who cannot tell left from right, or reads the screen in grey, loses
+the colour cue.
+
+| `hasFixedThumb` | `hasFixedTrack` | Checked track         | Checked thumb          |
+| --------------- | --------------- | --------------------- | ---------------------- |
+| `false`         | `false`         | `palette[color].dark` | `palette[color].light` |
+| `true`          | `false`         | `palette[color].dark` | `theme.control.thumb`  |
+| `false`         | `true`          | `theme.control.track` | `palette[color].main`  |
+| `true`          | `true`          | `theme.control.track` | `theme.control.thumb`  |
+
+With the track alone kept, the `main` thumb reads on `theme.control.track` (`#707070` in both themes)
+at, in `lightTheme`, 1.53:1 (`default`), 3.25:1 (`primary`), 1.25:1 (`secondary`), 1.26:1 (`success`),
+1.14:1 (`error`), 1.49:1 (`info`) and 1.22:1 (`warning`), and in `darkTheme` at 2.50:1, 3.75:1, 1.85:1,
+2.09:1, 1.66:1, 2.15:1 and 2.55:1: under 3:1 but for `primary`, so the thumb's place and colour, not its
+contrast with the track, show the state there. A theme that uses `hasFixedTrack` for every Switch may set
+`control.track` and the `main` shades 3:1 apart.
+
+Default: `false`, or the theme's `components.Switch.defaultProps.hasFixedTrack`.
 
 ---
 
@@ -87,7 +118,7 @@ Default: `"outside"`.
 
 ### `textColor`
 
-Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the control's `color` - so a field's text color reaches the label while the switch's mark keeps its own color. Its own slot, `label`, in `theme.components.Switch`.
+Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the text around it - so a field's text color reaches the label while the switch's mark keeps its own color. Its own slot, `label`, in `theme.components.Switch`.
 
 ---
 
@@ -242,9 +273,8 @@ The hidden input carries `role="switch"` for screen reader semantics. `aria-chec
 ```
 
 In a `Form` it takes the form's `size`, `color` and `disabled` state; in a `FormControl`, the field's
-those too, and its `id`, `required` and helper text as the description - an own prop winning. With no
-`color` the label is drawn in the theme's neutral color for Checkbox, Radio and Switch,
-`theme.control.color`; with one, in the palette's `main`. A switch that is off draws its thumb in
+those too, and its `id`, `required` and helper text as the description - an own prop winning. The label
+is drawn in the field's text color, else in the text around it. A switch that is off draws its thumb in
 `theme.control.thumb`.
 
 ## Overriding the CSS

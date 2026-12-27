@@ -4,7 +4,6 @@ import type { RadioColor, RadioSize, RadioValue } from '../props/Radio'
 import type { StyleTheme } from '../theme/themes'
 
 export {
-  selectionColorStyles as radioColorStyles,
   selectionIconShouldForwardProp as radioIconShouldForwardProp,
   selectionIconStyles as radioIconStyles,
   selectionInputStyles as radioInputStyles,
@@ -15,7 +14,7 @@ export {
 /** What the root's styles read. */
 export interface RadioStyleProps {
   theme: StyleTheme
-  color?: RadioColor
+  color: RadioColor
   size?: RadioSize
   disabled?: boolean
 }
@@ -29,6 +28,15 @@ export const radioShouldForwardProp = createShouldForwardProp([
 
 /** The icon a radio shows: the class of its element, which the root's styles show or hide by the input's state. */
 export const radioIconClasses = { unchecked: 'rb-unchecked', checked: 'rb-checked' } as const
+
+/**
+ * The colors of a radio: unchecked, its ring in the controls' `track`; chosen, its ring and its dot in
+ * its palette color's `main`. A custom icon takes the color of its state.
+ */
+export const radioColorStyles = ({ theme, color }: Pick<RadioStyleProps, 'theme' | 'color'>) => ({
+  '& .rb-unchecked': { color: theme.control.track },
+  '& .rb-checked': { color: theme.palette[color].main },
+})
 
 export const radioBaseStyles = (props: RadioStyleProps) =>
   selectionRootStyles(

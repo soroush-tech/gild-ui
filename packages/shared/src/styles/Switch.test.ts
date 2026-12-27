@@ -47,45 +47,38 @@ describe('the styles of Switch', () => {
     expect(switchThumbShouldForwardProp('className')).toBe(true)
   })
 
-  it('colors the track, the thumb and the marks; a neutral checked track is the label grey', () => {
+  it('colors the track, the thumb and the marks: off from the controls, on from the palette', () => {
     expect(switchColors(theme, 'primary', undefined)).toEqual({
       track: offTrack,
       trackEdge: undefined,
       checkedTrack: palette.primary.dark,
       trackMark: palette.primary.contrastText,
-      trackX: palette.default.contrastText,
-      thumb: darkTheme.control.thumb,
+      trackX: control.thumb,
+      thumb: control.thumb,
+      checkedThumb: palette.primary.light,
+      icon: control.track,
+      checkedIcon: palette.primary.contrastText,
+    })
+    // A fixed thumb or track stays as it is off, its mark too; with the track alone fixed, the thumb is
+    // the color's main.
+    expect(switchColors(theme, 'primary', undefined, { hasFixedThumb: true })).toMatchObject({
+      checkedTrack: palette.primary.dark,
+      checkedThumb: control.thumb,
+      checkedIcon: control.track,
+    })
+    expect(switchColors(theme, 'primary', undefined, { hasFixedTrack: true })).toMatchObject({
+      checkedTrack: control.track,
+      trackMark: control.thumb,
       checkedThumb: palette.primary.main,
-      icon: palette.default.contrastText,
       checkedIcon: palette.primary.contrastText,
     })
     expect(switchColors(theme, 'default', 'paper')).toMatchObject({
       track: darkTheme.background.paper,
       trackEdge: offTrack,
+      // On a surface, the cross is the track colour, which stands out from every surface.
+      trackX: offTrack,
       checkedTrack: palette.default.dark,
       trackMark: palette.default.contrastText,
-    })
-  })
-
-  it("draws a switch with no color in the selection controls' group, unless the theme names one", () => {
-    expect(switchColors(theme, undefined, undefined)).toMatchObject({
-      checkedTrack: control.color,
-      // The neutral's text colour, which stands out from the group's light grey where the light
-      // `control.thumb` does not; marked in the neutral colour, the pair the palette holds.
-      checkedThumb: palette.default.contrastText,
-      // A surface on the group's grey, and the neutral colour on the thumb.
-      trackMark: darkTheme.background.paper,
-      checkedIcon: palette.default.main,
-    })
-    const named = createTheme(darkTheme, { defaults: { neutralColor: 'secondary' } })
-    expect(switchColors(named, undefined, undefined)).toMatchObject({
-      checkedTrack: palette.secondary.dark,
-      checkedThumb: palette.secondary.main,
-    })
-    // `default` is a palette color as any other.
-    expect(switchColors(theme, 'default', undefined)).toMatchObject({
-      checkedTrack: palette.default.dark,
-      checkedThumb: palette.default.main,
     })
   })
 
@@ -136,22 +129,40 @@ describe('the styles of Switch', () => {
     expect(outside).toMatchObject({ paddingLeft: 8, cursor: 'pointer' })
     expect(outside['& input:checked ~ .sw-track .sw-thumb']).toEqual({
       transform: 'translateX(24px) translateY(-50%)',
-      backgroundColor: palette.primary.main,
+      backgroundColor: palette.primary.light,
     })
     expect(outside['& input:checked ~ .sw-track::before']).toEqual({
       backgroundColor: palette.primary.dark,
       boxShadow: 'none',
     })
-    const inside = switchBaseStyles({ theme, size: 'md', variant: 'inside', disabled: true })
+    const inside = switchBaseStyles({
+      theme,
+      size: 'md',
+      variant: 'inside',
+      disabled: true,
+      color: 'default',
+    })
     expect(inside).not.toHaveProperty('paddingLeft')
     expect(inside).toMatchObject({ cursor: 'not-allowed', opacity: 0.5 })
-    // No color: the selection controls' neutral group, as a Checkbox and a Radio.
     expect(inside['& input:checked ~ .sw-track']).toEqual({
-      backgroundColor: control.color,
+      backgroundColor: palette.default.dark,
       boxShadow: 'none',
     })
     expect(inside['& input:checked ~ .sw-track .sw-thumb']).toMatchObject({
-      backgroundColor: palette.default.contrastText,
+      backgroundColor: palette.default.light,
+    })
+    const fixed = switchBaseStyles({
+      theme,
+      size: 'md',
+      color: 'success',
+      hasFixedThumb: true,
+      hasFixedTrack: true,
+    })
+    expect(fixed['& input:checked ~ .sw-track::before']).toMatchObject({
+      backgroundColor: control.track,
+    })
+    expect(fixed['& input:checked ~ .sw-track .sw-thumb']).toMatchObject({
+      backgroundColor: control.thumb,
     })
     expect(inside['&:has(input:focus-visible) .sw-track']).toMatchObject({ borderRadius: '999px' })
     expect(switchClasses.track).toBe('sw-track')
@@ -190,26 +201,25 @@ describe.each([lightTheme, darkTheme])('the contrast of a Switch in $name', (shi
     }
   )
 
-  it('marks a switch checked with no color on its track and its thumb, at 4.5:1', () => {
-    const { checkedTrack, trackMark, checkedThumb, checkedIcon } = switchColors(
-      shipped,
-      undefined,
-      undefined
-    )
-    expect(contrastRatio(trackMark, checkedTrack)).toBeGreaterThanOrEqual(4.5)
-    expect(contrastRatio(checkedIcon, checkedThumb)).toBeGreaterThanOrEqual(4.5)
+  it('marks a switch off: its thumb on the track and its cross, each in the other, at 3:1', () => {
+    const { track, thumb, icon, trackX } = switchColors(shipped, 'primary', undefined)
+    expect(contrastRatio(icon, thumb)).toBeGreaterThanOrEqual(NON_TEXT)
+    expect(contrastRatio(trackX, track)).toBeGreaterThanOrEqual(NON_TEXT)
   })
 
-  it('draws the thumb of a switch checked with no color at 3:1 on its track', () => {
-    const { checkedTrack, checkedThumb } = switchColors(shipped, undefined, undefined)
-    expect(contrastRatio(checkedThumb, checkedTrack)).toBeGreaterThanOrEqual(NON_TEXT)
-  })
-
-  it.each(SURFACES)(
-    'draws the checked track of a switch with no color at 3:1 on background.%s',
-    (surface) => {
-      const { checkedTrack } = switchColors(shipped, undefined, undefined)
-      expect(contrastRatio(checkedTrack, surfaceOf(surface))).toBeGreaterThanOrEqual(NON_TEXT)
+  it.each(Object.keys(shipped.palette) as (keyof typeof shipped.palette)[])(
+    'draws a switch on in %s: its marks at 4.5:1 on its track and thumb, its track at 3:1 on every surface',
+    (color) => {
+      const { checkedTrack, trackMark, checkedThumb, checkedIcon } = switchColors(
+        shipped,
+        color,
+        undefined
+      )
+      expect(contrastRatio(trackMark, checkedTrack)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(checkedIcon, checkedThumb)).toBeGreaterThanOrEqual(4.5)
+      for (const surface of SURFACES) {
+        expect(contrastRatio(checkedTrack, surfaceOf(surface))).toBeGreaterThanOrEqual(NON_TEXT)
+      }
     }
   )
 

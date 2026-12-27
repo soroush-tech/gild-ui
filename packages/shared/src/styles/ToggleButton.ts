@@ -1,6 +1,5 @@
 import { alpha } from '@umber-style/core'
 import { get } from '@soroush.tech/styled-system'
-import { themeDefault } from '@gild-ui/core/theme'
 import type { ButtonColor } from '../props/Button'
 import type { StyleTheme, Theme } from '../theme/themes'
 
@@ -43,7 +42,7 @@ export const toggleButtonColors = <Fill>(
 // only the colors change, so Button keeps the border width and hover/active fades.
 export const toggleButtonStyles = ({
   theme,
-  color = themeDefault(theme, 'neutralColor', 'default'),
+  color = 'default',
   isSelected = false,
 }: ToggleButtonStyleProps) => {
   const colors = toggleButtonColors(theme, color, isSelected, alpha)

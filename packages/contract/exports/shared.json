@@ -1903,7 +1903,6 @@
         "isSwitchToggleKey",
         "switchBaseStyles",
         "switchClasses",
-        "switchColorStyles",
         "switchColors",
         "switchEdgeStyles",
         "switchInputStyles",
@@ -1918,6 +1917,7 @@
         "switchTrackStyles"
       ],
       "types": [
+        "SwitchFixed",
         "SwitchMetrics",
         "SwitchStyleProps",
         "SwitchTheme",
@@ -2151,8 +2151,6 @@
     },
     "./styles/selectionControl": {
       "values": [
-        "selectionColor",
-        "selectionColorStyles",
         "selectionIconShouldForwardProp",
         "selectionIconStyles",
         "selectionInputStyles",

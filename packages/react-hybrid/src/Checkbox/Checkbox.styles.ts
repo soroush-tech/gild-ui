@@ -1,5 +1,5 @@
 import type { CheckboxColor, CheckboxSize } from '@gild-ui/shared/props/Checkbox'
-import { selectionColor } from '@gild-ui/shared/styles/selectionControl'
+import { themeDefault } from '@gild-ui/core/theme'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import {
   transition,
@@ -15,7 +15,7 @@ import {
 
 /** What the root's styles read: the control's resolved props. */
 export interface ControlRootStyleProps {
-  color?: CheckboxColor
+  color: CheckboxColor
   disabled?: boolean
   fullWidth?: boolean
 }
@@ -25,26 +25,24 @@ export interface ControlIconStyleProps {
   size: CheckboxSize
 }
 
-/** What the label's styles read: the field's text color, else the control's color. */
+/** What the label's styles read: the field's text color, else the theme's. */
 export interface ControlLabelStyleProps {
-  color?: CheckboxColor
   textColor?: keyof Theme['text']
 }
-
-/** The color of a control: a palette color's `main`, else the theme's `control.color`. */
-export const controlTone = (theme: StyleTheme, color: CheckboxColor | undefined): string =>
-  selectionColor(theme, color)
 
 const hidden = { display: 'none' } as const
 
 /**
  * The root of a control: its drawing and its label in a row, dimmed when disabled. On the web it sits in
- * a line (a block with `fullWidth`), takes the control's color (which its custom icons inherit) and draws
- * the keyboard's ring around the box of its drawing; a phone's sits at the start of its column, or
- * stretches across it with `fullWidth`.
+ * a line (a block with `fullWidth`), gives the drawing of the unchecked state (by its class,
+ * `unchecked`) the controls' `track` and those of a checked state (`checked`) its palette color's
+ * `main`, which its custom icons inherit, and draws the keyboard's ring around the box of its drawing;
+ * a phone's sits at the start of its column, or stretches across it with `fullWidth`.
  */
 export const controlRootStyles = (
-  focusRadius: number | string
+  focusRadius: number | string,
+  unchecked: string,
+  checked: readonly string[]
 ): SharedStyleFunction<StyleTheme, ControlRootStyleProps> =>
   function controlRoot({ theme, color, disabled, fullWidth }): SharedStyleObject {
     return {
@@ -59,7 +57,8 @@ export const controlRootStyles = (
         display: fullWidth ? 'flex' : 'inline-flex',
         ...(fullWidth && { width: '100%' }),
         cursor: disabled ? 'not-allowed' : 'pointer',
-        color: controlTone(theme, color),
+        [`& .${unchecked}`]: { color: theme.control.track },
+        [checked.map((name) => `& .${name}`).join(', ')]: { color: theme.palette[color].main },
         '&:has(input:focus-visible) > span:first-of-type': {
           outlineWidth: 2,
           outlineStyle: 'solid',
@@ -107,9 +106,8 @@ export const controlIconStyles: SharedStyleFunction<StyleTheme, ControlIconStyle
   },
 })
 
-/** The label: the field's text color, else the control's (a phone's text inherits none). */
+/** The label: the field's text color, else the theme's (a phone's text inherits none). */
 export const controlLabelStyles: SharedStyleFunction<StyleTheme, ControlLabelStyleProps> = ({
   theme,
-  color,
   textColor,
-}) => ({ color: textColor ? theme.text[textColor] : controlTone(theme, color) })
+}) => ({ color: theme.text[textColor ?? themeDefault(theme, 'textColor', 'initial')] })

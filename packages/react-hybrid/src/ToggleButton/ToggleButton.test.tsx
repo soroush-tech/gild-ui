@@ -108,6 +108,14 @@ describe('ToggleButton', () => {
     expect(textColor('toggle', tone.last())).toBe(lower(darkTheme.palette.default.main))
   })
 
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    renderThemed(<ToggleButton data-testid="toggle" value="bold" isSelected />, {
+      ...darkTheme,
+      components: { ToggleButton: { defaultProps: { color: 'secondary' } } },
+    })
+    expect(platform.painted('toggle').borderColor).toBe(lower(secondary.main))
+  })
+
   it('shows no stronger fill while it is disabled', () => {
     renderThemed(<ToggleButton data-testid="toggle" value="bold" isSelected disabled />)
     const fill = platform.painted('toggle').backgroundColor
@@ -196,6 +204,14 @@ describe('ToggleButtonGroup', () => {
     expect(['left', 'center', 'right'].map(checked)).toEqual(['false', 'true', 'false'])
     platform.press('center')
     expect(['left', 'center', 'right'].map(checked)).toEqual(['false', 'false', 'false'])
+  })
+
+  it("gives its buttons the theme's defaultProps color when it has none", () => {
+    renderThemed(<Alignment isExclusive />, {
+      ...darkTheme,
+      components: { ToggleButtonGroup: { defaultProps: { color: 'secondary' } } },
+    })
+    expect(platform.painted('left').borderColor).toBe(lower(secondary.main))
   })
 
   it('adds and takes out values when not exclusive', () => {

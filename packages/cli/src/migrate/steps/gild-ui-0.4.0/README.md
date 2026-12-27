@@ -62,7 +62,7 @@ alone is not moved.
   Gild UI it spreads, on lines of their own where the theme has its keys on lines, and the theme of the
   scheme is imported from `@gild-ui/core/theme` where the file does not import it. Both are a property
   the theme lacks, so nothing it wrote changes, and the scheme's own neutral is the one answer the themes
-  of Gild UI give; the look of 0.3 (`text.secondary`) is the person's to choose after. Each report of
+  of Gild UI give. Each report of
   the step in a file it edits moves to the line of the edited text.
 
 ## What it leaves
@@ -123,22 +123,21 @@ rewrites no import for them.
   (`h(Tab, props, { secondaryAction })`). 0.4 took the prop for a menu of rows its row draws outside the `tablist`
   (`contextMenuItems`, `contextMenuLabel`): moving a control's rows into data needs a person, so nothing is
   edited. `MenuItem`'s `secondaryAction` is no `Tab`'s, and stays.
-- **`SEL-001`**: the theme group `switch`, which 0.4 replaced with `control` (`{ color, track, thumb }`),
-  one group for Checkbox, Radio and Switch: a `switch` group of a literal theme given to `createTheme` or
+- **`SEL-001`**: the theme group `switch`, which 0.4 replaced with `control` (`{ track, thumb }`), one
+  group for Checkbox, Radio and Switch, which draw from it off or unchecked and from the palette on or
+  checked: a `switch` group of a literal theme given to `createTheme` or
   `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's `/engine` (the same themes
   as for `ICON-001`); a read of `.switch.thumb`; and the type `ThemeSwitch` imported from
   `@gild-ui/core/theme` or declared in its `declare module`. A theme on `lightTheme` or `darkTheme` only
-  renames the group, but one on `baseTheme` must set `color` and `track` as well, which only a person can
-  choose, and a read of `.switch.thumb` is not always a theme's: nothing is edited. The message names the
-  two choices of `color`: the theme's `text.secondary` keeps the look of 0.3, which drew the three in it,
-  and its `palette.default.main` matches `lightTheme` and `darkTheme`; and what `track`, the track of a
-  switch that is off, must hold: 3:1 on every surface, the thumb 3:1 on it, and apart from a checked
-  track. A `switch` statement, a key of an object
+  renames the group, but one on `baseTheme` must set `track` as well, which only a person can choose, and
+  a read of `.switch.thumb` is not always a theme's: nothing is edited. The message names the group's
+  keys and what `track`, the track of a switch that is off and the line of an unchecked checkbox and
+  radio, must hold: 3:1 on every surface, the thumb 3:1 on it. A `switch` statement, a key of an object
   that is no theme, and an interface `ThemeSwitch` of the app's own stay.
 - **`PAL-001`**: a theme's own `palette.default.main` that does not read as text. 0.4 made
   `palette.default` a color that reads as text - a component whose color is `'default'` (given, or the
   theme's `defaults.color`) draws its text and icons in it: an outlined or a text Button, a MenuItem, the
-  value of a field, a selected Tab, and Checkbox, Radio and Switch given `color="default"` - and a theme that sets its own keeps it, so the surface tone of 0.3 (`#C4C4C4` on a light page) reads
+  value of a field, a selected Tab, and a checked Checkbox, Radio or Switch, `default` unless given a color - and a theme that sets its own keeps it, so the surface tone of 0.3 (`#C4C4C4` on a light page) reads
   at 1.5:1. In the same themes as for `ICON-001`, a `main` written as a hex color is measured with
   `contrastRatio` of `@gild-ui/core/utils` on the theme's `background.default` and `background.paper`: the
   theme's own where it writes them as opaque hex colors, else those of the `lightTheme` or `darkTheme` it is
@@ -155,13 +154,12 @@ rewrites no import for them.
   `@gild-ui/react-hybrid` or `@gild-ui/vue` (a package's root or the control's own entry, by any local
   name) given `color="default"`: the attribute of an element (`color="default"`, `color={'default'}`) and
   of a tag of a Vue template (`color="default"`, `:color="'default'"`). 0.4 draws it in `palette.default`,
-  as any palette color, where 0.3 drew it in `text.secondary`; to keep the look of 0.3 the message says to
-  drop `color` and set the theme's `control.color` to its `text.secondary`. Which look the app
-  wants only a person knows: nothing is edited. Another color, a value of the app's own, and another
+  as any palette color, where 0.3 drew it in `text.secondary`: checked or on in `palette.default`, and unchecked or off in `control.track` and `control.thumb`; the message says
+  so, and that `default` is the color when none is given. Which look the app wants only a person knows:
+  nothing is edited. Another color, a value of the app's own, and another
   component's `color="default"` stay.
 - **`SCHEME-001`**: what the step cannot write cleanly in such a theme, one report a group, with the
-  reason and the fix - `control: lightTheme.control`, or its `color` set to the theme's
-  `text.secondary` to keep the look of 0.3, and `palette.default` of `lightTheme` beside the theme's own
+  reason and the fix - `control: lightTheme.control`, and `palette.default` of `lightTheme` beside the theme's own
   palette. The reasons: a spread of the app's own in the theme, which may set the group; a `palette` of
   its own with no `default` (by name, or as the palette of the theme of its scheme, `lightTheme.palette`
   as a value or spread), where an insert would edit what the app wrote; a group `switch`, which becomes

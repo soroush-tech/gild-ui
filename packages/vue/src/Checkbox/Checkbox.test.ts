@@ -30,11 +30,34 @@ describe('Checkbox', () => {
     expect(icon().querySelectorAll('svg')).toHaveLength(3)
     expect(icon().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     expect(label()?.textContent).toBe('Accept')
-    expect(rulesOf(root())).toContain(`color:var(--gild-control-color)`)
+    // Unchecked in the controls' track; checked and indeterminate in the palette's pair.
+    expect(css()).toContain('.cb-unchecked{color:var(--gild-control-track)')
+    expect(css()).toMatch(
+      /\.cb-checked,[^{]*\.cb-indeterminate\{color:var\(--gild-palette-default-main\)/
+    )
+    expect(css()).toContain('.cb-checked .cb-mark{stroke:var(--gild-palette-default-contrast-text)')
+    expect(css()).toContain(
+      '.cb-indeterminate .cb-mark{fill:var(--gild-palette-default-contrast-text)'
+    )
     expect(rulesOf(root())).toContain('cursor:pointer')
     expect(rulesOf(icon())).toContain('font-size:var(--gild-icon-md)')
     expect(rulesOf(input())).toContain('opacity:0')
     expect(css()).toContain('input:indeterminate ~ span > .cb-checked{display:none')
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    mountComponent(
+      Checkbox,
+      {},
+      {},
+      {
+        ...darkTheme,
+        components: { Checkbox: { defaultProps: { color: 'info' } } },
+      }
+    )
+    expect(css()).toMatch(
+      /\.cb-checked,[^{]*\.cb-indeterminate\{color:var\(--gild-palette-info-main\)/
+    )
   })
 
   it('has no label without a default slot', () => {
@@ -145,7 +168,9 @@ describe('Checkbox', () => {
     expect(input().name).toBe('terms')
     expect(input().value).toBe('yes')
     expect(input().getAttribute('aria-describedby')).toBe('mine')
-    expect(rulesOf(root())).toContain('color:var(--gild-palette-success-main)')
+    expect(css()).toMatch(
+      /\.cb-checked,[^{]*\.cb-indeterminate\{color:var\(--gild-palette-success-main\)/
+    )
   })
 
   it('puts data, aria and listeners on the input, and class, style props and style on the root', () => {

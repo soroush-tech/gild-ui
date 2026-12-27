@@ -219,14 +219,14 @@ The engine packages are regular dependencies of this package, not peers, on purp
 
 Components never hardcode colors or sizes - props resolve against scales on the `Theme` object:
 
-| Group              | Scales                                                                                                                       |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Color              | `palette` (main/light/dark/contrastText per color) · `text` · `background` · `border` · `colorScheme`                        |
-| Typography         | `typography` (variant map) · `fonts` · `fontSizes` · `fontWeights` · `lineHeights` · `letterSpacings`                        |
-| Space & shape      | `space` · `sizes` · `radii` · `borderWidths` · `shadows`                                                                     |
-| Layout             | `breakpoints` (xs/sm/md/lg/xl window classes) · `layout` (columns, margins, panels, top bar per class)                       |
-| Component scales   | `avatar` (size steps) · `skeleton` (fill `base`, wave `highlight`) · `control` (neutral `color`, Switch `track` and `thumb`) |
-| Layering & effects | `zOrder` (appBar/drawer/modal/snackbar/tooltip) · `blur` · `logoFilter` · `portraitBlend` · `portraitOpacity`                |
+| Group              | Scales                                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Color              | `palette` (main/light/dark/contrastText per color) · `text` · `background` · `border` · `colorScheme`                         |
+| Typography         | `typography` (variant map) · `fonts` · `fontSizes` · `fontWeights` · `lineHeights` · `letterSpacings`                         |
+| Space & shape      | `space` · `sizes` · `radii` · `borderWidths` · `shadows`                                                                      |
+| Layout             | `breakpoints` (xs/sm/md/lg/xl window classes) · `layout` (columns, margins, panels, top bar per class)                        |
+| Component scales   | `avatar` (size steps) · `skeleton` (fill `base`, wave `highlight`) · `control` (`track` and `thumb` of a control that is off) |
+| Layering & effects | `zOrder` (appBar/drawer/modal/snackbar/tooltip) · `blur` · `logoFilter` · `portraitBlend` · `portraitOpacity`                 |
 
 Prop types are derived from your theme (`keyof Theme['text']`), so a token your registered themes add is accepted everywhere, with no declaration of its own. See [`design-system.md`](./design-system.md) for the full scale table and the palette rules.
 
@@ -287,7 +287,7 @@ Components carry visible literal fallbacks (`size = 'md'`, `variant = 'outside'`
 | Key                                          | Fallback                           | Drives                                 |
 | -------------------------------------------- | ---------------------------------- | -------------------------------------- |
 | `size` / `compactSize`                       | `'md'` / `'sm'`                    | sized components / dense table actions |
-| `color` / `neutralColor`                     | `'primary'` / `'default'`          | accent controls / toggle controls      |
+| `color`                                      | `'primary'`                        | accent controls                        |
 | `textColor` / `accentTextColor`              | `'initial'` / `'primary'`          | body text / icons + input labels       |
 | `bg` / `surfaceBg` / `inputBg`               | `'default'`/`'paper'`/`'terminal'` | switch track / paper surfaces / inputs |
 | `borderRadius` / `surfaceRadius`             | `'md'` / `'sq'`                    | grouped controls / surfaces            |

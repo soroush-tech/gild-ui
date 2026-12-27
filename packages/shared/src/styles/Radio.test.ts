@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { darkTheme, type StyleTheme } from '../theme/themes'
-import { isRadioChecked, radioBaseStyles, radioIconClasses, radioShouldForwardProp } from './Radio'
+import {
+  isRadioChecked,
+  radioBaseStyles,
+  radioColorStyles,
+  radioIconClasses,
+  radioShouldForwardProp,
+} from './Radio'
 
 const theme = darkTheme as unknown as StyleTheme
 
@@ -12,12 +18,19 @@ describe('the styles of Radio', () => {
     expect(radioShouldForwardProp('htmlFor')).toBe(true)
   })
 
+  it("is unchecked in the controls' track, and chosen in its palette color's main", () => {
+    expect(radioColorStyles({ theme, color: 'info' })).toEqual({
+      '& .rb-unchecked': { color: darkTheme.control.track },
+      '& .rb-checked': { color: darkTheme.palette.info.main },
+    })
+  })
+
   it('shows the icon of the input state, with a round focus ring, dimmed when disabled', () => {
-    const styles = radioBaseStyles({ theme })
+    const styles = radioBaseStyles({ theme, color: 'default' })
     expect(styles).toMatchObject({ cursor: 'pointer', gap: theme.space[1] })
     expect(styles['& input:checked ~ span > .rb-unchecked']).toEqual({ display: 'none' })
     expect(styles['&:has(input:focus-visible) > span:first-of-type'].borderRadius).toBe('50%')
-    expect(radioBaseStyles({ theme, disabled: true })).toMatchObject({
+    expect(radioBaseStyles({ theme, color: 'default', disabled: true })).toMatchObject({
       cursor: 'not-allowed',
       opacity: 0.5,
     })

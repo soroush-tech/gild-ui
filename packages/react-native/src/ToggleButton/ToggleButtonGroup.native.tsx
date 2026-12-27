@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
-import { themeDefault } from '@gild-ui/core/theme'
 import { ButtonGroup } from '../ButtonGroup'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
-import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { ToggleButtonGroupContext } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
 import { nextToggleGroupValue } from '@gild-ui/shared/styles/ToggleButtonGroup'
 import type { ToggleButtonValue } from '@gild-ui/shared/props/ToggleButton'
@@ -32,7 +31,7 @@ export function ToggleButtonGroup({
   className,
   ...rest
 }: Readonly<ToggleButtonGroupProps>) {
-  const theme = useTheme()
+  const dp = useDefaultProps('ToggleButtonGroup')
   const context = useMemo(
     () => ({
       value,
@@ -44,7 +43,7 @@ export function ToggleButtonGroup({
   return (
     <ToggleButtonGroupContext.Provider value={context}>
       <ToggleButtonGroupRoot
-        color={color ?? themeDefault(theme, 'neutralColor', 'default')}
+        color={color ?? dp.color ?? 'default'}
         {...rest}
         {...mergeOverrides({ style, className })}
       />

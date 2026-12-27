@@ -76,10 +76,20 @@ describe('ToggleButton', () => {
     expect(rulesOf(own.element)).toContain('opacity:0.5')
   })
 
-  it('takes the neutral color of the theme', () => {
+  it("is `default` with no color, else the color of the theme's defaultProps", () => {
     const wrapper = mountComponent(ToggleButton, { value: 'a', isSelected: true }, {}, darkTheme)
     expect(rulesOf(wrapper.find('button').element)).toContain(
       'border-color:var(--gild-palette-default-main)'
+    )
+    document.body.innerHTML = ''
+    const themed = mountComponent(
+      ToggleButton,
+      { value: 'a', isSelected: true },
+      {},
+      { ...darkTheme, components: { ToggleButton: { defaultProps: { color: 'info' } } } }
+    )
+    expect(rulesOf(themed.find('button').element)).toContain(
+      'border-color:var(--gild-palette-info-main)'
     )
   })
 })

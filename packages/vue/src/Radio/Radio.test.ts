@@ -28,9 +28,24 @@ describe('Radio', () => {
     ])
     expect(icon().querySelectorAll('circle')).toHaveLength(3)
     expect(label()?.textContent).toBe('Apple')
-    expect(rulesOf(root())).toContain('color:var(--gild-control-color)')
+    // Unchecked in the controls' track; chosen in the palette's.
+    expect(styleCache.extract().css).toContain('.rb-unchecked{color:var(--gild-control-track)')
+    expect(styleCache.extract().css).toContain('.rb-checked{color:var(--gild-palette-default-main)')
     expect(rulesOf(icon())).toContain('font-size:var(--gild-icon-md)')
     expect(styleCache.extract().css).toContain('input:checked ~ span > .rb-unchecked{display:none')
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    mountComponent(
+      Radio,
+      { name: 'fruit', value: 'fig' },
+      {},
+      {
+        ...darkTheme,
+        components: { Radio: { defaultProps: { color: 'info' } } },
+      }
+    )
+    expect(styleCache.extract().css).toContain('.rb-checked{color:var(--gild-palette-info-main)')
   })
 
   it('has no label without a default slot, and takes its icons as slots', () => {
@@ -120,7 +135,7 @@ describe('Radio', () => {
     expect(input().getAttribute('aria-describedby')).toBe('props')
     expect(input().tabIndex).toBe(-1)
     expect(input().classList).toContain('own-input')
-    expect(rulesOf(root())).toContain('color:var(--gild-palette-success-main)')
+    expect(styleCache.extract().css).toContain('.rb-checked{color:var(--gild-palette-success-main)')
     document.body.innerHTML = ''
     mountThemed(() =>
       field({ inputProps: { 'aria-describedby': 'props' }, 'aria-describedby': 'own' })

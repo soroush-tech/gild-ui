@@ -15,8 +15,8 @@ import { Switch } from '.'
 
 const { palette, text } = darkTheme
 const hex = (color: string | undefined) => String(color).toLowerCase()
-/** The colors `switchColors` gives a switch of `color`, none for the selection controls' group. */
-const colors = (color?: 'primary' | 'default', bg?: 'paper') =>
+/** The colors `switchColors` gives a switch of `color`, none for the theme's neutral. */
+const colors = (color: 'primary' | 'default' = 'default', bg?: 'paper') =>
   switchColors(darkTheme as unknown as SharedStyleTheme, color, bg)
 
 /** The test ids of the slots. */
@@ -171,31 +171,66 @@ describe('Switch', () => {
     })()
   })
 
-  it("draws a switch with no color checked in the selection controls' group, `default` in the palette's", () => {
+  it('draws a switch with no color checked in palette.default, as any color, and off in the control group', () => {
     const { rerender } = renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />)
-    const { control } = darkTheme
     platform.select({
       web: () => {
         // The theme's colours are its CSS variables on the web.
-        expect(webRules()).toContain('background-color: var(--gild-control-color)')
+        expect(webRules()).toContain('background-color: var(--gild-palette-default-dark)')
       },
       native: () => {
-        expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.default.contrastText))
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.default.light))
       },
     })()
-    // Its thumb is the neutral's text colour; its marks read on the group's track and the thumb: a
-    // surface, and the neutral colour.
+    // On, the palette's pair; off, the controls' track and thumb, each marked in the other.
     expect(colors()).toMatchObject({
-      checkedTrack: control.color,
-      checkedThumb: palette.default.contrastText,
-      trackMark: darkTheme.background.paper,
-      checkedIcon: palette.default.main,
+      checkedTrack: palette.default.dark,
+      checkedThumb: palette.default.light,
+      trackMark: palette.default.contrastText,
+      checkedIcon: palette.default.contrastText,
+      track: darkTheme.control.track,
+      thumb: darkTheme.control.thumb,
+      icon: darkTheme.control.track,
+      trackX: darkTheme.control.thumb,
     })
-    rerender(<Switch data-testid="sw" slotProps={slots} defaultChecked color="default" />)
+    rerender(<Switch data-testid="sw" slotProps={slots} color="primary" />)
     platform.select({
-      web: () => expect(webRules()).toContain('background-color: var(--gild-palette-default-dark)'),
+      web: () => expect(webRules()).toContain('background-color: var(--gild-control-thumb)'),
+      native: () =>
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(darkTheme.control.thumb)),
+    })()
+  })
+
+  it('keeps a fixed thumb or track as it is off, given or from the theme', () => {
+    const { unmount } = renderThemed(
+      <Switch data-testid="sw" slotProps={slots} defaultChecked hasFixedThumb />
+    )
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-control-thumb)'),
+      native: () =>
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(darkTheme.control.thumb)),
+    })()
+    unmount()
+    renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />, {
+      ...darkTheme,
+      components: { Switch: { defaultProps: { hasFixedTrack: true } } },
+    })
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-control-track)'),
+      // With the track alone fixed, the thumb is the color's main.
       native: () =>
         expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.default.main)),
+    })()
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />, {
+      ...darkTheme,
+      components: { Switch: { defaultProps: { color: 'info' } } },
+    })
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-palette-info-dark)'),
+      native: () => expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.info.light)),
     })()
   })
 
@@ -263,7 +298,7 @@ describe('Switch', () => {
     )
   })
 
-  it('draws its label in the field text color, else its own, and casts a shadow under its thumb', () => {
+  it("draws its label in the field text color, else the theme's, and casts a shadow under its thumb", () => {
     renderThemed(
       <>
         <Switch color="secondary" slotProps={{ ...slots, label: { 'data-testid': 'own' } }}>
@@ -274,7 +309,7 @@ describe('Switch', () => {
         </Switch>
       </>
     )
-    expect(platform.painted('own').color).toBe(hex(palette.secondary.main))
+    expect(platform.painted('own').color).toBe(hex(text.initial))
     expect(platform.painted('text').color).toBe(hex(text.error))
     expect(platform.painted('thumb')).toMatchObject(
       platform.select<Record<string, unknown>>({

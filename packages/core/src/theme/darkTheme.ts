@@ -17,10 +17,9 @@ const shadow = { color: '#000000', opacity: 0.4 }
 export const darkTheme: ThemeShape = createTheme(baseTheme, {
   name: 'dark',
   colorScheme: 'dark',
-  // Checkbox, Radio and Switch: their neutral color, `palette.default.main`'s grey, read on every
-  // surface as text and as a control's line; the track of a switch that is off, a grey that stands out
-  // from every surface and well below the light greys of a checked track; and its thumb, light on it.
-  control: { color: '#B8B8B8', track: '#707070', thumb: '#FFFFFF' },
+  // Checkbox, Radio and Switch off or unchecked: the track of a switch and the line of a box or a ring,
+  // a grey that stands out from every surface; and the thumb, light on it.
+  control: { track: '#707070', thumb: '#FFFFFF' },
   palette: {
     // The neutral color: a fill with near-black text, and a text color of its own, read on every surface
     // and on a 16% tint of itself.

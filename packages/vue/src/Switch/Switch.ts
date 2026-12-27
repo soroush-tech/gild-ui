@@ -6,7 +6,6 @@ import {
   isSwitchToggleKey,
   switchBaseStyles,
   switchClasses,
-  switchColorStyles,
   switchEdgeStyles,
   switchInputStyles,
   switchLabelShouldForwardProp,
@@ -21,6 +20,7 @@ import {
 import { styled } from '../styled'
 import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
+import { useDefaultProps } from '../useDefaultProps'
 import { useFormControl } from '../FormControl/useFormControl'
 import {
   isEventChecked,
@@ -93,7 +93,7 @@ const SwitchRoot = styled('label', {
   label: 'Switch',
   shouldForwardProp: switchShouldForwardProp,
   systemProps: [space],
-})(switchBaseStyles, switchColorStyles, switchEdgeStyles)
+})(switchBaseStyles, switchEdgeStyles)
 
 // ─── Public component ─────────────────────────────────────────────────────────
 
@@ -106,8 +106,9 @@ const SwitchRoot = styled('label', {
 export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsType<SwitchSlots>>(
   (props, { attrs, emit, slots }) => {
     const theme = useTheme()
-    // Resolve form-field props through context (Form -> FormControl -> explicit); `color` is left
-    // unresolved when unset, so the styled layer falls back to its own neutral default.
+    // Resolve form-field props through context (Form -> FormControl -> explicit); `color` after them
+    // takes the theme's `defaultProps`, else `'default'`.
+    const defaults = useDefaultProps('Switch')
     const field = useFormControl(() => ({
       id: props.id,
       disabled: props.disabled,
@@ -151,7 +152,9 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
       return h(
         SwitchRoot,
         {
-          color: props.color ?? fc.color,
+          color: props.color ?? fc.color ?? defaults.value.color ?? 'default',
+          hasFixedThumb: props.hasFixedThumb ?? defaults.value.hasFixedThumb ?? false,
+          hasFixedTrack: props.hasFixedTrack ?? defaults.value.hasFixedTrack ?? false,
           size: fc.size,
           variant,
           disabled: fc.disabled,
@@ -232,6 +235,8 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
       defaultChecked: flag,
       disabled: flag,
       disableRipple: flag,
+      hasFixedThumb: flag,
+      hasFixedTrack: flag,
       marked: flag,
       required: flag,
     },

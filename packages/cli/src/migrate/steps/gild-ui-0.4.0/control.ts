@@ -1,7 +1,8 @@
-// Gild UI 0.4 replaced the theme group `switch` (`{ thumb }`) with `control` (`{ color, track, thumb }`),
-// one group for Checkbox, Radio and Switch: `color` is the neutral color the three draw with no color of
-// their own, `track` the track of a switch that is off, `thumb` its thumb. A theme built on `lightTheme`
-// or `darkTheme` only renames the group, but one built on `baseTheme` must set `color` and `track` too,
+// Gild UI 0.4 replaced the theme group `switch` (`{ thumb }`) with `control` (`{ track, thumb }`), one
+// group for Checkbox, Radio and Switch, which draw from it off or unchecked and from the palette on or
+// checked: `track` is the track of a switch that is off and the line of an unchecked checkbox and radio,
+// `thumb` the thumb of a switch that is off. A theme built on `lightTheme`
+// or `darkTheme` only renames the group, but one built on `baseTheme` must set `track` too,
 // which only a person can choose, and a read of `.switch.thumb` is not always a theme's: so the step
 // edits nothing, and reports each place - the group `switch` of a literal theme given to `createTheme`
 // or `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's engine entry; a read
@@ -19,7 +20,7 @@ const CORE_THEME = '@gild-ui/core/theme'
 const OLD_TYPE = 'ThemeSwitch'
 const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-03-to-04')
 const FIX =
-  "Gild UI 0.4 replaced the theme group `switch` with `control`, one group for Checkbox, Radio and Switch: rename it - `thumb` keeps its name, `theme.switch.thumb` is `theme.control.thumb` and the type `ThemeSwitch` is `ThemeControl` - and in a theme built on baseTheme add `color`, the neutral color the three draw with no color of their own (to keep the look of 0.3, which drew them in text.secondary, set it to the theme's text.secondary; to match lightTheme and darkTheme, to its palette.default.main), and `track`, the track of a switch that is off: a color that stands out at 3:1 from every surface of the theme, with `thumb` at 3:1 on it, and apart from the track of a checked switch, as lightTheme's #868686 and darkTheme's #707070 are."
+  'Gild UI 0.4 replaced the theme group `switch` with `control` (`{ track, thumb }`), one group for Checkbox, Radio and Switch when they are off or unchecked, whatever their color (on or checked, they are drawn in their palette color): rename it - `thumb` keeps its name, `theme.switch.thumb` is `theme.control.thumb` and the type `ThemeSwitch` is `ThemeControl` - and in a theme built on baseTheme add `track`, the track of a switch that is off and the line of an unchecked checkbox and radio: a color that stands out at 3:1 from every surface of the theme, with `thumb` at 3:1 on it, as the #707070 of lightTheme and darkTheme is.'
 
 /** A place to report: where it starts in the file, and what is there. */
 interface Place {

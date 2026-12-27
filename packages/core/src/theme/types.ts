@@ -88,18 +88,14 @@ export interface ThemeSkeleton {
 }
 /**
  * The tokens Checkbox, Radio and Switch share - the selection controls, which a user checks, chooses
- * or turns on.
+ * or turns on - when they are off or unchecked, whatever their `color`. On or checked, they are drawn in
+ * their palette color (`main` with `contrastText`).
  */
 export interface ThemeControl {
   /**
-   * The neutral color the three draw with no `color` of their own (and no `defaults.neutralColor`):
-   * a Checkbox's and a Radio's box or ring and mark, and the label of all three.
-   */
-  color: string
-  /**
-   * The track of a Switch that is off: a color of its own, which stands out from every surface and
-   * from the tracks of a checked Switch, with `thumb` on it. A track drawn in a surface (`bg`) is
-   * edged in it.
+   * The track of a Switch that is off, and the box of an unchecked Checkbox and the ring of an
+   * unchecked Radio: a color of its own, which stands out from every surface, with `thumb` on it. A
+   * track drawn in a surface (`bg`) is edged in it.
    */
   track: string
   /** The thumb of a Switch that is off. Its elevation shadow composites from `theme.shadow.color`. */
@@ -382,11 +378,6 @@ export interface ThemeDefaults {
   compactSize?: keyof ThemeSizes
   /** Accent palette color (buttons, links, progress, pagination...). Fallback: `'primary'`. */
   color?: keyof ThemePalette
-  /**
-   * Neutral palette color for toggle controls (checkbox, radio, switch, toggle button). Fallback:
-   * `'default'` - for the color of a Checkbox, a Radio and a Switch's label, `control.color`.
-   */
-  neutralColor?: keyof ThemePalette
   /** Body text color. Fallback: `'initial'`. */
   textColor?: keyof ThemeText
   /** Accent text color (icons, input labels). Fallback: `'primary'`. */

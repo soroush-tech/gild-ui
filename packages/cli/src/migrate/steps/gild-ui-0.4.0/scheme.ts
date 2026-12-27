@@ -1,6 +1,5 @@
 // Gild UI 0.4 gave `lightTheme` and `darkTheme` neutrals made for their own surfaces: `control`,
-// which Checkbox, Radio and Switch draw their label and lines in (and a switch that is off its
-// track), and `palette.default`, which text and icons in the neutral color are drawn in. A theme
+// which an unchecked Checkbox and Radio and a switch that is off are drawn in, and `palette.default`, which text and icons in the neutral color are drawn in. A theme
 // built on one of them that is the other scheme - a light theme on `darkTheme`, as the step
 // `gild-ui-0.1.0` writes every light theme of `@soroush.tech/design-system` 2.x - takes both for
 // the other scheme's surfaces, where 0.3 drew the three in its own `text.secondary`. The theme is
@@ -57,7 +56,7 @@ const CONTROL: Group = {
   name: 'control',
   write: (theme) => `control: ${theme}.control`,
   fix: (theme) =>
-    `Checkbox, Radio and Switch draw their label and lines in control.color, and a switch that is off its track in control.track: give the theme control: ${theme}.control, or, to keep the look of 0.3, which drew them in text.secondary, { ...${theme}.control, color: <its text.secondary> }.`,
+    `An unchecked Checkbox and Radio and a switch that is off are drawn in control.track and control.thumb, made for the surfaces of a scheme: give the theme control: ${theme}.control.`,
 }
 
 const PALETTE_DEFAULT: Group = {

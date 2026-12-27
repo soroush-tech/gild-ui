@@ -68,7 +68,7 @@ describe('Switch', () => {
       backgroundColor: darkTheme.control.thumb,
       shadowColor: darkTheme.shadow.color,
     })
-    expect(painted('label').color).toBe(darkTheme.control.color)
+    expect(painted('label').color).toBe(darkTheme.text.initial)
   })
 
   // iOS draws no shadow outside a view that cuts off its content, and a light thumb on a light page is
@@ -93,8 +93,9 @@ describe('Switch', () => {
     )
     expect(hostProps('switch')['aria-checked']).toBe(true)
     expect(painted('track').justifyContent).toBe('flex-end')
+    // On, its palette color: a dark track, a light thumb.
     expect(painted(pill()!).backgroundColor).toBe(palette.primary.dark)
-    expect(painted('thumb').backgroundColor).toBe(palette.primary.main)
+    expect(painted('thumb').backgroundColor).toBe(palette.primary.light)
     press('switch', { nativeEvent: {} })
     expect(hostProps('switch')['aria-checked']).toBe(false)
     expect(onChange.mock.calls[0][0].target).toEqual({ checked: false, id: 'wifi' })
@@ -130,8 +131,9 @@ describe('Switch', () => {
     renderThemed(<Switch data-testid="switch" marked color="success" slotProps={parts} />)
     const cross = views().filter((view) => painted(view).height === 2)
     expect(cross).toHaveLength(2)
+    // Off, the cross in the thumb is the track's colour; on, the check is the color's contrastText.
     expect(painted(cross[0])).toMatchObject({
-      backgroundColor: palette.default.contrastText,
+      backgroundColor: control.track,
       width: 24 * 0.6 * 0.7,
     })
     press('switch')
@@ -161,18 +163,38 @@ describe('Switch', () => {
     const [start, end] = marksOf()
     expect(painted(start)).toMatchObject({ start: 8 })
     expect(painted(end)).toMatchObject({ end: 8 })
-    // No color: the selection controls' neutral group, as a Checkbox and a Radio.
+    // No color: `default`, checked in its pair as any color.
     press('switch')
-    expect(painted('track').backgroundColor).toBe(control.color)
-    expect(painted('track').borderColor).toBe(control.color)
-    // Its thumb is the neutral's text colour, which stands out from the group's light grey.
-    expect(painted('thumb').backgroundColor).toBe(palette.default.contrastText)
+    expect(painted('track').backgroundColor).toBe(palette.default.dark)
+    expect(painted('track').borderColor).toBe(palette.default.dark)
+    expect(painted('thumb').backgroundColor).toBe(palette.default.light)
   })
 
-  it('draws `default` checked in the palette, as any other color', () => {
-    renderThemed(<Switch data-testid="switch" color="default" checked slotProps={parts} />)
+  it('keeps a fixed thumb or track as it is off, given or from the theme', () => {
+    const { unmount } = renderThemed(
+      <Switch data-testid="switch" checked hasFixedThumb slotProps={parts} />
+    )
     expect(painted(pill()!).backgroundColor).toBe(palette.default.dark)
+    expect(painted('thumb').backgroundColor).toBe(control.thumb)
+    unmount()
+    const themes = defineThemes(
+      { light: darkTheme },
+      { Switch: { defaultProps: { hasFixedTrack: true } } }
+    )
+    renderThemed(<Switch data-testid="switch" checked slotProps={parts} />, themes.light)
+    expect(painted(pill()!).backgroundColor).toBe(control.track)
+    // With the track alone fixed, the thumb is the color's main.
     expect(painted('thumb').backgroundColor).toBe(palette.default.main)
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    const themes = defineThemes(
+      { light: darkTheme },
+      { Switch: { defaultProps: { color: 'info' } } }
+    )
+    renderThemed(<Switch data-testid="switch" checked slotProps={parts} />, themes.light)
+    expect(painted(pill()!).backgroundColor).toBe(palette.info.dark)
+    expect(painted('thumb').backgroundColor).toBe(palette.info.light)
   })
 
   it('takes its icons in the thumb, for their state', () => {
@@ -214,6 +236,8 @@ describe('Switch', () => {
     expect(hostProps('switch')['aria-labelledby']).toBe('wifi-label')
     expect(painted('switch').opacity).toBe(0.5)
     expect(painted('track').width).toBe(54)
+    // Off, the group's thumb whatever the color.
+    expect(painted('thumb').backgroundColor).toBe(darkTheme.control.thumb)
     expect(hostProps('named')['aria-labelledby']).toBe('own')
     expect(hostProps('named')).not.toHaveProperty('aria-describedby')
     expect(painted('label').color).toBe(text.primary)

@@ -4,8 +4,7 @@ import { useMemo } from 'react'
 import { ToggleButtonGroupContext } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
 import { ButtonGroup } from '#src/ButtonGroup'
 import { styled } from '@gild-ui/react-core/style/styled'
-import { useTheme } from '@gild-ui/react-core/styleEngine'
-import { themeDefault } from '@gild-ui/core/theme'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type { ButtonColor } from '@gild-ui/shared/props/Button'
 import type { ButtonGroupOrientation } from '@gild-ui/shared/props/ButtonGroup'
 import type { ToggleButtonValue } from '@gild-ui/shared/props/ToggleButton'
@@ -43,8 +42,8 @@ export function ToggleButtonGroup({
   className,
   ...rest
 }: Readonly<ToggleButtonGroupProps>) {
-  const theme = useTheme()
-  const color = colorProp ?? themeDefault(theme, 'neutralColor', 'default')
+  const dp = useDefaultProps('ToggleButtonGroup')
+  const color = colorProp ?? dp.color ?? 'default'
   const context = useMemo(() => {
     const handleToggle = (buttonValue: ToggleButtonValue) => {
       onChange?.(nextToggleGroupValue(value, buttonValue, isExclusive))
