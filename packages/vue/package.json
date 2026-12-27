@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/vue",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Gild UI for Vue: the same components, props and themes as @gild-ui/react, as Vue components, one entry point each.",
   "keywords": [
     "design-system",
@@ -97,6 +97,8 @@
     "./Zoom": "./src/Zoom/index.ts",
     "./engine": "./src/engine/index.ts",
     "./motion": "./src/motion/index.ts",
+    "./vite": "./src/vite/index.ts",
+    "./compiled": "./src/compiled/index.ts",
     "./useTheme": "./src/useTheme/index.ts",
     "./useSwitchTheme": "./src/useSwitchTheme/index.ts",
     "./ThemeScript": "./src/ThemeScript/index.ts"
@@ -796,6 +798,26 @@
           "default": "./dist/motion.cjs"
         }
       },
+      "./vite": {
+        "import": {
+          "types": "./dist/vite.d.mts",
+          "default": "./dist/vite.mjs"
+        },
+        "require": {
+          "types": "./dist/vite.d.cts",
+          "default": "./dist/vite.cjs"
+        }
+      },
+      "./compiled": {
+        "import": {
+          "types": "./dist/compiled.d.mts",
+          "default": "./dist/compiled.mjs"
+        },
+        "require": {
+          "types": "./dist/compiled.d.cts",
+          "default": "./dist/compiled.cjs"
+        }
+      },
       "./useTheme": {
         "import": {
           "types": "./dist/useTheme.d.mts",
@@ -847,15 +869,22 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.1",
-    "@umber-style/cache": "0.24.1",
-    "@umber-style/core": "0.24.1",
-    "@umber-style/is-prop-valid": "0.24.1",
-    "@umber-style/motion": "0.24.1",
-    "@umber-style/rtl": "0.24.1",
-    "@umber-style/vue": "0.24.1"
+    "@umber-style/cache": "0.25.0-alpha.0",
+    "@umber-style/core": "0.25.0-alpha.0",
+    "@umber-style/is-prop-valid": "0.25.0-alpha.0",
+    "@umber-style/motion": "0.25.0-alpha.0",
+    "@umber-style/rtl": "0.25.0-alpha.0",
+    "@umber-style/vite-vue": "0.25.0-alpha.0",
+    "@umber-style/vue": "0.25.0-alpha.0"
   },
   "peerDependencies": {
-    "vue": "^3.5.0"
+    "vue": "^3.5.0",
+    "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@soroush.tech/eslint-config": "workspace:*",
@@ -873,6 +902,7 @@
     "storybook": "^11.1.0",
     "tsdown": "^0.23.12",
     "typescript": "~7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "vue": "^3.5.48"
   }

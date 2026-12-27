@@ -260,5 +260,6 @@ takes its `background.paper`, one whose surfaces are elsewhere (reported), and o
 `control` only loses `color`; `themeGroups.test.ts` holds every other shape. `step.test.ts` runs
 migrate's plan over each `before`, compares the files and the reports with `after` and
 `reports.json`, and moves a copy through the runner twice: the second run changes nothing. The
-fixtures of `gild-ui-0.3.0` stop at 0.3.0. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest
+fixtures of `gild-ui-0.3.0` stop at 0.3.0, and those of this step at 0.4.0: the step `gild-ui-0.5.0`
+has fixtures of its own that take this one on the way. After a change of the step, `UPDATE_FIXTURES=1 pnpm vitest
 run` writes `after` and `reports.json`: read the diff.

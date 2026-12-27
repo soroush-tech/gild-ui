@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/mcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "MCP server for Gild UI - serves the component inventory, every component README, the theme token contract, the docs of each release, and the guide of every migration to AI coding tools.",
   "keywords": [
     "mcp",

@@ -1,10 +1,10 @@
 import { forwardRef, type ForwardedRef } from 'react'
 import { Linking } from 'react-native'
-import { at, state } from '@umber-style/react-native'
+import { alpha, at, state } from '@umber-style/react-native'
 import { border, layout, space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import {

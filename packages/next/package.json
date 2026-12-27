@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/next",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The style registry of Gild UI for the Next.js App Router: `StyleRegistry` writes the styles of each request with its HTML, with the nonce of a strict style policy.",
   "keywords": [
     "design-system",
@@ -59,7 +59,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/next": "0.24.1"
+    "@umber-style/next": "0.25.0-alpha.0"
   },
   "peerDependencies": {
     "@gild-ui/react": "workspace:^",

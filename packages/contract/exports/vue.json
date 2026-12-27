@@ -1265,6 +1265,14 @@
         "WiggleEasing"
       ]
     },
+    "./vite": {
+      "values": ["gild"],
+      "types": []
+    },
+    "./compiled": {
+      "values": ["compiled", "leaveOut"],
+      "types": ["CompiledStyles"]
+    },
     "./useSwitchTheme": {
       "values": ["useSwitchTheme"],
       "types": ["SwitchTheme"]

@@ -122,7 +122,9 @@ The cache key and class prefix is `gild`, in every app; it is not an option. Ser
 
 Motion is `@gild-ui/react/motion`: `keyframes` with `animation()` for a loop or an entrance, `transition()` for a change, the easings and `spring()`, which return plain style objects a server component uses, and the hooks for a value that moves every frame (`useMotionValue`, `useSpringValue`, `useInView`, ...), which client components call. Animate `transform` and `opacity` only ([docs](./docs/motion.md)).
 
-The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, and motion from `/motion`), and the registry of the Next.js App Router, `StyleRegistry`, from `@gild-ui/next`.
+The compiler writes the static CSS of the app's own styled components to CSS files in `vite build`: `gild()` of `@gild-ui/react/vite` in `vite.config.ts` and `compiled()` of `@gild-ui/react/compiled` in the plugins of `configure`. It is an alpha, and Next.js is not covered ([docs](./docs/vite.md)).
+
+The engine packages are regular dependencies of this package, not peers, on purpose: an app installs nothing extra to render the components, and has no version to keep in step. An app never imports an engine package: what it needs of the engine is exported from this package (`StyleSheet`, `setNonceSource`, `styleCache`, `styleServer`, motion from `/motion`, and the compiler from `/vite` and `/compiled`), and the registry of the Next.js App Router, `StyleRegistry`, from `@gild-ui/next`.
 
 ---
 

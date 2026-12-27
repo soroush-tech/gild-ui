@@ -20,4 +20,4 @@ export {
   variable,
 } from '@umber-style/vue'
 export { configure, type ConfigureOptions } from './configure'
-export { default as styleCache } from './styleCache'
+export { styleCache } from './styleCache'

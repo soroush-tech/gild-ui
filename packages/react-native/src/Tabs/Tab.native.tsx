@@ -1,7 +1,7 @@
 import type { PressableProps } from 'react-native'
 import { useContext, useRef, type MouseEvent, type ReactNode } from 'react'
 import { Linking } from 'react-native'
-import { at, state } from '@umber-style/react-native'
+import { alpha, at, state } from '@umber-style/react-native'
 import {
   tabGround,
   tabLabelColor,
@@ -12,7 +12,7 @@ import type { TabIconPosition } from '@gild-ui/shared/props/Tab'
 import type { TabsVariant } from '@gild-ui/shared/props/Tabs'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { TabIndexContext, useTabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import type { TabProps } from '@gild-ui/react-core/Tabs/Tab/Tab.types'

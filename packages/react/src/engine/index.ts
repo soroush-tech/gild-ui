@@ -22,5 +22,5 @@ export {
 } from '@gild-ui/react-core/styleEngine'
 export { CacheProvider } from '../theme/CacheProvider'
 export { configure, type ConfigureOptions } from './configure'
-export { default as styleCache } from './styleCache'
+export { styleCache } from './styleCache'
 export { globalStyles } from './globalStyles'

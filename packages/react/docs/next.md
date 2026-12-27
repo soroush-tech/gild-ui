@@ -70,3 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 The registry is a client component, and the layout, a server component, renders it as it renders any client component. The package also exports the registry's props, `StyleRegistryProps`, and the type of their `cache`, `UmberCache`.
 
 The `./nonce` module and the `proxy.ts` that sets the policy are in the setup guide of the package (`docs/consumer/setup.md`): the nonce source is `setNonceSource` from [`@gild-ui/react/engine`](./engine.md).
+
+## Compile styles at build time
+
+Not yet. UmberStyle 0.25 writes the static CSS of styled components to files in `next build` with Turbopack (`withUmber` of its package for Next.js), but on its 0.25.0-alpha.0 a build whose engine is configured by a library, as Gild UI's `configure` does, stops: the setup module "does not configure the default style". `transpilePackages` does not change it, and `withUmber` has no option for it. So `@gild-ui/next` has no wrapper of `next.config` for it yet, and a Next.js app builds as before; the [Vite compiler](./vite.md) is for apps built with Vite.

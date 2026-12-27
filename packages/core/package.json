@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "What every platform of the Gild UI family shares and that needs no framework - the theme (tokens, base theme, createTheme), breakpoint and container-query helpers, pure utilities, and the catalog: every component as data.",
   "keywords": [
     "design-system",
@@ -34,7 +34,8 @@
     "./theme": "./src/theme/index.ts",
     "./breakpoints": "./src/breakpoints/index.ts",
     "./utils": "./src/utils/index.ts",
-    "./internal": "./src/internal/index.ts"
+    "./internal": "./src/internal/index.ts",
+    "./syntax": "./src/syntax/index.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -98,6 +99,16 @@
           "types": "./dist/internal.d.cts",
           "default": "./dist/internal.cjs"
         }
+      },
+      "./syntax": {
+        "import": {
+          "types": "./dist/syntax.d.mts",
+          "default": "./dist/syntax.mjs"
+        },
+        "require": {
+          "types": "./dist/syntax.d.cts",
+          "default": "./dist/syntax.cjs"
+        }
       }
     },
     "main": "./dist/catalog.cjs",
@@ -122,6 +133,9 @@
         ],
         "internal": [
           "./dist/internal.d.cts"
+        ],
+        "syntax": [
+          "./dist/syntax.d.cts"
         ]
       }
     }
@@ -135,7 +149,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/core": "0.24.1"
+    "@umber-style/core": "0.25.0-alpha.0"
   },
   "devDependencies": {
     "@gild-ui/docs-content": "workspace:*",

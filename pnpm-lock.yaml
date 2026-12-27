@@ -454,8 +454,8 @@ importers:
   packages/core:
     dependencies:
       '@umber-style/core':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
     devDependencies:
       '@gild-ui/docs-content':
         specifier: workspace:*
@@ -509,8 +509,8 @@ importers:
   packages/eslint-config:
     dependencies:
       '@umber-style/eslint-plugin':
-        specifier: 0.24.1
-        version: 0.24.1(eslint@10.9.0(jiti@2.7.0))(oxlint@1.99.0)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(eslint@10.9.0(jiti@2.7.0))(oxlint@1.99.0)
       eslint-plugin-react-hooks:
         specifier: ^7.1.1
         version: 7.1.1(eslint@10.9.0(jiti@2.7.0))
@@ -652,8 +652,8 @@ importers:
   packages/next:
     dependencies:
       '@umber-style/next':
-        specifier: 0.24.1
-        version: 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@gild-ui/react':
         specifier: workspace:*
@@ -710,26 +710,29 @@ importers:
         specifier: 6.1.1
         version: 6.1.1(prop-types@15.8.1)
       '@umber-style/cache':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/is-prop-valid':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/motion':
-        specifier: 0.24.1
-        version: 0.24.1(fb49e9b93a752dc3f5df84a124076285)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))
       '@umber-style/react':
-        specifier: 0.24.1
-        version: 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(react@19.3.1)
       '@umber-style/rtl':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/server':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/styled':
-        specifier: 0.24.1
-        version: 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(react@19.3.1)
+      '@umber-style/vite-react':
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
     devDependencies:
       '@soroush.tech/eslint-config':
         specifier: workspace:*
@@ -791,6 +794,9 @@ importers:
       typescript:
         specifier: ~7.1.2
         version: 7.1.2
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
@@ -810,8 +816,8 @@ importers:
         specifier: 6.1.1
         version: 6.1.1(prop-types@15.8.1)
       '@umber-style/is-prop-valid':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
     devDependencies:
       '@soroush.tech/eslint-config':
         specifier: workspace:*
@@ -832,17 +838,17 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.4)
       '@umber-style/cache':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/react':
-        specifier: 0.24.1
-        version: 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(react@19.3.1)
       '@umber-style/react-native':
-        specifier: 0.24.1
-        version: 0.24.1(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       '@umber-style/styled':
-        specifier: 0.24.1
-        version: 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(react@19.3.1)
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -886,14 +892,14 @@ importers:
         specifier: 6.1.1
         version: 6.1.1(prop-types@15.8.1)
       '@umber-style/is-prop-valid':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/motion':
-        specifier: 0.24.1
-        version: 0.24.1(4c0c4394247af7205f4dae92f89cda98)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))
       '@umber-style/rtl':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       react-native-reanimated:
         specifier: ~4.7.0 || ~4.8.0 || ~4.9.0
         version: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
@@ -901,8 +907,8 @@ importers:
         specifier: ~0.13.0 || ~0.14.0 || ~0.15.0
         version: 0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       umber-style:
-        specifier: 0.24.1
-        version: 0.24.1(3908c02da29c748e7ec8469249019521)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(3908c02da29c748e7ec8469249019521)
     devDependencies:
       '@soroush.tech/eslint-config':
         specifier: workspace:*
@@ -983,8 +989,8 @@ importers:
         specifier: workspace:^
         version: link:../shared
       '@umber-style/motion':
-        specifier: 0.24.1
-        version: 0.24.1(fb49e9b93a752dc3f5df84a124076285)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))
       mermaid:
         specifier: ^13.0.0
         version: 13.0.0
@@ -1089,20 +1095,20 @@ importers:
         specifier: 6.1.1
         version: 6.1.1(prop-types@15.8.1)
       '@umber-style/core':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/is-prop-valid':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/motion':
-        specifier: 0.24.1
-        version: 0.24.1(4c0c4394247af7205f4dae92f89cda98)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))
       '@umber-style/react-native':
-        specifier: 0.24.1
-        version: 0.24.1(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       '@umber-style/rtl':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       react-native-reanimated:
         specifier: ~4.7.0 || ~4.8.0 || ~4.9.0
         version: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
@@ -1229,11 +1235,11 @@ importers:
         specifier: ^3.0.5
         version: 3.0.5
       '@umber-style/core':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/motion':
-        specifier: 0.24.1
-        version: 0.24.1(fb49e9b93a752dc3f5df84a124076285)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))
       rehype-highlight:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1391,23 +1397,26 @@ importers:
         specifier: 6.1.1
         version: 6.1.1(prop-types@15.8.1)
       '@umber-style/cache':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/core':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/is-prop-valid':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
       '@umber-style/motion':
-        specifier: 0.24.1
-        version: 0.24.1(fb49e9b93a752dc3f5df84a124076285)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))
       '@umber-style/rtl':
-        specifier: 0.24.1
-        version: 0.24.1
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0
+      '@umber-style/vite-vue':
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))
       '@umber-style/vue':
-        specifier: 0.24.1
-        version: 0.24.1(vue@3.5.48(typescript@7.1.2))
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2))
     devDependencies:
       '@soroush.tech/eslint-config':
         specifier: workspace:*
@@ -1454,6 +1463,9 @@ importers:
       typescript:
         specifier: ~7.1.2
         version: 7.1.2
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0)(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
@@ -1476,8 +1488,8 @@ importers:
         specifier: ^3.0.5
         version: 3.0.5
       '@umber-style/motion':
-        specifier: 0.24.1
-        version: 0.24.1(fb49e9b93a752dc3f5df84a124076285)
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))
       property-information:
         specifier: ^7.2.0
         version: 7.2.0
@@ -1492,8 +1504,8 @@ importers:
         specifier: ^26.6.12
         version: 26.6.12
       '@umber-style/vue':
-        specifier: 0.24.1
-        version: 0.24.1(vue@3.5.48(typescript@7.1.2))
+        specifier: 0.25.0-alpha.0
+        version: 0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2))
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
@@ -5102,14 +5114,14 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@umber-style/cache@0.24.1':
-    resolution: {integrity: sha512-seXUalblNz2bbKTIdQt8ozDXbpwVlLizbHIJcN5LSeaxoqQCCQ6VdwMgtbeGPfr+guzqLnzZ58PV8UdieLzr1Q==}
+  '@umber-style/cache@0.25.0-alpha.0':
+    resolution: {integrity: sha512-gX9H9FTVOcq9kpBKOkuT+LxyqvLLKLe1xug2GoPxTUVda7sCO+8Q8VAYv/jeAR075l/TKwoigoiRKtLwpCwuHw==}
 
-  '@umber-style/core@0.24.1':
-    resolution: {integrity: sha512-y3qn1ZQxrADAUTPTHod9PCkfAGqdj6OOZpmS8nMieAGotmze5gvOHm4rOSXwrxQ/0VKlDtuTw8OhW8DjUdiilQ==}
+  '@umber-style/core@0.25.0-alpha.0':
+    resolution: {integrity: sha512-R6KGegbReyiIOPQWiEGQRPUq9kXgg6YH6DMVnTiNDelS5eTk6Re79jqpkPpIHcUcFgilzthFzr7UBEVK2usxXA==}
 
-  '@umber-style/eslint-plugin@0.24.1':
-    resolution: {integrity: sha512-8+RNYB5SFHYyPSZba7t+KIAgN5z7Z23z9z+edgj3jGst9aK1t8eZVYbCjN1OgRqIyCbjpePC9CLD5g+DHCe8ZQ==}
+  '@umber-style/eslint-plugin@0.25.0-alpha.0':
+    resolution: {integrity: sha512-kaWSb15GcOPILHQnqCfkWZFBbvIVANNJC1IUzBLrA1se2kP9l0CZg5HFvqzSCCRbgCSaR560HgmaerRuhv3OGw==}
     peerDependencies:
       eslint: ^10.0.0
       oxlint: ^1.97.0
@@ -5122,11 +5134,14 @@ packages:
   '@umber-style/is-prop-valid@0.24.1':
     resolution: {integrity: sha512-BF+/jeFJfBP7xDmyR+5nUK29kXXo/CkgpWiz/uWC/HzIOSLwUL+zGCHKde2dW+HekCyQnEok2x3/zPPWjPH0YQ==}
 
-  '@umber-style/motion@0.24.1':
-    resolution: {integrity: sha512-8EYNWsvvO/9DZv74e+NNFE+d4kwbKlj5ObM3uv4qA1eU1t0HOIG9OdHSHcFhspt1umniNEYldFlz8784FAeeqw==}
+  '@umber-style/is-prop-valid@0.25.0-alpha.0':
+    resolution: {integrity: sha512-kMKsBVOuc8iqe/O9DgzcaORPpFQwprx+7fulF0bJzfymmlmf6nEJUZHaXPMiPyVG1PO4mJbkoGpxGCLy/Sq0jA==}
+
+  '@umber-style/motion@0.25.0-alpha.0':
+    resolution: {integrity: sha512-86XZEhl1TavfpynRMFHzTGANVWkd4cG+7SFlgNzs960EyhL1FRRt/OzvdmJS1ky4Ri4xKHyQlyAJml9s1Tezug==}
     peerDependencies:
-      '@umber-style/react': 0.24.1
-      '@umber-style/vue': 0.24.1
+      '@umber-style/react': 0.25.0-alpha.0
+      '@umber-style/vue': 0.25.0-alpha.0
       react: ^19.0.0
       react-native: '>=0.76.0'
       react-native-reanimated: ~4.7.0 || ~4.8.0 || ~4.9.0
@@ -5148,8 +5163,8 @@ packages:
       vue:
         optional: true
 
-  '@umber-style/next@0.24.1':
-    resolution: {integrity: sha512-1WcYebcEPNEwtJPVqHw/R0xddXD2RvmqcDeyuk6KE3ani6sukxTmpcHcpTqbGHZDi9PqvGU9e/fHRTP11eLDIA==}
+  '@umber-style/next@0.25.0-alpha.0':
+    resolution: {integrity: sha512-fuIH8bD2wFTVwDNqU/eRI9xDc5n7JI5//DHJ/k+EfFHIPyaxem32h0ESOT42jvHBQtC18vSJwC/mShmboSL2rQ==}
     peerDependencies:
       next: ^16.3.0
       react: ^19.0.0
@@ -5159,8 +5174,8 @@ packages:
       react:
         optional: true
 
-  '@umber-style/react-native@0.24.1':
-    resolution: {integrity: sha512-iR2vIey9TlzHXq7PXc7u1ijeqQqgs1xcBtlDlstpGx8Dd2ktuUqvDcfkUe3tI+YKc+thtHEO92vNZscAUFt+Dg==}
+  '@umber-style/react-native@0.25.0-alpha.0':
+    resolution: {integrity: sha512-HU2YOinVs1g8lTS0WRLJrLe5+cf0vGVVOcw0tKNu5t1GJbicr336Jjd+PUlpDLjN01lyCN/f3ks4thZpSyYpsg==}
     peerDependencies:
       react: ^19.0.0
       react-native: '>=0.76.0'
@@ -5176,30 +5191,39 @@ packages:
       react-native-worklets:
         optional: true
 
-  '@umber-style/react@0.24.1':
-    resolution: {integrity: sha512-I+9S45bfBc6ASMEXl0V2TYtotXInOplVOynhbrd6i+oq3dtInpe+sKMXO2ONeggdWJooQO4CAfkfeRAez52CXg==}
+  '@umber-style/react@0.25.0-alpha.0':
+    resolution: {integrity: sha512-0WrGx5KECCEOF3ucBKDbnKhCN/ELkyrSlSdD/7TBV3u2NRCuWhQqwhj3h1CQAL/i3uBBbbNPHDhYErLywy9nAQ==}
     peerDependencies:
-      next: ^16.3.0
       react: ^19.0.0
     peerDependenciesMeta:
-      next:
-        optional: true
       react:
         optional: true
 
-  '@umber-style/rtl@0.24.1':
-    resolution: {integrity: sha512-pqwsD4T8V71Do6ceFTl7H2YJBx8ju0vIHUfcMuLi2gnTOt0Gm15aA90oeGl1Abs2mJj4hLxjhf+PAD26Z//xjg==}
+  '@umber-style/rtl@0.25.0-alpha.0':
+    resolution: {integrity: sha512-ZjFwYV4QJX1kAFzcXUQ6I5NDLDT57M5iB4oe2QKVZQP6+L1TIVPCi/inlzWlwAfWxRp8lSSUtAEI1Z0rtRJ3ew==}
 
-  '@umber-style/server@0.24.1':
-    resolution: {integrity: sha512-7lLbUtCSnPRlzaTDVNmpXdarFv7oP0JNlRvAr+an8dmZkHR/HrCYiPV0LVFo2CucdnwmSJhHQbN1grIM5XFbCQ==}
+  '@umber-style/server@0.25.0-alpha.0':
+    resolution: {integrity: sha512-xLCh4xi6PPWImLmIaOhhR/k2qh7CXPoGPTW2x+x2KbsjSef0ien1wZdNE0t0Mbr+NZgB0xei3bp5YDwYoKaeyg==}
 
-  '@umber-style/styled@0.24.1':
-    resolution: {integrity: sha512-o7WzKBXH2luAUoh1xK7ThtmNL++FSEz2NRVAH7ecY3fEMTzk9KQgTaEaXqxKvGQrpWtHHpWubmMJ6Tk62cQAPA==}
+  '@umber-style/styled@0.25.0-alpha.0':
+    resolution: {integrity: sha512-DnOHG+L4mCG0EEOLkstOviaLeCkYrgV2FGK0EdGFVD5C+mYbFwLUDDo6znZj1I12CM2YxC51ztviYjW35x/j/g==}
     peerDependencies:
       react: ^19.0.0
 
-  '@umber-style/vue@0.24.1':
-    resolution: {integrity: sha512-VZ9Wrzz8q+fObbyHYS0DFa9Tfe7TsRyCDaGCBK517BTFB/nhQfCTLwBqyQKV35Oa/wjLgWnrlqgwTf97w3oA1w==}
+  '@umber-style/vite-react@0.25.0-alpha.0':
+    resolution: {integrity: sha512-qsdSmTlm68qItv/b0gRgA1+2Pcri5oLa1LGDuGfj6AYnesXgQcMTJIpS5KViW31m1O552ktHmKNIsWaZ1qkfXQ==}
+    peerDependencies:
+      react: ^19.0.0
+      vite: ^8.0.0
+
+  '@umber-style/vite-vue@0.25.0-alpha.0':
+    resolution: {integrity: sha512-fExX7AxXUAmlWO/FECG6IQn13qVI9g5JTqZzy6K4MD44WiJxDgT01sm0b5Wjkf6Tuu3jV+e0iBFZOVpKxE+fyQ==}
+    peerDependencies:
+      vite: ^8.0.0
+      vue: ^3.5.0
+
+  '@umber-style/vue@0.25.0-alpha.0':
+    resolution: {integrity: sha512-nGO17wRQY3s777a40V7oMKopmdrA5xLg4CJicM1u9iOJb5b+2XAOhmGr7I6DtoPtzh9EkLnN12LUBneDfF3w2g==}
     peerDependencies:
       vue: ^3.5.0
     peerDependenciesMeta:
@@ -7251,6 +7275,9 @@ packages:
   magic-string@1.5.1:
     resolution: {integrity: sha512-moag5MKy0yEu7j9XCuhob2sKCCnflNEAS3hIDi1Pra8zmU+V+A2rLXYzIvibdYWyAXW6ZPhYBMcgGsweR+uEWA==}
 
+  magic-string@1.5.3:
+    resolution: {integrity: sha512-0sEF9Kk18C0lziFk/Dkn8b3q4pCSNp19gNJeWY1FfjMFAjIgq/PgGCq9qzwoTRSVNRkR+lNG0lM7wnsncgmB1w==}
+
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
 
@@ -9042,8 +9069,8 @@ packages:
   ultrahtml@1.7.0:
     resolution: {integrity: sha512-2xRd0VHoAQE4M+vF/DvFFB7pUV0ZxTW1TLi7lHQWnF/Sb5TPeEUV/l+hxcNnGO00ZXGnR0voCMmYRKQf+rvJ2g==}
 
-  umber-style@0.24.1:
-    resolution: {integrity: sha512-y50lQ+BUUi/LGfhfgnCDTqWFm4OjX/qdOTDxxz6NYrYBjcL/l9aXYW5mcQaSzYQGVOdfprrHjy46ZqJMjl4wNQ==}
+  umber-style@0.25.0-alpha.0:
+    resolution: {integrity: sha512-UXT5Pp8HheY4OfjYY5mt6GwzYGA/xMd6as5Z578TgjJILxgNxmaYKuAQPsn0y+VaniTBX7ey5OyKVVqXL0BbsQ==}
     peerDependencies:
       next: ^16.3.0
       react: ^19.0.0
@@ -13008,101 +13035,116 @@ snapshots:
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
 
-  '@umber-style/cache@0.24.1':
+  '@umber-style/cache@0.25.0-alpha.0':
     dependencies:
-      '@umber-style/core': 0.24.1
+      '@umber-style/core': 0.25.0-alpha.0
 
-  '@umber-style/core@0.24.1':
+  '@umber-style/core@0.25.0-alpha.0':
     dependencies:
       csstype: 3.2.4
 
-  '@umber-style/eslint-plugin@0.24.1(eslint@10.9.0(jiti@2.7.0))(oxlint@1.99.0)':
+  '@umber-style/eslint-plugin@0.25.0-alpha.0(eslint@10.9.0(jiti@2.7.0))(oxlint@1.99.0)':
     optionalDependencies:
       eslint: 10.9.0(jiti@2.7.0)
       oxlint: 1.99.0
 
   '@umber-style/is-prop-valid@0.24.1': {}
 
-  '@umber-style/motion@0.24.1(4c0c4394247af7205f4dae92f89cda98)':
+  '@umber-style/is-prop-valid@0.25.0-alpha.0': {}
+
+  '@umber-style/motion@0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))':
     dependencies:
-      '@umber-style/core': 0.24.1
+      '@umber-style/core': 0.25.0-alpha.0
     optionalDependencies:
-      '@umber-style/react': 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@umber-style/vue': 0.24.1(vue@3.5.48(typescript@7.1.2))
+      '@umber-style/react': 0.25.0-alpha.0(react@19.3.1)
+      '@umber-style/vue': 0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2))
       react: 19.3.1
       react-native: 0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1)
       react-native-reanimated: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       react-native-worklets: 0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       vue: 3.5.48(typescript@7.1.2)
 
-  '@umber-style/motion@0.24.1(fb49e9b93a752dc3f5df84a124076285)':
+  '@umber-style/motion@0.25.0-alpha.0(@umber-style/react@0.25.0-alpha.0(react@19.3.1))(@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2)))(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)(vue@3.5.48(typescript@7.1.2))':
     dependencies:
-      '@umber-style/core': 0.24.1
+      '@umber-style/core': 0.25.0-alpha.0
     optionalDependencies:
-      '@umber-style/react': 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@umber-style/vue': 0.24.1(vue@3.5.48(typescript@7.1.2))
+      '@umber-style/react': 0.25.0-alpha.0(react@19.3.1)
+      '@umber-style/vue': 0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2))
       react: 19.3.1
       react-native: 0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1)
       react-native-reanimated: 4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       react-native-worklets: 0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       vue: 3.5.48(typescript@7.1.2)
 
-  '@umber-style/next@0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@umber-style/next@0.25.0-alpha.0(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@umber-style/core': 0.24.1
-      '@umber-style/react': 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@umber-style/core': 0.25.0-alpha.0
+      '@umber-style/react': 0.25.0-alpha.0(react@19.3.1)
     optionalDependencies:
       next: 16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
-  '@umber-style/react-native@0.24.1(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)':
+  '@umber-style/react-native@0.25.0-alpha.0(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@umber-style/cache': 0.24.1
-      '@umber-style/core': 0.24.1
+      '@umber-style/cache': 0.25.0-alpha.0
+      '@umber-style/core': 0.25.0-alpha.0
     optionalDependencies:
       react: 19.3.1
       react-native: 0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1)
       react-native-reanimated: 4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       react-native-worklets: 0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
 
-  '@umber-style/react-native@0.24.1(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)':
+  '@umber-style/react-native@0.25.0-alpha.0(react-native-reanimated@4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@umber-style/cache': 0.24.1
-      '@umber-style/core': 0.24.1
+      '@umber-style/cache': 0.25.0-alpha.0
+      '@umber-style/core': 0.25.0-alpha.0
     optionalDependencies:
       react: 19.3.1
       react-native: 0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1)
       react-native-reanimated: 4.8.1(react-native-worklets@0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       react-native-worklets: 0.14.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
 
-  '@umber-style/react@0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@umber-style/react@0.25.0-alpha.0(react@19.3.1)':
     dependencies:
-      '@umber-style/cache': 0.24.1
-      '@umber-style/core': 0.24.1
-      '@umber-style/is-prop-valid': 0.24.1
+      '@umber-style/cache': 0.25.0-alpha.0
+      '@umber-style/core': 0.25.0-alpha.0
+      '@umber-style/is-prop-valid': 0.25.0-alpha.0
     optionalDependencies:
-      next: 16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
-  '@umber-style/rtl@0.24.1':
+  '@umber-style/rtl@0.25.0-alpha.0':
     dependencies:
-      '@umber-style/core': 0.24.1
+      '@umber-style/core': 0.25.0-alpha.0
 
-  '@umber-style/server@0.24.1':
+  '@umber-style/server@0.25.0-alpha.0':
     dependencies:
-      '@umber-style/core': 0.24.1
+      '@umber-style/core': 0.25.0-alpha.0
 
-  '@umber-style/styled@0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@umber-style/styled@0.25.0-alpha.0(react@19.3.1)':
     dependencies:
-      '@umber-style/react': 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@umber-style/react': 0.25.0-alpha.0(react@19.3.1)
       react: 19.3.1
-    transitivePeerDependencies:
-      - next
 
-  '@umber-style/vue@0.24.1(vue@3.5.48(typescript@7.1.2))':
+  '@umber-style/vite-react@0.25.0-alpha.0(react@19.3.1)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
-      '@umber-style/cache': 0.24.1
-      '@umber-style/core': 0.24.1
+      '@umber-style/core': 0.25.0-alpha.0
+      '@umber-style/react': 0.25.0-alpha.0(react@19.3.1)
+      magic-string: 1.5.3
+      react: 19.3.1
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
+
+  '@umber-style/vite-vue@0.25.0-alpha.0(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.2))':
+    dependencies:
+      '@umber-style/core': 0.25.0-alpha.0
+      '@umber-style/vue': 0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2))
+      magic-string: 1.5.3
+      vite: 8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
+      vue: 3.5.48(typescript@7.1.2)
+
+  '@umber-style/vue@0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2))':
+    dependencies:
+      '@umber-style/cache': 0.25.0-alpha.0
+      '@umber-style/core': 0.25.0-alpha.0
     optionalDependencies:
       vue: 3.5.48(typescript@7.1.2)
 
@@ -15419,6 +15461,10 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   magic-string@1.5.1:
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+
+  magic-string@1.5.3:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
@@ -18208,15 +18254,15 @@ snapshots:
 
   ultrahtml@1.7.0: {}
 
-  umber-style@0.24.1(3908c02da29c748e7ec8469249019521):
+  umber-style@0.25.0-alpha.0(3908c02da29c748e7ec8469249019521):
     dependencies:
-      '@umber-style/core': 0.24.1
-      '@umber-style/is-prop-valid': 0.24.1
-      '@umber-style/next': 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@umber-style/react': 0.24.1(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@umber-style/react-native': 0.24.1(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
-      '@umber-style/rtl': 0.24.1
-      '@umber-style/vue': 0.24.1(vue@3.5.48(typescript@7.1.2))
+      '@umber-style/core': 0.25.0-alpha.0
+      '@umber-style/is-prop-valid': 0.25.0-alpha.0
+      '@umber-style/next': 0.25.0-alpha.0(next@16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@umber-style/react': 0.25.0-alpha.0(react@19.3.1)
+      '@umber-style/react-native': 0.25.0-alpha.0(react-native-reanimated@4.7.1(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native-worklets@0.13.3(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1))(react-native@0.89.1(@babel/core@7.29.21)(@react-native/metro-config@0.88.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
+      '@umber-style/rtl': 0.25.0-alpha.0
+      '@umber-style/vue': 0.25.0-alpha.0(vue@3.5.48(typescript@7.1.2))
     optionalDependencies:
       next: 16.5.3(@babel/core@7.29.21)(@playwright/test@1.66.1)(@types/node@26.6.12)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1

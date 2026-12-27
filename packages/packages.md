@@ -128,11 +128,17 @@ per area.
   and registers its themes there.
 - **`@gild-ui/core/internal` is for our own packages.** It holds what they share and an app never
   names - `ThemeShape`, which a platform builds its shape on and a library adds a key to
-  (`declare module '@gild-ui/core/internal' { interface ThemeShape { ... } }`, as the markdown
-  packages add `syntax`). It is in `exports` and the contract like any entry, and in no docs page,
+  (`declare module '@gild-ui/core/internal' { interface ThemeShape { ... } }`, as
+  `@gild-ui/react-markdown` adds `mermaid`). It is in `exports` and the contract like any entry, and in no docs page,
   README, starter or MCP content. A module augmentation does not load the module it names, so a
   package that augments the entry also reaches it through an import (the platform package's
   declarations import it).
+- **A key that more than one package adds is the core's.** `theme.syntax`, which the three markdown
+  packages share, is declared once, in `@gild-ui/core/syntax` (`ThemeSyntax`, and `syntax?` on
+  `ThemeShape`): each markdown package imports that entry from the file every entry of it loads, so the
+  key is typed as soon as one is imported, and two of them in one app read one declaration. No other
+  entry of the core imports it, so an app with no markdown package has no `syntax` key. The contract
+  guards it (`guards/one-theme-syntax`, `types/markdown-together`).
 - **Publish the core before the packages that use it.** `scripts/prerelease-versions.mjs` orders a
   run dependencies-first.
 
@@ -177,7 +183,7 @@ platform package - and its subpaths change with the family without a migration.
     the style props, and takes the platform's test of an attribute name as its second argument, which each
     platform's `styled` passes (React's names, Vue's), so no shared filter picks one platform's list;
   - `markdown/`: `parseMarkdown` (the markdown string to the tree), `elements` (what each element takes and
-    how a node is read), `codeBlockData` (`ThemeSyntax`, `syntaxDark`, `syntaxLight`) and `codeBlockSyntax`
+    how a node is read), `codeBlockData` (`syntaxDark`, `syntaxLight`, and `ThemeSyntax` re-exported from `@gild-ui/core/syntax`) and `codeBlockSyntax`
     (the CSS of the highlight tokens), for the three markdown packages; the parser libraries are its
     dependencies, which the markdown packages of the platforms get through it;
   - `stories/`: the data the Storybooks of React and Vue share - `storiesArgs`, `storiesOptions`,
@@ -261,7 +267,9 @@ one subpath each for `ThemeProvider`, `LayoutProvider`, `useTheme`, `useDefaultP
 `useMediaQuery`, `withTheme`, `styled`, `css`, `keyframes`, `Global`, `useStyle`,
 `withStyle`, `Direction`; `/engine` for server-rendering setup and the right-to-left plugin; `/motion` for
 the builders and hooks of the engine's motion package with `keyframes` (as `@gild-ui/vue/motion`,
-`@gild-ui/react-native/motion` and `@gild-ui/react-hybrid/motion` are, so an app never imports `@umber-style/motion`); `/catalog` and `/testing`; and one subpath
+`@gild-ui/react-native/motion` and `@gild-ui/react-hybrid/motion` are, so an app never imports `@umber-style/motion`); `/vite` and `/compiled` for the
+build-time compiler (`gild()`, the plugins of `vite.config.ts`; `compiled()` and `leaveOut`, its run time), as
+`@gild-ui/vue/vite` and `@gild-ui/vue/compiled` are, with `vite` an optional peer; `/catalog` and `/testing`; and one subpath
 for every component. The public paths and the exact names of each are the contract in
 `packages/contract` (`exports/react.json`), checked by its tests.
 
