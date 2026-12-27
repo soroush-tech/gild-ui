@@ -92,10 +92,9 @@ describe('the styles of CircularProgress', () => {
       strokeDasharray: '100px',
       strokeDashoffset: dashOffset,
     })
-    expect(circularProgressTrackStyles).toEqual({
+    expect(circularProgressTrackStyles({ theme })).toEqual({
       fill: 'none',
-      stroke: 'currentColor',
-      opacity: 0.2,
+      stroke: darkTheme.control.track,
     })
   })
 

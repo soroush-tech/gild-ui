@@ -1,6 +1,7 @@
 import { transition, transitions } from '@umber-style/motion'
 import { alpha, type LiveValue } from '@umber-style/core'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
+import { controlThumbShadow } from './controlThumb'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { get, system, space } from '@soroush.tech/styled-system'
 import { addExact, clamp, snapToStep } from '@gild-ui/core/utils'
@@ -108,8 +109,9 @@ export const rangeInputRailStyles = ({
   isInverted,
 }: RangeInputRailStyleProps & { theme: StyleTheme }) => {
   const thickness = rangeInputRailThickness(theme, size)
-  // Inverted, the rail is the line and the track the gap between the thumbs.
-  const fill = isInverted ? get(theme, `palette.${color}.main`) : get(theme, 'border.light')
+  // Inverted, the rail is the line and the track the gap between the thumbs. Unfilled, it is the
+  // controls' track, as a Switch that is off.
+  const fill = isInverted ? get(theme, `palette.${color}.main`) : get(theme, 'control.track')
   return {
     position: 'absolute',
     borderRadius: theme.radii.sm,
@@ -161,7 +163,7 @@ export const rangeInputTrackStyles = ({
   span,
 }: RangeInputTrackStyleProps & { theme: StyleTheme }) => {
   const thickness = rangeInputRailThickness(theme, size)
-  const fill = isInverted ? get(theme, 'border.light') : get(theme, `palette.${color}.main`)
+  const fill = isInverted ? get(theme, 'control.track') : get(theme, `palette.${color}.main`)
   return {
     position: 'absolute',
     borderRadius: theme.radii.sm,
@@ -315,6 +317,8 @@ export const rangeInputThumbStyles = ({
 }: RangeInputThumbStyleProps & { theme: StyleTheme }) => {
   const thumb = theme.icon[size]
   const main = get(theme, `palette.${color}.main`)
+  // A Switch's thumb's shadow, under the ring a pressed or a hovered thumb takes.
+  const shadow = controlThumbShadow(theme)
   return {
     position: 'absolute',
     boxSizing: 'border-box',
@@ -325,9 +329,9 @@ export const rangeInputThumbStyles = ({
     // While another thumb is pressed this one is out of the way - and shows no label on hover.
     ...(isPassive && { pointerEvents: 'none' }),
     ...(isLastUsed && { zIndex: 1 }),
-    boxShadow: isActive ? `0 0 0 ${theme.space[1]} ${alpha(main, 0.2)}` : 'none',
+    boxShadow: isActive ? `0 0 0 ${theme.space[1]} ${alpha(main, 0.2)},${shadow}` : shadow,
     ...transition({ property: 'box-shadow', duration: 150, easing: 'ease' }),
-    '&:hover': { boxShadow: `0 0 0 ${theme.space[1]} ${alpha(main, 0.16)}` },
+    '&:hover': { boxShadow: `0 0 0 ${theme.space[1]} ${alpha(main, 0.16)},${shadow}` },
     '&:has(input:focus-visible)': {
       outline: `${theme.borderWidths.base} solid ${main}`,
       outlineOffset: theme.space[0.5],

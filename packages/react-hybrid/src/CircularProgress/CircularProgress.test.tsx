@@ -177,12 +177,14 @@ describe('CircularProgress', () => {
     )
   })
 
-  it('draws a faint track behind the arc, with the thickness, size and colour given', () => {
+  it("draws a track behind the arc in the controls' track, with the thickness, size and colour given", () => {
     renderThemed(
       <CircularProgress showTrack thickness={4} color="error" size="3rem" data-testid="p" />
     )
     const [, track, arc] = drawing('p')
-    expect(track.props).toMatchObject({ opacity: 0.2, strokeWidth: 4, r: 18 })
+    expect(track.props).toMatchObject({ strokeWidth: 4, r: 18 })
+    expect(track.props).not.toHaveProperty('opacity')
+    expect(String(track.props.stroke).toLowerCase()).toBe(darkTheme.control.track.toLowerCase())
     expect(arc.props.strokeWidth).toBe(4)
     expect(toneOf('p')).toBe(darkTheme.palette.error.main.toLowerCase())
     expect(platform.painted('p').width).toBe(48)

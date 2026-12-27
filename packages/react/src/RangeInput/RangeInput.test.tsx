@@ -10,6 +10,8 @@ import { FormLabel } from '../FormLabel'
 import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { RangeInput, type RangeInputProps } from './RangeInput'
 import { toPx } from '../utils/test/toPx'
+import { controlThumbShadow } from '@gild-ui/shared/styles/controlThumb'
+import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { themeWith } from '../utils/test/themeWith'
 import { describeMain } from '../utils/test/describeMain'
 
@@ -514,6 +516,19 @@ describe('RangeInput', () => {
       none.unmount()
       renderWithTheme(range({ defaultValue: 40, track: 'inverted' }))
       expect(root().querySelectorAll(':scope > span')).toHaveLength(3)
+    })
+
+    it("draws the rail in the controls' track, and the thumb with the shadow of a Switch's", () => {
+      renderWithTheme(range({ defaultValue: 40, color: 'error' }))
+      expect(root().querySelector('span:nth-child(1)')).toHaveStyle({
+        backgroundColor: darkTheme.control.track,
+      })
+      const shadows = getStyleRulesFor(screen.getByRole('slider').parentElement!)
+        .filter((rule) => !rule.selectorText.includes(':'))
+        .map((rule) => rule.style.boxShadow)
+      expect(shadows.find(Boolean)).toBe(
+        controlThumbShadow({ shadow: { color: 'var(--gild-shadow-color)' } })
+      )
     })
   })
 

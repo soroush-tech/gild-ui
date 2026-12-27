@@ -113,7 +113,7 @@ Default: `false`.
 
 ### `showTrack`
 
-`boolean` - renders a faint full-ring circle (20% opacity, same `r` and `strokeWidth`) behind the progress arc. Color inherits from the `color` prop automatically. Useful for `"determinate"` to show remaining distance.
+`boolean` - renders a full-ring circle (same `r` and `strokeWidth`) behind the progress arc, in `theme.control.track`, the unchecked track of a Switch, whatever the `color`. Useful for `"determinate"` to show remaining distance.
 
 Default: `false`.
 

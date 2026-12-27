@@ -185,6 +185,13 @@ describe('RangeInput', () => {
     expect(free.findComponent(RangeInput).emitted('change')?.[0][1]).toBe(33)
   })
 
+  it("draws its rail in the controls' track, whatever the color", () => {
+    mountComponent(RangeInput, { color: 'error' })
+    expect(rulesOf(must(root().firstElementChild))).toContain(
+      'background-color:var(--gild-control-track)'
+    )
+  })
+
   describe('the pointer', () => {
     it('sets the value under a press, focuses the thumb, follows a drag and commits on release', async () => {
       layOut()
@@ -194,6 +201,8 @@ describe('RangeInput', () => {
       expect(slider().value).toBe('25')
       expect(document.activeElement).toBe(slider())
       expect(rulesOf(thumbOf())).toContain('box-shadow:0 0 0')
+      // Under the ring, the shadow of a Switch's thumb.
+      expect(rulesOf(thumbOf())).toContain('0px 1px 3px 0px')
       await pointer('pointermove', 200)
       await pointer('pointermove', 200)
       await pointer('pointermove', 300, { pointerId: 2 })

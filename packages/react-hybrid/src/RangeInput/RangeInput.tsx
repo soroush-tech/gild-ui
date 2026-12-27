@@ -30,6 +30,7 @@ import {
   rangeInputMarkStyles,
   rangeInputRailStyles,
   rangeInputRootStyles,
+  rangeInputThumbShadow,
   rangeInputThumbStyles,
   rangeInputTrackStyles,
   rangeInputValueLabelStyles,
@@ -85,7 +86,7 @@ const RangeInputThumb = styled(BaseInline, {
   label: 'RangeInputThumb',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'showsLabelOnHover' && rangeInputThumbShouldForwardProp(prop, isAttribute),
-})<RangeInputThumbStyleProps>(rangeInputThumbStyles)
+})<RangeInputThumbStyleProps>(rangeInputThumbStyles, rangeInputThumbShadow)
 
 // The element the keyboard and the screen reader use: the web's range input, a phone's adjustable view.
 const RangeInputInput = styled(SliderInput, {

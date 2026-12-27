@@ -372,6 +372,15 @@ describe('LinearProgress', () => {
       expect(screen.getByTestId('lp').children).toHaveLength(1)
     })
 
+    it("draws the track in the controls' track, whatever the color", () => {
+      renderWithTheme(
+        <LinearProgress variant="determinate" value={50} color="error" data-testid="lp" />
+      )
+      expect(screen.getByTestId('lp').children[0]).toHaveStyle({
+        backgroundColor: darkTheme.control.track,
+      })
+    })
+
     it('hides the dashed edge in buffer mode when false', () => {
       renderWithTheme(
         <LinearProgress

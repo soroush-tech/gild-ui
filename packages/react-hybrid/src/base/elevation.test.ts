@@ -1,6 +1,7 @@
 import { darkTheme } from '@gild-ui/core/theme'
 import type { StyleTheme } from '../engine/styleEngine'
-import { elevationStyle } from './elevation'
+import { controlThumbShadow } from '@gild-ui/shared/styles/controlThumb'
+import { controlThumbShadowStyle, elevationStyle } from './elevation'
 
 // The theme as a style function is given it: the same object on both runs here.
 const theme = darkTheme as unknown as StyleTheme
@@ -34,6 +35,15 @@ describe('elevationStyle', () => {
     expect(elevationStyle(theme, 0)).toEqual({
       web: { boxShadow: darkTheme.shadows[0] },
       native: false,
+    })
+  })
+})
+
+describe('controlThumbShadowStyle', () => {
+  it("is the controls' thumb shadow on the web, and the first elevation on a phone", () => {
+    expect(controlThumbShadowStyle(theme)).toEqual({
+      web: { boxShadow: controlThumbShadow(theme) },
+      native: elevationStyle(theme, 1).native,
     })
   })
 })

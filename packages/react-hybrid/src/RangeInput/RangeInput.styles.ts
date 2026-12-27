@@ -14,6 +14,7 @@ import {
   type StyleTheme,
 } from '../engine/styleEngine'
 import type { LivePercent } from '../base'
+import { controlThumbShadowStyle } from '../base/elevation'
 
 type Palette = keyof Theme['palette']
 
@@ -140,7 +141,10 @@ export const rangeInputRootStyles: SharedStyleFunction<StyleTheme, RangeInputRoo
   }
 }
 
-/** The rail: a line along the whole root; inverted, it is the colour and the track the gap. */
+/**
+ * The rail: a line along the whole root in the controls' track, as a Switch that is off; inverted, it is
+ * the colour and the track the gap.
+ */
 export const rangeInputRailStyles: SharedStyleFunction<StyleTheme, RangeInputRailStyleProps> = ({
   theme,
   size,
@@ -151,7 +155,7 @@ export const rangeInputRailStyles: SharedStyleFunction<StyleTheme, RangeInputRai
   position: 'absolute',
   pointerEvents: 'none',
   borderRadius: theme.radii.sm,
-  backgroundColor: isInverted ? theme.palette[color].main : theme.border.light,
+  backgroundColor: isInverted ? theme.palette[color].main : theme.control.track,
   ...(orientation === 'vertical' ? { top: 0 } : { insetInlineStart: 0 }),
   ...across(orientation, thicknessOf(theme, size), '100%'),
 })
@@ -170,7 +174,7 @@ export const rangeInputTrackStyles: SharedStyleFunction<StyleTheme, RangeInputTr
   position: 'absolute',
   pointerEvents: 'none',
   borderRadius: theme.radii.sm,
-  backgroundColor: isInverted ? theme.border.light : theme.palette[color].main,
+  backgroundColor: isInverted ? theme.control.track : theme.palette[color].main,
   ...placeAt(orientation, from),
   ...across(orientation, thicknessOf(theme, size), span),
   // Following a drag, the line moves with the pointer, not after it.
@@ -322,6 +326,10 @@ export const rangeInputThumbStyles: SharedStyleFunction<StyleTheme, RangeInputTh
     },
   }
 }
+
+/** A thumb's shadow, a Switch's thumb's: it does not cut off its content, so a phone draws it. */
+export const rangeInputThumbShadow: SharedStyleFunction<StyleTheme, object> = ({ theme }) =>
+  controlThumbShadowStyle(theme)
 
 /**
  * A thumb's input, the element the keyboard and the screen reader use: over the whole thumb, so the

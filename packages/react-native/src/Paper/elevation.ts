@@ -21,3 +21,9 @@ export const nativeShadow = (theme: StyleTheme, elevation: number) =>
         elevation,
       }
     : {}
+
+/**
+ * The shadow of a control's thumb - a Switch's, a RangeInput's: the first elevation, round a thumb that
+ * does not cut off its content (iOS draws none round a view that clips).
+ */
+export const controlThumbShadow = (theme: StyleTheme) => nativeShadow(theme, 1)

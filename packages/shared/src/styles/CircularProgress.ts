@@ -66,12 +66,11 @@ const dash = keyframes({
 
 // --- The parts ----------------------------------------------------------------
 
-/** The faint full ring behind the arc. */
-export const circularProgressTrackStyles = {
+/** The full ring behind the arc: the controls' track, as a Switch that is off, whatever the color. */
+export const circularProgressTrackStyles = ({ theme }: { theme: StyleTheme }) => ({
   fill: 'none',
-  stroke: 'currentColor',
-  opacity: 0.2,
-} as const
+  stroke: theme.control.track,
+})
 
 /** What the styles of the arc read. */
 export interface CircularProgressCircleStyleProps {

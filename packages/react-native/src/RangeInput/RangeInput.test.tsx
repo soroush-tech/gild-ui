@@ -57,7 +57,11 @@ describe('RangeInput', () => {
       position: 'absolute',
       start: '30%',
       backgroundColor: primary.main,
+      // A Switch's thumb's shadow, round a thumb that does not clip.
+      shadowColor: darkTheme.shadow.color,
+      elevation: 1,
     })
+    expect(painted('thumb').overflow).toBeUndefined()
     expect(painted('thumb').width).toBe(painted('thumb').height)
     expect(painted('root')).toMatchObject({ position: 'relative', alignSelf: 'stretch' })
   })
@@ -279,7 +283,10 @@ describe('RangeInput', () => {
     it('is not drawn when false, and inverted fills the rest', () => {
       renderThemed(
         <>
-          <RangeInput track={false} slotProps={{ track: { 'data-testid': 'none' } }} />
+          <RangeInput
+            track={false}
+            slotProps={{ rail: { 'data-testid': 'unfilled' }, track: { 'data-testid': 'none' } }}
+          />
           <RangeInput
             track="inverted"
             slotProps={{ rail: { 'data-testid': 'rail' }, track: { 'data-testid': 'gap' } }}
@@ -288,7 +295,8 @@ describe('RangeInput', () => {
       )
       expect(hostsOf('View').some((props) => props.testID === 'none')).toBe(false)
       expect(painted('rail').backgroundColor).toBe(primary.main)
-      expect(painted('gap').backgroundColor).toBe(darkTheme.border.light)
+      expect(painted('unfilled').backgroundColor).toBe(darkTheme.control.track)
+      expect(painted('gap').backgroundColor).toBe(darkTheme.control.track)
     })
   })
 

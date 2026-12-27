@@ -116,7 +116,11 @@ export function CircularProgress({
         currentColor={tone}
       >
         {showTrack && (
-          <CircularProgressTrack {...ring} opacity={0.2} {...mergeOverrides(slotProps?.track)} />
+          <CircularProgressTrack
+            {...ring}
+            stroke={theme.control.track}
+            {...mergeOverrides(slotProps?.track)}
+          />
         )}
         <CircularProgressCircle
           {...ring}

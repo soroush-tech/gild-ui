@@ -74,14 +74,14 @@ describe('LinearProgress', () => {
     })
     expect(['track', 'secondary', 'bar'].map(exists)).toEqual([true, true, true])
     expect(['dash', 'traveler'].map(exists)).toEqual([false, false])
-    expect(platform.painted('track')).toMatchObject({ position: 'absolute', top: 0, opacity: 0.2 })
+    expect(platform.painted('track')).toMatchObject({ position: 'absolute', top: 0 })
   })
 
-  it('paints its parts with the colour of the palette: the `currentColor` of the root on the web', () => {
+  it("paints its bars with the colour of the palette, the `currentColor` of the root on the web, and its track in the controls' track", () => {
     renderThemed(<LinearProgress data-testid="progress" color="error" slotProps={named} />)
     const error = darkTheme.palette.error.main.toLowerCase()
     expect(paintOf('bar')).toBe(error)
-    expect(paintOf('track')).toBe(error)
+    expect(paintOf('track')).toBe(darkTheme.control.track.toLowerCase())
     expect(platform.painted('progress').color).toBe(
       platform.select({ web: error, native: undefined })
     )
@@ -149,15 +149,15 @@ describe('LinearProgress', () => {
     }
   })
 
-  it('shows a buffer behind its value, with a dotted edge on the web and the faint track on a phone', () => {
+  it("shows a buffer behind its value, with a dotted edge on the web and the track on a phone, in the controls' track", () => {
     renderThemed(
       <LinearProgress variant="determinate" value={30} buffer valueBuffer={60} slotProps={named} />
     )
     expect(exists('track')).toBe(false)
     expect(platform.painted('dash')).toMatchObject(
       platform.select<Record<string, unknown>>({
-        web: { opacity: 0.3, backgroundSize: '10px 10px' },
-        native: { opacity: 0.2, backgroundColor: primary },
+        web: { backgroundSize: '10px 10px' },
+        native: { backgroundColor: darkTheme.control.track.toLowerCase() },
       })
     )
     expect(platform.painted('secondary')).toMatchObject({

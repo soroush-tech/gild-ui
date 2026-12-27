@@ -155,7 +155,7 @@ describe('the styles of LinearProgress', () => {
       '60%': { opacity: 0, transform: 'translateX(0px)' },
       '100%': { opacity: 1, transform: 'translateX(-200px)' },
     })
-    expect(linearProgressDashStyles).toMatchObject({
+    expect(linearProgressDashStyles({ theme })).toMatchObject({
       left: 0,
       right: '-200px',
       backgroundSize: '10px 10px',
@@ -176,9 +176,15 @@ describe('the styles of LinearProgress', () => {
     expect(linearProgressSegmentStyles({ percent: live }).width).toBe(live)
   })
 
-  it('draws a faint track, or the dotted edge of a buffer', () => {
-    expect(linearProgressTrackStyles).toMatchObject({ opacity: 0.2, inset: 0 })
-    expect(linearProgressDashStyles).toMatchObject({
+  it("draws a track in the controls' track, or the dotted edge of a buffer in it", () => {
+    expect(linearProgressTrackStyles({ theme })).toEqual({
+      position: 'absolute',
+      inset: 0,
+      backgroundColor: darkTheme.control.track,
+    })
+    expect(linearProgressDashStyles({ theme })).not.toHaveProperty('opacity')
+    expect(linearProgressDashStyles({ theme })).toMatchObject({
+      backgroundImage: `radial-gradient(${darkTheme.control.track} 0%, ${darkTheme.control.track} 16%, transparent 42%)`,
       animationDuration: 3000,
       animationTimingFunction: 'linear',
       animationIterationCount: 'infinite',

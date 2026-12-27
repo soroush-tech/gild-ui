@@ -102,7 +102,9 @@ describe('Switch', () => {
       platform.select({ web: 'hidden', native: undefined })
     )
     platform.select({
-      web: () => {},
+      // The controls' thumb shadow: three layers.
+      web: () =>
+        expect(webRules()).toMatch(/box-shadow: [^;]*0px 2px 1px -1px[^;]*0px 1px 3px 0px/),
       native: () =>
         expect(platform.painted('thumb')).toMatchObject({
           shadowColor: darkTheme.shadow.color.toLowerCase(),
@@ -313,7 +315,7 @@ describe('Switch', () => {
     expect(platform.painted('text').color).toBe(hex(text.error))
     expect(platform.painted('thumb')).toMatchObject(
       platform.select<Record<string, unknown>>({
-        // jsdom computes no `box-shadow`: the web's is the theme's `shadows[1]`.
+        // jsdom computes no `box-shadow`: the web's is `controlThumbShadow`, three layers.
         web: {},
         native: { elevation: 1, shadowRadius: 1 },
       })

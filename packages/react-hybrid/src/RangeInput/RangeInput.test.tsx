@@ -229,6 +229,29 @@ describe('RangeInput', () => {
     )
   })
 
+  it("draws the rail in the controls' track, and the thumb with a Switch's thumb's shadow", () => {
+    slider({
+      defaultValue: 40,
+      color: 'error',
+      slotProps: { rail: { 'data-testid': 'rail' }, thumb: { 'data-testid': 'disc' } },
+    })
+    expect(platform.painted('rail').backgroundColor).toBe(darkTheme.control.track.toLowerCase())
+    platform.select({
+      // jsdom computes no `box-shadow`: the rule holds the controls' thumb shadow, three layers.
+      web: () =>
+        expect(
+          [...document.styleSheets]
+            .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
+            .join('\n')
+        ).toMatch(/box-shadow: [^;]*0px 2px 1px -1px[^;]*0px 1px 3px 0px/),
+      // The first elevation, round a thumb that does not cut off its content.
+      native: () => {
+        expect(platform.painted('disc')).toMatchObject({ elevation: 1, shadowRadius: 1 })
+        expect(platform.painted('disc').overflow).toBeUndefined()
+      },
+    })()
+  })
+
   it('draws the rail, the track from the start and the thumb at its place', () => {
     slider({
       defaultValue: 40,

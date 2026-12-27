@@ -58,7 +58,9 @@ of the [web's RangeInput](../../../react/src/RangeInput/README.md).
   counts too.
 - A horizontal slider stretches along its row; a vertical one is `12rem` (192 points) high. The thumbs hang
   half their side over the ends, and the root keeps that room.
-- The pressed thumb takes a ring of its tint, as a border, and is over the others; with `valueLabel="auto"`
+- The rail is `theme.control.track` where the track is not, and each thumb casts the shadow of a Switch's
+  thumb (the first elevation; it does not clip, so iOS draws it). The pressed thumb takes a ring of its tint,
+  as a border, and is over the others; with `valueLabel="auto"`
   its label shows while it is pressed (a phone has no hover nor focus ring).
 - **Changed:** a mark's label is a thumb's side under the rail, as on the web (`@gild-ui/react-native`'s was
   half of it), centred in a box three thumbs wide.

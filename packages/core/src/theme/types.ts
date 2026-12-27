@@ -95,7 +95,8 @@ export interface ThemeControl {
   /**
    * The track of a Switch that is off, and the box of an unchecked Checkbox and the ring of an
    * unchecked Radio: a color of its own, which stands out from every surface, with `thumb` on it. A
-   * track drawn in a surface (`bg`) is edged in it.
+   * track drawn in a surface (`bg`) is edged in it. The unfilled part of a RangeInput's rail, of a
+   * LinearProgress and of a CircularProgress too.
    */
   track: string
   /** The thumb of a Switch that is off. Its elevation shadow composites from `theme.shadow.color`. */

@@ -25,7 +25,7 @@ import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
-import { nativeShadow } from '../Paper/elevation'
+import { controlThumbShadow } from '../Paper/elevation'
 import {
   changeEvent,
   controlLabelShouldForwardProp,
@@ -173,7 +173,7 @@ const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'Switc
       // No `overflow: 'hidden'`: iOS draws no shadow outside a view that clips, and a light thumb on a
       // light page is outlined by its shadow alone. Its marks fit inside it.
       zIndex: 1,
-      ...nativeShadow(props.theme, 1),
+      ...controlThumbShadow(props.theme),
       ...colorFade(props.variant),
     }
   }

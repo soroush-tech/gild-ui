@@ -20,6 +20,7 @@ import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/Range
 import { clamp } from '@gild-ui/core/utils'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
+import { controlThumbShadow } from '../Paper/elevation'
 import { styled } from '@gild-ui/react-core/style/styled'
 import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
@@ -116,8 +117,9 @@ const RangeInputRail = styled('div', {
 })<Omit<LineStyle, 'from' | 'span'>>(({ theme, color, isInverted, ...axis }) => ({
   position: 'absolute',
   borderRadius: theme.radii.sm,
-  // Inverted, the rail is the line and the track the gap between the thumbs.
-  backgroundColor: isInverted ? theme.palette[color].main : theme.border.light,
+  // Inverted, the rail is the line and the track the gap between the thumbs. Unfilled, it is the
+  // controls' track, as a Switch that is off.
+  backgroundColor: isInverted ? theme.palette[color].main : theme.control.track,
   ...line(theme, axis, '0%', '100%'),
 }))
 
@@ -129,7 +131,7 @@ const RangeInputTrack = styled('div', {
 })<LineStyle>(({ theme, color, isInverted, from, span, ...axis }) => ({
   position: 'absolute',
   borderRadius: theme.radii.sm,
-  backgroundColor: isInverted ? theme.border.light : theme.palette[color].main,
+  backgroundColor: isInverted ? theme.control.track : theme.palette[color].main,
   ...line(theme, axis, `${from}%`, `${span}%`),
 }))
 
@@ -225,6 +227,8 @@ const RangeInputThumb = styled('div', {
     alignItems: 'center',
     // The ring of the pressed thumb: the web's shadow, as a border of its tint.
     ...(isActive ? { borderWidth: theme.space[1], borderColor: alpha(main, 0.2) } : {}),
+    // A Switch's thumb's shadow; no `overflow: 'hidden'`, which iOS draws no shadow round.
+    ...controlThumbShadow(theme),
     ...(isLifted ? { zIndex: 1 } : {}),
     ...(orientation === 'vertical'
       ? { bottom: `${percent}%`, start: '50%', marginStart: -thumb / 2, marginBottom: -thumb / 2 }

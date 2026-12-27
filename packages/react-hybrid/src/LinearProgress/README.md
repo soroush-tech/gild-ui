@@ -28,7 +28,7 @@ The props, slots (`root`, `track`, `dash`, `bar`, `traveler`, `segment`, `second
   way. With `disableTransition` both follow their value at once, on the web and on a phone.
 - A phone has no `currentColor`: each part is painted with the colour of the palette, and `inherit` is the
   colour its frame gives its content (a button's text colour), else `theme.text.initial`.
-- The dotted, moving edge of a buffer (a gradient on the web) is the faint track, under the `dash` slot.
+- The dotted, moving edge of a buffer (a gradient on the web) is the track, `theme.control.track` as on the web, under the `dash` slot.
 - On the web the shift of a determinate bar is now in its class, before the theme's looks and
   `slotProps.bar.style`, where it was a style of its own: `slotProps.bar.style` still wins over it.
 - `className` and `data-*`: as for [View](../View/README.md).

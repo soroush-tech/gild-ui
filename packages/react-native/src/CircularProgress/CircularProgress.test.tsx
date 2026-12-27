@@ -60,13 +60,14 @@ describe('CircularProgress', () => {
     expect(arc.strokeDashoffset).toBeCloseTo(circumference / 2)
   })
 
-  it('draws a faint track behind the arc, with the thickness and color given', () => {
+  it("draws a track behind the arc in the controls' track, with the thickness and the arc's color given", () => {
     renderThemed(
       <CircularProgress showTrack thickness={4} color="error" size="3rem" data-testid="p" />
     )
     const [track, arc] = drawn('Circle')
     const error = darkTheme.palette.error.main
-    expect(track).toMatchObject({ opacity: 0.2, strokeWidth: 4, stroke: error, r: 18 })
+    expect(track).toMatchObject({ strokeWidth: 4, stroke: darkTheme.control.track, r: 18 })
+    expect(track.opacity).toBeUndefined()
     expect(arc.stroke).toBe(error)
     expect(painted('p').width).toBe(48)
   })

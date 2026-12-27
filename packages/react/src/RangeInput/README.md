@@ -49,7 +49,7 @@ import { RangeInput } from '@gild-ui/react/RangeInput'
 | `getAriaValueText`                   | `(value: number, index: number) => string`    | -                                | The value's text for each thumb, where the number alone isn't clear.                                               |
 | `shouldSwapThumbs`                   | `boolean`                                     | `true`                           | A thumb passes its neighbour, taking its place. Without it, it stops at its neighbour.                             |
 | `size`                               | `keyof Theme['sizes']`                        | its `FormControl`'s, `'md'`      | The thumb's size (`theme.icon`) and the rail's thickness.                                                          |
-| `color`                              | `keyof Theme['palette']`                      | its `FormControl`'s, `'primary'` | The track's and the thumbs' color.                                                                                 |
+| `color`                              | `keyof Theme['palette']`                      | its `FormControl`'s, `'primary'` | The track's and the thumbs' color. The rail, unfilled, is `theme.control.track`, the unchecked track of a Switch.  |
 | `disabled`                           | `boolean`                                     | its `FormControl`'s              | Dimmed; the inputs are off and the pointer does nothing.                                                           |
 | `error`                              | `boolean`                                     | its `FormControl`'s              | The track and thumbs take the error color, and the inputs are `aria-invalid`.                                      |
 | `name`                               | `string`                                      | -                                | What a form submits each thumb's value as - one entry for each thumb.                                              |
@@ -100,6 +100,13 @@ own prop winning.
 ```
 
 A slider always has a value, so it takes no `required`.
+
+## Look
+
+The rail, where the track is not, is `theme.control.track` (the track of a Switch that is off), whatever
+the `color`; the track and the thumbs are `theme.palette[color].main`. A thumb casts the shadow of a
+Switch's thumb (three layers of `theme.shadow.color`; the first elevation on a phone), so a thumb in a
+light color still reads on a light page.
 
 ## Customization
 

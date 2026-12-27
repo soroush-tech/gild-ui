@@ -17,7 +17,7 @@ describe('LinearProgress', () => {
     expect(root.attributes()).toMatchObject({ role: 'progressbar', 'aria-label': 'Loading' })
     expect(root.attributes('aria-valuenow')).toBeUndefined()
     expect(children).toHaveLength(3)
-    expect(rulesOf(children[0].element)).toContain('opacity:0.2')
+    expect(rulesOf(children[0].element)).toContain('background-color:var(--gild-control-track)')
     expect(rulesOf(children[1].element)).toMatch(
       /animation-duration:2100ms;.*animation-delay:1150ms;animation-iteration-count:infinite;/
     )

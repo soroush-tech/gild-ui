@@ -23,7 +23,8 @@ The props, slots (`root`, `track`, `circle`) and owner state of the
   or determinate and `spinning`, with `easing`. Without the driver it stands still, and the engine warns in
   development that the move is dropped. A user who asked for less motion sees it stand still.
 - A phone has no `currentColor` to inherit: the ring is given the colour of the palette, and `inherit` is the
-  colour its frame gives its content (a button's text colour), else `theme.text.initial`.
+  colour its frame gives its content (a button's text colour), else `theme.text.initial`. The track ring
+  is `theme.control.track`, as on the web.
 - The dash of the indeterminate ring keeps its length (`disableShrink` is how it always looks), and a new
   value's arc is drawn at once (`disableTransition` is how it always looks): those animations are of the
   drawing, which the motion driver does not run.

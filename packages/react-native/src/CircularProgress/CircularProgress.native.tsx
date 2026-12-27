@@ -91,7 +91,8 @@ export function CircularProgress({
       {...mergeOverrides(slotProps?.root, { style, className })}
     >
       <Svg viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`} width="100%" height="100%">
-        {showTrack && <Circle {...ring} opacity={0.2} />}
+        {/* The track ring: the controls' track, as a Switch that is off, whatever the color. */}
+        {showTrack && <Circle {...ring} stroke={theme.control.track} />}
         <Circle
           {...ring}
           strokeDasharray={isDeterminate ? [circumference] : [80, 200]}

@@ -116,27 +116,24 @@ const travel = keyframes({
 
 // --- The parts ----------------------------------------------------------------
 
-/** The faint track behind the bars. */
-export const linearProgressTrackStyles = {
-  position: 'absolute',
+/** The track behind the bars: the controls' track, as a Switch that is off, whatever the color. */
+export const linearProgressTrackStyles = ({ theme }: { theme: StyleTheme }) => ({
+  position: 'absolute' as const,
   inset: 0,
-  backgroundColor: 'currentColor',
-  opacity: 0.2,
-} as const
+  backgroundColor: theme.control.track,
+})
 
-// Dotted leading edge for the buffer mode - replaces the solid track.
-// currentColor keeps it on the resolved theme color without extra tokens.
-export const linearProgressDashStyles = {
-  position: 'absolute',
+// Dotted leading edge for the buffer mode - replaces the solid track, in the controls' track too.
+export const linearProgressDashStyles = ({ theme }: { theme: StyleTheme }) => ({
+  position: 'absolute' as const,
   top: 0,
   bottom: 0,
   left: 0,
   // Past the end by the 200px its dots run back.
   right: '-200px',
-  backgroundImage: 'radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)',
+  backgroundImage: `radial-gradient(${theme.control.track} 0%, ${theme.control.track} 16%, transparent 42%)`,
   backgroundSize: '10px 10px',
   backgroundPosition: '0 -23px',
-  opacity: 0.3,
   ...animation({
     keyframes: bufferDots,
     duration: 3000,
@@ -144,7 +141,7 @@ export const linearProgressDashStyles = {
     iterations: 'infinite',
     reduce: 'none',
   }),
-} as const
+})
 
 /** What the styles of a bar read. */
 export interface LinearProgressBarStyleProps {

@@ -78,10 +78,15 @@ const motion: SharedStyleObject = { native: transition({ property: 'none', durat
 /** The styles of the root, in the order they are written. */
 export const circularProgressStyles = [motion, colorStyle, sizeStyle, rotation] as const
 
-/** The faint full ring behind the arc: its paint is given as attributes too, which a phone reads. */
-export const circularProgressTrackStyles: SharedStyleObject = {
-  web: { fill: 'none', stroke: 'currentColor', opacity: 0.2 },
-}
+/**
+ * The full ring behind the arc, in the controls' track, as a Switch that is off, whatever the colour: its
+ * paint is given as attributes too, which a phone reads.
+ */
+export const circularProgressTrackStyles: SharedStyleFunction<StyleTheme, object> = ({
+  theme,
+}) => ({
+  web: { fill: 'none', stroke: theme.control.track },
+})
 
 /** What the styles of the arc read: the offset a number in pixels, a live value on the web. */
 type CircleStyleProps = Omit<CircularProgressCircleStyleProps, 'dashOffset'> & {

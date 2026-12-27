@@ -28,7 +28,7 @@ const indeterminateBar1 = keyframes(linearProgressBarSteps)
 
 const indeterminateBar2 = keyframes(linearProgressSecondaryBarSteps)
 
-// The dotted edge of a buffer moves on the web alone: a phone draws it as the faint track.
+// The dotted edge of a buffer moves on the web alone: a phone draws it as the track.
 const bufferDots = keyframes(linearProgressDotsSteps)
 
 const travel = keyframes({
@@ -73,24 +73,24 @@ export const linearProgressPartMotion: SharedStyleObject = {
   native: transition({ property: 'none', duration: 0 }),
 }
 
-/** The faint track behind the bars. */
-export const linearProgressTrackStyles: PartStyle = ({ tone }) => ({
+/** The track behind the bars: the controls' track, as a Switch that is off, whatever the colour. */
+export const linearProgressTrackStyles: PartStyle = ({ theme }) => ({
   ...fill,
-  opacity: 0.2,
-  web: { backgroundColor: 'currentColor' },
-  native: { backgroundColor: tone },
+  backgroundColor: theme.control.track,
 })
 
-/** The dotted, moving edge of a buffer on the web, in place of the track; the faint track on a phone. */
-export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
+/**
+ * The dotted, moving edge of a buffer on the web, in place of the track, in the controls' track; the track
+ * on a phone.
+ */
+export const linearProgressDashStyles: PartStyle = ({ theme }) => ({
   ...fill,
   web: {
     // Past the end by the 200px its dots run back.
     right: '-200px',
-    backgroundImage: 'radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)',
+    backgroundImage: `radial-gradient(${theme.control.track} 0%, ${theme.control.track} 16%, transparent 42%)`,
     backgroundSize: '10px 10px',
     backgroundPosition: '0 -23px',
-    opacity: 0.3,
     ...animation({
       keyframes: bufferDots,
       duration: 3000,
@@ -99,7 +99,7 @@ export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
       reduce: 'none',
     }),
   },
-  native: { backgroundColor: tone, opacity: 0.2 },
+  native: { backgroundColor: theme.control.track },
 })
 
 /**

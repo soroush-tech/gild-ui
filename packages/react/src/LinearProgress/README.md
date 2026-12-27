@@ -4,7 +4,7 @@ Renders a horizontal loading bar - the linear counterpart of `CircularProgress`.
 
 Server component: it renders in a React Server Component, with no client code.
 
-**Architecture:** the root element is a `<span>` (display block, `thickness` tall, full width, `overflow: hidden`) that establishes the color context. The track, buffer bar, and primary bar are absolutely positioned spans inside it, all painted with `currentColor` at different opacities - no extra color tokens needed. Value-driven bars translate with `transform: translateX(...)` so progress updates animate on the compositor.
+**Architecture:** the root element is a `<span>` (display block, `thickness` tall, full width, `overflow: hidden`) that establishes the color context. The track, buffer bar, and primary bar are absolutely positioned spans inside it: the bars painted with `currentColor` (the buffer bar at 40% opacity), the track in `theme.control.track`, the unchecked track of a Switch, whatever the color. Value-driven bars translate with `transform: translateX(...)` so progress updates animate on the compositor.
 
 ---
 
@@ -24,7 +24,7 @@ Default: `"indeterminate"`.
 
 ### `color`
 
-Resolves to `theme.palette[color].main`. `"inherit"` forwards `currentColor` from the parent. The track (20% opacity) and buffer bar (40% opacity) derive from the same resolved color automatically.
+Resolves to `theme.palette[color].main`. `"inherit"` forwards `currentColor` from the parent. The buffer bar (40% opacity) derives from the same resolved color automatically; the track is `theme.control.track` whatever the color.
 
 | Token         | Dark source         | Light source        |
 | ------------- | ------------------- | ------------------- |
@@ -113,7 +113,7 @@ Default: `false`.
 
 ### `showTrack`
 
-`boolean` - renders the faint background track (20% opacity `currentColor`), or the dotted leading edge when `buffer` is set. Disable it for a bar that floats on the page background.
+`boolean` - renders the background track in `theme.control.track`, or the dotted leading edge in it when `buffer` is set. Disable it for a bar that floats on the page background.
 
 Default: `true`.
 

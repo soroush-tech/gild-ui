@@ -13,7 +13,7 @@ import {
   type SwitchFixed,
 } from '@gild-ui/shared/styles/Switch'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { elevationStyle } from '../base/elevation'
+import { controlThumbShadowStyle } from '../base/elevation'
 import {
   transition,
   transitions,
@@ -273,8 +273,8 @@ export const switchThumbStyles: PartStyle = ({
   }
 }
 
-/** The thumb's shadow: the theme's first elevation. */
-export const switchThumbShadow: PartStyle = ({ theme }) => elevationStyle(theme, 1)
+/** The thumb's shadow, a RangeInput's thumb's too. */
+export const switchThumbShadow: PartStyle = ({ theme }) => controlThumbShadowStyle(theme)
 
 /** A mark of an inside track, at its start or its end, centred across it. */
 export const switchTrackMarkStyles: SharedStyleFunction<StyleTheme, { side: 'start' | 'end' }> = ({

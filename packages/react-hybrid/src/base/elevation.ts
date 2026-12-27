@@ -1,3 +1,4 @@
+import { controlThumbShadow } from '@gild-ui/shared/styles/controlThumb'
 import type { SharedStyleObject, StyleTheme } from '../engine/styleEngine'
 
 /**
@@ -19,4 +20,14 @@ export const elevationStyle = (theme: StyleTheme, elevation: number): SharedStyl
     shadowRadius: elevation,
     elevation,
   },
+})
+
+/**
+ * The shadow of a control's thumb - a Switch's, a RangeInput's: on the web three layers of
+ * `theme.shadow.color` (`controlThumbShadow`), on a phone the first elevation. A phone draws it around a
+ * thumb that does not cut off its content.
+ */
+export const controlThumbShadowStyle = (theme: StyleTheme): SharedStyleObject => ({
+  web: { boxShadow: controlThumbShadow(theme) },
+  native: elevationStyle(theme, 1).native,
 })

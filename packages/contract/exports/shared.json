@@ -2137,6 +2137,10 @@
       "values": ["zoomOutScale", "zoomStyles"],
       "types": []
     },
+    "./styles/controlThumb": {
+      "values": ["controlThumbShadow"],
+      "types": []
+    },
     "./styles/inputFrame": {
       "values": ["inputFrameStyles"],
       "types": ["InputFrameStyleProps"]

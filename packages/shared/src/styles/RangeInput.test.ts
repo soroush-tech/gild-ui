@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { alpha } from '@umber-style/core'
 import {
   areValuesEqual,
   findClosest,
@@ -32,6 +33,7 @@ import {
   type KeyParams,
 } from './RangeInput'
 import { darkTheme, type StyleTheme } from '../theme/themes'
+import { controlThumbShadow } from './controlThumb'
 
 describe('valueToPercent and fractionToValue', () => {
   it('map a value along the range, and back', () => {
@@ -308,7 +310,7 @@ describe('the styles of RangeInput', () => {
     expect(rangeInputRailThickness(theme, 'xl')).toBe(darkTheme.space[0.5])
     const rail = { ...axis, color: 'primary' as const, isInverted: false }
     expect(rangeInputRailStyles(rail)).toMatchObject({
-      backgroundColor: darkTheme.border.light,
+      backgroundColor: darkTheme.control.track,
       height: darkTheme.space[0.5],
     })
     expect(rangeInputRailStyles({ ...rail, ...vertical, isInverted: true })).toMatchObject({
@@ -324,7 +326,7 @@ describe('the styles of RangeInput', () => {
     expect(
       rangeInputTrackStyles({ ...track, ...vertical, isInverted: true, isDragging: true })
     ).toMatchObject({
-      backgroundColor: darkTheme.border.light,
+      backgroundColor: darkTheme.control.track,
       transition: 'none',
       bottom: '10%',
       height: '20%',
@@ -353,7 +355,7 @@ describe('the styles of RangeInput', () => {
     })
   })
 
-  it('draws a thumb at its place, ringed while active, over the others when used last', () => {
+  it('draws a thumb at its place with the shadow of a Switch, ringed while active, over the others when used last', () => {
     const thumb = {
       ...axis,
       color: 'primary' as const,
@@ -362,9 +364,13 @@ describe('the styles of RangeInput', () => {
       place: '30%',
       isLastUsed: false,
     }
+    const shadow = controlThumbShadow(theme)
     expect(rangeInputThumbStyles(thumb)).toMatchObject({
       insetInlineStart: '30%',
-      boxShadow: 'none',
+      boxShadow: shadow,
+      '&:hover': {
+        boxShadow: `0 0 0 ${darkTheme.space[1]} ${alpha(darkTheme.palette.primary.main, 0.16)},${shadow}`,
+      },
     })
     expect(rangeInputThumbStyles(thumb)).not.toHaveProperty('zIndex')
     expect(
@@ -375,7 +381,12 @@ describe('the styles of RangeInput', () => {
         isPassive: true,
         isLastUsed: true,
       })
-    ).toMatchObject({ bottom: '30%', pointerEvents: 'none', zIndex: 1 })
+    ).toMatchObject({
+      bottom: '30%',
+      pointerEvents: 'none',
+      zIndex: 1,
+      boxShadow: `0 0 0 ${darkTheme.space[1]} ${alpha(darkTheme.palette.primary.main, 0.2)},${shadow}`,
+    })
   })
 
   it('lays the input over its thumb, written vertically on a vertical slider', () => {

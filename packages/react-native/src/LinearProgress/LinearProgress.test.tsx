@@ -43,7 +43,9 @@ describe('LinearProgress', () => {
       width: '100%',
       height: 4,
     })
-    expect(painted('track')).toMatchObject({ backgroundColor: primary, opacity: 0.2 })
+    // The controls' track, as a Switch that is off.
+    expect(painted('track').backgroundColor).toBe(darkTheme.control.track)
+    expect(painted('track').opacity).toBeUndefined()
     expect(painted('bar')).toMatchObject({ backgroundColor: primary, position: 'absolute' })
     expect(painted('secondaryBar')).toMatchObject({ backgroundColor: primary })
   })
@@ -94,8 +96,7 @@ describe('LinearProgress', () => {
         slotProps={slots}
       />
     )
-    const error = darkTheme.palette.error.main
-    expect(painted('dash')).toMatchObject({ backgroundColor: error, opacity: 0.2 })
+    expect(painted('dash').backgroundColor).toBe(darkTheme.control.track)
     expect(painted('secondaryBar')).toMatchObject({
       width: '100%',
       transform: [{ scaleX: 0.6 }],
@@ -125,7 +126,8 @@ describe('LinearProgress', () => {
 
   it('takes the color of the text for inherit, and keeps its own props from the views', () => {
     renderThemed(<LinearProgress color="inherit" m={1} slotProps={slots} />)
-    expect(painted('track').backgroundColor).toBe(darkTheme.text.initial)
+    expect(painted('bar').backgroundColor).toBe(darkTheme.text.initial)
+    expect(painted('track').backgroundColor).toBe(darkTheme.control.track)
     expect(painted('root').margin).toBe(8)
     for (const name of ['variant', 'thickness', 'round', 'color']) {
       expect(hostProps('root')).not.toHaveProperty(name)

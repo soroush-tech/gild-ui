@@ -20,11 +20,13 @@ import {
   linearProgressValues,
 } from '@gild-ui/shared/styles/LinearProgress'
 import type { LinearProgressProps } from '@gild-ui/react-core/LinearProgress/LinearProgress.types'
+import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 
 // The phone's LinearProgress, over the same props as the web's: `View`s, with the bars of the web
 // moved by the motion driver. A phone has no `currentColor`: each part is painted with the color of
 // the bar (`inherit` is the color of the text). A value is the scale of its bar, as wide as the track,
-// which the driver eases; the dotted edge of a buffer, a gradient on the web, is the faint track.
+// which the driver eases. The track is the controls' track, as a Switch that is off, whatever the color;
+// the dotted edge of a buffer, a gradient on the web, is the track.
 
 interface PartProps {
   /** The color of the bar, as a real value. */
@@ -55,15 +57,14 @@ const options = (slot: string, label: string) => ({
   shouldForwardProp: (prop: string) => !OWN.has(prop),
 })
 
-// The faint track behind the bars, also behind a buffer.
-const track = ({ tone }: PartProps) => ({
+// The track behind the bars, also behind a buffer.
+const track = ({ theme }: { theme: StyleTheme }) => ({
   position: 'absolute' as const,
   top: 0,
   right: 0,
   bottom: 0,
   left: 0,
-  backgroundColor: tone,
-  opacity: 0.2,
+  backgroundColor: theme.control.track,
 })
 
 // A bar of a value: as wide as the track, and scaled to its percentage from the track's start edge -

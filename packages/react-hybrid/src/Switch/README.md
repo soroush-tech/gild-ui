@@ -20,7 +20,9 @@ a transform and a transition. Inside a [`FormControl`](../FormControl/README.md)
 
 On both platforms the thumb sits at the start of a track laid out in a row, the pill of an `outside` track
 is an element of its own (class `sw-pill`, in place of the track's `::before`), the marks of `marked` are
-drawn with boxes and borders, and the thumb casts the theme's first elevation (`elevationStyle`). On the web
+drawn with boxes and borders, and the thumb casts the controls' thumb shadow (`controlThumbShadowStyle`, a
+RangeInput's thumb's too): three layers of `theme.shadow.color` on the web, as `@gild-ui/react`'s, the
+theme's first elevation on a phone. On the web
 this changes from `@gild-ui/react`: `edge` is `margin-inline-start` or `margin-inline-end`, and the thumb
 moves toward the end of the track right to left too, turned around with the direction.
 `theme.components.Switch.styleOverrides.input` styles the hidden input on the web; a phone has no input

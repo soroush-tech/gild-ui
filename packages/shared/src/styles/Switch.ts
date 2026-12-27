@@ -1,6 +1,6 @@
 import { transition, transitions } from '@umber-style/motion'
-import { alpha } from '@umber-style/core'
 import { themeDefault } from '@gild-ui/core/theme'
+import { controlThumbShadow } from './controlThumb'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import type { SwitchColor, SwitchEdge, SwitchSize, SwitchVariant } from '../props/Switch'
 import type { StyleTheme, Theme } from '../theme/themes'
@@ -212,7 +212,7 @@ export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchTh
     height: thumbSize,
     borderRadius: '50%',
     backgroundColor: theme.control.thumb,
-    boxShadow: `0px 2px 1px -1px ${alpha(theme.shadow.color, 0.2)},0px 1px 1px 0px ${alpha(theme.shadow.color, 0.14)},0px 1px 3px 0px ${alpha(theme.shadow.color, 0.12)}`,
+    boxShadow: controlThumbShadow(theme),
     ...transitions([
       transition({ property: 'transform', duration, easing: 'ease' }),
       transition({ property: 'background-color', duration, easing: 'ease' }),

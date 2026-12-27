@@ -115,13 +115,14 @@ describe('CircularProgress', () => {
     )
   })
 
-  it('draws a track behind the arc, with the thickness given', () => {
+  it("draws a track behind the arc in the controls' track, with the thickness given", () => {
     const circles = mountComponent(CircularProgress, { showTrack: true, thickness: 4 }).findAll(
       'circle'
     )
     expect(circles).toHaveLength(2)
     expect(circles[0].attributes('stroke-width')).toBe('4')
-    expect(rulesOf(circles[0].element)).toContain('opacity:0.2')
+    expect(rulesOf(circles[0].element)).toContain('stroke:var(--gild-control-track)')
+    expect(rulesOf(circles[0].element)).not.toContain('opacity')
   })
 
   it('takes its color and its size', () => {
