@@ -6,7 +6,7 @@ import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Chip } from './Chip'
-import type { ChipProps } from './Chip.types'
+import type { ChipProps } from '@gild-ui/react-core/Chip/Chip.types'
 import { themeWith } from '../utils/test/themeWith'
 import { describeMain } from '../utils/test/describeMain'
 

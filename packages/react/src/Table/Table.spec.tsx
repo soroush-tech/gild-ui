@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { StyleSheet } from '../style/styled'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
 import { Checkbox } from '../Checkbox'
-import { Typography } from '../Typography'
+import { Typography } from '@gild-ui/react-core/Typography'
 import {
   Table,
   TableBody,

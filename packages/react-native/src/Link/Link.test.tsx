@@ -3,7 +3,7 @@ import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { call, hostProps, Linking, painted } from '../../vitest.react-native'
+import { call, hostProps, Linking, painted } from '#root/vitest.react-native'
 import { Link } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

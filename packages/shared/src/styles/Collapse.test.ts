@@ -6,6 +6,7 @@ import {
   collapseShouldForwardProp,
   collapseSizeOf,
   collapseWrapperStyles,
+  isCollapsedToNothing,
 } from './Collapse'
 
 const root = {
@@ -21,52 +22,61 @@ describe('the styles of Collapse', () => {
     expect(collapseSizeOf('horizontal')).toBe('width')
   })
 
-  it('keeps no size of its own while open', () => {
-    expect(collapseRootStyles({ ...root, status: 'entered' })).toEqual({
-      overflow: 'hidden',
-      transition: 'height 200ms ease',
-    })
+  it('tells a collapsed size of nothing', () => {
+    expect(isCollapsedToNothing('0px')).toBe(true)
+    expect(isCollapsedToNothing(0)).toBe(true)
+    expect(isCollapsedToNothing('40px')).toBe(false)
   })
 
-  it('keeps its collapsed size closed, and is hidden when that is nothing', () => {
-    expect(collapseRootStyles({ ...root, status: 'exited' })).toEqual({
-      overflow: 'hidden',
-      transition: 'height 200ms ease',
-      height: '0px',
-      visibility: 'hidden',
-    })
-    expect(collapseRootStyles({ ...root, status: 'exited', collapsedSize: '40px' })).toEqual({
-      overflow: 'hidden',
-      transition: 'height 200ms ease',
-      height: '40px',
-    })
+  it('opens its one track to the content while it enters and once it is in', () => {
+    for (const status of ['entering', 'entered'] as const) {
+      expect(collapseRootStyles({ ...root, status })).toEqual({
+        display: 'grid',
+        overflow: 'hidden',
+        gridTemplateRows: '1fr',
+        transition: 'grid-template-rows 200ms ease',
+      })
+    }
   })
 
-  it('is as wide as its content open, horizontal, and keeps its collapsed width closed', () => {
+  it('closes its track to nothing while it exits and once it is out', () => {
+    for (const status of ['exiting', 'exited'] as const) {
+      expect(collapseRootStyles({ ...root, status })).toMatchObject({ gridTemplateRows: '0fr' })
+    }
+  })
+
+  it('moves its column, horizontal, as wide as its track', () => {
     const horizontal = { ...root, orientation: 'horizontal' as const }
     expect(collapseRootStyles({ ...horizontal, status: 'entering' })).toEqual({
+      display: 'grid',
       overflow: 'hidden',
-      transition: 'width 200ms ease',
       width: 'max-content',
+      gridTemplateColumns: '1fr',
+      transition: 'grid-template-columns 200ms ease',
     })
     expect(collapseRootStyles({ ...horizontal, status: 'exited' })).toMatchObject({
-      width: '0px',
-      visibility: 'hidden',
+      gridTemplateColumns: '0fr',
     })
   })
 
-  it('lays the wrapper and the inner box out along the way it opens', () => {
-    expect(collapseWrapperStyles({ orientation: 'vertical' })).toEqual({
+  it('keeps the collapsed size as the least size of the wrapper, its inner box at its content', () => {
+    expect(collapseWrapperStyles({ orientation: 'vertical', collapsedSize: '40px' })).toEqual({
       display: 'flex',
+      alignItems: 'flex-start',
       width: '100%',
+      minHeight: '40px',
     })
-    expect(collapseWrapperStyles({ orientation: 'horizontal' })).toEqual({
+    expect(collapseWrapperStyles({ orientation: 'horizontal', collapsedSize: '0px' })).toEqual({
       display: 'flex',
       height: '100%',
-      width: 'max-content',
+      minWidth: '0px',
     })
     expect(collapseInnerStyles({ orientation: 'vertical' })).toEqual({ width: '100%' })
-    expect(collapseInnerStyles({ orientation: 'horizontal' })).toEqual({ height: '100%' })
+    expect(collapseInnerStyles({ orientation: 'horizontal' })).toEqual({
+      height: '100%',
+      width: 'max-content',
+      flexShrink: 0,
+    })
   })
 
   it('keeps its own props from the elements', () => {
@@ -75,6 +85,7 @@ describe('the styles of Collapse', () => {
     }
     expect(collapseShouldForwardProp('id')).toBe(true)
     expect(collapsePartShouldForwardProp('orientation')).toBe(false)
+    expect(collapsePartShouldForwardProp('collapsedSize')).toBe(false)
     expect(collapsePartShouldForwardProp('id')).toBe(true)
   })
 })

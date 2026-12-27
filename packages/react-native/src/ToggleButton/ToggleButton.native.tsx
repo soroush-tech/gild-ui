@@ -1,12 +1,11 @@
 import { useContext, type MouseEvent, type ReactNode } from 'react'
-import { themeDefault } from '@gild-ui/core/theme'
 import { Button } from '../Button'
 import { ButtonGroupItemContext, type ButtonGroupItem } from '../ButtonGroup/ButtonGroupItemContext'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { ButtonGroupContext } from '../../../react/src/ButtonGroup/ButtonGroupContext'
-import { ToggleButtonGroupContext } from '../../../react/src/ToggleButton/ToggleButtonGroupContext'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { ButtonGroupContext } from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
+import { ToggleButtonGroupContext } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
 import {
   toggleButtonColors,
   toggleButtonShouldForwardProp,
@@ -14,7 +13,7 @@ import {
 import { isToggleValueSelected } from '@gild-ui/shared/styles/ToggleButtonGroup'
 import type { ButtonColor } from '@gild-ui/shared/props/Button'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { ToggleButtonProps } from '../../../react/src/ToggleButton/ToggleButton/ToggleButton.types'
+import type { ToggleButtonProps } from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'
 
 // The phone's ToggleButton, over the same props as the web's: an outlined `Button` with the colors of
 // its state, a toggle to the screen reader (`role="togglebutton"` and `aria-checked`: a phone has no
@@ -85,9 +84,9 @@ export function ToggleButton({
   // selected-state styles need it. Explicit props win.
   const buttonGroup = useContext(ButtonGroupContext)
   const groupItem = useContext(ButtonGroupItemContext)
-  const theme = useTheme()
+  const dp = useDefaultProps('ToggleButton')
   const selected = isSelected ?? isToggleValueSelected(value, group.value)
-  const resolvedColor = color ?? buttonGroup.color ?? themeDefault(theme, 'neutralColor', 'default')
+  const resolvedColor = color ?? buttonGroup.color ?? dp.color ?? 'default'
 
   return (
     <ToggleButtonRoot

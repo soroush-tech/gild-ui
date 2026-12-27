@@ -3,9 +3,13 @@
 import { cloneElement, useRef, type CSSProperties, type ReactElement, type Ref } from 'react'
 import { useMergedRefs } from '@gild-ui/hooks/useMergedRefs'
 import { getElementRef } from './getElementRef'
-import { useTheme } from '../styleEngine'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import type { TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
-import { useTransition, type TransitionCallbacks, type TransitionProps } from './useTransition'
+import {
+  useTransition,
+  type TransitionCallbacks,
+  type TransitionProps,
+} from '@gild-ui/react-core/utils/useTransition'
 
 export type { TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
 

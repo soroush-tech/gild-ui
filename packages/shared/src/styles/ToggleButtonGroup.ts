@@ -1,4 +1,3 @@
-import { themeDefault } from '@gild-ui/core/theme'
 import type { ButtonColor } from '../props/Button'
 import type { ButtonGroupOrientation } from '../props/ButtonGroup'
 import type { ToggleButtonValue } from '../props/ToggleButton'
@@ -43,7 +42,7 @@ export interface ToggleButtonGroupStyleProps {
 export const toggleButtonGroupStyles = ({
   theme,
   orientation = 'horizontal',
-  color = themeDefault(theme, 'neutralColor', 'default'),
+  color = 'default',
 }: ToggleButtonGroupStyleProps) => {
   const edge = orientation === 'vertical' ? 'borderTopColor' : 'borderInlineStartColor'
   return {

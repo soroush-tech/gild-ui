@@ -73,14 +73,13 @@ export const chipRootStyles: ChipStyle = ({
     paddingLeft: theme.space[paddingLeft],
     paddingRight: theme.space[paddingRight],
     gap: theme.space[1],
+    // Every variant has the same thin border - a filled chip's is its fill - so a chip that turns
+    // filled when selected keeps its size.
+    borderWidth: theme.borderWidths.thin,
+    borderStyle: 'solid',
     ...(variant === 'contained'
-      ? { backgroundColor: theme.palette[color].main }
-      : {
-          backgroundColor: 'transparent',
-          borderWidth: theme.borderWidths.thin,
-          borderStyle: 'solid',
-          borderColor: lineOf(theme, variant, color),
-        }),
+      ? { backgroundColor: theme.palette[color].main, borderColor: theme.palette[color].main }
+      : { backgroundColor: 'transparent', borderColor: lineOf(theme, variant, color) }),
     ...(isDisabled && { opacity: 0.5, pointerEvents: 'none' }),
     web: {
       display: 'inline-flex',

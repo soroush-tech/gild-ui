@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '../..'
-import { mountComponent, rulesOf } from '../../testing/css'
+import { mountComponent, rulesOf } from '#src/testing/css'
 import { Alert } from '../Alert'
 import { AlertTitle } from './AlertTitle'
 

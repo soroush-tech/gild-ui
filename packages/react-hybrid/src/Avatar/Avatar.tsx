@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ComponentType } from 'react'
+import { useState } from 'react'
 import { resolveAvatar } from '@gild-ui/shared/logic/Avatar'
 import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
 import {
@@ -15,9 +15,7 @@ import { Flex } from '../Flex'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { avatarImgStyles, avatarStyles } from './Avatar.styles'
-import type { AvatarProps } from '../../../react/src/Avatar/Avatar.types'
-
-type Props = Record<string, unknown>
+import type { AvatarProps } from '@gild-ui/react-core/Avatar/Avatar.types'
 
 // One element with Flex's style props, read after the avatar's own styles; its own `size` (`sm`, `md`,
 // ...) is not the `size` of the style props.
@@ -26,11 +24,11 @@ const AvatarRoot = styled(Flex, {
   label: 'avatar',
   shouldForwardProp: avatarShouldForwardProp,
   ownProps: ['size'],
-})(...avatarStyles) as unknown as ComponentType<Props>
+})(...avatarStyles)
 
 const AvatarImg = styled(BaseImage, { name: 'Avatar', slot: 'img', label: 'AvatarImg' })(
   avatarImgStyles
-) as unknown as ComponentType<Props>
+)
 
 /**
  * A person's picture: its image, a `fallback` image when it fails, and its content (initials, an icon)

@@ -14,9 +14,9 @@
   "dependencies": {
     "@gild-ui/react": "^0.1.0",
     "@gild-ui/core": "^0.1.0",
-    "@astrojs/node": "^11.2.1",
-    "@astrojs/react": "^7.1.10",
-    "astro": "^7.5.2",
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/react": "^7.1.11",
+    "astro": "^7.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

@@ -1,14 +1,6 @@
 'use client'
 
-import {
-  Children,
-  useContext,
-  useId,
-  useMemo,
-  useState,
-  type ComponentType,
-  type SyntheticEvent,
-} from 'react'
+import { Children, useContext, useId, useMemo, useState, type SyntheticEvent } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
@@ -16,18 +8,16 @@ import {
   getRegionId,
   getSummaryId,
 } from '@gild-ui/shared/styles/Accordion'
-import { BaseView, TextScope } from '../../base'
-import { Collapse } from '../../Collapse'
-import { useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+import { BaseView, TextScope } from '#src/base'
+import { Collapse } from '#src/Collapse'
+import { useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import { AccordionContext, AccordionGroupContext, AccordionJointContext } from '../AccordionContext'
 import { accordionRootStyles, type AccordionStyleProps } from './Accordion.styles'
-import type { AccordionProps } from '../../../../react/src/Accordion/Accordion/Accordion.types'
-
-type Props = Record<string, unknown>
+import type { AccordionProps } from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'
 
 const AccordionRoot = styled(BaseView, {
   name: 'Accordion',
@@ -35,13 +25,13 @@ const AccordionRoot = styled(BaseView, {
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'joint' && accordionShouldForwardProp(prop, isAttribute),
   systemProps: systemParsers([space]),
-})<AccordionStyleProps>(accordionRootStyles) as unknown as ComponentType<Props>
+})<AccordionStyleProps>(accordionRootStyles)
 
 const AccordionRegion = styled(BaseView, {
   name: 'Accordion',
   slot: 'region',
   label: 'AccordionRegion',
-})() as unknown as ComponentType<Props>
+})()
 
 /**
  * A heading that opens and closes a region. The first child is the `AccordionSummary`, a button in a

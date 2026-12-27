@@ -7,6 +7,7 @@ import {
 } from 'react'
 import { Linking } from 'react-native'
 import { isPropValid as isNativeProp } from '@umber-style/is-prop-valid/react-native'
+import { toDataSet } from '@gild-ui/shared/hybrid/dataSet'
 import { hostOfTag, isHeadingTag, roleOfTag, type HybridHost } from '@gild-ui/shared/hybrid/hosts'
 import { nativeTextInputProps, phoneAutoComplete } from '@gild-ui/shared/hybrid/textInput'
 import { hostKindOf, hosts } from './bases'
@@ -197,7 +198,8 @@ const selectedOf = (current: unknown) =>
 /**
  * The props of a base element of the kind `own` as a phone takes them: `as` is the host of its tag (a
  * heading a text with `role="heading"`, a `button` a pressable) or the component it names,
- * `data-testid` is `testID`, `onClick` is `onPress` (and makes a plain view pressable; with `href` it opens the address), a
+ * `data-testid` is `testID` and the other `data-*` attributes one `dataSet` (which the web build of an app
+ * writes back as `data-*` attributes), `onClick` is `onPress` (and makes a plain view pressable; with `href` it opens the address), a
  * pressable is always the platform's (and a scroll view given the tag of a box), `aria-pressed` is a
  * toggle's `aria-checked`, `aria-current` is `aria-selected`, and the host's own props are mapped
  * (`forHost`).
@@ -218,7 +220,7 @@ const mapPropsOf =
     const element = as !== undefined && tag === undefined ? as : hosts[host]
     const pressed = props['aria-pressed']
     return {
-      ...defined({ ...props, ...forHost(host, tag, props) }),
+      ...defined({ ...toDataSet(props), ...forHost(host, tag, props) }),
       ...defined({
         as: element === hosts[own] ? undefined : element,
         testID: dataTestId,

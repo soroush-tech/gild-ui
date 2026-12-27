@@ -1,14 +1,6 @@
 'use client'
 
-import {
-  Children,
-  isValidElement,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactNode,
-} from 'react'
+import { Children, isValidElement, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { breadcrumbsElements } from '@gild-ui/shared/elements/Breadcrumbs'
 import { isBreadcrumbsCollapsed, resolveBreadcrumbs } from '@gild-ui/shared/styles/Breadcrumbs'
 import {
@@ -32,41 +24,30 @@ import {
   breadcrumbsListStyles,
   breadcrumbsSeparatorStyles,
 } from './Breadcrumbs.styles'
-import type { BreadcrumbsProps } from '../../../react/src/Breadcrumbs/Breadcrumbs.types'
-
-type Props = Record<string, unknown>
+import type { BreadcrumbsProps } from '@gild-ui/react-core/Breadcrumbs/Breadcrumbs.types'
 
 // The root is a `Typography` of the trail's type, rendered as its `as` (a `nav`): a view on a phone,
 // whose texts take the trail's type from its `TextScope`.
-const BreadcrumbsRoot = styled(
-  Typography,
-  breadcrumbsElements.root
-)() as unknown as ComponentType<Props>
+const BreadcrumbsRoot = styled(Typography, breadcrumbsElements.root)()
 
-const BreadcrumbsList = styled(
-  BaseView,
-  breadcrumbsElements.list
-)(breadcrumbsListStyles) as unknown as ComponentType<Props>
+const BreadcrumbsList = styled(BaseView, breadcrumbsElements.list)(breadcrumbsListStyles)
 
-const BreadcrumbsItem = styled(
-  BaseView,
-  breadcrumbsElements.item
-)(breadcrumbsItemStyles) as unknown as ComponentType<Props>
+const BreadcrumbsItem = styled(BaseView, breadcrumbsElements.item)(breadcrumbsItemStyles)
 
 const BreadcrumbsSeparator = styled(
   BaseView,
   breadcrumbsElements.separator
-)(breadcrumbsSeparatorStyles) as unknown as ComponentType<Props>
+)(breadcrumbsSeparatorStyles)
 
 const BreadcrumbsCollapsed = styled(
   BasePressable,
   breadcrumbsElements.collapsed
-)(...breadcrumbsCollapsedStyles) as unknown as ComponentType<Props>
+)(...breadcrumbsCollapsedStyles)
 
 const BreadcrumbsCollapsedIcon = styled(
   BaseInline,
   breadcrumbsElements.collapsedIcon
-)(breadcrumbsCollapsedIconStyles) as unknown as ComponentType<Props>
+)(breadcrumbsCollapsedIconStyles)
 
 /**
  * The trail of links from a site's root to the current page: a `nav` landmark named by `aria-label`, its

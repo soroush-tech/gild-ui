@@ -1,17 +1,17 @@
 'use client'
 
 import { useMemo, type TableHTMLAttributes } from 'react'
-import { TableContext } from '../TableContext'
-import { styled } from '../../style/styled'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   tableShouldForwardProp,
   tableStyles,
   tableSystemProps,
   type TableStyleProps,
 } from '@gild-ui/shared/styles/Table'
-import type { TableAlign, TableProps } from './Table.types'
+import type { TableAlign, TableProps } from '@gild-ui/react-core/Table/Table/Table.types'
 
-export type { TableProps } from './Table.types'
+export type { TableProps } from '@gild-ui/react-core/Table/Table/Table.types'
 
 // `tableAlign`, not `align` - the intrinsic <table align> attribute (left|center|
 // right) clashes with our TableAlign (adds 'justify'); it drives textAlign only.

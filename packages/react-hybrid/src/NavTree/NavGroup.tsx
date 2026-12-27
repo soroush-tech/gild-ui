@@ -15,7 +15,7 @@ import {
   navGroupSummaryStyles,
   type NavGroupArrowStyleProps,
 } from './NavTree.styles'
-import type { NavGroupProps } from '../../../react/src/NavTree/NavGroup/NavGroup.types'
+import type { NavGroupProps } from '@gild-ui/react-core/NavTree/NavGroup/NavGroup.types'
 
 const NavGroupRoot = styled(BaseView, navGroupElements.root)()
 

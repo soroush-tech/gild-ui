@@ -1,6 +1,6 @@
 # Collapse
 
-Opens and closes its content by its height - or, horizontal, its width - as in `@gild-ui/react`. The size it moves to is measured from the content as it starts, and left to the content once it is open, so content that grows keeps showing. Closed, it keeps `collapsedSize`, and is hidden when that is nothing. A user who asked for less motion (`prefers-reduced-motion: reduce`) sees it change at once, and the events still come.
+Opens and closes its content by its height - or, horizontal, its width - as in `@gild-ui/react`. The root is a grid of one track, which moves from nothing to the size of the content, so what follows it moves with it and content that grows keeps showing. Closed, it keeps `collapsedSize`, and its content is `inert` when that is nothing. A user who asked for less motion (`prefers-reduced-motion: reduce`) sees it change at once, and the events still come.
 
 ```vue
 <script setup lang="ts">

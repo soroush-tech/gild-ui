@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
-import { Icon } from '../../Icon'
-import { Typography } from '../../Typography'
-import { View } from '../../View'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { Button } from '#src/Button'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Icon } from '#src/Icon'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { View } from '@gild-ui/react-core/View'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { AccordionActions } from '../AccordionActions'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionGroup } from '../AccordionGroup'
@@ -54,8 +54,8 @@ type Story = StoryObj<typeof Accordion>
 const details = (
   <AccordionDetails>
     <Typography variant="body2">
-      Content that opens and closes. Its height is measured as it moves, and left to it once it is
-      open.
+      Content that opens and closes. Its height is a grid track that follows the content as it
+      moves.
     </Typography>
   </AccordionDetails>
 )

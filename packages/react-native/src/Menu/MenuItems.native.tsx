@@ -1,5 +1,5 @@
 import { menuRows } from '@gild-ui/shared/logic/MenuItems'
-import type { MenuItemsProps } from '../../../react/src/Menu/MenuItems/MenuItems.types'
+import type { MenuItemsProps } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 import { MenuItem } from '../MenuItem/MenuItem.native'
 import { MenuDivider } from './MenuDivider.native'
 

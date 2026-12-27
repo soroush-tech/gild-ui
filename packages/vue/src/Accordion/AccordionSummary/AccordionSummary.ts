@@ -8,11 +8,11 @@ import {
   accordionSummaryIconStyles,
 } from '@gild-ui/shared/styles/AccordionSummary'
 import { getRegionId, getSummaryId } from '@gild-ui/shared/styles/Accordion'
-import { styled } from '../../styled'
-import { declare } from '../../props'
-import { mergeOverrides } from '../../overrides'
-import { useDefaultProps } from '../../useDefaultProps'
-import { Icon } from '../../Icon'
+import { styled } from '#src/styled'
+import { declare } from '#src/props'
+import { mergeOverrides } from '#src/overrides'
+import { useDefaultProps } from '#src/useDefaultProps'
+import { Icon } from '#src/Icon'
 import { useAccordion } from '../AccordionContext'
 import type { AccordionSummaryProps, AccordionSummarySlots } from './AccordionSummary.types'
 

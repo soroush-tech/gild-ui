@@ -10,7 +10,7 @@ import {
   Linking,
   hostsOf,
   painted,
-} from '../../react-native/vitest.react-native'
+} from '#react-native-stand-in'
 import type { PlatformTest } from './platform.types'
 
 // The size of the stand-in's window, which a test that resizes it gives back.
@@ -103,6 +103,17 @@ export const platform: PlatformTest = {
   hostName: (testId) => hostOf(testId).dataset.host ?? '',
   hostProps: (testId) => hostProps(testId),
   painted: (testId) => drawnStyle(painted(testId)),
+  pressArea: (testId, width, height) => {
+    const { hitSlop } = hostProps(testId)
+    const side = (name: 'top' | 'bottom' | 'left' | 'right') =>
+      typeof hitSlop === 'object' && hitSlop !== null && name in hitSlop
+        ? Number(Reflect.get(hitSlop, name))
+        : 0
+    return {
+      width: width + side('left') + side('right'),
+      height: height + side('top') + side('bottom'),
+    }
+  },
   textOf: (testId) => hostOf(testId).textContent ?? '',
   press: (testId) => {
     act(() => {

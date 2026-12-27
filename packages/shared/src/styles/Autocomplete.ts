@@ -3,7 +3,7 @@ import { get, system, type LayoutProps, type SpaceProps } from '@soroush.tech/st
 import { themeDefault } from '@gild-ui/core/theme'
 import { getSurfaceRadius } from '@gild-ui/core/utils'
 import { createShouldForwardProp, props } from './shouldForwardProp'
-import { getFocusRing, getInputMinWidth } from './inputStyles'
+import { getFocusRing, getInputMinWidth, getInputPaper } from './inputStyles'
 import type {
   AutocompleteChangeReason,
   AutocompleteInputReason,
@@ -69,7 +69,7 @@ export const autocompleteRootStyles = ({
     gap: theme.space[1],
     boxSizing: 'border-box' as const,
     ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
-    backgroundColor: get(theme, `background.${themeDefault(theme, 'inputBg', 'terminal')}`),
+    backgroundColor: getInputPaper(theme),
     color: textColor ? get(theme, `text.${textColor}`) : main,
     ...(hasCorners && borderRadius && { borderRadius: get(theme, `radii.${borderRadius}`) }),
     fontFamily: get(theme, 'fonts.body'),

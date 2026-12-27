@@ -27,6 +27,17 @@ describe('ToggleButton', () => {
     expect(rulesOf(button.element)).toContain('border-color:var(--gild-palette-primary-main)')
   })
 
+  it('writes a selected toggle in the neutral color in that color', () => {
+    const wrapper = mountComponent(
+      ToggleButton,
+      { value: 'bold', isSelected: true },
+      { default: () => 'Bold' }
+    )
+    const rules = rulesOf(wrapper.find('button').element)
+    expect(rules).toContain('color:var(--gild-palette-default-main)')
+    expect(rules).toContain('border-color:var(--gild-palette-default-main)')
+  })
+
   it('calls the listener of the app, then sends `change` with its value', async () => {
     const order: string[] = []
     const wrapper = mountComponent(ToggleButton, {
@@ -65,10 +76,20 @@ describe('ToggleButton', () => {
     expect(rulesOf(own.element)).toContain('opacity:0.5')
   })
 
-  it('takes the neutral color of the theme', () => {
+  it("is `default` with no color, else the color of the theme's defaultProps", () => {
     const wrapper = mountComponent(ToggleButton, { value: 'a', isSelected: true }, {}, darkTheme)
     expect(rulesOf(wrapper.find('button').element)).toContain(
       'border-color:var(--gild-palette-default-main)'
+    )
+    document.body.innerHTML = ''
+    const themed = mountComponent(
+      ToggleButton,
+      { value: 'a', isSelected: true },
+      {},
+      { ...darkTheme, components: { ToggleButton: { defaultProps: { color: 'info' } } } }
+    )
+    expect(rulesOf(themed.find('button').element)).toContain(
+      'border-color:var(--gild-palette-info-main)'
     )
   })
 })

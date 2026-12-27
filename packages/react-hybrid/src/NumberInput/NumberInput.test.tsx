@@ -1,7 +1,7 @@
 import { act } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { alpha, StyleSheet } from '..'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
@@ -170,6 +170,20 @@ describe('NumberInput', () => {
       expect(platform.hostProps('down')['aria-label']).toBe('Less')
       expect(platform.painted('column')).toMatchObject({ flexDirection: 'column' })
       expect(platform.painted('up')).toMatchObject({ flexGrow: 1, minWidth: 24 })
+      // On a phone each is pressed over a fingertip: across its width, and away from the other down its
+      // height, which holds a glyph of 16 points at the least - the increase upwards, the decrease down.
+      for (const id of ['up', 'down']) {
+        expect(platform.pressArea(id, 24, 16)).toEqual(
+          platform.select({ web: { width: 24, height: 16 }, native: { width: 44, height: 44 } })
+        )
+      }
+      platform.select({
+        web: () => {},
+        native: () => {
+          expect(platform.hostProps('up').hitSlop).toMatchObject({ top: 28, bottom: 0 })
+          expect(platform.hostProps('down').hitSlop).toMatchObject({ top: 0, bottom: 28 })
+        },
+      })()
     })
 
     it('step once on a press, and once on a press with none before it', () => {
@@ -232,6 +246,12 @@ describe('NumberInput', () => {
       field({ spinButtons: 'sides' })
       expect(platform.painted('up')).toMatchObject({ flexGrow: 0, minWidth: 40 })
       expect(platform.painted('field').textAlign).toBe('center')
+      // Either side, on a phone each is pressed over a fingertip round it.
+      for (const id of ['up', 'down']) {
+        expect(platform.pressArea(id, 40, 16)).toEqual(
+          platform.select({ web: { width: 40, height: 16 }, native: { width: 44, height: 44 } })
+        )
+      }
       expect(platform.painted('up')).toMatchObject(
         platform.select<Record<string, unknown>>({
           web: { borderInlineStartWidth: 1, borderInlineStartStyle: 'solid' },

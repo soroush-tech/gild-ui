@@ -2,7 +2,7 @@
 
 # Components
 
-The 299 components shipped by Gild UI, and when to reach for each.
+The 300 components shipped by Gild UI, and when to reach for each.
 Import every component from its own subpath.
 
 ## Layout & surfaces
@@ -81,7 +81,7 @@ Import every component from its own subpath.
 - **NavGroup** - A group of a [`NavTree`](https://gild-ui.soroush.design/react/NavTree/): a name over a list of [`NavLink`](https://gild-ui.soroush.design/react/NavTree/NavLink/)s.
 - **NavLink** - A link to a page of the site, a row of a [`NavTree`](https://gild-ui.soroush.design/react/NavTree/): its name, an optional note beside it, and a fill when it is the current page.
 - **Tabs** - A row of tabs.
-- **Tab** - One tab of a `Tabs` row: a label, an icon on any side of it, and - with a `closeLabel` - a close button of its own.
+- **Tab** - One tab of a `Tabs` row: a label, an icon on any side of it, and - with a `closeLabel` - a close button of its own, and with `contextMenuItems` a menu of its own.
 - **TabContext** - Holds the selected value for a `TabList` and the `TabPanel`s beside it, wherever they sit - the tabs in a toolbar, the panels further down the page.
 - **TabList** - The `Tabs` of a `TabContext`: it shows the context's value and chooses through it, and links each tab to its `TabPanel` - the tab `aria-controls` its panel, and the panel is named by its tab.
 - **TabPanel** - The content a tab shows: a `role="tabpanel"` named by its tab, which in turn `aria-controls` it.
@@ -264,7 +264,7 @@ Import every component from its own subpath.
 - **Typography** - Text with the variants of the theme, drawn by the platform `Text`, as in `@gild-ui/react`.
 - **View** - The layout primitive of `@gild-ui/react`, drawn by the platform `View`.
 - **Zoom** - Zooms one child in from nothing and out to nothing, as in `@gild-ui/react`.
-- **motion** - How a React Native app animates: the builders of the styling engine's motion package (`animation`, `transition`, `spring`, `stagger`, the easings), its hooks for phones (`useMotionValue`, `useSpringValue`, `useTransformValue`, `useAnimate`, `useInView`, `useToggle`, `useScrollProgress`, `useTimelineProgress`) and `keyframes`.
+- **motion** - How a React Native app animates: the builders of the styling engine's motion package (`animation`, `transition`, `spring`, `stagger`, the easings), its hooks for phones (`useMotionValue`, `useSpringValue`, `useTransformValue`, `useAnimate`, `useInView`, `useToggle`, `useScrollProgress`, `useTimelineProgress`, `useLayoutTransition`) and `keyframes`.
 
 ## @gild-ui/react-native-markdown
 
@@ -339,6 +339,7 @@ Import every component from its own subpath.
 - **View** - The layout primitive of `@gild-ui/react`, written once for the web and a phone.
 - **Zoom** - Zooms one child in from nothing and out to nothing, written once for the web and a phone.
 - **animated** - The motion driver for `configure({ animated })`.
+- **motion** - How an app of the web and a phone animates from one source: the builders of the styling engine's motion package (`animation`, `transition`, `spring`, `stagger`, the easings), its hooks of one shape on both platforms (`useMotionValue`, `useSpringValue`, `useTransformValue`, `useAnimate`, `useInView`, `useToggle`, `useScrollProgress`, `useTimelineProgress`, `useLayoutTransition`) and `keyframes`.
 - **styled** - Gild UI's `styled`, for a component of your own that runs on the web and on a phone: a component of this package (or a component of yours), its options, then its styles.
 - **useSwitchTheme** - The switch of a `ThemeProvider` given `themes`: the chosen name and `setTheme` to choose another, for the page (no key) or for the provider given a `switchKey`.
 - **useTheme** - The theme of the nearest `ThemeProvider` (or the one given to `configure`), with its real values.

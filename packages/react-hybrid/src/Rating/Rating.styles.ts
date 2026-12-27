@@ -1,6 +1,6 @@
 import { roundToPrecision } from '@gild-ui/core/utils'
 import { getRatingIconColor } from '@gild-ui/shared/styles/Rating'
-import type { StyleTheme as SharedStyleTheme, Theme } from '@gild-ui/shared/theme/themes'
+import type { Theme } from '@gild-ui/shared/theme/themes'
 import { transition, type SharedStyleFunction, type StyleTheme } from '../engine/styleEngine'
 
 // The styles and the arithmetic of Rating: a row of items, each the room of an icon, drawn empty with
@@ -75,7 +75,12 @@ export const ratingRootStyles: SharedStyleFunction<StyleTheme, RatingRootProps> 
   }
 }
 
-/** An item: the room of an icon, grown while the pointer is on it. */
+/**
+ * An item: the room of an icon, grown while the pointer (a finger on a phone) is on it, over 200 ms: the
+ * web's CSS eases it, a phone's motion driver too, each at once for a user who asked for less motion. Its
+ * motion is named in an object style first (`namesMotion`), so a phone draws it as an animated view from
+ * its first render.
+ */
 export const ratingItemStyles: SharedStyleFunction<StyleTheme, RatingItemProps> = ({
   theme,
   size,
@@ -86,11 +91,9 @@ export const ratingItemStyles: SharedStyleFunction<StyleTheme, RatingItemProps> 
   flexShrink: 0,
   width: theme.icon[size],
   height: theme.icon[size],
-  transform: isActive ? 'scale(1.2)' : 'none',
-  web: {
-    ...transition({ property: 'transform', duration: 200 }),
-    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-  },
+  transform: isActive ? 'scale(1.2)' : 'scale(1)',
+  ...transition({ property: 'transform', duration: 200 }),
+  web: { '@media (prefers-reduced-motion: reduce)': { transition: 'none' } },
 })
 
 /** The filled part of an item: from its start edge, as wide as the rating covers of it. */
@@ -106,9 +109,9 @@ export const ratingFillStyles: SharedStyleFunction<StyleTheme, RatingFillProps> 
 
 /** The color of an icon: filled in the rating's color; empty quiet, or in the error color. */
 export const ratingTone = (
-  theme: StyleTheme,
+  theme: Pick<StyleTheme, 'palette' | 'text'>,
   state: Pick<RatingIconProps, 'color' | 'isFilled' | 'isError'>
-): string => getRatingIconColor(theme as unknown as SharedStyleTheme, state)
+): string => getRatingIconColor(theme, state)
 
 /** The box of an icon: the room of an item, whatever the part of it shown, in its color on the web. */
 export const ratingIconStyles: SharedStyleFunction<StyleTheme, RatingIconProps> = ({

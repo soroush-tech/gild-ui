@@ -1,6 +1,6 @@
 # Paper
 
-An elevated surface primitive that extends `View`. Adds visual surface styling - shadow via `theme.shadows`, a default `bg="paper"` background, and a default `borderRadius="md"`. Consumers compose `Flex` or `Grid` inside `Paper` for layout.
+An elevated surface primitive that extends `View`. Adds visual surface styling - shadow via `theme.shadows`, a default `bg="paper"` background, and a default `borderRadius="md"`. Its text is its theme's `text.initial`, so a `Paper` under a `ThemeProvider` of another theme than the page's is read in its own. Consumers compose `Flex` or `Grid` inside `Paper` for layout.
 
 Server component: it renders in a React Server Component, with no client code.
 

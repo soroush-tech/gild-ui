@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from 'src/test/utils/wrapper'
+import { renderWithTheme } from '#src/test/utils/wrapper'
 import { mdxComponents as c } from './mdxComponents'
 
 const H1 = c.h1!

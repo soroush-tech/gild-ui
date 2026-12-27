@@ -7,7 +7,7 @@ import { configure } from '../engine'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Direction } from '../Direction'
-import { call, hostProps, hostsOf, Linking, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, Linking, painted } from '#root/vitest.react-native'
 import { NavGroup, NavLink, NavTree } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

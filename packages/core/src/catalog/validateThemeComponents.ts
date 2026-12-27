@@ -44,7 +44,7 @@ const checkDefaults = (
     const path = `${where}.defaultProps.${prop}`
     notAProp(path, prop)
     const listed = values[prop]?.values
-    if (listed && !isDefinedByLook(looks, prop, value) && !listed.includes(value as never))
+    if (listed && !isDefinedByLook(looks, prop, value) && !listed.includes(value))
       report(path, `is ${JSON.stringify(value)}, not one of ${list(listed)}`)
   }
 }

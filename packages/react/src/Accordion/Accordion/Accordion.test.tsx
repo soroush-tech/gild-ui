@@ -1,15 +1,18 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState, type ReactNode } from 'react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionSummary } from '../AccordionSummary'
 import { Accordion } from './Accordion'
-import type { AccordionProps, AccordionTransitionProps } from './Accordion.types'
-import { themeWith } from '../../utils/test/themeWith'
+import type {
+  AccordionProps,
+  AccordionTransitionProps,
+} from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'
+import { themeWith } from '#src/utils/test/themeWith'
 
 const withTheme = (theme: Theme) =>
   function Wrapper({ children }: { children: ReactNode }) {
@@ -21,6 +24,8 @@ const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const button = () => screen.getByRole('button', { name: 'Title' })
 // Closed, the region is hidden from the accessibility tree - and so has no name: it is looked for there.
 const region = () => screen.getByRole('region', { hidden: true })
+// Closed, the region is in the transition's inert wrapper: out of the focus order and the tree.
+const isRegionInert = () => region().closest('[inert]') !== null
 
 const view = (props: Partial<AccordionProps> = {}) => (
   <Accordion data-testid="accordion" {...props}>
@@ -52,7 +57,7 @@ describe('Accordion', () => {
     it('is closed at first: hidden, and not expanded', () => {
       renderWithTheme(view())
       expect(button()).toHaveAttribute('aria-expanded', 'false')
-      expect(region()).not.toBeVisible()
+      expect(isRegionInert()).toBe(true)
       expect(screen.getByText('Body')).toBeInTheDocument()
     })
 
@@ -61,11 +66,11 @@ describe('Accordion', () => {
       renderWithTheme(view({ onChange }))
       press()
       expect(button()).toHaveAttribute('aria-expanded', 'true')
-      expect(region()).toBeVisible()
+      expect(isRegionInert()).toBe(false)
       expect(onChange).toHaveBeenLastCalledWith(expect.anything(), true)
       press()
       expect(button()).toHaveAttribute('aria-expanded', 'false')
-      expect(region()).not.toBeVisible()
+      expect(isRegionInert()).toBe(true)
       expect(onChange).toHaveBeenLastCalledWith(expect.anything(), false)
     })
 
@@ -86,7 +91,7 @@ describe('Accordion', () => {
     it('is open at once with defaultExpanded', () => {
       renderWithTheme(view({ defaultExpanded: true }))
       expect(button()).toHaveAttribute('aria-expanded', 'true')
-      expect(region()).toBeVisible()
+      expect(isRegionInert()).toBe(false)
     })
 
     it("is the owner's with isExpanded: it asks, and does not move itself", () => {

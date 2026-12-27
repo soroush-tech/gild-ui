@@ -1,28 +1,26 @@
 'use client'
 
-import { Children, useMemo, useState, type ComponentType } from 'react'
+import { Children, useMemo, useState } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import {
   ACCORDION_SUMMARIES,
   accordionGroupShouldForwardProp,
 } from '@gild-ui/shared/styles/AccordionGroup'
-import { BaseView, useRovingFocus } from '../../base'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+import { BaseView, useRovingFocus } from '#src/base'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import { AccordionGroupContext, AccordionJointContext } from '../AccordionContext'
 import { accordionGroupStyles, type AccordionGroupStyleProps } from './AccordionGroup.styles'
-import type { AccordionGroupProps } from '../../../../react/src/Accordion/AccordionGroup/AccordionGroup.types'
+import type { AccordionGroupProps } from '@gild-ui/react-core/Accordion/AccordionGroup/AccordionGroup.types'
 
 const GroupRoot = styled(BaseView, {
   name: 'AccordionGroup',
   label: 'AccordionGroup',
   shouldForwardProp: accordionGroupShouldForwardProp,
   systemProps: systemParsers([space]),
-})<AccordionGroupStyleProps>(accordionGroupStyles) as unknown as ComponentType<
-  Record<string, unknown>
->
+})<AccordionGroupStyleProps>(accordionGroupStyles)
 
 /**
  * A column of accordions that move by the keys on the web (ArrowDown and ArrowUp step between their

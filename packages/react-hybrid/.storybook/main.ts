@@ -10,5 +10,10 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: {},
   },
+  // The aliases are the `paths` of tsconfig.json, read by Vite (the `imports` skill).
+  viteFinal: (viteConfig) => ({
+    ...viteConfig,
+    resolve: { ...viteConfig.resolve, tsconfigPaths: true },
+  }),
 }
 export default config

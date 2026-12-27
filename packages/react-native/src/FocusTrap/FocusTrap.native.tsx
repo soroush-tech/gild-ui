@@ -1,9 +1,9 @@
 import { useCallback } from 'react'
 import { AccessibilityInfo, Platform, type HostInstance } from 'react-native'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { trapFocus } from '@gild-ui/shared/dom/trapFocus'
-import type { FocusTrapProps } from '../../../react/src/FocusTrap/FocusTrap.types'
+import type { FocusTrapProps } from '@gild-ui/react-core/FocusTrap/FocusTrap.types'
 
 // The phone's FocusTrap, over the same props as the web's. A phone's focus is the screen reader's: the
 // wrapper says it is modal (`aria-modal`, which iOS reads as `accessibilityViewIsModal`: VoiceOver

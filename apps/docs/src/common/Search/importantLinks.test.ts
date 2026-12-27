@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sectionFor } from 'src/common/nav'
+import { sectionFor } from '#src/common/nav'
 import { importantLinksFor } from './importantLinks'
 
 const hrefs = (path: string) => importantLinksFor(sectionFor(path)).map((entry) => entry.href)

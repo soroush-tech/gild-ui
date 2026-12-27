@@ -8,11 +8,11 @@ import {
   useRef,
   useState,
 } from 'react'
-import { styled } from '../style/styled'
-import { useTheme } from '../styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { Modal } from '../Modal'
 import { Paper } from '../Paper'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { computePopoverPosition, resolveAnchorEl } from '@gild-ui/shared/dom/popoverPosition'
 import {
   popoverMargin,
@@ -22,7 +22,7 @@ import {
   popoverSurfaceStyles,
 } from '@gild-ui/shared/styles/Popover'
 import { isRtl } from '../utils/isRtl'
-import type { PopoverProps } from './Popover.types'
+import type { PopoverProps } from '@gild-ui/react-core/Popover/Popover.types'
 
 export type {
   PopoverActions,
@@ -31,7 +31,7 @@ export type {
   PopoverPosition,
   PopoverProps,
   PopoverReference,
-} from './Popover.types'
+} from '@gild-ui/react-core/Popover/Popover.types'
 
 // The measured, positioned wrapper. Kept transparent so the inner Paper owns the
 // visuals - its rounded corners are never clipped. Hidden until first positioned.

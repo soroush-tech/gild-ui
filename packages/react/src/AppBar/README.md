@@ -72,10 +72,10 @@ For `"fixed"` and `"sticky"`, combine with `top`, `left`, `right` from the posit
 
 Applies `backdrop-filter: blur(theme.blur)` (and the `-webkit-` prefix) for a frosted-glass effect. The blur amount is read from `theme.blur` (`12px`).
 
-Combine with `color="backdrop"`, which resolves to the theme's pre-composited frosted background (`theme.background.backdrop`):
+Combine with `color="appBar"`, the theme's translucent surface for an app bar (`theme.background.appBar`, light in a light theme); `backdrop` is a scrim, dark in every theme:
 
 ```tsx
-<AppBar color="backdrop" blur position="fixed" top={0}>
+<AppBar color="appBar" blur position="fixed" top={0}>
   ...
 </AppBar>
 ```

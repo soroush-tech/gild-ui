@@ -1,6 +1,6 @@
 import { sections, type ComponentNavItem } from '@gild-ui/docs-content'
-import type { DocsSection } from 'src/common/nav'
-import { PACKAGE_VERSIONS } from 'src/common/packageVersions'
+import type { DocsSection } from '#src/common/nav'
+import { PACKAGE_VERSIONS } from '#src/common/packageVersions'
 
 /** Where the packages live: the repository's main branch. */
 export const GITHUB_TREE = 'https://github.com/soroush-tech/gild-ui/tree/main'

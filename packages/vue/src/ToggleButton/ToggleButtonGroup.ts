@@ -1,7 +1,6 @@
 import { computed, defineComponent, h, provide, type SlotsType } from 'vue'
-import { useTheme } from '@umber-style/vue'
-import { themeDefault } from '@gild-ui/core/theme'
 import { styled } from '../styled'
+import { useDefaultProps } from '../useDefaultProps'
 import { declare, flag, rootProps } from '../props'
 import { ButtonGroup } from '../ButtonGroup'
 import {
@@ -33,7 +32,7 @@ export const ToggleButtonGroup = defineComponent<
   SlotsType<ToggleButtonGroupSlots>
 >(
   (props, { attrs, emit, slots }) => {
-    const theme = useTheme()
+    const defaults = useDefaultProps('ToggleButtonGroup')
     const selection = () => props.modelValue ?? props.value ?? null
     provide(
       ToggleButtonGroupContext,
@@ -50,7 +49,7 @@ export const ToggleButtonGroup = defineComponent<
       h(
         ToggleButtonGroupRoot,
         {
-          color: props.color ?? themeDefault(theme.value, 'neutralColor', 'default'),
+          color: props.color ?? defaults.value.color ?? 'default',
           ...rootProps({ style: props.style }, attrs),
         },
         slots

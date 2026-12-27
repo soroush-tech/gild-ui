@@ -4,14 +4,14 @@ import { at, state } from '@umber-style/react-native'
 import { border, layout, space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import {
   pressableShouldForwardProp,
   type PressableStyleProps,
 } from '@gild-ui/shared/styles/Pressable'
-import type { PressableProps } from '../../../react/src/Pressable/Pressable.types'
+import type { PressableProps } from '@gild-ui/react-core/Pressable/Pressable.types'
 
 // The phone's Pressable, over the same props as the web's: the platform `Pressable`, which is a button
 // to the screen reader and reports when a finger holds it. The web's `:active` feedback is its pressed

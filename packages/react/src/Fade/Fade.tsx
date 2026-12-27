@@ -2,9 +2,9 @@
 
 import { fadeStyles } from '@gild-ui/shared/styles/Fade'
 import { useTransitionChild } from '../utils/useTransitionChild'
-import type { TransitionProps } from '../utils/useTransition'
+import type { FadeProps } from '@gild-ui/react-core/Fade/Fade.types'
 
-export type FadeProps = TransitionProps
+export type { FadeProps } from '@gild-ui/react-core/Fade/Fade.types'
 
 /**
  * @description Fades one child in and out by its opacity. The child holds a `ref` and takes a

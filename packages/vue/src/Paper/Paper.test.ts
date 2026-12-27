@@ -18,6 +18,12 @@ describe('Paper', () => {
     expect(rules).toContain('box-shadow:var(--gild-shadows-1)')
   })
 
+  // A surface in a theme other than the page's (a provider inside another one) is read in its own.
+  it('sets the text of its theme, with the background of its theme', () => {
+    const wrapper = mountComponent(Paper, {}, { default: () => 'content' })
+    expect(rulesOf(wrapper.find('div').element)).toContain('color:var(--gild-text-initial)')
+  })
+
   it('takes its elevation, padding, background and corners', () => {
     const rules = rulesOf(
       mountComponent(Paper, { elevation: 0, p: 4, bg: 'default', borderRadius: 'md' }).find('div')

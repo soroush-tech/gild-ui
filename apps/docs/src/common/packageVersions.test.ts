@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import vuePkg from 'packages/vue/package.json'
-import { SITE_SECTIONS } from 'src/common/siteSections'
+import { SITE_SECTIONS } from '#src/common/siteSections'
 import {
   APP_PACKAGE,
   APP_PACKAGE_VERSION,

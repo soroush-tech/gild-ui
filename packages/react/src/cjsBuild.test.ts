@@ -12,11 +12,13 @@ const published = Object.entries(manifest.publishConfig.exports) as [
   { import: { default: string }; require: { default: string } },
 ][]
 
-// The workspace serves @gild-ui/core and @gild-ui/hooks as source; the built
-// package requires their builds.
+// The workspace serves @gild-ui/core, @gild-ui/shared, @gild-ui/react-core and @gild-ui/hooks as
+// source; the built package requires their builds (the web's, for react-core).
 const Module = require('node:module')
 const resolveFilename = Module._resolveFilename
 const coreDist = join(root, '..', 'core', 'dist')
+const sharedDist = join(root, '..', 'shared', 'dist')
+const reactCoreDist = join(root, '..', 'react-core', 'dist', 'web')
 const hooksDist = join(root, '..', 'hooks', 'dist')
 
 beforeAll(() => {
@@ -25,6 +27,8 @@ beforeAll(() => {
       Module,
       request
         .replace(/^@gild-ui\/core\/(.*)$/, (_, path) => join(coreDist, `${path}.cjs`))
+        .replace(/^@gild-ui\/shared\/(.*)$/, (_, path) => join(sharedDist, `${path}.cjs`))
+        .replace(/^@gild-ui\/react-core\/(.*)$/, (_, path) => join(reactCoreDist, `${path}.cjs`))
         .replace(/^@gild-ui\/hooks\/(.*)$/, (_, path) => join(hooksDist, `${path}.cjs`)),
       ...rest
     )
@@ -34,20 +38,14 @@ afterAll(() => {
   Module._resolveFilename = resolveFilename
 })
 
-// Node's own ES module loader cannot resolve the engine's `next/navigation` (no file extension), which
-// a bundler does: the entry that holds the registry is read as the names it is meant to export.
-const NAMES_OF_NODE_UNLOADABLE = new Map([['./next', ['StyleRegistry']]])
-
 describe('the CommonJS build', () => {
   it.each(published)(
     '%s loads and exports what its ES module does',
     async (subpath, files) => {
       const cjs = require(join(root, files.require.default))
-      const names =
-        NAMES_OF_NODE_UNLOADABLE.get(subpath) ??
-        Object.keys(
-          await import(/* @vite-ignore */ pathToFileURL(join(root, files.import.default)).href)
-        )
+      const names = Object.keys(
+        await import(/* @vite-ignore */ pathToFileURL(join(root, files.import.default)).href)
+      )
       expect(Object.keys(cjs).sort()).toEqual(names.sort())
     },
     60_000

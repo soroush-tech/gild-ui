@@ -1,5 +1,5 @@
-import { componentPagePath, markdownComponents } from 'src/common/nav'
-import { sectionRoute } from 'src/common/sectionRoute'
+import { componentPagePath, markdownComponents } from '#src/common/nav'
+import { sectionRoute } from '#src/common/sectionRoute'
 
 // The concrete URLs the SSG emits for this parameterized route. sectionRoute keeps
 // them base-relative inside a markdown snapshot build.

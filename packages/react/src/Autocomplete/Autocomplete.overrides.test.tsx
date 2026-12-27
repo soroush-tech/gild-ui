@@ -4,7 +4,7 @@ import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'
 import { overrides } from '../utils/test/overrides'
 import { Autocomplete } from './Autocomplete'
-import type { AutocompleteProps } from './Autocomplete.types'
+import type { AutocompleteProps } from '@gild-ui/react-core/Autocomplete/Autocomplete.types'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,

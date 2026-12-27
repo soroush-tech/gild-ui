@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Tab } from '../Tab'
 import { TabList } from '../TabList'
 import { TabPanel } from '../TabPanel'
 import { Tabs } from '../Tabs'
-import { TabContext } from './TabContext'
+import { TabContext } from '@gild-ui/react-core/Tabs/TabContext/TabContext'
 
 const tab = (name: string) => screen.getByRole('tab', { name })
 

@@ -79,6 +79,7 @@ export const CircularProgress = defineComponent<
         disableShrink = false,
         spinning = false,
         easing = 'linear',
+        disableTransition = false,
         showTrack = false,
         slotProps,
         style,
@@ -128,6 +129,7 @@ export const CircularProgress = defineComponent<
                 circumference,
                 dashOffset: offset,
                 easing,
+                disableTransition,
                 ...mergeOverrides(slotProps?.circle),
               }),
             ].filter(Boolean)
@@ -153,6 +155,7 @@ export const CircularProgress = defineComponent<
       ),
       disableShrink: flag,
       spinning: flag,
+      disableTransition: flag,
       showTrack: flag,
     },
     slots: {},

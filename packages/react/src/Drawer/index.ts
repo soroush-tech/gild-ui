@@ -1,3 +1,3 @@
 export * from './Drawer'
 export * from './DrawerToggle'
-export * from './Drawer.types'
+export type * from '@gild-ui/react-core/Drawer/Drawer.types'

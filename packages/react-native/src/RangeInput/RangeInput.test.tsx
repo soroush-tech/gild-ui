@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { RangeInput } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
@@ -57,7 +57,11 @@ describe('RangeInput', () => {
       position: 'absolute',
       start: '30%',
       backgroundColor: primary.main,
+      // A Switch's thumb's shadow, round a thumb that does not clip.
+      shadowColor: darkTheme.shadow.color,
+      elevation: 1,
     })
+    expect(painted('thumb').overflow).toBeUndefined()
     expect(painted('thumb').width).toBe(painted('thumb').height)
     expect(painted('root')).toMatchObject({ position: 'relative', alignSelf: 'stretch' })
   })
@@ -279,7 +283,10 @@ describe('RangeInput', () => {
     it('is not drawn when false, and inverted fills the rest', () => {
       renderThemed(
         <>
-          <RangeInput track={false} slotProps={{ track: { 'data-testid': 'none' } }} />
+          <RangeInput
+            track={false}
+            slotProps={{ rail: { 'data-testid': 'unfilled' }, track: { 'data-testid': 'none' } }}
+          />
           <RangeInput
             track="inverted"
             slotProps={{ rail: { 'data-testid': 'rail' }, track: { 'data-testid': 'gap' } }}
@@ -288,7 +295,8 @@ describe('RangeInput', () => {
       )
       expect(hostsOf('View').some((props) => props.testID === 'none')).toBe(false)
       expect(painted('rail').backgroundColor).toBe(primary.main)
-      expect(painted('gap').backgroundColor).toBe(darkTheme.border.light)
+      expect(painted('unfilled').backgroundColor).toBe(darkTheme.control.track)
+      expect(painted('gap').backgroundColor).toBe(darkTheme.control.track)
     })
   })
 
@@ -319,6 +327,34 @@ describe('RangeInput', () => {
       expect(painted(text).color).toBe(primary.contrastText)
       expect(painted('side')).toMatchObject({ start: '100%' })
       expect(document.querySelector('[data-testid="node"]')?.textContent).toBe('3')
+    })
+
+    // jsdom lays nothing out, so what is checked is the cause of the empty box a phone drew: the layout
+    // engine keeps an absolute child of a column no wider than the column, so the label, in the thumb's
+    // column, was as narrow as the thumb and its number had no room. The thumb is a row that centres its
+    // label, which is then as wide as its text: the value, in the contrast colour on the fill.
+    it('says its value in a label as wide as its text, laid out from a row of the thumb', () => {
+      renderThemed(
+        <RangeInput
+          defaultValue={30}
+          valueLabel="on"
+          slotProps={{
+            thumb: { 'data-testid': 'thumb' },
+            valueLabel: { 'data-testid': 'label' },
+          }}
+        />
+      )
+      expect(painted('thumb')).toMatchObject({
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+      })
+      expect(painted('label')).toMatchObject({ position: 'absolute', bottom: '100%' })
+      expect(painted('label')).not.toHaveProperty('alignSelf')
+      expect(painted('label')).not.toHaveProperty('width')
+      const text = hostsOf('Text').findLast((props) => props.children === 30)!
+      expect(painted(text).color).toBe(primary.contrastText)
+      expect(painted(text).color).not.toBe(painted('label').backgroundColor)
     })
 
     it('shows while its thumb is pressed, with auto', () => {

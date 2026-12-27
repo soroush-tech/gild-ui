@@ -1,11 +1,11 @@
 'use client'
 
-import { usePagination } from './hooks/usePagination'
+import { usePagination } from '@gild-ui/react-core/Pagination/hooks/usePagination'
 import { PaginationItem } from './PaginationItem'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
-import type { PaginationProps } from './Pagination.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type { PaginationProps } from '@gild-ui/react-core/Pagination/Pagination.types'
 import {
   defaultPaginationItemAriaLabel,
   isPaginationEllipsis,
@@ -15,7 +15,7 @@ import {
   paginationSystemProps,
 } from '@gild-ui/shared/styles/Pagination'
 
-export type { PaginationProps } from './Pagination.types'
+export type { PaginationProps } from '@gild-ui/react-core/Pagination/Pagination.types'
 
 const PaginationNav = styled('nav', {
   name: 'Pagination',

@@ -18,7 +18,7 @@ import {
   type TextInputFieldProps,
   type TextInputFrameProps,
 } from './TextInput.styles'
-import type { TextInputProps } from '../../../react/src/TextInput/TextInput.types'
+import type { TextInputProps } from '@gild-ui/react-core/TextInput/TextInput.types'
 
 // The frame: the visible box with the border, which a phone tells of the field's focus (`focused`).
 const TextInputRoot = styled(BaseView, {

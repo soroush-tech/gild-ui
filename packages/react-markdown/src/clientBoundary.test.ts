@@ -56,7 +56,9 @@ describe.each(['.mjs', '.cjs'] as const)('the %s build', (extension) => {
   })
 
   it('keeps the syntax presets out of every client file', () => {
-    const holding = files.filter((file) => /\bconst syntaxDark\b/.test(code.get(file)!))
+    // The presets are `@gild-ui/shared`'s, imported by name: a client file neither holds nor imports them.
+    const presets = /\bconst syntaxDark\b|@gild-ui\/shared\/markdown\/codeBlockData/
+    const holding = files.filter((file) => presets.test(code.get(file)!))
     expect(holding).not.toEqual([])
     expect(holding.filter(isClient)).toEqual([])
   })

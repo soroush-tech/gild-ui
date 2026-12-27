@@ -1,2 +1,2 @@
 export * from './Radio'
-export * from './Radio.types'
+export type * from '@gild-ui/react-core/Radio/Radio.types'

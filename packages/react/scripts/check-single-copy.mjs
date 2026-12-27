@@ -53,7 +53,7 @@ for (const [, classes] of html.matchAll(/class="([^"]+)"/g)) {
 `
 
 try {
-  for (const name of ['core', 'hooks', 'react']) {
+  for (const name of ['core', 'shared', 'hooks', 'react-core', 'react']) {
     run('pnpm', ['pack', '--pack-destination', tarballs], join(packages, name))
   }
   const overrides = {}
@@ -87,7 +87,7 @@ try {
   run('npm', ['install', '--no-audit', '--no-fund'], app)
 
   const installed = readdirSync(join(app, 'node_modules', '@gild-ui')).sort()
-  const expected = ['core', 'hooks', 'react']
+  const expected = ['core', 'hooks', 'react', 'react-core', 'shared']
   if (installed.join() !== expected.join()) {
     throw new Error(`Expected ${expected.join(', ')} under @gild-ui, found ${installed.join(', ')}`)
   }
@@ -95,6 +95,8 @@ try {
   for (const name of [
     '@gild-ui/react',
     '@gild-ui/core',
+    '@gild-ui/react-core',
+    '@gild-ui/shared',
     '@soroush.tech/styled-system',
     '@umber-style/is-prop-valid',
     '@umber-style/styled',

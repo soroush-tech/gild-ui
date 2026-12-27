@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from 'src/test/utils/wrapper'
+import { renderWithTheme } from '#src/test/utils/wrapper'
 import { MdxStoryDemos } from './MdxStoryDemos'
 
 // The real registry eagerly bundles every Gild UI stories module - far too heavy
 // for a unit test. Two synthetic entries exercise the lookup and ordering.
-vi.mock('src/demos/registry', () => ({
+vi.mock('#src/demos/registry', () => ({
   demosForComponent: (component: string) =>
     component === 'Widget'
       ? [

@@ -1,4 +1,4 @@
-import { StyleRegistry } from '@gild-ui/react/next'
+import { StyleRegistry } from '@gild-ui/next'
 import { ThemeScript } from '@gild-ui/react/ThemeScript'
 import { headers } from 'next/headers'
 import type { ReactNode } from 'react'

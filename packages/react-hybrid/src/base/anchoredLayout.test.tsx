@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react'
 import type { ComponentType } from 'react'
-import { overlay } from '../../test/overlay'
-import { platform } from '../../test/platform'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import {
   AnchorLayer,

@@ -1,10 +1,10 @@
 import { screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { hostsOf, painted } from '../../../react-native/vitest.react-native'
-import { platform } from '../../test/platform'
+import { hostsOf, painted } from '#react-native-stand-in'
+import { platform } from '#root/test/platform'
 import { ThemeProvider } from '../ThemeProvider'
-import { renderThemed } from '../../test/render'
+import { renderThemed } from '#root/test/render'
 import { Direction, StyleSheet } from '..'
 import { View } from '../View'
 import { Badge, type BadgeProps } from '.'
@@ -115,10 +115,33 @@ describe('Badge', () => {
     expect(platform.painted('mark')).toMatchObject({
       backgroundColor: darkTheme.palette.error.main.toLowerCase(),
       minWidth: 20,
-      height: 20,
       paddingLeft: 8,
       paddingRight: 8,
+      ...platform.select<Record<string, unknown>>({
+        web: { height: 20 },
+        native: { minHeight: 20, position: 'absolute' },
+      }),
     })
+  })
+
+  // jsdom lays nothing out, so what is checked is the cause of the cropped count a phone drew: the layout
+  // engine keeps a child of a point of no size no wider than it, in its flow or absolute in a column.
+  // The anchor is a row and a phone's badge is absolute in it, so the badge is as wide as its count.
+  it('is as wide as its count on a phone: absolute in a row of the anchor, at least the pill tall', () => {
+    renderThemed(view())
+    expect(anchor()).toMatchObject({ width: 0, height: 0 })
+    platform.select({
+      web: () => {},
+      native: () => {
+        expect(anchor()).toMatchObject({
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+        })
+        expect(platform.painted('mark')).not.toHaveProperty('height')
+        expect(platform.painted('mark')).not.toHaveProperty('overflow')
+      },
+    })()
   })
 
   it('is centred on the top end by default, and on the other corners', () => {

@@ -11,7 +11,7 @@ import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { onWeb, systemParsers } from '../style/systemProps'
 import { pressableStyles, type PressableStyleProps } from './Pressable.styles'
-import type { PressableProps } from '../../../react/src/Pressable/Pressable.types'
+import type { PressableProps } from '@gild-ui/react-core/Pressable/Pressable.types'
 
 const PressableRoot = styled(BasePressable, {
   name: 'Pressable',

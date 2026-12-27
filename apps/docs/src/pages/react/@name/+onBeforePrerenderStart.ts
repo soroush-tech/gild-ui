@@ -1,5 +1,5 @@
-import { allComponents, componentPagePath, entryGuides } from 'src/common/nav'
-import { sectionRoute } from 'src/common/sectionRoute'
+import { allComponents, componentPagePath, entryGuides } from '#src/common/nav'
+import { sectionRoute } from '#src/common/sectionRoute'
 
 // The concrete URLs the SSG emits for this parameterized route: a component's page, and the page
 // of each entry point that is not a component. sectionRoute keeps them base-relative inside a

@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react'
-import type { StyleOverride } from '#overrides'
+import type { StyleOverride } from '@gild-ui/react-core/style/overrides'
 import { renderWithTheme } from './renderWithTheme'
 import { lastColor, overrides, type OverrideCase } from './overrides'
 

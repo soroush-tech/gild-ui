@@ -1,5 +1,28 @@
 {
   "extends": ["../eslint-config/.oxlintrc.storybook.json"],
+  "settings": {
+    "umber-style": {
+      "sources": [
+        "@gild-ui/react",
+        "@gild-ui/react/*",
+        "@gild-ui/vue",
+        "@gild-ui/vue/*",
+        "@gild-ui/react-native",
+        "@gild-ui/react-native/*",
+        "@gild-ui/react-hybrid",
+        "@gild-ui/react-hybrid/*"
+      ],
+      "realParts": [
+        "typography",
+        "sizes",
+        "breakpoints",
+        "layout",
+        "transitions",
+        "components",
+        "defaults"
+      ]
+    }
+  },
   "env": {
     "browser": true
   },

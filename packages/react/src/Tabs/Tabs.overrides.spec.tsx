@@ -111,11 +111,11 @@ describe('the slots of Tab', () => {
           label="One"
           icon={<i />}
           closeLabel="Close one"
-          secondaryAction={<b />}
+          contextMenuItems={[{ label: 'Rename' }]}
           slotProps={{
             label: mark('label'),
             icon: mark('icon'),
-            secondaryAction: mark('secondaryAction'),
+            contextMenuButton: mark('contextMenuButton'),
             close: mark('close'),
           }}
         />
@@ -124,7 +124,7 @@ describe('the slots of Tab', () => {
     expectMarked(screen.getByRole('tab'), 'label')
     expectMarked(bySlot('icon'), 'icon')
     expect(bySlot('icon')).toHaveAttribute('aria-hidden', 'true')
-    expectMarked(bySlot('secondaryAction'), 'secondaryAction')
+    expectMarked(bySlot('contextMenuButton'), 'contextMenuButton')
     expectMarked(bySlot('close'), 'close')
   })
 })

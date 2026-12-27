@@ -1,5 +1,5 @@
 import type { AccordionGroupVariant } from '@gild-ui/shared/props/AccordionGroup'
-import type { SharedStyleFunction, StyleTheme } from '../../engine/styleEngine'
+import type { SharedStyleFunction, StyleTheme } from '#src/engine/styleEngine'
 
 /** What the styles of the group read. */
 export interface AccordionGroupStyleProps {

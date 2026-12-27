@@ -4,7 +4,7 @@ import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { configureWithAnimation } from '../testing/animation'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { CircularProgress } from '.'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))
@@ -60,13 +60,14 @@ describe('CircularProgress', () => {
     expect(arc.strokeDashoffset).toBeCloseTo(circumference / 2)
   })
 
-  it('draws a faint track behind the arc, with the thickness and color given', () => {
+  it("draws a track behind the arc in the controls' track, with the thickness and the arc's color given", () => {
     renderThemed(
       <CircularProgress showTrack thickness={4} color="error" size="3rem" data-testid="p" />
     )
     const [track, arc] = drawn('Circle')
     const error = darkTheme.palette.error.main
-    expect(track).toMatchObject({ opacity: 0.2, strokeWidth: 4, stroke: error, r: 18 })
+    expect(track).toMatchObject({ strokeWidth: 4, stroke: darkTheme.control.track, r: 18 })
+    expect(track.opacity).toBeUndefined()
     expect(arc.stroke).toBe(error)
     expect(painted('p').width).toBe(48)
   })
@@ -83,18 +84,34 @@ describe('CircularProgress', () => {
         m={1}
         style={sheet.own}
         disableShrink
+        disableTransition
         slotProps={{ root: { 'aria-label': 'Uploading' } }}
       />
     )
     expect(painted('progress')).toMatchObject({ margin: 8, opacity: 0.5 })
     expect(hostProps('progress')['aria-label']).toBe('Uploading')
-    for (const name of ['variant', 'size', 'thickness', 'spinning', 'easing', 'disableShrink']) {
+    for (const name of [
+      'variant',
+      'size',
+      'thickness',
+      'spinning',
+      'easing',
+      'disableShrink',
+      'disableTransition',
+    ]) {
       expect(hostProps('progress')).not.toHaveProperty(name)
     }
   })
 
   describe('with the motion driver', () => {
     beforeEach(configureWithAnimation)
+
+    // A motion key named in an object style: the binding draws an animated view from the first render,
+    // so the turn, a style of the props, mounts nothing again (its late-motion warning).
+    it('names a motion key in an object style, turning or not', () => {
+      renderThemed(<CircularProgress data-testid="still" variant="determinate" value={30} />)
+      expect(painted('still')).toMatchObject({ transition: 'none 0ms ease' })
+    })
 
     it('turns while indeterminate, or spinning, and stands still with a value', () => {
       renderThemed(

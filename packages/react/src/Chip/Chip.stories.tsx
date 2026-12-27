@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Avatar } from '../Avatar'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Icon } from '../Icon'
 import { exampleArgs } from '../utils/test/renderExample'
 import { buttonColorTokens, textInputSizeTokens } from '../utils/test/storiesOptions'
 import { chipCatalog, chipVariantValues } from '@gild-ui/core/catalog/entries'
 import { chipArgTypes, chipControls } from '@gild-ui/shared/stories/Chip'
 import { Chip } from './Chip'
-import type { ChipProps } from './Chip.types'
+import type { ChipProps } from '@gild-ui/react-core/Chip/Chip.types'
 
 const meta: Meta<typeof Chip> = {
   title: 'Theme/Chip',

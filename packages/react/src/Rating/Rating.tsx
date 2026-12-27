@@ -1,14 +1,14 @@
 'use client'
 
 import { useContext, useId, useRef, type ReactNode } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useFormControl } from '../FormControl'
-import { FormControlContext } from '../FormControl/FormControlContext'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import { FormControlContext } from '@gild-ui/react-core/FormControl/FormControlContext'
 import { Icon } from '../Icon'
 import { useRating } from './hooks/useRating'
-import { mergeOverrides, type SlotProps } from '#overrides'
+import { mergeOverrides, type SlotProps } from '@gild-ui/react-core/style/overrides'
 import {
   getRatingSteps,
   isRatingFilled,
@@ -28,9 +28,9 @@ import {
   type RatingItemStyleProps,
   type RatingRootStyleProps,
 } from '@gild-ui/shared/styles/Rating'
-import type { RatingProps, RatingSlot } from './Rating.types'
+import type { RatingProps, RatingSlot } from '@gild-ui/react-core/Rating/Rating.types'
 
-export type { RatingProps } from './Rating.types'
+export type { RatingProps } from '@gild-ui/react-core/Rating/Rating.types'
 
 const RatingRoot = styled('span', {
   name: 'Rating',

@@ -1,11 +1,11 @@
 'use client'
 
 import { type ChangeEvent } from 'react'
-import { useFormControl } from '../FormControl'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { Icon } from '../Icon'
-import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
-import { useTheme } from '../styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
@@ -20,9 +20,9 @@ import {
   type NativeSelectRootProps,
   type NativeSelectSelectProps,
 } from '@gild-ui/shared/styles/NativeSelect'
-import type { NativeSelectProps } from './NativeSelect.types'
+import type { NativeSelectProps } from '@gild-ui/react-core/NativeSelect/NativeSelect.types'
 
-export type { NativeSelectProps } from './NativeSelect.types'
+export type { NativeSelectProps } from '@gild-ui/react-core/NativeSelect/NativeSelect.types'
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
 

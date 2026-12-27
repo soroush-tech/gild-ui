@@ -641,9 +641,9 @@ Create:
     const { io, getOutput } = createTestIo(cwd)
     expect(await runCreate(YES, io, { starters: {} })).toBe(1)
     expect(getOutput()).toBe('create has no starter for any framework. It has: none yet.\n')
-    expect(await runCreate({ ...YES, framework: 'next' }, io)).toBe(1)
+    expect(await runCreate({ ...YES, framework: 'remix' }, io)).toBe(1)
     expect(getOutput()).toContain(
-      'create has no starter for next. It has: vike, astro, react-router.'
+      'create has no starter for remix. It has: vike, astro, react-router, next.'
     )
   })
 })

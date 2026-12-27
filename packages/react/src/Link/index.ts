@@ -1,2 +1,2 @@
 export * from './Link'
-export * from './Link.types'
+export type * from '@gild-ui/react-core/Link/Link.types'

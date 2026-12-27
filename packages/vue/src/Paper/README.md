@@ -1,6 +1,6 @@
 # Paper
 
-A surface of the theme, as in `@gild-ui/react`: a `Flex` column with the background (`theme.defaults.surfaceBg`), the corners (`theme.defaults.surfaceRadius`), a padding of `2` and the shadow of its `elevation` (`0` to `24`, `1` by default). **Server-renderable.**
+A surface of the theme, as in `@gild-ui/react`: a `Flex` column with the background (`theme.defaults.surfaceBg`), the corners (`theme.defaults.surfaceRadius`), a padding of `2` and the shadow of its `elevation` (`0` to `24`, `1` by default). Its text is its theme's `text.initial`, so a `Paper` under a provider of another theme than the page's is read in its own. **Server-renderable.**
 
 ```vue
 <script setup lang="ts">

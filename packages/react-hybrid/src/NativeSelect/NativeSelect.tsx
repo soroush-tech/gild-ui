@@ -1,6 +1,6 @@
 'use client'
 
-import type { ChangeEvent, ComponentType } from 'react'
+import type { ChangeEvent } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
@@ -22,8 +22,6 @@ import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import type { NativeSelectComponent } from './NativeSelect.types'
 
-type Loose = ComponentType<Record<string, unknown>>
-
 /**
  * A style of `@gild-ui/react`'s `NativeSelect`, drawn by the web alone: this file is the web's twin,
  * which a phone never loads, so its looks are the browser's `<select>`'s, as they are there.
@@ -40,7 +38,7 @@ const NativeSelectRoot = styled(BaseView, {
   label: 'NativeSelect',
   shouldForwardProp: nativeSelectShouldForwardProp,
   systemProps: systemParsers(nativeSelectSystemProps),
-})(...nativeSelectStyles.map(onWebOnly)) as unknown as Loose
+})(...nativeSelectStyles.map(onWebOnly))
 
 // The browser's own `<select>`, borderless in its frame.
 const StyledNativeSelect = styled(BaseView, {
@@ -49,13 +47,13 @@ const StyledNativeSelect = styled(BaseView, {
   label: 'NativeSelectSelect',
   shouldForwardProp: (prop, isAttribute) =>
     nativeSelectShouldForwardSelectProp(prop) && isAttribute(prop),
-})(...nativeSelectSelectStyles.map(onWebOnly)) as unknown as Loose
+})(...nativeSelectSelectStyles.map(onWebOnly))
 
 const DropdownIcon = styled(Icon, {
   name: 'NativeSelect',
   slot: 'icon',
   label: 'NativeSelectIcon',
-})(onWebOnly(nativeSelectIconStyles)) as unknown as Loose
+})(onWebOnly(nativeSelectIconStyles))
 
 /**
  * A form select drawn by the browser: its own `<select>` in a themed frame, with an icon at its end.

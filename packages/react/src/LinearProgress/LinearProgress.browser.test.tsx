@@ -26,6 +26,43 @@ describe('LinearProgress in a browser', () => {
   })
 })
 
+// A value driven continuously: each change of a bar's transform starts its transition again, unless
+// `disableTransition` turns it off. The style is read after each change, as the next frame would.
+describe('LinearProgress with a value that changes on every frame', () => {
+  const runs = async (disableTransition: boolean) => {
+    const view = (value: number) => (
+      <LinearProgress
+        variant="determinate"
+        value={value}
+        disableTransition={disableTransition}
+        data-testid="lp"
+      />
+    )
+    const { rerender, unmount } = renderWithTheme(view(0))
+    const bar = screen.getByTestId('lp').lastElementChild as HTMLElement
+    let count = 0
+    bar.addEventListener('transitionrun', () => (count += 1))
+    // Reading the transform computes the style, which starts a transition of a changed value.
+    const flush = () => getComputedStyle(bar).transform
+    flush()
+    for (let step = 1; step <= 20; step += 1) {
+      rerender(view(step * 5))
+      flush()
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    unmount()
+    return count
+  }
+
+  it('runs a transition for each change by default', async () => {
+    expect(await runs(false)).toBeGreaterThan(0)
+  })
+
+  it('runs none with disableTransition', async () => {
+    expect(await runs(true)).toBe(0)
+  })
+})
+
 // The bars of an indeterminate progress move by a transform: their box moves and their `left` stays.
 // Paused at a step, each covers the span of the track that `left` and `right` gave it before, mirrored
 // in a right-to-left page with the plugin, as `left` and `right` were. A page keeps the keyframes the

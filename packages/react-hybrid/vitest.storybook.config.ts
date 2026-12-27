@@ -10,11 +10,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 // against the package's own Storybook, in `darkTheme` and again in `lightTheme`, as `@gild-ui/react`'s
 // are. A config of its own, apart from `vitest.config.ts`: `pnpm test` (and the pre-commit hook) runs
 // the two platform runs alone, and `pnpm test:storybook` this one.
-const storyProject = (name: string, setupFile: string, port: number) => ({
-  plugins: [storybookTest({ configDir: resolve(__dirname, '.storybook') })],
+const storyProject = (name: string, theme: 'dark' | 'light', port: number) => ({
+  plugins: [
+    storybookTest({ configDir: resolve(__dirname, '.storybook'), initialGlobals: { theme } }),
+  ],
   test: {
     name,
-    setupFiles: [setupFile],
     // Vitest's default API port (63315) can land in a Windows Hyper-V excluded port range, failing
     // with listen EACCES; these are beside, and apart from, those of `@gild-ui/react` and `@gild-ui/vue`.
     api: { port },
@@ -30,8 +31,8 @@ const storyProject = (name: string, setupFile: string, port: number) => ({
 export default defineConfig({
   test: {
     projects: [
-      storyProject('storybook', './.storybook/vitest.setup.ts', 51338),
-      storyProject('storybook-light', './.storybook/vitest.light.setup.ts', 51339),
+      storyProject('storybook', 'dark', 51338),
+      storyProject('storybook-light', 'light', 51339),
     ],
   },
 })

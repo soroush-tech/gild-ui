@@ -15,7 +15,7 @@ import type {
   SpreadElement,
   Statement,
 } from '@babel/types'
-import type { Change, MigrationApp } from '../../step'
+import type { Change, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import {
   applyEdits,

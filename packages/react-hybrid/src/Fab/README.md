@@ -25,6 +25,8 @@ Where it floats is the page's: no position is built in. A circular fab must be n
   pressed look is the colour's `dark` shade, as a contained button's; the lift under the pointer and the
   larger touch target are the web's.
 - `onClick` is called on a press; `disabled` disables it and fades it.
+- A circular fab's icon is set in a centred view, and only text (a character or a number) in its label, a
+  text: iOS sets a view inside a text on the text's baseline, below the middle of the fab.
 - **Changed:** `isCollapsed` keeps the label in the tree, clipped to no width (the web's label stays too),
   so the fab keeps its name from its label, as the platform's pressable names itself from its texts.
   `@gild-ui/react-native` leaves the label out and sets `aria-label` from a text label instead.

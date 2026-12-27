@@ -1,6 +1,6 @@
 import { defineComponent, h, ref, type Component, type PropType, type VNodeChild } from 'vue'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
+import { Button } from '#src/Button'
+import { Flex } from '#src/Flex'
 
 /** A button that shows and hides what `content` draws, so a transition can be tried by hand. */
 export const TransitionToggle = defineComponent({

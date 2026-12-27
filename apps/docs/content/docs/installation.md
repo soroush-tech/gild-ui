@@ -12,13 +12,15 @@ npx @gild-ui/cli create my-app
 It makes the app in a new folder, with the themes, the providers and a few pages, shows every file
 first, and installs it with the package manager you ran it with. Add `--sample-data`, or answer
 yes to its question, for two pages that show how data gets onto a page: a list of sample items,
-and a page for each. Its options are in the
-[command line](/cli/) docs. For an app you already have, use `init`, below.
+and a page for each. Pick another framework at its question, or with `--framework`: Astro, React
+Router, or Next.js (`--framework next`, the App Router with server components, and
+[`@gild-ui/next`](/react/next/)). Its options are in the [command line](/cli/) docs. For an app you
+already have, use `init`, below.
 
 ## Set it up with one command
 
 In a client-rendered React app - built with Vite, webpack, Rspack, Parcel or Create React App,
-in TypeScript or JavaScript - one command sets Gild UI up:
+in TypeScript or JavaScript - or a Next.js app of the App Router, one command sets Gild UI up:
 
 ```sh
 npx @gild-ui/cli init
@@ -38,8 +40,13 @@ every change if a write fails. Run in a workspace's root, it sets up the one app
 `--dry-run` to see the changes and exit. In PowerShell, quote the package name, since `@` starts a
 splat there: `npx '@gild-ui/cli' init`.
 
-Every option, and what `init` checks first, are in the [command line](/cli/) docs. Next.js, Vike
-and React Router apps are not supported by `init` yet: set those up by hand, below.
+In a Next.js app it also writes `setup()` into `instrumentation.ts`, `instrumentation-client.ts` and
+the root layout, puts `ThemeScript` in the layout's head and `StyleRegistry` of
+[`@gild-ui/next`](/react/next/) around what its body holds, and installs `@gild-ui/next` too; the
+Pages Router alone is refused.
+
+Every option, and what `init` checks first, are in the [command line](/cli/) docs. Vike and React
+Router apps are not supported by `init` yet: set those up by hand, below.
 
 ## Or set it up by hand
 

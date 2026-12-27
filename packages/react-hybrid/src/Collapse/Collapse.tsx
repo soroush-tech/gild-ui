@@ -1,13 +1,14 @@
 'use client'
 
-import { useRef, useState, type ComponentType, type RefObject } from 'react'
+import { useRef, useState } from 'react'
 import type { CollapseOrientation } from '@gild-ui/shared/props/Collapse'
 import {
   collapsePartShouldForwardProp,
   collapseShouldForwardProp,
+  isCollapsedToNothing,
 } from '@gild-ui/shared/styles/Collapse'
-import { BaseView, useLiveNumber, type LayoutEvent } from '../base'
-import { useTheme } from '../engine/styleEngine'
+import { BaseView, select, useLiveNumber, type LayoutEvent } from '../base'
+import { useLayoutTransition, useTheme } from '../engine/styleEngine'
 import { useDefaultProps } from '../hooks/useDefaultProps'
 import { useTransition } from '../hooks/useTransition'
 import { mergeOverrides } from '../style/overrides'
@@ -16,19 +17,17 @@ import {
   collapseInnerStyles,
   collapseRootStyles,
   collapseWrapperStyles,
-  isCollapsedToNothing,
   type CollapseRootStyleProps,
+  type CollapseWrapperStyleProps,
 } from './Collapse.styles'
-import type { CollapseProps } from '../../../react/src/Collapse/Collapse.types'
+import type { CollapseProps } from '@gild-ui/react-core/Collapse/Collapse.types'
 
 const CollapseRoot = styled(BaseView, {
   name: 'Collapse',
   label: 'Collapse',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'contentSize' && collapseShouldForwardProp(prop, isAttribute),
-})<CollapseRootStyleProps>(...collapseRootStyles) as unknown as ComponentType<
-  CollapseRootStyleProps & Record<string, unknown> & { ref: RefObject<unknown> }
->
+})<CollapseRootStyleProps>(...collapseRootStyles)
 
 interface PartProps {
   orientation: CollapseOrientation
@@ -39,7 +38,7 @@ const CollapseWrapper = styled(BaseView, {
   slot: 'wrapper',
   label: 'CollapseWrapper',
   shouldForwardProp: collapsePartShouldForwardProp,
-})<PartProps>(collapseWrapperStyles)
+})<CollapseWrapperStyleProps>(collapseWrapperStyles)
 
 const CollapseInner = styled(BaseView, {
   name: 'Collapse',
@@ -50,9 +49,10 @@ const CollapseInner = styled(BaseView, {
 
 /**
  * Opens and closes its content by its height (or, horizontal, its width). The size it moves to is the
- * content's, as it is laid out, so content that grows while open keeps showing. Closed, it keeps
- * `collapsedSize`, and is hidden when that is nothing. A user who asked for less motion sees it change at
- * once. Its props are `@gild-ui/react`'s.
+ * content's - a grid track on the web, the size it is laid out at on a phone - so content that grows
+ * while open keeps showing. Closed, it keeps `collapsedSize`, and is hidden when that is nothing: its
+ * content `inert` on the web. A user who asked for less motion sees it change at once. Its props are
+ * `@gild-ui/react`'s.
  */
 export function Collapse({
   children,
@@ -105,12 +105,20 @@ export function Collapse({
     onExiting,
     onExited,
   })
+  // A phone animates the change of the root's frame (none on the web, whose grid track moves). Optional:
+  // an app with no motion driver sees the size change at once, and is not warned.
+  const layoutTransition = useLayoutTransition({
+    duration,
+    easing: theme.transitions.easing[easing],
+    isOptional: true,
+  })
   if (status === 'unmounted') return null
 
   const isHidden = status === 'exited' && isCollapsedToNothing(collapsedSize)
   return (
     <CollapseRoot
       {...rest}
+      {...layoutTransition}
       ref={rootRef}
       status={status}
       duration={duration}
@@ -123,8 +131,12 @@ export function Collapse({
     >
       <CollapseWrapper
         orientation={orientation}
+        collapsedSize={collapsedSize}
         onLayout={measure}
         {...mergeOverrides(slotProps?.wrapper)}
+        // After the app's props: closed at nothing, the web's content is out of the focus order and the
+        // accessibility tree; a phone's root is hidden from both.
+        inert={select({ web: isHidden || undefined, native: undefined })}
       >
         <CollapseInner orientation={orientation} {...mergeOverrides(slotProps?.inner)}>
           {children}

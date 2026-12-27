@@ -1,0 +1,26 @@
+[
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/themes/dark.ts",
+    "line": 6,
+    "id": "SCHEME-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/themes/dark.ts",
+    "line": 6,
+    "id": "SCHEME-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/variants.ts",
+    "line": 8,
+    "id": "SCHEME-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/variants.ts",
+    "line": 8,
+    "id": "SCHEME-001"
+  }
+]

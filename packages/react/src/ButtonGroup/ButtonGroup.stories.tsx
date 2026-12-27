@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { borderRadiiTokens } from '../utils/test/storiesOptions'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Button } from '../Button'
 import { exampleArgs } from '../utils/test/renderExample'
 import { ButtonGroup } from './ButtonGroup'

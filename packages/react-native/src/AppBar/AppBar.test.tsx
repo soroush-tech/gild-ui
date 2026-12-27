@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { AppBar } from '.'
 
 /** A length of the theme in points, as the binding reads it. */
@@ -35,7 +35,7 @@ describe('AppBar', () => {
         <AppBar data-testid="flat" elevation={0} />
       </>
     )
-    expect(painted('bar')).toMatchObject({ shadowOffset: { width: 0, height: 4 }, elevation: 4 })
+    expect(painted('bar')).toMatchObject({ shadowOffset: { width: 0, height: 2 }, elevation: 4 })
     expect(painted('flat')).not.toHaveProperty('elevation')
   })
 

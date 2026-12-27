@@ -10,6 +10,8 @@
         "ThemeProvider",
         "ThemeScript",
         "alpha",
+        "apply",
+        "at",
         "css",
         "keyframes",
         "ms",
@@ -17,6 +19,7 @@
         "px",
         "rem",
         "styled",
+        "themeClass",
         "themeScript",
         "useDefaultProps",
         "useMediaQuery",
@@ -631,6 +634,7 @@
         "SwitchEdge",
         "SwitchOwnerState",
         "SwitchProps",
+        "SwitchShape",
         "SwitchSize",
         "SwitchSlot",
         "SwitchThemeConfig",
@@ -873,7 +877,19 @@
       ]
     },
     "./css": {
-      "values": ["alpha", "css", "ms", "negate", "px", "rem", "when", "whenScheme"],
+      "values": [
+        "alpha",
+        "apply",
+        "at",
+        "css",
+        "ms",
+        "negate",
+        "px",
+        "rem",
+        "themeClass",
+        "when",
+        "whenScheme"
+      ],
       "types": []
     },
     "./engine": {
@@ -1114,10 +1130,6 @@
     },
     "./keyframes": {
       "values": ["keyframes"],
-      "types": []
-    },
-    "./next": {
-      "values": ["StyleRegistry"],
       "types": []
     },
     "./server": {

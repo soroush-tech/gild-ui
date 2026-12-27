@@ -1,5 +1,5 @@
 export * from './Pagination'
 export * from './PaginationItem'
-export * from '../../../react/src/Pagination/hooks/usePagination'
-export type * from '../../../react/src/Pagination/Pagination.types'
-export type * from '../../../react/src/Pagination/PaginationItem/PaginationItem.types'
+export * from '@gild-ui/react-core/Pagination/hooks/usePagination'
+export type * from '@gild-ui/react-core/Pagination/Pagination.types'
+export type * from '@gild-ui/react-core/Pagination/PaginationItem/PaginationItem.types'

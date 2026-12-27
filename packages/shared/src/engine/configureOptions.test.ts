@@ -24,6 +24,26 @@ describe('withDefaults', () => {
     })
   })
 
+  it('passes hasInputMemo on as it is given', () => {
+    expect(withDefaults({ hasInputMemo: true }, styleCache)).toHaveProperty('hasInputMemo', true)
+    expect(withDefaults({ hasInputMemo: false }, styleCache)).toHaveProperty('hasInputMemo', false)
+    expect(withDefaults({}, styleCache).hasInputMemo).toBeUndefined()
+  })
+
+  it('passes hasStyleMemo on as it is given, and leaves it out when it is not', () => {
+    expect(withDefaults({ hasStyleMemo: false }, styleCache)).toHaveProperty('hasStyleMemo', false)
+    expect(withDefaults({ hasStyleMemo: true }, styleCache)).toHaveProperty('hasStyleMemo', true)
+    expect(withDefaults({}, styleCache).hasStyleMemo).toBeUndefined()
+  })
+
+  it('passes hasServerStyleElements on when it is given, and has no such key when it is not', () => {
+    expect(withDefaults({ hasServerStyleElements: false }, styleCache)).toHaveProperty(
+      'hasServerStyleElements',
+      false
+    )
+    expect(withDefaults({}, styleCache)).not.toHaveProperty('hasServerStyleElements')
+  })
+
   it('refuses a cache Gild UI did not make', () => {
     expect(() => withDefaults({ cache: { key: 'own' } }, styleCache)).toThrow(/"own"/)
   })

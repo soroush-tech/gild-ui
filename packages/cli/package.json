@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "The command line of Gild UI: init sets it up in an existing React app, and create starts a new one, each showing every change first.",
   "keywords": [
     "cli",
@@ -33,6 +33,17 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "imports": {
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    }
+  },
   "types": "./src/index.ts",
   "publishConfig": {
     "access": "public",
@@ -54,18 +65,19 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm --filter @gild-ui/react build && pnpm --filter @gild-ui/react-markdown build && pnpm --filter @gild-ui/react-hybrid build && tsc -p type-tests/init/tsconfig.json && tsc -p type-tests/init-hybrid/tsconfig.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/init-templates/tsconfig.after.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/docs-app/tsconfig.after.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/synthetic/tsconfig.after.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/synthetic/tsconfig.registered.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/single-theme/tsconfig.after.json && tsc -p src/migrate/steps/gild-ui-0.3.0/fixtures/skeleton/tsconfig.after.json && tsc -p type-tests/tsconfig.create-vike.json && tsc -p type-tests/tsconfig.create-vike-ssg.json && tsc -p type-tests/tsconfig.create-vike-ssr.json && tsc -p type-tests/tsconfig.create-vike-libraries.json && tsc -p type-tests/tsconfig.create-vike-jotai.json && tsc -p type-tests/tsconfig.create-vike-more.json && tsc -p type-tests/tsconfig.create-astro-ssg.json && tsc -p type-tests/tsconfig.create-astro-ssr.json && tsc -p type-tests/tsconfig.create-astro-libraries.json && tsc -p type-tests/tsconfig.create-astro-more.json && tsc -p type-tests/tsconfig.create-react-router.json && tsc -p type-tests/tsconfig.create-react-router-libraries.json && tsc -p type-tests/tsconfig.create-react-router-more.json && tsc -p type-tests/tsconfig.create-react-router-jotai.json",
+    "test:types": "pnpm --filter @gild-ui/core build && pnpm --filter @gild-ui/hooks build && pnpm --filter @gild-ui/react build && pnpm --filter @gild-ui/react-markdown build && pnpm --filter @gild-ui/react-hybrid build && pnpm --filter @gild-ui/next build && tsc -p type-tests/init/tsconfig.json && tsc -p type-tests/init-hybrid/tsconfig.json && tsc -p type-tests/tsconfig.init-next.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/init-templates/tsconfig.after.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/docs-app/tsconfig.after.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/synthetic/tsconfig.after.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/synthetic/tsconfig.registered.json && tsc -p src/migrate/steps/gild-ui-0.1.0/fixtures/single-theme/tsconfig.after.json && tsc -p src/migrate/steps/gild-ui-0.3.0/fixtures/skeleton/tsconfig.after.json && tsc -p type-tests/tsconfig.create-vike.json && tsc -p type-tests/tsconfig.create-vike-ssg.json && tsc -p type-tests/tsconfig.create-vike-ssr.json && tsc -p type-tests/tsconfig.create-vike-libraries.json && tsc -p type-tests/tsconfig.create-vike-jotai.json && tsc -p type-tests/tsconfig.create-vike-more.json && tsc -p type-tests/tsconfig.create-astro-ssg.json && tsc -p type-tests/tsconfig.create-astro-ssr.json && tsc -p type-tests/tsconfig.create-astro-libraries.json && tsc -p type-tests/tsconfig.create-astro-more.json && tsc -p type-tests/tsconfig.create-react-router.json && tsc -p type-tests/tsconfig.create-react-router-libraries.json && tsc -p type-tests/tsconfig.create-react-router-more.json && tsc -p type-tests/tsconfig.create-react-router-jotai.json && tsc -p type-tests/tsconfig.create-next.json",
     "prepublishOnly": "pnpm build",
     "gen:templates": "node scripts/gen-templates.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/node": "^11.2.1",
-    "@astrojs/react": "^7.1.10",
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/react": "^7.1.11",
     "@babel/parser": "^8.1.9",
     "@babel/types": "^8.1.8",
-    "@hookform/resolvers": "^7.0.22",
-    "@reduxjs/toolkit": "^2.16.0",
+    "@gild-ui/core": "workspace:*",
+    "@hookform/resolvers": "^7.0.27",
+    "@reduxjs/toolkit": "^2.17.0",
     "@soroush.tech/eslint-config": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
     "@testing-library/dom": "^10.4.2",
@@ -73,27 +85,28 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "astro": "^7.5.2",
-    "jotai": "^3.1.0",
+    "astro": "^7.5.3",
+    "jotai": "^3.1.1",
     "jsdom": "^31.3.0",
-    "msw": "^3.0.11",
-    "oxlint": "^1.98.0",
+    "msw": "^3.0.13",
+    "next": "16.5.3",
+    "oxlint": "^1.99.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.94.0",
-    "react-redux": "^9.3.1",
+    "react-redux": "^9.3.3",
     "react-router": "^8.5.5",
     "swr": "^2.5.1",
     "ts-blank-space": "^0.10.1",
-    "tsdown": "^0.23.7",
+    "tsdown": "^0.23.12",
     "typescript": "~7.1.2",
     "typescript-astro": "npm:typescript@^6.0.3",
-    "vike": "0.4.270",
-    "vite": "~8.4.4",
+    "vike": "0.5.1",
+    "vite": "~8.4.6",
     "vitest": "^5.1.2",
     "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   }
 }

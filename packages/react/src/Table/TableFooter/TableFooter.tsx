@@ -1,14 +1,14 @@
 'use client'
 
-import { TableSectionContext } from '../TableSectionContext'
-import { styled } from '../../style/styled'
+import { TableSectionContext } from '@gild-ui/react-core/Table/TableSectionContext'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   tableSectionShouldForwardProp,
   tableSectionSystemProps,
 } from '@gild-ui/shared/styles/Table'
-import type { TableFooterProps } from './TableFooter.types'
+import type { TableFooterProps } from '@gild-ui/react-core/Table/TableFooter/TableFooter.types'
 
-export type { TableFooterProps } from './TableFooter.types'
+export type { TableFooterProps } from '@gild-ui/react-core/Table/TableFooter/TableFooter.types'
 
 const TableFooterBase = styled('tfoot', {
   name: 'TableFooter',

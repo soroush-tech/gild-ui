@@ -27,6 +27,11 @@ describe('TextInput', () => {
     expect(input.attributes('required')).toBeUndefined()
   })
 
+  it("draws its field on the controls' paper", () => {
+    const root = mountComponent(TextInput, { variant: 'outlined' }).find('div')
+    expect(rulesOf(root.element)).toContain('background-color:var(--gild-control-paper)')
+  })
+
   it('passes the native attributes to the input', () => {
     const input = mountComponent(TextInput, {
       autoComplete: 'off',

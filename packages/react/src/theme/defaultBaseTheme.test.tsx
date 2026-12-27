@@ -4,8 +4,8 @@ import { resetForTests } from '@umber-style/react/testing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createTheme } from '@gild-ui/core/theme'
 import { configure } from '../engine/configure'
-import { getEngine, useTheme } from '../styleEngine'
-import { styled } from '../style/styled'
+import { getEngine, useTheme } from '@gild-ui/react-core/styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 
 // What a component with no provider above it reads: the `serverTheme` the app gave `configure`,

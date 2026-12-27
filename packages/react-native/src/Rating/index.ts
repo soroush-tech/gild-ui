@@ -1,2 +1,2 @@
 export * from './Rating.native'
-export type * from '../../../react/src/Rating/Rating.types'
+export type * from '@gild-ui/react-core/Rating/Rating.types'

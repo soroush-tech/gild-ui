@@ -2,9 +2,10 @@ import { act, render, screen } from '@testing-library/react'
 import { createRef } from 'react'
 import type { ReactNode } from 'react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { overlay } from '../../test/overlay'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
+import { hostsOf, painted } from '#react-native-stand-in'
+import { renderThemed } from '#root/test/render'
 import { ThemeProvider } from '../ThemeProvider'
 import { StyleSheet } from '..'
 import { Typography } from '../Typography'
@@ -147,6 +148,52 @@ describe('Popover', () => {
     expect(platform.painted('surface')).toMatchObject({ minWidth: 120, minHeight: 40, padding: 4 })
     expect(platform.painted('positioner')).toMatchObject({ zIndex: 3 })
     expect(platform.hostProps('surface')['aria-label']).toBe('Details')
+  })
+
+  // iOS draws no shadow outside a view that cuts off its content: a phone's surface draws the shadow and
+  // does not clip, and a view inside it cuts the content off to its corners. The web's surface scrolls
+  // its content itself, with nothing inside it.
+  describe('the shadow and the clip', () => {
+    /** A phone's view inside the surface, which cuts the content off. */
+    const clip = () => painted(hostsOf('View').findLast((props) => painted(props).overflow)!)
+
+    it("clips inside a phone's surface, to a Paper's corners, and inside no web surface", () => {
+      open()
+      expect(platform.painted('surface').overflow).toBe(
+        platform.select({ web: 'hidden auto', native: undefined })
+      )
+      platform.select({
+        web: () =>
+          expect(screen.getByTestId('surface').firstElementChild?.textContent).toBe('Details'),
+        native: () => {
+          expect(platform.painted('surface').elevation).toBe(8)
+          expect(clip()).toMatchObject({
+            overflow: 'hidden',
+            flexShrink: 1,
+            borderRadius: platform.painted('surface').borderRadius,
+          })
+        },
+      })()
+    })
+
+    it('clips to the corners a style gives the surface, the last number written', () => {
+      const sheet = StyleSheet.create({
+        round: { borderRadius: 12 },
+        rounder: { borderRadius: 20 },
+        plain: { opacity: 0.5 },
+        percent: { borderRadius: '50%' },
+      })
+      open({
+        style: [sheet.rounder, sheet.plain, sheet.percent, null],
+        slotProps: { root: { style: sheet.round }, positioner: { 'data-testid': 'positioner' } },
+      })
+      expect(platform.painted('surface').borderRadius).toBe('50%')
+      // A percentage is no number of points to cut off to: the last number written is taken.
+      platform.select({
+        web: () => {},
+        native: () => expect(clip().borderRadius).toBe(20),
+      })()
+    })
   })
 
   it('renders nothing while closed, or keeps it mounted on the web', () => {

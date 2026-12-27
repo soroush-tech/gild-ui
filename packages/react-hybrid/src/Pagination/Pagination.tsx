@@ -11,10 +11,10 @@ import { BaseView } from '../base'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
-import { usePagination } from '../../../react/src/Pagination/hooks/usePagination'
+import { usePagination } from '@gild-ui/react-core/Pagination/hooks/usePagination'
 import { paginationListStyles } from './Pagination.styles'
 import { PaginationItem } from './PaginationItem'
-import type { PaginationProps } from '../../../react/src/Pagination/Pagination.types'
+import type { PaginationProps } from '@gild-ui/react-core/Pagination/Pagination.types'
 
 const PaginationNav = styled(BaseView, {
   name: 'Pagination',

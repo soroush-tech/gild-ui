@@ -1,8 +1,8 @@
 'use client'
 
 import { useMemo } from 'react'
-import { ButtonGroupContext } from './ButtonGroupContext'
-import { styled } from '../style/styled'
+import { ButtonGroupContext } from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   buttonGroupShouldForwardProp,
   buttonGroupStyles,
@@ -10,7 +10,7 @@ import {
   type ButtonGroupStyleProps,
 } from '@gild-ui/shared/styles/ButtonGroup'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import type { ButtonGroupProps } from './ButtonGroup.types'
+import type { ButtonGroupProps } from '@gild-ui/react-core/ButtonGroup/ButtonGroup.types'
 
 const GroupRoot = styled('div', {
   name: 'ButtonGroup',

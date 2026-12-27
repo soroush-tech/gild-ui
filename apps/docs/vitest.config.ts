@@ -22,7 +22,6 @@ export default defineConfig({
   plugins: [svgMock],
   resolve: {
     alias: [
-      { find: 'src', replacement: resolve(__dirname, './src') },
       { find: 'content', replacement: resolve(__dirname, './content') },
       { find: 'packages', replacement: resolve(__dirname, '../../packages') },
       // Mirrors the vite config: demoed stories get the inert `fn` stub here too.

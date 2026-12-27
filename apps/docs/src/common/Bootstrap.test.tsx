@@ -2,15 +2,15 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import type { PageContext as VikePageContext } from 'vike/types'
 
-vi.mock('src/common/Routes', () => ({
+vi.mock('#src/common/Routes', () => ({
   Routes: vi.fn(() => <div data-testid="routes" />),
 }))
-vi.mock('src/common/Providers', () => ({
+vi.mock('#src/common/Providers', () => ({
   Providers: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
 import { Bootstrap } from './Bootstrap'
-import { Routes } from 'src/common/Routes'
+import { Routes } from '#src/common/Routes'
 
 describe('Bootstrap', () => {
   it('renders without crashing', () => {

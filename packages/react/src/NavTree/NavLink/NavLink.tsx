@@ -1,9 +1,9 @@
 'use client'
 
 import { useContext } from 'react'
-import { styled } from '../../style/styled'
-import { Icon } from '../../Icon'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { Icon } from '#src/Icon'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   navLinkLabelStyles,
   navLinkNoteStyles,
@@ -11,10 +11,10 @@ import {
   navLinkShouldForwardProp,
   type NavLinkRootStyleProps,
 } from '@gild-ui/shared/styles/NavLink'
-import type { NavLinkProps } from './NavLink.types'
-import { NavTreeContext } from '../NavTreeContext'
+import type { NavLinkProps } from '@gild-ui/react-core/NavTree/NavLink/NavLink.types'
+import { NavTreeContext } from '@gild-ui/react-core/NavTree/NavTreeContext'
 
-export type { NavLinkProps } from './NavLink.types'
+export type { NavLinkProps } from '@gild-ui/react-core/NavTree/NavLink/NavLink.types'
 
 // A rounded row, the current page filled with the color's tone; a hover is a wash of it.
 const NavLinkRoot = styled('a', {

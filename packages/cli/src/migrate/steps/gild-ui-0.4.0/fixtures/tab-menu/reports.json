@@ -1,0 +1,26 @@
+[
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/Editor.tsx",
+    "line": 13,
+    "id": "TAB-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/Files.vue",
+    "line": 9,
+    "id": "TAB-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/Files.vue",
+    "line": 14,
+    "id": "TAB-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/render.ts",
+    "line": 5,
+    "id": "TAB-001"
+  }
+]

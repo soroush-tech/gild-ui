@@ -1,5 +1,5 @@
 import { isValidElement } from 'react'
-import { hostsOf, painted } from '../../react-native/vitest.react-native'
+import { hostsOf, painted } from '#react-native-stand-in'
 import { drawing } from './drawing'
 import type { ControlsTest } from './controls.types'
 

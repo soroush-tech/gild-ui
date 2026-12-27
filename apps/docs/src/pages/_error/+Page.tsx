@@ -1,6 +1,6 @@
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { Layout } from 'src/common/Layout'
+import { Layout } from '#src/common/Layout'
 
 export default function Page() {
   return (

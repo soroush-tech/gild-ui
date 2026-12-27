@@ -64,12 +64,37 @@ export interface TokenScale {
   tokens: Array<{ path: string; value: string | number }>
 }
 
-export interface ContentBundle {
-  /** The version of `@gild-ui/react` the bundle was generated from: the family's version. */
+/** The docs of one version of Gild UI: what the tools serve when asked for that version. */
+export interface VersionContent {
+  /** The version of `@gild-ui/react` the docs describe: the family's version. */
   version: string
-  /** The version of `@gild-ui/mcp` that serves the bundle: the server's own version. */
-  serverVersion: string
   components: ComponentRecord[]
   docs: DocRecord[]
   tokens: TokenScale[]
+}
+
+/** The guide of one step of `migrate` of `@gild-ui/cli`, from the step's README. */
+export interface MigrationGuide {
+  /** The step's id, the name of its folder: `gild-ui-0.4.0`. */
+  id: string
+  /** The version an app is on after the step. */
+  version: string
+  /** The versions the step starts from: `0.3.x`, or `2.x` of `@soroush.tech/design-system`. */
+  from: string
+  title: string
+  /** The first sentence of the README: what the step moves. */
+  summary: string
+  /** The README, without the sections about the step's own source files and fixtures. */
+  body: string
+  /** The page of the command line, which says what to check once the app runs. */
+  url: string
+}
+
+export interface ContentBundle extends VersionContent {
+  /** The version of `@gild-ui/mcp` that serves the bundle: the server's own version. */
+  serverVersion: string
+  /** Every step of `migrate`, in the order the command line runs them. */
+  migrations: MigrationGuide[]
+  /** The docs of each earlier release of Gild UI, the newest first, as they were at its release. */
+  releases: VersionContent[]
 }

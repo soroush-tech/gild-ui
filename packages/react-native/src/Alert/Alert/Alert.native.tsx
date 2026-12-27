@@ -1,8 +1,10 @@
-import { Children, useMemo, type ReactNode } from 'react'
+import type { PressableProps } from 'react-native'
+import { useMemo, type ReactNode } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { space } from '@soroush.tech/styled-system'
 import { getSurfaceRadius } from '@gild-ui/core/utils'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { touchSlop } from '@gild-ui/shared/hybrid/touch'
 import type { AlertSeverity, AlertVariant } from '@gild-ui/shared/props/Alert'
 import {
   ALERT_SEVERITY_ICONS,
@@ -11,11 +13,12 @@ import {
   resolveAlert,
 } from '@gild-ui/shared/styles/Alert'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '../../platform/overrides'
-import { alpha, styled } from '../../../../react/src/style/styled'
-import { useTheme } from '../../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../../react/src/theme/hooks/useDefaultProps'
-import type { AlertProps } from '../../../../react/src/Alert/Alert/Alert.types'
+import { mergeOverrides } from '#src/platform/overrides'
+import { inTextRuns } from '#src/platform/textRuns'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import type { AlertProps } from '@gild-ui/react-core/Alert/Alert/Alert.types'
 import { AlertToneContext, type AlertTone } from '../AlertContext'
 import { Glyph } from '../Glyph'
 
@@ -92,7 +95,7 @@ const AlertClose = styled('button', {
   name: 'Alert',
   slot: 'closeButton',
   label: 'AlertCloseButton',
-})(({ theme }: { theme: StyleTheme }) => ({
+})<Pick<PressableProps, 'hitSlop'>>(({ theme }: { theme: StyleTheme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
   padding: theme.space[1],
@@ -111,15 +114,16 @@ const AlertText = styled('span', {
   lineHeight: tone.lineHeight,
 }))
 
-/** The content of a part, its strings drawn as texts of the alert: a phone's view holds no bare string. */
+/**
+ * The content of a part, each run of its text drawn as one text of the alert: a phone's view holds no
+ * bare string, and a text for each string would stack `A {variant} alert.` in lines.
+ */
 const toText = (content: ReactNode, tone: AlertTone) =>
-  Children.map(content, (child) =>
-    typeof child === 'string' || typeof child === 'number' ? (
-      <AlertText tone={tone}>{child}</AlertText>
-    ) : (
-      child
-    )
-  )
+  inTextRuns(content, (text, key) => (
+    <AlertText key={key} tone={tone}>
+      {text}
+    </AlertText>
+  ))
 
 /**
  * @description An inline message with a severity: an icon, the message, an optional `AlertTitle`,
@@ -201,6 +205,8 @@ export function Alert({
                 {...mergeOverrides(slotProps?.closeButton)}
                 role="button"
                 aria-label={closeLabel}
+                // Its glyph and its padding: the press is felt round them, a fingertip each way.
+                hitSlop={touchSlop(fontSize + 2 * lengthInPoints(theme.space[1]))}
                 onClick={onClose}
               >
                 <Glyph name="close" size={fontSize} color={tone.color} />

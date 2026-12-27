@@ -3,7 +3,7 @@
 // reported. A source file is read with the parser of the first step; a Vue single-file component has
 // its scripts read the same way and its template searched for the tags of what they import.
 import type { File, Identifier, ImportDeclaration, Node, StringLiteral } from '@babel/types'
-import type { Change } from '../../step'
+import type { Change } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { isSourceFile, lineAt, parseSource, walk } from '../gild-ui-0.1.0/source'
 

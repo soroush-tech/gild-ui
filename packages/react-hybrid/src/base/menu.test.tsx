@@ -1,15 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentType } from 'react'
-import { overlay } from '../../test/overlay'
-import { platform } from '../../test/platform'
-import { probe } from '../../test/probe'
-import { renderThemed } from '../../test/render'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
+import { probe } from '#root/test/probe'
+import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import { MenuLayer } from './MenuLayer'
 import {
   BasePressable,
   BaseView,
   useContextPress,
+  pressPoint,
   focusedNode,
   focusNode,
   useMenuFocusLeave,
@@ -48,6 +49,16 @@ describe('the seam of a menu', () => {
     render(<Target />)
     overlay.contextPress('target', { top: 20, left: 30 })
     expect(onPress).toHaveBeenCalledWith({ top: 20, left: 30 })
+  })
+
+  it('opens a menu from a press of its button: at its bottom start corner on the web, the finger on a phone', () => {
+    const onPoint = vi.fn()
+    render(<Item data-testid="button" onClick={(event: never) => onPoint(pressPoint(event))} />)
+    overlay.placeHost('button', { top: 10, left: 20, width: 24, height: 30 })
+    platform.press('button')
+    expect(onPoint).toHaveBeenCalledWith(
+      platform.select({ web: { top: 40, left: 20 }, native: { top: 0, left: 0 } })
+    )
   })
 
   it('moves the focus to a node and tells where it is, on the web', () => {

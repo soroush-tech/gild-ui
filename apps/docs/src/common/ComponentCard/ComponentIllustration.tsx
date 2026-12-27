@@ -1,5 +1,5 @@
 import { styled, useTheme } from '@gild-ui/react'
-import { illustrationInk } from 'src/theme/illustrationInk'
+import { illustrationInk } from '#src/theme/illustrationInk'
 import { illustrations } from './illustrations'
 import { Bar, Box } from './shapes'
 

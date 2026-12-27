@@ -52,7 +52,8 @@ export function useAutocomplete<T, Multiple extends boolean | undefined = false>
   return {
     ...state,
     handlers: {
-      onChange: (event: ChangeEvent<HTMLInputElement>) => state.input(event, event.target.value),
+      onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        state.input(event, event.target.value),
       onKeyDown: (event: SyntheticEvent & AutocompleteKeyEvent) => state.keyDown(event),
       onBlur: (event: SyntheticEvent) => state.blur(event),
     },

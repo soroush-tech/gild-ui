@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { renderWithTheme } from 'src/test/utils/wrapper'
+import { renderWithTheme } from '#src/test/utils/wrapper'
 import { GlobalStyles } from './GlobalStyles'
 
 // The text of every style rule the engine wrote, descending into the cascade layers it wraps them in.

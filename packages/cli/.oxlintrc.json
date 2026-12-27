@@ -1,5 +1,11 @@
 {
   "extends": ["../eslint-config/.oxlintrc.json"],
   "env": { "node": true },
-  "ignorePatterns": ["dist", "coverage", "type-tests/init", "src/migrate/steps/*/fixtures"]
+  "ignorePatterns": ["dist", "coverage", "type-tests/init", "src/migrate/steps/*/fixtures"],
+  "overrides": [
+    {
+      "files": ["type-tests/**"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
 }

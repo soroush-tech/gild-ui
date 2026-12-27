@@ -1,6 +1,6 @@
 import { placeholderAvatar } from '@gild-ui/core/catalog'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { h, ref } from 'vue'
+import { h, ref, type VNode } from 'vue'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { appBarArgTypes, appBarControls } from '@gild-ui/shared/stories/AppBar'
@@ -144,27 +144,38 @@ const barCaption = (text: string, padding: { px?: number; py?: number } = CAPTIO
     h(Typography, { variant: 'caption', color: 'secondary', m: 0 }, () => text)
   )
 
+// A page has one banner: each sample is a page of its own, an article, whose header is its own.
+const sample = (key: string | number, bar: () => VNode) =>
+  h(View, { as: 'article', key, mb: 1 }, bar)
+
+// A sample of a bar given `props`, captioned by `caption`.
+const barSample = (
+  key: string | number,
+  props: Record<string, unknown>,
+  caption: string,
+  padding?: { px?: number; py?: number }
+) => sample(key, () => h(AppBar, props, () => barCaption(caption, padding)))
+
+// The column the samples of a story stand in.
+const column = (samples: () => VNode[]) => () => h(Flex, { flexDirection: 'column' }, samples)
+
 export const Colors: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column' }, () =>
-        (['paper', 'primary', 'secondary', 'modal'] as const).map((color) =>
-          h(AppBar, { key: color, color, mb: 1 }, () => barCaption(`color="${color}"`))
-        )
-      ),
+    render: column(() =>
+      (['paper', 'primary', 'secondary', 'modal'] as const).map((color) =>
+        barSample(color, { color }, `color="${color}"`)
+      )
+    ),
   }),
 }
 
 export const Sizes: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column' }, () =>
-        (['sm', 'md', 'lg'] as const).map((size) =>
-          h(AppBar, { key: size, size, color: 'paper', mb: 1 }, () =>
-            barCaption(`size="${size}"`, {})
-          )
-        )
-      ),
+    render: column(() =>
+      (['sm', 'md', 'lg'] as const).map((size) =>
+        barSample(size, { size, color: 'paper' }, `size="${size}"`, {})
+      )
+    ),
   }),
 }
 
@@ -172,32 +183,28 @@ const positionLabel = (pos: string) => barCaption(`position="${pos}"`)
 
 // An absolute or fixed bar, in a box of its own so it stays in the story.
 const positionedBar = (pos: 'absolute' | 'fixed') =>
-  h(Flex, { key: pos, position: 'relative', height: '48px', mb: 1 }, () =>
+  h(Flex, { as: 'article', key: pos, position: 'relative', height: '48px', mb: 1 }, () =>
     h(AppBar, { position: pos, color: 'paper' }, () => positionLabel(pos))
   )
 
 export const Positions: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column' }, () => [
-        ...(['static', 'relative', 'sticky'] as const).map((pos) =>
-          h(AppBar, { key: pos, position: pos, color: 'paper', mb: 1 }, () => positionLabel(pos))
-        ),
-        ...(['absolute', 'fixed'] as const).map((pos) => positionedBar(pos)),
-      ]),
+    render: column(() => [
+      ...(['static', 'relative', 'sticky'] as const).map((pos) =>
+        barSample(pos, { position: pos, color: 'paper' }, `position="${pos}"`)
+      ),
+      ...(['absolute', 'fixed'] as const).map((pos) => positionedBar(pos)),
+    ]),
   }),
 }
 
 export const Elevations: Story = {
   render: () => ({
-    render: () =>
-      h(Flex, { flexDirection: 'column' }, () =>
-        ([0, 4, 8, 12, 16, 24] as const).map((elevation) =>
-          h(AppBar, { key: elevation, elevation, color: 'paper', mb: 1 }, () =>
-            barCaption(`elevation=${elevation}`)
-          )
-        )
-      ),
+    render: column(() =>
+      ([0, 4, 8, 12, 16, 24] as const).map((elevation) =>
+        barSample(elevation, { elevation, color: 'paper' }, `elevation=${elevation}`)
+      )
+    ),
   }),
 }
 
@@ -292,7 +299,8 @@ export const Frosted: Story = {
       h(
         AppBar,
         {
-          color: 'backdrop',
+          // The app bar's own translucent surface: `backdrop` is a scrim, dark in every theme.
+          color: 'appBar',
           blur: true,
           borderBottom: '1px solid rgba(0,0,0,0.1)',
           flexDirection: 'row',
@@ -307,7 +315,7 @@ export const Frosted: Story = {
           h(
             Typography,
             { variant: 'caption', color: 'secondary', m: 0 },
-            () => 'blur + color="backdrop"'
+            () => 'blur + color="appBar"'
           ),
         ]
       ),

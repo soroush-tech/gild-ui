@@ -1,0 +1,32 @@
+[
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/theme.d.ts",
+    "line": 1,
+    "id": "SEL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/theme.d.ts",
+    "line": 4,
+    "id": "SEL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/themes.ts",
+    "line": 6,
+    "id": "SEL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/themes.ts",
+    "line": 19,
+    "id": "SEL-001"
+  },
+  {
+    "step": "gild-ui-0.4.0",
+    "path": "src/useSwatch.ts",
+    "line": 10,
+    "id": "SEL-001"
+  }
+]

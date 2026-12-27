@@ -1,5 +1,5 @@
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { darkTheme as theme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { styled } from '../style/styled'

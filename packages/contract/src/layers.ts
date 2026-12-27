@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { pathsOf, type ImportTarget } from './importAliases'
 
 /** One guard of the layers of the packages, and what breaks it: one line each. */
 export interface LayerCheck {
@@ -45,11 +46,103 @@ const inside = (base: string, path: string): string | undefined => {
     : from.split(sep).join('/')
 }
 
-/** Each module a file names, with the file it points at when it is a relative path. */
+/** A tsconfig.json: its folder and its `paths`. */
+interface Tsconfig {
+  dir: string
+  paths: Record<string, string[]>
+}
+
+const tsconfigs = new Map<string, Tsconfig | undefined>()
+
+/** The tsconfig.json nearest to `dir`, in it or a folder above it, or `undefined` when there is none. */
+const tsconfigOf = (dir: string): Tsconfig | undefined => {
+  if (!tsconfigs.has(dir)) {
+    const file = join(dir, 'tsconfig.json')
+    const parent = dirname(dir)
+    let found: Tsconfig | undefined
+    if (existsSync(file)) {
+      found = { dir, paths: pathsOf(readFileSync(file, 'utf8')) }
+    } else if (parent !== dir) found = tsconfigOf(parent)
+    tsconfigs.set(dir, found)
+  }
+  return tsconfigs.get(dir)
+}
+
+/** A package.json: its folder and its `imports`. */
+interface PackageImports {
+  dir: string
+  imports: Record<string, ImportTarget>
+}
+
+const packageJsons = new Map<string, PackageImports | undefined>()
+
+/** The package.json nearest to `dir`, in it or a folder above it, or `undefined` when there is none. */
+const packageJsonOf = (dir: string): PackageImports | undefined => {
+  if (!packageJsons.has(dir)) {
+    const file = join(dir, 'package.json')
+    const parent = dirname(dir)
+    let found: PackageImports | undefined
+    if (existsSync(file)) {
+      const { imports } = JSON.parse(readFileSync(file, 'utf8')) as {
+        imports?: Record<string, ImportTarget>
+      }
+      found = { dir, imports: imports ?? {} }
+    } else if (parent !== dir) found = packageJsonOf(parent)
+    packageJsons.set(dir, found)
+  }
+  return packageJsons.get(dir)
+}
+
+/** Every path a target lists, in order: each of a list, and each condition's. */
+const targetPaths = (target: ImportTarget): string[] => {
+  if (target === null) return []
+  if (typeof target === 'string') return [target]
+  return (Array.isArray(target) ? target : Object.values(target)).flatMap(targetPaths)
+}
+
+/** The entry of `map` that `specifier` matches (a name, or a `prefix*`), and what its `*` stands for. */
+const matchOf = <T>(map: Record<string, T>, specifier: string): [T, string] | undefined => {
+  for (const [pattern, value] of Object.entries(map)) {
+    if (pattern === specifier) return [value, '']
+    const prefix = pattern.slice(0, -1)
+    if (pattern.endsWith('*') && specifier.startsWith(prefix))
+      return [value, specifier.slice(prefix.length)]
+  }
+  return undefined
+}
+
+/**
+ * The file an alias in `file` points at, as the checker and the bundlers read it, or `undefined` when
+ * it names none. An alias starts with `#` (the `imports` skill): it is read from the `paths` of the
+ * tsconfig.json nearest to it (`#contract/*`, `#overrides`), as tsc reads it, else from the `imports` of
+ * the nearest package.json (`#src/*`, `#root/*`). Of the paths an `imports` entry lists (one per
+ * extension for the checker, one for the bundlers), the first that exists, named as a relative import
+ * names it: without its extension, and a folder's `index` by the folder.
+ */
+export const aliasTarget = (file: string, specifier: string): string | undefined => {
+  if (!specifier.startsWith('#')) return undefined
+  const config = tsconfigOf(dirname(file))
+  const path = config === undefined ? undefined : matchOf(config.paths, specifier)
+  if (config !== undefined && path !== undefined) {
+    const [[target], star] = path
+    return resolve(config.dir, target.replace('*', star))
+  }
+  const pkg = packageJsonOf(dirname(file))
+  const entry = pkg === undefined ? undefined : matchOf(pkg.imports, specifier)
+  if (pkg === undefined || entry === undefined) return undefined
+  const [target, star] = entry
+  const paths = targetPaths(target).map((each) => resolve(pkg.dir, each.replace('*', star)))
+  const found = paths.find((candidate) => existsSync(candidate)) ?? paths.at(0)
+  return found?.replace(/(?:[\\/]index)?\.[cm]?[jt]sx?$/, '')
+}
+
+/** Each module a file names, with the file it points at when it is a relative path or an alias. */
 const importsOf = (file: string) =>
   specifiersOf(readFileSync(file, 'utf8')).map((specifier) => ({
     specifier,
-    target: specifier.startsWith('.') ? resolve(dirname(file), specifier) : undefined,
+    target: specifier.startsWith('.')
+      ? resolve(dirname(file), specifier)
+      : aliasTarget(file, specifier),
   }))
 
 /** The modules of a framework, or of a binding of the engine for one (the scoped package's or the umbrella's). */
@@ -61,49 +154,11 @@ const REACT =
   /^(?:react|react-dom|@types\/react(?:-dom)?|@gild-ui\/react(?:-[\w-]+)?|@umber-style\/react(?:-native)?)(?:\/|$)/
 
 /**
- * The modules of `packages/react/src` that `packages/react-native` may import, by path without the
- * extension, besides the types and contexts of every component (`REACT_SHARED`): the web's View, Flex
- * and Typography it compiles, the styling and theme modules its components are written with, and the
- * hooks and transition props its own components share with the web's. A new one is a decision,
- * written here.
- */
-export const REACT_NATIVE_IMPORTS: readonly string[] = [
-  'Fade/Fade',
-  'Flex',
-  'FormControl',
-  'FormControl/useFormControl',
-  'FormHelperText',
-  'Grow/Grow',
-  'NavTree/NavTree/NavTree',
-  'NumberInput/hooks/useHoldRepeat',
-  'NumberInput/hooks/useNumberInput',
-  'Pagination/hooks/usePagination',
-  'Select/hooks/useSelectPopover',
-  'Select/utils/getOptionsFromChildren',
-  'Slide/Slide',
-  'Snackbar/hooks/useAutoHide',
-  'Table/TableControl/TableControl',
-  'Table/hooks',
-  'Table/hooks/useTablePagination',
-  'Table/hooks/useTableSelection',
-  'Table/hooks/useTableSort',
-  'Typography',
-  'View',
-  'Zoom/Zoom',
-  'engine/configure',
-  'style/styled',
-  'styleEngine',
-  'theme/ThemeProvider',
-  'theme/hooks/useDefaultProps',
-  'utils/useTransition',
-]
-
-/**
- * The modules of `packages/react/src` that `packages/react-hybrid` may import at run time, by path without
- * the extension: React hooks and contexts that touch no DOM, no engine and no styling module, which the
- * hybrid's native build can carry (`hybridReactImports` holds each to it, and all it imports). Besides
- * them, the hybrid takes the `<Name>.types` of every component, type-only. A new one is a decision,
- * written here.
+ * The modules of `@gild-ui/react-core` that `packages/react-hybrid` may import at run time, by path
+ * without the extension: React hooks and contexts that touch no DOM, no engine and no styling module,
+ * which the hybrid's native build can carry (`hybridReactImports` holds each to it, and all it imports).
+ * Besides them, the hybrid takes the `<Name>.types` of every component, type-only. A new one is a
+ * decision, written here.
  */
 export const HYBRID_REACT_IMPORTS: readonly string[] = [
   // NumberInput's state, its parse and its steps: React and the shared logic alone (2026-12-08).
@@ -118,13 +173,11 @@ export const HYBRID_REACT_IMPORTS: readonly string[] = [
   'Table/hooks/useTableSort',
 ]
 
-/**
- * The types and the contexts of a component, at any depth of `packages/react/src`
- * (`Button/Button.types`, `Accordion/Accordion/Accordion.types`, `Form/FormContext`): React Native
- * shares every one, as its components take the web's props, slots and owner state, and its families
- * the web's context.
- */
-export const REACT_SHARED = /(?:^|\/)[A-Z]\w*(?:\.types|Context)$/
+/** The React code the React packages share, which the hybrid takes by name (`@gild-ui/react-core/<module>`). */
+const REACT_CORE = '@gild-ui/react-core/'
+
+/** The React package by its name, which the package it builds on may not name. */
+const REACT_PACKAGE = /^@gild-ui\/react(?:\/|$)/
 
 /** The packages whose React may not name React: their sources, tests, configuration, built files and manifest. */
 export const WITHOUT_REACT: readonly string[] = ['vue', 'vue-markdown']
@@ -178,26 +231,30 @@ export const withoutReact = (packagesDir: string): LayerCheck => ({
 })
 
 /**
- * No package imports the sources of `@gild-ui/react` (`packages/react/src`) but React Native, and it
- * only the types and contexts of a component (`REACT_SHARED`) and the modules of `REACT_NATIVE_IMPORTS`; no package
- * imports the files of `@gild-ui/react-markdown` (the markdown of the other platforms takes the parsing
- * from `@gild-ui/shared`). Built files are not
+ * No package imports the sources of `@gild-ui/react` (`packages/react/src`): the code the React packages
+ * share is `@gild-ui/react-core`'s, which they import by name, and which names no `@gild-ui/react`.
+ * The hybrid imports of it at run time only the modules of `HYBRID_REACT_IMPORTS` (and the
+ * `<Name>.types` of a component, type-only). No package imports the files of `@gild-ui/react-markdown`
+ * (the markdown of the other platforms takes the parsing from `@gild-ui/shared`). Built files are not
  * read, nor this package, whose tests write such imports as the data they check.
  */
 export const reactSources = (packagesDir: string): LayerCheck => {
   const reactSrc = join(packagesDir, 'react', 'src')
   const reactMarkdown = join(packagesDir, 'react-markdown')
-  const allowed = (name: string, target: string, isTypeOnly: boolean): boolean => {
-    const module = inside(reactSrc, target)
-    if (module !== undefined) {
-      const path = module.replace(/(?:\/index)?\.[cm]?[jt]sx?$/, '')
-      if (name === 'react-hybrid')
-        return HYBRID_REACT_IMPORTS.includes(path) || (isTypeOnly && path.endsWith('.types'))
-      return (
-        name === 'react-native' && (REACT_NATIVE_IMPORTS.includes(path) || REACT_SHARED.test(path))
-      )
+  const allowed = (
+    name: string,
+    specifier: string,
+    target: string | undefined,
+    isTypeOnly: boolean
+  ): boolean => {
+    if (target !== undefined) {
+      if (inside(reactSrc, target) !== undefined) return false
+      return inside(reactMarkdown, target) === undefined || name === 'react-markdown'
     }
-    return inside(reactMarkdown, target) === undefined || name === 'react-markdown'
+    if (name === 'react-core') return !REACT_PACKAGE.test(specifier)
+    if (name !== 'react-hybrid' || !specifier.startsWith(REACT_CORE)) return true
+    const module = specifier.slice(REACT_CORE.length)
+    return HYBRID_REACT_IMPORTS.includes(module) || (isTypeOnly && module.endsWith('.types'))
   }
   return {
     name: 'react-sources',
@@ -208,8 +265,7 @@ export const reactSources = (packagesDir: string): LayerCheck => {
           const typeOnly = typeOnlyOf(readFileSync(file, 'utf8'))
           return importsOf(file)
             .filter(
-              ({ specifier, target }) =>
-                target !== undefined && !allowed(name, target, typeOnly.has(specifier))
+              ({ specifier, target }) => !allowed(name, specifier, target, typeOnly.has(specifier))
             )
             .map(({ specifier }) => `${inside(packagesDir, file)} imports ${specifier}`)
         })
@@ -242,7 +298,7 @@ const DOM_OR_ENGINE = /^(?:react-dom|umber-style|@umber-style\/)(?:\/|$)/
 const WEB_STYLING = /^(?:styleEngine|style\/.*)$/
 const BROWSER_GLOBAL = /\b(?:document|window)\b/
 
-/** The file a module path of `packages/react/src` names: itself with an extension, or its `index`. */
+/** The file a module path of `packages/react-core/src` names: itself with an extension, or its `index`. */
 const fileOf = (path: string): string | undefined =>
   ['.ts', '.tsx', '/index.ts', '/index.tsx']
     .map((ending) => `${path}${ending}`)
@@ -251,33 +307,35 @@ const fileOf = (path: string): string | undefined =>
 /**
  * Each module of `HYBRID_REACT_IMPORTS` (in `allowed`, for the tests), and everything it imports at run
  * time, reaches no DOM and no engine: no `react-dom`, no `document` or `window`, no `styleEngine` or
- * `style/*` of the web, no package of the engine. Otherwise the web's binding would end up in the
- * hybrid's native build.
+ * `style/*` of `@gild-ui/react-core`, no package of the engine. Otherwise a binding would end up in the
+ * hybrid's builds.
  */
 export const hybridReactImports = (
   packagesDir: string,
   allowed: readonly string[] = HYBRID_REACT_IMPORTS
 ): LayerCheck => {
-  const reactSrc = join(packagesDir, 'react', 'src')
+  const coreSrc = join(packagesDir, 'react-core', 'src')
   const seen = new Set<string>()
   const problemsOf = (module: string): string[] => {
-    const file = fileOf(join(reactSrc, module))
-    if (file === undefined) return [`react/src/${module} is not a module`]
+    const file = fileOf(join(coreSrc, module))
+    if (file === undefined) return [`react-core/src/${module} is not a module`]
     if (seen.has(file)) return []
     seen.add(file)
     const text = readFileSync(file, 'utf8')
     const typeOnly = typeOnlyOf(text)
-    const own = BROWSER_GLOBAL.test(text) ? [`react/src/${module} reads the browser`] : []
+    const own = BROWSER_GLOBAL.test(text) ? [`react-core/src/${module} reads the browser`] : []
     return [
       ...own,
       ...importsOf(file)
         .filter(({ specifier }) => !typeOnly.has(specifier))
         .flatMap(({ specifier, target }) => {
           if (target === undefined)
-            return DOM_OR_ENGINE.test(specifier) ? [`react/src/${module} imports ${specifier}`] : []
-          const reached = inside(reactSrc, target)
+            return DOM_OR_ENGINE.test(specifier)
+              ? [`react-core/src/${module} imports ${specifier}`]
+              : []
+          const reached = inside(coreSrc, target)
           if (reached === undefined || WEB_STYLING.test(reached))
-            return [`react/src/${module} imports ${specifier}`]
+            return [`react-core/src/${module} imports ${specifier}`]
           return problemsOf(reached)
         }),
     ]
@@ -374,15 +432,96 @@ export const hybridBuilds = (packagesDir: string): LayerCheck => ({
   }),
 })
 
-/** No built package imports `@gild-ui/shared`, or its map `#theme-components`: they are compiled in. */
-export const sharedBundled = (packagesDir: string): LayerCheck => ({
-  name: 'shared-bundled',
-  problems: readdirSync(packagesDir).flatMap((name) =>
-    codeFiles(join(packagesDir, name, 'dist')).flatMap((file) =>
-      specifiersOf(readFileSync(file, 'utf8'))
-        .filter((specifier) => /^(?:@gild-ui\/shared(?:\/|$)|#theme-components$)/.test(specifier))
-        .map((specifier) => `${inside(packagesDir, file)} imports ${specifier}`)
-    )
+/**
+ * The published packages of the family that only its own packages import, never an app: their code is
+ * installed once, as a dependency of each package that uses it, and their types are compiled into the
+ * declarations of each, where the platform's own forms (`#theme-components`) apply.
+ */
+export const INTERNALS: readonly string[] = ['@gild-ui/shared', '@gild-ui/react-core']
+
+/** A declaration file of `dist`: what the types of an internal package are compiled into. */
+const DECLARATION = /\.d\.[cm]?ts$/
+
+/**
+ * The built packages take each package of `INTERNALS` as a dependency: their code imports it by name
+ * and their `package.json` lists it in `dependencies`; their declarations do not name it, as its
+ * types are compiled in; and no built file names the map `#theme-components`.
+ */
+export const internalsDependency = (packagesDir: string): LayerCheck => ({
+  name: 'internals-dependency',
+  problems: readdirSync(packagesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap(({ name }) => {
+      const files = codeFiles(join(packagesDir, name, 'dist'))
+      if (!files.length) return []
+      const { dependencies = {} } = JSON.parse(
+        readFileSync(join(packagesDir, name, 'package.json'), 'utf8')
+      ) as { dependencies?: Record<string, string> }
+      return files.flatMap((file) => {
+        const path = inside(packagesDir, file)
+        return specifiersOf(readFileSync(file, 'utf8')).flatMap((specifier) => {
+          if (specifier === '#theme-components') return [`${path} imports ${specifier}`]
+          const internal = INTERNALS.find(
+            (each) => specifier === each || specifier.startsWith(`${each}/`)
+          )
+          if (internal === undefined) return []
+          if (DECLARATION.test(file)) return [`${path} names ${specifier}: compile its types in`]
+          return internal in dependencies
+            ? []
+            : [`${path} imports ${specifier}, not in the dependencies of ${name}`]
+        })
+      })
+    }),
+})
+
+/**
+ * The packages of a phone, whose builds a bundle of the web runs too: Expo's, over react-native-web,
+ * which sets no `react-native` condition.
+ */
+export const PHONE_PACKAGES: readonly string[] = ['react-native', 'react-native-markdown']
+
+/** A module of the family by its name: the package's folder in `packages/`, and the subpath. */
+const FAMILY_MODULE = /^@gild-ui\/([^/]+)(\/.*)?$/
+
+/** Whether a target of `exports` picks a file by the `react-native` condition, at any depth (a list's too). */
+const picksByPhone = (target: ImportTarget): boolean =>
+  target !== null &&
+  typeof target === 'object' &&
+  ('react-native' in target || Object.values(target).some(picksByPhone))
+
+/**
+ * The built code of each package of `PHONE_PACKAGES` reaches a package of the family by an entry it
+ * publishes with no `react-native` condition: a bundle of the web sets none, and would take the web's
+ * build of `@gild-ui/react-core/<entry>`, whose phone's build is `@gild-ui/react-core/native/<entry>`.
+ */
+export const phoneBuilds = (packagesDir: string): LayerCheck => ({
+  name: 'phone-builds',
+  problems: PHONE_PACKAGES.flatMap((name) =>
+    codeFiles(join(packagesDir, name, 'dist'))
+      .filter((file) => !DECLARATION.test(file))
+      .flatMap((file) => {
+        const path = inside(packagesDir, file)
+        return specifiersOf(readFileSync(file, 'utf8')).flatMap((specifier) => {
+          const module = FAMILY_MODULE.exec(specifier)
+          if (module === null) return []
+          const [, folder, subpath = ''] = module
+          const manifest = join(packagesDir, folder, 'package.json')
+          if (!existsSync(manifest))
+            return [`${path} imports ${specifier}, not a package of packages/`]
+          const { exports = {}, publishConfig } = JSON.parse(readFileSync(manifest, 'utf8')) as {
+            exports?: Record<string, ImportTarget>
+            publishConfig?: { exports?: Record<string, ImportTarget> }
+          }
+          const entry = matchOf(publishConfig?.exports ?? exports, `.${subpath}`)
+          if (entry === undefined || entry[0] === null)
+            return [`${path} imports ${specifier}, which is not published`]
+          return picksByPhone(entry[0])
+            ? [
+                `${path} imports ${specifier}, which a bundle of the web resolves to the web's build`,
+              ]
+            : []
+        })
+      })
   ),
 })
 
@@ -391,8 +530,9 @@ export const checkLayers = (packagesDir: string): LayerCheck[] => [
   sharedIsNeutral(packagesDir),
   withoutReact(packagesDir),
   reactSources(packagesDir),
-  sharedBundled(packagesDir),
+  internalsDependency(packagesDir),
   hybridReactImports(packagesDir),
   hybridSources(packagesDir),
   hybridBuilds(packagesDir),
+  phoneBuilds(packagesDir),
 ]

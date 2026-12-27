@@ -1,3 +1,4 @@
+import type { PressableProps } from 'react-native'
 import { useCallback, useEffect, useId, useState, type SyntheticEvent } from 'react'
 import { ScrollView } from 'react-native'
 import { at, state as pressState } from '@umber-style/react-native'
@@ -22,15 +23,18 @@ import {
 import type { AutocompleteValue, AutocompleteVariant } from '@gild-ui/shared/props/Autocomplete'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useFormControl } from '../../../react/src/FormControl'
-import type { AutocompleteProps } from '../../../react/src/Autocomplete/Autocomplete.types'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import type { AutocompleteProps } from '@gild-ui/react-core/Autocomplete/Autocomplete.types'
 import { Chip } from '../Chip'
 import { Icon } from '../Icon'
 import { Portal } from '../Portal'
 import { nativeShadow } from '../Paper/elevation'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 // The phone's Autocomplete, over the same props as the web's: a frame (a `View`) around the chips of a
 // multiple field, the platform's `TextInput` and its two controls, and the list drawn into the app's
@@ -111,7 +115,7 @@ const AutocompleteRoot = styled('div', {
       alignItems: 'center',
       gap: theme.space[1],
       minWidth: themeDefault(theme, 'inputMinWidth', '12rem'),
-      backgroundColor: theme.background[themeDefault(theme, 'inputBg', 'terminal')],
+      backgroundColor: getInputPaper(theme),
       ...borders[variant],
       ...((variant === 'default' || variant === 'outlined') && borderRadius
         ? { borderRadius: theme.radii[borderRadius] }
@@ -162,10 +166,12 @@ const AutocompleteInput = styled('input', {
   }
 })
 
+// A fingertip wide, a box round the glyph that draws nothing, so the clear and the pop-up indicator side
+// by side never take each other's presses; their `hitSlop` makes each a fingertip tall.
 const indicatorStyles = ({ theme }: { theme: StyleTheme }) => ({
   alignItems: 'center' as const,
   justifyContent: 'center' as const,
-  width: theme.icon.lg,
+  width: TOUCH_TARGET,
   height: theme.icon.lg,
   borderRadius: 999,
   opacity: 0.8,
@@ -176,27 +182,24 @@ const AutocompleteClear = styled('button', {
   name: 'Autocomplete',
   slot: 'clearIndicator',
   label: 'AutocompleteClearIndicator',
-})(indicatorStyles)
+})<Pick<PressableProps, 'hitSlop'>>(indicatorStyles)
 
 const AutocompletePopupIndicator = styled('button', {
   name: 'Autocomplete',
   slot: 'popupIndicator',
   label: 'AutocompletePopupIndicator',
-})(indicatorStyles)
+})<Pick<PressableProps, 'hitSlop'>>(indicatorStyles)
 
 // Over the whole of the host, letting a touch through where the list is not.
 const AutocompleteLayer = styled('div', {
   label: 'AutocompleteLayer',
   shouldForwardProp: createShouldForwardProp(['layer']),
-})<{ layer: keyof Theme['zOrder']; onLayout: () => void }>(({ theme, layer }) => ({
-  position: 'absolute' as const,
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-  zIndex: theme.zOrder[layer],
-  pointerEvents: 'box-none' as const,
-}))
+})<{ layer: keyof Theme['zOrder']; onLayout: () => void }>(
+  // The touch rule in the object style: react-native-web draws `box-none` from a style it compiles,
+  // and drops it from one a function gives.
+  { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'box-none' },
+  ({ theme, layer }) => ({ zIndex: theme.zOrder[layer] })
+)
 
 const AutocompletePopup = styled('div', {
   name: 'Autocomplete',
@@ -222,18 +225,25 @@ const AutocompletePopup = styled('div', {
       : { top: placement.top, left: placement.left, minWidth: placement.width }),
     // The web's 16rem.
     maxHeight: 256,
-    overflow: 'hidden' as const,
+    // It draws the shadow, so it does not cut off its list: iOS draws no shadow outside a view that
+    // clips. The list cuts itself off to the same corners.
     borderRadius: getSurfaceRadius(theme, borderRadius),
     backgroundColor: theme.background[bg ?? 'modal'],
     ...nativeShadow(theme, 8),
   })
 )
 
+// The list, cut off to the corners of the popup around it.
 const AutocompleteListbox = styled(ScrollView, {
   name: 'Autocomplete',
   slot: 'listbox',
   label: 'AutocompleteListbox',
-})({ flexGrow: 0 })
+  shouldForwardProp: createShouldForwardProp(['borderRadius']),
+})(({ theme, borderRadius }: { theme: StyleTheme; borderRadius?: keyof Theme['radii'] }) => ({
+  flexGrow: 0,
+  overflow: 'hidden' as const,
+  borderRadius: getSurfaceRadius(theme, borderRadius),
+}))
 
 const AutocompleteGroup = styled('div', {
   name: 'Autocomplete',
@@ -351,7 +361,8 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
   // The `data-*` and `aria-*` attributes go to the field, the one the user types in; the style props,
   // `style` and `className` to the frame.
   const [attributes, spaceProps] = splitAttributes(rest)
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
+  const indicatorSlop = touchSlop(TOUCH_TARGET, lengthInPoints(theme.icon.lg))
   const dp = useDefaultProps('Autocomplete')
   const fc = useFormControl({
     id,
@@ -570,6 +581,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
           <AutocompleteClear
             {...mergeOverrides(slotProps?.clearIndicator)}
             aria-label={settings.clearLabel}
+            hitSlop={indicatorSlop}
             onClick={(event: SyntheticEvent) => state.clear(event)}
           >
             <Icon name="close" size={fc.size} color={fc.textColor} />
@@ -579,6 +591,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
           {...mergeOverrides(slotProps?.popupIndicator)}
           {...autocompleteIndicatorLabel(isShown, settings.closeLabel, settings.openLabel)}
           disabled={fc.disabled}
+          hitSlop={indicatorSlop}
           onClick={state.toggle}
         >
           <Icon
@@ -604,6 +617,7 @@ export function Autocomplete<T = string, Multiple extends boolean | undefined = 
             >
               <AutocompleteListbox
                 {...mergeOverrides(slotProps?.listbox)}
+                borderRadius={settings.borderRadius}
                 // A phone has no listbox role: its options are a list.
                 role="list"
                 aria-multiselectable={multiple === true ? true : undefined}

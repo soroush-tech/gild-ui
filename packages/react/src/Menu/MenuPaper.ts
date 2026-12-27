@@ -1,6 +1,6 @@
 'use client'
 
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { keep } from '@umber-style/rtl'
 import {
   menuPaperElevation,

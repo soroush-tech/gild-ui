@@ -35,7 +35,7 @@ those elements.
 - Each step is the platform's pressable, named by `getLabelText` (`aria-label`): the whole star, or its halves
   at a `precision` of `0.5`. Right to left they turn around with the row.
 - A phone has no hover: `onChangeActive` tells the step under the finger while it is down (`-1` when it
-  lifts), and that star grows, as the web's hovered one does. A hardware keyboard's focus on a step shows
+  lifts), and that star grows over 200 ms (by the motion driver), as the web's hovered one does. A hardware keyboard's focus on a step shows
   it, as the web's focused radio does.
 - `onChange` gets the press event, or the screen reader's action, and the rating (`null` when cleared).
 - A read-only rating is one image (`role="img"`) named by its rating; a disabled one is faded, and its steps

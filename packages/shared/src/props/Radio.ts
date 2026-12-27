@@ -17,9 +17,12 @@ export interface RadioOwnProps extends SpaceProps {
   checked?: boolean
   /** Disables the radio. */
   disabled?: boolean
-  /** Stroke/fill color. `'default'` resolves to `theme.text.secondary`. Default: `'default'`. */
+  /**
+   * The palette color of a chosen radio: its ring and its dot in its `main`. Unchecked, the ring is
+   * `theme.control.track`. Default: `'default'`.
+   */
   color?: RadioColor
-  /** Text color of the label, resolves against `theme.text`. Default: the control's `FormControl` or `Form` `textColor`, else the control's color. */
+  /** Text color of the label, resolves against `theme.text`. Default: the control's `FormControl` or `Form` `textColor`, else the text around it. */
   textColor?: keyof Theme['text']
   /** Icon size. Default: `'medium'`. */
   size?: RadioSize
@@ -33,8 +36,10 @@ export interface RadioOwnProps extends SpaceProps {
   value?: RadioValue
 }
 
-/** The resolved props Radio's styled elements receive - what `ownerState` exposes. */
-export type RadioOwnerState = Record<string, unknown>
+/** The defaults a theme may set for every `Radio`. */
+export interface RadioOwnerState {
+  color?: RadioColor
+}
 
 /** The slots of Radio a theme can style with `styleOverrides`. */
 export type RadioSlot = 'root' | 'input' | 'icon' | 'label'

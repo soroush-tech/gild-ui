@@ -24,6 +24,9 @@ import { NumberInput } from '@gild-ui/react/NumberInput'
 />
 ```
 
+The field sits on `theme.control.paper`, the paper of the form inputs (or the surface the theme's
+`defaults.inputBg` names), in every variant.
+
 ## Props
 
 | Prop                                        | Type                                                                | Default                             | Description                                                                                                                                                                                    |

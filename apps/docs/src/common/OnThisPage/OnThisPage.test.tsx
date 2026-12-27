@@ -4,8 +4,8 @@ import { renderToString } from 'react-dom/server'
 import type { ReactNode } from 'react'
 import type { PageContext as VikePageContext } from 'vike/types'
 import { ThemeProvider } from '@gild-ui/react'
-import { PageContext } from 'src/common/PageContext'
-import { dark } from 'src/theme/themes'
+import { PageContext } from '#src/common/PageContext'
+import { dark } from '#src/theme/themes'
 import { OnThisPage } from './OnThisPage'
 
 const renderToc = (content: ReactNode, urlPathname = '/react/Button/') =>

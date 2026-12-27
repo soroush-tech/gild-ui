@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { act, screen } from '@testing-library/react'
 import type { ComponentType, ReactElement } from 'react'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import type { TransitionProps } from '../useTransition'
+import type { TransitionProps } from '@gild-ui/react-core/utils/useTransition'
 import { renderWithTheme } from './renderWithTheme'
 
 type Style = Record<string, string>

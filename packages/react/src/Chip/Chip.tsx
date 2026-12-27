@@ -2,9 +2,9 @@
 
 import type { KeyboardEvent } from 'react'
 import { space } from '@soroush.tech/styled-system'
-import { styled } from '../style/styled'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   chipAvatarStyles,
   chipBodyShouldForwardProp,
@@ -18,7 +18,7 @@ import {
   resolveChip,
   type ChipStyleProps,
 } from '@gild-ui/shared/styles/Chip'
-import type { ChipProps } from './Chip.types'
+import type { ChipProps } from '@gild-ui/react-core/Chip/Chip.types'
 import { Icon } from '../Icon'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 

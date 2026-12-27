@@ -1,2 +1,2 @@
 export * from './Tab'
-export * from './Tab.types'
+export type * from '@gild-ui/react-core/Tabs/Tab/Tab.types'

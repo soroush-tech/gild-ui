@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { call, hostsOf } from '../../../react-native/vitest.react-native'
-import { overlay } from '../../test/overlay'
-import { platform } from '../../test/platform'
+import { call, hostsOf, painted } from '#react-native-stand-in'
+import { overlay } from '#root/test/overlay'
+import { platform } from '#root/test/platform'
 import { StyleSheet } from '..'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
@@ -252,6 +252,17 @@ describe('Autocomplete', () => {
     const onChange = vi.fn()
     const { rerender } = mount(field({ clearLabel: 'Clear', defaultValue: 'Oslo', onChange }))
     expect(attribute('clear', 'aria-label')).toBe('Clear')
+    // On a phone the clear and the arrow are each a box a fingertip wide round the glyph, and a
+    // fingertip tall.
+    for (const id of ['clear', 'arrow']) {
+      platform.select({
+        web: () => {},
+        native: () => expect(platform.painted(id)).toMatchObject({ width: 44, height: 24 }),
+      })()
+      expect(platform.pressArea(id, platform.select({ web: 24, native: 44 }), 24)).toEqual(
+        platform.select({ web: { width: 24, height: 24 }, native: { width: 44, height: 44 } })
+      )
+    }
     platform.press('clear')
     expect(onChange.mock.calls[0].slice(1)).toEqual([null, 'clear'])
     expect(valueOf()).toBe('')
@@ -330,6 +341,19 @@ describe('Autocomplete', () => {
       zIndex: darkTheme.zOrder.modal,
       backgroundColor: hex(darkTheme.background.modal),
     })
+    // iOS draws no shadow outside a view that cuts off its content: a phone's popup draws the shadow and
+    // does not clip, and the list cuts itself off to its corners. The web's popup clips, as before.
+    platform.select({
+      web: () => expect(platform.painted('popup').overflow).toBe('hidden'),
+      native: () => {
+        const popup = hostsOf('View').findLast((props) => painted(props).elevation === 8)!
+        expect(painted(popup).overflow).toBeUndefined()
+        expect(platform.painted('listbox')).toMatchObject({
+          overflow: 'hidden',
+          borderRadius: painted(popup).borderRadius,
+        })
+      },
+    })()
     overlay.setRtl()
     overlay.layOut('popup', sizes)
     expect(overlay.placedAt('popup')).toMatchObject({ top: 132, left: 90 })

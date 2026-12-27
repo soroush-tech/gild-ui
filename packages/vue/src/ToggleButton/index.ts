@@ -1,3 +1,4 @@
+import '../bridge'
 export * from './ToggleButton'
 export * from './ToggleButton.types'
 export * from './ToggleButtonGroup'

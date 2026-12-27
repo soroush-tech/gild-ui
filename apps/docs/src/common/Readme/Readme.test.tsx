@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from 'src/test/utils/wrapper'
+import { renderWithTheme } from '#src/test/utils/wrapper'
 import { Readme } from './Readme'
 
 const VIEW = 'packages/react/src/View/README.md'

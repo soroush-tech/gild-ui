@@ -1,10 +1,10 @@
 // Writes what the component folders say about `theme.components`, from their `<Name>.types.ts`
-// files (each exports `<Name>ThemeConfig`, built from `ComponentConfig<OwnerState, Slot>`):
+// files in `@gild-ui/react-core` (each exports `<Name>ThemeConfig`, built from `ComponentConfig<OwnerState, Slot>`):
 //
 // - ../shared/src/theme/platformComponents.ts: `PlatformThemeComponents`, one optional key per
 //   component whose `<Name>ThemeConfig` is the same on every platform (`props/<Name>` of
 //   `@gild-ui/shared`), which the `ThemeComponents` of each platform package extends;
-// - src/theme/components.ts: the plain `ThemeComponents` interface: that one, and a key for each
+// - ../react-core/src/theme/components.ts: the plain `ThemeComponents` interface: that one, and a key for each
 //   component whose config is this platform's own (generic in the platform's node);
 // - ../core/src/catalog/themeComponents.ts: each component's slot names and owner-state fields, the
 //   data the catalog carries and the development validator reads.
@@ -20,7 +20,8 @@ import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const src = join(root, 'src')
+// The props of the components, and so their `<Name>.types.ts`, live in `@gild-ui/react-core`.
+const src = join(root, '..', 'react-core', 'src')
 const sharedSrc = join(root, '..', 'shared', 'src')
 const target = join(src, 'theme', 'components.ts')
 const sharedTarget = join(sharedSrc, 'theme', 'platformComponents.ts')
@@ -123,7 +124,7 @@ const quote = (name) => `'${name}'`
 const keysOf = (list) => list.map(({ key }) => `  ${key}?: ${key}ThemeConfig`).join('\n')
 const list = (names) => `[${names.map(quote).join(', ')}]`
 
-/** The text of src/theme/components.ts, from the component folders. */
+/** The text of react-core's src/theme/components.ts, from the component folders. */
 export const generate = () => {
   const imports = own.map(({ file, key }) => {
     const path = relative(dirname(target), file).split(sep).join('/').replace(/\.ts$/, '')

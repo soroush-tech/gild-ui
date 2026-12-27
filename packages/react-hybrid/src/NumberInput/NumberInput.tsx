@@ -14,6 +14,8 @@ import { themeDefault } from '@gild-ui/core/theme'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { resolveNumberInput } from '@gild-ui/shared/logic/NumberInput'
 import type { Theme } from '@gild-ui/shared/theme/themes'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
 import {
   getNumberInputMode,
   getNumberInputSpinIcon,
@@ -57,8 +59,8 @@ import {
   type NumberInputToneProps,
 } from './NumberInput.styles'
 import { useHoldRepeat } from './useHoldRepeat'
-import { useNumberInput } from '../../../react/src/NumberInput/hooks/useNumberInput'
-import type { NumberInputProps } from '../../../react/src/NumberInput/NumberInput.types'
+import { useNumberInput } from '@gild-ui/react-core/NumberInput/hooks/useNumberInput'
+import type { NumberInputProps } from '@gild-ui/react-core/NumberInput/NumberInput.types'
 
 // The frame: the visible box with the border, which a phone tells of the field's focus (`focused`).
 const NumberInputRoot = styled(BaseView, {
@@ -163,11 +165,21 @@ function SpinButton({
     if (isDisabled) stop()
   }, [isDisabled, stop])
   const Button = direction === 1 ? NumberInputIncrement : NumberInputDecrement
+  // On a phone, pressed over a fingertip each way: across its width, and down its height, which holds a
+  // glyph no smaller than the theme's least. Side by side, each grows round it; stacked, each grows away
+  // from the other, so neither takes the other's presses.
+  const theme = useTheme()
+  const glyph = lengthInPoints(theme.icon.sm)
+  const across = touchSlop(lengthInPoints(isSide ? theme.space[5] : theme.icon.lg), glyph)
+  const away = TOUCH_TARGET - glyph
+  const isUp = direction === 1
+  const hitSlop = isSide ? across : { ...across, top: isUp ? away : 0, bottom: isUp ? 0 : away }
   return (
     <Button
       {...mergeOverrides(slot)}
       {...keepFocusProps}
       focusable={false}
+      hitSlop={hitSlop}
       aria-label={label}
       disabled={isDisabled}
       isDisabled={isDisabled}

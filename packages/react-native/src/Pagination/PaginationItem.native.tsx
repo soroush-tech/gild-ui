@@ -1,9 +1,12 @@
+import type { PressableProps } from 'react-native'
 import { alpha, at, state } from '@umber-style/react-native'
 import { dir } from '@umber-style/rtl'
 import { get, space } from '@soroush.tech/styled-system'
 import { themeDefault } from '@gild-ui/core/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { Icon } from '../Icon'
 import { isPaginationEllipsis } from '@gild-ui/shared/styles/Pagination'
 import {
@@ -14,7 +17,7 @@ import {
 } from '@gild-ui/shared/styles/PaginationItem'
 import type { PaginationItemSize } from '@gild-ui/shared/props/PaginationItem'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { PaginationItemProps } from '../../../react/src/Pagination/PaginationItem/PaginationItem.types'
+import type { PaginationItemProps } from '@gild-ui/react-core/Pagination/PaginationItem/PaginationItem.types'
 
 // The phone's PaginationItem, over the same props as the web's: a platform `Pressable`, a button to
 // the screen reader, with the page's text in it or the glyph of a control, and an ellipsis as a text
@@ -46,7 +49,8 @@ const sideOf = (size: PaginationItemSize) => SIDES[size] ?? SIDES.md
 const isViewProp = (prop: string) => paginationItemShouldForwardProp(prop) && prop !== 'color'
 
 // The selected page is told to the screen reader in the platform's state of the element.
-type ItemRootProps = Omit<ItemStyleProps, 'theme'> & { accessibilityState?: { selected: boolean } }
+type ItemRootProps = Omit<ItemStyleProps, 'theme'> &
+  Pick<PressableProps, 'hitSlop'> & { accessibilityState?: { selected: boolean } }
 
 const ItemRoot = styled('button', {
   name: 'PaginationItem',
@@ -143,6 +147,7 @@ export function PaginationItem({
   slotProps,
   ...rest
 }: Readonly<PaginationItemProps>) {
+  const theme = useTheme()
   if (isPaginationEllipsis(type)) {
     const { onClick: _onClick, ...ellipsisRest } = rest
     return (
@@ -156,11 +161,15 @@ export function PaginationItem({
     )
   }
   const look = { isSelected, color, variant, shape, size }
+  // A fingertip tall: the press is felt above and below it. Not wider than it is drawn - the pages of a
+  // row sit a hairline apart, and a wider area would take the presses of the next one.
+  const side = sideOf(size ?? themeDefault(theme, 'size', 'md'))
   return (
     <ItemRoot
       role="button"
       {...look}
       disabled={disabled}
+      hitSlop={touchSlop(TOUCH_TARGET, side)}
       accessibilityState={{ selected: isSelected }}
       {...rest}
       {...mergeOverrides(slotProps?.root, { style, className })}

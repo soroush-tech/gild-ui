@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import type { TabValue } from '../TabsContext'
+import type { TabValue } from '@gild-ui/react-core/Tabs/TabsContext'
 import { isSameTabs, measureTabsOverflow } from '@gild-ui/shared/dom/tabs'
 
 /**

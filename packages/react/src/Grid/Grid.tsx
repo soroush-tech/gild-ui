@@ -1,8 +1,8 @@
-import { styled } from '../style/styled'
-import type { StrictStyled } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { StrictStyled } from '@gild-ui/react-core/style/overrides'
 import { gridShouldForwardProp, gridStyles, gridSystemProps } from '@gild-ui/shared/styles/Grid'
-import { View } from '../View'
-import type { GridProps } from './Grid.types'
+import { View } from '@gild-ui/react-core/View'
+import type { GridProps } from '@gild-ui/react-core/Grid/Grid.types'
 
 const GridRoot = styled(View, {
   name: 'Grid',

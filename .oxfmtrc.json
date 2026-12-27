@@ -14,6 +14,8 @@
     "packages/cli/templates/*/js/**",
     "packages/cli/src/migrate/steps/*/fixtures/**",
     "packages/cli/src/migrate/steps/*/inventory/**",
-    "packages/cli/templates/**/README.md"
+    "packages/cli/templates/**/README.md",
+    "packages/cli/fixtures/**",
+    "packages/cli/type-tests/init-next/**"
   ]
 }

@@ -1,15 +1,16 @@
 import { render } from '@testing-library/react'
 import { resetForTests } from 'umber-style/testing'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
-import { animated as testDriver } from '../../test/animated'
-import { platform } from '../../test/platform'
-import { probe } from '../../test/probe'
+import { animated as testDriver } from '#root/test/animated'
+import { platform } from '#root/test/platform'
+import { probe } from '#root/test/probe'
 import { animated } from '../animated'
 import { Global } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { useTheme } from '../useTheme'
+import { BaseView } from '../base'
+import { styled } from '../style/styled'
 import { configure, globalStyles, rtl } from '.'
-import { platformTheme } from './platformTheme'
 
 describe('configure', () => {
   it('takes no options while the app registers no themes', () => {
@@ -31,6 +32,30 @@ describe('configure', () => {
     })()
   })
 
+  it('gives the engine the input memo on both platforms: the second element with the same props calls no style function with it on', () => {
+    const callsWith = (hasInputMemo?: boolean) => {
+      resetForTests()
+      configure({ serverTheme: darkTheme, hasInputMemo })
+      // A phone's memo never answers in development (it only checks the functions): a production build.
+      vi.stubEnv('NODE_ENV', 'production')
+      const style = vi.fn(({ tone }: { tone: string }) => ({ color: tone }))
+      const Box = styled(BaseView, { shouldForwardProp: (prop) => prop !== 'tone' })<{
+        tone: string
+      }>(style)
+      render(
+        <>
+          <Box tone="red" />
+          <Box tone="red" />
+        </>
+      )
+      vi.unstubAllEnvs()
+      return style.mock.calls.length
+    }
+    // The second element, with the props of the first, calls none of them with the memo on.
+    expect(callsWith(false) - callsWith(true)).toBe(1)
+    expect(callsWith()).toBe(callsWith(false))
+  })
+
   it('gives what has no provider the theme it was given, with lengths as numbers on a phone', () => {
     const theme = probe(useTheme)
     const { Probe } = theme
@@ -38,10 +63,9 @@ describe('configure', () => {
     configure({ serverTheme: lightTheme })
     render(<Probe />)
     expect(theme.last()?.name).toBe('light')
-    // The theme is typed as the web's: a phone's lengths are numbers.
-    expect(theme.last()?.letterSpacings.wide).toBe(
-      platform.select<unknown>({ web: '0.05em', native: 0.8 })
-    )
+    // The theme is typed as the web's: a phone's lengths are numbers, and a length in em is its text,
+    // which a styled component reads against its font size.
+    expect(theme.last()?.letterSpacings.wide).toBe('0.05em')
     expect(theme.last()?.space[2]).toBe(platform.select<unknown>({ web: '16px', native: 16 }))
   })
 })
@@ -72,20 +96,16 @@ describe('the served theme', () => {
 })
 
 describe('the platform', () => {
-  it('reads a letter spacing in points on a phone', () => {
-    expect(platformTheme(darkTheme).letterSpacings.wide).toBe(
-      platform.select({ web: '0.05em', native: '0.8px' })
-    )
-  })
-
   it('has a motion driver on a phone, and none on the web', () => {
     expect(animated).toBe(platform.select({ web: undefined, native: testDriver }))
   })
 })
 
 describe('globalStyles', () => {
-  it("is the reset of the page, with the theme's colours on the body", () => {
-    expect(globalStyles(darkTheme as never).body).toEqual({
+  it("is the reset of the page, with the theme's font on html and its colours on the body", () => {
+    const styles = globalStyles(darkTheme as never)
+    expect(styles.html).toMatchObject({ fontFamily: darkTheme.fonts.body })
+    expect(styles.body).toEqual({
       background: darkTheme.background.primary,
       color: darkTheme.text.initial,
     })

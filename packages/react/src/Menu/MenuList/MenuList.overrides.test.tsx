@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { rootCases } from '../../utils/test/rootCases'
-import { MenuItem } from '../../MenuItem'
+import { rootCases } from '#src/utils/test/rootCases'
+import { MenuItem } from '#src/MenuItem'
 import { MenuList } from './MenuList'
 
 describe('MenuList overrides', () => {

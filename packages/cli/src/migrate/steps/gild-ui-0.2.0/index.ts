@@ -5,8 +5,8 @@
 // same, so no code is edited: every place that uses TransferList, whose lists lost a padding and a
 // shadow they had by mistake, is reported (see README.md here), and the fixes that change what an
 // app shows are the follow-up line. `@gild-ui/react-hybrid` is new in 0.2.0: no app is on it at 0.1.x.
-import type { Change, MigrationApp, MigrationStep } from '../../step'
-import { rangeFor } from '../../versions'
+import type { Change, MigrationApp, MigrationStep } from '#src/migrate/step'
+import { rangeFor } from '#src/migrate/versions'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { reportTransferList } from './transferList'
 

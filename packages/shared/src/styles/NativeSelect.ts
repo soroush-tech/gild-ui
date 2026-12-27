@@ -13,6 +13,7 @@ import type {
 } from '../props/NativeSelect'
 import type { StyleTheme, Theme } from '../theme/themes'
 import { inputFrameStyles } from './inputFrame'
+import { getInputPaper } from './inputStyles'
 
 // --- Root ---------------------------------------------------------------------
 
@@ -59,10 +60,10 @@ const backgroundStyle = ({
   theme,
   textColor,
   color = themeDefault(theme, 'color', 'primary'),
-  bg = themeDefault(theme, 'inputBg', 'terminal'),
+  bg,
 }: RootStyleProps) => {
   return {
-    backgroundColor: get(theme, `background.${bg}`),
+    backgroundColor: getInputPaper(theme, bg),
     color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
     fontFamily: get(theme, 'fonts.body'),
     fontSize: get(theme, 'fontSizes.1'),
@@ -106,11 +107,11 @@ const sizeVariants = ({ theme, sizeToken }: NativeSelectSelectProps & { theme: S
 // Chromium/Firefox honor these; the option hover highlight stays OS-controlled.
 const selectSurface = ({
   theme,
-  bg = themeDefault(theme, 'inputBg', 'terminal'),
+  bg,
   textColor,
   accent,
 }: NativeSelectSelectProps & { theme: StyleTheme }) => {
-  const backgroundColor = get(theme, `background.${bg}`)
+  const backgroundColor = getInputPaper(theme, bg)
   const color = textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${accent}.main`)
   return {
     backgroundColor,

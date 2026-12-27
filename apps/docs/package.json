@@ -4,6 +4,18 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Documentation and demo site of Gild UI, served at gild-ui.soroush.design.",
+  "imports": {
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    },
+    "#repo/*": "./../../*"
+  },
   "scripts": {
     "dev": "vite",
     "build:deps": "pnpm --filter \"@soroush.design/docs^...\" build",
@@ -28,14 +40,14 @@
     "@gild-ui/react-markdown": "workspace:*",
     "@gild-ui/story-demo": "workspace:*",
     "@mdx-js/react": "^3.1.1",
-    "@soroush.tech/styled-system": "^6.1.0",
+    "@soroush.tech/styled-system": "^6.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rehype-highlight": "^7.0.2",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
-    "vike": "0.4.270",
-    "vike-react": "0.6.32"
+    "vike": "0.5.1",
+    "vike-react": "0.6.35"
   },
   "devDependencies": {
     "@mdx-js/rollup": "^3.1.1",
@@ -48,15 +60,15 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "serve": "^14.2.8",
     "tsx": "^4.23.16",
     "typescript": "~7.1.2",
-    "vite": "~8.4.4",
+    "vite": "~8.4.6",
     "vitest": "^5.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   }
 }

@@ -5,7 +5,7 @@ import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Typography } from '../Typography'
 import { drawn, forgetDrawings } from '../testing/svg'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted, pressArea } from '#root/vitest.react-native'
 import { Chip } from '.'
 
 // The font sizes in points, as a phone holds them: the theme writes them with px().
@@ -44,6 +44,9 @@ describe('Chip', () => {
       paddingLeft: points(darkTheme.space[size.paddingLeft]),
       gap: points(darkTheme.space[1]),
       backgroundColor: darkTheme.palette.default.main,
+      // A border as thick as an outlined chip's, in its fill: selecting a chip moves nothing.
+      borderWidth: points(darkTheme.borderWidths.thin),
+      borderColor: darkTheme.palette.default.main,
     })
     // `data-testid` names the body, the element the user works.
     expect(document.querySelector('[data-host="View"][data-testid="chip"]')).not.toBeNull()
@@ -139,6 +142,9 @@ describe('Chip', () => {
     })
     call('delete', 'onPress', { type: 'press' })
     expect(onDelete).toHaveBeenCalledWith({ type: 'press' })
+    // Its glyph is drawn as small as the text, and pressed over a fingertip round it.
+    const glyph = fontSizes[darkTheme.sizes.md.fontSize]
+    expect(pressArea('delete', glyph, glyph)).toEqual({ width: 44, height: 44 })
   })
 
   it('takes its defaults from the theme', () => {

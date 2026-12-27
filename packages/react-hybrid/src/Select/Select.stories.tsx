@@ -7,7 +7,7 @@ import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
 import { MenuItem } from '../MenuItem'
 import { Select } from './Select'
-import type { SelectValue } from '../../../react/src/Select/Select.types'
+import type { SelectValue } from '@gild-ui/react-core/Select/Select.types'
 
 const platformItems = [
   <MenuItem key="web" value="web">

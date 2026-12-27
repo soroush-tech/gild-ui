@@ -11,6 +11,7 @@ import {
   linearProgressSecondaryBarSteps,
 } from '@gild-ui/shared/styles/LinearProgress'
 import type { LivePercent, Percent } from '../base'
+import { byLeftSide } from '../base/leftSide'
 import {
   animation,
   keyframes,
@@ -27,7 +28,7 @@ const indeterminateBar1 = keyframes(linearProgressBarSteps)
 
 const indeterminateBar2 = keyframes(linearProgressSecondaryBarSteps)
 
-// The dotted edge of a buffer moves on the web alone: a phone draws it as the faint track.
+// The dotted edge of a buffer moves on the web alone: a phone draws it as the track.
 const bufferDots = keyframes(linearProgressDotsSteps)
 
 const travel = keyframes({
@@ -41,6 +42,8 @@ export interface LinearProgressPartProps {
   tone: string
   variant?: LinearProgressVariant
   easing?: LinearProgressEasing
+  /** The bar follows its value at once: no transition. */
+  disableTransition?: boolean
   buffer?: boolean
   /**
    * The value or the buffer, in percent of the track: a live value on the web, so a part is one class
@@ -52,7 +55,7 @@ export interface LinearProgressPartProps {
 
 /** The props of a part that only its styles read. */
 export const linearProgressPartShouldForwardProp = (prop: string) =>
-  !['tone', 'variant', 'easing', 'buffer', 'percent', 'isCopy'].includes(prop)
+  !['tone', 'variant', 'easing', 'disableTransition', 'buffer', 'percent', 'isCopy'].includes(prop)
 
 type PartStyle = SharedStyleFunction<StyleTheme, LinearProgressPartProps>
 
@@ -70,24 +73,24 @@ export const linearProgressPartMotion: SharedStyleObject = {
   native: transition({ property: 'none', duration: 0 }),
 }
 
-/** The faint track behind the bars. */
-export const linearProgressTrackStyles: PartStyle = ({ tone }) => ({
+/** The track behind the bars: the controls' track, as a Switch that is off, whatever the colour. */
+export const linearProgressTrackStyles: PartStyle = ({ theme }) => ({
   ...fill,
-  opacity: 0.2,
-  web: { backgroundColor: 'currentColor' },
-  native: { backgroundColor: tone },
+  backgroundColor: theme.control.track,
 })
 
-/** The dotted, moving edge of a buffer on the web, in place of the track; the faint track on a phone. */
-export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
+/**
+ * The dotted, moving edge of a buffer on the web, in place of the track, in the controls' track; the track
+ * on a phone.
+ */
+export const linearProgressDashStyles: PartStyle = ({ theme }) => ({
   ...fill,
   web: {
     // Past the end by the 200px its dots run back.
     right: '-200px',
-    backgroundImage: 'radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)',
+    backgroundImage: `radial-gradient(${theme.control.track} 0%, ${theme.control.track} 16%, transparent 42%)`,
     backgroundSize: '10px 10px',
     backgroundPosition: '0 -23px',
-    opacity: 0.3,
     ...animation({
       keyframes: bufferDots,
       duration: 3000,
@@ -96,27 +99,36 @@ export const linearProgressDashStyles: PartStyle = ({ tone }) => ({
       reduce: 'none',
     }),
   },
-  native: { backgroundColor: tone, opacity: 0.2 },
+  native: { backgroundColor: theme.control.track },
 })
 
 /**
- * A bar of a value: on the web as wide as the track and shifted back by what it does not show, eased by
- * a transform; on a phone as wide as the value, eased by its width.
+ * A bar of a value, as wide as the track, eased by a transform alone, which lays nothing out again on a
+ * frame: on the web shifted back by what it does not show; on a phone scaled to its percentage from the
+ * track's start edge - the side a `left` is laid out from, the right in a right-to-left app that swaps
+ * left and right (`byLeftSide`), as a bar of its width grew. With `disableTransition` it follows the value
+ * at once.
  */
-const valueBar = (percent: LivePercent, easing: LinearProgressEasing, tone: string) =>
+const valueBar = (
+  percent: LivePercent,
+  easing: LinearProgressEasing,
+  tone: string,
+  disableTransition?: boolean
+) =>
   ({
     ...band,
+    width: '100%',
+    ...(!disableTransition && transition({ property: 'transform', duration: 400, easing })),
     web: {
       backgroundColor: 'currentColor',
-      width: '100%',
       transform: `translateX(calc(${percent} - 100%))`,
-      ...transition({ property: 'transform', duration: 400, easing }),
     },
     native: {
       backgroundColor: tone,
-      // A phone's percent is the percentage itself (`useLivePercent`), never a live value.
-      width: percent as Percent,
-      ...transition({ property: 'width', duration: 400, easing }),
+      transformOrigin: byLeftSide('left', 'right'),
+      // A phone's percent is the percentage itself (`useLivePercent`), never a live value. The list of
+      // transforms is a phone's own, so it is in this part; the web keeps its text in its own.
+      transform: [{ scaleX: Number.parseFloat(percent as Percent) / 100 }],
     },
   }) satisfies SharedStyleObject
 
@@ -134,11 +146,12 @@ const runningBar = (running: SharedStyleObject, tone: string) =>
 export const linearProgressBarStyles: PartStyle = ({
   variant,
   easing = 'linear',
+  disableTransition,
   percent = '0%',
   tone,
 }) =>
   variant === 'determinate'
-    ? valueBar(percent, easing, tone)
+    ? valueBar(percent, easing, tone, disableTransition)
     : runningBar(
         animation({
           keyframes: indeterminateBar1,
@@ -154,11 +167,12 @@ export const linearProgressBarStyles: PartStyle = ({
 export const linearProgressSecondaryBarStyles: PartStyle = ({
   buffer,
   easing = 'linear',
+  disableTransition,
   percent = '0%',
   tone,
 }) =>
   buffer
-    ? { ...valueBar(percent, easing, tone), opacity: 0.4 }
+    ? { ...valueBar(percent, easing, tone, disableTransition), opacity: 0.4 }
     : runningBar(
         animation({
           keyframes: indeterminateBar2,
@@ -173,7 +187,10 @@ export const linearProgressSecondaryBarStyles: PartStyle = ({
 
 // The carrier of a spinning value: two segments a track apart, moved a track along, so the copy comes in
 // at the start as the first leaves at the end.
-export const linearProgressTravelerStyles: PartStyle = ({ easing = 'linear' }) => ({
+export const linearProgressTravelerStyles: SharedStyleFunction<
+  StyleTheme,
+  Pick<LinearProgressPartProps, 'easing'>
+> = ({ easing = 'linear' }) => ({
   ...fill,
   ...animation({
     keyframes: travel,

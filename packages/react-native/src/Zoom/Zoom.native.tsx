@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { styled } from '@umber-style/react-native'
 import { zoomOutScale, zoomStyles } from '@gild-ui/shared/styles/Zoom'
 import { isTransitionIn, type TransitionStyleContext } from '@gild-ui/shared/styles/Transition'
-import type { ZoomProps } from '../../../react/src/Zoom/Zoom'
+import type { ZoomProps } from '@gild-ui/react-core/Zoom/Zoom.types'
 import { toNative, transitionShouldForwardProp } from '../transition/motion'
 import { TransitionView } from '../transition/TransitionView'
 

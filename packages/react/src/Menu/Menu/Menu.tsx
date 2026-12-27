@@ -15,26 +15,31 @@ import {
   type Ref,
   type SyntheticEvent,
 } from 'react'
-import { styled } from '../../style/styled'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { useTheme } from '../../styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { MenuListSlot } from '../MenuListSlot'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { getMenuStep, isMenuOpenKey } from '@gild-ui/shared/dom/menu'
 import { menuRootStyles } from '@gild-ui/shared/styles/Menu'
-import type { MenuCloseReason, MenuProps } from './Menu.types'
-import { MenuItem } from '../../MenuItem'
+import type { MenuCloseReason, MenuProps } from '@gild-ui/react-core/Menu/Menu/Menu.types'
+import { MenuItem } from '#src/MenuItem'
 import { MenuItems } from '../MenuItems'
-import { MenuActivationContext } from '../MenuActivationContext'
-import type { MenuItemValue } from '../MenuListContext'
+import { MenuActivationContext } from '@gild-ui/react-core/Menu/MenuActivationContext'
+import type { MenuItemValue } from '@gild-ui/react-core/Menu/MenuListContext'
 import { useMenuPlacement } from '../hooks/useMenuPlacement'
-import { MenuContext, type MenuContextValue } from '../MenuContext'
+import { MenuContext, type MenuContextValue } from '@gild-ui/react-core/Menu/MenuContext'
 import { MenuPaper } from '../MenuPaper'
-import { isRtl } from '../../utils/isRtl'
+import { isRtl } from '#src/utils/isRtl'
 import { assignRef } from '../utils/assignRef'
-import { getElementRef } from '../../utils/getElementRef'
+import { getElementRef } from '#src/utils/getElementRef'
 
-export type { MenuAlign, MenuCloseReason, MenuProps, MenuStep } from './Menu.types'
+export type {
+  MenuAlign,
+  MenuCloseReason,
+  MenuProps,
+  MenuStep,
+} from '@gild-ui/react-core/Menu/Menu/Menu.types'
 
 interface TriggerProps {
   id?: string

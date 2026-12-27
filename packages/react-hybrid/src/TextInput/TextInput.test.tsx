@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
@@ -241,7 +241,7 @@ describe('TextInput', () => {
         style: frame.borderTopStyle ?? frame.borderStyle,
       }).toEqual({ color: hex(palette.primary.light), width: 1, style: 'solid' })
       expect(frame).toMatchObject({
-        backgroundColor: hex(darkTheme.background.terminal),
+        backgroundColor: hex(darkTheme.control.paper),
         flexDirection: 'row',
         alignItems: 'center',
         minWidth: 192,

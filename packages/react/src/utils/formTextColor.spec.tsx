@@ -4,12 +4,12 @@ import { renderWithTheme } from './test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { Checkbox } from '../Checkbox'
 import { Form } from '../Form'
-import { FormControl } from '../FormControl'
+import { FormControl } from '@gild-ui/react-core/FormControl'
 import { Radio } from '../Radio'
 import { Switch } from '../Switch'
 import { TransferList } from '../TransferList'
 
-// The label text of a choice takes the field's text color; its mark keeps the control's color.
+// The label text of a choice takes the field's text color; its marks keep their own colors.
 
 const choices = [
   ['Checkbox', <Checkbox key="c">Check</Checkbox>, 'Check'],
@@ -25,10 +25,6 @@ describe.each(choices)('%s label', (_name, choice, text) => {
       </Form>
     )
     expect(screen.getByText(text)).toHaveStyle({ color: darkTheme.text.info })
-    // The mark is still the control's color.
-    expect(screen.getByText(text).parentElement).toHaveStyle({
-      color: darkTheme.palette.error.main,
-    })
   })
 
   it('takes the text color of its FormControl', () => {
@@ -36,7 +32,7 @@ describe.each(choices)('%s label', (_name, choice, text) => {
     expect(screen.getByText(text)).toHaveStyle({ color: darkTheme.text.warning })
   })
 
-  it('is the control color without a text color', () => {
+  it('is the text around it without a text color', () => {
     renderWithTheme(<Form color="error">{choice}</Form>)
     expect(screen.getByText(text)).not.toHaveStyle({ color: darkTheme.text.info })
   })

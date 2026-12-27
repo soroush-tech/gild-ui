@@ -1,2 +1,2 @@
 export * from './PaginationItem'
-export * from './PaginationItem.types'
+export type * from '@gild-ui/react-core/Pagination/PaginationItem/PaginationItem.types'

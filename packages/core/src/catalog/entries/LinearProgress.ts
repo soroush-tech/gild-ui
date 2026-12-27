@@ -47,6 +47,7 @@ export const linearProgressCatalog = defineCatalogEntry({
     max: { default: 100 },
     spinning: { values: [true, false], default: false },
     easing: { values: linearProgressEasingValues, default: 'linear' },
+    disableTransition: { values: [true, false], default: false },
     showTrack: { values: [true, false], default: true },
     round: { values: [true, false], default: false },
   },

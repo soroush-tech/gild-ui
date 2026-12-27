@@ -1,6 +1,8 @@
+import type { PressableProps } from 'react-native'
 import { at, state } from '@umber-style/react-native'
 import { space } from '@soroush.tech/styled-system'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import type { ChipColor, ChipVariant } from '@gild-ui/shared/props/Chip'
 import {
@@ -13,10 +15,10 @@ import {
 } from '@gild-ui/shared/styles/Chip'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import type { ChipProps } from '../../../react/src/Chip/Chip.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import type { ChipProps } from '@gild-ui/react-core/Chip/Chip.types'
 import { Glyph } from '../Alert/Glyph'
 
 // The phone's Chip, over the same props as the web's: a row of the platform `View` the size of its
@@ -58,14 +60,13 @@ const ChipRoot = styled('div', {
     paddingLeft: theme.space[paddingLeft],
     paddingRight: theme.space[paddingRight],
     gap: theme.space[1],
+    // Every variant has the same thin border - a filled chip's is its fill - so a chip that turns
+    // filled when selected keeps its size.
+    borderWidth: theme.borderWidths.thin,
+    borderStyle: 'solid',
     ...(variant === 'contained'
-      ? { backgroundColor: theme.palette[color].main }
-      : {
-          backgroundColor: 'transparent',
-          borderWidth: theme.borderWidths.thin,
-          borderStyle: 'solid',
-          borderColor: chipLine(theme, variant, color),
-        }),
+      ? { backgroundColor: theme.palette[color].main, borderColor: theme.palette[color].main }
+      : { backgroundColor: 'transparent', borderColor: chipLine(theme, variant, color) }),
     ...(isDisabled && { opacity: 0.5, pointerEvents: 'none' }),
   }
 })
@@ -112,7 +113,7 @@ const ChipDelete = styled('button', {
   name: 'Chip',
   slot: 'deleteIcon',
   label: 'ChipDeleteIcon',
-})({
+})<Pick<PressableProps, 'hitSlop'>>({
   flexShrink: 0,
   alignItems: 'center',
   justifyContent: 'center',
@@ -206,6 +207,8 @@ export function Chip({
           role="button"
           aria-label={deleteLabel}
           disabled={disabled}
+          // Its glyph is the text's size: the press is felt round it, a fingertip each way.
+          hitSlop={touchSlop(fontSize)}
           onClick={onDelete}
           {...mergeOverrides(slotProps?.deleteIcon)}
         >

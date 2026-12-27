@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { act, render } from '@testing-library/react'
-import { darkTheme } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { call, hostProps, painted } from '../../vitest.react-native'
+import { call, hostProps, painted } from '#root/vitest.react-native'
 import { ToggleButton, ToggleButtonGroup, type ToggleButtonGroupProps } from '.'
 
-const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
+const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
+  render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
 
 type Selection = ToggleButtonGroupProps['value']
 
@@ -49,6 +49,15 @@ describe('ToggleButtonGroup', () => {
     // A press with no listener changes nothing.
     act(() => call('a', 'onPress', {}))
     expect(checked()).toEqual([false, false])
+  })
+
+  it("gives its buttons the theme's defaultProps color when it has none", () => {
+    const themes = defineThemes(
+      { light: darkTheme },
+      { ToggleButtonGroup: { defaultProps: { color: 'info' } } }
+    )
+    renderThemed(<Controlled initial="a" isExclusive />, themes.light)
+    expect(painted('a')).toMatchObject({ borderColor: darkTheme.palette.info.main })
   })
 
   it('selects one value at a time when exclusive', () => {

@@ -1,16 +1,18 @@
 'use client'
 
-import { useContext, type ComponentType } from 'react'
+import { useContext } from 'react'
 import {
   TAB_SCROLL_CHEVRONS,
   tabScrollButtonShouldForwardProp,
 } from '@gild-ui/shared/styles/TabScrollButton'
-import { BaseInline, BasePressable, select } from '../../base'
-import { useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { Icon } from '../../Icon'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
+import { BaseInline, BasePressable, select } from '#src/base'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
+import { useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
 import { TabsContext } from '../TabsContext'
 import {
   tabScrollButtonStyles,
@@ -18,9 +20,7 @@ import {
   type TabScrollButtonStyleProps,
   type TabScrollChevronStyleProps,
 } from './TabScrollButton.styles'
-import type { TabScrollButtonProps } from '../../../../react/src/Tabs/TabScrollButton/TabScrollButton.types'
-
-type Loose = ComponentType<Record<string, unknown>>
+import type { TabScrollButtonProps } from '@gild-ui/react-core/Tabs/TabScrollButton/TabScrollButton.types'
 
 const TabsScrollButtonRoot = styled(BasePressable, {
   name: 'Tabs',
@@ -36,12 +36,12 @@ const TabsScrollButtonRoot = styled(BasePressable, {
 const TabScrollButtonRoot = styled(TabsScrollButtonRoot, {
   name: 'TabScrollButton',
   label: 'TabScrollButton',
-})() as unknown as Loose
+})()
 
 const TabScrollChevron = styled(BaseInline, {
   label: 'TabScrollChevron',
   shouldForwardProp: (prop) => prop !== 'isVertical',
-})<TabScrollChevronStyleProps>(tabScrollChevronStyles) as unknown as Loose
+})<TabScrollChevronStyleProps>(tabScrollChevronStyles)
 
 /**
  * The button that scrolls a row of tabs - a `Tabs` shows one at each end while its tabs overflow
@@ -77,6 +77,7 @@ export function TabScrollButton({
     textColorProp ?? tabs?.rowProps.textColor ?? dp.textColor ?? tabs?.textColor ?? 'primary'
   const resolved = orientation ?? (tabs?.isVertical ? 'vertical' : 'horizontal')
   const isVertical = resolved === 'vertical'
+  const icon = lengthInPoints(theme.icon.sm)
   return (
     <TabScrollButtonRoot
       {...attributes}
@@ -90,6 +91,7 @@ export function TabScrollButton({
       line={line}
       shouldShowOnMobile={tabs?.shouldShowScrollButtonsOnMobile ?? false}
       data-scroll-direction={direction}
+      hitSlop={isVertical ? touchSlop(icon, TOUCH_TARGET) : touchSlop(TOUCH_TARGET, icon)}
       {...mergeOverrides({ style, className })}
       onClick={onClick}
     >

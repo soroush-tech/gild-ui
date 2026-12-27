@@ -12,7 +12,7 @@ import type {
 } from '../props/Select'
 import type { StyleTheme, Theme } from '../theme/themes'
 import { createShouldForwardProp, props } from './shouldForwardProp'
-import { getFocusRing, getInputMinWidth } from './inputStyles'
+import { getFocusRing, getInputMinWidth, getInputPaper } from './inputStyles'
 import { inputVariantStyles } from './inputVariantStyles'
 
 // --- The trigger ----------------------------------------------------------------
@@ -24,7 +24,8 @@ export interface SelectTriggerProps
   sizeToken: SelectSize
   color: SelectColor
   textColor?: SelectTextColor
-  bg: SelectBackgroundToken
+  /** The trigger's surface; none is `control.paper` (or the theme's `defaults.inputBg`). */
+  bg?: SelectBackgroundToken
   error: boolean
   disabled: boolean
   fullWidth: boolean
@@ -90,7 +91,7 @@ const activeBorder = ({ color, error, open, theme }: TriggerStyleProps) => {
 // The trigger text defaults to the accent color's `main`; an explicit `textColor` wins.
 // The `text` variant is chromeless, so its box stays transparent.
 const backgroundStyle = ({ color, textColor, bg, variant: v, theme }: TriggerStyleProps) => ({
-  backgroundColor: v === 'text' ? 'transparent' : get(theme, `background.${bg}`),
+  backgroundColor: v === 'text' ? 'transparent' : getInputPaper(theme, bg),
   color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
   fontFamily: get(theme, 'fonts.body'),
   fontSize: get(theme, 'fontSizes.1'),
@@ -175,7 +176,7 @@ export const SELECT_EMPTY_TEXT = '\u200B'
 /** What the styles of the popover read: the field's surface, radius and width. */
 export interface SelectPopoverStyleProps {
   theme: StyleTheme
-  bg: SelectBackgroundToken
+  bg?: SelectBackgroundToken
   surfaceRadius?: keyof Theme['radii']
   /** The trigger's width: a live value on the web, so a new width is no new class; a number on a phone. */
   minWidth: LiveValue | number
@@ -192,7 +193,7 @@ export const selectPopoverStyles = ({
   minWidth,
 }: SelectPopoverStyleProps) => ({
   padding: 0,
-  backgroundColor: get(theme, `background.${bg}`),
+  backgroundColor: getInputPaper(theme, bg),
   borderRadius: getSurfaceRadius(theme, surfaceRadius),
   minWidth,
 })

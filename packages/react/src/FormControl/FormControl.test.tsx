@@ -1,10 +1,10 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { FormHelperText } from '../FormHelperText'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { FormLabel } from '../FormLabel'
-import { FormControl } from './FormControl'
-import { useFormControl } from './useFormControl'
+import { FormControl } from '@gild-ui/react-core/FormControl/FormControl'
+import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
 import { rootCases } from '../utils/test/rootCases'
 
 const Probe = () => {

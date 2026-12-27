@@ -1,4 +1,4 @@
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { ThemeScript, themeScript } from '.'
 
 describe('ThemeScript', () => {

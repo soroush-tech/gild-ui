@@ -1,12 +1,12 @@
 'use client'
 
 import { useContext } from 'react'
-import { styled } from '../../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { dir } from '@umber-style/rtl'
-import { useDefaultProps } from '../../theme/hooks/useDefaultProps'
-import { useTheme } from '../../styleEngine'
-import { Icon } from '../../Icon'
-import { TabsContext } from '../TabsContext'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { Icon } from '#src/Icon'
+import { TabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
 import { getEnclosedPieceStyle } from '@gild-ui/shared/styles/Tabs'
 import {
   TAB_SCROLL_CHEVRONS,
@@ -14,9 +14,12 @@ import {
   tabScrollButtonStyles,
   type TabScrollButtonStyleProps,
 } from '@gild-ui/shared/styles/TabScrollButton'
-import type { TabScrollButtonProps } from './TabScrollButton.types'
+import type { TabScrollButtonProps } from '@gild-ui/react-core/Tabs/TabScrollButton/TabScrollButton.types'
 
-export type { TabScrollButtonProps, TabScrollDirection } from './TabScrollButton.types'
+export type {
+  TabScrollButtonProps,
+  TabScrollDirection,
+} from '@gild-ui/react-core/Tabs/TabScrollButton/TabScrollButton.types'
 
 const TabsScrollButtonRoot = styled('button', {
   name: 'Tabs',

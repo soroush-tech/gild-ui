@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { devDependencies } from '../../../package.json'
-import { MARKER } from '../../templates/templates'
+import { MARKER } from '#src/templates/templates'
 import type { StarterFacts } from '../starters'
 import { astroStarter } from './astro'
 

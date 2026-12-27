@@ -1,5 +1,5 @@
 import { sections } from '@gild-ui/docs-content'
-import type { DocsSection } from 'src/common/nav'
+import type { DocsSection } from '#src/common/nav'
 
 /**
  * Builds a link into a docs section. On the live site that is `/<route><path>`. Inside a

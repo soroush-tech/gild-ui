@@ -8,7 +8,7 @@ import { configure, rtl } from '../engine'
 import { Menu } from '../Menu'
 import { MenuItem } from '../MenuItem'
 import { Tooltip, type TooltipPlacement } from '../Tooltip'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { renderWithTheme } from './test/renderWithTheme'
 
 // A surface placed from a measurement is placed by its inline `top` and `left`, in the page's

@@ -42,7 +42,7 @@ describe('Mermaid', () => {
   it('uses light-mode derivations and merges theme.mermaid overrides for a light theme', async () => {
     render.mockResolvedValue({ svg: '<svg data-testid="override"></svg>' } as never)
     const light = createTheme(lightTheme, {
-      mermaid: { primaryColor: '#BB2528' },
+      mermaid: { mainBkg: '#BB2528' },
       syntax: syntaxDark,
     })
 
@@ -56,7 +56,7 @@ describe('Mermaid', () => {
     expect(initialize).toHaveBeenCalledWith(
       expect.objectContaining({
         theme: 'default',
-        themeVariables: expect.objectContaining({ darkMode: false, primaryColor: '#BB2528' }),
+        themeVariables: expect.objectContaining({ darkMode: false, mainBkg: '#BB2528' }),
       })
     )
   })
@@ -101,14 +101,11 @@ describe('Mermaid', () => {
     expect(document.querySelector('svg')).toBeNull()
   })
 
-  // mermaid.render first removes any element of the page with the id it draws to, as mermaid 12
-  // does: drawn again under the same id, a diagram would delete its own SVG on the page, and the
-  // identical SVG text it returns would not be written back.
-  it('keeps every diagram on the page when they are drawn again', async () => {
-    render.mockImplementation(async (id: string, chart: string) => {
-      document.getElementById(id)?.remove()
-      return { svg: `<svg id="${id}" data-testid="diagram-${chart}"></svg>` } as never
-    })
+  it('draws each diagram of a page under an id of its own, the same on every draw', async () => {
+    render.mockImplementation(
+      async (id: string, chart: string) =>
+        ({ svg: `<svg id="${id}" data-testid="diagram-${chart}"></svg>` }) as never
+    )
     const page = (color: 'primary' | 'secondary') => (
       <ThemeProvider theme={theme} defaults={{ color }}>
         <Mermaid chart="one" />
@@ -127,5 +124,8 @@ describe('Mermaid', () => {
 
     expect(screen.getByTestId('diagram-one')).toBeInTheDocument()
     expect(screen.getByTestId('diagram-two')).toBeInTheDocument()
+    const ids = render.mock.calls.map(([id]) => id)
+    expect(ids[0]).not.toBe(ids[1])
+    expect(ids.slice(2)).toEqual(ids.slice(0, 2))
   })
 })

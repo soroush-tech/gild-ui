@@ -7,9 +7,12 @@ export const animated: AnimatedDriver = {
     translate: () => {},
     reduce: (style) => style,
     wrap: (component) => component,
+    isAnimated: () => false,
     useValue: () => {
       throw new Error('No shared value in these tests.')
     },
     isValue: () => false,
   }),
+  // The layout transition of a change of layout: its timing, a new object each time, as the library's.
+  layoutTransition: (timing) => ({ ...timing }),
 }

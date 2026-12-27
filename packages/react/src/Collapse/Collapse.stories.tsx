@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Paper } from '../Paper'
-import { Typography } from '../Typography'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { exampleArgs } from '../utils/test/renderExample'
 import { TransitionToggle } from '../utils/test/storiesTransition'
 import { collapseCatalog } from '@gild-ui/core/catalog/entries'
@@ -25,8 +25,8 @@ type Story = StoryObj<typeof Collapse>
 const content = (
   <Paper p={3} width="16rem">
     <Typography variant="body2">
-      Content that opens and closes. Its height is measured as it moves, and left to it once it is
-      open, so content that grows keeps showing.
+      Content that opens and closes. Its height is a grid track that follows the content as it
+      moves, so content that grows keeps showing.
     </Typography>
   </Paper>
 )

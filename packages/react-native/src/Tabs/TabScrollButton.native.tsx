@@ -1,3 +1,4 @@
+import type { PressableProps } from 'react-native'
 import { useContext } from 'react'
 import { at, state } from '@umber-style/react-native'
 import { dir } from '@umber-style/rtl'
@@ -5,12 +6,14 @@ import {
   TAB_SCROLL_CHEVRONS,
   tabScrollButtonShouldForwardProp,
 } from '@gild-ui/shared/styles/TabScrollButton'
-import type { StyleTheme } from '@gild-ui/shared/theme/themes'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { TabsContext } from '../../../react/src/Tabs/TabsContext'
-import type { TabScrollButtonProps } from '../../../react/src/Tabs/TabScrollButton/TabScrollButton.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { TabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
+import type { TabScrollButtonProps } from '@gild-ui/react-core/Tabs/TabScrollButton/TabScrollButton.types'
 import { Icon } from '../Icon'
 
 // The phone's TabScrollButton, over the same props as the web's: a platform `Pressable` with a chevron,
@@ -19,7 +22,6 @@ import { Icon } from '../Icon'
 // every chevron of a phone does: `dir()`, which `rtl()` of `configure` reads under a `Direction`.
 
 interface Look {
-  theme: StyleTheme
   isVertical: boolean
   isHidden: boolean
 }
@@ -29,13 +31,14 @@ const TabsScrollButtonRoot = styled('button', {
   slot: 'scrollButton',
   label: 'TabsScrollButton',
   shouldForwardProp: tabScrollButtonShouldForwardProp,
-})(({ theme, isVertical, isHidden }: Look) => ({
+})<Look & Pick<PressableProps, 'hitSlop'>>(({ isVertical, isHidden }: Look) => ({
   ...at(state('pressed'), {}),
   alignItems: 'center' as const,
   justifyContent: 'center' as const,
   flexShrink: 0,
   alignSelf: 'stretch' as const,
-  ...(isVertical ? { minHeight: theme.space[5] } : { minWidth: theme.icon.lg }),
+  // A fingertip along the row; its `hitSlop` makes it one across it.
+  ...(isVertical ? { minHeight: TOUCH_TARGET } : { minWidth: TOUCH_TARGET }),
   // Hidden, it keeps its room.
   opacity: isHidden ? 0 : 1,
   ...at(state('pressed'), { opacity: isHidden ? 0 : 0.6 }),
@@ -79,6 +82,7 @@ export function TabScrollButton({
   const textColor =
     textColorProp ?? tabs?.rowProps.textColor ?? dp.textColor ?? tabs?.textColor ?? 'primary'
   const resolved = orientation ?? (tabs?.isVertical ? 'vertical' : 'horizontal')
+  const icon = lengthInPoints(useTheme().icon.sm)
   return (
     <TabScrollButtonRoot
       {...attributes}
@@ -86,6 +90,9 @@ export function TabScrollButton({
       disabled={disabled || isHidden}
       isVertical={resolved === 'vertical'}
       isHidden={isHidden}
+      hitSlop={
+        resolved === 'vertical' ? touchSlop(icon, TOUCH_TARGET) : touchSlop(TOUCH_TARGET, icon)
+      }
       {...mergeOverrides({ style, className })}
       onClick={onClick}
     >

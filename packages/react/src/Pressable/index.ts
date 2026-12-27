@@ -1,2 +1,2 @@
 export * from './Pressable'
-export * from './Pressable.types'
+export type * from '@gild-ui/react-core/Pressable/Pressable.types'

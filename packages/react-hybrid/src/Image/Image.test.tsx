@@ -1,8 +1,8 @@
 import { act, fireEvent, screen } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { ThemeProvider } from '../ThemeProvider'
-import { renderThemed } from '../../test/render'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { Image } from '.'
 

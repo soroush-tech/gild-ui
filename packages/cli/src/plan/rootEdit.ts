@@ -12,7 +12,7 @@ export function isRootSource(source: string): boolean {
 }
 
 /** Skips a string or a comment starting at `index`, returning the index after it, or `index` if none starts there. */
-function skipStringOrComment(source: string, index: number): number {
+export function skipStringOrComment(source: string, index: number): number {
   const char = source[index]
   if (char === '"' || char === "'" || char === '`') {
     let cursor = index + 1
@@ -65,7 +65,7 @@ function trimSpan(source: string, start: number, end: number) {
 }
 
 /** The indentation of the line `index` sits on. */
-function indentationAt(source: string, index: number): string {
+export function indentationAt(source: string, index: number): string {
   const line = source.slice(source.lastIndexOf('\n', index - 1) + 1, index)
   return line.slice(0, line.length - line.trimStart().length)
 }

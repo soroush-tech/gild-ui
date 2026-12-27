@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { FormControl } from '../FormControl'
+import { FormControl } from '@gild-ui/react-core/FormControl'
 import { NativeSelect, type NativeSelectOption } from './NativeSelect'
 
 const options: NativeSelectOption[] = [
@@ -137,7 +137,7 @@ describe('NativeSelect', () => {
       />
     )
     expect(byDefault.querySelector('[data-testid="root"]')).toHaveStyle({
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
     })
 
     const { container: overridden } = renderWithTheme(
@@ -158,7 +158,7 @@ describe('NativeSelect', () => {
       <NativeSelect options={options} defaultValue={10} />
     )
     expect(byDefault.querySelector('option')).toHaveStyle({
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
       color: darkTheme.palette.primary.main,
     })
 

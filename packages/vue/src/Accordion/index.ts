@@ -1,3 +1,4 @@
+import '../bridge'
 export * from './Accordion'
 export * from './AccordionActions'
 export * from './AccordionDetails'

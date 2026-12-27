@@ -1,17 +1,17 @@
 'use client'
 
-import { useContext, useMemo, type ComponentType } from 'react'
+import { useContext, useMemo } from 'react'
 import { layout, space } from '@soroush.tech/styled-system'
 import { menuListShouldForwardProp } from '@gild-ui/shared/styles/MenuList'
-import { BaseView, useMenuListKeys } from '../../base'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+import { BaseView, useMenuListKeys } from '#src/base'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import { MenuActivationContext } from '../MenuActivationContext'
 import { MenuListContext, useMenuListContext, type MenuListContextValue } from '../MenuListContext'
 import { menuListStyles } from './MenuList.styles'
-import type { MenuListProps } from '../../../../react/src/Menu/MenuList/MenuList.types'
+import type { MenuListProps } from '@gild-ui/react-core/Menu/MenuList/MenuList.types'
 
 export type { MenuItemValue } from '../MenuListContext'
 
@@ -23,7 +23,7 @@ const MenuListRoot = styled(BaseView, {
   shouldForwardProp: menuListShouldForwardProp,
   systemProps: systemParsers([space, layout]),
   ownProps: ['size'],
-})(...menuListStyles) as unknown as ComponentType<Record<string, unknown>>
+})(...menuListStyles)
 
 /**
  * A `role="menu"` list of rows that gives them its look and tells its menu - or the list it sits in -

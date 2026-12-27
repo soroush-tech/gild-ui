@@ -1,2 +1,2 @@
 export * from './Popover'
-export type * from '../../../react/src/Popover/Popover.types'
+export type * from '@gild-ui/react-core/Popover/Popover.types'

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { sidebarItemArgTypes, sidebarItemControls } from '@gild-ui/shared/stories/SidebarItem'
 import { Sidebar } from '../Sidebar'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { SidebarItem } from './SidebarItem'
 import { sidebarItemCatalog } from '@gild-ui/core/catalog/entries'
 

@@ -6,7 +6,7 @@ import { PortalHost } from '../Portal'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { MenuItem } from '../MenuItem'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Select } from '.'
 import type { SelectProps } from '.'
 
@@ -74,7 +74,7 @@ describe('Select', () => {
     expect(painted('field')).toMatchObject({
       flexDirection: 'row',
       alignSelf: 'flex-start',
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
     })
     expect(valueText()).toBe('Pick a platform')
     expect(painted('value')).toMatchObject({ color: darkTheme.palette.primary.main })
@@ -168,6 +168,12 @@ describe('Select', () => {
       borderRadius: 8,
       padding: 0,
     })
+    // The surface draws the list's shadow, so it does not clip (iOS would draw none); the view inside
+    // it cuts the list off to the field's corners.
+    expect(painted(surface)).toMatchObject({ elevation: 8 })
+    expect(painted(surface).overflow).toBeUndefined()
+    const clip = hostsOf('View').findLast((props) => painted(props).overflow === 'hidden')!
+    expect(painted(clip)).toMatchObject({ borderRadius: 8 })
     const backdrop = hostsOf('Pressable').findLast((props) => props['aria-hidden'] === true)!
     press(backdrop)
     expect(onClose).toHaveBeenCalledTimes(1)

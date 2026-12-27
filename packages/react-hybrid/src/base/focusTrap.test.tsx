@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import type { ComponentType } from 'react'
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import { BaseView, useFocusTrap, type FocusTrapOptions } from '.'
 

@@ -1,10 +1,10 @@
 'use client'
 
-import { styled } from '../../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { menuDividerStyles } from '@gild-ui/shared/styles/MenuDivider'
-import type { MenuDividerProps } from './MenuDivider.types'
+import type { MenuDividerProps } from '@gild-ui/react-core/Menu/MenuDivider/MenuDivider.types'
 
-export type { MenuDividerProps } from './MenuDivider.types'
+export type { MenuDividerProps } from '@gild-ui/react-core/Menu/MenuDivider/MenuDivider.types'
 
 const MenuDividerRoot = styled('li', { name: 'MenuDivider', label: 'MenuDivider' })(
   menuDividerStyles

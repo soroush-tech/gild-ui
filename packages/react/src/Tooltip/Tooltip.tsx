@@ -12,9 +12,9 @@ import {
   type Ref,
   type SyntheticEvent,
 } from 'react'
-import { styled, type LiveValue } from '../style/styled'
+import { styled, type LiveValue } from '@gild-ui/react-core/style/styled'
 import { keep } from '@umber-style/rtl'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { useLiveValue } from '../style/hooks/useLiveValue'
 import { type Theme } from '@gild-ui/shared/theme/themes'
 import {
@@ -37,7 +37,7 @@ import {
   tooltipSurfaceStyles,
   tooltipTargetStyles,
 } from '@gild-ui/shared/styles/Tooltip'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { Portal } from '../Portal'
 import { useMergedRefs } from '@gild-ui/hooks/useMergedRefs'
 import { getElementRef } from '../utils/getElementRef'
@@ -47,14 +47,14 @@ import {
   type PlacementContext,
 } from '../utils/useAnchoredPlacement'
 import { useTooltip } from './hooks/useTooltip'
-import type { TooltipProps } from './Tooltip.types'
+import type { TooltipProps } from '@gild-ui/react-core/Tooltip/Tooltip.types'
 
 export type {
   TooltipForwardedProps,
   TooltipPlacement,
   TooltipProps,
   TooltipSlots,
-} from './Tooltip.types'
+} from '@gild-ui/react-core/Tooltip/Tooltip.types'
 
 const TooltipSurface = styled('div', {
   name: 'Tooltip',

@@ -8,6 +8,17 @@
     ".": "./src/index.ts",
     "./*": "./src/*/index.ts"
   },
+  "imports": {
+    "#src/*": {
+      "types": [
+        "./src/*.ts",
+        "./src/*.tsx",
+        "./src/*/index.ts",
+        "./src/*/index.tsx"
+      ],
+      "default": "./src/*"
+    }
+  },
   "scripts": {
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
@@ -15,10 +26,10 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@storybook/react-vite": "^10.6.10",
+    "@storybook/react-vite": "^11.1.0",
     "lz-string": "^1.5.0",
     "react-live": "^5.0.1",
-    "storybook": "^10.6.10",
+    "storybook": "^11.1.0",
     "sucrase": "^3.35.1"
   },
   "peerDependencies": {
@@ -40,7 +51,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "~7.1.2",

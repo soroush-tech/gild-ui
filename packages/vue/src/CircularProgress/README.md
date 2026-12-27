@@ -18,5 +18,5 @@ Same props, slots and owner state as the [web's](../../../react/src/CircularProg
 ## Vue
 
 - It has no slots: the ring is drawn by the component.
-- `disableShrink`, `spinning` and `showTrack` are booleans: `<CircularProgress spinning>` is `spinning="true"`. Props take kebab-case in a template (`show-track`, `disable-shrink`).
+- `disableShrink`, `spinning`, `disableTransition` and `showTrack` are booleans: `<CircularProgress spinning>` is `spinning="true"`. Props take kebab-case in a template (`show-track`, `disable-shrink`, `disable-transition`).
 - The style props of the space and the layout are attributes on the root, in camelCase. The other attributes and the listeners go to the root; `aria-label` replaces `Loading`.

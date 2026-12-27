@@ -1,5 +1,5 @@
 export * from './Sidebar'
 export * from './SidebarItem'
 export * from './SidebarContext'
-export type * from '../../../react/src/Sidebar/Sidebar/Sidebar.types'
-export type * from '../../../react/src/Sidebar/SidebarItem/SidebarItem.types'
+export type * from '@gild-ui/react-core/Sidebar/Sidebar/Sidebar.types'
+export type * from '@gild-ui/react-core/Sidebar/SidebarItem/SidebarItem.types'

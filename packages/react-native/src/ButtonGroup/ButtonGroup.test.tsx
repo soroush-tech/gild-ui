@@ -4,7 +4,7 @@ import { alpha } from '@umber-style/react-native'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { Button } from '../Button'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { ButtonGroup, type ButtonGroupProps } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>

@@ -5,16 +5,21 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { filterAppFiles } from '../../../detect/ignore'
-import { buildChain, startPackages } from '../../chain'
-import { detectStart } from '../../detectVersion'
-import { planChain } from '../../simulate'
-import { compareVersions } from '../../versions'
-import { runMigrate } from '../../migrate'
+import { filterAppFiles } from '#src/detect/ignore'
+import { buildChain, startPackages } from '#src/migrate/chain'
+import { detectStart } from '#src/migrate/detectVersion'
+import { planChain } from '#src/migrate/simulate'
+import { compareVersions } from '#src/migrate/versions'
+import { runMigrate } from '#src/migrate/migrate'
 import { STEPS } from '../index'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
-import { expectSecondRunChangesNothing, readTree, writeTree, type Tree } from '../../testFixtures'
-import { createTestApp, createTestIo } from '../../../testApp'
+import {
+  expectSecondRunChangesNothing,
+  readTree,
+  writeTree,
+  type Tree,
+} from '#src/migrate/testFixtures'
+import { createTestApp, createTestIo } from '#src/testApp'
 import { CODE, reportTransferList } from './transferList'
 import { FAMILY, step } from './index'
 

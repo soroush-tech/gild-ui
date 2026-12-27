@@ -2,13 +2,13 @@
 
 import { useContext, useEffect, type ComponentType } from 'react'
 import { formLabelStyles, resolveFormLabel } from '@gild-ui/shared/styles/FormLabel'
-import { styled } from '../style/styled'
-import { Typography, type TypographyProps } from '../Typography'
-import { FormControlContext } from '../FormControl/FormControlContext'
-import { FormContext } from '../Form/FormContext'
-import type { FormLabelProps } from './FormLabel.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { Typography, type TypographyProps } from '@gild-ui/react-core/Typography'
+import { FormControlContext } from '@gild-ui/react-core/FormControl/FormControlContext'
+import { FormContext } from '@gild-ui/react-core/Form/FormContext'
+import type { FormLabelProps } from '@gild-ui/react-core/FormLabel/FormLabel.types'
 
-export type { FormLabelProps } from './FormLabel.types'
+export type { FormLabelProps } from '@gild-ui/react-core/FormLabel/FormLabel.types'
 
 // Typography forwards unknown DOM attributes but does not declare `htmlFor` (a label-only
 // attribute) in its props. Render it through this alias so `htmlFor` type-checks.

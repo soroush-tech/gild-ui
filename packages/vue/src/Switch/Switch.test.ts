@@ -25,9 +25,18 @@ describe('Switch', () => {
     expect(thumb().children).toHaveLength(0)
     expect(label()?.textContent).toBe('Wi-Fi')
     expect(rulesOf(root())).toContain('padding-left:8px')
-    expect(rulesOf(track())).toContain('width:44px')
-    expect(rulesOf(thumb())).toContain('left:-2px')
-    expect(css()).toContain('input:checked ~ .sw-track .sw-thumb{transform:translateX(24px)')
+    expect(rulesOf(track())).toContain('width:40px')
+    expect(rulesOf(thumb())).toContain('inset-inline-start:-2px')
+    expect(css()).toContain('input:checked ~ .sw-track .sw-thumb{transform:translateX(22px)')
+  })
+
+  it('mirrors right to left: the thumb from the start edge, moved toward the end', () => {
+    mountComponent(Switch, { variant: 'inside', marked: true })
+    expect(rulesOf(thumb())).toContain('inset-inline-start:2px')
+    expect(css()).toContain('input:checked ~ .sw-track .sw-thumb{transform:translateX(18px)')
+    expect(css()).toMatch(/:dir\(rtl\)[^{]*\{[^}]*transform:translateX\(-18px\)/)
+    expect(css()).toMatch(/\.sw-track-check\{[^}]*inset-inline-start:2px/)
+    expect(css()).toMatch(/\.sw-track-x\{[^}]*inset-inline-end:2px/)
   })
 
   it('keeps its own state from defaultChecked, and tells of each toggle', async () => {
@@ -96,6 +105,74 @@ describe('Switch', () => {
     expect(rulesOf(root())).not.toContain('padding-left')
   })
 
+  it("draws a rounded switch in the theme's radius, kept under half of each side", () => {
+    mountComponent(Switch, { variant: 'inside', shape: 'rounded', size: 'sm' })
+    expect(rulesOf(track())).toContain('border-radius:min(var(--gild-radii-md), 7px)')
+    expect(rulesOf(must(document.querySelector('.sw-thumb')))).toContain(
+      'border-radius:max(1px, calc(min(var(--gild-radii-md), 7px) - 2px))'
+    )
+  })
+
+  it("draws an unchecked track in the controls' track colour, or its surface, with no edge", () => {
+    mountComponent(Switch, { variant: 'inside' })
+    expect(rulesOf(track())).toContain('background-color:var(--gild-control-track)')
+    document.body.innerHTML = ''
+    mountComponent(Switch, { variant: 'inside', bg: 'paper' })
+    expect(rulesOf(track())).toContain('background-color:var(--gild-background-paper)')
+    expect(css()).not.toContain('box-shadow:inset')
+  })
+
+  it('draws a checked switch with no color in palette.default: a dark track, a light thumb', () => {
+    mountComponent(Switch, { variant: 'inside' })
+    expect(css()).toContain(
+      'input:checked ~ .sw-track{background-color:var(--gild-palette-default-dark)'
+    )
+    expect(css()).toMatch(
+      /input:checked ~ \.sw-track \.sw-thumb\{background-color:var\(--gild-palette-default-light\)/
+    )
+    expect(css()).toContain('.sw-checked-icon{color:var(--gild-palette-default-contrast-text)')
+    // Off, the thumb's mark is the track's colour.
+    expect(css()).toContain('.sw-icon{color:var(--gild-control-track)')
+  })
+
+  it('keeps a fixed thumb or track as it is off, given or from the theme', () => {
+    mountComponent(Switch, { variant: 'inside', hasFixedThumb: true })
+    expect(css()).toMatch(
+      /input:checked ~ \.sw-track \.sw-thumb\{background-color:var\(--gild-control-thumb\)/
+    )
+    document.body.innerHTML = ''
+    mountComponent(
+      Switch,
+      { variant: 'inside' },
+      {},
+      {
+        ...darkTheme,
+        components: { Switch: { defaultProps: { hasFixedTrack: true } } },
+      }
+    )
+    expect(css()).toContain('input:checked ~ .sw-track{background-color:var(--gild-control-track)')
+    // With the track alone fixed, the thumb is the color's main.
+    expect(css()).toMatch(
+      /input:checked ~ \.sw-track \.sw-thumb\{[^}]*background-color:var\(--gild-palette-default-main\)/
+    )
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    const theme = createTheme(darkTheme, {})
+    mountComponent(
+      Switch,
+      { variant: 'inside' },
+      {},
+      {
+        ...theme,
+        components: { Switch: { defaultProps: { color: 'info' } } },
+      }
+    )
+    expect(css()).toContain(
+      'input:checked ~ .sw-track{background-color:var(--gild-palette-info-dark)'
+    )
+  })
+
   it('takes its thumb icons as slots, and the variant of the theme', () => {
     const theme = createTheme(darkTheme, { defaults: { switchVariant: 'inside' } })
     mountComponent(
@@ -114,8 +191,8 @@ describe('Switch', () => {
       id: 'wifi',
       color: 'error',
     })
-    expect(rulesOf(root())).toContain('color:var(--gild-palette-error-main)')
-    expect(rulesOf(track())).toContain('width:54px')
+    expect(css()).toContain('background-color:var(--gild-palette-error-dark)')
+    expect(rulesOf(track())).toContain('width:46px')
     expect(rulesOf(must(label()))).toContain('color:var(--gild-text-primary)')
     document.body.innerHTML = ''
     mountThemed(() =>
@@ -127,7 +204,7 @@ describe('Switch', () => {
     await nextTick()
     expect(input().id).toBe('own')
     expect(input().getAttribute('aria-describedby')).toBe('mine')
-    expect(rulesOf(root())).toContain('color:var(--gild-palette-success-main)')
+    expect(css()).toContain('background-color:var(--gild-palette-success-dark)')
   })
 
   it('puts data and aria on the input, class, style props, edge and style on the root, and takes slotProps', () => {
@@ -158,7 +235,7 @@ describe('Switch', () => {
     expect(root().classList).toContain('mine')
     expect(root().classList).toContain('slot')
     expect(rulesOf(root())).toContain('opacity:0.25')
-    expect(rulesOf(root())).toContain('margin-right:-8px')
+    expect(rulesOf(root())).toContain('margin-inline-end:-8px')
     expect(rulesOf(root())).toContain('margin-bottom:var(--gild-space-1)')
     expect(input().getAttribute('data-testid')).toBe('switch')
     expect(input().getAttribute('data-slot')).toBe('input')

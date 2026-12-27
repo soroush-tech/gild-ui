@@ -1,7 +1,7 @@
 import { createElement, useState, type ComponentType, type ReactElement } from 'react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { Direction, StyleSheet } from '..'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
@@ -13,7 +13,7 @@ import { TransferList, type TransferListProps, type TransferListValue } from '.'
 // On the web a checkbox's root, its label, is named too: `<name> root`.
 vi.mock('../Checkbox', async (importOriginal) => {
   const real = await importOriginal<typeof import('../Checkbox')>()
-  const { platform: run } = await import('../../test/platform')
+  const { platform: run } = await import('#root/test/platform')
   type Props = Parameters<typeof real.Checkbox>[0]
   const nameOf = (props: Props) =>
     props['aria-label'] ??
@@ -284,6 +284,10 @@ describe('TransferList', () => {
   it('turns every checkbox and button off when disabled', () => {
     renderThemed(transfer({ disabled: true, shouldShowMoveAll: true }))
     expect(platform.painted('transfer').opacity).toBe(0.5)
+    // Its dimmed text is that of a control that is off, and assistive technology hears the state.
+    expect(platform.hostProps('transfer')['aria-disabled']).toBe(
+      platform.select<unknown>({ web: 'true', native: true })
+    )
     for (const name of ['Move all right', 'Move right', 'Move left', 'Move all left'])
       expect(isOff(name)).toBe(true)
     expect(isOff('Apple')).toBe(true)

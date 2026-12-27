@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { screen } from '@testing-library/react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { NavGroup } from '../NavGroup'
 import { NavLink } from '../NavLink'
-import { NavTree } from './NavTree'
+import { NavTree } from '@gild-ui/react-core/NavTree/NavTree/NavTree'
 
 describe('NavTree', () => {
   it('holds groups and links, in a column', () => {

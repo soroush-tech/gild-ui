@@ -1,2 +1,2 @@
 export * from './Badge'
-export * from './Badge.types'
+export type * from '@gild-ui/react-core/Badge/Badge.types'

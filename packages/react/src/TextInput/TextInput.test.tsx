@@ -3,8 +3,8 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { FormControl } from '../FormControl'
-import { FormHelperText } from '../FormHelperText'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { TextInput } from '../TextInput'
 import { describeMain } from '../utils/test/describeMain'
 
@@ -230,12 +230,12 @@ describe('TextInput', () => {
       expect(screen.getByTestId('root')).toHaveStyle({ borderRadius: darkTheme.radii.sq })
     })
 
-    it('outlined has terminal background', () => {
+    it("outlined has the controls' paper for its background", () => {
       renderWithTheme(
         <TextInput variant="outlined" slotProps={{ root: { 'data-testid': 'root' } }} />
       )
       expect(screen.getByTestId('root')).toHaveStyle({
-        backgroundColor: darkTheme.background.terminal,
+        backgroundColor: darkTheme.control.paper,
       })
     })
 

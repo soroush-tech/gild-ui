@@ -5,8 +5,7 @@ import {
   type NativePlugin,
 } from '@umber-style/react-native'
 import type { Register } from '@gild-ui/core/theme'
-import type { ConfigureOptions as WebConfigureOptions } from '../../../react/src/engine/configure'
-import { phoneTheme } from '../phoneTheme'
+import type { ConfigureOptions as WebConfigureOptions } from '@gild-ui/react-core/engine/configure.types'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 
 /**
@@ -28,8 +27,11 @@ export type ConfigureOptions<T = Theme> = Omit<WebConfigureOptions<T>, 'plugins'
  * `configure({ serverTheme: themes.light })`, the call `@gild-ui/react/engine` takes, so one setup
  * module runs on the web and on a phone. `serverTheme` is the theme of anything with no provider above
  * it. `plugins` is the list of plugins of a phone (`rtl()` is one), and `animated` the motion driver of
- * `@gild-ui/react-native/animated`, which runs the transitions and animations. `cache` is accepted
- * and ignored: there is no style sheet to write on a phone.
+ * `@gild-ui/react-native/animated`, which runs the transitions and animations. `hasInputMemo` turns on
+ * the input memo of the binding, as on the web: a styled component does not call its style functions
+ * again for props it has seen. `cache`, `hasStyleMemo` and
+ * `hasServerStyleElements` are accepted and ignored: there is no style sheet to write on a phone, no
+ * style cache to remember them, and nothing is served.
  */
 export function configure<T extends Theme = Theme>(
   ...args: Register extends { themes: unknown }
@@ -40,12 +42,20 @@ export function configure({
   serverTheme,
   plugins,
   animated,
-}: { serverTheme?: Theme; plugins?: readonly NativePlugin[]; animated?: AnimatedDriver } = {}) {
+  hasInputMemo,
+}: {
+  serverTheme?: Theme
+  plugins?: readonly NativePlugin[]
+  animated?: AnimatedDriver
+  hasInputMemo?: boolean
+} = {}) {
   configureNative({
     // The theme writes its lengths with `px()` and `rem()`, which the binding turns into numbers wherever
-    // they sit, and `phoneTheme` its letter spacings in points: no list of length keys is given.
-    serverTheme: phoneTheme(serverTheme ?? darkTheme),
+    // they sit, and its letter spacings in em, which a styled component reads against its font size: no
+    // list of length keys is given.
+    serverTheme: serverTheme ?? darkTheme,
     plugins,
     animated,
+    hasInputMemo,
   })
 }

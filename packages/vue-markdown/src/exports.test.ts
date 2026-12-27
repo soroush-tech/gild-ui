@@ -1,4 +1,4 @@
-import { entryCases, exportList, loadEntries, type Names } from '../../contract/src/entryTests'
+import { entryCases, exportList, loadEntries, type Names } from '#contract/entryTests'
 
 const own = exportList('vue-markdown')
 // The module of each entry: `src/index.ts` and `src/<Name>/index.ts`.

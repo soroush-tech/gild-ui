@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createRef } from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { type TabsVariants } from '@gild-ui/core/theme'
 import { Tabs, type TabsActions, type TabsProps } from './Tabs'
 import { Tab } from '../Tab'
-import { themeWith } from '../../utils/test/themeWith'
-import { getStyleRulesFor } from '../../utils/test/getStyleRulesFor'
+import { themeWith } from '#src/utils/test/themeWith'
+import { getStyleRulesFor } from '#src/utils/test/getStyleRulesFor'
 
 const renderViews = (props: Partial<TabsProps> = {}) =>
   renderWithTheme(
@@ -387,10 +387,25 @@ describe('Tabs', () => {
     }
     const indicator = () => screen.getByRole('tablist').querySelector<HTMLElement>('[aria-hidden]')!
 
+    // The stretch of the list the indicator covers, from its computed transform: its box is one pixel
+    // long at the start edge, scaled about its middle and shifted (the other way, right to left).
+    const stretch = (isRtl = false) => {
+      const [, axis, shift, scale] = /^translate([XY])\((-?[\d.]+)px\) scale[XY]\(([\d.]+)\)$/.exec(
+        getComputedStyle(indicator()).transform
+      )!
+      const along = Number(shift) * (isRtl && axis === 'X' ? -1 : 1)
+      return { start: along - (Number(scale) - 1) / 2, length: Number(scale) }
+    }
+
     it('sits under the selected tab, and hides with none selected', () => {
       measure({ offsetLeft: 40, offsetWidth: 90 })
       const { unmount } = renderViews({ defaultValue: 'system' })
-      expect(indicator()).toHaveStyle({ display: 'block', insetInlineStart: '40px', width: '90px' })
+      expect(indicator()).toHaveStyle({
+        display: 'block',
+        transform: 'translateX(84.5px) scaleX(90)',
+      })
+      // Where inset-inline-start: 40px and width: 90px put it.
+      expect(stretch()).toEqual({ start: 40, length: 90 })
       unmount()
       renderViews()
       expect(indicator()).toHaveStyle({ display: 'none' })
@@ -402,7 +417,8 @@ describe('Tabs', () => {
       document.documentElement.dir = 'rtl'
       try {
         renderViews({ defaultValue: 'system' })
-        expect(indicator()).toHaveStyle({ insetInlineStart: '170px', width: '90px' })
+        // Where inset-inline-start: 170px and width: 90px put it, from the right edge.
+        expect(stretch(true)).toEqual({ start: 170, length: 90 })
       } finally {
         document.documentElement.removeAttribute('dir')
       }
@@ -411,10 +427,12 @@ describe('Tabs', () => {
     it('sits beside the selected tab when vertical', () => {
       measure({ offsetTop: 30, offsetHeight: 24 })
       renderViews({ defaultValue: 'system', orientation: 'vertical' })
-      expect(indicator()).toHaveStyle({ top: '30px', height: '24px' })
+      expect(indicator()).toHaveStyle({ transform: 'translateY(41.5px) scaleY(24)' })
+      // Where top: 30px and height: 24px put it.
+      expect(stretch()).toEqual({ start: 30, length: 24 })
     })
 
-    it('drops the other axis when the orientation changes, so the line keeps its thickness', () => {
+    it('moves along the axis of the orientation, its box keeping the thickness across it', () => {
       measure({ offsetLeft: 40, offsetWidth: 90, offsetTop: 30, offsetHeight: 24 })
       const views = (orientation: TabsProps['orientation']) => (
         <Tabs aria-label="Views" defaultValue="system" orientation={orientation}>
@@ -424,11 +442,36 @@ describe('Tabs', () => {
       )
       const { rerender } = renderWithTheme(views('horizontal'))
       rerender(views('vertical'))
-      expect(indicator().style.getPropertyValue('inset-inline-start')).toBe('')
-      expect(indicator().style).toMatchObject({ width: '', top: '30px', height: '24px' })
+      expect(stretch()).toEqual({ start: 30, length: 24 })
+      expect(indicator()).toHaveStyle({ height: '1px', width: darkTheme.borderWidths.base })
       rerender(views('horizontal'))
-      expect(indicator().style.getPropertyValue('inset-inline-start')).toBe('40px')
-      expect(indicator().style).toMatchObject({ top: '', height: '', width: '90px' })
+      expect(stretch()).toEqual({ start: 40, length: 90 })
+      expect(indicator()).toHaveStyle({ width: '1px', height: darkTheme.borderWidths.base })
+    })
+
+    it('moves by a transform alone, through two live values and no new rule', () => {
+      measure({ offsetLeft: 10, offsetWidth: 50 })
+      const action = createRef<TabsActions>()
+      renderViews({ defaultValue: 'canvas', action })
+      const [rule] = getStyleRulesFor(indicator()).filter((each) => each.style.transition)
+      expect(rule.style.transition).toMatch(/^transform 150ms/)
+      const className = indicator().className
+      const rules = getStyleRulesFor(indicator()).length
+      for (let step = 1; step <= 20; step += 1) {
+        measure({ offsetLeft: 10 + step * 7, offsetWidth: 50 + step })
+        act(() => {
+          action.current!.updateIndicator()
+        })
+      }
+      expect(stretch()).toEqual({ start: 150, length: 70 })
+      expect(indicator().className).toBe(className)
+      expect(getStyleRulesFor(indicator())).toHaveLength(rules)
+      // Only the two numbers of its move are written on the element, and its display.
+      expect([...indicator().style].filter((name) => name.startsWith('--'))).toEqual([
+        expect.stringMatching(/^--gild-value-/),
+        expect.stringMatching(/^--gild-value-/),
+      ])
+      expect([...indicator().style].filter((name) => !name.startsWith('--'))).toEqual(['display'])
     })
 
     it('re-measures through action.updateIndicator', () => {
@@ -439,7 +482,7 @@ describe('Tabs', () => {
       act(() => {
         action.current!.updateIndicator()
       })
-      expect(indicator()).toHaveStyle({ insetInlineStart: '12px', width: '60px' })
+      expect(stretch()).toEqual({ start: 12, length: 60 })
     })
   })
 

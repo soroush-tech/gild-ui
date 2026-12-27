@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { AccessibilityInfo, call, hostProps, painted } from '../../vitest.react-native'
+import { AccessibilityInfo, call, hostProps, painted } from '#root/vitest.react-native'
 import { FocusTrap } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

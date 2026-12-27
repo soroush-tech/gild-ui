@@ -11,7 +11,7 @@ import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import { typographyStyles } from './Typography.styles'
-import type { TypographyProps } from '../../../react/src/Typography/Typography.types'
+import type { TypographyProps } from '@gild-ui/react-core/Typography/Typography.types'
 
 const TypographyRoot = styled(BaseText, {
   name: 'Typography',

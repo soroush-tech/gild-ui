@@ -13,6 +13,7 @@ import {
   type SharedStyleObject,
   type StyleTheme,
 } from '../engine/styleEngine'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 /** What the styles of the frame read: the field's resolved props. */
 export interface TextInputFrameProps {
@@ -83,7 +84,7 @@ const textInputFrame: FrameStyle = ({
   return {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.background[themeDefault(theme, 'inputBg', 'terminal')],
+    backgroundColor: getInputPaper(theme),
     borderColor: rest,
     borderRadius: theme.radii[hasRadius ? borderRadius : 'sq'],
     ...variantBorders(theme, variant),

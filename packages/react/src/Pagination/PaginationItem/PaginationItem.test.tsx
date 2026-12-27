@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { createTheme } from '@gild-ui/core/theme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { PaginationItem, type PaginationItemProps } from './PaginationItem'
-import { toPx } from '../../utils/test/toPx'
+import { toPx } from '#src/utils/test/toPx'
 
 describe('PaginationItem', () => {
   it('renders a page number as a button', () => {

@@ -1,6 +1,6 @@
 'use client'
 
-import { Children, useId, useRef, type ComponentType, type SyntheticEvent } from 'react'
+import { Children, useId, useRef, type SyntheticEvent } from 'react'
 import { dir } from '@umber-style/rtl'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
@@ -42,44 +42,30 @@ import {
 } from './MenuItem.styles'
 import { Submenu } from './Submenu'
 import { useSubmenu } from './useSubmenu'
-import type { MenuItemProps } from '../../../react/src/MenuItem/MenuItem.types'
-
-type Loose = ComponentType<Record<string, unknown>>
+import type { MenuItemProps } from '@gild-ui/react-core/MenuItem/MenuItem.types'
 
 // The row: what a finger presses on a phone; on the web an `li` (a `div` in an entry), which the
 // keyboard reaches through its list.
 const MenuItemRoot = styled(BasePressable, {
   ...menuItemElements.root,
   shouldForwardProp: (prop) => prop !== 'isSubmenuOpen' && menuItemShouldForwardProp(prop),
-})(...menuItemStyles) as unknown as Loose
+})(...menuItemStyles)
 
 // A fixed-width slot keeps labels aligned whether or not the checkmark is shown.
-const CheckSlot = styled(
-  BaseInline,
-  menuItemElements.check
-)(menuItemCheckStyles) as unknown as Loose
+const CheckSlot = styled(BaseInline, menuItemElements.check)(menuItemCheckStyles)
 
 // The menu row's leading column - kept on every row, empty or not, so labels line up.
-const StartIconSlot = styled(
-  BaseInline,
-  menuItemElements.startIcon
-)(menuItemStartIconStyles) as unknown as Loose
+const StartIconSlot = styled(BaseInline, menuItemElements.startIcon)(menuItemStartIconStyles)
 
-const LabelSlot = styled(
-  BaseInline,
-  menuItemElements.label
-)(menuItemLabelStyles) as unknown as Loose
+const LabelSlot = styled(BaseInline, menuItemElements.label)(menuItemLabelStyles)
 
-const ShortcutSlot = styled(
-  BaseInline,
-  menuItemElements.shortcut
-)(menuItemShortcutStyles) as unknown as Loose
+const ShortcutSlot = styled(BaseInline, menuItemElements.shortcut)(menuItemShortcutStyles)
 
 // The chevron points the way the submenu opens.
 const SubmenuIconSlot = styled(BaseInline, menuItemElements.submenuIcon)(
   menuItemSubmenuIconStyles,
   { transform: dir(menuItemSubmenuIconTransform) }
-) as unknown as Loose
+)
 
 // A row and its submenu sit in a `role="none"` entry - a row can't hold rows - and so do a row and its
 // own control, the row taking the room the control leaves.
@@ -87,20 +73,16 @@ const EntrySlot = styled(BaseView, {
   name: menuItemElements.entry.name,
   slot: menuItemElements.entry.slot,
   label: menuItemElements.entry.label,
-})(menuItemEntryStyles) as unknown as Loose
+})(menuItemEntryStyles)
 
-const EntryRow = styled(BaseView, { label: 'MenuItemEntryRow' })(
-  menuItemEntryRowStyles
-) as unknown as Loose
+const EntryRow = styled(BaseView, { label: 'MenuItemEntryRow' })(menuItemEntryRowStyles)
 
-const RowFill = styled(BaseView, { label: 'MenuItemRowFill' })(
-  menuItemEntryFillStyles
-) as unknown as Loose
+const RowFill = styled(BaseView, { label: 'MenuItemRowFill' })(menuItemEntryFillStyles)
 
 const SecondaryActionSlot = styled(
   BaseInline,
   menuItemElements.secondaryAction
-)(menuItemSecondaryActionStyles) as unknown as Loose
+)(menuItemSecondaryActionStyles)
 
 // A phone measures the entry in the window to place the submenu: it must not be left out of its views.
 const measured = select<Record<string, unknown>>({ web: {}, native: { collapsable: false } })

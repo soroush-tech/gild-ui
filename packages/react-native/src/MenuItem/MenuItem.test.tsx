@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
 import { MenuItems, MenuList } from '../Menu'
 import { StyleSheet } from '..'
-import { call, finger, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, finger, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { MenuItem } from '.'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))

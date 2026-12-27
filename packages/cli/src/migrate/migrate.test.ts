@@ -243,15 +243,72 @@ describe('runMigrate', () => {
     )
   })
 
-  it('reads the installed version, with no note, over the range', async () => {
+  it('reads the installed version, with no note, over the range it is on', async () => {
+    const root = createTestApp({
+      ...TEST_APP_FILES,
+      'node_modules/@test/a/package.json': JSON.stringify({ name: '@test/a', version: '1.4.0' }),
+    })
+    const { io, getOutput } = createTestIo(root)
+    await runMigrate({ ...YES, isDryRun: true }, io, TEST_STEPS)
+    expect(getOutput()).toContain('from @test/a 1.4.0 to @test/a 3.0.0 in 2 steps:')
+    expect(getOutput()).not.toContain('is not installed here')
+  })
+
+  it('moves from package.json, and stops when node_modules holds a later version: install first', async () => {
+    // package.json and the lockfile were put back to 1.x; node_modules still holds 2.3.0.
     const root = createTestApp({
       ...TEST_APP_FILES,
       'node_modules/@test/a/package.json': JSON.stringify({ name: '@test/a', version: '2.3.0' }),
     })
+    const { io, commands, getOutput } = createTestIo(root)
+    expect(await runMigrate({ ...YES, isDryRun: true }, io, TEST_STEPS)).toBe(1)
+    expect(getOutput()).toBe(
+      'package.json asks for @test/a ^1.2.0, but node_modules holds 2.3.0: migrate moves the app from what package.json says, and the install is not that. Run your install (npm install) first, then run migrate again.\n'
+    )
+    expect(commands).toEqual([])
+  })
+
+  it('moves to its own version with no --to when the command line is a prerelease of the last step', async () => {
+    const root = createTestApp(TEST_APP_FILES)
+    const first = createTestIo(root)
+    const options = { ...YES, ownVersion: '3.0.0-alpha.4' }
+    expect(await runMigrate(options, first.io, TEST_STEPS)).toBe(2)
+    expect(first.getOutput()).toContain(
+      'This command line is the prerelease 3.0.0-alpha.4, so migrate moves the app to it: 3.0.0 is not released yet. Give --to <version> for another one.\n'
+    )
+    expect(first.getOutput()).toContain('from @test/a 1.2.0 to @test/a 3.0.0-alpha.4 in 2 steps:')
+    expect(dependencies(root)['@test/a']).toBe('3.0.0-alpha.4')
+    // The next run has nothing to do, and names the version to set exactly.
+    const second = createTestIo(root)
+    expect(await runMigrate(options, second.io, TEST_STEPS)).toBe(3)
+    expect(second.getOutput()).toContain(
+      'Already on @test/a 3.0.0-alpha.4: migrate has nothing to do.'
+    )
+    // --to wins, and a released command line, or one of another release, keeps the last step's.
+    const pinned = createTestIo(createTestApp(TEST_APP_FILES))
+    await runMigrate({ ...options, isDryRun: true, to: '2.0.0' }, pinned.io, TEST_STEPS)
+    expect(pinned.getOutput()).not.toContain('This command line is the prerelease')
+    expect(pinned.getOutput()).toContain('to @test/a 2.0.0 in 1 step:')
+    for (const ownVersion of ['3.0.0', '3.1.0-alpha.0', 'next']) {
+      const other = createTestIo(createTestApp(TEST_APP_FILES))
+      await runMigrate({ ...YES, isDryRun: true, ownVersion }, other.io, TEST_STEPS)
+      expect(other.getOutput()).toContain('to @test/a 3.0.0 in 2 steps:')
+    }
+  })
+
+  it('advises the prerelease itself for an app already on an earlier one of it', async () => {
+    const root = createTestApp({
+      ...TEST_APP_FILES,
+      'package.json': JSON.stringify({
+        name: 'test-app',
+        dependencies: { '@test/a': '3.0.0-alpha.2' },
+      }),
+    })
     const { io, getOutput } = createTestIo(root)
-    await runMigrate({ ...YES, isDryRun: true }, io, TEST_STEPS)
-    expect(getOutput()).toContain('from @test/a 2.3.0 to @test/a 3.0.0 in 1 step:')
-    expect(getOutput()).not.toContain('is not installed here')
+    expect(await runMigrate({ ...YES, ownVersion: '3.0.0-alpha.4' }, io, TEST_STEPS)).toBe(3)
+    expect(getOutput()).toContain(
+      'Already on @test/a 3.0.0-alpha.2, a prerelease of 3.0.0: migrate has nothing to do. Set @test/a, and the packages released with it, to 3.0.0-alpha.4 and install.'
+    )
   })
 
   it('reports a step that asks for what it may not, and changes nothing', async () => {

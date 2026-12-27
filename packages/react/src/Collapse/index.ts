@@ -1,2 +1,2 @@
 export * from './Collapse'
-export * from './Collapse.types'
+export type * from '@gild-ui/react-core/Collapse/Collapse.types'

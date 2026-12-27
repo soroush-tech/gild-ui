@@ -1,4 +1,5 @@
 import { isRtl } from './isRtl'
+import type { PopoverPosition } from '../props/Popover'
 import type { TabValue } from '../props/Tabs'
 import type { Theme } from '../theme/themes'
 
@@ -16,13 +17,17 @@ export const getPanelId = (baseId: string, value: TabValue): string => `${baseId
 
 // --- The tabs, as read from the children ------------------------------------------
 
-/** What the row knows of a tab from its props: its value, and what its menu row shows. */
-export interface TabEntry<Node = unknown> {
+/**
+ * What the row knows of a tab from its props: its value, and what its row of the overflow menu shows -
+ * with the rows of the tab's own menu, which open from it there as a submenu.
+ */
+export interface TabEntry<Node = unknown, Items = unknown> {
   value: TabValue
   disabled: boolean
   label?: Node
   icon?: Node
   closeLabel?: string
+  contextMenuItems?: Items
   color?: keyof Theme['palette']
   size?: keyof Theme['sizes']
 }
@@ -138,6 +143,19 @@ export const deleteOverflowRow =
     close?.(tab.value)
   }
 
+// --- A tab's menu -----------------------------------------------------------------
+
+/**
+ * Where a tab's menu opens from what opened it - the focused tab, or the menu's button: at its bottom
+ * start corner, a point of the window (as a context menu opens from the keyboard). The window's corner
+ * for what is no element.
+ */
+export function tabMenuPoint(opener: EventTarget | null): PopoverPosition {
+  if (!(opener instanceof Element)) return { top: 0, left: 0 }
+  const { bottom, left } = opener.getBoundingClientRect()
+  return { top: bottom, left }
+}
+
 // --- The tabs that fit ------------------------------------------------------------
 
 /**
@@ -206,36 +224,114 @@ export const isSameTabs = (before: readonly TabValue[], after: readonly TabValue
 
 // --- The indicator ----------------------------------------------------------------
 
+/** How the indicator's box moves: along the list by `shift`, and to `scale` times its own length. */
+export interface TabsIndicatorMove {
+  shift: number
+  scale: number
+}
+
+/**
+ * The move that takes an indicator whose box is `room` long, at the start of the list, over the
+ * stretch `start` to `start + length` of the list: scaled about its middle to `length`, then shifted
+ * by as much as that middle is from the stretch's. A stretch of `left: L; right: R`, in parts of the
+ * room, is `translate((L - R) / 2) scale(1 - L - R)`. Both are linear in the stretch's edges, so a
+ * move from one stretch to another passes over the same stretches as moving the edges did.
+ */
+export const tabsIndicatorMove = (
+  start: number,
+  length: number,
+  room: number
+): TabsIndicatorMove => ({ shift: start + (length - room) / 2, scale: length / room })
+
+/** The length of the web's indicator box, in pixels: the move scales it to the selected tab's. */
+export const TABS_INDICATOR_LENGTH = 1
+
+/**
+ * How far `element` is from the padding edge of `list` - the box an indicator is placed in - along
+ * the row (from the left) or down a column: its offset from each positioned box it sits in, and each
+ * box's border, up to the list. Transforms aside, as the offsets are.
+ */
+function offsetIn(list: HTMLElement, element: HTMLElement, isVertical: boolean): number {
+  let at = 0
+  let node: HTMLElement | null = element
+  while (node && node !== list) {
+    at += isVertical ? node.offsetTop : node.offsetLeft
+    const parent = node.offsetParent as HTMLElement | null
+    if (parent && parent !== list) at += isVertical ? parent.clientTop : parent.clientLeft
+    node = parent
+  }
+  return at
+}
+
+/**
+ * The tab itself of the selected tab of `list` (`data-tab-selected`): its `data-tab` element, the label
+ * or the control, without the buttons beside it in the same root (its menu's, its close). The root
+ * itself when it is the tab; `null` while no tab is selected.
+ */
+export function selectedTabOf(list: HTMLElement): HTMLElement | null {
+  const root = list.querySelector<HTMLElement>('[data-tab-selected]')
+  return root?.querySelector<HTMLElement>('[data-tab]') ?? root
+}
+
 /**
  * Places the indicator under (or beside) the selected tab of `list` (`data-tab-selected`), measured
- * after layout - or hides it while no tab is selected.
+ * after layout, by giving `move` its move - or hides it while no tab is selected. It spans the tab
+ * itself (`selectedTabOf`): the buttons beside it - its menu's, its close - are not under the line. The
+ * box is `TABS_INDICATOR_LENGTH` long, at the list's start edge (its top down a column).
  */
-export function placeTabsIndicator(indicator: HTMLElement, list: HTMLElement, isVertical: boolean) {
-  const selected = list.querySelector<HTMLElement>('[data-tab-selected]')
-  if (!selected) {
+export function placeTabsIndicator(
+  indicator: HTMLElement,
+  list: HTMLElement,
+  isVertical: boolean,
+  move: (to: TabsIndicatorMove) => void
+) {
+  const tab = selectedTabOf(list)
+  if (!tab) {
     indicator.style.display = 'none'
     return
   }
+  const length = isVertical ? tab.offsetHeight : tab.offsetWidth
+  // A row's is placed from the list's start edge - the right, right to left - by the tabs before the
+  // selected one, which is the same length in both directions: a direction set after this with no
+  // render (an app's `dir`, a page that sets its own after its children) or a list that grows keeps
+  // the line under its tab.
+  const left = offsetIn(list, tab, isVertical)
+  const start = isVertical || !isRtl(list) ? left : list.clientWidth - left - length
+  // Written after every read, so the line is shown in its place at once, with no move from where it
+  // stood hidden.
+  move(tabsIndicatorMove(start, length, TABS_INDICATOR_LENGTH))
   indicator.style.display = 'block'
-  // Along one axis only: the other's measure, left from before the orientation changed,
-  // goes, so the line takes its styled thickness and edge again.
-  if (isVertical) {
-    indicator.style.removeProperty('inset-inline-start')
-    indicator.style.width = ''
-    indicator.style.top = `${selected.offsetTop}px`
-    indicator.style.height = `${selected.offsetHeight}px`
-  } else {
-    // Placed from the list's start edge - the right, right to left - by the tabs before the
-    // selected one, which is the same length in both directions: a direction set after this
-    // with no render (an app's `dir`, a page that sets its own after its children) or a list
-    // that grows keeps the line under its tab.
-    const start = isRtl(list)
-      ? list.clientWidth - selected.offsetLeft - selected.offsetWidth
-      : selected.offsetLeft
-    indicator.style.top = ''
-    indicator.style.height = ''
-    indicator.style.setProperty('inset-inline-start', `${start}px`)
-    indicator.style.width = `${selected.offsetWidth}px`
+}
+
+/** What follows the sizes the indicator is placed by: `follow` after each render, `stop` at the end. */
+export interface TabsIndicatorWatch {
+  /** Watches the selected tab of now, in place of the one before. */
+  follow: () => void
+  /** Watches nothing more. */
+  stop: () => void
+}
+
+const WATCHING_NOTHING: TabsIndicatorWatch = { follow: () => {}, stop: () => {} }
+
+/**
+ * Calls `place` whenever `list` or its selected tab (`selectedTabOf`) changes size with no render: a
+ * web font that arrives late, a container that resizes. `follow` moves the watch to the tab selected
+ * after a render. Nothing where there is no `ResizeObserver` (a server).
+ */
+export function watchTabsIndicator(list: HTMLElement, place: () => void): TabsIndicatorWatch {
+  if (typeof ResizeObserver === 'undefined') return WATCHING_NOTHING
+  const observer = new ResizeObserver(() => place())
+  observer.observe(list)
+  let watched: HTMLElement | null = null
+  return {
+    follow: () => {
+      const tab = selectedTabOf(list)
+      if (tab === watched) return
+      if (watched) observer.unobserve(watched)
+      if (tab) observer.observe(tab)
+      watched = tab
+    },
+    stop: () => observer.disconnect(),
   }
 }
 

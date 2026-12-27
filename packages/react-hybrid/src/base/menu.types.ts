@@ -1,4 +1,4 @@
-import type { KeyboardEvent, ReactNode, RefObject, SyntheticEvent } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode, RefObject, SyntheticEvent } from 'react'
 import type { MenuCloseReason, MenuStep } from '@gild-ui/shared/props/Menu'
 import type { PopoverPosition } from '@gild-ui/shared/props/Popover'
 import type { Theme } from '@gild-ui/shared/theme/themes'
@@ -84,6 +84,12 @@ export interface ContextPressOptions {
  * back; on a phone a long press, where the finger is.
  */
 export type UseContextPress = (options: ContextPressOptions) => Record<string, unknown>
+
+/**
+ * Where a menu opens from a press of the button that opens it (an `onClick`'s event): on the web at the
+ * button's bottom start corner, on a phone where the finger is (`pageX`, `pageY`).
+ */
+export type PressPoint = (event: MouseEvent<HTMLElement>) => PopoverPosition
 
 /** Moves the keyboard's focus to a node (what a `ref` holds), on the web; nothing on a phone. */
 export type FocusNode = (node: unknown) => void

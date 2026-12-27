@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { MenuItem } from '../../MenuItem'
+import { MenuItem } from '#src/MenuItem'
 import { MenuList } from '../MenuList'
-import { Paper } from '../../Paper'
-import { StyleSheet } from '../../style/styled'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { Paper } from '#src/Paper'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { menuDividerCatalog } from '@gild-ui/core/catalog/entries'
 import { MenuDivider } from './MenuDivider'
 

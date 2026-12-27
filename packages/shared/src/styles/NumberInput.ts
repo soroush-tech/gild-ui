@@ -3,12 +3,11 @@ import { alpha } from '@umber-style/core'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { get, system, space } from '@soroush.tech/styled-system'
-import { themeDefault } from '@gild-ui/core/theme'
 import { addExact, clamp, getDecimalPrecision, snapToStep } from '@gild-ui/core/utils'
 import type { IconName } from '../props/Icon'
 import type { NumberInputVariant } from '../props/NumberInput'
 import type { StyleTheme, Theme } from '../theme/themes'
-import { getFocusRing, getInputMinWidth } from './inputStyles'
+import { getFocusRing, getInputMinWidth, getInputPaper } from './inputStyles'
 import { inputVariantStyles } from './inputVariantStyles'
 
 // --- Frame --------------------------------------------------------------------
@@ -63,7 +62,7 @@ const frameStyle = ({
     minWidth: getInputMinWidth(theme),
     alignItems: 'stretch',
     ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
-    backgroundColor: get(theme, `background.${themeDefault(theme, 'inputBg', 'terminal')}`),
+    backgroundColor: getInputPaper(theme),
     color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
     fontFamily: get(theme, 'fonts.body'),
     lineHeight: get(theme, 'lineHeights.base'),
@@ -232,8 +231,12 @@ export function getNumberSyntax(locale?: string, format?: Intl.NumberFormatOptio
     maximumFractionDigits: 1,
   })
   const digitFormat = new Intl.NumberFormat(locale, { useGrouping: false })
+  // The mark is what stands between the two ones of `1.1`. Read from plain `format`, not
+  // `formatToParts`, which Hermes on iOS does not have.
+  const one = digitFormat.format(1)
+  const probed = probe.format(1.1)
   return {
-    decimal: probe.formatToParts(1.1).find((part) => part.type === 'decimal')!.value,
+    decimal: probed.slice(one.length, probed.length - one.length),
     digits: Array.from({ length: 10 }, (_, digit) => digitFormat.format(digit)),
     isPercent: format?.style === 'percent',
   }

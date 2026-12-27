@@ -33,4 +33,10 @@ const styles = styleServer.constructStyleTagsFromChunks(styleServer.extractCriti
 // put `styles` in the head of the page, and `html` in its body
 ```
 
+A server render with no `CacheProvider` above it writes a `<style>` element for the classes of each styled element into the HTML, as streaming and server components need. An app that renders without one and puts the CSS into the head with `styleServer` turns those off, once, in its setup module, so the page holds each rule once:
+
+```ts
+configure({ serverTheme: themes.light, hasServerStyleElements: false })
+```
+
 An app on the Next.js App Router does not use this: it collects its styles with [`StyleRegistry`](./next.md).

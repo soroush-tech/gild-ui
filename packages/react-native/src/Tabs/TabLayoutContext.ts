@@ -2,16 +2,24 @@ import { createContext } from 'react'
 import type { TabValue } from '@gild-ui/shared/props/Tabs'
 
 /** Where a view was laid out in its parent, as the platform reports it (`onLayout`). */
-export interface TabLayout {
+export interface Layout {
   x: number
   y: number
   width: number
   height: number
 }
 
+/**
+ * Where a tab's box was laid out in the list, and, once it is laid out, where the tab itself (its icon
+ * and label, without the buttons beside it) sits in the box: the indicator spans the tab, as on the web.
+ */
+export interface TabLayout extends Layout {
+  label?: Layout
+}
+
 /** What the platform hands `onLayout`. */
 export interface TabLayoutEvent {
-  nativeEvent: { layout: TabLayout }
+  nativeEvent: { layout: Layout }
 }
 
 /**

@@ -25,7 +25,8 @@ const meta: Meta = {
     layout: 'padded',
     controls: { include: selectControls },
   },
-  args: exampleArgs(selectCatalog.example),
+  // Named as a field is: a select of its own has no label of the catalog's.
+  args: { ...exampleArgs(selectCatalog.example), 'aria-label': 'Platform' },
   argTypes: selectArgTypes,
 }
 
@@ -43,7 +44,11 @@ export const Variants: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
         (['outlined', 'default', 'underline', 'text'] as const).map((variant) =>
-          h(Select, { key: variant, variant, placeholder: variant }, platformItems)
+          h(
+            Select,
+            { key: variant, variant, placeholder: variant, 'aria-label': variant },
+            platformItems
+          )
         )
       ),
   }),
@@ -54,7 +59,11 @@ export const Sizes: Story = {
     render: () =>
       h(Flex, { gap: 3, alignItems: 'center' }, () =>
         (['sm', 'md', 'lg'] as const).map((size) =>
-          h(Select, { key: size, size, variant: 'outlined', placeholder: size }, platformItems)
+          h(
+            Select,
+            { key: size, size, variant: 'outlined', placeholder: size, 'aria-label': size },
+            platformItems
+          )
         )
       ),
   }),
@@ -101,6 +110,7 @@ const controlledSelect = (props: Partial<SelectProps> = {}) => ({
             'onUpdate:modelValue': (next: SelectValue) => {
               value.value = next
             },
+            'aria-label': 'Platform',
             ...props,
           },
           platformItems
@@ -128,6 +138,7 @@ export const Multiple: Story = {
               multiple: true,
               variant: 'outlined',
               placeholder: 'Pick platforms',
+              'aria-label': 'Platforms',
               modelValue: value.value,
               'onUpdate:modelValue': (next: SelectValue) => {
                 value.value = next

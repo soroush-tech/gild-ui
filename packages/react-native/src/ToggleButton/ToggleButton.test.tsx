@@ -1,14 +1,14 @@
 import { act, render } from '@testing-library/react'
-import { darkTheme } from '@gild-ui/core/theme'
+import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { alpha } from '@umber-style/react-native'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { ButtonGroup } from '../ButtonGroup'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { ToggleButton } from '.'
 
-const renderThemed = (ui: React.ReactNode) =>
-  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>)
+const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
+  render(<ThemeProvider theme={theme}>{ui}</ThemeProvider>)
 
 const { palette, text, border } = darkTheme
 const textColor = (content: string) =>
@@ -44,6 +44,30 @@ describe('ToggleButton', () => {
     expect(painted('toggle')).not.toHaveProperty('borderStartColor')
     expect(painted('toggle')).not.toHaveProperty('borderTopColor')
     expect(textColor('Bold')).toMatchObject({ color: palette.primary.main })
+  })
+
+  it('writes a selected toggle in the neutral color in that color', () => {
+    renderThemed(
+      <ToggleButton data-testid="toggle" value="bold" isSelected>
+        Bold
+      </ToggleButton>
+    )
+    expect(painted('toggle')).toMatchObject({ borderColor: palette.default.main })
+    expect(textColor('Bold')).toMatchObject({ color: palette.default.main })
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    const themes = defineThemes(
+      { light: darkTheme },
+      { ToggleButton: { defaultProps: { color: 'info' } } }
+    )
+    renderThemed(
+      <ToggleButton data-testid="toggle" value="bold" isSelected>
+        Bold
+      </ToggleButton>,
+      themes.light
+    )
+    expect(painted('toggle')).toMatchObject({ borderColor: palette.info.main })
   })
 
   it("writes its joined edge in a group after its border: the group's seam, or its color when selected", () => {

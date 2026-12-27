@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react'
 import { darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { styled, when, whenScheme } from '..'
-import { painted } from '../../vitest.react-native'
+import { painted } from '#root/vitest.react-native'
 import { useSwitchTheme } from '../useSwitchTheme'
 import { useTheme } from '../useTheme'
 import { View } from '../View'
@@ -28,14 +28,14 @@ function Probe() {
 const last = () => seen.at(-1)!
 
 describe('ThemeProvider given themes', () => {
-  it('shows the default, and switches the page with useSwitchTheme', () => {
+  it('shows the default by its name while nothing is chosen, and switches the page with useSwitchTheme', () => {
     render(
       <ThemeProvider themes={themes} defaultTheme="light">
         <Box data-testid="box" />
         <Probe />
       </ThemeProvider>
     )
-    expect(last().shown).toBe(`- ${lightTheme.name} -`)
+    expect(last().shown).toBe(`light ${lightTheme.name} -`)
     expect(painted('box')).toMatchObject({ opacity: 1 })
     expect(painted('box')).not.toHaveProperty('borderWidth')
 
@@ -56,7 +56,7 @@ describe('ThemeProvider given themes', () => {
         <Probe />
       </ThemeProvider>
     )
-    expect(last().shown).toBe(`- ${darkTheme.name} sm`)
+    expect(last().shown).toBe(`night ${darkTheme.name} sm`)
     expect(painted('box')).toMatchObject({ opacity: 1, borderWidth: 2 })
   })
 

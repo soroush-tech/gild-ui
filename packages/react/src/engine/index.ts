@@ -12,7 +12,14 @@ export { createCache } from './createCache'
 export { dir, keep, rtl } from '@umber-style/rtl'
 export type { DirValues, RtlOptions } from '@umber-style/rtl'
 export type { CachePlugin, ThemeRefs } from '@umber-style/react'
-export { asIs, defineTheme, fallback, setNonceSource, val, variable } from '../styleEngine'
+export {
+  asIs,
+  defineTheme,
+  fallback,
+  setNonceSource,
+  val,
+  variable,
+} from '@gild-ui/react-core/styleEngine'
 export { CacheProvider } from '../theme/CacheProvider'
 export { configure, type ConfigureOptions } from './configure'
 export { default as styleCache } from './styleCache'

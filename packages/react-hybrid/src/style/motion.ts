@@ -21,3 +21,13 @@ export const motionStyle = (
     web: { ...web, ...(isOut && { visibility: 'hidden' }) },
   }
 }
+
+/**
+ * A motion key that eases nothing, for the object style of a part whose transition is a style of its
+ * props: named there, it makes a phone's binding draw an animated view from the first render, so the part
+ * does not mount again (and warn) the first time its transition shows. The style after it writes the real
+ * one. The web has no such thing to name.
+ */
+export const namesMotion: SharedStyleObject = {
+  native: transition({ property: 'none', duration: 0 }),
+}

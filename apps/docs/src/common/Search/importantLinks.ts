@@ -1,4 +1,4 @@
-import { searchEntriesFor, type SearchEntry, type SectionNav } from 'src/common/nav'
+import { searchEntriesFor, type SearchEntry, type SectionNav } from '#src/common/nav'
 
 // The pages a reader most often wants first, by section - the ones the search offers before a
 // word is typed. Each is named by its label, as the sidebar lists it.

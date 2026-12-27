@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Checkbox } from '.'
 
 /** A length of the theme in points, as the binding reads it. */
@@ -44,11 +44,12 @@ describe('Checkbox', () => {
       gap: points(darkTheme.space[1]),
     })
     expect(painted('icon')).toMatchObject({ width: 20, height: 20 })
-    expect(painted('label').color).toBe(darkTheme.text.secondary)
+    // The label in the text color of the theme; the frame in the controls' track.
+    expect(painted('label').color).toBe(darkTheme.text.initial)
     expect(document.querySelector('[data-testid="label"]')?.textContent).toBe('Accept')
     expect(painted(boxes()[0])).toMatchObject({
       borderWidth: 1.5,
-      borderColor: darkTheme.text.secondary,
+      borderColor: darkTheme.control.track,
     })
   })
 
@@ -58,9 +59,10 @@ describe('Checkbox', () => {
       <Checkbox data-testid="box" defaultChecked name="terms" value="yes" onChange={onChange} />
     )
     expect(hostProps('box')['aria-checked']).toBe(true)
-    expect(painted(boxes()[0]).backgroundColor).toBe(darkTheme.text.secondary)
+    // Checked with no color: the palette's neutral, as any color.
+    expect(painted(boxes()[0]).backgroundColor).toBe(darkTheme.palette.default.main)
     expect(painted(checkMark()!)).toMatchObject({
-      borderColor: 'white',
+      borderColor: darkTheme.palette.default.contrastText,
       width: '30%',
       transform: 'rotate(45deg)',
     })
@@ -106,7 +108,10 @@ describe('Checkbox', () => {
     expect(hostProps('box')['aria-checked']).toBe('mixed')
     const [box, dash] = boxes()
     expect(painted(box).backgroundColor).toBe(darkTheme.palette.primary.main)
-    expect(painted(dash)).toMatchObject({ width: '50%', backgroundColor: 'white' })
+    expect(painted(dash)).toMatchObject({
+      width: '50%',
+      backgroundColor: darkTheme.palette.primary.contrastText,
+    })
   })
 
   it('takes its icons in the place of the drawing of their state', () => {
@@ -132,7 +137,7 @@ describe('Checkbox', () => {
       <Form textColor="primary" size="lg">
         <FormControl id="terms" disabled fullWidth color="success">
           <FormLabel>Terms</FormLabel>
-          <Checkbox data-testid="box" slotProps={parts} />
+          <Checkbox data-testid="box" defaultChecked slotProps={parts} />
         </FormControl>
       </Form>
     )
@@ -141,7 +146,25 @@ describe('Checkbox', () => {
     expect(box['aria-labelledby']).toBe('terms-label')
     expect(painted('box')).toMatchObject({ opacity: 0.5, alignSelf: 'stretch' })
     expect(painted('icon')).toMatchObject({ width: 24 })
-    expect(painted(boxes()[0]).borderColor).toBe(darkTheme.palette.success.main)
+    expect(painted(boxes()[0]).backgroundColor).toBe(darkTheme.palette.success.main)
+  })
+
+  it('draws an unchecked box in the controls track, whatever its color', () => {
+    renderThemed(
+      <Checkbox color="primary" slotProps={parts}>
+        Accept
+      </Checkbox>
+    )
+    expect(painted(boxes()[0]).borderColor).toBe(darkTheme.control.track)
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    const themes = defineThemes(
+      { light: darkTheme },
+      { Checkbox: { defaultProps: { color: 'info' } } }
+    )
+    renderThemed(<Checkbox defaultChecked />, themes.light)
+    expect(painted(boxes()[0]).backgroundColor).toBe(darkTheme.palette.info.main)
   })
 
   it('takes its own props over the field, and its label the field text color', () => {

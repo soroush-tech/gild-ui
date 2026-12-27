@@ -5,7 +5,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { FormControl } from '../FormControl'
 import { FormHelperText } from '../FormHelperText'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, painted } from '../../vitest.react-native'
+import { call, hostProps, painted } from '#root/vitest.react-native'
 import { TextInput } from '.'
 
 const renderThemed = (ui: React.ReactNode) =>
@@ -22,7 +22,7 @@ describe('TextInput', () => {
     expect(painted('root')).toMatchObject({
       flexDirection: 'row',
       minWidth: 192,
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
       borderWidth: 1,
       borderStyle: 'solid',
       borderColor: darkTheme.palette.primary.light,

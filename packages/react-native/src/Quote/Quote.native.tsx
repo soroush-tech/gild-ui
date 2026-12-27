@@ -1,8 +1,8 @@
 import { viewShouldForwardProp, viewSystemProps } from '@gild-ui/shared/styles/View'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import type { StrictStyled } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import type { QuoteProps } from '../../../react/src/Quote/Quote.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import type { QuoteProps } from '@gild-ui/react-core/Quote/Quote.types'
 
 // The phone's Quote, over the same props as the web's: a platform `View` with the style props of View
 // and a 2px primary border on the side its text starts. The web's logical `border-inline-start` is the

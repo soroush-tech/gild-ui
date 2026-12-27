@@ -44,7 +44,7 @@ The family: `Tabs`, `Tab`, `TabContext`, `TabList`, `TabPanel` and `TabScrollBut
 | `defaultValue`        | `string \| number \| null`                               | -                                             | The selected tab's value at first, when uncontrolled.                                                                                                                                                                                                                                                                            |
 | `onChange`            | `(value: string \| number) => void`                      | -                                             | Fired with a tab's value when it is chosen.                                                                                                                                                                                                                                                                                      |
 | `onTabClose`          | `(value: string \| number) => void`                      | -                                             | Fired with a closable tab's value when its close button, a middle click or Delete closes it. Removing it and picking the next selection are the app's.                                                                                                                                                                           |
-| `shouldAnnounceClose` | `boolean`                                                | `false`                                       | Names each closable tab's close button, and the one in the overflow menu, by its `closeLabel` for assistive technology - a button found and pressed by name, still out of the tab order. It is beside the tab, not inside it. Without it, the button is the pointer's alone and Delete closes the focused tab.                   |
+| `shouldAnnounceClose` | `boolean`                                                | `false`                                       | Gives each closable tab a Close row named by its `closeLabel` at the end of its menu (Shift+F10), and of its row's submenu in the overflow menu. The close button stays the pointer's - hidden from assistive technology, out of the tab order - and Delete closes the focused tab, with it or without.                          |
 | `as`                  | `'div' \| 'nav'`                                         | `'div'`                                       | `'nav'` makes it a navigation (`aria-current="page"`) rather than a `tablist`.                                                                                                                                                                                                                                                   |
 | `orientation`         | `'horizontal' \| 'vertical'`                             | `'horizontal'`                                | Vertical tabs stack, with Up and Down for the keys.                                                                                                                                                                                                                                                                              |
 | `variant`             | `keyof TabsVariants`                                     | `'underline'`                                 | `'underline'` - an indicator slides under the selected tab; `'boxed'` - the selected tab is outlined on a raised ground; `'enclosed'` - the selected tab is outlined on its top and sides, open onto the divider; `'tonal'` - the tabs sit in a rounded container, the selected one a tinted pill, with no divider. Augmentable. |
@@ -118,6 +118,9 @@ With `overflowBehavior="menu"` the row draws the tabs that fit **whole** and lis
   `endContent` and the button take theirs first. Each tab's size is remembered from when it was
   drawn, so one put in the menu comes back when the room grows; the row is measured after every
   render and whenever the list resizes. Vertical tabs fit down the column.
+- **A tab's own menu** (`contextMenuItems`) is reachable in the menu too: the tab's row opens it as a
+  submenu (Right, Enter or the pointer; Left or Escape comes back), whose first row chooses the tab and
+  whose other rows are the tab's.
 - **The menu** lines up with the list's end, mirrored right to left. Each hidden tab is a row -
   its label, or its icon - and choosing one selects it, which brings it into the row. A closable
   tab's row has its ✕ beside it (`MenuItem`'s `secondaryAction`) - the pointer's, hidden from
@@ -128,7 +131,7 @@ With `overflowBehavior="menu"` the row draws the tabs that fit **whole** and lis
 
 ## Tab, TabContext, TabList and TabPanel
 
-- `Tab` - one tab: its label, icons, and close button.
+- `Tab` - one tab: its label, icons, close button and menu.
 - `TabContext` - holds the value for a `TabList` and its panels.
 - `TabList` - the `Tabs` of a `TabContext`, each tab linked to its panel.
 - `TabPanel` - the content a tab shows.

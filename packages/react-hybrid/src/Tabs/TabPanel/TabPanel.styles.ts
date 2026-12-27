@@ -1,4 +1,4 @@
-import type { SharedStyleFunction, StyleTheme } from '../../engine/styleEngine'
+import type { SharedStyleFunction, StyleTheme } from '#src/engine/styleEngine'
 
 /** What the panel reads. */
 export interface TabPanelStyleProps {

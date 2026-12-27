@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { describeRootSlot } from '../../utils/test/describeRootSlot'
-import { mark } from '../../utils/test/slotMark'
-import { markProblems } from '../../utils/test/markProblems'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
+import { describeRootSlot } from '#src/utils/test/describeRootSlot'
+import { mark } from '#src/utils/test/slotMark'
+import { markProblems } from '#src/utils/test/markProblems'
 import { NavLink } from './NavLink'
 
 describeRootSlot(

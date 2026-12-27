@@ -78,7 +78,6 @@ export default defineConfig({
         plugins: [storybookTest({ configDir: resolve(__dirname, '.storybook') })],
         test: {
           name: 'storybook',
-          setupFiles: ['./.storybook/vitest.setup.ts'],
           browser: {
             enabled: true,
             headless: true,
@@ -91,10 +90,14 @@ export default defineConfig({
       },
       {
         // The story tier again, in `lightTheme` (the toolbar's other theme).
-        plugins: [storybookTest({ configDir: resolve(__dirname, '.storybook') })],
+        plugins: [
+          storybookTest({
+            configDir: resolve(__dirname, '.storybook'),
+            initialGlobals: { theme: 'light' },
+          }),
+        ],
         test: {
           name: 'storybook-light',
-          setupFiles: ['./.storybook/vitest.light.setup.ts'],
           browser: {
             enabled: true,
             headless: true,

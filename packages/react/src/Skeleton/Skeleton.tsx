@@ -1,5 +1,5 @@
-import { styled } from '../style/styled'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   skeletonContentStyles,
   skeletonShouldForwardProp,
@@ -7,7 +7,7 @@ import {
   skeletonSystemProps,
   skeletonWidth,
 } from '@gild-ui/shared/styles/Skeleton'
-import type { SkeletonProps } from './Skeleton.types'
+import type { SkeletonProps } from '@gild-ui/react-core/Skeleton/Skeleton.types'
 
 const SkeletonRoot = styled('span', {
   name: 'Skeleton',

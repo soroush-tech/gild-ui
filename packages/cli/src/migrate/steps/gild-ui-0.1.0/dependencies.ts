@@ -1,9 +1,14 @@
 // package.json: the packages the app needs after the move, and the ones it no longer does. The
 // runner itself puts `@gild-ui/react` where `@soroush.tech/design-system` was, so this adds the
 // rest: what the imports now reach, and takes out what the old packages brought in.
-import type { PackageJson } from '../../../detect/detect'
-import { compareVersions, readNpmrcPrefix, readRangeMinimum, toAppRange } from '../../versions'
-import type { Change, DependencySection } from '../../step'
+import type { PackageJson } from '#src/detect/detect'
+import {
+  compareVersions,
+  readNpmrcPrefix,
+  readRangeMinimum,
+  toAppRange,
+} from '#src/migrate/versions'
+import type { Change, DependencySection } from '#src/migrate/step'
 import type { FileReport } from './imports'
 import {
   CORE,
@@ -164,15 +169,18 @@ function planJsdomRange(packageJson: PackageJson): Change[] {
 }
 
 /**
- * The app's own style-prop package, raised to the version Gild UI depends on where it is lower, in
- * the app's style (an exact version stays exact): one copy, which the registration of the style
- * props reaches. A range that is no version (`workspace:*`, `>=6`) stays.
+ * The app's own style-prop package, at exactly the version Gild UI pins (`STYLED_SYSTEM_VERSION`) where
+ * the app's range starts at it or below it: one copy, which the registration of the style props
+ * reaches. A caret or a tilde would install the newest patch beside Gild UI's pinned one, and the
+ * registration would reach that copy alone. A range above it (`^6.2.0`), or one that is no version
+ * (`workspace:*`, `>=6`), stays.
  */
 function planStyledSystemRange(range: string | undefined): Change[] {
-  const style = range === undefined ? undefined : /^([~^]?)\d/.exec(range)
-  if (!style || !isLow(range, STYLED_SYSTEM_VERSION)) return []
-  const to = `${style[1]}${STYLED_SYSTEM_VERSION}`
-  return [{ kind: 'dependency', action: 'update', name: STYLED_SYSTEM, range: to }]
+  if (range === undefined || range === STYLED_SYSTEM_VERSION || !/^[~^]?\d/.test(range)) return []
+  if (isLow(STYLED_SYSTEM_VERSION, readRangeMinimum(range)!)) return []
+  return [
+    { kind: 'dependency', action: 'update', name: STYLED_SYSTEM, range: STYLED_SYSTEM_VERSION },
+  ]
 }
 
 /** The packages the app needs after the move; one it did not list takes `newPrefix`, the prefix of `.npmrc`. */
@@ -186,9 +194,9 @@ function planPackages(packageJson: PackageJson, facts: AppFacts, newPrefix: stri
 
   if (isUsed(CORE)) add(CORE, toAppRange(GILD_VERSION, undefined, newPrefix), designSystem)
   const styledSystem = sectionOf(packageJson, STYLED_SYSTEM)
-  if (isUsed(STYLED_SYSTEM) && !styledSystem) {
-    add(STYLED_SYSTEM, toAppRange(STYLED_SYSTEM_VERSION, undefined, newPrefix), designSystem)
-  }
+  // Exactly the version Gild UI pins, so the app and Gild UI share one copy (planStyledSystemRange).
+  if (isUsed(STYLED_SYSTEM) && !styledSystem)
+    add(STYLED_SYSTEM, STYLED_SYSTEM_VERSION, designSystem)
   return [
     ...changes,
     ...planSiblings(packageJson, facts, isUsed, designSystem, newPrefix),

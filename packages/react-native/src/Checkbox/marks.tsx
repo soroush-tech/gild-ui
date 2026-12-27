@@ -1,4 +1,4 @@
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 // The marks of Checkbox and Switch on a phone, drawn with views: a phone has no `<svg>` without an
 // optional peer, and these are lines.

@@ -4,7 +4,6 @@ import type { CheckboxColor, CheckboxSize } from '../props/Checkbox'
 import type { StyleTheme } from '../theme/themes'
 
 export {
-  selectionColorStyles as checkboxColorStyles,
   selectionIconShouldForwardProp as checkboxIconShouldForwardProp,
   selectionIconStyles as checkboxIconStyles,
   selectionInputStyles as checkboxInputStyles,
@@ -15,7 +14,7 @@ export {
 /** What the root's styles read. */
 export interface CheckboxStyleProps {
   theme: StyleTheme
-  color?: CheckboxColor
+  color: CheckboxColor
   size?: CheckboxSize
   disabled?: boolean
   fullWidth?: boolean
@@ -34,7 +33,27 @@ export const checkboxIconClasses = {
   unchecked: 'cb-unchecked',
   checked: 'cb-checked',
   indeterminate: 'cb-indeterminate',
+  /** The check or the dash of the default icons, drawn on the fill. */
+  mark: 'cb-mark',
 } as const
+
+/**
+ * The colors of a checkbox: unchecked, its box in the controls' `track`; checked or indeterminate,
+ * filled in its palette color's `main` and marked in its `contrastText`. A custom icon takes the color
+ * of its state.
+ */
+export const checkboxColorStyles = ({
+  theme,
+  color,
+}: Pick<CheckboxStyleProps, 'theme' | 'color'>) => {
+  const { main, contrastText } = theme.palette[color]
+  return {
+    '& .cb-unchecked': { color: theme.control.track },
+    '& .cb-checked, & .cb-indeterminate': { color: main },
+    '& .cb-checked .cb-mark': { stroke: contrastText },
+    '& .cb-indeterminate .cb-mark': { fill: contrastText },
+  }
+}
 
 export const checkboxBaseStyles = (props: CheckboxStyleProps) =>
   selectionRootStyles(

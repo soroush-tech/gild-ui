@@ -1,2 +1,2 @@
 export * from './RangeInput.native'
-export type * from '../../../react/src/RangeInput/RangeInput.types'
+export type * from '@gild-ui/react-core/RangeInput/RangeInput.types'

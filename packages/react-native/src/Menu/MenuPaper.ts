@@ -5,7 +5,7 @@ import { getSurfaceRadius } from '@gild-ui/core/utils'
 import { menuPaperShouldForwardProp } from '@gild-ui/shared/styles/Menu'
 import type { PaperElevation } from '@gild-ui/shared/props/Paper'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { nativeShadow } from '../Paper/elevation'
 
 interface PaperProps {

@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { trapFocus } from '@gild-ui/shared/dom/trapFocus'
 import { focusTrapStyles } from '@gild-ui/shared/styles/FocusTrap'
-import type { FocusTrapProps } from './FocusTrap.types'
+import type { FocusTrapProps } from '@gild-ui/react-core/FocusTrap/FocusTrap.types'
 
 // Named styled root - the trap wrapper is theme-customizable via
 // `theme.components.FocusTrap.styleOverrides.root`.

@@ -1,12 +1,12 @@
 import { render } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '../..'
-import { ThemeProvider } from '../../ThemeProvider'
-import { drawn, forgetDrawings } from '../../testing/svg'
-import { call, hostProps, hostsOf, painted } from '../../../vitest.react-native'
+import { ThemeProvider } from '#src/ThemeProvider'
+import { drawn, forgetDrawings } from '#src/testing/svg'
+import { call, hostProps, hostsOf, painted, pressArea } from '#root/vitest.react-native'
 import { Alert, AlertTitle } from '..'
 
-vi.mock('../../platform/svg', () => import('../../testing/svg'))
+vi.mock('#src/platform/svg', () => import('#src/testing/svg'))
 
 /** A length of the theme in points, as the binding reads it. */
 const points = (length: string | number) => Number.parseFloat(String(length))
@@ -25,6 +25,26 @@ const texts = () => hostsOf('Text')
 
 describe('Alert', () => {
   afterEach(forgetDrawings)
+
+  // A phone draws a text block for each Text: the strings of `A {variant} alert.` drawn as a text each
+  // stacked in lines. Each run of text between elements is one text, which wraps only where its row
+  // has no room, as the web's line does.
+  it('draws each run of its text in one text, around its elements', () => {
+    const variant = 'standard'
+    const severity = 'success'
+    renderThemed(
+      <Alert>
+        A {variant} {severity} alert.
+        <AlertTitle>Title</AlertTitle>
+        {2} more
+      </Alert>
+    )
+    const children = texts().map((props) => props.children)
+    expect(children).toContainEqual(['A ', 'standard', ' ', 'success', ' alert.'])
+    expect(children).toContainEqual([2, ' more'])
+    expect(children).toContain('Title')
+    expect(children).not.toContain('standard')
+  })
 
   it('is a row of its icon and its message, tinted with the info severity, announced at once', () => {
     renderThemed(
@@ -124,6 +144,9 @@ describe('Alert', () => {
     expect(closeIcon).toMatchObject({ width: 14, color: darkTheme.text.initial })
     call('close', 'onPress', { type: 'press' })
     expect(onClose).toHaveBeenCalledWith({ type: 'press' })
+    // Its glyph in its padding, pressed over a fingertip round them.
+    const side = 14 + 2 * points(darkTheme.space[1])
+    expect(pressArea('close', side, side)).toEqual({ width: 44, height: 44 })
   })
 
   it('shows its action alone, without a close control', () => {

@@ -134,8 +134,12 @@ const Checkbox = styled('label', {
   display: 'inline-flex',
   alignItems: 'center',
   verticalAlign: 'middle',
-  color: theme.palette.primary.main,
   fontSize: '1.25em',
+  // As the web's Checkbox in `primary`: unchecked in the controls' track, checked in the palette pair.
+  '& .cb-unchecked': { color: theme.control.track },
+  '& .cb-checked, & .cb-indeterminate': { color: theme.palette.primary.main },
+  '& .cb-checked .cb-mark': { stroke: theme.palette.primary.contrastText },
+  '& .cb-indeterminate .cb-mark': { fill: theme.palette.primary.contrastText },
 }))
 
 const CheckboxInput = styled('input', { name: 'Checkbox', slot: 'input', label: 'CheckboxInput' })({
@@ -189,8 +193,8 @@ export const checkbox = (checked: boolean, attributes: Record<string, unknown>) 
         {},
         h('rect', { width: '18', height: '18', rx: '3', fill: 'currentColor' }),
         h('path', {
+          class: 'cb-mark',
           d: 'M4.5 9L7.5 12L13.5 6',
-          stroke: 'white',
           'stroke-width': '1.8',
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round',
@@ -201,7 +205,7 @@ export const checkbox = (checked: boolean, attributes: Record<string, unknown>) 
         'cb-indeterminate',
         {},
         h('rect', { width: '18', height: '18', rx: '3', fill: 'currentColor' }),
-        h('rect', { x: '4.5', y: '8.1', width: '9', height: '1.8', rx: '0.9', fill: 'white' })
+        h('rect', { class: 'cb-mark', x: '4.5', y: '8.1', width: '9', height: '1.8', rx: '0.9' })
       ),
     ]),
   ])

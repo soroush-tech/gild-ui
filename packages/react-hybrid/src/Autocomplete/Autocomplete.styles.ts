@@ -1,6 +1,7 @@
 import { keep } from '@umber-style/rtl'
 import { themeDefault } from '@gild-ui/core/theme'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET } from '@gild-ui/shared/hybrid/touch'
 import type { AutocompleteVariant } from '@gild-ui/shared/props/Autocomplete'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { elevationStyle } from '../base/elevation'
@@ -14,6 +15,7 @@ import {
 } from '../engine/styleEngine'
 import { namesStates, onState } from '../style/states'
 import { variantBorders } from '../TextInput/TextInput.styles'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 /** The colour of the field's text, and of what the frame holds: the text colour, else the palette's. */
 export interface AutocompleteToneProps {
@@ -98,7 +100,7 @@ const frame: SharedStyleFunction<StyleTheme, AutocompleteRootStyleProps> = ({
     alignItems: 'center',
     gap: theme.space[1],
     boxSizing: 'border-box',
-    backgroundColor: theme.background[themeDefault(theme, 'inputBg', 'terminal')],
+    backgroundColor: getInputPaper(theme),
     borderColor: rest,
     ...variantBorders(theme, variant),
     ...(hasCorners && { borderRadius: theme.radii[borderRadius] }),
@@ -185,7 +187,11 @@ export const autocompleteInputStyles: SharedStyleFunction<
 /** Named, so a phone's pressable reports the pointer over it and the press to the styles. */
 const indicatorStates: SharedStyleObject = namesStates('hovered', 'pressed')
 
-/** The clear control and the arrow that opens the list: a round button of the icon's size, clearer under the pointer and while pressed. */
+/**
+ * The clear control and the arrow that opens the list: a round button of the icon's size, clearer under
+ * the pointer and while pressed. On a phone each is a fingertip wide - a box round its glyph that draws
+ * nothing, so the two side by side never take each other's presses - and its `hitSlop` makes it one tall.
+ */
 const indicator: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
@@ -207,6 +213,7 @@ const indicator: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
     color: 'inherit',
     cursor: 'pointer',
   },
+  native: { width: TOUCH_TARGET },
 })
 
 /** The styles of a control of the field, in the order they are written. */
@@ -228,11 +235,13 @@ const popup: SharedStyleFunction<StyleTheme, AutocompletePopupStyleProps> = ({
 }) => ({
   zIndex: theme.zOrder[layer],
   boxSizing: 'border-box',
-  overflow: 'hidden',
   borderRadius: theme.radii[borderRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')],
   backgroundColor: theme.background[bg ?? 'modal'],
   ...(placed !== null && { minWidth: placed.minWidth }),
+  // It cuts off the list on the web. A phone's draws the shadow, so it does not (iOS draws no shadow
+  // outside a view that clips): the list cuts itself off to the same corners.
   web: {
+    overflow: 'hidden',
     position: 'fixed',
     top: 0,
     left: keep(0),
@@ -253,12 +262,27 @@ const popupShadow: SharedStyleFunction<StyleTheme, object> = ({ theme }) => elev
 /** The styles of the list's surface, in the order they are written. */
 export const autocompletePopupStyles = [popup, popupShadow] as const
 
-/** The list itself, which scrolls past 16rem (256 points on a phone), no taller than its options. */
-export const autocompleteListboxStyles: SharedStyleObject = {
+/** What the list is drawn from: the corners of the popup around it, which a phone cuts it off to. */
+export interface AutocompleteListboxStyleProps {
+  borderRadius?: keyof Theme['radii']
+}
+
+/**
+ * The list itself, which scrolls past 16rem (256 points on a phone), no taller than its options. On a
+ * phone it is cut off to the popup's corners, which the popup, drawing the shadow, does not do.
+ */
+export const autocompleteListboxStyles: SharedStyleFunction<
+  StyleTheme,
+  AutocompleteListboxStyleProps
+> = ({ theme, borderRadius }) => ({
   flexGrow: 0,
   web: { maxHeight: '16rem' },
-  native: { maxHeight: 256 },
-}
+  native: {
+    maxHeight: 256,
+    overflow: 'hidden',
+    borderRadius: theme.radii[borderRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')],
+  },
+})
 
 /** The heading of a group: semi-bold, in the secondary text colour. */
 export const autocompleteGroupLabelStyles: SharedStyleFunction<StyleTheme, object> = ({

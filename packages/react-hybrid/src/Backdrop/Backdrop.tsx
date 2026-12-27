@@ -4,7 +4,7 @@ import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { View } from '../View'
 import { backdropStyles } from './Backdrop.styles'
-import type { BackdropProps } from '../../../react/src/Backdrop/Backdrop.types'
+import type { BackdropProps } from '@gild-ui/react-core/Backdrop/Backdrop.types'
 
 const BackdropRoot = styled(View, { name: 'Backdrop', label: 'Backdrop' })(backdropStyles)
 

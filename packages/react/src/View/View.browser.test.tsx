@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Grid } from '../Grid'
-import { View } from './'
+import { View } from '@gild-ui/react-core/View'
 
 // A fixed-mode frame's width comes from its parent's layout - only a real layout engine
 // resolves it. Without a width of its own, a grid or flex item sizes to its content.

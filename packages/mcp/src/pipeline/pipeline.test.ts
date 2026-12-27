@@ -358,5 +358,8 @@ describe('buildContent', () => {
     expect(bundle.components.length).toBeGreaterThan(0)
     expect(bundle.docs.length).toBeGreaterThan(0)
     expect(bundle.tokens.length).toBeGreaterThan(0)
+    expect(bundle.migrations.map((guide) => guide.id)).toContain(`gild-ui-0.4.0`)
+    // Every release kept in versions/ but the repo's own version, which its sources serve.
+    expect(bundle.releases.every((release) => release.version !== bundle.version)).toBe(true)
   })
 })

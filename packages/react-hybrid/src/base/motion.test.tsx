@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react'
 import { createRef } from 'react'
-import { platform } from '../../test/platform'
-import { probe } from '../../test/probe'
-import { configureWithMotion } from '../../test/transition'
+import { platform } from '#root/test/platform'
+import { probe } from '#root/test/probe'
+import { configureWithMotion } from '#root/test/transition'
 import { View } from '../View'
 import { MotionTarget, useWindowSize } from '.'
 

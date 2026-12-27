@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { SearchEntry } from 'src/common/nav'
+import type { SearchEntry } from '#src/common/nav'
 import { filterEntries } from './filterEntries'
 
 const entry = (label: string, group = 'Components'): SearchEntry => ({

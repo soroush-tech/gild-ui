@@ -1,14 +1,14 @@
 import { space } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { usePagination } from '../../../react/src/Pagination/hooks/usePagination'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { usePagination } from '@gild-ui/react-core/Pagination/hooks/usePagination'
 import {
   defaultPaginationItemAriaLabel,
   isPaginationEllipsis,
   PAGINATION_ARIA_LABEL,
   paginationShouldForwardProp,
 } from '@gild-ui/shared/styles/Pagination'
-import type { PaginationProps } from '../../../react/src/Pagination/Pagination.types'
+import type { PaginationProps } from '@gild-ui/react-core/Pagination/Pagination.types'
 import { PaginationItem } from './PaginationItem.native'
 
 // The phone's Pagination, over the same props and the same range as the web's: a view that is a

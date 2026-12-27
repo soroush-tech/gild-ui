@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Card } from '.'
 
 vi.mock('../platform/svg', () => import('../testing/svg'))

@@ -1,18 +1,17 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { getPanelId, getTabId } from '@gild-ui/shared/dom/tabs'
 import { tabPanelShouldForwardProp } from '@gild-ui/shared/styles/TabPanel'
 import { tabsSurfaceSystem } from '@gild-ui/shared/styles/Tabs'
-import { BaseView, select } from '../../base'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
+import { BaseView, select } from '#src/base'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
 import { useTabsValue } from '../TabsContext'
 import { tabPanelStyles, type TabPanelStyleProps } from './TabPanel.styles'
-import type { TabPanelProps } from '../../../../react/src/Tabs/TabPanel/TabPanel.types'
+import type { TabPanelProps } from '@gild-ui/react-core/Tabs/TabPanel/TabPanel.types'
 
 const TabPanelRoot = styled(BaseView, {
   name: 'TabPanel',
@@ -20,7 +19,7 @@ const TabPanelRoot = styled(BaseView, {
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'isHidden' && tabPanelShouldForwardProp(prop, isAttribute),
   systemProps: systemParsers([space, tabsSurfaceSystem]),
-})<TabPanelStyleProps>(tabPanelStyles) as unknown as ComponentType<Record<string, unknown>>
+})<TabPanelStyleProps>(tabPanelStyles)
 
 /**
  * The content a tab shows, named by its tab, which in turn `aria-controls` it; on the web a

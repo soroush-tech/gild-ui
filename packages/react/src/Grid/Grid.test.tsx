@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { StyleSheet } from '../style/styled'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { getStyleRules } from '../utils/test/getStyleRules'
 import { getStyleRulesFor } from '../utils/test/getStyleRulesFor'

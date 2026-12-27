@@ -21,6 +21,7 @@ const meta: Meta<typeof NumberInput> = {
     defaultValue: 4,
     min: 0,
     max: 10,
+    'aria-label': 'Quantity',
     incrementLabel: 'Increase',
     decrementLabel: 'Decrease',
   },
@@ -78,7 +79,13 @@ export const InAFormControl: Story = {
   render: () => (
     <FormControl required>
       <FormLabel>Guests</FormLabel>
-      <NumberInput defaultValue={2} min={1} max={12} />
+      <NumberInput
+        defaultValue={2}
+        min={1}
+        max={12}
+        incrementLabel="More guests"
+        decrementLabel="Fewer guests"
+      />
     </FormControl>
   ),
 }

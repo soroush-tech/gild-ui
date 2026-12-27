@@ -1,4 +1,5 @@
 import { dependencies, version } from '../../react/package.json'
+import { peerDependencies as nextPeerDependencies } from '../../next/package.json'
 import { peerDependencies as hybridPeerDependencies } from '../../react-hybrid/package.json'
 
 /**
@@ -16,6 +17,15 @@ export const HYBRID_PACKAGE = '@gild-ui/react-hybrid'
 
 /** The React range the hybrid package supports, read from the workspace when this package is built. */
 export const HYBRID_REACT_RANGE: string = hybridPeerDependencies.react
+
+/**
+ * The npm name of the style registry of the Next.js App Router: what `init` and `create` add to an app
+ * of Next.js. It is in the lockstep family, so its version is the React package's.
+ */
+export const NEXT_PACKAGE = '@gild-ui/next'
+
+/** The Next.js range the registry supports, read from the workspace when this package is built. */
+export const NEXT_RANGE: string = nextPeerDependencies.next
 
 /**
  * The package an app takes its theme from (`createTheme`, `lightTheme`, `darkTheme`): the React

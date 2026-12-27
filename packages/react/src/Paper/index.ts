@@ -1,2 +1,2 @@
 export * from './Paper'
-export * from './Paper.types'
+export type * from '@gild-ui/react-core/Paper/Paper.types'

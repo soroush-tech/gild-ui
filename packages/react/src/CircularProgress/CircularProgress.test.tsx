@@ -109,6 +109,17 @@ describe('CircularProgress', () => {
       })
     })
 
+    it('shows a new value at once with disableTransition: no transition on the arc', () => {
+      const { container } = renderWithTheme(
+        <CircularProgress variant="determinate" value={40} disableTransition />
+      )
+      const circle = container.querySelector('circle')!
+      expect(getComputedStyle(circle).transition).not.toMatch(/stroke-dashoffset/)
+      expect(circle).toHaveStyle({ strokeDashoffset: `${circumference * 0.6}px` })
+      expect(circle).not.toHaveAttribute('disableTransition')
+      expect(container.firstElementChild).not.toHaveAttribute('disableTransition')
+    })
+
     it('draws a full ring when max is 0, as the offset is not a number', () => {
       const { container } = renderWithTheme(
         <CircularProgress variant="determinate" value={0} max={0} />
@@ -177,10 +188,10 @@ describe('CircularProgress', () => {
       expect(container.querySelectorAll('circle')).toHaveLength(1)
     })
 
-    it('track circle has reduced opacity', () => {
-      const { container } = renderWithTheme(<CircularProgress showTrack />)
+    it("draws the track ring in the controls' track, whatever the color", () => {
+      const { container } = renderWithTheme(<CircularProgress showTrack color="error" />)
       const track = container.querySelectorAll('circle')[0]
-      expect(track).toHaveStyle({ opacity: '0.2' })
+      expect(track).toHaveStyle({ stroke: darkTheme.control.track })
     })
 
     it('does not forward showTrack to DOM', () => {

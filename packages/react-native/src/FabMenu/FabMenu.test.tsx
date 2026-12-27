@@ -6,7 +6,7 @@ import { StyleSheet } from '..'
 import { configure, rtl } from '../engine'
 import { Direction } from '../Direction'
 import { ThemeProvider } from '../ThemeProvider'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { FabMenu, FabMenuItem } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

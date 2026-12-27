@@ -5,8 +5,8 @@ import {
   textColorTokens,
   typographyVariantTokens,
 } from '../utils/test/storiesOptions'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { Link } from './Link'
 
 const meta: Meta<typeof Link> = {
@@ -59,7 +59,8 @@ export const Colors: Story = {
           <Typography variant="caption" width="6rem" flexShrink={0} m={0} color="secondary">
             {c}
           </Typography>
-          <Link href="#" {...props} color={c}>
+          {/* The disabled color is the text of a control that is off (WCAG 1.4.3 exempts it), and says so. */}
+          <Link href="#" {...props} color={c} aria-disabled={c === 'disabled' || undefined}>
             {c}
           </Link>
         </Flex>

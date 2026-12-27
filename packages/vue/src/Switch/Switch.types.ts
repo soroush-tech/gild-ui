@@ -6,6 +6,7 @@ export type {
   SwitchColor,
   SwitchEdge,
   SwitchOwnerState,
+  SwitchShape,
   SwitchSize,
   SwitchSlot,
   SwitchThemeConfig,

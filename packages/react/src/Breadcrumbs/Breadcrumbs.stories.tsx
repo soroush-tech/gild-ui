@@ -1,22 +1,21 @@
 import type { ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../Button'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Icon, type IconName } from '../Icon'
 import { Link } from '../Link'
 import { Menu } from '../Menu'
 import { MenuItem } from '../MenuItem'
-import { Typography } from '../Typography'
-import { View } from '../View'
-import { ThemeProvider } from '../theme/ThemeProvider'
-import { darkTheme } from '@gild-ui/core/theme'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { View } from '@gild-ui/react-core/View'
+import { WithComponents } from '../utils/test/storiesTheme'
 import type { ThemeComponents } from '@gild-ui/react'
 import { breadcrumbsArgTypes, breadcrumbsControls } from '@gild-ui/shared/stories/Breadcrumbs'
 import { breadcrumbsSeparatorTokens } from '../utils/test/storiesOptions'
 import { exampleArgs } from '../utils/test/renderExample'
 import { breadcrumbsCatalog } from '@gild-ui/core/catalog/entries'
 import { Breadcrumbs } from './Breadcrumbs'
-import type { BreadcrumbsProps } from './Breadcrumbs.types'
+import type { BreadcrumbsProps } from '@gild-ui/react-core/Breadcrumbs/Breadcrumbs.types'
 
 // The separator control picks a character, or the chevron icon.
 const chevron = <Icon name="chevron_right" size="sm" color="inherit" />
@@ -81,7 +80,13 @@ export const CustomSeparators: Story = {
   render: (args) => (
     <Flex gap={2}>
       {Object.entries({ '›': '›', '-': '-', chevron }).map(([name, separator]) => (
-        <Breadcrumbs key={name} {...args} separator={separator}>
+        // Trails on one page are told apart by their names.
+        <Breadcrumbs
+          key={name}
+          {...args}
+          separator={separator}
+          aria-label={`Breadcrumb, ${name} separator`}
+        >
           {ancestor('Home')}
           {ancestor('Catalog')}
           {current('Accessories')}
@@ -148,29 +153,26 @@ export const CondensedWithMenu: Story = {
 }
 
 const customized = {
-  ...darkTheme,
-  components: {
-    Breadcrumbs: {
-      defaultProps: { separator: '›', color: 'primary' },
-      styleOverrides: {
-        separator: ({ theme }) => ({ marginInline: theme.space[2] }),
-        item: { fontWeight: 600 },
-      },
+  Breadcrumbs: {
+    defaultProps: { separator: '›', color: 'primary' },
+    styleOverrides: {
+      separator: ({ theme }) => ({ marginInline: theme.space[2] }),
+      item: { fontWeight: 600 },
     },
-  } satisfies ThemeComponents,
-}
+  },
+} satisfies ThemeComponents
 
-// Through the theme: every trail's separator, color and spacing.
+// Through the theme of the page: every trail's separator, color and spacing.
 export const Customized: Story = {
   parameters: { controls: { include: [] } },
   render: (args: BreadcrumbsProps) => (
-    <ThemeProvider theme={customized}>
+    <WithComponents components={customized}>
       <Breadcrumbs aria-label={args['aria-label']}>
         {ancestor('Home')}
         {ancestor('Catalog')}
         {current('Accessories')}
       </Breadcrumbs>
-    </ThemeProvider>
+    </WithComponents>
   ),
 }
 

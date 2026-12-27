@@ -64,8 +64,13 @@ every `@umber-style/*` package.
   component. `transition` comes through `src/engine/styleEngine.ts`, the only importer of the engine.
 - **`@gild-ui/react-native`**: a style is an object there, so a new value adds no rule. Write the
   animation with `transition()` / `animation()` of `@umber-style/motion`, but keep a moving value **in
-  the style** (a style function reading the prop, as LinearProgress's `width` does): the binding's
-  animated driver eases it with the style's transition. Do **not** move it to `useStyleValue` yet: with
+  the style** (a style function reading the prop, as LinearProgress's `transform: [{ scaleX }]` does):
+  the binding's animated driver eases it with the style's transition. Animate the `transform` there too,
+  never `left`, `width` or `height`, which the platform lays out again on every frame: a part as long as
+  its container, scaled and shifted over the stretch it shows (Tabs' indicator, `tabsIndicatorMove` of
+  `@gild-ui/shared/dom/tabs`). A phone never mirrors a transform: a move told from the left is kept as
+  it is (`keep()`, which the `rtl()` plugin leaves alone), and one that must start where a `left` is laid
+  out follows `isLeftMirrored()` (`src/platform/leftSide.ts`). Do **not** move it to `useStyleValue` yet: with
   `configure({ animated })` that is a Reanimated shared value, and setting it jumps - a style's
   `transition()` does not apply to a shared value in UmberStyle 0.19, and easing it would mean
   importing Reanimated (an optional peer) in the package. An SVG prop (`strokeDashoffset` of a `Circle`)
@@ -79,16 +84,49 @@ every `@umber-style/*` package.
 
 An app (a docs demo, a story, the Next fixture, a consumer) never imports `@umber-style/motion`: it imports
 the same names from its platform's `/motion` entry - `@gild-ui/react/motion`, `@gild-ui/vue/motion`,
-`@gild-ui/react-native/motion` - which re-exports the motion package's root (the builders, the easings), its
-framework hooks (`/react`, `/vue`, `/react-native`) and the package's own `keyframes`. `useStyleValue` is on
+`@gild-ui/react-native/motion`, `@gild-ui/react-hybrid/motion` - which re-exports the motion package's root
+(the builders, the easings), its framework hooks (`/react`, `/vue`, `/react-native`, `/react-hybrid`) and the
+package's own `keyframes`. `useStyleValue` is on
 each root. `@gild-ui/react/motion` is server-capable (no `'use client'` of ours: the hooks come from the
 motion package's client module, which has its own; `clientBoundary.test.ts` holds both), so a server
 component calls `animation()`, `transition()` and `keyframes`, and a client component calls the hooks.
-`@gild-ui/react-hybrid`: not yet - it waits for a hybrid entry of the motion package with one shape per
-hook (the web's `useInView(ref)` gives a boolean, a phone's `useInView(options)` gives props).
+`@gild-ui/react-hybrid/motion` has one shape per hook on both platforms: a value has `get()` and `set()`, never
+`.value`; `useInView(options?)` gives `{ isInView, props }`; the function of `useTransformValue` starts with
+`'worklet'` (`umber-style/hybrid-transform` of `pnpm lint` holds it).
 
-Animate `transform` and `opacity` only: anything else (`left`, `width`, `height`, `margin`,
-`background-position`) lays out or paints on every frame.
+Animate `transform` and `opacity` only, on every platform: anything else (`left`, `width`, `height`,
+`margin`, `background-position`) lays out or paints on every frame. `umber-style/no-layout-animation` of
+`pnpm lint` holds it where it can read the property. A stretch from `left: L` to `right: R` (in parts of
+the box) is `translate((L - R) / 2) scale(1 - L - R)` about the middle of a box as long as the whole: both
+are linear in the edges, so a transition passes over the same stretches the edges did (commit `8b63b602`,
+LinearProgress's bars; Tabs' indicator). A size that must push what follows it (a push Sidebar's rail
+width, Collapse's height) is a layout animation no transform replaces: move a grid track instead,
+UmberStyle's pattern for it ([soroush-tech/umber-style#293](https://github.com/soroush-tech/umber-style/issues/293)),
+which `no-layout-animation` does not report. The element whose size moves is a grid whose track is the
+size - a column `gridTemplateColumns: '<width> auto'` (Sidebar's root, `packages/shared/src/styles/Sidebar.ts`),
+or one track from `0fr` to `1fr`, the size of its content (Collapse's root,
+`packages/shared/src/styles/Collapse.ts`) - with a `transition()` of `grid-template-columns` or
+`grid-template-rows`. The element in the track has no size of its own (a least size of `0`, or the
+collapsed one); a padding or a border goes on an element inside it, which keeps its size. A track from
+`0fr` cuts off at the grid, not at its item: horizontal, the grid is as wide as its content
+(`width: max-content`), and its column is narrower than the grid while it moves. Never add a disable
+comment or an `allow` for a layout animation; a limitation of the engine goes to UmberStyle.
+
+A phone has no grid: there the size changes at once (the `native` part writes it, with no `transition()` of a
+`width` or a `height`), and the platform animates the change of the frame. `useLayoutTransition({ duration,
+easing, isOptional: true })` gives the props for it - of `@umber-style/motion/react-native/layout` in
+`@gild-ui/react-native`, of `@umber-style/motion/react-hybrid/layout` in `@gild-ui/react-hybrid` (through
+`src/engine/styleEngine.ts`): the subpaths that load no animation library, so a component imports no optional
+peer. Spread them on each element whose frame changes, the one that gets the new size and the ones it
+moves, with one call so they move over one time (Collapse's root; a push Sidebar's root, rail and panel, so
+the rail never draws outside the root). The web half gives no props, so the web keeps its grid track; a
+phone takes the transition from the app's motion driver, and with none gives no props. `isOptional: true`
+always, in a component: an app with no driver is not warned. On a `View` or a `Flex` of ours, whose
+`layout` is the page frame, pass `prop: 'layoutTransition'`: the hook returns its value under that name,
+and the binding gives it to the platform view as `layout`, whatever the filters (the Sidebar). Test it with
+`layoutTransition()` of the test drivers: the size jumps to its value, the props reach the element with a
+driver, changed options reach it after mount, and with no driver there are no props and no warning - last
+in the file, after the tests that configured a driver, which `resetForTests` forgets.
 
 The reference change is commit `c5a2e0c1` (LinearProgress, CircularProgress in react, vue and
 react-hybrid): read its components and tests before writing one.

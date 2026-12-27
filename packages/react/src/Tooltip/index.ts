@@ -1,3 +1,3 @@
 export * from './Tooltip'
 export * from './TooltipGroup'
-export * from './Tooltip.types'
+export type * from '@gild-ui/react-core/Tooltip/Tooltip.types'

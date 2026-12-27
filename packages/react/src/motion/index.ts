@@ -7,4 +7,4 @@
 // component calls them.
 export * from '@umber-style/motion'
 export * from '@umber-style/motion/react'
-export { keyframes } from '../styleEngine'
+export { keyframes } from '@gild-ui/react-core/styleEngine'

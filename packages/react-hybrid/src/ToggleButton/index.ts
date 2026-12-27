@@ -1,5 +1,5 @@
 export * from './ToggleButton/ToggleButton'
 export * from './ToggleButtonGroup/ToggleButtonGroup'
 export * from './ToggleButtonGroupContext'
-export type * from '../../../react/src/ToggleButton/ToggleButton/ToggleButton.types'
-export type * from '../../../react/src/ToggleButton/ToggleButtonGroup/ToggleButtonGroup.types'
+export type * from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'
+export type * from '@gild-ui/react-core/ToggleButton/ToggleButtonGroup/ToggleButtonGroup.types'

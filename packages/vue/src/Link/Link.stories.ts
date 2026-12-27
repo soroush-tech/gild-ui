@@ -64,7 +64,12 @@ const colorRow = (c: (typeof textColorTokens)[number], props: Record<string, unk
       { variant: 'caption', width: '6rem', flexShrink: 0, m: 0, color: 'secondary' },
       () => c
     ),
-    h(Link, { href: '#', ...props, color: c }, () => c),
+    // The disabled color is the text of a control that is off (WCAG 1.4.3 exempts it), and says so.
+    h(
+      Link,
+      { href: '#', ...props, color: c, 'aria-disabled': c === 'disabled' || undefined },
+      () => c
+    ),
   ])
 
 export const Colors: Story = {

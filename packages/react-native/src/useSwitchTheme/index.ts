@@ -9,6 +9,8 @@ export type { SwitchTheme }
  * name, and `setTheme` to choose another, for the page (no key) or the provider given a `switchKey`. A
  * phone keeps the choice in memory, and every component below the provider renders again with its theme.
  */
-export const useSwitchTheme: <Themes extends object = RegisteredThemes>(
+export function useSwitchTheme<Themes extends object = RegisteredThemes>(
   switchKey?: string
-) => SwitchTheme<Themes> = nativeUseSwitchTheme
+): SwitchTheme<Themes> {
+  return nativeUseSwitchTheme<Themes>(switchKey)
+}

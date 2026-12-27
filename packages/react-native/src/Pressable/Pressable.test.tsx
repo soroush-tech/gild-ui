@@ -3,7 +3,7 @@ import { act, render } from '@testing-library/react'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, alpha } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { call, finger, hostProps, Linking, painted } from '../../vitest.react-native'
+import { call, finger, hostProps, Linking, painted } from '#root/vitest.react-native'
 import { Pressable } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>

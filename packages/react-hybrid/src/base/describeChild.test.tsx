@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { describeChild, nativeRole } from '.'
 
 const options = { id: 'tip', descriptionId: 'tip-description', text: 'Saves the file' }

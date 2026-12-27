@@ -1,9 +1,9 @@
 import { Modal as NativeModal, Platform } from 'react-native'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import type { ModalCloseReason } from '@gild-ui/shared/props/Modal'
-import type { ModalProps } from '../../../react/src/Modal/Modal.types'
+import type { ModalProps } from '@gild-ui/react-core/Modal/Modal.types'
 
 // The phone's Modal, over the same props as the web's: the platform's own `Modal`, which sits above
 // the screen, takes the system back button, and keeps the focus of the screen reader inside. What it

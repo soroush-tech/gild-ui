@@ -5,7 +5,7 @@ import { Button } from '../Button'
 import { Paper } from '../Paper'
 import { Typography } from '../Typography'
 import { Modal } from './Modal'
-import type { ModalProps } from '../../../react/src/Modal/Modal.types'
+import type { ModalProps } from '@gild-ui/react-core/Modal/Modal.types'
 
 const meta: Meta<typeof Modal> = {
   title: 'Overlay/Modal',

@@ -24,8 +24,11 @@ export const rawGlobal = (
     })}
   />
 )
-// @ts-expect-error -- a token is a `var(--...)` reference, not a number
-export const tokenSheet = StyleSheet.create((theme) => ({ box: { padding: theme.space[2] * 2 } }))
+export const tokenSheet = StyleSheet.create((theme) => {
+  // @ts-expect-error -- a token is a `var(--...)` reference, not a number
+  const padding: number = theme.space[2]
+  return { box: { padding } }
+})
 // @ts-expect-error -- a token is a `var(--...)` reference, not a number
 export const doubled = (theme: StyleTheme) => theme.space[2] * 2
 // @ts-expect-error -- the theme has no key `nope`

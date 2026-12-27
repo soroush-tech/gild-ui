@@ -1,10 +1,11 @@
 'use client'
 
-import { useFormControl } from '../FormControl'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { space, type SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import {
   radioBaseStyles,
   radioColorStyles,
@@ -17,10 +18,10 @@ import {
   radioShouldForwardProp,
   type RadioStyleProps,
 } from '@gild-ui/shared/styles/Radio'
-import type { RadioProps, RadioSize } from './Radio.types'
+import type { RadioProps, RadioSize } from '@gild-ui/react-core/Radio/Radio.types'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 
-export type { RadioProps } from './Radio.types'
+export type { RadioProps } from '@gild-ui/react-core/Radio/Radio.types'
 
 // Glyph size comes from theme.icon - mapped over theme.sizes, so augmenting a
 // size key forces the matching icon size to be supplied by the theme.
@@ -35,8 +36,8 @@ const UncheckedIcon = () => (
 
 const CheckedIcon = () => (
   <svg viewBox="0 0 18 18" width="1em" height="1em" aria-hidden="true">
-    <circle cx="9" cy="9" r="9" fill="currentColor" />
-    <circle cx="9" cy="9" r="4" fill="white" />
+    <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    <circle cx="9" cy="9" r="4" fill="currentColor" />
   </svg>
 )
 
@@ -53,7 +54,7 @@ const RadioIconWrapper = styled('span', {
   shouldForwardProp: radioIconShouldForwardProp,
 })<{ size?: RadioSize }>(radioIconStyles)
 
-// The label text: the control's color, unless the field has a text color of its own.
+// The label text: the text around it, unless the field has a text color of its own.
 const RadioLabel = styled('span', {
   name: 'Radio',
   slot: 'label',
@@ -95,7 +96,7 @@ export function Radio({
   // place the label around it.
   const [attributes, spaceProps] = splitAttributes(rest)
   // Resolve form-field props through context (Form → FormControl → explicit). `color` is
-  // resolved separately to keep Radio's own `'default'` domain; `error` has no visual here.
+  // resolved after them: the theme's `defaultProps`, else `'default'`; `error` has no visual here.
   const fc = useFormControl({
     id: idProp,
     disabled: disabledProp,
@@ -104,8 +105,8 @@ export function Radio({
     textColor: textColorProp,
   })
   const { id, disabled, required, size } = fc
-  // Left unresolved when unset - the styled layer falls back to themeDefault(theme, 'neutralColor', 'default').
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Radio')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
   const describedBy = ariaDescribedby ?? inputProps?.['aria-describedby'] ?? fc['aria-describedby']
 
   return (

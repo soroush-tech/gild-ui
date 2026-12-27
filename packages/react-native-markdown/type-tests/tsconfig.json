@@ -20,7 +20,8 @@
       "@gild-ui/react-native/*": ["../../react-native/dist/*.d.mts"],
       "@gild-ui/react-native-markdown": ["../dist/index.d.mts"],
       "@gild-ui/react-native-markdown/*": ["../dist/*.d.mts"],
-      "@gild-ui/core/*": ["../../core/dist/*.d.mts"]
+      "@gild-ui/core/*": ["../../core/dist/*.d.mts"],
+      "#contract-type-tests/*": ["../../contract/type-tests/*"]
     }
   },
   "include": ["."]

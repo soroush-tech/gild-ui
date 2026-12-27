@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { View } from '../View'
-import { painted } from '../../vitest.react-native'
+import { painted } from '#root/vitest.react-native'
 import * as root from '..'
 import { styled } from '.'
 

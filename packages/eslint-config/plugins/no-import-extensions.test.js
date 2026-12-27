@@ -15,7 +15,7 @@ describe('local/no-import-extensions', () => {
     expect(Object.keys(plugin.rules)).toEqual(['no-import-extensions'])
   })
 
-  it.each(['./x.ts', './x.tsx', './x.js', './x.jsx', '../deep/path/mod.ts'])(
+  it.each(['./x.ts', './x.tsx', './x.js', './x.jsx', '../deep/path/mod.ts', '#src/a/b.ts'])(
     'reports %s',
     (value) => {
       const { report, source } = visit(value)
@@ -26,7 +26,7 @@ describe('local/no-import-extensions', () => {
     }
   )
 
-  it.each(['./y', 'react', '@gild-ui/react/Button', './styles.css', './data.json'])(
+  it.each(['./y', '#src/a/b', 'react', '@gild-ui/react/Button', './styles.css', './data.json'])(
     'allows %s',
     (value) => {
       expect(visit(value).report).not.toHaveBeenCalled()

@@ -1,6 +1,6 @@
 import { h } from 'vue'
-import { TableCell } from '../../Table/TableCell'
-import { TableRow } from '../../Table/TableRow'
+import { TableCell } from '#src/Table/TableCell'
+import { TableRow } from '#src/Table/TableRow'
 
 // The small tables the stories of the table family draw: rows of three cells, the last one a
 // number aligned right. Built here once, out of the stories' nested slot functions.

@@ -1,9 +1,9 @@
 import { useContext } from 'react'
 import { describe, it, expect } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { TableContext } from '../TableContext'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
 import { Table } from './Table'
 
 /** Exposes the TableContext the Table provides to descendants. */

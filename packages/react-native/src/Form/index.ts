@@ -1,3 +1,3 @@
 export * from './Form.native'
-export * from '../../../react/src/Form/FormContext'
-export type * from '../../../react/src/Form/Form.types'
+export * from '@gild-ui/react-core/Form/FormContext'
+export type * from '@gild-ui/react-core/Form/Form.types'

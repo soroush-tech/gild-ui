@@ -8,9 +8,9 @@ import { Link } from '@gild-ui/react/Link'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
 import { Chip } from '@gild-ui/lab/Chip'
-import { RailGlyph } from 'src/common/NavRail/RailGlyph'
-import { PACKAGE_VERSIONS } from 'src/common/packageVersions'
-import { useThemeMode } from 'src/theme/useThemeMode'
+import { RailGlyph } from '#src/common/NavRail/RailGlyph'
+import { PACKAGE_VERSIONS } from '#src/common/packageVersions'
+import { useThemeMode } from '#src/theme/useThemeMode'
 
 export interface NavbarProps {
   /** The version menu, in place of the plain version chip. */

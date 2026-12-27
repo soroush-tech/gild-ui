@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { createRef } from 'react'
 import { act, fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { Tabs, type TabsActions, type TabsProps } from './Tabs'
 import { Tab } from '../Tab'
-import { toPx } from '../../utils/test/toPx'
+import { toPx } from '#src/utils/test/toPx'
 
 interface Box {
   clientWidth?: number
@@ -221,7 +221,8 @@ describe('scrolling Tabs', () => {
     expect(button('end')).not.toBeNull()
 
     measure({ clientWidth: 400, scrollWidth: 400, scrollLeft: 0 })
-    act(() => observed[0]())
+    // The row's observers - the scroll's, and the indicator's.
+    act(() => observed.forEach((callback) => callback()))
     expect(button('end')).toBeNull()
 
     measure({ clientWidth: 100, scrollWidth: 400, scrollLeft: 0 })

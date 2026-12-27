@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { renderWithTheme } from 'src/test/utils/wrapper'
-import { allComponents } from 'src/common/nav'
+import { renderWithTheme } from '#src/test/utils/wrapper'
+import { allComponents } from '#src/common/nav'
 import { ComponentHero, type ComponentHeroProps } from './ComponentHero'
 
 const button = allComponents.find((item) => item.name === 'Button')!

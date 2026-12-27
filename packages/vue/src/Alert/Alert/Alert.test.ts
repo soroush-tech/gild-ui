@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '../..'
-import { mountComponent, rulesOf } from '../../testing/css'
+import { mountComponent, rulesOf } from '#src/testing/css'
 import { Alert } from './Alert'
 
 const rootOf = (wrapper: ReturnType<typeof mountComponent>) => wrapper.find('[role]')

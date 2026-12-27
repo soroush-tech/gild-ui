@@ -17,10 +17,11 @@ In an app of React Native or Expo that builds for the web too, `npx @gild-ui/cli
 writes the themes, the providers and the setup; `npx @gild-ui/cli migrate` moves an app to the latest
 version ([command line](https://gild-ui.soroush.design/cli/)).
 
-It needs `react` `^19.2.8` and `react-native` `>=0.79.0` (a phone's bundler then reads the `react-native`
-condition of a package's `exports`, which picks the build), and `react-dom` `^19.2.8` on the web. The types of
-`react-native` type the styles of both platforms, so an app installs it for its web build too: without
-them, a style one platform alone draws is no longer a type error.
+It needs `react` `^19.2.8`, `react-native` `>=0.79.0` on a phone (its bundler then reads the `react-native`
+condition of a package's `exports`, which picks the build), and `react-dom` `^19.2.8` on the web. Both are
+optional peers: an app for the web alone installs no `react-native`, and type-checks without it. A build
+with the `react-native` condition checks the `native` part of a style against the platform's types; one
+without it leaves that part unchecked.
 
 ```tsx
 // theme/themes.ts - the same file as for @gild-ui/react
@@ -82,9 +83,10 @@ provider renders again with the theme, and `ThemeScript` renders nothing. See
 ## What is in it
 
 `ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `when`, `whenScheme`, `useDefaultProps`,
-`useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`), `StyleSheet`, `css`, `keyframes`, `Global`,
+`useMediaQuery`, `styled` (`@gild-ui/react-hybrid/styled`), `StyleSheet`, `css`, `apply`, `at`, `keyframes`, `Global`,
 `Direction`, `configure` and `globalStyles` (`@gild-ui/react-hybrid/engine`), `animated`
-(`@gild-ui/react-hybrid/animated`), and the components, each an entry point of its own with the props of
+(`@gild-ui/react-hybrid/animated`), the builders and hooks of motion with `keyframes`
+([`@gild-ui/react-hybrid/motion`](src/motion/README.md)), and the components, each an entry point of its own with the props of
 `@gild-ui/react` ([#266](https://github.com/soroush-tech/gild-ui/issues/266)):
 [`Accordion`](src/Accordion/README.md), [`Alert`](src/Alert/README.md),
 [`AppBar`](src/AppBar/README.md), [`Autocomplete`](src/Autocomplete/README.md),
@@ -141,11 +143,42 @@ provider: `'8px'` on the web, `8` on a phone. A theme writes its lengths with `p
 exports the same helpers for a style (`padding: px(12)`). See
 [Lengths](../react/docs/theming.md#lengths-px-and-rem).
 
+`at(key, style)` writes a key made at run time, such as a media query from `theme.breakpoints`, in the
+`web` part of a style. `apply(...entries)` gives the props that put entries on a component: `{ className }`
+on the web, `{ style: [...] }` on a phone. An entry of a function sheet is read with `useStyle` first.
+
+```tsx
+import { StyleSheet, apply, at, useStyle } from '@gild-ui/react-hybrid'
+import { View } from '@gild-ui/react-hybrid/View'
+
+const sheet = StyleSheet.create((theme) => ({
+  card: { web: { ...at(`@media (width >= ${theme.breakpoints.md})`, { columnGap: 20 }) } },
+}))
+
+function Card() {
+  return <View {...apply(useStyle(sheet).card)} />
+}
+```
+
+Reading `entry.className` gives the same class on the web, but `apply` is the API: it gives a phone its
+style list too. A class name passed as text from a server component to a client component carries no rule.
+
 ## Right to left
 
 `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from
 `@gild-ui/react-hybrid/engine`, mirrors the app on both platforms. `Direction`
 (`@gild-ui/react-hybrid/Direction`) lays a subtree out in its direction.
+
+## The input memo
+
+`configure({ serverTheme: themes.light, hasInputMemo: true })` has a styled component keep what its style
+functions gave for the props they read and the theme, and skip them for the same props, on both platforms.
+Off by default. A component of the app's whose functions read anything besides their props and the theme
+turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](../react/docs/engine.md#configure)).
+
+The web's cache remembers the class of a style by its contents (the style memo), on by default;
+`configure({ serverTheme: themes.light, hasStyleMemo: false })` turns it off. A phone has no style cache, and
+ignores the option.
 
 ## Animation
 

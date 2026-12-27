@@ -6,7 +6,7 @@ import { resetForTests } from '@umber-style/react/testing'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { configure } from '../engine/configure'
-import { useTheme } from '../styleEngine'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { ThemeProvider } from './ThemeProvider'
 
 // The server renders the page with the default theme, the `serverTheme` the app gave `configure`; the browser

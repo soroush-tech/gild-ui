@@ -44,7 +44,9 @@ describe('the forms value repair rewrote', () => {
     .filter((entry) => entry.isPlaceable)
     .flatMap((entry) => [entry.example, ...entry.variants.map((variant) => variant.example)])
 
-  it('are in no rule of any catalog example', () => {
+  // Every example of the catalog renders in this one test: about a second and a half alone, several
+  // times that beside the rest of the suite on a CI runner, so it takes more than the default 5s.
+  it('are in no rule of any catalog example', { timeout: 30_000 }, () => {
     for (const example of examples) renderWithTheme(<>{renderExample(example)}</>)
     const written = declarations()
     expect(written.length).toBeGreaterThan(1000)

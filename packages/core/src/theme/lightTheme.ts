@@ -10,57 +10,62 @@ const shadow = { color: '#000000', opacity: 0.2 }
 
 /**
  * `baseTheme` with neutral light colors, the mirror of `darkTheme`: a near-black `primary`, a
- * mid-grey `secondary`, a light-grey `default`, and status colors deep enough for white text and
- * for text on a light page. An app sets its brand with
+ * mid-grey `secondary`, a dark-grey `default` (a text color as well as a fill), and status colors
+ * deep enough for white text and for text on a light page. An app sets its brand with
  * `createTheme(lightTheme, { palette: { primary: ... } })`. Every text pair holds 4.5:1 and every
  * line of a control 3:1 (themes.contrast.test.ts).
  */
 export const lightTheme: ThemeShape = createTheme(baseTheme, {
   name: 'light',
   colorScheme: 'light',
-  // The thumb stays light on any track color.
-  switch: { thumb: '#FFFFFF' },
+  // Checkbox, Radio and Switch off or unchecked: the track of a switch and the line of a box or a ring,
+  // a grey that stands out from every surface; and the thumb, a light grey on it that is no white, which
+  // the paper is. The paper of the form inputs is the paper's.
+  control: { track: '#707070', thumb: '#CECECE', paper: '#FFFFFF' },
   palette: {
+    // The neutral color: a fill with near-white text, and a text color of its own, read on every surface
+    // and on a 16% tint of itself.
     default: {
-      main: '#C4C4C4',
-      light: '#D0D0D0',
-      dark: '#BDBDBD',
-      contrastText: '#1A1A1A',
+      main: '#545454',
+      light: '#6D6D6D',
+      dark: '#242424',
+      // The dark theme's text: a near-white, not pure white.
+      contrastText: '#F2F2F2',
     },
     primary: {
       main: '#212121',
-      light: '#424242',
+      light: '#5A5A5A',
       dark: '#000000',
       contrastText: '#FFFFFF',
     },
     secondary: {
       main: '#616161',
-      light: '#757575',
-      dark: '#4A4A4A',
+      light: '#767676',
+      dark: '#2D2D2D',
       contrastText: '#FFFFFF',
     },
     success: {
       main: '#2B6E2F',
-      light: '#2E7D32',
-      dark: '#1B5E20',
+      light: '#2F8133',
+      dark: '#0D2F10',
       contrastText: '#FFFFFF',
     },
     error: {
       main: '#C62828',
-      light: '#D32F2F',
-      dark: '#B71C1C',
+      light: '#D33030',
+      dark: '#510C0C',
       contrastText: '#FFFFFF',
     },
     info: {
       main: '#01579B',
-      light: '#0277BD',
-      dark: '#01467D',
+      light: '#0279C0',
+      dark: '#012D51',
       contrastText: '#FFFFFF',
     },
     warning: {
       main: '#A84300',
-      light: '#C25100',
-      dark: '#8A3700',
+      light: '#C35100',
+      dark: '#4C1E00',
       contrastText: '#FFFFFF',
     },
   },

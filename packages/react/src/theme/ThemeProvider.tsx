@@ -3,58 +3,26 @@
 import { createContext, useContext, useSyncExternalStore } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { derivedBy } from '@gild-ui/shared/theme/derivedTheme'
-import type { Exact, ProviderTheme } from '@gild-ui/shared/theme/exact'
+import type { ProviderTheme } from '@gild-ui/shared/theme/exact'
 import {
   colorSchemesOf,
   type NamedThemes,
-  type ThemeSetOptions,
+  type ThemeProviderGivenProps,
 } from '@gild-ui/shared/theme/themeSet'
-import { getEngine, ThemeProvider as DefaultThemeProvider } from '../styleEngine'
+import { getEngine, ThemeProvider as DefaultThemeProvider } from '@gild-ui/react-core/styleEngine'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { validateThemeComponents } from '@gild-ui/core/catalog'
-import { createTheme, type Register, type ThemeDefaults } from '@gild-ui/core/theme'
+import { createTheme, type ThemeDefaults } from '@gild-ui/core/theme'
 import { warnAboutMissingColors } from '@gild-ui/core/internal'
+import type {
+  ThemeProviderProps,
+  ThemeSetProviderProps,
+} from '@gild-ui/react-core/theme/ThemeProvider.types'
 
-interface ThemeProviderOwnProps<T> {
-  children?: ReactNode
-  /**
-   * The active theme. Bring one theme, or as many as you like - switching
-   * between them is your state, not the provider's. Defaults to the built-in
-   * `darkTheme`.
-   */
-  theme?: T & Exact<T, Theme>
-  /**
-   * Optional component default token/variant keys, merged into the theme
-   * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
-   * Two objects with the same contents give the same theme, so an inline literal is fine.
-   */
-  defaults?: ThemeDefaults
-}
-
-/** The props once the app registers its themes: it has no built-in theme to fall back to, so `theme` is required. */
-interface RegisteredThemeProviderProps<T> {
-  children?: ReactNode
-  /** The active theme: one of the registered themes. Switching between them is your state, not the provider's. */
-  theme: T & Exact<T, Theme>
-  /**
-   * Optional component default token/variant keys, merged into the theme
-   * (e.g. `{ size: 'compact' }` makes every sized component default to your key).
-   * Two objects with the same contents give the same theme, so an inline literal is fine.
-   */
-  defaults?: ThemeDefaults
-}
-
-export type ThemeProviderProps<T = Theme> = Register extends { themes: unknown }
-  ? RegisteredThemeProviderProps<T>
-  : ThemeProviderOwnProps<T>
-
-/**
- * The props given several named themes (`themes`, `defineThemes`'s result): the page shows one of them,
- * `useSwitchTheme` switches it and `ThemeScript` applies the stored choice before the first paint.
- */
-export interface ThemeSetProviderProps<Themes extends NamedThemes> extends ThemeSetOptions<Themes> {
-  children?: ReactNode
-}
+export type {
+  ThemeProviderProps,
+  ThemeSetProviderProps,
+} from '@gild-ui/react-core/theme/ThemeProvider.types'
 
 const noDefaults: ThemeDefaults = {}
 
@@ -151,14 +119,9 @@ export function ThemeProvider({
   themes,
   defaults,
   colorSchemes,
+  isRoot,
   ...set
-}: Readonly<
-  Omit<ThemeSetOptions<Readonly<Record<string, Theme>>>, 'theme' | 'themes'> & {
-    children?: ReactNode
-    theme?: Theme | string
-    themes?: Readonly<Record<string, Theme>>
-  }
->) {
+}: Readonly<ThemeProviderGivenProps & { children?: ReactNode }>) {
   const given = typeof theme === 'object' ? theme : undefined
   if (process.env.NODE_ENV !== 'production') {
     for (const each of themes ? Object.values(themes) : [given]) {
@@ -181,7 +144,10 @@ export function ThemeProvider({
       {children}
     </DefaultThemeProvider>
   ) : (
-    <DefaultThemeProvider theme={withDefaults(served ?? given ?? darkTheme, derivedDefaults)}>
+    <DefaultThemeProvider
+      theme={withDefaults(served ?? given ?? darkTheme, derivedDefaults)}
+      isRoot={isRoot}
+    >
       {children}
     </DefaultThemeProvider>
   )

@@ -1,5 +1,5 @@
 import { mountTransition, transitionCases, view } from '../transition/describeTransition'
-import { painted } from '../../vitest.react-native'
+import { painted } from '#root/vitest.react-native'
 import { Grow } from '.'
 
 describe('Grow (a transition of a phone)', () => {

@@ -1,6 +1,6 @@
 {
   "name": "@gild-ui/hooks",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "The React hooks of the Gild UI family that belong to no component and no theme - copy to the clipboard, a stable event callback, merged refs, a controlled-or-not value, a debounced value.",
   "keywords": [
     "react",
@@ -139,10 +139,10 @@
     "@types/react": "^19.3.4",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
-    "oxlint": "^1.98.0",
+    "oxlint": "^1.99.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tsdown": "^0.23.7",
+    "tsdown": "^0.23.12",
     "typescript": "~7.1.2",
     "vitest": "^5.1.2"
   }

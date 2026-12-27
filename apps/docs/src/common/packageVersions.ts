@@ -8,7 +8,7 @@ import reactNativeMarkdownPkg from 'packages/react-native-markdown/package.json'
 import reactNativePkg from 'packages/react-native/package.json'
 import vueMarkdownPkg from 'packages/vue-markdown/package.json'
 import vuePkg from 'packages/vue/package.json'
-import type { DocsSection } from 'src/common/nav'
+import type { DocsSection } from '#src/common/nav'
 
 /** The React range the React package supports: its peer dependency. */
 export const COMPONENT_LIBRARY_REACT_RANGE = reactPkg.peerDependencies.react

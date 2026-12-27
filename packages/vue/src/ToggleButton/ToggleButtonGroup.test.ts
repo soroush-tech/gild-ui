@@ -1,4 +1,5 @@
 import { defineComponent, h, nextTick, ref } from 'vue'
+import { darkTheme } from '@gild-ui/core/theme'
 import { mountComponent, mountThemed, rulesOf } from '../testing/css'
 import { StyleSheet } from '..'
 import { styleCache } from '../engine'
@@ -109,10 +110,20 @@ describe('ToggleButtonGroup', () => {
     expect(rulesOf(wrapper.find('button').element)).toContain('var(--gild-palette-primary-main)')
   })
 
-  it('draws its edges in the neutral color of the theme by default', () => {
+  it("draws its edges in `default` by default, else the color of the theme's defaultProps", () => {
     const wrapper = mountComponent(ToggleButtonGroup, {}, { default: buttons })
     expect(childRulesOf(wrapper.find('[role="group"]').element)).toContain(
       'border-inline-start-color:var(--gild-palette-default-main)'
+    )
+    document.body.innerHTML = ''
+    const themed = mountComponent(
+      ToggleButtonGroup,
+      {},
+      { default: buttons },
+      { ...darkTheme, components: { ToggleButtonGroup: { defaultProps: { color: 'info' } } } }
+    )
+    expect(childRulesOf(themed.find('[role="group"]').element)).toContain(
+      'border-inline-start-color:var(--gild-palette-info-main)'
     )
   })
 })

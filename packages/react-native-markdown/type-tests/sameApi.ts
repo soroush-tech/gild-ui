@@ -38,7 +38,7 @@ import type {
   RootAttributes,
   SlotAttributes,
   SlotKeys,
-} from '../../contract/type-tests/shared/sameApi'
+} from '#contract-type-tests/shared/sameApi'
 
 type Kept<Props> = Omit<Props, EngineTyped>
 

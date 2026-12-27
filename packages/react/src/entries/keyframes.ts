@@ -1,1 +1,1 @@
-export { keyframes } from '../styleEngine'
+export { keyframes } from '@gild-ui/react-core/styleEngine'

@@ -52,7 +52,7 @@ describe('the root of TextInput', () => {
 
   it('sets the value in its text color, or in its accent color', () => {
     expect(background({ theme, textColor: 'secondary' })).toMatchObject({
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
       color: darkTheme.text.secondary,
     })
     expect(background({ theme })).toMatchObject({ color: palette.primary.main })

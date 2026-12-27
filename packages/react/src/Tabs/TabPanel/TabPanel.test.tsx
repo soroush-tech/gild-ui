@@ -1,15 +1,15 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { Tab } from '../Tab'
 import { TabList } from '../TabList'
 import { TabContext } from '../TabContext'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import type { ReactNode } from 'react'
 import { TabPanel } from './TabPanel'
-import { themeWith } from '../../utils/test/themeWith'
-import { rootCases } from '../../utils/test/rootCases'
+import { themeWith } from '#src/utils/test/themeWith'
+import { rootCases } from '#src/utils/test/rootCases'
 
 const renderPanels = (shouldKeepMounted = false) =>
   renderWithTheme(

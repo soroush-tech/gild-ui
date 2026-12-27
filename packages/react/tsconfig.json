@@ -14,7 +14,8 @@
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"],
     "paths": {
       "@gild-ui/shared/*": ["../shared/src/*"],
-      "#theme-components": ["./src/theme/components.ts"]
+      "#theme-components": ["../react-core/src/theme/components.ts"],
+      "@gild-ui/react-core/*": ["../react-core/src/*"]
     }
   },
   "include": ["src", "vitest.setup.ts", ".storybook"],

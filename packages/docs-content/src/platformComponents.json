@@ -228,6 +228,7 @@
       "View",
       "Zoom",
       "animated",
+      "motion",
       "styled",
       "useSwitchTheme",
       "useTheme"

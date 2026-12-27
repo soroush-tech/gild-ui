@@ -1,0 +1,17 @@
+{
+  // What init leaves in the app create-next-app writes (fixtures/next-app), under that app's own
+  // tsconfig.json: init-next/ is kept in sync by src/fixture.test.ts. It reads the design system's
+  // built types next to this package, as an app reads the published ones, and Next.js and React from
+  // this package's devDependencies.
+  "extends": "./init-next/tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "paths": {
+      "@gild-ui/react": ["../../react/dist/index.d.mts"],
+      "@gild-ui/react/*": ["../../react/dist/*.d.mts"],
+      "@gild-ui/core/*": ["../../core/dist/*.d.mts"],
+      "@gild-ui/hooks/*": ["../../hooks/dist/*.d.mts"],
+      "@gild-ui/next": ["../../next/dist/index.d.mts"]
+    }
+  }
+}

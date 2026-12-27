@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { Tooltip, type TooltipProps } from './Tooltip'
 
 // Real layout and a real pointer and keyboard: where the tooltip lands, where it flips, and how it

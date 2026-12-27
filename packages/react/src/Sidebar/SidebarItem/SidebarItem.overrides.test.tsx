@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
-import { slotCases } from '../../utils/test/slotCases'
+import { slotCases } from '#src/utils/test/slotCases'
 import { Sidebar } from '../Sidebar'
 import { SidebarItem, type SidebarItemProps } from './SidebarItem'
 

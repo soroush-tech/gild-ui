@@ -13,6 +13,7 @@ import {
 } from '../engine/styleEngine'
 import { namesStates, onState } from '../style/states'
 import { variantBorders } from '../TextInput/TextInput.styles'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 type Palette = keyof Theme['palette']
 
@@ -97,7 +98,7 @@ const frame: SharedStyleFunction<StyleTheme, NumberInputRootStyleProps> = ({
   return {
     flexDirection: 'row',
     alignItems: 'stretch',
-    backgroundColor: theme.background[themeDefault(theme, 'inputBg', 'terminal')],
+    backgroundColor: getInputPaper(theme),
     borderColor: rest,
     borderRadius: theme.radii.sq,
     ...variantBorders(theme, variant),

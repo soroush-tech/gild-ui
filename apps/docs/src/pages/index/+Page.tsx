@@ -6,11 +6,11 @@ import { Grid } from '@gild-ui/react/Grid'
 import { Link } from '@gild-ui/react/Link'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { ComponentIllustration } from 'src/common/ComponentCard/ComponentIllustration'
-import { Layout } from 'src/common/Layout'
-import { PACKAGES } from 'src/common/packages'
-import { appInstallLine } from 'src/common/nav'
-import { sectionPath } from 'src/common/sectionPath'
+import { ComponentIllustration } from '#src/common/ComponentCard/ComponentIllustration'
+import { Layout } from '#src/common/Layout'
+import { PACKAGES } from '#src/common/packages'
+import { appInstallLine } from '#src/common/nav'
+import { sectionPath } from '#src/common/sectionPath'
 
 // What the library stands for, in four lines - each a card under the hero.
 const FEATURES = [

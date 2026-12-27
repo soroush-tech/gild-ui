@@ -4,10 +4,10 @@
 // https://mcp.soroush.design/mcp, which no longer answers, then `/mcp` of the new host, an alias the
 // docs no longer give). The step moves the dependency, and rewrites the address and the package in
 // the MCP client settings an app keeps in its folder; a place it cannot rewrite safely is reported.
-import type { Change, DependencySection, MigrationApp } from '../../step'
+import type { Change, DependencySection, MigrationApp } from '#src/migrate/step'
 import { docsLink } from '../gild-ui-0.1.0/data'
 import { lineAt } from '../gild-ui-0.1.0/source'
-import { rangeFor } from '../../versions'
+import { rangeFor } from '#src/migrate/versions'
 
 export const MCP_PACKAGE = '@gild-ui/mcp'
 const MCP_VERSION = '0.2.0'

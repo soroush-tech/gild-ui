@@ -1,2 +1,2 @@
 export * from './TabScrollButton'
-export * from './TabScrollButton.types'
+export type * from '@gild-ui/react-core/Tabs/TabScrollButton/TabScrollButton.types'

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
+import { APP_PACKAGE_VERSION } from './designSystemPackage'
 import { runCreate } from './create/create'
 import { runInit } from './init'
 import { runMigrate } from './migrate/migrate'
@@ -236,12 +237,25 @@ describe('main', () => {
     const { code, io } = await runMain('migrate', '-y', '--dry-run', '--json', '--to', '0.1.0')
     expect(code).toBe(0)
     expect(runMigrate).toHaveBeenLastCalledWith(
-      { isConfirmed: true, isDryRun: true, isJson: true, to: '0.1.0' },
+      // Its own version, the family's it was released with: the target of a prerelease with no --to.
+      {
+        isConfirmed: true,
+        isDryRun: true,
+        isJson: true,
+        to: '0.1.0',
+        ownVersion: APP_PACKAGE_VERSION,
+      },
       io
     )
     await runMain('migrate')
     expect(runMigrate).toHaveBeenLastCalledWith(
-      { isConfirmed: false, isDryRun: false, isJson: false, to: undefined },
+      {
+        isConfirmed: false,
+        isDryRun: false,
+        isJson: false,
+        to: undefined,
+        ownVersion: APP_PACKAGE_VERSION,
+      },
       expect.anything()
     )
     expect(await runMain('migrate', '-h')).toMatchObject({ code: 0, output: HELP.migrate })

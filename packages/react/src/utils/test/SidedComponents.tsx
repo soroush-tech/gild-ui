@@ -1,12 +1,12 @@
-import { Badge } from '../../Badge'
-import { Breadcrumbs } from '../../Breadcrumbs'
-import { Icon } from '../../Icon'
-import { MenuList } from '../../Menu/MenuList'
-import { MenuItem } from '../../MenuItem'
-import { PaginationItem } from '../../Pagination'
-import { RangeInput } from '../../RangeInput'
-import { TabScrollButton } from '../../Tabs'
-import { TransferList } from '../../TransferList'
+import { Badge } from '#src/Badge'
+import { Breadcrumbs } from '#src/Breadcrumbs'
+import { Icon } from '#src/Icon'
+import { MenuList } from '#src/Menu/MenuList'
+import { MenuItem } from '#src/MenuItem'
+import { PaginationItem } from '#src/Pagination'
+import { RangeInput } from '#src/RangeInput'
+import { TabScrollButton } from '#src/Tabs'
+import { TransferList } from '#src/TransferList'
 
 /**
  * The components with a side of their own that turns or pulls in a right-to-left page: a badge's

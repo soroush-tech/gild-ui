@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
-import { Typography } from '../../Typography'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { Sidebar } from './Sidebar'
 import { SidebarItem } from '../SidebarItem'
-import { toPx } from '../../utils/test/toPx'
+import { toPx } from '#src/utils/test/toPx'
 
 describe('Sidebar', () => {
   it.each(['inline', 'stacked'] as const)(
@@ -58,25 +58,30 @@ describe('Sidebar', () => {
     expect(screen.getByText('Directory')).toBeInTheDocument()
   })
 
-  it('animates between the collapsed and expanded widths', () => {
-    // The width sits on the rail inside the landmark, not on the landmark
-    // itself - the root is sized by its contents so its background can span the
-    // panel column too.
-    const rail = () => screen.getByRole('navigation', { name: 'Panels' }).firstElementChild
+  it("animates the landmark's rail column between the collapsed and expanded widths", () => {
+    // The width is the rail's column of the landmark's grid, which the browser moves - the
+    // landmark is sized by its columns, so its background spans the panel column too.
+    const nav = () => screen.getByRole('navigation', { name: 'Panels' })
+    const columns = () => getComputedStyle(nav()).getPropertyValue('grid-template-columns')
 
     const { rerender } = renderWithTheme(
       <Sidebar aria-label="Panels" isOpen={false}>
         <SidebarItem icon="folder" label="Directory" />
       </Sidebar>
     )
-    expect(rail()).toHaveStyle({ width: toPx('3.5rem') })
+    expect(nav()).toHaveStyle({ display: 'grid' })
+    expect(columns()).toBe(`${toPx('3.5rem')} auto`)
+    expect(getComputedStyle(nav()).transitionProperty).toBe('grid-template-columns')
+    // The rail has no width of its own: it fills its column, and clips what does not fit.
+    expect(nav().firstElementChild).toHaveStyle({ overflowX: 'hidden' })
+    expect((nav().firstElementChild as HTMLElement).style.width).toBe('')
 
     rerender(
       <Sidebar aria-label="Panels" isOpen expandedWidth="12rem">
         <SidebarItem icon="folder" label="Directory" />
       </Sidebar>
     )
-    expect(rail()).toHaveStyle({ width: toPx('12rem') })
+    expect(columns()).toBe(`${toPx('12rem')} auto`)
   })
 
   it('puts no style prop on the rail or the landmark as an attribute', () => {
@@ -228,15 +233,20 @@ describe('Sidebar', () => {
     })
 
     it("puts the panel on the rail's inner side for each anchor", () => {
+      const areas = () =>
+        getComputedStyle(screen.getByRole('navigation', { name: 'Panels' })).getPropertyValue(
+          'grid-template-areas'
+        )
       const { rerender } = renderWithTheme(rail({ anchor: 'left' }))
-      expect(screen.getByRole('navigation', { name: 'Panels' })).toHaveStyle({
-        flexDirection: 'row',
-      })
+      expect(areas()).toBe('"rail panel"')
 
       rerender(rail({ anchor: 'right' }))
-      expect(screen.getByRole('navigation', { name: 'Panels' })).toHaveStyle({
-        flexDirection: 'row-reverse',
-      })
+      expect(areas()).toBe('"panel rail"')
+      expect(
+        getComputedStyle(screen.getByRole('navigation', { name: 'Panels' })).getPropertyValue(
+          'grid-template-columns'
+        )
+      ).toBe(`auto ${toPx('14rem')}`)
     })
 
     it('passes panelProps to the panel, keeping the id and port target its own', () => {

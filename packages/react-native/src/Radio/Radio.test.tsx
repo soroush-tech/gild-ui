@@ -6,7 +6,7 @@ import { ThemeProvider } from '../ThemeProvider'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import { Radio } from '.'
 
 /** A length of the theme in points, as the binding reads it. */
@@ -41,9 +41,9 @@ describe('Radio', () => {
     expect(painted('icon')).toMatchObject({ width: 20, height: 20 })
     expect(painted(rings()[0])).toMatchObject({
       borderWidth: 1.5,
-      borderColor: darkTheme.text.secondary,
+      borderColor: darkTheme.control.track,
     })
-    expect(painted('label').color).toBe(darkTheme.text.secondary)
+    expect(painted('label').color).toBe(darkTheme.text.initial)
   })
 
   it('is chosen once pressed, keeps it, and gives onChange the state as an input would', () => {
@@ -51,11 +51,17 @@ describe('Radio', () => {
     renderThemed(
       <Radio data-testid="radio" name="fruit" value="apple" color="primary" onChange={onChange} />
     )
+    // Unchecked, the controls' track whatever the color.
+    expect(painted(rings()[0]).borderColor).toBe(darkTheme.control.track)
     press('radio', { nativeEvent: {} })
     expect(hostProps('radio')['aria-checked']).toBe(true)
-    const [disc, dot] = rings().slice(-2)
-    expect(painted(disc).backgroundColor).toBe(darkTheme.palette.primary.main)
-    expect(painted(dot)).toMatchObject({ width: '44%', backgroundColor: 'white' })
+    // Chosen, the ring and its dot in the palette color.
+    const [ring, dot] = rings().slice(-2)
+    expect(painted(ring)).toMatchObject({ borderColor: darkTheme.palette.primary.main })
+    expect(painted(dot)).toMatchObject({
+      width: '50%',
+      backgroundColor: darkTheme.palette.primary.main,
+    })
     expect(onChange.mock.calls[0][0].target).toEqual({
       checked: true,
       name: 'fruit',
@@ -109,6 +115,15 @@ describe('Radio', () => {
     expect(document.querySelector('[data-testid="nor"]')).toBeNull()
   })
 
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    const themes = defineThemes(
+      { light: darkTheme },
+      { Radio: { defaultProps: { color: 'info' } } }
+    )
+    renderThemed(<Radio checked />, themes.light)
+    expect(painted(rings()[0]).borderColor).toBe(darkTheme.palette.info.main)
+  })
+
   it('takes its field from the FormControl and the Form around it, and is named by its label', () => {
     renderThemed(
       <Form textColor="primary" size="sm">
@@ -130,7 +145,9 @@ describe('Radio', () => {
     expect(radio.disabled).toBe(true)
     expect(radio['aria-labelledby']).toBe('fruit-label')
     expect(painted('radio')).toMatchObject({ opacity: 0.5 })
-    expect(painted(rings()[0]).borderColor).toBe(darkTheme.palette.error.main)
+    // Unchecked, the controls' track whatever the field's color.
+    expect(painted(rings()[0]).borderColor).toBe(darkTheme.control.track)
+    expect(painted(rings()[1]).borderColor).toBe(darkTheme.control.track)
     expect(hostProps('named')['aria-labelledby']).toBe('own')
     expect(hostProps('named')).not.toHaveProperty('aria-describedby')
     expect(painted('label').color).toBe(darkTheme.text.primary)

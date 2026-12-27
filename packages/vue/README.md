@@ -121,11 +121,18 @@ component's README says how its props map to Vue; [`vue.md`](./vue.md) has the r
 - **The style props** (`m`, `p`, `bg`, `flexDirection`, ...) are attributes in camelCase. Components' own props
   also take kebab-case (`full-width`) and a bare boolean (`<Button loading>`).
 - **`style`** takes entries of `StyleSheet.create`, as on the web; there is no inline style.
+- **`apply(...entries)`** (from the root) puts entries on a plain element and returns `{ class }`, not
+  `{ className }`: `<img v-bind="apply(styles.hero)" />`. `at(key, style)` writes a key made at run time,
+  as on the web ([the rules](./vue.md#the-theme-and-the-engine)).
 - **`useTheme()`** is a computed ref: `const theme = useTheme()`, then `theme.value`.
 
 ## Right to left
 
 Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/vue/engine`. Every class then holds both directions and the browser picks by the `dir` attribute of `<html>`; `Direction` (`@gild-ui/vue/Direction`) keeps an area in its own direction, `dir({ ltr, rtl })` gives a property a value for each, and `keep(value)` one that is never flipped. The rules are those of the web's, in [the engine docs](../react/docs/engine.md#right-to-left).
+
+The input memo is opt-in: `configure({ serverTheme, hasInputMemo: true })` has a styled component keep the class its style functions gave for the props they read and the theme, and skip them for the same props. Gild UI's own style functions depend on their props and the theme alone; a component of the app's whose functions read anything else turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](../react/docs/engine.md#configure)).
+
+The style memo is on: `styleCache` remembers the class of a style by its contents and skips compiling the same contents again, which changes no class or rule. `configure({ serverTheme, hasStyleMemo: false })` turns it off, on `styleCache` or on the `cache` given ([docs](../react/docs/engine.md#configure)).
 
 ## Motion
 
@@ -138,9 +145,15 @@ import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { extractPageStyles, styleCache } from '@gild-ui/vue/engine'
 
-const html = await renderToString(createSSRApp(App))
-const style = extractPageStyles(styleCache, html).tag // a <style> for the head
+// One context for each page: the same object goes to the render and to extractPageStyles.
+const context = {}
+const html = await renderToString(createSSRApp(App), context)
+const style = extractPageStyles(styleCache, html, { context }).tag // a <style> for the head
 ```
+
+Give `extractPageStyles` the `context` the page was rendered with: its CSS then holds the root theme that
+render declared, so pages rendered one after another on one server each get their own. Without it a page
+gets the root theme declared last, which can be the previous page's.
 
 ## Storybook
 

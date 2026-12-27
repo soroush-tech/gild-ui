@@ -2,9 +2,9 @@ import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Alert } from '../Alert'
 import { Button } from '../Button'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Slide } from '../Slide'
-import type { TransitionProps } from '../utils/useTransition'
+import type { TransitionProps } from '@gild-ui/react-core/utils/useTransition'
 import { exampleArgs } from '../utils/test/renderExample'
 import {
   snackbarCatalog,

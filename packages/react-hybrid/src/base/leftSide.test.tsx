@@ -1,6 +1,6 @@
-import { overlay } from '../../test/overlay'
-import { I18nManager } from '../../test/phoneSystem'
-import { platform } from '../../test/platform'
+import { overlay } from '#root/test/overlay'
+import { I18nManager } from '#root/test/phoneSystem'
+import { platform } from '#root/test/platform'
 import { byLeftSide } from '.'
 
 afterEach(() => {

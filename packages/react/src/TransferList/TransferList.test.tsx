@@ -4,11 +4,11 @@ import type { ReactNode } from 'react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { ThemeProvider } from '../theme/ThemeProvider'
-import { FormControl } from '../FormControl'
+import { FormControl } from '@gild-ui/react-core/FormControl'
 import { FormLabel } from '../FormLabel'
-import { FormHelperText } from '../FormHelperText'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { TransferList } from './TransferList'
-import type { TransferListProps } from './TransferList.types'
+import type { TransferListProps } from '@gild-ui/react-core/TransferList/TransferList.types'
 import { toPx } from '../utils/test/toPx'
 import { themeWith } from '../utils/test/themeWith'
 
@@ -217,6 +217,14 @@ describe('TransferList', () => {
       renderWithTheme(list({ disabled: true, shouldShowMoveAll: true, hasSelectAll: true }))
       screen.getAllByRole('checkbox').forEach((checkbox) => expect(checkbox).toBeDisabled())
       screen.getAllByRole('button').forEach((control) => expect(control).toBeDisabled())
+    })
+
+    // Its dimmed text is that of a control that is off, and assistive technology hears the state.
+    it('says so on its group, and not while enabled', () => {
+      const { rerender } = renderWithTheme(list({ disabled: true }))
+      expect(screen.getByRole('group')).toHaveAttribute('aria-disabled', 'true')
+      rerender(list())
+      expect(screen.getByRole('group')).not.toHaveAttribute('aria-disabled')
     })
   })
 

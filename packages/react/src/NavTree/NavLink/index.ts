@@ -1,2 +1,2 @@
 export * from './NavLink'
-export * from './NavLink.types'
+export type * from '@gild-ui/react-core/NavTree/NavLink/NavLink.types'

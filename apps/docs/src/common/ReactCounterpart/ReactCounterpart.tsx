@@ -8,8 +8,8 @@ import {
   reactDocsOf,
   sections,
   type PlatformSection,
-} from 'src/common/nav'
-import { sectionPath } from 'src/common/sectionPath'
+} from '#src/common/nav'
+import { sectionPath } from '#src/common/sectionPath'
 
 export interface ReactCounterpartProps {
   /** The section of the page: Vue, React Native, one of their markdown packages, or React Hybrid. */

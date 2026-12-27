@@ -9,7 +9,7 @@ import { Direction } from '../entries/Direction'
 import { configure, dir, rtl } from '../engine'
 import styleCache from '../engine/styleCache'
 import { styleServer } from '../server'
-import { styled } from './styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 // An app opts in with `configure({ serverTheme, plugins: [rtl()] })`: every class then holds both
 // directions, and the browser picks by the `dir` attribute of the nearest element that has one.

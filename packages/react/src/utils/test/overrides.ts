@@ -1,4 +1,4 @@
-import { StyleSheet } from '../../style/styled'
+import { StyleSheet } from '@gild-ui/react-core/style/styled'
 import { getStyleRulesFor } from './getStyleRulesFor'
 
 /** Two entries that set the same property, for tests of `style` and `slotProps`: the later one wins. */

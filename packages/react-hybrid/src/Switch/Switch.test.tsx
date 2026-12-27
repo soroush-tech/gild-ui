@@ -1,11 +1,13 @@
 import { createElement } from 'react'
+import { resetForTests } from 'umber-style/testing'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
 import { switchColors, switchMetrics } from '@gild-ui/shared/styles/Switch'
 import type { StyleTheme as SharedStyleTheme } from '@gild-ui/shared/theme/themes'
-import { controls } from '../../test/controls'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
-import { alpha } from '../engine/styleEngine'
+import { controls } from '#root/test/controls'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
+import { configureWithMotion } from '#root/test/transition'
+import { configure } from '../engine'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
 import { View } from '../View'
@@ -13,10 +15,9 @@ import { Switch } from '.'
 
 const { palette, text } = darkTheme
 const hex = (color: string | undefined) => String(color).toLowerCase()
+/** The colors `switchColors` gives a switch of `color`, none for the theme's neutral. */
 const colors = (color: 'primary' | 'default' = 'default', bg?: 'paper') =>
-  switchColors(darkTheme as unknown as SharedStyleTheme, color, bg, (tone, opacity) =>
-    String(alpha(tone, opacity))
-  )
+  switchColors(darkTheme as unknown as SharedStyleTheme, color, bg)
 
 /** The test ids of the slots. */
 const slots = {
@@ -93,13 +94,30 @@ describe('Switch', () => {
     ).toBe(true)
   })
 
-  it('draws the colors of its state: a veiled track off, the color on', () => {
+  // iOS draws no shadow outside a view that cuts off its content, and a light thumb on a light page is
+  // outlined by its shadow alone: a phone's thumb does not clip (its marks fit inside it).
+  it("draws the thumb's shadow, and clips the thumb on the web only", () => {
+    renderThemed(<Switch data-testid="sw" slotProps={slots} />)
+    expect(platform.painted('thumb').overflow).toBe(
+      platform.select({ web: 'hidden', native: undefined })
+    )
+    platform.select({
+      // The controls' thumb shadow: three layers.
+      web: () =>
+        expect(webRules()).toMatch(/box-shadow: [^;]*0px 2px 1px -1px[^;]*0px 1px 3px 0px/),
+      native: () =>
+        expect(platform.painted('thumb')).toMatchObject({
+          shadowColor: darkTheme.shadow.color.toLowerCase(),
+          elevation: 1,
+        }),
+    })()
+  })
+
+  it("draws the colors of its state: the controls' track off, the color on", () => {
     renderThemed(<Switch data-testid="sw" color="primary" slotProps={slots} variant="inside" />)
     const { track, checkedTrack } = colors('primary')
-    // The veil is the engine's `alpha`: a colour mix on the web, `rgba()` on a phone.
-    expect(platform.painted('track').backgroundColor).toEqual(
-      platform.select<unknown>({ web: expect.stringContaining('color('), native: hex(track) })
-    )
+    expect(track).toBe(darkTheme.control.track)
+    expect(hex(String(platform.painted('track').backgroundColor))).toBe(hex(track))
     platform.press('sw')
     expect(
       platform.select({
@@ -109,14 +127,114 @@ describe('Switch', () => {
     ).toBe(true)
   })
 
+  it("draws a rounded switch in the theme's radius, kept under half of each side", () => {
+    renderThemed(<Switch slotProps={slots} variant="inside" shape="rounded" size="sm" />)
+    expect(platform.painted('track')).toMatchObject({ width: 32, height: 18 })
+    platform.select({
+      web: () => {
+        expect(webRules()).toMatch(/sw-track[^}]*border-radius: min\(/)
+        expect(webRules()).toMatch(/border-radius: max\(1px, calc\(min\(/)
+      },
+      native: () => {
+        expect(platform.painted('track').borderRadius).toBe(7)
+        expect(platform.painted('thumb').borderRadius).toBe(5)
+      },
+    })()
+  })
+
+  it('draws a rounded outside switch, its ring as round as its pill', () => {
+    renderThemed(<Switch slotProps={slots} shape="rounded" size="lg" />)
+    platform.select({
+      web: () => expect(webRules()).toMatch(/focus-visible\) \.sw-pill[^}]*border-radius: min\(/),
+      native: () => expect(platform.painted('thumb').borderRadius).toBe(8),
+    })()
+  })
+
   it('takes a surface for its track with `bg`, and the sizes of its variant', () => {
     renderThemed(<Switch slotProps={slots} variant="inside" size="lg" bg="paper" />)
     const { trackWidth, trackHeight } = switchMetrics('lg', 'inside')
     expect(platform.painted('track')).toMatchObject({
       width: trackWidth,
       height: trackHeight,
-      backgroundColor: hex(colors('default', 'paper').track),
+      backgroundColor: hex(colors(undefined, 'paper').track),
     })
+  })
+
+  it('draws a track in a surface of its own as that surface, with no edge, off and on', () => {
+    renderThemed(<Switch data-testid="sw" slotProps={slots} variant="inside" bg="paper" />)
+    const { thumbStart } = switchMetrics('md', 'inside')
+    platform.select({
+      web: () => expect(webRules()).not.toMatch(/box-shadow: inset/),
+      native: () => {
+        expect(platform.painted('track').borderWidth).toBeUndefined()
+        expect(platform.painted('thumb').marginInlineStart).toBe(thumbStart)
+        platform.press('sw')
+        expect(platform.painted('track').borderWidth).toBeUndefined()
+      },
+    })()
+  })
+
+  it('draws a switch with no color checked in palette.default, as any color, and off in the control group', () => {
+    const { rerender } = renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />)
+    platform.select({
+      web: () => {
+        // The theme's colours are its CSS variables on the web.
+        expect(webRules()).toContain('background-color: var(--gild-palette-default-dark)')
+      },
+      native: () => {
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.default.light))
+      },
+    })()
+    // On, the palette's pair; off, the controls' track and thumb, each marked in the other.
+    expect(colors()).toMatchObject({
+      checkedTrack: palette.default.dark,
+      checkedThumb: palette.default.light,
+      trackMark: palette.default.contrastText,
+      checkedIcon: palette.default.contrastText,
+      track: darkTheme.control.track,
+      thumb: darkTheme.control.thumb,
+      icon: darkTheme.control.track,
+      trackX: darkTheme.control.thumb,
+    })
+    rerender(<Switch data-testid="sw" slotProps={slots} color="primary" />)
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-control-thumb)'),
+      native: () =>
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(darkTheme.control.thumb)),
+    })()
+  })
+
+  it('keeps a fixed thumb or track as it is off, given or from the theme', () => {
+    const { unmount } = renderThemed(
+      <Switch data-testid="sw" slotProps={slots} defaultChecked hasFixedThumb />
+    )
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-control-thumb)'),
+      native: () =>
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(darkTheme.control.thumb)),
+    })()
+    unmount()
+    renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />, {
+      ...darkTheme,
+      components: { Switch: { defaultProps: { hasFixedTrack: true } } },
+    })
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-control-track)'),
+      // With the track alone fixed, the thumb is the color's main.
+      native: () =>
+        expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.default.main)),
+    })()
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    renderThemed(<Switch data-testid="sw" slotProps={slots} defaultChecked />, {
+      ...darkTheme,
+      components: { Switch: { defaultProps: { color: 'info' } } },
+    })
+    platform.select({
+      web: () => expect(webRules()).toContain('background-color: var(--gild-palette-info-dark)'),
+      native: () => expect(platform.painted('thumb').backgroundColor).toBe(hex(palette.info.light)),
+    })()
   })
 
   it('draws marks in the thumb outside, and on the track inside, with `marked`', () => {
@@ -183,7 +301,7 @@ describe('Switch', () => {
     )
   })
 
-  it('draws its label in the field text color, else its own, and casts a shadow under its thumb', () => {
+  it("draws its label in the field text color, else the theme's, and casts a shadow under its thumb", () => {
     renderThemed(
       <>
         <Switch color="secondary" slotProps={{ ...slots, label: { 'data-testid': 'own' } }}>
@@ -194,11 +312,11 @@ describe('Switch', () => {
         </Switch>
       </>
     )
-    expect(platform.painted('own').color).toBe(hex(palette.secondary.main))
+    expect(platform.painted('own').color).toBe(hex(text.initial))
     expect(platform.painted('text').color).toBe(hex(text.error))
     expect(platform.painted('thumb')).toMatchObject(
       platform.select<Record<string, unknown>>({
-        // jsdom computes no `box-shadow`: the web's is the theme's `shadows[1]`.
+        // jsdom computes no `box-shadow`: the web's is `controlThumbShadow`, three layers.
         web: {},
         native: { elevation: 1, shadowRadius: 1 },
       })
@@ -223,5 +341,80 @@ describe('Switch', () => {
 
   it('renders on a server', () => {
     expect(platform.renderToString(createElement(Switch, { children: 'On' }))).toContain('On')
+  })
+
+  // On the web the thumb moves by a transform its transition eases. A phone lays it out at the start or
+  // the end of its track, so it follows the direction with no transform, and the platform animates the
+  // change of its frame: the layout transition of the motion driver, over the web's time. Last in the
+  // file: these configure a driver, which `resetForTests` forgets.
+  describe('with the motion driver', () => {
+    beforeEach(configureWithMotion)
+    afterEach(() => {
+      platform.reduceMotion(false)
+      resetForTests()
+    })
+
+    /** The layout transition the thumb is given for the change of its frame, of `ms`: none on the web. */
+    const movedOver = (ms: number) =>
+      platform.select({
+        web: undefined,
+        native: expect.objectContaining({ duration: ms, delay: 0 }),
+      })
+    const thumbMove = () => platform.hostProps('thumb').layout
+
+    it('moves the thumb as the platform animates its frame, over the time of its variant', () => {
+      const { rerender } = renderThemed(<Switch slotProps={slots} />)
+      expect(thumbMove()).toEqual(movedOver(150))
+      rerender(<Switch slotProps={slots} variant="inside" />)
+      expect(thumbMove()).toEqual(movedOver(300))
+      // At once for a user who asked for less motion.
+      platform.reduceMotion(true)
+      rerender(<Switch slotProps={slots} variant="inside" />)
+      expect(thumbMove()).toEqual(movedOver(0))
+    })
+
+    it('fades the colours of the track and the thumb over the same time, as an animated view from its first render', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      renderThemed(
+        <>
+          <Switch slotProps={slots} variant="inside" />
+          <Switch slotProps={{ thumb: { 'data-testid': 'outside-thumb' } }} />
+        </>
+      )
+      const fade = (ms: number) =>
+        platform.select({ web: 'background-color', native: `background-color ${ms}ms ease` })
+      const drawn = (testId: string) =>
+        platform.select({
+          web: () => platform.painted(testId).transitionProperty,
+          native: () => platform.painted(testId).transition,
+        })()
+      expect(drawn('track')).toBe(fade(300))
+      // On the web the thumb's transform moves with its colour.
+      expect(drawn('thumb')).toBe(
+        platform.select({ web: 'transform, background-color', native: fade(300) })
+      )
+      expect(drawn('outside-thumb')).toBe(
+        platform.select({ web: 'transform, background-color', native: fade(150) })
+      )
+      expect(warn.mock.calls.flat().join('\n')).not.toContain(
+        'no object style of the component names one'
+      )
+      warn.mockRestore()
+    })
+  })
+
+  describe('with no motion driver', () => {
+    beforeEach(() => {
+      resetForTests()
+      configure({ serverTheme: darkTheme })
+    })
+
+    it('moves the thumb at once, with no warning', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      renderThemed(<Switch slotProps={slots} />)
+      expect(platform.hostProps('thumb').layout).toBeUndefined()
+      expect(warn.mock.calls.flat().join('\n')).not.toContain('useLayoutTransition')
+      warn.mockRestore()
+    })
   })
 })

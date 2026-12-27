@@ -94,8 +94,12 @@ describe('the styles of Chip', () => {
       paddingLeft: darkTheme.space[size.paddingLeft],
       backgroundColor: darkTheme.palette.primary.main,
       color: darkTheme.palette.primary.contrastText,
-      border: 'none',
+      // Its border is its fill: as thick as the others', so selecting a chip moves nothing.
+      border: `${darkTheme.borderWidths.thin} solid ${darkTheme.palette.primary.main}`,
     })
+    const width = (variant: 'contained' | 'outlined' | 'text') =>
+      String(chipRootStyles({ ...look, variant }).border).split(' ')[0]
+    expect(new Set([width('contained'), width('outlined'), width('text')]).size).toBe(1)
     expect(chipRootStyles({ ...look, variant: 'outlined' })).toMatchObject({
       backgroundColor: 'transparent',
       color: darkTheme.text.initial,

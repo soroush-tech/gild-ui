@@ -1,5 +1,5 @@
 import { sections } from '@gild-ui/docs-content'
-import type { DocsSection } from 'src/common/nav'
+import type { DocsSection } from '#src/common/nav'
 
 const SEMVER_SEGMENT = /^\d+\.\d+\.\d+$/
 

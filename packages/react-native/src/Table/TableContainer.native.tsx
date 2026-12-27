@@ -1,9 +1,9 @@
 import { useState, type ComponentType } from 'react'
 import { ScrollView, type LayoutChangeEvent } from 'react-native'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { viewShouldForwardProp, viewSystemProps } from '@gild-ui/shared/styles/View'
-import type { TableContainerProps } from '../../../react/src/Table/TableContainer/TableContainer.types'
+import type { TableContainerProps } from '@gild-ui/react-core/Table/TableContainer/TableContainer.types'
 import { TableContainerWidthContext } from './TableLook'
 
 // The phone's TableContainer, over the same props as the web's: a horizontal scroll view, so a table

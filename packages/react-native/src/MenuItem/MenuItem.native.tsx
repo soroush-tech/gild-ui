@@ -7,11 +7,11 @@ import { hasMenuItemTick } from '@gild-ui/shared/styles/MenuItem'
 import type { MenuItemRole } from '@gild-ui/shared/props/MenuItem'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { alpha, styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useMenuListContext } from '../../../react/src/Menu/MenuListContext'
-import type { MenuItemProps } from '../../../react/src/MenuItem/MenuItem.types'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useMenuListContext } from '@gild-ui/react-core/Menu/MenuListContext'
+import type { MenuItemProps } from '@gild-ui/react-core/MenuItem/MenuItem.types'
 import { Icon } from '../Icon'
 import { Tooltip } from '../Tooltip'
 import { MenuList } from '../Menu/MenuList.native'
@@ -38,7 +38,12 @@ const nativeRoles: Record<MenuItemRole, string> = {
   menuitemcheckbox: 'checkbox',
 }
 
-const rowColor = ({ theme, color, textColor, disabled }: Look) => {
+const rowColor = ({
+  theme,
+  color,
+  textColor,
+  disabled,
+}: Omit<Look, 'theme'> & { theme: Pick<Theme, 'palette' | 'text'> }) => {
   if (disabled) return get(theme, 'text.disabled') as string
   return textColor ? (get(theme, `text.${textColor}`) as string) : theme.palette[color].main
 }
@@ -233,7 +238,7 @@ export function MenuItem({
   const dense = denseProp ?? menu?.dense ?? dp.dense ?? false
   const [isSubmenuOpen, setIsSubmenuOpen] = useState(false)
   const hasSubmenu = isMenu && submenu !== undefined
-  const tone = rowColor({ theme: theme as unknown as StyleTheme, color, textColor, disabled })
+  const tone = rowColor({ theme, color, textColor, disabled })
 
   const choose = (event: SyntheticEvent) => {
     if (disabled) return

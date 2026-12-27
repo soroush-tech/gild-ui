@@ -1,6 +1,6 @@
 import { zoomOutScale } from '@gild-ui/shared/styles/Zoom'
-import { platform } from '../../test/platform'
-import { mountTransition, transitionCases } from '../../test/transition'
+import { platform } from '#root/test/platform'
+import { mountTransition, transitionCases } from '#root/test/transition'
 import { View } from '../View'
 import { Zoom } from '.'
 

@@ -13,7 +13,8 @@
     "types": ["node", "vitest/globals"],
     "paths": {
       "@gild-ui/shared/*": ["../shared/src/*"],
-      "#theme-components": ["./src/themeComponents.ts"]
+      "#theme-components": ["./src/themeComponents.ts"],
+      "#contract/*": ["../contract/src/*"]
     }
   },
   "include": ["src", "vitest.setup.ts", ".storybook"]

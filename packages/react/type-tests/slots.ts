@@ -126,7 +126,7 @@ export const slots: [
   Same<SlotKeys<SkeletonProps>, 'root' | 'content'>,
   Same<SlotKeys<SnackbarProps>, 'root' | 'content' | 'message' | 'action'>,
   Same<SlotKeys<SwitchProps>, 'root' | 'input' | 'track' | 'thumb' | 'label'>,
-  Same<SlotKeys<TabProps>, 'root' | 'label' | 'icon' | 'secondaryAction' | 'close'>,
+  Same<SlotKeys<TabProps>, 'root' | 'label' | 'icon' | 'contextMenuButton' | 'close'>,
   Same<SlotKeys<TabPanelProps>, never>,
   Same<SlotKeys<TabScrollButtonProps>, never>,
   Same<SlotKeys<TableProps>, never>,

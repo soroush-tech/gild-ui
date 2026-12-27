@@ -1,4 +1,5 @@
-import { transition, transitions } from '@umber-style/motion'
+import { transition } from '@umber-style/motion'
+import { keep } from '@umber-style/rtl'
 import {
   Children,
   isValidElement,
@@ -15,7 +16,13 @@ import {
 import { ScrollView } from 'react-native'
 import { get, space, type SpaceProps } from '@soroush.tech/styled-system'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
-import { getFocusableValue, overshoot, type TabEntry } from '@gild-ui/shared/dom/tabs'
+import {
+  getFocusableValue,
+  overshoot,
+  tabsIndicatorMove,
+  type TabEntry,
+  type TabsIndicatorMove,
+} from '@gild-ui/shared/dom/tabs'
 import { resolveTabs, tabsContextValue, tabsRowLook } from '@gild-ui/shared/logic/Tabs'
 import { shallowMemo } from '@gild-ui/shared/logic/shallowMemo'
 import {
@@ -23,25 +30,34 @@ import {
   tabsShouldForwardProp,
   tabsSurfaceSystem,
 } from '@gild-ui/shared/styles/Tabs'
-import type { TabRowProps, TabValue, TabsVariant } from '@gild-ui/shared/props/Tabs'
+import type {
+  TabContextMenuRequest,
+  TabRowProps,
+  TabValue,
+  TabsVariant,
+} from '@gild-ui/shared/props/Tabs'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
+import { ContextMenu } from '../Menu/ContextMenu.native'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { TabIndexContext, TabsContext } from '../../../react/src/Tabs/TabsContext'
-import { useTabList } from '../../../react/src/Tabs/TabListContext'
-import type { TabsProps } from '../../../react/src/Tabs/Tabs/Tabs.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { TabIndexContext, TabsContext } from '@gild-ui/react-core/Tabs/TabsContext'
+import { useTabList } from '@gild-ui/react-core/Tabs/TabListContext'
+import type { TabsProps } from '@gild-ui/react-core/Tabs/Tabs/Tabs.types'
 import { TabScrollButton } from './TabScrollButton.native'
 import { TabLayoutContext, type TabLayout, type TabLayoutEvent } from './TabLayoutContext'
 
 // The phone's Tabs, over the same props as the web's: a row (or a column) of tabs, each a platform
 // `Pressable` that is a `tab` to the screen reader in a `tablist`. Each tab tells the row where it was
-// laid out, which places the indicator - a view under the selected tab, moved (and eased by the
-// engine's motion when `configure({ animated })` gives it one) - and scrolls a scrolling row to bring
-// the selected tab into view. The platform lays a row out from the right in a right-to-left page, and
-// reports where each tab sits from the left: the indicator is placed by that, so it follows the
-// direction with nothing of its own. A phone has no keys to walk the tabs with: the arrow keys, Home
+// laid out, which places the indicator - a view as long as the list, moved and stretched over the
+// selected tab by a transform (eased by the engine's motion when `configure({ animated })` gives it
+// one) - and scrolls a scrolling row to bring the selected tab into view. The platform lays a row out
+// from the right in a right-to-left page, and reports where each tab sits from the left: the
+// indicator's box is the same from either side and the platform never mirrors a transform, so the move
+// is kept as it is (`keep()`, which the `rtl()` plugin leaves alone) and follows the direction with
+// nothing of its own. A phone has no keys to walk the tabs with: the arrow keys, Home
 // and End have no form. A row that does not fit swipes: `overflowBehavior="menu"` scrolls as `"scroll"`
 // does, and its menu, `overflowLabel` and `slotProps.overflowButton` and `overflowClose` are not used.
 
@@ -104,7 +120,13 @@ const TabsList = styled('div', {
   label: 'TabsList',
   shouldForwardProp: (prop: string) =>
     tabsShouldForwardProp(prop) && prop !== 'isScrolling' && prop !== 'isCentered',
-})<RowLook & { isCentered: boolean; isScrolling: boolean }>(
+})<
+  RowLook & {
+    isCentered: boolean
+    isScrolling: boolean
+    onLayout?: (event: TabLayoutEvent) => void
+  }
+>(
   ({
     theme,
     variant,
@@ -121,47 +143,46 @@ const TabsList = styled('div', {
   })
 )
 
-// The underline: placed under the selected tab (beside it, down a column) by where it was laid out.
+// The underline under the selected tab (beside it, down a column): a view as long as the list, moved
+// and stretched over the tab by a transform alone, which lays nothing out again on a frame. Its
+// transition is in the object style, so the binding draws an animated view from the first render.
 const TabsIndicator = styled('div', {
   name: 'Tabs',
   slot: 'indicator',
   label: 'TabsIndicator',
-  shouldForwardProp: (prop: string) => tabsShouldForwardProp(prop) && prop !== 'place',
-})<RowLook & { place: TabLayout }>(({
-  theme,
-  color,
-  orientation,
-  place,
-}: Styled<RowLook & { place: TabLayout }>) => {
-  const thickness = theme.borderWidths.base
-  const base = {
-    position: 'absolute' as const,
-    backgroundColor: theme.palette[color].main,
+  shouldForwardProp: (prop: string) => tabsShouldForwardProp(prop) && prop !== 'move',
+})<RowLook & { move: TabsIndicatorMove }>(
+  {
+    position: 'absolute',
+    ...transition({ property: 'transform', duration: 150, easing: 'ease' }),
+  },
+  ({
+    theme,
+    color,
+    orientation,
+    move: { shift, scale },
+  }: Styled<RowLook & { move: TabsIndicatorMove }>) => {
+    const thickness = theme.borderWidths.base
+    const base = { backgroundColor: theme.palette[color].main }
+    return orientation === 'vertical'
+      ? {
+          ...base,
+          top: 0,
+          bottom: 0,
+          end: 0,
+          width: thickness,
+          transform: keep([{ translateY: shift }, { scaleY: scale }] as never),
+        }
+      : {
+          ...base,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: thickness,
+          transform: keep([{ translateX: shift }, { scaleX: scale }] as never),
+        }
   }
-  return orientation === 'vertical'
-    ? {
-        ...base,
-        end: 0,
-        width: thickness,
-        top: place.y,
-        height: place.height,
-        ...transitions([
-          transition({ property: 'top', duration: 150, easing: 'ease' }),
-          transition({ property: 'height', duration: 150, easing: 'ease' }),
-        ]),
-      }
-    : {
-        ...base,
-        bottom: 0,
-        height: thickness,
-        left: place.x,
-        width: place.width,
-        ...transitions([
-          transition({ property: 'left', duration: 150, easing: 'ease' }),
-          transition({ property: 'width', duration: 150, easing: 'ease' }),
-        ]),
-      }
-})
+)
 
 // The row's own content keeps a space between itself and the tabs, along the row or down a column.
 const contentStyles =
@@ -309,14 +330,21 @@ export function Tabs({
     tabDp: useDefaultProps('Tab'),
   })
 
+  // A tab's menu, opened by a long press of the tab or its button, drawn over the screens.
+  const [contextMenu, setContextMenu] = useState<TabContextMenuRequest<
+    readonly MenuItemData[]
+  > | null>(null)
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
+
   // The context keeps its identity until one of its parts changes.
-  const [contextOf] = useState(() => shallowMemo(tabsContextValue))
+  const [contextOf] = useState(() => shallowMemo(tabsContextValue<readonly MenuItemData[]>))
   const context = contextOf({
     selectedValue,
     focusableValue,
     select,
     onTabClose,
     shouldAnnounceClose,
+    openContextMenu: setContextMenu,
     baseId,
     isLinked: tabList !== null,
     isNavigation,
@@ -342,6 +370,18 @@ export function Tabs({
     setLayouts((before) => new Map(before).set(value, layout))
   }, [])
   const selectedLayout = selectedValue === null ? undefined : layouts.get(selectedValue)
+  // The indicator spans the selected tab itself, not the buttons beside it in its box; the whole box
+  // until the tab is laid out.
+  const line = selectedLayout?.label
+    ? {
+        x: selectedLayout.x + selectedLayout.label.x,
+        y: selectedLayout.y + selectedLayout.label.y,
+        width: selectedLayout.label.width,
+        height: selectedLayout.label.height,
+      }
+    : selectedLayout
+  // How long the list is laid out, along the row: the indicator's box, which its move stretches.
+  const [room, setRoom] = useState(0)
 
   // The layouts are the platform's, reported as they change: there is nothing to measure on demand.
   useImperativeHandle(action, () => ({ updateIndicator: () => {}, updateOverflow: () => {} }), [])
@@ -397,17 +437,24 @@ export function Tabs({
       {...(!isNavigation && { ...attributes, id })}
       role={isNavigation ? undefined : 'tablist'}
       aria-orientation={isNavigation ? undefined : orientation}
+      onLayout={({ nativeEvent: { layout } }: TabLayoutEvent) =>
+        setRoom(isVertical ? layout.height : layout.width)
+      }
     >
       {Children.toArray(children).map((child, index) => (
         <TabIndexContext.Provider key={isValidElement(child) ? child.key : index} value={index}>
           {child}
         </TabIndexContext.Provider>
       ))}
-      {variant === 'underline' && selectedLayout && (
+      {variant === 'underline' && line && room > 0 && (
         <TabsIndicator
           {...mergeOverrides(slotProps?.indicator)}
           {...look}
-          place={selectedLayout}
+          move={
+            isVertical
+              ? tabsIndicatorMove(line.y, line.height, room)
+              : tabsIndicatorMove(line.x, line.width, room)
+          }
           aria-hidden
         />
       )}
@@ -464,6 +511,15 @@ export function Tabs({
             <EndContent {...mergeOverrides(slotProps?.endContent)} {...look}>
               {endContent}
             </EndContent>
+          )}
+          {contextMenu && (
+            <ContextMenu
+              isOpen
+              anchorPosition={contextMenu.point}
+              items={contextMenu.items}
+              aria-label={contextMenu.label}
+              onClose={closeContextMenu}
+            />
           )}
         </TabsRoot>
       </TabLayoutContext.Provider>

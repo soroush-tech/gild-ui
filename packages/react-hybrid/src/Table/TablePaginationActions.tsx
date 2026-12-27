@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import { tablePaginationButtons } from '@gild-ui/shared/logic/TablePaginationActions'
 import { BaseView } from '../base'
@@ -9,12 +8,12 @@ import { PaginationItem } from '../Pagination'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { tablePaginationActionsStyles } from './Table.styles'
-import type { TablePaginationActionsProps } from '../../../react/src/Table/TablePaginationActions/TablePaginationActions.types'
+import type { TablePaginationActionsProps } from '@gild-ui/react-core/Table/TablePaginationActions/TablePaginationActions.types'
 
 const ActionsRoot = styled(BaseView, {
   name: 'TablePaginationActions',
   label: 'TablePaginationActions',
-})(tablePaginationActionsStyles) as unknown as ComponentType<Record<string, unknown>>
+})(tablePaginationActionsStyles)
 
 /**
  * The first / previous / next / last buttons inside `TablePagination`: `PaginationItem`s, each off at

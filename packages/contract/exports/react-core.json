@@ -1,0 +1,289 @@
+{
+  "package": "@gild-ui/react-core",
+  "entries": {
+    "./ButtonGroup/ButtonGroupContext": {
+      "values": ["ButtonGroupContext"],
+      "types": ["ButtonGroupContextValue"]
+    },
+    "./FabMenu/FabMenuContext": {
+      "values": ["FabMenuContext", "useFabMenu"],
+      "types": ["FabMenuContextValue"]
+    },
+    "./Flex": {
+      "values": ["Flex"],
+      "types": ["FlexOwnerState", "FlexProps", "FlexSlot", "FlexThemeConfig", "GapToken"]
+    },
+    "./Flex/Flex": {
+      "values": ["Flex"],
+      "types": []
+    },
+    "./Form/FormContext": {
+      "values": ["FormContext"],
+      "types": ["FormContextValue"]
+    },
+    "./FormControl": {
+      "values": ["FormControl", "FormControlContext", "useFormControl"],
+      "types": [
+        "FormControlContextValue",
+        "FormControlOverrides",
+        "FormControlOwnerState",
+        "FormControlProps",
+        "FormControlSlot",
+        "FormControlThemeConfig",
+        "ResolvedFormControl"
+      ]
+    },
+    "./FormControl/FormControl": {
+      "values": ["FormControl"],
+      "types": ["FormControlProps"]
+    },
+    "./FormControl/FormControlContext": {
+      "values": ["FormControlContext"],
+      "types": ["FormControlContextValue"]
+    },
+    "./FormControl/useFormControl": {
+      "values": ["useFormControl"],
+      "types": ["FormControlOverrides", "ResolvedFormControl"]
+    },
+    "./FormHelperText": {
+      "values": ["FormHelperText"],
+      "types": [
+        "FormHelperTextOwnerState",
+        "FormHelperTextProps",
+        "FormHelperTextSlot",
+        "FormHelperTextThemeConfig"
+      ]
+    },
+    "./FormHelperText/FormHelperText": {
+      "values": ["FormHelperText"],
+      "types": ["FormHelperTextProps"]
+    },
+    "./Menu/MenuActivationContext": {
+      "values": ["MenuActivationContext"],
+      "types": []
+    },
+    "./Menu/MenuContext": {
+      "values": ["MenuContext", "useMenuContext"],
+      "types": ["MenuContextValue"]
+    },
+    "./Menu/MenuListContext": {
+      "values": ["MenuListContext", "useMenuListContext"],
+      "types": ["MenuItemValue", "MenuListContextValue"]
+    },
+    "./NavTree/NavTree/NavTree": {
+      "values": ["NavTree"],
+      "types": ["NavTreeProps"]
+    },
+    "./NavTree/NavTreeContext": {
+      "values": ["NavTreeContext"],
+      "types": ["NavTreeContextValue"]
+    },
+    "./NumberInput/hooks/useHoldRepeat": {
+      "values": ["useHoldRepeat"],
+      "types": ["UseHoldRepeatOptions"]
+    },
+    "./NumberInput/hooks/useNumberInput": {
+      "values": ["useNumberInput"],
+      "types": ["UseNumberInputParams"]
+    },
+    "./Pagination/hooks/usePagination": {
+      "values": ["usePagination"],
+      "types": ["PaginationItemType", "UsePaginationItem", "UsePaginationProps"]
+    },
+    "./Select/hooks/useSelectPopover": {
+      "values": ["useSelectPopover"],
+      "types": ["UseSelectPopoverParams", "UseSelectPopoverResult"]
+    },
+    "./Select/utils/getOptionsFromChildren": {
+      "values": ["getOptionsFromChildren"],
+      "types": []
+    },
+    "./Sidebar/SidebarContext": {
+      "values": ["SidebarContext"],
+      "types": ["SidebarAnchor", "SidebarContextValue", "SidebarItemVariant", "SidebarLayout"]
+    },
+    "./Snackbar/hooks/useAutoHide": {
+      "values": ["useAutoHide"],
+      "types": ["UseAutoHideParams"]
+    },
+    "./Table/TableContext": {
+      "values": ["TableContext"],
+      "types": ["TableCellPadding", "TableContextValue"]
+    },
+    "./Table/TableControl/TableControl": {
+      "values": ["TableControl"],
+      "types": ["TableControlProps"]
+    },
+    "./Table/TableSectionContext": {
+      "values": ["TableSectionContext"],
+      "types": ["TableSection"]
+    },
+    "./Table/hooks": {
+      "values": ["useTablePagination", "useTableSelection", "useTableSort"],
+      "types": [
+        "TablePaginationState",
+        "TableSelection",
+        "TableSelectionAllProps",
+        "TableSelectionRowProps",
+        "TableSortEntry",
+        "TableSortMap",
+        "UseTablePaginationOptions"
+      ]
+    },
+    "./Table/hooks/useTablePagination": {
+      "values": ["useTablePagination"],
+      "types": ["TablePaginationState", "UseTablePaginationOptions"]
+    },
+    "./Table/hooks/useTableSelection": {
+      "values": ["useTableSelection"],
+      "types": ["TableSelection", "TableSelectionAllProps", "TableSelectionRowProps"]
+    },
+    "./Table/hooks/useTableSort": {
+      "values": ["useTableSort"],
+      "types": ["TableSortEntry", "TableSortMap"]
+    },
+    "./Tabs/TabContext/TabContext": {
+      "values": ["TabContext"],
+      "types": ["TabContextProps"]
+    },
+    "./Tabs/TabListContext": {
+      "values": ["TabListContext", "useTabList"],
+      "types": ["TabListContextValue"]
+    },
+    "./Tabs/TabsContext": {
+      "values": ["TabIndexContext", "TabsContext", "useTabsContext"],
+      "types": ["TabContextMenuRequest", "TabRowProps", "TabValue", "TabsContextValue"]
+    },
+    "./Tabs/TabsValueContext": {
+      "values": ["TabsValueContext", "useTabsValue"],
+      "types": ["TabsValueContextValue"]
+    },
+    "./ToggleButton/ToggleButtonGroupContext": {
+      "values": ["ToggleButtonGroupContext"],
+      "types": ["ToggleButtonGroupContextValue", "ToggleButtonValue"]
+    },
+    "./Tooltip/TooltipGroupContext": {
+      "values": ["TooltipGroupContext", "createTooltipGroupState", "getThemeTooltipGroup"],
+      "types": ["CloseTooltip", "TooltipGroupState"]
+    },
+    "./Typography": {
+      "values": ["Typography"],
+      "types": [
+        "BackgroundToken",
+        "TextColorToken",
+        "TypographyAlign",
+        "TypographyOwnerState",
+        "TypographyProps",
+        "TypographySlot",
+        "TypographyThemeConfig",
+        "TypographyVariant"
+      ]
+    },
+    "./Typography/Typography": {
+      "values": ["Typography"],
+      "types": []
+    },
+    "./View": {
+      "values": ["View"],
+      "types": [
+        "ViewBackgroundToken",
+        "ViewBorderColorToken",
+        "ViewBorderRadiusToken",
+        "ViewBorderWidthToken",
+        "ViewColorToken",
+        "ViewOwnerState",
+        "ViewProps",
+        "ViewSlot",
+        "ViewThemeConfig"
+      ]
+    },
+    "./View/View": {
+      "values": ["View"],
+      "types": []
+    },
+    "./style/overrides": {
+      "values": ["mergeOverrides"],
+      "types": ["SlotOverride", "SlotProps", "StrictStyled", "StyleOverride"]
+    },
+    "./style/styled": {
+      "values": [
+        "StyleSheet",
+        "alpha",
+        "css",
+        "keyframes",
+        "negate",
+        "styled",
+        "subtract",
+        "useStyle",
+        "useStyleValue",
+        "withStyle"
+      ],
+      "types": ["AlphaColor", "LiveValue", "ThemeCustomizationOptions"]
+    },
+    "./styleEngine": {
+      "values": [
+        "Direction",
+        "Global",
+        "StyleSheet",
+        "ThemeProvider",
+        "ThemeScript",
+        "alpha",
+        "apply",
+        "asIs",
+        "at",
+        "configureEngine",
+        "css",
+        "defineTheme",
+        "fallback",
+        "getEngine",
+        "keyframes",
+        "ms",
+        "negate",
+        "px",
+        "rem",
+        "setNonceSource",
+        "subtract",
+        "themeClass",
+        "themeScript",
+        "useStyle",
+        "useStyleValue",
+        "useTheme",
+        "val",
+        "variable",
+        "when",
+        "whenScheme",
+        "withStyle",
+        "withTheme"
+      ],
+      "types": [
+        "AlphaColor",
+        "DirectionProps",
+        "LiveValue",
+        "ThemeScriptOptions",
+        "ThemeScriptProps"
+      ]
+    },
+    "./theme/bridge": {
+      "values": [],
+      "types": []
+    },
+    "./theme/components": {
+      "values": [],
+      "types": ["ThemeComponents"]
+    },
+    "./theme/hooks/useDefaultProps": {
+      "values": ["useDefaultProps"],
+      "types": []
+    },
+    "./utils/useTransition": {
+      "values": ["useTransition"],
+      "types": [
+        "TransitionCallbacks",
+        "TransitionProps",
+        "TransitionStatus",
+        "TransitionTimeout",
+        "UseTransitionParams"
+      ]
+    }
+  }
+}

@@ -7,9 +7,9 @@ import {
   accordionGroupStyles,
   getAccordionTarget,
 } from '@gild-ui/shared/styles/AccordionGroup'
-import { styled } from '../../styled'
-import { declare, flag, rootProps } from '../../props'
-import { useDefaultProps } from '../../useDefaultProps'
+import { styled } from '#src/styled'
+import { declare, flag, rootProps } from '#src/props'
+import { useDefaultProps } from '#src/useDefaultProps'
 import { AccordionGroupContext } from '../AccordionContext'
 import type { AccordionGroupProps, AccordionGroupSlots } from './AccordionGroup.types'
 

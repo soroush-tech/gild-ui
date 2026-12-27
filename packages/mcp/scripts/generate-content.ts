@@ -16,7 +16,7 @@ const plugin = process.argv.includes('--plugin')
 const content = await emitContent(join(here, '..', 'src', 'generated', 'content.ts'))
 
 console.log(
-  `content: ${content.components.length} components, ${content.docs.length} docs, ${content.tokens.length} token scales`
+  `content: ${content.components.length} components, ${content.docs.length} docs, ${content.tokens.length} token scales, ${content.migrations.length} migration guides, ${content.releases.length} earlier releases`
 )
 
 if (plugin) {

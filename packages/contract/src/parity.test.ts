@@ -3866,7 +3866,8 @@ const cases: ReadonlyArray<{
           label: 'Y',
           iconPosition: 'start',
           icon: 'j',
-          secondaryAction: createElement('span', null, '*'),
+          contextMenuItems: [{ label: 'Pin' }],
+          contextMenuLabel: 'Y actions',
         })
       ),
     vue: () =>
@@ -3877,8 +3878,14 @@ const cases: ReadonlyArray<{
           h(Tab, { value: 'x', label: 'X', closeLabel: 'Close X' }, { icon: () => 'i' }),
           h(
             Tab,
-            { value: 'y', label: 'Y', iconPosition: 'start' },
-            { icon: () => 'j', secondaryAction: () => h('span', '*') }
+            {
+              value: 'y',
+              label: 'Y',
+              iconPosition: 'start',
+              contextMenuItems: [{ label: 'Pin' }],
+              contextMenuLabel: 'Y actions',
+            },
+            { icon: () => 'j' }
           ),
         ]
       ),

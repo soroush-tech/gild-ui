@@ -3,7 +3,7 @@ import { alpha, styled } from '@gild-ui/react'
 import { get } from '@soroush.tech/styled-system'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { PlainList } from 'src/common/PlainList/PlainList'
+import { PlainList } from '#src/common/PlainList/PlainList'
 
 interface Heading {
   id: string
@@ -66,7 +66,7 @@ const Marker = styled('span')(({ theme }) => ({
   backgroundColor: alpha(get(theme, 'palette.primary.main'), 0.22),
   opacity: 0,
   pointerEvents: 'none',
-  transition: 'transform 280ms cubic-bezier(0.2, 0, 0, 1), height 280ms, opacity 160ms',
+  transition: 'transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 160ms',
   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
 }))
 

@@ -174,6 +174,8 @@ describe('TransferList', () => {
       true,
     ])
     expect(rulesOf(group())).toContain('opacity:0.5')
+    // Its dimmed text is that of a control that is off, and assistive technology hears the state.
+    expect(group().getAttribute('aria-disabled')).toBe('true')
     expect(rulesOf(must(lists()[0].parentElement))).toContain('var(--gild-palette-error-main)')
   })
 

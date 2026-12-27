@@ -1,2 +1,2 @@
 export * from './Button'
-export type * from '../../../react/src/Button/Button.types'
+export type * from '@gild-ui/react-core/Button/Button.types'

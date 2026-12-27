@@ -1,4 +1,5 @@
 import type { ComponentConfig } from '../theme/themes'
+import type { ButtonColor } from './Button'
 import type { ToggleButtonValue } from './ToggleButton'
 
 /**
@@ -24,8 +25,10 @@ export interface ToggleButtonGroupContextValue {
   onToggle?: (value: ToggleButtonValue) => void
 }
 
-/** The resolved props ToggleButtonGroup's styled elements receive - what `ownerState` exposes. */
-export type ToggleButtonGroupOwnerState = Record<string, unknown>
+/** The defaults a theme may set for every `ToggleButtonGroup`: its `color`, `'default'` by default. */
+export interface ToggleButtonGroupOwnerState {
+  color?: ButtonColor
+}
 
 /** The slots of ToggleButtonGroup a theme can style with `styleOverrides`. */
 export type ToggleButtonGroupSlot = 'root'

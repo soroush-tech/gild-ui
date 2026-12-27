@@ -1,3 +1,4 @@
+import { dir } from '@umber-style/rtl'
 import { computed, defineComponent, h, ref, type SlotsType, type VNodeChild } from 'vue'
 import { space } from '@soroush.tech/styled-system'
 import { useTheme } from '@umber-style/vue'
@@ -5,8 +6,8 @@ import { themeDefault } from '@gild-ui/core/theme'
 import {
   isSwitchToggleKey,
   switchBaseStyles,
+  switchCheckedThumbStyles,
   switchClasses,
-  switchColorStyles,
   switchEdgeStyles,
   switchInputStyles,
   switchLabelShouldForwardProp,
@@ -21,6 +22,7 @@ import {
 import { styled } from '../styled'
 import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
+import { useDefaultProps } from '../useDefaultProps'
 import { useFormControl } from '../FormControl/useFormControl'
 import {
   isEventChecked,
@@ -93,7 +95,7 @@ const SwitchRoot = styled('label', {
   label: 'Switch',
   shouldForwardProp: switchShouldForwardProp,
   systemProps: [space],
-})(switchBaseStyles, switchColorStyles, switchEdgeStyles)
+})(switchBaseStyles, switchCheckedThumbStyles({ dir }), switchEdgeStyles)
 
 // ─── Public component ─────────────────────────────────────────────────────────
 
@@ -106,8 +108,9 @@ const SwitchRoot = styled('label', {
 export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsType<SwitchSlots>>(
   (props, { attrs, emit, slots }) => {
     const theme = useTheme()
-    // Resolve form-field props through context (Form -> FormControl -> explicit); `color` is left
-    // unresolved when unset, so the styled layer falls back to its own neutral default.
+    // Resolve form-field props through context (Form -> FormControl -> explicit); `color` after them
+    // takes the theme's `defaultProps`, else `'default'`.
+    const defaults = useDefaultProps('Switch')
     const field = useFormControl(() => ({
       id: props.id,
       disabled: props.disabled,
@@ -135,6 +138,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
       const { slotProps, style, bg, edge = false, marked = false } = props
       const fc = field.value
       const variant = props.variant ?? themeDefault(theme.value, 'switchVariant', 'outside')
+      const shape = props.shape ?? defaults.value.shape ?? 'pill'
       // outside + marked: inject default SVG mark icons unless the caller overrides them.
       const marks = switchMarks(marked, variant)
       const icon = slots.icon?.() ?? (marks.thumb ? h(XMarkIcon) : undefined)
@@ -151,9 +155,12 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
       return h(
         SwitchRoot,
         {
-          color: props.color ?? fc.color,
+          color: props.color ?? fc.color ?? defaults.value.color ?? 'default',
+          hasFixedThumb: props.hasFixedThumb ?? defaults.value.hasFixedThumb ?? false,
+          hasFixedTrack: props.hasFixedTrack ?? defaults.value.hasFixedTrack ?? false,
           size: fc.size,
           variant,
+          shape,
           disabled: fc.disabled,
           edge,
           // The style props, and the attributes of the root, in the order they were given.
@@ -183,6 +190,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
                 ...mergeOverrides({ className: switchClasses.track }, slotProps?.track),
                 size: fc.size,
                 variant,
+                shape,
                 bg,
               },
               () => [
@@ -193,6 +201,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
                     ...mergeOverrides({ className: switchClasses.thumb }, slotProps?.thumb),
                     size: fc.size,
                     variant,
+                    shape,
                   },
                   () =>
                     [
@@ -221,6 +230,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
         'textColor',
         'size',
         'variant',
+        'shape',
         'bg',
         'edge',
         'id',
@@ -232,6 +242,8 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
       defaultChecked: flag,
       disabled: flag,
       disableRipple: flag,
+      hasFixedThumb: flag,
+      hasFixedTrack: flag,
       marked: flag,
       required: flag,
     },

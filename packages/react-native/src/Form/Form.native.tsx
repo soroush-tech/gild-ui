@@ -1,8 +1,8 @@
 import { useMemo, type SyntheticEvent } from 'react'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { FormContext } from '../../../react/src/Form/FormContext'
-import type { FormProps } from '../../../react/src/Form/Form.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { FormContext } from '@gild-ui/react-core/Form/FormContext'
+import type { FormProps } from '@gild-ui/react-core/Form/Form.types'
 import { FormSubmitContext } from './FormSubmitContext'
 
 // The phone's Form, over the same props as the web's. A phone has no form element: this one is a

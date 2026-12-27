@@ -1,14 +1,14 @@
 'use client'
 
 import { useContext, useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../styleEngine'
-import { useFormControl } from '../FormControl'
-import { FormControlContext } from '../FormControl/FormControlContext'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import { FormControlContext } from '@gild-ui/react-core/FormControl/FormControlContext'
 import { Icon } from '../Icon'
-import { mergeOverrides, type SlotOverride } from '#overrides'
+import { mergeOverrides, type SlotOverride } from '@gild-ui/react-core/style/overrides'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
   getNumberInputMode,
@@ -29,14 +29,14 @@ import {
   type NumberInputRootStyleProps,
   type NumberInputSpinStyleProps,
 } from '@gild-ui/shared/styles/NumberInput'
-import { useHoldRepeat } from './hooks/useHoldRepeat'
-import { useNumberInput } from './hooks/useNumberInput'
+import { useHoldRepeat } from '@gild-ui/react-core/NumberInput/hooks/useHoldRepeat'
+import { useNumberInput } from '@gild-ui/react-core/NumberInput/hooks/useNumberInput'
 import { resolveNumberInput } from '@gild-ui/shared/logic/NumberInput'
 import { useWheelStep } from './hooks/useWheelStep'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
-import type { NumberInputProps } from './NumberInput.types'
+import type { NumberInputProps } from '@gild-ui/react-core/NumberInput/NumberInput.types'
 
-export type { NumberInputProps } from './NumberInput.types'
+export type { NumberInputProps } from '@gild-ui/react-core/NumberInput/NumberInput.types'
 
 // ─── Frame ────────────────────────────────────────────────────────────────────
 

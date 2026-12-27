@@ -1,6 +1,7 @@
 import type { GestureResponderEvent } from 'react-native'
 import type {
   UseContextPress,
+  PressPoint,
   FocusedNode,
   FocusNode,
   UseMenuFocusLeave,
@@ -33,6 +34,12 @@ export const useContextPress: UseContextPress = ({ isEnabled, own, onPress }) =>
     if (!isEnabled) return
     onPress({ top: event.nativeEvent.pageY, left: event.nativeEvent.pageX })
   },
+})
+
+/** Where the finger pressed the button (`pageX`, `pageY`), a point of the window. */
+export const pressPoint: PressPoint = ({ nativeEvent }) => ({
+  top: nativeEvent.pageY,
+  left: nativeEvent.pageX,
 })
 
 /** Nothing on a phone: the screen reader keeps its place. */

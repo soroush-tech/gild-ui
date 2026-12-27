@@ -12,16 +12,18 @@ import {
 import type { NumberInputVariant } from '@gild-ui/shared/props/NumberInput'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides, type SlotOverride } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useFormControl } from '../../../react/src/FormControl/useFormControl'
-import { useHoldRepeat } from '../../../react/src/NumberInput/hooks/useHoldRepeat'
-import { useNumberInput } from '../../../react/src/NumberInput/hooks/useNumberInput'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
+import { useHoldRepeat } from '@gild-ui/react-core/NumberInput/hooks/useHoldRepeat'
+import { useNumberInput } from '@gild-ui/react-core/NumberInput/hooks/useNumberInput'
 import { resolveNumberInput } from '@gild-ui/shared/logic/NumberInput'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { Icon } from '../Icon'
 import { fieldBorderColor, fieldSurface } from '../TextInput/fieldSurface'
-import type { NumberInputProps } from '../../../react/src/NumberInput/NumberInput.types'
+import type { NumberInputProps } from '@gild-ui/react-core/NumberInput/NumberInput.types'
 
 // The phone's NumberInput, over the same props as the web's: a `View` for the frame (its border, its
 // background, its focus color) around the platform's `TextInput`, on a numeric keyboard, and step
@@ -144,7 +146,7 @@ const NumberInputSpinButtons = styled('div', {
   borderColor: theme.border.light,
 }))
 
-interface SpinStyle extends Pick<PressableProps, 'onPressIn' | 'onPressOut'> {
+interface SpinStyle extends Pick<PressableProps, 'onPressIn' | 'onPressOut' | 'hitSlop'> {
   color: keyof Theme['palette']
   isSide: boolean
   edge?: 'borderStartWidth' | 'borderEndWidth'
@@ -203,6 +205,15 @@ function SpinButton({
   slot,
 }: Readonly<SpinButtonProps>) {
   const hold = useHoldRepeat(() => onStep(direction))
+  const theme = useTheme()
+  // Pressed over a fingertip each way: across its width, and down its height, which holds a glyph no
+  // smaller than the theme's least. Side by side, each grows round it; stacked, each grows away from the
+  // other, so neither takes the other's presses.
+  const glyph = lengthInPoints(theme.icon.sm)
+  const across = touchSlop(lengthInPoints(isSide ? theme.space[5] : theme.icon.lg), glyph)
+  const away = TOUCH_TARGET - glyph
+  const isUp = direction === 1
+  const hitSlop = isSide ? across : { ...across, top: isUp ? away : 0, bottom: isUp ? 0 : away }
   // A button that goes off under the press - the range's end - gets no release: the repeat ends here.
   const { stop } = hold
   useEffect(() => {
@@ -218,6 +229,7 @@ function SpinButton({
       color={color}
       isSide={isSide}
       edge={direction === 1 ? 'borderStartWidth' : 'borderEndWidth'}
+      hitSlop={hitSlop}
       onPressIn={hold.start}
       onPressOut={hold.stop}
     >

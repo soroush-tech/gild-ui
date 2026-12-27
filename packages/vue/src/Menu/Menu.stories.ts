@@ -138,7 +138,9 @@ export const Empty: Story = {
 }
 
 const barMenus = ['File', 'Edit', 'View']
-const barTrigger = (name: string) => () => h(Button, { variant: 'text' }, () => name)
+// A menu bar holds menu items: each trigger is one, which opens its menu.
+const barTrigger = (name: string) => () =>
+  h(Button, { variant: 'text', role: 'menuitem' }, () => name)
 const barRows = (name: string) => () => [
   h(MenuItem, null, () => `${name} one`),
   h(MenuItem, null, () => `${name} two`),

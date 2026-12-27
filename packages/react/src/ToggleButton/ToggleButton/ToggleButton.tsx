@@ -1,21 +1,20 @@
 'use client'
 
 import { useContext, type MouseEvent } from 'react'
-import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
-import { Button } from '../../Button'
-import { ButtonGroupContext } from '../../ButtonGroup'
-import { styled } from '../../style/styled'
-import { useTheme } from '../../styleEngine'
-import { themeDefault } from '@gild-ui/core/theme'
+import { ToggleButtonGroupContext } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
+import { Button } from '#src/Button'
+import { ButtonGroupContext } from '#src/ButtonGroup'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type { ButtonColor } from '@gild-ui/shared/props/Button'
 import {
   toggleButtonShouldForwardProp,
   toggleButtonStyles,
 } from '@gild-ui/shared/styles/ToggleButton'
 import { isToggleValueSelected } from '@gild-ui/shared/styles/ToggleButtonGroup'
-import type { ToggleButtonProps } from './ToggleButton.types'
+import type { ToggleButtonProps } from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'
 
-export type { ToggleButtonProps } from './ToggleButton.types'
+export type { ToggleButtonProps } from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'
 
 interface ToggleButtonRootProps {
   isSelected?: boolean
@@ -43,9 +42,9 @@ export function ToggleButton({
   // Size / disabled / fullWidth are resolved by Button itself; color is resolved
   // here too because the selected-state styles need it. Explicit props win.
   const buttonGroup = useContext(ButtonGroupContext)
-  const theme = useTheme()
+  const dp = useDefaultProps('ToggleButton')
   const selected = isSelected ?? isToggleValueSelected(value, group.value)
-  const resolvedColor = color ?? buttonGroup.color ?? themeDefault(theme, 'neutralColor', 'default')
+  const resolvedColor = color ?? buttonGroup.color ?? dp.color ?? 'default'
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event)

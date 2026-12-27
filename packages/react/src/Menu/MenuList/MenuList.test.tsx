@@ -1,13 +1,13 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { MenuItem } from '../../MenuItem'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
+import { MenuItem } from '#src/MenuItem'
 import { MenuDivider } from '../MenuDivider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { ThemeProvider } from '../../theme/ThemeProvider'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import type { ReactNode } from 'react'
 import { MenuList } from './MenuList'
-import { themeWith } from '../../utils/test/themeWith'
+import { themeWith } from '#src/utils/test/themeWith'
 
 const renderBranchMenu = (props: Partial<Parameters<typeof MenuList>[0]> = {}) =>
   renderWithTheme(

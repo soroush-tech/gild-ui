@@ -65,6 +65,19 @@ describe('CircularProgress', () => {
     expect(circle).toMatch(/stroke-dashoffset:var\(--gild-value-\w+, 57\.8\d*px\)/)
   })
 
+  it('shows a new value at once with disableTransition: no transition on the arc', () => {
+    const wrapper = mountComponent(CircularProgress, {
+      variant: 'determinate',
+      value: 25,
+      disableTransition: true,
+    })
+    const circle = rulesOf(wrapper.find('circle').element)
+    expect(circle).toMatch(/stroke-dashoffset:var\(--gild-value-/)
+    expect(circle).not.toContain('transition')
+    expect(wrapper.find('span').attributes()).not.toHaveProperty('disabletransition')
+    expect(wrapper.find('circle').attributes()).not.toHaveProperty('disabletransition')
+  })
+
   it('draws the arc through a CSS variable, writing no rule for a value', async () => {
     const value = ref(0)
     const circle = mountThemed(() =>
@@ -102,13 +115,14 @@ describe('CircularProgress', () => {
     )
   })
 
-  it('draws a track behind the arc, with the thickness given', () => {
+  it("draws a track behind the arc in the controls' track, with the thickness given", () => {
     const circles = mountComponent(CircularProgress, { showTrack: true, thickness: 4 }).findAll(
       'circle'
     )
     expect(circles).toHaveLength(2)
     expect(circles[0].attributes('stroke-width')).toBe('4')
-    expect(rulesOf(circles[0].element)).toContain('opacity:0.2')
+    expect(rulesOf(circles[0].element)).toContain('stroke:var(--gild-control-track)')
+    expect(rulesOf(circles[0].element)).not.toContain('opacity')
   })
 
   it('takes its color and its size', () => {

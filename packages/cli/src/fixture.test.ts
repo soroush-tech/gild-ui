@@ -1,6 +1,12 @@
 // @vitest-environment node
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { listAppFiles } from './detect/detect'
+import { runInit } from './init'
 import { planInit } from './plan/planInit'
+import { createTestIo } from './testApp'
 
 // The root of the strict fixture app in type-tests/init, before init edits it: classic JSX, and
 // imports that carry `.tsx`.
@@ -71,5 +77,39 @@ describe('the fixture app of the web and React Native', () => {
     await expect(plan.creates[0].content).toMatchFileSnapshot(`${fixture}/theme/themes.ts`)
     await expect(plan.creates[1].content).toMatchFileSnapshot(`${fixture}/theme/Providers.ts`)
     await expect(plan.creates[2].content).toMatchFileSnapshot(`${fixture}/theme/setup.ts`)
+  })
+})
+
+describe('the fixture app of Next.js', () => {
+  // init runs on a copy of fixtures/next-app, the app create-next-app writes; `pnpm test:types`
+  // typechecks what it leaves, type-tests/init-next, against the built packages, and the smoke test
+  // builds it. Update it with `vitest run -u`.
+  it("holds init's own output, every file of the app", async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'init-next-')))
+    cpSync(join(import.meta.dirname, '../fixtures/next-app'), root, { recursive: true })
+    mkdirSync(join(root, '.git'))
+    const { io } = createTestIo(root)
+    const designSystem = { peerDependencies: { react: '^19.2.8' } }
+    const options = { isConfirmed: true, isDryRun: false, scheme: undefined }
+    expect(await runInit(options, io, designSystem)).toBe(0)
+    const files = listAppFiles(root)
+    expect(files).toEqual([
+      'app/globals.css',
+      'app/layout.tsx',
+      'app/page.tsx',
+      'instrumentation-client.ts',
+      'instrumentation.ts',
+      'next.config.ts',
+      'package.json',
+      'theme/Providers.ts',
+      'theme/setup.ts',
+      'theme/themes.ts',
+      'tsconfig.json',
+    ])
+    for (const path of files) {
+      await expect(readFileSync(join(root, path), 'utf8')).toMatchFileSnapshot(
+        `../type-tests/init-next/${path}`
+      )
+    }
   })
 })

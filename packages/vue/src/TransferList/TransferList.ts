@@ -243,6 +243,8 @@ export const TransferList = defineComponent<
           id: fc.id,
           role: 'group',
           isDisabled: fc.disabled,
+          // Disabled, the group says so: its dimmed text is that of a control that is off.
+          'aria-disabled': fc.disabled || undefined,
           ...mergeOverrides(slotProps?.root, { style: props.style, class: className }),
           ...rest,
           'aria-labelledby': attrs['aria-labelledby'] ?? fc.labelId,

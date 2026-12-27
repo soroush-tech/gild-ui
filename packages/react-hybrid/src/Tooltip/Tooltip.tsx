@@ -1,14 +1,6 @@
 'use client'
 
-import {
-  cloneElement,
-  useCallback,
-  useId,
-  useRef,
-  type ComponentType,
-  type ReactElement,
-  type Ref,
-} from 'react'
+import { cloneElement, useCallback, useId, useRef, type ReactElement, type Ref } from 'react'
 import {
   computeAnchoredPosition,
   placementRect,
@@ -48,9 +40,7 @@ import {
   tooltipTargetStyles,
   tooltipTextColor,
 } from './Tooltip.styles'
-import type { TooltipProps } from '../../../react/src/Tooltip/Tooltip.types'
-
-type Loose = ComponentType<Record<string, unknown>>
+import type { TooltipProps } from '@gild-ui/react-core/Tooltip/Tooltip.types'
 
 const TooltipSurface = styled(BaseView, {
   name: 'Tooltip',
@@ -63,20 +53,21 @@ const TooltipSurface = styled(BaseView, {
     'textColor',
     'placed',
   ]),
-})(tooltipSurfaceStyles, tooltipShadowStyles) as unknown as Loose
+})(tooltipSurfaceStyles, tooltipShadowStyles)
 
 // A disabled control sends no pointer events of its own, and a phone's plain view takes no press: the
 // tooltip listens on this, and the screen reader goes on to the child.
-const TooltipTarget = styled(BaseInline, { label: 'TooltipTarget' })(
-  tooltipTargetStyles
-) as unknown as Loose
+const TooltipTarget = styled(BaseInline, { label: 'TooltipTarget' })<{
+  /** `false`: a phone's screen reader goes on to the child; the web has no such attribute. */
+  accessible?: boolean
+}>(tooltipTargetStyles)
 
 const TooltipArrow = styled(BaseView, {
   name: 'Tooltip',
   slot: 'arrow',
   label: 'TooltipArrow',
   shouldForwardProp: createShouldForwardProp(['side', 'offset', 'bg']),
-})(tooltipArrowStyles) as unknown as Loose
+})(tooltipArrowStyles)
 
 type ChildProps = Record<string, unknown> & { ref?: Ref<unknown> }
 

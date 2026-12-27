@@ -90,7 +90,13 @@ const meta: Meta = {
     (story: () => Component, { parameters }) => ({
       render: () =>
         h(Paper, { elevation: 8, p: 0, borderRadius: 'sm', style: sheet.paper }, () =>
-          parameters.isInMenu ? h(story()) : h('ul', { class: sheet.list.className }, h(story()))
+          parameters.isInMenu
+            ? h(story())
+            : h(
+                'ul',
+                { role: 'listbox', 'aria-label': 'Platform', class: sheet.list.className },
+                h(story())
+              )
         ),
     }),
   ],

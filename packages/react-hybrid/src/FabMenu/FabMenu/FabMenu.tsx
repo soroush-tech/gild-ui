@@ -10,7 +10,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
   type ReactElement,
   type ReactNode,
 } from 'react'
@@ -21,14 +20,14 @@ import {
   fabMenuSystemProps,
 } from '@gild-ui/shared/styles/FabMenu'
 import { createShouldForwardProp } from '@gild-ui/shared/styles/shouldForwardProp'
-import { BaseView, focusNode, useOutsidePress } from '../../base'
-import { Fab } from '../../Fab'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { Icon } from '../../Icon'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
-import { systemParsers } from '../../style/systemProps'
-import { Zoom } from '../../Zoom'
+import { BaseView, focusNode, useOutsidePress } from '#src/base'
+import { Fab } from '#src/Fab'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { Icon } from '#src/Icon'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
+import { systemParsers } from '#src/style/systemProps'
+import { Zoom } from '#src/Zoom'
 import { useFabMenuKeys } from '../fabMenuKeys'
 import {
   FabMenuContext,
@@ -38,9 +37,7 @@ import {
 } from '../FabMenuContext'
 import { fabMenuListStyles, fabMenuRootStyles, type FabMenuListStyleProps } from '../FabMenu.styles'
 import { useFabMenuLayout } from '../hooks/useFabMenuLayout'
-import type { FabMenuProps } from '../../../../react/src/FabMenu/FabMenu/FabMenu.types'
-
-type Props = Record<string, unknown>
+import type { FabMenuProps } from '@gild-ui/react-core/FabMenu/FabMenu/FabMenu.types'
 
 // The trigger's own box: the actions are placed against it, out of the flow.
 const FabMenuRoot = styled(BaseView, {
@@ -48,14 +45,14 @@ const FabMenuRoot = styled(BaseView, {
   label: 'FabMenu',
   shouldForwardProp: fabMenuRootShouldForwardProp,
   systemProps: systemParsers(fabMenuSystemProps),
-})(fabMenuRootStyles) as unknown as ComponentType<Props>
+})(fabMenuRootStyles)
 
 const FabMenuList = styled(BaseView, {
   name: 'FabMenu',
   slot: 'list',
   label: 'FabMenuList',
   shouldForwardProp: createShouldForwardProp(['layouts']),
-})<FabMenuListStyleProps>(fabMenuListStyles) as unknown as ComponentType<Props>
+})<FabMenuListStyleProps>(fabMenuListStyles)
 
 // The actions, whatever groups them: a fragment's children are the menu's own.
 const getItems = (children: ReactNode): ReactElement[] =>

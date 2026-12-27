@@ -1,6 +1,8 @@
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
+import { lightTheme } from '@gild-ui/core/theme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
+import { ThemeProvider } from '../theme/ThemeProvider'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { Paper } from '../Paper'
 import { rootCases } from '../utils/test/rootCases'
@@ -19,6 +21,28 @@ describe('Paper', () => {
         </Paper>
       )
       expect(screen.getByText('inner')).toBeInTheDocument()
+    })
+  })
+
+  describe('its text', () => {
+    it('is read in its own theme, inside a provider of a theme other than the page', () => {
+      // A dark surface on a light page: the page's text is black, the surface's white.
+      renderWithTheme(
+        <ThemeProvider theme={lightTheme}>
+          <ThemeProvider theme={darkTheme}>
+            <Paper data-testid="paper">Read me</Paper>
+          </ThemeProvider>
+        </ThemeProvider>
+      )
+      expect(screen.getByTestId('paper')).toHaveStyle({
+        color: darkTheme.text.initial,
+        backgroundColor: darkTheme.background.paper,
+      })
+    })
+
+    it('is read in its theme on its own page too', () => {
+      renderWithTheme(<Paper data-testid="paper" />)
+      expect(screen.getByTestId('paper')).toHaveStyle({ color: darkTheme.text.initial })
     })
   })
 

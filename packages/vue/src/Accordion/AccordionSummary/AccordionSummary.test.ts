@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet, type ThemeComponents } from '../..'
-import { mountThemed, rulesOf } from '../../testing/css'
+import { mountThemed, rulesOf } from '#src/testing/css'
 import { Accordion } from '../Accordion'
 import { AccordionSummary } from './AccordionSummary'
 import type { Theme } from '@gild-ui/shared/theme/themes'

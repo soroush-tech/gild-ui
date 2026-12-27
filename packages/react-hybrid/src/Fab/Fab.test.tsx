@@ -1,8 +1,10 @@
 import { createRef } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { hostsOf, painted } from '#react-native-stand-in'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
+import { Icon } from '../Icon'
 import { Fab } from '.'
 
 const { tight } = StyleSheet.create({ tight: { marginTop: 4 } })
@@ -140,6 +142,30 @@ describe('Fab', () => {
       </Fab>
     )
     expect(platform.textOf('fab')).toBe('+')
+  })
+
+  // Inside a text, iOS sets a view (the icon's drawing) on the text's baseline, below the middle of the fab:
+  // a phone's circular fab sets its icon in a centred view, and only text - a character or a number - in
+  // its label, a text.
+  it("sets a circular fab's icon in a centred view on a phone, its text in the label", () => {
+    const { unmount } = renderThemed(
+      <Fab data-testid="fab" aria-label="Add">
+        <Icon name="add" color="inherit" />
+      </Fab>
+    )
+    platform.select({
+      web: () => expect(platform.textOf('fab')).toBe(''),
+      native: () => {
+        expect(hostsOf('Text')).toHaveLength(0)
+        expect(hostsOf('View').map((view) => painted(view))).toContainEqual({
+          alignItems: 'center',
+          justifyContent: 'center',
+        })
+      },
+    })()
+    unmount()
+    renderThemed(<Fab aria-label="Add">+</Fab>)
+    expect(hostsOf('Text').length).toBe(platform.select({ web: 0, native: 1 }))
   })
 
   it('takes its colour and its size, and the defaults of `theme.components.Fab`', () => {

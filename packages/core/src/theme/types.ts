@@ -86,10 +86,27 @@ export interface ThemeSkeleton {
   base: string
   highlight: string
 }
-/** Switch control tokens. The thumb stays light in both modes so it reads on any track. */
-export interface ThemeSwitch {
-  /** Thumb fill. Its elevation shadow composites from `theme.shadow.color`. */
+/**
+ * The tokens the controls share: Checkbox, Radio and Switch - the selection controls, which a user
+ * checks, chooses or turns on - when they are off or unchecked, whatever their `color` (on or checked,
+ * they are drawn in their palette color, `main` with `contrastText`); and the paper of the form inputs.
+ */
+export interface ThemeControl {
+  /**
+   * The track of a Switch that is off, and the box of an unchecked Checkbox and the ring of an
+   * unchecked Radio: a color of its own, which stands out from every surface, with `thumb` on it. A
+   * track drawn in a surface (`bg`) is edged in it. The unfilled part of a RangeInput's rail, of a
+   * LinearProgress and of a CircularProgress too.
+   */
+  track: string
+  /** The thumb of a Switch that is off. Its elevation shadow composites from `theme.shadow.color`. */
   thumb: string
+  /**
+   * The background of every form input - TextInput, NumberInput, Select, NativeSelect, Autocomplete -
+   * in every variant, unless the input is given a `bg` or the theme a `defaults.inputBg`. The input's
+   * text, placeholder, border and focus ring are read on it.
+   */
+  paper: string
 }
 /**
  * Shadow tokens - the single base color every shadow composites from
@@ -163,13 +180,17 @@ export interface ThemeLineHeights {
   relaxed: number
   loose: number
 }
+/**
+ * Each step a length in em (`em(0.05)`, `'0.05em'`), a share of the text's own size on the web and on a phone,
+ * or in px (`px(1)`, `'1px'`), a number of points on a phone.
+ */
 export interface ThemeLetterSpacings {
-  tighter: string
-  tight: string
-  normal: string
-  wide: string
-  wider: string
-  widest: string
+  tighter: `${number}em` | `${number}px`
+  tight: `${number}em` | `${number}px`
+  normal: `${number}em` | `${number}px`
+  wide: `${number}em` | `${number}px`
+  wider: `${number}em` | `${number}px`
+  widest: `${number}em` | `${number}px`
 }
 export interface ThemeSpace {
   /** The keyword, not a length: a phone keeps it as `auto` too. */
@@ -210,9 +231,10 @@ export interface ThemeSizes {
 /**
  * Square glyph dimension per density key - Icon token sizes and the
  * Checkbox/Radio glyphs. Mapped over `ThemeSizes` so augmenting a size key
- * forces the matching icon size to be supplied.
+ * forces the matching icon size to be supplied. A length in px or rem, written with `px()` or `rem()`:
+ * a phone reads it as a number.
  */
-export type ThemeIconSizes = { [K in keyof ThemeSizes]: string }
+export type ThemeIconSizes = { [K in keyof ThemeSizes]: `${number}px` | `${number}rem` }
 /** The default breakpoint names - Material 3's window classes. */
 export interface DefaultBreakpoints {
   /** compact: 0-599px - the base, applies everywhere until `sm` overrides it. */
@@ -363,8 +385,6 @@ export interface ThemeDefaults {
   compactSize?: keyof ThemeSizes
   /** Accent palette color (buttons, links, progress, pagination...). Fallback: `'primary'`. */
   color?: keyof ThemePalette
-  /** Neutral palette color for toggle controls (checkbox, radio, switch...). Fallback: `'default'`. */
-  neutralColor?: keyof ThemePalette
   /** Body text color. Fallback: `'initial'`. */
   textColor?: keyof ThemeText
   /** Accent text color (icons, input labels). Fallback: `'primary'`. */
@@ -373,7 +393,7 @@ export interface ThemeDefaults {
   bg?: keyof ThemeBackground
   /** Elevated surface background (paper, cards). Fallback: `'paper'`. */
   surfaceBg?: keyof ThemeBackground
-  /** Input surface background (selects, text inputs). Fallback: `'terminal'`. */
+  /** Input surface background (selects, text inputs), a surface of `background`. Fallback: `control.paper`. */
   inputBg?: keyof ThemeBackground
   /** Corner radius for grouped controls. Fallback: `'md'`. */
   borderRadius?: keyof ThemeRadii

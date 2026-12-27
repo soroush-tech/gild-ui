@@ -36,23 +36,63 @@ Default: `false`.
 
 Track color in the checked state.
 
-| Token         | Checked track                  | Mark on the track (`inside`)           |
-| ------------- | ------------------------------ | -------------------------------------- |
-| `"default"`   | `theme.text.secondary`         | `theme.palette.default.main`           |
-| `"primary"`   | `theme.palette.primary.dark`   | `theme.palette.primary.contrastText`   |
-| `"secondary"` | `theme.palette.secondary.dark` | `theme.palette.secondary.contrastText` |
-| `"success"`   | `theme.palette.success.dark`   | `theme.palette.success.contrastText`   |
-| `"error"`     | `theme.palette.error.dark`     | `theme.palette.error.contrastText`     |
-| `"info"`      | `theme.palette.info.dark`      | `theme.palette.info.contrastText`      |
-| `"warning"`   | `theme.palette.warning.dark`   | `theme.palette.warning.contrastText`   |
+| Token         | Checked track                  | Checked thumb                   |
+| ------------- | ------------------------------ | ------------------------------- |
+| `"default"`   | `theme.palette.default.dark`   | `theme.palette.default.light`   |
+| `"primary"`   | `theme.palette.primary.dark`   | `theme.palette.primary.light`   |
+| `"secondary"` | `theme.palette.secondary.dark` | `theme.palette.secondary.light` |
+| `"success"`   | `theme.palette.success.dark`   | `theme.palette.success.light`   |
+| `"error"`     | `theme.palette.error.dark`     | `theme.palette.error.light`     |
+| `"info"`      | `theme.palette.info.dark`      | `theme.palette.info.light`      |
+| `"warning"`   | `theme.palette.warning.dark`   | `theme.palette.warning.light`   |
 
-The neutral `default` is drawn as `Checkbox` and `Radio` draw it, in the label's grey: `palette.default`
-is a surface tone. In `lightTheme` and `darkTheme` the neutral and the primary checked tracks hold
-3:1 against every surface.
+A checked switch is drawn in its palette color: its track in `dark`, its thumb in `light`, and its marks
+(the thumb's `outside`, the track's `inside`) in `contrastText`, which the palette holds at 4.5:1 on both.
+In `lightTheme` and `darkTheme` the `light` thumb holds 3:1 on the `dark` track in every colour, and the
+`dark` track 3:1 on every surface.
+`hasFixedThumb` and `hasFixedTrack` keep the thumb or the track as they are off (with the track alone
+kept, the thumb is `main`).
 
-In the unchecked state, the track uses `theme.background[bg]` when `bg` is set, or `theme.text.disabled` by default.
+In the unchecked state, whatever the `color`, the track is `theme.control.track` (3:1 on every surface of `lightTheme` and `darkTheme`) and the thumb `theme.control.thumb` (3:1 on the track), each marked in the other; or the track is `theme.background[bg]` when `bg` is set, and nothing else.
 
-Default: `"default"`.
+Default: `"default"`, or the theme's `components.Switch.defaultProps.color`.
+
+---
+
+### `hasFixedThumb`
+
+`boolean` - keeps the thumb in `theme.control.thumb` when checked, so only the track changes colour.
+In `lightTheme` and `darkTheme` that thumb holds 3:1 on the checked track in every colour: 8.75:1 and
+more in `lightTheme`, and in `darkTheme` 3.84:1 (`default`), 3.28:1 (`primary`), 4.61:1 (`secondary`),
+4.64:1 (`success`), 4.23:1 (`error`), 4.65:1 (`info`) and 4.65:1 (`warning`).
+
+Default: `false`, or the theme's `components.Switch.defaultProps.hasFixedThumb`.
+
+---
+
+### `hasFixedTrack`
+
+`boolean` - keeps the track in `theme.control.track` when checked (its mark in `theme.control.thumb`),
+and the thumb takes the color's `main` (its mark `contrastText`, 4.5:1 on it), so the thumb alone shows
+the colour. With `hasFixedThumb` too, the thumb stays `theme.control.thumb` and nothing but its place
+shows the state: allowed, but a user who cannot tell left from right, or reads the screen in grey, loses
+the colour cue.
+
+| `hasFixedThumb` | `hasFixedTrack` | Checked track         | Checked thumb          |
+| --------------- | --------------- | --------------------- | ---------------------- |
+| `false`         | `false`         | `palette[color].dark` | `palette[color].light` |
+| `true`          | `false`         | `palette[color].dark` | `theme.control.thumb`  |
+| `false`         | `true`          | `theme.control.track` | `palette[color].main`  |
+| `true`          | `true`          | `theme.control.track` | `theme.control.thumb`  |
+
+With the track alone kept, the `main` thumb reads on `theme.control.track` (`#707070` in both themes)
+at, in `lightTheme`, 1.53:1 (`default`), 3.25:1 (`primary`), 1.25:1 (`secondary`), 1.26:1 (`success`),
+1.14:1 (`error`), 1.49:1 (`info`) and 1.22:1 (`warning`), and in `darkTheme` at 2.50:1, 3.75:1, 1.85:1,
+2.09:1, 1.66:1, 2.15:1 and 2.55:1: under 3:1 but for `primary`, so the thumb's place and colour, not its
+contrast with the track, show the state there. A theme that uses `hasFixedTrack` for every Switch may set
+`control.track` and the `main` shades 3:1 apart.
+
+Default: `false`, or the theme's `components.Switch.defaultProps.hasFixedTrack`.
 
 ---
 
@@ -75,15 +115,34 @@ Placement model for the thumb.
 | `"outside"` | Thumb overflows the track vertically; 4px root padding; 0.15s. |
 | `"inside"`  | Thumb contained within the track; no root padding; 0.3s.       |
 
-The `size` prop works for both variants. Use `marked` to add ✓/✕ indicators.
+The `size` prop works for both variants, and `shape` for both. Use `marked` to add ✓/✕ indicators.
 
 Default: `"outside"`.
 
 ---
 
+### `shape`
+
+`'pill' | 'rounded'` - the corners, with either variant.
+
+| Value       | Track and thumb                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `"pill"`    | A pill track and a circle thumb.                                                                |
+| `"rounded"` | The theme's radius (`defaults.borderRadius`, else `md`, 8px), kept 2px under half of each side. |
+
+A rounded track's corner is the theme's radius, at most half its height less 2px, so a small track still
+reads as no pill; an inside thumb's corner is the track's less the gap (concentric, 1px at least), an
+outside thumb's the theme's radius, at most half its side less 2px. At the base theme's `md`: inside
+tracks 7, 8 and 8px with thumbs of 5, 6 and 6px; outside tracks 4, 6 and 7px with thumbs of 7, 8 and 8px. The keyboard's
+focus ring follows the track's corner.
+
+Default: `"pill"`, or the theme's `components.Switch.defaultProps.shape`.
+
+---
+
 ### `textColor`
 
-Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the control's `color` - so a field's text color reaches the label while the switch's mark keeps its own color. Its own slot, `label`, in `theme.components.Switch`.
+Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the text around it - so a field's text color reaches the label while the switch's mark keeps its own color. Its own slot, `label`, in `theme.components.Switch`.
 
 ---
 
@@ -93,9 +152,12 @@ Applies to both variants. Follows `keyof Theme['sizes']` - the same token vocabu
 
 | Value  | `outside` track | `outside` thumb | `inside` track | `inside` thumb |
 | ------ | --------------- | --------------- | -------------- | -------------- |
-| `"sm"` | 34 × 14 px      | 20 px           | 36 × 20 px     | 16 px          |
-| `"md"` | 44 × 18 px      | 24 px           | 46 × 26 px     | 22 px          |
-| `"lg"` | 54 × 22 px      | 28 px           | 56 × 32 px     | 28 px          |
+| `"sm"` | 30 × 12 px      | 18 px           | 32 × 18 px     | 14 px          |
+| `"md"` | 40 × 16 px      | 22 px           | 40 × 22 px     | 18 px          |
+| `"lg"` | 46 × 18 px      | 24 px           | 44 × 24 px     | 20 px          |
+
+An inside thumb sits 2px from the track's edge and travels exactly its own width; the marks of an inside track are each centred in the half the thumb leaves, as big as a mark
+in the thumb.
 
 Default: `"md"`.
 
@@ -184,6 +246,13 @@ Default: `false`.
 
 ---
 
+## Right to left
+
+The switch mirrors with the direction of the page: off, the thumb is at the start of the track (the
+right, right to left), on at the end. The thumb is placed from the start edge (`inset-inline-start`) and
+moved with the engine's `dir()`, so it is drawn once whether the `rtl()` plugin is on or off; the marks of
+an inside track and `edge` follow the direction too.
+
 ## Focus
 
 When the hidden `<input>` receives keyboard focus, a `2px solid currentColor` outline appears on the track via the CSS `:has(input:focus-visible)` selector.
@@ -238,8 +307,9 @@ The hidden input carries `role="switch"` for screen reader semantics. `aria-chec
 ```
 
 In a `Form` it takes the form's `size`, `color` and `disabled` state; in a `FormControl`, the field's
-those too, and its `id`, `required` and helper text as the description - an own prop winning. The neutral `default`
-color is the label's `text.secondary`; the others are the palette's accent.
+those too, and its `id`, `required` and helper text as the description - an own prop winning. The label
+is drawn in the field's text color, else in the text around it. A switch that is off draws its thumb in
+`theme.control.thumb`.
 
 ## Overriding the CSS
 

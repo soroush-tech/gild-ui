@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react'
-import { useTheme } from '../styleEngine'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { afterEach, describe, it, expect, vi } from 'vitest'
 import type { ReactNode } from 'react'
 import { createTheme } from '@gild-ui/core/theme'
@@ -15,8 +15,8 @@ const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 // What the engine's provider is given, which the engine merges over its base theme: the provider's
 // own contract is the object it passes, not what `useTheme` reads back.
 const given = vi.hoisted(() => [] as unknown[])
-vi.mock('../styleEngine', async (importOriginal) => {
-  const engine = await importOriginal<typeof import('../styleEngine')>()
+vi.mock('@gild-ui/react-core/styleEngine', async (importOriginal) => {
+  const engine = await importOriginal<typeof import('@gild-ui/react-core/styleEngine')>()
   return {
     ...engine,
     ThemeProvider: (props: { theme: unknown; children: ReactNode }) => {

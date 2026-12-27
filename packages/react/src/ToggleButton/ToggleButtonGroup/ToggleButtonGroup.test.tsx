@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { darkTheme } from '@gild-ui/shared/theme/themes'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
+import { themeWith } from '#src/utils/test/themeWith'
+import { ThemeProvider } from '#src/theme/ThemeProvider'
 import { ToggleButton } from '../ToggleButton'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 
@@ -14,6 +17,19 @@ const renderGroup = (props: React.ComponentProps<typeof ToggleButtonGroup>) =>
   )
 
 describe('ToggleButtonGroup', () => {
+  it("gives its buttons the theme's defaultProps color when it has none", () => {
+    render(
+      <ThemeProvider theme={themeWith({ ToggleButtonGroup: { defaultProps: { color: 'info' } } })}>
+        <ToggleButtonGroup value="a" isExclusive aria-label="Pick">
+          <ToggleButton value="a">A</ToggleButton>
+        </ToggleButtonGroup>
+      </ThemeProvider>
+    )
+    expect(screen.getByRole('button', { name: 'A' })).toHaveStyle({
+      borderColor: darkTheme.palette.info.main,
+    })
+  })
+
   it('renders a labelled group', () => {
     renderGroup({})
     expect(screen.getByRole('group', { name: 'Platform' })).toBeInTheDocument()

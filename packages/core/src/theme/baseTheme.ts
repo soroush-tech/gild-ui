@@ -1,4 +1,4 @@
-import { asIs, defineTheme, px, rem } from '@umber-style/core'
+import { asIs, defineTheme, em, px, rem } from '@umber-style/core'
 import { withBreakpointHelpers } from '../breakpoints'
 import { spacing } from './spacing'
 import type { ThemeStructure } from './shape'
@@ -58,15 +58,15 @@ export const lineHeights = {
   loose: 2,
 }
 
-// In em, a share of the text's own size, which only the web has: there is no em() helper, and a phone
-// reads these as points (`toPhoneTheme` of the hybrid package, `phoneTheme` of React Native's).
+// In em, a share of the text's own size, written with `em()`: the same text on the web (`'-0.05em'`),
+// and on a phone a styled component reads it against its own font size, as the browser does.
 export const letterSpacings = {
-  tighter: '-0.05em',
-  tight: '-0.025em',
-  normal: '0em',
-  wide: '0.05em',
-  wider: '0.1em',
-  widest: '0.2em',
+  tighter: em(-0.05),
+  tight: em(-0.025),
+  normal: em(0),
+  wide: em(0.05),
+  wider: em(0.1),
+  widest: em(0.2),
 }
 
 export const fonts = {

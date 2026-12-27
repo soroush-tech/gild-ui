@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { content, findComponent, findDoc } from './content'
+import { content, findComponent, findDoc, findVersion } from './content'
 import { search } from './search'
 import type { ContentBundle } from './types'
 
@@ -31,6 +31,22 @@ const bundle: ContentBundle = {
     },
   ],
   tokens: [],
+  migrations: [
+    {
+      id: 'gild-ui-1.0.0',
+      version: '1.0.0',
+      from: '0.9.x',
+      title: 'Migrate to Gild UI 1.0.0',
+      summary: 'Moves an app from Gild UI 0.9.x to 1.0.0.',
+      body: 'The family moves together.',
+      url: 'https://gild-ui.soroush.design/cli/',
+    },
+  ],
+  releases: [
+    { version: '0.9.2', components: [], docs: [], tokens: [] },
+    { version: '0.9.1', components: [], docs: [], tokens: [] },
+    { version: '0.8.0', components: [], docs: [], tokens: [] },
+  ],
 }
 
 describe('search', () => {
@@ -44,6 +60,16 @@ describe('search', () => {
   it('finds docs by title, with no package', () => {
     expect(search(bundle, 'theming')[0].ref).toBe('theming')
     expect(search(bundle, 'theming')[0]).not.toHaveProperty('pkg')
+  })
+
+  it('finds the guides of migrate, by the version a step moves to', () => {
+    const [hit] = search(bundle, 'upgrade')
+    expect(hit).toMatchObject({
+      kind: 'migration',
+      ref: '1.0.0',
+      title: 'Migrate to Gild UI 1.0.0',
+    })
+    expect(search({ ...bundle, migrations: undefined }, 'upgrade')).toEqual([])
   })
 
   it('returns nothing for an empty or too-short query', () => {
@@ -126,5 +152,29 @@ describe('content lookups', () => {
     expect(findComponent('TextInput', bundle)).toBeUndefined()
     expect(findDoc('theming', bundle)?.id).toBe('theming')
     expect(findDoc('hooks', bundle)).toBeUndefined()
+  })
+})
+
+describe('findVersion', () => {
+  it('serves the latest when no version is given, or when it is asked for', () => {
+    expect(findVersion(undefined, bundle)).toBe(bundle)
+    expect(findVersion('1.0.0', bundle)).toBe(bundle)
+    expect(findVersion('v1', bundle)).toBe(bundle)
+    expect(findVersion(undefined)).toBe(content)
+  })
+
+  it('serves a release by its version, written in full or in part', () => {
+    expect(findVersion('0.9.1', bundle)?.version).toBe('0.9.1')
+    expect(findVersion('^0.9.1', bundle)?.version).toBe('0.9.1')
+    // In part, the newest it matches.
+    expect(findVersion('0.9', bundle)?.version).toBe('0.9.2')
+    expect(findVersion('0.9.x', bundle)?.version).toBe('0.9.2')
+    expect(findVersion('0', bundle)?.version).toBe('0.9.2')
+  })
+
+  it('has nothing for a version it has no docs of', () => {
+    expect(findVersion('0.9.3', bundle)).toBeUndefined()
+    expect(findVersion('0.7', bundle)).toBeUndefined()
+    expect(findVersion('latest', bundle)).toBeUndefined()
   })
 })

@@ -2,11 +2,11 @@
 
 import { type ComponentProps, type ElementType, type InputHTMLAttributes } from 'react'
 import { TextAreaAutoResize } from './TextAreaAutoResize'
-import { useFormControl } from '../FormControl'
-import { styled } from '../style/styled'
-import { useTheme } from '../styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import {
   textInputInputStyles,
@@ -17,7 +17,7 @@ import {
   textInputTextareaStyles,
   type TextInputRootProps,
 } from '@gild-ui/shared/styles/TextInput'
-import type { TextInputProps, TextInputSize } from './TextInput.types'
+import type { TextInputProps, TextInputSize } from '@gild-ui/react-core/TextInput/TextInput.types'
 
 // ─── Native elements ──────────────────────────────────────────────────────────
 

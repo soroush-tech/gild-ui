@@ -20,11 +20,11 @@ import {
   getRegionId,
   getSummaryId,
 } from '@gild-ui/shared/styles/Accordion'
-import { styled } from '../../styled'
-import { declare, flag } from '../../props'
-import { mergeOverrides } from '../../overrides'
-import { useDefaultProps } from '../../useDefaultProps'
-import { Collapse } from '../../Collapse'
+import { styled } from '#src/styled'
+import { declare, flag } from '#src/props'
+import { mergeOverrides } from '#src/overrides'
+import { useDefaultProps } from '#src/useDefaultProps'
+import { Collapse } from '#src/Collapse'
 import { AccordionContext, AccordionGroupContext } from '../AccordionContext'
 import type { AccordionEmits, AccordionProps, AccordionSlots } from './Accordion.types'
 

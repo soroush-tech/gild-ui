@@ -1,4 +1,4 @@
-import { useStyleValue, type LiveValue } from '../styled'
+import { useStyleValue, type LiveValue } from '@gild-ui/react-core/style/styled'
 
 /**
  * A number a style reads through a CSS variable, set to `value` as the component renders: a style that

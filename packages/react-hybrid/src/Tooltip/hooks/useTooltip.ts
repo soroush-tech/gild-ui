@@ -6,8 +6,8 @@ import {
   getThemeTooltipGroup,
   type TooltipDelays,
 } from '@gild-ui/shared/dom/tooltip'
-import { useDismiss, useTriggerEvents } from '../../base'
-import { useTheme } from '../../engine/styleEngine'
+import { useDismiss, useTriggerEvents } from '#src/base'
+import { useTheme } from '#src/engine/styleEngine'
 import { TooltipGroupContext } from '../TooltipGroupContext'
 
 type TooltipEvent = Event | SyntheticEvent

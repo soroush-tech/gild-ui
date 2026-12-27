@@ -1,11 +1,11 @@
 'use client'
 
 import { useContext } from 'react'
-import { TableContext } from '../TableContext'
-import { Icon } from '../../Icon'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
+import { Icon } from '#src/Icon'
 import type { SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../../style/styled'
-import { mergeOverrides } from '#overrides'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   resolveTableSortIconHidden,
   tableSortLabelIconShouldForwardProp,
@@ -16,9 +16,9 @@ import {
   type TableSortIconStyleProps,
   type TableSortLabelStyleProps,
 } from '@gild-ui/shared/styles/TableSortLabel'
-import type { TableSortLabelProps } from './TableSortLabel.types'
+import type { TableSortLabelProps } from '@gild-ui/react-core/Table/TableSortLabel/TableSortLabel.types'
 
-export type { TableSortLabelProps } from './TableSortLabel.types'
+export type { TableSortLabelProps } from '@gild-ui/react-core/Table/TableSortLabel/TableSortLabel.types'
 
 // A lean inline button that inherits the cell's typography and color - the
 // active column keeps the header's color; the icon alone signals sort state.

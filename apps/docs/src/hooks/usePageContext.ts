@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import type { PageContext as VikePageContext } from 'vike/types'
-import { PageContext } from 'src/common/PageContext'
+import { PageContext } from '#src/common/PageContext'
 
 /** The current Vike page context - available under Routes' provider. */
 export function usePageContext(): VikePageContext {

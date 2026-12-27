@@ -1,8 +1,8 @@
 import { createElement } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { controls } from '../../test/controls'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { controls } from '#root/test/controls'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { Form } from '../Form'
 import { FormControl } from '../FormControl'
@@ -11,7 +11,7 @@ import { FormLabel } from '../FormLabel'
 import { View } from '../View'
 import { Checkbox } from '.'
 
-const { palette, text } = darkTheme
+const { palette, text, control } = darkTheme
 const hex = (color: string) => color.toLowerCase()
 const { padded, other } = StyleSheet.create({
   padded: { paddingTop: 6 },
@@ -159,7 +159,7 @@ describe('Checkbox', () => {
     expect(platform.painted('icon').width).toBe(24)
   })
 
-  it('draws its label in the field text color, else in its own color', () => {
+  it("draws its label in the field text color, else in the theme's, whatever its color", () => {
     renderThemed(
       <>
         <Checkbox color="secondary" slotProps={{ label: { 'data-testid': 'own' } }}>
@@ -171,9 +171,38 @@ describe('Checkbox', () => {
         <Checkbox slotProps={{ label: { 'data-testid': 'neutral' } }}>Neutral</Checkbox>
       </>
     )
-    expect(platform.painted('own').color).toBe(hex(palette.secondary.main))
+    expect(platform.painted('own').color).toBe(hex(text.initial))
     expect(platform.painted('text').color).toBe(hex(text.success))
-    expect(platform.painted('neutral').color).toBe(hex(text.secondary))
+    expect(platform.painted('neutral').color).toBe(hex(text.initial))
+  })
+
+  it('gives a custom icon on the web control.track unchecked, and its palette color checked', () => {
+    renderThemed(
+      <Checkbox
+        color="secondary"
+        icon={<View data-testid="off" />}
+        checkedIcon={<View data-testid="on" />}
+      />
+    )
+    platform.select({
+      web: () => {
+        expect(platform.painted('off').color).toBe(hex(control.track))
+        expect(platform.painted('on').color).toBe(hex(palette.secondary.main))
+      },
+      // A phone's view inherits no color: its drawings are given theirs.
+      native: () => {},
+    })()
+  })
+
+  it("takes its color from the theme's defaultProps when it has none", () => {
+    renderThemed(<Checkbox defaultChecked checkedIcon={<View data-testid="on" />} />, {
+      ...darkTheme,
+      components: { Checkbox: { defaultProps: { color: 'info' } } },
+    })
+    platform.select({
+      web: () => expect(platform.painted('on').color).toBe(hex(palette.info.main)),
+      native: () => expect(isShown('on')).toBe(true),
+    })()
   })
 
   it('takes `style` over `slotProps.root.style`, and the style props', () => {

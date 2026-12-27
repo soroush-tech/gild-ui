@@ -78,10 +78,15 @@ const motion: SharedStyleObject = { native: transition({ property: 'none', durat
 /** The styles of the root, in the order they are written. */
 export const circularProgressStyles = [motion, colorStyle, sizeStyle, rotation] as const
 
-/** The faint full ring behind the arc: its paint is given as attributes too, which a phone reads. */
-export const circularProgressTrackStyles: SharedStyleObject = {
-  web: { fill: 'none', stroke: 'currentColor', opacity: 0.2 },
-}
+/**
+ * The full ring behind the arc, in the controls' track, as a Switch that is off, whatever the colour: its
+ * paint is given as attributes too, which a phone reads.
+ */
+export const circularProgressTrackStyles: SharedStyleFunction<StyleTheme, object> = ({
+  theme,
+}) => ({
+  web: { fill: 'none', stroke: theme.control.track },
+})
 
 /** What the styles of the arc read: the offset a number in pixels, a live value on the web. */
 type CircleStyleProps = Omit<CircularProgressCircleStyleProps, 'dashOffset'> & {
@@ -89,9 +94,9 @@ type CircleStyleProps = Omit<CircularProgressCircleStyleProps, 'dashOffset'> & {
 }
 
 /**
- * The arc on the web: a dash that grows and shrinks, or the length of the value, eased to a new one; the
- * offset reads a CSS variable, so the arc is one class whatever the value is. A phone draws the dash and
- * the length of its attributes, at once.
+ * The arc on the web: a dash that grows and shrinks, or the length of the value, eased to a new one (at
+ * once with `disableTransition`); the offset reads a CSS variable, so the arc is one class whatever the
+ * value is. A phone draws the dash and the length of its attributes, at once.
  */
 export const circularProgressCircleStyles: SharedStyleFunction<StyleTheme, CircleStyleProps> = ({
   variant,
@@ -99,6 +104,7 @@ export const circularProgressCircleStyles: SharedStyleFunction<StyleTheme, Circl
   circumference,
   dashOffset,
   easing,
+  disableTransition,
 }) => ({
   web: {
     fill: 'none',
@@ -119,7 +125,8 @@ export const circularProgressCircleStyles: SharedStyleFunction<StyleTheme, Circl
       : {
           strokeDasharray: `${circumference}px`,
           strokeDashoffset: `calc(${dashOffset} * 1px)`,
-          ...transition({ property: 'stroke-dashoffset', duration: 300, easing }),
+          ...(!disableTransition &&
+            transition({ property: 'stroke-dashoffset', duration: 300, easing })),
         }),
   },
 })

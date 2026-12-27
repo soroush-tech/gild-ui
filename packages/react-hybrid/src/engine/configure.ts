@@ -1,5 +1,9 @@
 import { createCache } from 'umber-style/react'
-import { withDefaults, type ConfigureOwnProps } from '@gild-ui/shared/engine/configureOptions'
+import {
+  withDefaults,
+  type ConfigureOwnProps,
+  type ServerStyleProps,
+} from '@gild-ui/shared/engine/configureOptions'
 import { PREFIX } from '@gild-ui/shared/engine/prefix'
 import { configureEngine, type CachePlugin } from './styleEngine'
 import type { Configure } from './types'
@@ -13,7 +17,7 @@ const styleCache = createCache({ key: PREFIX, hasStyleMemo: true, hasColorFallba
 export const configure: Configure = (...[options = {}]) => {
   configureEngine(
     withDefaults(
-      options as ConfigureOwnProps<unknown, object, CachePlugin>,
+      options as ConfigureOwnProps<unknown, object, CachePlugin> & ServerStyleProps,
       styleCache
     ) as Parameters<typeof configureEngine>[0]
   )

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
+import type { MenuItemData } from '@gild-ui/react-core/Menu/MenuItems/MenuItems.types'
 import { tabArgs, tabArgTypes, tabControls } from '@gild-ui/shared/stories/Tab'
-import { Icon, icons, type IconName } from '../../Icon'
+import { Icon, icons, type IconName } from '#src/Icon'
 import { Tabs } from '../Tabs'
 import { Tab } from './Tab'
 
@@ -45,4 +47,30 @@ export const Default: Story = {
       <Tab value="system" label="Design system" />
     </Tabs>
   ),
+}
+
+const canvasActions: MenuItemData[] = [
+  { value: 'rename', label: 'Rename...' },
+  { value: 'duplicate', label: 'Duplicate' },
+  { type: 'divider' },
+  { value: 'close', label: 'Close' },
+]
+
+// The tab's own menu: from its button beside it, the pointer's, or from the focused tab with
+// Shift+F10 or the context-menu key (a long press on a phone). The row draws it after the tablist,
+// which owns tabs alone; here it is opened from the keyboard.
+export const ContextMenu: Story = {
+  args: { contextMenuLabel: 'Canvas actions' },
+  render: (args) => (
+    <Tabs aria-label="Views" defaultValue="canvas" variant="boxed" size="sm">
+      <Tab {...args} contextMenuItems={canvasActions} />
+      <Tab value="system" label="Design system" />
+    </Tabs>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    canvas.getByRole('tab', { name: 'Canvas' }).focus()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    await expect(await canvas.findByRole('menu', { name: 'Canvas actions' })).toBeVisible()
+  },
 }

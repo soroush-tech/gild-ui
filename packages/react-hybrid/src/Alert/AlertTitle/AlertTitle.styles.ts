@@ -1,4 +1,4 @@
-import type { SharedStyleFunction, StyleTheme } from '../../engine/styleEngine'
+import type { SharedStyleFunction, StyleTheme } from '#src/engine/styleEngine'
 
 /**
  * The title of an Alert: the first line of its message, on a line of its own, in a heavier weight; the

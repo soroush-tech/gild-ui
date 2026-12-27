@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // The aliases are the `paths` of tsconfig.json, read by Vite (the `imports` skill).
+  resolve: { tsconfigPaths: true },
   test: {
     globals: true,
     environment: 'jsdom',

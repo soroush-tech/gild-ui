@@ -1,9 +1,12 @@
 import { createElement, type ComponentType, type ReactNode } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { hostsOf, painted } from '../../../react-native/vitest.react-native'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { resetForTests } from 'umber-style/testing'
+import { hostsOf, painted } from '#react-native-stand-in'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
+import { animated } from '../animated'
+import { configure } from '../engine'
 import { Typography } from '../Typography'
 import { Table } from './Table'
 import { TableCell } from './TableCell'
@@ -560,5 +563,35 @@ describe('TableSortLabel', () => {
     expect(platform.hostProps('icon').class).toEqual(
       platform.select({ web: expect.stringContaining('sort-icon'), native: undefined })
     )
+  })
+
+  /** The motion drawn on the element of a test id: the property on the web, the whole of it on a phone. */
+  const motionOf = (testId: string) =>
+    platform.select({
+      web: () => platform.painted(testId).transitionProperty,
+      native: () => platform.painted(testId).transition,
+    })()
+
+  // The arrow turns and fades by a transform and an opacity the web's transition and a phone's motion
+  // driver both ease; named in an object style, an animated view from its first render.
+  it('turns and fades its arrow over 200 ms, on a phone too', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme, animated })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    header(
+      <TableSortLabel isActive direction="desc" slotProps={{ icon: { 'data-testid': 'icon' } }}>
+        Name
+      </TableSortLabel>
+    )
+    expect(motionOf('icon')).toBe(
+      platform.select({
+        web: 'transform, opacity',
+        native: 'transform 200ms ease, opacity 200ms ease',
+      })
+    )
+    expect(warn.mock.calls.flat().join('\n')).not.toContain(
+      'no object style of the component names one'
+    )
+    warn.mockRestore()
   })
 })

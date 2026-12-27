@@ -1,5 +1,5 @@
 import { render, within } from '@testing-library/react'
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { Typography } from '../Typography'
 import { Portal, PortalHost } from '.'
 

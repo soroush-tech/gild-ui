@@ -2,7 +2,7 @@
 // still imports a module of an old package that the step moves. The step keeps an old package the
 // app reads a file of by path (IMP-INSIDE), so the package list alone cannot tell.
 import type { ExportNamedDeclaration, ImportDeclaration, Node } from '@babel/types'
-import type { AppFiles } from '../../simulate'
+import type { AppFiles } from '#src/migrate/simulate'
 import { OLD_PACKAGES, resolveName, ruleOfPath } from './data'
 import { nameOf } from './imports'
 import { isSourceFile, parseSource, walk } from './source'

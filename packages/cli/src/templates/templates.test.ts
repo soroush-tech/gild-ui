@@ -122,6 +122,18 @@ describe('createProvidersSource', () => {
     expect(source).toContain('createElement(\n    ThemeProvider,\n    { themes, defaultTheme },')
     expect(source).not.toContain('ThemeSetProviderProps')
     expect(source).toContain("import themes from './themes.js'")
+    expect(source).not.toContain("'use client'")
+  })
+
+  it('is a client component in an app of server components, its marker still first', () => {
+    const source = createProvidersSource({
+      isTypeScript: true,
+      scheme: 'light',
+      themesImport: './themes',
+      isClientComponent: true,
+    })
+    expect(isSetUpByInit(source)).toBe(true)
+    expect(source).toMatch(/^\/\/ .*\n'use client'\n\nimport \{ createElement \} from 'react'\n/)
   })
 })
 

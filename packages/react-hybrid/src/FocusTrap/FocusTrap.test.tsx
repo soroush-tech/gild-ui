@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
 import { View } from '../View'
-import type { FocusTrapProps } from '../../../react/src/FocusTrap/FocusTrap.types'
+import type { FocusTrapProps } from '@gild-ui/react-core/FocusTrap/FocusTrap.types'
 import { FocusTrap } from '.'
 
 const view = { view: 'trap' }

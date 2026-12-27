@@ -15,6 +15,7 @@ import {
 import { styled } from '../styled'
 import { declare, flag } from '../props'
 import { mergeOverrides } from '../overrides'
+import { useDefaultProps } from '../useDefaultProps'
 import { useFormControl } from '../FormControl/useFormControl'
 import { splitControlAttributes, useControlInput } from '../Checkbox/selectionControl'
 import type { RadioEmits, RadioProps, RadioSlots } from './Radio.types'
@@ -33,8 +34,15 @@ const UncheckedIcon = () =>
 
 const CheckedIcon = () =>
   h('svg', { viewBox: '0 0 18 18', width: '1em', height: '1em', 'aria-hidden': 'true' }, [
-    h('circle', { cx: '9', cy: '9', r: '9', fill: 'currentColor' }),
-    h('circle', { cx: '9', cy: '9', r: '4', fill: 'white' }),
+    h('circle', {
+      cx: '9',
+      cy: '9',
+      r: '7.5',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': '1.5',
+    }),
+    h('circle', { cx: '9', cy: '9', r: '4', fill: 'currentColor' }),
   ])
 
 // ─── Styled sub-components ────────────────────────────────────────────────────
@@ -77,7 +85,8 @@ const RadioRoot = styled('label', {
 export const Radio = defineComponent<RadioProps, RadioEmits, string, SlotsType<RadioSlots>>(
   (props, { attrs, emit, slots }) => {
     // Resolve form-field props through context (Form -> FormControl -> explicit). `color` is
-    // resolved separately to keep Radio's own `'default'` domain; `error` has no visual here.
+    // resolved after them: the theme's `defaultProps`, else `'default'`; `error` has no visual here.
+    const defaults = useDefaultProps('Radio')
     const field = useFormControl(() => ({
       id: props.id,
       disabled: props.disabled,
@@ -107,7 +116,7 @@ export const Radio = defineComponent<RadioProps, RadioEmits, string, SlotsType<R
       return h(
         RadioRoot,
         {
-          color: props.color ?? fc.color,
+          color: props.color ?? fc.color ?? defaults.value.color ?? 'default',
           size: fc.size,
           disabled: fc.disabled,
           // The style props, and the attributes of the root, in the order they were given.

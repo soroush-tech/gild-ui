@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { menuArgs, menuArgTypes, menuControls } from '@gild-ui/shared/stories/Menu'
-import { Button } from '../../Button'
-import { MenuItem } from '../../MenuItem'
+import { Button } from '#src/Button'
+import { MenuItem } from '#src/MenuItem'
 import { MenuDivider } from '../MenuDivider'
 import { Menu } from './Menu'
-import type { MenuProps } from '../../../../react/src/Menu/Menu/Menu.types'
+import type { MenuProps } from '@gild-ui/react-core/Menu/Menu/Menu.types'
 
 const meta: Meta<typeof Menu> = {
   title: 'Theme/Menu/Menu',

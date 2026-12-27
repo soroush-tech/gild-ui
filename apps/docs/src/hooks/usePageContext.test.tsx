@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import type { PageContext as VikePageContext } from 'vike/types'
-import { PageContext } from 'src/common/PageContext'
+import { PageContext } from '#src/common/PageContext'
 import { usePageContext } from './usePageContext'
 
 describe('usePageContext', () => {

@@ -4,6 +4,7 @@ import {
   assertTabContext,
   resolveTabs,
   selectThenTell,
+  tabMenuRows,
   tabsContextValue,
   tabsRowLook,
   type TabsContextParts,
@@ -105,5 +106,22 @@ describe('selectThenTell', () => {
     )(3)
     selectThenTell((value: number) => calls.push(`select ${value}`))(4)
     expect(calls).toEqual(['select 3', 'change 3', 'select 4'])
+  })
+})
+
+describe('tabMenuRows', () => {
+  const rename = { label: 'Rename' }
+  const close = { label: 'Close' }
+
+  it("is the tab's rows, or none, with no row that closes it", () => {
+    const rows = [rename]
+    expect(tabMenuRows(rows, undefined)).toBe(rows)
+    expect(tabMenuRows(undefined, undefined)).toEqual([])
+  })
+
+  it('puts the row that closes the tab last, after a divider when it has rows of its own', () => {
+    expect(tabMenuRows([rename], close)).toEqual([rename, { type: 'divider' }, close])
+    expect(tabMenuRows([], close)).toEqual([close])
+    expect(tabMenuRows(undefined, close)).toEqual([close])
   })
 })

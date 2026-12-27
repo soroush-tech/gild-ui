@@ -1,6 +1,6 @@
 'use client'
 
-import { useContext, type ComponentType } from 'react'
+import { useContext } from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import { tableRowShouldForwardProp, tableRowSystemProps } from '@gild-ui/shared/styles/TableRow'
 import { BaseView, select, TextScope } from '../base'
@@ -10,14 +10,14 @@ import { styled } from '../style/styled'
 import { systemParsers } from '../style/systemProps'
 import { tableRowStyles, type TableRowStyleProps } from './Table.styles'
 import { TableContext } from './TableContext'
-import type { TableRowProps } from '../../../react/src/Table/TableRow/TableRow.types'
+import type { TableRowProps } from '@gild-ui/react-core/Table/TableRow/TableRow.types'
 
 const RowRoot = styled(BaseView, {
   name: 'TableRow',
   label: 'TableRow',
   shouldForwardProp: tableRowShouldForwardProp,
   systemProps: systemParsers(tableRowSystemProps),
-})<TableRowStyleProps>(...tableRowStyles) as unknown as ComponentType<Record<string, unknown>>
+})<TableRowStyleProps>(...tableRowStyles)
 
 /**
  * A row of a `Table`: a `tr` on the web, a row of cells on a phone. A selected row is filled from the

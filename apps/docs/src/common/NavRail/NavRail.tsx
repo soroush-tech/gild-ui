@@ -3,11 +3,11 @@ import { get } from '@soroush.tech/styled-system'
 import { Flex } from '@gild-ui/react/Flex'
 import type { IconName } from '@gild-ui/react/Icon'
 import { Sidebar, SidebarItem } from '@gild-ui/react/Sidebar'
-import { sectionFor, railItemFor, type RailIcon } from 'src/common/nav'
-import { useSearch } from 'src/common/Search/SearchContext'
-import { VersionMenu } from 'src/common/VersionMenu/VersionMenu'
-import { usePageContext } from 'src/hooks/usePageContext'
-import { useThemeMode } from 'src/theme/useThemeMode'
+import { sectionFor, railItemFor, type RailIcon } from '#src/common/nav'
+import { useSearch } from '#src/common/Search/SearchContext'
+import { VersionMenu } from '#src/common/VersionMenu/VersionMenu'
+import { usePageContext } from '#src/hooks/usePageContext'
+import { useThemeMode } from '#src/theme/useThemeMode'
 
 const normalize = (path: string): string => (path.endsWith('/') ? path : `${path}/`)
 

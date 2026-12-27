@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { ReactElement } from 'react'
-import type { SlotOverride, StyleOverride } from '#overrides'
+import type { SlotOverride, StyleOverride } from '@gild-ui/react-core/style/overrides'
 import { renderWithTheme } from './renderWithTheme'
 import { lastColor, overrides, type OverrideCase } from './overrides'
 

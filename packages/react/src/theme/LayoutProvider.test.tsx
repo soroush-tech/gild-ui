@@ -2,12 +2,12 @@ import { describe, it, expect, vi } from 'vitest'
 import { getEngine } from '@umber-style/react'
 import type { ReactNode } from 'react'
 import { render, renderHook, screen } from '@testing-library/react'
-import { useTheme } from '../styleEngine'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { LayoutProvider } from './LayoutProvider'
 import { ThemeProvider } from './ThemeProvider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
 import { createTheme, type ThemeLayout } from '@gild-ui/core/theme'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 const Framed = styled('div')(({ theme }) => ({ paddingInline: theme.layout.xs?.content?.margin }))
 

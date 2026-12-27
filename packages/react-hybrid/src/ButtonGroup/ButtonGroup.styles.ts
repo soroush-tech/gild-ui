@@ -74,7 +74,7 @@ const cornersOf = (
  */
 const seamOf = (
   orientation: ButtonGroupOrientation,
-  overlap: ReturnType<typeof negate>,
+  overlap: number,
   divider: string
 ): SharedStyleObject =>
   orientation === 'vertical'

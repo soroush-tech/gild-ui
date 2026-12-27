@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
-import { drag } from '../../test/drag'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { drag } from '#root/test/drag'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { Direction, StyleSheet } from '..'
 import { FormControl } from '../FormControl'
 import { FormLabel } from '../FormLabel'
@@ -229,6 +229,29 @@ describe('RangeInput', () => {
     )
   })
 
+  it("draws the rail in the controls' track, and the thumb with a Switch's thumb's shadow", () => {
+    slider({
+      defaultValue: 40,
+      color: 'error',
+      slotProps: { rail: { 'data-testid': 'rail' }, thumb: { 'data-testid': 'disc' } },
+    })
+    expect(platform.painted('rail').backgroundColor).toBe(darkTheme.control.track.toLowerCase())
+    platform.select({
+      // jsdom computes no `box-shadow`: the rule holds the controls' thumb shadow, three layers.
+      web: () =>
+        expect(
+          [...document.styleSheets]
+            .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
+            .join('\n')
+        ).toMatch(/box-shadow: [^;]*0px 2px 1px -1px[^;]*0px 1px 3px 0px/),
+      // The first elevation, round a thumb that does not cut off its content.
+      native: () => {
+        expect(platform.painted('disc')).toMatchObject({ elevation: 1, shadowRadius: 1 })
+        expect(platform.painted('disc').overflow).toBeUndefined()
+      },
+    })()
+  })
+
   it('draws the rail, the track from the start and the thumb at its place', () => {
     slider({
       defaultValue: 40,
@@ -317,15 +340,30 @@ describe('RangeInput', () => {
       defaultValue: 30,
       valueLabel: 'on',
       formatValueLabel: (value) => `${value}%`,
-      slotProps: { valueLabel: { 'data-testid': 'bubble' } },
+      slotProps: { valueLabel: { 'data-testid': 'bubble' }, thumb: { 'data-testid': 'disc' } },
     })
     expect(platform.textOf('bubble')).toBe('30%')
     expect(platform.painted('bubble')).toMatchObject(
       platform.select<Record<string, unknown>>({
         web: { visibility: 'visible', bottom: '100%' },
-        native: { display: 'flex', bottom: '100%', alignSelf: 'center' },
+        native: { display: 'flex', bottom: '100%' },
       })
     )
+    // A phone lays the label out from a row of the thumb, which centres it: the layout engine keeps an
+    // absolute child of a column no wider than the column, so in the thumb's column the label was as
+    // narrow as the thumb, and its number had no room (an empty box). jsdom lays nothing out: the cause
+    // is what is checked.
+    platform.select({
+      web: () => {},
+      native: () => {
+        expect(platform.painted('disc')).toMatchObject({
+          flexDirection: 'row',
+          justifyContent: 'center',
+          alignItems: 'center',
+        })
+        expect(platform.painted('bubble')).not.toHaveProperty('alignSelf')
+      },
+    })()
   })
 
   it('shows the value label of `auto` while its thumb is pressed', () => {

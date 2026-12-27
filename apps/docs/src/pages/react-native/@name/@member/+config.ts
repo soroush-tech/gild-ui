@@ -1,5 +1,5 @@
 import type { Config } from 'vike/types'
-import { sectionPrerender } from '../../../../common/sectionRoute'
+import { sectionPrerender } from '#src/common/sectionRoute'
 
 export default {
   prerender: sectionPrerender('react-native'),

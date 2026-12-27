@@ -3,32 +3,37 @@
 // its step. An app on 0.2.x takes this step alone; one on 0.1 or on `@soroush.tech/design-system` 2.x
 // takes every step from there in one run. `UPDATE_FIXTURES=1 vitest run` writes `after` and
 // `reports.json` from the output, to be read in the diff.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { filterAppFiles } from '../../../detect/ignore'
-import { buildChain, startPackages } from '../../chain'
-import { detectStart } from '../../detectVersion'
-import { planChain } from '../../simulate'
-import { runMigrate } from '../../migrate'
-import type { Change, MigrationApp } from '../../step'
+import { startPackages } from '#src/migrate/chain'
+import { compareVersions } from '#src/migrate/versions'
+import type { Change, MigrationApp } from '#src/migrate/step'
 import { STEPS } from '../index'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
-import { expectSecondRunChangesNothing, readTree, writeTree, type Tree } from '../../testFixtures'
-import { createTestApp, createTestIo } from '../../../testApp'
+import {
+  expectFamilyStep,
+  expectFixtureMatches,
+  expectNothingLeftToEdit,
+  expectRunnerMovesCopy,
+  FIXTURE_PM,
+  rangesOf,
+  runFixture,
+  writeFixture,
+  type Tree,
+} from '#src/migrate/testFixtures'
 import { CLI_CODE, planCli } from './cli'
 import { ADDRESS, ADDRESS_CODE, PACKAGE_CODE, planMcp, readJsonStrings } from './mcp'
 import { FAMILY, step } from './index'
 
 const ROOT = join(import.meta.dirname, 'fixtures')
-const PM = { name: 'pnpm', isYarnBerry: false } as const
 
 /** An app for `plan`, from its package.json and its other files. */
 function appOf(packageJson: object, files: Tree = {}): MigrationApp {
   const tree: Tree = { 'package.json': JSON.stringify(packageJson, null, 2), ...files }
   return {
     packageJson: JSON.parse(tree['package.json']),
-    packageManager: PM,
+    packageManager: FIXTURE_PM,
     readFile: (path) => tree[path],
     listFiles: () => Object.keys(tree).sort(),
   }
@@ -41,10 +46,7 @@ const codes = (changes: Change[]) =>
 
 describe('the step', () => {
   it('starts from any package of the family at 0.2, ends on 0.3.0, and is in the registry', () => {
-    expect(step.from).toEqual({ package: ['@gild-ui/react', ...FAMILY], range: '0.2.x' })
-    expect(startPackages(step)).toContain('@gild-ui/react-hybrid')
-    expect(step.to).toEqual({ package: '@gild-ui/react', version: '0.3.0' })
-    expect(STEPS).toContain(step)
+    expectFamilyStep(step, FAMILY, { range: '0.2.x', version: '0.3.0' })
   })
 
   it('moves each package of the family the app lists, in its own section and range style', () => {
@@ -273,6 +275,29 @@ describe('the move of the command line', () => {
       )
     }
   })
+
+  it('leaves the marker of a file init wrote under the former package, and reads the rest of the file', () => {
+    const marker = '// Set up by Gild UI (@soroush.design/cli init).'
+    const app = appOf(
+      {},
+      {
+        'src/theme/themes.ts': `${marker} Your themes: change any value.\nexport {}\n`,
+        'src/theme/setup.ts': `${marker} Run npx @soroush.design/cli migrate.\n// npx @soroush.design/cli init\n`,
+        'src/notes.ts': `// A note.\n${marker}\n`,
+      }
+    )
+    const changes = planCli(app)
+    expect(codes(changes)).toEqual([
+      'src/notes.ts:2 CLI-001',
+      'src/theme/setup.ts:1 CLI-001',
+      'src/theme/setup.ts:2 CLI-001',
+    ])
+    for (const change of changes) {
+      expect(change.kind === 'report' && change.message).toMatch(
+        /^\[CLI-001\] .*`npx @gild-ui\/cli`.*https:\/\/\S+$/
+      )
+    }
+  })
 })
 
 interface Fixture {
@@ -280,6 +305,9 @@ interface Fixture {
   /** The steps the run takes, in order. */
   chain: string[]
 }
+
+/** The steps up to this one: the later ones have fixtures of their own that take this step on the way. */
+const UP_TO_THIS = STEPS.filter(({ to }) => compareVersions(to.version, step.to.version) <= 0)
 
 const FIXTURES: Fixture[] = [
   { name: 'family', chain: ['gild-ui-0.3.0'] },
@@ -292,87 +320,32 @@ const FIXTURES: Fixture[] = [
 
 describe.each(FIXTURES)('migrate over the fixture $name', ({ name, chain: ids }) => {
   const folder = join(ROOT, name)
-  const before = readTree(join(folder, 'before'))
-  const listFiles = (tree: Tree) => () =>
-    filterAppFiles(Object.keys(tree).sort(), (path) => tree[path])
-  const start = detectStart(createTestApp(before), JSON.parse(before['package.json']), STEPS) as {
-    package: string
-    version: string
-  }
-  const result = buildChain(STEPS, start)
-  const chain = 'chain' in result ? result.chain : []
-  const plans = planChain(
-    chain,
-    { readFile: (path) => before[path], listFiles: listFiles(before) },
-    PM,
-    start
-  )
-  const tree = { ...before }
-  for (const { plan } of plans) {
-    for (const edit of plan.edits) tree[edit.path] = edit.after
-    for (const file of plan.creates) tree[file.path] = file.content
-  }
-  const reports = plans.flatMap(({ step: { id }, reports: items }) =>
-    items.map(({ path, line, code }) => ({ step: id, path, line, id: code }))
-  )
-  const end = `${start.package.startsWith('@gild-ui/') ? start.package : '@gild-ui/react'} 0.3.0`
+  const run = runFixture(folder, UP_TO_THIS)
 
-  if (process.env.UPDATE_FIXTURES) {
-    writeTree(join(folder, 'after'), tree)
-    writeFileSync(join(folder, 'reports.json'), `${JSON.stringify(reports, null, 2)}\n`)
-  }
+  if (process.env.UPDATE_FIXTURES) writeFixture(folder, run)
 
   it('takes every step from the version the app is on, in order', () => {
-    expect(chain.map(({ id }) => id)).toEqual(ids)
+    expect(run.chain.map(({ id }) => id)).toEqual(ids)
   })
 
   it('makes exactly the files of after, and reports exactly reports.json', () => {
-    expect(tree).toEqual(readTree(join(folder, 'after')))
-    expect(reports).toEqual(JSON.parse(readFileSync(join(folder, 'reports.json'), 'utf8')))
-    for (const { message } of plans.at(-1)!.reports)
+    expectFixtureMatches(folder, run)
+    for (const { message } of run.plans.at(-1)!.reports)
       expect(message).toMatch(/^\[[A-Z0-9-]+\] .*https:\/\/\S+$/)
   })
 
   it('moves every package of the family it lists and the MCP server, with nothing left to edit', () => {
-    const json = JSON.parse(tree['package.json'])
-    const sections = [json.dependencies ?? {}, json.devDependencies ?? {}]
-    const ranges = startPackages(step).flatMap((pkg) =>
-      sections.map((section) => section[pkg]).filter(Boolean)
-    )
+    const ranges = rangesOf(run.tree, startPackages(step))
     expect(ranges.length).toBeGreaterThan(0)
     // Each in the app's range style, at the step's version.
-    expect(new Set(ranges.map((range: string) => range.replace(/^[~^]/, '')))).toEqual(
-      new Set(['0.3.0'])
-    )
-    for (const section of sections) {
-      expect(section['@soroush.design/mcp']).toBeUndefined()
-      expect(section['@soroush.tech/mcp']).toBeUndefined()
-      expect(section['@soroush.design/cli']).toBeUndefined()
-    }
-    const [again] = planChain(
-      [step],
-      { readFile: (path) => tree[path], listFiles: listFiles(tree) },
-      PM,
-      { package: end.split(' ')[0], version: '0.2.0' }
-    )
-    expect(again.plan.edits).toEqual([])
+    expect(new Set(ranges.map((range) => range.replace(/^[~^]/, '')))).toEqual(new Set(['0.3.0']))
+    expect(
+      rangesOf(run.tree, ['@soroush.design/mcp', '@soroush.tech/mcp', '@soroush.design/cli'])
+    ).toEqual([])
+    expectNothingLeftToEdit(run, step, '0.2.0')
   })
 
   it('moves a copy through the runner in one run, and a second run changes nothing', async () => {
-    const root = createTestApp(before)
-    const first = createTestIo(root)
-    expect(await runMigrate({ isConfirmed: true, isDryRun: false, to: undefined }, first.io)).toBe(
-      reports.length > 0 ? 2 : 0
-    )
-    const count = ids.length === 1 ? '1 step' : `${ids.length} steps`
-    expect(first.getOutput()).toContain(
-      `from ${start.package} ${start.version} to ${end} in ${count}:`
-    )
-    expect(readTree(root)).toMatchObject(tree)
-    await expectSecondRunChangesNothing(
-      root,
-      STEPS,
-      `Already on ${end}: migrate has nothing to do.\n`
-    )
+    await expectRunnerMovesCopy(run, UP_TO_THIS)
   })
 })

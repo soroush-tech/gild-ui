@@ -1,1 +1,1 @@
-export { StyleSheet } from '../styleEngine'
+export { StyleSheet } from '@gild-ui/react-core/styleEngine'

@@ -28,8 +28,11 @@ between them, as the platform's. Inside a [`FormControl`](../FormControl/README.
 
 The ring and its dot are drawn with boxes and borders on both platforms, in a square of `theme.icon[size]`:
 on the web they take the place of the SVG icons of `@gild-ui/react`, close but not identical to them. `icon`
-and `checkedIcon` take the place of the drawing of their state. The label is drawn in the field's
-`textColor`, else in the control's color, on both platforms. `theme.components.Radio.styleOverrides.input`
+and `checkedIcon` take the place of the drawing of their state. The ring is `control.track`, whatever the
+color; chosen, the ring and its dot are `palette[color].main`, and a custom icon inherits the colour of
+its state on the web. `color` is `'default'` unless given, or set in the theme's
+`components.Radio.defaultProps`. The label is drawn in the field's `textColor`, else in the theme's text
+color, on both platforms. `theme.components.Radio.styleOverrides.input`
 styles the hidden input on the web, as `slotProps.input` does; a phone has no input (below).
 
 ## On a phone

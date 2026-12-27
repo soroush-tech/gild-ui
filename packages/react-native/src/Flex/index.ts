@@ -1,1 +1,1 @@
-export * from '../../../react/src/Flex'
+export * from '@gild-ui/react-core/Flex'

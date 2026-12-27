@@ -1,18 +1,20 @@
 'use client'
 
+import { dir } from '@umber-style/rtl'
 import { type KeyboardEvent } from 'react'
 import { space, type SpaceProps } from '@soroush.tech/styled-system'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { useTheme } from '../styleEngine'
-import { useFormControl } from '../FormControl'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
 import { themeDefault } from '@gild-ui/core/theme'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import {
   isSwitchToggleKey,
   switchBaseStyles,
+  switchCheckedThumbStyles,
   switchClasses,
-  switchColorStyles,
   switchEdgeStyles,
   switchInputStyles,
   switchLabelShouldForwardProp,
@@ -27,10 +29,10 @@ import {
   type SwitchThumbStyleProps,
   type SwitchTrackStyleProps,
 } from '@gild-ui/shared/styles/Switch'
-import type { SwitchProps } from './Switch.types'
+import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 
-export type { SwitchProps } from './Switch.types'
+export type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 
 // ─── Mark icons (outside + marked) ───────────────────────────────────────────
 
@@ -72,7 +74,7 @@ const SwitchThumb = styled('span', {
   shouldForwardProp: switchThumbShouldForwardProp,
 })<Omit<SwitchThumbStyleProps, 'theme'>>(switchThumbStyles)
 
-// The label text: the control's color, unless the field has a text color of its own.
+// The label text: the text around it, unless the field has a text color of its own.
 const SwitchLabel = styled('span', {
   name: 'Switch',
   slot: 'label',
@@ -87,7 +89,7 @@ const SwitchRoot = styled('label', {
   systemProps: [space],
 })<Omit<SwitchStyleProps, 'theme'> & SpaceProps>(
   switchBaseStyles,
-  switchColorStyles,
+  switchCheckedThumbStyles({ dir }),
   switchEdgeStyles
 )
 
@@ -98,11 +100,13 @@ export function Switch({
   defaultChecked,
   disabled: disabledProp,
   disableRipple: _disableRipple,
-  // undefined color/size resolve to theme.defaults in the styled layer.
   color: colorProp,
+  hasFixedThumb: hasFixedThumbProp,
+  hasFixedTrack: hasFixedTrackProp,
   textColor: textColorProp,
   size: sizeProp,
   variant: variantProp,
+  shape: shapeProp,
   marked = false,
   bg,
   edge = false,
@@ -122,8 +126,8 @@ export function Switch({
   // place the label around it.
   const [attributes, spaceProps] = splitAttributes(rest)
   const theme = useTheme()
-  // Resolve form-field props through context (Form -> FormControl -> explicit); `color` is left
-  // unresolved when unset, so the styled layer falls back to its own neutral default.
+  // Resolve form-field props through context (Form -> FormControl -> explicit); `color` after them
+  // takes the theme's `defaultProps`, else `'default'`.
   const fc = useFormControl({
     id: idProp,
     disabled: disabledProp,
@@ -132,7 +136,11 @@ export function Switch({
     textColor: textColorProp,
   })
   const { id, disabled, required, size } = fc
-  const color = colorProp ?? fc.color
+  const dp = useDefaultProps('Switch')
+  const color = colorProp ?? fc.color ?? dp.color ?? 'default'
+  const hasFixedThumb = hasFixedThumbProp ?? dp.hasFixedThumb ?? false
+  const hasFixedTrack = hasFixedTrackProp ?? dp.hasFixedTrack ?? false
+  const shape = shapeProp ?? dp.shape ?? 'pill'
   const describedBy = ariaDescribedby ?? fc['aria-describedby']
   const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
   // outside + marked: inject default SVG mark icons unless the caller overrides them.
@@ -150,8 +158,11 @@ export function Switch({
   return (
     <SwitchRoot
       color={color}
+      hasFixedThumb={hasFixedThumb}
+      hasFixedTrack={hasFixedTrack}
       size={size}
       variant={variant}
+      shape={shape}
       disabled={disabled}
       edge={edge}
       {...mergeOverrides(slotProps?.root, { style, className })}
@@ -175,6 +186,7 @@ export function Switch({
         {...mergeOverrides({ className: switchClasses.track }, slotProps?.track)}
         size={size}
         variant={variant}
+        shape={shape}
         bg={bg}
       >
         {marks.track && (
@@ -191,6 +203,7 @@ export function Switch({
           {...mergeOverrides({ className: switchClasses.thumb }, slotProps?.thumb)}
           size={size}
           variant={variant}
+          shape={shape}
         >
           {effectiveIcon != null && <span className={switchClasses.icon}>{effectiveIcon}</span>}
           {effectiveCheckedIcon != null && (

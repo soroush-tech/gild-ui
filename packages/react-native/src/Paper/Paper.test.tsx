@@ -2,7 +2,7 @@ import { render } from '@testing-library/react'
 import { createTheme, darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { hostProps, painted } from '../../vitest.react-native'
+import { hostProps, painted } from '#root/vitest.react-native'
 import { Paper } from '.'
 
 const renderThemed = (ui: React.ReactNode, theme = darkTheme) =>
@@ -40,7 +40,11 @@ describe('Paper', () => {
         <Paper data-testid="flat" elevation={0} />
       </>
     )
-    expect(painted('high')).toMatchObject({ shadowOffset: { width: 0, height: 8 }, elevation: 8 })
+    expect(painted('high')).toMatchObject({
+      shadowOffset: { width: 0, height: 4 },
+      shadowRadius: 8,
+      elevation: 8,
+    })
     expect(painted('flat')).not.toHaveProperty('elevation')
     expect(painted('flat')).not.toHaveProperty('shadowColor')
   })

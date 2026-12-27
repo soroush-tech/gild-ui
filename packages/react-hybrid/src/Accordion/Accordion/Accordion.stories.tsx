@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { View } from '../../View'
+import { View } from '#src/View'
 import { AccordionActions } from '../AccordionActions'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionGroup } from '../AccordionGroup'

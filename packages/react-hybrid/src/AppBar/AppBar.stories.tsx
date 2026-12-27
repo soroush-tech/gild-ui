@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { appBarArgTypes, appBarControls } from '@gild-ui/shared/stories/AppBar'
 import { Typography } from '../Typography'
+import { View } from '../View'
 import { AppBar } from './AppBar'
 
 const meta: Meta<typeof AppBar> = {
@@ -27,13 +28,16 @@ export const Default: Story = {
   ),
 }
 
+// A page has one banner: each sample is a page of its own, an article, whose header is its own.
 export const Sizes: Story = {
   render: () => (
     <>
       {(['sm', 'md', 'lg'] as const).map((size) => (
-        <AppBar key={size} size={size} color="paper" mb={2}>
-          {size}
-        </AppBar>
+        <View as="article" key={size} mb={2}>
+          <AppBar size={size} color="paper">
+            {size}
+          </AppBar>
+        </View>
       ))}
     </>
   ),

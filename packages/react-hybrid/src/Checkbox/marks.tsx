@@ -9,12 +9,11 @@ import { styled } from '../style/styled'
 
 /**
  * A colour a mark is drawn in: a function of the theme a style is given, so that on the web it is the CSS
- * variable of its token and follows a switch of themes, or a colour as it is (`'white'`).
+ * variable of its token and follows a switch of themes.
  */
-export type Paint = string | ((theme: StyleTheme) => string)
+export type Paint = (theme: StyleTheme) => string
 
-const paintOf = (theme: StyleTheme, tone: Paint) =>
-  typeof tone === 'function' ? tone(theme) : tone
+const paintOf = (theme: StyleTheme, tone: Paint) => tone(theme)
 
 /** A mark's own props style it and reach no element. */
 const OWN = new Set(['tone', 'isFilled', 'isRound', 'side', 'turn', 'isShown'])
@@ -55,7 +54,7 @@ interface BoxProps {
   isRound?: boolean
 }
 
-/** A frame (or a ring), or a filled box (or disc) that centres what it holds. */
+/** A frame (or a ring), or a filled box; either centres what it holds. */
 const boxStyles: SharedStyleFunction<StyleTheme, BoxProps> = ({
   theme,
   tone,
@@ -68,7 +67,7 @@ const boxStyles: SharedStyleFunction<StyleTheme, BoxProps> = ({
       ...shape,
       width: '100%',
       height: '100%',
-      borderRadius: isRound ? 9999 : 3,
+      borderRadius: 3,
       backgroundColor: paintOf(theme, tone),
     }
   return {
@@ -102,30 +101,36 @@ export function Box({
   )
 }
 
-const DashShape = styled(BaseInline, { label: 'ControlDash' })({
+const DashShape = styled(BaseInline, {
+  label: 'ControlDash',
+  shouldForwardProp,
+})<{ tone: Paint }>(({ theme, tone }) => ({
   display: 'flex',
   width: '50%',
   height: 2,
   borderRadius: 1,
-  backgroundColor: 'white',
-})
+  backgroundColor: paintOf(theme, tone),
+}))
 
-const DotShape = styled(BaseInline, { label: 'ControlDot' })({
+const DotShape = styled(BaseInline, {
+  label: 'ControlDot',
+  shouldForwardProp,
+})<{ tone: Paint }>(({ theme, tone }) => ({
   display: 'flex',
-  width: '44%',
-  height: '44%',
+  width: '50%',
+  height: '50%',
   borderRadius: 9999,
-  backgroundColor: 'white',
-})
+  backgroundColor: paintOf(theme, tone),
+}))
 
-/** The dash of an indeterminate checkbox. */
-export function Dash() {
-  return <DashShape />
+/** The dash of an indeterminate checkbox, in `tone`. */
+export function Dash({ tone }: Readonly<{ tone: Paint }>) {
+  return <DashShape tone={tone} />
 }
 
-/** The dot of a chosen radio. */
-export function Dot() {
-  return <DotShape />
+/** The dot of a chosen radio, in `tone`. */
+export function Dot({ tone }: Readonly<{ tone: Paint }>) {
+  return <DotShape tone={tone} />
 }
 
 interface StrokeProps {

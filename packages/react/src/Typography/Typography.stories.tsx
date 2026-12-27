@@ -4,9 +4,9 @@ import {
   typographyControls,
   typographyDefaultArgs,
 } from '@gild-ui/shared/stories/Typography'
-import { Flex } from '../Flex'
-import { View } from '../View'
-import { Typography } from './Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { View } from '@gild-ui/react-core/View'
+import { Typography } from '@gild-ui/react-core/Typography/Typography'
 
 const meta: Meta<typeof Typography> = {
   title: 'Theme/Typography',
@@ -111,7 +111,8 @@ export const Colors: Story = {
           <Typography variant="caption" color="secondary" width="6rem" flexShrink={0} m={0}>
             {c}
           </Typography>
-          <Typography variant="body1" color={c} m={0}>
+          {/* The disabled color is the text of a control that is off (WCAG 1.4.3 exempts it), and says so. */}
+          <Typography variant="body1" color={c} m={0} aria-disabled={c === 'disabled' || undefined}>
             The quick brown fox
           </Typography>
         </Flex>
@@ -190,7 +191,8 @@ export const Composed: Story = {
       <Typography variant="h2" gutterBottom mt={0}>
         Typography component
       </Typography>
-      <Typography variant="subtitle1" color="secondary" m={0}>
+      {/* The look of a subtitle, a paragraph under the heading: no heading of a lower level. */}
+      <Typography variant="subtitle1" as="p" color="secondary" m={0}>
         A flexible text primitive with variant, alignment, truncation, and full styled-system
         support.
       </Typography>

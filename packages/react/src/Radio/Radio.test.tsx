@@ -1,17 +1,21 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
+import { themeWith } from '../utils/test/themeWith'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { createTheme } from '@gild-ui/core/theme'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { FormControl } from '../FormControl'
-import { FormHelperText } from '../FormHelperText'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { Radio, type RadioSize } from '../Radio'
 import { toPx } from '../utils/test/toPx'
 import { describeMain } from '../utils/test/describeMain'
 
 // The label around the input: the root, which takes `style`, `className` and the style props.
 const root = () => screen.getByRole('radio').parentElement!
+// The icon of each state: an unchecked one in the controls' track, a chosen one in the palette.
+const uncheckedIcon = () => root().querySelector('.rb-unchecked')!
+const checkedIcon = () => root().querySelector('.rb-checked')!
 
 describeMain('Radio', (props) => <Radio {...props} />, {
   root,
@@ -92,18 +96,37 @@ describe('Radio', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it('default color resolves to theme.text.secondary', () => {
-      renderWithTheme(<Radio color="default" />)
-      expect(root()).toHaveStyle({ color: darkTheme.text.secondary })
+    it('draws an unchecked ring in control.track and a chosen one in palette.default, with no color', () => {
+      renderWithTheme(<Radio />)
+      expect(uncheckedIcon()).toHaveStyle({ color: darkTheme.control.track })
+      expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette.default.main })
     })
 
-    it('resolves theme.palette[color].main for named colors', () => {
-      const colors = ['primary', 'secondary', 'success', 'error', 'info', 'warning'] as const
+    it('draws a chosen ring and its dot in palette[color].main', () => {
+      const colors = [
+        'default',
+        'primary',
+        'secondary',
+        'success',
+        'error',
+        'info',
+        'warning',
+      ] as const
       colors.forEach((color) => {
         const { unmount } = renderWithTheme(<Radio color={color} />)
-        expect(root()).toHaveStyle({ color: darkTheme.palette[color].main })
+        expect(uncheckedIcon()).toHaveStyle({ color: darkTheme.control.track })
+        expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette[color].main })
         unmount()
       })
+    })
+
+    it("takes its color from the theme's defaultProps when it has none", () => {
+      render(
+        <ThemeProvider theme={themeWith({ Radio: { defaultProps: { color: 'info' } } })}>
+          <Radio />
+        </ThemeProvider>
+      )
+      expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette.info.main })
     })
 
     it('does not forward color to DOM', () => {
@@ -262,7 +285,7 @@ describe('Radio', () => {
           <Radio name="plan" value="pro" />
         </FormControl>
       )
-      expect(root()).toHaveStyle({ color: darkTheme.palette.success.main })
+      expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette.success.main })
     })
 
     it('sets aria-describedby from the FormControl helper text', () => {
@@ -308,7 +331,7 @@ describe('Radio', () => {
           <Radio name="plan" value="pro" color="error" />
         </FormControl>
       )
-      expect(root()).toHaveStyle({ color: darkTheme.palette.error.main })
+      expect(checkedIcon()).toHaveStyle({ color: darkTheme.palette.error.main })
     })
   })
 })

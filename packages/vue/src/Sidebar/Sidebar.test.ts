@@ -16,10 +16,16 @@ describe('Sidebar', () => {
       { default: () => h('span', { 'data-child': '' }) }
     )
     expect(nav(wrapper).attributes('aria-label')).toBe('Primary')
-    expect(rulesOf(nav(wrapper).element)).toContain('flex-direction:row')
-    expect(rulesOf(nav(wrapper).element)).toContain('min-height:0')
+    const landmark = rulesOf(nav(wrapper).element)
+    expect(landmark).toContain('min-height:0')
+    // A grid of the rail's column and the panel's: the browser moves the rail's.
+    expect(landmark).toContain('display:grid')
+    expect(landmark).toContain('grid-template-areas:"rail panel"')
+    expect(landmark).toContain('grid-template-columns:3.5rem auto')
+    expect(landmark).toContain('transition:grid-template-columns 200ms ease')
     const rules = rulesOf(rail(wrapper))
-    expect(rules).toContain('width:3.5rem')
+    expect(rules).not.toContain('width:')
+    expect(rules).toContain('grid-area:rail')
     expect(rules).toContain('overflow-x:hidden')
     expect(rules).toContain('flex-direction:column')
     expect(rail(wrapper).querySelector('[data-child]')).not.toBeNull()
@@ -35,13 +41,16 @@ describe('Sidebar', () => {
       anchor: 'right',
       expandedWidth: '20rem',
     })
-    expect(rulesOf(rail(wrapper))).toContain('width:20rem')
-    expect(rulesOf(nav(wrapper).element)).toContain('flex-direction:row-reverse')
+    expect(rulesOf(nav(wrapper).element)).toContain('grid-template-columns:auto 20rem')
+    expect(rulesOf(nav(wrapper).element)).toContain('grid-template-areas:"panel rail"')
+    // The root's own props are not attributes.
+    expect(nav(wrapper).attributes('anchor')).toBeUndefined()
   })
 
   it('is a stacked rail of one width', () => {
     const wrapper = mountComponent(Sidebar, { 'aria-label': 'Primary', layout: 'stacked' })
-    expect(rulesOf(rail(wrapper))).toContain('width:5.5rem')
+    expect(rulesOf(nav(wrapper).element)).toContain('grid-template-columns:5.5rem auto')
+    expect(rulesOf(nav(wrapper).element)).not.toContain('transition')
     expect(rulesOf(rail(wrapper))).toContain('align-items:center')
   })
 

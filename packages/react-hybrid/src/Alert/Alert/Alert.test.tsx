@@ -1,11 +1,12 @@
 import type { ComponentType } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { drawing } from '../../../test/drawing'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { drawing } from '#root/test/drawing'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '../..'
-import { BaseText } from '../../base'
-import { styled } from '../../style/styled'
+import { BaseText } from '#src/base'
+import { styled } from '#src/style/styled'
 import { Alert } from '.'
 
 const { faint } = StyleSheet.create({ faint: { opacity: 0.5 } })
@@ -125,6 +126,11 @@ describe('Alert', () => {
     })
     expect(platform.painted('action')).toMatchObject({ flexDirection: 'row', flexShrink: 0 })
     expect(platform.textOf('action')).toBe('Undo')
+    // Its glyph in its padding: on a phone it is pressed over a fingertip round them.
+    const side = lengthInPoints(darkTheme.fontSizes[1]) + 16
+    expect(platform.pressArea('close', side, side)).toEqual(
+      platform.select({ web: { width: side, height: side }, native: { width: 44, height: 44 } })
+    )
     platform.press('close')
     expect(onClose).toHaveBeenCalledTimes(1)
   })

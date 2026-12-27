@@ -1,11 +1,10 @@
 import { transition } from '@umber-style/motion'
 import { get } from '@soroush.tech/styled-system'
-import { themeDefault, type PaletteColor } from '@gild-ui/core/theme'
+import { themeDefault } from '@gild-ui/core/theme'
 import { createShouldForwardProp } from './shouldForwardProp'
 import type { StyleTheme, Theme } from '../theme/themes'
 
-// What Checkbox, Radio and Switch share: a native input no one sees, an icon box, a label, and the
-// color of the control.
+// What Checkbox, Radio and Switch share: a native input no one sees, an icon box and a label.
 
 /**
  * The native input of a checkbox, a radio or a switch: in the markup for the form, the keyboard and
@@ -46,7 +45,7 @@ export const selectionIconStyles = ({
 /** The label takes its text color to draw with, and gives it no element. */
 export const selectionLabelShouldForwardProp = createShouldForwardProp(['textColor'])
 
-/** The label text: the control's color, unless the field has a text color of its own. */
+/** The label text: the text around it, unless the field has a text color of its own. */
 export const selectionLabelStyles = ({
   theme,
   textColor,
@@ -54,23 +53,3 @@ export const selectionLabelStyles = ({
   theme: StyleTheme
   textColor?: keyof Theme['text']
 }) => (textColor ? { color: get(theme, `text.${textColor}`) } : {})
-
-/**
- * The color of a control: the neutral color is the label's grey (`theme.text.secondary`), the others
- * the palette's `main`. No color is the theme's `neutralColor`, else `'default'`.
- */
-export const selectionColor = (theme: StyleTheme, color?: PaletteColor): string => {
-  const resolved = color ?? themeDefault(theme, 'neutralColor', 'default')
-  return resolved === 'default' ? theme.text.secondary : theme.palette[resolved].main
-}
-
-/** The root's color, which its icon and its label take. */
-export const selectionColorStyles = ({
-  theme,
-  color,
-}: {
-  theme: StyleTheme
-  color?: PaletteColor
-}) => ({
-  color: selectionColor(theme, color),
-})

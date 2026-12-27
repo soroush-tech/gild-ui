@@ -1,8 +1,8 @@
 import { cloneElement, isValidElement, useId, type ReactElement } from 'react'
 import { space } from '@soroush.tech/styled-system'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { dir } from '@umber-style/rtl'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   badgeLabelStyles,
   badgeMarkShouldForwardProp,
@@ -15,8 +15,8 @@ import {
   resolveBadge,
   type BadgeMarkStyleProps,
 } from '@gild-ui/shared/styles/Badge'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import type { BadgeProps } from './Badge.types'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import type { BadgeProps } from '@gild-ui/react-core/Badge/Badge.types'
 
 const BadgeRoot = styled('span', {
   name: 'Badge',

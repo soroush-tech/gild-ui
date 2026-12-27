@@ -1,7 +1,7 @@
 'use client'
 
 import { BasePortal } from '../base'
-import type { PortalProps } from '../../../react/src/Portal/Portal.types'
+import type { PortalProps } from '@gild-ui/react-core/Portal/Portal.types'
 
 /**
  * Renders its children out of place, over the page. On the web, into `container` (an element, or a

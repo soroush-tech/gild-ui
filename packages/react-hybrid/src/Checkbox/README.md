@@ -21,8 +21,11 @@ props go to the root; `aria-*` and `data-*` to the element with the role.
 The box and its marks are drawn with boxes and borders on both platforms (a frame; filled, with a check or a
 dash), in a square of `theme.icon[size]`: on the web they take the place of the SVG icons of
 `@gild-ui/react`, close but not identical to them. `icon` and `checkedIcon` take the place of the drawing of
-their state; the indeterminate state is always the dash. The label is drawn in the field's `textColor`, else
-in the control's color, on both platforms. `theme.components.Checkbox.styleOverrides.input` styles the
+their state; the indeterminate state is always the dash. The frame is `control.track`, whatever the
+color; checked or indeterminate, the box is filled in `palette[color].main`, its check or dash in its
+`contrastText`, and a custom icon inherits the colour of its state on the web. `color` is `'default'`
+unless given, or set in the theme's `components.Checkbox.defaultProps`. The label is drawn in the
+field's `textColor`, else in the theme's text color, on both platforms. `theme.components.Checkbox.styleOverrides.input` styles the
 hidden input on the web, as `slotProps.input` does; a phone has no input (below).
 
 ## On a phone

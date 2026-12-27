@@ -1,2 +1,1 @@
-export * from './View'
-export * from './View.types'
+export * from '@gild-ui/react-core/View'

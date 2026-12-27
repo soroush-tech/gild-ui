@@ -28,7 +28,7 @@ The props, slots and owner states of the web's [Tabs](../../../react/src/Tabs/) 
 has its props and what a phone does with them:
 
 - [Tabs](./Tabs/README.md): the row of tabs, its indicator, its scroll buttons and its own content.
-- [Tab](./Tab/README.md): one tab, with its icon, its action and its close button.
+- [Tab](./Tab/README.md): one tab, with its icon, its menu and its close button.
 - [TabList](./TabList/README.md): the `Tabs` of a `TabContext`, linked to its panels.
 - [TabPanel](./TabPanel/README.md): the content a tab shows.
 - [TabContext](./TabContext/README.md): which tab is selected, for a `TabList` and its panels apart.

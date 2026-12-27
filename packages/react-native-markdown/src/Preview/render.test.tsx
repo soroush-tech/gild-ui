@@ -1,5 +1,5 @@
 import type { ElementContent } from 'hast'
-import { hostsOf } from '../../vitest.react-native'
+import { hostsOf } from '#root/vitest.react-native'
 import { phoneTheme as theme, renderThemed } from '../testing/render'
 import { phoneText, renderContent } from './render'
 

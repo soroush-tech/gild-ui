@@ -1,6 +1,6 @@
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { TabContext } from '../TabContext'
 import { TabPanel, type TabPanelProps } from '.'
 

@@ -1,8 +1,9 @@
 import { vi, type Mock } from 'vitest'
 
-// What the stand-in of `react-native` (`@gild-ui/react-native`'s, left as it is) lacks and the overlays of
-// this package read on a phone: the system's back button, the direction of the layout, and the move of
-// the screen reader to a view. The phone's run gives them to the stand-in (`vitest.setup.native.ts`), and
+// What the stand-in of `react-native` (`@gild-ui/react-native`'s, left as it is) lacks and this package
+// reads on a phone: the system's back button, the direction of the layout and the move of the screen
+// reader to a view, which the overlays read, and the size of the window, which `useInView` of the motion
+// entry reads. The phone's run gives them to the stand-in (`vitest.setup.native.ts`), and
 // a test drives them through these.
 
 type BackListener = () => boolean | null | undefined
@@ -74,9 +75,16 @@ const undrawn = Object.fromEntries(
 )
 
 /** The stand-in's module with these added: `AccessibilityInfo` gains `setAccessibilityFocus`, kept the same object. */
-export const withPhoneSystem = <T extends { AccessibilityInfo: object }>(
+export const withPhoneSystem = <
+  T extends { AccessibilityInfo: object; Dimensions: { get: (name: 'window') => object } },
+>(
   module: T
-): T & { BackHandler: BackHandlerStandIn; I18nManager: I18nManagerStandIn } => {
+): T & {
+  BackHandler: BackHandlerStandIn
+  I18nManager: I18nManagerStandIn
+  useWindowDimensions: () => object
+} => {
   Object.assign(module.AccessibilityInfo, { setAccessibilityFocus: vi.fn() })
-  return { ...undrawn, ...module, BackHandler, I18nManager }
+  const useWindowDimensions = () => module.Dimensions.get('window')
+  return { ...undrawn, ...module, BackHandler, I18nManager, useWindowDimensions }
 }

@@ -15,7 +15,8 @@ npm install @gild-ui/react-native @gild-ui/core
 ```
 
 It needs `react` `^19.2.8` and `react-native` `>=0.76.0`. `npx @gild-ui/cli migrate` moves an app to the
-latest version of the family ([command line](https://gild-ui.soroush.design/cli/)).
+latest version of the family ([command line](https://gild-ui.soroush.design/cli/)). The web of an Expo
+app (react-native-web) runs it as it is, with no change to Metro's config.
 
 ```tsx
 // theme/themes.ts - the same file as on the web
@@ -69,6 +70,23 @@ and every component below the provider renders again with it. A phone keeps the 
 app starts on `defaultTheme` (`'system'` follows the platform's colour scheme while nothing is chosen), and
 there is no page to paint before the app runs, so there is no `ThemeScript`. `when(name)` and
 `whenScheme(scheme)` (from the root) are style keys for the theme or the colour scheme the provider shows.
+`at(key, style)` writes such a key, or a media query from `theme.breakpoints`, in an object style, and
+`apply(...entries)` puts entries on a view of your own: it returns `{ style: [...] }`, the entries that are
+not falsy, merged as a styled component merges its own (the web's returns `{ className }`).
+
+```tsx
+import { StyleSheet, apply, at, useStyle } from '@gild-ui/react-native'
+import { View } from 'react-native'
+
+const sheet = StyleSheet.create((theme) => ({
+  card: { padding: 8, ...at(`@media (width >= ${theme.breakpoints.md})`, { columnGap: 20 }) },
+}))
+
+function Card() {
+  return <View {...apply(useStyle(sheet).card)} />
+}
+```
+
 The props are those of the web's: [Several themes and a switch](../react/docs/theming.md#several-themes-and-a-switch).
 
 ## What is in it
@@ -83,6 +101,10 @@ points at `Select`. Each component's README says what a phone does with each pro
 ## Right to left
 
 Opt in once, in `setup()`: `configure({ serverTheme: themes.light, plugins: [rtl()] })`, with `rtl` from `@gild-ui/react-native/engine`. `Direction` (`@gild-ui/react-native/Direction`) lays a subtree out in its direction at once; with the plugin, what the platform does not mirror (a `translateX`, the width of a shadow offset, `textAlign`) flips as well, and `dir({ ltr, rtl })` picks its side from the nearest `Direction`; `keep(value)` is the value itself. The plugin never flips layout: the platform does that under `direction`.
+
+The input memo is opt-in: `configure({ serverTheme, hasInputMemo: true })` has a styled component keep the style its style functions gave for the props they read and the theme, and skip them for the same props. Gild UI's own style functions depend on their props and the theme alone; a component of the app's whose functions read anything else turns it off for itself, `styled(tag, { inputMemo: false })` ([docs](../react/docs/engine.md#configure)). In development the memo never answers: it checks the functions and warns once about one that read something else.
+
+A phone has no style cache: `configure` accepts the web's `hasStyleMemo`, as it does `cache`, and ignores it.
 
 ## Animation
 
@@ -131,11 +153,13 @@ const Card = styled(View, { name: 'Card' })({ borderRadius: 8 })
 - **`aria-*` and `role`** go to the native element, which takes them from React Native 0.71 (`aria-label`,
   `aria-hidden`, `aria-busy`, `aria-disabled`, `aria-live`, ... and `role`). An attribute React Native
   has no form of (`aria-describedby`, `aria-controls`) is ignored by the platform.
-- **`className` and `data-*`** are accepted and not passed on: a phone has no classes. `data-testid` is
-  `testID`.
+- **`className`** is accepted and not passed on: a phone has no classes. **`data-*`** is the element's
+  `dataSet`, which the web build of an app (Expo's, over react-native-web) writes as `data-*` attributes
+  and a native view ignores. `data-testid` is `testID`.
 - **`onClick`** is `onPress`; a text input's `onChange` gets an event with `target.value`.
-- **Lengths** in `px` and `rem` are numbers. `em` has no meaning on a phone: a letter spacing in `em`
-  is read as 16 points an em, and any other `em` value is passed on as it is.
+- **Lengths** in `px` and `rem` are numbers. A length in `em` in the style of a component (a letter
+  spacing of the theme, `em(0.5)`) is a share of its font size, as on the web, else of the text size above
+  it, else 16 points; an entry of `StyleSheet.create`, `css()` or `useStyle` takes no `em`.
 - **`style`** takes entries of the `StyleSheet` of this package (style objects), not web ones; it is the one
   member of a component's props whose type differs from the web's.
 

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
-import type { Change } from '../../step'
+import type { Change } from '#src/migrate/step'
 import { SKELETON_BASE, SKELETON_CODE, planSkeleton } from './skeleton'
 
 const PATH = 'src/theme.ts'
@@ -127,6 +127,48 @@ describe('the skeleton of a theme', () => {
       'createTheme(baseTheme)',
       'createTheme(other.baseTheme, {})',
       'other(baseTheme, {})'
+    )
+    expect(plan(text)).toEqual([])
+  })
+
+  it('adds the base of its own scheme to a theme on lightTheme or darkTheme whose colorScheme is the other', () => {
+    const text = lines(
+      "import { createTheme, darkTheme as night, lightTheme } from '@gild-ui/core/theme'",
+      'export const day = createTheme(night, {',
+      "  colorScheme: 'light',",
+      '  skeleton: {',
+      "    highlight: '#FFFFFFA6',",
+      '  },',
+      '})',
+      "export const dusk = createTheme(lightTheme, { colorScheme: 'dark', skeleton: { highlight: 'a' } })"
+    )
+    expect(after(text)).toBe(
+      lines(
+        "import { createTheme, darkTheme as night, lightTheme } from '@gild-ui/core/theme'",
+        'export const day = createTheme(night, {',
+        "  colorScheme: 'light',",
+        '  skeleton: {',
+        `    ${LIGHT},`,
+        "    highlight: '#FFFFFFA6',",
+        '  },',
+        '})',
+        `export const dusk = createTheme(lightTheme, { colorScheme: 'dark', skeleton: { ${DARK}, highlight: 'a' } })`
+      )
+    )
+    expect(reports(text)).toEqual([])
+  })
+
+  it('leaves a theme on lightTheme or darkTheme of its own scheme, or whose skeleton it cannot add to', () => {
+    const text = lines(
+      CORE,
+      "createTheme(lightTheme, { colorScheme: 'light', skeleton: { highlight: 'a' } })",
+      "createTheme(darkTheme, { colorScheme: scheme, skeleton: { highlight: 'b' } })",
+      "createTheme(darkTheme, { colorScheme: 'light', skeleton: { base: 'c', highlight: 'd' } })",
+      "createTheme(darkTheme, { colorScheme: 'light', skeleton: { ...lightTheme.skeleton } })",
+      "createTheme(darkTheme, { colorScheme: 'light', skeleton: { ...brand, highlight: 'e' } })",
+      "createTheme(darkTheme, { colorScheme: 'light', skeleton: lightTheme.skeleton })",
+      "createTheme(darkTheme, { colorScheme: 'light' })",
+      'createTheme(darkTheme, overrides)'
     )
     expect(plan(text)).toEqual([])
   })

@@ -139,10 +139,11 @@ export const skeletonContentStyles: SharedStyleObject = {
 export const skeletonLineStyles: SharedStyleObject = { opacity: 0 }
 
 /**
- * A phone's wave: a band of the theme's highlight, half the skeleton wide, set at its left, that sweeps
- * across it by a transform; where the platform lays `left` out from the right, from the right.
+ * A phone's wave: a band half the skeleton wide, set at its left, that sweeps across it by a transform;
+ * where the platform lays `left` out from the right, from the right. It is a row of slices of the
+ * theme's highlight (`skeletonWaveSliceStyles`), clear at its edges as the web's gradient is.
  */
-export const skeletonWaveStyles: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({
+export const skeletonWaveStyles: SharedStyleFunction<StyleTheme, object> = () => ({
   web: { display: 'none' },
   native: {
     position: 'absolute',
@@ -150,7 +151,7 @@ export const skeletonWaveStyles: SharedStyleFunction<StyleTheme, object> = ({ th
     bottom: 0,
     left: 0,
     width: '50%',
-    backgroundColor: theme.skeleton.highlight,
+    flexDirection: 'row',
     ...motionAnimation({
       keyframes: byLeftSide(sweep, mirroredSweep),
       duration: 1600,
@@ -159,4 +160,21 @@ export const skeletonWaveStyles: SharedStyleFunction<StyleTheme, object> = ({ th
       reduce: 'none',
     }),
   },
+})
+
+/** What a slice of the band reads: how opaque its highlight is. */
+export interface SkeletonWaveSliceStyleProps {
+  strength: number
+}
+
+/** A slice of a phone's band: an equal share of it, in the theme's highlight, as opaque as it is strong. */
+export const skeletonWaveSliceStyles: SharedStyleFunction<
+  StyleTheme,
+  SkeletonWaveSliceStyleProps
+> = ({ theme, strength }) => ({
+  flexGrow: 1,
+  flexShrink: 1,
+  flexBasis: 0,
+  backgroundColor: theme.skeleton.highlight,
+  opacity: strength,
 })

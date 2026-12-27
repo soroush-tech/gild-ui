@@ -5,10 +5,13 @@ import { themeDefault } from '@gild-ui/core/theme'
 import { isPaginationEllipsis } from '@gild-ui/shared/styles/Pagination'
 import {
   paginationGlyphTransform,
+  paginationItemDimensions,
   paginationItemShouldForwardProp,
   paginationItemSystemProps,
   paginationNavIcons,
 } from '@gild-ui/shared/styles/PaginationItem'
+import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
+import { TOUCH_TARGET, touchSlop } from '@gild-ui/shared/hybrid/touch'
 import { BaseInline, BasePressable, BaseText } from '../base'
 import { useTheme } from '../engine/styleEngine'
 import { Icon } from '../Icon'
@@ -22,7 +25,7 @@ import {
   paginationItemTextStyles,
   type PaginationItemStyleProps,
 } from './PaginationItem.styles'
-import type { PaginationItemProps } from '../../../react/src/Pagination/PaginationItem/PaginationItem.types'
+import type { PaginationItemProps } from '@gild-ui/react-core/Pagination/PaginationItem/PaginationItem.types'
 
 const ItemRoot = styled(BasePressable, {
   name: 'PaginationItem',
@@ -88,6 +91,9 @@ export function PaginationItem({
   }
   const look = { isSelected, color, variant, shape, size }
   const resolvedSize = size ?? themeDefault(theme, 'size', 'md')
+  // On a phone, a fingertip tall: the press is felt above and below it. Not wider than it is drawn - the
+  // pages of a row sit a hairline apart, and a wider area would take the presses of the next one.
+  const side = lengthInPoints(paginationItemDimensions[resolvedSize] ?? paginationItemDimensions.md)
   return (
     <ItemRoot
       as={as}
@@ -97,6 +103,7 @@ export function PaginationItem({
       isDisabled={disabled}
       disabled={disabled}
       aria-current={isSelected ? 'page' : undefined}
+      hitSlop={touchSlop(TOUCH_TARGET, side)}
       {...rest}
       {...mergeOverrides(slotProps?.root, { style, className })}
     >

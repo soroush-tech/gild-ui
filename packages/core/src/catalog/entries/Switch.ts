@@ -1,6 +1,7 @@
 import { defineCatalogEntry } from '../defineCatalogEntry'
 
 export const switchVariantValues = ['outside', 'inside'] as const
+export const switchShapeValues = ['pill', 'rounded'] as const
 export const switchEdgeValues = ['start', 'end', false] as const
 
 const variantLabels: Record<string, string> = {
@@ -19,9 +20,12 @@ export const switchCatalog = defineCatalogEntry({
   })),
   options: {
     variant: { values: switchVariantValues, default: 'outside' },
+    shape: { values: switchShapeValues, default: 'pill' },
     color: { scale: 'palette', default: 'default' },
     bg: { scale: 'background', default: 'default' },
     size: { scale: 'sizes', default: 'md' },
+    hasFixedThumb: { values: [true, false], default: false },
+    hasFixedTrack: { values: [true, false], default: false },
     marked: { values: [true, false], default: false },
     edge: { values: switchEdgeValues, default: false },
     disabled: { values: [true, false], default: false },

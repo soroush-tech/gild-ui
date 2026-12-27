@@ -1,2 +1,2 @@
 export * from './Image'
-export type * from '../../../react/src/Image/Image.types'
+export type * from '@gild-ui/react-core/Image/Image.types'

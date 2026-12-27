@@ -4,9 +4,9 @@ import {
   contextMenuArgTypes,
   contextMenuControls,
 } from '@gild-ui/shared/stories/Menu'
-import { MenuItem } from '../../MenuItem'
-import { Pressable } from '../../Pressable'
-import { Typography } from '../../Typography'
+import { MenuItem } from '#src/MenuItem'
+import { Pressable } from '#src/Pressable'
+import { Typography } from '#src/Typography'
 import { MenuDivider } from '../MenuDivider'
 import { ContextMenu } from './ContextMenu'
 

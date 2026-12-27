@@ -1,3 +1,3 @@
 export * from './NumberInput.native'
-export * from '../../../react/src/NumberInput/hooks/useHoldRepeat'
-export type * from '../../../react/src/NumberInput/NumberInput.types'
+export * from '@gild-ui/react-core/NumberInput/hooks/useHoldRepeat'
+export type * from '@gild-ui/react-core/NumberInput/NumberInput.types'

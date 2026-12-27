@@ -1,14 +1,18 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { drawerPanelStyles, drawerShouldForwardProp } from '@gild-ui/shared/styles/Drawer'
 import type { DrawerAnchor } from '@gild-ui/shared/props/Drawer'
 import { Paper } from '../Paper'
 import { FocusTrap } from '../FocusTrap'
-import type { DrawerProps } from './Drawer.types'
+import type { DrawerProps } from '@gild-ui/react-core/Drawer/Drawer.types'
 
-export type { DrawerAnchor, DrawerCloseReason, DrawerProps } from './Drawer.types'
+export type {
+  DrawerAnchor,
+  DrawerCloseReason,
+  DrawerProps,
+} from '@gild-ui/react-core/Drawer/Drawer.types'
 
 interface DrawerPanelProps {
   anchor: DrawerAnchor

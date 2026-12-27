@@ -5,7 +5,7 @@ import {
   type DocsPackage,
   type PlatformSection,
 } from '@gild-ui/docs-content'
-import { allDocComponents } from 'src/common/nav'
+import { allDocComponents } from '#src/common/nav'
 
 // Every component README as a raw string, resolved at build time: React
 // (both glob levels - container primaries live at Table/Table/README.md) and markdown.

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { View } from './View'
+import { View } from '@gild-ui/react-core/View/View'
 import { viewCatalog } from '@gild-ui/core/catalog/entries'
 import { viewArgTypes, viewControls, viewDocs } from '@gild-ui/shared/stories/View'
 import { exampleArgs } from '../utils/test/renderExample'

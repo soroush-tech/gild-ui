@@ -19,23 +19,24 @@ import { ThemeProvider } from '@gild-ui/react'
 
 ## Props
 
-| Prop       | Type            | Default         | Description                                                                               |
-| ---------- | --------------- | --------------- | ----------------------------------------------------------------------------------------- |
-| `children` | `ReactNode`     | -               | Required child tree                                                                       |
-| `theme`    | `Theme`         | built-in `dark` | The active theme; beside `themes`, the name to show, which then ignores the switch.       |
-| `defaults` | `ThemeDefaults` | -               | Component default token/variant keys, merged into the theme (e.g. `{ size: 'compact' }`). |
+| Prop       | Type            | Default         | Description                                                                                                |
+| ---------- | --------------- | --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `children` | `ReactNode`     | -               | Required child tree                                                                                        |
+| `theme`    | `Theme`         | built-in `dark` | The active theme; beside `themes`, the name to show, which then ignores the switch.                        |
+| `defaults` | `ThemeDefaults` | -               | Component default token/variant keys, merged into the theme (e.g. `{ size: 'compact' }`).                  |
+| `isRoot`   | `boolean`       | `false`         | The app's own element holds the theme: see [The app's element as the root](#the-apps-element-as-the-root). |
 
 Given all of the app's themes:
 
-| Prop           | Type                            | Default          | Description                                                                                  |
-| -------------- | ------------------------------- | ---------------- | -------------------------------------------------------------------------------------------- |
-| `themes`       | `{ [name]: Theme }`             | -                | Every theme, by name (`defineThemes`'s result); `system` is no name.                         |
-| `defaultTheme` | a name, or `'system'`           | -                | The name shown while none is chosen; required on the outermost provider.                     |
-| `switchKey`    | `string`                        | -                | A provider inside another one: a switch of its own, which `useSwitchTheme(switchKey)` reads. |
-| `colorSchemes` | `{ [name]: 'light' \| 'dark' }` | each theme's own | The colour scheme of a name, where it is not its theme's `colorScheme`.                      |
-| `system`       | `{ light, dark }`               | `light`, `dark`  | The names `'system'` picks.                                                                  |
-| `attribute`    | `` `data-${string}` ``          | `data-theme`     | The attribute of `<html>` that holds the name.                                               |
-| `storageKey`   | `string`                        | `umber-theme`    | The `localStorage` key of the choice.                                                        |
+| Prop           | Type                            | Default          | Description                                                                                                                                           |
+| -------------- | ------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `themes`       | `{ [name]: Theme }`             | -                | Every theme, by name (`defineThemes`'s result); `system` is no name.                                                                                  |
+| `defaultTheme` | a name, or `'system'`           | see description  | The name shown while none is chosen; the outermost provider's is `'system'` with `system`, else the first name.                                       |
+| `switchKey`    | `string`                        | -                | A provider inside another one: a switch of its own, which `useSwitchTheme(switchKey)` reads.                                                          |
+| `colorSchemes` | `{ [name]: 'light' \| 'dark' }` | each theme's own | The colour scheme of a name, where it is not its theme's `colorScheme`.                                                                               |
+| `system`       | `true`, or `{ light, dark }`    | -                | Follows the system's colour scheme: `true` for `light` and `dark`, or the names `'system'` picks. Without it only `defaultTheme="system"` follows it. |
+| `attribute`    | `` `data-${string}` ``          | `data-theme`     | The attribute of `<html>` that holds the name.                                                                                                        |
+| `storageKey`   | `string`                        | `umber-theme`    | The `localStorage` key of the choice.                                                                                                                 |
 
 When `defaults` is provided, the provider merges it into the theme via `createTheme(theme, { defaults })` (memoized). Otherwise the theme passes through untouched.
 
@@ -55,6 +56,29 @@ setTheme('dark')
 ```
 
 See [Several themes and a switch](../../docs/theming.md#several-themes-and-a-switch).
+
+## The app's element as the root
+
+Without `isRoot`, the outermost provider declares its theme on `:root` and renders no element. With it,
+the provider renders no element, no class and no rule: the app puts `themeClass(theme)` (exported by
+`@gild-ui/react`) on an element above it, usually `<html>`, and that class declares the theme. The theme
+still reaches every component below the provider, and a provider below it is a nested one, with a wrapper of
+its own. `isRoot` is for a provider given one theme; one given `themes` declares the whole set itself.
+
+```tsx
+import { ThemeProvider, themeClass } from '@gild-ui/react'
+
+;<html className={themeClass(themes.light)}>
+  <body>
+    <ThemeProvider theme={themes.light} isRoot>
+      {app}
+    </ThemeProvider>
+  </body>
+</html>
+```
+
+Give `themeClass` and the provider the same theme. On a server render the provider sends the rule of that
+class with the page, so `themeClass` is called before it renders (the root layout, above it, is).
 
 ## The default theme - the theme of server components
 

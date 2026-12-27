@@ -5,7 +5,7 @@ import type { PaperElevation } from '@gild-ui/shared/props/Paper'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides, type SlotOverride } from '../platform/overrides'
 import { MenuPaper } from './MenuPaper'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { Portal } from '../Portal'
 
 // What a menu and a context menu draw over the screens, on a phone: a layer in the app's `PortalHost`,

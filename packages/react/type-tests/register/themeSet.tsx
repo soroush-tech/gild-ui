@@ -46,9 +46,11 @@ export const ObjectTheme = () => <ThemeProvider themes={themes} theme={themes.da
 export function Switch() {
   const [name, setTheme] = useSwitchTheme()
   setTheme('dark')
+  // Back to the system's colour scheme, which the name reports while the switch follows it.
+  setTheme('system')
   // @ts-expect-error -- not a registered theme
   setTheme('nope')
-  const shown: 'light' | 'dark' | undefined = name
+  const shown: 'light' | 'dark' | 'system' | undefined = name
   const [, setPanel] = useSwitchThemeEntry<{ day: unknown; night: unknown }>('panel')
   setPanel('night')
   return shown

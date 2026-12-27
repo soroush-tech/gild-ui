@@ -1,7 +1,7 @@
 import { act, createRef, type ComponentType } from 'react'
-import { call, hostsOf } from '../../../react-native/vitest.react-native'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { call, hostsOf } from '#react-native-stand-in'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { styled } from '../style/styled'
 import { BaseScrollView, BaseView, scrollIntoView, scrollTo } from '.'
 

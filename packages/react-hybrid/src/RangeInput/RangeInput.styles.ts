@@ -14,6 +14,7 @@ import {
   type StyleTheme,
 } from '../engine/styleEngine'
 import type { LivePercent } from '../base'
+import { controlThumbShadowStyle } from '../base/elevation'
 
 type Palette = keyof Theme['palette']
 
@@ -140,7 +141,10 @@ export const rangeInputRootStyles: SharedStyleFunction<StyleTheme, RangeInputRoo
   }
 }
 
-/** The rail: a line along the whole root; inverted, it is the colour and the track the gap. */
+/**
+ * The rail: a line along the whole root in the controls' track, as a Switch that is off; inverted, it is
+ * the colour and the track the gap.
+ */
 export const rangeInputRailStyles: SharedStyleFunction<StyleTheme, RangeInputRailStyleProps> = ({
   theme,
   size,
@@ -151,7 +155,7 @@ export const rangeInputRailStyles: SharedStyleFunction<StyleTheme, RangeInputRai
   position: 'absolute',
   pointerEvents: 'none',
   borderRadius: theme.radii.sm,
-  backgroundColor: isInverted ? theme.palette[color].main : theme.border.light,
+  backgroundColor: isInverted ? theme.palette[color].main : theme.control.track,
   ...(orientation === 'vertical' ? { top: 0 } : { insetInlineStart: 0 }),
   ...across(orientation, thicknessOf(theme, size), '100%'),
 })
@@ -170,7 +174,7 @@ export const rangeInputTrackStyles: SharedStyleFunction<StyleTheme, RangeInputTr
   position: 'absolute',
   pointerEvents: 'none',
   borderRadius: theme.radii.sm,
-  backgroundColor: isInverted ? theme.border.light : theme.palette[color].main,
+  backgroundColor: isInverted ? theme.control.track : theme.palette[color].main,
   ...placeAt(orientation, from),
   ...across(orientation, thicknessOf(theme, size), span),
   // Following a drag, the line moves with the pointer, not after it.
@@ -311,10 +315,21 @@ export const rangeInputThumbStyles: SharedStyleFunction<StyleTheme, RangeInputTh
     },
     native: {
       pointerEvents: 'none',
+      // Its value label is laid out from a row, centred on it. In a column the layout engine (Yoga)
+      // keeps an absolute child no wider than the column: the label was as narrow as the thumb's
+      // inside, its padding took all of it, and its number had no room. From a row it is as wide as
+      // its text.
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
       ...(isActive && { borderWidth: theme.space[1], borderColor: alpha(main, 0.2) }),
     },
   }
 }
+
+/** A thumb's shadow, a Switch's thumb's: it does not cut off its content, so a phone draws it. */
+export const rangeInputThumbShadow: SharedStyleFunction<StyleTheme, object> = ({ theme }) =>
+  controlThumbShadowStyle(theme)
 
 /**
  * A thumb's input, the element the keyboard and the screen reader use: over the whole thumb, so the
@@ -343,7 +358,7 @@ export const rangeInputInputStyles: SharedStyleFunction<
 
 /**
  * A thumb's value label, over it (beside it when vertical), centred on it: the web by its own size, a
- * phone by the thumb's layout. Shown while it is open; the web also shows it under the pointer and with
+ * phone by the thumb's layout (a row that centres it, so the label is as wide as its text). Shown while it is open; the web also shows it under the pointer and with
  * the focus for `valueLabel="auto"` (the thumb's styles).
  */
 export const rangeInputValueLabelStyles: SharedStyleFunction<
@@ -370,7 +385,7 @@ export const rangeInputValueLabelStyles: SharedStyleFunction<
         ? { top: '50%', transform: 'translateY(-50%)' }
         : { insetInlineStart: '50%', transform: dir(rangeInputCenteredTranslate) }),
     },
-    native: { display: isOpen ? 'flex' : 'none', ...(!isVertical && { alignSelf: 'center' }) },
+    native: { display: isOpen ? 'flex' : 'none' },
   }
 }
 

@@ -1,10 +1,10 @@
 import { getPanelId, getTabId } from '@gild-ui/shared/dom/tabs'
 import { tabPanelShouldForwardProp, tabPanelSystemProps } from '@gild-ui/shared/styles/TabPanel'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useTabsValue } from '../../../react/src/Tabs/TabsValueContext'
-import type { TabPanelProps } from '../../../react/src/Tabs/TabPanel/TabPanel.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTabsValue } from '@gild-ui/react-core/Tabs/TabsValueContext'
+import type { TabPanelProps } from '@gild-ui/react-core/Tabs/TabPanel/TabPanel.types'
 
 // The phone's TabPanel, over the same props as the web's: a platform `View` named by its tab
 // (`aria-labelledby`, its `id`), shown only while its tab is selected. A phone has no `tabpanel` role:

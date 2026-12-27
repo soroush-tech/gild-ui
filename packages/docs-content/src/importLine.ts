@@ -17,6 +17,7 @@ export const HOOKS_PACKAGE = '@gild-ui/hooks'
 
 const CORE_PACKAGE = '@gild-ui/core'
 const REACT_PACKAGE = '@gild-ui/react'
+const NEXT_PACKAGE = '@gild-ui/next'
 
 const importLine = (npm: string, names: string[], subpath?: string): ImportLine => {
   const from = subpath ? `${npm}/${subpath}` : npm
@@ -38,14 +39,14 @@ export const hookImportLine = (hook: string): ImportLine => importLine(HOOKS_PAC
 
 /**
  * The lines of the lowercase pages of the React platform that document an entry point or the
- * names of a package. `/react/theme/` and `/react/utils/` document `@gild-ui/core`, and
- * `/react/style/` the root of the React package.
+ * names of a package. `/react/theme/` and `/react/utils/` document `@gild-ui/core`, `/react/next/`
+ * the registry of `@gild-ui/next`, and `/react/style/` the root of the React package.
  */
 export const entryImportLines: Record<string, ImportLine> = {
   catalog: importLine(REACT_PACKAGE, ['catalog'], 'catalog'),
   engine: importLine(REACT_PACKAGE, ['globalStyles'], 'engine'),
   motion: importLine(REACT_PACKAGE, ['animation', 'keyframes', 'transition'], 'motion'),
-  next: importLine(REACT_PACKAGE, ['StyleRegistry'], 'next'),
+  next: importLine(NEXT_PACKAGE, ['StyleRegistry']),
   server: importLine(REACT_PACKAGE, ['styleServer'], 'server'),
   testing: importLine(REACT_PACKAGE, ['installPopover'], 'testing'),
   style: importLine(REACT_PACKAGE, ['styled', 'css']),

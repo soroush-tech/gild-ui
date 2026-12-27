@@ -12,9 +12,9 @@ import {
   type ComponentNavItem,
   type PlatformSection,
 } from '@gild-ui/docs-content'
-import { PACKAGES } from 'src/common/packages'
-import { sectionPath } from 'src/common/sectionPath'
-import type { SiteSection } from 'src/common/siteSections'
+import { PACKAGES } from '#src/common/packages'
+import { sectionPath } from '#src/common/sectionPath'
+import type { SiteSection } from '#src/common/siteSections'
 
 // The component taxonomy lives in
 // @gild-ui/docs-content, shared with the MCP server so both describe the same

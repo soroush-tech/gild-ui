@@ -1,11 +1,11 @@
 import { Children, isValidElement, useSyncExternalStore, type ReactNode } from 'react'
 import { Dimensions } from 'react-native'
 import { flexbox } from '@soroush.tech/styled-system'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { View } from '../../../react/src/View'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { View } from '@gild-ui/react-core/View'
 import { mergeOverrides } from '../platform/overrides'
-import type { GridProps } from '../../../react/src/Grid/Grid.types'
+import type { GridProps } from '@gild-ui/react-core/Grid/Grid.types'
 import { viewSystemProps } from '@gild-ui/shared/styles/View'
 import {
   activeBreakpoints,
@@ -106,9 +106,9 @@ export function Grid({
   const all = breakpointsOf(theme.breakpoints).map(({ name }) => name)
   const active = activeBreakpoints(theme.breakpoints, width)
   const read = <T,>(value: Responsive<T> | undefined) => atBreakpoint(value, all, active)
-  const space = theme.space as unknown as Space
+  const space: Space = theme.space
 
-  const frame = layout ? layoutAt(theme.layout as never, layout as never, active) : {}
+  const frame = layout ? layoutAt(theme.layout, layout, active) : {}
   const template = read(gridTemplateColumns as Responsive<string | number>)
   const columns = template === undefined ? (frame.columns ?? 1) : columnsOf(template)
   // The gutter is the grid's own column gap where it sets one, and the layout's elsewhere.

@@ -29,6 +29,12 @@ export interface CircularProgressOwnProps
   spinning?: boolean
   /** Timing function for the rotation animation. Default: `'linear'`. */
   easing?: CircularProgressEasing
+  /**
+   * Shows a new `value` at once, with no transition: for a value that changes continuously (every
+   * frame, or every few milliseconds), which would otherwise start the transition again on each change.
+   * Default: `false`.
+   */
+  disableTransition?: boolean
   /** Renders a faint full-ring track behind the progress arc. Default: `false`. */
   showTrack?: boolean
 }

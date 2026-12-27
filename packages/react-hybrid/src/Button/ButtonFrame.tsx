@@ -1,6 +1,13 @@
 'use client'
 
-import { useContext, type ComponentType, type MouseEvent, type ReactNode, type Ref } from 'react'
+import {
+  useContext,
+  type ComponentProps,
+  type ComponentType,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { themeDefault } from '@gild-ui/core/theme'
 import { ColorScope, FormSubmitContext } from '../base'
 import { ButtonGroupContext } from '../ButtonGroup/ButtonGroupContext'
@@ -9,21 +16,22 @@ import { CircularProgress } from '../CircularProgress'
 import { useTheme } from '../engine/styleEngine'
 import { useDefaultProps } from '../hooks/useDefaultProps'
 import { mergeOverrides } from '../style/overrides'
-import { ButtonIcon, ButtonLabel, ButtonLoader } from './buttonParts'
-import type { ButtonProps } from '../../../react/src/Button/Button.types'
+import { ButtonIcon, ButtonLabel, ButtonLoader, type ButtonRoot } from './buttonParts'
+import type { ButtonProps } from '@gild-ui/react-core/Button/Button.types'
 
-type Props = Record<string, unknown>
-
-/** The props of the frame: a button's, and what Fab and ToggleButton draw differently. */
-export type ButtonFrameProps = ButtonProps & {
+/**
+ * The props of the frame: a button's, and what Fab and ToggleButton draw differently. `RootProps` are
+ * the props of the root's own styles, beyond `ButtonRoot`'s, which `rootProps` gives.
+ */
+export type ButtonFrameProps<RootProps extends object = object> = ButtonProps & {
   /** The root: `ButtonRoot`, or a component made by `styled(ButtonRoot)`. */
-  root: ComponentType<Props>
+  root: ComponentType<ComponentProps<typeof ButtonRoot> & RootProps>
   /** Props of the root's own styles (Fab's `fabVariant`, ToggleButton's `isSelected`), which its filter keeps from the element. */
-  rootProps?: Props
+  rootProps?: RootProps
   /** The colour of its texts and icons on a phone, in place of its variant's. */
   tone?: string
   /** The label part: `ButtonLabel`, or a component that renders it (Fab's cut line). */
-  label?: ComponentType<Props>
+  label?: typeof ButtonLabel
   /** What the label is drawn in (Fab's clip), around the label part. */
   around?: (label: ReactNode) => ReactNode
   ref?: Ref<HTMLButtonElement>
@@ -37,6 +45,10 @@ const asIs = (label: ReactNode) => label
  * its loading indicator, in the order icon, label, loader, icon. In a form on a phone, a press of a
  * button whose type is not `button` or `reset` submits it; on the web the browser does.
  */
+export function ButtonFrame(props: Readonly<ButtonFrameProps>): ReactNode
+export function ButtonFrame<RootProps extends object>(
+  props: Readonly<ButtonFrameProps<RootProps> & { rootProps: RootProps }>
+): ReactNode
 export function ButtonFrame({
   root: Root,
   rootProps,

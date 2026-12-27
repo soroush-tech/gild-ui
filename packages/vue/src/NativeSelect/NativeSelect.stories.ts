@@ -30,7 +30,8 @@ const meta: Meta = {
     layout: 'padded',
     controls: { include: nativeSelectControls },
   },
-  args: exampleArgs(nativeSelectCatalog.example),
+  // Named as a field is: a select of its own has no label of the catalog's.
+  args: { ...exampleArgs(nativeSelectCatalog.example), 'aria-label': 'Platform' },
   argTypes: nativeSelectArgTypes,
 }
 
@@ -44,7 +45,13 @@ export const Variants: Story = {
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
         (['outlined', 'default', 'underline', 'text'] as const).map((variant) =>
-          h(NativeSelect, { key: variant, variant, options: platformOptions, placeholder: variant })
+          h(NativeSelect, {
+            key: variant,
+            variant,
+            options: platformOptions,
+            placeholder: variant,
+            'aria-label': variant,
+          })
         )
       ),
   }),
@@ -61,6 +68,7 @@ export const Sizes: Story = {
             variant: 'outlined',
             options: platformOptions,
             placeholder: size,
+            'aria-label': size,
           })
         )
       ),
@@ -87,6 +95,7 @@ const controlledNativeSelect = (props: Partial<NativeSelectProps> = {}) => ({
           'onUpdate:modelValue': (next: string | number) => {
             rowsPerPage.value = next
           },
+          'aria-label': 'Rows per page',
           ...props,
         }),
       ])

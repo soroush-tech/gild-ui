@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { slotCases } from '../utils/test/slotCases'
 import { TransferList } from './TransferList'
-import type { TransferListProps } from './TransferList.types'
+import type { TransferListProps } from '@gild-ui/react-core/TransferList/TransferList.types'
 
 const items = [{ value: 'a', label: 'Apple' }]
 const list = () => document.querySelector('[data-side="left"]')!

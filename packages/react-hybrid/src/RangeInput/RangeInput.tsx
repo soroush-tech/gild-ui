@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useContext, useId, type ComponentType, type ReactNode } from 'react'
+import { Fragment, useContext, useId, type ReactNode } from 'react'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
 import { ariaAttributesOf, resolveRangeInput } from '@gild-ui/shared/logic/RangeInput'
 import {
@@ -30,6 +30,7 @@ import {
   rangeInputMarkStyles,
   rangeInputRailStyles,
   rangeInputRootStyles,
+  rangeInputThumbShadow,
   rangeInputThumbStyles,
   rangeInputTrackStyles,
   rangeInputValueLabelStyles,
@@ -42,7 +43,7 @@ import {
   type RangeInputValueLabelStyleProps,
 } from './RangeInput.styles'
 import { useRangeInput } from './useRangeInput'
-import type { RangeInputProps } from '../../../react/src/RangeInput/RangeInput.types'
+import type { RangeInputProps } from '@gild-ui/react-core/RangeInput/RangeInput.types'
 
 const RangeInputRoot = styled(BaseInline, {
   name: 'RangeInput',
@@ -85,7 +86,7 @@ const RangeInputThumb = styled(BaseInline, {
   label: 'RangeInputThumb',
   shouldForwardProp: (prop, isAttribute) =>
     prop !== 'showsLabelOnHover' && rangeInputThumbShouldForwardProp(prop, isAttribute),
-})<RangeInputThumbStyleProps>(rangeInputThumbStyles)
+})<RangeInputThumbStyleProps>(rangeInputThumbStyles, rangeInputThumbShadow)
 
 // The element the keyboard and the screen reader use: the web's range input, a phone's adjustable view.
 const RangeInputInput = styled(SliderInput, {
@@ -93,7 +94,7 @@ const RangeInputInput = styled(SliderInput, {
   slot: 'input',
   label: 'RangeInputInput',
   shouldForwardProp: rangeInputInputShouldForwardProp,
-})(rangeInputInputStyles) as unknown as ComponentType<Record<string, unknown>>
+})(rangeInputInputStyles)
 
 const RangeInputValueLabel = styled(BaseInline, {
   name: 'RangeInput',

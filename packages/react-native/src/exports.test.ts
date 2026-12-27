@@ -1,4 +1,4 @@
-import { exportList, loadEntries, type Names } from '../../contract/src/entryTests'
+import { exportList, loadEntries, type Names } from '#contract/entryTests'
 
 // The animation library is not loaded in the tests: the binding's entry that drives it stands in.
 vi.mock('@umber-style/react-native/animated', () => ({ animated: {} }))
@@ -10,10 +10,11 @@ const modules = await loadEntries(phone, (file) => import(file))
 
 // What an entry of the web has and this one does not. The web's own: the focus, scroll and aria
 // bookkeeping of its modal, its engine's style sheet and the cache that writes it, and the script that
-// applies the stored theme before a page's first paint, and its text (a phone has no page to paint).
+// applies the stored theme before a page's first paint, and its text (a phone has no page to paint), and
+// the class of a theme for the page's root element (a phone has no class).
 const left: Record<string, Names> = {
   '.': {
-    values: ['Global', 'LayoutProvider', 'ThemeScript', 'themeScript'],
+    values: ['Global', 'LayoutProvider', 'ThemeScript', 'themeClass', 'themeScript'],
     types: [
       'CSSObject',
       'LayoutProviderProps',
@@ -39,13 +40,14 @@ const left: Record<string, Names> = {
 }
 // What an entry of this package has and the web does not: the plugin types of a phone, the motion
 // driver of the animation library, an entry of its own, the host a phone's portals render into, and
-// the motion hooks only a phone has (the progress of a scroll view and of a timeline) with their types.
+// the motion hooks only a phone has (the progress of a scroll view and of a timeline, a change of layout)
+// with their types.
 const added: Record<string, Names> = {
   './Portal': { values: ['PortalHost'], types: ['PortalHostProps'] },
   './engine': { values: [], types: ['NativeDirection', 'NativePlugin', 'NativePluginContext'] },
   './animated': { values: ['animated'], types: ['AnimatedDriver'] },
   './motion': {
-    values: ['useScrollProgress', 'useTimelineProgress'],
+    values: ['useLayoutTransition', 'useScrollProgress', 'useTimelineProgress'],
     types: [
       'InViewProps',
       'MeasuredProps',
@@ -55,6 +57,8 @@ const added: Record<string, Names> = {
       'NativeAnimateOptions',
       'NativeInView',
       'NativeInViewOptions',
+      'NativeLayoutTransitionOptions',
+      'NativeLayoutTransitionProps',
       'NativeRef',
       'NativeSpringOptions',
       'ScrollProgress',

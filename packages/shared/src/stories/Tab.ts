@@ -25,6 +25,7 @@ export const tabControls: string[] = [
   'disabled',
   'isWrapped',
   'closeLabel',
+  'contextMenuLabel',
   'title',
 ]
 
@@ -63,6 +64,12 @@ export const tabArgTypes = {
   closeLabel: {
     control: 'text',
     description: "Makes the tab closable: its close button's tooltip. Delete closes it.",
+    table: { category: 'Content' },
+  },
+  contextMenuLabel: {
+    control: 'text',
+    description:
+      "The tooltip of the button that opens the tab's menu (`contextMenuItems`), and the menu's name. Shift+F10 opens it from the focused tab.",
     table: { category: 'Content' },
   },
   color: {

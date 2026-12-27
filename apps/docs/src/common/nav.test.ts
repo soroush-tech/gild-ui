@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { SITE_SECTIONS } from 'src/common/siteSections'
+import { SITE_SECTIONS } from '#src/common/siteSections'
 import {
   allDocComponents,
   componentCategories,

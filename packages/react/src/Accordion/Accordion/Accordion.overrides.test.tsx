@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { getStyleRulesFor } from '../../utils/test/getStyleRulesFor'
-import { overrides } from '../../utils/test/overrides'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
+import { getStyleRulesFor } from '#src/utils/test/getStyleRulesFor'
+import { overrides } from '#src/utils/test/overrides'
 import { AccordionSummary } from '../AccordionSummary'
 import { Accordion } from './Accordion'
-import type { AccordionProps } from './Accordion.types'
+import type { AccordionProps } from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'
 
 const mark = (name: string) => ({
   className: `mark-${name}`,

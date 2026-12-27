@@ -1,6 +1,6 @@
 import type { PageContext } from 'vike/types'
-import { componentOfRoute } from 'src/common/componentPage'
-import { socialMeta, type HeadMeta } from 'src/renderer/head'
+import { componentOfRoute } from '#src/common/componentPage'
+import { socialMeta, type HeadMeta } from '#src/renderer/head'
 
 export function data(pageContext: PageContext): HeadMeta {
   const { name } = componentOfRoute(pageContext.routeParams)

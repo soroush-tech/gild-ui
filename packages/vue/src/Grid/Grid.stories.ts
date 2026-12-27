@@ -53,8 +53,10 @@ export const Default: Story = {
   }),
 }
 
+// Each item on a tint of the theme's own (`grid`), so the overlaps show and the text keeps its contrast:
+// `backdrop` is a scrim, dark in every theme.
 const placed = {
-  bg: 'backdrop',
+  bg: 'grid',
   borderColor: 'primary',
   borderWidth: 'thin',
   borderStyle: 'solid',

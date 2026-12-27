@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { menuListArgs, menuListArgTypes, menuListControls } from '@gild-ui/shared/stories/Menu'
-import { MenuItem } from '../../MenuItem'
-import { Paper } from '../../Paper'
+import { MenuItem } from '#src/MenuItem'
+import { Paper } from '#src/Paper'
 import { MenuDivider } from '../MenuDivider'
 import { MenuList } from './MenuList'
 

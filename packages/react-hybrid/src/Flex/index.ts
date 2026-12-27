@@ -1,2 +1,2 @@
 export * from './Flex'
-export type * from '../../../react/src/Flex/Flex.types'
+export type * from '@gild-ui/react-core/Flex/Flex.types'

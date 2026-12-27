@@ -1,2 +1,2 @@
 export * from './Portal'
-export * from './Portal.types'
+export type * from '@gild-ui/react-core/Portal/Portal.types'

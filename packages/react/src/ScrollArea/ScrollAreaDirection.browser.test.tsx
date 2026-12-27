@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { darkTheme } from '@gild-ui/core/theme'
 import { configure, rtl } from '../engine'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { ScrollArea } from './ScrollArea'
 

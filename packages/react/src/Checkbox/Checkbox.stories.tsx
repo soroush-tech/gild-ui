@@ -3,8 +3,8 @@ import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
 import { m } from '../utils/test/storiesArgs'
 import { checkboxArgTypes, checkboxControls } from '@gild-ui/shared/stories/Checkbox'
 import { ColorSwatchRows, WithCheckedState, type ControlledArgs } from '../utils/test/storiesToggle'
-import { Flex } from '../Flex'
-import { Typography } from '../Typography'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { Checkbox } from './Checkbox'
 
 const meta: Meta<typeof Checkbox> = {

@@ -1,11 +1,12 @@
-import { useContext, type ComponentType } from 'react'
+import { useContext } from 'react'
+import { transition, transitions } from '@umber-style/motion'
 import { at, state } from '@umber-style/react-native'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { TableContext } from '../../../react/src/Table/TableContext'
-import { TableSectionContext } from '../../../react/src/Table/TableSectionContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { TableContext } from '@gild-ui/react-core/Table/TableContext'
+import { TableSectionContext } from '@gild-ui/react-core/Table/TableSectionContext'
 import {
   resolveTableSortIconHidden,
   tableSortIconOpacity,
@@ -15,8 +16,9 @@ import {
   type TableSortIconStyleProps,
 } from '@gild-ui/shared/styles/TableSortLabel'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
-import type { TableSortLabelProps } from '../../../react/src/Table/TableSortLabel/TableSortLabel.types'
+import type { TableSortLabelProps } from '@gild-ui/react-core/Table/TableSortLabel/TableSortLabel.types'
 import { Icon } from '../Icon'
+import { namesMotion } from '../transition/motion'
 import { TableToneContext } from './TableLook'
 
 // The phone's TableSortLabel, over the same props as the web's: a pressable, a button to the screen
@@ -59,10 +61,17 @@ const SortIcon = styled(Icon, {
   slot: 'icon',
   label: 'TableSortLabelIcon',
   shouldForwardProp: tableSortLabelIconShouldForwardProp,
-})<TableSortIconStyleProps>((props: TableSortIconStyleProps) => ({
+})<TableSortIconStyleProps>(namesMotion, (props: TableSortIconStyleProps) => ({
   opacity: tableSortIconOpacity(props),
   transform: props.isDescending ? 'rotate(180deg)' : 'rotate(0deg)',
-})) as unknown as ComponentType<Record<string, unknown>>
+  // It turns and fades as the web's does, over the same time: the motion driver eases both, at once
+  // for a user who asked for less motion. The motion is named in an object style, so the arrow is an
+  // animated view from the first render.
+  ...transitions([
+    transition({ property: 'transform', duration: 200, easing: 'ease' }),
+    transition({ property: 'opacity', duration: 200, easing: 'ease' }),
+  ]),
+}))
 
 /** The sort control of a column header: the label and an arrow that turns for a descending sort. */
 export function TableSortLabel({
@@ -79,7 +88,7 @@ export function TableSortLabel({
   slotProps,
   ...rest
 }: Readonly<TableSortLabelProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const table = useContext(TableContext)
   const section = useContext(TableSectionContext)
   const tone = useContext(TableToneContext)
@@ -92,6 +101,8 @@ export function TableSortLabel({
   const sizeToken = table.size ?? themeDefault(theme, 'size', 'md')
   // The web's arrow is `1em`, the size of the label's text.
   const fontSize = theme.fontSizes[theme.sizes[sizeToken].fontSize]
+  // The icon's own `style` is merged with its slot's.
+  const { style: iconStyle, ...icon } = iconProps ?? {}
   return (
     <LabelRoot role="button" {...mergeOverrides(slotProps?.root, { style, className })} {...rest}>
       {isLabelText ? (
@@ -107,8 +118,8 @@ export function TableSortLabel({
         isDescending={direction === 'desc'}
         isActive={isActive}
         shouldHideSortIcon={resolvedHideSortIcon}
-        {...iconProps}
-        {...mergeOverrides({ style: iconProps?.style }, slotProps?.icon)}
+        {...icon}
+        {...mergeOverrides({ style: iconStyle }, slotProps?.icon)}
       />
     </LabelRoot>
   )

@@ -1,7 +1,7 @@
 import { createTheme, darkTheme } from '@gild-ui/core/theme'
-import { drawing } from '../../test/drawing'
-import { platform } from '../../test/platform'
-import { renderThemed } from '../../test/render'
+import { drawing } from '#root/test/drawing'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { alpha, StyleSheet } from '..'
 import { View } from '../View'
 import { Pagination, PaginationItem, usePagination } from '.'
@@ -114,6 +114,10 @@ describe('PaginationItem', () => {
     expect(platform.hostProps('item')['aria-current']).toBeUndefined()
     expect(platform.textOf('item')).toBe('3')
     expect(platform.painted('item')).toMatchObject({ minWidth: 32, height: 32, borderRadius: 9999 })
+    // On a phone a fingertip tall; as wide as drawn, as the pages of a row sit a hairline apart.
+    expect(platform.pressArea('item', 32, 32)).toEqual(
+      platform.select({ web: { width: 32, height: 32 }, native: { width: 32, height: 44 } })
+    )
     platform.press('item')
     expect(onClick).toHaveBeenCalledTimes(1)
   })

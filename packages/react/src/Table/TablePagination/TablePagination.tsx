@@ -1,10 +1,10 @@
 'use client'
 
-import { NativeSelect } from '../../NativeSelect'
-import { Typography } from '../../Typography'
+import { NativeSelect } from '#src/NativeSelect'
+import { Typography } from '@gild-ui/react-core/Typography'
 import { TableCell } from '../TableCell'
 import { TablePaginationActions } from '../TablePaginationActions'
-import { styled } from '../../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   defaultTableDisplayedRowsLabel,
   defaultTablePaginationItemAriaLabel,
@@ -17,9 +17,9 @@ import {
   tablePaginationToolbarStyles,
   tableRowsPerPageOptions,
 } from '@gild-ui/shared/styles/TablePagination'
-import type { TablePaginationProps } from './TablePagination.types'
+import type { TablePaginationProps } from '@gild-ui/react-core/Table/TablePagination/TablePagination.types'
 
-export type { TablePaginationProps } from './TablePagination.types'
+export type { TablePaginationProps } from '@gild-ui/react-core/Table/TablePagination/TablePagination.types'
 
 // The root: the cell, so the theme's `root`, `style` and `className` are one element.
 const PaginationCell = styled(TableCell, { name: 'TablePagination', label: 'TablePagination' })()

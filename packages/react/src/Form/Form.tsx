@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo } from 'react'
-import { styled } from '../style/styled'
-import { FormContext } from './FormContext'
-import type { FormProps } from './Form.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { FormContext } from '@gild-ui/react-core/Form/FormContext'
+import type { FormProps } from '@gild-ui/react-core/Form/Form.types'
 
 // Named styled root - the `<form>` element is theme-customizable via
 // `theme.components.Form.styleOverrides.root`.

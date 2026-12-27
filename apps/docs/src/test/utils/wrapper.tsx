@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { render, type RenderOptions } from '@testing-library/react'
 import { ThemeProvider } from '@gild-ui/react'
-import { dark } from 'src/theme/themes'
+import { dark } from '#src/theme/themes'
 
 // Tests render under the app's brand dark theme, mirroring the production default.
 const BrandThemeProvider = ({ children }: { children: ReactNode }) => (

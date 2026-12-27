@@ -96,6 +96,19 @@ describe('the styles of LinearProgress', () => {
     })
   })
 
+  it('eases no value with disableTransition: the bars follow it at once', () => {
+    const bar = linearProgressBarStyles({ variant: 'determinate', disableTransition: true })
+    expect(bar).toMatchObject({ width: '100%' })
+    expect(Object.keys(bar).filter((key) => key.startsWith('transition'))).toEqual([])
+    const buffer = linearProgressSecondaryBarStyles({ buffer: true, disableTransition: true })
+    expect(buffer).toMatchObject({ opacity: 0.4 })
+    expect(Object.keys(buffer).filter((key) => key.startsWith('transition'))).toEqual([])
+    // An indeterminate bar keeps its animation: it has no value to follow.
+    expect(linearProgressBarStyles({ disableTransition: true })).toMatchObject({
+      animationDuration: 2100,
+    })
+  })
+
   it('moves the bars by a transform alone, as wide as the track', () => {
     for (const steps of [
       linearProgressBarSteps,
@@ -142,7 +155,7 @@ describe('the styles of LinearProgress', () => {
       '60%': { opacity: 0, transform: 'translateX(0px)' },
       '100%': { opacity: 1, transform: 'translateX(-200px)' },
     })
-    expect(linearProgressDashStyles).toMatchObject({
+    expect(linearProgressDashStyles({ theme })).toMatchObject({
       left: 0,
       right: '-200px',
       backgroundSize: '10px 10px',
@@ -163,9 +176,15 @@ describe('the styles of LinearProgress', () => {
     expect(linearProgressSegmentStyles({ percent: live }).width).toBe(live)
   })
 
-  it('draws a faint track, or the dotted edge of a buffer', () => {
-    expect(linearProgressTrackStyles).toMatchObject({ opacity: 0.2, inset: 0 })
-    expect(linearProgressDashStyles).toMatchObject({
+  it("draws a track in the controls' track, or the dotted edge of a buffer in it", () => {
+    expect(linearProgressTrackStyles({ theme })).toEqual({
+      position: 'absolute',
+      inset: 0,
+      backgroundColor: darkTheme.control.track,
+    })
+    expect(linearProgressDashStyles({ theme })).not.toHaveProperty('opacity')
+    expect(linearProgressDashStyles({ theme })).toMatchObject({
+      backgroundImage: `radial-gradient(${darkTheme.control.track} 0%, ${darkTheme.control.track} 16%, transparent 42%)`,
       animationDuration: 3000,
       animationTimingFunction: 'linear',
       animationIterationCount: 'infinite',
@@ -178,6 +197,8 @@ describe('the styles of LinearProgress', () => {
     expect(linearProgressBarShouldForwardProp('buffer')).toBe(false)
     expect(linearProgressBarShouldForwardProp('variant')).toBe(false)
     expect(linearProgressBarShouldForwardProp('easing')).toBe(false)
+    expect(linearProgressBarShouldForwardProp('disableTransition')).toBe(false)
+    expect(linearProgressShouldForwardProp('disableTransition')).toBe(false)
     expect(linearProgressBarShouldForwardProp('id')).toBe(true)
     expect(linearProgressSegmentShouldForwardProp('percent')).toBe(false)
     expect(linearProgressSegmentShouldForwardProp('isCopy')).toBe(false)

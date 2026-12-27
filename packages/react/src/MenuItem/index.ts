@@ -1,2 +1,2 @@
 export * from './MenuItem'
-export * from './MenuItem.types'
+export type * from '@gild-ui/react-core/MenuItem/MenuItem.types'

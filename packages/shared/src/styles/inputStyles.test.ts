@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { darkTheme } from '../theme/themes'
 import { createTheme } from '@gild-ui/core/theme'
-import { getFocusRing, getInputMinWidth } from './inputStyles'
+import { getFocusRing, getInputMinWidth, getInputPaper } from './inputStyles'
 
 describe('getInputMinWidth', () => {
   it('is 12rem, or what the theme sets', () => {
@@ -21,5 +21,14 @@ describe('getFocusRing', () => {
     expect(getFocusRing(darkTheme, 'secondary', true).outline).toBe(
       `2px solid ${darkTheme.palette.error.main}`
     )
+  })
+})
+
+describe('getInputPaper', () => {
+  it("is the controls' paper, the theme's input surface, or the surface given", () => {
+    expect(getInputPaper(darkTheme)).toBe(darkTheme.control.paper)
+    const terminal = createTheme(darkTheme, { defaults: { inputBg: 'terminal' } })
+    expect(getInputPaper(terminal)).toBe(darkTheme.background.terminal)
+    expect(getInputPaper(terminal, 'modal')).toBe(darkTheme.background.modal)
   })
 })

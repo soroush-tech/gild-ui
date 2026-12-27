@@ -2,8 +2,8 @@ import type {
   AccordionSummaryOwnProps,
   AccordionSummarySlot,
 } from '@gild-ui/shared/props/AccordionSummary'
-import type { SlotProps, StyleOverride } from '../../overrides'
-import type { Slot } from '../../props'
+import type { SlotProps, StyleOverride } from '#src/overrides'
+import type { Slot } from '#src/props'
 
 export type {
   AccordionHeadingLevel,

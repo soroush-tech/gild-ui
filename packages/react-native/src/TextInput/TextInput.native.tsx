@@ -4,11 +4,11 @@ import type { SpaceProps, LayoutProps } from '@soroush.tech/styled-system'
 import { space, system } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from '@soroush.tech/styled-system/should-forward-prop'
 import { themeDefault } from '@gild-ui/core/theme'
-import { useFormControl } from '../../../react/src/FormControl/useFormControl'
+import { useFormControl } from '@gild-ui/react-core/FormControl/useFormControl'
 import { mergeOverrides } from '../platform/overrides'
 import { splitAttributes } from '@gild-ui/shared/dom/splitAttributes'
-import { alpha, styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
+import { alpha, styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import type {
   TextInputColor,
@@ -16,7 +16,7 @@ import type {
   TextInputTextColor,
   TextInputVariant,
 } from '@gild-ui/shared/props/TextInput'
-import type { TextInputProps } from '../../../react/src/TextInput/TextInput.types'
+import type { TextInputProps } from '@gild-ui/react-core/TextInput/TextInput.types'
 import { fieldBorderColor, fieldSurface } from './fieldSurface'
 
 // The phone's TextInput, over the same props as the web's: a `View` for the field (its border, its

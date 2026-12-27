@@ -7,11 +7,21 @@ import type { ThemeShape } from './shape'
 // WCAG 2.x AA: 4.5:1 for text (SC 1.4.3), 3:1 for a control's state and a focus line (SC 1.4.11).
 const TEXT = 4.5
 const NON_TEXT = 3
-// No WCAG ratio: a neutral fill (a default Button or Chip) is told apart from the surface it sits on
-// by its label, but it must not be that surface's own colour (decided 2026-12-06).
-const FILL = 1.5
 
 type Pair = { pair: string; foreground: string; background: string; min: number }
+
+/** `color` at `opacity` painted over `surface`, as the browser paints a tint: an opaque hex. */
+const tint = (color: string, opacity: number, surface: string): string =>
+  `#${[1, 3, 5]
+    .map((at) => {
+      const [top, bottom] = [color, surface].map((hex) =>
+        Number.parseInt(hex.slice(at, at + 2), 16)
+      )
+      return Math.round(top * opacity + bottom * (1 - opacity))
+        .toString(16)
+        .padStart(2, '0')
+    })
+    .join('')}`
 
 // The opaque surfaces text is set on: the page is `primary`, a card or a menu `paper`.
 const surfaces = ['default', 'primary', 'secondary', 'paper', 'modal'] as const
@@ -56,41 +66,73 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     ...onSurfaces('border.primary', border.primary, NON_TEXT),
   ]
 
-  // A checked Switch: a neutral one draws its track in text.secondary and its thumb in
-  // palette.default.main; a colored one draws its track in palette[color].dark.
-  const checkedSwitch: Pair[] = [
-    ...onSurfaces('checked Switch track (neutral, text.secondary)', text.secondary, NON_TEXT),
-    ...onSurfaces(
-      'checked Switch track (primary, palette.primary.dark)',
-      palette.primary.dark,
-      NON_TEXT
-    ),
+  // Checked, a Checkbox and a Radio are drawn in their palette color's `main` and a Switch's track in
+  // its `dark`, on every surface; the `contrastText` on them (a check, a mark) is held above.
+  const checkedControl: Pair[] = Object.entries(palette).flatMap(([color, entry]) => [
+    ...onSurfaces(`checked control (palette.${color}.main)`, entry.main, NON_TEXT),
+    ...onSurfaces(`checked Switch track (palette.${color}.dark)`, entry.dark, NON_TEXT),
+  ])
+
+  // Checked, a Switch's thumb is its palette color's `light` on its `dark` track.
+  const checkedThumb: Pair[] = Object.entries(palette).map(([color, entry]) => ({
+    pair: `checked Switch thumb (palette.${color}.light) on its track (palette.${color}.dark)`,
+    foreground: entry.light,
+    background: entry.dark,
+    min: NON_TEXT,
+  }))
+
+  // Off or unchecked, whatever their color: the track of a Switch and the line of a Checkbox's box and
+  // a Radio's ring - a control's boundary - on every surface, and the thumb on the track.
+  const uncheckedSwitch: Pair[] = [
+    ...onSurfaces('control.track', theme.control.track, NON_TEXT),
     {
-      pair: 'checked Switch thumb (neutral, palette.default.main) on its track (text.secondary)',
-      foreground: palette.default.main,
-      background: text.secondary,
+      pair: 'control.thumb on control.track',
+      foreground: theme.control.thumb,
+      background: theme.control.track,
       min: NON_TEXT,
     },
   ]
 
-  // An unchecked Switch with no surface chosen: its track is the text colour at half strength
-  // (`80` is 50% alpha), laid over each surface.
-  const uncheckedSwitch: Pair[] = onSurfaces(
-    'unchecked Switch track (text.primary at 50%)',
-    `${text.primary}80`,
-    NON_TEXT
-  )
+  // A form input is drawn on `control.paper`: its value in its palette color's `main` (or a text color),
+  // its border at rest in the `light` and in error the error `main`, its focus ring in `main`.
+  const onPaper = (name: string, foreground: string, min: number): Pair => ({
+    pair: `${name} on control.paper`,
+    foreground,
+    background: theme.control.paper,
+    min,
+  })
+  const inputOnPaper: Pair[] = [
+    ...Object.entries(palette).flatMap(([color, entry]) => [
+      onPaper(`input text (palette.${color}.main)`, entry.main, TEXT),
+      onPaper(`input border (palette.${color}.light)`, entry.light, NON_TEXT),
+      onPaper(`input focus ring (palette.${color}.main)`, entry.main, NON_TEXT),
+    ]),
+    onPaper('input text (text.primary)', text.primary, TEXT),
+    onPaper('input text (text.secondary)', text.secondary, TEXT),
+  ]
 
-  // The neutral palette colour is a control's fill, never a surface's colour.
-  const neutralFill: Pair[] = onSurfaces('palette.default.main', palette.default.main, FILL)
+  // The neutral palette colour is a text colour too - an outlined or a text Button, a MenuItem, the
+  // value of a field, a selected Tab or ToggleButton, a filled Rating: on every surface, and on the 16%
+  // tint of itself a selected row, tab or toggle is filled with.
+  const neutralText: Pair[] = [
+    ...onSurfaces('palette.default.main', palette.default.main, TEXT),
+    ...surfaces.map((surface) => ({
+      pair: `palette.default.main on its 16% tint over background.${surface}`,
+      foreground: palette.default.main,
+      background: tint(palette.default.main, 0.16, surfaceColor(theme, surface)),
+      min: TEXT,
+    })),
+  ]
 
   return [
     ...paletteText,
     ...textOnSurfaces,
     ...focusAndActive,
-    ...checkedSwitch,
+    ...checkedControl,
+    ...checkedThumb,
     ...uncheckedSwitch,
-    ...neutralFill,
+    ...inputOnPaper,
+    ...neutralText,
   ]
 }
 
@@ -105,4 +147,46 @@ describe.each([lightTheme, darkTheme])('$name theme contrast', (theme) => {
     expect(disabled).toBeLessThan(contrastRatio(theme.text.secondary, surfaceColor(theme, surface)))
     expect(disabled).toBeGreaterThan(1)
   })
+})
+
+// In the light theme an unchecked track is told from a checked one by its tone as well as by where the
+// thumb is: off is well apart from the neutral checked tracks, `default` and `primary` (their `dark`),
+// which are greys too. The dark theme holds no such rule: its checked tracks are mid tones, and an
+// unchecked track as far from them is a light grey whose thumb, dark on it, vanished on the dark paper;
+// there off and on are told apart by the thumb's place and colour (white off, the palette's `light` on).
+const DISTINCT = 1.9
+
+describe.each([lightTheme])('the unchecked Switch of the $name theme', (theme) => {
+  it.each([
+    ['palette.default.dark', theme.palette.default.dark],
+    ['palette.primary.dark', theme.palette.primary.dark],
+  ])(`draws a track at >= ${DISTINCT}:1 to a checked track in %s`, (_, checked) => {
+    expect(contrastRatio(theme.control.track, checked)).toBeGreaterThanOrEqual(DISTINCT)
+  })
+})
+
+// The form inputs sit on the theme's paper.
+it.each([lightTheme, darkTheme])('gives the form inputs of the $name theme its paper', (theme) => {
+  expect(theme.control.paper).toBe(theme.background.paper)
+})
+
+// A thumb that is off never vanishes: it stands out at 3:1 from the paper (the controls' and the
+// theme's), or else from its track, which carries it (the light theme's light grey thumb, with its
+// shadow, on its grey track).
+describe.each([lightTheme, darkTheme])('the unchecked thumb of the $name theme', (theme) => {
+  it(`stands out at >= ${NON_TEXT}:1 from the paper, or from its track`, () => {
+    const { thumb, track, paper } = theme.control
+    const onPaper = Math.min(
+      contrastRatio(thumb, paper),
+      contrastRatio(thumb, surfaceColor(theme, 'paper'))
+    )
+    expect(Math.max(onPaper, contrastRatio(thumb, track))).toBeGreaterThanOrEqual(NON_TEXT)
+  })
+})
+
+// The neutral colour's text is the other theme's text - near-white on the light theme's dark grey,
+// near-black on the dark theme's light grey - rather than pure white or black.
+it("gives the neutral color the other theme's text, not pure white or black", () => {
+  expect(lightTheme.palette.default.contrastText).toBe(darkTheme.text.primary)
+  expect(darkTheme.palette.default.contrastText).toBe(lightTheme.text.primary)
 })

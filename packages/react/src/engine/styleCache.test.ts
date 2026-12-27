@@ -1,4 +1,8 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
+import { resetForTests } from '@umber-style/react/testing'
+import { darkTheme } from '@gild-ui/core/theme'
+import { getEngine } from '@gild-ui/react-core/styleEngine'
+import { configure } from './configure'
 import styleCache from './styleCache'
 
 const load = async () => (await import('./styleCache')).default
@@ -11,6 +15,36 @@ describe('styleCache', () => {
   it('exposes an inserted map and a sheet', () => {
     expect(styleCache).toHaveProperty('inserted')
     expect(styleCache).toHaveProperty('sheet')
+  })
+})
+
+// The engine is made, and given its options, at its first style: `getEngine()` makes it.
+describe('the memo of styleCache', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    styleCache.setStyleMemo(true)
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+  })
+
+  it('is turned off by configure({ hasStyleMemo: false }), and on again by true', () => {
+    const setStyleMemo = vi.spyOn(styleCache, 'setStyleMemo')
+    resetForTests()
+    configure({ serverTheme: darkTheme, hasStyleMemo: false })
+    getEngine()
+    expect(setStyleMemo).toHaveBeenLastCalledWith(false)
+    resetForTests()
+    configure({ serverTheme: darkTheme, hasStyleMemo: true })
+    getEngine()
+    expect(setStyleMemo).toHaveBeenLastCalledWith(true)
+  })
+
+  it('is left as the cache was made, on, when configure is not given hasStyleMemo', () => {
+    const setStyleMemo = vi.spyOn(styleCache, 'setStyleMemo')
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+    getEngine()
+    expect(setStyleMemo).not.toHaveBeenCalled()
   })
 })
 

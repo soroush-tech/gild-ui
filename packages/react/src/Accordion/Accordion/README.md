@@ -71,8 +71,8 @@ heading), `button`, `content` and `icon`; `AccordionDetails`, `AccordionActions`
 ## Accessibility
 
 - The summary is a `button` in a heading - the level is yours: `headingLevel`.
-- Closed, the region is `visibility: hidden`, so its content is out of the tab order and has no
-  name; open, it is a named `region`.
+- Closed, the region is inside the `Collapse`'s `inert` wrapper, so its content is out of the tab
+  order and has no name; open, it is a named `region`.
 - The icon is decoration, hidden from assistive technology; it does not turn under reduced motion.
 
 ## Overrides

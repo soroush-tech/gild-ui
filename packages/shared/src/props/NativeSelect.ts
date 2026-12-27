@@ -33,7 +33,7 @@ export interface NativeSelectOwnProps
   color?: NativeSelectColor
   /** Text color of the selected value - resolves against `theme.text`. Default: the accent `color`'s `main`. */
   textColor?: NativeSelectTextColor
-  /** Background color - resolves against `theme.background`. Default: `'terminal'`. */
+  /** Background color - resolves against `theme.background`. Default: `theme.control.paper` (or the theme's `defaults.inputBg`). */
   bg?: NativeSelectBackgroundToken
   /** Disables the select. */
   disabled?: boolean

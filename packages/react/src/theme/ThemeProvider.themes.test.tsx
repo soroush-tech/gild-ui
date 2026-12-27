@@ -5,8 +5,8 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
 import { ThemeScript as ThemeScriptEntry, themeScript } from '../entries/ThemeScript'
-import { styled } from '../style/styled'
-import { ThemeScript, useTheme } from '../styleEngine'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { ThemeScript, useTheme } from '@gild-ui/react-core/styleEngine'
 import { getStyleRules } from '../utils/test/getStyleRules'
 import { useSwitchTheme } from './hooks/useSwitchTheme'
 import { ThemeProvider } from './ThemeProvider'
@@ -48,7 +48,7 @@ afterEach(() => {
 })
 
 describe('ThemeProvider given themes', () => {
-  it('shows the default, declares every name on the page, and switches with useSwitchTheme', () => {
+  it('shows the default by its name on a client-only page, declares every name on the page, and switches with useSwitchTheme', () => {
     const rendered = vi.fn()
     render(
       <ThemeProvider themes={themes} defaultTheme="light">
@@ -59,7 +59,7 @@ describe('ThemeProvider given themes', () => {
       </ThemeProvider>
     )
     expect(declared()).toMatchObject({ light: 'light', dark: 'dark' })
-    expect(screen.getByTestId('probe').textContent).toBe(`- ${lightTheme.name} -`)
+    expect(screen.getByTestId('probe').textContent).toBe(`light ${lightTheme.name} -`)
     rendered.mockClear()
 
     act(() => screen.getByTestId('probe').click())

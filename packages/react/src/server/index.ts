@@ -2,7 +2,7 @@
 // engine, so a page holds each rule once; `@umber-style/server` is loaded by this entry alone, and
 // the published map keeps it out of a browser build (the `browser` condition resolves to nothing).
 import { createInstance } from '@umber-style/server/create-instance'
-import { getEngine } from '../styleEngine'
+import { getEngine } from '@gild-ui/react-core/styleEngine'
 
 type Server = ReturnType<typeof createInstance>
 

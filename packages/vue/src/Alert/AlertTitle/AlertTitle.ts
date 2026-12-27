@@ -1,7 +1,7 @@
 import { defineComponent, h, type SlotsType } from 'vue'
 import { alertTitleStyles } from '@gild-ui/shared/styles/AlertTitle'
-import { styled } from '../../styled'
-import { declare, rootProps } from '../../props'
+import { styled } from '#src/styled'
+import { declare, rootProps } from '#src/props'
 import type { AlertTitleProps, AlertTitleSlots } from './AlertTitle.types'
 
 const AlertTitleRoot = styled('div', {

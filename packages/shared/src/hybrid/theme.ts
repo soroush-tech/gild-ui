@@ -8,41 +8,17 @@ import type { StyleThemeModes, Theme } from '../theme/themes'
 // engine's own convention, and never builds a string from a token.
 
 /**
- * The length scales a style function reads as numbers. `sizes` is not one: its presets name keys of
- * `space`, which are read as numbers there. `icon` is the side of an icon (and of what is drawn at its
- * size: a slider's thumb, a check box), which the engine's arithmetic halves. A list for the types only:
- * the theme's interfaces type these steps as `string`, any length an app writes, so `SharedTheme` maps
- * them by key; at run time the binding for phones turns what `px()` and `rem()` wrote into numbers
- * wherever it sits, with no list.
- */
-export type HybridLengthScale =
-  | 'space'
-  | 'radii'
-  | 'fontSizes'
-  | 'borderWidths'
-  | 'letterSpacings'
-  | 'icon'
-
-/**
  * The theme a style function of a hybrid package is given: the app's theme (`Theme`) as the engine's
- * `SharedTheme` types it, each step of the length scales a number and `auto` the keyword it is, and the
- * modes of the parts the engine never writes (`StyleThemeModes`).
+ * `SharedTheme` types it, and the modes of the parts the engine never writes (`StyleThemeModes`). A
+ * length written with `px()` or `rem()` is a number wherever it is (`icon` among them), each step of the
+ * engine's length scales (`space`, `radii`, `fontSizes`, `borderWidths`) a number and `auto` the keyword
+ * it is. A letter spacing in em stays its text, which a styled component on a phone reads against its own
+ * font size, as the browser does; one in px is a number.
  */
-export type HybridTheme = SharedTheme<Theme, HybridLengthScale> & StyleThemeModes
+export type HybridTheme = SharedTheme<Theme> & StyleThemeModes
 
-// A letter spacing is written in em on the web, and a phone has no em: the binding reads a length in
-// points, so an em is taken as `EM_POINTS`, the default size of text.
-const EM_POINTS = 16
-const inPoints = (spacing: string) =>
-  /\dem$/.test(spacing) ? `${Number.parseFloat(spacing) * EM_POINTS}px` : spacing
-
-/** The theme as a phone reads it: the same, with its letter spacings in points instead of em. */
-export const toPhoneTheme = <T extends Theme>(theme: T): T => ({
-  ...theme,
-  letterSpacings: Object.fromEntries(
-    Object.entries(theme.letterSpacings).map(([name, spacing]) => [name, inPoints(spacing)])
-  ),
-})
+// A phone's binding reads a length in `rem` as 16 points, the default size of text.
+const REM_POINTS = 16
 
 /**
  * A length of the web as a phone's points, for a style's `native` part or a size read from the real
@@ -51,5 +27,5 @@ export const toPhoneTheme = <T extends Theme>(theme: T): T => ({
  */
 export const lengthInPoints = (length: string | number): number => {
   if (typeof length === 'number') return length
-  return Number.parseFloat(length) * (length.endsWith('rem') ? EM_POINTS : 1)
+  return Number.parseFloat(length) * (length.endsWith('rem') ? REM_POINTS : 1)
 }

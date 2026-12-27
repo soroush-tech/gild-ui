@@ -7,8 +7,8 @@ import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { Switch, type SwitchSize } from '../Switch'
 import { Form } from '../Form'
-import { FormControl } from '../FormControl'
-import { FormHelperText } from '../FormHelperText'
+import { FormControl } from '@gild-ui/react-core/FormControl'
+import { FormHelperText } from '@gild-ui/react-core/FormHelperText'
 import { describeMain } from '../utils/test/describeMain'
 
 // The label around the input: the root, which takes `style`, `className` and the style props.
@@ -150,32 +150,71 @@ describe('Switch', () => {
   // ─── color ────────────────────────────────────────────────────────────────────
 
   describe('color', () => {
-    it('resolves theme.palette[color].main for the color tokens, and text.secondary for the neutral one', () => {
-      const colors = [
-        'default',
-        'primary',
-        'secondary',
-        'success',
-        'error',
-        'info',
-        'warning',
-      ] as const
-      colors.forEach((color) => {
-        const { unmount } = renderWithTheme(<Switch color={color} />)
-        expect(root()).toHaveStyle({
-          color: color === 'default' ? darkTheme.text.secondary : darkTheme.palette[color].main,
-        })
-        unmount()
+    it('draws a switch that is off in the control group, whatever the color, its cross in the track', () => {
+      const { container } = renderWithTheme(<Switch variant="inside" marked color="success" />)
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.control.track,
+      })
+      expect(container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.control.thumb,
+      })
+      expect(container.querySelector('.sw-track-x')).toHaveStyle({ color: darkTheme.control.thumb })
+    })
+
+    it('draws a checked switch with no color in palette.default: a dark track, a light thumb', () => {
+      const { container } = renderWithTheme(<Switch variant="inside" marked defaultChecked />)
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.palette.default.dark,
+      })
+      expect(container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.palette.default.light,
+      })
+      expect(container.querySelector('.sw-track-check')).toHaveStyle({
+        color: darkTheme.palette.default.contrastText,
       })
     })
 
-    it('draws a checked neutral track in text.secondary and its mark in palette.default.main', () => {
-      const { container } = renderWithTheme(<Switch variant="inside" marked defaultChecked />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({
-        backgroundColor: darkTheme.text.secondary,
+    it('marks the thumb of a checked switch in contrastText, and of one off in the track', () => {
+      const { container } = renderWithTheme(<Switch marked defaultChecked color="primary" />)
+      expect(container.querySelector('.sw-checked-icon')).toHaveStyle({
+        color: darkTheme.palette.primary.contrastText,
       })
-      expect(container.querySelector('.sw-track-check')).toHaveStyle({
-        color: darkTheme.palette.default.main,
+      expect(container.querySelector('.sw-icon')).toHaveStyle({ color: darkTheme.control.track })
+    })
+
+    it('keeps a fixed thumb or track as it is off, given or from the theme', () => {
+      const { container, unmount } = renderWithTheme(
+        <Switch variant="inside" defaultChecked hasFixedThumb />
+      )
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.palette.default.dark,
+      })
+      expect(container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.control.thumb,
+      })
+      unmount()
+      const themed = render(
+        <ThemeProvider theme={themeWith({ Switch: { defaultProps: { hasFixedTrack: true } } })}>
+          <Switch variant="inside" defaultChecked />
+        </ThemeProvider>
+      )
+      expect(themed.container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.control.track,
+      })
+      // With the track alone fixed, the thumb is the color's main.
+      expect(themed.container.querySelector('.sw-thumb')).toHaveStyle({
+        backgroundColor: darkTheme.palette.default.main,
+      })
+    })
+
+    it("takes its color from the theme's defaultProps when it has none", () => {
+      const { container } = render(
+        <ThemeProvider theme={themeWith({ Switch: { defaultProps: { color: 'secondary' } } })}>
+          <Switch variant="inside" defaultChecked />
+        </ThemeProvider>
+      )
+      expect(container.querySelector('.sw-track')).toHaveStyle({
+        backgroundColor: darkTheme.palette.secondary.dark,
       })
     })
 
@@ -202,40 +241,40 @@ describe('Switch', () => {
   describe('size', () => {
     // outside: track element is a wrapper (height = thumbSize).
     // The visual pill lives in ::before (height = trackHeight).
-    it('outside sm - track wrapper is 34×20px', () => {
+    it('outside sm - track wrapper is 30×18px', () => {
       const { container } = renderWithTheme(<Switch size="sm" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '34px', height: '20px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '30px', height: '18px' })
     })
 
-    it('outside md - track wrapper is 44×24px', () => {
+    it('outside md - track wrapper is 40×22px', () => {
       const { container } = renderWithTheme(<Switch size="md" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '44px', height: '24px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '40px', height: '22px' })
     })
 
-    it('outside lg - track wrapper is 54×28px', () => {
+    it('outside lg - track wrapper is 46×24px', () => {
       const { container } = renderWithTheme(<Switch size="lg" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '54px', height: '28px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '46px', height: '24px' })
     })
 
     // inside: track IS the full pill
-    it('inside sm - track is 36×20px', () => {
+    it('inside sm - track is 32×18px', () => {
       const { container } = renderWithTheme(<Switch variant="inside" size="sm" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '36px', height: '20px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '32px', height: '18px' })
     })
 
-    it('inside md - track is 46×26px', () => {
+    it('inside md - track is 40×22px', () => {
       const { container } = renderWithTheme(<Switch variant="inside" size="md" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '46px', height: '26px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '40px', height: '22px' })
     })
 
-    it('inside lg - track is 56×32px', () => {
+    it('inside lg - track is 44×24px', () => {
       const { container } = renderWithTheme(<Switch variant="inside" size="lg" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '56px', height: '32px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '44px', height: '24px' })
     })
 
     it('falls back to md metrics for a size without entries', () => {
       const { container } = renderWithTheme(<Switch size={'xl' as SwitchSize} />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '44px', height: '24px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '40px', height: '22px' })
     })
 
     it('does not forward size to DOM', () => {
@@ -297,14 +336,23 @@ describe('Switch', () => {
       })
     })
 
-    // A surface colour vanished on that same surface: with none chosen, the track is a veil of the
-    // text colour, which shows on any surface.
-    it('inside variant: is a veil of the text colour when no surface is chosen', () => {
+    // A surface colour vanished on that same surface: with none chosen, the track is the controls' own
+    // track colour, which shows on any surface.
+    it("inside variant: is the controls' track colour when no surface is chosen", () => {
       const { container } = renderWithTheme(<Switch variant="inside" />)
-      const fills = getStyleRulesFor(container.querySelector('.sw-track')!)
-        .filter((rule) => !rule.selectorText.includes('checked'))
-        .map((rule) => rule.style.backgroundColor)
-      expect(fills.find(Boolean)).toMatch(/text-primary.*50%/)
+      const rules = getStyleRulesFor(container.querySelector('.sw-track')!).filter(
+        (rule) => !rule.selectorText.includes('checked')
+      )
+      expect(rules.map((rule) => rule.style.backgroundColor).find(Boolean)).toBe(
+        'var(--gild-control-track)'
+      )
+      expect(rules.some((rule) => rule.style.boxShadow)).toBe(false)
+    })
+
+    it('inside variant: draws a track in a surface of its own as that surface, with no edge', () => {
+      const { container } = renderWithTheme(<Switch variant="inside" bg="paper" />)
+      const rules = getStyleRulesFor(container.querySelector('.sw-track')!)
+      expect(rules.some((rule) => rule.style.boxShadow)).toBe(false)
     })
 
     it("takes the theme's default surface when it sets one", () => {
@@ -390,18 +438,18 @@ describe('Switch', () => {
   describe('variant', () => {
     it('outside - default variant', () => {
       const { container } = renderWithTheme(<Switch />)
-      // outside track wrapper height equals thumb size (OUTSIDE_THUMB.md = 24px)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ height: '24px' })
+      // outside track wrapper height equals thumb size (OUTSIDE_THUMB.md = 22px)
+      expect(container.querySelector('.sw-track')).toHaveStyle({ height: '22px' })
     })
 
     it('inside - track is the full pill', () => {
       const { container } = renderWithTheme(<Switch variant="inside" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '46px', height: '26px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '40px', height: '22px' })
     })
 
     it('size prop works for inside variant', () => {
       const { container } = renderWithTheme(<Switch variant="inside" size="sm" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '36px', height: '20px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '32px', height: '18px' })
     })
 
     it('does not forward variant to DOM', () => {
@@ -411,6 +459,111 @@ describe('Switch', () => {
   })
 
   // ─── accessibility ────────────────────────────────────────────────────────────
+
+  describe('shape', () => {
+    it("draws a rounded switch in the theme's radius, kept under half of each side", () => {
+      // The part's own rule: its class, the label of its styled element.
+      const own = (element: Element, label: string) =>
+        getStyleRulesFor(element)
+          .filter((entry) => entry.selectorText.includes(label))
+          .map((entry) => entry.style.borderRadius)
+          .find(Boolean)
+      const inside = renderWithTheme(
+        <Switch variant="inside" shape="rounded" size="sm" aria-label="inside" />
+      )
+      expect(own(inside.container.querySelector('.sw-track')!, 'SwitchTrack')).toBe(
+        'min(var(--gild-radii-md), 7px)'
+      )
+      expect(own(inside.container.querySelector('.sw-thumb')!, 'SwitchThumb')).toBe(
+        'max(1px, calc(min(var(--gild-radii-md), 7px) - 2px))'
+      )
+      inside.unmount()
+      const outside = renderWithTheme(<Switch shape="rounded" size="lg" aria-label="outside" />)
+      expect(own(outside.container.querySelector('.sw-thumb')!, 'SwitchThumb')).toBe(
+        'min(var(--gild-radii-md), 10px)'
+      )
+    })
+
+    it.each([
+      ['sm', 32, 18, 14],
+      ['md', 40, 22, 18],
+      ['lg', 44, 24, 20],
+    ] as const)(
+      'draws an inside %s track %ipx by %ipx, pill or rounded, its thumb %ipx',
+      (size, width, height, thumb) => {
+        const { container } = renderWithTheme(
+          <>
+            <Switch variant="inside" size={size} aria-label="pill" />
+            <Switch variant="inside" shape="rounded" size={size} aria-label="rounded" />
+          </>
+        )
+        for (const track of container.querySelectorAll('.sw-track')) {
+          expect(track).toHaveStyle({ width: `${width}px`, height: `${height}px` })
+        }
+        for (const part of container.querySelectorAll('.sw-thumb')) {
+          expect(part).toHaveStyle({ width: `${thumb}px`, height: `${thumb}px` })
+        }
+      }
+    )
+  })
+
+  describe('icons of an inside switch', () => {
+    // As at every size and shape before: an icon in the thumb is centred in it, its em the thumb's side,
+    // so an icon of 0.6em is 0.6 of the thumb.
+    it.each([
+      ['sm', 14],
+      ['md', 18],
+      ['lg', 20],
+    ] as const)('centres an icon in a %s thumb of %ipx, its em the thumb', (size, side) => {
+      for (const shape of ['pill', 'rounded'] as const) {
+        const { container, unmount } = renderWithTheme(
+          <Switch
+            variant="inside"
+            shape={shape}
+            size={size}
+            icon={<svg width="0.6em" height="0.6em" aria-hidden="true" />}
+            aria-label="theme"
+          />
+        )
+        const thumb = container.querySelector('.sw-thumb')!
+        expect(thumb).toHaveStyle({
+          width: `${side}px`,
+          height: `${side}px`,
+          fontSize: `${side}px`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        })
+        expect(container.querySelector('.sw-icon svg')).toBeInTheDocument()
+        unmount()
+      }
+    })
+  })
+
+  describe('right to left', () => {
+    it('places the thumb from the start edge and moves it toward the end, the other way', () => {
+      const { container } = render(
+        <div dir="rtl">
+          <Switch variant="inside" marked aria-label="rtl" />
+        </div>,
+        { wrapper: ThemeProvider }
+      )
+      const thumb = container.querySelector('.sw-thumb')!
+      expect(
+        getStyleRulesFor(thumb).map((rule) => rule.style.getPropertyValue('inset-inline-start'))
+      ).toContain('2px')
+      // The rule for right to left sits in the stylesheet under :dir(rtl).
+      const root = container.querySelector('label')!
+      const rtl = getStyleRulesFor(root, ':dir(rtl)')
+      expect(rtl.map((rule) => rule.style.getPropertyValue('transform'))).toContain(
+        'translateX(-18px) translateY(-50%)'
+      )
+      const marks = getStyleRulesFor(root, '.sw-track-check').map((rule) =>
+        rule.style.getPropertyValue('inset-inline-start')
+      )
+      expect(marks).toContain('2px')
+    })
+  })
 
   describe('accessibility', () => {
     it('has role="switch" on the input', () => {
@@ -435,16 +588,14 @@ describe('Switch', () => {
     it('takes its color from the Form, an own color winning', () => {
       renderWithTheme(
         <Form color="error">
-          <Switch />
-          <Switch color="info" />
+          <Switch variant="inside" defaultChecked />
+          <Switch variant="inside" defaultChecked color="info" />
         </Form>
       )
-      expect(screen.getAllByRole('switch')[0].parentElement).toHaveStyle({
-        color: darkTheme.palette.error.main,
-      })
-      expect(screen.getAllByRole('switch')[1].parentElement).toHaveStyle({
-        color: darkTheme.palette.info.main,
-      })
+      const track = (index: number) =>
+        screen.getAllByRole('switch')[index].parentElement!.querySelector('.sw-track')
+      expect(track(0)).toHaveStyle({ backgroundColor: darkTheme.palette.error.dark })
+      expect(track(1)).toHaveStyle({ backgroundColor: darkTheme.palette.info.dark })
     })
 
     it('takes its size and disabled state from the Form', () => {

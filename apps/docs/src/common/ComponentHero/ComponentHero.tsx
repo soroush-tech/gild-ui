@@ -6,19 +6,19 @@ import { Flex } from '@gild-ui/react/Flex'
 import { Tab, Tabs } from '@gild-ui/react/Tabs'
 import { Typography } from '@gild-ui/react/Typography'
 import { View } from '@gild-ui/react/View'
-import { ComponentIllustration } from 'src/common/ComponentCard/ComponentIllustration'
-import { CONTENT_MAX_WIDTH, PANEL_RADIUS } from 'src/common/layoutSizes'
-import { RailGlyph } from 'src/common/NavRail/RailGlyph'
-import { ImportLines } from 'src/common/ImportLines/ImportLines'
-import { sourceUrlOf } from 'src/common/packages'
+import { ComponentIllustration } from '#src/common/ComponentCard/ComponentIllustration'
+import { CONTENT_MAX_WIDTH, PANEL_RADIUS } from '#src/common/layoutSizes'
+import { RailGlyph } from '#src/common/NavRail/RailGlyph'
+import { ImportLines } from '#src/common/ImportLines/ImportLines'
+import { sourceUrlOf } from '#src/common/packages'
 import {
   componentAccessibilityPath,
   componentImportLine,
   componentPagePath,
   componentSpecsPath,
   type ComponentNavItem,
-} from 'src/common/nav'
-import { sectionPath } from 'src/common/sectionPath'
+} from '#src/common/nav'
+import { sectionPath } from '#src/common/sectionPath'
 
 /** The pages of a component: what it is and does, its props, how it serves everyone. */
 export type ComponentTab = 'overview' | 'specs' | 'accessibility'

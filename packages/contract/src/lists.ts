@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { join, relative, sep } from 'node:path'
 import { exportsOf } from './exportsOf'
 import type { ExportList } from './exportsOf'
 
@@ -9,16 +9,46 @@ export interface ListFile {
   entries: Record<string, ExportList>
 }
 
-/** The declaration file of each entry point a package publishes, from its `publishConfig.exports`. */
+/** The files under `dir`, at any depth, by their path from `dir` with `/`. */
+const filesOf = (dir: string): string[] =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/'))
+
+/**
+ * What the `*` of a pattern entry stands for: each source file its workspace target (`./src/*.ts`)
+ * matches, as the workspace resolves it.
+ */
+const starsOf = (packageDir: string, target: string): string[] => {
+  const [before, after] = target.replace(/^\.\//, '').split('*')
+  return filesOf(packageDir)
+    .filter((file) => file.startsWith(before) && file.endsWith(after))
+    .map((file) => file.slice(before.length, file.length - after.length))
+}
+
+/**
+ * The declaration file of each entry point a package publishes, from its `publishConfig.exports`. A
+ * pattern entry (`./*`) stands for each module its workspace target in `exports` matches. A pattern
+ * with no workspace target is another path to the entries beside it, whose declarations are its own
+ * (`./native/*` of `@gild-ui/react-core`, the phone's build of each entry with no condition): it adds
+ * no entry point, and its names are read through theirs.
+ */
 export const publishedDeclarations = (packageDir: string): Record<string, string> => {
   const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')) as {
+    exports: Record<string, string | undefined>
     publishConfig: { exports: Record<string, { import: { types: string } }> }
   }
   return Object.fromEntries(
-    Object.entries(manifest.publishConfig.exports).map(([entry, target]) => [
-      entry,
-      join(packageDir, target.import.types),
-    ])
+    Object.entries(manifest.publishConfig.exports).flatMap(([entry, target]) => {
+      if (!entry.includes('*')) return [[entry, join(packageDir, target.import.types)]]
+      const workspace = manifest.exports[entry]
+      return workspace === undefined
+        ? []
+        : starsOf(packageDir, workspace).map((star) => [
+            entry.replace('*', star),
+            join(packageDir, target.import.types.replace('*', star)),
+          ])
+    })
   )
 }
 

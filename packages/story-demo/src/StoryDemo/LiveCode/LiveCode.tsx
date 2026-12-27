@@ -1,9 +1,9 @@
 import { Fragment, useCallback, useMemo, type ReactNode } from 'react'
 import { LiveError, LivePreview, LiveProvider } from 'react-live'
 import { styled, useTheme } from '@gild-ui/react'
-import { prepareLiveCode } from '../../utils/prepareLiveCode'
-import { snippetToModule } from '../../utils/snippetToModule'
-import { prismTheme } from '../../utils/prismTheme'
+import { prepareLiveCode } from '#src/utils/prepareLiveCode'
+import { snippetToModule } from '#src/utils/snippetToModule'
+import { prismTheme } from '#src/utils/prismTheme'
 import { DemoFrame } from '../DemoFrame'
 import { TrackedEditor } from '../TrackedEditor'
 

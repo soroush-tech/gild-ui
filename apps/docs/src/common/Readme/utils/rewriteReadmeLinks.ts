@@ -1,5 +1,5 @@
 import { MARKDOWN_LINK, readmeLinkTarget } from '@gild-ui/docs-content'
-import { sectionPath } from 'src/common/sectionPath'
+import { sectionPath } from '#src/common/sectionPath'
 
 /**
  * Rewrites a single link of a markdown file of the repo (`from`, its path from the repo's root) to

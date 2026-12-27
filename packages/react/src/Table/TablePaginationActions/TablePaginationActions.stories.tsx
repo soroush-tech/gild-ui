@@ -4,9 +4,9 @@ import {
   tablePaginationActionsArgTypes,
   tablePaginationActionsControls,
 } from '@gild-ui/shared/stories/Table'
-import { Flex } from '../../Flex'
-import { Typography } from '../../Typography'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { Flex } from '@gild-ui/react-core/Flex'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { TablePaginationActions } from './TablePaginationActions'
 import { tablePaginationActionsCatalog } from '@gild-ui/core/catalog/entries'
 

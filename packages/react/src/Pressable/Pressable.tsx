@@ -1,18 +1,18 @@
 'use client'
 
 import { forwardRef, type ForwardedRef, type KeyboardEvent, type MouseEvent } from 'react'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { getAnchorRel } from '@gild-ui/core/utils'
 import { themeDefault } from '@gild-ui/core/theme'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import {
   pressableShouldForwardProp,
   pressableStyles,
   pressableSystemProps,
   type PressableStyleProps,
 } from '@gild-ui/shared/styles/Pressable'
-import type { PressableProps } from './Pressable.types'
+import type { PressableProps } from '@gild-ui/react-core/Pressable/Pressable.types'
 
 // The root always receives the resolved values from `Pressable`, so the style
 // functions can read them without re-defaulting.

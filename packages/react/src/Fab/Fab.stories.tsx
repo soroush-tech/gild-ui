@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../Button'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Icon } from '../Icon'
 import { Menu } from '../Menu'
 import { MenuItem } from '../MenuItem'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { exampleArgs } from '../utils/test/renderExample'
 import { buttonColorTokens, textInputSizeTokens } from '../utils/test/storiesOptions'
 import { fabCatalog } from '@gild-ui/core/catalog/entries'
@@ -146,6 +146,8 @@ export const ExtendedWithAMenu: Story = {
 // The label stays on one line and is cut where the container ends.
 export const ExtendedLongLabel: Story = {
   parameters: { controls: { include: [] } },
+  // Its label is its name: the catalog's `aria-label` is for a Fab of an icon alone.
+  args: { 'aria-label': undefined },
   render: (args) => (
     <View width="12rem">
       <Fab {...args} variant="extended" startIcon={<Icon name="add" color="inherit" />}>
@@ -158,6 +160,8 @@ export const ExtendedLongLabel: Story = {
 // Margin and padding are theme space keys.
 export const Spacing: Story = {
   parameters: { controls: { include: [] } },
+  // Its label is its name: the catalog's `aria-label` is for a Fab of an icon alone.
+  args: { 'aria-label': undefined },
   render: (args) => (
     <Fab {...args} variant="extended" m={3} px={5} startIcon={<Icon name="add" color="inherit" />}>
       Create

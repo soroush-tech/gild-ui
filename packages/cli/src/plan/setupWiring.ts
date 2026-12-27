@@ -190,8 +190,21 @@ export function onCreateGlobalContext()${writer.types} {
 // `instrumentation-client` is read from Next.js 15.3 on.
 const CLIENT_INSTRUMENTATION = '15.3.0'
 
-function wireNext(writer: Writer, files: string[], packageJson: PackageJson): void {
-  const base = files.some((path) => /^src\/(?:app|pages)\//.test(path)) ? 'src/' : ''
+/**
+ * The folder a Next.js app keeps its routes and its instrumentation in, from the app's root: `src/`
+ * when its `app` or `pages` folder is in `src`, else `''`.
+ */
+export function findNextBase(files: readonly string[]): '' | 'src/' {
+  return files.some((path) => /^src\/(?:app|pages)\//.test(path)) ? 'src/' : ''
+}
+
+/** Wires `setup()` into `instrumentation.ts` (the server) and `instrumentation-client.ts` (the browser). */
+function wireNextInstrumentation(
+  writer: Writer,
+  files: string[],
+  packageJson: PackageJson,
+  base: string
+): void {
   const [instrumentation] = matching(
     files,
     new RegExp(String.raw`^${base}instrumentation\.[cm]?[jt]s$`)
@@ -240,6 +253,11 @@ setup()
 `
     )
   }
+}
+
+function wireNext(writer: Writer, files: string[], packageJson: PackageJson): void {
+  const base = findNextBase(files)
+  wireNextInstrumentation(writer, files, packageJson, base)
   const [layout] = matching(files, new RegExp(String.raw`^${base}app/layout\.[jt]sx?$`))
   if (layout) {
     writer.edit(
@@ -344,6 +362,18 @@ export function wireSetup(app: WiringApp, setupPath: string): Wiring {
       `Call setup() before anything renders, in each entry of your app that runs first (on the server and in the browser):\n\n${linesFor(writer.specifier('src/entry.ts'))}`
     )
   } else wireClient(writer, files, app)
+  return writer.wiring
+}
+
+/**
+ * Wires `setup` (the module at `setupPath`) into the instrumentation of a Next.js app: `register()` of
+ * `instrumentation.ts` on the server, and `instrumentation-client.ts` in the browser, each created
+ * when the app has none. The root layout is left to the caller, which edits it as a whole.
+ */
+export function wireNextEntries(app: WiringApp, setupPath: string): Wiring {
+  const writer = new Writer(app, setupPath)
+  const files = app.listFiles()
+  wireNextInstrumentation(writer, files, app.packageJson, findNextBase(files))
   return writer.wiring
 }
 

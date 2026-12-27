@@ -25,8 +25,8 @@ The props, slots (`root`, `button`, `content`, `icon`) and owner state of the
   `aria-labelledby`; `aria-controls` is passed and has no meaning on a phone.
 - What it says takes the accordion's text colour from its scope; the icon is `expand_more` of `Icon`, the
   size of the body text (`theme.fontSizes[2]`, where the web's `@gild-ui/react` takes `1em`), in the same
-  colour, turned over while open: at once on a phone, in the theme's short time on the web. `expandIcon`
-  takes another.
+  colour, turned over while open in the theme's short time, by the motion driver on a phone (at once with
+  none, or for a user who asked for less motion). `expandIcon` takes another.
 - Off (the accordion's `disabled`), the button is disabled and drawn at half opacity.
 - `aria-*` and `data-testid` (as `testID`) go on the button; `className` and the other `data-*` are accepted
   and ignored.

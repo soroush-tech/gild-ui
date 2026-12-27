@@ -2,13 +2,13 @@
 
 import { forwardRef, useContext, type ForwardedRef } from 'react'
 import { CircularProgress } from '../CircularProgress'
-import { ButtonGroupContext } from '../ButtonGroup/ButtonGroupContext'
-import { styled } from '../style/styled'
+import { ButtonGroupContext } from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { getAnchorRel } from '@gild-ui/core/utils'
 import { themeDefault } from '@gild-ui/core/theme'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../styleEngine'
-import { mergeOverrides } from '#overrides'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import {
   buttonIconStyles,
   buttonLabelStyles,
@@ -17,7 +17,7 @@ import {
   buttonStyles,
   buttonSystemProps,
 } from '@gild-ui/shared/styles/Button'
-import type { ButtonProps, ButtonSize } from './Button.types'
+import type { ButtonProps, ButtonSize } from '@gild-ui/react-core/Button/Button.types'
 
 // ─── Internal sub-components ──────────────────────────────────────────────────
 

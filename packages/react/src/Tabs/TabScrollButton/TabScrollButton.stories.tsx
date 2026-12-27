@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { exampleArgs } from '../../utils/test/renderExample'
+import { exampleArgs } from '#src/utils/test/renderExample'
 import { tabScrollButtonCatalog } from '@gild-ui/core/catalog/entries'
 import {
   tabScrollButtonArgs,

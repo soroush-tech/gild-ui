@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { sections } from '@gild-ui/docs-content'
-import { allComponents } from 'src/common/nav'
+import { allComponents } from '#src/common/nav'
 import { PACKAGES, sourceUrlOf } from './packages'
 
 // The command line is published under a scope of its own.

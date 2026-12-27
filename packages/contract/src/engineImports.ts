@@ -26,14 +26,18 @@ export const guardedPatterns: RegExp[] = [
 /** The name of a package of the engine: a scoped one, or the umbrella (`umber-style`, `umber-style/react`). */
 const ENGINE = String.raw`(?:@umber-style\/|umber-style['"/])`
 
-/** What an import of the engine looks like in code, a doc's example, a mock, or a manifest. */
+/**
+ * What an import of the engine looks like in code, a doc's example, a mock, or a manifest (a dependency
+ * on a version). The settings of the engine's lint plugin, under the key `"umber-style"` of an
+ * `.oxlintrc.json`, are an object and import nothing.
+ */
 const engineImports: RegExp[] = [
   new RegExp(String.raw`\bfrom\s*['"]${ENGINE}`),
   new RegExp(String.raw`\bimport\s*['"]${ENGINE}`),
   new RegExp(String.raw`\bimport\s*\(\s*['"]${ENGINE}`),
   new RegExp(String.raw`\brequire\(\s*['"]${ENGINE}`),
   new RegExp(String.raw`\bmock\(\s*['"]${ENGINE}`),
-  /"(?:@umber-style\/[\w-]+|umber-style)"\s*:/,
+  /"(?:@umber-style\/[\w-]+|umber-style)"\s*:\s*"/,
 ]
 
 /** Whether `path` (relative to the repository, with `/`) is a file that must not import the engine. */

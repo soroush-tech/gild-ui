@@ -5,7 +5,7 @@ import { Switch } from '@gild-ui/react/Switch'
 import { TextInput } from '@gild-ui/react/TextInput'
 import { ToggleButton } from '@gild-ui/react/ToggleButton'
 import { Typography } from '@gild-ui/react/Typography'
-import type { ControlModel, ControlOption } from '../../utils/controlsFor'
+import type { ControlModel, ControlOption } from '#src/utils/controlsFor'
 
 export interface ArgControlProps {
   control: ControlModel

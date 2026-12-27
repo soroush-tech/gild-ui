@@ -2,11 +2,11 @@ import { useContext, useEffect } from 'react'
 import { resolveFormLabel } from '@gild-ui/shared/styles/FormLabel'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { Typography } from '../../../react/src/Typography'
-import { FormControlContext } from '../../../react/src/FormControl'
-import { FormContext } from '../../../react/src/Form/FormContext'
-import type { FormLabelProps } from '../../../react/src/FormLabel/FormLabel.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { Typography } from '@gild-ui/react-core/Typography'
+import { FormControlContext } from '@gild-ui/react-core/FormControl'
+import { FormContext } from '@gild-ui/react-core/Form/FormContext'
+import type { FormLabelProps } from '@gild-ui/react-core/FormLabel/FormLabel.types'
 
 // The phone's FormLabel, over the same props as the web's: the web's `Typography` (a platform `Text`)
 // above its control. A phone has no `<label for>`: the label takes the field's label id as its `id`

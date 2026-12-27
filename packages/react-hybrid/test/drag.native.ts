@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react'
-import { call, hostsOf } from '../../react-native/vitest.react-native'
+import { call, hostsOf } from '#react-native-stand-in'
 import type { DragTest } from './drag.types'
 
 /** A finger's place on a view: the responder's event. */

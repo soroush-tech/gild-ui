@@ -5,8 +5,8 @@ import { Button } from '../Button'
 import { Paper } from '../Paper'
 import { ThemeProvider } from '../theme/ThemeProvider'
 import { darkTheme, type Theme } from '@gild-ui/shared/theme/themes'
-import { withTheme } from '../styleEngine'
-import { StyleSheet, useStyle, withStyle } from './styled'
+import { withTheme } from '@gild-ui/react-core/styleEngine'
+import { StyleSheet, useStyle, withStyle } from '@gild-ui/react-core/style/styled'
 
 const wrapper = ({ children }: { children: ReactNode }) => (
   <ThemeProvider theme={darkTheme}>{children}</ThemeProvider>

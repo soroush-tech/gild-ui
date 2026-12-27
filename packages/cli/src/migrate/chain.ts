@@ -36,6 +36,22 @@ export const orderSteps = (steps: readonly MigrationStep[]): MigrationStep[] =>
 const releaseOf = (version: string) => version.split('-')[0]
 
 /**
+ * The target with no `--to`: this command line's own version when it is a prerelease of the latest
+ * step's (`0.4.0-alpha.4` of `0.4.0`), else `undefined` - the latest step's version. The command line
+ * is released with the family, at its version and on its channel, so a prerelease of it names the
+ * family's version on that channel, which is on npm; the release it leads to is not until it ships.
+ */
+export function defaultTarget(
+  steps: readonly MigrationStep[],
+  ownVersion: string | undefined
+): string | undefined {
+  if (ownVersion === undefined || !isVersion(ownVersion) || !ownVersion.includes('-')) {
+    return undefined
+  }
+  return releaseOf(ownVersion) === orderSteps(steps).at(-1)!.to.version ? ownVersion : undefined
+}
+
+/**
  * Whether `step` is on the way to `target`: it ends on it or before it, or `target` is a prerelease
  * of its version (`0.3.0-alpha.1` of `0.3.0`), which holds its changes already.
  */

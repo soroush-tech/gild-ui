@@ -1,2 +1,2 @@
 export * from './Backdrop'
-export * from './Backdrop.types'
+export type * from '@gild-ui/react-core/Backdrop/Backdrop.types'

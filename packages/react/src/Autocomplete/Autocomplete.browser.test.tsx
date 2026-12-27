@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
-import { View } from '../View'
+import { View } from '@gild-ui/react-core/View'
 import { Autocomplete } from './Autocomplete'
 
 // Real layout, focus and keyboard: where the list lands and how it is walked - none of which jsdom can do.

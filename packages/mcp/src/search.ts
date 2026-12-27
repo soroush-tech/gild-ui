@@ -1,8 +1,14 @@
-import type { ContentBundle } from './types'
+import type { MigrationGuide, VersionContent } from './types'
+
+/** What a search reads: the docs of a version, and the guides of the steps of migrate. */
+export type SearchSource = VersionContent & { migrations?: readonly MigrationGuide[] }
 
 export interface SearchHit {
-  kind: 'component' | 'doc'
-  /** Component name or doc id - what to pass to get_component / get_doc. */
+  kind: 'component' | 'doc' | 'migration'
+  /**
+   * Component name, doc id, or the version a step of migrate moves to - what to pass to
+   * get_component, get_doc, or get_migration as `to`.
+   */
   ref: string
   /** For a component, its package - what to pass to get_component with the name. */
   pkg?: string
@@ -22,7 +28,7 @@ interface Indexed {
   body: string
 }
 
-const index = (bundle: ContentBundle): Indexed[] => [
+const index = (bundle: SearchSource): Indexed[] => [
   ...bundle.components.map((component) => ({
     kind: 'component' as const,
     ref: component.name,
@@ -37,6 +43,13 @@ const index = (bundle: ContentBundle): Indexed[] => [
     title: doc.title,
     heading: `${doc.id} ${doc.title} ${doc.summary}`,
     body: doc.body,
+  })),
+  ...(bundle.migrations ?? []).map((guide) => ({
+    kind: 'migration' as const,
+    ref: guide.version,
+    title: guide.title,
+    heading: `migrate migration upgrade ${guide.id} ${guide.title} ${guide.summary}`,
+    body: guide.body,
   })),
 ]
 
@@ -60,11 +73,11 @@ const excerpt = (body: string, term: string | undefined): string => {
 }
 
 /**
- * Ranks components and docs against a query. Deliberately simple term scoring - the
+ * Ranks components, docs and the guides of migrate against a query. Deliberately simple term scoring - the
  * corpus is a few hundred documents, and hits are meant to be followed by a
  * get_component / get_doc call rather than read in place.
  */
-export const search = (bundle: ContentBundle, query: string, limit = 5): SearchHit[] => {
+export const search = (bundle: SearchSource, query: string, limit = 5): SearchHit[] => {
   const words = terms(query)
   if (!words.length) return []
   return index(bundle)

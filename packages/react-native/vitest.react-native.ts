@@ -161,3 +161,21 @@ export function call(host: Props | string, name: string, ...args: unknown[]) {
   if (typeof handler !== 'function') throw new Error(`The host component has no handler ${name}.`)
   return handler(...args)
 }
+
+/** How far a press is felt outside one edge of a host component: its `hitSlop` on that side, else none. */
+const slopOf = (hitSlop: unknown, side: 'top' | 'bottom' | 'left' | 'right'): number =>
+  typeof hitSlop === 'object' && hitSlop !== null && side in hitSlop
+    ? Number(Reflect.get(hitSlop, side))
+    : 0
+
+/**
+ * The area a finger presses a host component over (found by `testID`, or given its props): drawn
+ * `width` by `height`, and its `hitSlop` round that.
+ */
+export function pressArea(host: Props | string, width: number, height: number) {
+  const { hitSlop } = typeof host === 'string' ? hostProps(host) : host
+  return {
+    width: width + slopOf(hitSlop, 'left') + slopOf(hitSlop, 'right'),
+    height: height + slopOf(hitSlop, 'top') + slopOf(hitSlop, 'bottom'),
+  }
+}

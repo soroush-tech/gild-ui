@@ -1,6 +1,6 @@
-import { platform } from '../../test/platform'
-import { probe } from '../../test/probe'
-import { renderThemed } from '../../test/render'
+import { platform } from '#root/test/platform'
+import { probe } from '#root/test/probe'
+import { renderThemed } from '#root/test/render'
 import { useGridTracks, type GridTracks } from '.'
 
 // The tracks of a grid: the items as they are on the web, rows of cells on a phone.

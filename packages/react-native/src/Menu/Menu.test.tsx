@@ -5,7 +5,7 @@ import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { ThemeProvider } from '../ThemeProvider'
 import { PortalHost } from '../Portal'
 import { MenuItem } from '../MenuItem'
-import { call, hostProps, hostsOf, painted } from '../../vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#root/vitest.react-native'
 import {
   ContextMenu,
   Menu,

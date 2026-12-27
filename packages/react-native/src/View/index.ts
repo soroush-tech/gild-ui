@@ -1,1 +1,1 @@
-export * from '../../../react/src/View'
+export * from '@gild-ui/react-core/View'

@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import {
   defaultTableDisplayedRowsLabel,
   defaultTablePaginationItemAriaLabel,
@@ -19,14 +18,12 @@ import { Typography } from '../Typography'
 import { tablePaginationToolbarStyles } from './Table.styles'
 import { TableCell } from './TableCell'
 import { TablePaginationActions } from './TablePaginationActions'
-import type { TablePaginationProps } from '../../../react/src/Table/TablePagination/TablePagination.types'
+import type { TablePaginationProps } from '@gild-ui/react-core/Table/TablePagination/TablePagination.types'
 
 // The root: the cell, so the theme's `root`, `style` and `className` are one element.
 const PaginationCell = styled(TableCell, { name: 'TablePagination', label: 'TablePagination' })()
 
-const Toolbar = styled(BaseView, { label: 'TablePaginationToolbar' })(
-  tablePaginationToolbarStyles
-) as unknown as ComponentType<Record<string, unknown>>
+const Toolbar = styled(BaseView, { label: 'TablePaginationToolbar' })(tablePaginationToolbarStyles)
 
 /**
  * A `TableCell`-based pagination control for `TableFooter > TableRow`: the rows-per-page choice (a

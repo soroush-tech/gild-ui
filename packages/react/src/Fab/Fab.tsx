@@ -1,10 +1,10 @@
 import { forwardRef, type ForwardedRef } from 'react'
-import { styled } from '../style/styled'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import { Button } from '../Button'
-import { mergeOverrides } from '#overrides'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
 import type { FabVariant } from '@gild-ui/shared/props/Fab'
-import type { FabProps } from './Fab.types'
+import type { FabProps } from '@gild-ui/react-core/Fab/Fab.types'
 import {
   fabLabelShouldForwardProp,
   fabLabelStyles,
@@ -14,7 +14,7 @@ import {
   fabSystemProps,
 } from '@gild-ui/shared/styles/Fab'
 
-export type { FabProps } from './Fab.types'
+export type { FabProps } from '@gild-ui/react-core/Fab/Fab.types'
 
 interface RootStyle {
   fabVariant: FabVariant

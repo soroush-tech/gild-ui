@@ -1,6 +1,6 @@
 import { useState, type ComponentType } from 'react'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   imageShouldForwardProp,
   imageSources,
@@ -9,7 +9,7 @@ import {
 } from '@gild-ui/shared/styles/Image'
 import { haveSourcesChanged } from '@gild-ui/shared/logic/sources'
 import { imageErrorHandler } from '@gild-ui/shared/logic/Image'
-import type { ImageProps } from '../../../react/src/Image/Image.types'
+import type { ImageProps } from '@gild-ui/react-core/Image/Image.types'
 
 // The phone's Image, over the same props as the web's: the platform `Image` (the base element of
 // `img`), given its source as `source` and its candidates as `srcSet`, which it reads as the web's.

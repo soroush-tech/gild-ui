@@ -1,11 +1,11 @@
 import { Children, useMemo, type ReactNode } from 'react'
 import { space } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { ButtonGroupContext } from '../../../react/src/ButtonGroup/ButtonGroupContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { ButtonGroupContext } from '@gild-ui/react-core/ButtonGroup/ButtonGroupContext'
 import { buttonGroupShouldForwardProp } from '@gild-ui/shared/styles/ButtonGroup'
 import type { ButtonGroupOrientation } from '@gild-ui/shared/props/ButtonGroup'
-import type { ButtonGroupProps } from '../../../react/src/ButtonGroup/ButtonGroup.types'
+import type { ButtonGroupProps } from '@gild-ui/react-core/ButtonGroup/ButtonGroup.types'
 import { ButtonGroupItemContext, type ButtonGroupItem } from './ButtonGroupItemContext'
 
 // The phone's ButtonGroup, over the same props as the web's: a row (or a column) of the platform

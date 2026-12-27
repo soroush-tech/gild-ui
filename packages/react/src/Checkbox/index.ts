@@ -1,2 +1,2 @@
 export * from './Checkbox'
-export * from './Checkbox.types'
+export type * from '@gild-ui/react-core/Checkbox/Checkbox.types'

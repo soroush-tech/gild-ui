@@ -9,7 +9,7 @@ import { isApproved } from '../init'
 import type { Io } from '../io'
 import { createInstallAllCommand, type PackageManager } from '../plan/planInit'
 import { detectStart, readAppFiles } from './detectVersion'
-import { buildChain, endOf, orderSteps, targetSteps } from './chain'
+import { buildChain, defaultTarget, endOf, orderSteps, targetSteps } from './chain'
 import { formatChecklist, formatStepPlans } from './formatMigration'
 import { createFormatCommand, findFormatter, type FormatterName } from './formatter'
 import { planChain, StepError, type StepPlan } from './simulate'
@@ -23,8 +23,13 @@ export interface MigrateOptions {
   isDryRun: boolean
   /** Prints one JSON object on stdout and no other text there; never asks. */
   isJson?: boolean
-  /** The version to stop at; the latest step's when not given. */
+  /** The version to stop at; the latest step's when not given (`defaultTarget`). */
   to: string | undefined
+  /**
+   * The command line's own version, the family's it was released with: with no `to`, a prerelease of
+   * the latest step's version is the target, as its release is not on npm yet.
+   */
+  ownVersion?: string
 }
 
 type Version = { package: string; version: string }
@@ -206,11 +211,18 @@ async function migrate(
   const detected = detectStart(root, packageJson, steps)
   if (typeof detected === 'string') return refuse(detected)
   report.from = { package: detected.package, version: detected.version }
-  const targeted = targetSteps(steps, options.to)
-  const goal = options.to ?? orderSteps(targeted).at(-1)!.to.version
+  const ownTarget = options.to === undefined ? defaultTarget(steps, options.ownVersion) : undefined
+  const to = options.to ?? ownTarget
+  if (ownTarget !== undefined) {
+    io.write(
+      `This command line is the prerelease ${ownTarget}, so migrate moves the app to it: ${ownTarget.split('-')[0]} is not released yet. Give --to <version> for another one.\n`
+    )
+  }
+  const targeted = targetSteps(steps, to)
+  const goal = to ?? orderSteps(targeted).at(-1)!.to.version
   const goalStep = targeted.find((step) => step.to.version === goal)
   report.to = goalStep ? endOf(goalStep, detected) : null
-  const result = buildChain(steps, detected, options.to)
+  const result = buildChain(steps, detected, to)
   if ('message' in result) {
     if (result.code !== 0) return refuse(result.message)
     io.write(`${result.message}\n`)

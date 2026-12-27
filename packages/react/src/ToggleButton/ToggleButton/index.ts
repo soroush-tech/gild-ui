@@ -1,2 +1,2 @@
 export * from './ToggleButton'
-export * from './ToggleButton.types'
+export type * from '@gild-ui/react-core/ToggleButton/ToggleButton/ToggleButton.types'

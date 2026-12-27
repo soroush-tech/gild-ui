@@ -103,7 +103,15 @@ const lockstepProblem = lockstepRunProblem(
 )
 if (lockstepProblem) fail(lockstepProblem)
 
-// Dependencies first, so a dependent never points at a version not yet on npm.
+// Dependencies first, so a dependent never points at a version not yet on npm. The lockstep set goes in
+// the order of its list, the command line last: it names every package of the family at its version
+// without depending on them, so no dependency edge would put it after them.
+const lockstepOrder = JSON.parse(readFileSync('package.json', 'utf8')).lockstep
+const rank = ({ pkg }) => {
+  const index = lockstepOrder.indexOf(pkg.name)
+  return index === -1 ? lockstepOrder.length : index
+}
+run.sort((a, b) => rank(a) - rank(b))
 const ordered = []
 const visit = (entry) => {
   if (ordered.includes(entry)) return
@@ -115,10 +123,20 @@ const visit = (entry) => {
 run.forEach(visit)
 
 if (channel !== 'stable') {
+  // The lockstep packages share one N, one above the highest any of them has: a run that left one
+  // behind (a failed publish) must not leave the family on different versions, since each names the
+  // others at its own version (the command line's starters do).
+  const lockstep = new Set(JSON.parse(readFileSync('package.json', 'utf8')).lockstep)
+  const nextNumber = (entries) => {
+    const numbers = entries.flatMap((entry) =>
+      prereleaseNumbers(publishedVersions(entry.pkg.name), entry.pkg.version)
+    )
+    return numbers.length ? Math.max(...numbers) + 1 : 0
+  }
+  const lockstepNumber = nextNumber(ordered.filter(({ pkg }) => lockstep.has(pkg.name)))
   for (const entry of ordered) {
-    const target = entry.pkg.version
-    const numbers = prereleaseNumbers(publishedVersions(entry.pkg.name), target)
-    setVersion(entry, `${target}-${channel}.${numbers.length ? Math.max(...numbers) + 1 : 0}`)
+    const number = lockstep.has(entry.pkg.name) ? lockstepNumber : nextNumber([entry])
+    setVersion(entry, `${entry.pkg.version}-${channel}.${number}`)
   }
 
   const pointed = new Set()

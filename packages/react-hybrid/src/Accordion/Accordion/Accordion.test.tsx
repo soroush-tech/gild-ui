@@ -1,14 +1,14 @@
 import type { ComponentType } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { platform } from '../../../test/platform'
-import { renderThemed } from '../../../test/render'
+import { platform } from '#root/test/platform'
+import { renderThemed } from '#root/test/render'
 import { StyleSheet } from '../..'
-import { BaseText, BaseView } from '../../base'
-import { styled } from '../../style/styled'
+import { BaseText, BaseView } from '#src/base'
+import { styled } from '#src/style/styled'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionSummary } from '../AccordionSummary'
 import { Accordion } from '.'
-import type { AccordionTransitionProps } from '../../../../react/src/Accordion/Accordion/Accordion.types'
+import type { AccordionTransitionProps } from '@gild-ui/react-core/Accordion/Accordion/Accordion.types'
 
 const { faint } = StyleSheet.create({ faint: { opacity: 0.5 } })
 

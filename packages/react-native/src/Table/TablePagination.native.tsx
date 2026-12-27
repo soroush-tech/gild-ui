@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import { at, state } from '@umber-style/react-native'
-import { styled } from '../../../react/src/style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   defaultTableDisplayedRowsLabel,
   defaultTablePaginationItemAriaLabel,
@@ -14,7 +14,7 @@ import {
   tableRowsPerPageOptions,
 } from '@gild-ui/shared/styles/TablePagination'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
-import type { TablePaginationProps } from '../../../react/src/Table/TablePagination/TablePagination.types'
+import type { TablePaginationProps } from '@gild-ui/react-core/Table/TablePagination/TablePagination.types'
 import { Typography } from '../Typography'
 import { Icon } from '../Icon'
 import { TableCell } from './TableCell.native'

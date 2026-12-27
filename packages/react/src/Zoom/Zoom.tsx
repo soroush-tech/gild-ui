@@ -2,9 +2,9 @@
 
 import { zoomStyles } from '@gild-ui/shared/styles/Zoom'
 import { useTransitionChild } from '../utils/useTransitionChild'
-import type { TransitionProps } from '../utils/useTransition'
+import type { ZoomProps } from '@gild-ui/react-core/Zoom/Zoom.types'
 
-export type ZoomProps = TransitionProps
+export type { ZoomProps } from '@gild-ui/react-core/Zoom/Zoom.types'
 
 /**
  * @description Zooms one child in from nothing and out to nothing. The child holds a `ref` and

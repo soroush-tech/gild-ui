@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Paper } from '../Paper'
 import { exampleArgs } from '../utils/test/renderExample'
 import { slideDirectionTokens } from '../utils/test/storiesOptions'

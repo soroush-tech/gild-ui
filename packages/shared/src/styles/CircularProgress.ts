@@ -23,6 +23,7 @@ export const circularProgressShouldForwardProp = createShouldForwardProp([
   'max',
   'spinning',
   'easing',
+  'disableTransition',
   'showTrack',
 ])
 
@@ -65,18 +66,19 @@ const dash = keyframes({
 
 // --- The parts ----------------------------------------------------------------
 
-/** The faint full ring behind the arc. */
-export const circularProgressTrackStyles = {
+/** The full ring behind the arc: the controls' track, as a Switch that is off, whatever the color. */
+export const circularProgressTrackStyles = ({ theme }: { theme: StyleTheme }) => ({
   fill: 'none',
-  stroke: 'currentColor',
-  opacity: 0.2,
-} as const
+  stroke: theme.control.track,
+})
 
 /** What the styles of the arc read. */
 export interface CircularProgressCircleStyleProps {
   variant?: CircularProgressVariant
   disableShrink?: boolean
   easing?: CircularProgressEasing
+  /** The arc follows its value at once: no transition of the offset. */
+  disableTransition?: boolean
   circumference: number
   /**
    * Where the arc ends: a live value (a CSS variable that holds the length in pixels), so the arc is one
@@ -87,7 +89,14 @@ export interface CircularProgressCircleStyleProps {
 
 /** The props of the arc that only its styles read. */
 export const circularProgressCircleShouldForwardProp = (prop: string) =>
-  !['variant', 'disableShrink', 'circumference', 'dashOffset', 'easing'].includes(prop)
+  ![
+    'variant',
+    'disableShrink',
+    'circumference',
+    'dashOffset',
+    'easing',
+    'disableTransition',
+  ].includes(prop)
 
 /** The arc: a dash that grows and shrinks, or the length of the value. */
 export const circularProgressCircleStyles = ({
@@ -96,6 +105,7 @@ export const circularProgressCircleStyles = ({
   circumference,
   dashOffset,
   easing,
+  disableTransition,
 }: CircularProgressCircleStyleProps) => ({
   fill: 'none',
   stroke: 'currentColor',
@@ -115,7 +125,8 @@ export const circularProgressCircleStyles = ({
     : {
         strokeDasharray: `${circumference}px`,
         strokeDashoffset: dashOffset,
-        ...transition({ property: 'stroke-dashoffset', duration: 300, easing }),
+        ...(!disableTransition &&
+          transition({ property: 'stroke-dashoffset', duration: 300, easing })),
       }),
 })
 

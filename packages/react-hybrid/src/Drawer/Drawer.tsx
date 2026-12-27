@@ -1,6 +1,5 @@
 'use client'
 
-import type { ComponentType } from 'react'
 import { drawerShouldForwardProp } from '@gild-ui/shared/styles/Drawer'
 import { BaseScrollView, BaseView } from '../base'
 import { PanelLayer } from '../base/PanelLayer'
@@ -10,20 +9,20 @@ import { Paper } from '../Paper'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
 import { drawerPanelStyles } from './Drawer.styles'
-import type { DrawerProps } from '../../../react/src/Drawer/Drawer.types'
+import type { DrawerProps } from '@gild-ui/react-core/Drawer/Drawer.types'
 
 const DrawerPanel = styled(BaseView, {
   name: 'Drawer',
   label: 'Drawer',
   shouldForwardProp: drawerShouldForwardProp,
-})(drawerPanelStyles) as unknown as ComponentType<Record<string, unknown>>
+})(drawerPanelStyles)
 
 // What does not fit scrolls, inside the surface.
 const DrawerScroll = styled(BaseScrollView, { label: 'DrawerScroll' })({
   flexGrow: 1,
   flexShrink: 1,
   minHeight: 0,
-}) as unknown as ComponentType<Record<string, unknown>>
+})
 
 /**
  * A panel that slides in from an edge of the window. On the web it is an HTML `popover`: a

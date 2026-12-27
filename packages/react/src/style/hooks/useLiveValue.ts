@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect } from 'react'
-import { useStyleValue, type LiveValue } from '../styled'
+import { useStyleValue, type LiveValue } from '@gild-ui/react-core/style/styled'
 
 /**
  * A number a style reads through a CSS variable, kept at `value`: a style that holds it is one

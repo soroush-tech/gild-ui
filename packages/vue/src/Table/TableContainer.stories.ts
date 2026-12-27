@@ -42,11 +42,13 @@ const metricsRow = () =>
     columns.map((column) => h(TableCell, { key: column, align: 'right' }, () => column.length))
   )
 
+// A box that scrolls is reached by the keyboard too: a named region in the tab order, as a page
+// gives a wide table.
 export const WideTableScrolls: Story = {
   args: { maxWidth: '480px' },
   render: (args) => ({
     render: () =>
-      h(TableContainer, args, () =>
+      h(TableContainer, { ...args, role: 'region', 'aria-label': 'Metrics', tabindex: 0 }, () =>
         h(Table, null, () => [
           h(TableHead, null, () => metricsHeadRow()),
           h(TableBody, null, () => metricsRow()),

@@ -1,2 +1,2 @@
 export * from './AppBar'
-export * from './AppBar.types'
+export type * from '@gild-ui/react-core/AppBar/AppBar.types'

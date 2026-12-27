@@ -8,7 +8,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
   type KeyboardEvent,
   type ReactElement,
   type SyntheticEvent,
@@ -21,13 +20,13 @@ import {
   useMenuSurfaceKeys,
   useMenuTriggerKeys,
   select,
-} from '../../base'
-import { MenuLayer } from '../../base/MenuLayer'
-import { useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { MenuItem } from '../../MenuItem/MenuItem'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
+} from '#src/base'
+import { MenuLayer } from '#src/base/MenuLayer'
+import { useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { MenuItem } from '#src/MenuItem/MenuItem'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
 import { useMenuPlacement } from '../hooks/useMenuPlacement'
 import { MenuActivationContext } from '../MenuActivationContext'
 import { MenuContext, type MenuContextValue } from '../MenuContext'
@@ -37,11 +36,9 @@ import { MenuListSlot } from '../MenuListSlot'
 import { MenuPaper, MenuScroll } from '../MenuPaper'
 import { assignRef, elementRef } from '../utils/assignRef'
 import { menuRootStyles } from './Menu.styles'
-import type { MenuCloseReason, MenuProps } from '../../../../react/src/Menu/Menu/Menu.types'
+import type { MenuCloseReason, MenuProps } from '@gild-ui/react-core/Menu/Menu/Menu.types'
 
-const MenuRoot = styled(BaseView, { name: 'Menu', label: 'Menu' })(
-  menuRootStyles
-) as unknown as ComponentType<Record<string, unknown>>
+const MenuRoot = styled(BaseView, { name: 'Menu', label: 'Menu' })(menuRootStyles)
 
 // A phone measures the box in the window: it must not be left out of the platform's views.
 const measured = select<Record<string, unknown>>({ web: {}, native: { collapsable: false } })

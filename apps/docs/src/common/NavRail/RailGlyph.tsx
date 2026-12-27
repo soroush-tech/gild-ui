@@ -1,4 +1,4 @@
-import type { RailIcon } from 'src/common/nav'
+import type { RailIcon } from '#src/common/nav'
 
 export type GlyphName =
   | RailIcon

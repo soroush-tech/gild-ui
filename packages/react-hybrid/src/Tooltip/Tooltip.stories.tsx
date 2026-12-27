@@ -18,7 +18,9 @@ export default meta
 type Story = StoryObj<typeof Tooltip>
 
 // Hover or focus the button on the web; a long press on a phone.
+// A button with a text of its own keeps it as its name: the tooltip describes it.
 export const Default: Story = {
+  args: { shouldDescribeChild: true },
   render: (args) => (
     <Tooltip {...args}>
       <Button>Save</Button>
@@ -27,7 +29,7 @@ export const Default: Story = {
 }
 
 export const WithArrow: Story = {
-  args: { hasArrow: true, placement: 'bottom' },
+  args: { hasArrow: true, placement: 'bottom', shouldDescribeChild: true },
   render: (args) => (
     <Tooltip {...args}>
       <Button>Save</Button>

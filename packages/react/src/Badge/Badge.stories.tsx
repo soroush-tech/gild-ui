@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Button } from '../Button'
-import { Flex } from '../Flex'
+import { Flex } from '@gild-ui/react-core/Flex'
 import { Icon } from '../Icon'
 import { Avatar } from '../Avatar'
 import { exampleArgs } from '../utils/test/renderExample'

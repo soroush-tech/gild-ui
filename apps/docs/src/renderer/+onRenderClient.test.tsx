@@ -4,7 +4,7 @@ vi.mock('react-dom/client', () => ({
   createRoot: vi.fn(() => ({ render: vi.fn() })),
   hydrateRoot: vi.fn(),
 }))
-vi.mock('src/common/Bootstrap', () => ({ Bootstrap: () => null }))
+vi.mock('#src/common/Bootstrap', () => ({ Bootstrap: () => null }))
 
 import { onRenderClient } from './+onRenderClient'
 import { createRoot, hydrateRoot } from 'react-dom/client'

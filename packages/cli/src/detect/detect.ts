@@ -84,13 +84,24 @@ export function findInstalledVersion(root: string, name: string): string | undef
 }
 
 /**
+ * The version of `name` the app has installed, else the lowest its declared range allows.
+ */
+export function findPackageVersion(
+  root: string,
+  packageJson: PackageJson,
+  name: string
+): string | undefined {
+  const installed = findInstalledVersion(root, name)
+  if (installed) return installed
+  const match = /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(getDependency(packageJson, name) ?? '')
+  return match ? `${match[1]}.${match[2] ?? 0}.${match[3] ?? 0}` : undefined
+}
+
+/**
  * The React version the app has installed, else the lowest its declared range allows.
  */
 export function findReactVersion(root: string, packageJson: PackageJson): string | undefined {
-  const installed = findInstalledVersion(root, 'react')
-  if (installed) return installed
-  const match = /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(getDependency(packageJson, 'react') ?? '')
-  return match ? `${match[1]}.${match[2] ?? 0}.${match[3] ?? 0}` : undefined
+  return findPackageVersion(root, packageJson, 'react')
 }
 
 /**
@@ -177,7 +188,9 @@ export function findPackageFolder(root: string, path: string): string {
   return ''
 }
 
-const UNSUPPORTED_FRAMEWORKS: [string, string][] = [
+// The frameworks init knows by their package: it sets up Next.js (the App Router), and refuses the
+// others, whose entries are not a client-rendered root.
+const FRAMEWORKS: [string, string][] = [
   ['next', 'Next.js'],
   ['vike', 'Vike'],
   ['@react-router/dev', 'React Router in framework mode'],
@@ -188,14 +201,19 @@ const UNSUPPORTED_FRAMEWORKS: [string, string][] = [
   ['react-native', 'React Native'],
 ]
 
-/** The framework an app is built on that init does not set up yet, if any: its package and its name. */
+/** The framework an app is built on, if any: its package and its name. */
 export function findFramework(packageJson: PackageJson): [string, string] | undefined {
-  return UNSUPPORTED_FRAMEWORKS.find(([name]) => getDependency(packageJson, name))
+  return FRAMEWORKS.find(([name]) => getDependency(packageJson, name))
+}
+
+/** Whether the app is built on Next.js, which init sets up when it has the App Router. */
+export function isNextApp(packageJson: PackageJson): boolean {
+  return findFramework(packageJson)?.[0] === 'next'
 }
 
 /** The framework an app is built on that init does not set up yet, if any. */
 export function findUnsupportedFramework(packageJson: PackageJson): string | undefined {
-  return findFramework(packageJson)?.[1]
+  return isNextApp(packageJson) ? undefined : findFramework(packageJson)?.[1]
 }
 
 /**

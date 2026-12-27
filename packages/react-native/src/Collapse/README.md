@@ -14,8 +14,9 @@ Same props, slots (`root`, `wrapper`, `inner`) and owner state as the [web's](..
 
 ## React Native
 
-- The size moves on the motion driver of the styling engine (react-native-reanimated). Without the driver the change is drawn at once, and the engine warns in development that the move is dropped.
-- The wrapper reports the size of its content as it is laid out (`onLayout`), and the root's size is a number at every moment: the collapsed size closed, the content's open. Until the content is first laid out, an open root has the size of its content with no move.
+- The size changes at once, and the platform animates the change of the root's frame with the layout transition of the motion driver of the styling engine (react-native-reanimated), over the time and easing of the move: no size moves frame by frame. Without the driver the change is drawn at once, with no warning. What follows the `Collapse` moves at once; an app animates it by spreading `useLayoutTransition` of `@gild-ui/react-native/motion` on an animated view of react-native-reanimated around it.
+- The wrapper reports the size of its content as it is laid out (`onLayout`), and the root's size is a number: the collapsed size closed, the content's open. Until the content is first laid out, an open root has the size of its content.
+
 - Horizontal, the root lays its content out in a row, so the wrapper keeps the width of its content.
 - `collapsedSize` is a number of points, or a length the engine reads (`'40px'`).
 - The callbacks (`onEnter` ... `onExited`) are told of the native view of the root, not of an `HTMLElement`.

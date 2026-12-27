@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { darkTheme, createTheme } from '@gild-ui/core/theme'
 import { configure } from '../engine/configure'
-import { styled } from './styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 
 describe('configure after the engine was used', () => {
   beforeAll(() => {

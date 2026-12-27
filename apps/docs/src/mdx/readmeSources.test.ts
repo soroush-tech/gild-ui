@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { allDocComponents, platformSectionIds, platformSections } from 'src/common/nav'
+import { allDocComponents, platformSectionIds, platformSections } from '#src/common/nav'
 import { platformReadme, readmeForSlug } from './readmeSources'
 
 describe('readmeSources', () => {

@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react'
 import { createTheme, darkTheme, lightTheme } from '@gild-ui/core/theme'
 import type { Theme } from '@gild-ui/shared/theme/themes'
-import { platform } from '../../test/platform'
-import { probe } from '../../test/probe'
+import { platform } from '#root/test/platform'
+import { probe } from '#root/test/probe'
 import { useTheme } from '../useTheme'
 import { ThemeProvider } from '.'
 
@@ -17,10 +17,10 @@ describe('ThemeProvider', () => {
       </ThemeProvider>
     )
     expect(theme.last()?.name).toBe('light')
-    // The theme is typed as the web's: a phone's lengths are numbers.
-    expect(theme.last()?.letterSpacings.wide).toBe(
-      platform.select<unknown>({ web: '0.05em', native: 0.8 })
-    )
+    // The theme is typed as the web's: a phone's lengths are numbers, and a length in em is its text,
+    // which a styled component reads against its font size.
+    expect(theme.last()?.space[2]).toBe(platform.select<unknown>({ web: '16px', native: 16 }))
+    expect(theme.last()?.letterSpacings.wide).toBe('0.05em')
   })
 
   it('gives the built-in dark theme with no theme', () => {

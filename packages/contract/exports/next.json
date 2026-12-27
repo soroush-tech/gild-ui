@@ -1,0 +1,9 @@
+{
+  "package": "@gild-ui/next",
+  "entries": {
+    ".": {
+      "values": ["StyleRegistry"],
+      "types": ["StyleRegistryProps", "UmberCache"]
+    }
+  }
+}

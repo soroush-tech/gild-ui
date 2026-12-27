@@ -1,11 +1,10 @@
 'use client'
 
 import { useMemo } from 'react'
-import { ToggleButtonGroupContext } from '../ToggleButtonGroupContext'
-import { ButtonGroup } from '../../ButtonGroup'
-import { styled } from '../../style/styled'
-import { useTheme } from '../../styleEngine'
-import { themeDefault } from '@gild-ui/core/theme'
+import { ToggleButtonGroupContext } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroupContext'
+import { ButtonGroup } from '#src/ButtonGroup'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
 import type { ButtonColor } from '@gild-ui/shared/props/Button'
 import type { ButtonGroupOrientation } from '@gild-ui/shared/props/ButtonGroup'
 import type { ToggleButtonValue } from '@gild-ui/shared/props/ToggleButton'
@@ -13,9 +12,9 @@ import {
   nextToggleGroupValue,
   toggleButtonGroupStyles,
 } from '@gild-ui/shared/styles/ToggleButtonGroup'
-import type { ToggleButtonGroupProps } from './ToggleButtonGroup.types'
+import type { ToggleButtonGroupProps } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroup/ToggleButtonGroup.types'
 
-export type { ToggleButtonGroupProps } from './ToggleButtonGroup.types'
+export type { ToggleButtonGroupProps } from '@gild-ui/react-core/ToggleButton/ToggleButtonGroup/ToggleButtonGroup.types'
 
 interface GroupRootProps {
   orientation?: ButtonGroupOrientation
@@ -43,8 +42,8 @@ export function ToggleButtonGroup({
   className,
   ...rest
 }: Readonly<ToggleButtonGroupProps>) {
-  const theme = useTheme()
-  const color = colorProp ?? themeDefault(theme, 'neutralColor', 'default')
+  const dp = useDefaultProps('ToggleButtonGroup')
+  const color = colorProp ?? dp.color ?? 'default'
   const context = useMemo(() => {
     const handleToggle = (buttonValue: ToggleButtonValue) => {
       onChange?.(nextToggleGroupValue(value, buttonValue, isExclusive))

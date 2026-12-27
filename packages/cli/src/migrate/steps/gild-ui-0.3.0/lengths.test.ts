@@ -3,7 +3,7 @@
 // apps (step.test.ts).
 import { describe, expect, it } from 'vitest'
 import inventory from '../gild-ui-0.1.0/inventory/inventory.json'
-import type { Change } from '../../step'
+import type { Change } from '#src/migrate/step'
 import { COMPUTED_CODE, NUMBER_CODE, UNIT_CODE, planLengths } from './lengths'
 
 /** The changes of one file, `src/theme.ts` unless named. */

@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { h, ref, type VNodeChild } from 'vue'
 import { accordionCatalog } from '@gild-ui/core/catalog/entries'
-import { exampleArgs, storyComponent } from '../../testing/stories/renderExample'
-import { Button } from '../../Button'
-import { Flex } from '../../Flex'
-import { Icon } from '../../Icon'
-import { Typography } from '../../Typography'
-import { View } from '../../View'
+import { exampleArgs, storyComponent } from '#src/testing/stories/renderExample'
+import { Button } from '#src/Button'
+import { Flex } from '#src/Flex'
+import { Icon } from '#src/Icon'
+import { Typography } from '#src/Typography'
+import { View } from '#src/View'
 import { AccordionActions } from '../AccordionActions'
 import { AccordionDetails } from '../AccordionDetails'
 import { AccordionGroup } from '../AccordionGroup'
@@ -56,7 +56,7 @@ const details = () =>
       Typography,
       { variant: 'body2' },
       () =>
-        'Content that opens and closes. Its height is measured as it moves, and left to it once it is open.'
+        'Content that opens and closes. Its height is a grid track that follows the content as it moves.'
     )
   )
 

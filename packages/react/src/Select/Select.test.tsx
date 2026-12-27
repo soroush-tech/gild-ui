@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { renderWithTheme } from '../utils/test/renderWithTheme'
 import { darkTheme } from '@gild-ui/shared/theme/themes'
 import { MenuItem } from '../MenuItem'
-import { FormControl } from '../FormControl'
+import { FormControl } from '@gild-ui/react-core/FormControl'
 import { FormLabel } from '../FormLabel'
 import { Select } from './Select'
 
@@ -430,6 +430,15 @@ describe('Select (non-native)', () => {
     openMenu()
     expect(screen.getByRole('listbox').parentElement!).toHaveStyle({
       borderRadius: darkTheme.radii.md,
+    })
+  })
+
+  it("draws its trigger and its popover on the controls' paper when no bg is given", () => {
+    renderWithTheme(<Select variant="outlined">{options}</Select>)
+    expect(screen.getByRole('combobox')).toHaveStyle({ backgroundColor: darkTheme.control.paper })
+    openMenu()
+    expect(screen.getByRole('listbox').parentElement!).toHaveStyle({
+      backgroundColor: darkTheme.control.paper,
     })
   })
 

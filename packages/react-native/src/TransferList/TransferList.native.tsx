@@ -21,11 +21,11 @@ import {
 } from '@gild-ui/shared/styles/TransferList'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { useFormControl } from '../../../react/src/FormControl'
-import { Typography } from '../../../react/src/Typography'
-import type { TransferListProps } from '../../../react/src/TransferList/TransferList.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import { Typography } from '@gild-ui/react-core/Typography'
+import type { TransferListProps } from '@gild-ui/react-core/TransferList/TransferList.types'
 import { Button } from '../Button'
 import { Checkbox } from '../Checkbox'
 import { Icon } from '../Icon'
@@ -296,6 +296,8 @@ export function TransferList({
       id={fc.id}
       role="group"
       isDisabled={fc.disabled}
+      // Disabled, the group says so: its dimmed text is that of a control that is off.
+      aria-disabled={fc.disabled || undefined}
       {...mergeOverrides(slotProps?.root, { style, className })}
       // A phone has no `<label for>`: the group names itself by its FormLabel while it is rendered.
       aria-labelledby={ariaLabelledby ?? fc.labelId}

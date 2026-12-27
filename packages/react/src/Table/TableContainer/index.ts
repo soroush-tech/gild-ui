@@ -1,2 +1,2 @@
 export * from './TableContainer'
-export * from './TableContainer.types'
+export type * from '@gild-ui/react-core/Table/TableContainer/TableContainer.types'

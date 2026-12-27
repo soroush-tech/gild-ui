@@ -1,0 +1,22 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["../../**", "!**/package.json", "!../../vendor/a2ui/**"],
+            "message": "An import that climbs more than one folder goes through an alias: `#src/...` for the package's own sources, `#root/...` for its other files, the package name for another package. A package.json stays relative. See .claude/skills/imports/SKILL.md."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["**/fixtures/**"],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
+}

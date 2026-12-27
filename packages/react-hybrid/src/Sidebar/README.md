@@ -49,8 +49,10 @@ it is now hidden while no item shows its content (`display: none`), as the panel
   **Changed from `@gild-ui/react-native`:** a selected item was a button with `aria-selected`. An item
   that drives the panel is `aria-expanded` too.
 - The rail is a row of the platform's views (`row-reverse` with `anchor="right"`), so it follows
-  `Direction`. Its width changes at once: a phone has no transition of a width, and the labels it has no
-  room for are clipped (`overflow: 'hidden'`). The `rem` widths are read as 16 points each.
+  `Direction`. Its width changes at once, and the labels it has no room for are clipped (`overflow:
+  'hidden'`). The platform animates the change of the frames it moves - the root, the rail and the panel,
+  over the web's time - with the layout transition of the motion driver given to `configure`; with none,
+  or for a user who asked for less motion, they change at once. The `rem` widths are read as 16 points each.
 - **The panel's content renders where the panel is**: on the web it is rendered into the panel from the
   item, and keeps the item's React context; on a phone the named host draws it, under the context of the
   `Sidebar` around the panel, not of the item (as `@gild-ui/react-native` did).

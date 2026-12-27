@@ -12,10 +12,10 @@ import {
 } from 'react'
 import { Icon } from '../Icon'
 import { Tooltip } from '../Tooltip'
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import { dir } from '@umber-style/rtl'
-import { useDefaultProps } from '../theme/hooks/useDefaultProps'
-import { useTheme } from '../styleEngine'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
 import { themeDefault } from '@gild-ui/core/theme'
 import {
   getMenuItemAria,
@@ -36,9 +36,12 @@ import {
   type MenuItemRootStyleProps,
 } from '@gild-ui/shared/styles/MenuItem'
 import { menuItemElements } from '@gild-ui/shared/elements/MenuItem'
-import { useMenuListContext, type MenuListContextValue } from '../Menu/MenuListContext'
-import { mergeOverrides } from '#overrides'
-import type { MenuItemProps, MenuItemRole } from './MenuItem.types'
+import {
+  useMenuListContext,
+  type MenuListContextValue,
+} from '@gild-ui/react-core/Menu/MenuListContext'
+import { mergeOverrides } from '@gild-ui/react-core/style/overrides'
+import type { MenuItemProps, MenuItemRole } from '@gild-ui/react-core/MenuItem/MenuItem.types'
 import { Submenu } from './Submenu'
 import { useSubmenu } from './useSubmenu'
 
@@ -48,7 +51,7 @@ export type {
   MenuItemRole,
   MenuItemSize,
   MenuItemTextColor,
-} from './MenuItem.types'
+} from '@gild-ui/react-core/MenuItem/MenuItem.types'
 
 const MenuItemRoot = styled('li', menuItemElements.root)<MenuItemRootStyleProps>(
   menuItemBaseStyles,

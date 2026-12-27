@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode } from 'react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import { StyleSheet } from '..'
 import { ThemeProvider } from '../ThemeProvider'
-import { hostsOf, painted } from '../../vitest.react-native'
+import { hostsOf, painted } from '#root/vitest.react-native'
 import { Accordion, type AccordionProps } from './Accordion'
 import { AccordionSummary } from './AccordionSummary'
 

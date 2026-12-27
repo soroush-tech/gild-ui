@@ -3,15 +3,15 @@ import { layout, space } from '@soroush.tech/styled-system'
 import { menuListShouldForwardProp } from '@gild-ui/shared/styles/MenuList'
 import type { StyleTheme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useDefaultProps } from '../../../react/src/theme/hooks/useDefaultProps'
-import { MenuActivationContext } from '../../../react/src/Menu/MenuActivationContext'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps'
+import { MenuActivationContext } from '@gild-ui/react-core/Menu/MenuActivationContext'
 import {
   MenuListContext,
   useMenuListContext,
   type MenuListContextValue,
-} from '../../../react/src/Menu/MenuListContext'
-import type { MenuListProps } from '../../../react/src/Menu/MenuList/MenuList.types'
+} from '@gild-ui/react-core/Menu/MenuListContext'
+import type { MenuListProps } from '@gild-ui/react-core/Menu/MenuList/MenuList.types'
 
 // The phone's MenuList, over the same props as the web's: a column of rows, `role="menu"`, that gives
 // its rows their look and tells its menu of a choice. A phone has no keys to walk the rows with: a

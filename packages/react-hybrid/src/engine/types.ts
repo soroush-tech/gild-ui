@@ -1,5 +1,5 @@
 import type { Register } from '@gild-ui/core/theme'
-import type { ConfigureOptionsOf } from '@gild-ui/shared/engine/configureOptions'
+import type { ConfigureOptionsOf, ServerStyleProps } from '@gild-ui/shared/engine/configureOptions'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import type { CachePlugin, configureEngine, MotionOptions } from './styleEngine'
 
@@ -13,10 +13,15 @@ type Cache = NonNullable<Parameters<typeof configureEngine>[0]['cache']>
 export type AnimatedDriver = NonNullable<MotionOptions['animated']>
 
 /**
- * The options of `configure`: the web's (`serverTheme`, `cache`, `plugins`), and `animated`, the motion
- * driver that a phone reads and the web ignores.
+ * The options of `configure`: the web's (`serverTheme`, `cache`, `plugins`, `hasServerStyleElements`),
+ * and `animated`, the motion driver that a phone reads and the web ignores.
  */
-export type ConfigureOptions<T = Theme> = ConfigureOptionsOf<T, Cache, CachePlugin> & {
+export type ConfigureOptions<T = Theme> = ConfigureOptionsOf<
+  T,
+  Cache,
+  CachePlugin,
+  ServerStyleProps
+> & {
   /** `animated` of `@gild-ui/react-hybrid/animated`: runs the transitions and animations on a phone; ignored on the web. */
   animated?: AnimatedDriver
 }
@@ -25,16 +30,14 @@ export type ConfigureOptions<T = Theme> = ConfigureOptionsOf<T, Cache, CachePlug
  * Configures the styling, once for the whole program, in the `setup` module of the app:
  * `configure({ serverTheme: themes.light })`, on the web and on a phone. `serverTheme` is the theme of
  * anything with no provider above it; `plugins` the plugins of the style (`rtl()` is one, and works on
- * both); `animated` the motion driver of a phone. `cache` is the web's, and a phone ignores it.
+ * both); `animated` the motion driver of a phone. `cache`, `hasStyleMemo` and `hasServerStyleElements` are
+ * the web's, and a phone ignores them.
  */
 export type Configure = <T extends Theme = Theme>(
   ...args: Register extends { themes: unknown }
     ? [options: Readonly<ConfigureOptions<T>>]
     : [options?: Readonly<ConfigureOptions<T>>]
 ) => void
-
-/** The theme as the platform's binding reads it: as it is on the web, with letter spacings in points on a phone. */
-export type PlatformTheme = <T extends Theme>(theme: T) => T
 
 /**
  * The theme the outermost provider renders while the page is served and hydrated: the theme given to

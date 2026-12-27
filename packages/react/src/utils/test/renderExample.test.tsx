@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { isValidElement } from 'react'
 import { screen } from '@testing-library/react'
-import { catalog } from '../../catalog'
+import { catalog } from '#src/catalog'
 import { renderWithTheme } from './renderWithTheme'
 import { exampleArgs, renderExample } from './renderExample'
 

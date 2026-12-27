@@ -9,7 +9,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentType,
   type ReactElement,
   type SyntheticEvent,
 } from 'react'
@@ -22,13 +21,13 @@ import {
   focusNode,
   useMenuFocusLeave,
   useMenuSurfaceKeys,
-} from '../../base'
-import { MenuLayer } from '../../base/MenuLayer'
-import { useTheme } from '../../engine/styleEngine'
-import { useDefaultProps } from '../../hooks/useDefaultProps'
-import { MenuItem } from '../../MenuItem/MenuItem'
-import { mergeOverrides } from '../../style/overrides'
-import { styled } from '../../style/styled'
+} from '#src/base'
+import { MenuLayer } from '#src/base/MenuLayer'
+import { useTheme } from '#src/engine/styleEngine'
+import { useDefaultProps } from '#src/hooks/useDefaultProps'
+import { MenuItem } from '#src/MenuItem/MenuItem'
+import { mergeOverrides } from '#src/style/overrides'
+import { styled } from '#src/style/styled'
 import { useMenuPlacement } from '../hooks/useMenuPlacement'
 import { MenuActivationContext } from '../MenuActivationContext'
 import { MenuContext, type MenuContextValue } from '../MenuContext'
@@ -37,8 +36,8 @@ import type { MenuItemValue } from '../MenuListContext'
 import { MenuListSlot } from '../MenuListSlot'
 import { MenuPaper, MenuScroll } from '../MenuPaper'
 import { contextMenuRootStyles } from './ContextMenu.styles'
-import type { ContextMenuProps } from '../../../../react/src/Menu/ContextMenu/ContextMenu.types'
-import type { MenuCloseReason } from '../../../../react/src/Menu/Menu/Menu.types'
+import type { ContextMenuProps } from '@gild-ui/react-core/Menu/ContextMenu/ContextMenu.types'
+import type { MenuCloseReason } from '@gild-ui/react-core/Menu/Menu/Menu.types'
 
 // The menu surface, under a slot of its own: `theme.components.Menu.styleOverrides.paper` styles every
 // menu's surface, `ContextMenu`'s this one's alone.
@@ -46,7 +45,7 @@ const ContextMenuPaper = styled(MenuPaper, {
   name: 'ContextMenu',
   slot: 'paper',
   label: 'ContextMenuPaper',
-})() as unknown as typeof MenuPaper
+})()
 
 // The list, under a slot of its own as the surface is: `theme.components.Menu.styleOverrides.list`
 // styles every menu's lists, `ContextMenu`'s this one's alone.
@@ -58,7 +57,7 @@ const ContextMenuList = styled(MenuListSlot, {
 
 const ContextMenuRoot = styled(BaseView, { name: 'ContextMenu', label: 'ContextMenu' })(
   contextMenuRootStyles
-) as unknown as ComponentType<Record<string, unknown>>
+)
 
 /**
  * A `MenuList` opened where it was asked for: on the web at the pointer by a right click over its

@@ -8,7 +8,7 @@ export const missing = createTheme(baseTheme, {
   background: darkTheme.background,
   border: darkTheme.border,
   skeleton: darkTheme.skeleton,
-  switch: darkTheme.switch,
+  control: darkTheme.control,
   shadow: darkTheme.shadow,
   shadows: darkTheme.shadows,
   logoFilter: darkTheme.logoFilter,

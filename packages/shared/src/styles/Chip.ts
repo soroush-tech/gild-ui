@@ -106,8 +106,14 @@ export const chipRootStyles = ({
     paddingLeft: theme.space[paddingLeft],
     paddingRight: theme.space[paddingRight],
     gap: theme.space[1],
+    // Every variant has the same thin border - a filled chip's is its fill - so a chip that turns
+    // filled when selected keeps its size.
     ...(isContained
-      ? { backgroundColor: palette.main, color: palette.contrastText, border: 'none' }
+      ? {
+          backgroundColor: palette.main,
+          color: palette.contrastText,
+          border: `${theme.borderWidths.thin} solid ${palette.main}`,
+        }
       : {
           backgroundColor: 'transparent',
           color: chipAccent(theme, color),

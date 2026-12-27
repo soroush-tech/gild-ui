@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react'
-import { call, hostProps, hostsOf, painted } from '../../react-native/vitest.react-native'
+import { call, hostProps, hostsOf, painted } from '#react-native-stand-in'
 import { pressBack, setRtl } from './phoneSystem'
 import type { OverlayTest, Rect } from './overlay.types'
 

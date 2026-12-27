@@ -1,11 +1,11 @@
-import { styled } from '../style/styled'
+import { styled } from '@gild-ui/react-core/style/styled'
 import {
   appBarShouldForwardProp,
   appBarStyles,
   appBarSystemProps,
 } from '@gild-ui/shared/styles/AppBar'
-import { Flex } from '../Flex'
-import type { AppBarProps, AppBarSize } from './AppBar.types'
+import { Flex } from '@gild-ui/react-core/Flex'
+import type { AppBarProps, AppBarSize } from '@gild-ui/react-core/AppBar/AppBar.types'
 
 type AppBarBaseProps = Omit<AppBarProps, 'size' | 'elevation'> & {
   size?: AppBarSize

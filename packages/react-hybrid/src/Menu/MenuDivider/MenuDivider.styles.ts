@@ -1,4 +1,4 @@
-import type { SharedStyleFunction, StyleTheme } from '../../engine/styleEngine'
+import type { SharedStyleFunction, StyleTheme } from '#src/engine/styleEngine'
 
 /** A `role="separator"` line between groups of rows: a hairline of the theme's light border. */
 export const menuDividerStyles: SharedStyleFunction<StyleTheme, object> = ({ theme }) => ({

@@ -25,13 +25,24 @@ type Story = StoryObj
 
 export const Default: Story = {}
 
+// Several on one page are told apart by their names, as each `nav` is a landmark.
 export const Outlined: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () => [
-        h(Pagination, { count: 10, variant: 'outlined' }),
-        h(Pagination, { count: 10, variant: 'outlined', color: 'secondary' }),
-        h(Pagination, { count: 10, variant: 'outlined', disabled: true }),
+        h(Pagination, { count: 10, variant: 'outlined', 'aria-label': 'Outlined' }),
+        h(Pagination, {
+          count: 10,
+          variant: 'outlined',
+          color: 'secondary',
+          'aria-label': 'Outlined, secondary',
+        }),
+        h(Pagination, {
+          count: 10,
+          variant: 'outlined',
+          disabled: true,
+          'aria-label': 'Outlined, disabled',
+        }),
       ]),
   }),
 }
@@ -40,8 +51,13 @@ export const Rounded: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () => [
-        h(Pagination, { count: 10, shape: 'rounded' }),
-        h(Pagination, { count: 10, variant: 'outlined', shape: 'rounded' }),
+        h(Pagination, { count: 10, shape: 'rounded', 'aria-label': 'Rounded' }),
+        h(Pagination, {
+          count: 10,
+          variant: 'outlined',
+          shape: 'rounded',
+          'aria-label': 'Rounded, outlined',
+        }),
       ]),
   }),
 }
@@ -50,7 +66,9 @@ export const Sizes: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () =>
-        (['sm', 'md', 'lg'] as const).map((size) => h(Pagination, { key: size, count: 10, size }))
+        (['sm', 'md', 'lg'] as const).map((size) =>
+          h(Pagination, { key: size, count: 10, size, 'aria-label': `Size ${size}` })
+        )
       ),
   }),
 }
@@ -59,8 +77,18 @@ export const Buttons: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () => [
-        h(Pagination, { count: 10, shouldShowFirstButton: true, shouldShowLastButton: true }),
-        h(Pagination, { count: 10, shouldHidePrevButton: true, shouldHideNextButton: true }),
+        h(Pagination, {
+          count: 10,
+          shouldShowFirstButton: true,
+          shouldShowLastButton: true,
+          'aria-label': 'With first and last',
+        }),
+        h(Pagination, {
+          count: 10,
+          shouldHidePrevButton: true,
+          shouldHideNextButton: true,
+          'aria-label': 'Without previous and next',
+        }),
       ]),
   }),
 }
@@ -69,10 +97,21 @@ export const Ranges: Story = {
   render: () => ({
     render: () =>
       h(Flex, { flexDirection: 'column', gap: 3 }, () => [
-        h(Pagination, { count: 11, defaultPage: 6, siblingCount: 0 }),
-        h(Pagination, { count: 11, defaultPage: 6 }),
-        h(Pagination, { count: 11, defaultPage: 6, siblingCount: 0, boundaryCount: 2 }),
-        h(Pagination, { count: 11, defaultPage: 6, boundaryCount: 2 }),
+        h(Pagination, { count: 11, defaultPage: 6, siblingCount: 0, 'aria-label': 'No siblings' }),
+        h(Pagination, { count: 11, defaultPage: 6, 'aria-label': 'One sibling' }),
+        h(Pagination, {
+          count: 11,
+          defaultPage: 6,
+          siblingCount: 0,
+          boundaryCount: 2,
+          'aria-label': 'No siblings, two at each end',
+        }),
+        h(Pagination, {
+          count: 11,
+          defaultPage: 6,
+          boundaryCount: 2,
+          'aria-label': 'One sibling, two at each end',
+        }),
       ]),
   }),
 }

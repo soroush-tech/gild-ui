@@ -1,2 +1,3 @@
+import '../bridge'
 export * from './Radio'
 export * from './Radio.types'

@@ -1,2 +1,2 @@
 export * from './TextInput'
-export * from './TextInput.types'
+export type * from '@gild-ui/react-core/TextInput/TextInput.types'

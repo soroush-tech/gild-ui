@@ -29,15 +29,16 @@ import {
 import type { SelectValue } from '@gild-ui/shared/props/Select'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
 import { mergeOverrides } from '../platform/overrides'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { useFormControl } from '../../../react/src/FormControl'
-import { useSelectPopover } from '../../../react/src/Select/hooks/useSelectPopover'
-import { getOptionsFromChildren } from '../../../react/src/Select/utils/getOptionsFromChildren'
-import type { SelectProps } from '../../../react/src/Select/Select.types'
-import type { MenuItemProps } from '../../../react/src/MenuItem/MenuItem.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { useFormControl } from '@gild-ui/react-core/FormControl'
+import { useSelectPopover } from '@gild-ui/react-core/Select/hooks/useSelectPopover'
+import { getOptionsFromChildren } from '@gild-ui/react-core/Select/utils/getOptionsFromChildren'
+import type { SelectProps } from '@gild-ui/react-core/Select/Select.types'
+import type { MenuItemProps } from '@gild-ui/react-core/MenuItem/MenuItem.types'
 import { Icon } from '../Icon'
 import { Popover } from '../Popover'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 // The phone's Select, over the same props as the web's: a field a finger presses - the platform
 // `Pressable`, `role="combobox"` with `aria-expanded` - showing the chosen label, and the list of its
@@ -79,7 +80,7 @@ const SelectTrigger = styled('button', {
     paddingBottom: theme.space[s.paddingBottom],
     paddingStart: theme.space[s.paddingLeft],
     paddingEnd: theme.space[s.paddingRight],
-    backgroundColor: variant === 'text' ? 'transparent' : theme.background[bg],
+    backgroundColor: variant === 'text' ? 'transparent' : getInputPaper(theme, bg),
     ...borders[variant],
     ...((variant === 'default' || variant === 'outlined') && borderRadius
       ? { borderRadius: theme.radii[borderRadius] }
@@ -192,9 +193,10 @@ export function Select({
   const { error, disabled, required, size, fullWidth } = fc
   // The field names itself by its `FormLabel` while one is rendered.
   const labelId = labelIdProp ?? fc.labelId
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const color = fc.color ?? themeDefault(theme, 'color', 'primary')
-  const bg = bgProp ?? themeDefault(theme, 'inputBg', 'terminal')
+  // None is the controls' paper (or the theme's `defaults.inputBg`), which the styles read.
+  const bg = bgProp
   const variant = variantProp ?? themeDefault(theme, 'inputVariant', 'default')
   const textColor = fc.textColor
   const tone = textColor ? theme.text[textColor] : theme.palette[color].main

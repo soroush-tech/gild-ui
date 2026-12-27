@@ -3,10 +3,10 @@ import { Flex } from '@gild-ui/react/Flex'
 import { Grid } from '@gild-ui/react/Grid'
 import { Link } from '@gild-ui/react/Link'
 import { Typography } from '@gild-ui/react/Typography'
-import { DocsNav } from 'src/common/DocsNav/DocsNav'
-import { Layout } from 'src/common/Layout'
-import { PACKAGES } from 'src/common/packages'
-import { sectionPath } from 'src/common/sectionPath'
+import { DocsNav } from '#src/common/DocsNav/DocsNav'
+import { Layout } from '#src/common/Layout'
+import { PACKAGES } from '#src/common/packages'
+import { sectionPath } from '#src/common/sectionPath'
 
 export default function Page() {
   return (

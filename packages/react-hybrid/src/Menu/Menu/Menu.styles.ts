@@ -1,4 +1,4 @@
-import type { SharedStyleObject } from '../../engine/styleEngine'
+import type { SharedStyleObject } from '#src/engine/styleEngine'
 
 /**
  * Shrink-wraps the trigger, so its box is the trigger's - the list is placed against it: an inline box

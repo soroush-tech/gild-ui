@@ -26,25 +26,29 @@ Default: `false`.
 
 ### `color`
 
-Stroke/fill color of the radio icon.
+Color of the radio icon when chosen.
 
-| Token         | Dark source                                    | Light source                                 |
-| ------------- | ---------------------------------------------- | -------------------------------------------- |
-| `"default"`   | `theme.text.secondary` (`kineticSurface[400]`) | `theme.text.secondary` (`kineticGreen[800]`) |
-| `"primary"`   | `kineticGreen[500]`                            | `kineticGreen[600]`                          |
-| `"secondary"` | `cyberCyan[500]`                               | `cyberCyan[700]`                             |
-| `"success"`   | `kineticGreen[700]`                            | `kineticGreen[700]`                          |
-| `"error"`     | `neonRed[500]`                                 | `neonRed[700]`                               |
-| `"info"`      | `cyberCyan[500]`                               | `cyberCyan[800]`                             |
-| `"warning"`   | `solarAmber[400]`                              | `solarAmber[500]`                            |
+| Token         | Dark source                  | Light source                 |
+| ------------- | ---------------------------- | ---------------------------- |
+| `"default"`   | `theme.palette.default.main` | `theme.palette.default.main` |
+| `"primary"`   | `kineticGreen[500]`          | `kineticGreen[600]`          |
+| `"secondary"` | `cyberCyan[500]`             | `cyberCyan[700]`             |
+| `"success"`   | `kineticGreen[700]`          | `kineticGreen[700]`          |
+| `"error"`     | `neonRed[500]`               | `neonRed[700]`               |
+| `"info"`      | `cyberCyan[500]`             | `cyberCyan[800]`             |
+| `"warning"`   | `solarAmber[400]`            | `solarAmber[500]`            |
 
-Default: `"default"`.
+Chosen, the ring and its dot are `theme.palette[color].main`. Unchecked, whatever the `color`, the ring is
+`theme.control.track`, the colour of every selection control that is off (3:1 on every surface of
+`lightTheme` and `darkTheme`).
+
+Default: `"default"`, or the theme's `components.Radio.defaultProps.color`.
 
 ---
 
 ### `textColor`
 
-Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the control's `color` - so a field's text color reaches the label while the radio's mark keeps its own color. Its own slot, `label`, in `theme.components.Radio`.
+Text color of the label, from `theme.text`. Default: the `textColor` of its `FormControl` or `Form`, else the text around it - so a field's text color reaches the label while the radio's mark keeps its own color. Its own slot, `label`, in `theme.components.Radio`.
 
 ---
 

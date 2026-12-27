@@ -1,4 +1,4 @@
-import { platform } from '../../test/platform'
+import { platform } from '#root/test/platform'
 import { fabMenuKeyActions, type FabMenuKeysOptions } from './fabMenuKeys'
 
 /** An element the keys may move the focus to. */

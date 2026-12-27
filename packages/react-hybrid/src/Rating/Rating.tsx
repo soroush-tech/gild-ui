@@ -29,13 +29,14 @@ import {
   select,
   type ControlRootProps,
 } from '../base'
-import { useTheme, type StyleTheme } from '../engine/styleEngine'
+import { useTheme } from '../engine/styleEngine'
 import { FormControlContext } from '../FormControl/FormControlContext'
 import { useFormControl } from '../FormControl/useFormControl'
 import { useDefaultProps } from '../hooks/useDefaultProps'
 import { Icon } from '../Icon'
 import { mergeOverrides } from '../style/overrides'
 import { styled } from '../style/styled'
+import { namesMotion } from '../style/motion'
 import { systemParsers } from '../style/systemProps'
 import {
   ratingCover,
@@ -52,7 +53,7 @@ import {
   type RatingRootProps,
   type RatingStepProps,
 } from './Rating.styles'
-import type { RatingProps } from '../../../react/src/Rating/Rating.types'
+import type { RatingProps } from '@gild-ui/react-core/Rating/Rating.types'
 
 const RatingRoot = styled(BaseInline, {
   name: 'Rating',
@@ -66,7 +67,7 @@ const RatingItem = styled(BaseInline, {
   slot: 'item',
   label: 'RatingItem',
   shouldForwardProp: createShouldForwardProp(['size', 'isActive']),
-})<RatingItemProps>(ratingItemStyles)
+})<RatingItemProps>(namesMotion, ratingItemStyles)
 
 const RatingFill = styled(BaseInline, {
   name: 'Rating',
@@ -132,7 +133,7 @@ export function Rating({
   'data-testid': dataTestid,
   ...spaceProps
 }: Readonly<RatingProps>) {
-  const theme = useTheme() as unknown as StyleTheme
+  const theme = useTheme()
   const dp = useDefaultProps('Rating')
   const isInField = useContext(FormControlContext) !== null
   const fc = useFormControl({

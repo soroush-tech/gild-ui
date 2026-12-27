@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { screen } from '@testing-library/react'
-import { renderWithTheme } from '../../utils/test/renderWithTheme'
-import { MenuItem } from '../../MenuItem'
+import { renderWithTheme } from '#src/utils/test/renderWithTheme'
+import { MenuItem } from '#src/MenuItem'
 import { ContextMenu } from './ContextMenu'
 
 // A real right-click: the browser's menu is held back, and the list lands at the pointer

@@ -5,28 +5,56 @@ import type {
   SidebarLayout,
 } from '@gild-ui/shared/props/Sidebar'
 import type { SidebarItemSize } from '@gild-ui/shared/props/SidebarItem'
-import type { SidebarRailStyleProps } from '@gild-ui/shared/styles/Sidebar'
-import { sidebarItemJustify } from '@gild-ui/shared/styles/SidebarItem'
 import {
-  alpha,
-  transition,
-  type SharedStyleFunction,
-  type SharedStyleObject,
-  type StyleTheme,
-} from '../engine/styleEngine'
+  sidebarRailMove,
+  sidebarRailWidth,
+  type SidebarRailStyleProps,
+  type SidebarRootStyleProps,
+} from '@gild-ui/shared/styles/Sidebar'
+import { sidebarItemJustify } from '@gild-ui/shared/styles/SidebarItem'
+import { alpha, transition, type SharedStyleFunction, type StyleTheme } from '../engine/styleEngine'
 import { splitLengths } from '../style/lengths'
 import { namesStates, onState } from '../style/states'
 
 /**
  * The landmark and its surface: no width of its own, so it is as wide as the rail, or the rail and the
- * panel, and its `bg` and the other Flex props cover both.
+ * panel, and its `bg` and the other Flex props cover both. On the web it is a grid of two columns, the
+ * rail's and the panel's, on the side `anchor` puts them: the rail's column swaps between the two
+ * widths and the browser moves the track (none for a user who asked for less motion), so what is laid
+ * out beside the sidebar follows it with no layout animation of a width. A phone lays the two out in a
+ * row (`flexDirection`, which the web's grid does not read).
  */
-export const sidebarRootStyles: SharedStyleObject = { minHeight: 0 }
+export const sidebarRootStyles: SharedStyleFunction<StyleTheme, SidebarRootStyleProps> = ({
+  isOpen,
+  railLayout,
+  expandedWidth,
+  collapsedWidth,
+  stackedWidth,
+  anchor,
+}) => {
+  const isStacked = railLayout === 'stacked'
+  const rail = sidebarRailWidth({ isOpen, railLayout, expandedWidth, collapsedWidth, stackedWidth })
+  return {
+    minHeight: 0,
+    web: {
+      display: 'grid',
+      ...(anchor === 'right'
+        ? { gridTemplateAreas: '"panel rail"', gridTemplateColumns: `auto ${rail}` }
+        : { gridTemplateAreas: '"rail panel"', gridTemplateColumns: `${rail} auto` }),
+      ...(!isStacked && {
+        ...transition({ property: 'grid-template-columns', ...sidebarRailMove }),
+        '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
+      }),
+    },
+  }
+}
 
 /**
- * The rail: its width swaps between the two given while it opens and closes, and the labels it has no
- * room for are clipped. The web moves the width (none for a user who asked for less motion); a phone
- * takes it at once. A stacked rail has one width, and its items in its middle.
+ * The rail: on a phone its width is one of the two given, swapped at once as it opens and closes (the
+ * platform animates the change of its frame, with the layout transition the component gives it), and
+ * the labels it has no room for are clipped. On the web it is the root's rail column, as wide as the
+ * column at every moment of its move, and clips its labels while it moves. A stacked rail has one width,
+ * and its items in its middle.
  */
 export const sidebarRailStyles: SharedStyleFunction<StyleTheme, SidebarRailStyleProps> = ({
   isOpen,
@@ -36,19 +64,13 @@ export const sidebarRailStyles: SharedStyleFunction<StyleTheme, SidebarRailStyle
   stackedWidth,
 }) => {
   if (railLayout === 'stacked') {
-    const { shared, web } = splitLengths({ width: stackedWidth })
-    return { ...shared, alignItems: 'center', web }
+    const { shared } = splitLengths({ width: stackedWidth })
+    return { alignItems: 'center', web: { gridArea: 'rail' }, native: shared }
   }
-  const { shared, web } = splitLengths({ width: isOpen ? expandedWidth : collapsedWidth })
+  const { shared } = splitLengths({ width: isOpen ? expandedWidth : collapsedWidth })
   return {
-    ...shared,
-    web: {
-      ...web,
-      overflowX: 'hidden',
-      ...transition({ property: 'width', duration: 200, easing: 'ease' }),
-      '@media (prefers-reduced-motion: reduce)': { transitionProperty: 'none' },
-    },
-    native: { overflow: 'hidden' },
+    web: { gridArea: 'rail', overflowX: 'hidden' },
+    native: { ...shared, overflow: 'hidden' },
   }
 }
 
@@ -57,14 +79,17 @@ export interface SidebarPanelStyleProps {
   isEmpty: boolean
 }
 
-/** The panel: a column beside the rail, which takes no room while no item shows its content in it. */
+/**
+ * The panel: a column beside the rail (the root's panel column on the web), which takes no room while no
+ * item shows its content in it.
+ */
 export const sidebarPanelStyles: SharedStyleFunction<StyleTheme, SidebarPanelStyleProps> = ({
   isEmpty,
 }) => ({
   flexDirection: 'column',
   minHeight: 0,
   ...(isEmpty && { display: 'none' }),
-  web: { overflow: 'auto' },
+  web: { gridArea: 'panel', overflow: 'auto' },
   native: { overflow: 'hidden' },
 })
 

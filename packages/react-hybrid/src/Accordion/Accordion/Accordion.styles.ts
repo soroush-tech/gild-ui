@@ -1,6 +1,6 @@
 import { themeDefault } from '@gild-ui/core/theme'
 import type { AccordionOwnProps } from '@gild-ui/shared/props/Accordion'
-import type { SharedStyleFunction, StyleTheme } from '../../engine/styleEngine'
+import type { SharedStyleFunction, StyleTheme } from '#src/engine/styleEngine'
 import type { AccordionJoint } from '../AccordionContext'
 
 /** What the style of the root reads. */

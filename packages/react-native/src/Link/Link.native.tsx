@@ -1,9 +1,9 @@
 import { Linking } from 'react-native'
 import { themeDefault } from '@gild-ui/core/theme'
-import { styled } from '../../../react/src/style/styled'
-import { useTheme } from '../../../react/src/styleEngine'
-import { Typography } from '../../../react/src/Typography'
-import type { LinkProps } from '../../../react/src/Link/Link.types'
+import { styled } from '@gild-ui/react-core/style/styled'
+import { useTheme } from '@gild-ui/react-core/styleEngine'
+import { Typography } from '@gild-ui/react-core/Typography'
+import type { LinkProps } from '@gild-ui/react-core/Link/Link.types'
 
 // The phone's Link, over the same props as the web's: a text, a link to the screen reader, that opens
 // its `href` in the system (`Linking.openURL`) on a press. An app's own navigation takes the press in
