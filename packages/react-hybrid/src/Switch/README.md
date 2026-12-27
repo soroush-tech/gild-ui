@@ -18,7 +18,8 @@ a transform and a transition. Inside a [`FormControl`](../FormControl/README.md)
 `disabled`, `size`, `color` and `textColor`. `style`, `className` and the style props go to the root;
 `aria-*` and `data-*` to the element with the role.
 
-On both platforms the thumb sits at the start of a track laid out in a row, the pill of an `outside` track
+On both platforms the thumb sits at the start of a track laid out in a row (a `rounded` track and thumb
+take the theme's radius, kept under half of each side: by CSS `min()` on the web, in pixels on a phone), the pill of an `outside` track
 is an element of its own (class `sw-pill`, in place of the track's `::before`), the marks of `marked` are
 drawn with boxes and borders, and the thumb casts the controls' thumb shadow (`controlThumbShadowStyle`, a
 RangeInput's thumb's too): three layers of `theme.shadow.color` on the web, as `@gild-ui/react`'s, the

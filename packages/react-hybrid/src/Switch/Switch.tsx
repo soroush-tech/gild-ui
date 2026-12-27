@@ -45,6 +45,7 @@ import type { SwitchProps } from '@gild-ui/react-core/Switch/Switch.types'
 const isPart = createShouldForwardProp([
   'size',
   'variant',
+  'shape',
   'color',
   'bg',
   'hasFixedThumb',
@@ -81,8 +82,14 @@ const SwitchThumb = styled(BaseInline, {
   shouldForwardProp: isPart,
 })<SwitchPartProps>(namesMotion, switchThumbStyles, switchThumbShadow)
 
-const TrackMark = styled(BaseInline, { label: 'SwitchTrackMark', shouldForwardProp: isPart })<{
+const TrackMark = styled(BaseInline, {
+  label: 'SwitchTrackMark',
+  shouldForwardProp: (prop, isAttribute) =>
+    prop !== 'markInset' && prop !== 'markWidth' && isPart(prop, isAttribute),
+})<{
   side: 'start' | 'end'
+  markInset: number
+  markWidth: number
 }>(switchTrackMarkStyles)
 
 const SwitchLabel = styled(BaseText, {
@@ -91,9 +98,6 @@ const SwitchLabel = styled(BaseText, {
   label: 'SwitchLabel',
   shouldForwardProp: createShouldForwardProp(['textColor']),
 })<ControlLabelStyleProps>(controlLabelStyles)
-
-/** The side of a mark of the track, in pixels: the web's `0.6em` of its text. */
-const TRACK_MARK = 10
 
 /**
  * A switch: its track and thumb, on or off, and its label. On the web a label around a hidden native
@@ -112,6 +116,7 @@ export function Switch({
   textColor: textColorProp,
   size: sizeProp,
   variant: variantProp,
+  shape: shapeProp,
   marked = false,
   bg,
   edge = false,
@@ -146,6 +151,7 @@ export function Switch({
     hasFixedTrack: hasFixedTrackProp ?? dp.hasFixedTrack ?? false,
   }
   const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
+  const shape = shapeProp ?? dp.shape ?? 'pill'
   // The state a phone draws and tells; the web's input keeps its own, which its selectors draw.
   const [own, setOwn] = useState(defaultChecked ?? false)
   const isChecked = checked ?? own
@@ -154,8 +160,10 @@ export function Switch({
   const paint =
     (part: 'icon' | 'checkedIcon' | 'trackMark' | 'trackX') => (styleTheme: StyleTheme) =>
       String(switchColorsOf(styleTheme, color, bg, fixed)[part])
-  const mark = switchMetrics(size, variant).thumb * 0.6
-  const part = { size, variant, color, bg, isChecked, ...fixed }
+  const { thumb, thumbStart } = switchMetrics(size, variant)
+  // A mark is 0.6 of the thumb's side, in the thumb and on the track alike.
+  const mark = thumb * 0.6
+  const part = { size, variant, shape, color, bg, isChecked, ...fixed }
   // A phone animates the thumb's move from one end of the track to the other, a change of its frame, over
   // the web's time (none on the web, whose transform moves). Optional: an app with no motion driver sees
   // it move at once, and is not warned; nor does a user who asked for less motion.
@@ -190,6 +198,7 @@ export function Switch({
       {...fixed}
       size={size}
       variant={variant}
+      shape={shape}
       edge={edge}
       labelledBy={children == null ? fc.labelId : undefined}
       inputProps={{
@@ -208,11 +217,21 @@ export function Switch({
         {variant === 'outside' && <SwitchPill {...part} className="sw-pill" />}
         {marks.track && (
           <>
-            <TrackMark side="start" className={switchClasses.trackCheck}>
-              <CheckMark tone={paint('trackMark')} side={TRACK_MARK} />
+            <TrackMark
+              side="start"
+              markInset={thumbStart}
+              markWidth={thumb}
+              className={switchClasses.trackCheck}
+            >
+              <CheckMark tone={paint('trackMark')} side={mark} />
             </TrackMark>
-            <TrackMark side="end" className={switchClasses.trackX}>
-              <CrossMark tone={paint('trackX')} side={TRACK_MARK} />
+            <TrackMark
+              side="end"
+              markInset={thumbStart}
+              markWidth={thumb}
+              className={switchClasses.trackX}
+            >
+              <CrossMark tone={paint('trackX')} side={mark} />
             </TrackMark>
           </>
         )}

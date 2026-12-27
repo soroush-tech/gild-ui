@@ -1,6 +1,6 @@
 # Switch
 
-A switch, as in `@gild-ui/react`: a track with its thumb, on or off, and its label; a press toggles it. Its variant is `outside` (the thumb over a thinner track) or `inside` (the thumb in the track), the theme's `switchVariant` by default, in the web's sizes and colors; `marked` draws a check and a cross, in the thumb outside and on the track inside. Inside a [`FormControl`](../FormControl/README.md) it takes the field's `id`, `disabled`, `size`, `color` and `textColor`. **Client component.**
+A switch, as in `@gild-ui/react`: a track with its thumb, on or off, and its label; a press toggles it. Its variant is `outside` (the thumb over a thinner track) or `inside` (the thumb in the track), the theme's `switchVariant` by default; its `shape` is `pill` (a pill and a circle) or `rounded` (the theme's radius, kept under half of each side (on a phone, from the theme's radius as a number)), in the web's sizes and colors; `marked` draws a check and a cross, in the thumb outside and on the track inside. Inside a [`FormControl`](../FormControl/README.md) it takes the field's `id`, `disabled`, `size`, `color` and `textColor`. **Client component.**
 
 ```tsx
 import { useState } from 'react'

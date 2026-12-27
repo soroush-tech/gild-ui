@@ -127,6 +127,29 @@ describe('Switch', () => {
     ).toBe(true)
   })
 
+  it("draws a rounded switch in the theme's radius, kept under half of each side", () => {
+    renderThemed(<Switch slotProps={slots} variant="inside" shape="rounded" size="sm" />)
+    expect(platform.painted('track')).toMatchObject({ width: 32, height: 18 })
+    platform.select({
+      web: () => {
+        expect(webRules()).toMatch(/sw-track[^}]*border-radius: min\(/)
+        expect(webRules()).toMatch(/border-radius: max\(1px, calc\(min\(/)
+      },
+      native: () => {
+        expect(platform.painted('track').borderRadius).toBe(7)
+        expect(platform.painted('thumb').borderRadius).toBe(5)
+      },
+    })()
+  })
+
+  it('draws a rounded outside switch, its ring as round as its pill', () => {
+    renderThemed(<Switch slotProps={slots} shape="rounded" size="lg" />)
+    platform.select({
+      web: () => expect(webRules()).toMatch(/focus-visible\) \.sw-pill[^}]*border-radius: min\(/),
+      native: () => expect(platform.painted('thumb').borderRadius).toBe(8),
+    })()
+  })
+
   it('takes a surface for its track with `bg`, and the sizes of its variant', () => {
     renderThemed(<Switch slotProps={slots} variant="inside" size="lg" bg="paper" />)
     const { trackWidth, trackHeight } = switchMetrics('lg', 'inside')

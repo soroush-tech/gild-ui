@@ -3,14 +3,18 @@ import { themeDefault } from '@gild-ui/core/theme'
 import type {
   SwitchColor,
   SwitchEdge,
+  SwitchShape,
   SwitchSize,
   SwitchVariant,
 } from '@gild-ui/shared/props/Switch'
 import {
   SWITCH_TRACK_EDGE,
   switchColors,
+  switchCorners,
   switchMetrics,
+  switchRoundedCorners,
   type SwitchFixed,
+  type SwitchMetrics,
 } from '@gild-ui/shared/styles/Switch'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { controlThumbShadowStyle } from '../base/elevation'
@@ -32,6 +36,7 @@ import {
 export interface SwitchPartProps extends SwitchFixed {
   size: SwitchSize
   variant: SwitchVariant
+  shape?: SwitchShape
   color: SwitchColor
   bg?: keyof Theme['background']
   isChecked: boolean
@@ -42,6 +47,7 @@ export interface SwitchRootStyleProps extends SwitchFixed {
   color: SwitchColor
   size: SwitchSize
   variant: SwitchVariant
+  shape?: SwitchShape
   disabled?: boolean
   edge?: SwitchEdge
 }
@@ -81,13 +87,29 @@ const checkedTrackOf = (colors: ReturnType<typeof switchColorsOf>) => ({
   boxShadow: 'none',
 })
 
-/** The keyboard's ring of the web, round a pill. */
-const ring = (theme: StyleTheme) => ({
+/**
+ * The corners of a switch's track and thumb: a pill and a circle, or a rounded switch's, from the theme's
+ * radius - the pixels a phone draws, and the CSS the web draws (`min()` of the theme's variable).
+ */
+const cornersOf = (
+  theme: StyleTheme,
+  metrics: SwitchMetrics,
+  variant: SwitchVariant,
+  shape: SwitchShape = 'pill'
+) => {
+  if (shape === 'pill') return { track: 9999, thumb: 9999, web: undefined }
+  const radius = theme.radii[themeDefault(theme, 'borderRadius', 'md')]
+  const phone = switchRoundedCorners(Number.parseFloat(String(radius)), metrics, variant)
+  return { ...phone, web: switchCorners(String(radius), metrics, variant, shape) }
+}
+
+/** The keyboard's ring of the web, round the track's corner. */
+const ring = (theme: StyleTheme, corner: number | string = 999) => ({
   outlineWidth: 2,
   outlineStyle: 'solid' as const,
   outlineColor: theme.palette[themeDefault(theme, 'color', 'primary')].main,
   outlineOffset: 2,
-  borderRadius: 999,
+  borderRadius: corner,
 })
 
 /**
@@ -99,13 +121,17 @@ export const switchRootStyles: RootStyle = ({
   color,
   size,
   variant,
+  shape,
   disabled,
   edge,
   hasFixedThumb,
   hasFixedTrack,
 }) => {
   const colors = switchColorsOf(theme, color, undefined, { hasFixedThumb, hasFixedTrack })
-  const translate = switchMetrics(size, variant).translate
+  const metrics = switchMetrics(size, variant)
+  const { translate } = metrics
+  const corners = cornersOf(theme, metrics, variant, shape)
+  const trackRadius = corners.web?.track ?? corners.track
   return {
     flexDirection: 'row',
     alignItems: 'center',
@@ -128,11 +154,11 @@ export const switchRootStyles: RootStyle = ({
       ...(variant === 'outside'
         ? {
             '& input:checked ~ .sw-track > .sw-pill': checkedTrackOf(colors),
-            '&:has(input:focus-visible) .sw-pill': ring(theme),
+            '&:has(input:focus-visible) .sw-pill': ring(theme, trackRadius),
           }
         : {
             '& input:checked ~ .sw-track': checkedTrackOf(colors),
-            '&:has(input:focus-visible) .sw-track': ring(theme),
+            '&:has(input:focus-visible) .sw-track': ring(theme, trackRadius),
           }),
       '& input:checked ~ .sw-track .sw-thumb': {
         transform: dir({ ltr: `translateX(${translate}px)`, rtl: `translateX(-${translate}px)` }),
@@ -163,12 +189,15 @@ export const switchTrackStyles: PartStyle = ({
   theme,
   size,
   variant,
+  shape,
   color,
   bg,
   isChecked,
   ...fixed
 }) => {
-  const { trackWidth, trackHeight, thumb } = switchMetrics(size, variant)
+  const metrics = switchMetrics(size, variant)
+  const { trackWidth, trackHeight, thumb } = metrics
+  const corners = cornersOf(theme, metrics, variant, shape)
   const colors = switchColorsOf(theme, color, bg, fixed)
   const layout = {
     display: 'flex',
@@ -185,7 +214,7 @@ export const switchTrackStyles: PartStyle = ({
   return {
     ...layout,
     height: trackHeight,
-    borderRadius: 9999,
+    borderRadius: corners.track,
     backgroundColor: colors.track,
     ...colorFade(variant),
     native: {
@@ -193,7 +222,7 @@ export const switchTrackStyles: PartStyle = ({
       ...edge.native,
       ...(isChecked && { backgroundColor: colors.checkedTrack }),
     },
-    web: edge.web,
+    web: { ...edge.web, ...(corners.web && { borderRadius: corners.web.track }) },
   }
 }
 
@@ -202,12 +231,15 @@ export const switchPillStyles: PartStyle = ({
   theme,
   size,
   variant,
+  shape,
   color,
   bg,
   isChecked,
   ...fixed
 }) => {
-  const { trackHeight, thumb } = switchMetrics(size, variant)
+  const metrics = switchMetrics(size, variant)
+  const { trackHeight, thumb } = metrics
+  const corners = cornersOf(theme, metrics, variant, shape)
   const colors = switchColorsOf(theme, color, bg, fixed)
   const edge = trackEdge(colors, isChecked)
   return {
@@ -217,11 +249,11 @@ export const switchPillStyles: PartStyle = ({
     right: 0,
     top: (thumb - trackHeight) / 2,
     height: trackHeight,
-    borderRadius: 9999,
+    borderRadius: corners.track,
     backgroundColor: colors.track,
     ...colorFade(variant),
     native: { ...edge.native, ...(isChecked && { backgroundColor: colors.checkedTrack }) },
-    web: edge.web,
+    web: { ...edge.web, ...(corners.web && { borderRadius: corners.web.track }) },
   }
 }
 
@@ -230,12 +262,15 @@ export const switchThumbStyles: PartStyle = ({
   theme,
   size,
   variant,
+  shape,
   color,
   bg,
   isChecked,
   ...fixed
 }) => {
-  const { thumb, thumbStart } = switchMetrics(size, variant)
+  const metrics = switchMetrics(size, variant)
+  const { thumb, thumbStart } = metrics
+  const corners = cornersOf(theme, metrics, variant, shape)
   const colors = switchColorsOf(theme, color, bg, fixed)
   const time = duration(variant)
   // A phone's inside track lays the thumb out inside its edge: the thumb keeps its place from the
@@ -250,7 +285,7 @@ export const switchThumbStyles: PartStyle = ({
     height: thumb,
     marginInlineStart: thumbStart,
     marginInlineEnd: thumbStart,
-    borderRadius: 9999,
+    borderRadius: corners.thumb,
     backgroundColor: colors.thumb,
     alignItems: 'center',
     justifyContent: 'center',
@@ -265,6 +300,7 @@ export const switchThumbStyles: PartStyle = ({
     },
     web: {
       overflow: 'hidden',
+      ...(corners.web && { borderRadius: corners.web.thumb }),
       ...transitions([
         transition({ property: 'transform', duration: time, easing: 'ease' }),
         transition({ property: 'background-color', duration: time, easing: 'ease' }),
@@ -276,15 +312,22 @@ export const switchThumbStyles: PartStyle = ({
 /** The thumb's shadow, a RangeInput's thumb's too. */
 export const switchThumbShadow: PartStyle = ({ theme }) => controlThumbShadowStyle(theme)
 
-/** A mark of an inside track, at its start or its end, centred across it. */
-export const switchTrackMarkStyles: SharedStyleFunction<StyleTheme, { side: 'start' | 'end' }> = ({
-  side,
-}) => ({
+/**
+ * A mark of an inside track, at its start or its end, centred across it and in the half of the track the
+ * thumb leaves.
+ */
+export const switchTrackMarkStyles: SharedStyleFunction<
+  StyleTheme,
+  { side: 'start' | 'end'; markInset: number; markWidth: number }
+> = ({ side, markInset, markWidth }) => ({
   display: 'flex',
   position: 'absolute',
   top: 0,
   bottom: 0,
+  // The half of the track the thumb leaves: the mark centred in it.
+  width: markWidth,
+  alignItems: 'center',
   justifyContent: 'center',
   pointerEvents: 'none',
-  ...(side === 'start' ? { insetInlineStart: 8 } : { insetInlineEnd: 8 }),
+  ...(side === 'start' ? { insetInlineStart: markInset } : { insetInlineEnd: markInset }),
 })

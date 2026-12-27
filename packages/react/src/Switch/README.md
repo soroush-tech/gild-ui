@@ -115,9 +115,28 @@ Placement model for the thumb.
 | `"outside"` | Thumb overflows the track vertically; 4px root padding; 0.15s. |
 | `"inside"`  | Thumb contained within the track; no root padding; 0.3s.       |
 
-The `size` prop works for both variants. Use `marked` to add ✓/✕ indicators.
+The `size` prop works for both variants, and `shape` for both. Use `marked` to add ✓/✕ indicators.
 
 Default: `"outside"`.
+
+---
+
+### `shape`
+
+`'pill' | 'rounded'` - the corners, with either variant.
+
+| Value       | Track and thumb                                                                                 |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `"pill"`    | A pill track and a circle thumb.                                                                |
+| `"rounded"` | The theme's radius (`defaults.borderRadius`, else `md`, 8px), kept 2px under half of each side. |
+
+A rounded track's corner is the theme's radius, at most half its height less 2px, so a small track still
+reads as no pill; an inside thumb's corner is the track's less the gap (concentric, 1px at least), an
+outside thumb's the theme's radius, at most half its side less 2px. At the base theme's `md`: inside
+tracks 7, 8 and 8px with thumbs of 5, 6 and 6px; outside tracks 4, 6 and 7px with thumbs of 7, 8 and 8px. The keyboard's
+focus ring follows the track's corner.
+
+Default: `"pill"`, or the theme's `components.Switch.defaultProps.shape`.
 
 ---
 
@@ -133,9 +152,12 @@ Applies to both variants. Follows `keyof Theme['sizes']` - the same token vocabu
 
 | Value  | `outside` track | `outside` thumb | `inside` track | `inside` thumb |
 | ------ | --------------- | --------------- | -------------- | -------------- |
-| `"sm"` | 34 × 14 px      | 20 px           | 36 × 20 px     | 16 px          |
-| `"md"` | 44 × 18 px      | 24 px           | 46 × 26 px     | 22 px          |
-| `"lg"` | 54 × 22 px      | 28 px           | 56 × 32 px     | 28 px          |
+| `"sm"` | 30 × 12 px      | 18 px           | 32 × 18 px     | 14 px          |
+| `"md"` | 40 × 16 px      | 22 px           | 40 × 22 px     | 18 px          |
+| `"lg"` | 46 × 18 px      | 24 px           | 44 × 24 px     | 20 px          |
+
+An inside thumb sits 2px from the track's edge and travels exactly its own width; the marks of an inside track are each centred in the half the thumb leaves, as big as a mark
+in the thumb.
 
 Default: `"md"`.
 

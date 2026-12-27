@@ -65,7 +65,7 @@ export const themeComponents: Record<string, { slots: string[]; ownerState?: str
   SidebarItem: { slots: ['root', 'pill'] },
   Skeleton: { slots: ['root', 'content'] },
   Snackbar: { slots: ['root', 'content', 'message', 'action'], ownerState: ['anchorOrigin', 'autoHideDuration', 'resumeHideDuration', 'layer', 'shape', 'borderRadius', 'bg', 'textColor'] },
-  Switch: { slots: ['root', 'input', 'track', 'thumb', 'label'], ownerState: ['color', 'hasFixedThumb', 'hasFixedTrack'] },
+  Switch: { slots: ['root', 'input', 'track', 'thumb', 'label'], ownerState: ['color', 'shape', 'hasFixedThumb', 'hasFixedTrack'] },
   Tab: { slots: ['root', 'label', 'icon', 'contextMenuButton', 'close'], ownerState: ['isWrapped', 'bg', 'borderRadius', 'color', 'textColor', 'size', 'selectedBg'] },
   TabPanel: { slots: ['root'], ownerState: ['shouldKeepMounted'] },
   TabScrollButton: { slots: ['root'], ownerState: ['color', 'textColor'] },

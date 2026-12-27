@@ -105,6 +105,7 @@ export { pressableFeedbackValues as pressableFeedbackTokens } from '@gild-ui/cor
 export {
   switchVariantValues as switchVariantTokens,
   switchEdgeValues as switchEdgeTokens,
+  switchShapeValues as switchShapeTokens,
 } from '@gild-ui/core/catalog/entries'
 export { textInputVariantValues as textInputVariantTokens } from '@gild-ui/core/catalog/entries'
 

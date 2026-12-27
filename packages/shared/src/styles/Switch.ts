@@ -2,7 +2,13 @@ import { transition, transitions } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
 import { controlThumbShadow } from './controlThumb'
 import { createShouldForwardProp, props } from './shouldForwardProp'
-import type { SwitchColor, SwitchEdge, SwitchSize, SwitchVariant } from '../props/Switch'
+import type {
+  SwitchColor,
+  SwitchEdge,
+  SwitchShape,
+  SwitchSize,
+  SwitchVariant,
+} from '../props/Switch'
 import type { StyleTheme, Theme } from '../theme/themes'
 
 export {
@@ -25,22 +31,50 @@ export interface SwitchMetrics {
 /** The sizes a switch has metrics for. */
 type MeasuredSize = 'sm' | 'md' | 'lg'
 
-// outside: thumb overflows track both vertically and horizontally by 2px.
+// outside: thumb overflows track both vertically and horizontally by 2px. The thumb is as tall as an
+// inside track (18, 22, 24); the track keeps the ratios to the thumb it had with the 20, 24 and 28px
+// thumbs (34×14, 44×18, 54×22), rounded to whole pixels and to even heights, so the thumb centres on a
+// whole pixel:
+//   sm: 18 × 34/20 = 30.6 → 30, 18 × 14/20 = 12.6 → 12
+//   md: 22 × 44/24 = 40.3 → 40, 22 × 18/24 = 16.5 → 16
+//   lg: 24 × 54/28 = 46.3 → 46, 24 × 22/28 = 18.9 → 18
 // Translate = trackWidth - thumbSize + 2×overflow(2px)
-//   sm: 34-20+4=18  md: 44-24+4=24  lg: 54-28+4=30
+//   sm: 30-18+4=16  md: 40-22+4=22  lg: 46-24+4=26
 const OUTSIDE: Record<MeasuredSize, SwitchMetrics> = {
-  sm: { trackWidth: 34, trackHeight: 14, thumb: 20, thumbStart: -2, translate: 18 },
-  md: { trackWidth: 44, trackHeight: 18, thumb: 24, thumbStart: -2, translate: 24 },
-  lg: { trackWidth: 54, trackHeight: 22, thumb: 28, thumbStart: -2, translate: 30 },
+  sm: { trackWidth: 30, trackHeight: 12, thumb: 18, thumbStart: -2, translate: 16 },
+  md: { trackWidth: 40, trackHeight: 16, thumb: 22, thumbStart: -2, translate: 22 },
+  lg: { trackWidth: 46, trackHeight: 18, thumb: 24, thumbStart: -2, translate: 26 },
 }
 
-// inside: thumb contained within the track.
-// Thumb = trackHeight - 2×startGap(2px). Translate = trackWidth - thumbSize - 2×startGap
-//   sm: 36-16-4=16  md: 46-22-4=20  lg: 56-28-4=24
+// inside: thumb contained within the track, 2px from its edge, and travelling exactly its own width.
+//   trackHeight                           sm: 18          md: 22          lg: 24
+//   thumb      = trackHeight - 2×gap(2px) sm: 14          md: 18          lg: 20
+//   trackWidth = 2×thumb + 2×gap          sm: 32          md: 40          lg: 44
+//   translate  = trackWidth - thumb - 4   sm: 14          md: 18          lg: 20   (= thumb)
+
+/** The height of an inside track, by size. */
+const INSIDE_HEIGHT: Record<MeasuredSize, number> = { sm: 18, md: 22, lg: 24 }
+
+// The gap between an inside thumb and the edge of its track.
+const GAP = 2
+
+const inside = (size: MeasuredSize): SwitchMetrics => {
+  const height = INSIDE_HEIGHT[size]
+  const thumb = height - 2 * GAP
+  const trackWidth = 2 * thumb + 2 * GAP
+  return {
+    trackWidth,
+    trackHeight: height,
+    thumb,
+    thumbStart: GAP,
+    translate: trackWidth - thumb - 2 * GAP,
+  }
+}
+
 const INSIDE: Record<MeasuredSize, SwitchMetrics> = {
-  sm: { trackWidth: 36, trackHeight: 20, thumb: 16, thumbStart: 2, translate: 16 },
-  md: { trackWidth: 46, trackHeight: 26, thumb: 22, thumbStart: 2, translate: 20 },
-  lg: { trackWidth: 56, trackHeight: 32, thumb: 28, thumbStart: 2, translate: 24 },
+  sm: inside('sm'),
+  md: inside('md'),
+  lg: inside('lg'),
 }
 
 // Sizes added by theme augmentation have no metrics here - fall back to md.
@@ -53,6 +87,59 @@ export const switchMetrics = (
 ): SwitchMetrics => (variant === 'outside' ? OUTSIDE : INSIDE)[knownSize(size)]
 
 const px = (value: number) => `${value}px`
+
+// ─── Corners ──────────────────────────────────────────────────────────────────
+
+// A rounded switch takes the theme's radius, as a Button and a Chip do, kept 2px under half of each side,
+// so a small track still reads as no pill and a small thumb as no circle. Inside, the thumb's corner is the
+// track's less the gap, concentric, and 1px at least.
+//   cap = side / 2 - 2px      inside track sm: 7  md: 9  lg: 10    outside track sm: 4  md: 6  lg: 7
+//                             outside thumb sm: 7  md: 9  lg: 10
+//   at the base theme's md (8px): inside track 7 / 8 / 8, thumb 5 / 6 / 6; outside track 4 / 6 / 7,
+//   thumb 7 / 8 / 8.
+const ROUNDED_INSET = 2
+const capOf = (side: number) => side / 2 - ROUNDED_INSET
+
+/** The radius a rounded switch takes: the theme's `defaults.borderRadius`, else `md`. */
+export const switchRadius = (theme: Pick<StyleTheme, 'radii' | 'defaults'>) =>
+  theme.radii[themeDefault(theme, 'borderRadius', 'md')]
+
+/**
+ * The corners of a rounded switch in pixels, for a phone, from the theme's radius as a number: the track's
+ * and the thumb's.
+ */
+export const switchRoundedCorners = (
+  radius: number,
+  { trackHeight, thumb, thumbStart }: SwitchMetrics,
+  variant: SwitchVariant
+) => {
+  const track = Math.min(radius, capOf(trackHeight))
+  return {
+    track,
+    thumb: variant === 'inside' ? Math.max(1, track - thumbStart) : Math.min(radius, capOf(thumb)),
+  }
+}
+
+/**
+ * The corners of a switch on the web: a pill and a circle, or a rounded switch's, from the theme's radius
+ * (a CSS variable) by `min()` and `max()`.
+ */
+export const switchCorners = (
+  radius: string,
+  { trackHeight, thumb, thumbStart }: SwitchMetrics,
+  variant: SwitchVariant,
+  shape: SwitchShape = 'pill'
+) => {
+  if (shape === 'pill') return { track: '999px', thumb: '50%' }
+  const track = `min(${radius}, ${px(capOf(trackHeight))})`
+  return {
+    track,
+    thumb:
+      variant === 'inside'
+        ? `max(1px, calc(${track} - ${px(thumbStart)}))`
+        : `min(${radius}, ${px(capOf(thumb))})`,
+  }
+}
 
 // ─── Classes ──────────────────────────────────────────────────────────────────
 
@@ -128,13 +215,19 @@ export const switchColors = (
 
 // ─── Track ────────────────────────────────────────────────────────────────────
 
-export const switchTrackShouldForwardProp = createShouldForwardProp(['size', 'variant', 'bg'])
+export const switchTrackShouldForwardProp = createShouldForwardProp([
+  'size',
+  'variant',
+  'shape',
+  'bg',
+])
 
 /** What the track's styles read. */
 export interface SwitchTrackStyleProps {
   theme: StyleTheme
   size: SwitchSize
   variant?: SwitchVariant
+  shape?: SwitchShape
   bg?: keyof Theme['background']
 }
 
@@ -142,12 +235,14 @@ export const switchTrackStyles = ({
   theme,
   size,
   variant = 'outside',
+  shape,
   bg = theme.defaults?.bg,
 }: SwitchTrackStyleProps) => {
   const trackBg = bg ? theme.background[bg] : theme.control.track
   // A track in a surface of its own is ringed in the `track`, inside its edge, which moves nothing.
   const edge = bg && { boxShadow: `inset 0 0 0 ${px(SWITCH_TRACK_EDGE)} ${theme.control.track}` }
   const metrics = switchMetrics(size, variant)
+  const corners = switchCorners(switchRadius(theme), metrics, variant, shape)
   if (variant === 'outside') {
     // Track element is a wrapper (height = thumbSize).
     // The visual pill lives in ::before (height = trackHeight, centered).
@@ -165,7 +260,7 @@ export const switchTrackStyles = ({
         right: 0,
         height: px(metrics.trackHeight),
         transform: 'translateY(-50%)',
-        borderRadius: '999px',
+        borderRadius: corners.track,
         backgroundColor: trackBg,
         ...edge,
         ...transition({ property: 'background-color', duration: 150, easing: 'ease' }),
@@ -173,14 +268,14 @@ export const switchTrackStyles = ({
     }
   }
 
-  // inside: track IS the full pill
+  // inside: track IS the full pill, or a square switch's rounded rectangle
   return {
     display: 'inline-block',
     position: 'relative' as const,
     flexShrink: 0,
     width: px(metrics.trackWidth),
     height: px(metrics.trackHeight),
-    borderRadius: '999px',
+    borderRadius: corners.track,
     backgroundColor: trackBg,
     ...edge,
     ...transition({ property: 'background-color', duration: 300, easing: 'ease' }),
@@ -189,16 +284,22 @@ export const switchTrackStyles = ({
 
 // ─── Thumb ────────────────────────────────────────────────────────────────────
 
-export const switchThumbShouldForwardProp = createShouldForwardProp(['size', 'variant'])
+export const switchThumbShouldForwardProp = createShouldForwardProp(['size', 'variant', 'shape'])
 
 /** What the thumb's styles read. */
 export interface SwitchThumbStyleProps {
   theme: StyleTheme
   size: SwitchSize
   variant?: SwitchVariant
+  shape?: SwitchShape
 }
 
-export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchThumbStyleProps) => {
+export const switchThumbStyles = ({
+  size,
+  variant = 'outside',
+  shape,
+  theme,
+}: SwitchThumbStyleProps) => {
   const metrics = switchMetrics(size, variant)
   const thumbSize = px(metrics.thumb)
   const duration = variant === 'inside' ? 300 : 150
@@ -210,7 +311,7 @@ export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchTh
     transform: 'translateY(-50%)',
     width: thumbSize,
     height: thumbSize,
-    borderRadius: '50%',
+    borderRadius: switchCorners(switchRadius(theme), metrics, variant, shape).thumb,
     backgroundColor: theme.control.thumb,
     boxShadow: controlThumbShadow(theme),
     ...transitions([
@@ -227,6 +328,20 @@ export const switchThumbStyles = ({ size, variant = 'outside', theme }: SwitchTh
   }
 }
 
+/** The box of a mark of an inside track: the half the thumb leaves, the mark centred in it. */
+const trackMarkBox = ({ thumb }: SwitchMetrics) => ({
+  position: 'absolute' as const,
+  top: 0,
+  bottom: 0,
+  width: px(thumb),
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: px(thumb),
+  lineHeight: 0,
+  pointerEvents: 'none' as const,
+})
+
 // ─── Root ─────────────────────────────────────────────────────────────────────
 
 /** What the root's styles read. */
@@ -235,6 +350,7 @@ export interface SwitchStyleProps extends SwitchFixed {
   color: SwitchColor
   size: SwitchSize
   variant?: SwitchVariant
+  shape?: SwitchShape
   disabled?: boolean
   edge?: SwitchEdge
 }
@@ -246,6 +362,7 @@ export const switchShouldForwardProp = createShouldForwardProp([
   'hasFixedTrack',
   'size',
   'variant',
+  'shape',
   'disabled',
   'edge',
 ])
@@ -254,6 +371,7 @@ export const switchBaseStyles = ({
   disabled,
   size,
   variant = 'outside',
+  shape,
   theme,
   color,
   hasFixedThumb,
@@ -261,7 +379,10 @@ export const switchBaseStyles = ({
 }: SwitchStyleProps) => {
   const focusRing = theme.palette[themeDefault(theme, 'color', 'primary')].main
   const colors = switchColors(theme, color, undefined, { hasFixedThumb, hasFixedTrack })
-  const thumbTranslate = px(switchMetrics(size, variant).translate)
+  const metrics = switchMetrics(size, variant)
+  const thumbTranslate = px(metrics.translate)
+  // The focus ring follows the track's corner.
+  const ringCorner = switchCorners(switchRadius(theme), metrics, variant, shape).track
   const gap = theme?.space?.[1]
 
   return {
@@ -288,7 +409,7 @@ export const switchBaseStyles = ({
           '&:has(input:focus-visible) .sw-track::before': {
             outline: `2px solid ${focusRing}`,
             outlineOffset: '2px',
-            borderRadius: '999px',
+            borderRadius: ringCorner,
           },
         }
       : {
@@ -299,7 +420,7 @@ export const switchBaseStyles = ({
           '&:has(input:focus-visible) .sw-track': {
             outline: `2px solid ${focusRing}`,
             outlineOffset: '2px',
-            borderRadius: '999px',
+            borderRadius: ringCorner,
           },
         }),
     '& input:checked ~ .sw-track .sw-thumb': {
@@ -310,22 +431,16 @@ export const switchBaseStyles = ({
     '& input:checked ~ .sw-track .sw-icon': { display: 'none' },
     '& .sw-track .sw-icon': { color: colors.icon, lineHeight: 0 },
     '& .sw-track .sw-checked-icon': { color: colors.checkedIcon, lineHeight: 0 },
+    // The marks of an inside track, each centred in the half the thumb leaves, a thumb wide, and as big
+    // as a mark in the thumb (0.6em of the thumb's side).
     '& .sw-track .sw-track-check': {
-      position: 'absolute' as const,
-      left: '8px',
-      top: '50%',
-      transform: 'translateY(-50%)',
-      lineHeight: 0,
-      pointerEvents: 'none' as const,
+      ...trackMarkBox(metrics),
+      left: px(metrics.thumbStart),
       color: colors.trackMark,
     },
     '& .sw-track .sw-track-x': {
-      position: 'absolute' as const,
-      right: '8px',
-      top: '50%',
-      transform: 'translateY(-50%)',
-      lineHeight: 0,
-      pointerEvents: 'none' as const,
+      ...trackMarkBox(metrics),
+      right: px(metrics.thumbStart),
       color: colors.trackX,
     },
   }

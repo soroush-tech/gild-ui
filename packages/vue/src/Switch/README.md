@@ -1,6 +1,6 @@
 # Switch
 
-A switch, as in `@gild-ui/react`: a `<label>` around a hidden `<input type="checkbox" role="switch">`, a track with its thumb, and its label. It toggles on a click, on Space and on Enter. Its variant is `outside` (the thumb over a thinner track) or `inside` (the thumb in the track), the theme's `switchVariant` by default; `marked` draws a check and a cross, in the thumb outside and on the track inside. Inside a [`FormControl`](../FormControl/README.md) it takes the field's `id`, `disabled`, `required`, `size`, `color` and `textColor`, and is described by the field's [`FormHelperText`](../FormHelperText/README.md) while one is rendered. **Server-renderable.**
+A switch, as in `@gild-ui/react`: a `<label>` around a hidden `<input type="checkbox" role="switch">`, a track with its thumb, and its label. It toggles on a click, on Space and on Enter. Its variant is `outside` (the thumb over a thinner track) or `inside` (the thumb in the track), the theme's `switchVariant` by default; its `shape` is `pill` (a pill and a circle) or `rounded` (the theme's radius, kept under half of each side); `marked` draws a check and a cross, in the thumb outside and on the track inside. Inside a [`FormControl`](../FormControl/README.md) it takes the field's `id`, `disabled`, `required`, `size`, `color` and `textColor`, and is described by the field's [`FormHelperText`](../FormHelperText/README.md) while one is rendered. **Server-renderable.**
 
 ```vue
 <script setup lang="ts">

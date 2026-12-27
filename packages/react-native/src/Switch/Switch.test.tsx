@@ -52,18 +52,18 @@ describe('Switch', () => {
       paddingTop: 4,
       gap: points(darkTheme.space[1]),
     })
-    expect(painted('track')).toMatchObject({ width: 44, height: 24, justifyContent: 'flex-start' })
+    expect(painted('track')).toMatchObject({ width: 40, height: 22, justifyContent: 'flex-start' })
     expect(painted('track')).not.toHaveProperty('backgroundColor')
     expect(painted(pill()!)).toMatchObject({
       top: 3,
-      height: 18,
+      height: 16,
       borderRadius: 9999,
       // The controls' own track colour, as the shared styles draw it.
       backgroundColor: control.track,
     })
     expect(painted(pill()!)).not.toHaveProperty('borderWidth')
     expect(painted('thumb')).toMatchObject({
-      width: 24,
+      width: 22,
       marginHorizontal: -2,
       backgroundColor: darkTheme.control.thumb,
       shadowColor: darkTheme.shadow.color,
@@ -134,14 +134,26 @@ describe('Switch', () => {
     // Off, the cross in the thumb is the track's colour; on, the check is the color's contrastText.
     expect(painted(cross[0])).toMatchObject({
       backgroundColor: control.track,
-      width: 24 * 0.6 * 0.7,
+      width: 22 * 0.6 * 0.7,
     })
     press('switch')
     const check = views().findLast((view) => painted(view).borderBottomWidth === 2)!
     expect(painted(check)).toMatchObject({
       borderColor: palette.success.contrastText,
-      width: 24 * 0.6 * 0.35,
+      width: 22 * 0.6 * 0.35,
     })
+  })
+
+  it("draws a rounded switch in the theme's radius, kept under half of each side", () => {
+    renderThemed(<Switch shape="rounded" variant="inside" size="sm" slotProps={parts} />)
+    expect(painted('track')).toMatchObject({ width: 32, height: 18, borderRadius: 7 })
+    expect(painted('thumb').borderRadius).toBe(5)
+  })
+
+  it('draws a rounded outside switch, its pill and its thumb', () => {
+    renderThemed(<Switch shape="rounded" size="lg" slotProps={parts} />)
+    expect(painted(pill()!).borderRadius).toBe(7)
+    expect(painted('thumb').borderRadius).toBe(8)
   })
 
   it('draws an inside track as the pill, its marks on it, the variant of the theme', () => {
@@ -149,8 +161,8 @@ describe('Switch', () => {
     renderThemed(<Switch data-testid="switch" marked size="sm" slotProps={parts} />, theme)
     expect(painted('switch')).not.toHaveProperty('paddingLeft')
     expect(painted('track')).toMatchObject({
-      width: 36,
-      height: 20,
+      width: 32,
+      height: 18,
       borderRadius: 9999,
       backgroundColor: darkTheme.background.paper,
       // A surface of its own is edged in the track colour, so it reads on the same surface.
@@ -159,10 +171,11 @@ describe('Switch', () => {
     })
     expect(pill()).toBeUndefined()
     // Laid out inside the edge, the thumb keeps its place from the outer edge.
-    expect(painted('thumb')).toMatchObject({ width: 16, marginHorizontal: 1 })
+    expect(painted('thumb')).toMatchObject({ width: 14, marginHorizontal: 1 })
     const [start, end] = marksOf()
-    expect(painted(start)).toMatchObject({ start: 8 })
-    expect(painted(end)).toMatchObject({ end: 8 })
+    // Each in the half the thumb leaves: a thumb wide, from the gap.
+    expect(painted(start)).toMatchObject({ start: 2, width: 14, alignItems: 'center' })
+    expect(painted(end)).toMatchObject({ end: 2, width: 14 })
     // No color: `default`, checked in its pair as any color.
     press('switch')
     expect(painted('track').backgroundColor).toBe(palette.default.dark)
@@ -235,7 +248,7 @@ describe('Switch', () => {
     expect(hostProps('switch').disabled).toBe(true)
     expect(hostProps('switch')['aria-labelledby']).toBe('wifi-label')
     expect(painted('switch').opacity).toBe(0.5)
-    expect(painted('track').width).toBe(54)
+    expect(painted('track').width).toBe(46)
     // Off, the group's thumb whatever the color.
     expect(painted('thumb').backgroundColor).toBe(darkTheme.control.thumb)
     expect(hostProps('named')['aria-labelledby']).toBe('own')

@@ -2,6 +2,7 @@ import {
   backgroundTokens,
   switchColorTokens,
   switchEdgeTokens,
+  switchShapeTokens,
   switchSizeTokens,
   switchVariantTokens,
 } from './storiesOptions'
@@ -16,6 +17,7 @@ export const switchControls: string[] = [
   'bg',
   'size',
   'variant',
+  'shape',
   'marked',
   'edge',
   'children',
@@ -73,6 +75,13 @@ export const switchArgTypes = {
     description:
       '`"outside"` - thumb overflows the track vertically. `"inside"` - thumb is contained within the track. The `size` prop works for both.',
     table: { category: 'Visual', defaultValue: { summary: 'outside' } },
+  },
+  shape: {
+    control: { type: 'inline-radio' },
+    options: switchShapeTokens,
+    description:
+      '`"pill"` - a pill track and a circle thumb. `"rounded"` - the theme\'s radius (`defaults.borderRadius`, else `md`) on the track and the thumb, kept under half of each side. Works with either variant.',
+    table: { category: 'Visual', defaultValue: { summary: 'pill' } },
   },
   marked: {
     control: 'boolean',

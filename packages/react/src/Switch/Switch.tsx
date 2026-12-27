@@ -100,6 +100,7 @@ export function Switch({
   textColor: textColorProp,
   size: sizeProp,
   variant: variantProp,
+  shape: shapeProp,
   marked = false,
   bg,
   edge = false,
@@ -133,6 +134,7 @@ export function Switch({
   const color = colorProp ?? fc.color ?? dp.color ?? 'default'
   const hasFixedThumb = hasFixedThumbProp ?? dp.hasFixedThumb ?? false
   const hasFixedTrack = hasFixedTrackProp ?? dp.hasFixedTrack ?? false
+  const shape = shapeProp ?? dp.shape ?? 'pill'
   const describedBy = ariaDescribedby ?? fc['aria-describedby']
   const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
   // outside + marked: inject default SVG mark icons unless the caller overrides them.
@@ -154,6 +156,7 @@ export function Switch({
       hasFixedTrack={hasFixedTrack}
       size={size}
       variant={variant}
+      shape={shape}
       disabled={disabled}
       edge={edge}
       {...mergeOverrides(slotProps?.root, { style, className })}
@@ -177,6 +180,7 @@ export function Switch({
         {...mergeOverrides({ className: switchClasses.track }, slotProps?.track)}
         size={size}
         variant={variant}
+        shape={shape}
         bg={bg}
       >
         {marks.track && (
@@ -193,6 +197,7 @@ export function Switch({
           {...mergeOverrides({ className: switchClasses.thumb }, slotProps?.thumb)}
           size={size}
           variant={variant}
+          shape={shape}
         >
           {effectiveIcon != null && <span className={switchClasses.icon}>{effectiveIcon}</span>}
           {effectiveCheckedIcon != null && (

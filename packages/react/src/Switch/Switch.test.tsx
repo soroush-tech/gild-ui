@@ -241,35 +241,35 @@ describe('Switch', () => {
   describe('size', () => {
     // outside: track element is a wrapper (height = thumbSize).
     // The visual pill lives in ::before (height = trackHeight).
-    it('outside sm - track wrapper is 34×20px', () => {
+    it('outside sm - track wrapper is 30×18px', () => {
       const { container } = renderWithTheme(<Switch size="sm" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '34px', height: '20px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '30px', height: '18px' })
     })
 
-    it('outside md - track wrapper is 44×24px', () => {
+    it('outside md - track wrapper is 40×22px', () => {
       const { container } = renderWithTheme(<Switch size="md" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '44px', height: '24px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '40px', height: '22px' })
     })
 
-    it('outside lg - track wrapper is 54×28px', () => {
+    it('outside lg - track wrapper is 46×24px', () => {
       const { container } = renderWithTheme(<Switch size="lg" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '54px', height: '28px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '46px', height: '24px' })
     })
 
     // inside: track IS the full pill
-    it('inside sm - track is 36×20px', () => {
+    it('inside sm - track is 32×18px', () => {
       const { container } = renderWithTheme(<Switch variant="inside" size="sm" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '36px', height: '20px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '32px', height: '18px' })
     })
 
-    it('inside md - track is 46×26px', () => {
+    it('inside md - track is 40×22px', () => {
       const { container } = renderWithTheme(<Switch variant="inside" size="md" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '46px', height: '26px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '40px', height: '22px' })
     })
 
-    it('inside lg - track is 56×32px', () => {
+    it('inside lg - track is 44×24px', () => {
       const { container } = renderWithTheme(<Switch variant="inside" size="lg" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '56px', height: '32px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '44px', height: '24px' })
     })
 
     it('falls back to md metrics for a size without entries', () => {
@@ -442,18 +442,18 @@ describe('Switch', () => {
   describe('variant', () => {
     it('outside - default variant', () => {
       const { container } = renderWithTheme(<Switch />)
-      // outside track wrapper height equals thumb size (OUTSIDE_THUMB.md = 24px)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ height: '24px' })
+      // outside track wrapper height equals thumb size (OUTSIDE_THUMB.md = 22px)
+      expect(container.querySelector('.sw-track')).toHaveStyle({ height: '22px' })
     })
 
     it('inside - track is the full pill', () => {
       const { container } = renderWithTheme(<Switch variant="inside" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '46px', height: '26px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '40px', height: '22px' })
     })
 
     it('size prop works for inside variant', () => {
       const { container } = renderWithTheme(<Switch variant="inside" size="sm" />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '36px', height: '20px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '32px', height: '18px' })
     })
 
     it('does not forward variant to DOM', () => {
@@ -463,6 +463,86 @@ describe('Switch', () => {
   })
 
   // ─── accessibility ────────────────────────────────────────────────────────────
+
+  describe('shape', () => {
+    it("draws a rounded switch in the theme's radius, kept under half of each side", () => {
+      // The part's own rule: its class, the label of its styled element.
+      const own = (element: Element, label: string) =>
+        getStyleRulesFor(element)
+          .filter((entry) => entry.selectorText.includes(label))
+          .map((entry) => entry.style.borderRadius)
+          .find(Boolean)
+      const inside = renderWithTheme(
+        <Switch variant="inside" shape="rounded" size="sm" aria-label="inside" />
+      )
+      expect(own(inside.container.querySelector('.sw-track')!, 'SwitchTrack')).toBe(
+        'min(var(--gild-radii-md), 7px)'
+      )
+      expect(own(inside.container.querySelector('.sw-thumb')!, 'SwitchThumb')).toBe(
+        'max(1px, calc(min(var(--gild-radii-md), 7px) - 2px))'
+      )
+      inside.unmount()
+      const outside = renderWithTheme(<Switch shape="rounded" size="lg" aria-label="outside" />)
+      expect(own(outside.container.querySelector('.sw-thumb')!, 'SwitchThumb')).toBe(
+        'min(var(--gild-radii-md), 10px)'
+      )
+    })
+
+    it.each([
+      ['sm', 32, 18, 14],
+      ['md', 40, 22, 18],
+      ['lg', 44, 24, 20],
+    ] as const)(
+      'draws an inside %s track %ipx by %ipx, pill or rounded, its thumb %ipx',
+      (size, width, height, thumb) => {
+        const { container } = renderWithTheme(
+          <>
+            <Switch variant="inside" size={size} aria-label="pill" />
+            <Switch variant="inside" shape="rounded" size={size} aria-label="rounded" />
+          </>
+        )
+        for (const track of container.querySelectorAll('.sw-track')) {
+          expect(track).toHaveStyle({ width: `${width}px`, height: `${height}px` })
+        }
+        for (const part of container.querySelectorAll('.sw-thumb')) {
+          expect(part).toHaveStyle({ width: `${thumb}px`, height: `${thumb}px` })
+        }
+      }
+    )
+  })
+
+  describe('icons of an inside switch', () => {
+    // As at every size and shape before: an icon in the thumb is centred in it, its em the thumb's side,
+    // so an icon of 0.6em is 0.6 of the thumb.
+    it.each([
+      ['sm', 14],
+      ['md', 18],
+      ['lg', 20],
+    ] as const)('centres an icon in a %s thumb of %ipx, its em the thumb', (size, side) => {
+      for (const shape of ['pill', 'rounded'] as const) {
+        const { container, unmount } = renderWithTheme(
+          <Switch
+            variant="inside"
+            shape={shape}
+            size={size}
+            icon={<svg width="0.6em" height="0.6em" aria-hidden="true" />}
+            aria-label="theme"
+          />
+        )
+        const thumb = container.querySelector('.sw-thumb')!
+        expect(thumb).toHaveStyle({
+          width: `${side}px`,
+          height: `${side}px`,
+          fontSize: `${side}px`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        })
+        expect(container.querySelector('.sw-icon svg')).toBeInTheDocument()
+        unmount()
+      }
+    })
+  })
 
   describe('accessibility', () => {
     it('has role="switch" on the input', () => {

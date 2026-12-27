@@ -43,6 +43,15 @@ export const Variants: Story = {
       <Switch color="success" variant="inside" marked>
         Inside, marked
       </Switch>
+      <Switch defaultChecked color="primary" shape="rounded">
+        Outside, rounded
+      </Switch>
+      <Switch defaultChecked color="success" variant="inside" shape="rounded">
+        Inside, rounded
+      </Switch>
+      <Switch color="success" variant="inside" shape="rounded" marked>
+        Inside, rounded, marked
+      </Switch>
     </Flex>
   ),
 }

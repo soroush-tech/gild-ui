@@ -136,6 +136,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
       const { slotProps, style, bg, edge = false, marked = false } = props
       const fc = field.value
       const variant = props.variant ?? themeDefault(theme.value, 'switchVariant', 'outside')
+      const shape = props.shape ?? defaults.value.shape ?? 'pill'
       // outside + marked: inject default SVG mark icons unless the caller overrides them.
       const marks = switchMarks(marked, variant)
       const icon = slots.icon?.() ?? (marks.thumb ? h(XMarkIcon) : undefined)
@@ -157,6 +158,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
           hasFixedTrack: props.hasFixedTrack ?? defaults.value.hasFixedTrack ?? false,
           size: fc.size,
           variant,
+          shape,
           disabled: fc.disabled,
           edge,
           // The style props, and the attributes of the root, in the order they were given.
@@ -186,6 +188,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
                 ...mergeOverrides({ className: switchClasses.track }, slotProps?.track),
                 size: fc.size,
                 variant,
+                shape,
                 bg,
               },
               () => [
@@ -196,6 +199,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
                     ...mergeOverrides({ className: switchClasses.thumb }, slotProps?.thumb),
                     size: fc.size,
                     variant,
+                    shape,
                   },
                   () =>
                     [
@@ -224,6 +228,7 @@ export const Switch = defineComponent<SwitchProps, SwitchEmits, string, SlotsTyp
         'textColor',
         'size',
         'variant',
+        'shape',
         'bg',
         'edge',
         'id',

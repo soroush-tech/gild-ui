@@ -8,6 +8,7 @@ import type {
   SwitchEdge,
   SwitchSize,
   SwitchVariant,
+  SwitchShape,
 } from '@gild-ui/shared/props/Switch'
 import {
   SWITCH_TRACK_EDGE,
@@ -16,6 +17,8 @@ import {
   type SwitchTheme,
   switchMarks,
   switchMetrics,
+  switchRoundedCorners,
+  type SwitchMetrics,
   switchShouldForwardProp,
 } from '@gild-ui/shared/styles/Switch'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
@@ -63,10 +66,24 @@ interface PartProps extends SwitchFixed {
   theme: StyleTheme
   size: SwitchSize
   variant: SwitchVariant
+  shape: SwitchShape
   color: SwitchColor
   bg?: keyof Theme['background']
   isChecked: boolean
 }
+
+/**
+ * The corners of a switch's track and thumb: a pill and a circle, or a rounded switch's, from the theme's
+ * radius (`defaults.borderRadius`, else `md`), as the web's.
+ */
+const cornersOf = ({ theme, variant, shape }: PartProps, metrics: SwitchMetrics) =>
+  shape === 'rounded'
+    ? switchRoundedCorners(
+        Number.parseFloat(String(theme.radii[themeDefault(theme, 'borderRadius', 'md')])),
+        metrics,
+        variant
+      )
+    : { track: 9999, thumb: 9999 }
 
 /** The colors of a switch - off, the controls' group; on, its palette color - on its surface or the theme's. */
 const colorsOf = ({
@@ -118,7 +135,8 @@ const SwitchRoot = styled('button', {
 const SwitchTrack = styled('div', { name: 'Switch', slot: 'track', label: 'SwitchTrack' })(
   namesMotion,
   (props: PartProps) => {
-    const { trackWidth, trackHeight, thumb } = switchMetrics(props.size, props.variant)
+    const metrics = switchMetrics(props.size, props.variant)
+    const { trackWidth, trackHeight, thumb } = metrics
     const colors = colorsOf(props)
     const layout = {
       flexDirection: 'row',
@@ -131,7 +149,7 @@ const SwitchTrack = styled('div', { name: 'Switch', slot: 'track', label: 'Switc
     return {
       ...layout,
       height: trackHeight,
-      borderRadius: 9999,
+      borderRadius: cornersOf(props, metrics).track,
       backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
       ...edgeOf(colors, props.isChecked),
       ...colorFade(props.variant),
@@ -140,7 +158,8 @@ const SwitchTrack = styled('div', { name: 'Switch', slot: 'track', label: 'Switc
 )
 
 const SwitchPill = styled('div', { label: 'SwitchPill' })(namesMotion, (props: PartProps) => {
-  const { trackHeight, thumb } = switchMetrics(props.size, props.variant)
+  const metrics = switchMetrics(props.size, props.variant)
+  const { trackHeight, thumb } = metrics
   const colors = colorsOf(props)
   return {
     position: 'absolute',
@@ -148,7 +167,7 @@ const SwitchPill = styled('div', { label: 'SwitchPill' })(namesMotion, (props: P
     right: 0,
     top: (thumb - trackHeight) / 2,
     height: trackHeight,
-    borderRadius: 9999,
+    borderRadius: cornersOf(props, metrics).track,
     backgroundColor: props.isChecked ? colors.checkedTrack : colors.track,
     ...edgeOf(colors, props.isChecked),
     ...colorFade(props.variant),
@@ -158,7 +177,8 @@ const SwitchPill = styled('div', { label: 'SwitchPill' })(namesMotion, (props: P
 const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'SwitchThumb' })(
   namesMotion,
   (props: PartProps) => {
-    const { thumb, thumbStart } = switchMetrics(props.size, props.variant)
+    const metrics = switchMetrics(props.size, props.variant)
+    const { thumb, thumbStart } = metrics
     const colors = colorsOf(props)
     // An inside track lays the thumb out inside its edge: it keeps its place from the outer edge.
     const hasEdge = props.variant === 'inside' && colors.trackEdge !== undefined
@@ -166,7 +186,7 @@ const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'Switc
       width: thumb,
       height: thumb,
       marginHorizontal: hasEdge ? thumbStart - SWITCH_TRACK_EDGE : thumbStart,
-      borderRadius: 9999,
+      borderRadius: cornersOf(props, metrics).thumb,
       backgroundColor: props.isChecked ? colors.checkedThumb : colors.thumb,
       alignItems: 'center',
       justifyContent: 'center',
@@ -179,15 +199,20 @@ const SwitchThumb = styled('div', { name: 'Switch', slot: 'thumb', label: 'Switc
   }
 )
 
-/** A mark of an inside track, at its start or its end, centered across it. */
+/**
+ * A mark of an inside track, at its start or its end, centered across it and in the half of the track the
+ * thumb leaves.
+ */
 const TrackMark = styled('div', {
   label: 'SwitchTrackMark',
-  shouldForwardProp: (prop) => prop !== 'side',
-})(({ side }: { side: 'start' | 'end' }) => ({
+  shouldForwardProp: (prop) => prop !== 'side' && prop !== 'inset' && prop !== 'width',
+})(({ side, inset, width }: { side: 'start' | 'end'; inset: number; width: number }) => ({
   position: 'absolute',
   top: 0,
   bottom: 0,
-  [side]: 8,
+  [side]: inset,
+  width,
+  alignItems: 'center',
   justifyContent: 'center',
 }))
 
@@ -197,9 +222,6 @@ const SwitchLabel = styled('span', {
   label: 'SwitchLabel',
   shouldForwardProp: controlLabelShouldForwardProp,
 })(controlLabelStyles)
-
-/** The side of a mark of the track, in points: the web's `0.6em` of its text. */
-const TRACK_MARK = 10
 
 /**
  * @description A switch: its track and thumb, on or off, and its label. Its field's state comes from
@@ -216,6 +238,7 @@ export function Switch({
   textColor: textColorProp,
   size: sizeProp,
   variant: variantProp,
+  shape: shapeProp,
   marked = false,
   bg,
   edge = false,
@@ -250,12 +273,13 @@ export function Switch({
   const hasFixedThumb = hasFixedThumbProp ?? dp.hasFixedThumb ?? false
   const hasFixedTrack = hasFixedTrackProp ?? dp.hasFixedTrack ?? false
   const variant = variantProp ?? themeDefault(theme, 'switchVariant', 'outside')
+  const shape = shapeProp ?? dp.shape ?? 'pill'
   const [checked, setChecked] = useChecked(checkedProp, defaultChecked)
   const marks = switchMarks(marked, variant)
   const colors = colorsOf({ theme, color, bg, hasFixedThumb, hasFixedTrack })
-  const { thumb } = switchMetrics(size, variant)
+  const { thumb, thumbStart } = switchMetrics(size, variant)
   const { style: _inputStyle, className: _inputClass, ...inputAttributes } = slotProps?.input ?? {}
-  const part = { size, variant, color, bg, hasFixedThumb, hasFixedTrack, isChecked: checked }
+  const part = { size, variant, shape, color, bg, hasFixedThumb, hasFixedTrack, isChecked: checked }
   // The platform animates the thumb's move from one end of the track to the other, a change of its
   // frame. Optional: an app with no motion driver sees it move at once, and is not warned.
   const isReduced = useReducedMotion()
@@ -299,11 +323,11 @@ export function Switch({
         {variant === 'outside' && <SwitchPill {...part} />}
         {marks.track && (
           <>
-            <TrackMark side="start">
-              <CheckMark tone={colors.trackMark} side={TRACK_MARK} />
+            <TrackMark side="start" inset={thumbStart} width={thumb}>
+              <CheckMark tone={colors.trackMark} side={thumb * 0.6} />
             </TrackMark>
-            <TrackMark side="end">
-              <CrossMark tone={colors.trackX} side={TRACK_MARK} />
+            <TrackMark side="end" inset={thumbStart} width={thumb}>
+              <CrossMark tone={colors.trackX} side={thumb * 0.6} />
             </TrackMark>
           </>
         )}

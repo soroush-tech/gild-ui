@@ -7,6 +7,7 @@ export type {
   SwitchSize,
   SwitchEdge,
   SwitchVariant,
+  SwitchShape,
   SwitchOwnerState,
   SwitchSlot,
   SwitchThemeConfig,

@@ -25,9 +25,9 @@ describe('Switch', () => {
     expect(thumb().children).toHaveLength(0)
     expect(label()?.textContent).toBe('Wi-Fi')
     expect(rulesOf(root())).toContain('padding-left:8px')
-    expect(rulesOf(track())).toContain('width:44px')
+    expect(rulesOf(track())).toContain('width:40px')
     expect(rulesOf(thumb())).toContain('left:-2px')
-    expect(css()).toContain('input:checked ~ .sw-track .sw-thumb{transform:translateX(24px)')
+    expect(css()).toContain('input:checked ~ .sw-track .sw-thumb{transform:translateX(22px)')
   })
 
   it('keeps its own state from defaultChecked, and tells of each toggle', async () => {
@@ -94,6 +94,14 @@ describe('Switch', () => {
     expect(thumb().children).toHaveLength(0)
     expect(rulesOf(track())).toContain('border-radius:999px')
     expect(rulesOf(root())).not.toContain('padding-left')
+  })
+
+  it("draws a rounded switch in the theme's radius, kept under half of each side", () => {
+    mountComponent(Switch, { variant: 'inside', shape: 'rounded', size: 'sm' })
+    expect(rulesOf(track())).toContain('border-radius:min(var(--gild-radii-md), 7px)')
+    expect(rulesOf(must(document.querySelector('.sw-thumb')))).toContain(
+      'border-radius:max(1px, calc(min(var(--gild-radii-md), 7px) - 2px))'
+    )
   })
 
   it("draws an unchecked track in the controls' track colour, edged in it in a surface", () => {
@@ -178,7 +186,7 @@ describe('Switch', () => {
       color: 'error',
     })
     expect(css()).toContain('background-color:var(--gild-palette-error-dark)')
-    expect(rulesOf(track())).toContain('width:54px')
+    expect(rulesOf(track())).toContain('width:46px')
     expect(rulesOf(must(label()))).toContain('color:var(--gild-text-primary)')
     document.body.innerHTML = ''
     mountThemed(() =>

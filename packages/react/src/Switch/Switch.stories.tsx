@@ -1,12 +1,16 @@
 import { useState, type ChangeEvent } from 'react'
 import type { Meta, StoryObj, Decorator } from '@storybook/react-vite'
+import { expect, userEvent, within } from 'storybook/test'
 import { m } from '../utils/test/storiesArgs'
 import { switchColorTokens } from '../utils/test/storiesOptions'
 import { switchArgTypes, switchControls } from '@gild-ui/shared/stories/Switch'
 import { Flex } from '@gild-ui/react-core/Flex'
 import { Typography } from '@gild-ui/react-core/Typography'
 import { Switch } from './Switch'
+import type { SwitchColor, SwitchVariant } from '@gild-ui/shared/props/Switch'
 import { Paper } from '../Paper'
+import { Checkbox } from '../Checkbox'
+import { Radio } from '../Radio'
 
 const SunIcon = () => (
   <svg
@@ -67,7 +71,15 @@ export const Default: Story = {
 }
 
 // The controls of `Colors`: every colour is drawn, so it has no `color` of its own.
-const colorsControls = ['hasFixedThumb', 'hasFixedTrack', 'size', 'variant', 'disabled', 'bg']
+const colorsControls = [
+  'hasFixedThumb',
+  'hasFixedTrack',
+  'size',
+  'variant',
+  'shape',
+  'disabled',
+  'bg',
+]
 
 // Each colour off and on, with the story's controls.
 const ColorRows = (args: Story['args']) => (
@@ -91,6 +103,7 @@ export const Colors: Story = {
     hasFixedTrack: false,
     size: 'md',
     variant: 'outside',
+    shape: 'pill',
     disabled: false,
   },
   parameters: { controls: { include: colorsControls } },
@@ -104,23 +117,29 @@ export const Colors: Story = {
   ),
 }
 
+// The four looks: each variant, a pill or rounded.
+const looks = (['outside', 'inside'] as const).flatMap((variant) =>
+  (['pill', 'rounded'] as const).map((shape) => ({ variant, shape, label: `${variant} ${shape}` }))
+)
+
 export const Sizes: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
-      {(['outside', 'inside'] as const).map((variant) => (
-        <Flex key={variant} flexDirection="row" gap={4} alignItems="center">
-          <Typography variant="caption" color="secondary" width="5rem" flexShrink={0} m={0}>
-            {variant}
+      {looks.map(({ variant, shape, label }) => (
+        <Flex key={label} flexDirection="row" gap={4} alignItems="center">
+          <Typography variant="caption" color="secondary" width="8rem" flexShrink={0} m={0}>
+            {label}
           </Typography>
           {(['sm', 'md', 'lg'] as const).map((size) => (
             <Flex key={size} flexDirection="column" alignItems="center" gap={1}>
               <Switch
                 variant={variant}
+                shape={shape}
                 size={size}
                 color="primary"
                 checked
                 onChange={() => {}}
-                aria-label={`${variant} ${size}`}
+                aria-label={`${label} ${size}`}
               />
               <Typography variant="caption" color="secondary" m={0}>
                 {size}
@@ -190,22 +209,36 @@ export const WithLabel: Story = {
   args: { children: 'Enable dark mode', color: 'primary' },
 }
 
+// Each variant, a pill or rounded: off and on.
 export const Variants: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
       {(['outside', 'inside'] as const).map((variant) => (
-        <Flex key={variant} flexDirection="row" alignItems="center" gap={3}>
+        <Flex key={variant} flexDirection="row" alignItems="center" gap={4}>
           <Typography variant="caption" color="secondary" width="5rem" flexShrink={0} m={0}>
             {variant}
           </Typography>
-          <Switch variant={variant} color="primary" aria-label={`${variant} off`} />
-          <Switch
-            variant={variant}
-            color="primary"
-            checked
-            onChange={() => {}}
-            aria-label={`${variant} on`}
-          />
+          {(['pill', 'rounded'] as const).map((shape) => (
+            <Flex key={shape} flexDirection="row" alignItems="center" gap={2}>
+              <Typography variant="caption" color="secondary" width="4rem" flexShrink={0} m={0}>
+                {shape}
+              </Typography>
+              <Switch
+                variant={variant}
+                shape={shape}
+                color="primary"
+                aria-label={`${variant} ${shape} off`}
+              />
+              <Switch
+                variant={variant}
+                shape={shape}
+                color="primary"
+                checked
+                onChange={() => {}}
+                aria-label={`${variant} ${shape} on`}
+              />
+            </Flex>
+          ))}
         </Flex>
       ))}
     </Flex>
@@ -215,19 +248,26 @@ export const Variants: Story = {
 export const Marked: Story = {
   render: () => (
     <Flex flexDirection="column" gap={3}>
-      {(['outside', 'inside'] as const).map((variant) => (
-        <Flex key={variant} flexDirection="row" alignItems="center" gap={3}>
-          <Typography variant="caption" color="secondary" width="5rem" flexShrink={0} m={0}>
-            {variant}
+      {looks.map(({ variant, shape, label }) => (
+        <Flex key={label} flexDirection="row" alignItems="center" gap={3}>
+          <Typography variant="caption" color="secondary" width="8rem" flexShrink={0} m={0}>
+            {label}
           </Typography>
-          <Switch variant={variant} marked color="primary" aria-label={`${variant} marked off`} />
           <Switch
             variant={variant}
+            shape={shape}
+            marked
+            color="primary"
+            aria-label={`${label} marked off`}
+          />
+          <Switch
+            variant={variant}
+            shape={shape}
             marked
             color="primary"
             checked
             onChange={() => {}}
-            aria-label={`${variant} marked on`}
+            aria-label={`${label} marked on`}
           />
         </Flex>
       ))}
@@ -235,41 +275,150 @@ export const Marked: Story = {
   ),
 }
 
+// The four looks at each size, off and on, with icons in the thumb.
 export const WithIcons: Story = {
-  decorators: [WithSwitchState],
-  render: ({ checked, onChange, ...props }) => (
+  render: () => (
     <Paper p={2}>
       <Flex flexDirection="column" gap={3}>
-        {(['sm', 'md', 'lg'] as const).map((size) => (
-          <Flex key={size} flexDirection="row" alignItems="center" gap={3}>
-            <Typography variant="caption" color="secondary" width="3rem" flexShrink={0} m={0}>
-              {size}
+        {looks.map(({ variant, shape, label }) => (
+          <Flex key={label} flexDirection="row" alignItems="center" gap={3}>
+            <Typography variant="caption" color="secondary" width="8rem" flexShrink={0} m={0}>
+              {label}
             </Typography>
-            <Switch
-              size={size}
-              variant="outside"
-              color="primary"
-              {...props}
-              checked={checked}
-              onChange={onChange}
-              icon={<MoonIcon />}
-              checkedIcon={<SunIcon />}
-              aria-label={`outside ${size} theme toggle`}
-            />
-            <Switch
-              variant="inside"
-              size={size}
-              color="primary"
-              {...props}
-              checked={checked}
-              onChange={onChange}
-              icon={<MoonIcon />}
-              checkedIcon={<SunIcon />}
-              aria-label={`inside ${size} theme toggle`}
-            />
+            {(['sm', 'md', 'lg'] as const).map((size) => (
+              <Flex key={size} flexDirection="row" alignItems="center" gap={2}>
+                {[false, true].map((isOn) => (
+                  <Switch
+                    key={String(isOn)}
+                    variant={variant}
+                    shape={shape}
+                    size={size}
+                    color="primary"
+                    checked={isOn}
+                    onChange={() => {}}
+                    icon={<MoonIcon />}
+                    checkedIcon={<SunIcon />}
+                    aria-label={`${label} ${size} theme toggle ${isOn ? 'on' : 'off'}`}
+                  />
+                ))}
+              </Flex>
+            ))}
           </Flex>
         ))}
       </Flex>
     </Paper>
   ),
+}
+
+interface CompareArgs {
+  checked: boolean
+  color: SwitchColor
+  disabled: boolean
+}
+
+// One value for every control of every row: a click on any of them turns them all, the Radio too,
+// which a click cannot uncheck on its own. Each row's controls sit on its middle line, 16px apart.
+const ComparedControls = ({ checked: initial, color, disabled }: CompareArgs) => {
+  const [checked, setChecked] = useState(initial)
+  const toggle = () => setChecked((isOn) => !isOn)
+  return (
+    <Flex flexDirection="column" gap={3}>
+      {(['sm', 'md', 'lg'] as const).map((size) => {
+        const look = { checked, size, color, disabled }
+        const switches = (variant: SwitchVariant) =>
+          looks
+            .filter((item) => item.variant === variant)
+            .map(({ shape, label }) => (
+              <Switch
+                key={label}
+                {...look}
+                variant={variant}
+                shape={shape}
+                // An outside switch pads its sides by 8px for its thumb: pulled back, so every control
+                // stands 16px from the next.
+                mx={variant === 'outside' ? -1 : 0}
+                onChange={toggle}
+                aria-label={`${label} ${size}`}
+              />
+            ))
+        // The inside switches, then the Checkbox and the Radio, then the outside switches.
+        return (
+          <Flex key={size} flexDirection="row" alignItems="center" gap={2}>
+            <Typography variant="caption" color="secondary" width="2rem" flexShrink={0} m={0}>
+              {size}
+            </Typography>
+            {switches('inside')}
+            <Checkbox {...look} onChange={toggle} aria-label={`checkbox ${size}`} />
+            <Radio
+              {...look}
+              onChange={() => {}}
+              inputProps={{ onClick: toggle }}
+              name={`compare-${size}`}
+              aria-label={`radio ${size}`}
+            />
+            {switches('outside')}
+          </Flex>
+        )
+      })}
+    </Flex>
+  )
+}
+
+// One Checkbox, one Radio and a Switch of each look at each size, sharing one value: a click on any
+// turns them all. `checked` is where they start; `color` and `disabled` apply to them all.
+export const ControlsCompare: StoryObj<CompareArgs> = {
+  name: 'Switch vs Checkbox vs Radio',
+  args: { checked: false, color: 'default', disabled: false },
+  argTypes: {
+    checked: { control: 'boolean' },
+    color: { control: { type: 'select' }, options: switchColorTokens },
+    disabled: { control: 'boolean' },
+  },
+  parameters: { controls: { include: ['checked', 'color', 'disabled'] } },
+  // A new starting value starts them over.
+  render: (args) => <ComparedControls key={String(args.checked)} {...args} />,
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement)
+    const controls = () => [
+      ...canvas.getAllByRole('checkbox'),
+      ...canvas.getAllByRole('radio'),
+      ...canvas.getAllByRole('switch'),
+    ]
+    // A press lands on the control a person sees: the label around the hidden input.
+    const press = (input: HTMLElement) => userEvent.click(input.closest('label') ?? input)
+    // From unchecked, whatever `checked` the story starts at.
+    const first = canvas.getByRole('checkbox', { name: 'checkbox sm' })
+    if (first instanceof HTMLInputElement && first.checked) await press(first)
+    await expect(controls()).toHaveLength(18)
+    await press(canvas.getByRole('switch', { name: 'inside rounded md' }))
+    for (const control of controls()) await expect(control).toBeChecked()
+    await press(canvas.getByRole('checkbox', { name: 'checkbox lg' }))
+    for (const control of controls()) await expect(control).not.toBeChecked()
+    const radio = canvas.getByRole('radio', { name: 'radio sm' })
+    await press(radio)
+    for (const control of controls()) await expect(control).toBeChecked()
+    await press(radio)
+    for (const control of controls()) await expect(control).not.toBeChecked()
+    // Checked, each is drawn in the story's color: the Checkbox's box in its main.
+    await press(radio)
+    const box = canvas.getByRole('checkbox', { name: 'checkbox md' }).closest('label')
+    // The box drawn now: the checked one, which is laid out.
+    const mark = [...(box?.querySelectorAll('svg') ?? [])].find(
+      (svg) => svg.getBoundingClientRect().width > 0
+    )
+    if (!box || !mark) throw new Error('the checkbox draws no box')
+    const probe = document.createElement('span')
+    probe.style.color = `var(--gild-palette-${args.color}-main)`
+    box.append(probe)
+    await expect(getComputedStyle(mark).color).toBe(getComputedStyle(probe).color)
+    probe.remove()
+  },
+}
+
+// The same in a color of its own, for its test: checked, each is drawn in `error`. Kept off the sidebar.
+export const ControlsCompareInError: StoryObj<CompareArgs> = {
+  ...ControlsCompare,
+  name: 'Switch vs Checkbox vs Radio, in error',
+  args: { checked: false, color: 'error', disabled: false },
+  tags: ['!dev', '!autodocs'],
 }

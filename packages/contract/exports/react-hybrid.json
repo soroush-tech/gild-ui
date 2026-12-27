@@ -622,6 +622,7 @@
         "SwitchEdge",
         "SwitchOwnerState",
         "SwitchProps",
+        "SwitchShape",
         "SwitchSize",
         "SwitchSlot",
         "SwitchThemeConfig",

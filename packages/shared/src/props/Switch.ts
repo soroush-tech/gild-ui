@@ -5,6 +5,7 @@ export type SwitchColor = keyof Theme['palette']
 export type SwitchSize = keyof Theme['sizes']
 export type SwitchEdge = 'start' | 'end' | false
 export type SwitchVariant = 'outside' | 'inside'
+export type SwitchShape = 'pill' | 'rounded'
 
 /**
  * Switch's own props: its state, its look and its field. Each platform adds the icons, the label, the
@@ -36,6 +37,11 @@ export interface SwitchOwnProps extends SpaceProps {
   textColor?: keyof Theme['text']
   size?: SwitchSize
   variant?: SwitchVariant
+  /**
+   * The corners: `'pill'`, a pill track and a circle thumb, or `'rounded'`, the theme's radius
+   * (`defaults.borderRadius`, else `md`) on both, kept under half of each side. Default: `'pill'`.
+   */
+  shape?: SwitchShape
   bg?: keyof Theme['background']
   /**
    * Shows ✓/✕ indicators.
@@ -52,6 +58,7 @@ export interface SwitchOwnProps extends SpaceProps {
 /** The defaults a theme may set for every `Switch`. */
 export interface SwitchOwnerState {
   color?: SwitchColor
+  shape?: SwitchShape
   hasFixedThumb?: boolean
   hasFixedTrack?: boolean
 }

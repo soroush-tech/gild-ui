@@ -10,6 +10,9 @@ import {
   switchEdgeStyles,
   switchMarks,
   switchMetrics,
+  switchCorners,
+  switchRadius,
+  switchRoundedCorners,
   switchShouldForwardProp,
   switchThumbShouldForwardProp,
   switchThumbStyles,
@@ -25,16 +28,18 @@ const offTrack = control.track
 describe('the styles of Switch', () => {
   it('measures each size and variant, an added size as md', () => {
     expect(switchMetrics('sm')).toEqual({
-      trackWidth: 34,
-      trackHeight: 14,
-      thumb: 20,
+      trackWidth: 30,
+      trackHeight: 12,
+      thumb: 18,
       thumbStart: -2,
-      translate: 18,
+      translate: 16,
     })
-    expect(switchMetrics('lg', 'inside')).toMatchObject({
-      trackWidth: 56,
-      thumb: 28,
-      translate: 24,
+    expect(switchMetrics('lg', 'inside')).toEqual({
+      trackWidth: 44,
+      trackHeight: 24,
+      thumb: 20,
+      thumbStart: 2,
+      translate: 20,
     })
     expect(switchMetrics('xl' as 'md', 'inside')).toEqual(switchMetrics('md', 'inside'))
   })
@@ -84,9 +89,9 @@ describe('the styles of Switch', () => {
 
   it('draws an outside track as a pill behind a wrapper of the thumb height', () => {
     const track = switchTrackStyles({ theme, size: 'md' })
-    expect(track).toMatchObject({ width: '44px', height: '24px' })
+    expect(track).toMatchObject({ width: '40px', height: '22px' })
     expect(track['&::before']).toMatchObject({
-      height: '18px',
+      height: '16px',
       backgroundColor: offTrack,
     })
     expect(track['&::before']).not.toHaveProperty('boxShadow')
@@ -102,8 +107,8 @@ describe('the styles of Switch', () => {
     expect(
       switchTrackStyles({ theme, size: 'sm', variant: 'inside', bg: 'default' })
     ).toMatchObject({
-      width: '36px',
-      height: '20px',
+      width: '32px',
+      height: '18px',
       borderRadius: '999px',
       backgroundColor: darkTheme.background.default,
       boxShadow: `inset 0 0 0 1px ${offTrack}`,
@@ -113,13 +118,13 @@ describe('the styles of Switch', () => {
   it('places the thumb at its start, in the thumb color', () => {
     expect(switchThumbStyles({ theme, size: 'md' })).toMatchObject({
       left: '-2px',
-      width: '24px',
+      width: '22px',
       backgroundColor: darkTheme.control.thumb,
       transition: 'transform 150ms ease, background-color 150ms ease',
     })
     expect(switchThumbStyles({ theme, size: 'md', variant: 'inside' })).toMatchObject({
       left: '2px',
-      width: '22px',
+      width: '18px',
       transition: 'transform 300ms ease, background-color 300ms ease',
     })
   })
@@ -166,6 +171,94 @@ describe('the styles of Switch', () => {
     })
     expect(inside['&:has(input:focus-visible) .sw-track']).toMatchObject({ borderRadius: '999px' })
     expect(switchClasses.track).toBe('sw-track')
+  })
+
+  it("draws a rounded switch in the theme's radius, kept under half of each side", () => {
+    // In pixels, for a phone, at the base theme's md (8px): the track's corner 2px under half its height
+    // at most, an inside thumb's the track's less the gap, an outside thumb's under half its side.
+    const corners = (size: 'sm' | 'md' | 'lg', variant: 'inside' | 'outside') =>
+      switchRoundedCorners(8, switchMetrics(size, variant), variant)
+    expect(corners('sm', 'inside')).toEqual({ track: 7, thumb: 5 })
+    expect(corners('md', 'inside')).toEqual({ track: 8, thumb: 6 })
+    expect(corners('lg', 'inside')).toEqual({ track: 8, thumb: 6 })
+    expect(corners('sm', 'outside')).toEqual({ track: 4, thumb: 7 })
+    expect(corners('lg', 'outside')).toEqual({ track: 7, thumb: 8 })
+    // A small radius keeps 1px on an inside thumb.
+    expect(switchRoundedCorners(1, switchMetrics('lg', 'inside'), 'inside')).toEqual({
+      track: 1,
+      thumb: 1,
+    })
+    expect(switchRadius(theme)).toBe(darkTheme.radii.md)
+    expect(switchRadius(createTheme(darkTheme, { defaults: { borderRadius: 'sm' } }))).toBe(
+      darkTheme.radii.sm
+    )
+    // On the web, the same by CSS, from the theme's variable.
+    const lgInside = switchMetrics('lg', 'inside')
+    expect(switchCorners('8px', lgInside, 'inside')).toEqual({ track: '999px', thumb: '50%' })
+    expect(switchCorners('8px', lgInside, 'inside', 'rounded')).toEqual({
+      track: 'min(8px, 10px)',
+      thumb: 'max(1px, calc(min(8px, 10px) - 2px))',
+    })
+    expect(switchCorners('8px', switchMetrics('lg'), 'outside', 'rounded')).toEqual({
+      track: 'min(8px, 7px)',
+      thumb: 'min(8px, 10px)',
+    })
+    const radius = darkTheme.radii.md
+    expect(
+      switchTrackStyles({ theme, size: 'lg', variant: 'inside', shape: 'rounded' })
+    ).toMatchObject({ width: '44px', height: '24px', borderRadius: `min(${radius}, 10px)` })
+    expect(switchTrackStyles({ theme, size: 'lg', shape: 'rounded' })['&::before']).toMatchObject({
+      borderRadius: `min(${radius}, 7px)`,
+    })
+    expect(switchThumbStyles({ theme, size: 'lg', shape: 'rounded' })).toMatchObject({
+      width: '24px',
+      borderRadius: `min(${radius}, 10px)`,
+    })
+    // The focus ring follows the track's corner.
+    const inside = switchBaseStyles({
+      theme,
+      color: 'primary',
+      size: 'md',
+      variant: 'inside',
+      shape: 'rounded',
+    })
+    expect(inside['&:has(input:focus-visible) .sw-track']).toMatchObject({
+      borderRadius: `min(${radius}, 9px)`,
+    })
+    const outside = switchBaseStyles({ theme, color: 'primary', size: 'md', shape: 'rounded' })
+    expect(outside['&:has(input:focus-visible) .sw-track::before']).toMatchObject({
+      borderRadius: `min(${radius}, 6px)`,
+    })
+  })
+
+  // An inside thumb fills its track but a 2px gap, and travels its own width.
+  it.each([
+    ['sm', 32, 18, 2, 14],
+    ['md', 40, 22, 2, 18],
+    ['lg', 44, 24, 2, 20],
+  ] as const)(
+    'measures an inside switch of %s: %ipx by %ipx, its gap %ipx, its thumb %ipx',
+    (size, width, height, gap, thumb) => {
+      expect(switchMetrics(size, 'inside')).toEqual({
+        trackWidth: width,
+        trackHeight: height,
+        thumb,
+        thumbStart: gap,
+        translate: thumb,
+      })
+    }
+  )
+
+  it('centres the marks of an inside track in the half the thumb leaves, as big as a thumb mark', () => {
+    const styles = switchBaseStyles({ theme, color: 'primary', size: 'sm', variant: 'inside' })
+    expect(styles['& .sw-track .sw-track-check']).toMatchObject({
+      left: '2px',
+      width: '14px',
+      fontSize: '14px',
+      justifyContent: 'center',
+      alignItems: 'center',
+    })
+    expect(styles['& .sw-track .sw-track-x']).toMatchObject({ right: '2px', width: '14px' })
   })
 
   it('pulls an edge switch to its edge', () => {
