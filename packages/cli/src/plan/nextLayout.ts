@@ -1,6 +1,7 @@
 // Edits the root layout of a Next.js app (`app/layout.tsx`): the theme script in its head, the style
-// registry and the providers around what its body holds, and `suppressHydrationWarning` on `<html>`.
-// Pure text work with no parser, as rootEdit.ts: a layout that is not the standard shape - one `<html>`,
+// registry and the providers around what its body holds, and `suppressHydrationWarning` on `<html>`;
+// the root route of React Router (`app/root.tsx`), which renders the document too, the same way with
+// no registry. Pure text work with no parser, as rootEdit.ts: a layout that is not the standard shape - one `<html>`,
 // one `<body>` that holds something, at most one `<head>` - is left as it is, and its lines are
 // printed for the developer to add instead.
 import { APP_PACKAGE, NEXT_PACKAGE } from '../designSystemPackage'
@@ -12,6 +13,11 @@ export interface LayoutOptions {
   providers: string
   /** The theme the page starts in, until the visitor chooses one. */
   scheme: Scheme
+  /**
+   * Whether the body is wrapped in the style registry of `@gild-ui/next` too: `false` for the root of
+   * React Router, where React puts the styles in the head as it renders the whole document.
+   */
+  withRegistry?: boolean
 }
 
 interface OpeningTag {
@@ -168,13 +174,14 @@ function addThemeScript(
  */
 export function editNextLayout(
   source: string,
-  { providers, scheme }: LayoutOptions
+  { providers, scheme, withRegistry = true }: LayoutOptions
 ): string | undefined {
   const shape = readShape(source)
   if (!shape) return undefined
   const { html, body, close, content } = shape
 
-  const hasRegistry = isImported(source, NEXT_PACKAGE) || source.includes('<StyleRegistry')
+  const hasRegistry =
+    !withRegistry || isImported(source, NEXT_PACKAGE) || source.includes('<StyleRegistry')
   const hasProviders = isImported(source, providers)
   const hasScript = source.includes('<ThemeScript')
   let edited = source

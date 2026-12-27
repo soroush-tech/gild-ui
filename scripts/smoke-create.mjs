@@ -10,14 +10,20 @@
 //    page of each, too. An SPA's HTML is the same shell on every path: its pages render in the
 //    browser. A Next.js app is served by `next start`, as it runs.
 //
-// With `--init`, it runs `init` instead, on a copy of packages/cli/fixtures/next-app (the app
-// create-next-app writes, in TypeScript), installing the packed packages, then builds the app,
-// serves it, and checks that its pages carry Gild UI's base styles and the theme script.
+// With `--init`, it runs `init` instead, on a copy of an app a framework's own tool writes, in
+// TypeScript - packages/cli/fixtures/next-app (create-next-app, the default), vike-react-app
+// (`npm create vike -- --react`, with `--framework vike`) or react-router-app (create-react-router,
+// with `--framework react-router`) - installing the packed packages, then typechecks, builds and
+// serves the app, and checks that the head of its server HTML carries Gild UI's base styles and the
+// theme script, and, but in Next.js, the styles of a Button the script adds to its home page. A second
+// run of `init` must change nothing. With `--add <name>`, it then runs `add <name>` on that app, from
+// npm, before it builds: its file and its package must be there, and a second run must change nothing.
 //
 //   node scripts/smoke-create.mjs [--lang ts|js] [--pm npm|pnpm]
 //     [--framework vike|astro|react-router|next] [--layout standalone|workspace]
 //     [--render isomorphic|spa|ssg] [--with <libraries>] [--sample-data] [--keep]
-//   node scripts/smoke-create.mjs --init [--pm npm|pnpm] [--keep]
+//   node scripts/smoke-create.mjs --init [--framework next|vike|react-router] [--add <library>]
+//     [--pm npm|pnpm] [--keep]
 //
 // In a workspace, the app is apps/web, and its scripts run from the workspace's root.
 //
@@ -53,29 +59,32 @@ const { values } = parseArgs({
   options: {
     lang: { type: 'string', default: 'ts' },
     pm: { type: 'string', default: 'npm' },
-    framework: { type: 'string', default: 'vike' },
+    framework: { type: 'string' },
     layout: { type: 'string', default: 'standalone' },
     render: { type: 'string', default: 'isomorphic' },
     with: { type: 'string', default: '' },
     'sample-data': { type: 'boolean', default: false },
     init: { type: 'boolean', default: false },
+    add: { type: 'string' },
     keep: { type: 'boolean', default: false },
   },
 })
 const { lang, pm, layout, render, with: libraries } = values
 const isInit = values.init
-// init is tried on an app of Next.js.
-const framework = isInit ? 'next' : values.framework
+// init is tried on an app of Next.js unless --framework names another.
+const framework = values.framework ?? (isInit ? 'next' : 'vike')
 const hasSampleData = values['sample-data']
 if (
   !['ts', 'js'].includes(lang) ||
   !['npm', 'pnpm'].includes(pm) ||
   !['vike', 'astro', 'react-router', 'next'].includes(framework) ||
+  (isInit && framework === 'astro') ||
   !['standalone', 'workspace'].includes(layout) ||
-  !['isomorphic', 'ssr', 'spa', 'ssg'].includes(render)
+  !['isomorphic', 'ssr', 'spa', 'ssg'].includes(render) ||
+  (values.add !== undefined && !isInit)
 ) {
   console.error(
-    '--lang is ts or js, --pm is npm or pnpm, --framework is vike, astro, react-router or next, --layout is standalone or workspace, and --render is isomorphic, ssr, spa or ssg.'
+    '--lang is ts or js, --pm is npm or pnpm, --framework is vike, astro, react-router or next (with --init: next, vike or react-router), --layout is standalone or workspace, --render is isomorphic, ssr, spa or ssg, and --add goes with --init.'
   )
   process.exit(1)
 }
@@ -83,6 +92,9 @@ const isSpa = render === 'spa'
 const isWorkspace = layout === 'workspace'
 const isAstro = framework === 'astro'
 const isNext = framework === 'next'
+// React Router's root route renders the whole document, so React puts the styles in its head, as
+// `<style data-precedence>` elements, as it does for an Astro island.
+const isReactRouterInit = isInit && framework === 'react-router'
 // An SSR app renders each page on its own server, which the build writes.
 const isServer = render === 'ssr'
 const SERVER_ENTRY = isAstro ? 'dist/server/entry.mjs' : 'dist/server/index.mjs'
@@ -99,7 +111,7 @@ const PAGES_DIR = (isAstro && !isServer) || isSpa ? 'dist' : 'dist/client'
 const STYLE_KEY = 'gild'
 /** The element that holds the base styles, by framework. */
 function baseStylesPattern() {
-  if (isAstro) {
+  if (isAstro || isReactRouterInit) {
     return new RegExp(`<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-global-`)
   }
   if (isNext) return new RegExp(`<style data-umber="${STYLE_KEY} [^"]*${STYLE_KEY}-global-`)
@@ -107,7 +119,7 @@ function baseStylesPattern() {
 }
 const BASE_STYLES = baseStylesPattern()
 const COMPONENT_STYLES =
-  isAstro || isNext
+  isAstro || isNext || isReactRouterInit
     ? new RegExp(
         `<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-(?!root-|global-)[^" ]`
       )
@@ -472,13 +484,124 @@ async function smokeCreate(cli, tarballs, designSystem) {
   await checkServedPages(appDir)
 }
 
+// The app `init` runs on, by framework: its fixture, what init writes into it, the text of its home
+// page, and - but in Next.js - the page the script adds a Button to, after the line it puts it under.
+const INIT_APPS = {
+  next: {
+    fixture: 'next-app',
+    written: ['theme/setup.ts', 'instrumentation.ts', 'instrumentation-client.ts'],
+    text: 'To get started',
+  },
+  vike: {
+    fixture: 'vike-react-app',
+    written: [
+      'theme/setup.ts',
+      'pages/+onCreateGlobalContext.ts',
+      'pages/+Wrapper.tsx',
+      'pages/+headHtmlEnd.tsx',
+    ],
+    text: 'My Vike app',
+    page: 'pages/index/+Page.tsx',
+    after: '<h1>My Vike app</h1>',
+  },
+  'react-router': {
+    fixture: 'react-router-app',
+    written: ['app/theme/setup.ts', 'app/theme/Providers.ts'],
+    text: 'Welcome to React Router!',
+    page: 'app/routes/home.tsx',
+    after: '<h1>Welcome to React Router!</h1>',
+  },
+}
+
+/** Adds Gild UI's Button to the app's home page, so the server HTML must carry a component's styles. */
+function addButton(appDir, { page, after }) {
+  const path = join(appDir, page)
+  const source = readFileSync(path, 'utf8')
+  if (!source.includes(after)) throw new Error(`${page} has no ${after}`)
+  writeFileSync(
+    path,
+    `import { Button } from '@gild-ui/react/Button'\n${source.replace(after, `${after}\n<Button>Gild UI</Button>`)}`
+  )
+}
+
 /**
- * Runs `init` with the built cli on a copy of the app create-next-app writes, installing the packed
- * packages, then builds and serves it.
+ * Starts the server of the app's build - `next start`, `react-router-serve`, or Vite's preview for
+ * Vike - and returns its address and how to stop it.
+ */
+async function startInitServer(appDir) {
+  if (framework !== 'react-router') return startServer(appDir)
+  // The bin of react-router-serve, by its own manifest: the package exports no such path.
+  const serveDir = join(appDir, 'node_modules/@react-router/serve')
+  const bin = readJson(join(serveDir, 'package.json')).bin['react-router-serve']
+  const port = 4900 + Math.floor(Math.random() * 400)
+  const server = spawn(process.execPath, [join(serveDir, bin), './build/server/index.js'], {
+    cwd: appDir,
+    env: { ...process.env, NODE_ENV: 'production', PORT: String(port) },
+    stdio: 'inherit',
+  })
+  const base = `http://localhost:${port}/`
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await fetch(base)
+      break
+    } catch (error) {
+      if (attempt === 60 || server.exitCode !== null) {
+        server.kill()
+        throw new Error(`react-router-serve did not answer: ${error}`)
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500))
+    }
+  }
+  const stop = () =>
+    new Promise((resolve) => {
+      server.once('exit', resolve)
+      server.kill()
+    })
+  return { base, stop }
+}
+
+// What `add` writes in each app of INIT_APPS, by library: the files the smoke rows check.
+const ADD_FILES = {
+  'tanstack-query': { files: ['data/queryClient.ts'], provider: 'QueryClientProvider' },
+  'redux-toolkit': { files: ['state/store.ts'], provider: 'StoreProvider' },
+  zustand: { files: ['state/counter.ts'] },
+}
+
+/** Runs `add <library> --yes` on the app init set up, then again, which must change nothing. */
+async function smokeAdd(cli, io, app, library) {
+  const appDir = io.cwd
+  const expected = ADD_FILES[library]
+  if (!expected) throw new Error(`--add takes ${Object.keys(ADD_FILES).join(', ')}`)
+  console.log(`\n$ add ${library} --yes`)
+  const code = await cli.default(['add', library, '--yes'], io, {})
+  check(code === 0, `add ${library} exits 0`)
+  // The app's code folder is the one above init's theme folder.
+  const codeFolder = app.written[0].replace(/theme\/setup\.ts$/, '')
+  for (const file of expected.files) {
+    check(existsSync(join(appDir, codeFolder, file)), `add wrote ${codeFolder}${file}`)
+  }
+  if (expected.provider) {
+    const providers = readFileSync(join(appDir, codeFolder, 'theme/Providers.ts'), 'utf8')
+    check(providers.includes(expected.provider), `add put ${expected.provider} in Providers`)
+  }
+  let againOutput = ''
+  const again = { ...io, write: (text) => (againOutput += text) }
+  check(
+    (await cli.default(['add', library, '--yes'], again, {})) === 3,
+    'add runs again, and exits 3'
+  )
+  check(againOutput.includes('add has nothing to change'), 'a second run of add changes nothing')
+}
+
+/**
+ * Runs `init` with the built cli on a copy of the app a framework's own tool writes, installing the
+ * packed packages, then typechecks, builds and serves it, and runs `init` again, which must change
+ * nothing.
  */
 async function smokeInit(cli, tarballs, designSystem) {
+  const app = INIT_APPS[framework]
   const appDir = join(workDir, APP)
-  cpSync(join(repoRoot, 'packages/cli/fixtures/next-app'), appDir, { recursive: true })
+  cpSync(join(repoRoot, 'packages/cli/fixtures', app.fixture), appDir, { recursive: true })
   // The app is pnpm's when its package.json says so: it has no lockfile yet.
   if (pm === 'pnpm') {
     writeJson(join(appDir, 'package.json'), {
@@ -493,8 +616,9 @@ async function smokeInit(cli, tarballs, designSystem) {
     // init adds Gild UI at its released version: the packed packages take its place, and the
     // overrides point the packages they depend on at theirs.
     run: (command, args, options) => {
-      if (command === pm && ['install', 'add'].includes(args[0])) {
-        const added = args.map((arg) => /^(@gild-ui\/[^@]+)@/.exec(arg)?.[1])
+      const added = args.map((arg) => /^(@gild-ui\/[^@]+)@/.exec(arg)?.[1])
+      // add installs a library from npm: only an install of Gild UI takes the packed packages.
+      if (command === pm && ['install', 'add'].includes(args[0]) && added.some(Boolean)) {
         // npm refuses an override of a package the command adds itself.
         const overrides = Object.fromEntries(
           Object.keys(tarballs)
@@ -513,34 +637,70 @@ async function smokeInit(cli, tarballs, designSystem) {
       return nodeIo.run(command, args, options)
     },
   }
-  console.log(`\n$ init --yes   (with ${pm}, in a copy of fixtures/next-app)`)
+  console.log(`\n$ init --yes   (with ${pm}, in a copy of fixtures/${app.fixture})`)
   const code = await cli.default(['init', '--yes'], io, designSystem)
   if (code !== 0) throw new Error(`init exited with ${code}`)
 
   console.log('\nChecking what init wrote:')
-  for (const file of ['theme/setup.ts', 'instrumentation.ts', 'instrumentation-client.ts']) {
+  for (const file of app.written) {
     check(existsSync(join(appDir, file)), `init wrote ${file}`)
   }
-  const layout = readFileSync(join(appDir, 'app/layout.tsx'), 'utf8')
-  check(layout.includes('<StyleRegistry>'), 'init put the style registry in the root layout')
   const manifest = readJson(join(appDir, 'package.json'))
-  check(NEXT_PACKAGE in manifest.dependencies, `the app depends on ${NEXT_PACKAGE}`)
-  // next build typechecks the app, which has no script of its own for it.
-  run(pm, ['run', 'build'], appDir)
-  console.log('\nChecking the build:')
+  check(APP_PACKAGE in manifest.dependencies, `the app depends on ${APP_PACKAGE}`)
+  if (isNext) {
+    const layout = readFileSync(join(appDir, 'app/layout.tsx'), 'utf8')
+    check(layout.includes('<StyleRegistry>'), 'init put the style registry in the root layout')
+    check(NEXT_PACKAGE in manifest.dependencies, `the app depends on ${NEXT_PACKAGE}`)
+  }
+  if (framework === 'react-router') {
+    const root = readFileSync(join(appDir, 'app/root.tsx'), 'utf8')
+    check(root.includes('<Providers>'), 'init put the providers in the root route')
+  }
+
+  console.log('\n$ init --yes, again')
+  let againOutput = ''
+  const again = { ...io, write: (text) => (againOutput += text) }
+  check((await cli.default(['init', '--yes'], again, designSystem)) === 0, 'init runs again')
   check(
-    existsSync(join(appDir, prerenderedFile('/'))),
-    `the build prerendered ${prerenderedFile('/')}`
+    againOutput.startsWith('Gild UI is already set up here: init has nothing to change.'),
+    'a second run of init changes nothing'
   )
-  const { base, stop } = await startServer(appDir)
+  if (values.add) await smokeAdd(cli, io, app, values.add)
+
+  if (app.page) addButton(appDir, app)
+  // next build typechecks the app, which has no script of its own for it.
+  if (framework === 'react-router') run(pm, ['run', 'typecheck'], appDir)
+  if (framework === 'vike') {
+    run(
+      pm,
+      pm === 'npm' ? ['exec', '--no', '--', 'tsc', '--noEmit'] : ['exec', 'tsc', '--noEmit'],
+      appDir
+    )
+  }
+  run(pm, ['run', 'build'], appDir)
+  if (isNext) {
+    console.log('\nChecking the build:')
+    check(
+      existsSync(join(appDir, prerenderedFile('/'))),
+      `the build prerendered ${prerenderedFile('/')}`
+    )
+  }
+  const { base, stop } = await startInitServer(appDir)
   try {
     console.log(`\nChecking the pages ${base} serves:`)
     const response = await fetch(base)
     const html = await response.text()
+    // Next.js's registry writes its styles as the page streams: the whole page is checked there.
+    const head = isNext ? html : html.slice(0, html.indexOf('</head>'))
+    const where = isNext ? '' : ' in its head'
     check(response.status === 200, '/ answers 200')
-    check(BASE_STYLES.test(html), "/ carries the page's base styles")
-    check(THEME_SCRIPT.test(html), '/ carries the script of the stored theme')
-    check(html.includes('To get started'), "/ has the app's own page")
+    check(BASE_STYLES.test(head), `/ carries the page's base styles${where}`)
+    check(THEME_SCRIPT.test(head), `/ carries the script of the stored theme${where}`)
+    if (app.page) {
+      check(COMPONENT_STYLES.test(head), `/ carries the Button's styles${where}`)
+      check(html.includes('>Gild UI</'), '/ has the Button')
+    }
+    check(html.includes(app.text), "/ has the app's own page")
   } finally {
     await stop()
   }
@@ -581,7 +741,7 @@ The app is kept in ${workDir}`)
     const language = lang === 'ts' ? 'TypeScript' : 'JavaScript'
     console.log(
       isInit
-        ? `\nThe app of create-next-app that init set up, with ${pm}, works.`
+        ? `\nThe app of fixtures/${INIT_APPS[framework].fixture} that init set up, with ${pm}, works.`
         : `\nThe ${framework} app in ${language} (${layout}), with ${pm}, works.`
     )
   } else {

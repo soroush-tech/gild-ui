@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -111,5 +111,116 @@ describe('the fixture app of Next.js', () => {
         `../type-tests/init-next/${path}`
       )
     }
+  })
+})
+
+/** A copy of `fixtures/<name>` in a temp folder, as a repository of its own. */
+function copyFixture(name: string): string {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), `init-${name}-`)))
+  cpSync(join(import.meta.dirname, `../fixtures/${name}`), root, { recursive: true })
+  mkdirSync(join(root, '.git'))
+  return root
+}
+
+const OPTIONS = { isConfirmed: true, isDryRun: false, scheme: undefined }
+const DESIGN_SYSTEM = { peerDependencies: { react: '^19.2.8' } }
+
+/** Lists Gild UI in the app's package.json, as the install does, so a second run finds it set up. */
+function addDesignSystem(root: string): void {
+  const path = join(root, 'package.json')
+  const packageJson = JSON.parse(readFileSync(path, 'utf8'))
+  packageJson.dependencies['@gild-ui/react'] = '^0.4.0'
+  writeFileSync(path, JSON.stringify(packageJson))
+}
+
+describe('the fixture app of vike-react', () => {
+  // init runs on a copy of fixtures/vike-react-app, the app `npm create vike -- --react` writes
+  // (less its pages that fetch data); the smoke test (--init --framework vike) builds it and checks
+  // its server HTML.
+  it('writes the theme, +onCreateGlobalContext, +Wrapper and +headHtmlEnd, and a second run changes nothing', async () => {
+    const root = copyFixture('vike-react-app')
+    const before = listAppFiles(root)
+    const { io, getOutput } = createTestIo(root)
+    expect(await runInit(OPTIONS, io, DESIGN_SYSTEM)).toBe(0)
+    const added = listAppFiles(root).filter((path) => !before.includes(path))
+    expect(added).toEqual([
+      'pages/+Wrapper.tsx',
+      'pages/+headHtmlEnd.tsx',
+      'pages/+onCreateGlobalContext.ts',
+      'theme/Providers.ts',
+      'theme/setup.ts',
+      'theme/themes.ts',
+    ])
+    const read = (path: string) => readFileSync(join(root, path), 'utf8')
+    expect(read('pages/+onCreateGlobalContext.ts')).toContain(
+      "import { setup } from '../theme/setup'"
+    )
+    expect(read('pages/+Wrapper.tsx')).toContain("import { Providers } from '../theme/Providers'")
+    expect(read('pages/+headHtmlEnd.tsx')).toContain('pageContext.pageHtmlString')
+    // The app's own files are left as they are.
+    for (const path of before) {
+      const fixture = join(import.meta.dirname, '../fixtures/vike-react-app', path)
+      expect(read(path)).toBe(readFileSync(fixture, 'utf8'))
+    }
+    expect(getOutput()).not.toContain('Still left to you')
+
+    addDesignSystem(root)
+    const again = createTestIo(root)
+    expect(await runInit(OPTIONS, again.io, DESIGN_SYSTEM)).toBe(0)
+    expect(again.getOutput()).toBe('Gild UI is already set up here: init has nothing to change.\n')
+  })
+})
+
+describe('the fixture app of Vike with its own renderer', () => {
+  it('writes the theme and +onCreateGlobalContext, and prints the lines of the render hooks it leaves', async () => {
+    const root = copyFixture('vike-app')
+    const hook = join(root, 'renderer/+onRenderHtml.tsx')
+    const hookBefore = readFileSync(hook, 'utf8')
+    const { io, getOutput } = createTestIo(root)
+    expect(await runInit(OPTIONS, io, DESIGN_SYSTEM)).toBe(0)
+    expect(listAppFiles(root)).toContain('renderer/+onCreateGlobalContext.ts')
+    expect(listAppFiles(root)).toContain('theme/Providers.ts')
+    expect(readFileSync(hook, 'utf8')).toBe(hookBefore)
+    expect(getOutput()).toContain(
+      "Still left to you:\n  - renderer/+onRenderClient.tsx, renderer/+onRenderHtml.tsx render the page with the app's own code, so init leaves them as they are."
+    )
+    expect(getOutput()).toContain("import { Providers } from '../theme/Providers'")
+  })
+})
+
+describe('the fixture app of React Router', () => {
+  // init runs on a copy of fixtures/react-router-app, create-react-router's default template (less
+  // Tailwind and its pictures); the smoke test (--init --framework react-router) builds it and checks
+  // its server HTML.
+  it('writes the theme, edits the root route, and a second run changes nothing', async () => {
+    const root = copyFixture('react-router-app')
+    const { io } = createTestIo(root)
+    expect(await runInit(OPTIONS, io, DESIGN_SYSTEM)).toBe(0)
+    expect(listAppFiles(root)).toEqual([
+      'app/app.css',
+      'app/root.tsx',
+      'app/routes.ts',
+      'app/routes/home.tsx',
+      'app/theme/Providers.ts',
+      'app/theme/setup.ts',
+      'app/theme/themes.ts',
+      'package.json',
+      'react-router.config.ts',
+      'tsconfig.json',
+      'vite.config.ts',
+    ])
+    const rootRoute = readFileSync(join(root, 'app/root.tsx'), 'utf8')
+    expect(rootRoute).toContain('import { setup } from "./theme/setup";\n\nsetup();')
+    expect(rootRoute).toContain('<html lang="en" suppressHydrationWarning>')
+    expect(rootRoute).toContain('<ThemeScript names={["light", "dark"]} defaultTheme="light" />')
+    expect(rootRoute).toContain(
+      '        <Providers>\n          {children}\n          <ScrollRestoration />\n          <Scripts />\n        </Providers>'
+    )
+    expect(rootRoute).not.toContain('StyleRegistry')
+
+    addDesignSystem(root)
+    const again = createTestIo(root)
+    expect(await runInit(OPTIONS, again.io, DESIGN_SYSTEM)).toBe(0)
+    expect(again.getOutput()).toBe('Gild UI is already set up here: init has nothing to change.\n')
   })
 })

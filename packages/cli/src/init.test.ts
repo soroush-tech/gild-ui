@@ -206,8 +206,8 @@ describe('runInit', () => {
         /^init found no React in this app/,
       ],
       [
-        { 'package.json': JSON.stringify({ dependencies: { react: '19.0.0', vike: '0.4.270' } }) },
-        /^This looks like a Vike app\. init sets up client-rendered React apps for now/,
+        { 'package.json': JSON.stringify({ dependencies: { react: '19.0.0', gatsby: '5.14.0' } }) },
+        /^This looks like a Gatsby app\. init sets up client-rendered React apps, and apps of Next\.js, Vike and React Router/,
       ],
     ]
     for (const [files, message] of cases) {
@@ -614,5 +614,68 @@ describe('runInit in an app of Next.js', () => {
       createNextApp({ dependencies: { ...NEXT_APP.dependencies, next: 'canary' } })
     )
     expect(await runInit({ ...YES, isDryRun: true }, tagged.io, DESIGN_SYSTEM)).toBe(0)
+  })
+})
+
+describe('runInit in an app of Vike or React Router', () => {
+  const app = (dependencies: Record<string, string>, files: Record<string, string> = {}) =>
+    createTestApp({
+      'package.json': JSON.stringify({
+        name: 'framework-app',
+        dependencies: { react: '19.3.1', 'react-dom': '19.3.1', ...dependencies },
+      }),
+      'tsconfig.json': '{}',
+      ...files,
+    })
+
+  it('refuses a Vike, a vike-react or a React Router older than it sets up, changing nothing', async () => {
+    const cases: [Record<string, string>, string][] = [
+      [
+        { vike: '0.4.228' },
+        'This app has Vike 0.4.228, and init sets up Vike 0.4.229 or later. init changes nothing, and never upgrades Vike.\n',
+      ],
+      [
+        { vike: '^0.4.240', 'vike-react': '0.6.10' },
+        'This app has vike-react 0.6.10, and init sets up vike-react 0.6.11 or later. init changes nothing, and never upgrades vike-react.\n',
+      ],
+      [
+        { '@react-router/dev': '6.28.0' },
+        'This app has React Router 6.28.0, and init sets up React Router 7.0.0 or later. init changes nothing, and never upgrades React Router.\n',
+      ],
+    ]
+    for (const [dependencies, message] of cases) {
+      const { io, getOutput } = createTestIo(app(dependencies))
+      expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(1)
+      expect(getOutput()).toBe(message)
+      expect(existsSync(join(io.cwd, 'theme'))).toBe(false)
+    }
+  })
+
+  it("sets up an app whose versions it cannot read, such as React Router's *, from a workspace's root it is", async () => {
+    const root = createTestApp({
+      'package.json': JSON.stringify({
+        dependencies: { react: '19.3.1', 'react-dom': '19.3.1', 'react-router': '*' },
+        devDependencies: { '@react-router/dev': '*' },
+        workspaces: ['packages/*'],
+      }),
+      'app/root.tsx': '',
+    })
+    const { io, getOutput } = createTestIo(root)
+    expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+    expect(getOutput()).toContain('init will set up @gild-ui/react in this app:')
+    expect(read(root, 'app/theme/themes.js').startsWith(MARKER)).toBe(true)
+  })
+
+  it('writes the theme of a Vike app with src in src/theme', async () => {
+    const root = app(
+      { vike: '0.5.1', 'vike-react': '0.6.35' },
+      {
+        'src/pages/+config.ts':
+          "import vikeReact from 'vike-react/config'\n\nexport default { extends: [vikeReact] }\n",
+      }
+    )
+    expect(await runInit(YES, createTestIo(root).io, DESIGN_SYSTEM)).toBe(0)
+    expect(read(root, 'src/pages/+Wrapper.tsx')).toContain("from '../theme/Providers'")
+    expect(read(root, 'src/pages/+onCreateGlobalContext.ts')).toContain("from '../theme/setup'")
   })
 })

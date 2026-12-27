@@ -13,7 +13,8 @@ import {
 import { readExtensionStyle, toImportSpecifier, type ExtensionStyle } from './importPath'
 import { createThemeScript, editNextLayout, REGISTRY_IMPORT, SCRIPT_IMPORT } from './nextLayout'
 import { wrapRoot } from './rootEdit'
-import { addSetupCall, findNextBase, wireNextEntries } from './setupWiring'
+import { addSetupCall, findNextBase, wireNextEntries, wireSetup } from './setupWiring'
+import { planVikeRenderer } from './vikeWiring'
 
 export type PackageManagerName = 'npm' | 'pnpm' | 'yarn' | 'bun'
 
@@ -63,6 +64,23 @@ export interface InitFacts {
   hybrid?: { hasSvg: boolean }
   /** For an app of Next.js with the App Router, which init sets up with `@gild-ui/next` too. */
   next?: NextFacts
+  /** For an app of Vike, which init sets up in its renderer: vike-react's, or its own hooks. */
+  vike?: VikeFacts
+  /** For an app of React Router in framework mode, whose root route renders the document. */
+  reactRouter?: FrameworkFacts
+}
+
+/** What init reads of an app that starts in its framework's entries. */
+export interface FrameworkFacts {
+  packageJson: PackageJson
+  /** Every file of the app's own, by its path from its root. */
+  files: readonly string[]
+}
+
+/** What init reads of an app of Vike. */
+export interface VikeFacts extends FrameworkFacts {
+  /** Whether it renders with vike-react, rather than hooks of its own. */
+  hasVikeReact: boolean
 }
 
 /** What init reads of an app of Next.js. */
@@ -121,6 +139,8 @@ function describeRootProblem(facts: InitFacts): string {
 export function planInit(facts: InitFacts): Plan {
   if (facts.hybrid) return planHybridInit(facts, facts.hybrid)
   if (facts.next) return planNextInit(facts, facts.next)
+  if (facts.vike) return planVikeInit(facts, facts.vike)
+  if (facts.reactRouter) return planReactRouterInit(facts, facts.reactRouter)
   const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
   const extension = facts.isTypeScript ? 'ts' : 'js'
   const themeDir =
@@ -300,6 +320,115 @@ ${SCRIPT_IMPORT}
 import { Providers } from '${providers}'
 ${setupLines}
 Put ${createThemeScript(facts.scheme)} in <head>, add suppressHydrationWarning to <html>, and wrap what <body> holds: <StyleRegistry><Providers>{children}</Providers></StyleRegistry>.`
+    )
+  } else if (after !== source) {
+    plan.edits.push({ path, before: source, after })
+  }
+}
+
+/** The paths and the templates of the theme files in `themeDir`, the providers not a client component. */
+function getThemeFiles(
+  facts: InitFacts,
+  themeDir: string
+): { paths: ThemePaths; templates: ThemeTemplates } {
+  const extension = facts.isTypeScript ? 'ts' : 'js'
+  return {
+    paths: {
+      themesPath: `${themeDir}/themes.${extension}`,
+      providersPath: `${themeDir}/Providers.${extension}`,
+      setupPath: `${themeDir}/setup.${extension}`,
+      style: '',
+    },
+    templates: {
+      themes: createThemesSource(facts),
+      providers: (themesImport) => createProvidersSource({ ...facts, themesImport }),
+      setup: (themesImport) =>
+        createSetupSource({ ...facts, themesImport, theme: `themes.${facts.scheme}` }),
+    },
+  }
+}
+
+/** Whether the app ends up with init's setup module: written by init before, or now. */
+const hasOwnSetup = (plan: Plan, facts: InitFacts, setupPath: string) =>
+  getOwnership(facts, setupPath) === 'ours' || plan.creates.some((file) => file.path === setupPath)
+
+/**
+ * Sets up an app of Vike: the themes, the providers and the setup in `src/theme` (`theme` in an app
+ * with no `src`), `setup()` in `+onCreateGlobalContext`, and the renderer - vike-react's `+Wrapper`
+ * and `+headHtmlEnd`, or the lines to add to the app's own render hooks, which are never edited.
+ */
+function planVikeInit(facts: InitFacts, vike: VikeFacts): Plan {
+  const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
+  const { paths, templates } = getThemeFiles(facts, facts.hasSrcFolder ? 'src/theme' : 'theme')
+  if (planThemeFiles(plan, facts, paths, templates)) {
+    if (hasOwnSetup(plan, facts, paths.setupPath)) {
+      const app = { ...vike, readFile: facts.readFile, listFiles: () => [...vike.files] }
+      const wiring = wireSetup(app, paths.setupPath)
+      plan.creates.push(...wiring.creates)
+      plan.edits.push(...wiring.edits)
+      plan.manual.push(...wiring.manual.map(({ text }) => text))
+    }
+    const renderer = planVikeRenderer({ ...facts, ...vike }, paths.providersPath)
+    plan.creates.push(...renderer.creates)
+    plan.manual.push(...renderer.manual)
+  } else {
+    plan.manual.push(`Set up the theme by hand: ${SETUP_DOCS}`)
+  }
+  if (!facts.hasDesignSystem)
+    plan.install = createInstallCommand(facts.packageManager, facts.version)
+  return plan
+}
+
+/**
+ * Sets up an app of React Router in framework mode: the themes, the providers and the setup in
+ * `app/theme`, and the root route (`app/root.tsx`), which renders the whole document - `setup()`
+ * after its imports, `ThemeScript` in `<head>`, `suppressHydrationWarning` on `<html>` and
+ * `<Providers>` around what `<body>` holds. React puts the styles in the head as it renders the
+ * document, so the server entry is not changed.
+ */
+function planReactRouterInit(facts: InitFacts, reactRouter: FrameworkFacts): Plan {
+  const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
+  const { paths, templates } = getThemeFiles(facts, 'app/theme')
+  if (planThemeFiles(plan, facts, paths, templates)) {
+    const setupPath = hasOwnSetup(plan, facts, paths.setupPath) ? paths.setupPath : undefined
+    planReactRouterRoot(plan, facts, reactRouter.files, { ...paths, setupPath })
+  } else {
+    plan.manual.push(`Set up the theme by hand: ${SETUP_DOCS}`)
+  }
+  if (!facts.hasDesignSystem)
+    plan.install = createInstallCommand(facts.packageManager, facts.version)
+  return plan
+}
+
+/** Plans the edit of React Router's root route, or the lines to add by hand when init cannot make it. */
+function planReactRouterRoot(
+  plan: Plan,
+  facts: InitFacts,
+  files: readonly string[],
+  { providersPath, setupPath }: { providersPath: string; setupPath: string | undefined }
+): void {
+  const root = files.find((path) => /^app\/root\.[jt]sx$/.test(path))
+  const path = root ?? `app/root.${facts.isTypeScript ? 'tsx' : 'jsx'}`
+  const source = root === undefined ? '' : facts.readFile(root)!
+  const style = readExtensionStyle(source)
+  const providers = toImportSpecifier(path, providersPath, style)
+  const setup = setupPath && toImportSpecifier(path, setupPath, style)
+  const options = { providers, scheme: facts.scheme, withRegistry: false }
+  const edited = root === undefined ? undefined : editNextLayout(source, options)
+  const after = edited !== undefined && setup ? addSetupCall(edited, setup) : edited
+  if (after === undefined) {
+    const found =
+      root === undefined
+        ? `init found no root route (${path}).`
+        : `${path} is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is.`
+    const setupLines = setup ? `import { setup } from '${setup}'\n\nsetup()\n` : ''
+    plan.manual.push(
+      `${found} In the root route, whose Layout renders the document:
+
+${SCRIPT_IMPORT}
+import { Providers } from '${providers}'
+${setupLines}
+Put ${createThemeScript(facts.scheme)} in <head>, add suppressHydrationWarning to <html>, and wrap what <body> holds: <Providers>{children}</Providers>.`
     )
   } else if (after !== source) {
     plan.edits.push({ path, before: source, after })

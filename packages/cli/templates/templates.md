@@ -16,6 +16,13 @@ A framework's TypeScript folder holds layers, laid in this order, each over the 
 A file a later layer has takes the place of the same file below it. A file left empty once its
 markers are applied is not written, so a whole file can sit inside one `@if`.
 
+## The recipes of `add`
+
+`add/ts/<library>/` holds what `add <name>` writes into an app that exists: no layers, one folder per
+library. A file under its `src/` goes in the app's code folder (the one that holds init's `theme/`),
+any other, as `_env`, in the app's root. Its markers read `ts` or `js`, `next` (an app of Next.js)
+and `vitest` (an app that tests with Vitest), and `__CODE__` is the code folder (`src/`, or none).
+
 ## Markers
 
 A line of its own, in the comment the file's language has, keeps or drops the lines up to the

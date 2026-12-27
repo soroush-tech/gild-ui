@@ -31,8 +31,8 @@ export const LIBRARIES: readonly LibraryInfo[] = [
 
 export const LIBRARY_NAMES: readonly Library[] = LIBRARIES.map(({ name }) => name)
 
-/** What the libraries of each group do, as the refusal says it. */
-const GROUP_JOBS: Readonly<Record<LibraryGroup, string>> = {
+/** What the libraries of each group do, as create's and add's refusals say it. */
+export const GROUP_JOBS: Readonly<Record<LibraryGroup, string>> = {
   data: 'fetch and cache data',
   state: 'hold global state',
 }

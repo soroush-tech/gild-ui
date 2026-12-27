@@ -1,13 +1,15 @@
 # Command line
 
 `@gild-ui/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
-three commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
+four commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
 providers and a few pages in place - `init` sets Gild UI up in an existing React app, a Next.js app
-of the App Router among them, and `migrate` moves an app to the latest version.
+of the App Router among them, `add` adds a library to an app already on Gild UI, and `migrate` moves
+an app to the latest version.
 
 ```sh
 npx @gild-ui/cli create my-app
 npx @gild-ui/cli init
+npx @gild-ui/cli add tanstack-query
 npx @gild-ui/cli migrate
 ```
 
@@ -15,8 +17,8 @@ Each shows every change first, and writes nothing until you say yes. `--help` af
 lists its options. In PowerShell, quote the package name, since `@` starts a splat there:
 `npx '@gild-ui/cli' create my-app`.
 
-The command line is released with Gild UI, at its version: `@gild-ui/cli` 0.4.0 is the one of Gild
-UI 0.4.0, and `npx @gild-ui/cli` runs the latest. Up to 0.3.2 it was published as
+The command line is released with Gild UI, at its version: `@gild-ui/cli` 0.5.0 is the one of Gild
+UI 0.5.0, and `npx @gild-ui/cli` runs the latest. Up to 0.3.2 it was published as
 `@soroush.design/cli`, with versions of its own; its bin, `soroush-design`, is the same, so a script
 that calls the bin keeps working, and `migrate` moves an app's own dependency on it.
 
@@ -296,8 +298,20 @@ It is careful with your app:
 - It checks your React against Gild UI's peer range, and never upgrades React.
 - It reaches no network but the install, and with `--tag` the npm registry, to read the version.
 
-Vike and React Router apps are refused for now, with a pointer to the
+A Next.js app, a Vike app and a React Router app in framework mode are set up in their own entries,
+below. Gatsby, Remix and Astro apps are refused, with a pointer to the
 [setup guide](https://gild-ui.soroush.design/react/installation/).
+
+| Framework                    | Versions `init` sets up                     |
+| ---------------------------- | ------------------------------------------- |
+| React                        | Gild UI's peer range (`^19.2.8`)            |
+| Next.js, the App Router      | `@gild-ui/next`'s range (`^16.3.3`)         |
+| Vike                         | 0.4.229 or later (`+onCreateGlobalContext`) |
+| vike-react                   | 0.6.11 or later (`+headHtmlEnd`)            |
+| React Router, framework mode | `@react-router/dev` 7.0.0 or later          |
+
+Below those it stops and changes nothing; it never upgrades a framework. A version it cannot read,
+such as a tag or `*`, is taken for a recent one.
 
 ### A Next.js app
 
@@ -322,6 +336,44 @@ of the Pages Router alone is refused, with a pointer to the guide.
   `proxy`, `middleware` or `next.config` sets a Content-Security-Policy is told how to pass the
   nonce on (`setNonceSource` and `ThemeScript`'s `nonce`); `init` adds no policy of its own.
 
+### A Vike app
+
+An app with `vike` in its dependencies renders its pages on the server or at build time, so the
+styles a page uses go into the head of its HTML, and the browser hydrates the page with the same
+style cache.
+
+- It writes `src/theme/` (`theme/` in an app with no `src`): `themes`, `Providers` and `setup`, as
+  for React.
+- It calls `setup()` in `+onCreateGlobalContext`, which Vike runs once on the server and once in the
+  browser: it adds the call to the one the app has, or writes one next to the global `+config`.
+- With [vike-react](https://vike.dev/vike-react), next to the `+config` that extends
+  `vike-react/config` it writes `+Wrapper` - every page inside Gild UI's style cache and
+  `<Providers>` - and `+headHtmlEnd`, which puts `ThemeScript` and the styles the page used at the
+  end of its head. A `+Wrapper` or `+headHtmlEnd` the app has there already is left as it is, with
+  the lines to add. A page vike-react streams (`stream`) has no HTML to collect the styles from: it
+  says so, and the page is drawn unstyled until it hydrates.
+- An app that renders with hooks of its own (`+onRenderHtml`, `+onRenderClient`) keeps them as they
+  are: it prints the lines to add - the page inside the style cache and `<Providers>` in both hooks,
+  and `styleServer` of `@gild-ui/react/server` with `ThemeScript` in the head.
+- It installs `@gild-ui/react` and `@gild-ui/core`.
+
+### A React Router app (framework mode)
+
+An app with `@react-router/dev` in its dependencies renders the whole document in its root route,
+`app/root.tsx`. React puts the styles there in the head of the server HTML, streaming included, so
+the server entry is left as it is, and `init` edits the root route only:
+
+- It writes `app/theme/`: `themes`, `Providers` and `setup`, as for React.
+- In `app/root.tsx` it calls `setup()` after the imports (the module runs on the server and in the
+  browser before anything renders), puts `ThemeScript` in `<head>`, adds `suppressHydrationWarning`
+  to `<html>`, and wraps what `<body>` holds in `<Providers>`, each only when missing. A root route
+  that is not the standard shape - one `<html>`, one `<body>` that holds the page - is left as it
+  is, with the lines to add.
+- It installs `@gild-ui/react` and `@gild-ui/core`.
+
+An app that uses React Router as a library alone (`react-router`, no `@react-router/dev`) renders in
+the browser, and is set up as a client-rendered app.
+
 ### An app of React Native that runs on the web too
 
 An app of React Native or Expo with `react-dom` in its dependencies (Expo's web build) runs on the web
@@ -343,6 +395,92 @@ both, and checks your React against that package's range:
 An app of React Native with no web build is refused, with a pointer to the docs of the hybrid
 package. `create` has no starter of React Native.
 
+## Add a library: `add`
+
+Run it in an app already on Gild UI - one `create` made, or `init` set up - or in a workspace's root
+that holds one such app:
+
+```sh
+npx @gild-ui/cli add tanstack-query
+```
+
+It adds one of the libraries `create` offers, the way `create` wires it into a new app, as far as an
+app you wrote allows. With no name, or a name it does not know, it lists them.
+
+| Name              | What it adds                                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tanstack-query`  | `@tanstack/react-query`; `data/queryClient` (one client in the browser, one per render on the server), and `QueryClientProvider` in `Providers`     |
+| `swr`             | `swr`: it needs no provider, so nothing else                                                                                                        |
+| `msw`             | `msw`, for development; the mock API in `mocks/` (its handlers, the browser's worker, the Node server, `startMocks`), and `VITE_MSW=true` in `.env` |
+| `zustand`         | `zustand`; a store to start from, `state/counter`                                                                                                   |
+| `jotai`           | `jotai`; an atom to start from, `state/counter`                                                                                                     |
+| `redux-toolkit`   | `@reduxjs/toolkit` and `react-redux`; `state/store`, and its `Provider` in `Providers`                                                              |
+| `react-hook-form` | `react-hook-form`, `zod` and `@hookform/resolvers`; `components/MessageForm`, a form of Gild UI's `TextInput`s that a Zod schema checks             |
+
+The files go in the folder of your code - the one that holds `theme/` (`src/`, `app/` in a React
+Router app, or the app's root) - and `.env` in the app's root. The provider goes inside the
+`Providers` `init` wrote, around what they pass on, so every component can read it.
+
+It is careful with your app, as `init` is:
+
+- It shows every change first - the files, each edit as a diff, the install - and writes nothing
+  before a yes.
+- It never overwrites a file: one the app has already is skipped. It edits `Providers` only in the
+  shape `init` wrote them, and only when the file the provider reads is its own; otherwise it prints
+  the lines to add.
+- When a write fails, it takes back every change it made. The install runs last, with your own
+  package manager and no scripts, and adds only the packages the app lacks.
+- A second run finds what it added and changes nothing. It runs no git, and reaches no network but
+  the install.
+- It refuses an app with no Gild UI, and says to run `init` first; a second library of one job (SWR
+  in an app with TanStack Query, zustand in one with Redux Toolkit), as `create` does; `msw` in an
+  app that does not build with Vite, since its worker is served by msw's Vite plugin and turned on by
+  `VITE_MSW`; and `react-hook-form` in an app of React Native, since the form is drawn with
+  `@gild-ui/react`.
+
+What is your app's own shape, it leaves to you, with the lines: for `msw`, its plugin in
+`vite.config` (`msw({ mode: 'worker-only' })` of `msw/vite`), `await startMocks()` where your app
+renders in the browser, and, in an app of Vitest, `mocks/setupTests` in `test.setupFiles`; for
+`react-hook-form`, where to render the form. In a Next.js app the form is a client component
+(`'use client'`).
+
+| Option         | What it does                                           |
+| -------------- | ------------------------------------------------------ |
+| `-y`, `--yes`  | Apply without asking                                   |
+| `--dry-run`    | Show the changes and exit                              |
+| `--json`       | Print the run as one JSON object on stdout (see below) |
+| `-h`, `--help` | Show the options of `add` and the libraries            |
+
+`--json` prints one object and nothing else on stdout, and never asks: without `--yes` it is a
+preview.
+
+```json
+{
+  "library": "redux-toolkit",
+  "status": "applied",
+  "files": [
+    { "path": "src/state/store.ts", "action": "create" },
+    { "path": "src/theme/Providers.ts", "action": "edit" }
+  ],
+  "skips": [],
+  "manual": [],
+  "install": "npm install @reduxjs/toolkit@^2.17.0 react-redux@^9.3.3 --ignore-scripts",
+  "installed": true
+}
+```
+
+`status` is `planned`, `nothing`, `refused`, `rolledBack` or `applied`; `error.message` says why when
+it is refused or taken back, or the install failed. `manual` holds the lines left to you.
+
+| Exit code | When                                                                        |
+| --------- | --------------------------------------------------------------------------- |
+| `0`       | Added, and nothing is left for you                                          |
+| `2`       | Added, and lines are left for you to add                                    |
+| `3`       | Nothing to add: the app has the library already                             |
+| `1`       | Refused, failed and taken back, the install failed, or a wrong command line |
+
+A dry run or a preview exits as the run would: `0`, `2` or `3`.
+
 ## Move an app forward: `migrate`
 
 Run it in your app's folder:
@@ -353,7 +491,7 @@ npx @gild-ui/cli migrate
 
 It moves an app from `@soroush.tech/design-system` 2.x, or from any earlier Gild UI version, to
 the latest version the command line knows, step by step: 2.x to Gild UI 0.1.0, then 0.2.0, then
-0.3.0, then 0.4.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
+0.3.0, then 0.4.0, then 0.5.0, then each later release, as every breaking release adds its step. It reads the versions the app is on -
 of `@soroush.tech/design-system`, `@gild-ui/react` or any package of the family it lists, from the
 range in `package.json` (or the version in `node_modules` when it is later on the same line, as
 `0.3.2` for `^0.3.0`) - and starts from the oldest. When `node_modules` holds a later line than
@@ -481,12 +619,15 @@ not shown.
 
 | Exit code | When                                                                        |
 | --------- | --------------------------------------------------------------------------- |
-| `0`       | Applied, and nothing is left for a person; or, for a preview, a plan        |
+| `0`       | Applied, and nothing is left for a person                                   |
 | `2`       | Applied, and items are left for a person                                    |
 | `3`       | Nothing to migrate: the app is on the target                                |
 | `1`       | Refused, failed and taken back, the install failed, or a wrong command line |
 
-The exit codes are the same without `--json`.
+A dry run or a preview exits as the run that applies its plan would, since the plan holds the same
+items: `0` when it would leave nothing for a person, `2` when it would leave items, `3` when there
+is nothing to migrate. So a script can tell from `--dry-run` that work is left for a person. The exit
+codes are the same without `--json`.
 
 ### From `@soroush.tech/design-system` 2.x to Gild UI 0.1.0
 
@@ -1024,3 +1165,44 @@ whose checkboxes, radios and switches are given `color="default"` in React and V
 on the other scheme's theme are given its neutrals or reported, one whose dark theme is built on its
 light one, and two that take
 every step to 0.4.0 in one run: one on 0.1, and one on `@soroush.tech/design-system` 2.x.
+
+### From Gild UI 0.4 to 0.5
+
+The step `gild-ui-0.5.0` moves an app on any package of the family at 0.4: `@gild-ui/react`,
+`@gild-ui/core`, `@gild-ui/hooks`, `@gild-ui/react-hybrid`, `@gild-ui/react-markdown`,
+`@gild-ui/react-native`, `@gild-ui/react-native-markdown`, `@gild-ui/vue` or `@gild-ui/vue-markdown`.
+Every one of them the app lists goes to `0.5.0`, in the section and range style it is in, and so do
+`@gild-ui/next`, `@gild-ui/mcp` and `@gild-ui/cli`, released with the family at its version. An app on
+0.3, 0.2, 0.1, or on `@soroush.tech/design-system` 2.x, takes the steps before it first, in the same
+run: an app on 0.3 that imported `@gild-ui/react/next` is given `@gild-ui/next` by the step to 0.4.0,
+and this one moves it to 0.5.0.
+
+0.5 is still being written: what else it changes joins this section, and the step, as it lands.
+
+`styleCache` of `@gild-ui/react/engine` and `@gild-ui/vue/engine` is typed as the engine's `Cache` in
+0.5 (it was `UmberCache`, the cache `createCache` makes). The members only `UmberCache` has - `key`,
+`compat`, `inserted`, `sheet`, `insert`, and `registered` read by class name - no longer type-check on
+it. The step reports each read of one (`CACHE-001`), with its file and line, and changes nothing: read
+what the engine's `Cache` has (`prefix` in place of `key`, `registered` as a map, with `get` and `has`,
+`getRules(name)` for the rules of a class), or make the cache with `createCache` of the engine entry,
+give it to `configure({ cache })`, and read that one, which is an `UmberCache`. It follows `styleCache`
+from its import, renamed or through a namespace (`engine.styleCache`), in JavaScript and TypeScript
+files; a copy in a variable of your own and a `.vue` file are yours to check.
+
+`styleCache` is also a live binding now: with `compiled()` of the compiler among the plugins of
+`configure`, it is the cache the engine makes, which `configure` sets. A module that copies it before
+`configure` runs keeps the library's own cache. An app of 0.4 has no `compiled()`, so nothing changes
+for it until it adds one; read `styleCache` where it is used, after `configure`, when it does.
+
+What 0.5 changes with no change to your code - the UmberStyle version, `ThemeSyntax` declared once in
+`@gild-ui/core/syntax` for the three markdown packages (each still exports it) - is not migrated and not
+reported, and the new entries (`@gild-ui/react/vite`, `@gild-ui/react/compiled`, `@gild-ui/vue/vite`,
+`@gild-ui/vue/compiled`) are yours to take up.
+
+- **A source file that names `styleCache` and an engine entry and does not parse** (`PARSE`), left as
+  it is.
+
+The step's folder, `src/migrate/steps/gild-ui-0.5.0/`, holds its fixtures: an app of the family on
+0.4 with the registry, the MCP server and the command line, in each range style, an app of React and
+Vue whose server renders read members of `styleCache`, and one on 0.3 that takes the steps to 0.4.0
+and 0.5.0 in one run.

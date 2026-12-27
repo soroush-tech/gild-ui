@@ -374,6 +374,17 @@ jobs:
           - lang: ts
             pm: npm
             flags: --init
+          # init on the app `npm create vike -- --react` writes, and on create-react-router's.
+          - lang: ts
+            pm: npm
+            flags: --init --framework vike
+          - lang: ts
+            pm: npm
+            flags: --init --framework react-router
+          # add on an app init set up: TanStack Query's client in its Providers, then the same build.
+          - lang: ts
+            pm: npm
+            flags: --init --framework react-router --add tanstack-query
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7

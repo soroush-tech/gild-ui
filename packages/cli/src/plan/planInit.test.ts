@@ -516,3 +516,234 @@ describe('createInstallAllCommand', () => {
     })
   })
 })
+
+describe('planInit for an app of Vike', () => {
+  const VIKE_REACT_CONFIG =
+    "import vikeReact from 'vike-react/config'\n\nexport default { extends: [vikeReact] }\n"
+  const vike = (
+    overrides: Partial<InitFacts> = {},
+    files: Record<string, string> = { 'pages/+config.ts': VIKE_REACT_CONFIG },
+    hasVikeReact = true
+  ) =>
+    createFacts(
+      {
+        hasSrcFolder: false,
+        root: undefined,
+        rootCandidates: [],
+        packageManager: { name: 'npm', isYarnBerry: false },
+        vike: {
+          packageJson: { dependencies: { vike: '0.5.1', 'vike-react': '0.6.35' } },
+          files: Object.keys(files),
+          hasVikeReact,
+        },
+        ...overrides,
+      },
+      files
+    )
+
+  it('writes the theme in theme/, +onCreateGlobalContext, and the renderer of vike-react', () => {
+    const plan = planInit(vike())
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'theme/themes.ts',
+      'theme/Providers.ts',
+      'theme/setup.ts',
+      'pages/+onCreateGlobalContext.ts',
+      'pages/+Wrapper.tsx',
+      'pages/+headHtmlEnd.tsx',
+    ])
+    expect(plan.creates[1].content).not.toContain("'use client'")
+    expect(plan.creates[3].content).toContain("import { setup } from '../theme/setup'")
+    expect(plan.edits).toEqual([])
+    expect(plan.manual).toEqual([])
+    expect(plan.install?.args).toEqual([
+      'install',
+      '@gild-ui/react@^0.1.0',
+      '@gild-ui/core@^0.1.0',
+      '--ignore-scripts',
+    ])
+  })
+
+  it('writes in src/theme of an app with src, edits its +onCreateGlobalContext, and installs nothing it has', () => {
+    const plan = planInit(
+      vike(
+        { hasSrcFolder: true, hasDesignSystem: true },
+        {
+          'src/pages/+config.ts': VIKE_REACT_CONFIG,
+          'src/pages/+onCreateGlobalContext.ts': 'export function onCreateGlobalContext() {\n}\n',
+        }
+      )
+    )
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/Providers.ts',
+      'src/theme/setup.ts',
+      'src/pages/+Wrapper.tsx',
+      'src/pages/+headHtmlEnd.tsx',
+    ])
+    expect(plan.edits.map((edit) => edit.path)).toEqual(['src/pages/+onCreateGlobalContext.ts'])
+    expect(plan.install).toBeUndefined()
+  })
+
+  it('prints the lines of render hooks of the app, and wires no setup it did not write', () => {
+    const files = {
+      'renderer/+onRenderHtml.tsx': 'export const onRenderHtml = () => ""\n',
+      'theme/setup.ts': 'export function setup() {}\n',
+    }
+    const plan = planInit(vike({}, files, false))
+    expect(plan.creates.map((file) => file.path)).toEqual(['theme/themes.ts', 'theme/Providers.ts'])
+    expect(plan.skips).toEqual([
+      { path: 'theme/setup.ts', reason: 'exists, and init did not write it' },
+    ])
+    expect(plan.manual).toEqual([
+      expect.stringMatching(
+        /^renderer\/\+onRenderHtml\.tsx render the page with the app's own code/
+      ),
+    ])
+  })
+
+  it("leaves the renderer to the developer when the theme is not init's", () => {
+    const plan = planInit(
+      vike({}, { 'pages/+config.ts': VIKE_REACT_CONFIG, 'theme/themes.ts': 'export default {}\n' })
+    )
+    expect(plan.creates).toEqual([])
+    expect(plan.manual).toEqual([
+      'Set up the theme by hand: https://gild-ui.soroush.design/react/installation/',
+    ])
+  })
+
+  it('prints the lines of a +onCreateGlobalContext it cannot edit', () => {
+    const plan = planInit(
+      vike(
+        {},
+        {
+          'pages/+config.ts': VIKE_REACT_CONFIG,
+          'pages/+onCreateGlobalContext.server.ts': 'export function onCreateGlobalContext() {}\n',
+        }
+      )
+    )
+    expect(plan.manual).toEqual([
+      expect.stringMatching(/^The engine is configured once for the whole program/),
+    ])
+  })
+
+  it('has nothing to write on a second run', () => {
+    const first = planInit(vike())
+    const files = Object.fromEntries([
+      ['pages/+config.ts', VIKE_REACT_CONFIG],
+      ...first.creates.map((file) => [file.path, file.content]),
+    ])
+    expect(isPlanEmpty(planInit(vike({ hasDesignSystem: true }, files)))).toBe(true)
+  })
+})
+
+describe('planInit for an app of React Router in framework mode', () => {
+  const ROOT = `import { Outlet, Scripts } from 'react-router'
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+      </head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  )
+}
+
+export default function App() {
+  return <Outlet />
+}
+`
+  const reactRouter = (
+    overrides: Partial<InitFacts> = {},
+    files: Record<string, string> = { 'app/root.tsx': ROOT }
+  ) =>
+    createFacts(
+      {
+        hasSrcFolder: false,
+        root: undefined,
+        rootCandidates: [],
+        reactRouter: {
+          packageJson: { devDependencies: { '@react-router/dev': '8.5.5' } },
+          files: Object.keys(files),
+        },
+        ...overrides,
+      },
+      files
+    )
+
+  it('writes the theme in app/theme, and edits the root route with no registry', () => {
+    const plan = planInit(reactRouter())
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'app/theme/themes.ts',
+      'app/theme/Providers.ts',
+      'app/theme/setup.ts',
+    ])
+    expect(plan.edits.map((edit) => edit.path)).toEqual(['app/root.tsx'])
+    const after = plan.edits[0].after
+    expect(after).toContain("import { setup } from './theme/setup'\n\nsetup()\n")
+    expect(after).toContain("import { Providers } from './theme/Providers'")
+    expect(after).toContain('<html lang="en" suppressHydrationWarning>')
+    expect(after).toContain(
+      '<Providers>\n          {children}\n          <Scripts />\n        </Providers>'
+    )
+    expect(after).not.toContain('StyleRegistry')
+    expect(plan.manual).toEqual([])
+    expect(plan.install?.args).toEqual([
+      'add',
+      '@gild-ui/react@^0.1.0',
+      '@gild-ui/core@^0.1.0',
+      '--ignore-scripts',
+    ])
+    // A second run has nothing to write.
+    const files = Object.fromEntries([
+      ['app/root.tsx', after],
+      ...plan.creates.map((file) => [file.path, file.content]),
+    ])
+    expect(isPlanEmpty(planInit(reactRouter({ hasDesignSystem: true }, files)))).toBe(true)
+  })
+
+  it('prints the lines of a root route that is not the standard shape, and of one it cannot find', () => {
+    const odd = planInit(reactRouter({}, { 'app/root.tsx': 'export { Layout } from "./Layout"\n' }))
+    expect(odd.edits).toEqual([])
+    expect(odd.manual).toEqual([expect.stringMatching(/^app\/root\.tsx is not the standard shape/)])
+    expect(odd.manual[0]).toContain("import { setup } from './theme/setup'\n\nsetup()\n")
+    expect(odd.manual[0]).toContain('<Providers>{children}</Providers>')
+
+    const missing = planInit(reactRouter({ isTypeScript: false }, {}))
+    expect(missing.manual).toEqual([
+      expect.stringMatching(/^init found no root route \(app\/root\.jsx\)\./),
+    ])
+    expect(planInit(reactRouter({}, {})).manual[0]).toMatch(
+      /^init found no root route \(app\/root\.tsx\)\./
+    )
+  })
+
+  it("wires no setup it did not write, and leaves the root to the developer when the theme is not init's", () => {
+    const noSetup = planInit(
+      reactRouter(
+        {},
+        { 'app/root.tsx': ROOT, 'app/theme/setup.ts': 'export function setup() {}\n' }
+      )
+    )
+    expect(noSetup.edits[0].after).not.toContain('setup')
+    const odd = planInit(
+      reactRouter(
+        {},
+        { 'app/root.tsx': 'export {}\n', 'app/theme/setup.ts': 'export function setup() {}\n' }
+      )
+    )
+    expect(odd.manual[0]).not.toContain('setup()')
+
+    const theirs = planInit(
+      reactRouter({}, { 'app/root.tsx': ROOT, 'app/theme/themes.ts': 'export default {}\n' })
+    )
+    expect(theirs.edits).toEqual([])
+    expect(theirs.manual).toEqual([
+      'Set up the theme by hand: https://gild-ui.soroush.design/react/installation/',
+    ])
+  })
+})

@@ -19,8 +19,10 @@ import {
   findRootFiles,
   findUnsupportedFramework,
   getDependency,
+  isFrameworkApp,
   isHybridApp,
   isNextApp,
+  isVikeApp,
   isWorkspaceRoot,
   listAppFiles,
   needsParcelPackageExports,
@@ -32,6 +34,7 @@ import {
 import type { Io } from './io'
 import { formatPlan } from './plan/formatPlan'
 import { isPlanEmpty, planInit, type InitFacts, type Plan } from './plan/planInit'
+import { compareVersions } from './migrate/versions'
 import { findNextBase } from './plan/setupWiring'
 import { fetchVersions, resolveTag, type ReadVersions } from './registry'
 import type { Scheme } from './templates/templates'
@@ -85,10 +88,34 @@ function findNextRefusal(
   return undefined
 }
 
+// The oldest version of each framework init sets up, by its package: Vike runs
+// +onCreateGlobalContext from 0.4.229 on, vike-react calls +headHtmlEnd from 0.6.11 on, and React
+// Router's framework mode is that of 7.
+const FRAMEWORK_MINIMUMS: [string, string, string][] = [
+  ['vike', 'Vike', '0.4.229'],
+  ['vike-react', 'vike-react', '0.6.11'],
+  ['@react-router/dev', 'React Router', '7.0.0'],
+]
+
+/**
+ * Why init refuses the version of the app's framework, or `undefined` when it is one init sets up. A
+ * version it cannot read, such as a tag, is taken for a recent one.
+ */
+function findFrameworkVersionRefusal(root: string, packageJson: PackageJson): string | undefined {
+  for (const [name, label, minimum] of FRAMEWORK_MINIMUMS) {
+    const version = getDependency(packageJson, name) && findPackageVersion(root, packageJson, name)
+    if (version && compareVersions(version, minimum) < 0) {
+      return `This app has ${label} ${version}, and init sets up ${label} ${minimum} or later. init changes nothing, and never upgrades ${label}.`
+    }
+  }
+  return undefined
+}
+
 /**
  * Why init refuses this app, or `undefined` when it can set it up. An app of React Native that runs on
  * the web too (`isHybrid`) is checked against the React range of the hybrid package, and an app of
- * Next.js (`nextFiles`, its files) against what the registry needs.
+ * Next.js (`nextFiles`, its files) against what the registry needs; Vike, vike-react and React Router
+ * against the oldest versions init sets up.
  */
 function findRefusal(
   root: string,
@@ -102,7 +129,7 @@ function findRefusal(
     return `This looks like a ${framework} app with no web build. init sets up an app of React Native that runs on the web too (react-dom in its dependencies) with ${HYBRID_PACKAGE}, so it changes nothing here. To set it up by hand, see ${HYBRID_DOCS}`
   }
   if (framework) {
-    return `This looks like a ${framework} app. init sets up client-rendered React apps for now, so it changes nothing here. To set it up by hand, see ${SETUP_DOCS}`
+    return `This looks like a ${framework} app. init sets up client-rendered React apps, and apps of Next.js, Vike and React Router, so it changes nothing here. To set it up by hand, see ${SETUP_DOCS}`
   }
   const reactVersion = findReactVersion(root, packageJson)
   if (!reactVersion) {
@@ -111,7 +138,10 @@ function findRefusal(
   if (!satisfiesRange(reactVersion, reactRange)) {
     return `This app has React ${reactVersion}, and Gild UI needs React ${reactRange}. init changes nothing, and never upgrades React.`
   }
-  return nextFiles && findNextRefusal(root, packageJson, nextFiles)
+  return (
+    findFrameworkVersionRefusal(root, packageJson) ??
+    (nextFiles && findNextRefusal(root, packageJson, nextFiles))
+  )
 }
 
 interface App {
@@ -131,8 +161,8 @@ interface App {
 function findApp(cwd: string): App | string {
   const packageJson = readPackageJson(cwd)
   if (!packageJson) return "There is no package.json in this folder. Run init in your app's folder."
-  // An app of Next.js starts in its framework's entries, not in a root file.
-  if (isNextApp(packageJson)) return { root: cwd, packageJson, rootCandidates: [], folder: '' }
+  // An app of Next.js, Vike or React Router starts in its framework's entries, not in a root file.
+  if (isFrameworkApp(packageJson)) return { root: cwd, packageJson, rootCandidates: [], folder: '' }
   const rootFilesByFolder = new Map<string, string[]>()
   for (const path of findRootFiles(cwd)) {
     const folder = findPackageFolder(cwd, path)
@@ -171,13 +201,13 @@ function collectFacts(
   scheme: Scheme | undefined,
   version: string,
   isHybrid: boolean,
-  nextFiles: readonly string[] | undefined
+  frameworkFiles: readonly string[] | undefined
 ): InitFacts {
   const { root, packageJson, rootCandidates } = app
-  if (nextFiles) {
+  if (frameworkFiles && isNextApp(packageJson)) {
     return {
       isTypeScript: existsSync(join(root, 'tsconfig.json')),
-      hasSrcFolder: findNextBase(nextFiles) === 'src/',
+      hasSrcFolder: findNextBase(frameworkFiles) === 'src/',
       root: undefined,
       rootCandidates: [],
       hasDesignSystem: Boolean(getDependency(packageJson, APP_PACKAGE)),
@@ -188,9 +218,34 @@ function collectFacts(
       readFile: (path) => readText(join(root, path)),
       next: {
         packageJson,
-        files: nextFiles,
+        files: frameworkFiles,
         hasRegistry: Boolean(getDependency(packageJson, NEXT_PACKAGE)),
       },
+    }
+  }
+  if (frameworkFiles) {
+    // An app of Vike, or of React Router in framework mode.
+    const files = frameworkFiles
+    return {
+      isTypeScript: existsSync(join(root, 'tsconfig.json')),
+      hasSrcFolder: files.some((path) => path.startsWith('src/')),
+      root: undefined,
+      rootCandidates: [],
+      hasDesignSystem: Boolean(getDependency(packageJson, APP_PACKAGE)),
+      needsParcelPackageExports: false,
+      packageManager: detectPackageManager(root, packageJson),
+      version,
+      scheme: scheme ?? 'light',
+      readFile: (path) => readText(join(root, path)),
+      ...(isVikeApp(packageJson)
+        ? {
+            vike: {
+              packageJson,
+              files,
+              hasVikeReact: Boolean(getDependency(packageJson, 'vike-react')),
+            },
+          }
+        : { reactRouter: { packageJson, files } }),
     }
   }
   if (isHybrid) {
@@ -308,7 +363,8 @@ export async function runInit(
   const isHybrid = isHybridApp(packageJson)
   const appPackage = isHybrid ? HYBRID_PACKAGE : APP_PACKAGE
   const reactRange = isHybrid ? HYBRID_REACT_RANGE : designSystem.peerDependencies!.react
-  const nextFiles = isNextApp(packageJson) ? listAppFiles(root) : undefined
+  const frameworkFiles = isFrameworkApp(packageJson) ? listAppFiles(root) : undefined
+  const nextFiles = isNextApp(packageJson) ? frameworkFiles : undefined
   const refusal = findRefusal(root, packageJson, reactRange, isHybrid, nextFiles)
   if (refusal) {
     io.write(`${refusal}\n`)
@@ -324,7 +380,7 @@ export async function runInit(
   }
   const isPreviewOnly = options.isDryRun || (!io.isInteractive && !options.isConfirmed)
 
-  const facts = collectFacts(app, options.scheme, release.version, isHybrid, nextFiles)
+  const facts = collectFacts(app, options.scheme, release.version, isHybrid, frameworkFiles)
   const canAsk = !options.scheme && !isPreviewOnly && !options.isConfirmed
   const plan = await planWithScheme(facts, canAsk, io)
 

@@ -1,7 +1,14 @@
 {
   "extends": ["../eslint-config/.oxlintrc.json"],
   "env": { "node": true },
-  "ignorePatterns": ["dist", "coverage", "type-tests/init", "src/migrate/steps/*/fixtures"],
+  "ignorePatterns": [
+    "dist",
+    "coverage",
+    "type-tests/init",
+    "src/migrate/steps/*/fixtures",
+    "fixtures/vike-react-app",
+    "fixtures/react-router-app"
+  ],
   "overrides": [
     {
       "files": ["type-tests/**"],

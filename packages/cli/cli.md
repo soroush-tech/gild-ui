@@ -1,10 +1,10 @@
 # Command line
 
 `@gild-ui/cli` holds Gild UI's command line: `init` sets Gild UI up in
-an existing app, `create` starts a new one (RFC #84), and `migrate` moves an app to the latest
-Gild UI (#137). It is in the family's lockstep set (`packages/packages.md`): it shares the
-version of `@gild-ui/react` and is published in the same run, so `@gild-ui/cli` 0.4.0 is the command
-line of Gild UI 0.4.0. Up to 0.3.2 it was `@soroush.design/cli`, with a version of its own; those
+an existing app, `create` starts a new one (RFC #84), `add` adds one library to an app already on
+Gild UI (epic #92), and `migrate` moves an app to the latest Gild UI (#137). It is in the family's lockstep set (`packages/packages.md`): it shares the
+version of `@gild-ui/react` and is published in the same run, so `@gild-ui/cli` 0.5.0 is the command
+line of Gild UI 0.5.0. Up to 0.3.2 it was `@soroush.design/cli`, with a version of its own; those
 notes are in `release-notes/former/`. This is the contributor's view. The
 user's is [`docs/command-line.md`](./docs/command-line.md), which the docs site's `/cli/` page
 renders; [`README.md`](./README.md) is npm's short page, which points there.
@@ -62,6 +62,36 @@ left as it is, with a line on passing the nonce on. Its fixture is `fixtures/nex
 `create-next-app` writes (less its fonts and pictures); `src/fixture.test.ts` runs `init` on a copy and
 keeps `type-tests/init-next` what it leaves.
 
+**An app of Vike** (`isVikeApp`: `vike` in its dependencies) is set up from Vike 0.4.229 on (the first
+to run `+onCreateGlobalContext`), and with vike-react from 0.6.11 on (the first to call `+headHtmlEnd`):
+below those, `init` (`findFrameworkVersionRefusal`) stops, as for React. `planInit` (`planVikeInit`)
+writes `themes`, `setup` and `Providers` into `src/theme` (`theme` with no `src`), wires `setup()` with
+`wireSetup` (Vike's `+onCreateGlobalContext`, edited or written next to the shallowest global file),
+and plans the renderer with `src/plan/vikeWiring.ts`. With vike-react it writes two files next to the
+shallowest `+config` that imports `vike-react/config`: `+Wrapper`, every page inside
+`<CacheProvider value={styleCache}>` and `<Providers>` on the server and in the browser, and
+`+headHtmlEnd`, `ThemeScript` and the styles `styleServer` extracts from `pageContext.pageHtmlString`, the
+HTML vike-react rendered before it calls the hook - the starter's extraction in vike-react's own hooks.
+A `+Wrapper` or `+headHtmlEnd` the app has there already is never edited: it is taken as set up when it
+imports the providers or names `styleServer`, else its lines are printed. A streamed page has no HTML
+string, so a `stream` in a `+config` (or a `+stream` file) adds a line saying so. An app with render
+hooks of its own (`+onRenderHtml`, `+onRenderClient`) gets the lines to add, never an edit, until each
+`+onRenderHtml` names `styleServer`; an app with neither gets a pointer to vike-react and the guide, as
+its hooks would need its own types for `Page`. Its fixtures are `fixtures/vike-react-app`, the app
+`npm create vike -- --react` writes (less its pages that fetch data), and `fixtures/vike-app`, a Vike
+app with its own renderer; `src/fixture.test.ts` runs `init` on a copy of each.
+
+**An app of React Router in framework mode** (`isReactRouterApp`: `@react-router/dev` in its
+dependencies) is set up from `@react-router/dev` 7.0.0 on. Its root route, `app/root.tsx`, renders the
+whole document, and React hoists the engine's `<style href precedence>` elements (written when no
+`CacheProvider` is above them) into the head of the server HTML, streaming included, so `init` leaves
+the server entry alone and edits the root route only: `planReactRouterInit` writes the theme files into
+`app/theme`, and edits the root route with `editNextLayout` of `nextLayout.ts` with `withRegistry: false`
+(`ThemeScript` in `<head>`, `suppressHydrationWarning`, `<Providers>` around what `<body>` holds) and
+`addSetupCall`, in the standard shape only. An app of `react-router` alone renders in the browser and
+is set up as a client-rendered app. Its fixture is `fixtures/react-router-app`, create-react-router's
+default template (less Tailwind and its pictures).
+
 The bin is `soroush-design`, the name it had under the former package, so scripts that call it keep
 working; `npx @gild-ui/cli` runs it, as the package has no other bin.
 
@@ -72,7 +102,8 @@ working; `npx @gild-ui/cli` runs it, as the package has no other bin.
   `init`, and `src/create/` runs `create`.
 - `src/detect/` reads the app: its package manager, React, its root, a workspace's apps.
 - `src/plan/` works out every change from what `detect` read, writing nothing: the files, the
-  root's edit, the install; `nextLayout.ts` the edit of a Next.js root layout. It reads files only through `InitFacts.readFile`. `setupWiring.ts`
+  root's edit, the install; `nextLayout.ts` the edit of a Next.js root layout (and of React Router's
+  root route), `vikeWiring.ts` the renderer of a Vike app. It reads files only through `InitFacts.readFile`. `setupWiring.ts`
   holds where an app calls `setup()` (the module that configures the engine, once for the whole
   program): the entry of each framework `detect.findFramework` names - Vike's
   `+onCreateGlobalContext`, the root of a Vite or React Router app, an Astro integration, Next.js's
@@ -86,6 +117,7 @@ working; `npx @gild-ui/cli` runs it, as the package has no other bin.
   `// Set up by @gild-ui/react init.`, the former library name or `@soroush.tech/design-system`, is
   still init's own.
 - `src/migrate/` runs `migrate`: `migrate.ts` is the runner, `steps/` holds the steps.
+- `src/add/` runs `add` - see below.
 - `src/closing.ts` holds the lines both commands end on: the fonts, and the agent suggestions.
 - `src/registry.ts` is `--tag` of `init` and `create`: the version of an npm tag (`alpha`, `rc`), or
   a version checked to be on npm, read from the registry before anything is planned. A prerelease is
@@ -239,6 +271,38 @@ provider of its own in the layout, which is not written yet, so `--with` is refu
 `type-tests/create-next` (TypeScript, sample data). `create` writes no `AGENTS.md`: `next dev` writes
 its own unless the app sets `agentRules: false`.
 
+## How `add` works
+
+`add <name>` applies one of create's libraries to an app that exists and is on Gild UI - set up by
+`create` or `init`. It keeps init's safety rules:
+
+1. `add.ts` finds the app: the folder, or the one package on Gild UI in a workspace's root. It
+   refuses an app with no `@gild-ui/react` (or `@gild-ui/react-hybrid`), pointing to `init`; a
+   library whose recipe the app cannot take (msw with no Vite, the form with no `@gild-ui/react`);
+   and a second library of one job (`GROUP_JOBS` of `create/libraries.ts`), as `create` refuses two.
+2. `planAdd.ts` plans, reading files only through `AddFacts.readFile`: the recipe's files, from
+   `templates/add/<ts|js>/<library>/` (rendered by create's template code, with the flags `ts` or
+   `js`, `next` and `vitest`; a file under `src/` goes in the app's code folder, the one above init's
+   `theme/`, and any other, as `.env`, in its root), each only where the app has none - one with other
+   content is skipped and never overwritten; the provider, inside init's `Providers` in their standard
+   shape (its one `children` passed on, wrapped in a `createElement` call, and two imports after the
+   last); the install of the packages the app lacks, by name and range from this package's own
+   devDependencies (`create/versions.ts`), with the app's package manager and no scripts; and, for what
+   it cannot edit, the lines to add.
+3. It shows the plan with `formatPlan`, applies it with `applyPlans` after a yes (`--yes`), taking
+   every change back when a write fails, then installs.
+
+`recipes.ts` holds what no template can say: the provider of each library (TanStack Query's client,
+Redux's store), what it needs of the app, and the closing lines. A second run finds the files, the
+provider's import and the packages, and changes nothing (exit code 3). The form of React Hook Form is
+a component, `components/MessageForm`, not create's `/form` page: an app that exists has its own
+routes, so it is left to the developer to render. msw's start in the browser, its Vite plugin and
+its test setup are files of the app's own shape, so `add` prints those lines.
+
+The exit codes, and `--json`, are migrate's: `0` added and nothing left, `2` added with lines left to
+add, `3` nothing to add, `1` refused, taken back, or the install failed; a dry run exits as the run
+would.
+
 ## How `migrate` works, and how to add a step
 
 `migrate` moves an app forward, from `@soroush.tech/design-system` 2.x or any released Gild UI
@@ -268,7 +332,7 @@ safety rules and machinery: `io`, `prompt`, `isApproved`, `detectPackageManager`
 2. **Chain** (`chain.ts`): the steps ordered by `to.version`; from where the app starts, the step
    whose `from` matches (`startPackages`: its package, or one of its family), then from where it
    ends (`endOf`), until the target: every step from the oldest, none skipped, each on what the one
-   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> 0.3.0 -> 0.4.0 -> ...`).
+   before left. Every breaking release adds its step to the end (`2.x -> 0.1.0 -> 0.2.0 -> 0.3.0 -> 0.4.0 -> 0.5.0 -> ...`).
    **A `--to`** (`targetSteps`) takes every step on the way to it - one that ends on it or before it,
    or whose version it is a prerelease of (`0.3.0-alpha.1` of `0.3.0`: the alpha holds the step's
    changes) - and makes the last of them end on the target (`endOnTarget`): the app's package and the
@@ -356,8 +420,9 @@ that ran on the changed files, or `null` when none ran. A dependency's `action` 
 change, an inventory id (`STY-007`) or the id of a check (`IMP-SPLIT`), stable per
 kind; `line` is 1-based, in the file as migrate leaves it. The exit code follows the report: `0` applied with nothing left for a
 person, `2` applied with items left, `3` nothing to migrate, `1` refused, rolled back, or applied
-with an `error`; `--dry-run` and previews exit `0` when a plan was printed and `3` when there is
-nothing to do. A wrong command line is `1`.
+with an `error`; `--dry-run` and previews (`planned`) exit as the run that applies the plan would,
+as its items are the same: `0` with nothing left for a person, `2` with items left, and `3` when
+there is nothing to do. A wrong command line is `1`.
 
 A step is `src/migrate/steps/<id>/index.ts` exporting a `MigrationStep` (`step.ts`):
 `{ id, from: { package, range }, to: { package, version }, summary, followUp?, plan(app) => Change[] }`.
@@ -391,7 +456,8 @@ reports each `TransferList`; `gild-ui-0.3.0` moves the family in place and the M
 `@gild-ui/mcp` and its new address, editing `.mcp.json`, `.cursor/mcp.json` and `.vscode/mcp.json`
 (read by path: `listAppFiles` lists no hidden file) as JSON ranges, and the command line to
 `@gild-ui/cli` (`cli.ts`), the themes' lengths and skeletons; `gild-ui-0.4.0` moves the family
-and `@gild-ui/cli` in place, and grows as 0.4 lands.
+and `@gild-ui/cli` in place, with the theme and component changes of 0.4; `gild-ui-0.5.0` moves the
+family, `@gild-ui/mcp` and `@gild-ui/cli` in place, and grows as 0.5 lands.
 
 **The rule (#177):** a breaking release of the Gild UI family ships a `migrate` step that
 targets it, so an app on any earlier version reaches the latest by running the steps in order.
@@ -418,7 +484,11 @@ install, and the registry read of `--tag`; no path outside the app, and no symbo
   repo's root: packs Gild UI and the packages it depends on (and `@gild-ui/next` for Next.js),
   creates an app on them with the built cli, typechecks, builds and serves it, and checks its
   prerendered pages and their HTML for the styles. `--init` runs `init` on a copy of
-  `fixtures/next-app` instead, installs the packed packages, and runs `next build` and `next start`
-  on it. CI's `create-smoke` job runs a row per starter and rendering, the Next.js starter in
-  TypeScript with npm and in JavaScript with pnpm in a workspace, and `--init`: each a full
-  `next build` and `next start`, as an app runs them.
+  `fixtures/next-app` instead (`--framework vike`: `fixtures/vike-react-app`; `--framework
+  react-router`: `fixtures/react-router-app`), installs the packed packages, runs `init` again to see
+  it change nothing, adds a `Button` to the home page (but in Next.js), typechecks, builds and serves
+  the app, and checks the head of its server HTML for the base styles, the theme script and the
+  Button's styles. With `--add <name>` after `--init`, it runs `add <name> --yes` on the app init set
+  up, then again, which must change nothing, before it builds. CI's `create-smoke` job runs a row per starter and rendering, the Next.js starter in
+  TypeScript with npm and in JavaScript with pnpm in a workspace, and `--init` for each of the three,
+  and once more for React Router with `--add tanstack-query`: each a full build and its own server, as an app runs them.

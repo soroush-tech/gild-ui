@@ -1,0 +1,14 @@
+import { QueryClient } from '@tanstack/react-query'
+
+let browserClient: QueryClient | undefined
+
+/**
+ * The app's query client, which Providers gives every component. In the browser there is one, so
+ * the whole app shares its cache; on the server each render gets its own, so no request sees
+ * another's data.
+ */
+export function getQueryClient() {
+  if (typeof window === 'undefined') return new QueryClient()
+  browserClient ??= new QueryClient()
+  return browserClient
+}

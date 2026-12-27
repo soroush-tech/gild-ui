@@ -1,5 +1,6 @@
 import { APP_PACKAGE, APP_PACKAGE_VERSION } from './designSystemPackage'
 import { parseArgs } from 'node:util'
+import { formatLibraries, runAdd } from './add/add'
 import { runCreate } from './create/create'
 import { LIBRARY_NAMES, type Library } from './create/libraries'
 import { PACKAGE_MANAGERS } from './create/packageManager'
@@ -22,6 +23,7 @@ Commands:
   init            set up ${APP_PACKAGE} in the React app in this folder
   create [name]   start a new app on Gild UI, in a new folder
   migrate         move the app in this folder to the latest Gild UI, step by step
+  add <name>      add a library to the app in this folder, once it is on Gild UI
 
 Each shows every change first, and writes nothing until you say yes.
 For a command's options, run it with --help: ${BIN} create --help
@@ -35,9 +37,11 @@ export const HELP: Readonly<Record<string, string>> = {
 
 Sets Gild UI up in the React app in this folder, or in a workspace's root that holds
 one app: @gild-ui/react; in an app of Next.js's App Router, @gild-ui/next too, with the
-theme in its root layout and its instrumentation; or in an app of React Native that runs on
-the web too (react-dom), @gild-ui/react-hybrid. It shows every change first, and writes
-nothing until you say yes.
+theme in its root layout and its instrumentation; in a Vike app, in its renderer
+(vike-react's +Wrapper and +headHtmlEnd) and +onCreateGlobalContext; in a React Router
+app in framework mode, in its root route; or in an app of React Native that runs on the web
+too (react-dom), @gild-ui/react-hybrid. It shows every change first, and writes nothing
+until you say yes.
 
 Options:
   -y, --yes               apply without asking
@@ -63,8 +67,9 @@ It runs no git: committing the result is yours. Run it again after: an app that 
 version has nothing to change.
 
 Exit codes: 0 applied, nothing left for you; 2 applied, items left for you; 3 nothing to
-migrate; 1 refused, or failed and was taken back (or a wrong command line). With --dry-run: 0
-when there is something to do, 3 when there is not.
+migrate; 1 refused, or failed and was taken back (or a wrong command line). A dry run or a
+preview exits as the run would: 0 nothing would be left for you, 2 items would be, 3 nothing
+to migrate.
 
 Options:
   -y, --yes               apply without asking
@@ -78,6 +83,31 @@ Options:
 
 Example:
   ${BIN} migrate --dry-run
+`,
+  add: `Usage: ${BIN} add <name> [options]
+
+Adds one library to the app in this folder, an app already on Gild UI (set up by create or init),
+or to the one app on Gild UI in a workspace's root: the library installed with the app's package
+manager, a file of its own where the app has none, and its provider inside init's Providers in
+their standard shape. A file the app has is never overwritten, and Providers of another shape are
+left as they are: it prints the lines to add. It shows every change first, and writes nothing until
+you say yes. It runs no git; a second run changes nothing.
+
+Libraries:
+${formatLibraries()}
+Exit codes: 0 added, nothing left for you; 2 added, lines left for you to add; 3 nothing to
+add; 1 refused, or failed and was taken back, or the install failed (or a wrong command line). A
+dry run or a preview exits as the run would.
+
+Options:
+  -y, --yes               apply without asking
+      --dry-run           show the changes and exit
+      --json              print the run as one JSON object on stdout, and nothing else there;
+                          it never asks, so without --yes it is a preview
+  -h, --help              show this help
+
+Example:
+  ${BIN} add tanstack-query
 `,
   create: `Usage: ${BIN} create [name] [options]
 
@@ -140,7 +170,8 @@ const OPTIONS = {
 /** The options only one command takes. */
 const OWN_OPTIONS: Record<string, readonly string[]> = {
   init: ['force'],
-  migrate: ['to', 'json'],
+  migrate: ['to'],
+  add: [],
   create: [
     'framework',
     'title',
@@ -163,10 +194,13 @@ function findMisuse(command: string, extra: string[], used: string[]): string | 
     if (option) return `--${option} is an option of ${other}, not of ${command}.`
   }
   const shared = ['scheme', 'tag'].find((name) => used.includes(name))
-  if (command === 'migrate' && shared) {
-    return `--${shared} is an option of init and create, not of migrate.`
+  if ((command === 'migrate' || command === 'add') && shared) {
+    return `--${shared} is an option of init and create, not of ${command}.`
   }
-  const maxPositionals = command === 'create' ? 1 : 0
+  if (command !== 'migrate' && command !== 'add' && used.includes('json')) {
+    return `--json is an option of migrate and add, not of ${command}.`
+  }
+  const maxPositionals = command === 'create' || command === 'add' ? 1 : 0
   return extra.length > maxPositionals
     ? `Unknown command: ${command} ${extra.join(' ')}`
     : undefined
@@ -297,6 +331,9 @@ async function runCommandLine(
       },
       io
     )
+  }
+  if (command === 'add') {
+    return runAdd({ name: extra[0], isConfirmed, isDryRun, isJson: Boolean(values.json) }, io)
   }
   if (command === 'migrate') {
     // Loaded only for migrate: its steps carry a source parser that init and create do not need.

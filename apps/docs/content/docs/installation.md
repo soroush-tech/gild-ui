@@ -20,7 +20,8 @@ already have, use `init`, below.
 ## Set it up with one command
 
 In a client-rendered React app - built with Vite, webpack, Rspack, Parcel or Create React App,
-in TypeScript or JavaScript - or a Next.js app of the App Router, one command sets Gild UI up:
+in TypeScript or JavaScript - a Next.js app of the App Router, a Vike app, or a React Router app in
+framework mode, one command sets Gild UI up:
 
 ```sh
 npx @gild-ui/cli init
@@ -45,8 +46,29 @@ the root layout, puts `ThemeScript` in the layout's head and `StyleRegistry` of
 [`@gild-ui/next`](/react/next/) around what its body holds, and installs `@gild-ui/next` too; the
 Pages Router alone is refused.
 
-Every option, and what `init` checks first, are in the [command line](/cli/) docs. Vike and React
-Router apps are not supported by `init` yet: set those up by hand, below.
+In a Vike app it writes `setup()` into `+onCreateGlobalContext`; with vike-react, it adds `+Wrapper`
+(every page inside the style cache and `<Providers>`) and `+headHtmlEnd` (`ThemeScript` and the
+styles the page used, at the end of its head) next to the `+config` that extends vike-react. Render
+hooks of the app's own (`+onRenderHtml`, `+onRenderClient`) are never edited: it prints the lines to
+add, as in [the server entry](/react/server/). In a React Router app in framework mode it edits the
+root route, `app/root.tsx`: `setup()` after its imports, `ThemeScript` in its head and `<Providers>`
+around what its body holds; React puts the styles in the head of the server HTML. It sets up Vike
+0.4.229 or later, vike-react 0.6.11 or later and React Router 7 or later.
+
+Every option, and what `init` checks first, are in the [command line](/cli/) docs.
+
+## Add a library
+
+Once an app is on Gild UI, `add` adds one of the libraries `create` offers, wired the way `create`
+wires it - TanStack Query, SWR, msw, zustand, Jotai, Redux Toolkit, or React Hook Form + Zod:
+
+```sh
+npx @gild-ui/cli add tanstack-query
+```
+
+It installs the library with your package manager, writes its file where you have none, and puts its
+provider inside `Providers`; like `init`, it shows every change first and never overwrites a file.
+The libraries, and what each adds, are in the [command line](/cli/) docs.
 
 ## Or set it up by hand
 

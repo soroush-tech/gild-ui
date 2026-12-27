@@ -171,3 +171,13 @@ import { Providers } from '../theme/Providers'
     expect(editNextLayout(inside, OPTIONS)).toBeUndefined()
   })
 })
+
+describe('editNextLayout with no registry', () => {
+  it('wraps what <body> holds in the providers alone, for the root route of React Router', () => {
+    const after = editNextLayout(NEXT_LAYOUT, { ...OPTIONS, withRegistry: false })
+    expect(after).toContain('<Providers>{children}</Providers>')
+    expect(after).toContain('<ThemeScript names={["light", "dark"]} defaultTheme="light" />')
+    expect(after).not.toContain('StyleRegistry')
+    expect(editNextLayout(after!, { ...OPTIONS, withRegistry: false })).toBe(after)
+  })
+})
