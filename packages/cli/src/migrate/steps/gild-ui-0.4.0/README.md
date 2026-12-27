@@ -154,8 +154,7 @@ left.
   `@gild-ui/core/theme` or declared in its `declare module`. A theme on `lightTheme` or `darkTheme` only
   renames the group, but one on `baseTheme` must set `track` and `paper` as well, which only a person can choose, and
   a read of `.switch.thumb` is not always a theme's: nothing is edited. The message names the group's
-  keys and what `track`, the track of a switch that is off and the line of an unchecked checkbox and
-  radio, must hold: 3:1 on every surface, the thumb 3:1 on it; and `paper`, the background of the form
+  keys and what `track`, the track of a switch that is off, the line of an unchecked checkbox and radio and the unfilled track of a RangeInput, LinearProgress and CircularProgress, must hold: 3:1 on every surface, the thumb 3:1 on it; and `paper`, the background of the form
   inputs. A `switch` statement, a key of an object
   that is no theme, and an interface `ThemeSwitch` of the app's own stay.
 - **`PAL-001`**: a theme's own `palette.default.main` that does not read as text. 0.4 made

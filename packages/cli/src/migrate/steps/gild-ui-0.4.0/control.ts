@@ -1,7 +1,7 @@
 // Gild UI 0.4 replaced the theme group `switch` (`{ thumb }`) with `control` (`{ track, thumb, paper }`),
 // one group for Checkbox, Radio and Switch, which draw from it off or unchecked and from the palette on
-// or checked, and for the form inputs: `track` is the track of a switch that is off and the line of an
-// unchecked checkbox and radio, `thumb` the thumb of a switch that is off, `paper` the background of the
+// or checked, and for the form inputs: `track` is the track of a switch that is off, the line of an
+// unchecked checkbox and radio and the unfilled track of a RangeInput, LinearProgress and CircularProgress, `thumb` the thumb of a switch that is off, `paper` the background of the
 // form inputs. A theme built on `lightTheme`
 // or `darkTheme` only renames the group, but one built on `baseTheme` must set `track` and `paper` too,
 // which only a person can choose, and a read of `.switch.thumb` is not always a theme's: so the step
@@ -21,7 +21,7 @@ const CORE_THEME = '@gild-ui/core/theme'
 const OLD_TYPE = 'ThemeSwitch'
 const GUIDE = docsLink('packages/cli/docs/command-line.md#from-gild-ui-03-to-04')
 const FIX =
-  'Gild UI 0.4 replaced the theme group `switch` with `control` (`{ track, thumb, paper }`), one group for Checkbox, Radio and Switch when they are off or unchecked, whatever their color (on or checked, they are drawn in their palette color), and for the form inputs: rename it - `thumb` keeps its name, `theme.switch.thumb` is `theme.control.thumb` and the type `ThemeSwitch` is `ThemeControl` - and in a theme built on baseTheme add `track`, the track of a switch that is off and the line of an unchecked checkbox and radio: a color that stands out at 3:1 from every surface of the theme, with `thumb` at 3:1 on it, as the #707070 of lightTheme and darkTheme is; and `paper`, the background of the form inputs, as their `background.paper` is.'
+  'Gild UI 0.4 replaced the theme group `switch` with `control` (`{ track, thumb, paper }`), one group for Checkbox, Radio and Switch when they are off or unchecked, whatever their color (on or checked, they are drawn in their palette color), and for the form inputs: rename it - `thumb` keeps its name, `theme.switch.thumb` is `theme.control.thumb` and the type `ThemeSwitch` is `ThemeControl` - and in a theme built on baseTheme add `track`, the track of a switch that is off, the line of an unchecked checkbox and radio and the unfilled track of a RangeInput, LinearProgress and CircularProgress: a color that stands out at 3:1 from every surface of the theme, with `thumb` at 3:1 on it, as the #707070 of lightTheme and darkTheme is; and `paper`, the background of the form inputs, as their `background.paper` is.'
 
 /** A place to report: where it starts in the file, and what is there. */
 interface Place {

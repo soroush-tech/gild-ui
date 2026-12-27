@@ -966,8 +966,7 @@ What it reports, with the file and the line:
   (`{ track, thumb, paper }`), one group for Checkbox, Radio and Switch when they are off or unchecked,
   whatever their color (on or checked, they are drawn in their palette color), and for the form inputs:
   rename it (`thumb` keeps its name, `ThemeSwitch` is `ThemeControl`), and in a theme built on
-  `baseTheme` add `track`, the track of a switch that is off and the line of an unchecked checkbox and
-  radio: a color that stands out at 3:1 from every surface of the theme, with the thumb at 3:1 on it, as
+  `baseTheme` add `track`, the track of a switch that is off, the line of an unchecked checkbox and radio and the unfilled track of a RangeInput, LinearProgress and CircularProgress: a color that stands out at 3:1 from every surface of the theme, with the thumb at 3:1 on it, as
   `lightTheme`'s and `darkTheme`'s are; and `paper`, the background of the form inputs, as their
   `background.paper` is.
 - **A theme's own `palette.default` that does not read as text** (`PAL-001`). 0.4 made `palette.default`

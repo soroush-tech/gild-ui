@@ -44,7 +44,7 @@ describe('reportControl', () => {
       '`control` (`{ track, thumb, paper }`)'
     )
     expect(first.kind === 'report' && first.message).toContain(
-      'add `track`, the track of a switch that is off and the line of an unchecked checkbox and radio: a color that stands out at 3:1 from every surface'
+      'add `track`, the track of a switch that is off, the line of an unchecked checkbox and radio and the unfilled track of a RangeInput, LinearProgress and CircularProgress: a color that stands out at 3:1 from every surface'
     )
   })
 
