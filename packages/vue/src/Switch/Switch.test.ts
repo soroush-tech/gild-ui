@@ -26,8 +26,17 @@ describe('Switch', () => {
     expect(label()?.textContent).toBe('Wi-Fi')
     expect(rulesOf(root())).toContain('padding-left:8px')
     expect(rulesOf(track())).toContain('width:40px')
-    expect(rulesOf(thumb())).toContain('left:-2px')
+    expect(rulesOf(thumb())).toContain('inset-inline-start:-2px')
     expect(css()).toContain('input:checked ~ .sw-track .sw-thumb{transform:translateX(22px)')
+  })
+
+  it('mirrors right to left: the thumb from the start edge, moved toward the end', () => {
+    mountComponent(Switch, { variant: 'inside', marked: true })
+    expect(rulesOf(thumb())).toContain('inset-inline-start:2px')
+    expect(css()).toContain('input:checked ~ .sw-track .sw-thumb{transform:translateX(18px)')
+    expect(css()).toMatch(/:dir\(rtl\)[^{]*\{[^}]*transform:translateX\(-18px\)/)
+    expect(css()).toMatch(/\.sw-track-check\{[^}]*inset-inline-start:2px/)
+    expect(css()).toMatch(/\.sw-track-x\{[^}]*inset-inline-end:2px/)
   })
 
   it('keeps its own state from defaultChecked, and tells of each toggle', async () => {
@@ -122,7 +131,7 @@ describe('Switch', () => {
       'input:checked ~ .sw-track{background-color:var(--gild-palette-default-dark)'
     )
     expect(css()).toMatch(
-      /input:checked ~ \.sw-track \.sw-thumb\{transform:[^;]+;background-color:var\(--gild-palette-default-light\)/
+      /input:checked ~ \.sw-track \.sw-thumb\{background-color:var\(--gild-palette-default-light\)/
     )
     expect(css()).toContain('.sw-checked-icon{color:var(--gild-palette-default-contrast-text)')
     // Off, the thumb's mark is the track's colour.
@@ -132,7 +141,7 @@ describe('Switch', () => {
   it('keeps a fixed thumb or track as it is off, given or from the theme', () => {
     mountComponent(Switch, { variant: 'inside', hasFixedThumb: true })
     expect(css()).toMatch(
-      /input:checked ~ \.sw-track \.sw-thumb\{transform:[^;]+;background-color:var\(--gild-control-thumb\)/
+      /input:checked ~ \.sw-track \.sw-thumb\{background-color:var\(--gild-control-thumb\)/
     )
     document.body.innerHTML = ''
     mountComponent(
@@ -229,7 +238,7 @@ describe('Switch', () => {
     expect(root().classList).toContain('mine')
     expect(root().classList).toContain('slot')
     expect(rulesOf(root())).toContain('opacity:0.25')
-    expect(rulesOf(root())).toContain('margin-right:-8px')
+    expect(rulesOf(root())).toContain('margin-inline-end:-8px')
     expect(rulesOf(root())).toContain('margin-bottom:var(--gild-space-1)')
     expect(input().getAttribute('data-testid')).toBe('switch')
     expect(input().getAttribute('data-slot')).toBe('input')

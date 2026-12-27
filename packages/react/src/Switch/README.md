@@ -246,6 +246,13 @@ Default: `false`.
 
 ---
 
+## Right to left
+
+The switch mirrors with the direction of the page: off, the thumb is at the start of the track (the
+right, right to left), on at the end. The thumb is placed from the start edge (`inset-inline-start`) and
+moved with the engine's `dir()`, so it is drawn once whether the `rtl()` plugin is on or off; the marks of
+an inside track and `edge` follow the direction too.
+
 ## Focus
 
 When the hidden `<input>` receives keyboard focus, a `2px solid currentColor` outline appears on the track via the CSS `:has(input:focus-visible)` selector.

@@ -1,5 +1,6 @@
 'use client'
 
+import { dir } from '@umber-style/rtl'
 import { type KeyboardEvent } from 'react'
 import { space, type SpaceProps } from '@soroush.tech/styled-system'
 import { styled } from '@gild-ui/react-core/style/styled'
@@ -12,6 +13,7 @@ import { useDefaultProps } from '@gild-ui/react-core/theme/hooks/useDefaultProps
 import {
   isSwitchToggleKey,
   switchBaseStyles,
+  switchCheckedThumbStyles,
   switchClasses,
   switchEdgeStyles,
   switchInputStyles,
@@ -85,7 +87,11 @@ const SwitchRoot = styled('label', {
   label: 'Switch',
   shouldForwardProp: switchShouldForwardProp,
   systemProps: [space],
-})<Omit<SwitchStyleProps, 'theme'> & SpaceProps>(switchBaseStyles, switchEdgeStyles)
+})<Omit<SwitchStyleProps, 'theme'> & SpaceProps>(
+  switchBaseStyles,
+  switchCheckedThumbStyles({ dir }),
+  switchEdgeStyles
+)
 
 // ─── Public component ─────────────────────────────────────────────────────────
 

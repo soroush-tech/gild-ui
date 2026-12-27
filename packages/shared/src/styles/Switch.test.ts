@@ -5,6 +5,7 @@ import { darkTheme, type StyleTheme } from '../theme/themes'
 import {
   isSwitchToggleKey,
   switchBaseStyles,
+  switchCheckedThumbStyles,
   switchClasses,
   switchColors,
   switchEdgeStyles,
@@ -117,13 +118,13 @@ describe('the styles of Switch', () => {
 
   it('places the thumb at its start, in the thumb color', () => {
     expect(switchThumbStyles({ theme, size: 'md' })).toMatchObject({
-      left: '-2px',
+      insetInlineStart: '-2px',
       width: '22px',
       backgroundColor: darkTheme.control.thumb,
       transition: 'transform 150ms ease, background-color 150ms ease',
     })
     expect(switchThumbStyles({ theme, size: 'md', variant: 'inside' })).toMatchObject({
-      left: '2px',
+      insetInlineStart: '2px',
       width: '18px',
       transition: 'transform 300ms ease, background-color 300ms ease',
     })
@@ -133,7 +134,6 @@ describe('the styles of Switch', () => {
     const outside = switchBaseStyles({ theme, size: 'md', color: 'primary' })
     expect(outside).toMatchObject({ paddingLeft: 8, cursor: 'pointer' })
     expect(outside['& input:checked ~ .sw-track .sw-thumb']).toEqual({
-      transform: 'translateX(24px) translateY(-50%)',
       backgroundColor: palette.primary.light,
     })
     expect(outside['& input:checked ~ .sw-track::before']).toEqual({
@@ -252,18 +252,41 @@ describe('the styles of Switch', () => {
   it('centres the marks of an inside track in the half the thumb leaves, as big as a thumb mark', () => {
     const styles = switchBaseStyles({ theme, color: 'primary', size: 'sm', variant: 'inside' })
     expect(styles['& .sw-track .sw-track-check']).toMatchObject({
-      left: '2px',
+      insetInlineStart: '2px',
       width: '14px',
       fontSize: '14px',
       justifyContent: 'center',
       alignItems: 'center',
     })
-    expect(styles['& .sw-track .sw-track-x']).toMatchObject({ right: '2px', width: '14px' })
+    expect(styles['& .sw-track .sw-track-x']).toMatchObject({
+      insetInlineEnd: '2px',
+      width: '14px',
+    })
+  })
+
+  it('moves a checked thumb toward the end of its track, right to left the other way', () => {
+    // The engine's dir(), as each platform passes it in: here, one that writes a direction's value.
+    const writes =
+      (side: 'ltr' | 'rtl') =>
+      <T extends string | number>(values: { ltr?: T; rtl?: T }): T => {
+        const value = values[side]
+        if (value === undefined) throw new Error(`no ${side} value`)
+        return value
+      }
+    const move = (side: 'ltr' | 'rtl', variant: 'outside' | 'inside') =>
+      switchCheckedThumbStyles({ dir: writes(side) })({ size: 'md', variant })[
+        '& input:checked ~ .sw-track .sw-thumb'
+      ].transform
+    expect(move('ltr', 'outside')).toBe('translateX(22px) translateY(-50%)')
+    expect(move('rtl', 'outside')).toBe('translateX(-22px) translateY(-50%)')
+    expect(move('ltr', 'inside')).toBe('translateX(18px) translateY(-50%)')
+    expect(move('rtl', 'inside')).toBe('translateX(-18px) translateY(-50%)')
+    expect(() => writes('rtl')({ ltr: 'x' })).toThrow('no rtl value')
   })
 
   it('pulls an edge switch to its edge', () => {
-    expect(switchEdgeStyles({ edge: 'start' })).toEqual({ marginLeft: -8 })
-    expect(switchEdgeStyles({ edge: 'end' })).toEqual({ marginRight: -8 })
+    expect(switchEdgeStyles({ edge: 'start' })).toEqual({ marginInlineStart: -8 })
+    expect(switchEdgeStyles({ edge: 'end' })).toEqual({ marginInlineEnd: -8 })
     expect(switchEdgeStyles({ edge: false })).toEqual({})
   })
 

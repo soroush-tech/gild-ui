@@ -544,6 +544,31 @@ describe('Switch', () => {
     })
   })
 
+  describe('right to left', () => {
+    it('places the thumb from the start edge and moves it toward the end, the other way', () => {
+      const { container } = render(
+        <div dir="rtl">
+          <Switch variant="inside" marked aria-label="rtl" />
+        </div>,
+        { wrapper: ThemeProvider }
+      )
+      const thumb = container.querySelector('.sw-thumb')!
+      expect(
+        getStyleRulesFor(thumb).map((rule) => rule.style.getPropertyValue('inset-inline-start'))
+      ).toContain('2px')
+      // The rule for right to left sits in the stylesheet under :dir(rtl).
+      const root = container.querySelector('label')!
+      const rtl = getStyleRulesFor(root, ':dir(rtl)')
+      expect(rtl.map((rule) => rule.style.getPropertyValue('transform'))).toContain(
+        'translateX(-18px) translateY(-50%)'
+      )
+      const marks = getStyleRulesFor(root, '.sw-track-check').map((rule) =>
+        rule.style.getPropertyValue('inset-inline-start')
+      )
+      expect(marks).toContain('2px')
+    })
+  })
+
   describe('accessibility', () => {
     it('has role="switch" on the input', () => {
       renderWithTheme(<Switch />)

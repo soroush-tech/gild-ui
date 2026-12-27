@@ -1,3 +1,4 @@
+import { dir } from '@umber-style/rtl'
 import { computed, defineComponent, h, ref, type SlotsType, type VNodeChild } from 'vue'
 import { space } from '@soroush.tech/styled-system'
 import { useTheme } from '@umber-style/vue'
@@ -5,6 +6,7 @@ import { themeDefault } from '@gild-ui/core/theme'
 import {
   isSwitchToggleKey,
   switchBaseStyles,
+  switchCheckedThumbStyles,
   switchClasses,
   switchEdgeStyles,
   switchInputStyles,
@@ -93,7 +95,7 @@ const SwitchRoot = styled('label', {
   label: 'Switch',
   shouldForwardProp: switchShouldForwardProp,
   systemProps: [space],
-})(switchBaseStyles, switchEdgeStyles)
+})(switchBaseStyles, switchCheckedThumbStyles({ dir }), switchEdgeStyles)
 
 // ─── Public component ─────────────────────────────────────────────────────────
 

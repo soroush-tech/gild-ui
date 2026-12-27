@@ -2,6 +2,7 @@ import { transition, transitions } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
 import { controlThumbShadow } from './controlThumb'
 import { createShouldForwardProp, props } from './shouldForwardProp'
+import type { TabsDirection } from './Tabs'
 import type {
   SwitchColor,
   SwitchEdge,
@@ -307,7 +308,8 @@ export const switchThumbStyles = ({
   return {
     position: 'absolute' as const,
     top: '50%',
-    left: px(metrics.thumbStart),
+    // From the start edge, which right to left is the right.
+    insetInlineStart: px(metrics.thumbStart),
     transform: 'translateY(-50%)',
     width: thumbSize,
     height: thumbSize,
@@ -380,7 +382,6 @@ export const switchBaseStyles = ({
   const focusRing = theme.palette[themeDefault(theme, 'color', 'primary')].main
   const colors = switchColors(theme, color, undefined, { hasFixedThumb, hasFixedTrack })
   const metrics = switchMetrics(size, variant)
-  const thumbTranslate = px(metrics.translate)
   // The focus ring follows the track's corner.
   const ringCorner = switchCorners(switchRadius(theme), metrics, variant, shape).track
   const gap = theme?.space?.[1]
@@ -423,10 +424,7 @@ export const switchBaseStyles = ({
             borderRadius: ringCorner,
           },
         }),
-    '& input:checked ~ .sw-track .sw-thumb': {
-      transform: `translateX(${thumbTranslate}) translateY(-50%)`,
-      backgroundColor: colors.checkedThumb,
-    },
+    '& input:checked ~ .sw-track .sw-thumb': { backgroundColor: colors.checkedThumb },
     '& input:not(:checked) ~ .sw-track .sw-checked-icon': { display: 'none' },
     '& input:checked ~ .sw-track .sw-icon': { display: 'none' },
     '& .sw-track .sw-icon': { color: colors.icon, lineHeight: 0 },
@@ -435,22 +433,42 @@ export const switchBaseStyles = ({
     // as a mark in the thumb (0.6em of the thumb's side).
     '& .sw-track .sw-track-check': {
       ...trackMarkBox(metrics),
-      left: px(metrics.thumbStart),
+      insetInlineStart: px(metrics.thumbStart),
       color: colors.trackMark,
     },
     '& .sw-track .sw-track-x': {
       ...trackMarkBox(metrics),
-      right: px(metrics.thumbStart),
+      insetInlineEnd: px(metrics.thumbStart),
       color: colors.trackX,
     },
   }
 }
 
+/**
+ * The move of a checked thumb, toward the end of its track: right left to right, left right to left. A
+ * transform's x is not logical, so the engine's `dir()`, which each platform passes in, writes it for
+ * each direction.
+ */
+export const switchCheckedThumbStyles =
+  ({ dir }: Pick<TabsDirection, 'dir'>) =>
+  ({ size, variant = 'outside' }: Pick<SwitchStyleProps, 'size' | 'variant'>) => {
+    const translate = px(switchMetrics(size, variant).translate)
+    return {
+      '& input:checked ~ .sw-track .sw-thumb': {
+        transform: dir({
+          ltr: `translateX(${translate}) translateY(-50%)`,
+          rtl: `translateX(-${translate}) translateY(-50%)`,
+        }),
+      },
+    }
+  }
+
 export const switchEdgeStyles = ({ edge }: Pick<SwitchStyleProps, 'edge'>) => {
   if (!edge) return {}
   return {
-    ...(edge === 'start' && { marginLeft: -8 }),
-    ...(edge === 'end' && { marginRight: -8 }),
+    // The side its padding is pulled back on follows the direction: start is the right right to left.
+    ...(edge === 'start' && { marginInlineStart: -8 }),
+    ...(edge === 'end' && { marginInlineEnd: -8 }),
   }
 }
 
