@@ -37,7 +37,7 @@ Without it, a theme that adds keys is rejected by `ThemeProvider` (`Your themes 
 
 `ThemeProvider` provides one theme (`theme`), or all of your themes and a switch between them (`themes`, see [Several themes and a switch](#several-themes-and-a-switch)). The package ships three, from `@gild-ui/core/theme`:
 
-- **`lightTheme` and `darkTheme`** - complete and neutral: grey `default`, `primary` and `secondary`, and status colors (`success`, `error`, `info`, `warning`) that keep their hues, since grey cannot say a status. Every text pair holds 4.5:1, and the focus line, a checked control (its palette color's `main`) and an unchecked one (`control.track`, with a Switch's thumb on it) 3:1, which a test holds for both. An app that sets no colors looks unbranded.
+- **`lightTheme` and `darkTheme`** - complete and neutral: grey `default`, `primary` and `secondary`, and status colors (`success`, `error`, `info`, `warning`) that keep their hues, since grey cannot say a status. Every text pair holds 4.5:1, and the focus line, a checked control (its palette color's `main`, a Switch's `light` thumb on its `dark` track) and an unchecked one (`control.track`, with a Switch's thumb on it) 3:1, which a test holds for both. An app that sets no colors looks unbranded.
 - **`baseTheme`** - the structure of every theme with no color: space, sizes, breakpoints, layout, typography, fonts, radii, border widths, transitions, the stacking order and `defaults`, what an app rarely changes. `lightTheme` and `darkTheme` are `baseTheme` with their colors.
 
 There are two ways to build your themes (2026-12-06: the structure an app rarely changes is kept apart from the colors it always sets):
@@ -89,7 +89,7 @@ export const brandLight = createTheme(baseTheme, {
   name: 'brand-light',
   colorScheme: 'light',
   palette: {
-    default: color('#545454', '#5E5E5E', '#424242', '#F2F2F2'),
+    default: color('#545454', '#6D6D6D', '#242424', '#F2F2F2'),
     primary: color('#0A7A5A', '#3D9B80', '#075640', '#FFFFFF'),
     secondary: color('#5B4B8A', '#7E6FAA', '#40346A', '#FFFFFF'),
     success: color('#2E7D32', '#4CAF50', '#1B5E20', '#FFFFFF'),

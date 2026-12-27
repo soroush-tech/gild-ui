@@ -73,6 +73,14 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     ...onSurfaces(`checked Switch track (palette.${color}.dark)`, entry.dark, NON_TEXT),
   ])
 
+  // Checked, a Switch's thumb is its palette color's `light` on its `dark` track.
+  const checkedThumb: Pair[] = Object.entries(palette).map(([color, entry]) => ({
+    pair: `checked Switch thumb (palette.${color}.light) on its track (palette.${color}.dark)`,
+    foreground: entry.light,
+    background: entry.dark,
+    min: NON_TEXT,
+  }))
+
   // Off or unchecked, whatever their color: the track of a Switch and the line of a Checkbox's box and
   // a Radio's ring - a control's boundary - on every surface, and the thumb on the track.
   const uncheckedSwitch: Pair[] = [
@@ -103,6 +111,7 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     ...textOnSurfaces,
     ...focusAndActive,
     ...checkedControl,
+    ...checkedThumb,
     ...uncheckedSwitch,
     ...neutralText,
   ]
@@ -121,17 +130,29 @@ describe.each([lightTheme, darkTheme])('$name theme contrast', (theme) => {
   })
 })
 
-// An unchecked track is told from a checked one by its tone as well as by where the thumb is: off is
-// well apart from the neutral checked tracks, `default` and `primary` (their `dark`), which are greys
-// too.
+// In the light theme an unchecked track is told from a checked one by its tone as well as by where the
+// thumb is: off is well apart from the neutral checked tracks, `default` and `primary` (their `dark`),
+// which are greys too. The dark theme holds no such rule: its checked tracks are mid tones, and an
+// unchecked track as far from them is a light grey whose thumb, dark on it, vanished on the dark paper;
+// there off and on are told apart by the thumb's place and colour (white off, the palette's `light` on).
 const DISTINCT = 1.9
 
-describe.each([lightTheme, darkTheme])('the unchecked Switch of the $name theme', (theme) => {
+describe.each([lightTheme])('the unchecked Switch of the $name theme', (theme) => {
   it.each([
     ['palette.default.dark', theme.palette.default.dark],
     ['palette.primary.dark', theme.palette.primary.dark],
   ])(`draws a track at >= ${DISTINCT}:1 to a checked track in %s`, (_, checked) => {
     expect(contrastRatio(theme.control.track, checked)).toBeGreaterThanOrEqual(DISTINCT)
+  })
+})
+
+// A thumb that is off never vanishes: it stands out at 3:1 from the paper, or else from its track,
+// which carries it (the light theme's light grey thumb, with its shadow, on its grey track).
+describe.each([lightTheme, darkTheme])('the unchecked thumb of the $name theme', (theme) => {
+  it(`stands out at >= ${NON_TEXT}:1 from the paper, or from its track`, () => {
+    const { thumb, track } = theme.control
+    const onPaper = contrastRatio(thumb, surfaceColor(theme, 'paper'))
+    expect(Math.max(onPaper, contrastRatio(thumb, track))).toBeGreaterThanOrEqual(NON_TEXT)
   })
 })
 

@@ -208,7 +208,7 @@ describe.each([lightTheme, darkTheme])('the contrast of a Switch in $name', (shi
   })
 
   it.each(Object.keys(shipped.palette) as (keyof typeof shipped.palette)[])(
-    'draws a switch on in %s: its marks at 4.5:1 on its track and thumb, its track at 3:1 on every surface',
+    'draws a switch on in %s: its marks at 4.5:1 on its track and thumb, its thumb at 3:1 on its track, its track at 3:1 on every surface',
     (color) => {
       const { checkedTrack, trackMark, checkedThumb, checkedIcon } = switchColors(
         shipped,
@@ -217,9 +217,21 @@ describe.each([lightTheme, darkTheme])('the contrast of a Switch in $name', (shi
       )
       expect(contrastRatio(trackMark, checkedTrack)).toBeGreaterThanOrEqual(4.5)
       expect(contrastRatio(checkedIcon, checkedThumb)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(checkedThumb, checkedTrack)).toBeGreaterThanOrEqual(NON_TEXT)
       for (const surface of SURFACES) {
         expect(contrastRatio(checkedTrack, surfaceOf(surface))).toBeGreaterThanOrEqual(NON_TEXT)
       }
+    }
+  )
+
+  it.each(Object.keys(shipped.palette) as (keyof typeof shipped.palette)[])(
+    'draws a fixed thumb on in %s at 3:1 on its track, its check at 3:1 on it',
+    (color) => {
+      const { checkedTrack, checkedThumb, checkedIcon } = switchColors(shipped, color, undefined, {
+        hasFixedThumb: true,
+      })
+      expect(contrastRatio(checkedThumb, checkedTrack)).toBeGreaterThanOrEqual(NON_TEXT)
+      expect(contrastRatio(checkedIcon, checkedThumb)).toBeGreaterThanOrEqual(NON_TEXT)
     }
   )
 

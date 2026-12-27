@@ -48,6 +48,8 @@ Track color in the checked state.
 
 A checked switch is drawn in its palette color: its track in `dark`, its thumb in `light`, and its marks
 (the thumb's `outside`, the track's `inside`) in `contrastText`, which the palette holds at 4.5:1 on both.
+In `lightTheme` and `darkTheme` the `light` thumb holds 3:1 on the `dark` track in every colour, and the
+`dark` track 3:1 on every surface.
 `hasFixedThumb` and `hasFixedTrack` keep the thumb or the track as they are off (with the track alone
 kept, the thumb is `main`).
 
@@ -60,6 +62,9 @@ Default: `"default"`, or the theme's `components.Switch.defaultProps.color`.
 ### `hasFixedThumb`
 
 `boolean` - keeps the thumb in `theme.control.thumb` when checked, so only the track changes colour.
+In `lightTheme` and `darkTheme` that thumb holds 3:1 on the checked track in every colour: 8.75:1 and
+more in `lightTheme`, and in `darkTheme` 3.84:1 (`default`), 3.28:1 (`primary`), 4.61:1 (`secondary`),
+4.64:1 (`success`), 4.23:1 (`error`), 4.65:1 (`info`) and 4.65:1 (`warning`).
 
 Default: `false`, or the theme's `components.Switch.defaultProps.hasFixedThumb`.
 

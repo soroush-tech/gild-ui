@@ -233,32 +233,32 @@ Reference tokens through the theme; a literal value in a component is a bug.
 ## palette
 
 - `theme.palette.default.main` - #B8B8B8
-- `theme.palette.default.light` - #C7C7C7
-- `theme.palette.default.dark` - #A3A3A3
+- `theme.palette.default.light` - #E4E4E4
+- `theme.palette.default.dark` - #828282
 - `theme.palette.default.contrastText` - #1A1A1A
 - `theme.palette.primary.main` - #E0E0E0
 - `theme.palette.primary.light` - #F5F5F5
-- `theme.palette.primary.dark` - #BDBDBD
+- `theme.palette.primary.dark` - #8E8E8E
 - `theme.palette.primary.contrastText` - #000000
 - `theme.palette.secondary.main` - #9E9E9E
-- `theme.palette.secondary.light` - #C2C2C2
-- `theme.palette.secondary.dark` - #7A7A7A
+- `theme.palette.secondary.light` - #D1D1D1
+- `theme.palette.secondary.dark` - #757575
 - `theme.palette.secondary.contrastText` - #000000
 - `theme.palette.success.main` - #66BB6A
-- `theme.palette.success.light` - #81C784
-- `theme.palette.success.dark` - #43A047
+- `theme.palette.success.light` - #AFDBB1
+- `theme.palette.success.dark` - #37843B
 - `theme.palette.success.contrastText` - #000000
 - `theme.palette.error.main` - #E57373
-- `theme.palette.error.light` - #EF9A9A
+- `theme.palette.error.light` - #F8D0D0
 - `theme.palette.error.dark` - #E53935
 - `theme.palette.error.contrastText` - #000000
 - `theme.palette.info.main` - #29B6F6
-- `theme.palette.info.light` - #4FC3F7
-- `theme.palette.info.dark` - #0288D1
+- `theme.palette.info.light` - #91DAFA
+- `theme.palette.info.dark` - #027ABC
 - `theme.palette.info.contrastText` - #000000
 - `theme.palette.warning.main` - #FFA726
-- `theme.palette.warning.light` - #FFB74D
-- `theme.palette.warning.dark` - #F57C00
+- `theme.palette.warning.light` - #FFC671
+- `theme.palette.warning.dark` - #B65C00
 - `theme.palette.warning.contrastText` - #000000
 
 ## background

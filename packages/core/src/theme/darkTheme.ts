@@ -18,52 +18,54 @@ export const darkTheme: ThemeShape = createTheme(baseTheme, {
   name: 'dark',
   colorScheme: 'dark',
   // Checkbox, Radio and Switch off or unchecked: the track of a switch and the line of a box or a ring,
-  // a grey that stands out from every surface; and the thumb, light on it.
+  // a grey that stands out from every surface; and the thumb, white on it and on the paper. Checked, the
+  // track is the palette color's mid-tone `dark` and the thumb its `light`: off and on are told apart by
+  // the thumb's place and colour.
   control: { track: '#707070', thumb: '#FFFFFF' },
   palette: {
     // The neutral color: a fill with near-black text, and a text color of its own, read on every surface
     // and on a 16% tint of itself.
     default: {
       main: '#B8B8B8',
-      light: '#C7C7C7',
-      dark: '#A3A3A3',
+      light: '#E4E4E4',
+      dark: '#828282',
       // The light theme's text: a near-black, not pure black.
       contrastText: '#1A1A1A',
     },
     primary: {
       main: '#E0E0E0',
       light: '#F5F5F5',
-      dark: '#BDBDBD',
+      dark: '#8E8E8E',
       contrastText: '#000000',
     },
     secondary: {
       main: '#9E9E9E',
-      light: '#C2C2C2',
-      dark: '#7A7A7A',
+      light: '#D1D1D1',
+      dark: '#757575',
       contrastText: '#000000',
     },
     success: {
       main: '#66BB6A',
-      light: '#81C784',
-      dark: '#43A047',
+      light: '#AFDBB1',
+      dark: '#37843B',
       contrastText: '#000000',
     },
     error: {
       main: '#E57373',
-      light: '#EF9A9A',
+      light: '#F8D0D0',
       dark: '#E53935',
       contrastText: '#000000',
     },
     info: {
       main: '#29B6F6',
-      light: '#4FC3F7',
-      dark: '#0288D1',
+      light: '#91DAFA',
+      dark: '#027ABC',
       contrastText: '#000000',
     },
     warning: {
       main: '#FFA726',
-      light: '#FFB74D',
-      dark: '#F57C00',
+      light: '#FFC671',
+      dark: '#B65C00',
       contrastText: '#000000',
     },
   },

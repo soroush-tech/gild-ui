@@ -30,7 +30,8 @@ Three themes ship, hex values inlined:
 
 - `lightTheme` and `darkTheme` - complete and neutral: grey `default`, `primary` and `secondary`,
   and colored only where grey cannot speak (`success`, `error`, `info`, `warning`). Every text pair
-  holds 4.5:1, and the focus line, a checked control (its palette color's `main`) and an unchecked one
+  holds 4.5:1, and the focus line, a checked control (its palette color's `main`, a Switch's `light`
+  thumb on its `dark` track) and an unchecked one
   (`control.track`, a Switch's thumb on it) 3:1, which a test holds for both. An
   app that sets no colors looks unbranded; an app sets its brand on one of them, any part.
 - `baseTheme` - the structure of both, with no color: space, sizes, breakpoints, layout,
