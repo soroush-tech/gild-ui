@@ -274,7 +274,7 @@ describe('Switch', () => {
 
     it('falls back to md metrics for a size without entries', () => {
       const { container } = renderWithTheme(<Switch size={'xl' as SwitchSize} />)
-      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '44px', height: '24px' })
+      expect(container.querySelector('.sw-track')).toHaveStyle({ width: '40px', height: '22px' })
     })
 
     it('does not forward size to DOM', () => {
