@@ -204,7 +204,8 @@ export function Select({
   const labelId = labelIdProp ?? fc.labelId
   const theme = useTheme()
   const color = fc.color ?? themeDefault(theme, 'color', 'primary')
-  const bg = bgProp ?? themeDefault(theme, 'inputBg', 'terminal')
+  // None is the controls' paper (or the theme's `defaults.inputBg`), which the styles read.
+  const bg = bgProp
   const variant = variantProp ?? themeDefault(theme, 'inputVariant', 'default')
   // Left undefined so the field and its options fall back to the accent color's `main`.
   const textColor = fc.textColor

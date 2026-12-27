@@ -40,7 +40,9 @@ describe('reportControl', () => {
       /^\[SEL-001\] A theme sets the group `switch` here\. .*control.*The guide: /
     )
     // The group's keys, and what a theme on baseTheme adds: the track, a color of its own.
-    expect(first.kind === 'report' && first.message).toContain('`control` (`{ track, thumb }`)')
+    expect(first.kind === 'report' && first.message).toContain(
+      '`control` (`{ track, thumb, paper }`)'
+    )
     expect(first.kind === 'report' && first.message).toContain(
       'add `track`, the track of a switch that is off and the line of an unchecked checkbox and radio: a color that stands out at 3:1 from every surface'
     )

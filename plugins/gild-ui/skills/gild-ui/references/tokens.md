@@ -229,6 +229,7 @@ Reference tokens through the theme; a literal value in a component is a bug.
 
 - `theme.control.track` - #707070
 - `theme.control.thumb` - #FFFFFF
+- `theme.control.paper` - #131313
 
 ## palette
 

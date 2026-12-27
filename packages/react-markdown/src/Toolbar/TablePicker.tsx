@@ -8,6 +8,7 @@ import { Flex } from '@gild-ui/react/Flex'
 import { Icon } from '@gild-ui/react/Icon'
 import { Popover } from '@gild-ui/react/Popover'
 import { Typography } from '@gild-ui/react/Typography'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 /** Smallest grid shown, and the hard cap it grows to as the hover nears the edge. */
 const MIN_EXTENT = 8
@@ -44,7 +45,7 @@ const Cell = styled('button', {
   border: `${theme.borderWidths.thin} solid ${theme.border.light}`,
   backgroundColor: isActive
     ? theme.palette[themeDefault(theme, 'color', 'primary')].main
-    : theme.background[themeDefault(theme, 'inputBg', 'terminal')],
+    : getInputPaper(theme),
 }))
 
 /** A "Table" trigger that opens a hover grid for choosing table dimensions. */

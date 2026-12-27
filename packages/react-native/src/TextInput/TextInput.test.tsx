@@ -22,7 +22,7 @@ describe('TextInput', () => {
     expect(painted('root')).toMatchObject({
       flexDirection: 'row',
       minWidth: 192,
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
       borderWidth: 1,
       borderStyle: 'solid',
       borderColor: darkTheme.palette.primary.light,

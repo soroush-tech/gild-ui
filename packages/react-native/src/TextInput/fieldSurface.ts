@@ -1,6 +1,7 @@
 import { themeDefault } from '@gild-ui/core/theme'
 import type { TextInputVariant } from '@gild-ui/shared/props/TextInput'
 import type { StyleTheme, Theme } from '@gild-ui/shared/theme/themes'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 // The frame a phone's input fields share - TextInput's and NumberInput's: its border color, and the
 // ground and borders of its variant.
@@ -24,10 +25,7 @@ export const fieldSurface = (theme: StyleTheme, variant: TextInputVariant, borde
   }
   return {
     minWidth: themeDefault(theme, 'inputMinWidth', '12rem'),
-    backgroundColor:
-      variant === 'text'
-        ? 'transparent'
-        : theme.background[themeDefault(theme, 'inputBg', 'terminal')],
+    backgroundColor: variant === 'text' ? 'transparent' : getInputPaper(theme),
     ...borders[variant],
   }
 }

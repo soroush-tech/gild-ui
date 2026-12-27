@@ -241,7 +241,7 @@ describe('TextInput', () => {
         style: frame.borderTopStyle ?? frame.borderStyle,
       }).toEqual({ color: hex(palette.primary.light), width: 1, style: 'solid' })
       expect(frame).toMatchObject({
-        backgroundColor: hex(darkTheme.background.terminal),
+        backgroundColor: hex(darkTheme.control.paper),
         flexDirection: 'row',
         alignItems: 'center',
         minWidth: 192,

@@ -172,7 +172,7 @@ describe('Select', () => {
       borderWidth: Number.parseFloat(String(darkTheme.borderWidths.thin)),
       borderRadius: Number.parseFloat(String(darkTheme.radii.md)),
       width: platform.select<unknown>({ web: '100%', native: '100%' }),
-      backgroundColor: hex(darkTheme.background.terminal),
+      backgroundColor: hex(darkTheme.control.paper),
     })
     unmount()
     const { unmount: next } = mount(field({ variant: 'underline', borderRadius: 'md' }))

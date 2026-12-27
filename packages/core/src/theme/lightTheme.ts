@@ -20,8 +20,8 @@ export const lightTheme: ThemeShape = createTheme(baseTheme, {
   colorScheme: 'light',
   // Checkbox, Radio and Switch off or unchecked: the track of a switch and the line of a box or a ring,
   // a grey that stands out from every surface; and the thumb, a light grey on it that is no white, which
-  // the paper is.
-  control: { track: '#707070', thumb: '#CECECE' },
+  // the paper is. The paper of the form inputs is the paper's.
+  control: { track: '#707070', thumb: '#CECECE', paper: '#FFFFFF' },
   palette: {
     // The neutral color: a fill with near-white text, and a text color of its own, read on every surface
     // and on a 16% tint of itself.

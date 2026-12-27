@@ -48,7 +48,7 @@ describe('the styles of NativeSelect', () => {
 
   it('sets its value in its accent, or its text color, on its background', () => {
     expect(surface({ theme })).toMatchObject({
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
       color: darkTheme.palette.primary.main,
     })
     expect(surface({ theme, textColor: 'secondary', bg: 'paper' })).toMatchObject({

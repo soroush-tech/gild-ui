@@ -433,6 +433,15 @@ describe('Select (non-native)', () => {
     })
   })
 
+  it("draws its trigger and its popover on the controls' paper when no bg is given", () => {
+    renderWithTheme(<Select variant="outlined">{options}</Select>)
+    expect(screen.getByRole('combobox')).toHaveStyle({ backgroundColor: darkTheme.control.paper })
+    openMenu()
+    expect(screen.getByRole('listbox').parentElement!).toHaveStyle({
+      backgroundColor: darkTheme.control.paper,
+    })
+  })
+
   it('applies its bg to the popover surface (Paper), not the rows', () => {
     renderWithTheme(<Select bg="secondary">{options}</Select>)
     openMenu()

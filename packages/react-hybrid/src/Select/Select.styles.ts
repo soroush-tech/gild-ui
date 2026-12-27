@@ -21,6 +21,7 @@ import {
 } from '../engine/styleEngine'
 import { namesStates, onState } from '../style/states'
 import { variantBorders } from '../TextInput/TextInput.styles'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 /** What the field's styles read: its resolved props. */
 export interface SelectTriggerStyleProps {
@@ -28,7 +29,8 @@ export interface SelectTriggerStyleProps {
   sizeToken: SelectSize
   color: SelectColor
   textColor?: SelectTextColor
-  bg: SelectBackgroundToken
+  /** The field's surface; none is `control.paper` (or the theme's `defaults.inputBg`). */
+  bg?: SelectBackgroundToken
   error: boolean
   disabled: boolean
   fullWidth: boolean
@@ -49,7 +51,7 @@ export interface SelectPlaced {
 
 /** What the surface of the list reads. */
 export interface SelectPaperStyleProps {
-  bg: SelectBackgroundToken
+  bg?: SelectBackgroundToken
   surfaceRadius?: keyof Theme['radii']
   placed: SelectPlaced | null
 }
@@ -95,7 +97,7 @@ const selectTrigger: SharedStyleFunction<StyleTheme, SelectTriggerStyleProps> = 
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: theme.space[1],
-    backgroundColor: variant === 'text' ? 'transparent' : theme.background[bg],
+    backgroundColor: variant === 'text' ? 'transparent' : getInputPaper(theme, bg),
     borderColor: open ? active : rest,
     borderRadius: theme.radii[hasRadius ? borderRadius : 'sq'],
     ...variantBorders(theme, variant),
@@ -178,7 +180,7 @@ const selectPaper: SharedStyleFunction<StyleTheme, SelectPaperStyleProps> = ({
   boxSizing: 'border-box',
   flexDirection: 'column',
   borderRadius: theme.radii[surfaceRadius ?? themeDefault(theme, 'surfaceRadius', 'sq')],
-  backgroundColor: theme.background[bg],
+  backgroundColor: getInputPaper(theme, bg),
   web: {
     display: 'flex',
     overflow: 'hidden',

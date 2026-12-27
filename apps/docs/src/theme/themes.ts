@@ -142,7 +142,8 @@ const lightTheme = createTheme(baseTheme, {
     font: baseTheme.fonts.mono,
   },
   shadows: lightShadows,
-  control: { track: lightSurface[850], thumb: neutral[100] },
+  // The form inputs sit on the paper.
+  control: { track: lightSurface[850], thumb: neutral[100], paper: lightSurface[300] },
 })
 
 const darkTheme = createTheme(baseTheme, {
@@ -247,7 +248,7 @@ const darkTheme = createTheme(baseTheme, {
     font: baseTheme.fonts.mono,
   },
   shadows: darkShadows,
-  control: { track: neutral[700], thumb: neutral[100] },
+  control: { track: neutral[700], thumb: neutral[100], paper: kineticSurface[800] },
 })
 
 const themes = defineThemes({ light: lightTheme, dark: darkTheme }, components)

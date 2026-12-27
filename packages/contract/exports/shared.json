@@ -2146,7 +2146,7 @@
       "types": ["InputFrameStyleProps"]
     },
     "./styles/inputStyles": {
-      "values": ["getFocusRing", "getInputMinWidth"],
+      "values": ["getFocusRing", "getInputMinWidth", "getInputPaper"],
       "types": []
     },
     "./styles/inputVariantStyles": {

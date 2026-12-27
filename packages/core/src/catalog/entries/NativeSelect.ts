@@ -37,7 +37,7 @@ export const nativeSelectCatalog = defineCatalogEntry({
     variant: { values: nativeSelectVariantValues, default: 'default' },
     color: { scale: 'palette', default: 'primary' },
     textColor: { scale: 'text', default: 'primary' },
-    bg: { scale: 'background', default: 'terminal' },
+    bg: { scale: 'background' },
     size: { scale: 'sizes', default: 'md' },
     borderRadius: { scale: 'radii' },
     disabled: { values: [true, false], default: false },

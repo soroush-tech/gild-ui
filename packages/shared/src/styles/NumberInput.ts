@@ -3,12 +3,11 @@ import { alpha } from '@umber-style/core'
 import type { LayoutProps, SpaceProps } from '@soroush.tech/styled-system'
 import { createShouldForwardProp, props } from './shouldForwardProp'
 import { get, system, space } from '@soroush.tech/styled-system'
-import { themeDefault } from '@gild-ui/core/theme'
 import { addExact, clamp, getDecimalPrecision, snapToStep } from '@gild-ui/core/utils'
 import type { IconName } from '../props/Icon'
 import type { NumberInputVariant } from '../props/NumberInput'
 import type { StyleTheme, Theme } from '../theme/themes'
-import { getFocusRing, getInputMinWidth } from './inputStyles'
+import { getFocusRing, getInputMinWidth, getInputPaper } from './inputStyles'
 import { inputVariantStyles } from './inputVariantStyles'
 
 // --- Frame --------------------------------------------------------------------
@@ -63,7 +62,7 @@ const frameStyle = ({
     minWidth: getInputMinWidth(theme),
     alignItems: 'stretch',
     ...transition({ property: 'border-color', duration: 150, easing: 'ease' }),
-    backgroundColor: get(theme, `background.${themeDefault(theme, 'inputBg', 'terminal')}`),
+    backgroundColor: getInputPaper(theme),
     color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
     fontFamily: get(theme, 'fonts.body'),
     lineHeight: get(theme, 'lineHeights.base'),

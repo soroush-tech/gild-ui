@@ -11,6 +11,7 @@ import type {
 } from '../props/TextInput'
 import type { StyleTheme, Theme } from '../theme/themes'
 import { inputFrameStyles } from './inputFrame'
+import { getInputPaper } from './inputStyles'
 
 // --- Root ---------------------------------------------------------------------
 
@@ -55,7 +56,7 @@ const backgroundStyle = ({
   color = themeDefault(theme, 'color', 'primary'),
 }: RootStyleProps) => {
   return {
-    backgroundColor: get(theme, `background.${themeDefault(theme, 'inputBg', 'terminal')}`),
+    backgroundColor: getInputPaper(theme),
     color: textColor ? get(theme, `text.${textColor}`) : get(theme, `palette.${color}.main`),
     fontFamily: get(theme, 'fonts.body'),
     fontSize: get(theme, 'fontSizes.1'),

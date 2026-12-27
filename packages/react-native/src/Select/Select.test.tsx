@@ -74,7 +74,7 @@ describe('Select', () => {
     expect(painted('field')).toMatchObject({
       flexDirection: 'row',
       alignSelf: 'flex-start',
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
     })
     expect(valueText()).toBe('Pick a platform')
     expect(painted('value')).toMatchObject({ color: darkTheme.palette.primary.main })

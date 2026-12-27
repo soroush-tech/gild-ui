@@ -87,9 +87,9 @@ export interface ThemeSkeleton {
   highlight: string
 }
 /**
- * The tokens Checkbox, Radio and Switch share - the selection controls, which a user checks, chooses
- * or turns on - when they are off or unchecked, whatever their `color`. On or checked, they are drawn in
- * their palette color (`main` with `contrastText`).
+ * The tokens the controls share: Checkbox, Radio and Switch - the selection controls, which a user
+ * checks, chooses or turns on - when they are off or unchecked, whatever their `color` (on or checked,
+ * they are drawn in their palette color, `main` with `contrastText`); and the paper of the form inputs.
  */
 export interface ThemeControl {
   /**
@@ -101,6 +101,12 @@ export interface ThemeControl {
   track: string
   /** The thumb of a Switch that is off. Its elevation shadow composites from `theme.shadow.color`. */
   thumb: string
+  /**
+   * The background of every form input - TextInput, NumberInput, Select, NativeSelect, Autocomplete -
+   * in every variant, unless the input is given a `bg` or the theme a `defaults.inputBg`. The input's
+   * text, placeholder, border and focus ring are read on it.
+   */
+  paper: string
 }
 /**
  * Shadow tokens - the single base color every shadow composites from
@@ -387,7 +393,7 @@ export interface ThemeDefaults {
   bg?: keyof ThemeBackground
   /** Elevated surface background (paper, cards). Fallback: `'paper'`. */
   surfaceBg?: keyof ThemeBackground
-  /** Input surface background (selects, text inputs). Fallback: `'terminal'`. */
+  /** Input surface background (selects, text inputs), a surface of `background`. Fallback: `control.paper`. */
   inputBg?: keyof ThemeBackground
   /** Corner radius for grouped controls. Fallback: `'md'`. */
   borderRadius?: keyof ThemeRadii

@@ -15,6 +15,7 @@ import {
 } from '../engine/styleEngine'
 import { namesStates, onState } from '../style/states'
 import { variantBorders } from '../TextInput/TextInput.styles'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 /** The colour of the field's text, and of what the frame holds: the text colour, else the palette's. */
 export interface AutocompleteToneProps {
@@ -99,7 +100,7 @@ const frame: SharedStyleFunction<StyleTheme, AutocompleteRootStyleProps> = ({
     alignItems: 'center',
     gap: theme.space[1],
     boxSizing: 'border-box',
-    backgroundColor: theme.background[themeDefault(theme, 'inputBg', 'terminal')],
+    backgroundColor: getInputPaper(theme),
     borderColor: rest,
     ...variantBorders(theme, variant),
     ...(hasCorners && { borderRadius: theme.radii[borderRadius] }),

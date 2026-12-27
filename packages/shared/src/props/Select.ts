@@ -39,7 +39,7 @@ export interface SelectOwnProps
   color?: SelectColor
   /** Text color of the trigger value - resolves against `theme.text`. Default: 'primary', overridable via `theme.defaults.accentTextColor`. */
   textColor?: SelectTextColor
-  /** Background color - resolves against `theme.background`. Default: `'terminal'`. */
+  /** Background color - resolves against `theme.background`. Default: `theme.control.paper` (or the theme's `defaults.inputBg`). */
   bg?: SelectBackgroundToken
   disabled?: boolean
   error?: boolean

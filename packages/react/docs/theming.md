@@ -130,7 +130,7 @@ export const brandLight = createTheme(baseTheme, {
     dark: '#9E9E9E',
   },
   skeleton: { base: alpha('#1A1A1A', 0.11), highlight: alpha('#FFFFFF', 0.65) },
-  control: { track: '#707070', thumb: '#CECECE' },
+  control: { track: '#707070', thumb: '#CECECE', paper: '#FFFFFF' },
   shadow,
   shadows: Array.from({ length: 25 }, (_, elevation) =>
     generateBoxShadow(elevation, alpha(shadow.color, shadow.opacity))
@@ -140,7 +140,7 @@ export const brandLight = createTheme(baseTheme, {
 })
 ```
 
-`skeleton.base` is the fill of a `Skeleton` and `skeleton.highlight` the band of its wave: give `base` a neutral colour that shows on the theme's surfaces, not the colour of the text, so a brand colour of the text does not tint the placeholders (`lightTheme` and `darkTheme` take `alpha('#1A1A1A', 0.11)` and `alpha('#F2F2F2', 0.11)`). `shadows` is one shadow for each elevation, 0 to 24. `logoFilter` and `portraitBlend` are a CSS `filter` and `mix-blend-mode` for pictures on the theme's surfaces; `none` and `normal` leave them as they are.
+`control` is what the controls share: `track` the track of a Switch that is off, the line of an unchecked Checkbox and Radio and the unfilled part of a RangeInput, a LinearProgress and a CircularProgress (3:1 on every surface), `thumb` the thumb of a Switch that is off (3:1 on the paper, or on its track), and `paper` the background of every form input - TextInput, NumberInput, Select, NativeSelect, Autocomplete - unless the input is given a `bg` or the theme a `defaults.inputBg` (`lightTheme` and `darkTheme` take their `background.paper`; the input's text, border and focus ring read on it). `skeleton.base` is the fill of a `Skeleton` and `skeleton.highlight` the band of its wave: give `base` a neutral colour that shows on the theme's surfaces, not the colour of the text, so a brand colour of the text does not tint the placeholders (`lightTheme` and `darkTheme` take `alpha('#1A1A1A', 0.11)` and `alpha('#F2F2F2', 0.11)`). `shadows` is one shadow for each elevation, 0 to 24. `logoFilter` and `portraitBlend` are a CSS `filter` and `mix-blend-mode` for pictures on the theme's surfaces; `none` and `normal` leave them as they are.
 
 ### A theme with a color missing
 

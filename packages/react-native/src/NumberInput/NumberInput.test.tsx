@@ -230,7 +230,7 @@ describe('NumberInput', () => {
       borderWidth: 1,
       borderColor: darkTheme.palette.error.main,
       width: '100%',
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
     })
     expect(painted('field')).toMatchObject({ paddingTop: 12, color: darkTheme.text.secondary })
     expect(hostProps('field')['aria-invalid']).toBe(true)

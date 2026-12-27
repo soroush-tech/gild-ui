@@ -284,21 +284,21 @@ themselves. The full guide is the
 
 Components carry visible literal fallbacks (`size = 'md'`, `variant = 'outside'`, ...) resolved through `themeDefault(theme, key, fallback)` - so every default, including behavioral variants, is overridable via the optional `theme.defaults` map or the provider's `defaults` prop:
 
-| Key                                          | Fallback                           | Drives                                 |
-| -------------------------------------------- | ---------------------------------- | -------------------------------------- |
-| `size` / `compactSize`                       | `'md'` / `'sm'`                    | sized components / dense table actions |
-| `color`                                      | `'primary'`                        | accent controls                        |
-| `textColor` / `accentTextColor`              | `'initial'` / `'primary'`          | body text / icons + input labels       |
-| `bg` / `surfaceBg` / `inputBg`               | `'default'`/`'paper'`/`'terminal'` | switch track / paper surfaces / inputs |
-| `borderRadius` / `surfaceRadius`             | `'md'` / `'sq'`                    | grouped controls / surfaces            |
-| `avatarSize` / `borderColor` / `borderWidth` | `'md'` / `'primary'` / `'thin'`    | avatars and rings                      |
-| `iconSize`                                   | `'lg'`                             | Icon default glyph size (`theme.icon`) |
-| `inputMinWidth`                              | `'12rem'`                          | least width of an input not full width |
-| `buttonVariant` / `switchVariant`            | `'contained'` / `'outside'`        | Button / Switch visual variants        |
-| `inputVariant`                               | `'default'`                        | TextInput, Select, NativeSelect frames |
-| `avatarVariant` / `cardVariant`              | `'circular'` / `'paper'`           | Avatar shape / Card treatment          |
-| `linkUnderline`                              | `'always'`                         | Link underline behavior                |
-| `paginationVariant` / `paginationShape`      | `'text'` / `'circular'`            | Pagination items                       |
+| Key                                          | Fallback                              | Drives                                 |
+| -------------------------------------------- | ------------------------------------- | -------------------------------------- |
+| `size` / `compactSize`                       | `'md'` / `'sm'`                       | sized components / dense table actions |
+| `color`                                      | `'primary'`                           | accent controls                        |
+| `textColor` / `accentTextColor`              | `'initial'` / `'primary'`             | body text / icons + input labels       |
+| `bg` / `surfaceBg` / `inputBg`               | `'default'`/`'paper'`/`control.paper` | switch track / paper surfaces / inputs |
+| `borderRadius` / `surfaceRadius`             | `'md'` / `'sq'`                       | grouped controls / surfaces            |
+| `avatarSize` / `borderColor` / `borderWidth` | `'md'` / `'primary'` / `'thin'`       | avatars and rings                      |
+| `iconSize`                                   | `'lg'`                                | Icon default glyph size (`theme.icon`) |
+| `inputMinWidth`                              | `'12rem'`                             | least width of an input not full width |
+| `buttonVariant` / `switchVariant`            | `'contained'` / `'outside'`           | Button / Switch visual variants        |
+| `inputVariant`                               | `'default'`                           | TextInput, Select, NativeSelect frames |
+| `avatarVariant` / `cardVariant`              | `'circular'` / `'paper'`              | Avatar shape / Card treatment          |
+| `linkUnderline`                              | `'always'`                            | Link underline behavior                |
+| `paginationVariant` / `paginationShape`      | `'text'` / `'circular'`               | Pagination items                       |
 
 The built-in themes carry no `defaults` - the literals apply. A theme with entirely different size or palette keys stays valid by pointing the keys at its own tokens:
 

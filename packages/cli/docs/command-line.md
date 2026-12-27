@@ -925,12 +925,13 @@ What it reports, with the file and the line:
 - **The theme group `switch`** (`SEL-001`): the group of a literal theme given to `createTheme`,
   `defineThemes` or a platform's `defineTheme`, a read of `theme.switch.thumb`, and the type `ThemeSwitch`
   of `@gild-ui/core/theme`, imported or augmented. 0.4 replaced the group with `control`
-  (`{ track, thumb }`), one group for Checkbox, Radio and Switch when they are off or unchecked, whatever
-  their color (on or checked, they are drawn in their palette color):
+  (`{ track, thumb, paper }`), one group for Checkbox, Radio and Switch when they are off or unchecked,
+  whatever their color (on or checked, they are drawn in their palette color), and for the form inputs:
   rename it (`thumb` keeps its name, `ThemeSwitch` is `ThemeControl`), and in a theme built on
   `baseTheme` add `track`, the track of a switch that is off and the line of an unchecked checkbox and
   radio: a color that stands out at 3:1 from every surface of the theme, with the thumb at 3:1 on it, as
-  `lightTheme`'s and `darkTheme`'s are.
+  `lightTheme`'s and `darkTheme`'s are; and `paper`, the background of the form inputs, as their
+  `background.paper` is.
 - **A theme's own `palette.default` that does not read as text** (`PAL-001`). 0.4 made `palette.default`
   a color that reads as text: a component whose color is `'default'` (given, or the theme's
   `defaults.color`) draws its text and icons in it - an outlined or a text Button, a MenuItem, the value

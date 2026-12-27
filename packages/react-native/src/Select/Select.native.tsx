@@ -38,6 +38,7 @@ import type { SelectProps } from '@gild-ui/react-core/Select/Select.types'
 import type { MenuItemProps } from '@gild-ui/react-core/MenuItem/MenuItem.types'
 import { Icon } from '../Icon'
 import { Popover } from '../Popover'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 // The phone's Select, over the same props as the web's: a field a finger presses - the platform
 // `Pressable`, `role="combobox"` with `aria-expanded` - showing the chosen label, and the list of its
@@ -79,7 +80,7 @@ const SelectTrigger = styled('button', {
     paddingBottom: theme.space[s.paddingBottom],
     paddingStart: theme.space[s.paddingLeft],
     paddingEnd: theme.space[s.paddingRight],
-    backgroundColor: variant === 'text' ? 'transparent' : theme.background[bg],
+    backgroundColor: variant === 'text' ? 'transparent' : getInputPaper(theme, bg),
     ...borders[variant],
     ...((variant === 'default' || variant === 'outlined') && borderRadius
       ? { borderRadius: theme.radii[borderRadius] }
@@ -194,7 +195,8 @@ export function Select({
   const labelId = labelIdProp ?? fc.labelId
   const theme = useTheme()
   const color = fc.color ?? themeDefault(theme, 'color', 'primary')
-  const bg = bgProp ?? themeDefault(theme, 'inputBg', 'terminal')
+  // None is the controls' paper (or the theme's `defaults.inputBg`), which the styles read.
+  const bg = bgProp
   const variant = variantProp ?? themeDefault(theme, 'inputVariant', 'default')
   const textColor = fc.textColor
   const tone = textColor ? theme.text[textColor] : theme.palette[color].main

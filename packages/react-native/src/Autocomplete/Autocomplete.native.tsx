@@ -34,6 +34,7 @@ import { Chip } from '../Chip'
 import { Icon } from '../Icon'
 import { Portal } from '../Portal'
 import { nativeShadow } from '../Paper/elevation'
+import { getInputPaper } from '@gild-ui/shared/styles/inputStyles'
 
 // The phone's Autocomplete, over the same props as the web's: a frame (a `View`) around the chips of a
 // multiple field, the platform's `TextInput` and its two controls, and the list drawn into the app's
@@ -114,7 +115,7 @@ const AutocompleteRoot = styled('div', {
       alignItems: 'center',
       gap: theme.space[1],
       minWidth: themeDefault(theme, 'inputMinWidth', '12rem'),
-      backgroundColor: theme.background[themeDefault(theme, 'inputBg', 'terminal')],
+      backgroundColor: getInputPaper(theme),
       ...borders[variant],
       ...((variant === 'default' || variant === 'outlined') && borderRadius
         ? { borderRadius: theme.radii[borderRadius] }

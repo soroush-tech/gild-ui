@@ -4,7 +4,7 @@ A theme-aware text input primitive. Supports controlled and uncontrolled usage, 
 
 Client component: its entry carries `'use client'`, so a server component can import and render it.
 
-**Architecture:** `TextInputRoot` is a styled `<div>` that owns the visible border and focus ring. The native `<input>` (or `<textarea>`) sits inside it with a transparent background, so the root border appears as the field border. This makes it easy to add prefix/suffix adornments later.
+**Architecture:** `TextInputRoot` is a styled `<div>` that owns the visible border and focus ring. The native `<input>` (or `<textarea>`) sits inside it with a transparent background, so the root border appears as the field border. The root sits on `theme.control.paper`, the paper of the form inputs (or the surface the theme's `defaults.inputBg` names), in every variant. This makes it easy to add prefix/suffix adornments later.
 
 ---
 

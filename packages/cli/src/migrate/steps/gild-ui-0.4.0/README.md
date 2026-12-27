@@ -123,16 +123,17 @@ rewrites no import for them.
   (`h(Tab, props, { secondaryAction })`). 0.4 took the prop for a menu of rows its row draws outside the `tablist`
   (`contextMenuItems`, `contextMenuLabel`): moving a control's rows into data needs a person, so nothing is
   edited. `MenuItem`'s `secondaryAction` is no `Tab`'s, and stays.
-- **`SEL-001`**: the theme group `switch`, which 0.4 replaced with `control` (`{ track, thumb }`), one
-  group for Checkbox, Radio and Switch, which draw from it off or unchecked and from the palette on or
-  checked: a `switch` group of a literal theme given to `createTheme` or
+- **`SEL-001`**: the theme group `switch`, which 0.4 replaced with `control` (`{ track, thumb, paper }`),
+  one group for Checkbox, Radio and Switch, which draw from it off or unchecked and from the palette on or
+  checked, and for the form inputs: a `switch` group of a literal theme given to `createTheme` or
   `defineThemes` of `@gild-ui/core/theme`, or to `defineTheme` of a platform's `/engine` (the same themes
   as for `ICON-001`); a read of `.switch.thumb`; and the type `ThemeSwitch` imported from
   `@gild-ui/core/theme` or declared in its `declare module`. A theme on `lightTheme` or `darkTheme` only
-  renames the group, but one on `baseTheme` must set `track` as well, which only a person can choose, and
+  renames the group, but one on `baseTheme` must set `track` and `paper` as well, which only a person can choose, and
   a read of `.switch.thumb` is not always a theme's: nothing is edited. The message names the group's
   keys and what `track`, the track of a switch that is off and the line of an unchecked checkbox and
-  radio, must hold: 3:1 on every surface, the thumb 3:1 on it. A `switch` statement, a key of an object
+  radio, must hold: 3:1 on every surface, the thumb 3:1 on it; and `paper`, the background of the form
+  inputs. A `switch` statement, a key of an object
   that is no theme, and an interface `ThemeSwitch` of the app's own stay.
 - **`PAL-001`**: a theme's own `palette.default.main` that does not read as text. 0.4 made
   `palette.default` a color that reads as text - a component whose color is `'default'` (given, or the

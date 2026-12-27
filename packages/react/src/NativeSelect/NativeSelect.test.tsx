@@ -137,7 +137,7 @@ describe('NativeSelect', () => {
       />
     )
     expect(byDefault.querySelector('[data-testid="root"]')).toHaveStyle({
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
     })
 
     const { container: overridden } = renderWithTheme(
@@ -158,7 +158,7 @@ describe('NativeSelect', () => {
       <NativeSelect options={options} defaultValue={10} />
     )
     expect(byDefault.querySelector('option')).toHaveStyle({
-      backgroundColor: darkTheme.background.terminal,
+      backgroundColor: darkTheme.control.paper,
       color: darkTheme.palette.primary.main,
     })
 

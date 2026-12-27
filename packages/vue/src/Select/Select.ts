@@ -223,7 +223,8 @@ export const Select = defineComponent<SelectProps, SelectEmits, string, SlotsTyp
       // A combobox is no native control, so its `FormLabel` names it through `aria-labelledby`.
       const labelId = props.labelId ?? fc.labelId
       const color = fc.color ?? themeDefault(theme.value, 'color', 'primary')
-      const bg = props.bg ?? themeDefault(theme.value, 'inputBg', 'terminal')
+      // None is the controls' paper (or the theme's `defaults.inputBg`), which the styles read.
+      const bg = props.bg
       const variant = props.variant ?? themeDefault(theme.value, 'inputVariant', 'default')
       // Left undefined so the trigger and rows fall back to the accent color's `main`.
       const textColor = fc.textColor

@@ -230,12 +230,12 @@ describe('TextInput', () => {
       expect(screen.getByTestId('root')).toHaveStyle({ borderRadius: darkTheme.radii.sq })
     })
 
-    it('outlined has terminal background', () => {
+    it("outlined has the controls' paper for its background", () => {
       renderWithTheme(
         <TextInput variant="outlined" slotProps={{ root: { 'data-testid': 'root' } }} />
       )
       expect(screen.getByTestId('root')).toHaveStyle({
-        backgroundColor: darkTheme.background.terminal,
+        backgroundColor: darkTheme.control.paper,
       })
     })
 

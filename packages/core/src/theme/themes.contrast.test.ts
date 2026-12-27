@@ -93,6 +93,24 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     },
   ]
 
+  // A form input is drawn on `control.paper`: its value in its palette color's `main` (or a text color),
+  // its border at rest in the `light` and in error the error `main`, its focus ring in `main`.
+  const onPaper = (name: string, foreground: string, min: number): Pair => ({
+    pair: `${name} on control.paper`,
+    foreground,
+    background: theme.control.paper,
+    min,
+  })
+  const inputOnPaper: Pair[] = [
+    ...Object.entries(palette).flatMap(([color, entry]) => [
+      onPaper(`input text (palette.${color}.main)`, entry.main, TEXT),
+      onPaper(`input border (palette.${color}.light)`, entry.light, NON_TEXT),
+      onPaper(`input focus ring (palette.${color}.main)`, entry.main, NON_TEXT),
+    ]),
+    onPaper('input text (text.primary)', text.primary, TEXT),
+    onPaper('input text (text.secondary)', text.secondary, TEXT),
+  ]
+
   // The neutral palette colour is a text colour too - an outlined or a text Button, a MenuItem, the
   // value of a field, a selected Tab or ToggleButton, a filled Rating: on every surface, and on the 16%
   // tint of itself a selected row, tab or toggle is filled with.
@@ -113,6 +131,7 @@ const pairsOf = (theme: ThemeShape): Pair[] => {
     ...checkedControl,
     ...checkedThumb,
     ...uncheckedSwitch,
+    ...inputOnPaper,
     ...neutralText,
   ]
 }
@@ -146,12 +165,21 @@ describe.each([lightTheme])('the unchecked Switch of the $name theme', (theme) =
   })
 })
 
-// A thumb that is off never vanishes: it stands out at 3:1 from the paper, or else from its track,
-// which carries it (the light theme's light grey thumb, with its shadow, on its grey track).
+// The form inputs sit on the theme's paper.
+it.each([lightTheme, darkTheme])('gives the form inputs of the $name theme its paper', (theme) => {
+  expect(theme.control.paper).toBe(theme.background.paper)
+})
+
+// A thumb that is off never vanishes: it stands out at 3:1 from the paper (the controls' and the
+// theme's), or else from its track, which carries it (the light theme's light grey thumb, with its
+// shadow, on its grey track).
 describe.each([lightTheme, darkTheme])('the unchecked thumb of the $name theme', (theme) => {
   it(`stands out at >= ${NON_TEXT}:1 from the paper, or from its track`, () => {
-    const { thumb, track } = theme.control
-    const onPaper = contrastRatio(thumb, surfaceColor(theme, 'paper'))
+    const { thumb, track, paper } = theme.control
+    const onPaper = Math.min(
+      contrastRatio(thumb, paper),
+      contrastRatio(thumb, surfaceColor(theme, 'paper'))
+    )
     expect(Math.max(onPaper, contrastRatio(thumb, track))).toBeGreaterThanOrEqual(NON_TEXT)
   })
 })
