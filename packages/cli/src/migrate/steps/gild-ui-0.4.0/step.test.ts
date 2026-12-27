@@ -53,10 +53,11 @@ describe('the step', () => {
     )
     expect(MOVED).not.toContain('@gild-ui/react')
     expect(MOVED).toContain('@gild-ui/cli')
+    expect(MOVED).toContain('@gild-ui/mcp')
   })
 
   it('changes nothing in an app that lists no package it moves', () => {
-    expect(step.plan(appOf({ dependencies: { '@gild-ui/mcp': '^0.2.0' } }))).toEqual([])
+    expect(step.plan(appOf({ dependencies: { react: '^19.0.0' } }))).toEqual([])
   })
 })
 

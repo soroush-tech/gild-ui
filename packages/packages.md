@@ -46,7 +46,7 @@ Keep the **public API in `index.ts`** (the single entry); extract internal helpe
 
 ## Naming & scope
 
-- The UI packages are scoped **`@gild-ui/*`**, private ones included (`@gild-ui/docs-content`, `story-demo`, `lab`, `contract`). The MCP server, `@gild-ui/mcp`, is in the scope too, with a version of its own, and so is the command line, `@gild-ui/cli`, at the family's version (it was `@soroush.design/cli` up to 0.3.2). The docs app stays `@soroush.design/docs`. The exceptions: **`@soroush.tech/ui-spec`**, which keeps its name and is not edited; and **`@soroush.tech/eslint-config`**, which keeps its name because `ui-spec` lists it as a `workspace:*` dev dependency and renaming it would edit `ui-spec`. A new UI package takes the `@gild-ui` scope (apps are not - `apps/web` stays `@soroush/web`).
+- The UI packages are scoped **`@gild-ui/*`**, private ones included (`@gild-ui/docs-content`, `story-demo`, `lab`, `contract`). The MCP server, `@gild-ui/mcp`, and the command line, `@gild-ui/cli`, are in the scope too, at the family's version (the server joined the family at 0.4.0, since each release updates the docs it serves) (it was `@soroush.design/cli` up to 0.3.2). The docs app stays `@soroush.design/docs`. The exceptions: **`@soroush.tech/ui-spec`**, which keeps its name and is not edited; and **`@soroush.tech/eslint-config`**, which keeps its name because `ui-spec` lists it as a `workspace:*` dev dependency and renaming it would edit `ui-spec`. A new UI package takes the `@gild-ui` scope (apps are not - `apps/web` stays `@soroush/web`).
 - A Vite plugin's internal `name` field **must equal its package name minus the scope** (`vite-plugin-watch`), so build logs read `[vite-plugin-watch]`. Keep the directory, package name, and plugin `name` in sync.
 
 ---
@@ -85,10 +85,10 @@ and a diagram library, and an app that wants buttons should not install either. 
 ### One version: the lockstep set
 
 `@gild-ui/core`, `@gild-ui/shared`, `@gild-ui/hooks`, `@gild-ui/react-core`, `@gild-ui/react`, `@gild-ui/react-markdown`, `@gild-ui/react-native`,
-`@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue`, `@gild-ui/vue-markdown` and `@gild-ui/next` are one product, and `@gild-ui/cli`, the command line that sets them up and moves an app between their versions, is released with them: they share **one version** and are published
+`@gild-ui/react-native-markdown`, `@gild-ui/react-hybrid`, `@gild-ui/vue`, `@gild-ui/vue-markdown` and `@gild-ui/next` are one product, and `@gild-ui/mcp`, the MCP server that serves their docs, and `@gild-ui/cli`, the command line that sets them up and moves an app between their versions, are released with them: they share **one version** and are published
 together ([#159](https://github.com/soroush-tech/gild-ui/issues/159)), so an app never has to
 match a version of one to another. The list is the `lockstep` array of the root `package.json`, the
-one place the guard, the publish workflow and this page agree on. `@gild-ui/mcp` and `@soroush.tech/ui-spec` keep a version of their own. `ui-spec` is also listed in the root `package.json`'s `publishAlone`, so a dispatch of `all` leaves it out: it is released only when dispatched by name. The command line joined the set at 0.3.0 (2026-12-19), so the version that installs Gild UI and moves an app to it is the version it installs; it is last in the list, so a run publishes it after the packages it installs.
+one place the guard, the publish workflow and this page agree on. `@soroush.tech/ui-spec` keeps a version of its own. `ui-spec` is also listed in the root `package.json`'s `publishAlone`, so a dispatch of `all` leaves it out: it is released only when dispatched by name. The MCP server joined it at 0.4.0 (2026-12-27), since every release updates the docs it serves. The command line joined the set at 0.3.0 (2026-12-19), so the version that installs Gild UI and moves an app to it is the version it installs; it is last in the list, so a run publishes it after the packages it installs.
 
 - **A change to any of them bumps all of them**, with one release-notes file each (an unchanged
   package says so in a line).

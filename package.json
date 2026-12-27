@@ -16,10 +16,8 @@
     "@gild-ui/vue",
     "@gild-ui/vue-markdown",
     "@gild-ui/next",
+    "@gild-ui/mcp",
     "@gild-ui/cli"
-  ],
-  "releaseWithFamily": [
-    "@gild-ui/mcp"
   ],
   "publishAlone": [
     "@soroush.tech/ui-spec"

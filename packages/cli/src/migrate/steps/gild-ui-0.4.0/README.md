@@ -1,7 +1,7 @@
 # The step `gild-ui-0.4.0`
 
 Moves an app from Gild UI 0.3.x to 0.4.0. 0.4.0 is a minor below 1.0.0, so the family moves
-together, and the command line with it: `@gild-ui/cli` is released with the family at its version
+together, and the MCP server and the command line with it (the server joins the family at 0.4.0): `@gild-ui/cli` is released with the family at its version
 from 0.3.0 on.
 
 0.4 is still being written, and this step grows with it: each change of 0.4 that an app sees in its
@@ -219,8 +219,8 @@ left.
 
 `family` is a React app on 0.3.0 with markdown, the hooks and the command line, in each range style:
 the core and the command line pinned exactly, the markdown package at a `~` range, a script that runs
-`npx @gild-ui/cli`, which is the command line's name already, and `@gild-ui/mcp`, which has a version
-of its own and stays. `from-0.1` is an app on 0.1 with the command line at a `^` range, and `from-2x`
+`npx @gild-ui/cli`, which is the command line's name already, and `@gild-ui/mcp`, which joins the
+family at 0.4.0 and moves with it. `from-0.1` is an app on 0.1 with the command line at a `^` range, and `from-2x`
 one on `@soroush.tech/design-system` 2.x with the command line at a `~` range and a script that runs
 its bin, the `before` of the fixtures of the same names of `gild-ui-0.3.0`: one run takes the steps
 from there to 0.4.0 in order, and `reports.json` names each report's step. `icon` is an app on 0.3
