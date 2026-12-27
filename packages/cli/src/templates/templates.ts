@@ -21,6 +21,12 @@ export function isSetUpByInit(content: string): boolean {
   return [MARKER, ...FORMER_MARKERS].some((marker) => content.startsWith(marker))
 }
 
+/**
+ * Whether a setup module calls `setup()` as it loads, as init writes it from 0.5 on: one an earlier
+ * init wrote only exports it, and the entries call it below their imports.
+ */
+export const isSetupRunOnImport = (content: string): boolean => /^setup\(\);?[ \t]*$/m.test(content)
+
 export type Scheme = 'light' | 'dark'
 
 const THEMING_DOCS = 'https://gild-ui.soroush.design/react/theme/'
@@ -143,11 +149,13 @@ export function Providers(${props}) {
 /**
  * The one module that configures the engine, for the whole program: `setup()` gives it the theme
  * the app starts in, which is what a server component reads with no provider above it, and what the
- * page shows until the browser hydrates. Each entry of the app that runs first calls it (the root of
- * a Vite app, `+onCreateGlobalContext` of Vike, an Astro integration, `instrumentation.ts` of
- * Next.js); the same call again does nothing. `lead` is its first line, `themes` the binding of
- * the themes module (`themes` is the default export, or a name it exports) and `theme` the theme
- * the app starts in, as an expression over it.
+ * page shows until the browser hydrates. The module calls it as it loads, so each entry of the app
+ * that runs first imports it before any other module (the root of a Vite app, the root layout of
+ * Next.js), or calls `setup()` in a hook that runs before the app renders (`+onCreateGlobalContext`
+ * of Vike, an Astro integration, `instrumentation.ts` of Next.js); the same call again does
+ * nothing. `lead` is its first line, `themes` the binding of the themes module (`themes` is the
+ * default export, or a name it exports) and `theme` the theme the app starts in, as an expression
+ * over it.
  */
 export function createSetupSource({
   isTypeScript,
@@ -165,14 +173,17 @@ export function createSetupSource({
   const binding = themes.isDefault ? themes.name : `{ ${themes.name} }`
   return `${lead} Configures the engine once for the whole program.
 // What a server component reads with no provider above it, and what the page shows until the
-// browser hydrates, is the theme the app starts in. Every entry of the app calls setup() first; the
-// same call again does nothing.
+// browser hydrates, is the theme the app starts in. Importing this module configures the engine,
+// so every entry of the app imports it first, before any module that styles; the same call again
+// does nothing.
 import { configure } from '${APP_PACKAGE}/engine'
 import ${binding} from '${themesImport}'
 
 export function setup()${isTypeScript ? ': void' : ''} {
   configure({ serverTheme: ${theme} })
 }
+
+setup()
 `
 }
 
@@ -244,8 +255,8 @@ export function Providers(${props}) {
 
 /**
  * The setup of an app written once for the web and React Native: `setup()` gives the engine the theme
- * the app starts in, which a page shows until it hydrates. The entry of the app calls it first, on
- * both platforms; the same call again does nothing.
+ * the app starts in, which a page shows until it hydrates. The module calls it as it loads, so the
+ * entry of the app imports it first, on both platforms; the same call again does nothing.
  */
 export function createHybridSetupSource({
   isTypeScript,
@@ -257,13 +268,16 @@ export function createHybridSetupSource({
   theme: string
 }): string {
   return `${MARKER} Configures the engine once, on the web and on a phone.
-// A page shows the theme the app starts in until it hydrates. The entry of the app calls setup()
-// first, before anything renders; the same call again does nothing.
+// A page shows the theme the app starts in until it hydrates. Importing this module configures the
+// engine, so the entry of the app imports it first, before any module that styles; the same call
+// again does nothing.
 import { configure } from '${HYBRID_PACKAGE}/engine'
 import themes from '${themesImport}'
 
 export function setup()${isTypeScript ? ': void' : ''} {
   configure({ serverTheme: ${theme} })
 }
+
+setup()
 `
 }

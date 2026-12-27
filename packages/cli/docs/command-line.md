@@ -217,7 +217,8 @@ With sample data pages, it also shows how data gets onto a page, with no data li
   `<Providers>` and `src/components/Header` - an app bar with the title, the links, and the light
   and dark switch - and draws the page in its `<Outlet />`. A path
   with no page, and a page that fails, show `src/pages/ErrorPage` in the layout.
-- `src/main` creates the router with `createBrowserRouter` and renders it in `index.html`'s
+- `src/main` imports `src/theme/setup` before any other module, which configures the engine as it
+  loads, then creates the router with `createBrowserRouter` and renders it in `index.html`'s
   `#root`. With msw, it starts the mock API first.
 - `src/components/RouterLink` is Gild UI's `Link` for a page of the app: a click moves
   to it with no reload, and a click that opens a new tab still does.
@@ -241,9 +242,10 @@ the [fonts guide](https://gild-ui.soroush.design/react/installation/#fonts).
   with its HTML, then `<Providers>`, the header and the page.
 - `src/theme/themes`, `setup` and `Providers` are the ones `init` writes; `Providers` is a client
   component, since the themes hold functions, which cannot cross from the server.
-- `setup()` configures the engine once in each place Next.js runs the app: `src/instrumentation`
-  (`register()`, the server), `src/instrumentation-client` (the browser) and the root layout, since
-  `next build` prerenders the pages without `register()`.
+- `src/theme/setup` configures the engine as it loads, and runs in each place Next.js runs the app:
+  `src/instrumentation` calls `setup()` in `register()` (the server), and `src/instrumentation-client`
+  (the browser) and the root layout import it before any other module, since `next build` prerenders
+  the pages without `register()`.
 - `src/components/Header` is the app bar, with the light and dark switch
   (`src/components/SchemeSwitch`, `useSwitchTheme`), and `src/components/RouterLink` is Gild UI's
   `Link` moving to a page with no reload.
@@ -281,8 +283,11 @@ App), in TypeScript or JavaScript:
 
 - It writes `src/theme/themes` (a `light` and a `dark` theme, `createTheme(lightTheme, {})` and
   `createTheme(darkTheme, {})`, neutral until you set your brand in them), `src/theme/Providers` (`ThemeProvider` with the base page styles) and
-  `src/theme/setup`, whose `setup()` configures the engine once with the theme the app starts in.
-- It wraps what your root renders in `<Providers>`, and calls `setup()` first in it.
+  `src/theme/setup`, whose `setup()` configures the engine once with the theme the app starts in; the
+  module calls it as it loads.
+- It wraps what your root renders in `<Providers>`, and imports `src/theme/setup` in it before any
+  other import, so the engine is configured before any module of the app runs: a module that styles
+  as it loads (`StyleSheet.create` at its top) finds it set up.
 - It installs `@gild-ui/react` with your own package manager.
 
 It is careful with your app:
@@ -294,7 +299,12 @@ It is careful with your app:
   `createRoot(...).render(` or `ReactDOM.render(` call. Otherwise it prints the lines to add.
 - When a write fails, it takes back every change it made. The install runs last, with no scripts.
 - A second run finds its own files and changes nothing, and an app that already has
-  `@gild-ui/react` gets no install.
+  `@gild-ui/react` gets no install. An app an earlier `init` set up, whose `setup` module only
+  exports `setup()` and whose entries call it below their imports, is left as it is, with a note on
+  moving to the form it writes now: `setup()` at the end of the module, and its import first in each
+  entry.
+- A `package.json` whose `"sideEffects"` is `false`, or a list that does not name the setup module,
+  would let a bundler drop the import that runs it: `init` says so, and leaves `package.json` to you.
 - It checks your React against Gild UI's peer range, and never upgrades React.
 - It reaches no network but the install, and with `--tag` the npm registry, to read the version.
 
@@ -323,9 +333,9 @@ of the Pages Router alone is refused, with a pointer to the guide.
 - It writes `src/theme/` (`theme/` in an app with no `src`): `themes` and `setup`, as for React, and
   `Providers`, a client component (`'use client'`).
 - It calls `setup()` in `instrumentation.ts` (in `register()`, which it adds to a file that has
-  none of its own shape only as lines to add), in `instrumentation-client.ts`, creating either
-  when the app has none, and at the top of the root layout, since `next build` never calls
-  `register()`.
+  none of its own shape only as lines to add), imports the setup module in `instrumentation-client.ts`,
+  creating either when the app has none, and imports it before any other import of the root layout,
+  since `next build` never calls `register()`.
 - In the root layout it puts `ThemeScript` in `<head>` (adding one when there is none), adds
   `suppressHydrationWarning` to `<html>`, and wraps what `<body>` holds in
   `<StyleRegistry><Providers>...</Providers></StyleRegistry>`, each only when missing. A layout that
@@ -364,8 +374,8 @@ An app with `@react-router/dev` in its dependencies renders the whole document i
 the server entry is left as it is, and `init` edits the root route only:
 
 - It writes `app/theme/`: `themes`, `Providers` and `setup`, as for React.
-- In `app/root.tsx` it calls `setup()` after the imports (the module runs on the server and in the
-  browser before anything renders), puts `ThemeScript` in `<head>`, adds `suppressHydrationWarning`
+- In `app/root.tsx` it imports the setup module before any other import (the root route runs on the
+  server and in the browser before any other route), puts `ThemeScript` in `<head>`, adds `suppressHydrationWarning`
   to `<html>`, and wraps what `<body>` holds in `<Providers>`, each only when missing. A root route
   that is not the standard shape - one `<html>`, one `<body>` that holds the page - is left as it
   is, with the lines to add.
@@ -386,8 +396,8 @@ both, and checks your React against that package's range:
   overlays open in; and `setup`, which configures the engine once.
 - It installs `@gild-ui/react-hybrid` and `@gild-ui/core` with your own package manager.
 - An app of React Native is started by `registerRootComponent`, `AppRegistry` or Expo Router's root
-  layout, no one standard shape, so it edits none: it prints the lines to add - `setup()` first in the
-  entry, and `<Providers>` around what the root component renders.
+  layout, no one standard shape, so it edits none: it prints the lines to add - the import of the setup
+  module first in the entry, and `<Providers>` around what the root component renders.
 - A phone draws the vector shapes (`Icon`, `Checkbox`, `Radio`, the progress circles) with
   `react-native-svg`; an app that does not have it is told to add it with the tool that picks the
   version of its React Native (`npx expo install react-native-svg`).
@@ -715,19 +725,19 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   A template with an at-rule, a nested rule, a comment or a call in it is left to you.
 - **The setup module.** It writes `setup.ts` next to the module that collects the themes, importing
   them by that name: `export function setup() { configure({ serverTheme: themes.<first> }) }`, with
-  `configure` from `@gild-ui/react/engine`. The theme the app starts in is what server components, and
+  `configure` from `@gild-ui/react/engine`, and calls `setup()` at its end. The theme the app starts in is what server components, and
   a component with no provider above it, read: the step reads it from the first value of the `useState`
   your `ThemeProvider`'s `theme` follows (`isDark ? dark : light` with `useState(true)`, `mode ===
   'dark' ? dark : light`, `themes[mode]` with `useState('dark')`), and when it cannot, it configures the
   first of your themes and reports `SET-003`: confirm it. An app of one theme the step cannot collect
-  gets the module too, and its file exports the theme. It then calls `setup()` in
+  gets the module too, and its file exports the theme. It then runs the module in
   the entry of the framework it detects, the way `init` detects it, and never overwrites a file:
   - Vike: `+onCreateGlobalContext` next to the global files (`+config`, `+onRenderHtml`), or the call
     first in the `onCreateGlobalContext` the app has;
-  - Vite and React Router (and any client-rendered app): the top of the file that starts the app, and
-    of `entry-server` when there is one;
-  - Next.js: `instrumentation.ts` (the call goes first in an existing `register()`),
-    `instrumentation-client.ts` and the root layout, which `next build` needs as it never calls
+  - Vite and React Router (and any client-rendered app): its import before any other, in the file that
+    starts the app and in `entry-server` when there is one;
+  - Next.js: `instrumentation.ts` (the call goes first in an existing `register()`), and its import
+    first in `instrumentation-client.ts` and the root layout, which `next build` needs as it never calls
     `register()`. Below Next.js 15.3, which does not run `instrumentation-client`, the step writes no
     such file and reports (`SET-002`) the lines to put in the root client component;
   - Astro: an integration in `astro.config` that runs `setup()` before the islands hydrate and on the
@@ -748,8 +758,8 @@ their own, read the plan, and take what it leaves to you from the checklist at t
   `components`, and themes the step cannot find in one place, which you wrap in `defineThemes` and
   register yourself (`declare module '@gild-ui/core/theme' { interface Register ... }`).
 - Which theme the app starts in (`SET-003`), when the step could not read it, and a setup file of the
-  tests written with `require` (`SET-004`: the line to add). The step also calls `setup()` first in the
-  setup files of your Vitest or Jest config, in files named `setupTests`, `vitest.setup` or
+  tests written with `require` (`SET-004`: the line to add). The step also imports the setup module first in
+  the setup files of your Vitest or Jest config, in files named `setupTests`, `vitest.setup` or
   `jest.setup`, and in `.storybook/preview`.
 - The setup module and its calls (`SET-001` and `SET-002`): when no module collects your themes in
   one place, or `setup.ts` already exists, the step writes nothing and prints the module to write; when

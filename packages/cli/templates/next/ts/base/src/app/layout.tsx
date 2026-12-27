@@ -1,3 +1,7 @@
+// `next build` prerenders the pages without calling register() of src/instrumentation.ts, so the
+// layout, which every page loads, configures the engine too: importing the setup module first runs
+// it before any module below. The same call again does nothing.
+import '../theme/setup'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import { StyleRegistry } from '@gild-ui/next'
@@ -6,11 +10,6 @@ import { View } from '@gild-ui/react/View'
 import { Header } from '../components/Header'
 import { SchemeSwitch } from '../components/SchemeSwitch'
 import { Providers } from '../theme/Providers'
-import { setup } from '../theme/setup'
-
-// `next build` prerenders the pages without calling register() of src/instrumentation.ts, so the
-// layout, which every page loads, configures the engine too. The same call again does nothing.
-setup()
 
 export const metadata: Metadata = { title: '__TITLE_STRING__' }
 

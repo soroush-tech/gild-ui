@@ -2214,7 +2214,7 @@ describe('the setup module', () => {
     expect(out.after['src/theme.ts']).not.toContain('configure')
   })
 
-  it('calls setup() in the root in the same edit as the root rewrite of its imports', () => {
+  it('imports the setup module first in the root, in the same edit as the root rewrite of its imports', () => {
     const out = run({ 'src/theme.ts': THEMES, 'src/main.tsx': ROOT })
     const edits = out.changes.filter(
       (change) => change.kind === 'edit' && change.path === 'src/main.tsx'
@@ -2223,7 +2223,7 @@ describe('the setup module', () => {
     expect(out.after['src/main.tsx']).toContain(
       "import { ThemeProvider } from '@gild-ui/react/ThemeProvider'"
     )
-    expect(out.after['src/main.tsx']).toContain("import { setup } from './setup'\n\nsetup()")
+    expect(out.after['src/main.tsx'].startsWith("import './setup'\n")).toBe(true)
   })
 
   it('names a theme that is no identifier by its key', () => {
@@ -2518,9 +2518,9 @@ export function Mode({ children, ...rest }) {
     const out = run({ 'src/theme.ts': MULTI, 'src/main.tsx': ROOT, ...files })
     return { out, after: out.after, sets: reportsOf(out.changes, 'SET-004') }
   }
-  const CALL = "import { setup } from './setup'\n\nsetup()"
+  const CALL = "import './setup'\n"
 
-  it('calls setup() first in the setup files of the Vitest config, and in the Storybook preview', () => {
+  it('imports the setup module first in the setup files of the Vitest config, and in the Storybook preview', () => {
     const { after, sets } = wired({
       'vitest.config.ts': `export default { test: { setupFiles: ['./src/setupTests.ts', "./src/missing.ts", './src/data.json', '/outside.ts'], setupFilesAfterEach: './src/after.ts' } }\n`,
       'src/setupTests.ts': "import '@testing-library/jest-dom/vitest'\n",
@@ -2529,11 +2529,9 @@ export function Mode({ children, ...rest }) {
       '.storybook/preview.tsx': 'export const parameters = {}\n',
       '.storybook/preview.css': 'a {}',
     })
-    expect(after['src/setupTests.ts']).toContain(CALL)
-    expect(after['src/after.ts']).toContain(CALL)
-    expect(after['.storybook/preview.tsx']).toContain(
-      "import { setup } from '../src/setup'\n\nsetup()"
-    )
+    expect(after['src/setupTests.ts'].startsWith(CALL)).toBe(true)
+    expect(after['src/after.ts'].startsWith(CALL)).toBe(true)
+    expect(after['.storybook/preview.tsx'].startsWith("import '../src/setup'\n")).toBe(true)
     expect(after['src/data.json']).toBe('{}')
     expect(sets).toEqual([])
   })
@@ -2553,11 +2551,11 @@ export function Mode({ children, ...rest }) {
       'src/setupTests.browser.ts',
       'src/vitest.setup.ts',
     ]) {
-      expect(after[path]).toContain(CALL)
+      expect(after[path].startsWith(CALL)).toBe(true)
     }
   })
 
-  it('edits a file once when the entry and the tests are the same, and leaves one that calls setup()', () => {
+  it('edits a file once when the entry and the tests are the same, and leaves one that imports the setup module', () => {
     const { after, out } = wired({
       'src/setupTests.ts': "import './setup'\n",
       'src/main.tsx': ROOT,
@@ -2574,7 +2572,7 @@ export function Mode({ children, ...rest }) {
     expect(same.changes.filter((c) => c.kind === 'edit' && c.path === 'src/main.tsx')).toHaveLength(
       1
     )
-    expect(same.after['src/main.tsx'].match(/setup\(\)/g)).toHaveLength(1)
+    expect(same.after['src/main.tsx'].match(/import '\.\/setup'/g)).toHaveLength(1)
   })
 
   it('reports SET-004, with the line to add, for a setup file written with require', () => {

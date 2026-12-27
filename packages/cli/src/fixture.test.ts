@@ -210,7 +210,8 @@ describe('the fixture app of React Router', () => {
       'vite.config.ts',
     ])
     const rootRoute = readFileSync(join(root, 'app/root.tsx'), 'utf8')
-    expect(rootRoute).toContain('import { setup } from "./theme/setup";\n\nsetup();')
+    expect(rootRoute.startsWith('import "./theme/setup";\nimport {\n')).toBe(true)
+    expect(rootRoute).not.toContain('setup()')
     expect(rootRoute).toContain('<html lang="en" suppressHydrationWarning>')
     expect(rootRoute).toContain('<ThemeScript names={["light", "dark"]} defaultTheme="light" />')
     expect(rootRoute).toContain(

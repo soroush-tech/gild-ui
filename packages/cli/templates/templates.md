@@ -50,6 +50,15 @@ import { useState } from 'react'
   behind: the doc comment over an interface, the blank line before a type. `// @if ts` and
   `// @else` also hold two forms of a statement whose JavaScript is not its TypeScript stripped.
 
+## The setup module comes first
+
+Every entry a starter writes imports `src/theme/setup` (init's, which calls `setup()` as it loads)
+before any other import, or calls `setup()` in a hook that runs before the app renders: the modules an
+entry imports run after it, so a page that styles as it loads (`StyleSheet.create` at its top) finds
+the engine configured. A comment may stand above the import; no marker may put another import before
+it. The tests import it first too. No starter's `package.json` says `"sideEffects"`, which would let a
+bundler drop the import. `src/create/starters.test.ts` checks both.
+
 ## Placeholders
 
 `__TITLE__` (the app's title), `__TITLE_STRING__` (the title, quoted for a string in single

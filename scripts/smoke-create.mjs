@@ -19,6 +19,10 @@
 // run of `init` must change nothing. With `--add <name>`, it then runs `add <name>` on that app, from
 // npm, before it builds: its file and its package must be there, and a second run must change nothing.
 //
+// In a React Router app a page styles as its module loads (#339), so the engine must be configured
+// before the entry imports it: with `create`, a test the script adds starts the app as index.html
+// does; with `--init`, the server HTML of the home page must carry the element its module styled.
+//
 //   node scripts/smoke-create.mjs [--lang ts|js] [--pm npm|pnpm]
 //     [--framework vike|astro|react-router|next] [--layout standalone|workspace]
 //     [--render isomorphic|spa|ssg] [--with <libraries>] [--sample-data] [--keep]
@@ -415,6 +419,36 @@ async function checkServedPages(appDir) {
   }
 }
 
+// A module that styles as it loads (#339): an object sheet of StyleSheet.create, and an element made
+// with it at its top, use the engine as the module is imported. The engine must be configured by
+// then, which the entry does by importing the setup module before any other module.
+const LOAD_TIME_NOTE = 'Styled as its module loads'
+const LOAD_TIME_STYLES = `import { StyleSheet, apply } from '@gild-ui/react'
+const loadTimeStyles = StyleSheet.create({ note: { fontStyle: 'italic' } })
+const loadTimeNote = <p {...apply(loadTimeStyles.note)}>${LOAD_TIME_NOTE}</p>
+`
+
+/** Makes the page at `path` style as its module loads, and render the element under `after`. */
+function addLoadTimeStyles(path, after) {
+  const source = readFileSync(path, 'utf8')
+  if (!source.includes(after)) throw new Error(`${path} has no ${after}`)
+  writeFileSync(path, `${LOAD_TIME_STYLES}${source.replace(after, `${after}\n{loadTimeNote}`)}`)
+}
+
+// A test of the React Router app that starts it as index.html does: main imports every page, and
+// the about page styles as its module loads, so main must configure the engine before that.
+const MAIN_TEST = `import { expect, it, vi } from 'vitest'
+
+// Only the order of the modules is tested: nothing renders, and msw's worker, which needs a browser,
+// stays off.
+vi.mock('react-dom/client', () => ({ createRoot: () => ({ render: () => {} }) }))
+
+it('starts, with a page that styles as its module loads', async () => {
+  vi.stubEnv('VITE_MSW', 'false')
+  await expect(import('./main')).resolves.toBeDefined()
+})
+`
+
 /** Runs `create` with the built cli, then checks, builds and serves the app it wrote. */
 async function smokeCreate(cli, tarballs, designSystem) {
   // create reads the package manager that ran it from here.
@@ -452,6 +486,14 @@ async function smokeCreate(cli, tarballs, designSystem) {
       'apps/web is the package @smoke-app/web'
     )
     check(existsSync(join(rootDir, 'services/.gitkeep')), 'the workspace has its services folder')
+  }
+  if (framework === 'react-router') {
+    const jsx = lang === 'ts' ? 'tsx' : 'jsx'
+    addLoadTimeStyles(
+      join(appDir, `src/pages/about/Page.${jsx}`),
+      '<Typography variant="h2">About</Typography>'
+    )
+    writeFileSync(join(appDir, `src/main.test.${jsx}`), MAIN_TEST)
   }
   // In a workspace, the root's scripts run the app's: running them from there checks both.
   if (lang === 'ts') run(pm, ['run', 'typecheck'], rootDir)
@@ -668,6 +710,7 @@ async function smokeInit(cli, tarballs, designSystem) {
   if (values.add) await smokeAdd(cli, io, app, values.add)
 
   if (app.page) addButton(appDir, app)
+  if (framework === 'react-router') addLoadTimeStyles(join(appDir, app.page), app.after)
   // next build typechecks the app, which has no script of its own for it.
   if (framework === 'react-router') run(pm, ['run', 'typecheck'], appDir)
   if (framework === 'vike') {
@@ -701,6 +744,9 @@ async function smokeInit(cli, tarballs, designSystem) {
       check(html.includes('>Gild UI</'), '/ has the Button')
     }
     check(html.includes(app.text), "/ has the app's own page")
+    if (framework === 'react-router') {
+      check(html.includes(LOAD_TIME_NOTE), '/ has the element its module styled as it loaded')
+    }
   } finally {
     await stop()
   }

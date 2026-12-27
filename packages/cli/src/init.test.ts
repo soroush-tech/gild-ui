@@ -460,7 +460,7 @@ describe('runInit in an app of the web and React Native', () => {
     const output = getOutput()
     expect(output).toContain('init will set up @gild-ui/react-hybrid in phone-and-web:')
     expect(output).toContain('Still left to you:')
-    expect(output).toContain('Call setup() before anything renders')
+    expect(output).toContain('Import theme/setup.ts first in the entry of the app')
     expect(output).toContain('npx expo install react-native-svg')
     expect(output).toContain("import { Button } from '@gild-ui/react-hybrid/Button'")
     expect(output).toContain('Make the themes your own in theme/themes.ts.')
@@ -536,8 +536,9 @@ describe('runInit in an app of Next.js', () => {
     expect(read(root, 'theme/themes.ts').startsWith(MARKER)).toBe(true)
     expect(read(root, 'theme/Providers.ts')).toContain("'use client'")
     expect(read(root, 'instrumentation.ts')).toContain("import { setup } from './theme/setup'")
-    expect(read(root, 'instrumentation-client.ts')).toContain('setup()')
+    expect(read(root, 'instrumentation-client.ts')).toContain("\nimport './theme/setup'\n")
     const layout = read(root, 'app/layout.tsx')
+    expect(layout.startsWith('import "../theme/setup";\n')).toBe(true)
     expect(layout).toContain('import { StyleRegistry } from "@gild-ui/next";')
     expect(layout).toContain('import { Providers } from "../theme/Providers";')
     expect(layout).toContain('<Providers>{children}</Providers>')
@@ -585,7 +586,7 @@ describe('runInit in an app of Next.js', () => {
     expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
     expect(read(root, 'src/theme/setup.ts')).toContain('configure({ serverTheme: themes.light })')
     expect(read(root, 'src/instrumentation.ts')).toContain("from './theme/setup'")
-    expect(read(root, 'src/app/layout.tsx')).toContain('from "../theme/setup";')
+    expect(read(root, 'src/app/layout.tsx').startsWith('import "../theme/setup";\n')).toBe(true)
   })
 
   it('refuses the Pages Router alone, and a Next.js below the range of the registry', async () => {

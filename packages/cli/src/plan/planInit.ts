@@ -8,12 +8,19 @@ import {
   createSetupSource,
   createThemesSource,
   isSetUpByInit,
+  isSetupRunOnImport,
   type Scheme,
 } from '../templates/templates'
 import { readExtensionStyle, toImportSpecifier, type ExtensionStyle } from './importPath'
 import { createThemeScript, editNextLayout, REGISTRY_IMPORT, SCRIPT_IMPORT } from './nextLayout'
 import { wrapRoot } from './rootEdit'
-import { addSetupCall, findNextBase, wireNextEntries, wireSetup } from './setupWiring'
+import {
+  addSetupImport,
+  describeLateSetup,
+  findNextBase,
+  wireNextEntries,
+  wireSetup,
+} from './setupWiring'
 import { planVikeRenderer } from './vikeWiring'
 
 export type PackageManagerName = 'npm' | 'pnpm' | 'yarn' | 'bun'
@@ -203,7 +210,7 @@ function planHybridInit(facts: InitFacts, { hasSvg }: { hasSvg: boolean }): Plan
   if (planThemeFiles(plan, facts, paths, templates)) {
     if (isCreated(paths.setupPath)) {
       plan.manual.push(
-        `Call setup() before anything renders, first thing in the entry of the app (the file that calls registerRootComponent or AppRegistry.registerComponent, or app/_layout of Expo Router): import { setup } from ${paths.setupPath}.`
+        `Import ${paths.setupPath} first in the entry of the app (the file that calls registerRootComponent or AppRegistry.registerComponent, or app/_layout of Expo Router), before any other import: importing it configures the engine, before any module that styles.`
       )
     }
     if (isCreated(paths.providersPath)) {
@@ -227,9 +234,10 @@ function planHybridInit(facts: InitFacts, { hasSvg }: { hasSvg: boolean }): Plan
 
 /**
  * Sets up an app of Next.js's App Router: the themes, the providers (a client component) and the
- * setup in `src/theme` (`theme` in an app with no `src`), `setup()` in `instrumentation.ts`,
- * `instrumentation-client.ts` and the root layout, and in that layout the theme script, the style
- * registry and the providers. A policy of the app's own (a Content-Security-Policy) is left as it is.
+ * setup in `src/theme` (`theme` in an app with no `src`), `setup()` in `register()` of
+ * `instrumentation.ts`, the setup module imported first in `instrumentation-client.ts` and the root
+ * layout, and in that layout the theme script, the style registry and the providers. A policy of
+ * the app's own (a Content-Security-Policy) is left as it is.
  */
 function planNextInit(facts: InitFacts, next: NextFacts): Plan {
   const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
@@ -305,20 +313,22 @@ function planNextLayout(
   const setup = setupPath && toImportSpecifier(path, setupPath, style)
   const edited =
     layout === undefined ? undefined : editNextLayout(source, { providers, scheme: facts.scheme })
-  const after = edited !== undefined && setup ? addSetupCall(edited, setup) : edited
+  const after = edited !== undefined && setup ? addSetupImport(edited, setup) : edited
+  const late = setup && layout !== undefined && describeLateSetup(path, source, setup)
+  if (late) plan.manual.push(late)
   if (after === undefined) {
     const found =
       layout === undefined
         ? `init found no root layout (${path}).`
         : `${path} is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is.`
-    const setupLines = setup ? `import { setup } from '${setup}'\n\nsetup()\n` : ''
+    const setupLines = setup ? `import '${setup}'\n` : ''
     plan.manual.push(
-      `${found} In the root layout:
+      `${found} In the root layout${setup ? ', the import of the setup module first' : ''}:
 
-${REGISTRY_IMPORT}
+${setupLines}${REGISTRY_IMPORT}
 ${SCRIPT_IMPORT}
 import { Providers } from '${providers}'
-${setupLines}
+
 Put ${createThemeScript(facts.scheme)} in <head>, add suppressHydrationWarning to <html>, and wrap what <body> holds: <StyleRegistry><Providers>{children}</Providers></StyleRegistry>.`
     )
   } else if (after !== source) {
@@ -381,10 +391,10 @@ function planVikeInit(facts: InitFacts, vike: VikeFacts): Plan {
 
 /**
  * Sets up an app of React Router in framework mode: the themes, the providers and the setup in
- * `app/theme`, and the root route (`app/root.tsx`), which renders the whole document - `setup()`
- * after its imports, `ThemeScript` in `<head>`, `suppressHydrationWarning` on `<html>` and
- * `<Providers>` around what `<body>` holds. React puts the styles in the head as it renders the
- * document, so the server entry is not changed.
+ * `app/theme`, and the root route (`app/root.tsx`), which renders the whole document - the setup
+ * module imported before its other imports, `ThemeScript` in `<head>`, `suppressHydrationWarning`
+ * on `<html>` and `<Providers>` around what `<body>` holds. React puts the styles in the head as it
+ * renders the document, so the server entry is not changed.
  */
 function planReactRouterInit(facts: InitFacts, reactRouter: FrameworkFacts): Plan {
   const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
@@ -415,19 +425,21 @@ function planReactRouterRoot(
   const setup = setupPath && toImportSpecifier(path, setupPath, style)
   const options = { providers, scheme: facts.scheme, withRegistry: false }
   const edited = root === undefined ? undefined : editNextLayout(source, options)
-  const after = edited !== undefined && setup ? addSetupCall(edited, setup) : edited
+  const after = edited !== undefined && setup ? addSetupImport(edited, setup) : edited
+  const late = setup && root !== undefined && describeLateSetup(path, source, setup)
+  if (late) plan.manual.push(late)
   if (after === undefined) {
     const found =
       root === undefined
         ? `init found no root route (${path}).`
         : `${path} is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is.`
-    const setupLines = setup ? `import { setup } from '${setup}'\n\nsetup()\n` : ''
+    const setupLines = setup ? `import '${setup}'\n` : ''
     plan.manual.push(
-      `${found} In the root route, whose Layout renders the document:
+      `${found} In the root route, whose Layout renders the document${setup ? ', the import of the setup module first' : ''}:
 
-${SCRIPT_IMPORT}
+${setupLines}${SCRIPT_IMPORT}
 import { Providers } from '${providers}'
-${setupLines}
+
 Put ${createThemeScript(facts.scheme)} in <head>, add suppressHydrationWarning to <html>, and wrap what <body> holds: <Providers>{children}</Providers>.`
     )
   } else if (after !== source) {
@@ -503,8 +515,39 @@ function planThemeFiles(
       content: templates.setup(toImportSpecifier(setupPath, themesPath, style)),
     })
   }
+  if (setup === 'ours' && !isSetupRunOnImport(facts.readFile(setupPath)!)) {
+    plan.manual.push(
+      `${setupPath} was written by an earlier init, and only exports setup(): the entries call it below their imports, after the modules they import have run, so one that styles as it loads (StyleSheet.create at its top) makes setup() throw. init leaves it as it is. To move to the form it writes now, add setup() at the end of ${setupPath}, so that importing it configures the engine, and make its import the first import of each entry.`
+    )
+  }
+  if (setup === 'ours' || plan.creates.some((file) => file.path === setupPath)) {
+    planSideEffects(plan, facts, setupPath)
+  }
 
   return providers === 'ours' || plan.creates.some((file) => file.path === providersPath)
+}
+
+/**
+ * Tells the developer when the app's `"sideEffects"` would let a bundler drop the import that only
+ * runs the setup module: `false`, or a list that does not name it. init never edits package.json
+ * for it.
+ */
+function planSideEffects(plan: Plan, facts: InitFacts, setupPath: string): void {
+  const text = facts.readFile('package.json')
+  const sideEffects: unknown = text === undefined ? undefined : JSON.parse(text).sideEffects
+  const listed = `"sideEffects": ["./${setupPath}"]`
+  if (sideEffects === false) {
+    plan.manual.push(
+      `package.json says "sideEffects": false, so a bundler drops an import that only runs a module, as the entries import ${setupPath}: list it there instead, ${listed}.`
+    )
+  } else if (
+    Array.isArray(sideEffects) &&
+    !sideEffects.some((entry) => entry === setupPath || entry === `./${setupPath}`)
+  ) {
+    plan.manual.push(
+      `package.json lists the modules that have side effects ("sideEffects"), and ${setupPath} is not named there, so a bundler may drop the import that runs it: add "./${setupPath}" to it, unless a pattern there matches it already.`
+    )
+  }
 }
 
 /** Plans the root's edit, or the lines to add by hand when init cannot make it. */
@@ -525,13 +568,13 @@ function planRootEdit(
   const { path, source } = facts.root
   const isWrapped = source.includes(`'${specifier}'`) || source.includes(`"${specifier}"`)
   const wrapped = isWrapped ? source : wrapRoot(source, statement, /\.[jt]sx$/.test(path))
-  const after =
-    wrapped !== null && setupPath
-      ? addSetupCall(wrapped, toImportSpecifier(path, setupPath, style))
-      : wrapped
+  const setup = setupPath && toImportSpecifier(path, setupPath, style)
+  const after = wrapped !== null && setup ? addSetupImport(wrapped, setup) : wrapped
+  const late = setup && describeLateSetup(path, source, setup)
+  if (late) plan.manual.push(late)
   if (after === null) {
-    const call = setupPath
-      ? `, import { setup } from '${toImportSpecifier(path, setupPath, style)}' and call setup() before anything renders`
+    const call = setup
+      ? `, make import '${setup}' its first import, before any other (importing the setup module configures the engine before any module that styles)`
       : ''
     plan.manual.push(
       `${path} is not the standard shape, so init leaves it as it is. Add ${statement} to it${call}, and wrap the tree it renders: render(<Providers><App /></Providers>).`

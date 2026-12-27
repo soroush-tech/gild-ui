@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { VITE_ROOT } from '../testApp'
-import { addSetupCall, addSetupToFunction, wireSetup, type WiringApp } from './setupWiring'
+import {
+  addSetupImport,
+  addSetupToFunction,
+  describeLateSetup,
+  wireSetup,
+  wireTestEntries,
+  type WiringApp,
+} from './setupWiring'
 
 const app = (
   files: Record<string, string>,
@@ -12,40 +19,57 @@ const app = (
   listFiles: () => Object.keys(files).sort(),
 })
 
-describe('addSetupCall', () => {
-  it('adds the import after the last import, and the call after it', () => {
-    expect(addSetupCall("import a from 'a'\n\nrun(a)\n", './setup')).toBe(
-      "import a from 'a'\nimport { setup } from './setup'\n\nsetup()\n\nrun(a)\n"
+describe('addSetupImport', () => {
+  it('adds the import that runs the module before the first import', () => {
+    expect(addSetupImport("// The app.\nimport a from 'a'\n\nrun(a)\n", './setup')).toBe(
+      "// The app.\nimport './setup'\nimport a from 'a'\n\nrun(a)\n"
     )
   })
 
   it('keeps the semicolons and the quotes of the file', () => {
-    expect(addSetupCall('import a from "a";\nrun(a);\n', './setup')).toBe(
-      'import a from "a";\nimport { setup } from "./setup";\n\nsetup();\nrun(a);\n'
+    expect(addSetupImport('import a from "a";\nrun(a);\n', './setup')).toBe(
+      'import "./setup";\nimport a from "a";\nrun(a);\n'
     )
   })
 
-  it('starts a file with no import, and ends one that is only an import', () => {
-    expect(addSetupCall('run()\n', './setup')).toBe(
-      "import { setup } from './setup'\n\nsetup()\nrun()\n"
+  it('starts a file with no import, after its directives', () => {
+    expect(addSetupImport('run()\n', './setup')).toBe("import './setup'\nrun()\n")
+    expect(addSetupImport("'use client';\n\nrun();\n", './setup')).toBe(
+      "'use client';\nimport './setup';\n\nrun();\n"
     )
-    expect(addSetupCall("import a from 'a'", './setup')).toBe(
-      "import a from 'a'\nimport { setup } from './setup'\n\nsetup()"
+    expect(addSetupImport('#!/usr/bin/env node\n"use strict"\nrun()', './setup')).toBe(
+      '#!/usr/bin/env node\n"use strict"\nimport \'./setup\'\nrun()'
     )
   })
 
   it('leaves a file that imports the module alone', () => {
     const source = "import { setup } from './setup'\nsetup()\n"
-    expect(addSetupCall(source, './setup')).toBe(source)
-    expect(addSetupCall(source.replaceAll("'", '"'), './setup')).toContain('setup()')
+    expect(addSetupImport(source, './setup')).toBe(source)
+    expect(addSetupImport(source.replaceAll("'", '"'), './setup')).toBe(source.replaceAll("'", '"'))
+  })
+})
+
+describe('describeLateSetup', () => {
+  it('says how to move an import of the module below other imports to the top', () => {
+    const late = "import a from 'a'\nimport { setup } from './setup'\n\nsetup()\n"
+    const text = describeLateSetup('src/main.tsx', late, './setup')
+    expect(text).toContain('src/main.tsx imports ./setup below other imports')
+    expect(text).toContain("as import './setup';")
+  })
+
+  it('says nothing of a file that imports it first, or not at all', () => {
+    expect(describeLateSetup('a.ts', "import './setup'\nimport a from 'a'\n", './setup')).toBe(
+      undefined
+    )
+    expect(describeLateSetup('a.ts', "import a from 'a'\n", './setup')).toBeUndefined()
   })
 })
 
 describe('addSetupToFunction', () => {
-  it('calls setup first in an exported function, and imports it', () => {
+  it('calls setup first in an exported function, and imports it first', () => {
     const source = "import a from 'a'\n\nexport function register() {\n  a()\n}\n"
     expect(addSetupToFunction(source, 'register', './setup')).toBe(
-      "import a from 'a'\nimport { setup } from './setup'\n\nexport function register() {\n  setup()\n  a()\n}\n"
+      "import { setup } from './setup'\nimport a from 'a'\n\nexport function register() {\n  setup()\n  a()\n}\n"
     )
   })
 
@@ -84,7 +108,7 @@ describe('addSetupToFunction', () => {
 })
 
 describe('wireSetup, an app that starts in a file', () => {
-  it('calls setup() in the one root, and in a server entry', () => {
+  it('imports the setup module first in the one root, and in a server entry', () => {
     const wiring = wireSetup(
       app({ 'src/main.tsx': VITE_ROOT, 'src/entry-server.tsx': "import a from 'a'\nrender(a)\n" }),
       'src/theme/setup.ts'
@@ -92,13 +116,28 @@ describe('wireSetup, an app that starts in a file', () => {
     expect(wiring.creates).toEqual([])
     expect(wiring.manual).toEqual([])
     expect(wiring.edits.map((edit) => edit.path)).toEqual(['src/main.tsx', 'src/entry-server.tsx'])
-    expect(wiring.edits[0].after).toContain("import { setup } from './theme/setup.ts'\n\nsetup()")
+    expect(wiring.edits[0].after.startsWith("import './theme/setup.ts'\nimport")).toBe(true)
+    expect(wiring.edits[1].after).toBe("import './theme/setup'\nimport a from 'a'\nrender(a)\n")
   })
 
-  it('does nothing when the root calls it already', () => {
-    const wired = "import { setup } from './theme/setup'\nsetup()\ncreateRoot(el).render(<App />)\n"
+  it('does nothing when the root imports it first already', () => {
+    const wired =
+      "import './theme/setup'\nimport { App } from './App'\ncreateRoot(el).render(<App />)\n"
     const wiring = wireSetup(app({ 'src/main.jsx': wired }), 'src/theme/setup.js')
     expect(wiring).toEqual({ creates: [], edits: [], manual: [] })
+  })
+
+  it('leaves a root an earlier init wired, below its imports, with a note on moving it up', () => {
+    const wired =
+      "import { App } from './App'\nimport { setup } from './theme/setup'\n\nsetup()\ncreateRoot(el).render(<App />)\n"
+    const wiring = wireSetup(app({ 'src/main.jsx': wired }), 'src/theme/setup.js')
+    expect(wiring.edits).toEqual([])
+    expect(wiring.manual).toEqual([
+      {
+        path: 'src/main.jsx',
+        text: expect.stringContaining('src/main.jsx imports ./theme/setup below other imports'),
+      },
+    ])
   })
 
   it('prints the lines when it finds no root, or several', () => {
@@ -109,7 +148,8 @@ describe('wireSetup, an app that starts in a file', () => {
         text: expect.stringContaining('No file that starts your app was found.'),
       },
     ])
-    expect(none.manual[0].text).toContain("import { setup } from './theme/setup'")
+    expect(none.manual[0].text).toContain("import './theme/setup'")
+    expect(none.manual[0].text).toContain('as its first import, before any other')
     const several = wireSetup(
       app({
         'src/a.jsx': 'createRoot(a).render(<A />)',
@@ -151,7 +191,9 @@ describe('wireSetup, Vike', () => {
       ),
       'src/theme/setup.ts'
     )
-    expect(wiring.edits[0].after).toContain("from '../src/theme/setup'")
+    expect(wiring.edits[0].after.startsWith("import { setup } from '../src/theme/setup'\n")).toBe(
+      true
+    )
     expect(wiring.edits[0].after).toContain('onCreateGlobalContext() {\n  setup()\n  a()')
   })
 
@@ -218,7 +260,7 @@ describe('wireSetup, Next.js', () => {
   const layout =
     "import './globals.css'\n\nexport default function Layout({ children }) {\n  return children\n}\n"
 
-  it('creates instrumentation.ts and instrumentation-client.ts, and calls setup() in the layout', () => {
+  it('creates instrumentation.ts and instrumentation-client.ts, and imports the setup module first in the layout', () => {
     const wiring = wireSetup(
       app({ 'app/layout.tsx': layout, 'app/theme.ts': 'export {}' }, deps),
       'app/setup.ts'
@@ -229,9 +271,9 @@ describe('wireSetup, Next.js', () => {
     ])
     expect(wiring.creates[0].content).toContain("import { setup } from './app/setup'")
     expect(wiring.creates[0].content).toContain('export function register(): void {\n  setup()\n}')
-    expect(wiring.creates[1].content).toContain('setup()\n')
+    expect(wiring.creates[1].content).toContain("\nimport './app/setup'\n")
     expect(wiring.edits[0].path).toBe('app/layout.tsx')
-    expect(wiring.edits[0].after).toContain("import { setup } from './setup'\n\nsetup()")
+    expect(wiring.edits[0].after.startsWith("import './setup'\nimport './globals.css'")).toBe(true)
     expect(wiring.manual).toEqual([])
   })
 
@@ -255,6 +297,7 @@ describe('wireSetup, Next.js', () => {
     ])
     expect(wiring.edits[0].after).toContain("from './app/setup'")
     expect(wiring.edits[0].after).toContain('register() {\n  setup()\n')
+    expect(wiring.edits[1].after).toBe("import './app/setup'\nconsole.log('client')\n")
   })
 
   it('creates the files in JavaScript for a JavaScript app', () => {
@@ -275,7 +318,7 @@ describe('wireSetup, Next.js', () => {
         text: expect.stringContaining('does not run instrumentation-client (15.3 or later does)'),
       },
     ])
-    expect(wiring.manual[0].text).toContain("from './setup'")
+    expect(wiring.manual[0].text).toContain("import './setup'")
     const recent = wireSetup(app({ 'app/layout.tsx': layout }, { next: '^15.3.0' }), 'app/setup.ts')
     expect(recent.creates.map((file) => file.path)).toContain('instrumentation-client.ts')
     const tagged = wireSetup(app({ 'app/layout.tsx': layout }, { next: 'latest' }), 'app/setup.ts')
@@ -290,7 +333,7 @@ describe('wireSetup, Next.js', () => {
     expect(wiring.manual.map((item) => item.path)).toEqual(['instrumentation.ts', 'package.json'])
     expect(wiring.manual[0].text).toContain('export function register() {')
     expect(wiring.manual[1].text).toContain('pages/_app')
-    expect(wiring.manual[1].text).toContain("from '../lib/setup'")
+    expect(wiring.manual[1].text).toContain("import '../lib/setup'")
   })
 })
 
@@ -348,5 +391,22 @@ describe('a file with no import', () => {
     expect(addSetupToFunction('export function register() {}\n', 'register', './setup')).toBe(
       "import { setup } from './setup'\n\nexport function register() {\n  setup()\n}\n"
     )
+  })
+})
+
+describe('wireTestEntries', () => {
+  it('imports the setup module first in the setup file of the tests, and in the Storybook preview', () => {
+    const wiring = wireTestEntries(
+      app({
+        'vitest.config.ts': "export default { test: { setupFiles: ['./src/setupTests.ts'] } }",
+        'src/setupTests.ts': "import '@testing-library/jest-dom'\n",
+        '.storybook/preview.tsx': 'export default {}\n',
+      }),
+      'src/theme/setup.ts'
+    )
+    expect(wiring.edits.map(({ path, after }) => [path, after])).toEqual([
+      ['.storybook/preview.tsx', "import '../src/theme/setup'\nexport default {}\n"],
+      ['src/setupTests.ts', "import './theme/setup'\nimport '@testing-library/jest-dom'\n"],
+    ])
   })
 })

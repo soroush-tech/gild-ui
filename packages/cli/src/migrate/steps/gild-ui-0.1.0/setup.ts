@@ -42,7 +42,9 @@ export function setup() {
   configure({ serverTheme: themes.light })
 }
 
-and call setup() before anything renders, in each entry of your app that runs first: the file that starts a Vite app, +onCreateGlobalContext of Vike, an integration of Astro, instrumentation.ts and instrumentation-client.ts and the root layout of Next.js.`
+setup()
+
+and import it first, before any other import, in each entry of your app that runs first: the file that starts a Vite app, instrumentation-client.ts and the root layout of Next.js; call setup() in +onCreateGlobalContext of Vike, an integration of Astro and register() of instrumentation.ts.`
 
 /**
  * The changes that give the app its setup module and call it, as the files stand after the rest of
@@ -74,7 +76,7 @@ export function planSetup(
         setupPath,
         inventoryFinding(
           'SET-001',
-          `${setupPath} exists, so migrate left it as it is and wired nothing. It must hold:\n\n${content}\nand setup() must be called before anything renders, in each entry of your app that runs first.`
+          `${setupPath} exists, so migrate left it as it is and wired nothing. It must hold:\n\n${content}\nand each entry of your app that runs first must import it before any other import.`
         )
       ),
     ]

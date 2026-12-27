@@ -49,9 +49,10 @@ an `app` folder or `src/app` (`findNextBase` of `src/plan/setupWiring.ts`); an a
 alone is refused, and so is a Next.js below the range of `@gild-ui/next` (`NEXT_RANGE`, read from
 `packages/next/package.json` at build time), which it never upgrades. `planInit` (`planNextInit`)
 writes `themes`, `setup` and `Providers` - a client component, `'use client'` after the marker line -
-into `src/theme` (`theme` with no `src`), wires `setup()` into `instrumentation.ts` and
-`instrumentation-client.ts` (`wireNextEntries`, the wiring `migrate` uses too), and edits the root layout
-as a whole (`src/plan/nextLayout.ts`): `setup()` after its imports, `ThemeScript` in `<head>`,
+into `src/theme` (`theme` with no `src`), wires the setup module into `instrumentation.ts` (`setup()` in
+`register()`) and `instrumentation-client.ts` (its import) (`wireNextEntries`, the wiring `migrate` uses
+too), and edits the root layout as a whole (`src/plan/nextLayout.ts`): the import of the setup module
+before its other imports (`addSetupImport`), `ThemeScript` in `<head>`,
 `suppressHydrationWarning` on `<html>`, and `<StyleRegistry><Providers>` around what `<body>` holds,
 each only when missing, and only in the standard shape (one `<html>`, at most one `<head>`, one `<body>`
 that holds something); any other layout gets the lines to add. It installs `@gild-ui/next` with the
@@ -88,7 +89,7 @@ whole document, and React hoists the engine's `<style href precedence>` elements
 the server entry alone and edits the root route only: `planReactRouterInit` writes the theme files into
 `app/theme`, and edits the root route with `editNextLayout` of `nextLayout.ts` with `withRegistry: false`
 (`ThemeScript` in `<head>`, `suppressHydrationWarning`, `<Providers>` around what `<body>` holds) and
-`addSetupCall`, in the standard shape only. An app of `react-router` alone renders in the browser and
+`addSetupImport`, in the standard shape only. An app of `react-router` alone renders in the browser and
 is set up as a client-rendered app. Its fixture is `fixtures/react-router-app`, create-react-router's
 default template (less Tailwind and its pictures).
 
@@ -104,12 +105,19 @@ working; `npx @gild-ui/cli` runs it, as the package has no other bin.
 - `src/plan/` works out every change from what `detect` read, writing nothing: the files, the
   root's edit, the install; `nextLayout.ts` the edit of a Next.js root layout (and of React Router's
   root route), `vikeWiring.ts` the renderer of a Vike app. It reads files only through `InitFacts.readFile`. `setupWiring.ts`
-  holds where an app calls `setup()` (the module that configures the engine, once for the whole
-  program): the entry of each framework `detect.findFramework` names - Vike's
-  `+onCreateGlobalContext`, the root of a Vite or React Router app, an Astro integration, Next.js's
-  `instrumentation.ts`, `instrumentation-client.ts` and root layout. `init` uses it for the root of a
-  client-rendered app and `migrate` for every framework; both follow the safety rules: it edits a file
-  only in the standard shape and prints the lines to add for any other.
+  holds where an app runs `setup` (the module that configures the engine, once for the whole
+  program, and calls `setup()` at its end, so importing it configures the engine): the entry of each
+  framework `detect.findFramework` names. An entry imports it before any other import
+  (`addSetupImport`: the root of a Vite or React Router app, its server entry, Next.js's
+  `instrumentation-client.ts` and root layout, the setup files of the tests), so the modules it imports
+  run after it and one that styles as it loads finds the engine configured (#339); a hook calls
+  `setup()` (Vike's `+onCreateGlobalContext`, Next.js's `register()`, an Astro integration). `init` uses
+  it for the root of a client-rendered app and `migrate` for every framework; both follow the safety
+  rules: it edits a file only in the standard shape and prints the lines to add for any other. An entry
+  that imports the module below other imports, as `init` wrote it before 0.5, is not edited:
+  `describeLateSetup` adds a note on moving it up, and `planInit` one for a setup module of its own that
+  does not call `setup()` itself (`isSetupRunOnImport`), and one for a `"sideEffects"` of `package.json`
+  that would let a bundler drop the import.
 - `src/apply/` writes the plan, taking every change back when a write fails.
 - `src/templates/` holds the files `init` writes. Each starts with `MARKER`
   (`// Set up by Gild UI (@gild-ui/cli init).`), which is how a second run tells its own files
@@ -179,9 +187,11 @@ typechecked as the `type-tests/create-*` fixtures, which the starters' tests kee
 
 What stays in code: `package.json` (its packages come from the choices, at the versions in this
 package's own `devDependencies`), and the themes, `Providers` and `setup`, which are `init`'s templates
-(`src/templates/templates.ts`); the starters wire `setup()` with their own files (Vike's
-`+onCreateGlobalContext`, `main.tsx`, an integration in `astro.config.mjs`, Next.js's
-`instrumentation.ts`, `instrumentation-client.ts` and root layout).
+(`src/templates/templates.ts`); the starters run the setup module with their own files (Vike's
+`+onCreateGlobalContext`, an integration in `astro.config.mjs` and Next.js's `instrumentation.ts`
+call `setup()`; `main.tsx`, Next.js's `instrumentation-client.ts` and root layout, and the tests import
+it before any other import). `src/create/starters.test.ts` checks that every starter, in both
+languages, imports it first, and that no starter's `package.json` says `"sideEffects"`.
 
 ### The Astro starter
 
@@ -239,7 +249,8 @@ in the base layer; with msw, `with/msw/` adds msw's Node server and the tests' s
 ### The React Router starter
 
 `templates/react-router/` writes the SPA, the only rendering it has and the only starter for it:
-React Router's data mode on Vite, with `index.html` loading `src/main`, which creates the router
+React Router's data mode on Vite, with `index.html` loading `src/main`, which imports
+`src/theme/setup` before any other module, then creates the router
 from `src/routes` with `createBrowserRouter`. Every page is a child of a pathless route with an
 `errorElement`, inside `src/pages/Layout`, so a path with no page (`*`), a loader's 404 and a
 render error all show `ErrorPage` in the layout. The layout renders `<Providers>` and the query
@@ -257,11 +268,12 @@ zustand, React Hook Form), `-more` (SWR, Redux Toolkit, React Hook Form) and `-j
 
 `templates/next/` writes an app of the App Router, isomorphic, the only rendering it has: every page
 a server component prerendered by `next build`, then the router moves between them. The root layout,
-`src/app/layout.tsx`, calls `setup()` (the build prerenders without `register()`), renders
+`src/app/layout.tsx`, imports the setup module before any other import (the build prerenders without
+`register()`), renders
 `ThemeScript` in its head and, in its body, `StyleRegistry` of `@gild-ui/next`, then `<Providers>`
 (init's, a client component), `src/components/Header` (a server component, which reads the theme with
-`useTheme`) and the page. `src/instrumentation.ts` and `src/instrumentation-client.ts` call `setup()`
-on the server and in the browser. The counter, the switch and `src/components/RouterLink` (Gild UI's
+`useTheme`) and the page. `src/instrumentation.ts` calls `setup()` on the server, and
+`src/instrumentation-client.ts` imports the setup module in the browser. The counter, the switch and `src/components/RouterLink` (Gild UI's
 `Link`, moving with `useRouter().push`) are client components; `not-found.tsx` is the 404 page. With
 the sample data, `src/app/items/[id]/page.tsx` lists its pages with `generateStaticParams`, and
 `dynamicParams = false` makes an unknown id the 404 page. `next.config` is empty: Next.js reads the
@@ -489,6 +501,9 @@ install, and the registry read of `--tag`; no path outside the app, and no symbo
   it change nothing, adds a `Button` to the home page (but in Next.js), typechecks, builds and serves
   the app, and checks the head of its server HTML for the base styles, the theme script and the
   Button's styles. With `--add <name>` after `--init`, it runs `add <name> --yes` on the app init set
-  up, then again, which must change nothing, before it builds. CI's `create-smoke` job runs a row per starter and rendering, the Next.js starter in
+  up, then again, which must change nothing, before it builds. In a React Router app a page styles as
+  its module loads (#339): a `create` row adds a test that imports `src/main` as `index.html` does,
+  which throws if the engine is configured after the pages run, and the `--init` row checks the home
+  page's element in the server HTML. CI's `create-smoke` job runs a row per starter and rendering, the Next.js starter in
   TypeScript with npm and in JavaScript with pnpm in a workspace, and `--init` for each of the three,
   and once more for React Router with `--add tanstack-query`: each a full build and its own server, as an app runs them.

@@ -40,7 +40,8 @@ and its tokens are CSS variables, so which theme the page is in (light or dark) 
 Name the theme the app starts in. An app that never calls `configure` renders with the library's
 built-in theme, which lacks the app's own keys, and warns once in development.
 
-Write the call in a module of its own, next to the themes, and have every entry call it first:
+Write the call in a module of its own, next to the themes, which calls it as it loads, and have
+every entry import it first:
 
 ```ts
 // app/setup.ts
@@ -50,13 +51,16 @@ import { themes } from './theme'
 export function setup(): void {
   configure({ serverTheme: themes.light })
 }
+
+setup()
 ```
 
 One call configures the server components build, the server render of client components and the
 browser: the options are kept once for the process, and the same call again does nothing. A Next.js
-app calls `setup()` in three places. `instrumentation.ts` (next to `app`) runs it when the server
-starts, `instrumentation-client.ts` runs it in the browser before the app hydrates, and the root
-layout runs it too, because `next build` never calls `register()` while it prerenders:
+app runs it in three places. `instrumentation.ts` (next to `app`) calls `setup()` when the server
+starts, `instrumentation-client.ts` imports the module in the browser before the app hydrates, and
+the root layout imports it too, before any other import, because `next build` never calls
+`register()` while it prerenders:
 
 ```ts
 // instrumentation.ts
@@ -69,13 +73,13 @@ export function register(): void {
 
 ```ts
 // instrumentation-client.ts
-import { setup } from './app/setup'
-
-setup()
+import './app/setup'
 ```
 
-A component defines its styles when its module is imported and binds the engine at its first render,
-so the order of the imports does not matter: the call only comes before the first render. See
+A component defines its styles when its module is imported and binds the engine at its first render.
+A module that styles as it loads (an object sheet of `StyleSheet.create` at its top) binds it as it
+is imported, so the setup module comes first in each entry: the modules imported below it run after
+it. See
 [the engine entry](../engine.md) for every framework.
 
 ## 3. Layout and provider
@@ -85,23 +89,22 @@ Copy `providers.tsx` to `app/`. `Providers` is a client component that imports t
 so the browser's bundle takes the themes from the module). It configures nothing: `setup()` does. It
 renders one `ThemeProvider` with every theme of the app and the page's `Global` styles.
 
-Then in `app/layout.tsx`, a server component. It calls `setup()` too (the build prerenders without
-`register()`), renders `ThemeScript` in the head and `Providers` in the body. The server never knows
+Then in `app/layout.tsx`, a server component. It imports the setup module first too (the build
+prerenders without `register()`), renders `ThemeScript` in the head and `Providers` in the body. The server never knows
 the visitor's theme: it renders your `serverTheme`, with every theme in its CSS, and `ThemeScript`
 puts the stored choice on `<html>` before the first paint, so nothing is corrected after hydration.
 Server components need no provider: they read the `serverTheme`, and their colours are CSS variables,
 which follow the page's theme. A provider inside another one renders its own theme at all times.
 
 ```tsx
+// Every page of the build loads the layout, and the build never calls register(): the setup module
+// first, before any module that styles.
+import './setup'
 import { StyleRegistry } from '@gild-ui/next'
 import { ThemeScript } from '@gild-ui/react/ThemeScript'
 import { headers } from 'next/headers'
 import './nonce'
 import Providers from './providers'
-import { setup } from './setup'
-
-// Every page of the build loads the layout, and the build never calls register().
-setup()
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get('x-nonce') ?? undefined

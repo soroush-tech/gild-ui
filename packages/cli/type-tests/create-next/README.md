@@ -6,8 +6,8 @@ between pages with no reload.
 
 - `npm run dev` starts it, `npm run build` builds it, and `npm start` runs the server the build wrote.
 - `src/app/` holds the pages: a folder per route, each with its `page.tsx`.
-- `src/app/layout.tsx` is the frame every page renders in, inside the app's providers. It calls `setup()`
-  too, since the build prerenders the pages without `src/instrumentation.ts`.
+- `src/app/layout.tsx` is the frame every page renders in, inside the app's providers. It imports
+  `src/theme/setup.ts` first too, since the build prerenders the pages without `src/instrumentation.ts`.
 - `src/theme/themes.ts` holds the light and the dark theme: make them your own.
 - `src/components/SchemeSwitch.tsx` switches the theme with `useSwitchTheme`; the browser keeps the
   choice, and `ThemeScript` in `src/app/layout.tsx` puts it on the page before its first paint.

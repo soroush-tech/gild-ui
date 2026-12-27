@@ -14,8 +14,9 @@ npx @gild-ui/cli init
 - It writes `src/theme/themes`, `src/theme/setup` and `src/theme/Providers` (`theme/` in an app with
   no `src`): the themes, the module that configures the engine once, and the providers, a client
   component.
-- It calls `setup()` in `instrumentation.ts` (the server), `instrumentation-client.ts` (the browser)
-  and the root layout, which `next build` loads while it prerenders without `register()`.
+- It calls `setup()` in `register()` of `instrumentation.ts` (the server), and imports the setup
+  module first in `instrumentation-client.ts` (the browser) and the root layout, which `next build`
+  loads while it prerenders without `register()`.
 - In the root layout it puts `ThemeScript` in `<head>`, adds `suppressHydrationWarning` to `<html>`,
   and wraps what `<body>` holds in `<StyleRegistry><Providers>`.
 - It installs `@gild-ui/react`, `@gild-ui/core` and `@gild-ui/next` with the app's package manager.

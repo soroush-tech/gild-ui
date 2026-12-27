@@ -41,8 +41,8 @@ every change if a write fails. Run in a workspace's root, it sets up the one app
 `--dry-run` to see the changes and exit. In PowerShell, quote the package name, since `@` starts a
 splat there: `npx '@gild-ui/cli' init`.
 
-In a Next.js app it also writes `setup()` into `instrumentation.ts`, `instrumentation-client.ts` and
-the root layout, puts `ThemeScript` in the layout's head and `StyleRegistry` of
+In a Next.js app it also calls `setup()` in `register()` of `instrumentation.ts`, imports the setup
+module first in `instrumentation-client.ts` and the root layout, puts `ThemeScript` in the layout's head and `StyleRegistry` of
 [`@gild-ui/next`](/react/next/) around what its body holds, and installs `@gild-ui/next` too; the
 Pages Router alone is refused.
 
@@ -51,7 +51,7 @@ In a Vike app it writes `setup()` into `+onCreateGlobalContext`; with vike-react
 styles the page used, at the end of its head) next to the `+config` that extends vike-react. Render
 hooks of the app's own (`+onRenderHtml`, `+onRenderClient`) are never edited: it prints the lines to
 add, as in [the server entry](/react/server/). In a React Router app in framework mode it edits the
-root route, `app/root.tsx`: `setup()` after its imports, `ThemeScript` in its head and `<Providers>`
+root route, `app/root.tsx`: the setup module imported before its other imports, `ThemeScript` in its head and `<Providers>`
 around what its body holds; React puts the styles in the head of the server HTML. It sets up Vike
 0.4.229 or later, vike-react 0.6.11 or later and React Router 7 or later.
 
@@ -122,12 +122,18 @@ import { themes } from './themes'
 export function setup(): void {
   configure({ serverTheme: themes.dark })
 }
+
+setup()
 ```
 
-Call `setup()` first in each entry of the app that runs first: the top of `main.tsx` in a Vite app,
-`+onCreateGlobalContext` in Vike, an integration in Astro, `instrumentation.ts`,
-`instrumentation-client.ts` and the root layout in Next.js. [The engine](/react/engine/) lists them
-all. The same call again does nothing.
+The module calls `setup()` as it loads, so each entry of the app that runs first imports it before
+any other import: `import './theme/setup'` at the top of `main.tsx` in a Vite app,
+`instrumentation-client.ts` and the root layout in Next.js. The modules an entry imports run after
+it, so one that styles as it loads (`StyleSheet.create` at its top) finds the engine configured.
+`+onCreateGlobalContext` in Vike, an integration in Astro and `register()` of `instrumentation.ts`
+in Next.js call `setup()`. [The engine](/react/engine/) lists them all. The same call again does
+nothing. In a package whose `package.json` says `"sideEffects": false`, list the module there
+(`"sideEffects": ["./src/theme/setup.ts"]`), or a bundler drops the import.
 
 `lightTheme` and `darkTheme` are complete and neutral, so empty overrides are a valid start. Your
 brand goes in them:

@@ -93,9 +93,10 @@ describe('the Next.js starter', () => {
     const files = createFiles({ scheme: 'dark' })
     expect(files.get('src/theme/setup.ts')).toContain('configure({ serverTheme: themes.dark })')
     expect(files.get('src/instrumentation.ts')).toContain('export function register(): void {')
-    expect(files.get('src/instrumentation-client.ts')).toContain('\nsetup()\n')
+    expect(files.get('src/instrumentation-client.ts')).toContain("\nimport './theme/setup'\n")
     const layout = files.get('src/app/layout.tsx')!
-    expect(layout).toContain('\nsetup()\n')
+    expect(layout).toMatch(/^(?:\/\/.*\n)+import '\.\.\/theme\/setup'\nimport type \{ Metadata \}/)
+    expect(layout).not.toContain('setup()')
     expect(layout).toContain(`<ThemeScript names={['light', 'dark']} defaultTheme="dark" />`)
     expect(layout).toContain('<StyleRegistry>\n          <Providers>')
     expect(layout).toContain("export const metadata: Metadata = { title: 'My App' }")

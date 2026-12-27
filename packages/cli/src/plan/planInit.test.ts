@@ -45,9 +45,10 @@ describe('planInit', () => {
       expect.objectContaining({ path: 'src/main.tsx', before: VITE_ROOT }),
     ])
     expect(plan.edits[0].after).toContain("import { Providers } from './theme/Providers.ts'")
-    // The root calls setup() before anything renders.
-    expect(plan.edits[0].after).toContain("import { setup } from './theme/setup.ts'")
-    expect(plan.edits[0].after).toMatch(/\n\nsetup\(\)\n/)
+    // The setup module configures the engine as it loads, and the root imports it before the rest.
+    expect(plan.creates[2].content.endsWith('\n\nsetup()\n')).toBe(true)
+    expect(plan.edits[0].after.startsWith("import './theme/setup.ts'\nimport")).toBe(true)
+    expect(plan.edits[0].after).not.toContain('import { setup }')
     expect(plan.install).toEqual({
       command: 'pnpm',
       args: ['add', '@gild-ui/react@^0.1.0', '@gild-ui/core@^0.1.0', '--ignore-scripts'],
@@ -71,7 +72,9 @@ describe('planInit', () => {
       'src/theme/setup.js',
     ])
     expect(plan.edits[0].after).toContain("import { Providers } from './theme/Providers'")
-    expect(plan.edits[0].after).toContain("import { setup } from './theme/setup'")
+    expect(plan.edits[0].after).toBe(
+      "import './theme/setup'\nimport { Providers } from './theme/Providers'\nroot.render(<Providers><App /></Providers>)"
+    )
   })
 
   it('puts the theme folder next to the root in an app with no src folder', () => {
@@ -89,14 +92,14 @@ describe('planInit', () => {
   })
 
   it('changes nothing on a second run: it finds its own files by their marker', () => {
-    const wrapped = planInit(createFacts()).edits[0].after
+    const first = planInit(createFacts())
     const plan = planInit(
       createFacts(
-        { root: { path: 'src/main.tsx', source: wrapped }, hasDesignSystem: true },
+        { root: { path: 'src/main.tsx', source: first.edits[0].after }, hasDesignSystem: true },
         {
           'src/theme/themes.ts': `${MARKER} edited by the developer`,
           'src/theme/Providers.ts': `${MARKER}`,
-          'src/theme/setup.ts': `${MARKER}`,
+          'src/theme/setup.ts': first.creates[2].content,
         }
       )
     )
@@ -120,9 +123,53 @@ describe('planInit', () => {
   })
 
   it('finds its import in double quotes too', () => {
-    const source = `import { Providers } from "./theme/Providers.ts"\nimport { setup } from "./theme/setup.ts"\n${VITE_ROOT}`
+    const source = `import "./theme/setup.ts"\nimport { Providers } from "./theme/Providers.ts"\n${VITE_ROOT}`
     const plan = planInit(createFacts({ root: { path: 'src/main.tsx', source } }))
     expect(plan.edits).toEqual([])
+    expect(plan.manual).toEqual([])
+  })
+
+  it('leaves an app an earlier init set up as it is, with notes on moving to the setup module imported first', () => {
+    const root = `import { Providers } from './theme/Providers.ts'\nimport { setup } from './theme/setup.ts'\n\nsetup()\n${VITE_ROOT}`
+    const plan = planInit(
+      createFacts(
+        { root: { path: 'src/main.tsx', source: root }, hasDesignSystem: true },
+        {
+          'src/theme/themes.ts': MARKER,
+          'src/theme/Providers.ts': MARKER,
+          'src/theme/setup.ts': `${MARKER}\nexport function setup(): void {\n  configure({})\n}\n`,
+        }
+      )
+    )
+    expect(isPlanEmpty(plan)).toBe(true)
+    expect(plan.edits).toEqual([])
+    expect(plan.manual).toEqual([
+      expect.stringMatching(
+        /^src\/theme\/setup\.ts was written by an earlier init, and only exports setup\(\).* add setup\(\) at the end of src\/theme\/setup\.ts/
+      ),
+      expect.stringMatching(/^src\/main\.tsx imports \.\/theme\/setup\.ts below other imports/),
+    ])
+  })
+
+  it("says when package.json's sideEffects would let a bundler drop the import of the setup module", () => {
+    const facts = (sideEffects: unknown) =>
+      createFacts({}, { 'package.json': JSON.stringify({ sideEffects }) })
+    expect(planInit(facts(false)).manual).toEqual([
+      'package.json says "sideEffects": false, so a bundler drops an import that only runs a module, as the entries import src/theme/setup.ts: list it there instead, "sideEffects": ["./src/theme/setup.ts"].',
+    ])
+    expect(planInit(facts(['*.css'])).manual).toEqual([
+      expect.stringMatching(
+        /^package\.json lists the modules that have side effects \("sideEffects"\), and src\/theme\/setup\.ts is not named there/
+      ),
+    ])
+    expect(planInit(facts(['./src/theme/setup.ts'])).manual).toEqual([])
+    expect(planInit(facts(['src/theme/setup.ts'])).manual).toEqual([])
+    expect(planInit(facts(true)).manual).toEqual([])
+    const theirs = createFacts(
+      {},
+      { 'package.json': '{ "sideEffects": false }', 'src/theme/setup.ts': 'export {}' }
+    )
+    expect(planInit(theirs).manual).toEqual([])
   })
 
   it('never overwrites an existing theme, and does not build on one it did not write', () => {
@@ -185,7 +232,7 @@ describe('planInit', () => {
     )
     expect(plan.edits).toEqual([])
     expect(plan.manual).toEqual([
-      "src/main.ts is not the standard shape, so init leaves it as it is. Add import { Providers } from './theme/Providers' to it, import { setup } from './theme/setup' and call setup() before anything renders, and wrap the tree it renders: render(<Providers><App /></Providers>).",
+      "src/main.ts is not the standard shape, so init leaves it as it is. Add import { Providers } from './theme/Providers' to it, make import './theme/setup' its first import, before any other (importing the setup module configures the engine before any module that styles), and wrap the tree it renders: render(<Providers><App /></Providers>).",
     ])
   })
 
@@ -283,9 +330,12 @@ describe('planInit for an app of the web and React Native', () => {
       "import { configure } from '@gild-ui/react-hybrid/engine'"
     )
     expect(plan.creates[2].content).toContain('configure({ serverTheme: themes.light })')
+    expect(plan.creates[2].content.endsWith('\n\nsetup()\n')).toBe(true)
     expect(plan.edits).toEqual([])
     expect(plan.manual).toEqual([
-      expect.stringMatching(/^Call setup\(\) before anything renders, .*theme\/setup\.ts\.$/),
+      expect.stringMatching(
+        /^Import theme\/setup\.ts first in the entry of the app .*before any other import/
+      ),
       expect.stringMatching(
         /^Wrap what the root component renders in <Providers> .*theme\/Providers\.ts/
       ),
@@ -312,7 +362,7 @@ describe('planInit for an app of the web and React Native', () => {
   })
 
   it('names only the lines of the files it writes now, and nothing on a second run', () => {
-    const ours = `${MARKER} ours`
+    const ours = `${MARKER} ours\n\nsetup()\n`
     const setupOnly = planInit(
       hybrid({ hybrid: { hasSvg: true } }, { 'theme/themes.ts': ours, 'theme/setup.ts': ours })
     )
@@ -359,6 +409,7 @@ describe('planInit for an app of Next.js', () => {
       files
     )
   const ours = `${MARKER}\n`
+  const setupOurs = `${MARKER}\n\nsetup()\n`
 
   it('writes the theme in theme/, wires the instrumentation, edits the root layout, and installs the registry too', () => {
     const plan = planInit(next())
@@ -372,7 +423,9 @@ describe('planInit for an app of Next.js', () => {
     expect(plan.creates[1].content).toContain("'use client'")
     expect(plan.creates[3].content).toContain("import { setup } from './theme/setup'")
     expect(plan.edits.map((edit) => edit.path)).toEqual(['app/layout.tsx'])
-    expect(plan.edits[0].after).toContain('import { setup } from "../theme/setup";\n\nsetup();\n')
+    expect(plan.edits[0].after.startsWith('import "../theme/setup";\nimport type')).toBe(true)
+    expect(plan.edits[0].after).not.toContain('setup()')
+    expect(plan.creates[4].content).toContain("\nimport './theme/setup'\n")
     expect(plan.edits[0].after).toContain('<Providers>{children}</Providers>')
     expect(plan.manual).toEqual([])
     expect(plan.install?.args).toEqual([
@@ -417,27 +470,44 @@ describe('planInit for an app of Next.js', () => {
       'app/layout.tsx': planInit(next()).edits[0].after,
       'theme/themes.ts': ours,
       'theme/Providers.ts': ours,
-      'theme/setup.ts': ours,
+      'theme/setup.ts': setupOurs,
       'instrumentation.ts': "import { setup } from './theme/setup'\n",
-      'instrumentation-client.ts': "import { setup } from './theme/setup'\n",
+      'instrumentation-client.ts': "import './theme/setup'\n",
     }
     const done = planInit(next({ hasDesignSystem: true }, files, true))
     expect(isPlanEmpty(done)).toBe(true)
     expect(done.manual).toEqual([])
   })
 
+  it('leaves a root layout an earlier init wired below its imports as it is, with a note', () => {
+    const layout = planInit(next())
+      .edits[0].after.replace('import "../theme/setup";\n', '')
+      .replace('\nexport', 'import { setup } from "../theme/setup";\n\nsetup();\n\nexport')
+    const files = {
+      'app/layout.tsx': layout,
+      'theme/themes.ts': ours,
+      'theme/Providers.ts': ours,
+      'theme/setup.ts': setupOurs,
+      'instrumentation.ts': "import { setup } from './theme/setup'\n",
+      'instrumentation-client.ts': "import { setup } from './theme/setup'\n\nsetup()\n",
+    }
+    const done = planInit(next({ hasDesignSystem: true }, files, true))
+    expect(isPlanEmpty(done)).toBe(true)
+    expect(done.manual).toEqual([
+      expect.stringMatching(/^app\/layout\.tsx imports \.\.\/theme\/setup below other imports/),
+    ])
+  })
+
   it('leaves a layout that is not the standard shape, or none, to the developer, with the lines to add', () => {
     const odd = planInit(next({}, { 'app/layout.tsx': '<html><body /></html>\n' }))
     expect(odd.edits).toEqual([])
     expect(odd.manual).toEqual([
-      `app/layout.tsx is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is. In the root layout:
+      `app/layout.tsx is not the standard shape (one <html>, and one <body> that holds the page), so init leaves it as it is. In the root layout, the import of the setup module first:
 
+import '../theme/setup'
 import { StyleRegistry } from '@gild-ui/next'
 import { ThemeScript } from '@gild-ui/react/ThemeScript'
 import { Providers } from '../theme/Providers'
-import { setup } from '../theme/setup'
-
-setup()
 
 Put <ThemeScript names={['light', 'dark']} defaultTheme="light" /> in <head>, add suppressHydrationWarning to <html>, and wrap what <body> holds: <StyleRegistry><Providers>{children}</Providers></StyleRegistry>.`,
     ])
@@ -684,7 +754,7 @@ export default function App() {
     ])
     expect(plan.edits.map((edit) => edit.path)).toEqual(['app/root.tsx'])
     const after = plan.edits[0].after
-    expect(after).toContain("import { setup } from './theme/setup'\n\nsetup()\n")
+    expect(after.startsWith("import './theme/setup'\nimport { Outlet")).toBe(true)
     expect(after).toContain("import { Providers } from './theme/Providers'")
     expect(after).toContain('<html lang="en" suppressHydrationWarning>')
     expect(after).toContain(
@@ -706,11 +776,26 @@ export default function App() {
     expect(isPlanEmpty(planInit(reactRouter({ hasDesignSystem: true }, files)))).toBe(true)
   })
 
+  it('leaves a root route an earlier init wired below its imports as it is, with a note', () => {
+    const root = ROOT.replace(
+      "from 'react-router'\n",
+      "from 'react-router'\nimport { Providers } from './theme/Providers'\nimport { setup } from './theme/setup'\n\nsetup()\n"
+    )
+    const plan = planInit(reactRouter({ hasDesignSystem: true }, { 'app/root.tsx': root }))
+    expect(plan.edits[0].after.startsWith('import { Outlet')).toBe(true)
+    expect(plan.edits[0].after).not.toContain("import './theme/setup'")
+    expect(plan.manual).toEqual([
+      expect.stringMatching(/^app\/root\.tsx imports \.\/theme\/setup below other imports/),
+    ])
+  })
+
   it('prints the lines of a root route that is not the standard shape, and of one it cannot find', () => {
     const odd = planInit(reactRouter({}, { 'app/root.tsx': 'export { Layout } from "./Layout"\n' }))
     expect(odd.edits).toEqual([])
     expect(odd.manual).toEqual([expect.stringMatching(/^app\/root\.tsx is not the standard shape/)])
-    expect(odd.manual[0]).toContain("import { setup } from './theme/setup'\n\nsetup()\n")
+    expect(odd.manual[0]).toContain(
+      "the import of the setup module first:\n\nimport './theme/setup'\nimport { ThemeScript }"
+    )
     expect(odd.manual[0]).toContain('<Providers>{children}</Providers>')
 
     const missing = planInit(reactRouter({ isTypeScript: false }, {}))

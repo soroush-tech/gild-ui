@@ -255,8 +255,9 @@ export const themes = defineThemes(
   {}
 )
 
-// Once, in your setup module (`setup()`, which each entry of the app calls first): the theme server
-// components read, which have no provider above them: `configure({ serverTheme: themes.dark })`.
+// Once, in your setup module (which calls `setup()` as it loads, imported first in each entry): the
+// theme server components read, which have no provider above them:
+// `configure({ serverTheme: themes.dark })`.
 
 // Every theme on the page, the visitor's choice shown before the first paint: `ThemeScript` in the
 // head of the page, the provider around the app, and `useSwitchTheme()` to switch.
