@@ -7,7 +7,7 @@
 // its own by declaration merging against that entry:
 //
 //   declare module '@gild-ui/core/internal' {
-//     interface ThemeShape { syntax?: ThemeSyntax }
+//     interface ThemeShape { mermaid?: MermaidThemeVariables }
 //   }
 
 import type { BreakpointHelpers } from '../breakpoints'

@@ -525,6 +525,53 @@ export const phoneBuilds = (packagesDir: string): LayerCheck => ({
   ),
 })
 
+/** The packages that add `theme.syntax` to the theme, each by loading the core's declaration of it. */
+export const MARKDOWN_PACKAGES: readonly string[] = [
+  'react-markdown',
+  'react-native-markdown',
+  'vue-markdown',
+]
+
+/** The entry of the core that declares `ThemeSyntax` and adds `syntax?` to its `ThemeShape`. */
+const SYNTAX_ENTRY = '@gild-ui/core/syntax'
+
+/** A declaration of the interface `ThemeSyntax`. */
+const SYNTAX_INTERFACE = /\binterface\s+ThemeSyntax\b/
+
+/** A block that adds to the theme of the core or of a platform: the file every entry of a package loads. */
+const THEME_AUGMENTATION =
+  /\bdeclare\s+module\s+['"]@gild-ui\/(?:core\/internal|react|react-native|vue)['"]/
+
+/**
+ * `ThemeSyntax` is declared once, by the core (`@gild-ui/core/syntax`): no built declaration of another
+ * package declares the interface, so two markdown packages in one app cannot disagree on it. And each
+ * declaration of a package of `MARKDOWN_PACKAGES` that adds to the theme - the file every entry of it
+ * loads - imports that entry, in the CommonJS build as in the ESM one, so any entry types `theme.syntax`.
+ */
+export const oneThemeSyntax = (packagesDir: string): LayerCheck => ({
+  name: 'one-theme-syntax',
+  problems: readdirSync(packagesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== 'core')
+    .flatMap(({ name }) =>
+      codeFiles(join(packagesDir, name, 'dist'))
+        .filter((file) => DECLARATION.test(file))
+        .flatMap((file) => {
+          const text = readFileSync(file, 'utf8')
+          const path = inside(packagesDir, file)
+          const copy = SYNTAX_INTERFACE.test(text)
+            ? [`${path} declares ThemeSyntax: import it from ${SYNTAX_ENTRY}`]
+            : []
+          const unloaded =
+            MARKDOWN_PACKAGES.includes(name) &&
+            THEME_AUGMENTATION.test(text) &&
+            !specifiersOf(text).includes(SYNTAX_ENTRY)
+              ? [`${path} adds to the theme and does not import ${SYNTAX_ENTRY}`]
+              : []
+          return [...copy, ...unloaded]
+        })
+    ),
+})
+
 /** Every guard of the layers, over the packages in `packagesDir`. */
 export const checkLayers = (packagesDir: string): LayerCheck[] => [
   sharedIsNeutral(packagesDir),
@@ -535,4 +582,5 @@ export const checkLayers = (packagesDir: string): LayerCheck[] => [
   hybridSources(packagesDir),
   hybridBuilds(packagesDir),
   phoneBuilds(packagesDir),
+  oneThemeSyntax(packagesDir),
 ]

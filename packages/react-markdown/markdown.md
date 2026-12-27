@@ -45,8 +45,9 @@ sub-component adds `SubName.README.md` + `SubName.stories.tsx` next to its sibli
 - **Theme slots via one augmentation.** Unlike an in-repo design-system component, this package is a
   _consumer_ of Gild UI, so it registers its `theme.components` slots (`MarkdownEditor`,
   `MarkdownPreview`, `MarkdownToolbar`, `CodeBlock`) with one `declare module '@gild-ui/react'`
-  block on `ThemeComponents`, and `theme.syntax` and `theme.mermaid` with one on
-  `@gild-ui/core/theme`'s `Theme`, in `src/themeTypes.ts`. Every entry's `index.ts` imports
+  block on `ThemeComponents`, and `theme.mermaid` with one on the core's `ThemeShape`
+  (`@gild-ui/core/internal`), in `src/themeTypes.ts`, which also imports `@gild-ui/core/syntax`, the core's
+  declaration of `theme.syntax`. Every entry's `index.ts` imports
   that file, so the built declaration of each entry reaches the block: an app that imports any entry
   has the slots and the keys typed. Its own `themeComponents.spec.tsx` locks the wiring
   (design-system's spec covers only design-system components).
@@ -58,7 +59,7 @@ sub-component adds `SubName.README.md` + `SubName.stories.tsx` next to its sibli
   rest) with `darkMode` from `theme.colorScheme`, and lets consumers override any variable via the
   augmented `theme.mermaid` key (typed `MermaidThemeVariables`). Hex literals appear only in
   test/story fixtures.
-- **`theme.syntax`** (typed `ThemeSyntax`, defined in `markdown/codeBlockData` of `@gild-ui/shared` and exported by `/CodeBlock`) is likewise a
+- **`theme.syntax`** (typed `ThemeSyntax`, declared once in `@gild-ui/core/syntax` for the three markdown packages, and exported by `/CodeBlock` beside the presets of `markdown/codeBlockData` of `@gild-ui/shared`) is likewise a
   markdown-owned augmentation, not a design-system scale - it exists solely for `CodeBlock`'s
   highlight.js token mapping and its own `font` (independent of `theme.fonts.mono`). It's required,
   with no runtime fallback: any theme rendering `CodeBlock` (directly, or via `Preview`/`Mermaid`'s

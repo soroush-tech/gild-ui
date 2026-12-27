@@ -26,9 +26,9 @@ emits `hljs-*` classes the surface themes to `theme.syntax`).
 
 ## Theming
 
-`theme.syntax` (typed `ThemeSyntax`) is not one of design-system's own scales - this package
-augments `@gild-ui/core/theme` with it (see `src/themeTypes.ts`), since it exists solely
-for this component's highlight.js token mapping and its `font` (the code surface's font family,
+`theme.syntax` (typed `ThemeSyntax`) is not one of design-system's own scales - it is declared once
+in `@gild-ui/core/syntax`, which each markdown package loads (see `src/themeTypes.ts`), since it exists
+solely for this component's highlight.js token mapping and its `font` (the code surface's font family,
 independent of `theme.fonts.mono`). It's required wherever `CodeBlock` renders, so merge one of the
 shipped presets into your theme:
 

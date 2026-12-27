@@ -8,6 +8,7 @@ export default defineConfig({
     breakpoints: 'src/breakpoints/index.ts',
     utils: 'src/utils/index.ts',
     internal: 'src/internal/index.ts',
+    syntax: 'src/syntax/index.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,

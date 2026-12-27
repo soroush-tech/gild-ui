@@ -377,7 +377,7 @@ With the themes registered, `<Button color="brand-primary" size="xl">`, `<View b
 
 `createTheme` takes a new key on `palette`, `sizes`, `background`, `text`, `border`, `radii`, `fonts` and `space`, and a new top-level scale. A new key on another scale (`typography`, `zOrder`, `borderWidths`, ...) goes on the base the theme is built from: `createTheme({ ...lightTheme, typography: { ...lightTheme.typography, display: { element: 'h1', fontSize: 9 } } }, {...})`. A new palette color is a whole `PaletteEntry` - components read `.main` and `.contrastText` - and the types ask for all four fields.
 
-The scale interfaces (`ThemePalette`, `ThemeSizes`, ...) stay open to declaration merging on `@gild-ui/core/theme`, for what has no registered theme to read: a library that adds a theme key for its components (as `@gild-ui/react-markdown` adds `theme.syntax`), and the breakpoint names below. An app does not need them.
+The scale interfaces (`ThemePalette`, `ThemeSizes`, ...) stay open to declaration merging on `@gild-ui/core/theme`, for what has no registered theme to read: a library that adds a theme key for its components (as `@gild-ui/react-markdown` adds `theme.mermaid`; the markdown packages' shared `theme.syntax` is declared once in `@gild-ui/core/syntax`), and the breakpoint names below. An app does not need them.
 
 ## Reading the theme and the window
 

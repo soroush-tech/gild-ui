@@ -13,6 +13,7 @@ import {
   hybridSources,
   reactSources,
   internalsDependency,
+  oneThemeSyntax,
   phoneBuilds,
   sharedIsNeutral,
   specifiersOf,
@@ -659,6 +660,34 @@ describe('phoneBuilds', () => {
   })
 })
 
+describe('oneThemeSyntax', () => {
+  it("names a declaration that copies ThemeSyntax, and one of a markdown package that adds to the theme without loading the core's", () => {
+    write('core/dist/syntax.d.mts', 'export interface ThemeSyntax { base: string }\n')
+    write(
+      'shared/dist/markdown/codeBlockData.d.mts',
+      'export interface ThemeSyntax { base: string }\n'
+    )
+    write(
+      'react-markdown/dist/themeTypes.d.mts',
+      'import "@gild-ui/core/syntax";\ndeclare module "@gild-ui/core/internal" {}\n'
+    )
+    write('react-markdown/dist/themeTypes.d.cts', 'declare module "@gild-ui/react" {}\n')
+    write('react-markdown/dist/themeTypes.cjs', 'declare module "@gild-ui/react" {}\n')
+    write('react-markdown/dist/Editor.d.mts', 'import "./themeTypes.mjs";\n')
+    write('vue-markdown/dist/index.d.mts', "declare module '@gild-ui/vue' {}\n")
+    write('react/dist/index.d.mts', 'declare module "@gild-ui/core/internal" {}\n')
+    expect(
+      oneThemeSyntax(root)
+        .problems.map((line) => line.replaceAll('\\', '/'))
+        .sort()
+    ).toEqual([
+      'react-markdown/dist/themeTypes.d.cts adds to the theme and does not import @gild-ui/core/syntax',
+      'shared/dist/markdown/codeBlockData.d.mts declares ThemeSyntax: import it from @gild-ui/core/syntax',
+      'vue-markdown/dist/index.d.mts adds to the theme and does not import @gild-ui/core/syntax',
+    ])
+  })
+})
+
 describe('checkLayers', () => {
   it('runs every guard', () => {
     for (const path of HYBRID_REACT_IMPORTS) write(`react-core/src/${path}.ts`, 'export {}\n')
@@ -671,6 +700,7 @@ describe('checkLayers', () => {
       { name: 'hybrid-sources', problems: [] },
       { name: 'hybrid-builds', problems: [] },
       { name: 'phone-builds', problems: [] },
+      { name: 'one-theme-syntax', problems: [] },
     ])
   })
 })
