@@ -83,7 +83,7 @@ The build says in one line which components it compiled whose class the browser 
 
 ## Limits
 
-- **An app that installs Gild UI from npm stops in `vite build` on UmberStyle 0.25.0-alpha.0**: `no module that the entries of the build import uses compiled()`. The build looks for `compiled()` in the app's modules and not in `node_modules`, so the one re-exported by `@gild-ui/react/compiled` is not found. A package linked from the workspace works. Gild UI waits for UmberStyle to find it; until then the compiler is for trying out, not for an app.
+- **An app that installs Gild UI from npm stops in `vite build` on UmberStyle 0.25.0-alpha.0 and alpha.1**: `no module that the entries of the build import uses compiled()`. The build looks for `compiled()` in the app's modules and not in `node_modules`, so the one re-exported by `@gild-ui/react/compiled` is not found. A package linked from the workspace works. Gild UI waits for UmberStyle to find it; until then the compiler is for trying out, not for an app.
 - **Next.js is not covered**: see [the Next.js page](./next.md#compile-styles-at-build-time).
 - **Animations that start with `on('enter')` of the motion package do not play in Safari and Firefox with `compiled()`** on this alpha (UmberStyle #383). No component of Gild UI uses `on('enter')`; an app's own do.
 - The CSS files need a style policy that allows them (`style-src 'self'` next to the nonce), and the order of the files needs constructed style sheets (`adoptedStyleSheets`), which every supported browser has.

@@ -6,7 +6,7 @@
 import { compiled, leaveOut } from '@gild-ui/react/compiled'
 ```
 
-> **Alpha.** See the [limits of the compiler](./vite.md#limits): an app that installs Gild UI from npm cannot use this entry with UmberStyle 0.25.0-alpha.0.
+> **Alpha.** See the [limits of the compiler](./vite.md#limits): an app that installs Gild UI from npm cannot use this entry with UmberStyle 0.25.0-alpha.0 and alpha.1.
 
 ## `compiled()`
 
