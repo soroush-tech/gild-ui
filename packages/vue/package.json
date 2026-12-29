@@ -869,13 +869,13 @@
     "@gild-ui/core": "workspace:^",
     "@gild-ui/shared": "workspace:^",
     "@soroush.tech/styled-system": "6.1.1",
-    "@umber-style/cache": "0.25.0-alpha.1",
-    "@umber-style/core": "0.25.0-alpha.1",
-    "@umber-style/is-prop-valid": "0.25.0-alpha.1",
-    "@umber-style/motion": "0.25.0-alpha.1",
-    "@umber-style/rtl": "0.25.0-alpha.1",
-    "@umber-style/vite-vue": "0.25.0-alpha.1",
-    "@umber-style/vue": "0.25.0-alpha.1"
+    "@umber-style/cache": "0.25.0-alpha.2",
+    "@umber-style/core": "0.25.0-alpha.2",
+    "@umber-style/is-prop-valid": "0.25.0-alpha.2",
+    "@umber-style/motion": "0.25.0-alpha.2",
+    "@umber-style/rtl": "0.25.0-alpha.2",
+    "@umber-style/vite-vue": "0.25.0-alpha.2",
+    "@umber-style/vue": "0.25.0-alpha.2"
   },
   "peerDependencies": {
     "vue": "^3.5.0",

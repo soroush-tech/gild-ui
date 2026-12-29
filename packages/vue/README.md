@@ -185,7 +185,7 @@ setup()
 - **The app's own components are compiled**: a `const` exported by a `.ts` file, made by `styled` of `@gild-ui/vue`. One made in `<script setup>` is made again for each instance, and stays at run time, as Gild UI's own components do, from `node_modules`.
 - **Give `configure` no `cache`**: with `compiled()` the engine makes the cache, with the key and options of `styleCache`, and a cache of your own stops the build.
 - **A page rendered on a server** keeps `extractPageStyles(styleCache, html, { context })`: with `compiled()`, `configure` makes `styleCache` the cache the engine made. Read it where it is used, after `setup()` has run. Put the style element after the links of the CSS files.
-- **Alpha.** On UmberStyle 0.25.0-alpha.0 and alpha.1 and alpha.1 an app that installs Gild UI from npm stops in `vite build` (`no module ... uses compiled()`: the build does not look for it in `node_modules`), and animations that start with `on('enter')` do not play in Safari and Firefox (UmberStyle #383; no component of Gild UI uses it). The [limits](../react/docs/vite.md#limits) are the web's.
+- **Alpha.** On UmberStyle 0.25.0-alpha.0 to alpha.2 an app that installs Gild UI from npm stops in `vite build` (`no module ... uses compiled()`: the build does not look for it in `node_modules`). The [limits](../react/docs/vite.md#limits) are the web's.
 
 ## Storybook
 

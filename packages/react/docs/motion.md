@@ -73,4 +73,6 @@ export function Seen() {
 
 The hooks are `useMotionValue` (a value you set), `useSpringValue` (a value that follows another with a spring), `useTransformValue` (a value worked out of others), `useAnimate` (animations started from code, stopped when the component unmounts), `useInView` (whether an element is in view) and `useToggle` (an on/off state for `on('toggle')`). They are hooks: call them from a **client component**. A server component may import the entry for its builders; the hooks reach it as references of a client module, and it never calls them.
 
+An animation that starts with `on('enter')` needs code in the browser where the native `timeline-trigger` is missing (Safari, Firefox): on a Next.js page where only a **server component** uses it, the element stays hidden there. Call `observeInView()` of this entry once in a client component (an effect of the layout) to start it.
+
 For a value that changes after the first render but not every frame (a determinate progress, a position after a click), keep it in one CSS variable with `useStyleValue` of the root and let `transition()` ease it.
