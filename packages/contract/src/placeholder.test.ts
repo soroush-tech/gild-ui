@@ -7,6 +7,8 @@ import {
   nextSteps,
   parseArgs,
   placeholderFiles,
+  publishArgs,
+  publishedSteps,
   USAGE,
   writePlaceholder,
 } from './placeholder'
@@ -38,6 +40,52 @@ describe('parseArgs', () => {
     expect(parseArgs(['@gild-ui/Next'])).toEqual({
       error: '"@gild-ui/Next" is not a valid package name.',
     })
+  })
+
+  it('reads a one-time code given as --otp <code> or --otp=<code>, before or after the name', () => {
+    expect(parseArgs(['@gild-ui/next', '--otp', '123456'])).toEqual({
+      name: '@gild-ui/next',
+      otp: '123456',
+    })
+    expect(parseArgs(['--otp=654321', '@gild-ui/next'])).toEqual({
+      name: '@gild-ui/next',
+      otp: '654321',
+    })
+  })
+
+  it('refuses a code that is not 6 digits, a missing one, and a second one', () => {
+    expect(parseArgs(['@gild-ui/next', '--otp=12345'])).toEqual({
+      error: '"12345" is not a one-time code: it is 6 digits.',
+    })
+    expect(parseArgs(['@gild-ui/next', '--otp'])).toEqual({
+      error: '"" is not a one-time code: it is 6 digits.',
+    })
+    expect(parseArgs(['@gild-ui/next', '--otp=111111', '--otp=222222'])).toEqual({ error: USAGE })
+  })
+
+  it('refuses an option it does not know', () => {
+    expect(parseArgs(['@gild-ui/next', '--access'])).toEqual({ error: USAGE })
+  })
+})
+
+describe('publishArgs', () => {
+  it('publishes the folder, public, with the one-time code', () => {
+    expect(publishArgs('/tmp/x', '123456')).toEqual([
+      'publish',
+      '/tmp/x',
+      '--access',
+      'public',
+      '--otp',
+      '123456',
+    ])
+  })
+})
+
+describe('publishedSteps', () => {
+  it('says it is published and gives the trusted publisher to set up', () => {
+    const text = publishedSteps('@gild-ui/next').join('\n')
+    expect(text).toContain('Published @gild-ui/next@0.0.0, and removed its folder.')
+    expect(text).toContain('trusted publisher of @gild-ui/next')
   })
 })
 
