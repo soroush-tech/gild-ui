@@ -45,6 +45,7 @@ function createTestStarter() {
   const starter: Starter = {
     title: 'Test',
     label: 'Test: the test starter',
+    ui: 'react',
     renderings: ['isomorphic', 'spa', 'ssg'],
     hasLibraries: true,
     createFiles,
@@ -56,6 +57,7 @@ function createTestStarter() {
 const BARE: Starter = {
   title: 'Bare',
   label: 'Bare: the bare starter',
+  ui: 'react',
   renderings: ['isomorphic', 'ssg'],
   hasLibraries: false,
   createFiles: () => [{ path: 'package.json', content: '{}' }],
@@ -560,6 +562,55 @@ Create:
     expect(existsSync(join(cwd, 'mocked'))).toBe(false)
   })
 
+  describe('the UI', () => {
+    const vueSetUp = (setup: Setup = {}) => {
+      const { starter, createFiles } = createTestStarter()
+      const vue: Starter = {
+        ...starter,
+        title: 'Vue Test',
+        ui: 'vue',
+        renderings: ['isomorphic', 'ssr'],
+      }
+      const test = setUp({ ...setup, dependencies: { starters: { test: BARE, vue } } })
+      return { ...test, createFiles }
+    }
+
+    it("asks for the UI, then offers that UI's frameworks and libraries", async () => {
+      const { createFiles, create, getOutput } = vueSetUp({
+        isInteractive: true,
+        answers: ['', '', 'vue', '', '', '', 'tanstack-query', 'pinia', 'vee-validate', '', ''],
+      })
+      expect(await create(ASK)).toBe(0)
+      const output = getOutput()
+      expect(output).toContain('? UI\n')
+      expect(output).not.toContain('? Framework')
+      expect(output).toContain('a Vue Test app in TypeScript (isomorphic)')
+      expect(createFiles).toHaveBeenCalledWith(
+        expect.objectContaining({ libraries: ['tanstack-query', 'pinia', 'vee-validate'] })
+      )
+    })
+
+    it('takes the first framework of --ui, and refuses a --ui the framework is not written in', async () => {
+      const { create, getOutput } = vueSetUp()
+      expect(await create({ ...YES, ui: 'vue' })).toBe(0)
+      expect(getOutput()).toContain('a Vue Test app')
+      expect(await create({ ...YES, name: 'other', framework: 'test', ui: 'vue' })).toBe(1)
+      expect(getOutput()).toContain(
+        '--framework test writes a React app, not a Vue one: leave out --ui, or pick another framework. A Vue app is vue.'
+      )
+      expect(await create({ ...YES, name: 'zustand', ui: 'vue', libraries: ['zustand'] })).toBe(1)
+      expect(getOutput()).toContain('zustand is a library of React apps, and this is a Vue app')
+    })
+
+    it('says when it has no starter of the UI', async () => {
+      const { create, getOutput } = setUp()
+      expect(await create({ ...YES, ui: 'vue' })).toBe(1)
+      expect(getOutput()).toContain('create has no starter for a Vue app.')
+      expect(await create({ ...YES, framework: 'test', ui: 'vue' })).toBe(1)
+      expect(getOutput()).toContain('pick another framework.\n')
+    })
+  })
+
   describe('--tag', () => {
     const NPM: PackageVersions = {
       distTags: { latest: '0.0.0', alpha: '0.1.0-alpha.4' },
@@ -576,7 +627,8 @@ Create:
         })
         expect(await create({ ...YES, framework, tag: 'alpha' })).toBe(0)
         const { dependencies } = readApp(cwd)
-        expect(dependencies['@gild-ui/react']).toBe('0.1.0-alpha.4')
+        const appPackage = STARTERS[framework].ui === 'vue' ? '@gild-ui/vue' : '@gild-ui/react'
+        expect(dependencies[appPackage]).toBe('0.1.0-alpha.4')
         expect(dependencies['@gild-ui/core']).toBe('0.1.0-alpha.4')
         expect(getOutput()).toContain('  Gild UI            0.1.0-alpha.4, the alpha on npm\n')
       }
@@ -643,7 +695,7 @@ Create:
     expect(getOutput()).toBe('create has no starter for any framework. It has: none yet.\n')
     expect(await runCreate({ ...YES, framework: 'remix' }, io)).toBe(1)
     expect(getOutput()).toContain(
-      'create has no starter for remix. It has: vike, astro, react-router, next.'
+      'create has no starter for remix. It has: vike, astro, react-router, next, vike-vue, vue-router, astro-vue.'
     )
   })
 })

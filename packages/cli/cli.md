@@ -93,6 +93,32 @@ the server entry alone and edits the root route only: `planReactRouterInit` writ
 is set up as a client-rendered app. Its fixture is `fixtures/react-router-app`, create-react-router's
 default template (less Tailwind and its pictures).
 
+**A Vue app** (`isVueApp`: `vue` in its dependencies, and no `react`) is set up with `@gild-ui/vue`
+(`VUE_PACKAGE`), its Vue checked against the range of `packages/vue/package.json` (`VUE_RANGE`, read
+at build time); it counts as set up when it has that package. `findVueRefusal` takes three shapes and
+refuses a Vue app of any other framework (Nuxt; Vike without vike-vue), and vike-vue below 0.9.5,
+the first to call `+headHtmlEnd`. Each writes the Vue theme files (`planVueThemeFiles`): `themes` and
+`setup` of the Vue package, `Providers.vue` (`createVueProvidersSource`, whose marker is a comment of
+a template, `VUE_MARKER`; the page's base styles are its own `Global`, as the Vue package has no
+`globalStyles` of the React package's) and `plugins` (`createVuePluginsSource`, `installPlugins(app)`,
+the one place a library's Vue plugin goes):
+
+- **vike-vue** (`planVikeVueInit`, `src/plan/vikeVueWiring.ts`): `setup()` in `+onCreateGlobalContext`
+  (`wireSetup`), and next to the shallowest `+config` that imports `vike-vue/config`, `+headHtmlEnd`
+  (`extractPageStyles(styleCache, pageContext.pageHtmlString, { context: pageContext.ssrContext })`,
+  with the theme script), `+onCreateApp` (`installPlugins(pageContext.app)`) and `+Layout.vue`, written,
+  or edited with `wrapVueLayout` in its standard shape (one `<template>` and one `</template>` at the
+  start of a line, a `<script setup>` or no script). Its fixture is `fixtures/vike-vue-app`.
+- **A Vue app rendered in the browser** (`planVueSpaInit`, `src/plan/vueSpaWiring.ts`): the one file
+  that calls `createApp(` of vue gets the setup import first (`addSetupImport`) and `installPlugins`
+  (`addInstallPlugins`), and the root `.vue` it imports for `createApp` is wrapped with
+  `wrapVueLayout`. Its fixture is `fixtures/vue-app`, create-vue's app with TypeScript and Vue Router.
+- **Astro with `@astrojs/vue`** (`planAstroVueInit`, `src/plan/astroVueWiring.ts`): the setup
+  integration (`wireSetup`), `src/vueApp` named by `vue({ appEntrypoint })` (one edit of the config
+  holds both changes) and `src/middleware`, which puts `extractPageStyles` of the page's HTML in its
+  head; each Vue part is an app of its own, so the line on `<Providers>` is printed. Its fixture is
+  `fixtures/astro-vue-app`.
+
 The bin is `soroush-design`, the name it had under the former package, so scripts that call it keep
 working; `npx @gild-ui/cli` runs it, as the package has no other bin.
 
@@ -192,6 +218,32 @@ package's own `devDependencies`), and the themes, `Providers` and `setup`, which
 call `setup()`; `main.tsx`, Next.js's `instrumentation-client.ts` and root layout, and the tests import
 it before any other import). `src/create/starters.test.ts` checks that every starter, in both
 languages, imports it first, and that no starter's `package.json` says `"sideEffects"`.
+
+### The Vue starters
+
+A starter has a `ui` (`react`, `vue`); `create` asks for it first when the starters it may pick hold
+both (`--ui`, and a `--framework` names its own, refusing another `--ui`), then offers that UI's
+frameworks and libraries (`getUiLibraries`; `findUiConflict` refuses a library of the other UI). The
+Vue starters share `src/create/vueFiles.ts`: the theme files `init` writes too (`plugins` holding each
+library's `VUE_PLUGINS` entry) and `createVuePackageJson` (`@gild-ui/vue`, the libraries' Vue
+packages, Vitest with Vue Test Utils, and in TypeScript vue-tsc on TypeScript 6,
+`TYPESCRIPT_6_RANGE`: vue-tsc reads TypeScript's own API, which TypeScript 7 has not).
+
+- `templates/vike-vue/` (`vike-vue`, isomorphic or SSR): vike-vue renders the pages; `+headHtmlEnd`
+  extracts each page's styles with its render context, `+Layout.vue` renders `Providers.vue`,
+  `+onCreateApp` installs the plugins. vike-vue takes an object from `+data`, so the list is `{ items }`.
+  Its fixtures are `type-tests/create-vike-vue`, `-ssr` and `-libraries`.
+- `templates/vue-router/` (`vue-router`, SPA): `src/main` imports the setup module first and mounts
+  `installPlugins(createApp(App)).use(router)`. Its fixtures are `type-tests/create-vue-router` and
+  `-libraries`.
+- `templates/astro-vue/` (`astro-vue`, SSR or SSG): each Vue part renders inside `Providers.vue`,
+  `src/middleware` puts each page's styles in its head (on the server, and at build time for a
+  prerendered page), and `src/vueApp` is `@astrojs/vue`'s `appEntrypoint`. Its fixtures are
+  `type-tests/create-astro-vue-ssr`, `-ssg` and `-libraries`.
+
+`test:types` typechecks their `.ts` files with tsc, reading a component as `type-tests/vue-shim.d.ts`
+says; the smoke test runs vue-tsc (and `astro check`) on a whole app. A Nuxt starter is not written
+yet: its server styles need a Gild package of its own (`@gild-ui/nuxt`), planned.
 
 ### The Astro starter
 
@@ -303,6 +355,12 @@ its own unless the app sets `agentRules: false`.
    it cannot edit, the lines to add.
 3. It shows the plan with `formatPlan`, applies it with `applyPlans` after a yes (`--yes`), taking
    every change back when a write fails, then installs.
+
+In a Vue app (`getAppUi`: it has `@gild-ui/vue`), a library is refused when it is not of Vue, its
+packages are the Vue ones (`getLibraryPackages(names, 'vue')`), its templates render with the flag
+`vue` (`react` otherwise), and its plugin (`VUE_PLUGINS` of `create/libraries.ts`) goes above
+`return app` in init's `theme/plugins` (`addVuePlugin`), in place of a provider; any other shape gets
+the lines to add.
 
 `recipes.ts` holds what no template can say: the provider of each library (TanStack Query's client,
 Redux's store), what it needs of the app, and the closing lines. A second run finds the files, the
@@ -507,3 +565,7 @@ install, and the registry read of `--tag`; no path outside the app, and no symbo
   page's element in the server HTML. CI's `create-smoke` job runs a row per starter and rendering, the Next.js starter in
   TypeScript with npm and in JavaScript with pnpm in a workspace, and `--init` for each of the three,
   and once more for React Router with `--add tanstack-query`: each a full build and its own server, as an app runs them.
+  For Vue, one `create` row (TypeScript, the Vue libraries, sample data) and one `--init` row with an
+  `--add` per framework: `vike-vue` (`--add pinia`), `vue-router` (`--add tanstack-query`) and
+  `astro-vue` (`--add pinia`, after the script adds a part of Gild UI to the page). A Vue app's server
+  writes one `<style data-style>` element, which the rows check for the base styles and a component's.

@@ -679,4 +679,67 @@ describe('runInit in an app of Vike or React Router', () => {
     expect(read(root, 'src/pages/+Wrapper.tsx')).toContain("from '../theme/Providers'")
     expect(read(root, 'src/pages/+onCreateGlobalContext.ts')).toContain("from '../theme/setup'")
   })
+
+  describe('in a Vue app', () => {
+    const vueApp = (dependencies: Record<string, string>, files: Record<string, string> = {}) =>
+      createTestApp({
+        'package.json': JSON.stringify({ name: 'vue-app', dependencies }),
+        'tsconfig.json': '{}',
+        ...files,
+      })
+
+    it('refuses one it does not set up yet, a Vue below the range, and a vike-vue below the floor', async () => {
+      const cases: [Record<string, string>, string][] = [
+        [
+          { vue: '^3.5.0', vike: '0.5.1' },
+          'This looks like a Vue app of Vike. init sets up Vue apps rendered in the browser, Vue apps of Vike that render with vike-vue, and Astro apps with @astrojs/vue, so it changes nothing here. To set it up by hand, see https://gild-ui.soroush.design/vue/\n',
+        ],
+        [
+          { vue: '3.4.0', vike: '0.5.1', 'vike-vue': '0.9.18' },
+          'This app has Vue 3.4.0, and @gild-ui/vue needs Vue ^3.5.0. init changes nothing, and never upgrades Vue.\n',
+        ],
+        [
+          { vue: '3.5.48', vike: '0.5.1', 'vike-vue': '0.9.4' },
+          'This app has vike-vue 0.9.4, and init sets up vike-vue 0.9.5 or later. init changes nothing, and never upgrades vike-vue.\n',
+        ],
+      ]
+      for (const [dependencies, message] of cases) {
+        const { io, getOutput } = createTestIo(vueApp(dependencies))
+        expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(1)
+        expect(getOutput()).toBe(message)
+        expect(existsSync(join(io.cwd, 'theme'))).toBe(false)
+      }
+    })
+
+    it('sets up a Vue app rendered in the browser, in its entry and its root component', async () => {
+      const root = vueApp(
+        { vue: '^3.5.0', vite: '^8.0.0' },
+        {
+          'src/main.ts':
+            "import { createApp } from 'vue'\nimport App from './App.vue'\n\ncreateApp(App).mount('#app')\n",
+          'src/App.vue': '<template>\n  <h1>Hi</h1>\n</template>\n',
+        }
+      )
+      const { io, commands } = createTestIo(root)
+      expect(await runInit(YES, io, DESIGN_SYSTEM)).toBe(0)
+      expect(read(root, 'src/main.ts')).toContain("installPlugins(createApp(App)).mount('#app')")
+      expect(read(root, 'src/App.vue')).toContain('<Providers>')
+      expect(commands.at(-1)!.args[1]).toMatch(/^@gild-ui\/vue@/)
+    })
+
+    it('sets up an app of vike-vue with @gild-ui/vue, asking for the scheme of the providers', async () => {
+      const root = vueApp(
+        { vue: 'latest', vike: '0.5.1', 'vike-vue': '0.9.18' },
+        {
+          'pages/+config.ts':
+            "import vikeVue from 'vike-vue/config'\nexport default { extends: [vikeVue] }\n",
+        }
+      )
+      const { io, getOutput } = createTestIo(root, { isInteractive: true, answers: ['dark', 'y'] })
+      expect(await runInit(ASK, io, DESIGN_SYSTEM)).toBe(0)
+      expect(getOutput()).toContain('init will set up @gild-ui/vue in vue-app:')
+      expect(getOutput()).toContain("import { Button } from '@gild-ui/vue/Button'")
+      expect(read(root, 'theme/Providers.vue')).toContain('default-theme="dark"')
+    })
+  })
 })

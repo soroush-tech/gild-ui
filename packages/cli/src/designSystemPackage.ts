@@ -1,6 +1,7 @@
 import { dependencies, version } from '../../react/package.json'
 import { peerDependencies as nextPeerDependencies } from '../../next/package.json'
 import { peerDependencies as hybridPeerDependencies } from '../../react-hybrid/package.json'
+import { peerDependencies as vuePeerDependencies } from '../../vue/package.json'
 
 /**
  * The npm name of the React package: what `init` and `create` install, and an app imports from. They
@@ -17,6 +18,15 @@ export const HYBRID_PACKAGE = '@gild-ui/react-hybrid'
 
 /** The React range the hybrid package supports, read from the workspace when this package is built. */
 export const HYBRID_REACT_RANGE: string = hybridPeerDependencies.react
+
+/**
+ * The npm name of the Vue package: what `init` and `create` install in a Vue app, and what it imports
+ * from. It is in the lockstep family, so its version is the React package's.
+ */
+export const VUE_PACKAGE = '@gild-ui/vue'
+
+/** The Vue range the Vue package supports, read from the workspace when this package is built. */
+export const VUE_RANGE: string = vuePeerDependencies.vue
 
 /**
  * The npm name of the style registry of the Next.js App Router: what `init` and `create` add to an app

@@ -3,8 +3,8 @@
 `@gild-ui/cli` is the command line of [Gild UI](https://gild-ui.soroush.design). It has
 four commands: `create` starts a new app on Gild UI - a working boilerplate with the theme, the
 providers and a few pages in place - `init` sets Gild UI up in an existing React app, a Next.js app
-of the App Router among them, `add` adds a library to an app already on Gild UI, and `migrate` moves
-an app to the latest version.
+of the App Router among them, or a Vue app, `add` adds a library to an app already on Gild UI, and
+`migrate` moves an app to the latest version.
 
 ```sh
 npx @gild-ui/cli create my-app
@@ -35,39 +35,43 @@ form: `testApp` is the package `test-app`.
 It asks for what you did not give it. You type the name and the title; the rest you pick with the
 arrow keys:
 
-1. The language: TypeScript (recommended) or JavaScript.
-2. The package manager: npm, pnpm, yarn or bun, starting on the one you ran it with (`npx`,
+1. The UI: React (recommended) or Vue - the components the app is written in, `@gild-ui/react` or
+   `@gild-ui/vue`. The next questions offer that UI's frameworks and libraries.
+2. The language: TypeScript (recommended) or JavaScript.
+3. The package manager: npm, pnpm, yarn or bun, starting on the one you ran it with (`npx`,
    `pnpm dlx`, `yarn dlx`, `bunx`). One you pick must be installed.
-3. The repository: a workspace (recommended) or the app alone - see below.
-4. The rendering: isomorphic, SSR, SSG or SPA - see below.
-5. The framework: Vike (recommended), Astro or Next.js, of the ones that render as picked; an SPA
-   is React Router's, so it asks nothing - see below.
-6. The libraries, by job - see below: one for data fetching, one for state management (each, or
+4. The repository: a workspace (recommended) or the app alone - see below.
+5. The rendering: isomorphic, SSR, SSG or SPA - see below.
+6. The framework, of the ones that render as picked - see below. In React: Vike (recommended),
+   Astro or Next.js; an SPA is React Router's, so it asks nothing. In Vue: Vike + Vue
+   (recommended) or Astro + Vue; an SPA is Vue Router's.
+7. The libraries, by job - see below: one for data fetching, one for state management (each, or
    none), then the rest, toggled with space. An SSG app and a Next.js app are offered none.
-7. The default color scheme: light or dark.
-8. Whether to add the sample data pages.
+8. The default color scheme: light or dark.
+9. Whether to add the sample data pages.
 
 Then it shows every choice, one a line - the ones you picked and the defaults - then every file
 and the install, and writes nothing before a yes. It installs with no scripts, and runs no git:
 committing the new app is yours. When a write or the install fails,
 it takes the new app away. Ctrl+C at a question stops it with nothing written.
 
-| Option               | What it does                                                      |
-| -------------------- | ----------------------------------------------------------------- |
-| `-y`, `--yes`        | Create without asking: TypeScript, a workspace, isomorphic, light |
-| `--dry-run`          | Show the files and exit                                           |
-| `--title <text>`     | What the app's pages call it: the name when not given             |
-| `--framework <name>` | `vike` (the default), `astro`, `react-router` or `next`           |
-| `--ts`, `--js`       | TypeScript (the default) or JavaScript                            |
-| `--pm <name>`        | `npm`, `pnpm`, `yarn` or `bun`: the one that ran it, if not given |
-| `--layout <name>`    | `workspace` (the default) or `standalone`                         |
-| `--render <name>`    | `isomorphic` (the default), `ssr`, `spa` or `ssg`                 |
-| `--with <names>`     | The libraries, by comma: `--with tanstack-query,msw,zustand`      |
-| `--scheme <name>`    | The default color scheme: `light` or `dark`                       |
-| `--sample-data`      | Add the sample data pages                                         |
-| `--tag <tag>`        | The Gild UI version: `alpha`, `rc` or a version - see below       |
-| `--no-git`           | No effect: `create` runs no git (kept for older scripts)          |
-| `-h`, `--help`       | Show the options of `create`                                      |
+| Option               | What it does                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `-y`, `--yes`        | Create without asking: TypeScript, a workspace, isomorphic, light                                          |
+| `--dry-run`          | Show the files and exit                                                                                    |
+| `--title <text>`     | What the app's pages call it: the name when not given                                                      |
+| `--framework <name>` | `vike` (the default), `astro`, `react-router`, `next`; Vue's: `vike-vue`, `vue-router`, `astro-vue`        |
+| `--ui <name>`        | `react` (the default) or `vue`: with no `--framework`, the frameworks of that UI (`vike-vue` with `--yes`) |
+| `--ts`, `--js`       | TypeScript (the default) or JavaScript                                                                     |
+| `--pm <name>`        | `npm`, `pnpm`, `yarn` or `bun`: the one that ran it, if not given                                          |
+| `--layout <name>`    | `workspace` (the default) or `standalone`                                                                  |
+| `--render <name>`    | `isomorphic` (the default), `ssr`, `spa` or `ssg`                                                          |
+| `--with <names>`     | The libraries, by comma: `--with tanstack-query,msw,zustand`                                               |
+| `--scheme <name>`    | The default color scheme: `light` or `dark`                                                                |
+| `--sample-data`      | Add the sample data pages                                                                                  |
+| `--tag <tag>`        | The Gild UI version: `alpha`, `rc` or a version - see below                                                |
+| `--no-git`           | No effect: `create` runs no git (kept for older scripts)                                                   |
+| `-h`, `--help`       | Show the options of `create`                                                                               |
 
 ### A prerelease: `--tag`
 
@@ -105,14 +109,15 @@ testApp/
   build writes a Node server, which `npm start` runs on `PORT`: Vike's own server
   (`node dist/server/index.mjs`, port 3000 by default) or Astro's Node adapter, standalone
   (`node dist/server/entry.mjs`, `HOST` and `PORT`, port 4321 by default).
-- **SPA**: a React Router app. The build is one empty HTML shell, and the browser renders every
+- **SPA**: a React Router or a Vue Router app. The build is one empty HTML shell, and the browser renders every
   page in it, with its styles, and moves between them without a reload.
 - **SSG**: every page is prerendered to HTML with its styles, and ships no JavaScript: a link loads
   the next page. It has no light and dark switch, since that needs JavaScript.
 
 Isomorphic, SPA and SSG build to static files that any static host serves - an SPA's, once the host
 answers every path with `index.html`; SSR needs a Node host. Vike renders isomorphic, SSR or
-SSG, Astro SSR (its default) or SSG, React Router an SPA, and Next.js isomorphic: its pages are
+SSG, Astro SSR (its default) or SSG, React Router an SPA, and Next.js isomorphic; in Vue, Vike + Vue
+renders isomorphic or SSR, Astro + Vue SSR or SSG, and Vue Router an SPA: its pages are
 prerendered at build time, and `next start` serves them, on a Node host. Astro has no isomorphic rendering:
 its pages render on the server or at build time only, so moving between them always fetches the
 next page's HTML. For pages that render in the browser after the first, pick Vike.
@@ -125,17 +130,29 @@ next page's HTML. For pages that render in the browser after the first, pick Vik
   app below.
 - **Next.js** (`next`): the App Router, its pages server components - see the Next.js app below.
 
+A Vue app (`--ui vue`, `@gild-ui/vue`):
+
+- **Vike + Vue** (`vike-vue`, the default of Vue): Vue pages rendered by vike-vue - see the Vike +
+  Vue app below.
+- **Vue Router** (`vue-router`): a single-page app on Vite - see the Vue Router app below.
+- **Astro + Vue** (`astro-vue`): HTML pages whose parts are Vue components - see the Astro + Vue app
+  below.
+
+A `--framework` names its UI, and refuses a `--ui` of the other one. A Nuxt starter is not here yet.
+
 ### Libraries
 
 The libraries are asked by job, as each app takes one library per job:
 
-| Question         | The choices                                 |
-| ---------------- | ------------------------------------------- |
-| Data fetching    | None, TanStack Query or SWR                 |
-| State management | None, zustand, Jotai or Redux Toolkit       |
-| More             | msw, React Hook Form + Zod: either, or both |
+| Question         | React                                       | Vue                               |
+| ---------------- | ------------------------------------------- | --------------------------------- |
+| Data fetching    | None, TanStack Query or SWR                 | None or TanStack Query            |
+| State management | None, zustand, Jotai or Redux Toolkit       | None or Pinia                     |
+| More             | msw, React Hook Form + Zod: either, or both | msw, VeeValidate: either, or both |
 
-`--with` takes the same names, by comma, and refuses two of one job. The Next.js app takes no
+`--with` takes the same names, by comma, and refuses two of one job, and a library of the other UI
+(`pinia` in a React app, `zustand` in a Vue one). `tanstack-query` and `msw` are one name in both
+UIs: in a Vue app, TanStack Query is `@tanstack/vue-query`. The Next.js app takes no
 library yet, and refuses `--with`. Each library comes
 installed, wired in, and with an example of its use - and each choice shows in the app:
 
@@ -159,7 +176,26 @@ installed, wired in, and with an example of its use - and each choice shows in t
   fields - Gild UI's `TextInput` - a Zod schema checks. Once they pass, it sends them
   through the data library, or to `src/data/api` with msw alone, and shows what came back.
 
-Every app has its tests, whatever it is asked: **Vitest + Testing Library** on jsdom, and
+In a Vue app, the same examples, the Vue way:
+
+- **TanStack Query** (`tanstack-query`): `@tanstack/vue-query`, its client a plugin of
+  `src/theme/plugins` (see below); the greeting reads `src/data/api` with `useQuery`, and in a
+  Vike + Vue app the items pages start on their `+data`, then query it.
+- **msw** (`msw`): as in React; a Vike + Vue app starts it in `+onBeforeRenderClient`, a Vue Router
+  one in `src/main` before it mounts, and an Astro one's `src/data/api` waits for it (`PUBLIC_MSW`).
+- **Pinia** (`pinia`): the count in a store, `src/state/counter`; the store is a plugin of
+  `src/theme/plugins`.
+- **VeeValidate** (`vee-validate`): a `/form` page, linked from the header, whose two fields
+  VeeValidate checks with functions of its own; once they pass, it sends them through the data
+  library, or to `src/data/api` with msw alone, and shows what came back.
+
+Every Vue app has `src/theme/plugins`, `installPlugins(app)`: the module that installs the app's Vue
+plugins on each Vue app it creates (on a server, one for each page), which each framework calls
+where it creates the app. A library's plugin goes there, `app.use(...)` above `return app` - `add`
+writes it the same way.
+
+Every app has its tests, whatever it is asked: **Vitest + Testing Library** on jsdom (in Vue,
+**Vitest + Vue Test Utils**), and
 `npm run test`, which checks the home page's title and its counter. With msw, msw's Node server
 (`src/mocks/server`) answers the tests' requests, as the worker answers the app's in the browser,
 and a test checks the greeting it gives.
@@ -256,6 +292,50 @@ the [fonts guide](https://gild-ui.soroush.design/react/installation/#fonts).
 - Next.js needs no option for Gild UI: its `next.config` is empty, and `create` writes no
   `AGENTS.md` (`next dev` adds its own unless `agentRules` is `false`).
 
+### The Vike + Vue app
+
+- `src/pages/` holds the pages - a home page, a second page and a 404 page (`_error`) - each a
+  `+Page.vue`, rendered by [vike-vue](https://vike.dev/vike-vue): prerendered at build time
+  (isomorphic) or on a server on each request (SSR, `server: true`, `npm start`).
+- `src/pages/+Layout.vue` renders every page inside `src/theme/Providers.vue` (`ThemeProvider` with
+  every theme, and the page's base styles with `Global`), with the header and its light and dark
+  switch.
+- `src/pages/+headHtmlEnd` puts the theme script and the styles the page used at the end of its head:
+  `extractPageStyles(styleCache, html, { context })` of `@gild-ui/vue/engine`, from the HTML vike-vue
+  rendered and the context it rendered it with.
+- `src/pages/+onCreateGlobalContext` runs `src/theme/setup`, and `src/pages/+onCreateApp` installs
+  the plugins of `src/theme/plugins` on each Vue app vike-vue creates.
+- With sample data pages, `/items` and `/items/<id>` read `src/data/items` in their `+data` (vike-vue
+  takes an object, so the list is `{ items }`).
+- `npm run typecheck` runs vue-tsc, on TypeScript 6: vue-tsc reads TypeScript's own API, which
+  TypeScript 7 has not.
+
+### The Vue Router app
+
+- `src/main` imports `src/theme/setup` before any other module, then mounts `src/App.vue` with the
+  plugins of `src/theme/plugins` and the router of `src/router` (`createWebHistory`); a path with no
+  page shows `src/pages/NotFound.vue`.
+- `src/App.vue` renders every page inside `src/theme/Providers.vue`, with the header, and
+  `src/components/RouterLink.vue` is Gild UI's `Link` moving to a page with no reload.
+- The build is one HTML shell, `<div id="app">`, and the browser renders every page: there is no
+  server HTML for a theme script, so the provider applies the stored theme as it mounts.
+- With sample data pages, `/items` and `/items/<id>` read `src/data/items`, or `src/data/api` with
+  TanStack Query; an unknown id shows the not-found page.
+
+### The Astro + Vue app
+
+- `src/pages/` holds `.astro` pages, each rendering a Vue component of `src/components/` in
+  `src/layouts/Layout.astro`. Each Vue part of a page is a Vue app of its own, so each renders
+  inside `src/theme/Providers.vue`; the header and the home page are islands (`client:load`) when
+  SSR, and HTML only when SSG.
+- A Vue server render writes no style element, so `src/middleware` puts the styles each page uses
+  in its head with `extractPageStyles`, on the server for each request and at build time for each
+  prerendered page.
+- The integration in `astro.config.mjs` runs `src/theme/setup` on the server and in the browser, and
+  `src/vueApp`, the `appEntrypoint` of `@astrojs/vue`, installs the plugins of `src/theme/plugins` on
+  each Vue app.
+- `npm run typecheck` runs `astro check` and vue-tsc, both on TypeScript 6.
+
 ## Set up an existing app: `init`
 
 Run it in your app's folder, or in a workspace's root that holds one app:
@@ -265,7 +345,9 @@ npx @gild-ui/cli init
 ```
 
 It installs `@gild-ui/react`, the version the command line was released next to (or the one
-`--tag` names, as for `create`), and checks your React against its range.
+`--tag` names, as for `create`), and checks your React against its range. In a Vue app (`vue` in its
+dependencies, and no `react`) it installs `@gild-ui/vue` instead, and checks your Vue against its
+range: see A Vue app below.
 
 | Option            | What it does                                             |
 | ----------------- | -------------------------------------------------------- |
@@ -319,6 +401,8 @@ below. Gatsby, Remix and Astro apps are refused, with a pointer to the
 | Vike                         | 0.4.229 or later (`+onCreateGlobalContext`) |
 | vike-react                   | 0.6.11 or later (`+headHtmlEnd`)            |
 | React Router, framework mode | `@react-router/dev` 7.0.0 or later          |
+| Vue                          | `@gild-ui/vue`'s peer range (`^3.5.0`)      |
+| vike-vue                     | 0.9.5 or later (`+headHtmlEnd`)             |
 
 Below those it stops and changes nothing; it never upgrades a framework. A version it cannot read,
 such as a tag or `*`, is taken for a recent one.
@@ -405,6 +489,39 @@ both, and checks your React against that package's range:
 An app of React Native with no web build is refused, with a pointer to the docs of the hybrid
 package. `create` has no starter of React Native.
 
+### A Vue app
+
+An app with `vue` in its dependencies (and no `react`) is set up with
+[`@gild-ui/vue`](https://gild-ui.soroush.design/vue/), in each of the three shapes below. In each,
+it writes `src/theme/` (`theme/` in an app with no `src`): `themes` and `setup`, as for React but of
+the Vue package; `Providers.vue`, a component with `ThemeProvider`, every theme and the page's base
+styles; and `plugins`, `installPlugins(app)`, where `add` puts a library's plugin. It installs
+`@gild-ui/vue` and `@gild-ui/core`. A Vue app of another framework (Nuxt, or Vike without vike-vue)
+is refused, with a pointer to the docs.
+
+**A Vike + Vue app** (`vike` and `vike-vue`, 0.9.5 or later): `setup()` in `+onCreateGlobalContext`,
+as for React, and next to the `+config` that extends `vike-vue/config`, `+headHtmlEnd` (the theme
+script, and the styles the page used, `extractPageStyles` with the page's render context) and
+`+onCreateApp` (the plugins on each Vue app). Its `+Layout.vue` renders what its template holds
+inside `<Providers>`, and imports them in its `<script setup>`; one with no layout gets one. A layout
+that is not the standard shape - one `<template>`, and a `<script setup>` or no script - and a
+`+headHtmlEnd` or `+onCreateApp` of the app's own are left as they are, with the lines to add; a
+streamed page has no HTML to collect the styles from, as for React. Its fixture is the app
+`npm create vike -- --vue` writes.
+
+**A Vue app rendered in the browser** (no framework, `createApp` in its entry, as create-vue writes
+it): the entry imports the setup module before any other import and installs the plugins on the app
+it creates (`installPlugins(app)` below `const app = createApp(App)`, or
+`installPlugins(createApp(App))`), and the root component it creates the app with renders inside
+`<Providers>`. Each in the standard shape only - one `createApp(App)`, a root `.vue` of one
+`<template>` - else the lines to add.
+
+**An Astro app with Vue parts** (`astro` and `@astrojs/vue`): `setup()` in an integration of
+`astro.config`, as for React; `src/vueApp`, the entry of each Vue app, which installs the plugins,
+named in `vue({ appEntrypoint: '/src/vueApp' })` when its `vue()` has no options; and
+`src/middleware`, which puts the styles each page uses in its head. Each Vue part of a page is an app
+of its own, which `init` cannot tell apart: it says to render each inside `<Providers>`.
+
 ## Add a library: `add`
 
 Run it in an app already on Gild UI - one `create` made, or `init` set up - or in a workspace's root
@@ -426,6 +543,15 @@ app you wrote allows. With no name, or a name it does not know, it lists them.
 | `jotai`           | `jotai`; an atom to start from, `state/counter`                                                                                                     |
 | `redux-toolkit`   | `@reduxjs/toolkit` and `react-redux`; `state/store`, and its `Provider` in `Providers`                                                              |
 | `react-hook-form` | `react-hook-form`, `zod` and `@hookform/resolvers`; `components/MessageForm`, a form of Gild UI's `TextInput`s that a Zod schema checks             |
+| `pinia`           | Vue: `pinia`; a store to start from, `state/counter`, and `app.use(createPinia())` in `theme/plugins`                                               |
+| `vee-validate`    | Vue: `vee-validate`; `components/MessageForm.vue`, a form of Gild UI's `TextInput`s that VeeValidate checks                                         |
+
+In a Vue app (one on `@gild-ui/vue`), `tanstack-query` adds `@tanstack/vue-query` and its plugin,
+`app.use(VueQueryPlugin, { queryClient: getQueryClient() })`, in the `theme/plugins` `init` wrote,
+and `msw` the same mock API; `pinia` and `vee-validate` are Vue's, and the libraries of React
+(`swr`, `zustand`, `jotai`, `redux-toolkit`, `react-hook-form`) are refused there, as `pinia` and
+`vee-validate` are in a React app. The plugin goes above `return app` in its standard shape; any
+other, or a `theme/plugins` that is not `init`'s, gets the lines to add.
 
 The files go in the folder of your code - the one that holds `theme/` (`src/`, `app/` in a React
 Router app, or the app's root) - and `.env` in the app's root. The provider goes inside the

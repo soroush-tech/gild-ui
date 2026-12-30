@@ -2,6 +2,7 @@
 import {
   cpSync,
   existsSync,
+  rmSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -35,13 +36,13 @@ function addDependencies(root: string, dependencies: Record<string, string>): vo
 }
 
 /** A copy of `fixtures/<name>` that init has set up, with Gild UI listed as its install would. */
-async function createInitApp(name: string): Promise<string> {
+async function createInitApp(name: string, appPackage = '@gild-ui/react'): Promise<string> {
   const root = realpathSync(mkdtempSync(join(tmpdir(), `add-${name}-`)))
   cpSync(join(import.meta.dirname, `../../fixtures/${name}`), root, { recursive: true })
   mkdirSync(join(root, '.git'))
   const { io } = createTestIo(root)
   expect(await runInit(INIT_OPTIONS, io, DESIGN_SYSTEM)).toBe(0)
-  addDependencies(root, { '@gild-ui/react': '^0.4.0' })
+  addDependencies(root, { [appPackage]: '^0.4.0' })
   return root
 }
 
@@ -316,6 +317,103 @@ describe('add on a client-rendered Vite app', () => {
     })
     expect((await add(root, { name: 'tanstack-query' })).code).toBe(2)
     expect(existsSync(join(root, 'app/data/queryClient.js'))).toBe(true)
+  })
+})
+
+describe('add on a Vue app init set up', () => {
+  /** A copy of fixtures/vike-vue-app that init has set up, with the Vue package listed. */
+  async function createVueApp(): Promise<string> {
+    const root = await createInitApp('vike-vue-app', '@gild-ui/vue')
+    addDependencies(root, { vite: '^8.0.0' })
+    return root
+  }
+
+  it('pinia: writes the store, installs Pinia in the plugins module, and a second run changes nothing', async () => {
+    const root = await createVueApp()
+    const { code, commands, output } = await add(root, { name: 'pinia' })
+    expect(code).toBe(0)
+    expect(read(root, 'state/counter.ts')).toContain("defineStore('counter'")
+    expect(read(root, 'theme/plugins.ts')).toContain(
+      "import type { App } from 'vue'\nimport { createPinia } from 'pinia'\n"
+    )
+    expect(read(root, 'theme/plugins.ts')).toContain('  app.use(createPinia())\n  return app')
+    expect(commands[0].args).toEqual([
+      'install',
+      expect.stringMatching(/^pinia@\^\d/),
+      '--ignore-scripts',
+    ])
+    expect(output).toContain('const counter = useCounterStore(), from state/counter.ts')
+    addDependencies(root, { pinia: '^4.0.0' })
+    expect((await add(root, { name: 'pinia' })).code).toBe(3)
+  })
+
+  it("tanstack-query: writes the query client of Vue's binding, and its plugin, with what it reads", async () => {
+    const root = await createVueApp()
+    const { code, commands, output } = await add(root, { name: 'tanstack-query' })
+    expect(code).toBe(0)
+    expect(read(root, 'data/queryClient.ts')).toContain(
+      "import { QueryClient } from '@tanstack/vue-query'"
+    )
+    expect(read(root, 'theme/plugins.ts')).toContain(
+      "import { VueQueryPlugin } from '@tanstack/vue-query'\nimport { getQueryClient } from '../data/queryClient'\n"
+    )
+    expect(commands[0].args[1]).toMatch(/^@tanstack\/vue-query@\^\d/)
+    expect(output).toContain('of @tanstack/vue-query. theme/plugins.ts gives every component')
+  })
+
+  it('vee-validate: writes the form component, and msw: leaves its start in vike-vue to you', async () => {
+    const root = await createVueApp()
+    const form = await add(root, { name: 'vee-validate' })
+    expect(form.code).toBe(0)
+    expect(read(root, 'components/MessageForm.vue')).toContain(
+      "import { useForm } from 'vee-validate'"
+    )
+    expect(form.output).toContain('import MessageForm from components/MessageForm.vue')
+    const mocks = await add(root, { name: 'msw' })
+    expect(mocks.code).toBe(2)
+    expect(mocks.output).toContain("vike-vue's +onBeforeRenderClient, or the root of a Vue app")
+  })
+
+  it('leaves a plugins module of another shape, one it cannot find, or one whose client is not its own, with the lines', async () => {
+    const root = await createVueApp()
+    mkdirSync(join(root, 'data'))
+    writeFileSync(join(root, 'data/queryClient.ts'), 'export const mine = 1\n')
+    const theirs = await add(root, { name: 'tanstack-query', isDryRun: true })
+    expect(theirs.output).toContain(
+      'data/queryClient.ts is not the file add writes, so add leaves theme/plugins.ts as it is.'
+    )
+    expect(theirs.output).toContain(
+      'and install it: app.use(VueQueryPlugin, { queryClient: getQueryClient() })'
+    )
+    writeFileSync(
+      join(root, 'theme/plugins.ts'),
+      `${read(root, 'theme/plugins.ts')}// return app\n  return app\n`
+    )
+    const other = await add(root, { name: 'pinia', isDryRun: true })
+    expect(other.output).toContain(
+      'theme/plugins.ts is not the standard shape, so add leaves it as it is.'
+    )
+    rmSync(join(root, 'theme/plugins.ts'))
+    const none = await add(root, { name: 'pinia', isDryRun: true })
+    expect(none.output).toContain('add found no plugins module of init (theme/plugins) to edit.')
+    expect(none.output).toContain(
+      "import { createPinia } from 'pinia'\n\nand install it: app.use(createPinia())"
+    )
+    const query = await add(root, { name: 'tanstack-query', isDryRun: true })
+    expect(query.output).toContain("import { getQueryClient } from 'data/queryClient'")
+  })
+
+  it('refuses a library of React on a Vue app, and one of Vue on a React app', async () => {
+    const root = await createVueApp()
+    expect(await add(root, { name: 'zustand' })).toMatchObject({
+      code: 1,
+      output:
+        'zustand is a library of React apps, and vike-vue-app is a Vue app, which takes tanstack-query, msw, pinia, vee-validate. add changes nothing.\n',
+    })
+    const react = await createInitApp('vike-react-app')
+    expect((await add(react, { name: 'pinia' })).output).toContain(
+      'Pinia is a library of Vue apps, and vike-react-app is a React app'
+    )
   })
 })
 

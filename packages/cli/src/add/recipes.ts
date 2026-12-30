@@ -1,8 +1,9 @@
 // What `add` does for each library on an app that exists: the files it writes come from
 // templates/add/<ts|js>/<library>/, as create's come from each starter's `with/<library>` layer;
 // this module says what no file can - the provider Providers wraps the app in, what the app must
-// build with, and what to do next.
-import type { Library } from '../create/libraries'
+// build with, and what to do next. A Vue app takes a library's plugin instead of a provider: in the
+// plugins module init writes (`VUE_PLUGINS` of create/libraries).
+import type { Library, Ui } from '../create/libraries'
 
 /** A provider the library needs above every component, which add puts inside init's Providers. */
 export interface RecipeProvider {
@@ -25,8 +26,11 @@ export interface Recipe {
   needsVite?: boolean
   /** The recipe writes a component drawn with `@gild-ui/react`, which an app of React Native has not. */
   needsReactPackage?: boolean
-  /** What to do with it once it is added, given the app's code folder (`src/`) and file extension. */
-  next: (code: string, x: 'ts' | 'js') => string[]
+  /**
+   * What to do with it once it is added, given the app's code folder (`src/`), its file extension and
+   * its UI.
+   */
+  next: (code: string, x: 'ts' | 'js', ui: Ui) => string[]
 }
 
 export const RECIPES: Readonly<Record<Library, Recipe>> = {
@@ -38,8 +42,10 @@ export const RECIPES: Readonly<Record<Library, Recipe>> = {
       element: 'createElement(QueryClientProvider, { client: getQueryClient() }, children)',
       jsx: '<QueryClientProvider client={getQueryClient()}>...</QueryClientProvider>',
     },
-    next: (code, x) => [
-      `Read data with a query: useQuery({ queryKey, queryFn }) of @tanstack/react-query. Providers give every component the client of ${code}data/queryClient.${x}.`,
+    next: (code, x, ui) => [
+      ui === 'vue'
+        ? `Read data with a query: useQuery({ queryKey, queryFn }) of @tanstack/vue-query. ${code}theme/plugins.${x} gives every component the client of ${code}data/queryClient.${x}.`
+        : `Read data with a query: useQuery({ queryKey, queryFn }) of @tanstack/react-query. Providers give every component the client of ${code}data/queryClient.${x}.`,
     ],
   },
   swr: {
@@ -71,6 +77,16 @@ export const RECIPES: Readonly<Record<Library, Recipe>> = {
     },
     next: (code, x) => [
       `Read the count in any component with useSelector((state) => state.count), and change it with dispatch(incremented()), from ${code}state/store.${x}. Make the slice your own, or add one.`,
+    ],
+  },
+  pinia: {
+    next: (code, x) => [
+      `Read the count in any component: const counter = useCounterStore(), from ${code}state/counter.${x}, then counter.count and counter.increment(). ${code}theme/plugins.${x} installs Pinia on each Vue app. Make the store your own, or add one.`,
+    ],
+  },
+  'vee-validate': {
+    next: (code) => [
+      `Render the form on a page: import MessageForm from ${code}components/MessageForm.vue. Then send its values to your API.`,
     ],
   },
   'react-hook-form': {

@@ -20,6 +20,8 @@ const FACTS: StarterFacts = {
 // msw and Redux Toolkit add imports of their own to the entries; one data and one state library,
 // as create takes no more of a job.
 const LIBRARIES: Library[] = ['tanstack-query', 'msw', 'redux-toolkit', 'react-hook-form']
+// The same, for a Vue app: Pinia is its library of state.
+const VUE_LIBRARIES: Library[] = ['tanstack-query', 'msw', 'pinia', 'vee-validate']
 
 // The entries of each starter that import the setup module before any other import, by their path
 // without the extension, with the specifier of the setup module from there: the modules an entry
@@ -40,6 +42,15 @@ const ENTRIES: Record<string, Record<string, string>> = {
     'src/instrumentation-client': './theme/setup',
     'src/app/page.test': '../theme/setup',
   },
+  'vike-vue': {
+    'src/pages/+onCreateGlobalContext': '../theme/setup',
+    'src/pages/index/Page.test': '../../theme/setup',
+  },
+  'vue-router': {
+    'src/main': './theme/setup',
+    'src/pages/index/Page.test': '../../theme/setup',
+  },
+  'astro-vue': { 'src/components/Home.test': '../theme/setup' },
 }
 
 describe('every starter', () => {
@@ -51,7 +62,7 @@ describe('every starter', () => {
           ...FACTS,
           isTypeScript,
           rendering: starter.renderings[0],
-          libraries: starter.hasLibraries ? LIBRARIES : [],
+          libraries: starter.hasLibraries ? (starter.ui === 'vue' ? VUE_LIBRARIES : LIBRARIES) : [],
         })
         const byStem = new Map(
           files.map(({ path, content }) => [path.replace(/\.[jt]sx?$/, ''), content])

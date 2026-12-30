@@ -385,6 +385,31 @@ jobs:
           - lang: ts
             pm: npm
             flags: --init --framework react-router --add tanstack-query
+          # Vue (#342): one create row and one init row per framework, each init row with an add.
+          # Vike + Vue, its Vue recipes and sample data; init on `npm create vike -- --vue`'s app,
+          # then Pinia's plugin in its plugins module.
+          - lang: ts
+            pm: npm
+            flags: --framework vike-vue --sample-data --with tanstack-query,msw,pinia,vee-validate
+          - lang: ts
+            pm: npm
+            flags: --init --framework vike-vue --add pinia
+          # The Vue SPA (Vite and Vue Router), and init on create-vue's app, then TanStack Query's
+          # client, a plugin of its plugins module.
+          - lang: ts
+            pm: npm
+            flags: --framework vue-router --render spa --sample-data --with tanstack-query,msw,pinia,vee-validate
+          - lang: ts
+            pm: npm
+            flags: --init --framework vue-router --add tanstack-query
+          # Astro with Vue parts, on a server; init on create-astro's minimal app with
+          # `astro add vue`, a part of Gild UI added, then Pinia.
+          - lang: ts
+            pm: npm
+            flags: --framework astro-vue --render ssr --sample-data --with tanstack-query,msw,pinia,vee-validate
+          - lang: ts
+            pm: npm
+            flags: --init --framework astro-vue --add pinia
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7

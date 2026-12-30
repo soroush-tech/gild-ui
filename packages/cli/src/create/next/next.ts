@@ -77,6 +77,7 @@ function createFiles(facts: StarterFacts): StarterFile[] {
 export const nextStarter: Starter = {
   title: 'Next.js',
   label: 'Next.js: the App Router, with server components',
+  ui: 'react',
   renderings: ['isomorphic'],
   hasLibraries: false,
   createFiles,

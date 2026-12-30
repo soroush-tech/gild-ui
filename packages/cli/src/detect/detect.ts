@@ -243,6 +243,14 @@ export function isHybridApp(packageJson: PackageJson): boolean {
 }
 
 /**
+ * Whether the app is written in Vue: it has `vue`, and no `react`. init sets it up with
+ * `@gild-ui/vue`.
+ */
+export function isVueApp(packageJson: PackageJson): boolean {
+  return Boolean(getDependency(packageJson, 'vue')) && !getDependency(packageJson, 'react')
+}
+
+/**
  * Whether the app builds with Parcel and has not turned on its reading of package exports, which
  * every subpath of Gild UI (`/theme`, `/engine`, `/Button`, ...) needs.
  */

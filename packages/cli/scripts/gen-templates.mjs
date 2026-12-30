@@ -1,8 +1,9 @@
 // Makes the JavaScript templates from the TypeScript ones: templates/<framework>/js/ from
-// templates/<framework>/ts/. Each .ts and .tsx file loses its types (ts-blank-space), and so does
-// the frontmatter of an .astro file; a line that held only types goes; the paths a text names, and
-// the file names, take .js and .jsx; tsconfig.json and .d.ts files are left out. Then the
-// formatter runs over the result, so it reads as if written by hand.
+// templates/<framework>/ts/. Each .ts and .tsx file loses its types (ts-blank-space), and so do
+// the frontmatter of an .astro file and each <script lang="ts"> of a .vue file, which loses its
+// lang; a line that held only types goes; the paths a text names, and the file names, take .js and
+// .jsx; tsconfig.json and .d.ts files are left out. Then the formatter runs over the result, so it
+// reads as if written by hand.
 //
 // They are not kept in git: the package's build makes them before its code (so the published
 // package has them), and so does the global setup of its tests.
@@ -78,6 +79,14 @@ function toJavaScript(path, source) {
   if (/\.tsx?$/.test(path)) {
     return { path: renamePaths(path), content: renamePaths(stripTypes(source, path.endsWith('x'))) }
   }
+  if (path.endsWith('.vue')) {
+    // Each <script lang="ts"> of a component is TypeScript: it loses its types, and its lang.
+    const content = source.replaceAll(
+      /(<script\b[^>]*?) lang="ts"([^>]*>)([\s\S]*?)(<\/script>)/g,
+      (_match, open, close, body, end) => `${open}${close}${stripTypes(body, false)}${end}`
+    )
+    return { path, content: renamePaths(content) }
+  }
   if (path.endsWith('.astro')) {
     // The frontmatter, between the first two --- lines, is TypeScript.
     const match = /^---\n([\s\S]*?)\n---\n/.exec(source)
@@ -103,11 +112,12 @@ const listSourceFolders = () =>
 function writeTemplate(file, target) {
   mkdirSync(dirname(target), { recursive: true })
   // JavaScript is formatted under its TypeScript name: the parser then allows what a template
-  // holds in its branches, such as a default export each, and the rules are the same.
+  // holds in its branches, such as a default export each, and the rules are the same. A Vue
+  // component is formatted under its own name.
   const isScript = /\.jsx?$/.test(file.path)
   const draft = isScript ? target.replace(/\.js(x?)$/, '.ts$1') : target
   writeFileSync(draft, file.content)
-  return isScript ? { draft, target } : undefined
+  return isScript || file.path.endsWith('.vue') ? { draft, target } : undefined
 }
 
 /** Writes the JavaScript templates of every framework under `outputRoot`, formatted. */
@@ -131,7 +141,7 @@ function generate(outputRoot) {
     stdio: 'inherit',
   })
   if (result.status !== 0) throw new Error('oxfmt failed on the JavaScript templates')
-  for (const { draft, target } of written) renameSync(draft, target)
+  for (const { draft, target } of written) if (draft !== target) renameSync(draft, target)
 }
 
 // The templates are made in a folder of their own, then copied into place: the formatter leaves

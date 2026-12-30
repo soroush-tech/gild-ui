@@ -14,8 +14,10 @@ first, and installs it with the package manager you ran it with. Add `--sample-d
 yes to its question, for two pages that show how data gets onto a page: a list of sample items,
 and a page for each. Pick another framework at its question, or with `--framework`: Astro, React
 Router, or Next.js (`--framework next`, the App Router with server components, and
-[`@gild-ui/next`](/react/next/)). Its options are in the [command line](/cli/) docs. For an app you
-already have, use `init`, below.
+[`@gild-ui/next`](/react/next/)). For a Vue app on [`@gild-ui/vue`](/vue/), pick Vue at its first
+question, or add `--ui vue`: Vike + Vue (the default), Vue Router (`--framework vue-router`) or
+Astro + Vue (`--framework astro-vue`). Its options are in the [command line](/cli/) docs. For an app
+you already have, use `init`, below.
 
 ## Set it up with one command
 
@@ -55,12 +57,18 @@ root route, `app/root.tsx`: the setup module imported before its other imports, 
 around what its body holds; React puts the styles in the head of the server HTML. It sets up Vike
 0.4.229 or later, vike-react 0.6.11 or later and React Router 7 or later.
 
+In a Vue app - one of vike-vue, one rendered in the browser with `createApp` (as create-vue writes
+it), or an Astro app with `@astrojs/vue` - it installs `@gild-ui/vue` instead, and writes the theme,
+`Providers.vue` and `src/theme/plugins` (the app's Vue plugins), with the styles of each page in its
+server HTML through `extractPageStyles`.
+
 Every option, and what `init` checks first, are in the [command line](/cli/) docs.
 
 ## Add a library
 
 Once an app is on Gild UI, `add` adds one of the libraries `create` offers, wired the way `create`
-wires it - TanStack Query, SWR, msw, zustand, Jotai, Redux Toolkit, or React Hook Form + Zod:
+wires it - TanStack Query, SWR, msw, zustand, Jotai, Redux Toolkit, or React Hook Form + Zod; in a
+Vue app, TanStack Query, msw, Pinia or VeeValidate, whose plugin goes in `src/theme/plugins`:
 
 ```sh
 npx @gild-ui/cli add tanstack-query

@@ -1,0 +1,13 @@
+---
+import ItemDetails from '../../components/ItemDetails.vue'
+import Layout from '../../layouts/Layout.astro'
+import { items } from '../../data/items'
+
+// The item of the id in the URL, read on each request, or the 404 page for an id with no item.
+const item = items.find(({ id }) => id === Astro.params.id)
+if (!item) return Astro.rewrite('/404')
+---
+
+<Layout>
+  <ItemDetails item={item} />
+</Layout>

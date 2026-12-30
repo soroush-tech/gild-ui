@@ -5,6 +5,8 @@ import {
   HYBRID_REACT_RANGE,
   NEXT_PACKAGE,
   NEXT_RANGE,
+  VUE_PACKAGE,
+  VUE_RANGE,
 } from './designSystemPackage'
 import { existsSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
@@ -13,6 +15,7 @@ import { nodeFileSystem, type FileSystem } from './apply/fileSystem'
 import { AGENT_STEPS, FONTS_STEP, SETUP_DOCS } from './closing'
 import {
   detectPackageManager,
+  findFramework,
   findPackageFolder,
   findPackageVersion,
   findReactVersion,
@@ -23,6 +26,7 @@ import {
   isHybridApp,
   isNextApp,
   isVikeApp,
+  isVueApp,
   isWorkspaceRoot,
   listAppFiles,
   needsParcelPackageExports,
@@ -89,11 +93,12 @@ function findNextRefusal(
 }
 
 // The oldest version of each framework init sets up, by its package: Vike runs
-// +onCreateGlobalContext from 0.4.229 on, vike-react calls +headHtmlEnd from 0.6.11 on, and React
-// Router's framework mode is that of 7.
+// +onCreateGlobalContext from 0.4.229 on, vike-react calls +headHtmlEnd from 0.6.11 on, and
+// vike-vue from 0.9.5 on, and React Router's framework mode is that of 7.
 const FRAMEWORK_MINIMUMS: [string, string, string][] = [
   ['vike', 'Vike', '0.4.229'],
   ['vike-react', 'vike-react', '0.6.11'],
+  ['vike-vue', 'vike-vue', '0.9.5'],
   ['@react-router/dev', 'React Router', '7.0.0'],
 ]
 
@@ -111,6 +116,26 @@ function findFrameworkVersionRefusal(root: string, packageJson: PackageJson): st
   return undefined
 }
 
+const VUE_DOCS = 'https://gild-ui.soroush.design/vue/'
+
+/**
+ * Why init refuses a Vue app, or `undefined` when it can set it up: one rendered in the browser (no
+ * framework), or an app of Vike that renders with vike-vue, on a Vue the Vue package supports.
+ */
+function findVueRefusal(root: string, packageJson: PackageJson): string | undefined {
+  const framework = findFramework(packageJson)?.[1]
+  const isVikeVue = isVikeApp(packageJson) && Boolean(getDependency(packageJson, 'vike-vue'))
+  const isAstroVue = framework === 'Astro' && Boolean(getDependency(packageJson, '@astrojs/vue'))
+  if (framework && !isVikeVue && !isAstroVue) {
+    return `This looks like a Vue app of ${framework}. init sets up Vue apps rendered in the browser, Vue apps of Vike that render with vike-vue, and Astro apps with @astrojs/vue, so it changes nothing here. To set it up by hand, see ${VUE_DOCS}`
+  }
+  const version = findPackageVersion(root, packageJson, 'vue')
+  if (version && !satisfiesRange(version, VUE_RANGE)) {
+    return `This app has Vue ${version}, and ${VUE_PACKAGE} needs Vue ${VUE_RANGE}. init changes nothing, and never upgrades Vue.`
+  }
+  return findFrameworkVersionRefusal(root, packageJson)
+}
+
 /**
  * Why init refuses this app, or `undefined` when it can set it up. An app of React Native that runs on
  * the web too (`isHybrid`) is checked against the React range of the hybrid package, and an app of
@@ -124,6 +149,7 @@ function findRefusal(
   isHybrid: boolean,
   nextFiles: readonly string[] | undefined
 ): string | undefined {
+  if (isVueApp(packageJson)) return findVueRefusal(root, packageJson)
   const framework = isHybrid ? undefined : findUnsupportedFramework(packageJson)
   if (framework === 'Expo' || framework === 'React Native') {
     return `This looks like a ${framework} app with no web build. init sets up an app of React Native that runs on the web too (react-dom in its dependencies) with ${HYBRID_PACKAGE}, so it changes nothing here. To set it up by hand, see ${HYBRID_DOCS}`
@@ -226,12 +252,13 @@ function collectFacts(
   if (frameworkFiles) {
     // An app of Vike, or of React Router in framework mode.
     const files = frameworkFiles
+    const appPackage = isVueApp(packageJson) ? VUE_PACKAGE : APP_PACKAGE
     return {
       isTypeScript: existsSync(join(root, 'tsconfig.json')),
       hasSrcFolder: files.some((path) => path.startsWith('src/')),
       root: undefined,
       rootCandidates: [],
-      hasDesignSystem: Boolean(getDependency(packageJson, APP_PACKAGE)),
+      hasDesignSystem: Boolean(getDependency(packageJson, appPackage)),
       needsParcelPackageExports: false,
       packageManager: detectPackageManager(root, packageJson),
       version,
@@ -243,9 +270,28 @@ function collectFacts(
               packageJson,
               files,
               hasVikeReact: Boolean(getDependency(packageJson, 'vike-react')),
+              hasVikeVue: isVueApp(packageJson),
             },
           }
         : { reactRouter: { packageJson, files } }),
+    }
+  }
+  if (isVueApp(packageJson)) {
+    // A Vue app rendered in the browser, whose entry calls createApp, or an Astro app of Vue parts.
+    const files = listAppFiles(root)
+    const isAstro = findFramework(packageJson)?.[0] === 'astro'
+    return {
+      isTypeScript: existsSync(join(root, 'tsconfig.json')),
+      hasSrcFolder: existsSync(join(root, 'src')),
+      root: undefined,
+      rootCandidates: [],
+      hasDesignSystem: Boolean(getDependency(packageJson, VUE_PACKAGE)),
+      needsParcelPackageExports: false,
+      packageManager: detectPackageManager(root, packageJson),
+      version,
+      scheme: scheme ?? 'light',
+      readFile: (path) => readText(join(root, path)),
+      ...(isAstro ? { astroVue: { packageJson, files } } : { vueSpa: { packageJson, files } }),
     }
   }
   if (isHybrid) {
@@ -281,7 +327,9 @@ function collectFacts(
 /** Plans, asking for the default scheme first when init creates the providers and may ask. */
 async function planWithScheme(facts: InitFacts, canAsk: boolean, io: Io): Promise<Plan> {
   const plan = planInit(facts)
-  const createsProviders = plan.creates.some((file) => /\/Providers\.[jt]s$/.test(file.path))
+  const createsProviders = plan.creates.some((file) =>
+    /\/Providers\.(?:[jt]s|vue)$/.test(file.path)
+  )
   return createsProviders && canAsk ? planInit({ ...facts, scheme: await askScheme(io) }) : plan
 }
 
@@ -361,7 +409,7 @@ export async function runInit(
   const { root, packageJson, folder } = app
   if (folder) io.write(`This is a workspace's root: init sets up the app in ${folder}.\n\n`)
   const isHybrid = isHybridApp(packageJson)
-  const appPackage = isHybrid ? HYBRID_PACKAGE : APP_PACKAGE
+  const appPackage = isHybrid ? HYBRID_PACKAGE : isVueApp(packageJson) ? VUE_PACKAGE : APP_PACKAGE
   const reactRange = isHybrid ? HYBRID_REACT_RANGE : designSystem.peerDependencies!.react
   const frameworkFiles = isFrameworkApp(packageJson) ? listAppFiles(root) : undefined
   const nextFiles = isNextApp(packageJson) ? frameworkFiles : undefined

@@ -1,4 +1,10 @@
-import { APP_PACKAGE, CORE_PACKAGE, HYBRID_PACKAGE, NEXT_PACKAGE } from '../designSystemPackage'
+import {
+  APP_PACKAGE,
+  CORE_PACKAGE,
+  HYBRID_PACKAGE,
+  NEXT_PACKAGE,
+  VUE_PACKAGE,
+} from '../designSystemPackage'
 import { posix } from 'node:path'
 import type { PackageJson } from '../detect/detect'
 import {
@@ -7,6 +13,8 @@ import {
   createProvidersSource,
   createSetupSource,
   createThemesSource,
+  createVuePluginsSource,
+  createVueProvidersSource,
   isSetUpByInit,
   isSetupRunOnImport,
   type Scheme,
@@ -21,6 +29,9 @@ import {
   wireNextEntries,
   wireSetup,
 } from './setupWiring'
+import { planAstroVue } from './astroVueWiring'
+import { planVikeVueRenderer } from './vikeVueWiring'
+import { planVueSpaEntry } from './vueSpaWiring'
 import { planVikeRenderer } from './vikeWiring'
 
 export type PackageManagerName = 'npm' | 'pnpm' | 'yarn' | 'bun'
@@ -75,6 +86,13 @@ export interface InitFacts {
   vike?: VikeFacts
   /** For an app of React Router in framework mode, whose root route renders the document. */
   reactRouter?: FrameworkFacts
+  /**
+   * For a Vue app rendered in the browser (Vite and `createApp`), which init sets up with
+   * `@gild-ui/vue` in its entry and its root component.
+   */
+  vueSpa?: FrameworkFacts
+  /** For an Astro app whose parts are Vue components (@astrojs/vue). */
+  astroVue?: FrameworkFacts
 }
 
 /** What init reads of an app that starts in its framework's entries. */
@@ -88,6 +106,11 @@ export interface FrameworkFacts {
 export interface VikeFacts extends FrameworkFacts {
   /** Whether it renders with vike-react, rather than hooks of its own. */
   hasVikeReact: boolean
+  /**
+   * Whether it renders Vue with vike-vue: init sets it up with `@gild-ui/vue` (`hasDesignSystem`
+   * then says whether it has that package).
+   */
+  hasVikeVue?: boolean
 }
 
 /** What init reads of an app of Next.js. */
@@ -100,6 +123,7 @@ export interface NextFacts {
 }
 
 const SETUP_DOCS = 'https://gild-ui.soroush.design/react/installation/'
+const VUE_DOCS = 'https://gild-ui.soroush.design/vue/'
 const HYBRID_DOCS = 'https://gild-ui.soroush.design/react-hybrid/'
 const NEXT_DOCS = 'https://gild-ui.soroush.design/react/next/'
 
@@ -148,6 +172,8 @@ export function planInit(facts: InitFacts): Plan {
   if (facts.next) return planNextInit(facts, facts.next)
   if (facts.vike) return planVikeInit(facts, facts.vike)
   if (facts.reactRouter) return planReactRouterInit(facts, facts.reactRouter)
+  if (facts.vueSpa) return planVueSpaInit(facts, facts.vueSpa)
+  if (facts.astroVue) return planAstroVueInit(facts, facts.astroVue)
   const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
   const extension = facts.isTypeScript ? 'ts' : 'js'
   const themeDir =
@@ -368,6 +394,7 @@ const hasOwnSetup = (plan: Plan, facts: InitFacts, setupPath: string) =>
  * and `+headHtmlEnd`, or the lines to add to the app's own render hooks, which are never edited.
  */
 function planVikeInit(facts: InitFacts, vike: VikeFacts): Plan {
+  if (vike.hasVikeVue) return planVikeVueInit(facts, vike)
   const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
   const { paths, templates } = getThemeFiles(facts, facts.hasSrcFolder ? 'src/theme' : 'theme')
   if (planThemeFiles(plan, facts, paths, templates)) {
@@ -386,6 +413,155 @@ function planVikeInit(facts: InitFacts, vike: VikeFacts): Plan {
   }
   if (!facts.hasDesignSystem)
     plan.install = createInstallCommand(facts.packageManager, facts.version)
+  return plan
+}
+
+/**
+ * The theme files of a Vue app in `themeDir`: the themes and the setup of the Vue package, the
+ * providers, a Vue component, and the plugins module. Plans them as `planThemeFiles` does, and the
+ * plugins module, which reads no theme, on its own. Returns their paths, and whether the app ends up
+ * with init's providers.
+ */
+function planVueThemeFiles(
+  plan: Plan,
+  facts: InitFacts,
+  themeDir: string
+): { paths: ThemePaths & { pluginsPath: string }; hasProviders: boolean } {
+  const extension = facts.isTypeScript ? 'ts' : 'js'
+  const paths: ThemePaths & { pluginsPath: string } = {
+    themesPath: `${themeDir}/themes.${extension}`,
+    providersPath: `${themeDir}/Providers.vue`,
+    setupPath: `${themeDir}/setup.${extension}`,
+    pluginsPath: `${themeDir}/plugins.${extension}`,
+    style: '',
+  }
+  const templates: ThemeTemplates = {
+    themes: createThemesSource({ ...facts, appPackage: VUE_PACKAGE }),
+    providers: (themesImport) => createVueProvidersSource({ ...facts, themesImport }),
+    setup: (themesImport) =>
+      createSetupSource({
+        ...facts,
+        themesImport,
+        theme: `themes.${facts.scheme}`,
+        appPackage: VUE_PACKAGE,
+      }),
+  }
+  const hasProviders = planThemeFiles(plan, facts, paths, templates)
+  const plugins = getOwnership(facts, paths.pluginsPath)
+  if (plugins === 'missing') {
+    plan.creates.push({ path: paths.pluginsPath, content: createVuePluginsSource(facts) })
+  } else if (plugins === 'theirs') {
+    plan.skips.push({ path: paths.pluginsPath, reason: 'exists, and init did not write it' })
+  }
+  return { paths, hasProviders }
+}
+
+/** Whether the app ends up with init's plugins module: written by init before, or now. */
+const hasOwnPlugins = (plan: Plan, facts: InitFacts, pluginsPath: string) =>
+  getOwnership(facts, pluginsPath) === 'ours' ||
+  plan.creates.some((file) => file.path === pluginsPath)
+
+/**
+ * Sets up an app of Vike that renders Vue with vike-vue: the themes, the providers (a Vue
+ * component), the setup and the plugins module in `src/theme` (`theme` in an app with no `src`),
+ * `setup()` in `+onCreateGlobalContext`, and the renderer: `+Layout.vue`, `+headHtmlEnd` and
+ * `+onCreateApp` next to the +config that extends vike-vue.
+ */
+function planVikeVueInit(facts: InitFacts, vike: VikeFacts): Plan {
+  const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
+  const { paths, hasProviders } = planVueThemeFiles(
+    plan,
+    facts,
+    facts.hasSrcFolder ? 'src/theme' : 'theme'
+  )
+  if (hasProviders && hasOwnPlugins(plan, facts, paths.pluginsPath)) {
+    if (hasOwnSetup(plan, facts, paths.setupPath)) {
+      const app = { ...vike, readFile: facts.readFile, listFiles: () => [...vike.files] }
+      const wiring = wireSetup(app, paths.setupPath)
+      plan.creates.push(...wiring.creates)
+      plan.edits.push(...wiring.edits)
+      plan.manual.push(...wiring.manual.map(({ text }) => text))
+    }
+    const renderer = planVikeVueRenderer({ ...facts, ...vike }, paths)
+    plan.creates.push(...renderer.creates)
+    plan.edits.push(...renderer.edits)
+    plan.manual.push(...renderer.manual)
+  } else {
+    plan.manual.push(`Set up the theme by hand: ${VUE_DOCS}`)
+  }
+  if (!facts.hasDesignSystem) {
+    plan.install = createInstallCommand(facts.packageManager, facts.version, VUE_PACKAGE)
+  }
+  return plan
+}
+
+/**
+ * Sets up an Astro app whose parts are Vue components: the Vue theme files in `src/theme`, `setup()`
+ * in an integration of `astro.config`, the app's entry of Vue (its plugins on each Vue app) and the
+ * middleware that puts each page's styles in its head. Each part renders inside the providers by
+ * hand: init cannot tell the app's parts apart, so it prints the line.
+ */
+function planAstroVueInit(facts: InitFacts, astro: FrameworkFacts): Plan {
+  const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
+  const { paths, hasProviders } = planVueThemeFiles(plan, facts, 'src/theme')
+  if (hasProviders && hasOwnPlugins(plan, facts, paths.pluginsPath)) {
+    if (hasOwnSetup(plan, facts, paths.setupPath)) {
+      const app = { ...astro, readFile: facts.readFile, listFiles: () => [...astro.files] }
+      const wiring = wireSetup(app, paths.setupPath)
+      plan.edits.push(...wiring.edits)
+      plan.manual.push(...wiring.manual.map(({ text }) => text))
+    }
+    const configPath = astro.files.find((path) => /^astro\.config\.[cm]?[jt]s$/.test(path))
+    // The config as the setup's wiring leaves it: its edit holds both changes.
+    const configEdit = plan.edits.find((edit) => edit.path === configPath)
+    const config =
+      configPath === undefined
+        ? undefined
+        : { path: configPath, source: configEdit?.after ?? facts.readFile(configPath)! }
+    const vue = planAstroVue({ ...facts, files: astro.files }, config, paths)
+    plan.creates.push(...vue.creates)
+    for (const edit of vue.edits) {
+      if (configEdit) configEdit.after = edit.after
+      else plan.edits.push(edit)
+    }
+    plan.manual.push(...vue.manual)
+    if (plan.creates.some((file) => file.path === paths.providersPath)) {
+      plan.manual.push(
+        `Each Vue part of a page is an app of its own: render what each one draws inside the providers, with import Providers from '${paths.providersPath}' and <Providers>...</Providers>.`
+      )
+    }
+  } else {
+    plan.manual.push(`Set up the theme by hand: ${VUE_DOCS}`)
+  }
+  if (!facts.hasDesignSystem) {
+    plan.install = createInstallCommand(facts.packageManager, facts.version, VUE_PACKAGE)
+  }
+  return plan
+}
+
+/**
+ * Sets up a Vue app rendered in the browser: the Vue theme files in `src/theme` (`theme` in an app
+ * with no `src`), and its entry - the setup module imported first, the plugins installed on the app
+ * it creates - and the root component it creates the app with, inside the providers.
+ */
+function planVueSpaInit(facts: InitFacts, vueSpa: FrameworkFacts): Plan {
+  const plan: Plan = { creates: [], edits: [], skips: [], manual: [], install: undefined }
+  const { paths, hasProviders } = planVueThemeFiles(
+    plan,
+    facts,
+    facts.hasSrcFolder ? 'src/theme' : 'theme'
+  )
+  if (hasProviders && hasOwnPlugins(plan, facts, paths.pluginsPath)) {
+    const setupPath = hasOwnSetup(plan, facts, paths.setupPath) ? paths.setupPath : undefined
+    const wiring = planVueSpaEntry({ ...facts, files: vueSpa.files }, { ...paths, setupPath })
+    plan.edits.push(...wiring.edits)
+    plan.manual.push(...wiring.manual)
+  } else {
+    plan.manual.push(`Set up the theme by hand: ${VUE_DOCS}`)
+  }
+  if (!facts.hasDesignSystem) {
+    plan.install = createInstallCommand(facts.packageManager, facts.version, VUE_PACKAGE)
+  }
   return plan
 }
 

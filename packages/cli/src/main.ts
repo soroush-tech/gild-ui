@@ -1,8 +1,8 @@
-import { APP_PACKAGE, APP_PACKAGE_VERSION } from './designSystemPackage'
+import { APP_PACKAGE_VERSION } from './designSystemPackage'
 import { parseArgs } from 'node:util'
 import { formatLibraries, runAdd } from './add/add'
 import { runCreate } from './create/create'
-import { LIBRARY_NAMES, type Library } from './create/libraries'
+import { LIBRARY_NAMES, UIS, type Library } from './create/libraries'
 import { PACKAGE_MANAGERS } from './create/packageManager'
 import { RENDERINGS, STARTERS, type Rendering } from './create/starters'
 import { LAYOUTS, type Layout } from './create/workspace'
@@ -20,7 +20,7 @@ const BIN = 'npx @gild-ui/cli'
 export const USAGE = `Usage: ${BIN} <command> [options]
 
 Commands:
-  init            set up ${APP_PACKAGE} in the React app in this folder
+  init            set up Gild UI in the React or Vue app in this folder
   create [name]   start a new app on Gild UI, in a new folder
   migrate         move the app in this folder to the latest Gild UI, step by step
   add <name>      add a library to the app in this folder, once it is on Gild UI
@@ -40,8 +40,10 @@ one app: @gild-ui/react; in an app of Next.js's App Router, @gild-ui/next too, w
 theme in its root layout and its instrumentation; in a Vike app, in its renderer
 (vike-react's +Wrapper and +headHtmlEnd) and +onCreateGlobalContext; in a React Router
 app in framework mode, in its root route; or in an app of React Native that runs on the web
-too (react-dom), @gild-ui/react-hybrid. It shows every change first, and writes nothing
-until you say yes.
+too (react-dom), @gild-ui/react-hybrid. In a Vue app, @gild-ui/vue: in a Vike app of vike-vue
+(+headHtmlEnd, +onCreateApp, +Layout.vue), an app rendered in the browser (its createApp entry
+and root component), or an Astro app with @astrojs/vue (its config and a middleware). It shows
+every change first, and writes nothing until you say yes.
 
 Options:
   -y, --yes               apply without asking
@@ -120,6 +122,8 @@ Options:
       --dry-run           show the files and exit
       --title <text>      what the app's pages call it: the name when not given
       --framework <name>  the app's framework: ${[`${defaultFramework} (the default)`, ...otherFrameworks].join(', ')}
+      --ui <name>         react (the default) or vue: with no --framework, the first framework of
+                          that UI (vike-vue for vue), or the ones the question offers
       --ts, --js          TypeScript (the default) or JavaScript
       --pm <name>         the package manager: npm, pnpm, yarn or bun; the one that ran create
                           when not given
@@ -127,8 +131,9 @@ Options:
                           apps and services; or standalone: the app alone
       --render <name>     how pages render: isomorphic (the default), ssr, ssg, or spa, which
                           React Router writes
-      --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}; not on an
-                          ssg or Next.js app, which take none yet
+      --with <names>      the libraries to add, by comma: ${LIBRARY_NAMES.join(', ')}; each of
+                          its UI (pinia and vee-validate are Vue's; tanstack-query and msw, both);
+                          not on an ssg or Next.js app, which take none yet
       --scheme <name>     the default color scheme: light (the default) or dark
       --sample-data       add a list of sample items, and a page for each
       --tag <tag>         the Gild UI version the app gets: alpha or rc (that tag's version on
@@ -139,6 +144,7 @@ Options:
 Examples:
   ${BIN} create my-app
   ${BIN} create my-app --yes --js --sample-data
+  ${BIN} create my-app --ui vue --with pinia,tanstack-query
 `,
 }
 
@@ -155,6 +161,7 @@ const OPTIONS = {
   to: { type: 'string' },
   json: { type: 'boolean' },
   framework: { type: 'string' },
+  ui: { type: 'string' },
   title: { type: 'string' },
   ts: { type: 'boolean' },
   js: { type: 'boolean' },
@@ -174,6 +181,7 @@ const OWN_OPTIONS: Record<string, readonly string[]> = {
   add: [],
   create: [
     'framework',
+    'ui',
     'title',
     'ts',
     'js',
@@ -216,6 +224,7 @@ const readLibraries = (names: string | undefined) =>
 /** The options whose values are checked. */
 interface OptionValues {
   scheme?: string
+  ui?: string
   ts?: boolean
   js?: boolean
   render?: string
@@ -226,13 +235,15 @@ interface OptionValues {
 
 /** Why an option's value is wrong, or `undefined` when every one is right. */
 function findValueRefusal(
-  { scheme, ts, js, render, layout, pm, tag }: OptionValues,
+  { scheme, ui, ts, js, render, layout, pm, tag }: OptionValues,
   libraries: readonly string[] | undefined
 ): string | undefined {
   if (scheme !== undefined && scheme !== 'light' && scheme !== 'dark') {
     return `--scheme is light or dark, not ${scheme}.`
   }
   if (ts && js) return '--ts and --js do not go together: give one.'
+  if (ui !== undefined && !UIS.some((name) => name === ui))
+    return `--ui is ${UIS.join(' or ')}, not ${ui}.`
   const unknownLibrary = libraries?.find((name) => !LIBRARY_NAMES.includes(name as Library))
   if (unknownLibrary !== undefined) {
     return `--with takes ${LIBRARY_NAMES.join(', ')}, not ${unknownLibrary}.`
@@ -316,6 +327,8 @@ async function runCommandLine(
         name: extra[0],
         title: values.title,
         framework: values.framework,
+        // The UI create writes: the one of its own list that --ui names.
+        ui: UIS.find((name) => name === values.ui),
         isTypeScript,
         // The package manager create runs: the one of its own list that --pm names, never the text
         // as typed.

@@ -6,8 +6,13 @@ import {
   createProvidersSource,
   createSetupSource,
   createThemesSource,
+  addVuePlugin,
+  createVuePluginsSource,
+  createVueProvidersSource,
   isSetUpByInit,
   MARKER,
+  VUE_MARKER,
+  type VuePlugin,
 } from './templates'
 
 describe('createThemesSource', () => {
@@ -234,5 +239,92 @@ describe('isSetUpByInit', () => {
     expect(isSetUpByInit('export const light = {}')).toBe(false)
     expect(isSetUpByInit('// Set up by another-package init.')).toBe(false)
     expect(isSetUpByInit('')).toBe(false)
+  })
+})
+
+describe('the files of a Vue app', () => {
+  const QUERY: VuePlugin = {
+    package: '@tanstack/vue-query',
+    importLine: "import { VueQueryPlugin } from '@tanstack/vue-query'",
+    local: { names: '{ getQueryClient }', module: 'data/queryClient' },
+    use: 'app.use(VueQueryPlugin, { queryClient: getQueryClient() })',
+  }
+  const PINIA: VuePlugin = {
+    package: 'pinia',
+    importLine: "import { createPinia } from 'pinia'",
+    use: 'app.use(createPinia())',
+  }
+
+  it('configures the engine of the Vue package', () => {
+    const source = createSetupSource({
+      isTypeScript: true,
+      themesImport: './themes',
+      theme: 'themes.light',
+      appPackage: '@gild-ui/vue',
+    })
+    expect(source).toContain("import { configure } from '@gild-ui/vue/engine'")
+  })
+
+  it('renders every theme and the base styles in a component, its marker the comment of a template', () => {
+    const source = createVueProvidersSource({
+      isTypeScript: true,
+      scheme: 'dark',
+      themesImport: './themes',
+    })
+    expect(source.startsWith(VUE_MARKER)).toBe(true)
+    expect(isSetUpByInit(source)).toBe(true)
+    expect(source).toContain(
+      '<script setup lang="ts">\nimport { Global, ThemeProvider, type StyleTheme }'
+    )
+    expect(source).toContain("import themes from './themes'")
+    expect(source).toContain(
+      '  <ThemeProvider :themes="themes" default-theme="dark">\n    <Global :styles="page" />\n    <slot />\n  </ThemeProvider>'
+    )
+    expect(source).toContain('const page = (theme: StyleTheme) => ({')
+    expect(
+      createVueProvidersSource({ isTypeScript: false, scheme: 'light', themesImport: './themes' })
+    ).toContain('<script setup>\nimport { Global, ThemeProvider } from')
+  })
+
+  it('installs the plugins it starts with, above return app, with no types in JavaScript', () => {
+    const empty = createVuePluginsSource({ isTypeScript: true })
+    expect(empty.startsWith(MARKER)).toBe(true)
+    expect(empty).toContain("import type { App } from 'vue'")
+    expect(empty).toContain('export function installPlugins(app: App): App {\n  return app\n}')
+    const js = createVuePluginsSource({
+      isTypeScript: false,
+      plugins: [
+        { plugin: QUERY, specifier: '../data/queryClient' },
+        { plugin: PINIA, specifier: '' },
+      ],
+    })
+    expect(js).not.toContain('import type')
+    expect(js).toContain(
+      "import { VueQueryPlugin } from '@tanstack/vue-query'\nimport { getQueryClient } from '../data/queryClient'\nimport { createPinia } from 'pinia'\n"
+    )
+    expect(js).toContain(
+      'export function installPlugins(app) {\n  app.use(VueQueryPlugin, { queryClient: getQueryClient() })\n  app.use(createPinia())\n  return app\n}'
+    )
+  })
+
+  it('adds a plugin to the standard shape, after the last import or the first line, and to no other', () => {
+    const ts = addVuePlugin(createVuePluginsSource({ isTypeScript: true }), QUERY, '../data/q')!
+    expect(ts).toContain(
+      "import type { App } from 'vue'\nimport { VueQueryPlugin } from '@tanstack/vue-query'\nimport { getQueryClient } from '../data/q'\n"
+    )
+    expect(ts).toContain(
+      '  app.use(VueQueryPlugin, { queryClient: getQueryClient() })\n  return app'
+    )
+    const js = addVuePlugin(createVuePluginsSource({ isTypeScript: false }), PINIA, '')!
+    expect(js.split('\n').slice(0, 2)).toEqual([
+      `${MARKER} The Vue plugins of the app.`,
+      "import { createPinia } from 'pinia'",
+    ])
+    // Not init's, or with two returns: left as it is.
+    expect(addVuePlugin('export function installPlugins(app) {\n  return app\n}', PINIA, '')).toBe(
+      undefined
+    )
+    const twice = `${MARKER}\nfunction a(app) {\n  return app\n}\nfunction b(app) {\n  return app\n}`
+    expect(addVuePlugin(twice, PINIA, '')).toBeUndefined()
   })
 })

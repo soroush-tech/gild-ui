@@ -1,20 +1,30 @@
 import { posix, join } from 'node:path'
-import type { Library } from '../create/libraries'
+import { VUE_PLUGINS, type Library, type Ui } from '../create/libraries'
 import { findTemplatesRoot, readLayers, renderTemplate } from '../create/template/template'
 import { getLibraryPackages, toRange, VERSIONS } from '../create/versions'
 import type { PackageJson } from '../detect/detect'
 import { readExtensionStyle, toImportSpecifier } from '../plan/importPath'
 import type { InstallCommand, PackageManager, Plan } from '../plan/planInit'
-import { isSetUpByInit } from '../templates/templates'
+import {
+  addVuePlugin,
+  getVuePluginImports,
+  isSetUpByInit,
+  type VuePlugin,
+} from '../templates/templates'
 import { RECIPES, type RecipeProvider } from './recipes'
 
 /** What add reads of the app, worked out before anything is planned. */
 export interface AddFacts {
   library: Library
+  /** The UI of the app: a Vue app takes a library's plugin, not its provider. */
+  ui: Ui
   isTypeScript: boolean
   /** The folder of the app's code, from its root, with its `/`: `src/`, `app/`, or `''`. */
   codeFolder: string
-  /** init's Providers, by its path from the app's root, when the app has them. */
+  /**
+   * init's Providers (in a Vue app, its plugins module), by its path from the app's root, when the
+   * app has them.
+   */
   providersPath: string | undefined
   packageJson: PackageJson
   packageManager: PackageManager
@@ -86,6 +96,7 @@ function renderRecipeFiles(facts: AddFacts, root: string): { path: string; conte
   const folder = join(root, 'add', facts.isTypeScript ? 'ts' : 'js')
   const flags = new Set([
     facts.isTypeScript ? 'ts' : 'js',
+    facts.ui,
     ...(facts.isNext ? ['next'] : []),
     ...(facts.hasVitest ? ['vitest'] : []),
   ])
@@ -102,7 +113,7 @@ function renderRecipeFiles(facts: AddFacts, root: string): { path: string; conte
 
 /** The packages of the library the app has not, as the install names them. */
 function planInstall(facts: AddFacts): InstallCommand | undefined {
-  const { dependencies, devDependencies } = getLibraryPackages([facts.library])
+  const { dependencies, devDependencies } = getLibraryPackages([facts.library], facts.ui)
   const isDev = dependencies.length === 0
   const missing = (isDev ? devDependencies : dependencies).filter(
     (name) => !facts.packageJson.dependencies?.[name] && !facts.packageJson.devDependencies?.[name]
@@ -151,6 +162,47 @@ and wrap the tree: ${provider.jsx}`
   )
 }
 
+/**
+ * Plans the plugin in a Vue app's plugins module: an edit of init's, in its standard shape, or the
+ * lines to add by hand. Nothing when the module installs it already.
+ */
+function planPlugin(
+  plan: Plan,
+  facts: AddFacts,
+  plugin: VuePlugin,
+  { modulePath, isModuleOurs }: { modulePath: string | undefined; isModuleOurs: boolean }
+): void {
+  const { providersPath } = facts
+  const source = providersPath === undefined ? undefined : facts.readFile(providersPath)!
+  const hasPlugin = (quote: string) => source?.includes(`from ${quote}${plugin.package}${quote}`)
+  if (hasPlugin("'") || hasPlugin('"')) return
+  // What the plugin reads (TanStack Query's client), from the module, or by its path when there is none.
+  const local = modulePath ?? ''
+  const specifier = providersPath
+    ? toImportSpecifier(providersPath, local, readExtensionStyle(source!))
+    : local.replace(/\.[jt]s$/, '')
+  const after =
+    isModuleOurs && source !== undefined ? addVuePlugin(source, plugin, specifier) : undefined
+  if (after !== undefined) {
+    plan.edits.push({ path: providersPath!, before: source!, after })
+    return
+  }
+  const why =
+    providersPath === undefined
+      ? 'add found no plugins module of init (theme/plugins) to edit.'
+      : isModuleOurs
+        ? `${providersPath} is not the standard shape, so add leaves it as it is.`
+        : `${modulePath} is not the file add writes, so add leaves ${providersPath} as it is.`
+  const imports = getVuePluginImports(plugin, specifier).join('\n')
+  plan.manual.push(
+    `${why} Where the app creates its Vue app (createApp, or the hook of its framework that is given it):
+
+${imports}
+
+and install it: ${plugin.use}`
+  )
+}
+
 /** The lines msw's recipe leaves to the developer: its plugin, its start and its tests. */
 function planMswSteps(plan: Plan, facts: AddFacts, files: readonly { path: string }[]): void {
   const { codeFolder, isTypeScript } = facts
@@ -159,8 +211,12 @@ function planMswSteps(plan: Plan, facts: AddFacts, files: readonly { path: strin
       "Serve the mock API's worker from Vite: in vite.config, import { msw } from 'msw/vite' and add msw({ mode: 'worker-only' }) to plugins."
     )
   }
+  const where =
+    facts.ui === 'vue'
+      ? "vike-vue's +onBeforeRenderClient, or the root of a Vue app (src/main)"
+      : "the root of a Vite app (src/main), Vike's +onRenderClient or +client, or React Router's app/entry.client"
   plan.manual.push(
-    `Start the mock API before the app renders in the browser: await startMocks(), of ${codeFolder}mocks/start, in the code that renders it there - the root of a Vite app (src/main), Vike's +onRenderClient or +client, or React Router's app/entry.client.`
+    `Start the mock API before the app renders in the browser: await startMocks(), of ${codeFolder}mocks/start, in the code that renders it there - ${where}.`
   )
   const setupTests = `${codeFolder}mocks/setupTests.${isTypeScript ? 'ts' : 'js'}`
   if (files.some((file) => file.path === setupTests)) {
@@ -195,7 +251,12 @@ export function planAdd(facts: AddFacts, templatesRoot = findTemplatesRoot()): A
     }
   }
   const x = facts.isTypeScript ? 'ts' : 'js'
-  if (recipe.provider) {
+  const plugin = facts.ui === 'vue' ? VUE_PLUGINS[facts.library] : undefined
+  if (plugin) {
+    const modulePath = plugin.local && `${facts.codeFolder}${plugin.local.module}.${x}`
+    const isModuleOurs = modulePath === undefined || !theirs.has(modulePath)
+    planPlugin(plan, facts, plugin, { modulePath, isModuleOurs })
+  } else if (recipe.provider && facts.ui === 'react') {
     const modulePath = `${facts.codeFolder}${recipe.provider.local.module}.${x}`
     planProvider(plan, facts, recipe.provider, {
       modulePath,
@@ -204,7 +265,7 @@ export function planAdd(facts: AddFacts, templatesRoot = findTemplatesRoot()): A
   }
   if (facts.library === 'msw') planMswSteps(plan, facts, files)
   plan.install = planInstall(facts)
-  return { plan, next: recipe.next(facts.codeFolder, x) }
+  return { plan, next: recipe.next(facts.codeFolder, x, facts.ui) }
 }
 
 /** The folder of the app's code, from the path of init's Providers (`src/theme/Providers.ts`). */

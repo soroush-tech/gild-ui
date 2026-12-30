@@ -12,8 +12,10 @@
 //
 // With `--init`, it runs `init` instead, on a copy of an app a framework's own tool writes, in
 // TypeScript - packages/cli/fixtures/next-app (create-next-app, the default), vike-react-app
-// (`npm create vike -- --react`, with `--framework vike`) or react-router-app (create-react-router,
-// with `--framework react-router`) - installing the packed packages, then typechecks, builds and
+// (`npm create vike -- --react`, with `--framework vike`), vike-vue-app (`npm create vike -- --vue`,
+// with `--framework vike-vue`), vue-app (create-vue with TypeScript and Vue Router, with
+// `--framework vue-router`, an SPA whose shell is checked) or react-router-app (create-react-router, with `--framework
+// react-router`) - installing the packed packages, then typechecks, builds and
 // serves the app, and checks that the head of its server HTML carries Gild UI's base styles and the
 // theme script, and, but in Next.js, the styles of a Button the script adds to its home page. A second
 // run of `init` must change nothing. With `--add <name>`, it then runs `add <name>` on that app, from
@@ -24,10 +26,15 @@
 // does; with `--init`, the server HTML of the home page must carry the element its module styled.
 //
 //   node scripts/smoke-create.mjs [--lang ts|js] [--pm npm|pnpm]
-//     [--framework vike|astro|react-router|next] [--layout standalone|workspace]
+//     [--framework vike|astro|react-router|next|vike-vue|vue-router|astro-vue]
+//     [--layout standalone|workspace]
 //     [--render isomorphic|spa|ssg] [--with <libraries>] [--sample-data] [--keep]
-//   node scripts/smoke-create.mjs --init [--framework next|vike|react-router] [--add <library>]
-//     [--pm npm|pnpm] [--keep]
+//   node scripts/smoke-create.mjs --init
+//     [--framework next|vike|react-router|vike-vue|vue-router|astro-vue]
+//     [--add <library>] [--pm npm|pnpm] [--keep]
+//
+// A Vue app (vike-vue, vue-router, astro-vue) installs Gild UI's Vue package, typechecks with vue-tsc, and carries its
+// styles in one `<style data-style>` element, which `extractPageStyles` writes.
 //
 // In a workspace, the app is apps/web, and its scripts run from the workspace's root.
 //
@@ -52,7 +59,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 // The React package an app depends on and imports from, whose React range `create` reads, and the
 // command line that runs `create`: built, never packed, since an app does not install it.
-const APP_PACKAGE = '@gild-ui/react'
+const REACT_PACKAGE = '@gild-ui/react'
+// The package a Vue app depends on and imports from.
+const VUE_PACKAGE = '@gild-ui/vue'
 const CLI_PACKAGE = '@gild-ui/cli'
 // The style registry of the Next.js App Router, which a Next.js app installs next to the React package.
 const NEXT_PACKAGE = '@gild-ui/next'
@@ -77,24 +86,30 @@ const { lang, pm, layout, render, with: libraries } = values
 const isInit = values.init
 // init is tried on an app of Next.js unless --framework names another.
 const framework = values.framework ?? (isInit ? 'next' : 'vike')
+// The frameworks of a Vue app, whose package is Gild UI's Vue package.
+const VUE_FRAMEWORKS = ['vike-vue', 'vue-router', 'astro-vue']
+const isVue = VUE_FRAMEWORKS.includes(framework)
+const APP_PACKAGE = isVue ? VUE_PACKAGE : REACT_PACKAGE
 const hasSampleData = values['sample-data']
 if (
   !['ts', 'js'].includes(lang) ||
   !['npm', 'pnpm'].includes(pm) ||
-  !['vike', 'astro', 'react-router', 'next'].includes(framework) ||
+  !['vike', 'astro', 'react-router', 'next', ...VUE_FRAMEWORKS].includes(framework) ||
   (isInit && framework === 'astro') ||
   !['standalone', 'workspace'].includes(layout) ||
   !['isomorphic', 'ssr', 'spa', 'ssg'].includes(render) ||
   (values.add !== undefined && !isInit)
 ) {
   console.error(
-    '--lang is ts or js, --pm is npm or pnpm, --framework is vike, astro, react-router or next (with --init: next, vike or react-router), --layout is standalone or workspace, --render is isomorphic, ssr, spa or ssg, and --add goes with --init.'
+    '--lang is ts or js, --pm is npm or pnpm, --framework is vike, astro, react-router, next, vike-vue, vue-router or astro-vue (with --init: next, vike, react-router, vike-vue, vue-router or astro-vue), --layout is standalone or workspace, --render is isomorphic, ssr, spa or ssg, and --add goes with --init.'
   )
   process.exit(1)
 }
 const isSpa = render === 'spa'
+// The element an SPA's shell mounts the app in: Vue's own name for it, or React's.
+const SPA_SHELL = isVue ? '<div id="app"></div>' : '<div id="root"></div>'
 const isWorkspace = layout === 'workspace'
-const isAstro = framework === 'astro'
+const isAstro = framework === 'astro' || framework === 'astro-vue'
 const isNext = framework === 'next'
 // React Router's root route renders the whole document, so React puts the styles in its head, as
 // `<style data-precedence>` elements, as it does for an Astro island.
@@ -113,8 +128,12 @@ const PAGES_DIR = (isAstro && !isServer) || isSpa ? 'dist' : 'dist/client'
 // In Next.js, the registry writes the base styles and the client components' classes in one
 // `<style data-umber>` element, and React writes the server components' classes as Astro's are.
 const STYLE_KEY = 'gild'
+// A Vue app's server writes one `<style data-style>` element, `extractPageStyles`'s: the base styles
+// (the root theme and the global rules, `body` among them) and the classes, in its CSS.
+const VUE_STYLES = `<style data-style="${STYLE_KEY}" data-options="[^"]*">[^<]*`
 /** The element that holds the base styles, by framework. */
 function baseStylesPattern() {
+  if (isVue) return new RegExp(`${VUE_STYLES}\\bbody\\{`)
   if (isAstro || isReactRouterInit) {
     return new RegExp(`<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-global-`)
   }
@@ -122,8 +141,9 @@ function baseStylesPattern() {
   return new RegExp(`<style data-umber="${STYLE_KEY}-global `)
 }
 const BASE_STYLES = baseStylesPattern()
-const COMPONENT_STYLES =
-  isAstro || isNext || isReactRouterInit
+const COMPONENT_STYLES = isVue
+  ? new RegExp(`${VUE_STYLES}\\.${STYLE_KEY}-(?!root-|global-)[A-Za-z0-9]`)
+  : isAstro || isNext || isReactRouterInit
     ? new RegExp(
         `<style data-precedence="${STYLE_KEY}" data-href="[^"]*${STYLE_KEY}-(?!root-|global-)[^" ]`
       )
@@ -330,7 +350,7 @@ async function startBuiltServer(appDir) {
 function checkHome(home) {
   check(home.status === 200, '/ answers 200')
   if (isSpa) {
-    check(home.html.includes('<div id="root"></div>'), "/ is the SPA's empty shell")
+    check(home.html.includes(SPA_SHELL), "/ is the SPA's empty shell")
     check(/<script[^>]* type="module"/.test(home.html), '/ loads the script that renders it')
     return
   }
@@ -338,7 +358,22 @@ function checkHome(home) {
   check(COMPONENT_STYLES.test(home.html), "/ carries its components' styles")
   check(home.html.includes(`>${APP}</h2>`), "/ has the starter's heading")
   const hasGreeting = /tanstack-query|swr|msw/.test(libraries)
-  if (isAstro) {
+  if (isAstro && isVue) {
+    // Astro + Vue renders its home page as one island, its counter and greeting in it.
+    if (render !== 'ssg') {
+      check(
+        /<astro-island[^>]*component-url="[^"]*\/Home\./.test(home.html),
+        '/ hydrates its home page as an island'
+      )
+      check(home.html.includes('Count: 0'), '/ has its counter, at 0')
+    }
+    if (hasGreeting) {
+      check(
+        home.html.includes('Asking the API for a greeting'),
+        '/ has the greeting, which the browser asks the API for'
+      )
+    }
+  } else if (isAstro) {
     // Astro's counter and greeting are islands that render in the browser only: the HTML holds
     // where each one goes.
     const island = (name) =>
@@ -406,7 +441,7 @@ async function checkServedPages(appDir) {
     if (isSpa) {
       // Every path answers with the shell, where the router shows the error page.
       check(
-        missing.status === 200 && missing.html.includes('<div id="root"></div>'),
+        missing.status === 200 && missing.html.includes(SPA_SHELL),
         "/no-such-page answers with the SPA's shell"
       )
     } else {
@@ -546,6 +581,42 @@ const INIT_APPS = {
     page: 'pages/index/+Page.tsx',
     after: '<h1>My Vike app</h1>',
   },
+  'vike-vue': {
+    fixture: 'vike-vue-app',
+    written: [
+      'theme/setup.ts',
+      'theme/Providers.vue',
+      'theme/plugins.ts',
+      'pages/+onCreateGlobalContext.ts',
+      'pages/+headHtmlEnd.ts',
+      'pages/+onCreateApp.ts',
+    ],
+    text: 'My Vike app',
+    page: 'pages/index/+Page.vue',
+    after: '<h1>My Vike app</h1>',
+  },
+  // Astro with Vue: init writes no part of a page, so the script adds one, a Button inside the
+  // providers, and init writes no theme script into the app's own page.
+  'astro-vue': {
+    fixture: 'astro-vue-app',
+    written: [
+      'src/theme/setup.ts',
+      'src/theme/Providers.vue',
+      'src/vueApp.ts',
+      'src/middleware.ts',
+    ],
+    text: '<h1>Astro</h1>',
+    part: true,
+    hasNoThemeScript: true,
+  },
+  // An SPA: its server HTML is the shell, so the checks are the build's and the shell's.
+  'vue-router': {
+    fixture: 'vue-app',
+    written: ['src/theme/setup.ts', 'src/theme/Providers.vue', 'src/theme/plugins.ts'],
+    page: 'src/views/HomeView.vue',
+    after: '<h1>You did it!</h1>',
+    isSpa: true,
+  },
   'react-router': {
     fixture: 'react-router-app',
     written: ['app/theme/setup.ts', 'app/theme/Providers.ts'],
@@ -560,10 +631,39 @@ function addButton(appDir, { page, after }) {
   const path = join(appDir, page)
   const source = readFileSync(path, 'utf8')
   if (!source.includes(after)) throw new Error(`${page} has no ${after}`)
-  writeFileSync(
-    path,
-    `import { Button } from '@gild-ui/react/Button'\n${source.replace(after, `${after}\n<Button>Gild UI</Button>`)}`
-  )
+  const withButton = source.replace(after, `${after}\n<Button>Gild UI</Button>`)
+  // A Vue component imports it in its <script setup>.
+  const script = /<script\b[^>]*\bsetup\b[^>]*>\n/
+  const importLine = `import { Button } from '${APP_PACKAGE}/Button'\n`
+  if (!isVue) writeFileSync(path, `${importLine}${withButton}`)
+  else if (script.test(withButton))
+    writeFileSync(path, withButton.replace(script, `$&${importLine}`))
+  else writeFileSync(path, `<script setup lang="ts">\n${importLine}</script>\n\n${withButton}`)
+}
+
+// The part of a page the script adds to an Astro app of Vue: Gild UI's Button, inside the providers.
+const VUE_PART = `<script setup lang="ts">
+import { Button } from '${VUE_PACKAGE}/Button'
+import Providers from '../theme/Providers.vue'
+</script>
+
+<template>
+  <Providers>
+    <Button>Gild UI</Button>
+  </Providers>
+</template>
+`
+
+/** Adds a Vue part of Gild UI to the home page of an Astro app, after its heading. */
+function addVuePart(appDir) {
+  mkdirSync(join(appDir, 'src/components'), { recursive: true })
+  writeFileSync(join(appDir, 'src/components/GildPart.vue'), VUE_PART, { flag: 'wx' })
+  const page = join(appDir, 'src/pages/index.astro')
+  const source = readFileSync(page, 'utf8')
+  const withPart = source
+    .replace('---\n', "---\nimport GildPart from '../components/GildPart.vue'\n")
+    .replace('<h1>Astro</h1>', '<h1>Astro</h1>\n\t\t<GildPart />')
+  writeFileSync(page, withPart)
 }
 
 /**
@@ -604,7 +704,10 @@ async function startInitServer(appDir) {
 
 // What `add` writes in each app of INIT_APPS, by library: the files the smoke rows check.
 const ADD_FILES = {
-  'tanstack-query': { files: ['data/queryClient.ts'], provider: 'QueryClientProvider' },
+  'tanstack-query': isVue
+    ? { files: ['data/queryClient.ts'], plugin: 'VueQueryPlugin' }
+    : { files: ['data/queryClient.ts'], provider: 'QueryClientProvider' },
+  pinia: { files: ['state/counter.ts'], plugin: 'createPinia' },
   'redux-toolkit': { files: ['state/store.ts'], provider: 'StoreProvider' },
   zustand: { files: ['state/counter.ts'] },
 }
@@ -625,6 +728,10 @@ async function smokeAdd(cli, io, app, library) {
   if (expected.provider) {
     const providers = readFileSync(join(appDir, codeFolder, 'theme/Providers.ts'), 'utf8')
     check(providers.includes(expected.provider), `add put ${expected.provider} in Providers`)
+  }
+  if (expected.plugin) {
+    const plugins = readFileSync(join(appDir, codeFolder, 'theme/plugins.ts'), 'utf8')
+    check(plugins.includes(expected.plugin), `add put ${expected.plugin} in the plugins module`)
   }
   let againOutput = ''
   const again = { ...io, write: (text) => (againOutput += text) }
@@ -710,10 +817,11 @@ async function smokeInit(cli, tarballs, designSystem) {
   if (values.add) await smokeAdd(cli, io, app, values.add)
 
   if (app.page) addButton(appDir, app)
+  if (app.part) addVuePart(appDir)
   if (framework === 'react-router') addLoadTimeStyles(join(appDir, app.page), app.after)
   // next build typechecks the app, which has no script of its own for it.
   if (framework === 'react-router') run(pm, ['run', 'typecheck'], appDir)
-  if (framework === 'vike') {
+  if (framework === 'vike' || framework === 'vike-vue') {
     run(
       pm,
       pm === 'npm' ? ['exec', '--no', '--', 'tsc', '--noEmit'] : ['exec', 'tsc', '--noEmit'],
@@ -737,9 +845,16 @@ async function smokeInit(cli, tarballs, designSystem) {
     const head = isNext ? html : html.slice(0, html.indexOf('</head>'))
     const where = isNext ? '' : ' in its head'
     check(response.status === 200, '/ answers 200')
+    if (app.isSpa) {
+      check(html.includes(SPA_SHELL), "/ is the SPA's shell, which the browser renders")
+      check(/<script[^>]* type="module"/.test(html), '/ loads the script that renders it')
+      return
+    }
     check(BASE_STYLES.test(head), `/ carries the page's base styles${where}`)
-    check(THEME_SCRIPT.test(head), `/ carries the script of the stored theme${where}`)
-    if (app.page) {
+    if (!app.hasNoThemeScript) {
+      check(THEME_SCRIPT.test(head), `/ carries the script of the stored theme${where}`)
+    }
+    if (app.page || app.part) {
       check(COMPONENT_STYLES.test(head), `/ carries the Button's styles${where}`)
       check(html.includes('>Gild UI</'), '/ has the Button')
     }
@@ -769,7 +884,7 @@ try {
   const cli = await import(
     pathToFileURL(join(packages.get(CLI_PACKAGE).dir, 'dist/index.mjs')).href
   )
-  const { name, peerDependencies } = packages.get(APP_PACKAGE).manifest
+  const { name, peerDependencies } = packages.get(REACT_PACKAGE).manifest
   const designSystem = { name, peerDependencies }
   await (isInit ? smokeInit : smokeCreate)(cli, tarballs, designSystem)
   isPassed = true

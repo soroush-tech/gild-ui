@@ -706,6 +706,216 @@ describe('planInit for an app of Vike', () => {
   })
 })
 
+describe('planInit for an app of vike-vue', () => {
+  const CONFIG = "import vikeVue from 'vike-vue/config'\n\nexport default { extends: [vikeVue] }\n"
+  const vikeVue = (
+    overrides: Partial<InitFacts> = {},
+    files: Record<string, string> = { 'pages/+config.ts': CONFIG }
+  ) =>
+    createFacts(
+      {
+        hasSrcFolder: false,
+        root: undefined,
+        rootCandidates: [],
+        packageManager: { name: 'npm', isYarnBerry: false },
+        vike: {
+          packageJson: { dependencies: { vike: '0.5.1', 'vike-vue': '0.9.18', vue: '3.5.48' } },
+          files: Object.keys(files),
+          hasVikeReact: false,
+          hasVikeVue: true,
+        },
+        ...overrides,
+      },
+      files
+    )
+
+  it('writes the Vue theme files, +onCreateGlobalContext and the renderer, and installs the Vue package', () => {
+    const plan = planInit(vikeVue())
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'theme/themes.ts',
+      'theme/Providers.vue',
+      'theme/setup.ts',
+      'theme/plugins.ts',
+      'pages/+onCreateGlobalContext.ts',
+      'pages/+Layout.vue',
+      'pages/+headHtmlEnd.ts',
+      'pages/+onCreateApp.ts',
+    ])
+    expect(plan.creates[0].content).toContain("import type { ThemeComponents } from '@gild-ui/vue'")
+    expect(plan.creates[1].content).toContain("import themes from './themes'")
+    expect(plan.creates[2].content).toContain("import { configure } from '@gild-ui/vue/engine'")
+    expect(plan.manual).toEqual([])
+    expect(plan.install?.args).toEqual([
+      'install',
+      '@gild-ui/vue@^0.1.0',
+      '@gild-ui/core@^0.1.0',
+      '--ignore-scripts',
+    ])
+  })
+
+  it('has nothing to write on a second run, and installs nothing the app has', () => {
+    const first = planInit(vikeVue())
+    const files = Object.fromEntries([
+      ['pages/+config.ts', CONFIG],
+      ...first.creates.map((file) => [file.path, file.content]),
+    ])
+    expect(isPlanEmpty(planInit(vikeVue({ hasDesignSystem: true }, files)))).toBe(true)
+  })
+
+  it("skips a plugins module of the app's own, and then leaves the renderer to the developer", () => {
+    const plan = planInit(
+      vikeVue({}, { 'pages/+config.ts': CONFIG, 'theme/plugins.ts': 'export {}\n' })
+    )
+    expect(plan.skips).toEqual([
+      { path: 'theme/plugins.ts', reason: 'exists, and init did not write it' },
+    ])
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'theme/themes.ts',
+      'theme/Providers.vue',
+      'theme/setup.ts',
+    ])
+    expect(plan.manual).toEqual(['Set up the theme by hand: https://gild-ui.soroush.design/vue/'])
+  })
+
+  it('writes JavaScript in src/theme of an app with src', () => {
+    const plan = planInit(
+      vikeVue({ isTypeScript: false, hasSrcFolder: true }, { 'src/pages/+config.js': CONFIG })
+    )
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.js',
+      'src/theme/Providers.vue',
+      'src/theme/setup.js',
+      'src/theme/plugins.js',
+      'src/pages/+onCreateGlobalContext.js',
+      'src/pages/+Layout.vue',
+      'src/pages/+headHtmlEnd.js',
+      'src/pages/+onCreateApp.js',
+    ])
+  })
+
+  it('prints the lines of a +onCreateGlobalContext it cannot edit', () => {
+    const hook = 'export function onCreateGlobalContext() {}\n'
+    const plan = planInit(
+      vikeVue({}, { 'pages/+config.ts': CONFIG, 'pages/+onCreateGlobalContext.server.ts': hook })
+    )
+    expect(plan.manual).toEqual([
+      expect.stringMatching(/^The engine is configured once for the whole program/),
+    ])
+  })
+
+  it('renders without wiring a setup module it did not write', () => {
+    const plan = planInit(
+      vikeVue({}, { 'pages/+config.ts': CONFIG, 'theme/setup.ts': 'export function setup() {}\n' })
+    )
+    expect(plan.creates.map((file) => file.path)).not.toContain('pages/+onCreateGlobalContext.ts')
+    expect(plan.creates.map((file) => file.path)).toContain('pages/+headHtmlEnd.ts')
+  })
+})
+
+describe('planInit for a Vue app rendered in the browser', () => {
+  const MAIN =
+    "import { createApp } from 'vue'\nimport App from './App.vue'\ncreateApp(App).mount('#app')\n"
+  const vueSpa = (overrides: Partial<InitFacts> = {}, files: Record<string, string> = {}) => {
+    const all = {
+      'src/main.ts': MAIN,
+      'src/App.vue': '<template>\n  <p />\n</template>\n',
+      ...files,
+    }
+    return createFacts(
+      {
+        root: undefined,
+        rootCandidates: [],
+        vueSpa: { packageJson: { dependencies: { vue: '^3.5.0' } }, files: Object.keys(all) },
+        ...overrides,
+      },
+      all
+    )
+  }
+
+  it('writes the Vue theme files in src/theme, edits the entry and the root component, and installs', () => {
+    const plan = planInit(vueSpa())
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/Providers.vue',
+      'src/theme/setup.ts',
+      'src/theme/plugins.ts',
+    ])
+    expect(plan.edits.map((edit) => edit.path)).toEqual(['src/main.ts', 'src/App.vue'])
+    expect(plan.install?.args[1]).toBe('@gild-ui/vue@^0.1.0')
+    // With no src, in theme/; with the Vue package, no install.
+    const flat = planInit(vueSpa({ hasSrcFolder: false, hasDesignSystem: true }))
+    expect(flat.creates[0].path).toBe('theme/themes.ts')
+    expect(flat.install).toBeUndefined()
+    // A setup module of the app's own is not imported.
+    const own = planInit(vueSpa({}, { 'src/theme/setup.ts': 'export function setup() {}\n' }))
+    expect(own.edits[0].after).not.toContain('theme/setup')
+  })
+
+  it("leaves the entry to the developer when the plugins module is not init's", () => {
+    const plan = planInit(vueSpa({}, { 'src/theme/plugins.ts': 'export {}\n' }))
+    expect(plan.edits).toEqual([])
+    expect(plan.manual).toEqual(['Set up the theme by hand: https://gild-ui.soroush.design/vue/'])
+  })
+})
+
+describe('planInit for an Astro app of Vue parts', () => {
+  const CONFIG =
+    "import vue from '@astrojs/vue'\nexport default defineConfig({\n  integrations: [vue()],\n})\n"
+  const astroVue = (overrides: Partial<InitFacts> = {}, files: Record<string, string> = {}) => {
+    const all = { 'astro.config.mjs': CONFIG, ...files }
+    return createFacts(
+      {
+        root: undefined,
+        rootCandidates: [],
+        astroVue: {
+          packageJson: {
+            dependencies: { astro: '^7.0.0', '@astrojs/vue': '^7.0.0', vue: '^3.5.0' },
+          },
+          files: Object.keys(all),
+        },
+        ...overrides,
+      },
+      all
+    )
+  }
+
+  it('writes the theme, the entry and the middleware, edits the config once for both changes, and says to wrap each part', () => {
+    const plan = planInit(astroVue())
+    expect(plan.creates.map((file) => file.path)).toEqual([
+      'src/theme/themes.ts',
+      'src/theme/Providers.vue',
+      'src/theme/setup.ts',
+      'src/theme/plugins.ts',
+      'src/vueApp.ts',
+      'src/middleware.ts',
+    ])
+    expect(plan.edits).toHaveLength(1)
+    expect(plan.edits[0].after).toContain(
+      "integrations: [setupEngine(), vue({ appEntrypoint: '/src/vueApp' })]"
+    )
+    expect(plan.manual).toEqual([
+      expect.stringContaining('Each Vue part of a page is an app of its own'),
+    ])
+    expect(plan.install?.args[1]).toBe('@gild-ui/vue@^0.1.0')
+  })
+
+  it('names the entry in a config whose setup is wired, with no setup it did not write, and no config', () => {
+    const wired = planInit(astroVue({}, { 'src/theme/setup.ts': 'export function setup() {}\n' }))
+    expect(wired.edits[0].after).toContain("vue({ appEntrypoint: '/src/vueApp' })")
+    expect(wired.edits[0].after).not.toContain('setupEngine')
+    const facts = astroVue()
+    const noConfig = planInit({ ...facts, astroVue: { ...facts.astroVue!, files: [] } })
+    expect(noConfig.manual).toEqual(
+      expect.arrayContaining([expect.stringContaining('init found no astro.config')])
+    )
+    const done = planInit(
+      astroVue({ hasDesignSystem: true }, { 'src/theme/plugins.ts': 'export {}\n' })
+    )
+    expect(done.manual).toEqual(['Set up the theme by hand: https://gild-ui.soroush.design/vue/'])
+    expect(done.install).toBeUndefined()
+  })
+})
+
 describe('planInit for an app of React Router in framework mode', () => {
   const ROOT = `import { Outlet, Scripts } from 'react-router'
 

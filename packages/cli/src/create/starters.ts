@@ -1,9 +1,12 @@
 import type { Scheme } from '../templates/templates'
-import type { Library } from './libraries'
+import type { Library, Ui } from './libraries'
 import { astroStarter } from './astro/astro'
 import { nextStarter } from './next/next'
 import { reactRouterStarter } from './react-router/react-router'
 import { vikeStarter } from './vike/vike'
+import { vikeVueStarter } from './vike-vue/vikeVue'
+import { vueRouterStarter } from './vue-router/vueRouter'
+import { astroVueStarter } from './astro-vue/astroVue'
 
 /**
  * How the app's pages are rendered: `isomorphic`, prerendered to HTML at build time and then
@@ -49,6 +52,8 @@ export interface Starter {
   title: string
   /** What the framework question says of it. */
   label: string
+  /** The components its pages are written in. */
+  ui: Ui
   /** The renderings it writes, in the order create offers them. */
   renderings: readonly Rendering[]
   /** Whether it adds the libraries create offers. */
@@ -56,10 +61,16 @@ export interface Starter {
   createFiles: (facts: StarterFacts) => StarterFile[]
 }
 
-/** The starters, by the name `--framework` takes. The first is the default. */
+/**
+ * The starters, by the name `--framework` takes: the React ones, then the Vue ones. The first is the
+ * default, and the first of a UI is the default of `--ui`.
+ */
 export const STARTERS: Readonly<Record<string, Starter>> = {
   vike: vikeStarter,
   astro: astroStarter,
   'react-router': reactRouterStarter,
   next: nextStarter,
+  'vike-vue': vikeVueStarter,
+  'vue-router': vueRouterStarter,
+  'astro-vue': astroVueStarter,
 }

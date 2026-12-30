@@ -1,9 +1,17 @@
-import { APP_PACKAGE, HYBRID_PACKAGE } from '../designSystemPackage'
+import { APP_PACKAGE, HYBRID_PACKAGE, VUE_PACKAGE } from '../designSystemPackage'
 import { existsSync, realpathSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { applyPlans, type ApplyError } from '../apply/applyPlan'
 import { nodeFileSystem, type FileSystem } from '../apply/fileSystem'
-import { GROUP_JOBS, LIBRARIES, LIBRARY_NAMES, type Library } from '../create/libraries'
+import {
+  findUiConflict,
+  getLibraryTitle,
+  GROUP_JOBS,
+  LIBRARIES,
+  LIBRARY_NAMES,
+  type Library,
+  type Ui,
+} from '../create/libraries'
 import { getLibraryPackages } from '../create/versions'
 import {
   detectPackageManager,
@@ -53,17 +61,28 @@ export interface AddReport {
 
 const BIN = 'npx @gild-ui/cli'
 
-/** The name a sentence calls a library by: its label, up to the colon. */
-const getTitle = (library: Library) =>
-  LIBRARIES.find(({ name }) => name === library)!.label.split(':')[0]
+const getTitle = getLibraryTitle
 
-/** The libraries add takes, one a line, with what each does. */
+/** What the list of libraries says of a library of one UI only. */
+const UI_NOTES: Readonly<Record<Ui, string>> = { react: ' (React)', vue: ' (Vue)' }
+
+/** The libraries add takes, one a line, with what each does, and the UI of those of one only. */
 export const formatLibraries = () =>
-  LIBRARIES.map(({ name, label }) => `  ${name.padEnd(16)} ${label}\n`).join('')
+  LIBRARIES.map(({ name, label, uis }) => {
+    const note = uis.length === 1 ? UI_NOTES[uis[0]] : ''
+    return `  ${name.padEnd(16)} ${label}${note}\n`
+  }).join('')
 
-/** Whether the app depends on Gild UI: the React package, or the one of the web and React Native. */
+/**
+ * Whether the app depends on Gild UI: the React package, the one of the web and React Native, or
+ * the Vue package.
+ */
 const hasGildUi = (packageJson: PackageJson) =>
-  Boolean(getDependency(packageJson, APP_PACKAGE) ?? getDependency(packageJson, HYBRID_PACKAGE))
+  [APP_PACKAGE, HYBRID_PACKAGE, VUE_PACKAGE].some((name) => getDependency(packageJson, name))
+
+/** The UI of an app on Gild UI: Vue when it has the Vue package, else React. */
+export const getAppUi = (packageJson: PackageJson): Ui =>
+  getDependency(packageJson, VUE_PACKAGE) ? 'vue' : 'react'
 
 interface App {
   root: string
@@ -100,6 +119,9 @@ function findRefusal(library: Library, { packageJson }: App): string | undefined
   if (!hasGildUi(packageJson)) {
     return `add found no Gild UI in ${appName} (${APP_PACKAGE} in its package.json). Set Gild UI up first, then add the library: ${BIN} init`
   }
+  const ui = getAppUi(packageJson)
+  const uiConflict = findUiConflict([library], ui, appName)
+  if (uiConflict) return `${uiConflict} add changes nothing.`
   const recipe = RECIPES[library]
   const title = getTitle(library)
   if (recipe.needsVite && !getDependency(packageJson, 'vite')) {
@@ -114,17 +136,21 @@ function findRefusal(library: Library, { packageJson }: App): string | undefined
     ({ name, group: otherGroup }) =>
       otherGroup === group &&
       name !== library &&
-      getDependency(packageJson, getLibraryPackages([name]).dependencies[0])
+      getDependency(packageJson, getLibraryPackages([name], ui).dependencies[0])
   )
   return other
     ? `${getTitle(other.name)} and ${title} both ${GROUP_JOBS[group]}, and ${appName} has ${getTitle(other.name)}: an app takes one of them, so add changes nothing.`
     : undefined
 }
 
-/** init's Providers in the app, by its path from its root: the nearest to the root when there are more. */
-function findProviders(root: string, files: readonly string[]): string | undefined {
+/**
+ * init's file of `name` in the app's theme folder (`Providers`, `plugins`), by its path from its root:
+ * the nearest to the root when there are more.
+ */
+function findThemeFile(root: string, files: readonly string[], name: string): string | undefined {
+  const pattern = new RegExp(String.raw`(?:^|\/)theme\/${name}\.[cm]?[jt]s$`)
   return files
-    .filter((path) => /(?:^|\/)theme\/Providers\.[cm]?[jt]s$/.test(path))
+    .filter((path) => pattern.test(path))
     .filter((path) => isSetUpByInit(readText(join(root, path))!))
     .sort((a, b) => a.length - b.length)[0]
 }
@@ -132,7 +158,9 @@ function findProviders(root: string, files: readonly string[]): string | undefin
 /** What add reads of the app for `library`. */
 function collectFacts(library: Library, { root, packageJson }: App): AddFacts {
   const files = listAppFiles(root)
-  const providersPath = findProviders(root, files)
+  const ui = getAppUi(packageJson)
+  // A Vue app takes a library's plugin in init's plugins module, not in Providers.
+  const providersPath = findThemeFile(root, files, ui === 'vue' ? 'plugins' : 'Providers')
   const fallbackFolder = existsSync(join(root, 'src'))
     ? 'src/'
     : isReactRouterApp(packageJson)
@@ -140,6 +168,7 @@ function collectFacts(library: Library, { root, packageJson }: App): AddFacts {
       : ''
   return {
     library,
+    ui,
     isTypeScript: existsSync(join(root, 'tsconfig.json')),
     codeFolder: providersPath ? findCodeFolder(providersPath) : fallbackFolder,
     providersPath,

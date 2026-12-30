@@ -1,4 +1,4 @@
-import { APP_PACKAGE, CORE_PACKAGE, HYBRID_PACKAGE } from '../designSystemPackage'
+import { APP_PACKAGE, CORE_PACKAGE, HYBRID_PACKAGE, VUE_PACKAGE } from '../designSystemPackage'
 
 /** The first line of every file init writes: a second run finds its own files by it. */
 export const MARKER = '// Set up by Gild UI (@gild-ui/cli init).'
@@ -16,9 +16,12 @@ const FORMER_MARKERS = [
   '// Set up by @soroush.tech/design-system init.',
 ]
 
+/** The first line of a Vue component init writes: the marker, in the comment of a template. */
+export const VUE_MARKER = `<!-- ${MARKER.slice('// '.length)}`
+
 /** Whether a file starts with the line init writes, under the current name or a former one. */
 export function isSetUpByInit(content: string): boolean {
-  return [MARKER, ...FORMER_MARKERS].some((marker) => content.startsWith(marker))
+  return [MARKER, VUE_MARKER, ...FORMER_MARKERS].some((marker) => content.startsWith(marker))
 }
 
 /**
@@ -163,12 +166,15 @@ export function createSetupSource({
   themesImport,
   themes = { name: 'themes', isDefault: true },
   theme,
+  appPackage = APP_PACKAGE,
 }: {
   isTypeScript: boolean
   lead?: string
   themesImport: string
   themes?: { name: string; isDefault: boolean }
   theme: string
+  /** The package whose engine it configures: the React package, or the Vue one. */
+  appPackage?: string
 }): string {
   const binding = themes.isDefault ? themes.name : `{ ${themes.name} }`
   return `${lead} Configures the engine once for the whole program.
@@ -176,7 +182,7 @@ export function createSetupSource({
 // browser hydrates, is the theme the app starts in. Importing this module configures the engine,
 // so every entry of the app imports it first, before any module that styles; the same call again
 // does nothing.
-import { configure } from '${APP_PACKAGE}/engine'
+import { configure } from '${appPackage}/engine'
 import ${binding} from '${themesImport}'
 
 export function setup()${isTypeScript ? ': void' : ''} {
@@ -280,4 +286,118 @@ export function setup()${isTypeScript ? ': void' : ''} {
 
 setup()
 `
+}
+
+/**
+ * The providers of a Vue app, a component its layout renders the pages inside: every theme of the
+ * app, `scheme` until `useSwitchTheme` chooses one, and the page's base styles from the theme. The
+ * Vue package has no base styles of its own yet (the React package's `globalStyles`), so the
+ * component writes them, with `Global`.
+ */
+export function createVueProvidersSource({
+  isTypeScript,
+  scheme,
+  themesImport,
+}: {
+  isTypeScript: boolean
+  scheme: Scheme
+  themesImport: string
+}): string {
+  const names = isTypeScript ? 'Global, ThemeProvider, type StyleTheme' : 'Global, ThemeProvider'
+  return `${VUE_MARKER} The app's pages render inside Providers. -->
+<script setup${isTypeScript ? ' lang="ts"' : ''}>
+import { ${names} } from '${VUE_PACKAGE}'
+import themes from '${themesImport}'
+
+// The page's base styles, from the theme it shows: the font, the colors and the scheme of the page,
+// which the components inherit. A Global of the app's own after this one wins.
+const page = (theme${isTypeScript ? ': StyleTheme' : ''}) => ({
+  '*, *::before, *::after': { boxSizing: 'border-box' },
+  'html, body': { margin: 0, padding: 0 },
+  html: { colorScheme: theme.colorScheme, fontFamily: theme.fonts.body },
+  body: { background: theme.background.primary, color: theme.text.initial },
+})
+</script>
+
+<!--
+  Gives every component its theme, and draws the page's base styles. Every theme is on the page:
+  useSwitchTheme() chooses one, and the browser keeps the choice; until then the page shows
+  default-theme.
+-->
+<template>
+  <ThemeProvider :themes="themes" default-theme="${scheme}">
+    <Global :styles="page" />
+    <slot />
+  </ThemeProvider>
+</template>
+`
+}
+
+/** A Vue plugin a library installs on the app: `use` once its imports are in. */
+export interface VuePlugin {
+  /** The package it comes from: a plugins module that imports it has it already. */
+  package: string
+  /** The import of the plugin itself. */
+  importLine: string
+  /** What its use reads from a file of the app: its names, and the file, from the code folder. */
+  local?: { names: string; module: string }
+  /** The line that installs it on `app`. */
+  use: string
+}
+
+/**
+ * The module that installs the Vue plugins of the app on each Vue app it creates (on a server, one
+ * for each page; in the browser, one): the entry of each framework calls `installPlugins(app)`, and
+ * `add` puts a library's `app.use(...)` here, above `return app`. `plugins` are the ones it starts
+ * with, each with the specifier of what it reads.
+ */
+export function createVuePluginsSource({
+  isTypeScript,
+  plugins = [],
+}: {
+  isTypeScript: boolean
+  plugins?: readonly { plugin: VuePlugin; specifier: string }[]
+}): string {
+  const imports = plugins.flatMap(({ plugin, specifier }) => getVuePluginImports(plugin, specifier))
+  const uses = plugins.map(({ plugin }) => `  ${plugin.use}\n`).join('')
+  return `${MARKER} The Vue plugins of the app.
+${isTypeScript ? "import type { App } from 'vue'\n" : ''}${imports.map((line) => `${line}\n`).join('')}
+/**
+ * Installs the app's Vue plugins on each app it creates: on a server, one for each page, and one in
+ * the browser. A library's goes here, app.use(plugin), one a line: npx @gild-ui/cli add writes it.
+ */
+export function installPlugins(app${isTypeScript ? ': App): App' : ')'} {
+${uses}  return app
+}
+`
+}
+
+/** The imports of `plugin`, its own and that of what it reads from `specifier`, one a line. */
+export const getVuePluginImports = (plugin: VuePlugin, specifier: string): string[] => [
+  plugin.importLine,
+  ...(plugin.local ? [`import ${plugin.local.names} from '${specifier}'`] : []),
+]
+
+const IMPORT_LINE = /^import .+ from ['"][^'"]+['"]$/
+
+/**
+ * The plugins module with `plugin` installed above its `return app`, importing what it reads from
+ * `specifier`; or `undefined` when the module is not init's, in its standard shape: one
+ * `return app` line.
+ */
+export function addVuePlugin(
+  source: string,
+  plugin: VuePlugin,
+  specifier: string
+): string | undefined {
+  const lines = source.split('\n')
+  const returns = lines.flatMap((line, index) => (line.trim() === 'return app' ? [index] : []))
+  if (!isSetUpByInit(source) || returns.length !== 1) return undefined
+  const [returnLine] = returns
+  const indent = lines[returnLine].slice(0, lines[returnLine].indexOf('return'))
+  lines.splice(returnLine, 0, `${indent}${plugin.use}`)
+  // The imports go after the last one, or after the first line, when the module has none.
+  const lastImport = lines.findLastIndex((line) => IMPORT_LINE.test(line))
+  lines.splice(lastImport === -1 ? 1 : lastImport + 1, 0, ...getVuePluginImports(plugin, specifier))
+  return lines.join('\n')
 }

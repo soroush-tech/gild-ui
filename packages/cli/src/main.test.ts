@@ -181,7 +181,19 @@ describe('main', () => {
     expect(await runMain('create', '--with', 'msw,redux')).toMatchObject({
       code: 1,
       output:
-        '--with takes tanstack-query, swr, msw, zustand, jotai, redux-toolkit, react-hook-form, not redux.\n',
+        '--with takes tanstack-query, swr, msw, zustand, jotai, redux-toolkit, pinia, react-hook-form, vee-validate, not redux.\n',
+    })
+  })
+
+  it('takes a UI, and refuses one create does not know', async () => {
+    await runMain('create', '--ui', 'vue')
+    expect(runCreate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ui: 'vue' }),
+      expect.anything()
+    )
+    expect(await runMain('create', '--ui', 'svelte')).toMatchObject({
+      code: 1,
+      output: '--ui is react or vue, not svelte.\n',
     })
   })
 

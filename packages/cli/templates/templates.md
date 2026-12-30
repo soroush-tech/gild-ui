@@ -20,7 +20,7 @@ markers are applied is not written, so a whole file can sit inside one `@if`.
 
 `add/ts/<library>/` holds what `add <name>` writes into an app that exists: no layers, one folder per
 library. A file under its `src/` goes in the app's code folder (the one that holds init's `theme/`),
-any other, as `_env`, in the app's root. Its markers read `ts` or `js`, `next` (an app of Next.js)
+any other, as `_env`, in the app's root. Its markers read `ts` or `js`, `react` or `vue` (the app's UI), `next` (an app of Next.js)
 and `vitest` (an app that tests with Vitest), and `__CODE__` is the code folder (`src/`, or none).
 
 ## Markers
@@ -39,7 +39,10 @@ import { useState } from 'react'
 ```
 
 - In JSX and in an `.astro` page: `{/* @if msw */}` ... `{/* @endif */}`. In Markdown:
-  `<!-- @if msw -->`.
+  `<!-- @if msw -->`. In a Vue component, `// @if` in its `<script>` and `<!-- @if -->` in its
+  `<template>` or around a whole block (a file left empty is not written).
+- A Vue component's props are declared twice when typed: `defineProps<...>()` in `// @if ts`, and the
+  runtime form in `// @else`, since taking the types out of the first leaves no props.
 - A condition holds names, `!`, `&&`, `||` and parentheses. The names are the app's rendering
   (`isomorphic`, `ssr`, `spa`, `ssg`), its libraries (`tanstack-query`, `msw`, ...),
   `sample-data`, and `ts` or `js`.
@@ -73,7 +76,8 @@ quotes) and `__SCHEME__` (`light` or `dark`). A path a text names is written as 
 
 The package's build, and its tests' setup, make `<framework>/js/` from `<framework>/ts/`
 (`scripts/gen-templates.mjs`): it takes the types out of each
-`.ts` and `.tsx` file and of an `.astro` file's frontmatter (`ts-blank-space`), drops a line that
+`.ts` and `.tsx` file, of an `.astro` file's frontmatter and of each `<script lang="ts">` of a `.vue`
+file, which loses its `lang` (`ts-blank-space`), drops a line that
 held only types, turns the paths a text names and the file names to `.js` and `.jsx`, leaves out
 `tsconfig.json` and `.d.ts` files, and formats the result. `pnpm build` runs it before the code is
 built, so the published package holds both languages, and so do the tests, in their global setup.
