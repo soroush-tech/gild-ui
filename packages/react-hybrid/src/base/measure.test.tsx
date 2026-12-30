@@ -1,11 +1,11 @@
 import { act, render, screen } from '@testing-library/react'
-import { useRef, type ComponentType } from 'react'
+import { useRef } from 'react'
 import { overlay } from '#root/test/overlay'
 import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import { BaseView, measureInWindow, usePageScroll, type WindowMeasure } from '.'
 
-const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
+const Box = styled(BaseView)()
 
 /** A box whose element a test measures through `measure`. */
 function Measured({ onMeasure }: { onMeasure: (measure: WindowMeasure) => void }) {

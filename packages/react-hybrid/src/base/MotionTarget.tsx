@@ -1,5 +1,5 @@
 import { cloneElement, useCallback, type ReactElement, type Ref } from 'react'
-import { apply } from 'umber-style/react'
+import { apply } from '@umber-style/react'
 import { css } from '../engine/styleEngine'
 import type { Base } from './types'
 import type { MotionTargetProps } from './MotionTarget.types'

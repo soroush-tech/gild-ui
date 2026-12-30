@@ -46,7 +46,7 @@ export {
   whenScheme,
   withStyle,
   withTheme,
-} from 'umber-style/react-hybrid'
+} from '@umber-style/react-hybrid'
 export type {
   CachePlugin,
   SharedAnyStyleInput,
@@ -67,7 +67,7 @@ export type {
   SheetStyleProp,
   StyledOptions,
   UmberCache,
-} from 'umber-style/react-hybrid'
+} from '@umber-style/react-hybrid'
 
 /**
  * The theme a style function is given (`styled`, `StyleSheet.create`, `keyframes`, `Global`): the app's
@@ -82,4 +82,4 @@ export type StyleTheme = HybridTheme
 // `../style/styled`, is the one caller), `StyleSheet` makes sheets of named styles, `keyframes` registers
 // an animation and returns its name, for the `web` part of a style, and `Global` writes global styles
 // while it is rendered, on the web, and renders nothing on a phone.
-export { Global, keyframes, StyleSheet, styled } from 'umber-style/react-hybrid'
+export { Global, keyframes, StyleSheet, styled } from '@umber-style/react-hybrid'

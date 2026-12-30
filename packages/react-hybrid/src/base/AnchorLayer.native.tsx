@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { View } from 'react-native'
-import { styled } from 'umber-style/react-native'
+import { styled } from '@umber-style/react-native'
 import type { AnchorLayerComponent } from './anchoredLayout.types'
 
 // Over the whole of where it is, taking no touch of its own: what is in it does. Not collapsed away

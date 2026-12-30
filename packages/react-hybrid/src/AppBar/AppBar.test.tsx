@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'
@@ -10,7 +9,7 @@ import { AppBar } from '.'
 const { faint } = StyleSheet.create({ faint: { opacity: 0.5 } })
 
 // A text with no size of its own, which takes the bar's.
-const Label = styled(BaseText)() as unknown as ComponentType<Record<string, unknown>>
+const Label = styled(BaseText)()
 
 /** The element whose style holds the size of a text: the bar on the web, which its text inherits; the text on a phone. */
 const textSizeOf = (bar: string, text: string) =>

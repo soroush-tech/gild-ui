@@ -1,5 +1,4 @@
 import { act, render } from '@testing-library/react'
-import type { ComponentType } from 'react'
 import { installPopover } from '@gild-ui/shared/dom/installPopover'
 import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
@@ -7,7 +6,7 @@ import { BaseView } from '.'
 import { panelToggleProps, usePopoverPanel } from './popoverPanel'
 import type { PopoverPanelBinding } from './popoverPanel.types'
 
-const Panel = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
+const Panel = styled(BaseView)()
 
 // What the hook gave on each render, the last at the end.
 const seen: PopoverPanelBinding[] = []

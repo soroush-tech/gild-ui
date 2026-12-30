@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { platform } from '#root/test/platform'
 import { probe } from '#root/test/probe'
@@ -7,10 +6,9 @@ import { StyleSheet } from '../engine/styleEngine'
 import { styled } from '../style/styled'
 import { BaseText, BaseView, TextScope, useTextScopeLines, useTextScopeStyle } from '.'
 
-type Props = Record<string, unknown>
-const Box = styled(BaseView)() as unknown as ComponentType<Props>
-const Label = styled(BaseText)() as unknown as ComponentType<Props>
-const Sized = styled(BaseText)({ fontSize: 20 }) as unknown as ComponentType<Props>
+const Box = styled(BaseView)()
+const Label = styled(BaseText)()
+const Sized = styled(BaseText)({ fontSize: 20 })
 const { big } = StyleSheet.create({ big: { fontSize: 32 } })
 
 // The web's text inherits its frame's type by CSS: the scope draws nothing there, and these read a phone's.

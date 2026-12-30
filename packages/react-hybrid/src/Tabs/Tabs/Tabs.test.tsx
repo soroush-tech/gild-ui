@@ -1,5 +1,5 @@
 import { createElement, createRef, type ComponentType } from 'react'
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { act, fireEvent, screen } from '@testing-library/react'
 import { darkTheme, defineThemes } from '@gild-ui/core/theme'
 import type { TabsActions } from '@gild-ui/shared/props/Tabs'
@@ -34,7 +34,7 @@ vi.mock('#src/MenuItem/MenuItem', async (importOriginal) => {
 })
 
 // A view a test gives a test id, on either platform.
-const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
+const Box = styled(BaseView)()
 
 const { palette, border, background } = darkTheme
 const hex = (color: string | undefined) => String(color).toLowerCase()

@@ -294,7 +294,7 @@ export const typeOnlyOf = (text: string): Set<string> => {
 }
 
 /** What a module the hybrid runs may not reach: the DOM's packages, the engine, and the web's styling. */
-const DOM_OR_ENGINE = /^(?:react-dom|umber-style|@umber-style\/)(?:\/|$)/
+const DOM_OR_ENGINE = /^(?:(?:react-dom|umber-style)(?:\/|$)|@umber-style\/)/
 const WEB_STYLING = /^(?:styleEngine|style\/.*)$/
 const BROWSER_GLOBAL = /\b(?:document|window)\b/
 
@@ -346,15 +346,16 @@ export const hybridReactImports = (
 /** The file of the hybrid package that may import a file of `@gild-ui/react-native`: the stand-in of `react-native` in its tests. */
 const HYBRID_STAND_IN = 'react-native/vitest.react-native'
 
-/** The engine packages the hybrid's sources may import by a scoped name: what the umbrella does not carry. */
+/** The engine packages any source of the hybrid may import: the platform bindings have rules of their own. */
 const HYBRID_SCOPED = /^@umber-style\/(?:rtl|is-prop-valid|motion)(?:\/|$)/
 
 /**
  * The sources of `@gild-ui/react-hybrid` keep each platform to its files: `react-native` and the
  * engine's binding for phones in a `.native` file only, the web's binding and `react-dom` in a web twin
- * only (a file whose `.native` twin exists), the hybrid entry in `src/engine/styleEngine.ts`,
- * `src/engine/bridge.ts` and `src/engine/themeScript.ts` only, `umber-style/testing` in a test only, no
- * scoped engine package but `@umber-style/rtl`, `@umber-style/is-prop-valid` and `@umber-style/motion`, and no `styled('<tag>')`
+ * only (a file whose `.native` twin exists), the hybrid binding in `src/engine/styleEngine.ts`,
+ * `src/engine/bridge.ts` and `src/engine/themeScript.ts` only, the engine's core in `src/engine/themeScript.ts`
+ * only, `@umber-style/react-hybrid/testing` in a test only, no other engine package but `@umber-style/rtl`,
+ * `@umber-style/is-prop-valid` and `@umber-style/motion`, and no `styled('<tag>')`
  * outside the web twins of `src/base` (a phone has no tags). Nothing of the package imports a file of `@gild-ui/react-native`
  * but its tests' stand-in of `react-native`.
  */
@@ -377,20 +378,19 @@ export const hybridSources = (packagesDir: string): LayerCheck => {
         )
       }
       if (!isSource) return false
-      if (/^(?:react-native|umber-style\/react-native)(?:\/|$)/.test(specifier)) return !isNative
-      if (
-        /^(?:react-dom|umber-style\/react)(?:\/|$)/.test(specifier) &&
-        specifier !== 'umber-style/react-hybrid'
-      )
-        return !isWebTwin
-      if (specifier === 'umber-style/react-hybrid')
+      if (/^(?:react-native|@umber-style\/react-native)(?:\/|$)/.test(specifier)) return !isNative
+      if (/^(?:react-dom|@umber-style\/react)(?:\/|$)/.test(specifier)) return !isWebTwin
+      if (specifier === '@umber-style/react-hybrid')
         return ![
           'src/engine/styleEngine.ts',
           'src/engine/bridge.ts',
           'src/engine/themeScript.ts',
         ].includes(path)
-      if (specifier === 'umber-style/testing') return !isTest
-      return specifier.startsWith('@umber-style/') && !HYBRID_SCOPED.test(specifier)
+      if (specifier === '@umber-style/core') return path !== 'src/engine/themeScript.ts'
+      if (specifier === '@umber-style/react-hybrid/testing') return !isTest
+      return (
+        /^(?:umber-style(?:\/|$)|@umber-style\/)/.test(specifier) && !HYBRID_SCOPED.test(specifier)
+      )
     }
     const imports = importsOf(file)
       .filter(({ specifier, target }) => breaks(specifier, target))
@@ -411,14 +411,14 @@ export const hybridSources = (packagesDir: string): LayerCheck => {
 
 /** What each build of the hybrid may not import: the other platform's packages. */
 const HYBRID_BUILDS = {
-  web: /^(?:react-native|umber-style\/react-native|@umber-style\/is-prop-valid\/react-native)(?:\/|$)/,
-  native: /^(?:react-dom|@umber-style\/is-prop-valid\/react)(?:\/|$)|^umber-style\/react$/,
+  web: /^(?:react-native|@umber-style\/react-native|@umber-style\/is-prop-valid\/react-native)(?:\/|$)/,
+  native: /^(?:react-dom|@umber-style\/is-prop-valid\/react)(?:\/|$)|^@umber-style\/react$/,
 }
 
 /**
  * The two builds of `@gild-ui/react-hybrid` keep to their platform: `dist/web` imports no
  * `react-native` and nothing of the engine's binding for phones, `dist/native` no `react-dom` and not the
- * web's binding (`umber-style/react`, `@umber-style/is-prop-valid/react`).
+ * web's binding (`@umber-style/react`, `@umber-style/is-prop-valid/react`).
  */
 export const hybridBuilds = (packagesDir: string): LayerCheck => ({
   name: 'hybrid-builds',

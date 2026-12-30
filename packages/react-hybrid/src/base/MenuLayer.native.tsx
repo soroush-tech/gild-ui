@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { View } from 'react-native'
-import { styled } from 'umber-style/react-native'
+import { styled } from '@umber-style/react-native'
 import type { Theme } from '@gild-ui/shared/theme/themes'
 import { Backdrop } from '../Backdrop'
 import { StyleSheet, type StyleTheme } from '../engine/styleEngine'

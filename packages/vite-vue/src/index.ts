@@ -1,8 +1,7 @@
 // The Vite plugins of a Gild UI app that writes the static CSS of its styled components to files at
-// build time: the engine's compiler for Vue, and Gild UI's packages bundled into the code the
-// compiler runs in Node, so that they and the app's setup module share one engine. The entry runs in
-// the config of Vite only, never in a browser or a server render. The run-time half, `compiled()`, is
-// `@gild-ui/vite-vue/runtime`.
+// build time: the engine's compiler for Vue, told that the setup comes through Gild UI's packages. The
+// entry runs in the config of Vite only, never in a browser or a server render. The run-time half,
+// `compiled()`, is `@gild-ui/vite-vue/runtime`.
 import { umber } from '@umber-style/vite-vue'
 import type { Plugin } from 'vite'
 
@@ -13,13 +12,5 @@ import type { Plugin } from 'vite'
  * `vite dev` is not changed. Gild UI's own components stay at run time.
  */
 export function gild(): Plugin[] {
-  return [
-    umber(),
-    {
-      name: 'vite-vue',
-      // Without it the compiler runs another copy of the engine than the setup module configured. Applied
-      // in serve too: the compiler resolves the app with a config for serve, which leaves out a plugin of build.
-      config: () => ({ ssr: { noExternal: [/^@gild-ui\//] } }),
-    },
-  ]
+  return [umber({ packages: ['@gild-ui/*'] })]
 }

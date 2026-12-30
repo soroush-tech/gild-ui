@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { useRef, type ComponentType } from 'react'
+import { useRef } from 'react'
 import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import {
@@ -11,9 +11,8 @@ import {
   type RovingKeys,
 } from '.'
 
-type Props = Record<string, unknown>
-const Box = styled(BaseView)() as unknown as ComponentType<Props>
-const Item = styled(BasePressable)() as unknown as ComponentType<Props>
+const Box = styled(BaseView)()
+const Item = styled(BasePressable)()
 
 function Group({ keys }: { keys?: RovingKeys }) {
   const roving = useRovingFocus('button[data-item]:not(:disabled)', keys)

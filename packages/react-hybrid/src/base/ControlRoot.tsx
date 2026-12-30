@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentType, type KeyboardEvent, type MouseEvent } from 'react'
-import { styled, type WebStyleObject } from 'umber-style/react'
+import { styled, type WebStyleObject } from '@umber-style/react'
 import { selectionInputStyles } from '@gild-ui/shared/styles/selectionControl'
 import { isSwitchToggleKey } from '@gild-ui/shared/styles/Switch'
 import { themeStyles } from '../style/styled'

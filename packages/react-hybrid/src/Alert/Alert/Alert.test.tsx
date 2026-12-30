@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
 import { lengthInPoints } from '@gild-ui/shared/hybrid/theme'
 import { drawing } from '#root/test/drawing'
@@ -12,7 +11,7 @@ import { Alert } from '.'
 const { faint } = StyleSheet.create({ faint: { opacity: 0.5 } })
 
 // A text of the message with no look of its own, which takes the alert's.
-const Words = styled(BaseText)() as unknown as ComponentType<Record<string, unknown>>
+const Words = styled(BaseText)()
 
 const parts = {
   icon: { 'data-testid': 'icon' },

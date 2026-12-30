@@ -1,6 +1,6 @@
 import { createElement, type ComponentType, type ReactNode } from 'react'
 import { darkTheme } from '@gild-ui/core/theme'
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { hostsOf, painted } from '#react-native-stand-in'
 import { platform } from '#root/test/platform'
 import { renderThemed } from '#root/test/render'

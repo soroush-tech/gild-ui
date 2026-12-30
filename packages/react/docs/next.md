@@ -72,6 +72,43 @@ The registry is a client component, and the layout, a server component, renders 
 
 The `./nonce` module and the `proxy.ts` that sets the policy are in the setup guide of the package (`docs/consumer/setup.md`): the nonce source is `setNonceSource` from [`@gild-ui/react/engine`](./engine.md).
 
+## Global styles
+
+A `Global` of a client component always wins over a `Global` of a server component, whatever their selectors. The providers that `init` and `create` write are a client component whose `Global` draws the library's base styles (`globalStyles`), so a margin or a font that the app sets in a `Global` of a server component (a layout, a page) loses to that reset: with `h1: { marginBottom: 24 }` there, a heading keeps the reset's margin. Put the app's own `Global` in a client component, after the one of the providers, and it wins.
+
 ## Compile styles at build time
 
-Not yet. UmberStyle 0.25 writes the static CSS of styled components to files in `next build` with Turbopack (`withUmber` of its package for Next.js), but on 0.25 a build whose engine is configured by a library, as Gild UI's `configure` does, stops: the setup module "does not configure the default style". `transpilePackages` does not change it, and `withUmber` has no option for it on 0.25; UmberStyle 0.26 adds one (`withUmber(config, { packages })`, [umber-style#397](https://github.com/soroush-tech/umber-style/issues/397)), and `@gild-ui/next` takes it up then. Until then `@gild-ui/next` has no wrapper of `next.config` for it, and a Next.js app builds as before; the Vite compiler, [`@gild-ui/vite-react`](../../vite-react/README.md), is for apps built with Vite.
+`next build` with Turbopack can write the static CSS of the app's own styled components to CSS files, so the browser does not work those rules out when the page starts. The build runs Vite, an optional peer of `@gild-ui/next` that the app adds (`npm i -D vite`); without it `next build` stops with an error that says so. Wrap the config of Next.js in `withGild` of `@gild-ui/next/config`:
+
+```ts
+// next.config.ts
+import type { NextConfig } from 'next'
+import { withGild } from '@gild-ui/next/config'
+
+const nextConfig: NextConfig = {}
+
+export default withGild(nextConfig)
+```
+
+and add `compiled()` of `@gild-ui/next/runtime` to the plugins of `configure`, in the setup module, which calls `setup()` when it is imported:
+
+```ts
+// src/theme/setup.ts
+import { configure } from '@gild-ui/react/engine'
+import { compiled } from '@gild-ui/next/runtime'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light, plugins: [compiled()] })
+}
+
+setup()
+```
+
+`withGild` takes the config object or function of Next.js and returns a config function; it is the engine's `withUmber`, told that the setup comes through Gild UI's packages. `next build` writes the base of each exported styled component of the app, the styles before the first one that reads a prop, to a CSS file that Next.js links, for server components and client components, and the server leaves those rules out of the style elements of the page. The classes and rules are the same as without it, and `next dev` is not changed. Gild UI's own components stay at run time.
+
+- The App Router and Turbopack only: a build with webpack gets no CSS files.
+- A component that is not exported, that is in a module that cannot run in Node, or that a page loads by `import()` or `next/dynamic` alone stays at run time.
+- One module uses `compiled()`, and `configure` gets no `cache`, as with the [Vite compiler](../../vite-react/README.md#set-up).
+- Under a strict style policy, `style-src` needs `'self'` next to the nonce, for the CSS files.
+- `withUmber` writes its files into a folder `.umber` of the app, which holds a `.gitignore` of its own.

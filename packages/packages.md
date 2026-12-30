@@ -59,20 +59,20 @@ is **shared by platforms**, **brings third-party dependencies** an app should no
 install, or is **meant to be used without Gild UI**. Packages never re-export each other,
 so every name has one path.
 
-| Package                          | Holds                                                                                                                                            | An app writes                            |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
-| `@gild-ui/core`                  | What every platform shares and needs no framework: the theme, tokens, `createTheme`, the themes, breakpoints, the catalog                        | `@gild-ui/core/theme`                    |
-| `@gild-ui/hooks`                 | General hooks, one subpath each, usable without Gild UI                                                                                          | `@gild-ui/hooks/useDebounce`             |
-| `@gild-ui/react`                 | The components (one subpath each) and the styling system: `ThemeProvider`, `useTheme`, `styled`, `Global`, ...                                   | `@gild-ui/react/Button`, `.../useTheme`  |
-| `@gild-ui/react-markdown`        | The markdown editor and renderer, with its third-party libraries; a peer of `@gild-ui/react`                                                     | `@gild-ui/react-markdown/Editor`         |
-| `@gild-ui/react-native`          | The same components, props and themes as `@gild-ui/react`, drawn with the views of iOS and Android                                               | `@gild-ui/react-native/Button`           |
-| `@gild-ui/vue`                   | The same components, props and themes as `@gild-ui/react`, as Vue components                                                                     | `@gild-ui/vue/Button`                    |
-| `@gild-ui/react-native-markdown` | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, as native views and texts; a peer of `@gild-ui/react-native`         | `@gild-ui/react-native-markdown/Preview` |
-| `@gild-ui/react-hybrid`          | The components, props and themes of `@gild-ui/react` written once, for the web and React Native; the app's bundler picks the build               | `@gild-ui/react-hybrid/View`             |
-| `@gild-ui/vue-markdown`          | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, in Vue; a peer of `@gild-ui/vue`                                     | `@gild-ui/vue-markdown/Preview`          |
-| `@gild-ui/next`                  | `StyleRegistry`, the style registry of the Next.js App Router, re-exported from UmberStyle; `next` and `@gild-ui/react` are its peers            | `@gild-ui/next`                          |
-| `@gild-ui/vite-react`            | The build-time compiler for Vite: `gild()`, and `compiled`, `leaveOut` at `/runtime`, from UmberStyle; `vite` and `@gild-ui/react` are its peers | `@gild-ui/vite-react`, `.../runtime`     |
-| `@gild-ui/vite-vue`              | The same compiler for `@gild-ui/vue`; `vite` and `@gild-ui/vue` are its peers                                                                    | `@gild-ui/vite-vue`, `.../runtime`       |
+| Package                          | Holds                                                                                                                                                                                                                             | An app writes                                |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `@gild-ui/core`                  | What every platform shares and needs no framework: the theme, tokens, `createTheme`, the themes, breakpoints, the catalog                                                                                                         | `@gild-ui/core/theme`                        |
+| `@gild-ui/hooks`                 | General hooks, one subpath each, usable without Gild UI                                                                                                                                                                           | `@gild-ui/hooks/useDebounce`                 |
+| `@gild-ui/react`                 | The components (one subpath each) and the styling system: `ThemeProvider`, `useTheme`, `styled`, `Global`, ...                                                                                                                    | `@gild-ui/react/Button`, `.../useTheme`      |
+| `@gild-ui/react-markdown`        | The markdown editor and renderer, with its third-party libraries; a peer of `@gild-ui/react`                                                                                                                                      | `@gild-ui/react-markdown/Editor`             |
+| `@gild-ui/react-native`          | The same components, props and themes as `@gild-ui/react`, drawn with the views of iOS and Android                                                                                                                                | `@gild-ui/react-native/Button`               |
+| `@gild-ui/vue`                   | The same components, props and themes as `@gild-ui/react`, as Vue components                                                                                                                                                      | `@gild-ui/vue/Button`                        |
+| `@gild-ui/react-native-markdown` | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, as native views and texts; a peer of `@gild-ui/react-native`                                                                                          | `@gild-ui/react-native-markdown/Preview`     |
+| `@gild-ui/react-hybrid`          | The components, props and themes of `@gild-ui/react` written once, for the web and React Native; the app's bundler picks the build                                                                                                | `@gild-ui/react-hybrid/View`                 |
+| `@gild-ui/vue-markdown`          | The markdown viewers (`Preview`, `CodeBlock`) of `@gild-ui/react-markdown`, in Vue; a peer of `@gild-ui/vue`                                                                                                                      | `@gild-ui/vue-markdown/Preview`              |
+| `@gild-ui/next`                  | `StyleRegistry`, the style registry of the Next.js App Router, and the compiler for Turbopack (`withGild` at `/config`, `compiled` at `/runtime`), from UmberStyle; `next`, `@gild-ui/react` and an optional `vite` are its peers | `@gild-ui/next`, `.../config`, `.../runtime` |
+| `@gild-ui/vite-react`            | The build-time compiler for Vite: `gild()`, and `compiled`, `leaveOut` at `/runtime`, from UmberStyle; `vite` and `@gild-ui/react` are its peers                                                                                  | `@gild-ui/vite-react`, `.../runtime`         |
+| `@gild-ui/vite-vue`              | The same compiler for `@gild-ui/vue`; `vite` and `@gild-ui/vue` are its peers                                                                                                                                                     | `@gild-ui/vite-vue`, `.../runtime`           |
 
 A scope on npm has one level, so a package of a platform is named `@gild-ui/<platform>-<name>`,
 never `@gild-ui/react/markdown`. Later packages repeat the pattern (`react-charts`). `@gild-ui/cli`, the command line, sets the family up and moves an app between its versions without being one of its libraries, and `@gild-ui/mcp`, the MCP server, serves the components of the family without being one of its libraries.
@@ -357,7 +357,7 @@ React package, are in [`react-native/react-native.md`](./react-native/react-nati
 ### The React hybrid package
 
 `@gild-ui/react-hybrid` has the names, props, slots, owner states and themes of `@gild-ui/react`, written once
-for the web and React Native on UmberStyle's hybrid entry, `umber-style/react-hybrid`. It is a package of
+for the web and React Native on UmberStyle's hybrid binding, `@umber-style/react-hybrid`. It is a package of
 its own because one source runs on both platforms: `@gild-ui/react` and `@gild-ui/react-native` are
 unchanged beside it. Its conventions are in [`react-hybrid/react-hybrid.md`](./react-hybrid/react-hybrid.md);
 in short:
@@ -462,10 +462,12 @@ Ask what the hook is about:
 - **The build-time compiler is a package per framework.** `@gild-ui/vite-react` and `@gild-ui/vite-vue`
   hold `gild()`, the plugins of `vite.config.ts`, and at `/runtime` the engine's `compiled` and
   `leaveOut`, re-exported as they are (a library never wraps `compiled()`: the build finds the setup
-  module by its call). `vite` is a peer of them alone, so an app that does not build with Vite installs
-  none of it. The platform package is their peer, as `@gild-ui/react` is `@gild-ui/next`'s:
+  module by its call). `vite` is an optional peer of them, so an app that does not build with Vite
+  installs none of it. The platform package is their peer, as `@gild-ui/react` is `@gild-ui/next`'s:
   `compiled()` must be told of the cache of the engine that package configures. The compiler of
-  Next.js will be `@gild-ui/next`'s.
+  Next.js is `@gild-ui/next`'s: `withGild` at `/config`, `compiled` at `/runtime`; `vite` is an
+  optional peer there too, which only `withGild` loads, so a Next.js app that does not use it installs
+  no Vite.
 - **New packages start at `0.1.0`**, with release notes written for that version: what the package is
   and how to use it, not a list of changes against a package it replaces. A package that joins the
   lockstep set starts at the family's version (`@gild-ui/next` at 0.4.0).

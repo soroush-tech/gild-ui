@@ -1,4 +1,4 @@
-import { createCache } from 'umber-style/react'
+import { createCache } from '@umber-style/react'
 import {
   STYLE_CACHE_OPTIONS,
   withDefaults,

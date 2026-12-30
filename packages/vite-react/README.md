@@ -17,7 +17,7 @@ import { gild } from '@gild-ui/vite-react'
 import { compiled } from '@gild-ui/vite-react/runtime'
 ```
 
-It is a package of its own because it needs Vite, which an app that does not build with Vite must not install. Its peers are `@gild-ui/react`, `react` and `vite` 8; it is released with the rest of Gild UI, at the version of `@gild-ui/react`, and an app installs the two at the same version: `compiled()` has to be told of the cache of the engine that `@gild-ui/react` configures. The Vue twin is [`@gild-ui/vite-vue`](../vite-vue).
+It is a package of its own because it needs Vite, which an app that does not build with Vite must not install. Its peers are `@gild-ui/react`, `react` and `vite` 8, an optional peer: only `gild()` loads it, and an app that builds with it has `vite` in its own dependencies; it is released with the rest of Gild UI, at the version of `@gild-ui/react`, and an app installs the two at the same version: `compiled()` has to be told of the cache of the engine that `@gild-ui/react` configures. The Vue twin is [`@gild-ui/vite-vue`](../vite-vue).
 
 A styled component is a base that never changes and the styles that read props. The build writes the class of the base to the CSS file of its chunk and tells the component its name; the styles that read props still run in the browser, and win over the base. The class names, the rules and the components are the same as without the compiler. `vite dev` is not changed.
 
@@ -35,7 +35,7 @@ export default defineConfig({
 })
 ```
 
-`gild()` is the engine's plugin, and a second one that puts every package of Gild UI in `ssr.noExternal`: the build runs the app's modules in Node, and Gild UI has to use the engine that the setup module configures there. Both run in `vite build` and in the config for `serve` the build makes to run the modules; do not give them `apply: 'build'`.
+`gild()` is the engine's plugin, told that the setup comes through Gild UI's packages (`umber({ packages: ['@gild-ui/*'] })`: the build finds `compiled()` re-exported by `@gild-ui/vite-react/runtime` in `node_modules`, and runs it with the engine of the app). It runs in `vite build` and in the config for `serve` the build makes to run the modules; do not give it `apply: 'build'`. It changes nothing in how the server build and the development server of the app load Gild UI: they leave it external, as every package of `node_modules`, and share the engine the setup module configures.
 
 The setup module: add `compiled()` to the plugins of `configure`, and call `setup()` at the end of the file, so that importing the module configures the engine. The build finds this module by its `compiled()`, and runs it in Node.
 
@@ -130,19 +130,17 @@ Name only the files that every page links: a page that does not link one would h
 
 ## Limits
 
-- **An app that installs Gild UI from npm stops in `vite build` on UmberStyle 0.25**: `no module that the entries of the build import uses compiled()`. The build looks for `compiled()` in the app's modules and not in `node_modules`, so the one re-exported by `@gild-ui/vite-react/runtime` is not found. A package linked from the workspace works. UmberStyle 0.26 lifts it (`umber({ packages })`, [umber-style#396](https://github.com/soroush-tech/umber-style/issues/396)); until then the compiler is for trying out, not for an app.
-- **Next.js is not covered**: see [the Next.js page](../react/docs/next.md#compile-styles-at-build-time).
+- **Next.js** has a compiler of its own, for Turbopack: `withGild` of `@gild-ui/next/config` ([the Next.js page](../react/docs/next.md#compile-styles-at-build-time)).
 - The CSS files need a style policy that allows them (`style-src 'self'` next to the nonce), and the order of the files needs constructed style sheets (`adoptedStyleSheets`), which every supported browser has.
-- `vite` is a required peer, as it is of `@umber-style/vite-react`, until UmberStyle 0.26 makes it optional ([umber-style#395](https://github.com/soroush-tech/umber-style/issues/395)). It is a package of its own, so an app that does not build with Vite installs neither.
 
 ## Exports
 
-| Entry       | Export                    | What it is                                                                                                                                      |
-| ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`         | `gild()`                  | The plugins of `vite.config.ts`: the engine's compiler for React, and every package of Gild UI in `ssr.noExternal`. An array; it has no options |
-| `./runtime` | `compiled()`              | The plugin of `configure({ plugins })` for an app built with `gild()`                                                                           |
-| `./runtime` | `leaveOut(styles, files)` | For a server: leaves the static styles of the CSS files `files` out of the HTML                                                                 |
-| `./runtime` | `CompiledStyles` (type)   | The type of `styles`: what each CSS file holds, the content of `.vite/umber.json`                                                               |
+| Entry       | Export                    | What it is                                                                                    |
+| ----------- | ------------------------- | --------------------------------------------------------------------------------------------- |
+| `.`         | `gild()`                  | The plugins of `vite.config.ts`: the engine's compiler for React. An array; it has no options |
+| `./runtime` | `compiled()`              | The plugin of `configure({ plugins })` for an app built with `gild()`                         |
+| `./runtime` | `leaveOut(styles, files)` | For a server: leaves the static styles of the CSS files `files` out of the HTML               |
+| `./runtime` | `CompiledStyles` (type)   | The type of `styles`: what each CSS file holds, the content of `.vite/umber.json`             |
 
 `gild()` runs in the config of Vite alone, never in a page; `/runtime` runs in the setup module, on the server and in the browser.
 

@@ -1,4 +1,4 @@
-import { useContext, type ComponentType } from 'react'
+import { useContext } from 'react'
 import { border, space, system } from '@soroush.tech/styled-system'
 import { mergeOverrides } from '../platform/overrides'
 import { styled } from '@gild-ui/react-core/style/styled'
@@ -31,7 +31,7 @@ const sectionRoot = (tag: 'thead' | 'tbody' | 'tfoot', name: string) =>
     label: name,
     shouldForwardProp: tableSectionShouldForwardProp,
     systemProps: sectionSystemProps,
-  })() as ComponentType<Record<string, unknown>>
+  })()
 
 const roots = {
   head: sectionRoot('thead', 'TableHead'),

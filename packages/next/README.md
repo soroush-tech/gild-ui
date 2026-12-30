@@ -20,6 +20,8 @@ the package manager warns when they drift apart, as two copies of the engine wou
 with nothing to write.
 
 Client component: the registry is one, and a server component renders it, as the root layout does.
+`withGild`, the build-time compiler for `next.config.ts`, is at `@gild-ui/next/config`, and its
+run-time half, `compiled()`, at `@gild-ui/next/runtime`.
 
 ## Usage
 
@@ -54,15 +56,56 @@ setup module, `Providers`, `ThemeScript`, and the nonce of a strict style policy
 [setup guide](https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/consumer/setup.md),
 and the registry's page is [/react/next/](https://gild-ui.soroush.design/react/next/).
 
+## Compile styles at build time
+
+`next build` with Turbopack writes the static CSS of the app's own styled components to CSS files, so
+the browser does not work those rules out when the page starts. The build runs Vite, an optional peer
+that the app adds (`npm i -D vite`); an app that does not use `withGild` installs none. Wrap the
+config in `withGild`:
+
+```ts
+// next.config.ts
+import type { NextConfig } from 'next'
+import { withGild } from '@gild-ui/next/config'
+
+const nextConfig: NextConfig = {}
+
+export default withGild(nextConfig)
+```
+
+and add `compiled()` to the plugins of `configure`, in the setup module, which calls `setup()` when
+it is imported:
+
+```ts
+// src/theme/setup.ts
+import { configure } from '@gild-ui/react/engine'
+import { compiled } from '@gild-ui/next/runtime'
+import { themes } from './themes'
+
+export function setup(): void {
+  configure({ serverTheme: themes.light, plugins: [compiled()] })
+}
+
+setup()
+```
+
+The base of each exported styled component of the app goes to a CSS file that Next.js links, and the
+server leaves those rules out of the page; the classes and rules are the same, `next dev` is not
+changed, and Gild UI's own components stay at run time. The App Router and Turbopack only; the
+limits are on [the Next.js page](https://github.com/soroush-tech/gild-ui/blob/main/packages/react/docs/next.md#compile-styles-at-build-time).
+
 ## Exports
 
-| Name                 | What it is                                                                    |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `StyleRegistry`      | The registry: a client component that wraps the page once, in the root layout |
-| `StyleRegistryProps` | Its props: `children`, and `cache`, a cache other than the one of the engine  |
-| `UmberCache`         | The type of that cache                                                        |
+| Entry       | Name                   | What it is                                                                                                  |
+| ----------- | ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `.`         | `StyleRegistry`        | The registry: a client component that wraps the page once, in the root layout                               |
+| `.`         | `StyleRegistryProps`   | Its props: `children`, and `cache`, a cache other than the one of the engine                                |
+| `.`         | `UmberCache`           | The type of that cache                                                                                      |
+| `./config`  | `withGild(nextConfig)` | For `next.config.ts`: the config object or function of Next.js, returned as a config function that compiles |
+| `./runtime` | `compiled()`           | The plugin of `configure({ plugins })` for an app built with `withGild`                                     |
 
-They are UmberStyle's, re-exported from `@umber-style/next`, so an app never imports the engine.
+They are UmberStyle's, re-exported from `@umber-style/next` and `@umber-style/turbopack-next`
+(`withGild` is its `withUmber`, given `packages: ['@gild-ui/*']`), so an app never imports the engine.
 
 ## Release notes
 

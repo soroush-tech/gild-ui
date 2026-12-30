@@ -1,6 +1,6 @@
 import { createElement, Fragment, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { styled } from 'umber-style/react'
+import { styled } from '@umber-style/react'
 import { resolveContainer } from '@gild-ui/shared/dom/resolveContainer'
 import { ThemeScope } from '../engine/styleEngine'
 import { createHostRegistry, useNamedHost } from './portalHosts'

@@ -349,7 +349,7 @@ describe('reactSources, for the hybrid package', () => {
         "import type { ViewProps } from '@gild-ui/react-core/View/View.types'",
         "import { usePagination } from '@gild-ui/react-core/Pagination/hooks/usePagination'",
         "import { TabsContext } from '@gild-ui/react-core/Tabs/TabsContext'",
-        "import { styled } from 'umber-style/react-hybrid'",
+        "import { styled } from '@umber-style/react-hybrid'",
       ].join('\n')
     )
     write(
@@ -413,7 +413,7 @@ describe('hybridReactImports', () => {
     write('react-core/src/dom/useDom.ts', "import { createPortal } from 'react-dom'\n")
     write('react-core/src/dom/useWindow.ts', 'export const width = () => window.innerWidth\n')
     write('react-core/src/dom/useStyle.ts', "import { styled } from '../style/styled'\n")
-    write('react-core/src/dom/useEngine.ts', "import { css } from 'umber-style/react'\n")
+    write('react-core/src/dom/useEngine.ts', "import { css } from '@umber-style/react'\n")
     write('react-core/src/dom/useOutside.ts', "import { x } from '../../../shared/src/x'\n")
     expect(
       hybridReactImports(root, [
@@ -430,7 +430,7 @@ describe('hybridReactImports', () => {
       'react-core/src/dom/useDom imports react-dom',
       'react-core/src/dom/useWindow reads the browser',
       'react-core/src/dom/useStyle imports ../style/styled',
-      'react-core/src/dom/useEngine imports umber-style/react',
+      'react-core/src/dom/useEngine imports @umber-style/react',
       'react-core/src/dom/useOutside imports ../../../shared/src/x',
       'react-core/src/missing/useMissing is not a module',
     ])
@@ -486,29 +486,29 @@ describe('hybridSources', () => {
     )
     write(
       'react-hybrid/src/base/View.tsx',
-      "import { styled } from 'umber-style/react'\nconst Div = styled('div')()\n"
+      "import { styled } from '@umber-style/react'\nconst Div = styled('div')()\n"
     )
     write(
       'react-hybrid/src/base/View.native.tsx',
-      "import { View } from 'react-native'\nimport 'umber-style/react-native'\n"
+      "import { View } from 'react-native'\nimport '@umber-style/react-native'\n"
     )
     write(
       'react-hybrid/src/engine/styleEngine.ts',
-      "import { styled } from 'umber-style/react-hybrid'\n"
+      "import { styled } from '@umber-style/react-hybrid'\n"
     )
-    write('react-hybrid/src/engine/bridge.ts', "declare module 'umber-style/react-hybrid' {}\n")
+    write('react-hybrid/src/engine/bridge.ts', "declare module '@umber-style/react-hybrid' {}\n")
     write(
       'react-hybrid/src/engine/themeScript.ts',
-      "export { ThemeScript } from 'umber-style/react-hybrid'\n"
+      "export { ThemeScript } from '@umber-style/react-hybrid'\nexport { themeScript } from '@umber-style/core'\n"
     )
     write(
       'react-hybrid/src/engine/animated.native.ts',
-      "import 'umber-style/react-native/animated'\n"
+      "import '@umber-style/react-native/animated'\n"
     )
     write('react-hybrid/src/engine/animated.ts', 'export {}\n')
     write(
       'react-hybrid/src/engine/engine.test.tsx',
-      "import { resetForTests } from 'umber-style/testing'\n"
+      "import { resetForTests } from '@umber-style/react-hybrid/testing'\n"
     )
     write(
       'react-hybrid/src/engine/index.ts',
@@ -518,10 +518,12 @@ describe('hybridSources', () => {
       'react-hybrid/src/View/View.tsx',
       [
         "import { View } from 'react-native'",
-        "import { css } from 'umber-style/react'",
+        "import { css } from '@umber-style/react'",
         "import { createPortal } from 'react-dom'",
-        "import { styled } from 'umber-style/react-hybrid'",
-        "import { resetForTests } from 'umber-style/testing'",
+        "import { styled } from '@umber-style/react-hybrid'",
+        "import { resetForTests } from '@umber-style/react-hybrid/testing'",
+        "import { themeScript } from '@umber-style/core'",
+        "import { css as plain } from 'umber-style'",
         "import { styled as raw } from '@umber-style/styled'",
         "const Box = styled('section')()",
       ].join('\n')
@@ -533,12 +535,14 @@ describe('hybridSources', () => {
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
+      'src/View/View.tsx imports @umber-style/core',
+      'src/View/View.tsx imports @umber-style/react',
+      'src/View/View.tsx imports @umber-style/react-hybrid',
+      'src/View/View.tsx imports @umber-style/react-hybrid/testing',
       'src/View/View.tsx imports @umber-style/styled',
       'src/View/View.tsx imports react-dom',
       'src/View/View.tsx imports react-native',
-      'src/View/View.tsx imports umber-style/react',
-      'src/View/View.tsx imports umber-style/react-hybrid',
-      'src/View/View.tsx imports umber-style/testing',
+      'src/View/View.tsx imports umber-style',
       'src/View/View.tsx styles the tag section',
       'test/aliased.ts imports #native/x',
       'test/wrong.ts imports ../../react-native/src/x',
@@ -552,15 +556,15 @@ describe('hybridSources', () => {
 
 describe('hybridBuilds', () => {
   it("names a build that imports the other platform's packages", () => {
-    write('react-hybrid/dist/web/a.mjs', 'import "react-native";\nimport "umber-style/react";\n')
+    write('react-hybrid/dist/web/a.mjs', 'import "react-native";\nimport "@umber-style/react";\n')
     write('react-hybrid/dist/web/b.d.mts', 'import "@umber-style/is-prop-valid/react-native";\n')
     write(
       'react-hybrid/dist/native/a.mjs',
-      'import "umber-style/react";\nimport "umber-style/react-native";\n'
+      'import "@umber-style/react";\nimport "@umber-style/react-native";\n'
     )
     write(
       'react-hybrid/dist/native/b.cjs',
-      'require("react-dom");\nrequire("umber-style/react-hybrid");\n'
+      'require("react-dom");\nrequire("@umber-style/react-hybrid");\n'
     )
     write('react-hybrid/dist/native/c.mjs', 'import "@umber-style/is-prop-valid/react";\n')
     expect(
@@ -568,7 +572,7 @@ describe('hybridBuilds', () => {
         .problems.map((line) => line.replaceAll('\\', '/'))
         .sort()
     ).toEqual([
-      'react-hybrid/dist/native/a.mjs imports umber-style/react',
+      'react-hybrid/dist/native/a.mjs imports @umber-style/react',
       'react-hybrid/dist/native/b.cjs imports react-dom',
       'react-hybrid/dist/native/c.mjs imports @umber-style/is-prop-valid/react',
       'react-hybrid/dist/web/a.mjs imports react-native',

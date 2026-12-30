@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { View } from 'react-native'
-import { styled } from 'umber-style/react-native'
+import { styled } from '@umber-style/react-native'
 import type { StyleTheme } from '../engine/styleEngine'
 import { createHostRegistry, useNamedHost } from './portalHosts'
 import type { Base, BasePortalProps, PortalHostProps } from './types'

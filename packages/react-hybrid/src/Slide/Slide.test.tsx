@@ -1,4 +1,4 @@
-import { resetForTests } from 'umber-style/testing'
+import { resetForTests } from '@umber-style/react-hybrid/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import type { SlideDirection } from '@gild-ui/shared/props/Slide'
 import { animated } from '#root/test/animated'

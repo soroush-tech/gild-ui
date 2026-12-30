@@ -1,11 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { useRef, type ComponentType } from 'react'
+import { useRef } from 'react'
 import { overlay } from '#root/test/overlay'
 import { platform } from '#root/test/platform'
 import { styled } from '../style/styled'
 import { BaseView, useDismiss, useOutsidePress, type DismissOptions } from '.'
 
-const Box = styled(BaseView)() as unknown as ComponentType<Record<string, unknown>>
+const Box = styled(BaseView)()
 
 function Layer({
   id,

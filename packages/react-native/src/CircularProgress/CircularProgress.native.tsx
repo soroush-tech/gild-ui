@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react'
 import { transition } from '@umber-style/motion'
 import { themeDefault } from '@gild-ui/core/theme'
 import { mergeOverrides } from '../platform/overrides'
@@ -39,7 +38,7 @@ const CircularProgressRoot = styled('div', {
   transition({ property: 'none', duration: 0 }),
   sizeStyle,
   circularProgressRotation
-) as ComponentType<Record<string, unknown>>
+)
 
 export function CircularProgress({
   variant = 'indeterminate',

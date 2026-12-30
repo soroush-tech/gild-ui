@@ -1,15 +1,6 @@
 'use client'
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type FunctionComponent,
-  type Ref,
-  type RefObject,
-} from 'react'
+import { useCallback, useEffect, useRef, useState, type Ref, type RefObject } from 'react'
 import type { ScrollAreaSlot, ScrollAxis } from '@gild-ui/shared/props/ScrollArea'
 import {
   scrollAreaShouldForwardProp,
@@ -49,16 +40,13 @@ const ScrollAreaRoot = styled(BaseView, {
   systemProps: systemParsers(scrollAreaSystemProps),
 })(scrollAreaRootStyles)
 
-// The box that scrolls, with the platform's scrollbar off: the area draws its own over it.
-const ViewportRoot = styled(BaseScrollView, {
+// The box that scrolls, with the platform's scrollbar off: the area draws its own over it. Its
+// element, a `div` on the web and the platform's scroll view on a phone, is `viewportRef`'s.
+const ScrollAreaViewport = styled(BaseScrollView, {
   name: 'ScrollArea',
   slot: 'viewport',
   label: 'ScrollAreaViewport',
 })(scrollAreaViewportStyles)
-// Its element, a `div` on the web and the platform's scroll view on a phone, is `viewportRef`'s.
-const ScrollAreaViewport = ViewportRoot as FunctionComponent<
-  ComponentProps<typeof ViewportRoot> & { ref?: Ref<unknown> }
->
 
 const ScrollAreaTrack = styled(BaseView, {
   name: 'ScrollArea',

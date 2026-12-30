@@ -1,6 +1,6 @@
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { View } from 'react-native'
-import { styled } from 'umber-style/react-native'
+import { styled } from '@umber-style/react-native'
 import type { DrawerAnchor } from '@gild-ui/shared/props/Drawer'
 import { Backdrop } from '../Backdrop'
 import { StyleSheet, type StyleTheme } from '../engine/styleEngine'

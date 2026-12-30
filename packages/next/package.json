@@ -29,7 +29,9 @@
     "release-notes"
   ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts",
+    "./runtime": "./src/runtime.ts"
   },
   "types": "./src/index.ts",
   "publishConfig": {
@@ -43,6 +45,26 @@
         "require": {
           "types": "./dist/index.d.cts",
           "default": "./dist/index.cjs"
+        }
+      },
+      "./config": {
+        "import": {
+          "types": "./dist/config.d.mts",
+          "default": "./dist/config.mjs"
+        },
+        "require": {
+          "types": "./dist/config.d.cts",
+          "default": "./dist/config.cjs"
+        }
+      },
+      "./runtime": {
+        "import": {
+          "types": "./dist/runtime.d.mts",
+          "default": "./dist/runtime.mjs"
+        },
+        "require": {
+          "types": "./dist/runtime.d.cts",
+          "default": "./dist/runtime.cjs"
         }
       }
     },
@@ -59,12 +81,19 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@umber-style/next": "0.25.1"
+    "@umber-style/next": "0.26.0",
+    "@umber-style/turbopack-next": "0.26.0"
   },
   "peerDependencies": {
     "@gild-ui/react": "workspace:^",
     "next": "^16.3.3",
-    "react": "^19.2.8"
+    "react": "^19.2.8",
+    "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@gild-ui/react": "workspace:*",

@@ -2,8 +2,8 @@
 
 `@gild-ui/react-hybrid` is Gild UI written once for the web and React Native, a platform package of the
 family ([`../packages.md`](../packages.md)): **the same component names, props, slots, owner states and
-themes as [`@gild-ui/react`](../react)**, from one source, on UmberStyle's hybrid entry
-(`umber-style/react-hybrid`). It follows [`../packages.md`](../packages.md) (layout, `publishConfig`, 100%
+themes as [`@gild-ui/react`](../react)**, from one source, on UmberStyle's hybrid binding
+(`@umber-style/react-hybrid`). It follows [`../packages.md`](../packages.md) (layout, `publishConfig`, 100%
 coverage, the lockstep version) and, for what a component is, [`../react/design-system.md`](../react/design-system.md).
 `@gild-ui/react` and `@gild-ui/react-native` do not change for it.
 
@@ -43,13 +43,13 @@ type-checks/              strictStyles.d.ts: the engine's strict style types, fo
 
 ### Imports by kind of file
 
-| File                                  | May import                                                                                                                                                                                                                                                                                      |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/engine/styleEngine.ts`           | `umber-style/react-hybrid` (with `src/engine/bridge.ts`, which augments it): the only door to the engine, but `src/engine/themeScript.ts` (below); and `transition`, `transitions` and `animation` of `@umber-style/motion`, `useLayoutTransition` of `@umber-style/motion/react-hybrid/layout` |
-| a web twin (`X.tsx` with a `.native`) | `umber-style/react` (its `styled('div')`, `createCache`, `getEngine`), `react-dom`, `@umber-style/is-prop-valid/react`                                                                                                                                                                          |
-| a `.native` twin                      | `react-native`, `umber-style/react-native`, `umber-style/react-native/animated`, `@umber-style/is-prop-valid/react-native`                                                                                                                                                                      |
-| any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `@gild-ui/react-core`                                                                                                                               |
-| a test                                | `umber-style/testing`, `#root/test/*`                                                                                                                                                                                                                                                           |
+| File                                  | May import                                                                                                                                                                                                                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/engine/styleEngine.ts`           | `@umber-style/react-hybrid` (with `src/engine/bridge.ts`, which augments it): the only door to the engine, but `src/engine/themeScript.ts` (below); and `transition`, `transitions` and `animation` of `@umber-style/motion`, `useLayoutTransition` of `@umber-style/motion/react-hybrid/layout` |
+| a web twin (`X.tsx` with a `.native`) | `@umber-style/react` (its `styled('div')`, `createCache`, `getEngine`), `react-dom`, `@umber-style/is-prop-valid/react`                                                                                                                                                                          |
+| a `.native` twin                      | `react-native`, `@umber-style/react-native`, `@umber-style/react-native/animated`, `@umber-style/is-prop-valid/react-native`                                                                                                                                                                     |
+| any source                            | `../engine/styleEngine` for the engine's names, `@umber-style/rtl`, `@gild-ui/core/*`, `@gild-ui/shared/*`, the type-only `<Name>.types` of `@gild-ui/react-core`                                                                                                                                |
+| a test                                | `@umber-style/react-hybrid/testing`, `#root/test/*`                                                                                                                                                                                                                                              |
 
 The guards of `packages/contract` hold it: `hybrid-sources` (the table, and no `styled('<tag>')` outside the web
 twins of `src/base`), `hybrid-builds` (`dist/web` imports nothing of a phone, `dist/native` nothing of the
@@ -270,7 +270,7 @@ are no part of the API.
   100%, leaving out the other platform's twins; `scripts/merge-lcov.mjs` writes both into
   `coverage/lcov.info`, which CI uploads.
 - **Every test starts configured**: `vitest.setup.ts` and `vitest.setup.native.ts` reset the engine
-  (`resetForTests` of `umber-style/testing`) and call `configure({ serverTheme: darkTheme })` before each
+  (`resetForTests` of `@umber-style/react-hybrid/testing`) and call `configure({ serverTheme: darkTheme })` before each
   test. A test that needs no engine resets it again; a test of a server render without a document says
   `// @vitest-environment node`.
 - **The type tests**: `pnpm test:types` builds the family and checks `type-tests/sameApi.ts` against the

@@ -4,6 +4,14 @@
     ".": {
       "values": ["StyleRegistry"],
       "types": ["StyleRegistryProps", "UmberCache"]
+    },
+    "./config": {
+      "values": ["withGild"],
+      "types": []
+    },
+    "./runtime": {
+      "values": ["compiled"],
+      "types": []
     }
   }
 }

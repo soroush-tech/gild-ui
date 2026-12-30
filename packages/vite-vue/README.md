@@ -17,7 +17,7 @@ import { gild } from '@gild-ui/vite-vue'
 import { compiled } from '@gild-ui/vite-vue/runtime'
 ```
 
-It is a package of its own because it needs Vite, which an app that does not build with Vite must not install. Its peers are `@gild-ui/vue`, `vue` and `vite` 8; it is released with the rest of Gild UI, at the version of `@gild-ui/vue`, and an app installs the two at the same version: `compiled()` has to be told of the cache of the engine that `@gild-ui/vue` configures. It works as the web's twin, [`@gild-ui/vite-react`](../vite-react), whose README has the whole of it; this page has what differs.
+It is a package of its own because it needs Vite, which an app that does not build with Vite must not install. Its peers are `@gild-ui/vue`, `vue` and `vite` 8, an optional peer: only `gild()` loads it; it is released with the rest of Gild UI, at the version of `@gild-ui/vue`, and an app installs the two at the same version: `compiled()` has to be told of the cache of the engine that `@gild-ui/vue` configures. It works as the web's twin, [`@gild-ui/vite-react`](../vite-react), whose README has the whole of it; this page has what differs.
 
 The class names and the rules are the same as without the compiler; `vite dev` is not changed.
 
@@ -32,7 +32,7 @@ import { gild } from '@gild-ui/vite-vue'
 export default defineConfig({ plugins: [vue(), gild()] })
 ```
 
-`gild()` goes after the plugin of Vue and has no options. It is the engine's plugin, and a second one that puts every package of Gild UI in `ssr.noExternal`, so that the build, which runs the app's modules in Node, uses the engine that the setup module configures there. Do not give them `apply: 'build'`.
+`gild()` goes after the plugin of Vue and has no options. It is the engine's plugin, told that the setup comes through Gild UI's packages (`umber({ packages: ['@gild-ui/*'] })`: the build finds `compiled()` re-exported by `@gild-ui/vite-vue/runtime` in `node_modules`, and runs it with the engine of the app). Do not give it `apply: 'build'`. It changes nothing in how the server build and the development server of the app load Gild UI: they leave it external, as every package of `node_modules`, and share the engine the setup module configures.
 
 ```ts
 // src/theme/setup.ts
@@ -59,18 +59,16 @@ setup()
 
 ## Limits
 
-- **An app that installs Gild UI from npm stops in `vite build` on UmberStyle 0.25** (`no module ... uses compiled()`: the build does not look for it in `node_modules`). A package linked from the workspace works. UmberStyle 0.26 lifts it (`umber({ packages })`, [umber-style#396](https://github.com/soroush-tech/umber-style/issues/396)).
-- `vite` is a required peer, as it is of `@umber-style/vite-vue`, until UmberStyle 0.26 makes it optional ([umber-style#395](https://github.com/soroush-tech/umber-style/issues/395)).
-- The other [limits](../vite-react/README.md#limits) are the web's.
+- The [limits](../vite-react/README.md#limits) are the web's.
 
 ## Exports
 
-| Entry       | Export                    | What it is                                                                                                                                    |
-| ----------- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`         | `gild()`                  | The plugins of `vite.config.ts`: the engine's compiler for Vue, and every package of Gild UI in `ssr.noExternal`. An array; it has no options |
-| `./runtime` | `compiled()`              | The plugin of `configure({ plugins })` for an app built with `gild()`                                                                         |
-| `./runtime` | `leaveOut(styles, files)` | For a server: leaves the static styles of the CSS files `files` out of the HTML                                                               |
-| `./runtime` | `CompiledStyles` (type)   | The type of `styles`: what each CSS file holds, the content of `.vite/umber.json`                                                             |
+| Entry       | Export                    | What it is                                                                                  |
+| ----------- | ------------------------- | ------------------------------------------------------------------------------------------- |
+| `.`         | `gild()`                  | The plugins of `vite.config.ts`: the engine's compiler for Vue. An array; it has no options |
+| `./runtime` | `compiled()`              | The plugin of `configure({ plugins })` for an app built with `gild()`                       |
+| `./runtime` | `leaveOut(styles, files)` | For a server: leaves the static styles of the CSS files `files` out of the HTML             |
+| `./runtime` | `CompiledStyles` (type)   | The type of `styles`: what each CSS file holds, the content of `.vite/umber.json`           |
 
 ## Release notes
 
