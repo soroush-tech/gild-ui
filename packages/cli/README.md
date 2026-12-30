@@ -1,5 +1,9 @@
 # @gild-ui/cli
 
+[![npm version](https://img.shields.io/npm/v/@gild-ui/cli.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/cli)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=cli)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=cli)
+[![license](https://img.shields.io/npm/l/@gild-ui/cli.svg?cacheSeconds=86400)](./LICENSE)
+
 The command line of [Gild UI](https://gild-ui.soroush.design), released with it at its version:
 `@gild-ui/cli` 0.5.0 installs and moves apps to Gild UI 0.5.0.
 

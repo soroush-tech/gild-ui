@@ -1,5 +1,9 @@
 # @gild-ui/mcp
 
+[![npm version](https://img.shields.io/npm/v/@gild-ui/mcp.svg?cacheSeconds=86400)](https://www.npmjs.com/package/@gild-ui/mcp)
+[![coverage](https://codecov.io/gh/soroush-tech/gild-ui/branch/main/graph/badge.svg?flag=mcp)](https://app.codecov.io/gh/soroush-tech/gild-ui?flags%5B0%5D=mcp)
+[![license](https://img.shields.io/npm/l/@gild-ui/mcp.svg?cacheSeconds=86400)](./LICENSE)
+
 MCP server for [Gild UI](https://gild-ui.soroush.design). It
 gives AI coding tools - Claude Code, Claude, Cursor, or anything else that speaks the
 [Model Context Protocol](https://modelcontextprotocol.io) - the component inventory,
