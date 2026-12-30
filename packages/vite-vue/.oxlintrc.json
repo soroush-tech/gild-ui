@@ -1,0 +1,6 @@
+{
+  "extends": ["../eslint-config/.oxlintrc.json"],
+  "env": { "browser": true },
+  "ignorePatterns": ["dist", "coverage"],
+  "overrides": [{ "files": ["*.config.ts", "src/**/*.test.*"], "env": { "node": true } }]
+}

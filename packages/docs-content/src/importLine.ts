@@ -44,7 +44,6 @@ export const hookImportLine = (hook: string): ImportLine => importLine(HOOKS_PAC
  */
 export const entryImportLines: Record<string, ImportLine> = {
   catalog: importLine(REACT_PACKAGE, ['catalog'], 'catalog'),
-  compiled: importLine(REACT_PACKAGE, ['compiled'], 'compiled'),
   engine: importLine(REACT_PACKAGE, ['globalStyles'], 'engine'),
   motion: importLine(REACT_PACKAGE, ['animation', 'keyframes', 'transition'], 'motion'),
   next: importLine(NEXT_PACKAGE, ['StyleRegistry']),
@@ -57,7 +56,6 @@ export const entryImportLines: Record<string, ImportLine> = {
     'theme'
   ),
   utils: importLine(CORE_PACKAGE, ['alpha'], 'utils'),
-  vite: importLine(REACT_PACKAGE, ['gild'], 'vite'),
 }
 
 /** What an app installs to use Gild UI: the React package, and the theme it is built on. */

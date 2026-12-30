@@ -1206,8 +1206,8 @@ for it until it adds one; read `styleCache` where it is used, after `configure`,
 
 What 0.5 changes with no change to your code - the UmberStyle version, `ThemeSyntax` declared once in
 `@gild-ui/core/syntax` for the three markdown packages (each still exports it) - is not migrated and not
-reported, and the new entries (`@gild-ui/react/vite`, `@gild-ui/react/compiled`, `@gild-ui/vue/vite`,
-`@gild-ui/vue/compiled`) are yours to take up.
+reported, and the new packages of the build-time compiler (`@gild-ui/vite-react` and `@gild-ui/vite-vue`, each
+with `/runtime`) are yours to take up.
 
 - **A source file that names `styleCache` and an engine entry and does not parse** (`PARSE`), left as
   it is.

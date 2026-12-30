@@ -1132,14 +1132,6 @@
         "WiggleEasing"
       ]
     },
-    "./vite": {
-      "values": ["gild"],
-      "types": []
-    },
-    "./compiled": {
-      "values": ["compiled", "leaveOut"],
-      "types": ["CompiledStyles"]
-    },
     "./keyframes": {
       "values": ["keyframes"],
       "types": []

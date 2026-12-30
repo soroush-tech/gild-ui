@@ -32,6 +32,8 @@ coverage:
           - shared
           - story-demo
           - ui-spec
+          - vite-react
+          - vite-vue
           - vue
           - vue-markdown
           # gen:codecov-patch-flags end
@@ -100,6 +102,12 @@ flag_management:
     - name: ui-spec
       paths:
         - packages/ui-spec/
+    - name: vite-react
+      paths:
+        - packages/vite-react/
+    - name: vite-vue
+      paths:
+        - packages/vite-vue/
     - name: vue
       paths:
         - packages/vue/
@@ -193,6 +201,14 @@ component_management:
       name: ui-spec
       paths:
         - packages/ui-spec/**
+    - component_id: vite-react
+      name: vite-react
+      paths:
+        - packages/vite-react/**
+    - component_id: vite-vue
+      name: vite-vue
+      paths:
+        - packages/vite-vue/**
     - component_id: vue
       name: vue
       paths:

@@ -104,7 +104,6 @@ import * as TypographyEntry from '@gild-ui/react/Typography'
 import * as ViewEntry from '@gild-ui/react/View'
 import * as ZoomEntry from '@gild-ui/react/Zoom'
 import * as catalogEntry from '@gild-ui/react/catalog'
-import * as compiledEntry from '@gild-ui/react/compiled'
 import * as cssEntry from '@gild-ui/react/css'
 import * as engineEntry from '@gild-ui/react/engine'
 import * as keyframesEntry from '@gild-ui/react/keyframes'
@@ -117,7 +116,6 @@ import * as useMediaQueryEntry from '@gild-ui/react/useMediaQuery'
 import * as useStyleEntry from '@gild-ui/react/useStyle'
 import * as useSwitchThemeEntry from '@gild-ui/react/useSwitchTheme'
 import * as useThemeEntry from '@gild-ui/react/useTheme'
-import * as viteEntry from '@gild-ui/react/vite'
 import * as withStyleEntry from '@gild-ui/react/withStyle'
 import * as withThemeEntry from '@gild-ui/react/withTheme'
 
@@ -191,7 +189,6 @@ export const entries = [
   ViewEntry,
   ZoomEntry,
   catalogEntry,
-  compiledEntry,
   cssEntry,
   engineEntry,
   keyframesEntry,
@@ -204,7 +201,6 @@ export const entries = [
   useStyleEntry,
   useSwitchThemeEntry,
   useThemeEntry,
-  viteEntry,
   withStyleEntry,
   withThemeEntry,
 ]

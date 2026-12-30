@@ -1,12 +1,11 @@
-// @vitest-environment node
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { resetForTests } from '@umber-style/vue/testing'
+import { describe, expect, it } from 'vitest'
 import { darkTheme } from '@gild-ui/core/theme'
-import { configure, extractPageStyles, styleCache } from '../engine'
-import { styled } from '../styled'
-import { must } from '../testing/css'
-import { compiled } from '.'
+import { styled } from '@gild-ui/vue'
+import { configure, extractPageStyles, styleCache } from '@gild-ui/vue/engine'
+import { compiled } from './runtime'
 
 const Badge = styled('span')({ color: 'rgb(1, 2, 3)' })
 
@@ -16,7 +15,7 @@ describe('a server render with compiled()', () => {
     resetForTests()
     configure({ serverTheme: darkTheme, plugins: [compiled()] })
     const html = await renderToString(createSSRApp({ render: () => h(Badge, () => 'hello') }))
-    const [, name] = must(/class="(gild-[a-z0-9]+)"/.exec(html))
+    const [, name] = /class="(gild-[a-z0-9]+)"/.exec(html) ?? []
     expect(extractPageStyles(styleCache, html).css).toContain(`.${name}{color:rgb(1, 2, 3);}`)
   })
 })

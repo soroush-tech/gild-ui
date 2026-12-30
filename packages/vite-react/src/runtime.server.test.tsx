@@ -1,19 +1,13 @@
-// @vitest-environment node
 import { renderToString } from 'react-dom/server'
 import { resetForTests } from '@umber-style/react/testing'
-import { afterAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { darkTheme } from '@gild-ui/core/theme'
-import { styled } from '@gild-ui/react-core/style/styled'
-import { CacheProvider, configure, styleCache } from '../engine'
-import { styleServer } from '../server'
-import { compiled } from './index'
+import { CacheProvider, configure, styleCache } from '@gild-ui/react/engine'
+import { styleServer } from '@gild-ui/react/server'
+import { styled } from '@gild-ui/react/styled'
+import { compiled } from './runtime'
 
 const Badge = styled('span')({ color: 'rgb(1, 2, 3)' })
-
-afterAll(() => {
-  resetForTests()
-  configure()
-})
 
 // A page rendered under `<CacheProvider value={styleCache}>`, as the apps of the command line render it:
 // with `compiled()`, `styleCache` is the cache the engine made, which the extraction reads.

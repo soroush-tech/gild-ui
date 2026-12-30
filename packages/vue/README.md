@@ -106,7 +106,7 @@ switch shows. The props, and what is right at the first paint, are those of the 
 
 ## What is in it
 
-`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `useDefaultProps`, `styled`, `configure` (`@gild-ui/vue/engine`), motion (`@gild-ui/vue/motion`), the compiler (`@gild-ui/vue/vite`, `@gild-ui/vue/compiled`), and
+`ThemeProvider`, `useTheme`, `useSwitchTheme`, `ThemeScript`, `useDefaultProps`, `styled`, `configure` (`@gild-ui/vue/engine`), motion (`@gild-ui/vue/motion`), and
 every component of `@gild-ui/react`, with the same names, each an entry point of its own
 (`@gild-ui/vue/Button`, `@gild-ui/vue/Table`; the `exports` of `package.json` list them). Each
 component's README says how its props map to Vue; [`vue.md`](./vue.md) has the rules.
@@ -157,35 +157,15 @@ gets the root theme declared last, which can be the previous page's.
 
 ## Compile styles at build time
 
-`vite build` can write the static CSS of the app's styled components to CSS files, so that the browser does not work those rules out when the page starts: `gild()` of `@gild-ui/vue/vite` in `vite.config.ts`, after the plugin of Vue, and `compiled()` of `@gild-ui/vue/compiled` in the plugins of `configure`. The class names and the rules are the same; `vite dev` is not changed. It is the engine's compiler for Vue with what a Gild UI app needs around it, and works as the web's: [Compile styles at build time](../react/docs/vite.md).
+`vite build` can write the static CSS of the app's styled components to CSS files, so that the browser does not work those rules out when the page starts: `gild()` of [`@gild-ui/vite-vue`](../vite-vue) in `vite.config.ts`, after the plugin of Vue, and `compiled()` of `@gild-ui/vite-vue/runtime` in the plugins of `configure` of `@gild-ui/vue/engine`. It is a package of its own, so an app that does not build with Vite installs no Vite; its README has the set-up and the limits.
 
 ```ts
 // vite.config.ts
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import { gild } from '@gild-ui/vue/vite'
-
-export default defineConfig({ plugins: [vue(), gild()] })
-```
-
-```ts
+import { gild } from '@gild-ui/vite-vue'
 // src/theme/setup.ts
 import { configure } from '@gild-ui/vue/engine'
-import { compiled } from '@gild-ui/vue/compiled'
-import { themes } from './themes'
-
-export function setup(): void {
-  configure({ serverTheme: themes.light, plugins: [compiled()] })
-}
-
-// The build finds this module by its compiled(), and runs it: importing it configures the engine.
-setup()
+import { compiled } from '@gild-ui/vite-vue/runtime'
 ```
-
-- **The app's own components are compiled**: a `const` exported by a `.ts` file, made by `styled` of `@gild-ui/vue`. One made in `<script setup>` is made again for each instance, and stays at run time, as Gild UI's own components do, from `node_modules`.
-- **Give `configure` no `cache`**: with `compiled()` the engine makes the cache, with the key and options of `styleCache`, and a cache of your own stops the build.
-- **A page rendered on a server** keeps `extractPageStyles(styleCache, html, { context })`: with `compiled()`, `configure` makes `styleCache` the cache the engine made. Read it where it is used, after `setup()` has run. Put the style element after the links of the CSS files.
-- **Alpha.** On UmberStyle 0.25.0-alpha.0 to alpha.2 an app that installs Gild UI from npm stops in `vite build` (`no module ... uses compiled()`: the build does not look for it in `node_modules`). The [limits](../react/docs/vite.md#limits) are the web's.
 
 ## Storybook
 

@@ -47,6 +47,8 @@ on:
           - react-native-markdown
           - shared
           - ui-spec
+          - vite-react
+          - vite-vue
           - vue
           - vue-markdown
         # gen:publish-options end

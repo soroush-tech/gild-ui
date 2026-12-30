@@ -23,9 +23,7 @@ const directive = '"use client";'
 // directive of ours: the engine marks its own client modules, and its server build serves a server
 // component. `motion` is one too: its builders and `keyframes` return style objects a server component
 // uses, and its hooks are the engine's motion package's, whose own client module carries the directive
-// (held below), so a server component gets them as references. `vite` and `compiled` are the compiler's:
-// the plugins of the config of Vite, which no component imports, and the plugin of `configure`, which the
-// setup module calls on the server and in the browser.
+// (held below), so a server component gets them as references.
 const barrels = ['index', 'engine']
 const serverEntries = [
   ...barrels,
@@ -56,8 +54,6 @@ const serverEntries = [
     'css',
     'keyframes',
     'motion',
-    'vite',
-    'compiled',
     'styled',
     'useDefaultProps',
     'useStyle',

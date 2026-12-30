@@ -41,8 +41,8 @@ packages an app is on: an app that lists one of them alone is not moved.
 before; a module that copies `styleCache` before `configure` runs keeps the first only once the app
 adds `compiled()`, which is new in 0.5. The step reports no copy.
 
-The new entries of 0.5 (`@gild-ui/react/vite`, `@gild-ui/react/compiled`, `@gild-ui/vue/vite`,
-`@gild-ui/vue/compiled`, `@gild-ui/core/syntax`) are for an app to take up, not a change to its code,
+The new packages and entries of 0.5 (`@gild-ui/vite-react`, `@gild-ui/vite-vue`, each with
+`/runtime`, and `@gild-ui/core/syntax`) are for an app to take up, not a change to its code,
 and `ThemeSyntax` is still exported by each markdown package: the step adds and rewrites nothing for
 them. What 0.5 changes with no change to an app's code (the UmberStyle version) is not migrated and not
 reported.

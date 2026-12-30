@@ -16,6 +16,8 @@ Monorepo for the `@soroush.tech` UI libraries, extracted from [`soroush-tech/cor
 | [`@gild-ui/vue-markdown`](packages/vue-markdown)                               | The markdown viewer of Gild UI for Vue: `Preview` and `CodeBlock`, with the markup of the React package |
 | [`@gild-ui/vue`](packages/vue)                                                 | Gild UI for Vue: the same components, props and themes as Vue components                                |
 | [`@gild-ui/next`](packages/next)                                               | The style registry of the Next.js App Router, `StyleRegistry`, for an app of `@gild-ui/react`           |
+| [`@gild-ui/vite-react`](packages/vite-react)                                   | The build-time compiler for Vite apps of `@gild-ui/react`: `gild()`, and `compiled()` of `/runtime`     |
+| [`@gild-ui/vite-vue`](packages/vite-vue)                                       | The build-time compiler for Vite apps of `@gild-ui/vue`: `gild()`, and `compiled()` of `/runtime`       |
 | [`@gild-ui/cli`](packages/cli)                                                 | The command line: `init` sets Gild UI up in an existing React app                                       |
 | [`@gild-ui/mcp`](packages/mcp)                                                 | MCP server exposing the components, READMEs, and tokens to AI coding tools                              |
 | [`@soroush.tech/ui-spec`](packages/ui-spec)                                    | Generative-UI spec on A2UI v1.0: catalogs, a behavior schema, and validators                            |

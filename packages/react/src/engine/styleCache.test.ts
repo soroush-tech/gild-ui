@@ -3,7 +3,7 @@ import { resetForTests } from '@umber-style/react/testing'
 import { darkTheme } from '@gild-ui/core/theme'
 import { getEngine } from '@gild-ui/react-core/styleEngine'
 import { configure } from './configure'
-import styleCache from './styleCache'
+import styleCache, { styleCache as engineStyleCache } from './styleCache'
 
 const load = async () => (await import('./styleCache')).default
 
@@ -78,5 +78,34 @@ describe('the nonce of styleCache', () => {
   it('is none, and nothing throws, where there is no document', async () => {
     vi.stubGlobal('document', undefined)
     expect((await load()).nonce).toBeUndefined()
+  })
+})
+
+// `styleCache` of the engine entry is a live binding: the cache the engine writes to after `configure`.
+describe('the styleCache of the engine entry', () => {
+  afterEach(() => {
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+  })
+
+  it('is the cache the engine makes for a plugin that is told of it, with the key and options of the library cache', () => {
+    const connect = vi.fn()
+    resetForTests()
+    configure({
+      serverTheme: darkTheme,
+      plugins: [{ name: 'told', declaration: () => undefined, connect }],
+    })
+    const { cache } = getEngine()
+    expect(cache).not.toBe(styleCache)
+    expect(engineStyleCache).toBe(cache)
+    expect(connect).toHaveBeenCalledWith(cache)
+    expect([cache.prefix, cache.nonce]).toEqual([styleCache.prefix, styleCache.nonce])
+  })
+
+  it('is the library cache of an app without one', () => {
+    resetForTests()
+    configure({ serverTheme: darkTheme })
+    expect(engineStyleCache).toBe(styleCache)
+    expect(getEngine().cache).toBe(styleCache)
   })
 })

@@ -12,11 +12,10 @@ import * as storiesTransition from 'packages/react/src/utils/test/storiesTransit
 import { requireMatches } from './requireMatches'
 
 // Every Gild UI component's exports, flattened into one namespace. Live-edited
-// code cannot import at runtime, so react-live resolves identifiers from this scope. `vite` is left
-// out: it holds the plugins of the config of Vite, which run in Node and never in a page.
+// code cannot import at runtime, so react-live resolves identifiers from this scope.
 const componentModules = requireMatches(
   'packages/react/src/*/index.ts',
-  import.meta.glob(['packages/react/src/*/index.ts', '!packages/react/src/vite/index.ts'], {
+  import.meta.glob('packages/react/src/*/index.ts', {
     eager: true,
   }) as Record<string, Record<string, unknown>>
 )

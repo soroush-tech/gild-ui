@@ -40,6 +40,8 @@ jobs:
             shared
             story-demo
             ui-spec
+            vite-react
+            vite-vue
             vue
             vue-markdown
             # gen:issue-areas end
